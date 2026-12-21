@@ -1,0 +1,22 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "0",
+    "currency": "INR"
+  },
+  "altNote": "£1 = ₹110 today",
+  "aside": "each in its own currency",
+  "ask": "Ask about Investments",
+  "currency": "GBP",
+  "empty": true,
+  "emptyText": "No investment account yet. Send a statement or a screenshot in the chat, for you, Mashu or Mani, in pounds or rupees. MyPaisa shows what it read and saves it when you confirm.",
+  "groups": [],
+  "over": "",
+  "sections": [],
+  "title": "Investments",
+  "total": {
+    "amount": "0",
+    "currency": "GBP"
+  },
+  "update": "Update Investments"
+}

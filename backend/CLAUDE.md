@@ -26,11 +26,15 @@ backend/src/mypaisa_agent/
   api/            controllers: FastAPI routers (routers/), request and response bodies (schemas/),
                   dependency wiring (deps.py), service errors as RFC 9457 problems (problems.py), the app factory,
                   the composition root (container.py, MA-388), every cookie's name (cookies.py), the Origin and
-                  JSON check on every write (origin.py, MA-75), and the correlation middleware that puts
+                  JSON check on every write (origin.py, MA-75); since MA-459 every investment together
+                  (routers/investments.py, schemas/investments.py) and the first write over the records, one figure
+                  corrected in place (routers/records.py, schemas/records.py); and the correlation middleware that puts
                   x-request-id and x-mypaisa-trace-id on every response, 2xx to 5xx (middleware.py, MA-266)
   services/       use cases: take repositories by constructor, return domain objects, raise core.errors; Home's reads
                   (home.py, MA-388) and Assets' (assets.py, MA-217); the session check (sessions.py, MA-75) and
-                  sign-in (auth.py, MA-185); keeping and opening a file (documents.py, MA-148)
+                  sign-in (auth.py, MA-185); keeping and opening a file (documents.py, MA-148); every investment
+                  together (investments.py, MA-459); and correcting one figure in place (corrections.py, MA-459),
+                  which writes through the one write service (records.py)
   repositories/   ports: Protocols the services read and write through; adapters implement them
                   (the DynamoDB single-table registry, MA-270; S3; SSM); sign-in's ports (identity.py, MA-185), which
                   the gateways and the registry implement; the kept files' (documents.py, MA-148: the table's
@@ -54,8 +58,13 @@ backend/src/mypaisa_agent/
                   FX, owners' shares, the totals and the composers of Home's documents (home.py, own_owe.py);
                   since MA-217 a record's XIRR or its default (returns.py), its words (xirr_words.py,
                   money_text.py) and the composers of Assets and one asset's sheet (assets.py, asset_sheet.py,
-                  charts.py, deposits.py); pure, and imports only domain
-  domain/         entities and value objects as frozen Pydantic models; pure, no I/O
+                  charts.py, deposits.py); since MA-459 a record's payments and balances as they stand, amended ones as
+                  corrected (ledger.py, which the fold and the returns read), an investment account's figures and its
+                  sheet (accounts.py), its curve (curve.py), every investment together (investments.py), and what a
+                  correction in place may name, how it stands and what it may become (corrections.py); pure, and
+                  imports only domain
+  domain/         entities and value objects as frozen Pydantic models; pure, no I/O; what an investment account holds
+                  inside it, as one field (inside.py), and every investment together (investments.py) are MA-459's
   core/           settings (pydantic-settings, MYPAISA_*) and the error classes every layer raises
   seed/           the seed (MA-110): household-v5, or the owner's own figures on his laptop and, since MA-431, on
                   dev, written through the write service as the system; the kinds as data (kinds.json), a pure
@@ -131,6 +140,16 @@ backend/src/mypaisa_agent/
   builds no `/v1/auth/local` in any environment.
 - **Every route is versioned** under `/v1/`. Only the laptop (`environment == "local"`) serves `/docs` and
   `/openapi.json` (MA-185).
+- **One figure corrected in place** (MA-459, `docs/backend/investments-design.md` §9): `PATCH /v1/records/{record_id}`
+  takes a field its record's kind marks `editable`, the figure, or one payment or balance of a backdated kind
+  (`event.<seq>.amount` and `.day`), and appends a `correction` or an `amendment` through the write service. `seen` must
+  be the figure as it stands, so a pencil's `current` is what the record holds ("" when it holds nothing, "0" for a
+  rate), never what a sheet draws in its place (`tests/unit/test_wealth_pencils.py`).
+- **A kind may be backdated** (`KindSpec.backdated`, MA-459): only then may its payments, its balances and their
+  amendments be dated before the record's opening (`wealth/valuation.py`, `floor_of`). A payment never moves a recorded
+  balance, and an amendment is folded only with every event before it.
+- **No amount in a string of a new document** (MA-459): a sentence that needs one is made of `Bit`s, and units are a
+  `Secret`, so `services/masking.py` masks both with the figures.
 - **Money is `Decimal`,** never `float`, from the record to the reply (§4.8). Every number in an audit row, its
   owners text or the audit chain's hash goes through `domain/numbers.decimal_text`; every number a caller gives (a
   field, a share, units, a rate) is bounded by `domain/kinds.storable`, and money by its currency's `quantize`.

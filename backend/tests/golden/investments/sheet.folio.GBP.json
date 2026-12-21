@@ -1,0 +1,3475 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "4320",
+    "currency": "GBP"
+  },
+  "ask": "Ask about Fund folio",
+  "back": {
+    "href": "/assets/investments",
+    "label": "All investments"
+  },
+  "chips": [],
+  "id": "folio",
+  "kind": "asset",
+  "over": "Mashu · India · Neem Mutual Fund",
+  "sections": [
+    {
+      "aria": "The balance against the money in, at 12 recorded balances from Sun 31 Mar 2024 to Mon 21 Dec 2026, up 20.0% by the last.",
+      "foot": "Drawn from the 12 balances on record, a dot at each. Between them the line is only a join: MyPaisa never fills in a balance it was not given.",
+      "kind": "curve",
+      "legend": [
+        {
+          "key": "balance",
+          "text": "Balance"
+        },
+        {
+          "key": "in",
+          "text": "Money in"
+        },
+        {
+          "key": "gain",
+          "text": "▲ Gain"
+        },
+        {
+          "key": "loss",
+          "text": "▼ Loss"
+        },
+        {
+          "key": "paid",
+          "text": "Paid in"
+        }
+      ],
+      "marks": [
+        {
+          "day": "2024-01-10",
+          "way": "in"
+        },
+        {
+          "day": "2024-02-12",
+          "way": "in"
+        },
+        {
+          "day": "2024-03-11",
+          "way": "in"
+        },
+        {
+          "day": "2024-04-10",
+          "way": "in"
+        },
+        {
+          "day": "2024-05-10",
+          "way": "in"
+        },
+        {
+          "day": "2024-06-10",
+          "way": "in"
+        },
+        {
+          "day": "2024-07-10",
+          "way": "in"
+        },
+        {
+          "day": "2024-08-12",
+          "way": "in"
+        },
+        {
+          "day": "2024-09-10",
+          "way": "in"
+        },
+        {
+          "day": "2024-10-10",
+          "way": "in"
+        },
+        {
+          "day": "2024-11-11",
+          "way": "in"
+        },
+        {
+          "day": "2024-12-10",
+          "way": "in"
+        },
+        {
+          "day": "2025-01-10",
+          "way": "in"
+        },
+        {
+          "day": "2025-02-10",
+          "way": "in"
+        },
+        {
+          "day": "2025-03-10",
+          "way": "in"
+        },
+        {
+          "day": "2025-04-10",
+          "way": "in"
+        },
+        {
+          "day": "2025-05-12",
+          "way": "in"
+        },
+        {
+          "day": "2025-06-10",
+          "way": "in"
+        },
+        {
+          "day": "2025-07-10",
+          "way": "in"
+        },
+        {
+          "day": "2025-08-11",
+          "way": "in"
+        },
+        {
+          "day": "2025-09-10",
+          "way": "in"
+        },
+        {
+          "day": "2025-10-10",
+          "way": "in"
+        },
+        {
+          "day": "2025-11-10",
+          "way": "in"
+        },
+        {
+          "day": "2025-12-10",
+          "way": "in"
+        },
+        {
+          "day": "2026-01-12",
+          "way": "in"
+        },
+        {
+          "day": "2026-02-10",
+          "way": "in"
+        },
+        {
+          "day": "2026-03-10",
+          "way": "in"
+        },
+        {
+          "day": "2026-04-10",
+          "way": "in"
+        },
+        {
+          "day": "2026-05-11",
+          "way": "in"
+        },
+        {
+          "day": "2026-06-10",
+          "way": "in"
+        },
+        {
+          "day": "2026-07-10",
+          "way": "in"
+        },
+        {
+          "day": "2026-08-10",
+          "way": "in"
+        },
+        {
+          "day": "2026-09-10",
+          "way": "in"
+        },
+        {
+          "day": "2026-10-12",
+          "way": "in"
+        },
+        {
+          "day": "2026-11-10",
+          "way": "in"
+        },
+        {
+          "day": "2026-12-10",
+          "way": "in"
+        }
+      ],
+      "points": [
+        {
+          "balance": {
+            "amount": "33660",
+            "currency": "INR"
+          },
+          "day": "2024-03-31",
+          "gain": {
+            "fig": {
+              "amount": "660",
+              "currency": "INR",
+              "pre": "▲ "
+            },
+            "pct": "2.0%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.069444,
+          "label": "Sun 31 Mar 2024",
+          "moneyIn": {
+            "amount": "33000",
+            "currency": "INR"
+          },
+          "y": 0.070833
+        },
+        {
+          "balance": {
+            "amount": "69300",
+            "currency": "INR"
+          },
+          "day": "2024-06-30",
+          "gain": {
+            "fig": {
+              "amount": "3300",
+              "currency": "INR",
+              "pre": "▲ "
+            },
+            "pct": "5.0%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.138889,
+          "label": "Sun 30 Jun 2024",
+          "moneyIn": {
+            "amount": "66000",
+            "currency": "INR"
+          },
+          "y": 0.145833
+        },
+        {
+          "balance": {
+            "amount": "107800",
+            "currency": "INR"
+          },
+          "day": "2024-09-30",
+          "gain": {
+            "fig": {
+              "amount": "8800",
+              "currency": "INR",
+              "pre": "▲ "
+            },
+            "pct": "8.9%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.208333,
+          "label": "Mon 30 Sep 2024",
+          "moneyIn": {
+            "amount": "99000",
+            "currency": "INR"
+          },
+          "y": 0.226852
+        },
+        {
+          "balance": {
+            "amount": "139700",
+            "currency": "INR"
+          },
+          "day": "2024-12-31",
+          "gain": {
+            "fig": {
+              "amount": "7700",
+              "currency": "INR",
+              "pre": "▲ "
+            },
+            "pct": "5.8%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.277778,
+          "label": "Tue 31 Dec 2024",
+          "moneyIn": {
+            "amount": "132000",
+            "currency": "INR"
+          },
+          "y": 0.293981
+        },
+        {
+          "balance": {
+            "amount": "169400",
+            "currency": "INR"
+          },
+          "day": "2025-03-31",
+          "gain": {
+            "fig": {
+              "amount": "4400",
+              "currency": "INR",
+              "pre": "▲ "
+            },
+            "pct": "2.7%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.347222,
+          "label": "Mon 31 Mar 2025",
+          "moneyIn": {
+            "amount": "165000",
+            "currency": "INR"
+          },
+          "y": 0.356481
+        },
+        {
+          "balance": {
+            "amount": "217800",
+            "currency": "INR"
+          },
+          "day": "2025-06-30",
+          "gain": {
+            "fig": {
+              "amount": "19800",
+              "currency": "INR",
+              "pre": "▲ "
+            },
+            "pct": "10.0%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.416667,
+          "label": "Mon 30 Jun 2025",
+          "moneyIn": {
+            "amount": "198000",
+            "currency": "INR"
+          },
+          "y": 0.458333
+        },
+        {
+          "balance": {
+            "amount": "255200",
+            "currency": "INR"
+          },
+          "day": "2025-09-30",
+          "gain": {
+            "fig": {
+              "amount": "24200",
+              "currency": "INR",
+              "pre": "▲ "
+            },
+            "pct": "10.5%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.486111,
+          "label": "Tue 30 Sep 2025",
+          "moneyIn": {
+            "amount": "231000",
+            "currency": "INR"
+          },
+          "y": 0.537037
+        },
+        {
+          "balance": {
+            "amount": "299200",
+            "currency": "INR"
+          },
+          "day": "2025-12-31",
+          "gain": {
+            "fig": {
+              "amount": "35200",
+              "currency": "INR",
+              "pre": "▲ "
+            },
+            "pct": "13.3%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.555556,
+          "label": "Wed 31 Dec 2025",
+          "moneyIn": {
+            "amount": "264000",
+            "currency": "INR"
+          },
+          "y": 0.62963
+        },
+        {
+          "balance": {
+            "amount": "330000",
+            "currency": "INR"
+          },
+          "day": "2026-03-31",
+          "gain": {
+            "fig": {
+              "amount": "33000",
+              "currency": "INR",
+              "pre": "▲ "
+            },
+            "pct": "11.1%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.625,
+          "label": "Tue 31 Mar 2026",
+          "moneyIn": {
+            "amount": "297000",
+            "currency": "INR"
+          },
+          "y": 0.694444
+        },
+        {
+          "balance": {
+            "amount": "382800",
+            "currency": "INR"
+          },
+          "day": "2026-06-30",
+          "gain": {
+            "fig": {
+              "amount": "52800",
+              "currency": "INR",
+              "pre": "▲ "
+            },
+            "pct": "16.0%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.694444,
+          "label": "Tue 30 Jun 2026",
+          "moneyIn": {
+            "amount": "330000",
+            "currency": "INR"
+          },
+          "y": 0.805556
+        },
+        {
+          "balance": {
+            "amount": "431200",
+            "currency": "INR"
+          },
+          "day": "2026-09-30",
+          "gain": {
+            "fig": {
+              "amount": "68200",
+              "currency": "INR",
+              "pre": "▲ "
+            },
+            "pct": "18.8%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.763889,
+          "label": "Wed 30 Sep 2026",
+          "moneyIn": {
+            "amount": "363000",
+            "currency": "INR"
+          },
+          "y": 0.907407
+        },
+        {
+          "balance": {
+            "amount": "475200",
+            "currency": "INR"
+          },
+          "day": "2026-12-21",
+          "gain": {
+            "fig": {
+              "amount": "79200",
+              "currency": "INR",
+              "pre": "▲ "
+            },
+            "pct": "20.0%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.833333,
+          "label": "Mon 21 Dec 2026",
+          "moneyIn": {
+            "amount": "396000",
+            "currency": "INR"
+          },
+          "y": 1.0
+        }
+      ],
+      "putLabel": "Money in",
+      "ranges": [
+        {
+          "from": "2026-11-21",
+          "high": 1.0,
+          "id": "1m",
+          "label": "1M",
+          "low": 0.0,
+          "off": "one balance in the last month",
+          "to": "2026-12-21",
+          "xs": [],
+          "ys": []
+        },
+        {
+          "from": "2026-06-21",
+          "high": 1.024444,
+          "id": "6m",
+          "label": "6M",
+          "low": 0.657778,
+          "said": [
+            {
+              "text": "From "
+            },
+            {
+              "fig": {
+                "amount": "382800",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " on Tue 30 Jun 2026: "
+            },
+            {
+              "fig": {
+                "amount": "66000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " paid in"
+            },
+            {
+              "text": ", and the investments gained "
+            },
+            {
+              "fig": {
+                "amount": "26400",
+                "currency": "INR",
+                "pre": "▲ "
+              }
+            },
+            {
+              "text": "."
+            }
+          ],
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "Jun"
+            },
+            {
+              "at": 0.224044,
+              "label": "Aug"
+            },
+            {
+              "at": 0.393443,
+              "label": "Sep"
+            },
+            {
+              "at": 0.557377,
+              "label": "Oct"
+            },
+            {
+              "at": 0.726776,
+              "label": "Nov"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.214784,
+              "label": "₹3.5L"
+            },
+            {
+              "amount": true,
+              "at": 0.501745,
+              "label": "₹4L"
+            },
+            {
+              "amount": true,
+              "at": 0.788705,
+              "label": "₹4.5L"
+            }
+          ]
+        },
+        {
+          "from": "2025-12-21",
+          "high": 1.035556,
+          "id": "1y",
+          "label": "1Y",
+          "low": 0.502222,
+          "said": [
+            {
+              "text": "From "
+            },
+            {
+              "fig": {
+                "amount": "299200",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " on Wed 31 Dec 2025: "
+            },
+            {
+              "fig": {
+                "amount": "132000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " paid in"
+            },
+            {
+              "text": ", and the investments gained "
+            },
+            {
+              "fig": {
+                "amount": "44000",
+                "currency": "INR",
+                "pre": "▲ "
+              }
+            },
+            {
+              "text": "."
+            }
+          ],
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "Dec 2025"
+            },
+            {
+              "at": 0.276712,
+              "label": "Apr"
+            },
+            {
+              "at": 0.526027,
+              "label": "Jul"
+            },
+            {
+              "at": 0.778082,
+              "label": "Oct"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.242045,
+              "label": "₹3L"
+            },
+            {
+              "amount": true,
+              "at": 0.636616,
+              "label": "₹4L"
+            }
+          ]
+        },
+        {
+          "from": "2026-03-31",
+          "high": 1.03,
+          "id": "tax",
+          "label": "Tax year",
+          "low": 0.58,
+          "said": [
+            {
+              "text": "From "
+            },
+            {
+              "fig": {
+                "amount": "330000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " on Tue 31 Mar 2026: "
+            },
+            {
+              "fig": {
+                "amount": "99000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " paid in"
+            },
+            {
+              "text": ", and the investments gained "
+            },
+            {
+              "fig": {
+                "amount": "46200",
+                "currency": "INR",
+                "pre": "▲ "
+              }
+            },
+            {
+              "text": "."
+            }
+          ],
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "1 Apr"
+            },
+            {
+              "at": 0.34717,
+              "label": "Jul"
+            },
+            {
+              "at": 0.69434,
+              "label": "Oct"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.114029,
+              "label": "₹3L"
+            },
+            {
+              "amount": true,
+              "at": 0.581669,
+              "label": "₹4L"
+            }
+          ]
+        },
+        {
+          "from": "2024-01-10",
+          "high": 1.08,
+          "id": "all",
+          "label": "All",
+          "low": 0.0,
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "Jan 2024"
+            },
+            {
+              "at": 0.331784,
+              "label": "2025"
+            },
+            {
+              "at": 0.671004,
+              "label": "2026"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.0,
+              "label": "₹0"
+            },
+            {
+              "amount": true,
+              "at": 0.389699,
+              "label": "₹2L"
+            },
+            {
+              "amount": true,
+              "at": 0.779399,
+              "label": "₹4L"
+            }
+          ]
+        }
+      ],
+      "start": "all",
+      "steps": [
+        {
+          "day": "2024-01-10",
+          "y": 0.023148
+        },
+        {
+          "day": "2024-02-12",
+          "y": 0.046296
+        },
+        {
+          "day": "2024-03-11",
+          "y": 0.069444
+        },
+        {
+          "day": "2024-04-10",
+          "y": 0.092593
+        },
+        {
+          "day": "2024-05-10",
+          "y": 0.115741
+        },
+        {
+          "day": "2024-06-10",
+          "y": 0.138889
+        },
+        {
+          "day": "2024-07-10",
+          "y": 0.162037
+        },
+        {
+          "day": "2024-08-12",
+          "y": 0.185185
+        },
+        {
+          "day": "2024-09-10",
+          "y": 0.208333
+        },
+        {
+          "day": "2024-10-10",
+          "y": 0.231481
+        },
+        {
+          "day": "2024-11-11",
+          "y": 0.25463
+        },
+        {
+          "day": "2024-12-10",
+          "y": 0.277778
+        },
+        {
+          "day": "2025-01-10",
+          "y": 0.300926
+        },
+        {
+          "day": "2025-02-10",
+          "y": 0.324074
+        },
+        {
+          "day": "2025-03-10",
+          "y": 0.347222
+        },
+        {
+          "day": "2025-04-10",
+          "y": 0.37037
+        },
+        {
+          "day": "2025-05-12",
+          "y": 0.393519
+        },
+        {
+          "day": "2025-06-10",
+          "y": 0.416667
+        },
+        {
+          "day": "2025-07-10",
+          "y": 0.439815
+        },
+        {
+          "day": "2025-08-11",
+          "y": 0.462963
+        },
+        {
+          "day": "2025-09-10",
+          "y": 0.486111
+        },
+        {
+          "day": "2025-10-10",
+          "y": 0.509259
+        },
+        {
+          "day": "2025-11-10",
+          "y": 0.532407
+        },
+        {
+          "day": "2025-12-10",
+          "y": 0.555556
+        },
+        {
+          "day": "2026-01-12",
+          "y": 0.578704
+        },
+        {
+          "day": "2026-02-10",
+          "y": 0.601852
+        },
+        {
+          "day": "2026-03-10",
+          "y": 0.625
+        },
+        {
+          "day": "2026-04-10",
+          "y": 0.648148
+        },
+        {
+          "day": "2026-05-11",
+          "y": 0.671296
+        },
+        {
+          "day": "2026-06-10",
+          "y": 0.694444
+        },
+        {
+          "day": "2026-07-10",
+          "y": 0.717593
+        },
+        {
+          "day": "2026-08-10",
+          "y": 0.740741
+        },
+        {
+          "day": "2026-09-10",
+          "y": 0.763889
+        },
+        {
+          "day": "2026-10-12",
+          "y": 0.787037
+        },
+        {
+          "day": "2026-11-10",
+          "y": 0.810185
+        },
+        {
+          "day": "2026-12-10",
+          "y": 0.833333
+        }
+      ],
+      "title": "Balance against money in"
+    },
+    {
+      "cells": [
+        {
+          "fig": {
+            "amount": "396000",
+            "currency": "INR"
+          },
+          "id": "put_in",
+          "label": "Put in",
+          "note": [
+            {
+              "fig": {
+                "amount": "3600",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " · 36 payments"
+            }
+          ]
+        },
+        {
+          "id": "taken_out",
+          "label": "Taken out",
+          "note": [
+            {
+              "text": "no withdrawal on record"
+            }
+          ],
+          "text": "Nothing"
+        },
+        {
+          "fig": {
+            "amount": "79200",
+            "currency": "INR",
+            "pre": "▲ "
+          },
+          "id": "gain",
+          "label": "Gain",
+          "note": [
+            {
+              "text": "of what went in · "
+            },
+            {
+              "fig": {
+                "amount": "720",
+                "currency": "GBP"
+              }
+            }
+          ],
+          "pct": "20.0%",
+          "up": true
+        },
+        {
+          "chip": {
+            "method": "xirr",
+            "text": "From pay-ins",
+            "tone": "neutral",
+            "working": {
+              "heads": [
+                "Date and flow",
+                "Amount",
+                "Years"
+              ],
+              "intro": "Every rupee in and out, dated, with today’s value as the last flow. The engine finds the yearly rate at which they net to nothing.",
+              "note": "Years count 365.25 days. Newton’s method, with bisection if it ever strays. Claude only puts it into words.",
+              "rows": [
+                {
+                  "fig": {
+                    "amount": "11000",
+                    "currency": "INR",
+                    "pre": "−"
+                  },
+                  "label": "Wed 10 Jan 2024 · pay-in",
+                  "years": "0.00"
+                },
+                {
+                  "fig": {
+                    "amount": "11000",
+                    "currency": "INR",
+                    "pre": "−"
+                  },
+                  "label": "Mon 12 Feb 2024 · pay-in",
+                  "years": "0.09"
+                },
+                {
+                  "fig": {
+                    "amount": "352000",
+                    "currency": "INR",
+                    "pre": "−"
+                  },
+                  "label": "32 more pay-ins and pay-outs",
+                  "years": "…"
+                },
+                {
+                  "fig": {
+                    "amount": "11000",
+                    "currency": "INR",
+                    "pre": "−"
+                  },
+                  "label": "Tue 10 Nov 2026 · pay-in",
+                  "years": "2.83"
+                },
+                {
+                  "fig": {
+                    "amount": "11000",
+                    "currency": "INR",
+                    "pre": "−"
+                  },
+                  "label": "Thu 10 Dec 2026 · pay-in",
+                  "years": "2.92"
+                },
+                {
+                  "fig": {
+                    "amount": "475200",
+                    "currency": "INR",
+                    "pre": "+"
+                  },
+                  "label": "Mon 21 Dec 2026 · value at the close",
+                  "strong": true,
+                  "years": "2.95"
+                }
+              ],
+              "solve": [
+                "solve  Σ flow ÷ (1 + r)^years = 0",
+                "newton 8% → 12.201% → 12.637% → 12.641%",
+                "check  at r = 12.641% the 37 flows net to nothing",
+                "shown  12.6% a year"
+              ],
+              "title": "XIRR 12.6% a year, from pay-ins"
+            }
+          },
+          "id": "xirr",
+          "label": "XIRR",
+          "note": [
+            {
+              "text": "a year, over 37 dated flows"
+            }
+          ],
+          "text": "12.6%"
+        },
+        {
+          "id": "first",
+          "label": "First payment",
+          "note": [
+            {
+              "fig": {
+                "amount": "11000",
+                "currency": "INR"
+              }
+            }
+          ],
+          "text": "Wed 10 Jan 2024"
+        },
+        {
+          "id": "last",
+          "label": "Last payment",
+          "note": [
+            {
+              "fig": {
+                "amount": "11000",
+                "currency": "INR"
+              }
+            }
+          ],
+          "text": "Thu 10 Dec 2026"
+        }
+      ],
+      "kind": "returns"
+    },
+    {
+      "aside": "newest first",
+      "balances": {
+        "first": 6,
+        "label": "Balances · 12",
+        "more": "Show all 12 balances",
+        "rows": [
+          {
+            "edits": {
+              "amount": {
+                "currency": "INR",
+                "current": "475200",
+                "field": "event.1.amount",
+                "kind": "amount",
+                "label": "Balance of Mon 21 Dec 2026",
+                "lead": "₹",
+                "note": "Save writes a correction with its audit row. The gain and the return follow it.",
+                "recordId": "folio"
+              },
+              "day": {
+                "current": "2026-12-21",
+                "field": "event.1.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The gain and the return follow it.",
+                "recordId": "folio"
+              }
+            },
+            "fig": {
+              "amount": "475200",
+              "currency": "INR"
+            },
+            "gain": {
+              "fig": {
+                "amount": "79200",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "up": true,
+              "word": "Gain"
+            },
+            "id": "event.1",
+            "note": [
+              {
+                "fig": {
+                  "amount": "396000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Mon 21 Dec 2026"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "INR",
+                "current": "431200",
+                "field": "event.12.amount",
+                "kind": "amount",
+                "label": "Balance of Wed 30 Sep 2026",
+                "lead": "₹",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              },
+              "day": {
+                "current": "2026-09-30",
+                "field": "event.12.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              }
+            },
+            "fig": {
+              "amount": "431200",
+              "currency": "INR"
+            },
+            "gain": {
+              "fig": {
+                "amount": "68200",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "up": true,
+              "word": "Gain"
+            },
+            "id": "event.12",
+            "note": [
+              {
+                "fig": {
+                  "amount": "363000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Wed 30 Sep 2026"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "INR",
+                "current": "382800",
+                "field": "event.11.amount",
+                "kind": "amount",
+                "label": "Balance of Tue 30 Jun 2026",
+                "lead": "₹",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              },
+              "day": {
+                "current": "2026-06-30",
+                "field": "event.11.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              }
+            },
+            "fig": {
+              "amount": "382800",
+              "currency": "INR"
+            },
+            "gain": {
+              "fig": {
+                "amount": "52800",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "up": true,
+              "word": "Gain"
+            },
+            "id": "event.11",
+            "note": [
+              {
+                "fig": {
+                  "amount": "330000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Tue 30 Jun 2026"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "INR",
+                "current": "330000",
+                "field": "event.10.amount",
+                "kind": "amount",
+                "label": "Balance of Tue 31 Mar 2026",
+                "lead": "₹",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              },
+              "day": {
+                "current": "2026-03-31",
+                "field": "event.10.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              }
+            },
+            "fig": {
+              "amount": "330000",
+              "currency": "INR"
+            },
+            "gain": {
+              "fig": {
+                "amount": "33000",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "up": true,
+              "word": "Gain"
+            },
+            "id": "event.10",
+            "note": [
+              {
+                "fig": {
+                  "amount": "297000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Tue 31 Mar 2026"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "INR",
+                "current": "299200",
+                "field": "event.9.amount",
+                "kind": "amount",
+                "label": "Balance of Wed 31 Dec 2025",
+                "lead": "₹",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              },
+              "day": {
+                "current": "2025-12-31",
+                "field": "event.9.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              }
+            },
+            "fig": {
+              "amount": "299200",
+              "currency": "INR"
+            },
+            "gain": {
+              "fig": {
+                "amount": "35200",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "up": true,
+              "word": "Gain"
+            },
+            "id": "event.9",
+            "note": [
+              {
+                "fig": {
+                  "amount": "264000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Wed 31 Dec 2025"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "INR",
+                "current": "255200",
+                "field": "event.8.amount",
+                "kind": "amount",
+                "label": "Balance of Tue 30 Sep 2025",
+                "lead": "₹",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              },
+              "day": {
+                "current": "2025-09-30",
+                "field": "event.8.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              }
+            },
+            "fig": {
+              "amount": "255200",
+              "currency": "INR"
+            },
+            "gain": {
+              "fig": {
+                "amount": "24200",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "up": true,
+              "word": "Gain"
+            },
+            "id": "event.8",
+            "note": [
+              {
+                "fig": {
+                  "amount": "231000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Tue 30 Sep 2025"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "INR",
+                "current": "217800",
+                "field": "event.7.amount",
+                "kind": "amount",
+                "label": "Balance of Mon 30 Jun 2025",
+                "lead": "₹",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              },
+              "day": {
+                "current": "2025-06-30",
+                "field": "event.7.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              }
+            },
+            "fig": {
+              "amount": "217800",
+              "currency": "INR"
+            },
+            "gain": {
+              "fig": {
+                "amount": "19800",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "up": true,
+              "word": "Gain"
+            },
+            "id": "event.7",
+            "note": [
+              {
+                "fig": {
+                  "amount": "198000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Mon 30 Jun 2025"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "INR",
+                "current": "169400",
+                "field": "event.6.amount",
+                "kind": "amount",
+                "label": "Balance of Mon 31 Mar 2025",
+                "lead": "₹",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              },
+              "day": {
+                "current": "2025-03-31",
+                "field": "event.6.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              }
+            },
+            "fig": {
+              "amount": "169400",
+              "currency": "INR"
+            },
+            "gain": {
+              "fig": {
+                "amount": "4400",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "up": true,
+              "word": "Gain"
+            },
+            "id": "event.6",
+            "note": [
+              {
+                "fig": {
+                  "amount": "165000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Mon 31 Mar 2025"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "INR",
+                "current": "139700",
+                "field": "event.5.amount",
+                "kind": "amount",
+                "label": "Balance of Tue 31 Dec 2024",
+                "lead": "₹",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              },
+              "day": {
+                "current": "2024-12-31",
+                "field": "event.5.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              }
+            },
+            "fig": {
+              "amount": "139700",
+              "currency": "INR"
+            },
+            "gain": {
+              "fig": {
+                "amount": "7700",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "up": true,
+              "word": "Gain"
+            },
+            "id": "event.5",
+            "note": [
+              {
+                "fig": {
+                  "amount": "132000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Tue 31 Dec 2024"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "INR",
+                "current": "107800",
+                "field": "event.4.amount",
+                "kind": "amount",
+                "label": "Balance of Mon 30 Sep 2024",
+                "lead": "₹",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              },
+              "day": {
+                "current": "2024-09-30",
+                "field": "event.4.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              }
+            },
+            "fig": {
+              "amount": "107800",
+              "currency": "INR"
+            },
+            "gain": {
+              "fig": {
+                "amount": "8800",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "up": true,
+              "word": "Gain"
+            },
+            "id": "event.4",
+            "note": [
+              {
+                "fig": {
+                  "amount": "99000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Mon 30 Sep 2024"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "INR",
+                "current": "69300",
+                "field": "event.3.amount",
+                "kind": "amount",
+                "label": "Balance of Sun 30 Jun 2024",
+                "lead": "₹",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              },
+              "day": {
+                "current": "2024-06-30",
+                "field": "event.3.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              }
+            },
+            "fig": {
+              "amount": "69300",
+              "currency": "INR"
+            },
+            "gain": {
+              "fig": {
+                "amount": "3300",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "up": true,
+              "word": "Gain"
+            },
+            "id": "event.3",
+            "note": [
+              {
+                "fig": {
+                  "amount": "66000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Sun 30 Jun 2024"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "INR",
+                "current": "33660",
+                "field": "event.2.amount",
+                "kind": "amount",
+                "label": "Balance of Sun 31 Mar 2024",
+                "lead": "₹",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              },
+              "day": {
+                "current": "2024-03-31",
+                "field": "event.2.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "folio"
+              }
+            },
+            "fig": {
+              "amount": "33660",
+              "currency": "INR"
+            },
+            "gain": {
+              "fig": {
+                "amount": "660",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "up": true,
+              "word": "Gain"
+            },
+            "id": "event.2",
+            "note": [
+              {
+                "fig": {
+                  "amount": "33000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Sun 31 Mar 2024"
+              }
+            ]
+          }
+        ]
+      },
+      "kind": "ledger",
+      "payments": {
+        "label": "Payments · 36",
+        "more": "Show all 36 by date",
+        "runs": [
+          {
+            "alt": {
+              "amount": "3600",
+              "currency": "GBP"
+            },
+            "fig": {
+              "amount": "396000",
+              "currency": "INR",
+              "pre": "+"
+            },
+            "id": "run.13",
+            "note": [
+              {
+                "text": "Wed 10 Jan 2024 to Thu 10 Dec 2026"
+              }
+            ],
+            "title": [
+              {
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " a month, 36 times"
+              }
+            ]
+          }
+        ],
+        "years": [
+          {
+            "label": "Tax year 2026-27",
+            "rows": [
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.48.amount",
+                    "kind": "amount",
+                    "label": "Payment of Thu 10 Dec 2026",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2026-12-10",
+                    "field": "event.48.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.48",
+                "note": [
+                  {
+                    "text": "Thu 10 Dec 2026"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.47.amount",
+                    "kind": "amount",
+                    "label": "Payment of Tue 10 Nov 2026",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2026-11-10",
+                    "field": "event.47.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.47",
+                "note": [
+                  {
+                    "text": "Tue 10 Nov 2026"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.46.amount",
+                    "kind": "amount",
+                    "label": "Payment of Mon 12 Oct 2026",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2026-10-12",
+                    "field": "event.46.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.46",
+                "note": [
+                  {
+                    "text": "Mon 12 Oct 2026"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.45.amount",
+                    "kind": "amount",
+                    "label": "Payment of Thu 10 Sep 2026",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2026-09-10",
+                    "field": "event.45.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.45",
+                "note": [
+                  {
+                    "text": "Thu 10 Sep 2026"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.44.amount",
+                    "kind": "amount",
+                    "label": "Payment of Mon 10 Aug 2026",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2026-08-10",
+                    "field": "event.44.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.44",
+                "note": [
+                  {
+                    "text": "Mon 10 Aug 2026"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.43.amount",
+                    "kind": "amount",
+                    "label": "Payment of Fri 10 Jul 2026",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2026-07-10",
+                    "field": "event.43.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.43",
+                "note": [
+                  {
+                    "text": "Fri 10 Jul 2026"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.42.amount",
+                    "kind": "amount",
+                    "label": "Payment of Wed 10 Jun 2026",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2026-06-10",
+                    "field": "event.42.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.42",
+                "note": [
+                  {
+                    "text": "Wed 10 Jun 2026"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.41.amount",
+                    "kind": "amount",
+                    "label": "Payment of Mon 11 May 2026",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2026-05-11",
+                    "field": "event.41.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.41",
+                "note": [
+                  {
+                    "text": "Mon 11 May 2026"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.40.amount",
+                    "kind": "amount",
+                    "label": "Payment of Fri 10 Apr 2026",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2026-04-10",
+                    "field": "event.40.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.40",
+                "note": [
+                  {
+                    "text": "Fri 10 Apr 2026"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "99000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in"
+              }
+            ]
+          },
+          {
+            "label": "Tax year 2025-26",
+            "rows": [
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.39.amount",
+                    "kind": "amount",
+                    "label": "Payment of Tue 10 Mar 2026",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2026-03-10",
+                    "field": "event.39.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.39",
+                "note": [
+                  {
+                    "text": "Tue 10 Mar 2026"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.38.amount",
+                    "kind": "amount",
+                    "label": "Payment of Tue 10 Feb 2026",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2026-02-10",
+                    "field": "event.38.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.38",
+                "note": [
+                  {
+                    "text": "Tue 10 Feb 2026"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.37.amount",
+                    "kind": "amount",
+                    "label": "Payment of Mon 12 Jan 2026",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2026-01-12",
+                    "field": "event.37.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.37",
+                "note": [
+                  {
+                    "text": "Mon 12 Jan 2026"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.36.amount",
+                    "kind": "amount",
+                    "label": "Payment of Wed 10 Dec 2025",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2025-12-10",
+                    "field": "event.36.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.36",
+                "note": [
+                  {
+                    "text": "Wed 10 Dec 2025"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.35.amount",
+                    "kind": "amount",
+                    "label": "Payment of Mon 10 Nov 2025",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2025-11-10",
+                    "field": "event.35.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.35",
+                "note": [
+                  {
+                    "text": "Mon 10 Nov 2025"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.34.amount",
+                    "kind": "amount",
+                    "label": "Payment of Fri 10 Oct 2025",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2025-10-10",
+                    "field": "event.34.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.34",
+                "note": [
+                  {
+                    "text": "Fri 10 Oct 2025"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.33.amount",
+                    "kind": "amount",
+                    "label": "Payment of Wed 10 Sep 2025",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2025-09-10",
+                    "field": "event.33.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.33",
+                "note": [
+                  {
+                    "text": "Wed 10 Sep 2025"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.32.amount",
+                    "kind": "amount",
+                    "label": "Payment of Mon 11 Aug 2025",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2025-08-11",
+                    "field": "event.32.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.32",
+                "note": [
+                  {
+                    "text": "Mon 11 Aug 2025"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.31.amount",
+                    "kind": "amount",
+                    "label": "Payment of Thu 10 Jul 2025",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2025-07-10",
+                    "field": "event.31.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.31",
+                "note": [
+                  {
+                    "text": "Thu 10 Jul 2025"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.30.amount",
+                    "kind": "amount",
+                    "label": "Payment of Tue 10 Jun 2025",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2025-06-10",
+                    "field": "event.30.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.30",
+                "note": [
+                  {
+                    "text": "Tue 10 Jun 2025"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.29.amount",
+                    "kind": "amount",
+                    "label": "Payment of Mon 12 May 2025",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2025-05-12",
+                    "field": "event.29.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.29",
+                "note": [
+                  {
+                    "text": "Mon 12 May 2025"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.28.amount",
+                    "kind": "amount",
+                    "label": "Payment of Thu 10 Apr 2025",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2025-04-10",
+                    "field": "event.28.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.28",
+                "note": [
+                  {
+                    "text": "Thu 10 Apr 2025"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "132000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in"
+              }
+            ]
+          },
+          {
+            "label": "Tax year 2024-25",
+            "rows": [
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.27.amount",
+                    "kind": "amount",
+                    "label": "Payment of Mon 10 Mar 2025",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2025-03-10",
+                    "field": "event.27.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.27",
+                "note": [
+                  {
+                    "text": "Mon 10 Mar 2025"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.26.amount",
+                    "kind": "amount",
+                    "label": "Payment of Mon 10 Feb 2025",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2025-02-10",
+                    "field": "event.26.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.26",
+                "note": [
+                  {
+                    "text": "Mon 10 Feb 2025"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.25.amount",
+                    "kind": "amount",
+                    "label": "Payment of Fri 10 Jan 2025",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2025-01-10",
+                    "field": "event.25.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.25",
+                "note": [
+                  {
+                    "text": "Fri 10 Jan 2025"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.24.amount",
+                    "kind": "amount",
+                    "label": "Payment of Tue 10 Dec 2024",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2024-12-10",
+                    "field": "event.24.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.24",
+                "note": [
+                  {
+                    "text": "Tue 10 Dec 2024"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.23.amount",
+                    "kind": "amount",
+                    "label": "Payment of Mon 11 Nov 2024",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2024-11-11",
+                    "field": "event.23.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.23",
+                "note": [
+                  {
+                    "text": "Mon 11 Nov 2024"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.22.amount",
+                    "kind": "amount",
+                    "label": "Payment of Thu 10 Oct 2024",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2024-10-10",
+                    "field": "event.22.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.22",
+                "note": [
+                  {
+                    "text": "Thu 10 Oct 2024"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.21.amount",
+                    "kind": "amount",
+                    "label": "Payment of Tue 10 Sep 2024",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2024-09-10",
+                    "field": "event.21.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.21",
+                "note": [
+                  {
+                    "text": "Tue 10 Sep 2024"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.20.amount",
+                    "kind": "amount",
+                    "label": "Payment of Mon 12 Aug 2024",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2024-08-12",
+                    "field": "event.20.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.20",
+                "note": [
+                  {
+                    "text": "Mon 12 Aug 2024"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.19.amount",
+                    "kind": "amount",
+                    "label": "Payment of Wed 10 Jul 2024",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2024-07-10",
+                    "field": "event.19.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.19",
+                "note": [
+                  {
+                    "text": "Wed 10 Jul 2024"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.18.amount",
+                    "kind": "amount",
+                    "label": "Payment of Mon 10 Jun 2024",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2024-06-10",
+                    "field": "event.18.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.18",
+                "note": [
+                  {
+                    "text": "Mon 10 Jun 2024"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.17.amount",
+                    "kind": "amount",
+                    "label": "Payment of Fri 10 May 2024",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2024-05-10",
+                    "field": "event.17.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.17",
+                "note": [
+                  {
+                    "text": "Fri 10 May 2024"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.16.amount",
+                    "kind": "amount",
+                    "label": "Payment of Wed 10 Apr 2024",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2024-04-10",
+                    "field": "event.16.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.16",
+                "note": [
+                  {
+                    "text": "Wed 10 Apr 2024"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "132000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in"
+              }
+            ]
+          },
+          {
+            "label": "Tax year 2023-24",
+            "rows": [
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.15.amount",
+                    "kind": "amount",
+                    "label": "Payment of Mon 11 Mar 2024",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2024-03-11",
+                    "field": "event.15.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.15",
+                "note": [
+                  {
+                    "text": "Mon 11 Mar 2024"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.14.amount",
+                    "kind": "amount",
+                    "label": "Payment of Mon 12 Feb 2024",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2024-02-12",
+                    "field": "event.14.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.14",
+                "note": [
+                  {
+                    "text": "Mon 12 Feb 2024"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              },
+              {
+                "alt": {
+                  "amount": "100",
+                  "currency": "GBP"
+                },
+                "edits": {
+                  "amount": {
+                    "currency": "INR",
+                    "current": "11000",
+                    "field": "event.13.amount",
+                    "kind": "amount",
+                    "label": "Payment of Wed 10 Jan 2024",
+                    "lead": "₹",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  },
+                  "day": {
+                    "current": "2024-01-10",
+                    "field": "event.13.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "folio"
+                  }
+                },
+                "fig": {
+                  "amount": "11000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.13",
+                "note": [
+                  {
+                    "text": "Wed 10 Jan 2024"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Monthly payment"
+                  }
+                ]
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "33000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in"
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Payments and balances"
+    },
+    {
+      "empty": "Not on record. A statement that lists the funds or shares fills this in; the balance is counted once either way.",
+      "kind": "inside",
+      "rows": [],
+      "title": "Inside this account"
+    },
+    {
+      "aside": "tap a detail to correct it",
+      "foot": "The account number shows in full to everyone who can open this record; Hide amounts hides it. No document was read for these details.",
+      "kind": "details",
+      "rows": [
+        {
+          "edit": {
+            "current": "123456780005",
+            "field": "account_number",
+            "kind": "text",
+            "label": "Account number",
+            "note": "Digits only; the spaces are put in for reading. Save writes a correction with its audit row; nothing else on the record changes.",
+            "recordId": "folio"
+          },
+          "id": "account_number",
+          "label": "Account number",
+          "private": true,
+          "value": "1234 5678 0005"
+        },
+        {
+          "edit": {
+            "current": "Neem Mutual Fund",
+            "field": "held_with",
+            "kind": "text",
+            "label": "Held with",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "folio"
+          },
+          "id": "held_with",
+          "label": "Held with",
+          "value": "Neem Mutual Fund"
+        },
+        {
+          "blank": true,
+          "edit": {
+            "current": "",
+            "field": "scheme",
+            "kind": "text",
+            "label": "Scheme or type",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "folio"
+          },
+          "id": "scheme",
+          "label": "Scheme or type",
+          "value": "Not applicable"
+        },
+        {
+          "edit": {
+            "current": "Mashu",
+            "field": "holders",
+            "kind": "text",
+            "label": "In the names of",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "folio"
+          },
+          "id": "holders",
+          "label": "In the names of",
+          "value": "Mashu"
+        },
+        {
+          "blank": true,
+          "edit": {
+            "current": "",
+            "field": "opened",
+            "kind": "date",
+            "label": "Opened",
+            "note": "Save writes a correction with its audit row. Anything worked out from the date follows it.",
+            "recordId": "folio"
+          },
+          "id": "opened",
+          "label": "Opened",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "matures",
+          "label": "Matures or ends",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "edit": {
+            "current": "",
+            "field": "nominee",
+            "kind": "text",
+            "label": "Nominee",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "folio"
+          },
+          "id": "nominee",
+          "label": "Nominee",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "read_from",
+          "label": "Read from",
+          "value": "Not applicable"
+        }
+      ],
+      "title": "Key details"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "India",
+  "title": "Fund folio",
+  "update": "Update Fund folio",
+  "value": {
+    "amount": "475200",
+    "currency": "INR"
+  },
+  "valueEdit": {
+    "currency": "INR",
+    "current": "475200",
+    "field": "value",
+    "kind": "amount",
+    "label": "Balance",
+    "lead": "₹",
+    "note": "Save writes a correction with its audit row. The gain and the return follow it.",
+    "recordId": "folio"
+  },
+  "valueNote": "on Mon 21 Dec 2026"
+}

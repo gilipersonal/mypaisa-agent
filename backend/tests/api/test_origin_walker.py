@@ -25,8 +25,9 @@ SETTINGS = Settings(environment="dev", version="0", web_origin=WEB)
 WRITES = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 JSON = ("content-type", "application/json")
 
-# The write routes §5.1 names. The walker must find each, so it can never pass by seeing nothing (lesson 49).
-CONTRACT_WRITES = frozenset(
+# The write routes §5.1 names, and the correction of a record's figure (MA-459, docs/backend/investments-design.md
+# §9.2). The walker must find each, so it can never pass by seeing nothing (lesson 49).
+CONTRACT_WRITES = frozenset({("PATCH", "/v1/records/x")}) | frozenset(
     ("POST", f"/v1/auth/{p}")
     for p in (
         "nonce",

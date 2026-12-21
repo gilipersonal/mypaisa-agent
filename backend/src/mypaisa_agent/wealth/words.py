@@ -184,6 +184,14 @@ def one_place_pct(pct: Decimal) -> str:
     return fixed_pct(pct, 1)
 
 
+def places_pct(pct: Decimal, places: int) -> str:
+    """A percentage to `places` decimals, a half rounded away from zero, every zero kept: "7.18%", "6.00%", "7.0%"; one
+    below nothing has the board's minus sign, U+2212, and one that rounds to nothing no sign (MA-459)."""
+    held = pct.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP, context=WIDE)
+    sign = "\u2212" if held < 0 else ""
+    return f"{sign}{held.copy_abs():f}%"
+
+
 def _thousands(digits: str) -> str:
     groups: list[str] = []
     while len(digits) > _GROUP:

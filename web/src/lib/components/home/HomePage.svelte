@@ -12,7 +12,7 @@
 	import { tick } from 'svelte';
 	import { correctRecordMutation, overviewQuery, wealthKeys } from '#lib/api/queries.ts';
 	import { useCorrections } from '#lib/components/correct/queue.svelte.ts';
-	import { recordKey, type RecordCorrecting } from '#lib/components/correct/record-correcting.ts';
+	import { recordKey, recordName, SaveId, type RecordCorrecting } from '#lib/components/correct/record-correcting.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { PAGE_ASKS } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
@@ -21,7 +21,8 @@
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import WealthCardView from '#lib/components/wealth/WealthCardView.svelte';
-	import { figureText, fromRecord } from '#lib/wealth/edit.ts';
+	import { refusalWords } from '#lib/wealth/correct-outbox.ts';
+	import { changeOf, keptLine, type KeptLine } from '#lib/wealth/edit.ts';
 	import type { RecordEdit } from '#lib/wealth/records.ts';
 	import Hero from './Hero.svelte';
 	import HomeShapes from './HomeShapes.svelte';
@@ -74,6 +75,9 @@
 	/** The figure open in place, by its place on the page; and the one saved last, whose row keeps its saved line. */
 	let editing = $state<string | undefined>();
 	let saved = $state<string | undefined>();
+	/** Its line, from the api's answer (MA-459). */
+	let line = $state.raw<KeptLine | undefined>();
+	const saveId = new SaveId();
 
 	async function focusBack(place: string) {
 		await tick();
@@ -83,27 +87,27 @@
 	function cancel() {
 		const was = editing;
 		editing = undefined;
+		saveId.done();
 		correct.reset();
 		if (was) void focusBack(was);
 	}
 
 	async function save(place: string, edit: RecordEdit, value: string) {
-		const correction = { recordId: edit.recordId, field: edit.field, value, seen: edit.current };
+		const change = { recordId: edit.recordId, field: edit.field, value, seen: edit.current };
+		const correction = { ...change, id: saveId.for(change) };
+		// read before the Save: once it is kept the figure has moved
+		const said = changeOf(edit, recordName(edit), value);
 		if (!corrections.online) {
-			const f = fromRecord(edit, edit.label);
-			corrections.queue(
-				recordKey(edit),
-				{ to: 'record', correction },
-				`${f.before} → ${figureText(f, value)}`,
-				'the value'
-			);
+			corrections.queue(recordKey(edit), { to: 'record', correction }, said.words, 'the value', said.title);
 		} else {
 			try {
-				await correct.mutateAsync(correction);
+				line = keptLine(said, await correct.mutateAsync(correction));
 			} catch {
 				return; // the field stays open and says why
 			}
+			corrections.taken(recordKey(edit));
 		}
+		saveId.done();
 		editing = undefined;
 		saved = place;
 		void focusBack(place);
@@ -113,7 +117,9 @@
 		editing: (place) => editing === place,
 		open: (place) => {
 			correct.reset();
+			saveId.done();
 			saved = undefined;
+			line = undefined;
 			editing = place;
 		},
 		save: (place, edit, value) => void save(place, edit, value),
@@ -121,8 +127,11 @@
 		get saved() {
 			return saved;
 		},
+		get line() {
+			return line;
+		},
 		get error() {
-			return correct.error?.message;
+			return correct.error ? refusalWords(correct.error, correct.variables.field) : undefined;
 		},
 		get busy() {
 			return correct.isPending;

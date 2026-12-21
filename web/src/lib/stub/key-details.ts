@@ -59,6 +59,7 @@ export const KIND_DATES: Record<
 	fixed_deposit: { opened: 'date', maturity_date: 'date' },
 	fixed_saver: { opened: 'date', maturity_date: 'date' },
 	home_loan: { ends: 'date' },
+	investment_account: { opened: 'date' },
 	kvp: { opened: 'date', maturity_date: 'date' },
 	mis: { opened: 'date', maturity_date: 'date' },
 	mortgage: { ends: 'date' },

@@ -8,9 +8,18 @@ import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '#lib/wealt
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '#lib/wealth/projection.ts';
 import type { PlanChange, Plans } from '#lib/wealth/plans.ts';
 import type { Portfolio } from '#lib/wealth/portfolio.ts';
-import type { AssetFilters, AssetsPage, DebtsPage, RecordCorrection, RecordSheet } from '#lib/wealth/records.ts';
-import { buildAssets } from './assets.ts';
+import type {
+	AssetFilters,
+	AssetsPage,
+	DebtsPage,
+	InvestmentsPage,
+	Kept,
+	RecordCorrection,
+	RecordSheet
+} from '#lib/wealth/records.ts';
+import { buildAssets, clock } from './assets.ts';
 import { buildAssetSheet } from './asset-sheet.ts';
+import { dayLabel } from './dates.ts';
 import { buildDebts, buildDebtSheet } from './debts.ts';
 import { correctRecord } from './record-correct.ts';
 import type { StubHousehold } from './household.ts';
@@ -77,11 +86,24 @@ export class StubWealthSource implements WealthSource {
 		return this.#read(() => buildDebtSheet(this.household, id, currency));
 	}
 
+	/** Only the api answers it (MA-459): household-v5 holds no investment account, and no stub stands in for one. */
+	investments(): Promise<InvestmentsPage> {
+		return Promise.reject(new Error(INVESTMENTS_ON_API));
+	}
+
 	/** Keeps the correction and its audit row, or rejects with the reason (`./record-correct.ts`). */
-	correctRecord(correction: RecordCorrection): Promise<void> {
-		return new Promise<void>((resolve) => {
-			correctRecord(this.household, correction, this.now());
-			resolve();
+	correctRecord(correction: RecordCorrection): Promise<Kept> {
+		return new Promise<Kept>((resolve) => {
+			const at = this.now();
+			correctRecord(this.household, correction, at);
+			const { me, today, recordCorrections } = this.household;
+			resolve({
+				version: recordCorrections.length,
+				changed: true,
+				by: this.household.member(me)?.name ?? me,
+				day: dayLabel(today),
+				time: clock(at)
+			});
 		});
 	}
 
@@ -184,6 +206,8 @@ export class StubWealthSource implements WealthSource {
 	}
 }
 
+/** What every investment together says when a page asks the stub for it (MA-459). */
+export const INVESTMENTS_ON_API = 'Investments are read from the api; the stub holds none.';
 /** What a refused Save says when the service cannot be reached (board 20, in the correction row's own words). */
 export const UNREACHED = 'MyPaisa could not be reached. Nothing has changed; your figure is still here.';
 export const BUDGET_UNREAD = 'The budget could not be read.';

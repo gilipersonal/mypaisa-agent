@@ -1930,3 +1930,270 @@ button.mchip:focus-visible {
 		padding: 6px 0 8px;
 	}
 }
+
+/* ---------- MA-459 (board Web v4 · Investment account, 1a): an investment account, and every one together ---------- */
+
+.adp .iv-pc {
+	font-weight: 600;
+	font-size: 0.86em;
+	color: var(--mp-ink);
+	white-space: nowrap;
+}
+.adp .mp-foot > .iv-pc {
+	font-size: inherit;
+}
+.adp .iv-na {
+	color: var(--mp-ink-2);
+	font-weight: 600;
+}
+.adp .iv-r {
+	text-align: right;
+}
+.adp .iv-kv {
+	font-variant-numeric: tabular-nums;
+}
+.adp .iv-kv .mchip {
+	align-self: flex-start;
+	margin: 2px 0;
+}
+/* the small chip is 22 px, so its target reaches further to stay 44 */
+button.mchip.chip-s::after {
+	inset: -11px -2px;
+}
+.adp .iv-more {
+	align-self: flex-start;
+	margin-left: -8px;
+}
+
+/* put in and the balance, one scale */
+.adp .iv-two {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.adp .iv-pb {
+	display: grid;
+	grid-template-columns: 74px minmax(0, 1fr) auto;
+	gap: 10px;
+	align-items: center;
+	font-variant-numeric: tabular-nums;
+}
+.adp .iv-bar {
+	height: 14px;
+}
+.adp .iv-bar > i {
+	display: block;
+	height: 100%;
+	border-radius: 4px;
+	background: var(--mp-chart-line);
+}
+.adp .iv-bar > i.in {
+	background: var(--mp-chart-2);
+}
+.adp .iv-ask {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 14px;
+	border-radius: 14px;
+	background: var(--mp-surface-2);
+}
+.adp .iv-ask .mp-btn-tinted {
+	background: var(--mp-surface);
+}
+
+/* payments and balances, a row each */
+.adp .iv-tabs {
+	width: 100%;
+	max-width: 320px;
+}
+.adp .iv-tabs .mp-seg-i {
+	padding: 0 6px;
+}
+.adp .iv-pane {
+	display: flex;
+	flex-direction: column;
+}
+.adp .iv-pr {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0 10px;
+	min-height: 52px;
+	padding: 5px 0;
+	box-sizing: border-box;
+	font-variant-numeric: tabular-nums;
+}
+.adp .iv-pr + .iv-pr,
+.adp .iv-pane > ul + .iv-yr {
+	border-top: 1px solid var(--mp-line);
+}
+.adp .iv-pr.ed {
+	grid-template-columns: minmax(0, 1fr);
+}
+.adp .iv-pr .rt {
+	align-items: flex-start;
+	overflow-wrap: anywhere;
+}
+/* the date's pencil lines up with the words above it; the amount's reaches the edge as the figures over it do */
+.adp .iv-pr .rt .cx-fig {
+	margin-left: -8px;
+}
+.adp .iv-after {
+	grid-column: 1 / -1;
+}
+.adp .iv-yr {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 2px 12px;
+	margin: 0;
+	padding: 14px 0 4px;
+	font-variant-numeric: tabular-nums;
+}
+.adp .iv-pane > .iv-yr:first-child {
+	padding-top: 0;
+}
+
+/* what is inside it */
+.adp .iv-hold {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 4px 12px;
+	padding: 9px 0;
+	align-items: baseline;
+	overflow-wrap: anywhere;
+	font-variant-numeric: tabular-nums;
+}
+.adp .iv-hold + .iv-hold {
+	border-top: 1px solid var(--mp-line);
+}
+.adp .iv-hold .mp-track {
+	height: 6px;
+	align-self: center;
+}
+.adp .iv-hold .mp-track > span {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	background: var(--mp-meter);
+}
+.adp .iv-hold .iv-r {
+	min-width: 64px;
+}
+
+/* every account, under whose it is */
+.adp .iv-tbl {
+	display: flex;
+	flex-direction: column;
+	font-variant-numeric: tabular-nums;
+}
+.adp .iv-gh {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 12px;
+	margin: 0;
+	padding: 14px 0 6px;
+}
+.adp .iv-gh:first-child {
+	padding-top: 0;
+}
+.adp .iv-ar {
+	display: grid;
+	/* the third holds its chip whole: "XIRR −11.0% · From pay-ins" */
+	grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr) minmax(184px, 1.05fr) minmax(0, 1fr) 18px;
+	gap: 4px 14px;
+	align-items: center;
+	min-height: 64px;
+	padding: 8px 0;
+	box-sizing: border-box;
+	border-top: 1px solid var(--mp-line);
+	color: inherit;
+	text-decoration: none;
+}
+.adp .iv-ar:hover {
+	background: color-mix(in srgb, var(--mp-surface-2) 60%, transparent);
+}
+.adp .iv-ar:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+	border-radius: 12px;
+}
+.adp .iv-cell {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	min-width: 0;
+}
+.adp .iv-cell.nm {
+	overflow-wrap: anywhere;
+}
+.adp .iv-cell .mchip {
+	align-self: flex-start;
+	margin-top: 2px;
+}
+.adp .iv-ar .go {
+	width: 18px;
+	height: 18px;
+	color: var(--mp-ink-2);
+}
+@container rec (max-width: 559px) {
+	.adp .iv-tabs {
+		max-width: none;
+	}
+}
+/* on the narrowest phones the figures' cells give up some of their padding, so the chip fits whole */
+@container rec (max-width: 300px) {
+	.adp .iv-kv.c4 > div:nth-child(2n) {
+		padding-left: 9px;
+		padding-right: 0;
+	}
+}
+/* under 680 px of the sheet's own width four columns do not fit beside the chip: the name across, then its figures side
+   by side, the balance under them where three do not fit */
+@container rec (max-width: 679px) {
+	.adp .iv-ar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		padding: 10px 0 12px;
+	}
+	.adp .iv-cell {
+		flex: 1 0 28%;
+		min-width: min-content;
+	}
+	.adp .iv-cell.nm {
+		flex: 1 1 100%;
+		min-width: 0;
+	}
+	.adp .iv-ar .go {
+		display: none;
+	}
+}
+
+/* a return over several accounts: its two parts and their sum, in the working */
+.iv-mix {
+	display: flex;
+	flex-direction: column;
+	font-variant-numeric: tabular-nums;
+}
+.iv-mix > div {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 2px 12px;
+	padding: 10px 0;
+	border-top: 1px solid var(--mp-line);
+}
+.iv-mix > div:last-child {
+	border-bottom: 1px solid var(--mp-line);
+}
+.iv-mix .mp-foot {
+	grid-column: 1 / -1;
+}
+/* the sum is one run of words and amounts, wrapped as one */
+.xw .iv-sumc {
+	display: block;
+}

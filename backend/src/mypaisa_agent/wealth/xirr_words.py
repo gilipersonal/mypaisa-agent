@@ -24,11 +24,11 @@ from mypaisa_agent.domain.home import Holding, Reader
 from mypaisa_agent.domain.kinds import EventType, GrowthMethod
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
-from mypaisa_agent.domain.records import Event
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS
+from mypaisa_agent.wealth.ledger import Entry
 from mypaisa_agent.wealth.own_owe import ring_class
-from mypaisa_agent.wealth.record_words import KIND_NOUNS, kind_word, shown_name
-from mypaisa_agent.wealth.returns import MONEY_IN, Flow, Growth, Valuation, flow_events, year_text, years_between
+from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, KIND_NOUNS, kind_word, shown_name
+from mypaisa_agent.wealth.returns import MONEY_IN, Flow, Growth, Valuation, counted_flows, year_text, years_between
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round, sum_of
 from mypaisa_agent.wealth.rows import money_attr, name_of, name_of_member, number_attr
 from mypaisa_agent.wealth.words import day_label, fixed_pct, list_words, one_place_pct, ordinal, plural, rate_pct_text
@@ -91,11 +91,17 @@ def _unsolved(g: Growth) -> bool:
 
 def rate_shown(g: Growth) -> str:
     """The rate as the chip writes it: the household's default as it is set ("6%"), a measured rate to one place
-    ("10.7%"). A growth with no rate has none to show: a `ValueError`."""
+    ("10.7%"), one below nothing with the board's minus sign (U+2212). A growth with no rate has none to show: a
+    `ValueError`."""
     if g.rate_pct is None:
         msg = "a growth with no rate has no rate to show"
         raise ValueError(msg)
-    return rate_pct_text(g.rate_pct) if g.method == "default" else one_place_pct(g.rate_pct)
+    return rate_pct_text(g.rate_pct) if g.method == "default" else signed_words(one_place_pct(g.rate_pct))
+
+
+def signed_words(text: str) -> str:
+    """A number's words with the board's minus sign, U+2212, before one below nothing."""
+    return text.replace("-", MINUS, 1) if text.startswith("-") else text
 
 
 def xirr_mark(g: Growth) -> XirrMark | None:
@@ -124,18 +130,21 @@ def _step_texts(g: Growth) -> list[str]:
     """Each Newton step as a percentage to three places, a step that reads as the last one left out."""
     out: list[str] = []
     for step in g.solve.steps if g.solve is not None else ():
-        text = fixed_pct(WIDE.multiply(step, Decimal(100)), STEP_PLACES)
+        text = signed_words(fixed_pct(WIDE.multiply(step, Decimal(100)), STEP_PLACES))
         if not out or out[-1] != text:
             out.append(text)
     return out
 
 
-def _solve_lines(g: Growth, what: str, currency: Currency) -> tuple[str, ...]:
+def _solve_lines(g: Growth, what: str, currency: Currency | None) -> tuple[str, ...]:
+    """The engine's solve. An account's says its flows net to nothing (`currency` None, MA-459): none of its strings
+    holds an amount, not even one of nothing."""
     steps = _step_texts(g)
+    nothing = "nothing" if currency is None else f"{CURRENCY_SYMBOL[currency]}0"
     return (
         SOLVE_LINE,
         f"newton {' → '.join(steps)}",
-        f"check  at r = {steps[-1]} the {len(g.flows)} {what} net to {CURRENCY_SYMBOL[currency]}0",
+        f"check  at r = {steps[-1]} the {len(g.flows)} {what} net to {nothing}",
         f"shown  {rate_shown(g)} a year",
     )
 
@@ -152,23 +161,22 @@ def _offer(reader: Reader, holding: Holding, pay_ins: bool) -> tuple[XirrOffer |
     return XirrOffer(label=label, note=note, ask=f"Send an earlier statement for {name}"), None
 
 
-def _is_sip(holding: Holding, event: Event) -> bool:
+def _is_sip(holding: Holding, paid: Entry) -> bool:
     """A pay-in of the record's SIP amount on its SIP day."""
     amount, day = money_attr(holding, "sip_amount"), number_attr(holding, "sip_day")
-    money = event.payload.get("amount")
     return (
-        event.type in MONEY_IN
+        paid.type in MONEY_IN
         and amount is not None
         and day is not None
-        and getattr(money, "amount", None) == amount
-        and event.effective_date.day == day
+        and paid.amount == amount
+        and paid.day.day == day
     )
 
 
-def _flow_word(holding: Holding, event: Event) -> str:
-    if _is_sip(holding, event):
+def _flow_word(holding: Holding, paid: Entry) -> str:
+    if _is_sip(holding, paid):
         return "SIP"
-    match event.type:
+    match paid.type:
         case EventType.CONTRIBUTION:
             return "pay-in"
         case EventType.BUY:
@@ -191,7 +199,7 @@ def _pay_in_rows(a: AssetFigures, holding: Holding, g: Growth) -> tuple[WorkingR
     """Up to six flows one by one; past that the first two, one line for the rest, the last two; then the value at the
     close."""
     currency = holding.record.ccy
-    events = flow_events(a.history.get(holding.record.record_id, ()))
+    events = counted_flows(holding, a.history.get(holding.record.record_id, ()))
     paid, closing = g.flows[:-1], g.flows[-1]
     if len(events) != len(paid):
         msg = "the working's flows are the record's pay-ins and pay-outs"
@@ -305,7 +313,7 @@ def _working(a: AssetFigures, reader: Reader, holding: Holding, g: Growth) -> Xi
             ),
             heads=PAY_INS_HEADS,
             rows=_pay_in_rows(a, holding, g),
-            solve=_solve_lines(g, "flows", currency),
+            solve=_solve_lines(g, "flows", None if holding.spec.backdated else currency),
             note=PAY_INS_NOTE,
         )
     if g.method == "valuation_xirr":
@@ -375,7 +383,8 @@ def _default_groups(defaults: Sequence[Holding]) -> str:
     said: list[tuple[int, str]] = []
     for kind, items in groups.items():
         if len(items) == 1:
-            said.append((1, f"the {kind_word(items[0].record.kind)}"))
+            word = kind_word(items[0].record.kind)
+            said.append((1, f"the {word.lower() if items[0].record.kind in ACCOUNT_KINDS else word}"))
         else:
             noun = KIND_NOUNS.get(kind)
             many = noun.many if noun is not None else kind

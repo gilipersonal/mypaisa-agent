@@ -59,7 +59,7 @@ def test_the_plan_for_household_v5_counts_what_the_seed_writes(plan: SeedPlan) -
     assert plan.counts() == {
         "household": 1,
         "rates": 1,
-        "kinds": 76,
+        "kinds": 77,
         "members": 3,
         "records": 103,
         "events": 180,

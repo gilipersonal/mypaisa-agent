@@ -21,12 +21,15 @@
 	let {
 		page,
 		id,
+		investments = false,
 		hidden = false,
 		source,
 		client = new QueryClient()
 	}: {
 		page: 'home' | 'assets' | 'debts' | 'budget' | 'projection';
 		id?: string;
+		/** Every investment together, open on Assets (MA-459). */
+		investments?: boolean;
 		hidden?: boolean;
 		source: WealthSource;
 		client?: QueryClient;
@@ -68,5 +71,6 @@
 
 {#if page === 'home'}<HomePage />{:else if page === 'assets'}<AssetsScreen
 		{id}
+		{investments}
 	/>{:else if page === 'debts'}<DebtsScreen {id} />{:else if page === 'budget'}<BudgetPage />{:else}<ProjectionPage
 	/>{/if}

@@ -19,6 +19,10 @@ is a span named for its route template, through `tracer_provider` (else `api/mid
 FastAPI's own telemetry is off, so nothing is traced twice and no request body reaches a span processor. The api's
 Lambda handler, `handlers/api.py`, puts Mangum over this app; the stream's comes with MA-30.
 
+Since MA-459: `PATCH /v1/records/{record_id}` corrects one figure of a record in place (`api/routers/records.py`), the
+first route that writes to the records, and `GET /v1/investments` answers every investment together
+(`api/routers/investments.py`).
+
 Since MA-148: `POST /v1/documents/{document_id}/open` opens a kept file (`api/routers/documents.py`).
 """
 
@@ -32,7 +36,7 @@ from opentelemetry.trace import TracerProvider
 
 from mypaisa_agent.api import middleware, origin, problems
 from mypaisa_agent.api.container import Container, build_container
-from mypaisa_agent.api.routers import assets, auth, debts, documents, health, members, wealth
+from mypaisa_agent.api.routers import assets, auth, debts, documents, health, investments, members, records, wealth
 from mypaisa_agent.core.config import Settings, get_settings
 
 # FastAPI's own OpenTelemetry, off: the spans are OpenTelemetry's FastAPI instrumentation's (`api/middleware.py`)
@@ -78,7 +82,9 @@ def create_app(
     app.include_router(health.router)
     app.include_router(wealth.router)
     app.include_router(assets.router)
+    app.include_router(investments.router)
     app.include_router(debts.router)
+    app.include_router(records.router)
     app.include_router(documents.router)
     app.include_router(members.router)
     app.include_router(auth.router)

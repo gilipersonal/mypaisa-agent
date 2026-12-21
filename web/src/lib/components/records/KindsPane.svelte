@@ -17,12 +17,14 @@
 	import { KEY_STOPS, stepTo } from './keys.ts';
 	import { ORDER_TITLE, groupOf, inOrder, ordersFor, restOf, type RowOrder } from './kinds.ts';
 	import Money from './Money.svelte';
+	import OverviewRow from './OverviewRow.svelte';
 	import RecordRow from './RecordRow.svelte';
 	import Words from './Words.svelte';
 
 	let {
 		groups,
 		chosen,
+		overview = false,
 		base,
 		label,
 		narrow,
@@ -31,6 +33,8 @@
 	}: {
 		groups: readonly ListGroup[];
 		chosen: string | undefined;
+		/** Every investment together is the page open beside the list (MA-459): its kind opens, as a record's does. */
+		overview?: boolean;
 		base: '/assets' | '/debts';
 		label: string;
 		/** Under 600 px: five rows before the rest. */
@@ -46,10 +50,13 @@
 	// A record opened from elsewhere (Needs a look, a link) opens its kind once, so it is marked in the list beside it;
 	// closing that kind afterwards keeps it closed.
 	let seen: string | undefined;
+	/** No record's id, so opening every investment together and then a record each count as an opening. */
+	const OVERVIEW = 'every/investment';
 	$effect(() => {
-		const holder = groupOf(groups, chosen);
-		if (chosen === seen || holder === undefined) return;
-		seen = chosen;
+		const holder = overview ? groups.find((g) => g.overview)?.id : groupOf(groups, chosen);
+		const now = overview ? OVERVIEW : chosen;
+		if (now === seen || holder === undefined) return;
+		seen = now;
 		untrack(() => {
 			if (view.open !== holder) view.toggle(holder);
 		});
@@ -161,6 +168,7 @@
 							</div>
 						</div>
 					{/if}
+					{#if g.overview}<OverviewRow row={g.overview} on={overview} />{/if}
 					{#each rowsOf(g) as r, i (r.id)}
 						<RecordRow row={r} {base} {chosen} style="--i: {String(Math.min(i, 7))}" />
 					{/each}

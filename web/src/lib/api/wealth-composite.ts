@@ -1,11 +1,11 @@
 /** Home, Assets and Debts on the api, with the stub beside them for every page whose backend is not built (MA-388, H1;
  * MA-217, AC8; MA-185; MA-447): the api answers the overview, What we own and owe, the rates, Assets and one asset's
- * sheet, and Debts and one debt's sheet, for the member its session names. Home's five cards the api does not compose
+ * sheet, every investment together (MA-459), and Debts and one debt's sheet, for the member its session names. Home's five cards the api does not compose
  * yet are hidden until their backend lands, and the page closes up around them (OQ-6, the owner, 13 Dec 2026: "Accept
  * all"; Web v4 · Home charts, block 7); Assets hides nothing (the owner, 14 Dec 2026: "Nothing to hide"), and Debts are
- * shown to everyone, viewers included (the owner, 20 Dec 2026). Every other method is the stub's (the chat's Portfolio
- * card, Projection, Plans, Budget and the rest), except a correction in place, which waits for MA-28 (the owner, 11 Dec
- * 2026, D4).
+ * shown to everyone, viewers included (the owner, 20 Dec 2026). A correction in place
+ * to a record is the api's too (MA-459). Every other method is the stub's (the chat's Portfolio card, Projection, Plans,
+ * Budget and the rest).
  * Shared by both doors (lesson 48): no Svelte, no Svelte Query, no `import.meta.env`, nothing from `#lib/stub/`. */
 import type { Rates } from '../formatting/fx.ts';
 import type { BudgetAsk, BudgetCorrection, BudgetMonth, BudgetView } from '../wealth/budget.ts';
@@ -14,16 +14,21 @@ import type { CardRow, DisplayCurrency, InvestedOwed, Overview, OwnOwe, WealthCa
 import type { PlanChange, Plans } from '../wealth/plans.ts';
 import type { Portfolio } from '../wealth/portfolio.ts';
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '../wealth/projection.ts';
-import type { AssetFilters, AssetsPage, DebtsPage, RecordSheet } from '../wealth/records.ts';
+import type {
+	AssetFilters,
+	AssetsPage,
+	DebtsPage,
+	InvestmentsPage,
+	Kept,
+	RecordCorrection,
+	RecordSheet
+} from '../wealth/records.ts';
 import type { ApiReads } from './wealth-api.ts';
 import type { WealthSource } from './wealth.ts';
 
 /** Home's cards that wait for their backend, by id: what's due, the month's cash flow, what moved net worth, where the
  * saving went, and invested against owed. The api keeps a place for each (a held card, `id` only). */
 export const WAITING_CARDS = ['due', 'cash-flow', 'moved', 'saving', 'invested-owed'] as const;
-
-/** What a correction in place says on a page read from the api until MA-28 brings its route (D4). */
-export const SAVE_WAITS = 'Saving a correction here comes with MA-28. Nothing has changed; your figure is still here.';
 
 /** What Invested against owed answers while it waits: its card is hidden, so nothing should ask. */
 export const INVESTED_OWED_WAITS = 'Invested against owed is hidden until its backend lands (OQ-6).';
@@ -86,9 +91,9 @@ export class CompositeWealthSource implements WealthSource {
 		return this.api.rates();
 	}
 
-	/** Refused until MA-28: the api has no correction route yet, and the stub's would move a figure the api never sees. */
-	correctRecord(): Promise<void> {
-		return Promise.reject(new Error(SAVE_WAITS));
+	/** The api's (MA-459): every record's figure on Home, Assets and Debts is read from it, so it is corrected there. */
+	correctRecord(correction: RecordCorrection): Promise<Kept> {
+		return this.api.correctRecord(correction);
 	}
 
 	/** Hidden on Home until its backend lands: never the stub's figures beside the api's. */
@@ -133,6 +138,11 @@ export class CompositeWealthSource implements WealthSource {
 	/** The api's (MA-217), as Assets is. */
 	asset(id: string, currency: DisplayCurrency): Promise<RecordSheet> {
 		return this.api.asset(id, currency);
+	}
+
+	/** The api's (MA-459), as Assets is. */
+	investments(view: string, currency: DisplayCurrency): Promise<InvestmentsPage> {
+		return this.api.investments(view, currency);
 	}
 
 	/** The api's (MA-447): Debts are shown to every member, viewers included (the owner, 20 Dec 2026). */

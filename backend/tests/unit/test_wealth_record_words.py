@@ -43,4 +43,4 @@ def test_ma217_s9_a_kind_is_called_by_its_word_else_by_its_name() -> None:
     assert kind_word("property_under_construction") == "Flat being built"
     assert kind_word("gold_bond") == "Gold bond"
     assert kind_word("x") == "X"
-    assert len(KIND_WORDS) == 27
+    assert len(KIND_WORDS) == 28  # the figure set's 27, and the investment account (MA-459)

@@ -137,8 +137,15 @@ since MA-447 (`GET /v1/debts`, `GET /v1/debts/{record_id}`), and are shown to ev
 2026). Every page with no backend yet reads the stub through `#lib/api/wealth-composite.ts` until its own backend story
 moves it (Arun, 11 Dec 2026). A story that finishes a screen's backend moves that screen's reads to the api in the same change. A viewer is
 refused Assets by the api until MA-396 (403 `not_for_viewers`), and the page says so in its place (`viewerRefusal` in
-`#lib/api/wealth-api.ts`). A correction's Save on a page read from the api is refused with "Saving a correction here
-comes with MA-28. Nothing has changed; your figure is still here." A document the api masked for a viewer holds privacy
+`#lib/api/wealth-api.ts`). A correction's Save on Home, Assets
+and Debts goes to the api since MA-459 (`PATCH /v1/records/{record_id}`, `docs/backend/investments-design.md` §9.2 and
+§9.3): one id per Save, the same when that Save is sent again (`SaveId` in `components/correct/record-correcting.ts`);
+one saved offline waits in the outbox and leaves it only on a 4xx other than 401 (`#lib/wealth/correct-outbox.ts`, whose
+`refusalWords` says each refusal, never with an amount); a record's amounts take up to two places (the figure kind
+`money`); and the saved line is written from the api's answer (`keptLine` in `#lib/wealth/edit.ts`), with no Open in
+Audit while Audit reads the stub. A holding's units, an MIS's principal and a compounding deposit's terms keep their
+pencil and say why they cannot save yet. The Projection's, Plans' and Budget's corrections still go to the stub. A
+document the api masked for a viewer holds privacy
 mode on while it is drawn (`components/shell/privacy.svelte.ts`). MA-185 retired the stub source for Home and Assets:
 `pnpm dev:stub`, `pnpm dev:api`, `VITE_WEALTH_SOURCE`, `#lib/api/source-mode.ts`, `wealthSourceGuard` in
 `vite.config.ts` and MA-414's `#lib/local/session.ts` are gone, and the web gate's no-stub check (step 7) replaces the

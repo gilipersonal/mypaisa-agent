@@ -165,4 +165,13 @@ public enum TestIDs {
   public static let keyDetailCopy = "mp.details.copy"
   public static let keyDetailEdit = "mp.details.edit"
   public static let keyDetailReadFrom = "mp.details.readFrom"
+  // MA-459 An investment account's curve, its payments and balances, and every investment together
+  public static let curveScrub = "mp.curve.scrub"
+  public static let curveReading = "mp.curve.reading"
+  public static let curveRange = "mp.curve.range"
+  public static let ledgerTab = "mp.ledger.tab"
+  public static let ledgerMore = "mp.ledger.more"
+  public static let investmentsAll = "mp.investments.all"
+  public static let investmentsView = "mp.investments.view"
+  public static let investmentsAccount = "mp.investments.account"
 }

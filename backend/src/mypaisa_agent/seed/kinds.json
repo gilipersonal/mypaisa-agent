@@ -1651,5 +1651,26 @@
     {"name": "scheme", "type": "text", "editable": true},
     {"name": "holders", "type": "text", "editable": true},
     {"name": "details_from", "type": "text", "editable": true}
+   ]},
+  {"kind": "investment_account", "version": 1, "side": "asset", "backdated": true,
+   "valuation": "last_figure", "growth": "xirr_or_default", "grouping": {"class_name": "investments", "liquidity": "liquid"},
+   "events": ["opening", "valuation", "balance_checkpoint", "correction", "amendment", "contribution", "withdrawal", "closure"],
+   "fields": [
+    {"name": "name", "type": "text", "required": true},
+    {"name": "account", "type": "text"},
+    {"name": "value_note", "type": "text"},
+    {"name": "joint_holders", "type": "text"},
+    {"name": "estimate", "type": "bool"},
+    {"name": "estimate_basis", "type": "text"},
+    {"name": "invested", "type": "money", "editable": true},
+    {"name": "inside", "type": "inside", "editable": true},
+    {"name": "opened", "type": "date", "editable": true},
+    {"name": "valued", "type": "date"},
+    {"name": "account_number", "type": "text", "editable": true},
+    {"name": "held_with", "type": "text", "editable": true},
+    {"name": "scheme", "type": "text", "editable": true},
+    {"name": "holders", "type": "text", "editable": true},
+    {"name": "nominee", "type": "text", "editable": true},
+    {"name": "details_from", "type": "text", "editable": true}
    ]}
 ]

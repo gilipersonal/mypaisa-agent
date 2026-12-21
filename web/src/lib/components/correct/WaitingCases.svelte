@@ -7,8 +7,19 @@
 	import { provideCorrections, type CorrectionQueue } from './queue.svelte.ts';
 	import Waiting from './Waiting.svelte';
 
-	let { admin, queue, figure }: { admin: boolean; queue: CorrectionQueue; figure: string } = $props();
-	providePrivacy(new PrivacyMode(undefined));
+	let {
+		admin,
+		queue,
+		figure,
+		hide = false
+	}: { admin: boolean; queue: CorrectionQueue; figure: string; hide?: boolean } = $props();
+	providePrivacy(
+		new PrivacyMode({
+			getItem: () => (hide ? '1' : null),
+			setItem: () => undefined,
+			removeItem: () => undefined
+		})
+	);
 	// rendered once, on the server: the props' first values are the case
 	provideAdminFlag(untrack(() => admin));
 	provideCorrections(untrack(() => queue));

@@ -1,0 +1,1597 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "6505400",
+    "currency": "INR"
+  },
+  "altNote": "£1 = €1.17 today",
+  "aside": "each in its own currency",
+  "ask": "Ask about Investments",
+  "currency": "EUR",
+  "empty": false,
+  "groups": [
+    {
+      "label": "Akash",
+      "rows": [
+        {
+          "alt": {
+            "amount": "31660",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "27060",
+            "currency": "GBP"
+          },
+          "gain": {
+            "fig": {
+              "amount": "4560",
+              "currency": "GBP",
+              "pre": "▲ "
+            },
+            "pct": "19.0%",
+            "up": true,
+            "word": "Gain"
+          },
+          "href": "/assets/isa",
+          "id": "isa",
+          "name": "Stocks and Shares ISA",
+          "putIn": {
+            "amount": "24000",
+            "currency": "GBP"
+          },
+          "sub": "Harbour Invest · UK",
+          "when": "today",
+          "xirr": {
+            "method": "xirr",
+            "text": "XIRR 9.4%",
+            "tone": "neutral"
+          }
+        },
+        {
+          "alt": {
+            "amount": "11700",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "1100000",
+            "currency": "INR"
+          },
+          "gain": {
+            "fig": {
+              "amount": "220000",
+              "currency": "INR",
+              "pre": "▲ "
+            },
+            "pct": "25.0%",
+            "up": true,
+            "word": "Gain"
+          },
+          "href": "/assets/demat",
+          "id": "demat",
+          "name": "Demat account",
+          "putIn": {
+            "amount": "880000",
+            "currency": "INR"
+          },
+          "sub": "Tulsi Securities · India",
+          "when": "today",
+          "xirr": {
+            "method": "xirr",
+            "text": "XIRR 10.8%",
+            "tone": "neutral"
+          }
+        },
+        {
+          "alt": {
+            "amount": "8330",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "7120",
+            "currency": "GBP"
+          },
+          "gain": {
+            "fig": {
+              "amount": "880",
+              "currency": "GBP",
+              "pre": "▼ "
+            },
+            "pct": "−11.0%",
+            "up": false,
+            "word": "Loss"
+          },
+          "href": "/assets/gia",
+          "id": "gia",
+          "name": "General investment account",
+          "putIn": {
+            "amount": "8000",
+            "currency": "GBP"
+          },
+          "sub": "Harbour Invest · UK",
+          "when": "today",
+          "xirr": {
+            "method": "xirr",
+            "text": "XIRR −5.4%",
+            "tone": "neutral"
+          }
+        }
+      ],
+      "total": {
+        "amount": "51691",
+        "currency": "EUR"
+      }
+    },
+    {
+      "label": "Mashu",
+      "rows": [
+        {
+          "alt": {
+            "amount": "10109",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "8640",
+            "currency": "GBP"
+          },
+          "gain": {
+            "fig": {
+              "amount": "360",
+              "currency": "GBP",
+              "pre": "▼ "
+            },
+            "pct": "−4.0%",
+            "up": false,
+            "word": "Loss"
+          },
+          "href": "/assets/isa_m",
+          "id": "isa_m",
+          "name": "Stocks and Shares ISA",
+          "putIn": {
+            "amount": "9000",
+            "currency": "GBP"
+          },
+          "sub": "Elm Invest · UK",
+          "when": "on Fri 18 Dec 2026",
+          "xirr": {
+            "method": "default",
+            "text": "6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "alt": {
+            "amount": "5054",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "475200",
+            "currency": "INR"
+          },
+          "gain": {
+            "fig": {
+              "amount": "79200",
+              "currency": "INR",
+              "pre": "▲ "
+            },
+            "pct": "20.0%",
+            "up": true,
+            "word": "Gain"
+          },
+          "href": "/assets/folio",
+          "id": "folio",
+          "name": "Fund folio",
+          "putIn": {
+            "amount": "396000",
+            "currency": "INR"
+          },
+          "sub": "Neem Mutual Fund · India",
+          "when": "today",
+          "xirr": {
+            "method": "xirr",
+            "text": "XIRR 12.6%",
+            "tone": "neutral"
+          }
+        }
+      ],
+      "total": {
+        "amount": "15163",
+        "currency": "EUR"
+      }
+    },
+    {
+      "label": "Mani",
+      "rows": [
+        {
+          "alt": {
+            "amount": "2340",
+            "currency": "EUR"
+          },
+          "fig": {
+            "amount": "220000",
+            "currency": "INR"
+          },
+          "href": "/assets/demat_m",
+          "id": "demat_m",
+          "name": "Demat account",
+          "sub": "Tulsi Securities · India",
+          "when": "on Wed 30 Sep 2026",
+          "xirr": {
+            "method": "default",
+            "text": "6% · Default",
+            "tone": "pause"
+          }
+        }
+      ],
+      "total": {
+        "amount": "2340",
+        "currency": "EUR"
+      }
+    }
+  ],
+  "over": "6 accounts · Akash, Mashu and Mani · UK and India",
+  "sections": [
+    {
+      "aria": "The balances of 4 accounts together against the money in, on 29 days from Sat 30 Sep 2023 to Mon 21 Dec 2026, up 14.7% by the last.",
+      "foot": "Drawn from the balances on record of 4 accounts, a dot on each of the 29 days one was read. Last known balance: each dot adds what every account held when it was last read by then, pounds and rupees at today’s rate. Between them the line is only a join. The other 2 accounts are not in it.",
+      "kind": "curve",
+      "legend": [
+        {
+          "key": "balance",
+          "text": "Balance"
+        },
+        {
+          "key": "in",
+          "text": "Money in, net of what came out"
+        },
+        {
+          "key": "gain",
+          "text": "▲ Gain"
+        },
+        {
+          "key": "loss",
+          "text": "▼ Loss"
+        }
+      ],
+      "marks": [],
+      "points": [
+        {
+          "balance": {
+            "amount": "2200",
+            "currency": "EUR"
+          },
+          "day": "2023-09-30",
+          "gain": {
+            "fig": {
+              "amount": "94",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "4.4%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.037113,
+          "label": "Sat 30 Sep 2023",
+          "moneyIn": {
+            "amount": "2106",
+            "currency": "EUR"
+          },
+          "y": 0.038763
+        },
+        {
+          "balance": {
+            "amount": "8003",
+            "currency": "EUR"
+          },
+          "day": "2023-10-05",
+          "gain": {
+            "fig": {
+              "amount": "47",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "0.6%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.140206,
+          "label": "Thu 5 Oct 2023",
+          "moneyIn": {
+            "amount": "7956",
+            "currency": "EUR"
+          },
+          "y": 0.141031
+        },
+        {
+          "balance": {
+            "amount": "8120",
+            "currency": "EUR"
+          },
+          "day": "2023-12-31",
+          "gain": {
+            "fig": {
+              "amount": "164",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "2.1%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.140206,
+          "label": "Sun 31 Dec 2023",
+          "moneyIn": {
+            "amount": "7956",
+            "currency": "EUR"
+          },
+          "y": 0.143093
+        },
+        {
+          "balance": {
+            "amount": "10296",
+            "currency": "EUR"
+          },
+          "day": "2024-01-05",
+          "gain": {
+            "fig": {
+              "amount": "585",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "6.0%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.171134,
+          "label": "Fri 5 Jan 2024",
+          "moneyIn": {
+            "amount": "9711",
+            "currency": "EUR"
+          },
+          "y": 0.181443
+        },
+        {
+          "balance": {
+            "amount": "12023",
+            "currency": "EUR"
+          },
+          "day": "2024-03-31",
+          "gain": {
+            "fig": {
+              "amount": "674",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "5.9%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.2,
+          "label": "Sun 31 Mar 2024",
+          "moneyIn": {
+            "amount": "11349",
+            "currency": "EUR"
+          },
+          "y": 0.211876
+        },
+        {
+          "balance": {
+            "amount": "16609",
+            "currency": "EUR"
+          },
+          "day": "2024-04-05",
+          "gain": {
+            "fig": {
+              "amount": "1165",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "7.5%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.272165,
+          "label": "Fri 5 Apr 2024",
+          "moneyIn": {
+            "amount": "15444",
+            "currency": "EUR"
+          },
+          "y": 0.292701
+        },
+        {
+          "balance": {
+            "amount": "17328",
+            "currency": "EUR"
+          },
+          "day": "2024-06-30",
+          "gain": {
+            "fig": {
+              "amount": "1533",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "9.7%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.278351,
+          "label": "Sun 30 Jun 2024",
+          "moneyIn": {
+            "amount": "15795",
+            "currency": "EUR"
+          },
+          "y": 0.305361
+        },
+        {
+          "balance": {
+            "amount": "21025",
+            "currency": "EUR"
+          },
+          "day": "2024-07-05",
+          "gain": {
+            "fig": {
+              "amount": "1720",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "8.9%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.340206,
+          "label": "Fri 5 Jul 2024",
+          "moneyIn": {
+            "amount": "19305",
+            "currency": "EUR"
+          },
+          "y": 0.370515
+        },
+        {
+          "balance": {
+            "amount": "23271",
+            "currency": "EUR"
+          },
+          "day": "2024-09-30",
+          "gain": {
+            "fig": {
+              "amount": "1860",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "8.7%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.37732,
+          "label": "Mon 30 Sep 2024",
+          "moneyIn": {
+            "amount": "21411",
+            "currency": "EUR"
+          },
+          "y": 0.410103
+        },
+        {
+          "balance": {
+            "amount": "24944",
+            "currency": "EUR"
+          },
+          "day": "2024-10-05",
+          "gain": {
+            "fig": {
+              "amount": "1778",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "7.7%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.408247,
+          "label": "Sat 5 Oct 2024",
+          "moneyIn": {
+            "amount": "23166",
+            "currency": "EUR"
+          },
+          "y": 0.439588
+        },
+        {
+          "balance": {
+            "amount": "25061",
+            "currency": "EUR"
+          },
+          "day": "2024-12-31",
+          "gain": {
+            "fig": {
+              "amount": "1544",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "6.6%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.414433,
+          "label": "Tue 31 Dec 2024",
+          "moneyIn": {
+            "amount": "23517",
+            "currency": "EUR"
+          },
+          "y": 0.441649
+        },
+        {
+          "balance": {
+            "amount": "29730",
+            "currency": "EUR"
+          },
+          "day": "2025-01-05",
+          "gain": {
+            "fig": {
+              "amount": "2118",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "7.7%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.486598,
+          "label": "Sun 5 Jan 2025",
+          "moneyIn": {
+            "amount": "27612",
+            "currency": "EUR"
+          },
+          "y": 0.523918
+        },
+        {
+          "balance": {
+            "amount": "30619",
+            "currency": "EUR"
+          },
+          "day": "2025-03-31",
+          "gain": {
+            "fig": {
+              "amount": "1603",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "5.5%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.51134,
+          "label": "Mon 31 Mar 2025",
+          "moneyIn": {
+            "amount": "29016",
+            "currency": "EUR"
+          },
+          "y": 0.539588
+        },
+        {
+          "balance": {
+            "amount": "29765",
+            "currency": "EUR"
+          },
+          "day": "2025-04-05",
+          "gain": {
+            "fig": {
+              "amount": "1006",
+              "currency": "EUR",
+              "pre": "▼ "
+            },
+            "pct": "−3.3%",
+            "up": false,
+            "word": "Loss"
+          },
+          "inY": 0.542268,
+          "label": "Sat 5 Apr 2025",
+          "moneyIn": {
+            "amount": "30771",
+            "currency": "EUR"
+          },
+          "y": 0.524536
+        },
+        {
+          "balance": {
+            "amount": "30958",
+            "currency": "EUR"
+          },
+          "day": "2025-06-30",
+          "gain": {
+            "fig": {
+              "amount": "164",
+              "currency": "EUR",
+              "pre": "▼ "
+            },
+            "pct": "−0.5%",
+            "up": false,
+            "word": "Loss"
+          },
+          "inY": 0.548454,
+          "label": "Mon 30 Jun 2025",
+          "moneyIn": {
+            "amount": "31122",
+            "currency": "EUR"
+          },
+          "y": 0.545567
+        },
+        {
+          "balance": {
+            "amount": "34117",
+            "currency": "EUR"
+          },
+          "day": "2025-07-05",
+          "gain": {
+            "fig": {
+              "amount": "1240",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "3.6%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.579381,
+          "label": "Sat 5 Jul 2025",
+          "moneyIn": {
+            "amount": "32877",
+            "currency": "EUR"
+          },
+          "y": 0.601237
+        },
+        {
+          "balance": {
+            "amount": "35872",
+            "currency": "EUR"
+          },
+          "day": "2025-09-30",
+          "gain": {
+            "fig": {
+              "amount": "1123",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "3.1%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.612371,
+          "label": "Tue 30 Sep 2025",
+          "moneyIn": {
+            "amount": "34749",
+            "currency": "EUR"
+          },
+          "y": 0.632165
+        },
+        {
+          "balance": {
+            "amount": "38809",
+            "currency": "EUR"
+          },
+          "day": "2025-10-05",
+          "gain": {
+            "fig": {
+              "amount": "2305",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "6.0%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.643299,
+          "label": "Sun 5 Oct 2025",
+          "moneyIn": {
+            "amount": "36504",
+            "currency": "EUR"
+          },
+          "y": 0.683918
+        },
+        {
+          "balance": {
+            "amount": "39558",
+            "currency": "EUR"
+          },
+          "day": "2025-12-31",
+          "gain": {
+            "fig": {
+              "amount": "2703",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "7.0%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.649485,
+          "label": "Wed 31 Dec 2025",
+          "moneyIn": {
+            "amount": "36855",
+            "currency": "EUR"
+          },
+          "y": 0.697113
+        },
+        {
+          "balance": {
+            "amount": "41453",
+            "currency": "EUR"
+          },
+          "day": "2026-01-05",
+          "gain": {
+            "fig": {
+              "amount": "2843",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "7.0%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.680412,
+          "label": "Mon 5 Jan 2026",
+          "moneyIn": {
+            "amount": "38610",
+            "currency": "EUR"
+          },
+          "y": 0.730515
+        },
+        {
+          "balance": {
+            "amount": "42331",
+            "currency": "EUR"
+          },
+          "day": "2026-03-31",
+          "gain": {
+            "fig": {
+              "amount": "2551",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "6.1%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.701031,
+          "label": "Tue 31 Mar 2026",
+          "moneyIn": {
+            "amount": "39780",
+            "currency": "EUR"
+          },
+          "y": 0.745979
+        },
+        {
+          "balance": {
+            "amount": "44483",
+            "currency": "EUR"
+          },
+          "day": "2026-04-05",
+          "gain": {
+            "fig": {
+              "amount": "1778",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "4.0%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.752577,
+          "label": "Sun 5 Apr 2026",
+          "moneyIn": {
+            "amount": "42705",
+            "currency": "EUR"
+          },
+          "y": 0.783918
+        },
+        {
+          "balance": {
+            "amount": "45841",
+            "currency": "EUR"
+          },
+          "day": "2026-06-30",
+          "gain": {
+            "fig": {
+              "amount": "2785",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "6.2%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.758763,
+          "label": "Tue 30 Jun 2026",
+          "moneyIn": {
+            "amount": "43056",
+            "currency": "EUR"
+          },
+          "y": 0.807835
+        },
+        {
+          "balance": {
+            "amount": "49386",
+            "currency": "EUR"
+          },
+          "day": "2026-07-05",
+          "gain": {
+            "fig": {
+              "amount": "4575",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "9.8%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.789691,
+          "label": "Sun 5 Jul 2026",
+          "moneyIn": {
+            "amount": "44811",
+            "currency": "EUR"
+          },
+          "y": 0.870309
+        },
+        {
+          "balance": {
+            "amount": "51106",
+            "currency": "EUR"
+          },
+          "day": "2026-09-30",
+          "gain": {
+            "fig": {
+              "amount": "5125",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "10.7%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.810309,
+          "label": "Wed 30 Sep 2026",
+          "moneyIn": {
+            "amount": "45981",
+            "currency": "EUR"
+          },
+          "y": 0.900619
+        },
+        {
+          "balance": {
+            "amount": "53645",
+            "currency": "EUR"
+          },
+          "day": "2026-10-05",
+          "gain": {
+            "fig": {
+              "amount": "5909",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "11.9%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.841237,
+          "label": "Mon 5 Oct 2026",
+          "moneyIn": {
+            "amount": "47736",
+            "currency": "EUR"
+          },
+          "y": 0.945361
+        },
+        {
+          "balance": {
+            "amount": "54265",
+            "currency": "EUR"
+          },
+          "day": "2026-11-05",
+          "gain": {
+            "fig": {
+              "amount": "5944",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "11.9%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.851546,
+          "label": "Thu 5 Nov 2026",
+          "moneyIn": {
+            "amount": "48321",
+            "currency": "EUR"
+          },
+          "y": 0.956289
+        },
+        {
+          "balance": {
+            "amount": "54815",
+            "currency": "EUR"
+          },
+          "day": "2026-12-05",
+          "gain": {
+            "fig": {
+              "amount": "5909",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "11.7%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.861856,
+          "label": "Sat 5 Dec 2026",
+          "moneyIn": {
+            "amount": "48906",
+            "currency": "EUR"
+          },
+          "y": 0.965979
+        },
+        {
+          "balance": {
+            "amount": "56745",
+            "currency": "EUR"
+          },
+          "day": "2026-12-21",
+          "gain": {
+            "fig": {
+              "amount": "7488",
+              "currency": "EUR",
+              "pre": "▲ "
+            },
+            "pct": "14.7%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.868041,
+          "label": "Mon 21 Dec 2026",
+          "moneyIn": {
+            "amount": "49257",
+            "currency": "EUR"
+          },
+          "y": 1.0
+        }
+      ],
+      "putLabel": "Money in, net",
+      "ranges": [
+        {
+          "from": "2026-11-21",
+          "high": 1.011876,
+          "id": "1m",
+          "label": "1M",
+          "low": 0.833732,
+          "said": [
+            {
+              "text": "From "
+            },
+            {
+              "fig": {
+                "amount": "54815",
+                "currency": "EUR"
+              }
+            },
+            {
+              "text": " on Sat 5 Dec 2026: "
+            },
+            {
+              "fig": {
+                "amount": "351",
+                "currency": "EUR"
+              }
+            },
+            {
+              "text": " paid in"
+            },
+            {
+              "text": ", and the investments gained "
+            },
+            {
+              "fig": {
+                "amount": "1580",
+                "currency": "EUR",
+                "pre": "▲ "
+              }
+            },
+            {
+              "text": "."
+            }
+          ],
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "21 Nov"
+            },
+            {
+              "at": 0.333333,
+              "label": "1 Dec"
+            },
+            {
+              "at": 0.666667,
+              "label": "11 Dec"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.266093,
+              "label": "€50k"
+            },
+            {
+              "amount": true,
+              "at": 0.760711,
+              "label": "€55k"
+            }
+          ]
+        },
+        {
+          "from": "2026-06-21",
+          "high": 1.019794,
+          "id": "6m",
+          "label": "6M",
+          "low": 0.722887,
+          "said": [
+            {
+              "text": "From "
+            },
+            {
+              "fig": {
+                "amount": "45841",
+                "currency": "EUR"
+              }
+            },
+            {
+              "text": " on Tue 30 Jun 2026: "
+            },
+            {
+              "fig": {
+                "amount": "6201",
+                "currency": "EUR"
+              }
+            },
+            {
+              "text": " paid in"
+            },
+            {
+              "text": ", and the investments gained "
+            },
+            {
+              "fig": {
+                "amount": "4703",
+                "currency": "EUR",
+                "pre": "▲ "
+              }
+            },
+            {
+              "text": "."
+            }
+          ],
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "Jun"
+            },
+            {
+              "at": 0.224044,
+              "label": "Aug"
+            },
+            {
+              "at": 0.393443,
+              "label": "Sep"
+            },
+            {
+              "at": 0.557377,
+              "label": "Oct"
+            },
+            {
+              "at": 0.726776,
+              "label": "Nov"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.236218,
+              "label": "€45k"
+            },
+            {
+              "amount": true,
+              "at": 0.532989,
+              "label": "€50k"
+            },
+            {
+              "amount": true,
+              "at": 0.82976,
+              "label": "€55k"
+            }
+          ]
+        },
+        {
+          "from": "2025-12-21",
+          "high": 1.028536,
+          "id": "1y",
+          "label": "1Y",
+          "low": 0.600495,
+          "said": [
+            {
+              "text": "From "
+            },
+            {
+              "fig": {
+                "amount": "39558",
+                "currency": "EUR"
+              }
+            },
+            {
+              "text": " on Wed 31 Dec 2025: "
+            },
+            {
+              "fig": {
+                "amount": "12402",
+                "currency": "EUR"
+              }
+            },
+            {
+              "text": " paid in"
+            },
+            {
+              "text": ", and the investments gained "
+            },
+            {
+              "fig": {
+                "amount": "4785",
+                "currency": "EUR",
+                "pre": "▲ "
+              }
+            },
+            {
+              "text": "."
+            }
+          ],
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "Dec 2025"
+            },
+            {
+              "at": 0.276712,
+              "label": "Apr"
+            },
+            {
+              "at": 0.526027,
+              "label": "Jul"
+            },
+            {
+              "at": 0.778082,
+              "label": "Oct"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.243932,
+              "label": "€40k"
+            },
+            {
+              "amount": true,
+              "at": 0.655638,
+              "label": "€50k"
+            }
+          ]
+        },
+        {
+          "from": "2026-04-05",
+          "high": 1.019794,
+          "id": "tax",
+          "label": "Tax year",
+          "low": 0.722887,
+          "said": [
+            {
+              "text": "From "
+            },
+            {
+              "fig": {
+                "amount": "44483",
+                "currency": "EUR"
+              }
+            },
+            {
+              "text": " on Sun 5 Apr 2026: "
+            },
+            {
+              "fig": {
+                "amount": "6552",
+                "currency": "EUR"
+              }
+            },
+            {
+              "text": " paid in"
+            },
+            {
+              "text": ", and the investments gained "
+            },
+            {
+              "fig": {
+                "amount": "5710",
+                "currency": "EUR",
+                "pre": "▲ "
+              }
+            },
+            {
+              "text": "."
+            }
+          ],
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "6 Apr"
+            },
+            {
+              "at": 0.334615,
+              "label": "Jul"
+            },
+            {
+              "at": 0.688462,
+              "label": "Oct"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.236218,
+              "label": "€45k"
+            },
+            {
+              "amount": true,
+              "at": 0.532989,
+              "label": "€50k"
+            },
+            {
+              "amount": true,
+              "at": 0.82976,
+              "label": "€55k"
+            }
+          ]
+        },
+        {
+          "from": "2023-09-30",
+          "high": 1.08,
+          "id": "all",
+          "label": "All",
+          "low": 0.0,
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "Sep 2023"
+            },
+            {
+              "at": 0.389643,
+              "label": "2025"
+            },
+            {
+              "at": 0.699491,
+              "label": "2026"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.0,
+              "label": "€0"
+            },
+            {
+              "amount": true,
+              "at": 0.326346,
+              "label": "€20k"
+            },
+            {
+              "amount": true,
+              "at": 0.652693,
+              "label": "€40k"
+            },
+            {
+              "amount": true,
+              "at": 0.979039,
+              "label": "€60k"
+            }
+          ]
+        }
+      ],
+      "start": "all",
+      "steps": [
+        {
+          "day": "2023-09-30",
+          "y": 0.037113
+        },
+        {
+          "day": "2023-10-05",
+          "y": 0.140206
+        },
+        {
+          "day": "2023-12-31",
+          "y": 0.140206
+        },
+        {
+          "day": "2024-01-05",
+          "y": 0.171134
+        },
+        {
+          "day": "2024-03-31",
+          "y": 0.2
+        },
+        {
+          "day": "2024-04-05",
+          "y": 0.272165
+        },
+        {
+          "day": "2024-06-30",
+          "y": 0.278351
+        },
+        {
+          "day": "2024-07-05",
+          "y": 0.340206
+        },
+        {
+          "day": "2024-09-30",
+          "y": 0.37732
+        },
+        {
+          "day": "2024-10-05",
+          "y": 0.408247
+        },
+        {
+          "day": "2024-12-31",
+          "y": 0.414433
+        },
+        {
+          "day": "2025-01-05",
+          "y": 0.486598
+        },
+        {
+          "day": "2025-03-31",
+          "y": 0.51134
+        },
+        {
+          "day": "2025-04-05",
+          "y": 0.542268
+        },
+        {
+          "day": "2025-06-30",
+          "y": 0.548454
+        },
+        {
+          "day": "2025-07-05",
+          "y": 0.579381
+        },
+        {
+          "day": "2025-09-30",
+          "y": 0.612371
+        },
+        {
+          "day": "2025-10-05",
+          "y": 0.643299
+        },
+        {
+          "day": "2025-12-31",
+          "y": 0.649485
+        },
+        {
+          "day": "2026-01-05",
+          "y": 0.680412
+        },
+        {
+          "day": "2026-03-31",
+          "y": 0.701031
+        },
+        {
+          "day": "2026-04-05",
+          "y": 0.752577
+        },
+        {
+          "day": "2026-06-30",
+          "y": 0.758763
+        },
+        {
+          "day": "2026-07-05",
+          "y": 0.789691
+        },
+        {
+          "day": "2026-09-30",
+          "y": 0.810309
+        },
+        {
+          "day": "2026-10-05",
+          "y": 0.841237
+        },
+        {
+          "day": "2026-11-05",
+          "y": 0.851546
+        },
+        {
+          "day": "2026-12-05",
+          "y": 0.861856
+        },
+        {
+          "day": "2026-12-21",
+          "y": 0.868041
+        }
+      ],
+      "title": "Balance against money in"
+    },
+    {
+      "cells": [
+        {
+          "fig": {
+            "amount": "61542",
+            "currency": "EUR"
+          },
+          "id": "put_in",
+          "label": "Put in",
+          "note": [
+            {
+              "text": "5 of the 6 accounts"
+            }
+          ]
+        },
+        {
+          "fig": {
+            "amount": "1755",
+            "currency": "EUR"
+          },
+          "id": "taken_out",
+          "label": "Taken out",
+          "note": [
+            {
+              "text": "from Akash’s Stocks and Shares ISA"
+            }
+          ]
+        },
+        {
+          "fig": {
+            "amount": "7067",
+            "currency": "EUR",
+            "pre": "▲ "
+          },
+          "id": "gain",
+          "label": "Gain",
+          "note": [
+            {
+              "text": "of what went in"
+            }
+          ],
+          "pct": "11.5%",
+          "up": true
+        },
+        {
+          "chip": {
+            "method": "xirr",
+            "text": "2 of 6 default",
+            "tone": "pause",
+            "working": {
+              "intro": "All 6 accounts count, in two parts. Each part weighs as much as its balance today, in euros.",
+              "note": "The assumed part is not a measured return. When the dates for those two accounts are on record, they are solved too.",
+              "parts": [
+                {
+                  "fig": {
+                    "amount": "56745",
+                    "currency": "EUR"
+                  },
+                  "label": "Solved: 7.18%",
+                  "note": "4 accounts with dated payments, solved together over 92 flows",
+                  "shareText": "82.0%"
+                },
+                {
+                  "fig": {
+                    "amount": "12449",
+                    "currency": "EUR"
+                  },
+                  "label": "Assumed: 6.00%",
+                  "note": "2 accounts with no dated payment in, Mashu’s Stocks and Shares ISA and Mani’s Demat account, at the household’s default",
+                  "shareText": "18.0%"
+                }
+              ],
+              "rows": [],
+              "solve": [],
+              "sum": [
+                {
+                  "text": "("
+                },
+                {
+                  "fig": {
+                    "amount": "56745",
+                    "currency": "EUR"
+                  }
+                },
+                {
+                  "text": " × 7.18% + "
+                },
+                {
+                  "fig": {
+                    "amount": "12449",
+                    "currency": "EUR"
+                  }
+                },
+                {
+                  "text": " × 6.00%) ÷ "
+                },
+                {
+                  "fig": {
+                    "amount": "69194",
+                    "currency": "EUR"
+                  }
+                },
+                {
+                  "text": " = 6.97%"
+                }
+              ],
+              "title": "XIRR 7.0% a year, part of it assumed"
+            }
+          },
+          "id": "xirr",
+          "label": "XIRR",
+          "note": [
+            {
+              "text": "a year, part assumed: 4 solved, 2 at the default 6%"
+            }
+          ],
+          "text": "7.0%"
+        }
+      ],
+      "foot": [
+        [
+          {
+            "text": "Mani’s Demat account ("
+          },
+          {
+            "fig": {
+              "amount": "220000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": ", "
+          },
+          {
+            "fig": {
+              "amount": "2340",
+              "currency": "EUR"
+            }
+          },
+          {
+            "text": ") is in the total but not in the gain: nothing says yet what was put in."
+          }
+        ]
+      ],
+      "kind": "returns"
+    }
+  ],
+  "title": "Investments",
+  "total": {
+    "amount": "69194",
+    "currency": "EUR"
+  },
+  "update": "Update Investments"
+}

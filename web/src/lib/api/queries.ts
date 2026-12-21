@@ -9,7 +9,15 @@ import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '../wealth/
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '../wealth/projection.ts';
 import type { PlanChange, Plans } from '../wealth/plans.ts';
 import type { Portfolio } from '../wealth/portfolio.ts';
-import type { AssetFilters, AssetsPage, DebtsPage, RecordCorrection, RecordSheet } from '../wealth/records.ts';
+import type {
+	AssetFilters,
+	AssetsPage,
+	DebtsPage,
+	InvestmentsPage,
+	Kept,
+	RecordCorrection,
+	RecordSheet
+} from '../wealth/records.ts';
 import { toApiError, type ApiClient } from './client.ts';
 import type { ApiWealthSource, Members } from './wealth-api.ts';
 import type { WealthSource } from './wealth.ts';
@@ -52,6 +60,7 @@ export const wealthKeys = {
 	assets: (view: string, currency: DisplayCurrency, filters: AssetFilters) =>
 		['wealth', 'assets', view, currency, filters.kind, filters.country, filters.matures] as const,
 	asset: (id: string, currency: DisplayCurrency) => ['wealth', 'asset', id, currency] as const,
+	investments: (view: string, currency: DisplayCurrency) => ['wealth', 'investments', view, currency] as const,
 	portfolio: (view: string, currency: DisplayCurrency) => ['wealth', 'portfolio', view, currency] as const,
 	debts: (view: string, currency: DisplayCurrency) => ['wealth', 'debts', view, currency] as const,
 	debt: (id: string, currency: DisplayCurrency) => ['wealth', 'debt', id, currency] as const,
@@ -159,6 +168,14 @@ export function assetsQuery(source: WealthSource, view: string, currency: Displa
 	};
 }
 
+/** Every investment together (MA-459): one entry for each view and currency. */
+export function investmentsQuery(source: WealthSource, view: string, currency: DisplayCurrency) {
+	return {
+		queryKey: wealthKeys.investments(view, currency),
+		queryFn: (): Promise<InvestmentsPage> => source.investments(view, currency)
+	};
+}
+
 /** The chat's Portfolio card (MA-36): read again whenever the records change, as every wealth read is. */
 export function portfolioQuery(source: WealthSource, view: string, currency: DisplayCurrency) {
 	return {
@@ -195,7 +212,7 @@ export function debtQuery(source: WealthSource, id: string, currency: DisplayCur
 export function correctRecordMutation(source: WealthSource) {
 	return {
 		mutationKey: wealthKeys.correctRecord,
-		mutationFn: (correction: RecordCorrection): Promise<void> => source.correctRecord(correction)
+		mutationFn: (correction: RecordCorrection): Promise<Kept> => source.correctRecord(correction)
 	};
 }
 

@@ -29,7 +29,12 @@ naming the version before and after. The newer version keeps every field with it
 and valuation method, and fits the record's attributes, so every event already in the ledger folds the same way.
 
 No event, the opening included, is dated after the household's today, worked out from the clock on Europe/London
-(lesson 58), nor before its record's opening.
+(lesson 58), nor before its record's opening, but for a backdated kind's payments, balances and amendments (MA-459).
+
+**One payment or balance corrected** (MA-459, docs/backend/investments-design.md §9.1). An `amendment` names the event
+it corrects and carries that entry's amount and day as they are to be; only a backdated kind takes one. It is checked
+against the entries as they stand (`wealth/ledger.py`), so it alone reads the record's events, and its audit row's
+`before` holds the entry as it stood: its target, its day and its amount.
 
 **Sign-in's writes** (MA-75, MA-185, MA-172, MA-416; docs/backend/auth-design.md §3, §5.6 and §5.7). A claim is made by
 the system alone (the seed, `make_claim`); a link, a sign-in, a sign-out, the end of every session and a passkey are
@@ -61,7 +66,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Final
+from typing import Final, cast
 from zoneinfo import ZoneInfo
 
 from mypaisa_agent.core.errors import (
@@ -86,6 +91,7 @@ from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.identity import CLAIM_FOR, Claim, IdentityLink, Issuer, Passkey, Session, SessionWay
 from mypaisa_agent.domain.kinds import FIGURE, AttrValue, EventType, KindSpec, KindViolation
 from mypaisa_agent.domain.members import Member, Principal, Role
+from mypaisa_agent.domain.money import Currency, Money
 from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.domain.rates import CURRENCY_ORDER, DayRates
 from mypaisa_agent.domain.records import Event, EventDraft, EventSource, Owner, Record, RecordDraft, RecordState
@@ -99,7 +105,16 @@ from mypaisa_agent.repositories.records import (
     MemberRepository,
     RecordRepository,
 )
-from mypaisa_agent.wealth.valuation import apply, check_date, check_event, check_kind, check_upgrade, opening_payload
+from mypaisa_agent.wealth.ledger import AMOUNT, TARGET, Entry, check_amendment, entries
+from mypaisa_agent.wealth.valuation import (
+    apply,
+    check_date,
+    check_event,
+    check_kind,
+    check_upgrade,
+    floor_of,
+    opening_payload,
+)
 
 HOUSEHOLD_ZONE = ZoneInfo("Europe/London")  # the household's day, for "not in the future" (lesson 58)
 ATTR = "attr."  # an attribute's key in a record's audit row; a kind's field name never holds a dot, so none clashes
@@ -211,6 +226,12 @@ class RecordWriteService:
             case _:  # a caller outside pyright's reach passed neither: refused, never treated as either
                 msg = "a write is made by a member or by the system"
                 raise TypeError(msg)
+
+    async def check_writer(self, who: Writer) -> None:
+        """Refuse anyone who may not change the records, before anything of theirs is read (MA-459): a stranger to the
+        household is a `ForbiddenError`, a member or a viewer a `NotAWriterError`. The correction in place asks first,
+        so its refusals tell a viewer nothing about what is on record; every write checks again as it is made."""
+        await self._writer(who)
 
     # ---------- kinds ----------
 
@@ -349,14 +370,21 @@ class RecordWriteService:
     ) -> RecordWritten:
         """Append an event to a record, a correction in place included: the event, the record at its next version,
         its view and its index items, and one audit row. Refused if the record has moved past `expected_version`
-        (two doors never overwrite each other) or the request was already made."""
+        (two doors never overwrite each other) or the request was already made. An amendment (MA-459) reads the
+        record's events too, and is refused unless the entry it names stands."""
         _check_source(who, draft.source)
         author = await self._writer(who)
         pid = who.portfolio_id
         record, spec, state = await self._at(pid, record_id, expected_version, idempotency_key)
+        history: tuple[Event, ...] = ()
+        stood: Entry | None = None
         try:
-            check_date(draft.effective_date, today=self._today(), opened_on=state.opened_on)
+            check_date(draft.effective_date, today=self._today(), opened_on=floor_of(spec, draft.type, state))
             payload = check_event(spec, state, draft.type, draft.payload, record.ccy)
+            if draft.type is EventType.AMENDMENT:
+                history = await self._history(pid, record_id, expected_version)
+                target = int(cast("Decimal", payload[TARGET]))  # a whole number, checked above
+                stood = check_amendment(entries(history), target, draft.effective_date)
         except KindViolation as e:
             raise DoesNotFitKindError(str(e)) from e
 
@@ -372,7 +400,7 @@ class RecordWriteService:
             document_id=draft.document_id,
             recorded_at=now,
         )
-        after = apply(spec, state, event)
+        after = apply(spec, state, event, history)
         moved = record.model_copy(update={"version": event.seq, "attrs": after.attrs, "status": after.status})
         audit = AuditEvent(
             actor=author.actor,
@@ -380,7 +408,7 @@ class RecordWriteService:
             action=AuditAction.UPDATE,
             entity=AuditEntity.RECORD,
             entity_id=record_id,
-            before=_before(state, event),
+            before=_before(state, event) if stood is None else _stood(stood, record.ccy),
             after=_appended(event),
             document_id=event.document_id,
         )
@@ -483,6 +511,15 @@ class RecordWriteService:
             msg = f"record {record_id} is at version {expected_version} but its view has read only {state.seq} events"
             raise RuntimeError(msg)
         return record, spec, state
+
+    async def _history(self, portfolio_id: str, record_id: str, expected_version: int) -> tuple[Event, ...]:
+        """Every event of the record at `expected_version`, in `seq` order: an `OptimisticLockError` when the ledger
+        read is not that version's, so an amendment is never worked out from part of it."""
+        events = tuple(sorted(await self._records.events(portfolio_id, record_id), key=lambda e: e.seq))
+        if [e.seq for e in events] != list(range(1, expected_version + 1)):
+            msg = "The record changed since it was read; read it again."
+            raise OptimisticLockError(msg)
+        return events
 
     async def _records_made(self, portfolio_id: str, idempotency_key: str) -> bool:
         return await self._uow.made(portfolio_id, idempotency_key) is not None
@@ -969,7 +1006,8 @@ def _registered(record: Record, opening: Event, state: RecordState) -> dict[str,
 
 def _appended(event: Event) -> dict[str, AttrValue]:
     """An appended event's audit row: its type, seq and effective date beside its payload. A payload's keys are the
-    event's own words (`value`, `field`, `amount`, `units`, `note`, `status`, `rate`), so none clashes with these."""
+    event's own words (`value`, `field`, `amount`, `units`, `note`, `status`, `rate`, `target`), so none clashes with
+    these."""
     return {
         "event": event.type.value,
         "seq": Decimal(event.seq),
@@ -985,3 +1023,13 @@ def _before(state: RecordState, event: Event) -> dict[str, AttrValue] | None:
     name = str(event.payload["field"])
     old = state.value if name == FIGURE else state.attrs.get(name)
     return {"field": name} if old is None else {"field": name, FIGURE: old}
+
+
+def _stood(entry: Entry, ccy: Currency) -> dict[str, AttrValue]:
+    """The payment or balance an amendment corrects, as it stood (MA-459), under the names `_appended` gives the event:
+    its target, its day and its amount."""
+    return {
+        TARGET: Decimal(entry.seq),
+        "effective_date": entry.day.isoformat(),
+        AMOUNT: Money(amount=entry.amount, currency=ccy),
+    }

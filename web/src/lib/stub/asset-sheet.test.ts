@@ -541,8 +541,12 @@ describe('a correction in place', () => {
 	it('MA-217 AC3: a correction is refused for a value it cannot take, for a member, and when the record has moved', () => {
 		const h = boards();
 		expect(() => {
-			correctRecord(h, { recordId: 'home', field: 'value', value: '428,000.50', seen }, at);
-		}).toThrow('Type a whole amount above nothing: 35,000');
+			correctRecord(h, { recordId: 'home', field: 'value', value: '428,000.505', seen }, at);
+		}).toThrow('Type an amount above nothing, with up to two decimals: 512.37');
+		// a record's amounts take their pence (MA-459)
+		const pence = boards();
+		correctRecord(pence, { recordId: 'home', field: 'value', value: '428,000.50', seen }, at);
+		expect(pence.recordCorrections.at(-1)?.value).toBe('428000.5');
 		correctRecord(h, { recordId: 'home', field: 'value', value: String(correction.to), seen }, at);
 		expect(() => {
 			correctRecord(h, { recordId: 'home', field: 'value', value: '430000', seen }, at);

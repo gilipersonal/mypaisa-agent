@@ -1,0 +1,638 @@
+{
+  "admin": true,
+  "adminName": "Akash",
+  "currency": "GBP",
+  "empty": false,
+  "few": {
+    "text": "Up to 12 records the page lists them all, as here. From 13 it opens on its kinds. New records are added in the chat.",
+    "title": "Six records, so no kinds to open"
+  },
+  "filters": {
+    "country": "all",
+    "kind": "all",
+    "matures": "any"
+  },
+  "groups": [
+    {
+      "all": {
+        "href": "/assets/kind/investments",
+        "label": "Show all 6 investments"
+      },
+      "count": 6,
+      "id": "investments",
+      "label": "Investments · 6",
+      "line": "6 accounts · ▲ 11.5%",
+      "name": "Investments",
+      "noun": {
+        "many": "investments",
+        "one": "investment"
+      },
+      "overview": {
+        "href": "/assets/investments",
+        "label": "All investments",
+        "note": "the curve and every account"
+      },
+      "rest": {
+        "narrow": {
+          "label": "The other 1 investment",
+          "total": {
+            "amount": "2000",
+            "currency": "GBP"
+          }
+        }
+      },
+      "rows": [
+        {
+          "fig": {
+            "amount": "27060",
+            "currency": "GBP"
+          },
+          "href": "/assets/isa",
+          "id": "isa",
+          "lead": "ST",
+          "name": "Stocks and Shares ISA",
+          "note": "Akash · UK",
+          "xirr": {
+            "method": "xirr",
+            "text": "XIRR 9.4% · From pay-ins",
+            "tone": "neutral"
+          }
+        },
+        {
+          "alt": {
+            "amount": "10000",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "1100000",
+            "currency": "INR"
+          },
+          "href": "/assets/demat",
+          "id": "demat",
+          "lead": "DE",
+          "name": "Demat account",
+          "note": "Akash · India",
+          "xirr": {
+            "method": "xirr",
+            "text": "XIRR 10.8% · From pay-ins",
+            "tone": "neutral"
+          }
+        },
+        {
+          "fig": {
+            "amount": "8640",
+            "currency": "GBP"
+          },
+          "href": "/assets/isa_m",
+          "id": "isa_m",
+          "lead": "ST",
+          "name": "Stocks and Shares ISA",
+          "note": "Mashu · UK",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        },
+        {
+          "fig": {
+            "amount": "7120",
+            "currency": "GBP"
+          },
+          "href": "/assets/gia",
+          "id": "gia",
+          "lead": "GE",
+          "name": "General investment account",
+          "note": "Akash · UK",
+          "xirr": {
+            "method": "xirr",
+            "text": "XIRR −5.4% · From pay-ins",
+            "tone": "neutral"
+          }
+        },
+        {
+          "alt": {
+            "amount": "4320",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "475200",
+            "currency": "INR"
+          },
+          "href": "/assets/folio",
+          "id": "folio",
+          "lead": "FU",
+          "name": "Fund folio",
+          "note": "Mashu · India",
+          "xirr": {
+            "method": "xirr",
+            "text": "XIRR 12.6% · From pay-ins",
+            "tone": "neutral"
+          }
+        },
+        {
+          "alt": {
+            "amount": "2000",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "220000",
+            "currency": "INR"
+          },
+          "href": "/assets/demat_m",
+          "id": "demat_m",
+          "lead": "DE",
+          "name": "Demat account",
+          "note": "Mani · India",
+          "xirr": {
+            "method": "default",
+            "text": "XIRR 6% · Default",
+            "tone": "pause"
+          }
+        }
+      ],
+      "share": 1.0,
+      "shareText": "100.0%",
+      "tone": "c4",
+      "total": {
+        "amount": "59140",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "head": "6 assets in the UK and India",
+  "menus": [
+    {
+      "heading": "Kind",
+      "id": "kind",
+      "label": "Kind",
+      "options": [
+        {
+          "count": 6,
+          "id": "all",
+          "title": "All kinds"
+        },
+        {
+          "count": 0,
+          "id": "property",
+          "title": "Property"
+        },
+        {
+          "count": 0,
+          "id": "pensions",
+          "title": "Pensions"
+        },
+        {
+          "count": 6,
+          "id": "investments",
+          "title": "Investments"
+        },
+        {
+          "count": 0,
+          "id": "deposits",
+          "title": "Deposits"
+        },
+        {
+          "count": 0,
+          "id": "cash",
+          "title": "Cash"
+        }
+      ],
+      "value": "all"
+    },
+    {
+      "footer": "Where a record is held. Each is counted in its own currency; the totals are in the head’s.",
+      "heading": "Country",
+      "id": "country",
+      "label": "Country",
+      "options": [
+        {
+          "count": 6,
+          "id": "all",
+          "title": "UK and India"
+        },
+        {
+          "count": 3,
+          "id": "UK",
+          "sub": "held in pounds",
+          "title": "United Kingdom"
+        },
+        {
+          "count": 3,
+          "id": "IN",
+          "sub": "held in rupees",
+          "title": "India"
+        }
+      ],
+      "value": "all"
+    },
+    {
+      "footer": "A maturity is a date the records hold: a deposit’s end, or the age a pension unlocks.",
+      "heading": "Matures or unlocks",
+      "id": "matures",
+      "label": "Matures",
+      "options": [
+        {
+          "count": 6,
+          "id": "any",
+          "title": "Any time"
+        },
+        {
+          "count": 0,
+          "id": "year",
+          "sub": "by Tue 21 Dec 2027",
+          "title": "Within a year"
+        },
+        {
+          "count": 0,
+          "id": "five",
+          "sub": "by Sun 21 Dec 2031",
+          "title": "1 to 5 years"
+        },
+        {
+          "count": 0,
+          "id": "later",
+          "sub": "nothing yet",
+          "title": "After 5 years"
+        },
+        {
+          "count": 6,
+          "id": "none",
+          "sub": "nothing matures or unlocks",
+          "title": "No date"
+        }
+      ],
+      "value": "any"
+    }
+  ],
+  "summary": {
+    "byKind": [
+      {
+        "fig": {
+          "amount": "59140",
+          "currency": "GBP"
+        },
+        "id": "investments",
+        "label": "Investments",
+        "share": 1.0,
+        "shareText": "100.0%",
+        "tone": "c4"
+      }
+    ],
+    "chart": {
+      "of": "of what we own",
+      "switches": [
+        {
+          "hidden": "What we own, by kind.",
+          "id": "kind",
+          "label": "Kind",
+          "line": "£59,140, by kind.",
+          "parts": [
+            {
+              "alt": {
+                "amount": "6505400",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "59140",
+                "currency": "GBP"
+              },
+              "head": "6 investments · of what we own",
+              "id": "investments",
+              "label": "Investments",
+              "lists": [
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "44180",
+                        "currency": "GBP"
+                      },
+                      "label": "Akash"
+                    },
+                    {
+                      "fig": {
+                        "amount": "12960",
+                        "currency": "GBP"
+                      },
+                      "label": "Mashu"
+                    },
+                    {
+                      "fig": {
+                        "amount": "2000",
+                        "currency": "GBP"
+                      },
+                      "label": "Mani"
+                    }
+                  ],
+                  "title": "Whose"
+                },
+                {
+                  "kind": "fact",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "42820",
+                        "currency": "GBP"
+                      },
+                      "label": "UK"
+                    },
+                    {
+                      "fig": {
+                        "amount": "16320",
+                        "currency": "GBP"
+                      },
+                      "label": "India"
+                    }
+                  ],
+                  "title": "Where"
+                },
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "27060",
+                        "currency": "GBP"
+                      },
+                      "label": "Stocks and Shares ISA",
+                      "note": "Akash · UK",
+                      "to": {
+                        "record": "isa"
+                      }
+                    },
+                    {
+                      "alt": {
+                        "amount": "10000",
+                        "currency": "GBP"
+                      },
+                      "fig": {
+                        "amount": "1100000",
+                        "currency": "INR"
+                      },
+                      "label": "Demat account",
+                      "note": "Akash · India",
+                      "to": {
+                        "record": "demat"
+                      }
+                    },
+                    {
+                      "fig": {
+                        "amount": "8640",
+                        "currency": "GBP"
+                      },
+                      "label": "Stocks and Shares ISA",
+                      "note": "Mashu · UK",
+                      "to": {
+                        "record": "isa_m"
+                      }
+                    }
+                  ],
+                  "title": "Largest first"
+                }
+              ],
+              "open": "Open Investments",
+              "share": 1.0,
+              "shareText": "100.0%",
+              "sub": "6 investments",
+              "to": {
+                "kind": "investments"
+              },
+              "tone": "c4"
+            }
+          ]
+        },
+        {
+          "hidden": "What we own, by owner.",
+          "id": "owner",
+          "label": "Owner",
+          "line": "£59,140, by owner.",
+          "parts": [
+            {
+              "alt": {
+                "amount": "4859800",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "44180",
+                "currency": "GBP"
+              },
+              "head": "their own, and their share of each joint record",
+              "id": "akash",
+              "label": "Akash",
+              "lists": [
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "44180",
+                        "currency": "GBP"
+                      },
+                      "label": "Investments"
+                    }
+                  ],
+                  "title": "By kind"
+                }
+              ],
+              "open": "See Akash’s view",
+              "share": 0.7470409198512006,
+              "shareText": "74.7%",
+              "sub": "their own, and their share of each joint record",
+              "to": {
+                "view": "akash"
+              },
+              "tone": "c1"
+            },
+            {
+              "alt": {
+                "amount": "1425600",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "12960",
+                "currency": "GBP"
+              },
+              "head": "their own, and their share of each joint record",
+              "id": "mashu",
+              "label": "Mashu",
+              "lists": [
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "12960",
+                        "currency": "GBP"
+                      },
+                      "label": "Investments"
+                    }
+                  ],
+                  "title": "By kind"
+                }
+              ],
+              "open": "See Mashu’s view",
+              "share": 0.21914102130537708,
+              "shareText": "21.9%",
+              "sub": "their own, and their share of each joint record",
+              "to": {
+                "view": "mashu"
+              },
+              "tone": "c2"
+            },
+            {
+              "alt": {
+                "amount": "220000",
+                "currency": "INR"
+              },
+              "fig": {
+                "amount": "2000",
+                "currency": "GBP"
+              },
+              "head": "their own, and their share of each joint record",
+              "id": "mani",
+              "label": "Mani",
+              "lists": [
+                {
+                  "kind": "rows",
+                  "lines": [
+                    {
+                      "fig": {
+                        "amount": "2000",
+                        "currency": "GBP"
+                      },
+                      "label": "Investments"
+                    }
+                  ],
+                  "title": "By kind"
+                }
+              ],
+              "open": "See Mani’s view",
+              "share": 0.033818058843422386,
+              "shareText": "3.4%",
+              "sub": "their own, and their share of each joint record",
+              "to": {
+                "view": "mani"
+              },
+              "tone": "c3"
+            }
+          ]
+        }
+      ],
+      "title": "What it is made of"
+    },
+    "hero": {
+      "alt": {
+        "amount": "6505400",
+        "currency": "INR"
+      },
+      "aside": "6 records",
+      "line": "UK and India, in pounds at £1 = ₹110.00 (ECB, Mon 21 Dec)",
+      "over": "What we own · Household",
+      "parts": [
+        {
+          "fig": {
+            "amount": "59140",
+            "currency": "GBP"
+          },
+          "id": "liquid",
+          "label": "Liquid now",
+          "note": "6 records"
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "id": "fixed",
+          "label": "Fixed term",
+          "note": "0 pay out at maturity"
+        },
+        {
+          "fig": {
+            "amount": "0",
+            "currency": "GBP"
+          },
+          "id": "locked",
+          "label": "Locked",
+          "note": "0 records"
+        }
+      ],
+      "total": {
+        "amount": "59140",
+        "currency": "GBP"
+      }
+    },
+    "look": [],
+    "maturing": {
+      "foot": "A maturity is a date the records hold. MyPaisa asks on the day what happened: renewed, paid out or moved.",
+      "rows": []
+    },
+    "methods": {
+      "aside": "6 records take one",
+      "rows": [
+        {
+          "count": "4 records",
+          "label": "From pay-ins",
+          "method": "xirr",
+          "note": "XIRR over each one’s dated flows"
+        },
+        {
+          "count": "2 records",
+          "label": "Default",
+          "method": "default",
+          "note": "6% a year: 2 investments with no dated pay-ins"
+        }
+      ],
+      "title": "How each XIRR is worked out"
+    },
+    "whose": {
+      "members": [
+        {
+          "fig": {
+            "amount": "44180",
+            "currency": "GBP"
+          },
+          "label": "Akash",
+          "note": "74.7% · their own, and their share of each joint record"
+        },
+        {
+          "fig": {
+            "amount": "12960",
+            "currency": "GBP"
+          },
+          "label": "Mashu",
+          "note": "21.9% · their own, and their share of each joint record"
+        },
+        {
+          "fig": {
+            "amount": "2000",
+            "currency": "GBP"
+          },
+          "label": "Mani",
+          "note": "3.4% · their own, and their share of each joint record"
+        }
+      ],
+      "places": [
+        {
+          "fig": {
+            "amount": "42820",
+            "currency": "GBP"
+          },
+          "label": "United Kingdom",
+          "note": "72.4% · 3 records"
+        },
+        {
+          "fig": {
+            "amount": "16320",
+            "currency": "GBP"
+          },
+          "label": "India",
+          "note": "27.6% · 3 records · ₹17,95,200"
+        }
+      ],
+      "title": "Whose and where"
+    }
+  }
+}

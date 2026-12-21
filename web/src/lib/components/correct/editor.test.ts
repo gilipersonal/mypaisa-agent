@@ -1,7 +1,9 @@
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
+import { ApiError } from '#lib/api/client.ts';
 import { TestIDs } from '#lib/test-ids.ts';
-import type { FigureEdit } from '#lib/wealth/edit.ts';
+import { keptLine, type FigureEdit, type KeptLine } from '#lib/wealth/edit.ts';
+import { refusalWords } from '#lib/wealth/correct-outbox.ts';
 import type { Saved } from '#lib/wealth/projection.ts';
 import { adminOf } from '#lib/stub/oracle.ts';
 import EditorCases from './EditorCases.svelte';
@@ -23,7 +25,7 @@ interface Case {
 	edit: FigureEdit;
 	error?: string;
 	busy?: boolean;
-	saved?: Saved;
+	saved?: Saved | KeptLine;
 }
 const html = (props: Case) => stripAll(render(EditorCases, { props }).body, /<!--[^>]*-->/g);
 const text = (markup: string) =>
@@ -126,5 +128,48 @@ describe('MA-201 AC4: Hide amounts never puts the figure in the field', () => {
 		});
 		expect(text(m)).toContain(`value £•••• → £•••• · ${NAME}`);
 		expect(m).not.toMatch(/415,000|428,000/);
+	});
+});
+
+describe('MA-459: pence, and the api’s answers', () => {
+	const paid: FigureEdit = {
+		kind: 'money',
+		title: 'Elm ISA · paid in',
+		current: '1512.37',
+		before: '£1,512.37',
+		lead: '£',
+		currency: 'GBP'
+	};
+	const line = keptLine(
+		{ title: 'Elm ISA · paid in', words: '£1,512.37 → £1,520.40', field: 'event.17.amount' },
+		{ version: 47, changed: true, by: NAME, day: 'Mon 21 Dec', time: '09:52' }
+	);
+
+	it('MA-459 AC27: the field opens holding the pence', () => {
+		const m = html({ on: false, edit: paid });
+		expect(m).toMatch(/<input[^>]*value="1,512\.37"/);
+		expect(m).toMatch(/<input[^>]*inputmode="decimal"/);
+	});
+
+	it('MA-459 AC27: the line from the api’s answer has no Open in Audit', () => {
+		const m = html({ on: false, edit: paid, saved: line });
+		expect(text(m)).toContain(
+			`Saved Audit · Elm ISA · paid in £1,512.37 → £1,520.40 · ${NAME} · Mon 21 Dec 09:52 · in place.`
+		);
+		expect(m).not.toContain('Open in Audit');
+		expect(m).not.toContain('href=');
+	});
+
+	it('MA-459 AC27: under Hide amounts neither the editor, its refusal nor the saved line holds a figure', () => {
+		const error = refusalWords(new ApiError(409, 'figure_moved', 'it is £1,515.25 now'), 'event.17.amount');
+		const m = html({ on: true, edit: paid, error, saved: line });
+		expect(m).not.toMatch(/1,?5(12|20|15)/);
+		expect(text(m)).toContain('paid in £•••• → £••••');
+	});
+
+	it('MA-459 AC27: a refusal reads after “Not saved:”, with the field still open', () => {
+		const m = html({ on: false, edit: paid, error: refusalWords(new ApiError(400, 'figure_follows', ''), 'units') });
+		expect(text(m)).toContain('Not saved: the value follows the number held');
+		expect(m).toContain(TestIDs.correctField);
 	});
 });

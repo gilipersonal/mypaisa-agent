@@ -30,6 +30,7 @@ from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.kinds import EventType, GrowthMethod
 from mypaisa_agent.domain.money import Money
 from mypaisa_agent.domain.records import Event
+from mypaisa_agent.wealth.ledger import Entry, amount_of, entries
 from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO
 
 YEAR_DAYS = Decimal("365.25")
@@ -54,7 +55,6 @@ NOTE = "note"
 VALUE_NOTE = "value_note"
 UNDATED_VALUE = "undated_value"
 UNDATED_NOTE = "undated_note"
-AMOUNT = "amount"
 
 type Reason = Literal["one_sided", "no_root"]
 # The kinds that take no XIRR carry only their method (Q4 a).
@@ -187,12 +187,28 @@ def flow_events(events: Sequence[Event]) -> list[Event]:
     return [e for e in events if e.type in MONEY_IN or e.type in MONEY_OUT]
 
 
-def _amount(event: Event) -> Decimal:
-    money = event.payload.get(AMOUNT)
-    if not isinstance(money, Money):
-        msg = f"a {event.type} event carries its amount as money"
-        raise TypeError(msg)
-    return money.amount
+def moves_of(events: Sequence[Event]) -> list[Entry]:
+    """An account's every pay-in and pay-out as it stands (`wealth/ledger.py`: an amended one as corrected), by day and
+    then as recorded (MA-459)."""
+    return sorted(
+        (e for e in entries(events) if e.type in MONEY_IN or e.type in MONEY_OUT), key=lambda e: (e.day, e.seq)
+    )
+
+
+def counted_flows(holding: Holding, events: Sequence[Event]) -> list[Entry]:
+    """The pay-ins and pay-outs that count toward the record's return. A backdated kind's (MA-459) go by day, whatever
+    order they were recorded in, and one made after the balance's own day is left out: the balance does not hold it
+    yet, so counting it would read as a loss. Every other kind's are as they always were, each one, as recorded."""
+    if holding.spec.backdated:
+        return [e for e in moves_of(events) if e.day <= holding.state.as_of]
+    return [Entry(e.seq, e.type, e.effective_date, amount_of(e), e.seq) for e in flow_events(events)]
+
+
+def flow_of(entry: Entry) -> Flow:
+    """A pay-in as a negative flow, a pay-out as a positive one."""
+    if entry.type in MONEY_IN:
+        return Flow(entry.day, -entry.amount, "in")
+    return Flow(entry.day, entry.amount, "out")
 
 
 def _text(value: object) -> str | None:
@@ -200,15 +216,11 @@ def _text(value: object) -> str | None:
 
 
 def _flows_of(holding: Holding, events: Sequence[Event]) -> tuple[Flow, ...]:
-    """Each pay-in or pay-out, in the order recorded, then the value on its day: empty when there is no pay-in or
-    pay-out."""
-    moved = flow_events(events)
+    """Each pay-in or pay-out that counts, then the value on its day: empty when there is no pay-in or pay-out."""
+    moved = counted_flows(holding, events)
     if not moved:
         return ()
-    flows = [
-        Flow(e.effective_date, -_amount(e), "in") if e.type in MONEY_IN else Flow(e.effective_date, _amount(e), "out")
-        for e in moved
-    ]
+    flows = [flow_of(e) for e in moved]
     flows.append(Flow(holding.state.as_of, holding.state.value.amount, "value"))
     return tuple(flows)
 

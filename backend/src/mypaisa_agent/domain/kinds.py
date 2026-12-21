@@ -16,6 +16,7 @@ from typing import NoReturn
 from pydantic import Field, model_validator
 
 from mypaisa_agent.domain.base import DomainModel
+from mypaisa_agent.domain.inside import InsideError, inside_text, read_inside
 from mypaisa_agent.domain.money import Currency, Money
 
 NAME_PATTERN = r"^[a-z][a-z0-9_]{0,63}$"
@@ -73,6 +74,7 @@ class FieldType(StrEnum):
     INT = "int"
     BOOL = "bool"
     MONTH = "month"  # a calendar month, "YYYY-MM": a loan's planned payoff, a BNPL's last month (MA-110)
+    INSIDE = "inside"  # an account's parts, their names, values and units, as canonical JSON text (MA-459)
 
 
 class ValuationMethod(StrEnum):
@@ -121,6 +123,7 @@ class EventType(StrEnum):
     RATE_CHANGE = "rate_change"
     MATURITY = "maturity"
     CLOSURE = "closure"
+    AMENDMENT = "amendment"  # one payment or balance corrected, its amount and its day (MA-459): backdated kinds' alone
     KIND_UPGRADE = "kind_upgrade"  # the record moved to a newer version of its kind (MA-452): the system's alone
 
 
@@ -160,9 +163,10 @@ class FieldSpec(DomainModel):
             raise ValueError(msg)
         return self
 
-    def coerce(self, value: object, ccy: Currency) -> AttrValue:
+    def coerce(self, value: object, ccy: Currency) -> AttrValue:  # noqa: PLR0911 - one return per type
         """`value` in this field's stored shape, or a `KindViolation` naming the field. Money is in the record's
-        currency; a rate is from 0 to 100; an int is whole; a date is a date or its ISO string; a month is "YYYY-MM"."""
+        currency; a rate is from 0 to 100; an int is whole; a date is a date or its ISO string; a month is "YYYY-MM"; an
+        account's parts are their JSON text, stored in its one canonical form."""
         if value is None:
             msg = f"{self.name} has no value"
             raise KindViolation(msg)
@@ -174,19 +178,24 @@ class FieldSpec(DomainModel):
             case FieldType.DATE:
                 return self._date(value)
             case FieldType.TEXT:
-                if not isinstance(value, str) or not value.strip() or len(value) > MAX_TEXT:
-                    self._refuse("text of 1 to 500 characters")
-                return value
+                return self._text(value)
             case FieldType.BOOL:
                 if not isinstance(value, bool):
                     self._refuse("true or false")
                 return value
             case FieldType.MONTH:
                 return self._month(value)
+            case FieldType.INSIDE:
+                return self._inside(value)
 
     def _refuse(self, what: str) -> NoReturn:
         msg = f"{self.name} is {what}"
         raise KindViolation(msg)
+
+    def _text(self, value: object) -> str:
+        if not isinstance(value, str) or not value.strip() or len(value) > MAX_TEXT:
+            self._refuse("text of 1 to 500 characters")
+        return value
 
     def _money(self, value: object, ccy: Currency) -> Money:
         if not isinstance(value, Money):
@@ -215,6 +224,15 @@ class FieldSpec(DomainModel):
             self._refuse("a month, YYYY-MM")
         return value
 
+    def _inside(self, value: object) -> str:
+        if not isinstance(value, str):
+            self._refuse("the account's parts, as JSON text")
+        try:
+            return inside_text(read_inside(value))
+        except InsideError as e:
+            msg = f"{self.name}: {e}"
+            raise KindViolation(msg) from e
+
     def _date(self, value: object) -> str:
         day: date | None = None
         if isinstance(value, date) and not isinstance(value, datetime):
@@ -238,7 +256,11 @@ class Grouping(DomainModel):
 
 
 class KindSpec(DomainModel):
-    """One version of one kind of asset or debt. `growth` defaults to `none`, so the specs MA-27 wrote still read."""
+    """One version of one kind of asset or debt. `growth` defaults to `none`, so the specs MA-27 wrote still read.
+
+    `backdated` (MA-459) says that the kind's payments and balances may be dated before its record's opening, and that
+    one may be amended: an account whose history is entered after the account is. It is off for every kind written
+    before it, and a spec with it off is written as it always was, without the key."""
 
     kind: str = Field(pattern=NAME_PATTERN)
     version: int = Field(ge=1)
@@ -248,6 +270,7 @@ class KindSpec(DomainModel):
     events: tuple[EventType, ...]
     grouping: Grouping
     growth: GrowthMethod = GrowthMethod.NONE
+    backdated: bool = Field(default=False, exclude_if=lambda on: on is False)
 
     @model_validator(mode="after")
     def _consistent(self) -> KindSpec:

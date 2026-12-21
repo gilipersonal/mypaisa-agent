@@ -27,6 +27,13 @@ def to_gbp(amount: Decimal, ccy: Currency, rates: DayRates) -> Decimal:
     return amount if ccy == POUND else WIDE.divide(amount, rates.per_pound[ccy])
 
 
+def in_head(value: Decimal, ccy: Currency, head: Currency, rates: DayRates) -> Decimal:
+    """An amount of a record's own currency in the head's: as it is, or through the pound, never rounded here."""
+    if ccy == head:
+        return value
+    return WIDE.multiply(to_gbp(value, ccy, rates), rates.per_pound[head])
+
+
 def _fraction(value: Decimal) -> tuple[int, int]:
     """`value` as an exact fraction of whole numbers, (numerator, denominator above 0)."""
     if not value.is_finite():

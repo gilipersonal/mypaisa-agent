@@ -3,7 +3,8 @@
 	// tapped figure's row opens into this. The field holds the figure, selected, so a small change is a small edit; what
 	// is typed is checked against the figure's type as it is typed (Save waits); before → after shows the change; a line
 	// says what follows; Save reads "Saving…" and the field is read-only until the answer; a refusal from the write
-	// service says why after "Not saved:", and the field stays open. Return saves and Esc cancels this editor alone,
+	// service says why after "Not saved:", and the field stays open; if the figure read again is by then the one typed
+	// (the answer was lost, not the Save), it says that instead (MA-459). Return saves and Esc cancels this editor alone,
 	// even inside a dialog. Under Hide amounts a money figure first says it is hidden and offers "Show this figure":
 	// only then does the figure reach the field, and Save, Cancel or "Hide it again" hides it again. Rates and dates are
 	// not money and open at once. Nothing is created or deleted here.
@@ -22,6 +23,7 @@
 		figureDelta,
 		figureProblem,
 		figureText,
+		isCurrent,
 		parseFigure,
 		startsHidden,
 		typedStart,
@@ -58,6 +60,11 @@
 	const value = $derived(parseFigure(edit.kind, typed));
 	const ready = $derived(figureChanges(edit, typed));
 	const wrong = $derived(figureProblem(edit.kind, typed));
+	/** The figure as this editor opened on it: a refusal reads the page again, so it can move while this is open. */
+	const opened = untrack(() => edit.current);
+	const already = $derived(
+		error !== undefined && edit.current !== opened && value !== undefined && isCurrent(edit, value)
+	);
 	const delta = $derived(ready && value !== undefined ? figureDelta(edit, value) : undefined);
 	/** Words that may carry an amount stay masked while the figure is hidden; once shown, this editor shows them. */
 	const say = (t: string) => (privacy.on && !shown ? maskAmounts(t, true) : t);
@@ -176,7 +183,9 @@
 				{/if}
 			</div>
 		{/if}
-		{#if error}
+		{#if already}
+			<p class="mp-foot pp" role="status">The figure on record is now the one you typed. Cancel closes this.</p>
+		{:else if error}
 			<div class="cx-warn" role="alert">
 				<CircleX class="lc" aria-hidden="true" /><span>Not saved: {say(error)}</span>
 			</div>

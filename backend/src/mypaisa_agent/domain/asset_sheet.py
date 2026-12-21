@@ -12,7 +12,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from mypaisa_agent.domain.assets import DatedRow, RecChip, Stat, XirrChip
+from mypaisa_agent.domain.assets import Bit, DatedRow, RecChip, Stat, XirrChip
 from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.overview import Fig, RecordEdit
 
@@ -196,6 +196,202 @@ class KeyDetailsSection(DomainModel):
     foot: str | None = None
 
 
+# ---------- an investment account (MA-459, board Web v4 · Investment account, 1a) ----------
+
+
+class Secret(DomainModel):
+    """A number that gives an amount away and carries no currency, as units do: masked to the system's dots."""
+
+    text: str
+
+
+class GainFig(DomainModel):
+    """What the investments did: `fig` is its size with "▲ " or "▼ " before it, `pct` its part of what went in ("19.0%",
+    "\u22124.0%"). At nothing the word is Gain, with no arrow and no `up`."""
+
+    word: Literal["Gain", "Loss"]
+    fig: Fig
+    pct: str | None = None
+    up: bool | None = None
+
+
+class CurvePoint(DomainModel):
+    """A recorded balance, never one worked out between two: `y` its height and `in_y` that of the money put in by then,
+    each a part of the largest amount on the curve. `money_in` and `gain` are absent before any payment on record."""
+
+    day: str
+    label: str
+    balance: Fig
+    money_in: Fig | None = None
+    gain: GainFig | None = None
+    y: Decimal
+    in_y: Decimal | None = None
+
+
+class CurveStep(DomainModel):
+    """The net money in from `day` on."""
+
+    day: str
+    y: Decimal
+
+
+class CurveMark(DomainModel):
+    day: str
+    way: Literal["in", "out"]
+
+
+class CurveRange(DomainModel):
+    """A window on the curve, from `start` (the wire's `from`) to `end` (`to`): `low` and `high` its foot and head on
+    the scale of `y`; `off` why it cannot be drawn; `said` what the range did, in a sentence."""
+
+    id: Literal["1m", "6m", "1y", "tax", "all"]
+    label: str
+    off: str | None = None
+    start: str
+    end: str
+    low: Decimal
+    high: Decimal
+    xs: tuple[ChartTick, ...]
+    ys: tuple[ChartTick, ...]
+    said: tuple[Bit, ...] | None = None
+
+
+class CurveKey(DomainModel):
+    key: Literal["balance", "in", "gain", "loss", "paid", "taken"]
+    text: str
+
+
+class CurveSection(DomainModel):
+    """Recorded balances against the money put in, one account's or several together. `begin` (the wire's `start`) is
+    the range shown first; `put_label` the money in's name in the reading; `aria` holds no amount."""
+
+    kind: Literal["curve"]
+    title: str
+    points: tuple[CurvePoint, ...]
+    steps: tuple[CurveStep, ...]
+    marks: tuple[CurveMark, ...]
+    ranges: tuple[CurveRange, ...]
+    begin: Literal["all"] = "all"
+    put_label: str
+    legend: tuple[CurveKey, ...]
+    foot: str
+    aria: str
+
+
+class WentInRow(DomainModel):
+    """`share` is of the larger of the two, 0 to 1."""
+
+    label: str
+    fig: Fig
+    share: Decimal
+
+
+class WentInSection(DomainModel):
+    """One balance and a known total put in: the two as bars, what to send for the curve (`text`), and what an admin's
+    button opens the chat with (`ask`)."""
+
+    kind: Literal["went_in"]
+    title: str
+    aside: str
+    rows: tuple[WentInRow, ...]
+    text: str
+    ask: str | None = None
+
+
+class ReturnCell(DomainModel):
+    """One figure of an account's returns: `fig`, or `text` in its place ("Not on record"); `up` which way it went;
+    `pct` and `note` the line under it; `chip` the XIRR's, with its working; `edit` an admin's pencil."""
+
+    id: Literal["put_in", "taken_out", "gain", "xirr", "first", "last"]
+    label: str
+    fig: Fig | None = None
+    text: str | None = None
+    up: bool | None = None
+    pct: str | None = None
+    note: tuple[Bit, ...] = ()
+    chip: XirrChip | None = None
+    edit: RecordEdit | None = None
+
+
+class ReturnsSection(DomainModel):
+    """`foot` is a line each for what the figures leave out, or a total that differs from the dated payments."""
+
+    kind: Literal["returns"]
+    cells: tuple[ReturnCell, ...]
+    foot: tuple[tuple[Bit, ...], ...] | None = None
+
+
+class LedgerEdits(DomainModel):
+    amount: RecordEdit
+    day: RecordEdit
+
+
+class LedgerRow(DomainModel):
+    """One payment, one balance, or a run of equal monthly payments; `edits` an admin's two pencils, on a single row
+    only, never on a run."""
+
+    id: str
+    title: tuple[Bit, ...]
+    note: tuple[Bit, ...]
+    fig: Fig
+    alt: Fig | None = None
+    gain: GainFig | None = None
+    edits: LedgerEdits | None = None
+
+
+class LedgerYear(DomainModel):
+    label: str
+    said: tuple[Bit, ...]
+    rows: tuple[LedgerRow, ...]
+
+
+class LedgerPayments(DomainModel):
+    """`runs` is the short list, eight rows at most; `years` every payment, by tax year, newest first; `more` the words
+    that open them, absent when the short list is all of them."""
+
+    label: str
+    runs: tuple[LedgerRow, ...]
+    more: str | None = None
+    years: tuple[LedgerYear, ...]
+
+
+class LedgerBalances(DomainModel):
+    """Every balance, newest first; the first `first` show until the reader asks for them all (`more`)."""
+
+    label: str
+    first: int
+    rows: tuple[LedgerRow, ...]
+    more: str | None = None
+
+
+class LedgerSection(DomainModel):
+    kind: Literal["ledger"]
+    title: str
+    aside: str
+    payments: LedgerPayments | None = None
+    balances: LedgerBalances
+
+
+class InsidePart(DomainModel):
+    """A fund, a share or the cash inside an account: its value, its units, or both; `share` is its value's part of the
+    account's balance, 0 to 1."""
+
+    name: str
+    fig: Fig | None = None
+    units: Secret | None = None
+    share: Decimal | None = None
+    share_text: str | None = None
+
+
+class InsideSection(DomainModel):
+    kind: Literal["inside"]
+    title: str
+    aside: str | None = None
+    rows: tuple[InsidePart, ...]
+    empty: str | None = None
+    foot: tuple[Bit, ...] | None = None
+
+
 type SheetSection = Annotated[
     ChartSection
     | SingleSection
@@ -206,7 +402,12 @@ type SheetSection = Annotated[
     | FilesSection
     | PayoutSection
     | PayoutsSection
-    | MaturitySection,
+    | MaturitySection
+    | CurveSection
+    | WentInSection
+    | ReturnsSection
+    | LedgerSection
+    | InsideSection,
     Field(discriminator="kind"),
 ]
 
@@ -214,14 +415,23 @@ type SheetSection = Annotated[
 # ---------- the sheet ----------
 
 
+class SheetBack(DomainModel):
+    """Where a sheet's way back goes when it is not the page's own list: every investment together (MA-459)."""
+
+    href: Literal["/assets/investments"]
+    label: str
+
+
 class AssetSheet(DomainModel):
     """One asset's sheet. `missing` is set for an id with no record, or a deleted one; `value_edit` when the reader
     corrects the value in place; `xirr` the method chip with its working, for a record that takes an XIRR; `lock` the
-    line a member who is not an admin reads in place of the pencil; `ask` and `update` what the chat opens with."""
+    line a member who is not an admin reads in place of the pencil; `ask` and `update` what the chat opens with; `back`
+    where an investment account's way back goes (MA-459)."""
 
     id: str
     kind: Literal["asset"] = "asset"
     missing: bool = False
+    back: SheetBack | None = None
     over: str
     title: str
     sub: str

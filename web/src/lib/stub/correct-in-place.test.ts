@@ -116,7 +116,7 @@ describe('MA-201 AC2: refused by the kind, nothing saved', () => {
 		expect(h.recordCorrections).toEqual([]);
 		expect(() => {
 			correctRecord(h, { recordId: 'home', field: 'value', value: '428k', seen: String(correction.from) }, at);
-		}).toThrow('Type a whole amount above nothing: 35,000');
+		}).toThrow('Type an amount above nothing, with up to two decimals: 512.37');
 		const row = planRow(h);
 		expect(() => correctBudget(h, `plan:${row?.id ?? ''}`, '0', at)).toThrow(
 			'Type a whole amount above nothing: 35,000'

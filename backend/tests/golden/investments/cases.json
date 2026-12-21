@@ -1,0 +1,146 @@
+[
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "file": "page.household.GBP.json",
+    "path": "/v1/investments",
+    "shows": "Every account together, as the board draws it",
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "file": "page.household.INR.json",
+    "path": "/v1/investments",
+    "shows": "The same in rupees",
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "USD",
+    "file": "page.household.USD.json",
+    "path": "/v1/investments",
+    "shows": "The same in dollars",
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "EUR",
+    "file": "page.household.EUR.json",
+    "path": "/v1/investments",
+    "shows": "The same in euros",
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "file": "page.mashu.GBP.json",
+    "path": "/v1/investments",
+    "shows": "One member's accounts: one solved, one at the default",
+    "view": "mashu"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "file": "page.mani.GBP.json",
+    "path": "/v1/investments",
+    "shows": "One account with one balance: no curve, nothing known, the default",
+    "view": "mani"
+  },
+  {
+    "asker": "mashu",
+    "currency": "GBP",
+    "file": "page.reader.GBP.json",
+    "path": "/v1/investments",
+    "shows": "Every account, for a member who is not an admin",
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "file": "page.empty.GBP.json",
+    "path": "/v1/investments",
+    "shows": "No investment on record",
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "file": "page.disagreeing.GBP.json",
+    "path": "/v1/investments",
+    "shows": "One account, all of it solved, a payment left out",
+    "view": "household"
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "file": "sheet.isa.GBP.json",
+    "path": "/v1/assets/isa",
+    "shows": "The full sheet: 16 balances, 43 payments in four rows, one taken out",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "file": "sheet.gia.GBP.json",
+    "path": "/v1/assets/gia",
+    "shows": "A loss: a negative XIRR, a struck range",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "file": "sheet.demat.GBP.json",
+    "path": "/v1/assets/demat",
+    "shows": "A rupee account beside pounds",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "file": "sheet.folio.GBP.json",
+    "path": "/v1/assets/folio",
+    "shows": "One run of 36 payments; nothing on record of what is inside",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "file": "sheet.isa_m.GBP.json",
+    "path": "/v1/assets/isa_m",
+    "shows": "A total put in and no dates: two bars, the default, below what went in",
+    "view": null
+  },
+  {
+    "asker": "mani",
+    "currency": "GBP",
+    "file": "sheet.demat_m.GBP.json",
+    "path": "/v1/assets/demat_m",
+    "shows": "One balance and nothing put in, for a member who is not an admin",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "INR",
+    "file": "sheet.isa.INR.json",
+    "path": "/v1/assets/isa",
+    "shows": "The same account with the page in rupees",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "file": "sheet.dealing.GBP.json",
+    "path": "/v1/assets/dealing",
+    "shows": "Records that disagree: a total given, a payment after the last balance, pence, parts that do not add up",
+    "view": null
+  },
+  {
+    "asker": "akash",
+    "currency": "GBP",
+    "file": "assets.household.GBP.json",
+    "path": "/v1/assets",
+    "shows": "The Assets page with accounts: All investments above the list, and the kind's line",
+    "view": "household"
+  }
+]

@@ -1,0 +1,137 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "220000",
+    "currency": "INR"
+  },
+  "altNote": "£1 = ₹110 today",
+  "aside": "each in its own currency",
+  "ask": "Ask about Investments",
+  "currency": "GBP",
+  "empty": false,
+  "groups": [
+    {
+      "label": "Mani",
+      "rows": [
+        {
+          "alt": {
+            "amount": "2000",
+            "currency": "GBP"
+          },
+          "fig": {
+            "amount": "220000",
+            "currency": "INR"
+          },
+          "href": "/assets/demat_m",
+          "id": "demat_m",
+          "name": "Demat account",
+          "sub": "Tulsi Securities · India",
+          "when": "on Wed 30 Sep 2026",
+          "xirr": {
+            "method": "default",
+            "text": "6% · Default",
+            "tone": "pause"
+          }
+        }
+      ],
+      "total": {
+        "amount": "2000",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "over": "1 account · Mani · India",
+  "sections": [
+    {
+      "kind": "single",
+      "text": "The curve draws the accounts with at least two balances and their payments by date, and none has both yet. Send both in the chat.",
+      "title": "No curve yet"
+    },
+    {
+      "cells": [
+        {
+          "id": "put_in",
+          "label": "Put in",
+          "note": [
+            {
+              "text": "no payment sent yet"
+            }
+          ],
+          "text": "Not on record"
+        },
+        {
+          "id": "taken_out",
+          "label": "Taken out",
+          "note": [],
+          "text": "Not on record"
+        },
+        {
+          "id": "gain",
+          "label": "Gain or loss",
+          "note": [
+            {
+              "text": "needs what was put in"
+            }
+          ],
+          "text": "Not known"
+        },
+        {
+          "chip": {
+            "method": "default",
+            "text": "Default",
+            "tone": "pause",
+            "working": {
+              "intro": "No dated payment is on record for any of them, so there is nothing to solve: this is the household’s default growth. When the payments and their dates are on record, a real XIRR replaces it.",
+              "rows": [],
+              "solve": [
+                "rule   no dated flows → default",
+                "shown  6% a year"
+              ],
+              "title": "XIRR 6% a year, the default"
+            }
+          },
+          "id": "xirr",
+          "label": "XIRR",
+          "note": [
+            {
+              "text": "assumed until the dates are on record"
+            }
+          ],
+          "text": "6.0%"
+        }
+      ],
+      "foot": [
+        [
+          {
+            "text": "Mani’s Demat account ("
+          },
+          {
+            "fig": {
+              "amount": "220000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": ", "
+          },
+          {
+            "fig": {
+              "amount": "2000",
+              "currency": "GBP"
+            }
+          },
+          {
+            "text": ") is in the total but not in the gain: nothing says yet what was put in."
+          }
+        ]
+      ],
+      "kind": "returns"
+    }
+  ],
+  "title": "Investments",
+  "total": {
+    "amount": "2000",
+    "currency": "GBP"
+  },
+  "update": "Update Investments"
+}

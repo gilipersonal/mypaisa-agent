@@ -87,7 +87,7 @@ function apply(r: StubAsset | StubDebt, field: string, value: string, today: str
 }
 
 /** Keeps the correction, or throws the reason it is refused, in the words the sheet shows after "Not saved:". */
-export function correctRecord(h: StubHousehold, c: RecordCorrection, at: Date): void {
+export function correctRecord(h: StubHousehold, c: Omit<RecordCorrection, 'id'>, at: Date): void {
 	if (!h.member(h.me)?.admin) throw new Error('only an admin can correct a figure.');
 	// The records counted and the stale ones (MA-380): a stale record's sheet opens, and its figures correct in place.
 	const record = [...h.assets, ...h.debts, ...h.staleAssets, ...h.staleDebts].find((r) => r.id === c.recordId);

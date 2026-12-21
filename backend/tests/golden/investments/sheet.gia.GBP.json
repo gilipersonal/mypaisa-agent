@@ -1,0 +1,2067 @@
+{
+  "admin": true,
+  "alt": {
+    "amount": "783200",
+    "currency": "INR"
+  },
+  "ask": "Ask about General investment account",
+  "back": {
+    "href": "/assets/investments",
+    "label": "All investments"
+  },
+  "chips": [],
+  "id": "gia",
+  "kind": "asset",
+  "over": "Akash · UK · Harbour Invest",
+  "sections": [
+    {
+      "aria": "The balance against the money in, at 12 recorded balances from Fri 5 Apr 2024 to Mon 21 Dec 2026, down 11.0% by the last.",
+      "foot": "Drawn from the 12 balances on record, a dot at each. Between them the line is only a join: MyPaisa never fills in a balance it was not given.",
+      "kind": "curve",
+      "legend": [
+        {
+          "key": "balance",
+          "text": "Balance"
+        },
+        {
+          "key": "in",
+          "text": "Money in"
+        },
+        {
+          "key": "gain",
+          "text": "▲ Gain"
+        },
+        {
+          "key": "loss",
+          "text": "▼ Loss"
+        },
+        {
+          "key": "paid",
+          "text": "Paid in"
+        }
+      ],
+      "marks": [
+        {
+          "day": "2024-02-06",
+          "way": "in"
+        },
+        {
+          "day": "2024-06-12",
+          "way": "in"
+        },
+        {
+          "day": "2024-11-14",
+          "way": "in"
+        },
+        {
+          "day": "2025-06-03",
+          "way": "in"
+        },
+        {
+          "day": "2026-02-10",
+          "way": "in"
+        }
+      ],
+      "points": [
+        {
+          "balance": {
+            "amount": "2050",
+            "currency": "GBP"
+          },
+          "day": "2024-04-05",
+          "gain": {
+            "fig": {
+              "amount": "50",
+              "currency": "GBP",
+              "pre": "▲ "
+            },
+            "pct": "2.5%",
+            "up": true,
+            "word": "Gain"
+          },
+          "inY": 0.25,
+          "label": "Fri 5 Apr 2024",
+          "moneyIn": {
+            "amount": "2000",
+            "currency": "GBP"
+          },
+          "y": 0.25625
+        },
+        {
+          "balance": {
+            "amount": "3480",
+            "currency": "GBP"
+          },
+          "day": "2024-07-05",
+          "gain": {
+            "fig": {
+              "amount": "20",
+              "currency": "GBP",
+              "pre": "▼ "
+            },
+            "pct": "−0.6%",
+            "up": false,
+            "word": "Loss"
+          },
+          "inY": 0.4375,
+          "label": "Fri 5 Jul 2024",
+          "moneyIn": {
+            "amount": "3500",
+            "currency": "GBP"
+          },
+          "y": 0.435
+        },
+        {
+          "balance": {
+            "amount": "3390",
+            "currency": "GBP"
+          },
+          "day": "2024-10-05",
+          "gain": {
+            "fig": {
+              "amount": "110",
+              "currency": "GBP",
+              "pre": "▼ "
+            },
+            "pct": "−3.1%",
+            "up": false,
+            "word": "Loss"
+          },
+          "inY": 0.4375,
+          "label": "Sat 5 Oct 2024",
+          "moneyIn": {
+            "amount": "3500",
+            "currency": "GBP"
+          },
+          "y": 0.42375
+        },
+        {
+          "balance": {
+            "amount": "5420",
+            "currency": "GBP"
+          },
+          "day": "2025-01-05",
+          "gain": {
+            "fig": {
+              "amount": "80",
+              "currency": "GBP",
+              "pre": "▼ "
+            },
+            "pct": "−1.5%",
+            "up": false,
+            "word": "Loss"
+          },
+          "inY": 0.6875,
+          "label": "Sun 5 Jan 2025",
+          "moneyIn": {
+            "amount": "5500",
+            "currency": "GBP"
+          },
+          "y": 0.6775
+        },
+        {
+          "balance": {
+            "amount": "4830",
+            "currency": "GBP"
+          },
+          "day": "2025-04-05",
+          "gain": {
+            "fig": {
+              "amount": "670",
+              "currency": "GBP",
+              "pre": "▼ "
+            },
+            "pct": "−12.2%",
+            "up": false,
+            "word": "Loss"
+          },
+          "inY": 0.6875,
+          "label": "Sat 5 Apr 2025",
+          "moneyIn": {
+            "amount": "5500",
+            "currency": "GBP"
+          },
+          "y": 0.60375
+        },
+        {
+          "balance": {
+            "amount": "6310",
+            "currency": "GBP"
+          },
+          "day": "2025-07-05",
+          "gain": {
+            "fig": {
+              "amount": "690",
+              "currency": "GBP",
+              "pre": "▼ "
+            },
+            "pct": "−9.9%",
+            "up": false,
+            "word": "Loss"
+          },
+          "inY": 0.875,
+          "label": "Sat 5 Jul 2025",
+          "moneyIn": {
+            "amount": "7000",
+            "currency": "GBP"
+          },
+          "y": 0.78875
+        },
+        {
+          "balance": {
+            "amount": "6440",
+            "currency": "GBP"
+          },
+          "day": "2025-10-05",
+          "gain": {
+            "fig": {
+              "amount": "560",
+              "currency": "GBP",
+              "pre": "▼ "
+            },
+            "pct": "−8.0%",
+            "up": false,
+            "word": "Loss"
+          },
+          "inY": 0.875,
+          "label": "Sun 5 Oct 2025",
+          "moneyIn": {
+            "amount": "7000",
+            "currency": "GBP"
+          },
+          "y": 0.805
+        },
+        {
+          "balance": {
+            "amount": "6180",
+            "currency": "GBP"
+          },
+          "day": "2026-01-05",
+          "gain": {
+            "fig": {
+              "amount": "820",
+              "currency": "GBP",
+              "pre": "▼ "
+            },
+            "pct": "−11.7%",
+            "up": false,
+            "word": "Loss"
+          },
+          "inY": 0.875,
+          "label": "Mon 5 Jan 2026",
+          "moneyIn": {
+            "amount": "7000",
+            "currency": "GBP"
+          },
+          "y": 0.7725
+        },
+        {
+          "balance": {
+            "amount": "6950",
+            "currency": "GBP"
+          },
+          "day": "2026-04-05",
+          "gain": {
+            "fig": {
+              "amount": "1050",
+              "currency": "GBP",
+              "pre": "▼ "
+            },
+            "pct": "−13.1%",
+            "up": false,
+            "word": "Loss"
+          },
+          "inY": 1.0,
+          "label": "Sun 5 Apr 2026",
+          "moneyIn": {
+            "amount": "8000",
+            "currency": "GBP"
+          },
+          "y": 0.86875
+        },
+        {
+          "balance": {
+            "amount": "7240",
+            "currency": "GBP"
+          },
+          "day": "2026-07-05",
+          "gain": {
+            "fig": {
+              "amount": "760",
+              "currency": "GBP",
+              "pre": "▼ "
+            },
+            "pct": "−9.5%",
+            "up": false,
+            "word": "Loss"
+          },
+          "inY": 1.0,
+          "label": "Sun 5 Jul 2026",
+          "moneyIn": {
+            "amount": "8000",
+            "currency": "GBP"
+          },
+          "y": 0.905
+        },
+        {
+          "balance": {
+            "amount": "6980",
+            "currency": "GBP"
+          },
+          "day": "2026-10-05",
+          "gain": {
+            "fig": {
+              "amount": "1020",
+              "currency": "GBP",
+              "pre": "▼ "
+            },
+            "pct": "−12.8%",
+            "up": false,
+            "word": "Loss"
+          },
+          "inY": 1.0,
+          "label": "Mon 5 Oct 2026",
+          "moneyIn": {
+            "amount": "8000",
+            "currency": "GBP"
+          },
+          "y": 0.8725
+        },
+        {
+          "balance": {
+            "amount": "7120",
+            "currency": "GBP"
+          },
+          "day": "2026-12-21",
+          "gain": {
+            "fig": {
+              "amount": "880",
+              "currency": "GBP",
+              "pre": "▼ "
+            },
+            "pct": "−11.0%",
+            "up": false,
+            "word": "Loss"
+          },
+          "inY": 1.0,
+          "label": "Mon 21 Dec 2026",
+          "moneyIn": {
+            "amount": "8000",
+            "currency": "GBP"
+          },
+          "y": 0.89
+        }
+      ],
+      "putLabel": "Money in",
+      "ranges": [
+        {
+          "from": "2026-11-21",
+          "high": 1.0,
+          "id": "1m",
+          "label": "1M",
+          "low": 0.0,
+          "off": "one balance in the last month",
+          "to": "2026-12-21",
+          "xs": [],
+          "ys": []
+        },
+        {
+          "from": "2026-06-21",
+          "high": 1.0102,
+          "id": "6m",
+          "label": "6M",
+          "low": 0.8572,
+          "said": [
+            {
+              "text": "From "
+            },
+            {
+              "fig": {
+                "amount": "7240",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " on Sun 5 Jul 2026: "
+            },
+            {
+              "text": "nothing paid in"
+            },
+            {
+              "text": ", and the investments lost "
+            },
+            {
+              "fig": {
+                "amount": "120",
+                "currency": "GBP",
+                "pre": "▼ "
+              }
+            },
+            {
+              "text": "."
+            }
+          ],
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "Jun"
+            },
+            {
+              "at": 0.224044,
+              "label": "Aug"
+            },
+            {
+              "at": 0.393443,
+              "label": "Sep"
+            },
+            {
+              "at": 0.557377,
+              "label": "Oct"
+            },
+            {
+              "at": 0.726776,
+              "label": "Nov"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.11634,
+              "label": "£7k"
+            },
+            {
+              "amount": true,
+              "at": 0.524837,
+              "label": "£7.5k"
+            },
+            {
+              "amount": true,
+              "at": 0.933333,
+              "label": "£8k"
+            }
+          ]
+        },
+        {
+          "from": "2025-12-21",
+          "high": 1.0182,
+          "id": "1y",
+          "label": "1Y",
+          "low": 0.7452,
+          "said": [
+            {
+              "text": "From "
+            },
+            {
+              "fig": {
+                "amount": "6180",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " on Mon 5 Jan 2026: "
+            },
+            {
+              "fig": {
+                "amount": "1000",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " paid in"
+            },
+            {
+              "text": ", and the investments lost "
+            },
+            {
+              "fig": {
+                "amount": "60",
+                "currency": "GBP",
+                "pre": "▼ "
+              }
+            },
+            {
+              "text": "."
+            }
+          ],
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "Dec 2025"
+            },
+            {
+              "at": 0.276712,
+              "label": "Apr"
+            },
+            {
+              "at": 0.526027,
+              "label": "Jul"
+            },
+            {
+              "at": 0.778082,
+              "label": "Oct"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.017582,
+              "label": "£6k"
+            },
+            {
+              "amount": true,
+              "at": 0.475458,
+              "label": "£7k"
+            },
+            {
+              "amount": true,
+              "at": 0.933333,
+              "label": "£8k"
+            }
+          ]
+        },
+        {
+          "from": "2026-04-05",
+          "high": 1.0105,
+          "id": "tax",
+          "label": "Tax year",
+          "low": 0.853,
+          "said": [
+            {
+              "text": "From "
+            },
+            {
+              "fig": {
+                "amount": "6950",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " on Sun 5 Apr 2026: "
+            },
+            {
+              "text": "nothing paid in"
+            },
+            {
+              "text": ", and the investments gained "
+            },
+            {
+              "fig": {
+                "amount": "170",
+                "currency": "GBP",
+                "pre": "▲ "
+              }
+            },
+            {
+              "text": "."
+            }
+          ],
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "6 Apr"
+            },
+            {
+              "at": 0.334615,
+              "label": "Jul"
+            },
+            {
+              "at": 0.688462,
+              "label": "Oct"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.139683,
+              "label": "£7k"
+            },
+            {
+              "amount": true,
+              "at": 0.536508,
+              "label": "£7.5k"
+            },
+            {
+              "amount": true,
+              "at": 0.933333,
+              "label": "£8k"
+            }
+          ]
+        },
+        {
+          "from": "2024-02-06",
+          "high": 1.08,
+          "id": "all",
+          "label": "All",
+          "low": 0.0,
+          "to": "2026-12-21",
+          "xs": [
+            {
+              "at": 0.0,
+              "label": "Feb 2024"
+            },
+            {
+              "at": 0.314585,
+              "label": "2025"
+            },
+            {
+              "at": 0.662536,
+              "label": "2026"
+            },
+            {
+              "at": 1.0,
+              "label": "Today"
+            }
+          ],
+          "ys": [
+            {
+              "amount": true,
+              "at": 0.0,
+              "label": "£0"
+            },
+            {
+              "amount": true,
+              "at": 0.289352,
+              "label": "£2.5k"
+            },
+            {
+              "amount": true,
+              "at": 0.578704,
+              "label": "£5k"
+            },
+            {
+              "amount": true,
+              "at": 0.868056,
+              "label": "£7.5k"
+            }
+          ]
+        }
+      ],
+      "start": "all",
+      "steps": [
+        {
+          "day": "2024-02-06",
+          "y": 0.25
+        },
+        {
+          "day": "2024-06-12",
+          "y": 0.4375
+        },
+        {
+          "day": "2024-11-14",
+          "y": 0.6875
+        },
+        {
+          "day": "2025-06-03",
+          "y": 0.875
+        },
+        {
+          "day": "2026-02-10",
+          "y": 1.0
+        }
+      ],
+      "title": "Balance against money in"
+    },
+    {
+      "cells": [
+        {
+          "fig": {
+            "amount": "8000",
+            "currency": "GBP"
+          },
+          "id": "put_in",
+          "label": "Put in",
+          "note": [
+            {
+              "text": "5 payments"
+            }
+          ]
+        },
+        {
+          "id": "taken_out",
+          "label": "Taken out",
+          "note": [
+            {
+              "text": "no withdrawal on record"
+            }
+          ],
+          "text": "Nothing"
+        },
+        {
+          "fig": {
+            "amount": "880",
+            "currency": "GBP",
+            "pre": "▼ "
+          },
+          "id": "gain",
+          "label": "Loss",
+          "note": [
+            {
+              "text": "of what went in"
+            }
+          ],
+          "pct": "−11.0%",
+          "up": false
+        },
+        {
+          "chip": {
+            "method": "xirr",
+            "text": "From pay-ins",
+            "tone": "neutral",
+            "working": {
+              "heads": [
+                "Date and flow",
+                "Amount",
+                "Years"
+              ],
+              "intro": "Every pound in and out, dated, with today’s value as the last flow. The engine finds the yearly rate at which they net to nothing.",
+              "note": "Years count 365.25 days. Newton’s method, with bisection if it ever strays. Claude only puts it into words.",
+              "rows": [
+                {
+                  "fig": {
+                    "amount": "2000",
+                    "currency": "GBP",
+                    "pre": "−"
+                  },
+                  "label": "Tue 6 Feb 2024 · pay-in",
+                  "years": "0.00"
+                },
+                {
+                  "fig": {
+                    "amount": "1500",
+                    "currency": "GBP",
+                    "pre": "−"
+                  },
+                  "label": "Wed 12 Jun 2024 · pay-in",
+                  "years": "0.35"
+                },
+                {
+                  "fig": {
+                    "amount": "2000",
+                    "currency": "GBP",
+                    "pre": "−"
+                  },
+                  "label": "Thu 14 Nov 2024 · pay-in",
+                  "years": "0.77"
+                },
+                {
+                  "fig": {
+                    "amount": "1500",
+                    "currency": "GBP",
+                    "pre": "−"
+                  },
+                  "label": "Tue 3 Jun 2025 · pay-in",
+                  "years": "1.32"
+                },
+                {
+                  "fig": {
+                    "amount": "1000",
+                    "currency": "GBP",
+                    "pre": "−"
+                  },
+                  "label": "Tue 10 Feb 2026 · pay-in",
+                  "years": "2.01"
+                },
+                {
+                  "fig": {
+                    "amount": "7120",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "label": "Mon 21 Dec 2026 · value at the close",
+                  "strong": true,
+                  "years": "2.87"
+                }
+              ],
+              "solve": [
+                "solve  Σ flow ÷ (1 + r)^years = 0",
+                "newton 8% → −10.288% → −5.927% → −5.399% → −5.392%",
+                "check  at r = −5.392% the 6 flows net to nothing",
+                "shown  −5.4% a year"
+              ],
+              "title": "XIRR −5.4% a year, from pay-ins"
+            }
+          },
+          "id": "xirr",
+          "label": "XIRR",
+          "note": [
+            {
+              "text": "a year, over 6 dated flows"
+            }
+          ],
+          "text": "−5.4%"
+        },
+        {
+          "id": "first",
+          "label": "First payment",
+          "note": [
+            {
+              "fig": {
+                "amount": "2000",
+                "currency": "GBP"
+              }
+            }
+          ],
+          "text": "Tue 6 Feb 2024"
+        },
+        {
+          "id": "last",
+          "label": "Last payment",
+          "note": [
+            {
+              "fig": {
+                "amount": "1000",
+                "currency": "GBP"
+              }
+            }
+          ],
+          "text": "Tue 10 Feb 2026"
+        }
+      ],
+      "kind": "returns"
+    },
+    {
+      "aside": "newest first",
+      "balances": {
+        "first": 6,
+        "label": "Balances · 12",
+        "more": "Show all 12 balances",
+        "rows": [
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "7120",
+                "field": "event.1.amount",
+                "kind": "amount",
+                "label": "Balance of Mon 21 Dec 2026",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The gain and the return follow it.",
+                "recordId": "gia"
+              },
+              "day": {
+                "current": "2026-12-21",
+                "field": "event.1.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The gain and the return follow it.",
+                "recordId": "gia"
+              }
+            },
+            "fig": {
+              "amount": "7120",
+              "currency": "GBP"
+            },
+            "gain": {
+              "fig": {
+                "amount": "880",
+                "currency": "GBP",
+                "pre": "▼ "
+              },
+              "up": false,
+              "word": "Loss"
+            },
+            "id": "event.1",
+            "note": [
+              {
+                "fig": {
+                  "amount": "8000",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Mon 21 Dec 2026"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "6980",
+                "field": "event.12.amount",
+                "kind": "amount",
+                "label": "Balance of Mon 5 Oct 2026",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              },
+              "day": {
+                "current": "2026-10-05",
+                "field": "event.12.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              }
+            },
+            "fig": {
+              "amount": "6980",
+              "currency": "GBP"
+            },
+            "gain": {
+              "fig": {
+                "amount": "1020",
+                "currency": "GBP",
+                "pre": "▼ "
+              },
+              "up": false,
+              "word": "Loss"
+            },
+            "id": "event.12",
+            "note": [
+              {
+                "fig": {
+                  "amount": "8000",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Mon 5 Oct 2026"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "7240",
+                "field": "event.11.amount",
+                "kind": "amount",
+                "label": "Balance of Sun 5 Jul 2026",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              },
+              "day": {
+                "current": "2026-07-05",
+                "field": "event.11.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              }
+            },
+            "fig": {
+              "amount": "7240",
+              "currency": "GBP"
+            },
+            "gain": {
+              "fig": {
+                "amount": "760",
+                "currency": "GBP",
+                "pre": "▼ "
+              },
+              "up": false,
+              "word": "Loss"
+            },
+            "id": "event.11",
+            "note": [
+              {
+                "fig": {
+                  "amount": "8000",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Sun 5 Jul 2026"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "6950",
+                "field": "event.10.amount",
+                "kind": "amount",
+                "label": "Balance of Sun 5 Apr 2026",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              },
+              "day": {
+                "current": "2026-04-05",
+                "field": "event.10.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              }
+            },
+            "fig": {
+              "amount": "6950",
+              "currency": "GBP"
+            },
+            "gain": {
+              "fig": {
+                "amount": "1050",
+                "currency": "GBP",
+                "pre": "▼ "
+              },
+              "up": false,
+              "word": "Loss"
+            },
+            "id": "event.10",
+            "note": [
+              {
+                "fig": {
+                  "amount": "8000",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Sun 5 Apr 2026"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "6180",
+                "field": "event.9.amount",
+                "kind": "amount",
+                "label": "Balance of Mon 5 Jan 2026",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              },
+              "day": {
+                "current": "2026-01-05",
+                "field": "event.9.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              }
+            },
+            "fig": {
+              "amount": "6180",
+              "currency": "GBP"
+            },
+            "gain": {
+              "fig": {
+                "amount": "820",
+                "currency": "GBP",
+                "pre": "▼ "
+              },
+              "up": false,
+              "word": "Loss"
+            },
+            "id": "event.9",
+            "note": [
+              {
+                "fig": {
+                  "amount": "7000",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Mon 5 Jan 2026"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "6440",
+                "field": "event.8.amount",
+                "kind": "amount",
+                "label": "Balance of Sun 5 Oct 2025",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              },
+              "day": {
+                "current": "2025-10-05",
+                "field": "event.8.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              }
+            },
+            "fig": {
+              "amount": "6440",
+              "currency": "GBP"
+            },
+            "gain": {
+              "fig": {
+                "amount": "560",
+                "currency": "GBP",
+                "pre": "▼ "
+              },
+              "up": false,
+              "word": "Loss"
+            },
+            "id": "event.8",
+            "note": [
+              {
+                "fig": {
+                  "amount": "7000",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Sun 5 Oct 2025"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "6310",
+                "field": "event.7.amount",
+                "kind": "amount",
+                "label": "Balance of Sat 5 Jul 2025",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              },
+              "day": {
+                "current": "2025-07-05",
+                "field": "event.7.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              }
+            },
+            "fig": {
+              "amount": "6310",
+              "currency": "GBP"
+            },
+            "gain": {
+              "fig": {
+                "amount": "690",
+                "currency": "GBP",
+                "pre": "▼ "
+              },
+              "up": false,
+              "word": "Loss"
+            },
+            "id": "event.7",
+            "note": [
+              {
+                "fig": {
+                  "amount": "7000",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Sat 5 Jul 2025"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "4830",
+                "field": "event.6.amount",
+                "kind": "amount",
+                "label": "Balance of Sat 5 Apr 2025",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              },
+              "day": {
+                "current": "2025-04-05",
+                "field": "event.6.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              }
+            },
+            "fig": {
+              "amount": "4830",
+              "currency": "GBP"
+            },
+            "gain": {
+              "fig": {
+                "amount": "670",
+                "currency": "GBP",
+                "pre": "▼ "
+              },
+              "up": false,
+              "word": "Loss"
+            },
+            "id": "event.6",
+            "note": [
+              {
+                "fig": {
+                  "amount": "5500",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Sat 5 Apr 2025"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "5420",
+                "field": "event.5.amount",
+                "kind": "amount",
+                "label": "Balance of Sun 5 Jan 2025",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              },
+              "day": {
+                "current": "2025-01-05",
+                "field": "event.5.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              }
+            },
+            "fig": {
+              "amount": "5420",
+              "currency": "GBP"
+            },
+            "gain": {
+              "fig": {
+                "amount": "80",
+                "currency": "GBP",
+                "pre": "▼ "
+              },
+              "up": false,
+              "word": "Loss"
+            },
+            "id": "event.5",
+            "note": [
+              {
+                "fig": {
+                  "amount": "5500",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Sun 5 Jan 2025"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "3390",
+                "field": "event.4.amount",
+                "kind": "amount",
+                "label": "Balance of Sat 5 Oct 2024",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              },
+              "day": {
+                "current": "2024-10-05",
+                "field": "event.4.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              }
+            },
+            "fig": {
+              "amount": "3390",
+              "currency": "GBP"
+            },
+            "gain": {
+              "fig": {
+                "amount": "110",
+                "currency": "GBP",
+                "pre": "▼ "
+              },
+              "up": false,
+              "word": "Loss"
+            },
+            "id": "event.4",
+            "note": [
+              {
+                "fig": {
+                  "amount": "3500",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Sat 5 Oct 2024"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "3480",
+                "field": "event.3.amount",
+                "kind": "amount",
+                "label": "Balance of Fri 5 Jul 2024",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              },
+              "day": {
+                "current": "2024-07-05",
+                "field": "event.3.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              }
+            },
+            "fig": {
+              "amount": "3480",
+              "currency": "GBP"
+            },
+            "gain": {
+              "fig": {
+                "amount": "20",
+                "currency": "GBP",
+                "pre": "▼ "
+              },
+              "up": false,
+              "word": "Loss"
+            },
+            "id": "event.3",
+            "note": [
+              {
+                "fig": {
+                  "amount": "3500",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Fri 5 Jul 2024"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "2050",
+                "field": "event.2.amount",
+                "kind": "amount",
+                "label": "Balance of Fri 5 Apr 2024",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              },
+              "day": {
+                "current": "2024-04-05",
+                "field": "event.2.day",
+                "kind": "date",
+                "label": "Date of the balance",
+                "note": "Save writes a correction with its audit row. The curve and that day's gain follow it.",
+                "recordId": "gia"
+              }
+            },
+            "fig": {
+              "amount": "2050",
+              "currency": "GBP"
+            },
+            "gain": {
+              "fig": {
+                "amount": "50",
+                "currency": "GBP",
+                "pre": "▲ "
+              },
+              "up": true,
+              "word": "Gain"
+            },
+            "id": "event.2",
+            "note": [
+              {
+                "fig": {
+                  "amount": "2000",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in by then"
+              }
+            ],
+            "title": [
+              {
+                "text": "Fri 5 Apr 2024"
+              }
+            ]
+          }
+        ]
+      },
+      "kind": "ledger",
+      "payments": {
+        "label": "Payments · 5",
+        "runs": [
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "1000",
+                "field": "event.17.amount",
+                "kind": "amount",
+                "label": "Payment of Tue 10 Feb 2026",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "gia"
+              },
+              "day": {
+                "current": "2026-02-10",
+                "field": "event.17.day",
+                "kind": "date",
+                "label": "Date of the payment",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "gia"
+              }
+            },
+            "fig": {
+              "amount": "1000",
+              "currency": "GBP",
+              "pre": "+"
+            },
+            "id": "event.17",
+            "note": [
+              {
+                "text": "Tue 10 Feb 2026"
+              }
+            ],
+            "title": [
+              {
+                "text": "Payment"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "1500",
+                "field": "event.16.amount",
+                "kind": "amount",
+                "label": "Payment of Tue 3 Jun 2025",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "gia"
+              },
+              "day": {
+                "current": "2025-06-03",
+                "field": "event.16.day",
+                "kind": "date",
+                "label": "Date of the payment",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "gia"
+              }
+            },
+            "fig": {
+              "amount": "1500",
+              "currency": "GBP",
+              "pre": "+"
+            },
+            "id": "event.16",
+            "note": [
+              {
+                "text": "Tue 3 Jun 2025"
+              }
+            ],
+            "title": [
+              {
+                "text": "Payment"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "2000",
+                "field": "event.15.amount",
+                "kind": "amount",
+                "label": "Payment of Thu 14 Nov 2024",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "gia"
+              },
+              "day": {
+                "current": "2024-11-14",
+                "field": "event.15.day",
+                "kind": "date",
+                "label": "Date of the payment",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "gia"
+              }
+            },
+            "fig": {
+              "amount": "2000",
+              "currency": "GBP",
+              "pre": "+"
+            },
+            "id": "event.15",
+            "note": [
+              {
+                "text": "Thu 14 Nov 2024"
+              }
+            ],
+            "title": [
+              {
+                "text": "Payment"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "1500",
+                "field": "event.14.amount",
+                "kind": "amount",
+                "label": "Payment of Wed 12 Jun 2024",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "gia"
+              },
+              "day": {
+                "current": "2024-06-12",
+                "field": "event.14.day",
+                "kind": "date",
+                "label": "Date of the payment",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "gia"
+              }
+            },
+            "fig": {
+              "amount": "1500",
+              "currency": "GBP",
+              "pre": "+"
+            },
+            "id": "event.14",
+            "note": [
+              {
+                "text": "Wed 12 Jun 2024"
+              }
+            ],
+            "title": [
+              {
+                "text": "Payment"
+              }
+            ]
+          },
+          {
+            "edits": {
+              "amount": {
+                "currency": "GBP",
+                "current": "2000",
+                "field": "event.13.amount",
+                "kind": "amount",
+                "label": "Payment of Tue 6 Feb 2024",
+                "lead": "£",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "gia"
+              },
+              "day": {
+                "current": "2024-02-06",
+                "field": "event.13.day",
+                "kind": "date",
+                "label": "Date of the payment",
+                "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                "recordId": "gia"
+              }
+            },
+            "fig": {
+              "amount": "2000",
+              "currency": "GBP",
+              "pre": "+"
+            },
+            "id": "event.13",
+            "note": [
+              {
+                "text": "Tue 6 Feb 2024"
+              }
+            ],
+            "title": [
+              {
+                "text": "Opening payment"
+              }
+            ]
+          }
+        ],
+        "years": [
+          {
+            "label": "Tax year 2025-26",
+            "rows": [
+              {
+                "edits": {
+                  "amount": {
+                    "currency": "GBP",
+                    "current": "1000",
+                    "field": "event.17.amount",
+                    "kind": "amount",
+                    "label": "Payment of Tue 10 Feb 2026",
+                    "lead": "£",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "gia"
+                  },
+                  "day": {
+                    "current": "2026-02-10",
+                    "field": "event.17.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "gia"
+                  }
+                },
+                "fig": {
+                  "amount": "1000",
+                  "currency": "GBP",
+                  "pre": "+"
+                },
+                "id": "event.17",
+                "note": [
+                  {
+                    "text": "Tue 10 Feb 2026"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Payment"
+                  }
+                ]
+              },
+              {
+                "edits": {
+                  "amount": {
+                    "currency": "GBP",
+                    "current": "1500",
+                    "field": "event.16.amount",
+                    "kind": "amount",
+                    "label": "Payment of Tue 3 Jun 2025",
+                    "lead": "£",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "gia"
+                  },
+                  "day": {
+                    "current": "2025-06-03",
+                    "field": "event.16.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "gia"
+                  }
+                },
+                "fig": {
+                  "amount": "1500",
+                  "currency": "GBP",
+                  "pre": "+"
+                },
+                "id": "event.16",
+                "note": [
+                  {
+                    "text": "Tue 3 Jun 2025"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Payment"
+                  }
+                ]
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "2500",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in"
+              }
+            ]
+          },
+          {
+            "label": "Tax year 2024-25",
+            "rows": [
+              {
+                "edits": {
+                  "amount": {
+                    "currency": "GBP",
+                    "current": "2000",
+                    "field": "event.15.amount",
+                    "kind": "amount",
+                    "label": "Payment of Thu 14 Nov 2024",
+                    "lead": "£",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "gia"
+                  },
+                  "day": {
+                    "current": "2024-11-14",
+                    "field": "event.15.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "gia"
+                  }
+                },
+                "fig": {
+                  "amount": "2000",
+                  "currency": "GBP",
+                  "pre": "+"
+                },
+                "id": "event.15",
+                "note": [
+                  {
+                    "text": "Thu 14 Nov 2024"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Payment"
+                  }
+                ]
+              },
+              {
+                "edits": {
+                  "amount": {
+                    "currency": "GBP",
+                    "current": "1500",
+                    "field": "event.14.amount",
+                    "kind": "amount",
+                    "label": "Payment of Wed 12 Jun 2024",
+                    "lead": "£",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "gia"
+                  },
+                  "day": {
+                    "current": "2024-06-12",
+                    "field": "event.14.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "gia"
+                  }
+                },
+                "fig": {
+                  "amount": "1500",
+                  "currency": "GBP",
+                  "pre": "+"
+                },
+                "id": "event.14",
+                "note": [
+                  {
+                    "text": "Wed 12 Jun 2024"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Payment"
+                  }
+                ]
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "3500",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in"
+              }
+            ]
+          },
+          {
+            "label": "Tax year 2023-24",
+            "rows": [
+              {
+                "edits": {
+                  "amount": {
+                    "currency": "GBP",
+                    "current": "2000",
+                    "field": "event.13.amount",
+                    "kind": "amount",
+                    "label": "Payment of Tue 6 Feb 2024",
+                    "lead": "£",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "gia"
+                  },
+                  "day": {
+                    "current": "2024-02-06",
+                    "field": "event.13.day",
+                    "kind": "date",
+                    "label": "Date of the payment",
+                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                    "recordId": "gia"
+                  }
+                },
+                "fig": {
+                  "amount": "2000",
+                  "currency": "GBP",
+                  "pre": "+"
+                },
+                "id": "event.13",
+                "note": [
+                  {
+                    "text": "Tue 6 Feb 2024"
+                  }
+                ],
+                "title": [
+                  {
+                    "text": "Opening payment"
+                  }
+                ]
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "2000",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " in"
+              }
+            ]
+          }
+        ]
+      },
+      "title": "Payments and balances"
+    },
+    {
+      "aside": "3 parts, adding up to the balance",
+      "kind": "inside",
+      "rows": [
+        {
+          "fig": {
+            "amount": "4270",
+            "currency": "GBP"
+          },
+          "name": "Clean Energy Fund",
+          "share": 0.5997191011235955,
+          "shareText": "60%"
+        },
+        {
+          "fig": {
+            "amount": "2490",
+            "currency": "GBP"
+          },
+          "name": "Small Companies Fund",
+          "share": 0.3497191011235955,
+          "shareText": "35%"
+        },
+        {
+          "fig": {
+            "amount": "360",
+            "currency": "GBP"
+          },
+          "name": "Cash in the account",
+          "share": 0.05056179775280899,
+          "shareText": "5%"
+        }
+      ],
+      "title": "Inside this account"
+    },
+    {
+      "aside": "tap a detail to correct it",
+      "foot": "The account number shows in full to everyone who can open this record; Hide amounts hides it. No document was read for these details.",
+      "kind": "details",
+      "rows": [
+        {
+          "edit": {
+            "current": "123456780002",
+            "field": "account_number",
+            "kind": "text",
+            "label": "Account number",
+            "note": "Digits only; the spaces are put in for reading. Save writes a correction with its audit row; nothing else on the record changes.",
+            "recordId": "gia"
+          },
+          "id": "account_number",
+          "label": "Account number",
+          "private": true,
+          "value": "1234 5678 0002"
+        },
+        {
+          "edit": {
+            "current": "Harbour Invest",
+            "field": "held_with",
+            "kind": "text",
+            "label": "Held with",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "gia"
+          },
+          "id": "held_with",
+          "label": "Held with",
+          "value": "Harbour Invest"
+        },
+        {
+          "edit": {
+            "current": "General investment account",
+            "field": "scheme",
+            "kind": "text",
+            "label": "Scheme or type",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "gia"
+          },
+          "id": "scheme",
+          "label": "Scheme or type",
+          "value": "General investment account"
+        },
+        {
+          "edit": {
+            "current": "Akash",
+            "field": "holders",
+            "kind": "text",
+            "label": "In the names of",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "gia"
+          },
+          "id": "holders",
+          "label": "In the names of",
+          "value": "Akash"
+        },
+        {
+          "edit": {
+            "current": "2024-02-06",
+            "field": "opened",
+            "kind": "date",
+            "label": "Opened",
+            "note": "Save writes a correction with its audit row. Anything worked out from the date follows it.",
+            "recordId": "gia"
+          },
+          "id": "opened",
+          "label": "Opened",
+          "value": "Tue 6 Feb 2024"
+        },
+        {
+          "blank": true,
+          "id": "matures",
+          "label": "Matures or ends",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "edit": {
+            "current": "",
+            "field": "nominee",
+            "kind": "text",
+            "label": "Nominee",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "gia"
+          },
+          "id": "nominee",
+          "label": "Nominee",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "read_from",
+          "label": "Read from",
+          "value": "Not applicable"
+        }
+      ],
+      "title": "Key details"
+    },
+    {
+      "aside": "none yet",
+      "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
+      "kind": "files",
+      "rows": []
+    }
+  ],
+  "sub": "UK",
+  "title": "General investment account",
+  "update": "Update General investment account",
+  "value": {
+    "amount": "7120",
+    "currency": "GBP"
+  },
+  "valueEdit": {
+    "currency": "GBP",
+    "current": "7120",
+    "field": "value",
+    "kind": "amount",
+    "label": "Balance",
+    "lead": "£",
+    "note": "Save writes a correction with its audit row. The gain and the return follow it.",
+    "recordId": "gia"
+  },
+  "valueNote": "on Mon 21 Dec 2026"
+}

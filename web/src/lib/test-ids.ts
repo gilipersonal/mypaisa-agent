@@ -168,7 +168,16 @@ export const TestIDs = {
 	keyDetails: 'mp.details.section',
 	keyDetailCopy: 'mp.details.copy',
 	keyDetailEdit: 'mp.details.edit',
-	keyDetailReadFrom: 'mp.details.readFrom'
+	keyDetailReadFrom: 'mp.details.readFrom',
+	// MA-459 An investment account's curve, its payments and balances, and every investment together
+	curveScrub: 'mp.curve.scrub',
+	curveReading: 'mp.curve.reading',
+	curveRange: 'mp.curve.range',
+	ledgerTab: 'mp.ledger.tab',
+	ledgerMore: 'mp.ledger.more',
+	investmentsAll: 'mp.investments.all',
+	investmentsView: 'mp.investments.view',
+	investmentsAccount: 'mp.investments.account'
 } as const;
 
 export type TestID = (typeof TestIDs)[keyof typeof TestIDs];

@@ -32,8 +32,8 @@ copy() {
   # the design figure set, its scenes and its future plans: the stub's tests hold web/src/lib/stub's copies of them
   # equal, byte for byte (MA-380)
   mkdir -p "$dir/docs/design/figures" && cp docs/design/figures/household-v5.json docs/design/figures/scenes-v5.json docs/design/figures/future-plans-v5.json "$dir/docs/design/figures/"
-  # Home's and Assets' goldens: the web suite's golden tests read them from the backend's folder (MA-388, MA-217)
-  mkdir -p "$dir/backend/tests/golden" && cp -R backend/tests/golden/home backend/tests/golden/assets backend/tests/golden/debts "$dir/backend/tests/golden/"
+  # Home's, Assets', Debts' and Investments' goldens: the web suite's golden tests read them from the backend's folder (MA-388, MA-217, MA-459)
+  mkdir -p "$dir/backend/tests/golden" && cp -R backend/tests/golden/home backend/tests/golden/assets backend/tests/golden/debts backend/tests/golden/investments "$dir/backend/tests/golden/"
   # the kinds' newest versions: the stub's test holds its table of each kind's day fields equal to them (MA-452)
   mkdir -p "$dir/backend/src/mypaisa_agent/seed" && cp backend/src/mypaisa_agent/seed/kinds.json "$dir/backend/src/mypaisa_agent/seed/"
   locked cp -c -R web "$dir/web" 2>/dev/null || locked cp -R web "$dir/web"

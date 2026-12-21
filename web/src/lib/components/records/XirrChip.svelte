@@ -14,15 +14,23 @@
 	import RecIcon from './RecIcon.svelte';
 	import XirrWorking from './XirrWorking.svelte';
 
-	let { chip }: { chip: XirrChip } = $props();
+	let {
+		chip,
+		small = false
+	}: {
+		chip: XirrChip;
+		/** Under its own figure on an account's returns (MA-459), where it says only how the figure came. */
+		small?: boolean;
+	} = $props();
 
 	const shell = useShell();
 	/** Under 600 px the working is a sheet from the bottom. */
 	const phone = new MediaQuery('(max-width: 599px)', false);
 	let open = $state(false);
 
-	const tone = $derived(chip.tone === 'pause' ? 'mp-pause' : 'mp-neutral');
-	const label = $derived(`${chip.text}. How it is worked out`);
+	const tone = $derived(`${chip.tone === 'pause' ? 'mp-pause' : 'mp-neutral'}${small ? ' chip-s' : ''}`);
+	/** Its name says XIRR where its words do not: "XIRR, From pay-ins. How it is worked out". */
+	const label = $derived(`${chip.text.startsWith('XIRR') ? '' : 'XIRR, '}${chip.text}. How it is worked out`);
 	const NAME = 'How this XIRR is worked out';
 
 	/** The offer: the working closes (focus back on the chip), then the chat opens on the record with its ask. */
@@ -75,7 +83,15 @@
 			{@render face()}
 		</Popover.Trigger>
 		<Popover.Portal>
-			<Popover.Content class="xw-pop" role="dialog" aria-label={NAME} side="bottom" align="start" sideOffset={10}>
+			<Popover.Content
+				class="xw-pop"
+				role="dialog"
+				aria-label={NAME}
+				side="bottom"
+				align="start"
+				sideOffset={10}
+				collisionPadding={16}
+			>
 				<XirrWorking working={chip.working} onOffer={offer}>
 					{#snippet close()}
 						<Popover.Close class="iconbtn rnd" aria-label="Close"><X class="lc" aria-hidden="true" /></Popover.Close>

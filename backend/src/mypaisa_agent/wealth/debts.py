@@ -66,9 +66,7 @@ from mypaisa_agent.wealth.assets import (
     APOSTROPHE,
     COUNTRY_WORD,
     INDIA,
-    beside_fig,
     fig,
-    in_head,
     joint_share,
     share_noun,
     share_word,
@@ -79,7 +77,7 @@ from mypaisa_agent.wealth.assets import (
 )
 from mypaisa_agent.wealth.charts import Axis, dot, points, x_ticks, y_ticks
 from mypaisa_agent.wealth.deposits import add_months, months_from
-from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS, to_gbp
+from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS, in_head, to_gbp
 from mypaisa_agent.wealth.home import resolve_view
 from mypaisa_agent.wealth.loans import Payment, left_after, repays, schedule
 from mypaisa_agent.wealth.money_text import format_money
@@ -88,6 +86,7 @@ from mypaisa_agent.wealth.parts import (
     Amounts,
     Whole,
     alt_of,
+    beside_fig,
     figure_lines,
     of_words,
     split,
