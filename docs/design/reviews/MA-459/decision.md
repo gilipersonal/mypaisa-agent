@@ -26,7 +26,7 @@ Then: "Start the design".
 
 ## The round
 
-Artifact: https://claude.ai/artifact/JgPhPPfC8JCbixgGY7go39 (private, created 21 Dec 2026, version 1797852289-2437). Host page: `options.html` in this folder.
+Artifact: https://claude.ai/artifact/JgPhPPfC8JCbixgGY7go39 (private, created 21 Dec 2026, version 1797852853-b46a). Host page: `options.html` in this folder.
 
 | Option | Browser (`app-v1/Web v4 · Investment account.dc.html`) | iPhone (`ios-v1/iPhone v4 · Investment account.dc.html`) |
 | --- | --- | --- |
@@ -36,10 +36,12 @@ Artifact: https://claude.ai/artifact/JgPhPPfC8JCbixgGY7go39 (private, created 21
 
 1a's states, all in the browser file: put in known, no dates (`#f-no-dates`); one balance only, seen by a member who is
 not an admin (`#f-one-balance`); at a loss (`#f-loss`); a rupee account (`#f-rupee`); Hide amounts (`#f-hide`); loading
-(`#f-loading`); the curve did not load (`#f-error`); no account yet (`#f-empty`); a long name at 320 (`#f-long`). iPad
-and the foldable are drawn after the pick.
+(`#f-loading`); the curve did not load (`#f-error`); no account yet (`#f-empty`); a long name at 320 (`#f-long`).
 
-Files the boards load, by path under `docs/design`: `app-v1/support.js`, `app-v1/tokens.css`, `app-v1/motion.css`,
+1a on iPad, drawn after the pick, in `ios-v1/iPad v4 · Investment account.dc.html`: `iPad · Investments 1a · Light`
+(`#f-ipad-1a`), the group and one account side by side in landscape. The foldable and iPad in portrait are not drawn.
+
+Files the boards load (the iPad board loads the same `ios-v1` files as the iPhone one), by path under `docs/design`: `app-v1/support.js`, `app-v1/tokens.css`, `app-v1/motion.css`,
 `app-v1/motion.js`; `ios-v1/support.js`, `ios-v1/tokens.css`, `ios-v1/ios.css`, `ios-v1/motion.css`,
 `ios-v1/motion.js`. `tokens.css` in turn loads `ds-v1/fonts.css` and its four fonts:
 `ds-v1/inter-latin-wght-normal.woff2`, `ds-v1/inter-latin-ext-wght-normal.woff2`,
@@ -59,7 +61,12 @@ are household-v5's own; Investments' is this round's.
 | Akash, general investment account | £7,120 | £8,000, 5 payments | nothing | ▼ £880, −11.0% | −5.4%, 6 flows |
 | Mashu, fund folio | ₹4,75,200 (£4,320) | ₹3,96,000, 36 SIPs | nothing | ▲ ₹79,200, 20.0% | 12.6%, 37 flows |
 | Mani, demat account | ₹2,20,000 (£2,000) | not on record | not on record | not known | 6%, Default |
-| **All** | **£59,140** | **£52,600**, 5 accounts | **£1,500** | **▲ £6,040, 11.5%** | **7.2%**, the 4 with dates, 92 flows |
+| **All** | **£59,140** | **£52,600**, 5 accounts | **£1,500** | **▲ £6,040, 11.5%** | **7.0%**, all 6, 2 of them at the default |
+
+The combined 7.0% follows Arun's answer under Pick: (£48,500 × 7.18% + £10,640 × 6%) ÷ £59,140 = 6.97%. £48,500 is
+today's balance of the 4 accounts with dated payments, solved together over 92 flows (82.0% of the total); £10,640 is
+Mashu's ISA and Mani's demat account at the household's default (18.0%). 1a's group shows it on every door; 1b's and
+1c's keep the 7.2% over the 4 dated accounts that the round drew, as the record.
 
 Gain is the balance plus what was taken out, less what was put in; its percent is over what was put in. Each XIRR is
 solved from the payments drawn, the way the engine does it (years of 365.25 days, Newton's method from 8%), and checked
@@ -153,4 +160,14 @@ well-recorded accounts, and its percent tiles can join 1a's group later without 
 
 ## Pick
 
-Pick: pending.
+**1a, the curve leads.** Arun, 21 Dec 2026, picked "A: the curve first" of the three options, and answered:
+
+- Settled: How are your Indian shares kept. One entry for each demat account, with its shares listed inside ("One entry
+  per demat").
+- Settled: Should the group's return count only accounts with dated payments. No: "All, using 6% for the rest". Every
+  account counts. This is not what the round recommended or drew, so 1a's group frames are changed to it. How it is
+  worked out (the lead's call, told to Arun the same day): the XIRR of the accounts with dated payments, solved over
+  their payments together, and the household's default rate for the others, weighted by today's balances; the chip says
+  how many accounts are at the default.
+- Settled: Which exchange rate should the group's past balances use. Today's ("Today's rate").
+- Question 4 (the fund sheet that exists today) was not put to him: it stays open, as its own small story.

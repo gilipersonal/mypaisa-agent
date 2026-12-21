@@ -39,6 +39,7 @@ section { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 1
 .ihead > div { min-width: 0; }
 h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
 .rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); vertical-align: 3px; margin-left: 6px; }
+.rec.not { background: var(--fill); color: var(--ink2); }
 .lead { margin: 4px 0 0; color: var(--ink2); max-width: 82ch; }
 .lead b { color: var(--ink); }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -66,11 +67,11 @@ h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wr
 </style>
 <div class="wrap">
   <header class="top">
-    <span class="k">MA-459 &middot; three options &middot; Mon 21 Dec 2026</span>
+    <span class="k">MA-459 &middot; 1a picked &middot; Mon 21 Dec 2026</span>
     <h1>Investment accounts: the curve, the XIRR and every payment</h1>
     <p>Your words, 21 Dec 2026: <q>I need to track this as a separate stock shares and investment section, not as deposit. It should be able to calculate the XIRR, the date of investments, and other things that you feel is necessary. ... I need the investments to be shown with proper graphs and charts as needed, so that I can see the curve. This is just one. I'll be giving you more such investments soon for myself and my wife and my other stock shares in India.</q></p>
-    <p>Each option draws one account and all the accounts together, in the browser at desktop (light) and at 390 (dark), and on iPhone (light). The curves work: drag or hover to read a balance, and use the switches. Every name, account and figure is made up, never yours, and each XIRR is solved from the payments drawn.</p>
-    <nav class="nav" aria-label="Sections"><a href="#today">Today</a><a href="#opt-1a">1a, recommended</a><a href="#opt-1b">1b</a><a href="#opt-1c">1c</a></nav>
+    <p>You picked <b>1a</b>, and asked that every account count in the combined return, with 6% for those without dates: 1a&rsquo;s group now shows it as 7.0%, marked &ldquo;2 of 6 default&rdquo;. 1b and 1c stay here as the record. Each option draws one account and all the accounts together, in the browser at desktop (light) and at 390 (dark), and on iPhone (light); 1a is on iPad too. The curves work: drag or hover to read a balance, and use the switches. Every name, account and figure is made up, never yours, and each XIRR is solved from the payments drawn.</p>
+    <nav class="nav" aria-label="Sections"><a href="#today">Today</a><a href="#opt-1a">1a, picked</a><a href="#opt-1b">1b, not picked</a><a href="#opt-1c">1c, not picked</a></nav>
   </header>
 
   <section id="today" aria-labelledby="today-h">
@@ -82,25 +83,26 @@ h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wr
 
   <div class="rule"><p><b>The same in all three.</b> The line is drawn only from balances on record, with a dot at each, and says how many there are. With no payment dates there is no curve: the gain or loss still shows, and the XIRR is 6% marked Default. A loss is &#9660; and quiet grey, never red. A rupee account shows rupees with pounds beside it. Payments arrive through the chat; a figure is corrected in place. Key details and Files end the sheet.</p></div>
 
-  <p class="foot">Waiting for your pick; nothing of it is built. The full record, with four questions, is decision.md in this round&rsquo;s folder. iPad and the foldable are drawn after the pick.</p>
+  <p class="foot">1a is picked; nothing of it is built yet. The full record, with your answers, is decision.md in this round&rsquo;s folder. The foldable is not drawn.</p>
 </div>
 <script>
 (function () {
   // every board path is written here, in the page's own table; nothing is read back from the page
   var WEB = "app-v1/Web v4 · Investment account.dc.html";
   var IOS = "ios-v1/iPhone v4 · Investment account.dc.html";
+  var PAD = "ios-v1/iPad v4 · Investment account.dc.html";
   var OPTIONS = [
-    { k: "1a", rec: true, name: "The curve leads",
-      lead: "The balance as one line, the money put in as a blue step under it, and the gap shaded as gain or loss. Switch between 1M, 6M, 1Y, Tax year and All. Under it: put in, taken out, gain, XIRR, and each payment by date. The group is the same chart for every account together, then the accounts by whose they are.",
+    { k: "1a", tag: "Picked", picked: true, name: "The curve leads",
+      lead: "The balance as one line, the money put in as a blue step under it, and the gap shaded as gain or loss. Switch between 1M, 6M, 1Y, Tax year and All. Under it: put in, taken out, gain, XIRR, and each payment by date. The group is the same chart for every account together, then the accounts by whose they are. The combined XIRR counts all six: 7.18% solved over the four with dates, 6% assumed for the other two, weighed by today's balances.",
       best: "Seeing the curve you asked for, and how much of it is your own money. It works the same for one account and for all of them, and it still says something useful before the dates arrive.",
       cost: "The year-by-year split is one switch away, not on show. Accounts are compared in a list, not side by side.",
-      boards: [["One account, desktop", WEB, "f-1a-desktop"], ["All accounts, desktop", WEB, "f-1a-all-desktop"], ["One account, 390, dark", WEB, "f-1a-phone"], ["All accounts, 390, dark", WEB, "f-1a-all-phone"], ["No dates yet", WEB, "f-no-dates"], ["One balance only", WEB, "f-one-balance"], ["At a loss", WEB, "f-loss"], ["In rupees", WEB, "f-rupee"], ["Hide amounts", WEB, "f-hide"], ["Loading, error, empty", WEB, "f-loading"], ["iPhone", IOS, "f-1a"], ["iPhone, all accounts", IOS, "f-1a-all"]] },
-    { k: "1b", name: "The story of the money",
+      boards: [["One account, desktop", WEB, "f-1a-desktop"], ["All accounts, desktop", WEB, "f-1a-all-desktop"], ["One account, 390, dark", WEB, "f-1a-phone"], ["All accounts, 390, dark", WEB, "f-1a-all-phone"], ["No dates yet", WEB, "f-no-dates"], ["One balance only", WEB, "f-one-balance"], ["At a loss", WEB, "f-loss"], ["In rupees", WEB, "f-rupee"], ["Hide amounts", WEB, "f-hide"], ["Loading, error, empty", WEB, "f-loading"], ["iPhone", IOS, "f-1a"], ["iPhone, all accounts", IOS, "f-1a-all"], ["iPad", PAD, "f-ipad-1a"]] },
+    { k: "1b", tag: "Not picked, kept as the record", name: "The story of the money",
       lead: "One sum first: put in, taken out, what the investments did, today. Then each tax year as bars that carry one year's balance to the next, with the same figures in a table, and the curve second. The group lays every account on one scale in pounds.",
       best: "Showing whether the growth came from your saving or from the market, and which year lost money.",
       cost: "The curve is below the fold. It needs a balance at the end of each tax year; without one, that year cannot be split.",
       boards: [["One account, desktop", WEB, "f-1b-desktop"], ["All accounts, desktop", WEB, "f-1b-all-desktop"], ["One account, 390, dark", WEB, "f-1b-phone"], ["All accounts, 390, dark", WEB, "f-1b-all-phone"], ["iPhone", IOS, "f-1b"], ["iPhone, all accounts", IOS, "f-1b-all"]] },
-    { k: "1c", name: "All accounts first",
+    { k: "1c", tag: "Not picked, kept as the record", name: "All accounts first",
       lead: "Investments becomes its own page. Every account has a small curve of its gain or loss as a share of what went in, all on one scale, so a rupee folio and a pound ISA compare fairly. A pointer on one moves the reading on all of them. An account opens with the others a tap away.",
       best: "Comparing six or more accounts across people and countries at a glance.",
       cost: "How big an account is becomes a number, not a shape. An account with no payments on record has no curve here. It leaves the list-beside-record layout every other kind uses.",
@@ -115,7 +117,7 @@ h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wr
     var sec = el("section"); sec.id = "opt-" + o.k; sec.setAttribute("aria-labelledby", "h-" + o.k);
     var head = el("div", "ihead"), key = el("span", "ikey", o.k), hd = el("div"), h2 = el("h2", null, o.name);
     h2.id = "h-" + o.k;
-    if (o.rec) h2.appendChild(el("span", "rec", "Recommended"));
+    h2.appendChild(el("span", o.picked ? "rec" : "rec not", o.tag));
     hd.appendChild(h2); hd.appendChild(el("p", "lead", o.lead));
     head.appendChild(key); head.appendChild(hd); sec.appendChild(head);
     var two = el("div", "two");
