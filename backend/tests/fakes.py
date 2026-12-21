@@ -5,7 +5,7 @@ passkey authenticator in software (`SoftAuthenticator`). Nothing here reaches AW
 import asyncio
 import hashlib
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any, TypedDict, cast
@@ -28,6 +28,7 @@ from mypaisa_agent.core.errors import (
     ProofRefusedError,
 )
 from mypaisa_agent.domain.audit import AuditEvent
+from mypaisa_agent.domain.documents import Document, DocumentLink, Mime
 from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.identity import (
     Anchor,
@@ -122,6 +123,9 @@ class FakeHousehold:
     audit: list[AuditEvent] = field(default_factory=list[AuditEvent])
     settings: HouseholdSettings | None = None  # the HOUSEHOLD item (MA-110)
     rates: dict[date, DayRates] = field(default_factory=dict[date, DayRates])  # each FX#<day> item (MA-388)
+    documents: dict[str, Document] = field(default_factory=dict[str, Document])  # each DOC# item (MA-148)
+    # each DOCOF# item, by record and document (MA-148)
+    links: dict[tuple[str, str], DocumentLink] = field(default_factory=dict[tuple[str, str], DocumentLink])
 
 
 @dataclass(frozen=True, slots=True)
@@ -561,6 +565,85 @@ class FakeUnitOfWork:
             update = {"webauthn_handle": webauthn_handle}
             household.members[member.member_id] = Member.model_validate({**member.model_dump(), **update})
         self._done(household, audit, change)
+
+    # ---------- the kept files (MA-148, repositories/records.py's UnitOfWork) ----------
+
+    async def keep_document(
+        self, portfolio_id: str, *, document: Document, link: DocumentLink, audit: AuditEvent, change: Change
+    ) -> None:
+        household = self.store.of(portfolio_id)
+        self._check(household, change)
+        if document.document_id in household.documents or (link.record_id, link.document_id) in household.links:
+            msg = "The item already exists."
+            raise ConflictError(msg)
+        household.documents[document.document_id] = document
+        household.links[link.record_id, link.document_id] = link
+        self._done(household, audit, change)
+
+    async def link_document(self, portfolio_id: str, *, link: DocumentLink, audit: AuditEvent, change: Change) -> None:
+        household = self.store.of(portfolio_id)
+        self._check(household, change)
+        if (link.record_id, link.document_id) in household.links:
+            msg = "The item already exists."
+            raise ConflictError(msg)
+        household.links[link.record_id, link.document_id] = link
+        self._done(household, audit, change)
+
+    async def record_opening(self, portfolio_id: str, *, audit: AuditEvent, change: Change) -> None:
+        household = self.store.of(portfolio_id)
+        self._check(household, change)
+        self._done(household, audit, change)
+
+
+@dataclass
+class FakeDocuments:
+    """The kept files, as `registry/documents.py`'s `DynamoDocuments` reads its `DOC#` and `DOCOF#` items (MA-148)."""
+
+    store: FakeStore
+
+    async def get(self, portfolio_id: str, document_id: str) -> Document | None:
+        return self.store.of(portfolio_id).documents.get(document_id)
+
+    async def of_record(self, portfolio_id: str, record_id: str) -> list[DocumentLink]:
+        """The record's files in the table's key order (`DOCOF#<record>#<sent at>#<document>`), oldest sent first."""
+        links = [link for (rid, _), link in self.store.of(portfolio_id).links.items() if rid == record_id]
+        return sorted(links, key=lambda link: keys.doc_of_sk(link.record_id, link.sent_at, link.document_id))
+
+
+@dataclass
+class FakeFiles:
+    """The file store in memory (MA-148): a key is written once; the same bytes again is no fault, others a
+    `ConflictError`, as `gateways/s3.py` answers. `log` records each call in order, `fails` stands in for a store out of
+    reach, and `before_link` runs as a link is signed (a test's check that the audit row came first). A link says how
+    it opens, `as=inline` or `as=attachment`, as the gateway's disposition would (`attachment` for a download)."""
+
+    objects: dict[str, tuple[bytes, Mime]] = field(default_factory=dict[str, tuple[bytes, Mime]])
+    log: list[tuple[str, str]] = field(default_factory=list[tuple[str, str]])
+    fails: Exception | None = None
+    before_link: Callable[[], None] | None = None
+
+    async def put(self, key: str, content: bytes, *, sha256: str, mime: Mime) -> None:
+        self.log.append(("put", key))
+        if self.fails is not None:
+            raise self.fails
+        if hashlib.sha256(content).hexdigest() != sha256:
+            msg = "the bytes do not match their SHA-256"
+            raise ValueError(msg)
+        kept = self.objects.get(key)
+        if kept is not None:
+            if kept[0] != content:
+                msg = "Another file is already kept under that key."
+                raise ConflictError(msg)
+            return
+        self.objects[key] = (content, mime)
+
+    async def link(self, key: str, *, name: str, mime: Mime, expires_in: timedelta, attachment: bool = False) -> str:
+        self.log.append(("link", key))
+        if self.before_link is not None:
+            self.before_link()
+        how = "attachment" if attachment else "inline"
+        seconds = int(expires_in.total_seconds())
+        return f"https://files.example/{key}?type={mime.value}&for={seconds}&name={name}&as={how}"
 
 
 # ---------- the sign-in ports (MA-185, repositories/identity.py): the table's items over the same store ----------

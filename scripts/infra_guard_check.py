@@ -22,8 +22,9 @@ allow-everything role inside it for every other role dev's stack makes, as IAM w
 out as listed, or it exits 1: a guard that lets the developer read a prod secret, or refuses Arun's put, fails here; so
 does a ci-plan or agent role that can read a parameter's value, an object but its two plan states, or a record; a local
 api role that can reach dev's pool, a table or prod; a trigger that can read another pool's key; an api role that can
-Scan the table, call a Cognito admin action but the claim's three, reach the laptop's pool or prod; or a logging role
-that can reach a prod log group or anything but Logs. It needs AWS credentials for iam:SimulateCustomPolicy, which
+Scan the table, call a Cognito admin action but the claim's three, reach the laptop's pool or prod, or do anything in S3
+but read its own documents bucket's objects (MA-148); or a logging role that can reach a prod log group or anything but
+Logs. It needs AWS credentials for iam:SimulateCustomPolicy, which
 reads nothing in the account.
 
 Before dev's first apply the laptop's pool has no ARN yet, so the local api's policy is unknown in the plan. It is then
@@ -78,7 +79,16 @@ nothing else: which roles dev's stack makes, and that each carries the boundary,
 `alarms` reads infra/modules/**/*.tf: every metric alarm the composite alarm names carries create_before_destroy (MA-423),
 and every aws_api_gateway_method_settings names */* or its resource path escaped with ~1, built as
 replace(<resource>.path, "/", "~1")/<that resource's method>, since UpdateStage refuses a plain nested path (MA-428); a
-method path this reader cannot read, or no method setting at all, is refused.
+method path this reader cannot read, or no method setting at all, is refused. It also holds the kept files' two pieces
+in modules/mypaisa (MA-148, docs/backend/files-design.md decision 7): the api's role has one inline policy,
+data.aws_iam_policy_document.api, taking no other document, whose one statement that can allow an S3 action is
+s3:GetObject on arn:aws:s3:::${local.prefix}-documents/* alone (a put, a delete, a list, a wildcard, a NotAction, a
+condition or another bucket is WRONG); the api is told that bucket as MYPAISA_DOCUMENTS_BUCKET_NAME; and the module's
+one CORS configuration is on the documents bucket, made with web_hosting, with one rule: GET and HEAD alone, from
+https://${var.dashboard_host} alone (never *), Range in, Accept-Ranges, Content-Disposition, Content-Length,
+Content-Range and Content-Type out, kept 300 s. With plans, the plan check holds the same rule on mypaisa-dev-documents
+for the api's own web origin, and the simulator holds the api's read: its documents' objects allowed, a put, a delete,
+a list or another bucket not, prod's denied.
 scripts/infra_gates.sh runs the selftest, `image`, `ecr`, `alarms` and `guard`.
 """
 
@@ -181,6 +191,46 @@ API_GATEWAY_LOGS_POLICIES = (
 )
 API_GATEWAY_LOGS_TRUST = f"{API_GATEWAY_LOGS_ROLE} trusts {API_GATEWAY} alone"
 DEV_ROLES_BOUNDED = "every role dev's plan makes carries dev's boundary"
+# The kept files (MA-148; docs/backend/files-design.md decision 7, Arun, 21 Dec 2026): the api's role reads its own
+# documents bucket's objects and nothing else in S3, the api is told the bucket's name, and the documents bucket answers
+# CORS for the web app's own origin, GET and HEAD alone, for the in-app viewer's PDF fetch
+# (docs/design/reviews/MA-148/decision.md, "The pick"). `alarms` holds them as the module writes them; the plan check
+# as dev's plan resolves them; the simulator's cases the grant as IAM evaluates it.
+DOCUMENTS_ENV = "MYPAISA_DOCUMENTS_BUCKET_NAME"
+DOCUMENTS_OBJECTS = "arn:aws:s3:::${local.prefix}-documents/*"
+DOCUMENTS_BUCKET = 'aws_s3_bucket.this["documents"]'
+DEV_DOCUMENTS = "mypaisa-dev-documents"
+VIEWER_ORIGIN = "https://${var.dashboard_host}"
+VIEWER_METHODS = ["GET", "HEAD"]
+VIEWER_HEADERS = ["Range"]
+VIEWER_EXPOSES = ["Accept-Ranges", "Content-Disposition", "Content-Length", "Content-Range", "Content-Type"]
+VIEWER_MAX_AGE = 300
+DOCUMENTS_GRANT_ONE = (
+    "the api's role has one inline policy, data.aws_iam_policy_document.api, which takes no other document and has one "
+    "statement that can allow an S3 action"
+)
+DOCUMENTS_GRANT_READ = (
+    "the api's S3 statement allows s3:GetObject alone: no put, delete, list, wildcard, NotAction or condition"
+)
+DOCUMENTS_GRANT_BUCKET = (
+    f"the api's S3 statement reaches {DOCUMENTS_OBJECTS} alone: no other or wildcard bucket, no NotResource"
+)
+DOCUMENTS_ENV_NAMED = f"the api's {DOCUMENTS_ENV} is {DOCUMENTS_BUCKET}.bucket"
+CORS_ONE = (
+    "the module answers CORS once: one aws_s3_bucket_cors_configuration, on the documents bucket, made where "
+    "web_hosting is on, with one rule; no bucket carries an inline cors_rule"
+)
+CORS_METHODS = "the documents bucket's CORS allows GET and HEAD alone"
+CORS_ORIGINS = f"the documents bucket's CORS allows {VIEWER_ORIGIN} alone, never *"
+CORS_HEADERS = (
+    f"the documents bucket's CORS takes Range alone, shows {', '.join(VIEWER_EXPOSES)}, is kept {VIEWER_MAX_AGE} s, "
+    "and sets nothing else"
+)
+DOCUMENTS_ENV_PLANNED = f"dev's plan names {DEV_DOCUMENTS} to the api as {DOCUMENTS_ENV}"
+DOCUMENTS_CORS_PLANNED = (
+    f"dev's plan answers CORS on {DEV_DOCUMENTS} alone: GET and HEAD, from the api's HTTPS web origin alone, Range in, "
+    f"the five headers out, {VIEWER_MAX_AGE} s"
+)
 ADMIN_FRESH_MFA = f"mypaisa-admin trusts {OWNER_USER} alone, with MFA entered in the last hour"
 
 # What `guard` reads offline (review R3-a2 of MA-109): the deny every guarded principal shares on the image repository,
@@ -610,7 +660,36 @@ def static_checks(bootstrap: dict, dev: dict, acct: str, dockerfile: str) -> lis
         if any(OTEL_SETTINGS.search(str(name)) for name in (env or {}).get("variables") or {})
     ]  # fmt: skip
     out.append((dockerfile_has_wrapper(dockerfile) or not wrapped, NO_WRAPPER_WITHOUT_LAYER))
+
+    # The kept files (MA-148): the api is told dev's documents bucket, and that bucket alone answers CORS, for the api's
+    # own web origin, which is the web app's (both are https://<dashboard_host>).
+    api_functions = [f for f in functions if f.get("function_name") == API_FUNCTION]
+    api_env = ((api_functions[0].get("environment") or [{}])[0] or {}).get("variables") or {} if len(api_functions) == 1 else {}  # noqa: E501
+    out.append((api_env.get(DOCUMENTS_ENV) == DEV_DOCUMENTS, DOCUMENTS_ENV_PLANNED))
+    cors = [r["values"] for r in planned(dev) if r["type"] == "aws_s3_bucket_cors_configuration"]
+    rules = (cors[0].get("cors_rule") or []) if len(cors) == 1 else []
+    out.append((
+        len(cors) == 1 and cors[0].get("bucket") == DEV_DOCUMENTS and len(rules) == 1
+        and viewer_rule_planned(rules[0], api_env.get("MYPAISA_WEB_ORIGIN")),
+        DOCUMENTS_CORS_PLANNED,
+    ))  # fmt: skip
     return out
+
+
+def viewer_rule_planned(rule: Any, origin: Any) -> bool:
+    """A planned CORS rule is the viewer's: GET and HEAD, from the one HTTPS origin given and no other, Range in, the
+    five headers out, kept 300 s (MA-148)."""
+    return (
+        isinstance(rule, dict)
+        and isinstance(origin, str)
+        and origin.startswith("https://")
+        and "*" not in origin
+        and sorted(rule.get("allowed_methods") or []) == VIEWER_METHODS
+        and (rule.get("allowed_origins") or []) == [origin]
+        and (rule.get("allowed_headers") or []) == VIEWER_HEADERS
+        and sorted(rule.get("expose_headers") or []) == VIEWER_EXPOSES
+        and rule.get("max_age_seconds") == VIEWER_MAX_AGE
+    )
 
 
 def report(statics: list[tuple[bool, str]]) -> int:
@@ -1219,9 +1298,135 @@ def method_path_contract(tf_files: dict[str, str]) -> list[tuple[bool, str]]:
     return out
 
 
+# --- The kept files, offline (MA-148) ---------------------------------------------------------------------------------
+#
+# Decision 7 of docs/backend/files-design.md: the api's role reads its own documents bucket's objects and nothing else
+# in S3, and the documents bucket answers CORS for the web app's own origin alone, GET and HEAD alone, for the in-app
+# viewer's PDF fetch. Held here as modules/mypaisa writes them, so a grant of a put or a delete, a grant on another
+# bucket, or a CORS rule open to * or to another method fails every gate, not only the plan check.
+
+
+def can_allow_s3(statement: list[Item], where: str) -> bool:
+    """A statement that can allow an S3 action: any NotAction (it allows all it does not list), or an action whose
+    service matches s3, wildcards included (s3:*, s*:Get*, *). A Deny allows nothing. One with neither actions nor
+    not_actions is refused."""
+    args = hcl_arguments(statement, where)
+    if "effect" in args and hcl_string(args["effect"], f"{where}'s effect") == "Deny":
+        return False
+    if "not_actions" in args:
+        return True
+    if "actions" not in args:
+        raise Refused(f"{where} has neither actions nor not_actions")
+    actions = hcl_strings(args["actions"], f"{where}'s actions")
+    return any(fnmatch.fnmatchcase("s3", action.partition(":")[0].lower()) for action in actions)
+
+
+def documents_contract(tf_files: dict[str, str]) -> list[tuple[bool, str]]:
+    """The api's read of its documents and the viewer's CORS rule, as modules/mypaisa writes them (MA-148). The api's
+    role has one inline policy, data.aws_iam_policy_document.api, taking no other document, whose one statement that can
+    allow S3 is s3:GetObject on the documents bucket's objects alone; the api's settings name that bucket; and the
+    module holds one CORS configuration, on the documents bucket, made with web_hosting, whose one rule is GET and HEAD
+    from https://${var.dashboard_host} alone, Range in, the five headers a ranged read shows out, kept 300 s. A list
+    built from a reference, a dynamic block, or a document, function or configuration this reader cannot find is
+    refused."""
+    module = {f: t for f, t in tf_files.items() if "/modules/mypaisa/" in f}
+    resources = resource_items(module)
+    documents = [doc for f, t in sorted(module.items()) for n, doc in policy_documents(t, f).items() if n == "api"]
+    if len(documents) != 1:
+        raise Refused(f"{len(documents)} data.aws_iam_policy_document.api in modules/mypaisa, not one: the check read nothing")  # noqa: E501
+    for needed in (("aws_iam_role_policy", "api"), ("aws_lambda_function", "api")):
+        if needed not in resources:
+            raise Refused(f"no {'.'.join(needed)} in modules/mypaisa: the check read nothing")
+
+    # The grant: every inline policy put on the api's role, by its reference or its name, and the S3 statements of the
+    # one document it may take.
+    where = "data.aws_iam_policy_document.api"
+    doc_args = hcl_arguments(documents[0], where)
+    on_api = [
+        collapsed(args.get("policy"))
+        for (rtype, name), items in resources.items() if rtype == "aws_iam_role_policy"
+        for args in [hcl_arguments(items, f"aws_iam_role_policy.{name}")]
+        if re.search(r"aws_iam_role\.api\b|local\.api_name\b", collapsed(args.get("role")))
+    ]  # fmt: skip
+    s3 = [
+        (hcl_arguments(st, f"a statement of {where}"), st)
+        for st in hcl_blocks(documents[0], "statement")
+        if can_allow_s3(st, f"a statement of {where}")
+    ]
+    one_grant = (
+        on_api == ["data.aws_iam_policy_document.api[0].json"]
+        and not {"source_policy_documents", "override_policy_documents"} & set(doc_args)
+        and len(s3) == 1
+    )
+    reads = bool(s3) and all(
+        set(args) <= {"sid", "effect", "actions", "resources"}
+        and not [k for k, *_ in st if k == "block"]
+        and hcl_strings(args.get("actions"), f"{where}'s S3 actions") == ["s3:GetObject"]
+        for args, st in s3
+    )
+    on_documents = bool(s3) and all(
+        "not_resources" not in args
+        and "resources" in args
+        and hcl_strings(args["resources"], f"{where}'s S3 resources") == [DOCUMENTS_OBJECTS]
+        for args, _ in s3
+    )
+
+    # The api's settings: the environment's variables, read as the map they are.
+    environments = hcl_blocks(resources[("aws_lambda_function", "api")], "environment")
+    variables = hcl_arguments(environments[0], "aws_lambda_function.api's environment").get("variables") if len(environments) == 1 else None  # noqa: E501
+    if variables is None or not one_span(variables, "{"):
+        raise Refused("aws_lambda_function.api's environment variables are not one map this reader can read")
+    named = collapsed(hcl_arguments(hcl_items(variables[1:-1]), "aws_lambda_function.api's variables").get(DOCUMENTS_ENV))  # noqa: E501
+    env_named = named == f"{DOCUMENTS_BUCKET}.bucket"
+
+    # The CORS rule: every configuration in the module, and any inline rule on a bucket.
+    cors = [(name, items) for (rtype, name), items in resources.items() if rtype == "aws_s3_bucket_cors_configuration"]
+    if not cors:
+        raise Refused("no aws_s3_bucket_cors_configuration in modules/mypaisa: the check read nothing")
+    if any(k == "block" and n == "dynamic" for _, items in cors for k, n, *_ in items):
+        raise Refused("an aws_s3_bucket_cors_configuration has a dynamic block, which could add a rule this reader never sees")  # noqa: E501
+    inline = [name for (rtype, name), items in resources.items() if rtype == "aws_s3_bucket" and hcl_blocks(items, "cors_rule")]  # noqa: E501
+    only = hcl_arguments(cors[0][1], f"aws_s3_bucket_cors_configuration.{cors[0][0]}") if len(cors) == 1 else {}
+    one_cors = (
+        len(cors) == 1
+        and set(only) == {"count", "bucket"}
+        and collapsed(only["count"]) == "var.web_hosting?1:0"
+        and collapsed(only["bucket"]) == f"{DOCUMENTS_BUCKET}.id"
+        and [n for k, n, *_ in cors[0][1] if k == "block"] == ["cors_rule"]
+        and not inline
+    )
+    rules = [hcl_arguments(rule, "a CORS rule") for _, items in cors for rule in hcl_blocks(items, "cors_rule")]
+
+    def listed(rule: dict[str, str], name: str) -> list[str]:
+        return hcl_strings(rule[name], f"a CORS rule's {name}") if name in rule else []
+
+    methods = bool(rules) and all(sorted(listed(r, "allowed_methods")) == VIEWER_METHODS for r in rules)
+    origins = bool(rules) and all(
+        listed(r, "allowed_origins") == [VIEWER_ORIGIN] and not any("*" in o for o in listed(r, "allowed_origins"))
+        for r in rules
+    )
+    headers = bool(rules) and all(
+        set(r) <= {"id", "allowed_methods", "allowed_origins", "allowed_headers", "expose_headers", "max_age_seconds"}
+        and listed(r, "allowed_headers") == VIEWER_HEADERS
+        and sorted(listed(r, "expose_headers")) == VIEWER_EXPOSES
+        and r.get("max_age_seconds") == str(VIEWER_MAX_AGE)
+        for r in rules
+    )
+    return [
+        (one_grant, DOCUMENTS_GRANT_ONE),
+        (reads, DOCUMENTS_GRANT_READ),
+        (on_documents, DOCUMENTS_GRANT_BUCKET),
+        (env_named, DOCUMENTS_ENV_NAMED),
+        (one_cors, CORS_ONE),
+        (methods, CORS_METHODS),
+        (origins, CORS_ORIGINS),
+        (headers, CORS_HEADERS),
+    ]
+
+
 def alarm_check() -> int:
     tf_files = {str(p.relative_to(REPO)): p.read_text() for p in sorted((REPO / "infra" / "modules").rglob("*.tf"))}
-    results = alarm_contract(tf_files) + method_path_contract(tf_files)
+    results = alarm_contract(tf_files) + method_path_contract(tf_files) + documents_contract(tf_files)
     wrong = report(results)
     print(f"alarm check: {len(results)} checks, {wrong} wrong")
     return 1 if wrong else 0
@@ -1932,7 +2137,7 @@ def owner_cases(acct: str) -> list[Case]:
 
 def dev_cases(acct: str, local_pool: str, dev_pool: str) -> list[Case]:
     """The sign-in roles, the api's and API Gateway's logging role in dev's plan, each inside dev's boundary
-    (auth-design.md §4.2, §6.2, §7 step 4)."""
+    (auth-design.md §4.2, §6.2, §7 step 4; the api's read of its documents, files-design.md decision 7)."""
     param = f"arn:aws:ssm:us-east-1:{acct}:parameter/mypaisa-agent"
     laptop_param, dev_param = f"{param}/dev/auth/local_broker_key", f"{param}/dev/auth/broker_key"
     prod_pool = f"arn:aws:cognito-idp:us-east-1:{acct}:userpool/us-east-1_ProdPool0"
@@ -1943,6 +2148,7 @@ def dev_cases(acct: str, local_pool: str, dev_pool: str) -> list[Case]:
     web, gateway = "api", "api-gw-logs"
     table = f"arn:aws:dynamodb:us-east-1:{acct}:table/mypaisa-dev-core"
     access = f"arn:aws:logs:us-east-1:{acct}:log-group:mypaisa-dev-api-access"
+    docs = f"arn:aws:s3:::{DEV_DOCUMENTS}"
     return [
         # The local api: the claim's three calls on the laptop's pool, by its ARN alone (review R1-c9 of MA-109: no
         # tag condition), and its key. Dev's boundary still refuses the pool were it tagged prod.
@@ -2018,7 +2224,23 @@ def dev_cases(acct: str, local_pool: str, dev_pool: str) -> list[Case]:
         (web, "logs:PutLogEvents", f"{logs}/mypaisa-dev-api:log-stream:x", {}, ALLOWED),
         (web, "logs:PutLogEvents", f"{logs}/mypaisa-dev-auth:log-stream:x", {}, IMPLICIT),
         (web, "logs:PutLogEvents", f"{logs}/mypaisa-prod-api:log-stream:x", {}, EXPLICIT),
-        (web, "s3:GetObject", "arn:aws:s3:::mypaisa-dev-documents/a/b.pdf", {}, IMPLICIT),
+        # Its own documents bucket's objects, read alone (MA-148, files-design.md decision 7): never a put, a delete,
+        # a version, a list or the bucket's settings, never another bucket or dev's state, and never prod's.
+        (web, "s3:GetObject", f"{docs}/h/m/2026/12/d", {}, ALLOWED),
+        (web, "s3:PutObject", f"{docs}/h/m/2026/12/d", {}, IMPLICIT),
+        (web, "s3:DeleteObject", f"{docs}/h/m/2026/12/d", {}, IMPLICIT),
+        (web, "s3:DeleteObjectVersion", f"{docs}/h/m/2026/12/d", {}, IMPLICIT),
+        (web, "s3:GetObjectVersion", f"{docs}/h/m/2026/12/d", {}, IMPLICIT),
+        (web, "s3:PutObjectAcl", f"{docs}/h/m/2026/12/d", {}, IMPLICIT),
+        (web, "s3:ListBucket", docs, {}, IMPLICIT),
+        (web, "s3:PutBucketCORS", docs, {}, IMPLICIT),
+        (web, "s3:PutBucketPolicy", docs, {}, IMPLICIT),
+        (web, "s3:GetObject", "arn:aws:s3:::mypaisa-dev-exports/x", {}, IMPLICIT),
+        (web, "s3:GetObject", "arn:aws:s3:::mypaisa-dev-imports/x", {}, IMPLICIT),
+        (web, "s3:GetObject", "arn:aws:s3:::mypaisa-dev-site/index.html", {}, IMPLICIT),
+        (web, "s3:GetObject", "arn:aws:s3:::wealth-tracker-tfstate/mypaisa-agent/dev/infra.tfstate", {}, IMPLICIT),
+        (web, "s3:GetObject", "arn:aws:s3:::mypaisa-prod-documents/h/m/2026/12/d", {}, EXPLICIT),
+        (web, "s3:PutObject", "arn:aws:s3:::mypaisa-prod-documents/h/m/2026/12/d", {}, EXPLICIT),
         (web, "sqs:SendMessage", f"arn:aws:sqs:us-east-1:{acct}:mypaisa-dev-work", {}, IMPLICIT),
         (web, "lambda:InvokeFunction", f"arn:aws:lambda:us-east-1:{acct}:function:mypaisa-dev-auth", {}, IMPLICIT),
         # API Gateway's logging role (MA-144, MA-428): AmazonAPIGatewayPushToCloudWatchLogs' document inside dev's
@@ -2284,6 +2506,23 @@ def _github_trust(subjects: list[str], test: str = "StringEquals") -> str:
 FIXTURE_DEV_SUBJECTS = [f"{FIXTURE_REPO_SUBJECT}:ref:refs/heads/main", f"{FIXTURE_REPO_SUBJECT}:environment:dev"]
 
 
+FIXTURE_WEB_ORIGIN = "https://dashboard-dev.example.com"
+FIXTURE_CORS = "module.mypaisa.aws_s3_bucket_cors_configuration.documents[0]"
+
+
+def _viewer_rule(**changes: Any) -> dict:
+    """The viewer's CORS rule as the provider plans it, sets as sorted lists (MA-148), with any field changed."""
+    rule = {
+        "allowed_headers": list(VIEWER_HEADERS),
+        "allowed_methods": list(VIEWER_METHODS),
+        "allowed_origins": [FIXTURE_WEB_ORIGIN],
+        "expose_headers": list(VIEWER_EXPOSES),
+        "id": None,
+        "max_age_seconds": VIEWER_MAX_AGE,
+    }
+    return {**rule, **changes}
+
+
 def _lock(resources: Any) -> str:
     return json.dumps({"Statement": [{"Effect": "Allow", "Action": ["s3:PutObject", "s3:DeleteObject"], "Resource": resources}]})  # noqa: E501
 
@@ -2334,9 +2573,11 @@ def _static_fixture() -> tuple[dict, dict]:
     dev_resources += [
         _res("module.mypaisa.aws_iam_role.api[0]", "aws_iam_role", name=API_ROLE, permissions_boundary=boundary),
         *[_res(f'module.mypaisa.aws_iam_role_policy_attachment.api["{arn}"]', "aws_iam_role_policy_attachment", role=API_ROLE, policy_arn=arn) for arn in sorted(TRIGGER_MANAGED)],  # noqa: E501
-        _res("module.mypaisa.aws_lambda_function.api[0]", "aws_lambda_function", function_name=API_FUNCTION, package_type="Image", environment=[{"variables": {"MYPAISA_ENVIRONMENT": "dev"}}]),  # noqa: E501
+        _res("module.mypaisa.aws_lambda_function.api[0]", "aws_lambda_function", function_name=API_FUNCTION, package_type="Image", environment=[{"variables": {"MYPAISA_ENVIRONMENT": "dev", "MYPAISA_WEB_ORIGIN": FIXTURE_WEB_ORIGIN, DOCUMENTS_ENV: DEV_DOCUMENTS}}]),  # noqa: E501
         _res("module.mypaisa.aws_iam_role.api_gateway_logs[0]", "aws_iam_role", name=API_GATEWAY_LOGS_ROLE, permissions_boundary=boundary, assume_role_policy=gateway_trust),  # noqa: E501
         _res("module.mypaisa.aws_iam_role_policy_attachment.api_gateway_logs[0]", "aws_iam_role_policy_attachment", role=API_GATEWAY_LOGS_ROLE, policy_arn=API_GATEWAY_LOGS_POLICY),  # noqa: E501
+        # The kept files' viewer (MA-148): the documents bucket's one CORS rule, as the provider plans it.
+        _res(FIXTURE_CORS, "aws_s3_bucket_cors_configuration", bucket=DEV_DOCUMENTS, cors_rule=[_viewer_rule()]),
     ]
     dev = {
         "planned_values": {"root_module": {"child_modules": [{"address": "module.mypaisa", "resources": dev_resources}]}},
@@ -2486,6 +2727,19 @@ def selftest() -> int:
 
         return mutate
 
+    def api_env_sets(name: str, value: str | None) -> Callable[[dict, dict], None]:
+        """The api's planned setting `name` set to `value`, or taken out when `value` is None."""
+
+        def mutate(_b: dict, d: dict) -> None:
+            fn = next(r for r in _resources(d) if r["address"] == "module.mypaisa.aws_lambda_function.api[0]")
+            variables = fn["values"]["environment"][0]["variables"]
+            if value is None:
+                variables.pop(name)
+            else:
+                variables[name] = value
+
+        return mutate
+
     admin_arn, owner_arn = "arn:aws:iam::aws:policy/AdministratorAccess", f"arn:aws:iam::{FIXTURE_ACCT}:user/{OWNER_USER}"
     trigger_dev, trigger_local = (TRIGGER_MANAGED_LABEL.format(role=r) for r in TRIGGER_ROLES.values())
     for name, mutate, want, *dockerfile in (
@@ -2524,7 +2778,7 @@ def selftest() -> int:
         ("an OTEL_ setting on an image function while the image has none", env_adds("OTEL_SERVICE_NAME"), [NO_WRAPPER_WITHOUT_LAYER]),  # noqa: E501
         ("the wrapper once the image carries it", env_adds("AWS_LAMBDA_EXEC_WRAPPER"), [], WRAPPER_DOCKERFILE),
         ("a broker trigger that is no image function", set_values(1, 'module.mypaisa.aws_lambda_function.auth["local"]', package_type="Zip"), [TRIGGERS_ARE_IMAGES]),  # noqa: E501
-        ("a dev plan with no function", drop(1, lambda r: r["type"] != "aws_lambda_function"), [TRIGGERS_ARE_IMAGES, API_IS_IMAGE]),  # noqa: E501
+        ("a dev plan with no function", drop(1, lambda r: r["type"] != "aws_lambda_function"), [TRIGGERS_ARE_IMAGES, API_IS_IMAGE, DOCUMENTS_ENV_PLANNED, DOCUMENTS_CORS_PLANNED]),  # noqa: E501
         # Dev serves the web app (MA-266, MA-144).
         ("the api as a zip function (MA-266)", set_values(1, "module.mypaisa.aws_lambda_function.api[0]", package_type="Zip"), [API_IS_IMAGE]),  # noqa: E501
         ("the api role without dev's boundary", set_values(1, "module.mypaisa.aws_iam_role.api[0]", permissions_boundary=None), [f"{API_ROLE} carries dev's boundary", DEV_ROLES_BOUNDED]),  # noqa: E501
@@ -2541,6 +2795,20 @@ def selftest() -> int:
         ("API Gateway's logging role trusted by Lambda too", set_values(1, "module.mypaisa.aws_iam_role.api_gateway_logs[0]", assume_role_policy=json.dumps({"Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole", "Principal": {"Service": [API_GATEWAY, "lambda.amazonaws.com"]}}]})), [API_GATEWAY_LOGS_TRUST]),  # noqa: E501
         ("API Gateway's logging role trusted with a condition", set_values(1, "module.mypaisa.aws_iam_role.api_gateway_logs[0]", assume_role_policy=json.dumps({"Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole", "Principal": {"Service": API_GATEWAY}, "Condition": {"Bool": {"aws:SecureTransport": "true"}}}]})), [API_GATEWAY_LOGS_TRUST]),  # noqa: E501
         ("API Gateway's logging role trusted by an account", set_values(1, "module.mypaisa.aws_iam_role.api_gateway_logs[0]", assume_role_policy=_trust(f"arn:aws:iam::{FIXTURE_ACCT}:root", None)), [API_GATEWAY_LOGS_TRUST]),  # noqa: E501
+        # The kept files (MA-148): the api told its bucket, and the viewer's one CORS rule on it.
+        ("the api told the exports bucket in place of its documents", api_env_sets(DOCUMENTS_ENV, "mypaisa-dev-exports"), [DOCUMENTS_ENV_PLANNED]),  # noqa: E501
+        ("the api told no documents bucket", api_env_sets(DOCUMENTS_ENV, None), [DOCUMENTS_ENV_PLANNED]),
+        ("the documents' CORS from any origin", set_values(1, FIXTURE_CORS, cors_rule=[_viewer_rule(allowed_origins=["*"])]), [DOCUMENTS_CORS_PLANNED]),  # noqa: E501
+        ("the documents' CORS from * beside the web app", set_values(1, FIXTURE_CORS, cors_rule=[_viewer_rule(allowed_origins=["*", FIXTURE_WEB_ORIGIN])]), [DOCUMENTS_CORS_PLANNED]),  # noqa: E501
+        ("the documents' CORS from another origin than the api's", set_values(1, FIXTURE_CORS, cors_rule=[_viewer_rule(allowed_origins=["https://elsewhere.example.com"])]), [DOCUMENTS_CORS_PLANNED]),  # noqa: E501
+        ("the documents' CORS allowing PUT", set_values(1, FIXTURE_CORS, cors_rule=[_viewer_rule(allowed_methods=["GET", "HEAD", "PUT"])]), [DOCUMENTS_CORS_PLANNED]),  # noqa: E501
+        ("the documents' CORS allowing POST in place of HEAD", set_values(1, FIXTURE_CORS, cors_rule=[_viewer_rule(allowed_methods=["GET", "POST"])]), [DOCUMENTS_CORS_PLANNED]),  # noqa: E501
+        ("the documents' CORS taking any header", set_values(1, FIXTURE_CORS, cors_rule=[_viewer_rule(allowed_headers=["*"])]), [DOCUMENTS_CORS_PLANNED]),  # noqa: E501
+        ("a second CORS rule open to *", set_values(1, FIXTURE_CORS, cors_rule=[_viewer_rule(), _viewer_rule(allowed_origins=["*"])]), [DOCUMENTS_CORS_PLANNED]),  # noqa: E501
+        ("the CORS rule on the exports bucket", set_values(1, FIXTURE_CORS, bucket="mypaisa-dev-exports"), [DOCUMENTS_CORS_PLANNED]),  # noqa: E501
+        ("a second CORS configuration, on the site bucket", add_to(1, "aws_s3_bucket_cors_configuration", bucket="mypaisa-dev-site", cors_rule=[_viewer_rule()]), [DOCUMENTS_CORS_PLANNED]),  # noqa: E501
+        ("no CORS configuration", drop(1, lambda r: r["type"] != "aws_s3_bucket_cors_configuration"), [DOCUMENTS_CORS_PLANNED]),  # noqa: E501
+        ("the api's web origin over plain HTTP, the CORS rule beside it", lambda b, d: [api_env_sets("MYPAISA_WEB_ORIGIN", "http://dashboard-dev.example.com")(b, d), set_values(1, FIXTURE_CORS, cors_rule=[_viewer_rule(allowed_origins=["http://dashboard-dev.example.com"])])(b, d)], [DOCUMENTS_CORS_PLANNED]),  # noqa: E501
     ):
         expect(f"plans: {name}", lambda m=mutate, w=want, df=dockerfile: wrong_after(m, *df) == w)
 
@@ -2942,6 +3210,82 @@ def selftest() -> int:
     expect("method paths: two method paths in one block are refused", lambda: method_path_contract({api_path: mutated(api_text, escaped, escaped + "\n  " + escaped)}), "method_path lines this reader can read")  # noqa: E501
     expect("method paths: no method setting is refused", lambda: method_path_contract({api_path: api_text.replace('resource "aws_api_gateway_method_settings"', 'resource "aws_api_gateway_method_settings_x"')}), "no aws_api_gateway_method_settings")  # noqa: E501
     expect("alarms: a member with no block is refused", lambda: alarm_contract({obs_path: mutated(obs_text, 'resource "aws_cloudwatch_metric_alarm" "api_5xx" {', 'resource "aws_cloudwatch_metric_alarm" "api_5xx_old" {')}), "which no file holds")  # noqa: E501
+
+    # The kept files (MA-148): the repository's own api.tf and s3.tf hold, and each planted fault makes exactly the
+    # checks it names WRONG, or is refused.
+    s3_path = next(k for k in tf_files if k.endswith("mypaisa/s3.tf"))
+    api_tf, s3_tf = tf_files[api_path], tf_files[s3_path]
+    grant_actions = 'actions   = ["s3:GetObject"]\n    resources = ["arn:aws:s3:::${local.prefix}-documents/*"]'
+    grant_objects = 'resources = ["arn:aws:s3:::${local.prefix}-documents/*"]'
+    grant_start = '  statement {\n    sid       = "ReadItsOwnDocuments"'
+    grant_whole = grant_start + '\n    effect    = "Allow"\n    ' + grant_actions + "\n  }\n"
+    env_line = 'MYPAISA_DOCUMENTS_BUCKET_NAME = aws_s3_bucket.this["documents"].bucket'
+    api_doc_start = 'data "aws_iam_policy_document" "api" {\n  count = var.web_hosting ? 1 : 0\n'
+    cors_start = 'resource "aws_s3_bucket_cors_configuration" "documents" {\n  count = var.web_hosting ? 1 : 0\n'
+    origins_line = 'allowed_origins = ["https://${var.dashboard_host}"]'
+    methods_line = 'allowed_methods = ["GET", "HEAD"]'
+    headers_line = 'allowed_headers = ["Range"]'
+    exposes_line = 'expose_headers  = ["Accept-Ranges", "Content-Disposition", "Content-Length", "Content-Range", "Content-Type"]'  # noqa: E501
+    viewer_rule = f"  cors_rule {{\n    {methods_line}\n    {origins_line}\n    {headers_line}\n    {exposes_line}\n    max_age_seconds = 300\n  }}\n"  # noqa: E501
+    one_grant, read, bucket = DOCUMENTS_GRANT_ONE, DOCUMENTS_GRANT_READ, DOCUMENTS_GRANT_BUCKET
+
+    def documents_wrong(api: str = api_tf, s3: str = s3_tf) -> list[str]:
+        return [label for held, label in documents_contract({**tf_files, api_path: api, s3_path: s3}) if not held]
+
+    def in_api(old: str, new: str) -> Callable[[], list[str]]:
+        return lambda: documents_wrong(api=mutated(api_tf, old, new))
+
+    def in_s3(old: str, new: str) -> Callable[[], list[str]]:
+        return lambda: documents_wrong(s3=mutated(s3_tf, old, new))
+
+    expect("documents: the repository's own grant and CORS rule hold", lambda: documents_wrong() == [] and len(documents_contract(tf_files)) == 8)  # noqa: E501
+    for name, wrong, want in (
+        ("a put beside the read", in_api(grant_actions, grant_actions.replace('["s3:GetObject"]', '["s3:GetObject", "s3:PutObject"]')), [read]),  # noqa: E501
+        ("a put in place of the read", in_api(grant_actions, grant_actions.replace("s3:GetObject", "s3:PutObject")), [read]),  # noqa: E501
+        ("a delete beside the read", in_api(grant_actions, grant_actions.replace('["s3:GetObject"]', '["s3:DeleteObject", "s3:GetObject"]')), [read]),  # noqa: E501
+        ("a list beside the read", in_api(grant_actions, grant_actions.replace('["s3:GetObject"]', '["s3:GetObject", "s3:ListBucket"]')), [read]),  # noqa: E501
+        ("s3:* in place of the read", in_api(grant_actions, grant_actions.replace("s3:GetObject", "s3:*")), [read]),
+        ("s3:Get* in place of the read", in_api(grant_actions, grant_actions.replace("s3:GetObject", "s3:Get*")), [read]),  # noqa: E501
+        ("* in place of the read", in_api(grant_actions, grant_actions.replace("s3:GetObject", "*")), [read]),
+        ("the read with a condition", in_api(grant_whole, grant_whole.replace("  }\n", '    condition {\n      test     = "Bool"\n      variable = "aws:SecureTransport"\n      values   = ["true"]\n    }\n  }\n')), [read]),  # noqa: E501
+        ("the read on the exports bucket", in_api(grant_objects, grant_objects.replace("-documents/*", "-exports/*")), [bucket]),  # noqa: E501
+        ("the read on every bucket of the environment", in_api(grant_objects, grant_objects.replace("-documents/*", "-*/*")), [bucket]),  # noqa: E501
+        ("the read on prod's documents by name", in_api(grant_objects, 'resources = ["arn:aws:s3:::mypaisa-prod-documents/*"]'), [bucket]),  # noqa: E501
+        ("the read on dev's state beside its documents", in_api(grant_objects, 'resources = ["arn:aws:s3:::${local.prefix}-documents/*", "arn:aws:s3:::wealth-tracker-tfstate/*"]'), [bucket]),  # noqa: E501
+        ("the read on any resource", in_api(grant_objects, 'resources = ["*"]'), [bucket]),
+        ("a second statement that puts", in_api(grant_start, '  statement {\n    actions   = ["s3:PutObject"]\n    ' + grant_objects + "\n  }\n\n" + grant_start), [one_grant, read]),  # noqa: E501
+        ("a second statement that deletes on another bucket", in_api(grant_start, '  statement {\n    actions   = ["s3:DeleteObject"]\n    resources = ["arn:aws:s3:::${local.prefix}-exports/*"]\n  }\n\n' + grant_start), [one_grant, read, bucket]),  # noqa: E501
+        ("a NotAction statement beside it", in_api(grant_start, '  statement {\n    not_actions = ["iam:*"]\n    resources   = ["*"]\n  }\n\n' + grant_start), [one_grant, read, bucket]),  # noqa: E501
+        ("a deny of the put beside it, which grants nothing, holds", in_api(grant_start, '  statement {\n    effect    = "Deny"\n    actions   = ["s3:PutObject"]\n    resources = ["*"]\n  }\n\n' + grant_start), []),  # noqa: E501
+        ("the grant gone", in_api(grant_whole, ""), [one_grant, read, bucket]),
+        ("a document sourced into the api's", in_api(api_doc_start, api_doc_start + '\n  source_policy_documents = [data.aws_iam_policy_document.tls_only["documents"].json]\n'), [one_grant]),  # noqa: E501
+        ("a second inline policy on the api's role", lambda: documents_wrong(api=api_tf + '\nresource "aws_iam_role_policy" "api_files" {\n  count  = var.web_hosting ? 1 : 0\n  name   = "api-files"\n  role   = aws_iam_role.api[0].name\n  policy = data.aws_iam_policy_document.api_gateway_trust.json\n}\n'), [one_grant]),  # noqa: E501
+        ("the api told the exports bucket", in_api(env_line, env_line.replace('["documents"]', '["exports"]')), [DOCUMENTS_ENV_NAMED]),  # noqa: E501
+        ("the api told no bucket", in_api(f"      {env_line}\n", ""), [DOCUMENTS_ENV_NAMED]),
+        ("CORS from any origin", in_s3(origins_line, 'allowed_origins = ["*"]'), [CORS_ORIGINS]),
+        ("CORS from * beside the web app", in_s3(origins_line, 'allowed_origins = ["https://${var.dashboard_host}", "*"]'), [CORS_ORIGINS]),  # noqa: E501
+        ("CORS from every subdomain", in_s3(origins_line, 'allowed_origins = ["https://*.mypaisapp.com"]'), [CORS_ORIGINS]),  # noqa: E501
+        ("CORS over plain HTTP", in_s3(origins_line, 'allowed_origins = ["http://${var.dashboard_host}"]'), [CORS_ORIGINS]),  # noqa: E501
+        ("CORS allowing PUT", in_s3(methods_line, 'allowed_methods = ["GET", "HEAD", "PUT"]'), [CORS_METHODS]),
+        ("CORS allowing POST in place of HEAD", in_s3(methods_line, 'allowed_methods = ["GET", "POST"]'), [CORS_METHODS]),  # noqa: E501
+        ("CORS allowing DELETE", in_s3(methods_line, 'allowed_methods = ["DELETE", "GET", "HEAD"]'), [CORS_METHODS]),
+        ("CORS taking any header", in_s3(headers_line, 'allowed_headers = ["*"]'), [CORS_HEADERS]),
+        ("CORS showing every header", in_s3(exposes_line, 'expose_headers  = ["*"]'), [CORS_HEADERS]),
+        ("CORS kept a day", in_s3("    max_age_seconds = 300\n", "    max_age_seconds = 86400\n"), [CORS_HEADERS]),
+        ("CORS on the exports bucket", in_s3('bucket = aws_s3_bucket.this["documents"].id', 'bucket = aws_s3_bucket.this["exports"].id'), [CORS_ONE]),  # noqa: E501
+        ("CORS made without web_hosting, so prod would make it with no host", in_s3(cors_start, 'resource "aws_s3_bucket_cors_configuration" "documents" {\n'), [CORS_ONE]),  # noqa: E501
+        ("a second CORS configuration, on the site bucket", lambda: documents_wrong(s3=s3_tf + '\nresource "aws_s3_bucket_cors_configuration" "site" {\n  count  = var.web_hosting ? 1 : 0\n  bucket = aws_s3_bucket.this["site"].id\n\n' + viewer_rule + "}\n"), [CORS_ONE]),  # noqa: E501
+        ("an inline cors_rule on the buckets", in_s3('  bucket = "${local.prefix}-${each.key}"\n', '  bucket = "${local.prefix}-${each.key}"\n\n  cors_rule {\n    allowed_methods = ["GET"]\n    allowed_origins = ["*"]\n  }\n'), [CORS_ONE]),  # noqa: E501
+        ("a second rule open to * for PUT", in_s3(viewer_rule, viewer_rule + viewer_rule.replace(origins_line, 'allowed_origins = ["*"]').replace(methods_line, 'allowed_methods = ["PUT"]')), [CORS_ONE, CORS_METHODS, CORS_ORIGINS]),  # noqa: E501
+    ):
+        expect(f"documents: {name}", lambda w=wrong, x=want: w() == x)
+    expect("documents: actions from a local are refused", in_api(grant_actions, grant_actions.replace('["s3:GetObject"]', "local.document_actions")), "built from a reference")  # noqa: E501
+    expect("documents: origins from a variable are refused", in_s3(origins_line, "allowed_origins = var.viewer_origins"), "built from a reference")  # noqa: E501
+    expect("documents: a dynamic cors_rule is refused", in_s3(cors_start, cors_start + '\n  dynamic "cors_rule" {\n    for_each = []\n    content {}\n  }\n'), "dynamic block")  # noqa: E501
+    expect("documents: a dynamic statement in the api's document is refused", in_api(api_doc_start, api_doc_start + '\n  dynamic "statement" {\n    for_each = []\n    content {}\n  }\n'), "dynamic block")  # noqa: E501
+    expect("documents: no CORS configuration is refused", in_s3('resource "aws_s3_bucket_cors_configuration" "documents"', 'resource "aws_s3_bucket_cors_configuration_x" "documents"'), "no aws_s3_bucket_cors_configuration")  # noqa: E501
+    expect("documents: no api document is refused", in_api('data "aws_iam_policy_document" "api" {', 'data "aws_iam_policy_document" "api_old" {'), "data.aws_iam_policy_document.api in modules/mypaisa")  # noqa: E501
+    expect("documents: a statement with neither actions nor not_actions is refused", in_api(grant_actions, grant_objects), "neither actions nor not_actions")  # noqa: E501
     print(f"guard check selftest: {failures} failure(s)")
     return 1 if failures else 0
 

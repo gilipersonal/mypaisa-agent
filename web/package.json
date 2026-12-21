@@ -34,7 +34,8 @@
 		"@tanstack/query-core": "catalog:",
 		"@tanstack/svelte-query": "catalog:",
 		"@tanstack/virtual-core": "catalog:",
-		"openapi-fetch": "catalog:"
+		"openapi-fetch": "catalog:",
+		"pdfjs-dist": "catalog:"
 	},
 	"devDependencies": {
 		"@argos-ci/playwright": "catalog:",

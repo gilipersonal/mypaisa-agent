@@ -147,4 +147,17 @@ public enum TestIDs {
   public static let partsClear = "mp.parts.clear"
   public static let runoffScrub = "mp.runoff.scrub"
   public static let runoffReading = "mp.runoff.reading"
+  // MA-148 Open on a file kept with a record
+  public static let sheetFileOpen = "mp.sheet.file.open"
+  // MA-148 The viewer a kept file opens in (the pick A)
+  public static let fileViewer = "mp.file.viewer"
+  public static let fileViewerClose = "mp.file.close"
+  public static let fileViewerDownload = "mp.file.download"
+  public static let fileViewerRetry = "mp.file.retry"
+  public static let fileViewerShow = "mp.file.show"
+  public static let fileViewerZoomIn = "mp.file.zoomIn"
+  public static let fileViewerZoomOut = "mp.file.zoomOut"
+  public static let fileViewerFit = "mp.file.fit"
+  public static let fileViewerPrevPage = "mp.file.prevPage"
+  public static let fileViewerNextPage = "mp.file.nextPage"
 }

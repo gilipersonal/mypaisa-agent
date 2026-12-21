@@ -68,9 +68,15 @@ here, and the plan fails closed if no such certificate is issued.
     alias the release moves; its role reads and writes `mypaisa-dev-core` (`GetItem`, `PutItem`, `UpdateItem`,
     `DeleteItem`, `Query` and `ConditionCheckItem`; a transaction is authorised as its parts, since
     `TransactWriteItems` is no IAM action) with no `Scan`, makes the three Cognito
-    admin calls on `mypaisa-dev-users` and reads dev's broker key, and nothing else but its log group and X-Ray; its
-    settings name the web origin, the relying party, the pool, the clients and the broker key's parameter, never a
-    secret;
+    admin calls on `mypaisa-dev-users`, reads dev's broker key and reads the objects of `mypaisa-dev-documents`
+    (`s3:GetObject` alone, to sign the five-minute link Open answers; no put, delete or list, and no other bucket:
+    `docs/backend/files-design.md` decision 7, MA-148), and nothing else but its log group and X-Ray; its
+    settings name the web origin, the relying party, the pool, the clients, the broker key's parameter and the
+    documents bucket, never a secret;
+  - the documents bucket's one CORS rule (`s3.tf`, MA-148), for the in-app viewer's PDF fetch: `GET` and `HEAD` from
+    `https://dashboard-dev.mypaisapp.com` alone, `Range` allowed, `Accept-Ranges`, `Content-Disposition`,
+    `Content-Length`, `Content-Range` and `Content-Type` shown, kept 300 s; no other bucket answers CORS. It grants
+    nothing: the link's signature decides what is read;
   - the REST API `mypaisa-dev-api` (`api.tf`), stage `dev`, with three proxy resources, `v1/auth/{proxy+}`, `v1/{proxy+}`
     and `{proxy+}`, all under the stage's `*/*` throttle at 20 a second with a burst of 40: on dev the sign-in routes share the stage's throttle, 20 a second with a burst of 40, until MA-430 gives them their own 5 a second with a burst of 10 again (Arun, 15 Dec 2026: "Yes remove throttle, I want dev up"). API Gateway
     refused the sign-in routes' own method setting twice (`Invalid method setting path`, for `v1/auth/{proxy+}/ANY` and
@@ -102,7 +108,8 @@ here, and the plan fails closed if no such certificate is issued.
 Each of these comes with the story that needs it:
 
 - prod's api Lambda, API, CloudFront and its `api` and `dashboard` records, the web manifest's rollback and the
-  alarm check: MA-418; the stream Lambda and `GET /v1/stream`: MA-30; the chat routes: MA-31 and MA-139; the
+  alarm check: MA-418, which also brings prod's documents read and CORS rule, since both stand where `web_hosting`
+  does; the stream Lambda and `GET /v1/stream`: MA-30; the chat routes: MA-31 and MA-139; the
   schedules: MA-29 and MA-107;
 - AWS WAF in front of the sign-in routes: looked at again before prod (OQ-13);
 - prod's pool, its Google client and its broker key: OQ-12;

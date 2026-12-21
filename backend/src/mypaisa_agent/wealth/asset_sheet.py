@@ -20,7 +20,10 @@ units a holding; anything else the record's figures. A record not on file, or a 
   its figure is its valuation, never what is paid so far;
 - no prices are behind (S10), and corrections in place and records added in the chat today are the stub's scenes
   alone: the api writes neither (D4), so no sheet here says "after the correction" or "Added today";
-- the missing sheet never says "Illustrative figures" (Q3).
+- the missing sheet never says "Illustrative figures" (Q3);
+- a sheet's Files section lists the record's kept files the reader may open, newest first (MA-148,
+  docs/backend/files-design.md §3), and with none is the stub's "none yet" as before; a fixed deposit's sheet ends
+  with one too (decision 1).
 
 Words that name who did something are ported as they are (Q1 d), and so are the hard-coded chart scales (S20). Pure."""
 
@@ -34,6 +37,7 @@ from mypaisa_agent.domain.asset_sheet import (
     CalloutSection,
     ChartSection,
     EventsSection,
+    FileRow,
     FilesSection,
     LegendItem,
     LineChart,
@@ -42,6 +46,7 @@ from mypaisa_agent.domain.asset_sheet import (
     StatsSection,
 )
 from mypaisa_agent.domain.assets import AssetFigures, DatedChip, DatedRow, RecChip, Stat
+from mypaisa_agent.domain.documents import DocumentKind, DocumentLink
 from mypaisa_agent.domain.home import Holding, HouseholdFigures, Reader
 from mypaisa_agent.domain.kinds import Liquidity, Side
 from mypaisa_agent.domain.money import Currency
@@ -133,6 +138,11 @@ HALF_YEAR = 6
 TWO_HALVES = 2  # one year: "1 year", not "1 years"
 HALF = "\u00bd"
 COUNT_WORDS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
+# A kept file's note (MA-148): what it is, then its caption, or the day it was sent and its size.
+FILE_WORDS = {DocumentKind.PHOTO: "Photo", DocumentKind.PDF: "PDF"}
+KB = Decimal(1000)
+MB = Decimal(1_000_000)
+TENTH = Decimal("0.1")
 
 
 class Built(NamedTuple):
@@ -155,6 +165,7 @@ class Sheet(NamedTuple):
     holding: Holding
     head: Currency
     growth: Growth
+    files: tuple[DocumentLink, ...] = ()
 
     @property
     def h(self) -> HouseholdFigures:
@@ -208,6 +219,36 @@ def no_files(what: str) -> FilesSection:
         aside="none yet",
         rows=(),
         empty=f"No files yet. {what} sent in the chat is kept with this record, and opens from here.",
+    )
+
+
+def size_words(size: int) -> str:
+    """A file's size as the sheet writes it: whole KB under 1 MB ("340 KB", at least "1 KB"), else MB to one place
+    ("1.2 MB"), decimal, a half rounded up."""
+    kb = (Decimal(size) / KB).quantize(ONE, rounding=ROUND_HALF_UP)
+    if kb < KB:
+        return f"{max(kb, ONE)} KB"
+    return f"{(Decimal(size) / MB).quantize(TENTH, rounding=ROUND_HALF_UP)} MB"
+
+
+def file_note(link: DocumentLink) -> str:
+    """ "Photo · <caption>" when a caption was given, else "Photo · Sun 20 Dec 2026 · 1.2 MB" (the day on
+    Europe/London); "PDF" for a PDF."""
+    what = FILE_WORDS[link.kind]
+    if link.caption is not None:
+        return f"{what} \u00b7 {link.caption}"
+    return f"{what} \u00b7 {day_label(link.sent_on.isoformat(), with_year=True)} \u00b7 {size_words(link.size)}"
+
+
+def files_section(what: str, files: Sequence[DocumentLink]) -> FilesSection:
+    """A record's kept files, newest first, "1 file" or "<n> files"; with none, exactly `no_files(what)`."""
+    if not files:
+        return no_files(what)
+    newest = sorted(files, key=lambda f: (f.sent_at, f.document_id), reverse=True)
+    return FilesSection(
+        kind="files",
+        aside=plural(len(newest), "file"),
+        rows=tuple(FileRow(id=f.document_id, name=f.original_name, note=file_note(f)) for f in newest),
     )
 
 
@@ -488,7 +529,7 @@ def fund_sections(s: Sheet) -> Built:
                 rows=tuple(events),
                 link=f"All {n} in Activity" if n else None,
             ),
-            no_files("A statement"),  # S6: files are empty until MA-80
+            files_section("A statement", s.files),  # S6: the invented file goes
         ]
     )
     on = ordinal(sip_day)
@@ -704,6 +745,7 @@ def deposit_sections(s: Sheet) -> Built:
                 rows=tuple(events),
                 foot=f"Next interest: {day_label(next_q.day, with_year=True)}." if next_q is not None else None,
             ),
+            files_section("A deposit receipt", s.files),  # decision 1 (MA-148): a deposit's files, as every sheet's
         ),
     )
 
@@ -989,7 +1031,7 @@ def building_sections(s: Sheet) -> Built:
             single(),
             StatsSection(kind="stats", title="The flat", aside="as recorded", cols=3, stats=tuple(stats)),
             EventsSection(kind="events", title="Events", aside=plural(len(events), "event"), rows=tuple(events)),
-            no_files("A demand letter"),
+            files_section("A demand letter", s.files),
         ),
     )
 
@@ -1074,7 +1116,7 @@ def holding_sections(s: Sheet) -> Built:
                     ),
                 ),
             ),
-            no_files("A statement"),
+            files_section("A statement", s.files),
         ),
     )
 
@@ -1206,7 +1248,7 @@ def pension_sections(s: Sheet) -> Built:
                 aside="1 event" if len(rows) == 1 else f"{len(rows)} on record",
                 rows=tuple(rows),
             ),
-            no_files("A pension statement"),
+            files_section("A pension statement", s.files),
         ),
     )
 
@@ -1243,7 +1285,7 @@ def cash_sections(s: Sheet) -> Built:
                     ),
                 ),
             ),
-            no_files("A statement"),
+            files_section("A statement", s.files),
         ),
     )
 
@@ -1324,7 +1366,7 @@ def other_sections(s: Sheet) -> Built:
                 ),
             )
         )
-    sections.append(no_files("A statement"))
+    sections.append(files_section("A statement", s.files))
     return Built(chips=(liquid_chip(s.holding),), sections=tuple(sections))
 
 
@@ -1388,16 +1430,22 @@ def asset_of(a: AssetFigures, record_id: str) -> Holding | None:
     return None
 
 
-def compose_asset(a: AssetFigures, reader: Reader, record_id: str, currency: Currency) -> AssetSheet:
+def compose_asset(
+    a: AssetFigures, reader: Reader, record_id: str, currency: Currency, files: Sequence[DocumentLink] = ()
+) -> AssetSheet:
     """The sheet of the asset `record_id`, in its own currency with `currency` beside it; the `missing` sheet when no
-    open, matured, closed or sold asset has that id."""
+    open, matured, closed or sold asset has that id. `files` are the record's kept files the reader may open (MA-148):
+    the service chooses them; a file of another record is a fault."""
+    if any(f.record_id != record_id for f in files):
+        msg = "a sheet lists only its own record's files"
+        raise ValueError(msg)
     admin = reader.member.writes
     holding = asset_of(a, record_id)
     if holding is None:
         return missing_sheet(record_id, currency, admin)
     h = a.figures
     growth = growth_of(holding, a.history.get(record_id, ()), a.settings)
-    s = Sheet(a, reader, holding, currency, growth)
+    s = Sheet(a, reader, holding, currency, growth, tuple(files))
     record = holding.record
     built = BUILDERS[builder_of(holding)](s)
     name = shown_name(record_id, name_of(holding))

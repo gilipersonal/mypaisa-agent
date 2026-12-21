@@ -6,7 +6,8 @@
 	// the one way every page does (MA-201, f1): its row opens into the editor, and once saved keeps the audit line; saved
 	// offline, it waits in this browser. A member who is not one sees no pencil and no Update, and a line saying who
 	// can. Update opens the chat on the record, and its Ask is the page head's (MA-80 a1): nothing is created or deleted here.
-	// Its value counts up once as it reveals (MA-390 1c).
+	// Its value counts up once as it reveals (MA-390 1c). A file the api lists opens in the viewer over the page, its
+	// opening logged (MA-148, the pick A: FileViewer.svelte, viewer.svelte.ts).
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
 	import { tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
@@ -15,7 +16,9 @@
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import Lock from '@lucide/svelte/icons/lock';
 	import SquarePen from '@lucide/svelte/icons/square-pen';
+	import { openDocument } from '#lib/api/documents.ts';
 	import { correctRecordMutation, wealthKeys } from '#lib/api/queries.ts';
+	import { appSession } from '#lib/auth/session.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import EditFigure from '#lib/components/correct/EditFigure.svelte';
 	import Editor from '#lib/components/correct/Editor.svelte';
@@ -32,13 +35,16 @@
 	import type { RecordEdit, RecordSheet, Stat } from '#lib/wealth/records.ts';
 	import Bars from './Bars.svelte';
 	import DatedRows from './DatedRows.svelte';
+	import FileViewer from './FileViewer.svelte';
 	import LineChart from './LineChart.svelte';
 	import Money from './Money.svelte';
+	import { fileKey, opensFile, saveLink } from './open-file.ts';
 	import { ACTIVITY, AUDIT } from './places.ts';
 	import RecChip from './RecChip.svelte';
 	import RecIcon from './RecIcon.svelte';
 	import Words from './Words.svelte';
 	import XirrChip from './XirrChip.svelte';
+	import { FileViewerState } from './viewer.svelte.ts';
 
 	let { sheet, back }: { sheet: RecordSheet; back: { href: '/assets' | '/debts'; label: string } } = $props();
 
@@ -122,6 +128,16 @@
 	const headOf = (fields: readonly string[]) =>
 		fields.map((f) => corrections.head(keyOf(f))).find((h) => h !== 'Saved') ?? 'Saved';
 	const statFields = (stats: readonly Stat[]) => stats.flatMap((s) => (s.edit ? [s.edit.field] : []));
+
+	/** The viewer over the page (MA-148, the pick A): Open shows it at once and asks the api once, a logged opening;
+	 * Download asks again with `from: "download"` and follows the attachment it answers through a hidden link. */
+	const viewer = new FileViewerState({
+		ask: (documentId, from) => openDocument(appSession().api, documentId, from),
+		save: (url, name) => {
+			saveLink(url, name, document);
+		},
+		now: () => new Date()
+	});
 </script>
 
 {#snippet acts(where: 'top' | 'low')}
@@ -369,23 +385,45 @@
 					<span class="mp-foot mp-ink2">{s.aside}</span>
 				</div>
 				{#if s.rows.length > 0}
-					{#each s.rows as f (f.name)}
-						<div class="filerow">
-							<span class="mp-icontile tl"><FileText class="lc lc-s" aria-hidden="true" /></span>
-							<div class="rt">
-								<span class="mp-foot mp-w6">{f.name}</span>
-								<span class="mp-foot mp-ink2">{f.note}</span>
+					{#each s.rows as f (fileKey(f))}
+						{#if opensFile(f)}
+							{@const id = f.id}
+							<div class="filerow">
+								<span class="mp-icontile tl"><FileText class="lc lc-s" aria-hidden="true" /></span>
+								<div class="rt">
+									<span class="mp-foot mp-w6">{f.name}</span>
+									<span class="mp-foot mp-ink2">{f.note}</span>
+								</div>
+								<button
+									type="button"
+									class="mp-btn mp-btn-plain min-h-11"
+									data-testid={TestIDs.sheetFileOpen}
+									aria-haspopup="dialog"
+									onclick={(e) => {
+										viewer.open({ id, name: f.name, note: f.note, record: sheet.title }, e.currentTarget);
+									}}
+								>
+									Open<span class="sr-only"> {f.name}</span>
+								</button>
 							</div>
-							<button
-								type="button"
-								class="mp-btn mp-btn-plain"
-								onclick={() => {
-									shell.openChat(`Open ${f.name}`);
-								}}
-							>
-								Open<span class="sr-only"> {f.name}</span>
-							</button>
-						</div>
+						{:else}
+							<div class="filerow">
+								<span class="mp-icontile tl"><FileText class="lc lc-s" aria-hidden="true" /></span>
+								<div class="rt">
+									<span class="mp-foot mp-w6">{f.name}</span>
+									<span class="mp-foot mp-ink2">{f.note}</span>
+								</div>
+								<button
+									type="button"
+									class="mp-btn mp-btn-plain"
+									onclick={() => {
+										shell.openChat(`Open ${f.name}`);
+									}}
+								>
+									Open<span class="sr-only"> {f.name}</span>
+								</button>
+							</div>
+						{/if}
 					{/each}
 					<p class="ftn mp-foot mp-ink2 pp">
 						<Lock class="lc" aria-hidden="true" /><span>
@@ -399,3 +437,5 @@
 		{/if}
 	{/each}
 </article>
+
+<FileViewer {viewer} hidden={privacy.on} />

@@ -14,7 +14,12 @@ credentials, as an `UnreachableError` saying what to do, never a botocore traceb
 other target or table, and only after the same checks as `connect`.
 
 `connect_claim` (MA-416) builds the same write service over the same checks for a claim link (`claim.py`): the claim
-and its audit row are written by the registry's unit of work, the system's alone."""
+and its audit row are written by the registry's unit of work, the system's alone.
+
+`connect_keep` (MA-148) builds the documents service for the seed's keep (`keep.py`): the same table checks, and S3's
+file store (`gateways/s3.py`) over the target's bucket, checked to be there before anything is written. A local
+client talks to the S3 stand-in on loopback with the dummy pair `local`/`local`, path-style; a dev client takes the
+default chain in us-east-1 and must talk to AWS's own S3, whatever an AWS config file says."""
 
 import time
 from collections.abc import Sequence
@@ -24,7 +29,9 @@ import boto3
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError, NoCredentialsError
 
+from mypaisa_agent.gateways.s3 import S3FileStore
 from mypaisa_agent.registry.client import DynamoTable, error_code
+from mypaisa_agent.registry.documents import DynamoDocuments
 from mypaisa_agent.registry.records import (
     DynamoHousehold,
     DynamoKinds,
@@ -34,22 +41,30 @@ from mypaisa_agent.registry.records import (
     DynamoUnitOfWork,
 )
 from mypaisa_agent.repositories.records import Clock
-from mypaisa_agent.repositories.system import SystemClock
+from mypaisa_agent.repositories.system import RandomIds, SystemClock
 from mypaisa_agent.seed.claim import ClaimPorts
 from mypaisa_agent.seed.errors import NoTableError, SeedRefusedError, UnreachableError
-from mypaisa_agent.seed.guards import AWS_DYNAMODB, DEV_TABLE, REGION, Target
+from mypaisa_agent.seed.guards import AWS_DYNAMODB, DEV_TABLE, REGION, KeepTarget, Target
+from mypaisa_agent.seed.keep import KeepPorts
 from mypaisa_agent.seed.run import PlannedIds, SeedPorts
+from mypaisa_agent.services.documents import DocumentService
 from mypaisa_agent.services.records import RecordWriteService
 
 if TYPE_CHECKING:
     from mypy_boto3_dynamodb import DynamoDBClient
     from mypy_boto3_dynamodb.type_defs import WriteRequestUnionTypeDef
+    from mypy_boto3_s3 import S3Client
 
 LOCAL_KEY = "local"  # DynamoDB Local takes any pair; this one is never a credential (MA-387)
 LOCAL_DOWN = "DynamoDB Local is not answering at the endpoint: run stack.sh up first"
 DEV_DOWN = "AWS's DynamoDB in us-east-1 is not answering: check the network, then run again"
 DEV_NO_CREDENTIALS = "dev has no AWS credentials: sign in to the developer role first"
 TIMEOUTS = Config(connect_timeout=5, read_timeout=30, retries={"max_attempts": 3, "mode": "standard"})
+S3_TIMEOUTS = TIMEOUTS.merge(Config(signature_version="s3v4"))
+S3_LOCAL = S3_TIMEOUTS.merge(Config(s3={"addressing_style": "path"}))
+AWS_S3 = "https://s3.amazonaws.com"  # dev's one S3 endpoint: AWS's own, in us-east-1
+S3_LOCAL_DOWN = "the S3 stand-in is not answering at MYPAISA_S3_ENDPOINT: run stack.sh up first"
+S3_DEV_DOWN = "AWS's S3 is not answering, or refuses: check the network and the developer role, then run again"
 
 
 class Where(Protocol):
@@ -200,3 +215,69 @@ def connect_claim(target: Where, *, client: DynamoDBClient | None = None, clock:
     table = _table(target, client)
     members, now = DynamoMembers(table), clock or SystemClock()
     return ClaimPorts(service=_service(table, members, now, PlannedIds()), members=members, clock=now)
+
+
+def s3_client_for(target: KeepTarget) -> S3Client:
+    """An S3 client for the keep's target: the stand-in on loopback with the dummy pair, or AWS's own with the default
+    chain."""
+    make = boto3.client  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+    if target.s3_endpoint is None:
+        return make("s3", region_name=target.region, config=S3_TIMEOUTS)
+    return make(
+        "s3",
+        region_name=target.region,
+        endpoint_url=target.s3_endpoint,
+        aws_access_key_id=LOCAL_KEY,
+        aws_secret_access_key=LOCAL_KEY,
+        config=S3_LOCAL,
+    )
+
+
+def require_bucket(client: S3Client, target: KeepTarget) -> None:
+    """A dev client talks to AWS's own S3 in us-east-1 (else a `SeedRefusedError`), and the target's bucket is there
+    and answers (else an `UnreachableError` saying what to do), before anything is written."""
+    if target.target == "dev" and (client.meta.endpoint_url, client.meta.region_name) != (AWS_S3, REGION):
+        msg = f"dev keeps files only in {AWS_S3}: the AWS config sends this client elsewhere"
+        raise SeedRefusedError(msg)
+    down = S3_LOCAL_DOWN if target.target == "local" else S3_DEV_DOWN
+    try:
+        client.head_bucket(Bucket=target.bucket)
+    except ClientError as e:
+        if error_code(e) in {"404", "NoSuchBucket"}:
+            how = "stack.sh up makes it" if target.target == "local" else "MA-26's Terraform makes it"
+            msg = f"no bucket {target.bucket}: {how}"
+            raise UnreachableError(msg) from None
+        raise UnreachableError(down) from e
+    except BotoCoreError as e:
+        raise UnreachableError(down) from e
+
+
+def connect_keep(
+    target: KeepTarget,
+    *,
+    client: DynamoDBClient | None = None,
+    s3: S3Client | None = None,
+    clock: Clock | None = None,
+) -> KeepPorts:
+    """The documents service over the target's table and bucket (MA-148), each checked first."""
+    table = _table(target, client)
+    files = s3 or s3_client_for(target)
+    require_bucket(files, target)
+    members, records, now = DynamoMembers(table), DynamoRecords(table), clock or SystemClock()
+    writes = RecordWriteService(
+        kinds=DynamoKinds(table),
+        records=records,
+        members=members,
+        uow=DynamoUnitOfWork(table),
+        clock=now,
+        ids=RandomIds(),
+    )
+    service = DocumentService(
+        documents=DynamoDocuments(table),
+        files=S3FileStore(files, target.bucket),
+        members=members,
+        records=records,
+        writes=writes,
+        clock=now,
+    )
+    return KeepPorts(service=service, household=DynamoHousehold(table), members=members)

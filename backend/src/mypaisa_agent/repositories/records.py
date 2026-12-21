@@ -9,6 +9,7 @@ from datetime import date, datetime
 from typing import Protocol
 
 from mypaisa_agent.domain.audit import AuditEvent
+from mypaisa_agent.domain.documents import Document, DocumentLink
 from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.kinds import AttrValue, EventType, KindSpec
 from mypaisa_agent.domain.members import Member
@@ -221,4 +222,21 @@ class UnitOfWork(Protocol):
 
     async def put_rates(self, portfolio_id: str, rates: DayRates, audit: AuditEvent, change: Change) -> None:
         """A new FX#<day> item with its audit row; ConflictError if that day's item exists (create-only, MA-388)."""
+        ...
+
+    # ---------- the kept files (MA-148, docs/backend/files-design.md §3) ----------
+
+    async def keep_document(
+        self, portfolio_id: str, *, document: Document, link: DocumentLink, audit: AuditEvent, change: Change
+    ) -> None:
+        """A new `DOC#` item and its first `DOCOF#` link with their audit row; a `ConflictError` if either exists.
+        Both are written once, never changed."""
+        ...
+
+    async def link_document(self, portfolio_id: str, *, link: DocumentLink, audit: AuditEvent, change: Change) -> None:
+        """A kept document's `DOCOF#` link to another record, with its audit row; a `ConflictError` if it exists."""
+        ...
+
+    async def record_opening(self, portfolio_id: str, *, audit: AuditEvent, change: Change) -> None:
+        """An opening's audit row alone, with its idempotency key (§4.6: each opening is itself an audit row)."""
         ...

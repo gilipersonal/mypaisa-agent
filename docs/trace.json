@@ -4233,17 +4233,143 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "Every file and image a member sends is kept in S3 for good, with a Document row and an audit entry that point to it",
-      "status": "To Do",
-      "labels": [],
+      "status": "In Progress",
+      "labels": [
+        "design"
+      ],
       "arch": [
         "4.1",
         "4.6",
         "13"
       ],
-      "ui": false,
-      "design": "none",
-      "boards": [],
-      "notes": "Its output is shown on Audit and files \u00b7 Browser \u00b7 Files and iPhone audit and activity \u00b7 iPhone \u00b7 Audit and files (drawn for the stories with UI)."
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 · Assets and debts.dc.html",
+          "board": "Browser · A deposit"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · Assets and debts.dc.html",
+          "board": "iPhone · A deposit"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · A file opened.dc.html",
+          "board": "Browser · A file opened, A · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · A file opened.dc.html",
+          "board": "Browser · A file opened, A · PDF · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · A file opened.dc.html",
+          "board": "Browser · A file opened, A · Phone 390 · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · A file opened.dc.html",
+          "board": "iPhone · A file opened, A · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · A file opened.dc.html",
+          "board": "Browser · A file opened, A · 320 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · A file opened.dc.html",
+          "board": "Browser · A file opened, A · 1920 · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPad v4 · A file opened.dc.html",
+          "board": "iPad · A file opened, A · Light"
+        }
+      ],
+      "notes": "Its output is shown on Audit and files · Browser · Files and iPhone audit and activity · iPhone · Audit and files (drawn for the stories with UI). Design: docs/backend/files-design.md, accepted by Arun on 21 Dec 2026 (\"Accept all\"). Settled: A deposit's sheet has no Files section: add it, board first (decision 1), so the story has UI: the deposit boards gain the Files section every other sheet draws, and MA-450's MIS board draws it with a kept slip. The other nine decisions are the design's section 10. Arun, 21 Dec 2026, after the first build: \"The file opener is not looking good. I want it to be opening in a pop-up like thing inside the app.\" Picked: A, a viewer over the page (\"A, as recommended\"; docs/design/reviews/MA-148/decision.md). Settled: Hide amounts: a file opens covered until Show. Settled: PDFs: pages drawn in the app with pdf.js. Settled: Download after the five minutes: asks again, logged.",
+      "code": [
+        "backend/CLAUDE.md",
+        "backend/openapi.json",
+        "backend/pyproject.toml",
+        "backend/src/mypaisa_agent/api/app.py",
+        "backend/src/mypaisa_agent/api/container.py",
+        "backend/src/mypaisa_agent/api/deps.py",
+        "backend/src/mypaisa_agent/api/routers/documents.py",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/api/schemas/documents.py",
+        "backend/src/mypaisa_agent/core/config.py",
+        "backend/src/mypaisa_agent/core/errors.py",
+        "backend/src/mypaisa_agent/domain/access.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/domain/audit.py",
+        "backend/src/mypaisa_agent/domain/documents.py",
+        "backend/src/mypaisa_agent/gateways/s3.py",
+        "backend/src/mypaisa_agent/registry/documents.py",
+        "backend/src/mypaisa_agent/registry/keys.py",
+        "backend/src/mypaisa_agent/registry/uow.py",
+        "backend/src/mypaisa_agent/repositories/documents.py",
+        "backend/src/mypaisa_agent/repositories/records.py",
+        "backend/src/mypaisa_agent/seed/cli.py",
+        "backend/src/mypaisa_agent/seed/guards.py",
+        "backend/src/mypaisa_agent/seed/keep.py",
+        "backend/src/mypaisa_agent/seed/wiring.py",
+        "backend/src/mypaisa_agent/services/assets.py",
+        "backend/src/mypaisa_agent/services/documents.py",
+        "backend/src/mypaisa_agent/services/records.py",
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/tests/api/test_documents_routes.py",
+        "backend/tests/fakes.py",
+        "backend/tests/golden/assets/asset.akash.sbi_fd.EUR.json",
+        "backend/tests/golden/assets/asset.akash.sbi_fd.GBP.json",
+        "backend/tests/golden/assets/asset.akash.sbi_fd.INR.json",
+        "backend/tests/golden/assets/asset.akash.sbi_fd.USD.json",
+        "backend/tests/integration/test_documents.py",
+        "backend/tests/local/test_documents_cors.py",
+        "backend/tests/local/test_stack_files.py",
+        "backend/tests/local/test_stack_refusals.py",
+        "backend/tests/unit/test_assets_service.py",
+        "backend/tests/unit/test_document_service.py",
+        "backend/tests/unit/test_documents_domain.py",
+        "backend/tests/unit/test_files_settings.py",
+        "backend/tests/unit/test_gateways_s3.py",
+        "backend/tests/unit/test_layer_contracts.py",
+        "backend/tests/unit/test_registry_documents.py",
+        "backend/tests/unit/test_seed_keep.py",
+        "backend/tests/unit/test_wealth_asset_sheet_files.py",
+        "infra/README.md",
+        "infra/modules/mypaisa/api.tf",
+        "infra/modules/mypaisa/s3.tf",
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/package.json",
+        "web/pnpm-lock.yaml",
+        "web/pnpm-workspace.yaml",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/api/document-hosts.ts",
+        "web/src/lib/api/documents.test.ts",
+        "web/src/lib/api/documents.ts",
+        "web/src/lib/auth/csp.test.ts",
+        "web/src/lib/components/records/FileViewer.svelte",
+        "web/src/lib/components/records/PdfPages.svelte",
+        "web/src/lib/components/records/Sheet.svelte",
+        "web/src/lib/components/records/ViewerAbout.svelte",
+        "web/src/lib/components/records/ViewerCase.svelte",
+        "web/src/lib/components/records/ViewerStage.svelte",
+        "web/src/lib/components/records/file-facts.ts",
+        "web/src/lib/components/records/open-file.test.ts",
+        "web/src/lib/components/records/open-file.ts",
+        "web/src/lib/components/records/viewer.svelte.test.ts",
+        "web/src/lib/components/records/viewer.svelte.ts",
+        "web/src/lib/stub/asset-sheet.ts",
+        "web/src/lib/styles/viewer.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/records.ts",
+        "web/vite.config.ts"
+      ]
     },
     {
       "key": "MA-149",
@@ -8558,6 +8684,116 @@
         "web/src/routes/debts/+page.svelte",
         "web/src/routes/debts/"
       ]
+    },
+    {
+      "key": "MA-451",
+      "type": "Story",
+      "epic": "MA-192",
+      "phase": 4,
+      "summary": "A loan's sheet lists the files kept with it, and its made-up statement row goes",
+      "status": "To Do",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "4.6",
+        "8.3"
+      ],
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 · Assets and debts.dc.html",
+          "board": "Browser · A loan"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · Assets and debts.dc.html",
+          "board": "iPhone · A loan"
+        }
+      ],
+      "notes": "Filed 21 Dec 2026 from MA-148's decision 6 (Arun: \"Accept all\"): the loan sheet's Files rows come from kept files, as an asset's do, and the stub's invented statement row goes. Its boards are the loan sheet's picked boards, whose Files section it fills. Estimate 0 until planned."
+    },
+    {
+      "key": "MA-452",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Every record's sheet shows its key details, the account number among them, with \"Not applicable\" where none is given",
+      "status": "To Do",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "8.3",
+        "13",
+        "21.3"
+      ],
+      "ui": true,
+      "design": "todo",
+      "boards": [],
+      "notes": "Filed 21 Dec 2026 from MA-148's security check, from Arun's ask: \"Can you please track that too? If no account number is given, just leave that field not applicable.\" Each record's sheet shows its key details, the account number among them, and \"Not applicable\" where none is given. Also: the agent's evals gain a document-reading set (Arun: \"the agent has to be evaluated using this kind of techniques so that it can understand different images and PDFs\"). No board yet: the sheets' key details are drawn with /design-first before it starts. Estimate 0 until planned.",
+      "open": [
+        "Account numbers on a record: MA-148's acceptance says extracted records never keep a PAN, an address or account numbers; keep the account number in full shown masked with the full number for an admin, in full, or the last four digits only?"
+      ]
+    },
+    {
+      "key": "MA-453",
+      "type": "Bug",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "The laptop's file store and DynamoDB Local answer a public key and any Host, so a page or local process can reach the owner's files and figures",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "security"
+      ],
+      "arch": [
+        "13",
+        "17.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Filed 21 Dec 2026 from MA-148's security check: versitygw's root pair is the public `local`/`local` (scripts/local/compose.yaml), and neither it nor DynamoDB Local checks the Host header the way the local api does, so any local process, or a web page through DNS rebinding, can read, overwrite or delete the owner's kept files and read his figures while his stack is up; DynamoDB Local may answer CORS with * by default (unverified). Threat model: Boundary 6, Boundary 9, A9 (P2). Estimate 0 until planned."
+    },
+    {
+      "key": "MA-454",
+      "type": "Bug",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "The file viewer's pdf.js worker gets a strict CSP of its own, and each environment's page trusts only its own documents bucket",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "security"
+      ],
+      "arch": [
+        "8.4",
+        "13"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Filed 21 Dec 2026 from MA-148's security check: the CSP is a meta tag, so pdf.js's worker, a file of its own, runs with no CSP; and one build names every environment's documents bucket in img-src and connect-src, so dev's page also trusts prod's bucket and the laptop's (web/vite.config.ts). Threat model: Boundary 1, Boundary 6; standards map V3 (3.4.3). Estimate 0 until planned."
+    },
+    {
+      "key": "MA-455",
+      "type": "Bug",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "Opening a kept file is limited per member and file, and a file's name and caption are masked while amounts are hidden",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "security"
+      ],
+      "arch": [
+        "4.6",
+        "13"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Filed 21 Dec 2026 from MA-148's security check: POST /v1/documents/{document_id}/open writes an audit row and signs a link on every call, with no limit per member or per file beyond the stage's throttle; and with Hide amounts on, a kept file's name and caption still show in the sheet's Files rows and beside the viewer, where a figure in them would be seen. Threat model: Boundary 1, Boundary 3. Estimate 0 until planned."
     },
     {
       "key": "MA-206",

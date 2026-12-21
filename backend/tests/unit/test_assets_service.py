@@ -33,6 +33,7 @@ from mypaisa_agent.core.errors import (
 from mypaisa_agent.domain import asset_sheet as s
 from mypaisa_agent.domain import assets as d
 from mypaisa_agent.domain.assets import AssetFigures, AssetFilters
+from mypaisa_agent.domain.documents import DocumentLink
 from mypaisa_agent.domain.home import Reader
 from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.kinds import EventType
@@ -244,7 +245,10 @@ def composed(monkeypatch: pytest.MonkeyPatch) -> Asked:
         asked.append((reader.member.member_id, view, currency, filters))
         return full_page()
 
-    def sheet(a: AssetFigures, reader: Reader, record_id: str, currency: Currency) -> s.AssetSheet:
+    def sheet(
+        a: AssetFigures, reader: Reader, record_id: str, currency: Currency, files: Sequence[DocumentLink] = ()
+    ) -> s.AssetSheet:
+        assert not files  # these households keep no file; the files' own tests are test_document_service.py's
         asked.append((reader.member.member_id, record_id, currency, [h.record.record_id for h in a.figures.holdings]))
         return full_sheet()
 

@@ -6,8 +6,10 @@
 #   scripts/local/stack.sh up --owner [--live]     the owner's own database, in Cognito mode (the owner alone)
 #   scripts/local/stack.sh auth              fresh credentials for the api in Cognito mode, live if it was (the owner alone)
 #   scripts/local/stack.sh claim [--owner] <member-id> [--email <address>]   a claim link (the owner alone)
-#   scripts/local/stack.sh down              stop the stack; the databases stay in their volumes
-#   scripts/local/stack.sh reset [--owner]   stop it and empty that database
+#   scripts/local/stack.sh keep [--owner] <record-id> <file> [--caption <text>] [--member <id>]   keep a file on a record
+#   scripts/local/stack.sh down              stop the stack; the databases and their files stay in their volumes
+#   scripts/local/stack.sh reset             stop it and empty household-v5's database and its files
+#   scripts/local/stack.sh reset --owner [--files]   stop it and empty the owner's database; his files only with --files
 #   scripts/local/stack.sh seed [--owner]    load household-v5, or the owner's own figures from his git-ignored file
 #   scripts/local/stack.sh check             every service answers, and the table, queues and bucket are there
 #   scripts/local/stack.sh ps | logs [service]
@@ -26,6 +28,14 @@
 # refusal above holds, in the same order, but one: a reload after the credentials' hour starts with sign-in waiting,
 # members signed in kept, rather than stopping (MA-449); `auth` then restarts it live with fresh ones.
 #
+# Files (MA-148, docs/backend/files-design.md §5, §6). S3 on the laptop is versitygw (compose.yaml's `s3`), its files on
+# a volume beside each database: mypaisa-local-s3-v5 with household-v5's, mypaisa-local-s3-owner with the owner's, chosen
+# as the database's volume is, so a kept file outlasts `down` and `up`. `keep` keeps one file on a record through
+# scripts/seed.sh keep local, the same keep the chat will use, and never prints the file's name or content; `keep
+# --owner` is the owner's alone, from his own terminal, while his database is up. `reset` empties household-v5's
+# database and its files; `reset --owner` empties his database alone (Arun's decision 5), and only `reset --owner
+# --files`, his alone, empties his files too.
+#
 # The owner's database (Arun, 10 Dec 2026: "My real file, laptop only") is its own volume, mypaisa-local-ddb-owner.
 # Every --owner action refuses to run under Claude Code or a crew agent (CLAUDECODE is set there), and `check` and the
 # backend gate refuse while that volume is up; agents, tests and CI use the household-v5 volume alone. This keeps an
@@ -37,6 +47,9 @@ repo="$(cd "$here/../.." && pwd)"
 compose=(docker compose -f "$here/compose.yaml")
 v5_volume=mypaisa-local-ddb-v5
 owner_volume=mypaisa-local-ddb-owner
+v5_files_volume=mypaisa-local-s3-v5
+owner_files_volume=mypaisa-local-s3-owner
+documents_bucket=mypaisa-local-documents
 owner_file="$repo/.local/household-local.json"
 local_api_profile=mypaisa-local-api
 aws_credentials=(AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_SECURITY_TOKEN AWS_PROFILE
@@ -59,26 +72,34 @@ owner_only() {
 
 volume_for() { if [[ "${1:-}" == "--owner" ]]; then echo "$owner_volume"; else echo "$v5_volume"; fi; }
 
-owner_up() {
-  # The owner's database is up when a running container, of any compose project, mounts his volume. `docker ps` must
-  # itself succeed, or this fails closed; each container it lists is a line starting "container ", counted, never
-  # `| grep -q` under pipefail, which can pass on a broken pipe (lesson 49).
+files_volume_of() {
+  # The files volume beside a database's volume (MA-148): the owner's beside his, household-v5's beside any other.
+  if [[ "$1" == "$owner_volume" ]]; then echo "$owner_files_volume"; else echo "$v5_files_volume"; fi
+}
+
+volume_up() {
+  # Whether a running container, of any compose project, mounts the volume $1; $2 says what is unknown when docker
+  # cannot answer. `docker ps` must itself succeed, or this fails closed; each container it lists is a line starting
+  # "container ", counted, never `| grep -q` under pipefail, which can pass on a broken pipe (lesson 49).
   local listed n
-  listed=$(docker ps --filter "volume=$owner_volume" --format 'container {{.ID}}') ||
-    die "docker ps failed: cannot tell whether the owner's database is up"
+  listed=$(docker ps --filter "volume=$1" --format 'container {{.ID}}') || die "docker ps failed: cannot tell $2"
   n=$(printf '%s\n' "$listed" | grep -c '^container ' || true)
   [[ "${n:-0}" -gt 0 ]]
 }
 
+owner_up() { volume_up "$owner_volume" "whether the owner's database is up"; }
+
 interactive() { [[ -t 0 && -t 1 ]]; }
 
-v5_up() {
-  # household-v5's database is up when a running container mounts its volume; counted as owner_up counts (lesson 49).
-  local listed n
-  listed=$(docker ps --filter "volume=$v5_volume" --format 'container {{.ID}}') ||
-    die "docker ps failed: cannot tell which database is up"
-  n=$(printf '%s\n' "$listed" | grep -c '^container ' || true)
-  [[ "${n:-0}" -gt 0 ]]
+v5_up() { volume_up "$v5_volume" "which database is up"; }
+
+empty_volume() {
+  # Removes the volume $1. A volume never made is already empty; any other failure (in use, the daemon gone) is said,
+  # never swallowed.
+  local failed
+  if ! failed=$(docker volume rm "$1" 2>&1 >/dev/null); then
+    [[ "$failed" == *[Nn]"o such volume"* ]] || die "could not empty $1: $failed"
+  fi
 }
 
 no_aws_credentials() {
@@ -137,12 +158,14 @@ live_override() {
 }
 
 start() {
-  # Start every service on the volume and in the mode given: $1 the volume, $2 stub or cognito, then compose's flags.
-  export MYPAISA_DB_VOLUME="$1" MYPAISA_LOCAL_AUTH="$2"
+  # Start every service on the volume and in the mode given: $1 the database's volume (its files volume goes with it),
+  # $2 stub or cognito, then compose's flags.
+  export MYPAISA_DB_VOLUME="$1" MYPAISA_S3_VOLUME MYPAISA_LOCAL_AUTH="$2"
+  MYPAISA_S3_VOLUME="$(files_volume_of "$1")"
   shift 2
   "${compose[@]}" "$@" up -d --build --wait --wait-timeout 180
-  printf '\nlocal stack up on %s, sign-in in %s mode: api http://127.0.0.1:8787, traces http://127.0.0.1:16686\n' \
-    "$MYPAISA_DB_VOLUME" "$MYPAISA_LOCAL_AUTH"
+  printf '\nlocal stack up on %s (files in %s), sign-in in %s mode: api http://127.0.0.1:8787, traces %s\n' \
+    "$MYPAISA_DB_VOLUME" "$MYPAISA_S3_VOLUME" "$MYPAISA_LOCAL_AUTH" "http://127.0.0.1:16686"
 }
 
 cmd="${1:-}"
@@ -217,21 +240,86 @@ case "$cmd" in
     MYPAISA_DYNAMODB_ENDPOINT=http://127.0.0.1:8000 "$repo/scripts/seed.sh" claim local "$member" \
       ${email:+--email "$email"}
     ;;
+  keep)
+    # One file kept on a record (MA-148, files-design §5), through scripts/seed.sh keep local: the same keep the chat
+    # will use, with its audit row. The file's name and content are never printed here, not even in a refusal.
+    usage="keep takes [--owner] <record-id> <file> [--caption <text>] [--member <id>]"
+    owner="" record="" file="" member="" caption="" captioned="" given=0
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --owner) owner="--owner"; shift ;;
+        --caption) [[ $# -ge 2 ]] || die "--caption takes a text" 2; caption="$2"; captioned=1; shift 2 ;;
+        --member) [[ $# -ge 2 && -n "$2" ]] || die "--member takes a member id" 2; member="$2"; shift 2 ;;
+        -*) die "$usage" 2 ;;
+        *)
+          case "$given" in
+            0) record="$1" ;;
+            1) file="$1" ;;
+            *) die "$usage: one record id and one file" 2 ;;
+          esac
+          given=$((given + 1)); shift ;;
+      esac
+    done
+    if [[ -n "$owner" ]]; then
+      owner_only "keep --owner"
+      interactive || die "keep --owner runs only from the owner's own interactive terminal" 2
+    fi
+    [[ -n "$record" && -n "$file" ]] || die "$usage" 2
+    [[ -f "$file" && -r "$file" ]] || die "the file to keep is not a file this shell can read (its name is not shown)" 2
+    # The seed runs from backend/ (uv run --directory), so a relative path is made whole here.
+    file="$(cd "$(dirname "$file")" && pwd)/$(basename "$file")"
+    need_docker
+    if [[ -n "$owner" ]]; then
+      owner_up || die "the owner's database is not up: run stack.sh up --owner first"
+      volume_up "$owner_files_volume" "whether the owner's files are up" ||
+        die "the owner's files store is not up: run stack.sh up --owner again, which starts it (MA-148)"
+    else
+      ! owner_up || die "the owner's own database is up: keep without --owner is for household-v5's"
+      v5_up || die "household-v5's database is not up: run stack.sh up first"
+      volume_up "$v5_files_volume" "whether household-v5's files are up" ||
+        die "household-v5's files store is not up: run stack.sh up again, which starts it (MA-148)"
+    fi
+    [[ -x "$repo/scripts/seed.sh" ]] || die "scripts/seed.sh is missing or not executable; nothing kept" 3
+    kept=(keep local "$record" "$file")
+    if [[ -n "$member" ]]; then kept+=(--member "$member"); fi
+    if [[ -n "$captioned" ]]; then kept+=(--caption "$caption"); fi
+    # The laptop's view of the stand-ins: DynamoDB Local and versitygw on 127.0.0.1, as claim reaches DynamoDB Local.
+    MYPAISA_DYNAMODB_ENDPOINT=http://127.0.0.1:8000 MYPAISA_S3_ENDPOINT=http://127.0.0.1:7070 \
+      MYPAISA_DOCUMENTS_BUCKET_NAME="$documents_bucket" "$repo/scripts/seed.sh" "${kept[@]}"
+    ;;
   down)
     need_docker
     "${compose[@]}" --profile images down
     ;;
   reset)
-    if [[ $# -gt 1 || ( $# -eq 1 && "$1" != "--owner" ) ]]; then die "reset takes --owner or nothing, not $*" 2; fi
-    need_docker
-    if [[ "${1:-}" == "--owner" ]]; then owner_only; fi
-    volume="$(volume_for "${1:-}")"
-    "${compose[@]}" --profile images down
-    if ! failed=$(docker volume rm "$volume" 2>&1 >/dev/null); then
-      # A volume never made is already empty; any other failure (in use, the daemon gone) is said, never swallowed.
-      [[ "$failed" == *[Nn]"o such volume"* ]] || die "could not empty $volume: $failed"
+    # household-v5: its database and its files. The owner's: his database alone (decision 5); his files only with
+    # --files, his alone, from his own terminal.
+    owner="" files=""
+    for a in "$@"; do
+      case "$a" in
+        --owner) [[ -z "$owner" ]] || die "reset takes --owner once" 2; owner="--owner" ;;
+        --files) [[ -z "$files" ]] || die "reset takes --files once" 2; files="--files" ;;
+        *) die "reset takes --owner, --owner --files or nothing, not $*" 2 ;;
+      esac
+    done
+    if [[ -n "$files" && -z "$owner" ]]; then
+      die "--files goes with --owner: plain reset already empties household-v5's files" 2
     fi
-    printf 'emptied %s; run stack.sh up%s, then stack.sh seed%s\n' "$volume" "${1:+ $1}" "${1:+ $1}"
+    if [[ -n "$owner" ]]; then owner_only "reset --owner"; fi
+    if [[ -n "$files" ]]; then
+      interactive || die "reset --owner --files runs only from the owner's own interactive terminal" 2
+    fi
+    need_docker
+    volume="$(volume_for "$owner")"
+    emptied=("$volume")
+    if [[ -z "$owner" || -n "$files" ]]; then emptied+=("$(files_volume_of "$volume")"); fi
+    "${compose[@]}" --profile images down
+    for v in "${emptied[@]}"; do empty_volume "$v"; done
+    printf 'emptied %s; run stack.sh up%s, then stack.sh seed%s\n' "${emptied[*]}" "${owner:+ $owner}" \
+      "${owner:+ $owner}"
+    if [[ -n "$owner" && -z "$files" ]]; then
+      printf 'kept %s: his files stay (stack.sh reset --owner --files empties them too)\n' "$owner_files_volume"
+    fi
     ;;
   seed)
     if [[ $# -gt 1 || ( $# -eq 1 && "$1" != "--owner" ) ]]; then die "seed takes --owner or nothing, not $*" 2; fi
@@ -262,5 +350,5 @@ case "$cmd" in
     ;;
   ps) need_docker; "${compose[@]}" ps ;;
   logs) need_docker; "${compose[@]}" logs --tail 200 "$@" ;;
-  *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

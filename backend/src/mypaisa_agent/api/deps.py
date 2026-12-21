@@ -16,17 +16,21 @@ from fastapi import Depends, Request
 from mypaisa_agent.api import cookies
 from mypaisa_agent.api.container import Container
 from mypaisa_agent.core.config import Settings
-from mypaisa_agent.core.errors import UnauthenticatedError
+from mypaisa_agent.core.errors import FileStoreUnavailableError, UnauthenticatedError
 from mypaisa_agent.domain.members import Principal
 from mypaisa_agent.repositories.probes import ReadinessProbe
+from mypaisa_agent.repositories.system import RandomIds
 from mypaisa_agent.services.assets import AssetsReader, AssetsService
 from mypaisa_agent.services.debts import DebtsReader, DebtsService
+from mypaisa_agent.services.documents import DocumentService
 from mypaisa_agent.services.health import HealthService
 from mypaisa_agent.services.home import HomeReader, OverviewService, OwnOweService, RatesService
 from mypaisa_agent.services.members import MembersService
+from mypaisa_agent.services.records import RecordWriteService
 from mypaisa_agent.services.sessions import SessionGate
 
 SIGN_IN_FIRST = "Sign in first."
+NO_FILES = "No file store is set up here: nothing is kept or opened."
 
 
 def get_settings(request: Request) -> Settings:
@@ -108,8 +112,8 @@ def get_assets_reader(c: ContainerDep) -> AssetsReader:
 AssetsReaderDep = Annotated[AssetsReader, Depends(get_assets_reader)]
 
 
-def get_assets_service(reader: AssetsReaderDep) -> AssetsService:
-    return AssetsService(reader)
+def get_assets_service(reader: AssetsReaderDep, c: ContainerDep) -> AssetsService:
+    return AssetsService(reader, c.documents)
 
 
 AssetsServiceDep = Annotated[AssetsService, Depends(get_assets_service)]
@@ -136,3 +140,19 @@ def get_members_service(c: ContainerDep) -> MembersService:
 
 
 MembersServiceDep = Annotated[MembersService, Depends(get_members_service)]
+
+
+def get_document_service(c: ContainerDep) -> DocumentService:
+    """Keeping and opening the kept files (MA-148): the opening's audit row goes through the one write service. A
+    container with no document store answers 503 `files_unavailable`, as one with no file store does."""
+    writes = RecordWriteService(
+        kinds=c.kinds, records=c.records, members=c.members, uow=c.uow, clock=c.clock, ids=RandomIds()
+    )
+    if c.documents is None:
+        raise FileStoreUnavailableError(NO_FILES)
+    return DocumentService(
+        documents=c.documents, files=c.files, members=c.members, records=c.records, writes=writes, clock=c.clock
+    )
+
+
+DocumentServiceDep = Annotated[DocumentService, Depends(get_document_service)]

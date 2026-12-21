@@ -27,7 +27,11 @@ own refusal (`ClaimUsedError`, `AlreadyLinkedError`, and so on), raised when its
 A deadline (`expires_at` on a SESSION, PREAUTH or CLAIM item) is written twice: `expires_at` as whole epoch seconds,
 rounded up, which is what the table's TTL reads (MA-393) and which never removes an item before its deadline; and
 `expires_at_us`, the exact instant in epoch microseconds, which the conditions compare and the reads give back. The TTL
-only tidies: every deadline is still checked, in a condition or in code."""
+only tidies: every deadline is still checked, in a condition or in code.
+
+A kept file's rows (MA-148, docs/backend/files-design.md §3) are the change writer's too: its `DOC#` item and its first
+`DOCOF#` link (five items with the idempotency key, the audit row and the head), a link to another record (four), and
+an opening, which writes its audit row alone (three). Each item is written once, conditioned on not existing."""
 
 import hashlib
 import json
@@ -51,6 +55,7 @@ from mypaisa_agent.core.errors import (
     UnavailableError,
 )
 from mypaisa_agent.domain.audit import AuditEvent
+from mypaisa_agent.domain.documents import Document, DocumentLink
 from mypaisa_agent.domain.identity import Claim, IdentityLink, Issuer, Passkey, Provider, Session
 from mypaisa_agent.domain.members import WEBAUTHN_HANDLE_PATTERN
 from mypaisa_agent.domain.numbers import decimal_text
@@ -751,3 +756,35 @@ class ChangeWriter:
                 refusal=lambda: OptimisticLockError("The member changed since it was read."),
             )
         await self._commit(portfolio_id, unit, audit, change)
+
+    # ---------- the kept files (MA-148, the port's keep_document, link_document and record_opening) ----------
+
+    def _put_link(self, unit: TransactWriteUnit, pk: str, link: DocumentLink) -> None:
+        unit.put_new(to_item(link, key(pk, keys.doc_of_sk(link.record_id, link.sent_at, link.document_id))))
+
+    async def keep_document(
+        self, portfolio_id: str, *, document: Document, link: DocumentLink, audit: AuditEvent, change: Change
+    ) -> None:
+        """A new `DOC#` item and its first `DOCOF#` link, each only if no item has its key, else a `ConflictError`,
+        with the audit row: five items in one transaction."""
+        if link.model_dump(exclude={"record_id"}) != DocumentLink.of(document, link.record_id).model_dump(
+            exclude={"record_id"}
+        ):
+            msg = "a document's link copies the document it keeps"
+            raise ValueError(msg)
+        pk = portfolio_pk(portfolio_id)
+        unit = TransactWriteUnit(self._table, portfolio_id)
+        unit.put_new(to_item(document, key(pk, keys.doc_sk(document.document_id))))
+        self._put_link(unit, pk, link)
+        await self._commit(portfolio_id, unit, audit, change)
+
+    async def link_document(self, portfolio_id: str, *, link: DocumentLink, audit: AuditEvent, change: Change) -> None:
+        """A kept document's `DOCOF#` link to another record, only if it has none yet, else a `ConflictError`, with
+        the audit row: four items in one transaction."""
+        unit = TransactWriteUnit(self._table, portfolio_id)
+        self._put_link(unit, portfolio_pk(portfolio_id), link)
+        await self._commit(portfolio_id, unit, audit, change)
+
+    async def record_opening(self, portfolio_id: str, *, audit: AuditEvent, change: Change) -> None:
+        """An opening's audit row alone, with its idempotency key: three items in one transaction."""
+        await self._commit(portfolio_id, TransactWriteUnit(self._table, portfolio_id), audit, change)

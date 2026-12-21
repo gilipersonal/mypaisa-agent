@@ -57,9 +57,9 @@
         "scripts/boards_page/viewer.html"
       ],
       "note": "index.html is built by scripts/boards_page/build.py from the three board folders; see its docstring for the publish. Retired by MA-296 on 30 Oct 2026 and kept in sync again since MA-324.",
-      "sources_sha256": "5e3b6919abb7a2ffc44977a08d39bdbeccfa0224df664058464c7114939734b2",
-      "version": "1797774144-2bb6",
-      "published_at": "2026-12-20"
+      "sources_sha256": "4aa50ff6ce13b2b0b42308441b4038bf97bb9cc8ae1511d436393fccedabec05",
+      "version": "1797798719-e805",
+      "published_at": "2026-12-21"
     },
     {
       "name": "MyPaisa Agent Journey",
@@ -248,6 +248,12 @@
       "url": "https://claude.ai/artifact/8CGJJJnwNaSkt4XgoptKkM",
       "status": "record",
       "note": "MA-444's options round, 20 Dec 2026; a dated record. Its page is docs/design/reviews/MA-444/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-444/. Version 1797751487-860a."
+    },
+    {
+      "name": "MA-148 design review",
+      "url": "https://claude.ai/artifact/9MjTMGuSwLPXc3wQsfxuCS",
+      "status": "record",
+      "note": "MA-148's options round for opening a kept file inside the app, 21 Dec 2026; a dated record. Its page is docs/design/reviews/MA-148/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-148/. Version 1797795976-b114."
     },
     {
       "name": "MA-446 design review",

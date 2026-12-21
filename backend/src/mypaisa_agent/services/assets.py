@@ -10,19 +10,24 @@ household's day is the clock's now on Europe/London.
 
 Any member reads every open record, on the page and on its sheet, as on Home (Arun, 11 Dec 2026, MA-217 Q2). The
 wealth maths composes the documents (`wealth/assets.py`, `wealth/asset_sheet.py`); every figure comes from it, in
-Decimal, and an id with no record, or a deleted one, is its `missing` sheet."""
+Decimal, and an id with no record, or a deleted one, is its `missing` sheet.
+
+A sheet's Files section (MA-148, docs/backend/files-design.md §3): the record's kept files the reader may open
+(`domain/access.py`'s `can_open`), read in one Query from the document store and passed to the composer, so the wealth
+maths still imports only the domain. A service built with no document store (a test's container) lists none."""
 
 import asyncio
 from collections import defaultdict
 
 from mypaisa_agent.core.errors import NoRatesError, NoSettingsError, RecordUnreadableError, ViewerNotYetError
-from mypaisa_agent.domain.access import tabs
+from mypaisa_agent.domain.access import can_open, tabs
 from mypaisa_agent.domain.asset_sheet import AssetSheet
 from mypaisa_agent.domain.assets import AssetFigures, AssetFilters, AssetsPage
 from mypaisa_agent.domain.home import HouseholdFigures, Reader
 from mypaisa_agent.domain.members import Principal, Role
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.records import Event, Record, RecordState, RecordStatus
+from mypaisa_agent.repositories.documents import DocumentStore
 from mypaisa_agent.repositories.records import (
     Clock,
     HouseholdRepository,
@@ -109,8 +114,9 @@ class AssetsReader:
 
 
 class AssetsService:
-    def __init__(self, reader: AssetsReader) -> None:
+    def __init__(self, reader: AssetsReader, documents: DocumentStore | None = None) -> None:
         self._reader = reader
+        self._documents = documents
 
     async def assets(self, principal: Principal, view: str, currency: Currency, filters: AssetFilters) -> AssetsPage:
         """The Assets page for `view` in `currency`, filtered; a view the reader has no tab for is the household's
@@ -120,6 +126,8 @@ class AssetsService:
 
     async def asset(self, principal: Principal, record_id: str, currency: Currency) -> AssetSheet:
         """One asset's sheet in `currency`: any open record's, or a matured, closed or sold one's; the `missing` sheet
-        for an id with no record, or a deleted one (AC2)."""
+        for an id with no record, or a deleted one (AC2). Its Files section lists the kept files the reader may open."""
         reader, figures = await self._reader.read(principal)
-        return compose_asset(figures, reader, record_id, currency)
+        files = () if self._documents is None else await self._documents.of_record(principal.portfolio_id, record_id)
+        mine = tuple(f for f in files if can_open(reader.member, f.sent_by))
+        return compose_asset(figures, reader, record_id, currency, mine)

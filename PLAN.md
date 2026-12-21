@@ -1036,6 +1036,10 @@ Claude's:
 - **Review tooling still about 6 minutes (MA-443, bug):** CI's Review tooling
   job takes about 6 minutes on a pull request even when every slow review check
   is skipped, and MA-441's per-check times show where that time goes.
+- **The laptop's stores locked to the laptop (MA-453, bug):** the file store
+  and DynamoDB Local stop answering a public key and any Host, so neither a
+  page through DNS rebinding nor another local process reaches the owner's
+  kept files and figures (MA-148's security check, 21 Dec 2026).
 
 **Tests:** the skeleton's gates on the empty project; `terraform validate`
 and a plan for both environments; the web shell at 390 and 1440 in both
@@ -1412,6 +1416,12 @@ arrives from phase 2.
 - **Every file kept (MA-148):** every file and image a member sends kept in
   S3 for good, before anything reads it, with a `Document` row and an audit
   row; every change made from a file names it.
+- **The file viewer's own CSP (MA-454, bug):** pdf.js's worker runs under a
+  strict CSP of its own, and each environment's page trusts only its own
+  documents bucket (MA-148's security check, 21 Dec 2026).
+- **Opening a file, limited and masked (MA-455, bug):** opening a kept file is
+  limited per member and per file, and a file's name and caption are masked
+  while amounts are hidden (MA-148's security check, 21 Dec 2026).
 - **Motion (MA-182):** one motion system for every component and chart, in
   the app and the web app: springs, the glass morphs, figures that roll,
   charts that draw in and scrub, haptics, and Reduce Motion honoured
@@ -1807,6 +1817,11 @@ maths arrives.
   sheet are served by the backend, as Assets is, and shown to every member, viewers included.
 - **Asset sheet glitches (MA-445, bug):** a collapsed one-valuation chart, a flat being built
   without its events, and overlapping chart labels.
+- **A record's key details (MA-452, `ARCHITECTURE.md` §8.3):** every record's sheet
+  shows its key details, the account number among them, with "Not applicable" where none
+  is given (Arun, 21 Dec 2026), and the agent's evals gain a document-reading set. Open:
+  how much of an account number a record keeps, since MA-148 says a record keeps none.
+  Drawn first.
 
 **Tests:** a property test that every write, from the chat or in place,
 produces exactly one event and one audit row, and the chain verifies; the
@@ -1948,6 +1963,8 @@ records stay current with a tap, not a form.
   member; one loan shows its balance against its plan, the yearly split, the
   end date, prepayment what-ifs from the engine, its events and its files, at
   both doors.
+- **A loan's kept files (MA-451):** a loan's sheet lists the files kept with
+  it, as an asset's does since MA-148, and its made-up statement row goes.
 
 **Tests:** the EMI, the schedule and the split against the old tracker's
 amortisation cases to the penny; events replayed in order, with hypothesis;

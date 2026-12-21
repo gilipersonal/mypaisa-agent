@@ -30,22 +30,26 @@ backend/src/mypaisa_agent/
                   x-request-id and x-mypaisa-trace-id on every response, 2xx to 5xx (middleware.py, MA-266)
   services/       use cases: take repositories by constructor, return domain objects, raise core.errors; Home's reads
                   (home.py, MA-388) and Assets' (assets.py, MA-217); the session check (sessions.py, MA-75) and
-                  sign-in (auth.py, MA-185)
+                  sign-in (auth.py, MA-185); keeping and opening a file (documents.py, MA-148)
   repositories/   ports: Protocols the services read and write through; adapters implement them
                   (the DynamoDB single-table registry, MA-270; S3; SSM); sign-in's ports (identity.py, MA-185), which
-                  the gateways and the registry implement
+                  the gateways and the registry implement; the kept files' (documents.py, MA-148: the table's
+                  DocumentStore and S3's FileStore)
   identity/       pure checks of who is signing in (MA-109, MA-185): the broker's MAC (broker.py), Google's token
                   (google.py), the passkey's assertion (webauthn.py), random values and their hashes (secrets.py)
   gateways/       adapters to services outside the table (MA-185): Cognito's calls and the caller check (cognito.py),
-                  the broker key from SSM (ssm.py), Google's signing keys over HTTPS, cached (google_keys.py)
+                  the broker key from SSM (ssm.py), Google's signing keys over HTTPS, cached (google_keys.py), and
+                  the kept files' bytes in S3, written once with their SHA-256, opened by a presigned link and never
+                  deleted (s3.py, MA-148)
   handlers/       the Lambda entry points, each a composition root: the broker's Cognito triggers (cognito.py, MA-109);
                   the api's (api.py, MA-266): Mangum over create_app() with lifespan "on", built once per container,
                   so the broker key load runs on a cold start and a failed load fails the invocation; the Lambda
                   `mypaisa-dev-api` on dev; the stream's comes with MA-30
   registry/       the DynamoDB single-table adapters (MA-270): keys, serde (Decimal kept as a number, no float;
                   Money quantizes itself), a table that refuses a Scan, the unit of work (versioned writes,
-                  idempotency, the hash-chained audit row, never committed without it) and signed cursors; who may
-                  import it is under "Imports point one way" below
+                  idempotency, the hash-chained audit row, never committed without it) and signed cursors; the kept
+                  files' DOC# and DOCOF# items (documents.py, MA-148); who may import it is under "Imports point one
+                  way" below
   wealth/         the wealth maths (MA-27): the valuation methods and the fold of a record's events; since MA-388
                   FX, owners' shares, the totals and the composers of Home's documents (home.py, own_owe.py);
                   since MA-217 a record's XIRR or its default (returns.py), its words (xirr_words.py,
@@ -55,8 +59,9 @@ backend/src/mypaisa_agent/
   core/           settings (pydantic-settings, MYPAISA_*) and the error classes every layer raises
   seed/           the seed (MA-110): household-v5, or the owner's own figures on his laptop and, since MA-431, on
                   dev, written through the write service as the system; the kinds as data (kinds.json), a pure
-                  plan, the guards, its own wiring. Run through scripts/seed.sh local|dev (its --dry-run aside,
-                  which connects to nothing); nothing imports it
+                  plan, the guards, its own wiring; a file kept with a record before the chat takes files (keep.py,
+                  MA-148). Run through scripts/seed.sh local|dev|claim|keep (its --dry-run aside, which connects to
+                  nothing); nothing imports it
 ```
 
 - **Imports point one way:** `api -> services -> repositories -> domain`. Only `api` imports FastAPI or Starlette;
@@ -75,9 +80,11 @@ backend/src/mypaisa_agent/
     import the domain, PyJWT, py_webauthn, cryptography and the rest of the standard library.
   - `gateways` never imports `api`, `services`, `registry`, `seed` or `handlers`, nor FastAPI, Starlette, Mangum or
     uvicorn; it may import the domain, the ports, core and boto3. Only the composition roots import it:
-    `api/container.py` and the handlers. The services, the ports, the domain, core, the registry, the wealth maths,
-    identity, the seed and every other module of the api never do; the services reach a gateway through its port in
-    `repositories/identity.py`. In the api, `api/container.py` may also import Cognito's, SSM's and STS's boto3 stubs.
+    `api/container.py`, the handlers and, for S3's file store, the seed's wiring `seed/wiring.py` (MA-148). The
+    services, the ports, the domain, core, the registry, the wealth maths, identity, every other module of the seed
+    and every other module of the api never do; the services reach a gateway through its port in
+    `repositories/identity.py` or `repositories/documents.py`. In the api, `api/container.py` may also import
+    Cognito's, SSM's, STS's and S3's boto3 stubs; in the seed, `seed/wiring.py` S3's.
   - Nothing imports `handlers` (its contract names every other top-level package, as the seed's does). The Cognito
     triggers, `handlers/cognito.py`, import no other layer of ours but `identity`, and no FastAPI, Starlette, Mangum,
     uvicorn, Pydantic, pydantic-settings, anthropic, HTTP client or socket, directly or through what they import.
@@ -165,7 +172,8 @@ The laptop has two sign-in modes (auth-design §6.1): stub mode (`scripts/local/
   answering and stops it if it started it, CI's Backend job runs it as a service container, and `tests/integration/`
   and its conftest refuse while the owner's database is up. A test on a fixed clock makes its table with
   `tests/integration/scratch.py`, the TTL off: once the real date passes a deadline the clock wrote, DynamoDB Local
-  sweeps that item within about a second, and the test passes or fails as the sweep falls (MA-433). The S3 and SSM adapters' tests will use moto. The local
+  sweeps that item within about a second, and the test passes or fails as the sweep falls (MA-433). The S3 adapter's
+  tests run moto in process (`tests/unit/test_gateways_s3.py`, MA-148); the SSM adapter's use botocore's Stubber. The local
   stack's own tests (`tests/local/`) run moto in process for all three, besides the Docker-mode tests.
 - No TODO without its story: write `MA-<n>` and file the story if there is none (`.claude/rules/jira-flow.md`).
 - Run locally, from `backend/`: `uv run uvicorn mypaisa_agent.api.app:create_app --factory --reload`.

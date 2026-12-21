@@ -15,7 +15,14 @@ chain. Their `via` is how the member came: `claim`, `google` or `passkey` (`Auth
 record's event, so they are their own enum beside `EventSource`, never added to it: a member's record write can never
 claim to come from Google. MA-28 makes them part of the audit model it completes. A row's `before` and `after` hold the
 provider and the first 8 hex characters of a session or credential hash, never a token, nonce, challenge, email, sub or
-public key."""
+public key.
+
+A kept file's rows (MA-148, docs/backend/files-design.md §3): `entity: document` with the document's id. Keeping it is
+`create`, holding the document's fields and the record it is kept with; keeping it with another record is `link`;
+opening it is `open`, holding when its link expires, `via: sheet` (`OpenVia`) when it is shown in the app's viewer
+and `via: download` when it is saved from there, a second opening of its own (MA-148, decision.md, the pick). A row
+never holds the file's bytes or its link. `OpenVia` is its own enum, as `AuthVia` is: opening a file is no source of a
+record's event."""
 
 from enum import StrEnum
 
@@ -35,6 +42,7 @@ class AuditAction(StrEnum):
     SIGN_OUT = "sign_out"
     END_SESSIONS = "end_sessions"
     PASSKEY_ADD = "passkey_add"
+    OPEN = "open"
 
 
 class AuthVia(StrEnum):
@@ -45,7 +53,16 @@ class AuthVia(StrEnum):
     PASSKEY = "passkey"
 
 
-type AuditVia = EventSource | AuthVia  # a record's source for a change to the records; how they came for sign-in
+class OpenVia(StrEnum):
+    """How a member opened a kept file (MA-148): shown in the viewer over a record's sheet, or downloaded from there,
+    each its own opening and its own row. The Audit screen's Files view is MA-149's."""
+
+    SHEET = "sheet"
+    DOWNLOAD = "download"
+
+
+# a record's source for a change to the records; how they came for sign-in; where a file was opened from
+type AuditVia = EventSource | AuthVia | OpenVia
 
 
 class AuditEntity(StrEnum):
@@ -54,6 +71,7 @@ class AuditEntity(StrEnum):
     MEMBER = "member"
     HOUSEHOLD = "household"
     RATES = "rates"
+    DOCUMENT = "document"
 
 
 class AuditEvent(DomainModel):

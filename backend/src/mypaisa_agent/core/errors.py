@@ -233,3 +233,38 @@ class RegistrationRefusedError(InvalidInputError):
     (§3.3 step 4). §5.1 answers it `400 proof_refused`, not a 401: the member is signed in, and stays so."""
 
     code = "proof_refused"
+
+
+# Keeping and opening a file raise these (MA-148, docs/backend/files-design.md §1, §4); the api answers each with its
+# parent's status.
+class FileRefusedError(InvalidInputError):
+    """A file that is not kept: empty, or not a JPEG, PNG, WebP, HEIC or PDF by its own bytes (HTML, SVG and zip among
+    those refused). The api answers it with a 400."""
+
+    code = "file_refused"
+
+
+class FileTooLargeError(InvalidInputError):
+    """A file over 20 MB. The api answers it with a 400."""
+
+    code = "file_too_large"
+
+
+class FileNotFoundForReaderError(NotFoundError):
+    """No file has that id, or the reader may not open it: the same answer for each, so a file's existence is never
+    confirmed to someone who may not open it (§1 item 4). The api answers it with a 404."""
+
+    code = "file_not_found"
+
+
+class FilesNotForViewersError(ForbiddenError):
+    """A viewer opens no file (§4.5, §4.6). The api answers it with a 403."""
+
+    code = "not_for_viewers"
+
+
+class FileStoreUnavailableError(UnavailableError):
+    """No file store is set up here, or it cannot be reached just now: nothing is kept or opened. The api answers it
+    with a 503."""
+
+    code = "files_unavailable"

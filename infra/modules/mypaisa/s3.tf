@@ -3,7 +3,8 @@
 # Private, owner-enforced, encrypted with S3's own key (free), TLS only; versioned where the data is kept (prod).
 # Where web_hosting is on (dev, MA-73), the dashboard's CloudFront distribution reads the site bucket through its
 # origin access control, and the site's policy admits that distribution alone (site.tf); elsewhere the bucket only
-# exists.
+# exists. There too the documents bucket answers CORS for the web app's own origin, for the file viewer (MA-148,
+# below).
 
 locals {
   buckets = toset([
@@ -94,4 +95,24 @@ resource "aws_s3_bucket_policy" "tls_only" {
   policy = each.key == "site" && var.web_hosting ? one(data.aws_iam_policy_document.site_bucket[*].json) : data.aws_iam_policy_document.tls_only[each.key].json
 
   depends_on = [aws_s3_bucket_public_access_block.this]
+}
+
+# The in-app viewer draws a kept PDF's pages with pdf.js, which fetches the file from its five-minute link in ranges
+# (docs/design/reviews/MA-148/decision.md, "The pick"; docs/backend/files-design.md decision 7): a cross-origin fetch
+# from the web app's own origin, so the documents bucket answers CORS for that origin alone, GET and HEAD alone, takes
+# a Range header and shows the headers a ranged read needs. It grants nothing: the link's signature still decides
+# what is read. Where web_hosting is on (dev), the one place the web app's host is set; prod's comes with its hosting
+# (MA-418). No other bucket answers CORS. scripts/infra_guard_check.py alarms pins this rule, offline.
+resource "aws_s3_bucket_cors_configuration" "documents" {
+  count = var.web_hosting ? 1 : 0
+
+  bucket = aws_s3_bucket.this["documents"].id
+
+  cors_rule {
+    allowed_methods = ["GET", "HEAD"]
+    allowed_origins = ["https://${var.dashboard_host}"]
+    allowed_headers = ["Range"]
+    expose_headers  = ["Accept-Ranges", "Content-Disposition", "Content-Length", "Content-Range", "Content-Type"]
+    max_age_seconds = 300
+  }
 }

@@ -1440,7 +1440,12 @@
         "type": "object"
       },
       "FileRow": {
+        "description": "A kept file (MA-148): `id` is its document's, which Open sends; omitted on a row with none.",
         "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -2336,6 +2341,16 @@
         "title": "MethodRow",
         "type": "object"
       },
+      "MimeOut": {
+        "enum": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/heic",
+          "application/pdf"
+        ],
+        "type": "string"
+      },
       "NoMatch": {
         "properties": {
           "line": {
@@ -2384,6 +2399,82 @@
           "nonce"
         ],
         "title": "NonceOut",
+        "type": "object"
+      },
+      "OpenIn": {
+        "additionalProperties": false,
+        "description": "How the file is opened: `sheet`, shown in the viewer over a record's sheet (inline for a photo or a PDF), or\n`download`, saved from there under its name (the Audit screen's Files view is MA-149's). A field it does not know\nis refused.",
+        "properties": {
+          "from": {
+            "enum": [
+              "sheet",
+              "download"
+            ],
+            "title": "From",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from"
+        ],
+        "title": "OpenIn",
+        "type": "object"
+      },
+      "OpenOut": {
+        "description": "The file's link, which works until `expiresAt` (five minutes), and what the viewer shows beside it: its name,\ntype and size in bytes, `sentBy` (the sender's display name, else their member id), `sentAt` and its caption\n(null when it has none).",
+        "properties": {
+          "caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "title": "Expiresat",
+            "type": "string"
+          },
+          "mime": {
+            "$ref": "#/components/schemas/MimeOut"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sentAt": {
+            "format": "date-time",
+            "title": "Sentat",
+            "type": "string"
+          },
+          "sentBy": {
+            "title": "Sentby",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt",
+          "name",
+          "mime",
+          "size",
+          "sentBy",
+          "sentAt",
+          "caption"
+        ],
+        "title": "OpenOut",
         "type": "object"
       },
       "Overview": {
@@ -5178,6 +5269,76 @@
         "summary": "One debt's sheet: a loan against its plan, or a card's statement, in a currency",
         "tags": [
           "debts"
+        ]
+      }
+    },
+    "/v1/documents/{document_id}/open": {
+      "post": {
+        "operationId": "open_document_v1_documents__document_id__open_post",
+        "parameters": [
+          {
+            "description": "The kept file's id, as its sheet's file row names it",
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "description": "The kept file's id, as its sheet's file row names it",
+              "pattern": "^[!\"$-~]{1,128}$",
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No member is signed in (unauthenticated), or the session ended"
+          },
+          "403": {
+            "description": "Not from MyPaisa's own page (origin_refused), not one of the household's members (not_a_member), or a viewer, who opens no file (not_for_viewers)"
+          },
+          "404": {
+            "description": "No such file, or one the member may not open: the same answer for each (file_not_found)"
+          },
+          "415": {
+            "description": "Not sent as application/json (unsupported_media)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "No file store is set up here (files_unavailable)"
+          }
+        },
+        "summary": "Open a kept file, to show or to download: its audit row is written, then a link that works for five minutes, with what the viewer shows beside it",
+        "tags": [
+          "documents"
         ]
       }
     },

@@ -16,6 +16,13 @@ holds to its own pool, with no caller to check (MA-266, §7 step 4). Nothing is 
 and on the laptop the admin calls' caller checked, by the app at start (`on_start`, `api/app.py`'s lifespan); either
 failing stops the app from starting.
 
+The kept files (MA-148, docs/backend/files-design.md §3): `documents`, the table's `DOC#` and `DOCOF#` items, always;
+`files`, S3's, only where the settings name `documents_bucket_name`, else `None` and opening a file answers 503. On
+the laptop its client talks to the S3 stand-in at `s3_endpoint` with the dummy pair `local`/`local`, path-style, and
+its links are signed for `s3_link_endpoint`, the loopback address the browser opens (the signature covers the host);
+`core/config.py` refuses a bucket there without both, so the laptop never builds a client for AWS's own S3. Deployed,
+one client with the default chain both writes and signs. Nothing is called here.
+
 The writes go through `services/records.py`'s write service over `uow`; the api itself writes only sign-in's items."""
 
 from collections.abc import Awaitable, Callable
@@ -28,8 +35,10 @@ from botocore.config import Config
 from mypaisa_agent.core.config import Settings
 from mypaisa_agent.gateways.cognito import CognitoAdmin, CognitoGateway
 from mypaisa_agent.gateways.google_keys import GoogleKeys
+from mypaisa_agent.gateways.s3 import S3FileStore
 from mypaisa_agent.gateways.ssm import SsmBrokerKey
 from mypaisa_agent.registry.client import DynamoTable
+from mypaisa_agent.registry.documents import DynamoDocuments
 from mypaisa_agent.registry.identity import (
     DynamoClaimStore,
     DynamoIdentityIndex,
@@ -45,6 +54,7 @@ from mypaisa_agent.registry.records import (
     DynamoRecords,
     DynamoUnitOfWork,
 )
+from mypaisa_agent.repositories.documents import DocumentStore, FileStore
 from mypaisa_agent.repositories.identity import (
     BrokerKey,
     ClaimStore,
@@ -71,11 +81,17 @@ from mypaisa_agent.repositories.system import SystemClock
 if TYPE_CHECKING:
     from mypy_boto3_cognito_idp import CognitoIdentityProviderClient
     from mypy_boto3_dynamodb import DynamoDBClient
+    from mypy_boto3_s3 import S3Client
     from mypy_boto3_ssm import SSMClient
     from mypy_boto3_sts import STSClient
 
 LOCAL_KEY = "local"  # DynamoDB Local takes any pair; this one is never a credential (MA-387)
 TIMEOUTS = Config(connect_timeout=2, read_timeout=5, retries={"max_attempts": 3, "mode": "standard"})
+# S3's: a 20 MB put needs longer than a read; SigV4 for every link; path-style for the laptop's stand-in.
+S3_DEPLOYED = Config(
+    connect_timeout=2, read_timeout=30, retries={"max_attempts": 3, "mode": "standard"}, signature_version="s3v4"
+)
+S3_LOCAL = S3_DEPLOYED.merge(Config(s3={"addressing_style": "path"}))
 COGNITO_TOGETHER = "cognito_pool_id, cognito_web_client_id and broker_key_param are set together, or none of them"
 
 type StartStep = Callable[[], Awaitable[None]]
@@ -86,7 +102,9 @@ class Container:
     """Every port the api's services read and write through, and the readiness probes `/v1/health/ready` asks.
 
     `broker`, `broker_key` and `identity_admin` are `None` where sign-in has no Cognito (stub mode, a test that needs
-    none); the sign-in routes then answer 503 `sign_in_unavailable`. `on_start` is what the app runs once as it starts
+    none); the sign-in routes then answer 503 `sign_in_unavailable`. `files` is `None` where no documents bucket is
+    named, and `documents` in a test's container that reads no kept file: opening one then answers 503
+    `files_unavailable`, and a sheet lists no file (MA-148). `on_start` is what the app runs once as it starts
     (reading the broker key, checking the admin calls' caller), in order; a step that fails stops the start."""
 
     records: RecordRepository
@@ -105,6 +123,8 @@ class Container:
     broker: CognitoBroker | None = None
     broker_key: BrokerKey | None = None
     identity_admin: IdentityAdmin | None = None
+    documents: DocumentStore | None = None
+    files: FileStore | None = None
     probes: tuple[ReadinessProbe, ...] = ()
     on_start: tuple[StartStep, ...] = ()
 
@@ -124,6 +144,34 @@ def dynamodb_client(settings: Settings) -> DynamoDBClient:
         aws_secret_access_key=LOCAL_KEY,
         config=TIMEOUTS,
     )
+
+
+def file_store(settings: Settings) -> S3FileStore | None:
+    """S3's file store over the documents bucket, or `None` where none is named (MA-148). On the laptop, a client for
+    the stand-in at `s3_endpoint` and a signer for `s3_link_endpoint`, both with the dummy pair; deployed, one client
+    with the default chain in `settings.aws_region`. Made, never called."""
+    bucket = settings.documents_bucket_name
+    if bucket is None:
+        return None
+    make = boto3.client  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+    if settings.s3_endpoint is None:
+        deployed: S3Client = make("s3", region_name=settings.aws_region, config=S3_DEPLOYED)
+        return S3FileStore(deployed, bucket)
+    if settings.s3_link_endpoint is None:  # core/config.py refuses this at start; never reached
+        msg = "the laptop's S3 stand-in needs s3_link_endpoint, the address the browser opens"
+        raise ValueError(msg)
+
+    def local(endpoint: str) -> S3Client:
+        return make(
+            "s3",
+            region_name=settings.aws_region,
+            endpoint_url=endpoint,
+            aws_access_key_id=LOCAL_KEY,
+            aws_secret_access_key=LOCAL_KEY,
+            config=S3_LOCAL,
+        )
+
+    return S3FileStore(local(settings.s3_endpoint), bucket, signer=local(settings.s3_link_endpoint))
 
 
 @dataclass(frozen=True, slots=True)
@@ -167,7 +215,8 @@ def build_container(
     settings: Settings, *, dynamodb: DynamoDBClient | None = None, clock: Clock | None = None
 ) -> Container:
     """The registry's adapters over `dynamodb` (or a client made from the settings) on `settings.table`, Google's keys,
-    Cognito's ports where the settings name a pool, and `clock` (or the system's)."""
+    Cognito's ports where the settings name a pool, S3's file store where they name a documents bucket, and `clock`
+    (or the system's)."""
     table = DynamoTable(dynamodb or dynamodb_client(settings), settings.table)
     cognito = cognito_ports(settings)
     return Container(
@@ -187,5 +236,7 @@ def build_container(
         broker=None if cognito is None else cognito.broker,
         broker_key=None if cognito is None else cognito.broker_key,
         identity_admin=None if cognito is None else cognito.identity_admin,
+        documents=DynamoDocuments(table),
+        files=file_store(settings),
         on_start=() if cognito is None else cognito.on_start,
     )

@@ -1,5 +1,6 @@
 """The fixed facts of the local stack. Everything binds to loopback, and every AWS call goes to a stand-in: moto in
-this process, or since MA-387 the containers of `compose.yaml` (DynamoDB Local, ElasticMQ, a moto server)."""
+this process, or since MA-387 the containers of `compose.yaml` (DynamoDB Local, ElasticMQ, a moto server, and since
+MA-148 versitygw for S3)."""
 
 import os
 from dataclasses import dataclass
@@ -11,8 +12,10 @@ from urllib.parse import urlsplit
 HOST = "127.0.0.1"
 API_PORT = 8787  # the port `docs/RESEARCH.md` §8.4 gives the Maestro flows
 MOTO_PORT = 8788
-# Inside `compose.yaml` the app reaches its stand-ins by these service names, and nothing else (MA-387).
-DOCKER_HOSTS = frozenset({"ddb", "sqs", "aws", "otel", "prices"})
+# Inside `compose.yaml` the app reaches its stand-ins by these service names, and nothing else (MA-387; `s3`, MA-148).
+DOCKER_HOSTS = frozenset({"ddb", "sqs", "aws", "s3", "otel", "prices"})
+# versitygw, compose.yaml's `s3` service, on its own port on 127.0.0.1 (MA-148): the laptop's view of the files.
+S3_PORT = 7070
 REGION = "us-east-1"
 TABLE = "mypaisa-local-core"
 # The four buckets Terraform makes (infra/modules/mypaisa/s3.tf), under local names; a test holds the two equal.
@@ -47,6 +50,25 @@ STUB_ORIGIN = "http://localhost:5173"
 # Cognito mode's page and passkey relying party (§6.3, OQ-3): the laptop's own HTTPS host, served on 443.
 LAPTOP_HOST = "local.dashboard-dev.mypaisapp.com"
 LAPTOP_ORIGIN = f"https://{LAPTOP_HOST}"
+# Playwright's preview (`pnpm --dir web preview`), the page e2e and QA sign in from in stub mode, and the variable that
+# names another stub-mode page (`local_settings` in app.py; compose.yaml passes it to the api).
+E2E_ORIGIN = "http://localhost:4173"
+WEB_ORIGIN = "MYPAISA_WEB_ORIGIN"
+# The documents bucket's one CORS rule (MA-148, docs/design/reviews/MA-148/decision.md, option A): the web app's viewer
+# reads a kept file with pdf.js from its page, through the presigned link, so GET and HEAD, with Range asked and the
+# headers pdf.js reads exposed, from the pages of the mode the api runs in alone (aws.py's documents_cors_origins, F7):
+# Cognito mode's LAPTOP_ORIGIN; stub mode's STUB_ORIGIN, E2E_ORIGIN and MYPAISA_WEB_ORIGIN when set. No other bucket has
+# a rule.
+DOCUMENTS_CORS_METHODS = ("GET", "HEAD")
+DOCUMENTS_CORS_ALLOWED_HEADERS = ("Range",)
+DOCUMENTS_CORS_EXPOSE_HEADERS = (
+    "Content-Type",
+    "Content-Length",
+    "Content-Disposition",
+    "Accept-Ranges",
+    "Content-Range",
+)
+DOCUMENTS_CORS_MAX_AGE_S = 300
 # The laptop's pool, mypaisa-local-users (infra/modules/mypaisa/cognito.tf, MA-109): its public ids, which dev's
 # Terraform output `cognito_pools` gives once the release has applied it, and the dev Google web client's id (MA-143,
 # the owner's to make). Public, so they live in reviewed code (OQ-5). Until each is set here, Cognito mode refuses to

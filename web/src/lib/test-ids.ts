@@ -150,7 +150,20 @@ export const TestIDs = {
 	partsOpen: 'mp.parts.open',
 	partsClear: 'mp.parts.clear',
 	runoffScrub: 'mp.runoff.scrub',
-	runoffReading: 'mp.runoff.reading'
+	runoffReading: 'mp.runoff.reading',
+	// MA-148 Open on a file kept with a record
+	sheetFileOpen: 'mp.sheet.file.open',
+	// MA-148 The viewer a kept file opens in (the pick A)
+	fileViewer: 'mp.file.viewer',
+	fileViewerClose: 'mp.file.close',
+	fileViewerDownload: 'mp.file.download',
+	fileViewerRetry: 'mp.file.retry',
+	fileViewerShow: 'mp.file.show',
+	fileViewerZoomIn: 'mp.file.zoomIn',
+	fileViewerZoomOut: 'mp.file.zoomOut',
+	fileViewerFit: 'mp.file.fit',
+	fileViewerPrevPage: 'mp.file.prevPage',
+	fileViewerNextPage: 'mp.file.nextPage'
 } as const;
 
 export type TestID = (typeof TestIDs)[keyof typeof TestIDs];

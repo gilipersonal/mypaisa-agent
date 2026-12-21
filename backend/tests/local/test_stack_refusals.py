@@ -220,7 +220,7 @@ def test_seeding_household_v5_reaches_the_seed(fakes: Fakes) -> None:
 def test_reset_refuses_anything_but_owner(fakes: Fakes, args: tuple[str, ...]) -> None:
     done = fakes.run(STACK, "reset", *args)
     assert done.returncode == 2
-    assert "reset takes --owner or nothing" in done.stderr
+    assert "reset takes --owner, --owner --files or nothing" in done.stderr
     assert fakes.calls() == []
 
 

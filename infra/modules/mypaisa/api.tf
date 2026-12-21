@@ -39,14 +39,15 @@ resource "aws_iam_role" "api" {
   count = var.web_hosting ? 1 : 0
 
   name                 = local.api_name
-  description          = "The api Lambda: the core table by item without Scan, the claim's three calls on its own pool, its broker key and its own log group (MA-266)"
+  description          = "The api Lambda: the core table by item without Scan, the claim's three calls on its own pool, its broker key, its own log group and reading its documents bucket's objects (MA-266, MA-148)"
   assume_role_policy   = data.aws_iam_policy_document.lambda_trust.json
   permissions_boundary = local.role_boundary
 }
 
-# Exactly auth-design §7 step 4's grants. Every ARN but the pool's is written out, so the plan shows the document whole
-# (scripts/infra_guard_check.py). The broker key is a SecureString under the account's aws/ssm key, whose key policy
-# decrypts it for a GetParameter, so no kms grant is needed.
+# Exactly auth-design §7 step 4's grants, and the read of its documents (docs/backend/files-design.md decision 7, MA-148).
+# Every ARN but the pool's is written out, so the plan shows the document whole (scripts/infra_guard_check.py). The
+# broker key is a SecureString under the account's aws/ssm key, whose key policy decrypts it for a GetParameter, so no
+# kms grant is needed.
 data "aws_iam_policy_document" "api" {
   count = var.web_hosting ? 1 : 0
 
@@ -94,6 +95,20 @@ data "aws_iam_policy_document" "api" {
     actions   = ["ssm:GetParameter"]
     resources = ["arn:aws:ssm:${local.region}:${local.account_id}:parameter${local.api_pool.broker_key}"]
   }
+
+  # Open on a record's sheet answers a five-minute link to a kept file, signed by this role, so the role reads the
+  # objects of its own documents bucket (files-design.md §1 and decision 7; Arun, 21 Dec 2026: "Accept all"). GetObject
+  # alone, on the objects alone: no put (the seed's keep runs as the developer role; the chat's upload brings its own
+  # grant with MA-37), no delete or version call (a file is kept for good, ARCHITECTURE §4.6), no list (a file the
+  # reader may not open is a 404 from the api itself), and no other bucket. The bucket is encrypted with S3's own key,
+  # so no kms grant. Where web_hosting is on, as the role itself: dev today, prod with its hosting (MA-418).
+  # scripts/infra_guard_check.py alarms pins this statement, offline.
+  statement {
+    sid       = "ReadItsOwnDocuments"
+    effect    = "Allow"
+    actions   = ["s3:GetObject"]
+    resources = ["arn:aws:s3:::${local.prefix}-documents/*"]
+  }
 }
 
 resource "aws_iam_role_policy" "api" {
@@ -134,7 +149,8 @@ resource "aws_lambda_function" "api" {
   }
 
   # Public ids and names alone (OQ-5): the broker key is read from SSM at start, by its name. No wrapper and no
-  # OpenTelemetry setting while the image carries none (auth_lambda.tf; scripts/infra_guard_check.py image).
+  # OpenTelemetry setting while the image carries none (auth_lambda.tf; scripts/infra_guard_check.py image). The
+  # documents bucket's name turns Open on (MA-148): with none, the api answers 503 files_unavailable.
   environment {
     variables = {
       MYPAISA_ENVIRONMENT           = var.env
@@ -144,6 +160,7 @@ resource "aws_lambda_function" "api" {
       MYPAISA_COGNITO_POOL_ID       = aws_cognito_user_pool.users[var.env].id
       MYPAISA_COGNITO_WEB_CLIENT_ID = aws_cognito_user_pool_client.web[var.env].id
       MYPAISA_BROKER_KEY_PARAM      = local.api_pool.broker_key
+      MYPAISA_DOCUMENTS_BUCKET_NAME = aws_s3_bucket.this["documents"].bucket
     }
   }
 

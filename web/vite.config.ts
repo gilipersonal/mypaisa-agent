@@ -6,20 +6,24 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { DOCUMENT_HOSTS } from './src/lib/api/document-hosts.ts';
 import { localFigures } from './local-figures.ts';
 
 /** The page's CSP, SvelteKit's, with the hashes of its own inline scripts added in the build. The api is same-origin
  * (auth-design §1.3, OQ-2), so `self` is every call. It names no Google host (MA-426): Google's sign-in is MyPaisa's own
  * button and a top-level navigation to Google's page and back, which the CSP does not govern, so no Google script,
- * frame, call or stylesheet is let in, and the page frames nothing. Fonts stay the app's own (MA-340). */
+ * frame, call or stylesheet is let in, and the page frames nothing. Fonts stay the app's own (MA-340). The one host it
+ * names is a kept file's, the documents bucket's, for images and fetches (DOCUMENT_HOSTS, MA-148, from
+ * `src/lib/api/document-hosts.ts`, the one list the viewer's link check reads too); pdf.js's worker is
+ * the app's own asset (`worker-src 'self'`). */
 export const CSP_DIRECTIVES = {
 	'default-src': ['self'],
 	'script-src': ['self'],
 	// The fonts are served from the app's own origin (MA-340): no font or stylesheet host but self.
 	'style-src': ['self', 'unsafe-inline'],
 	'font-src': ['self'],
-	'img-src': ['self', 'data:', 'blob:'],
-	'connect-src': ['self'],
+	'img-src': ['self', 'data:', 'blob:', ...DOCUMENT_HOSTS],
+	'connect-src': ['self', ...DOCUMENT_HOSTS],
 	'frame-src': ['none'],
 	'manifest-src': ['self'],
 	'worker-src': ['self'],
