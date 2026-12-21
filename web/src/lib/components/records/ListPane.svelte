@@ -9,11 +9,13 @@
 	import type { ListGroup } from '#lib/wealth/records.ts';
 	import { KEY_STOPS, stepTo } from './keys.ts';
 	import Money from './Money.svelte';
+	import OverviewRow from './OverviewRow.svelte';
 	import RecordRow from './RecordRow.svelte';
 
 	let {
 		groups,
 		chosen,
+		overview = false,
 		base,
 		label,
 		head,
@@ -21,6 +23,8 @@
 	}: {
 		groups: readonly ListGroup[];
 		chosen: string | undefined;
+		/** Every investment together is the page open beside the list (MA-459). */
+		overview?: boolean;
 		base: '/assets' | '/debts';
 		label: string;
 		head?: Snippet;
@@ -53,6 +57,7 @@
 			<h3 class="mp-over mp-ink2 m-0">{g.label}</h3>
 			<span class="mp-foot mp-w6 mp-ink2"><Money fig={g.total} /></span>
 		</div>
+		{#if g.overview}<OverviewRow row={g.overview} on={overview} />{/if}
 		{#each g.rows as r (r.id)}
 			<RecordRow row={r} {base} {chosen} />
 		{/each}

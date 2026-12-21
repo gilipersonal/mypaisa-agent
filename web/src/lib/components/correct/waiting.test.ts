@@ -1,6 +1,7 @@
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import { memberKeys } from '#lib/api/queries.ts';
+import type { WealthSource } from '#lib/api/wealth.ts';
 import { AppSession } from '#lib/auth/session.ts';
 import { Outbox, type KeyValue } from '#lib/chat/outbox.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
@@ -143,4 +144,54 @@ describe('MA-201 S1: an offline correction belongs to the member who saved it, n
 		expect(seen(q, true)).toContain('Not sent');
 		expect(seen(q, false)).not.toContain(LINE);
 	});
+});
+
+describe('MA-459: a record’s waiting and saved lines', () => {
+	const cases = [
+		{ field: 'event.17.amount', value: '512.37', seen: '500', words: '£500 → £512.37' },
+		{ field: 'account_number', value: '112233445577', seen: '112233445566', words: '1122 3344 5566 → 1122 3344 5577' }
+	];
+	const answered = { version: 47, changed: true, by: 'Mira', day: 'Mon 21 Dec', time: '09:52' };
+
+	for (const { words, ...c } of cases)
+		it(`MA-459 AC27: under Hide amounts no figure shows while it waits, unanswered or saved (${c.field})`, async () => {
+			const key = `record:isa:${c.field}`;
+			const w = net(false);
+			let answers = false;
+			const source = {
+				correctRecord: () => (answers ? Promise.resolve(answered) : Promise.reject(new TypeError('Failed to fetch')))
+			} as unknown as WealthSource;
+			const q = new CorrectionQueue(new CorrectionOutbox(memory()), source, () => undefined, w, ADMIN);
+			q.start();
+			q.queue(
+				key,
+				{ to: 'record', correction: { recordId: 'isa', ...c, id: 's1' } },
+				words,
+				'the figure',
+				'Elm ISA · it'
+			);
+			const drawn = (hide: boolean) =>
+				render(WaitingCases, { props: { admin: true, queue: q, figure: key, hide } }).body;
+			const check = (says: string) => {
+				expect(drawn(false)).toContain(says);
+				expect(drawn(false)).toContain(words);
+				expect(drawn(true)).toContain(says);
+				expect(drawn(true)).toContain('•••• → ');
+				for (const figure of words.split(' → ')) expect(drawn(true)).not.toContain(figure);
+			};
+			check('You’re offline.');
+			w.set(true);
+			await settle();
+			check('MyPaisa did not answer.');
+			expect(drawn(false)).not.toContain('You’re offline.');
+			answers = true;
+			w.set(false);
+			w.set(true);
+			await settle();
+			check('when you were back online');
+			expect(drawn(false)).toContain('Mira · Mon 21 Dec 09:52 · in place');
+			expect(drawn(false)).not.toContain('Open in Audit');
+			// only where the pencil is
+			expect(render(WaitingCases, { props: { admin: false, queue: q, figure: key } }).body).not.toContain('Elm ISA');
+		});
 });

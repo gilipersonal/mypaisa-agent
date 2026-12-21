@@ -44,12 +44,12 @@ from mypaisa_agent.wealth.asset_sheet import (
     lender_of,
     liquid_chip,
     lock_line,
-    paise_fig,
     payout_days,
     pct_of,
     term_words,
     time_to,
 )
+from mypaisa_agent.wealth.parts import paise_fig
 from mypaisa_agent.wealth.rounding import WIDE
 from tests.fakes import FakeKinds, FakeMembers, FakeRates, FakeRecords, FakeSettings
 from tests.golden.seeded import seeded

@@ -30,8 +30,7 @@
 <div class="l5-more">
 	{#if text}
 		<span class="mp-foot mp-ink2" data-testid={rest}>
-			{text}{#if figure}
-				· {@render figure()}{/if}
+			{text}{#if figure}&nbsp;· {@render figure()}{/if}
 		</span>
 	{/if}
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the href is resolved by the caller -->

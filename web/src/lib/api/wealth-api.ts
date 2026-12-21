@@ -1,5 +1,6 @@
 /** The wealth reads on the api: Home's three (MA-388, H1), the overview, What we own and owe and the day's rates;
- * Assets with one asset's sheet (MA-217); and Debts with one debt's sheet (MA-447). Each body is the backend's document as it came, typed from `api-types.d.ts`
+ * Assets with one asset's sheet (MA-217) and every investment together (MA-459); and Debts with one debt's sheet
+ * (MA-447); and the one write, a correction in place to a record (MA-459). Each body is the backend's document as it came, typed from `api-types.d.ts`
  * (generated from backend/openapi.json), and passed on unchanged: the door works out no figure. A refusal (4xx, 5xx) is
  * an `ApiError`, which the query client does not retry when it is a 4xx the api meant (a viewer's 403
  * `not_for_viewers` on Assets, until MA-396; Debts are shown to everyone, viewers included, so a viewer is never refused
@@ -8,7 +9,15 @@
 import type { components } from '../api-types.d.ts';
 import type { Rates } from '../formatting/fx.ts';
 import type { DisplayCurrency, Overview, OwnOwe } from '../wealth/overview.ts';
-import type { AssetFilters, AssetsPage, DebtsPage, RecordSheet } from '../wealth/records.ts';
+import type {
+	AssetFilters,
+	AssetsPage,
+	DebtsPage,
+	InvestmentsPage,
+	Kept,
+	RecordCorrection,
+	RecordSheet
+} from '../wealth/records.ts';
 import { ApiError, toApiError, type ApiClient } from './client.ts';
 import type { WealthSource } from './wealth.ts';
 
@@ -29,6 +38,10 @@ type WireSheet = components['schemas']['RecordSheet'];
 export const assetsSeam = (page: WireAssets): AssetsPage => page;
 export const sheetSeam = (sheet: WireSheet): RecordSheet => sheet;
 
+/** Every investment together (MA-459), held to the door's type the same way. */
+type WireInvestments = components['schemas']['InvestmentsPage'];
+export const investmentsSeam = (page: WireInvestments): InvestmentsPage => page;
+
 /** The two Debts documents (MA-447), held to the door's types the same way: the Debts page, and one debt's sheet, which
  * the door draws as a `RecordSheet` of kind `debt`. */
 type WireDebts = components['schemas']['DebtsPage'];
@@ -45,8 +58,17 @@ export function signedInMember(answer: Members | undefined): MemberName | undefi
 	return answer?.members.find((m) => m.id === answer.me);
 }
 
-/** The reads the api answers today. */
-export type ApiReads = Pick<WealthSource, 'overview' | 'ownOwe' | 'rates' | 'assets' | 'asset' | 'debts' | 'debt'>;
+/** What the api answers today: its reads, and a correction in place. */
+export type ApiReads = Pick<
+	WealthSource,
+	'overview' | 'ownOwe' | 'rates' | 'assets' | 'asset' | 'investments' | 'debts' | 'debt' | 'correctRecord'
+>;
+
+/** Whether the api refused a correction for good: a 4xx that is not "sign in again". Anything else (no answer, a 5xx, a
+ * session that ended) may still be taken, so what waits in this browser stays (design 9.3). */
+export function refusedForGood(error: unknown): boolean {
+	return error instanceof ApiError && error.status >= 400 && error.status < 500 && error.status !== 401;
+}
 
 /** The reads, for the member the session cookie names (MA-185: the api's own session, carried on every call). */
 export class ApiWealthSource implements ApiReads {
@@ -92,6 +114,28 @@ export class ApiWealthSource implements ApiReads {
 		});
 		if (data === undefined) throw toApiError(response.status, error);
 		return sheetSeam(data as WireSheet);
+	}
+
+	/** Every investment together, for a view and a currency (MA-459). */
+	async investments(view: string, currency: DisplayCurrency): Promise<InvestmentsPage> {
+		const { data, error, response } = await this.client.GET('/v1/investments', {
+			params: { query: { view, currency } }
+		});
+		if (data === undefined) throw toApiError(response.status, error);
+		return investmentsSeam(data as WireInvestments);
+	}
+
+	/** A correction in place to a figure of a record (MA-459), sent with the value the screen showed and this Save's own
+	 * id. It answers who and when, never a figure. A refusal is an `ApiError` by its code (`refusalWords` says it); no
+	 * answer is the fetch's own error. */
+	async correctRecord({ recordId, field, value, seen, id }: RecordCorrection): Promise<Kept> {
+		const { data, error, response } = await this.client.PATCH('/v1/records/{record_id}', {
+			params: { path: { record_id: recordId } },
+			body: { field, value, seen, requestId: id }
+		});
+		if (data === undefined) throw toApiError(response.status, error);
+		const { version, changed, by, day, time } = data;
+		return { version, changed, by, day, time };
 	}
 
 	/** The Debts page for a view and a currency (MA-447); shown to every member, viewers included. */

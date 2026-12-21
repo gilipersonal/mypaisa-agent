@@ -160,9 +160,9 @@ def test_ma459_each_row_is_in_its_own_currency_and_says_its_day(board: Accounts)
     assert (demat.when, isa_m.when, demat_m.when) == ("today", "on Fri 18 Dec 2026", "on Wed 30 Sep 2026")
     assert isa_m.gain is not None
     assert (isa_m.gain.word, said(isa_m.gain.fig), isa_m.gain.pct) == ("Loss", "▼ 360 GBP", f"{MINUS}4.0%")
-    assert (isa_m.xirr.text, isa_m.xirr.tone, isa_m.alt) == ("XIRR 6% · Default", "pause", None)
+    assert (isa_m.xirr.text, isa_m.xirr.tone, isa_m.alt) == ("6% · Default", "pause", None)
     assert (demat_m.put_in, demat_m.gain) == (None, None)
-    assert rows["gia"].xirr.text == f"XIRR {MINUS}5.4% · From pay-ins"
+    assert rows["gia"].xirr.text == f"XIRR {MINUS}5.4%"
 
 
 # ---------- the combined curve ----------

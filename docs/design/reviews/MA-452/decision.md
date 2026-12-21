@@ -163,8 +163,8 @@ Correcting`, `Browser · Key details · Privacy on`) and `iPhone v4 · Key detai
 
 What the build adds: text fields on every kind in `kinds.json`, `account_number`, `held_with`, `scheme`, `holders`,
 `nominee` and `details_from` (the id of the kept document the details were read from); the existing `account` field
-stays what it is, the wrapper the record is held in (as "ISA"). Saving a correction in place waits for MA-28, as every
-in-place correction does today.
+stays what it is, the wrapper the record is held in (as "ISA"). Saving a correction in place waited for MA-28 when
+this was picked; it is Planned with MA-459 (the general save route, `PATCH /v1/records/{id}`).
 
 Left for later, not built in MA-452: the agent's evals gain a document-reading set (images and PDFs: slips,
 statements) so the agent reads key details correctly. It belongs with the chat's evals (`ARCHITECTURE.md` §21.3) and

@@ -5,14 +5,27 @@
  * showed. Under Hide amounts a money figure is never put into the field until the member asks to see it. Plain string
  * work, so an amount is never a float; no door's framework, so the iOS shell can read it too. */
 import { formatMoney, type Currency } from '#lib/formatting/money.ts';
+import { MASK, maskAmounts } from '#lib/privacy/mask.ts';
 import { monthLabel, parseAmount, parseMonth, parseRate } from './correct.ts';
 import type { Fig } from './overview.ts';
-import type { EditSpec, EditValue } from './projection.ts';
-import { dayText, parseAccountNumber, parseDay, parseShares, parseText } from './record-correct.ts';
-import type { RecordEdit } from './records.ts';
+import type { EditSpec, EditValue, Saved } from './projection.ts';
+import {
+	dayText,
+	MONEY_PROBLEM,
+	moneyDelta,
+	moneyText,
+	parseAccountNumber,
+	parseDay,
+	parseMoney,
+	parseShares,
+	parseText,
+	sameMoney
+} from './record-correct.ts';
+import type { Kept, RecordEdit } from './records.ts';
 
-/** `text` and `account` are MA-452's key details: words, and an account number's digits, set in fours for reading. */
-export type FigureKind = 'amount' | 'rate' | 'date' | 'shares' | 'month' | 'text' | 'account';
+/** `money` is a record's amount, up to two places (MA-459); `amount` is a whole one (the Projection, Plans and Budget).
+ * `text` and `account` are MA-452's key details: words, and an account number's digits, set in fours for reading. */
+export type FigureKind = 'amount' | 'money' | 'rate' | 'date' | 'shares' | 'month' | 'text' | 'account';
 
 /** A figure an admin may correct where it stands. */
 export interface FigureEdit {
@@ -45,6 +58,7 @@ export function parseFigure(kind: FigureKind, typed: string): string | undefined
 	if (kind === 'month') return parseMonth(typed);
 	if (kind === 'text') return parseText(typed);
 	if (kind === 'account') return parseAccountNumber(typed);
+	if (kind === 'money') return parseMoney(typed);
 	return parseAmount(typed);
 }
 
@@ -57,13 +71,20 @@ export function figureProblem(kind: FigureKind, typed: string): string | undefin
 	if (kind === 'month') return 'Type a month and its year: Jul 2040';
 	if (kind === 'text') return 'Type up to 200 characters';
 	if (kind === 'account') return 'Type the account number’s digits, 6 to 34 of them: 5566 7700 1234';
+	if (kind === 'money') return MONEY_PROBLEM;
 	return 'Type a whole amount above nothing: 35,000';
+}
+
+/** Whether a value is the figure as it stands: "512.50" and "512.5" are the same money. */
+export function isCurrent(edit: Pick<FigureEdit, 'kind' | 'current'>, value: string): boolean {
+	if (edit.kind === 'money' && edit.current !== undefined) return sameMoney(value, edit.current);
+	return value === edit.current;
 }
 
 /** Whether Save has something to save: a value the figure can take, and not the figure as it stands. */
 export function figureChanges(edit: Pick<FigureEdit, 'kind' | 'current'>, typed: string): boolean {
 	const value = parseFigure(edit.kind, typed);
-	return value !== undefined && value !== edit.current;
+	return value !== undefined && !isCurrent(edit, value);
 }
 
 /** A value as the editor writes it after "After": "£428,000", "4.8% a year", "Wed 10 Mar 2027", "Jul 2041". */
@@ -71,6 +92,7 @@ export function figureText(edit: Pick<FigureEdit, 'kind' | 'unit' | 'currency' |
 	if (edit.kind === 'date') return dayText(value);
 	if (edit.kind === 'month') return monthLabel(value);
 	if (edit.kind === 'account') return inFours(value);
+	if (edit.kind === 'money' && edit.currency) return `${edit.sign ?? ''}${moneyText(value, edit.currency)}`;
 	if (edit.kind === 'amount' && edit.currency)
 		return `${edit.sign ?? ''}${formatMoney(value, edit.currency, { whole: true })}`;
 	return `${value}${edit.unit ?? ''}`;
@@ -86,17 +108,15 @@ export function figureDelta(
 	edit: Pick<FigureEdit, 'kind' | 'currency' | 'current' | 'sign'>,
 	value: string
 ): string | undefined {
-	if (edit.kind !== 'amount' || !edit.currency || edit.sign || edit.current === undefined) return undefined;
-	const diff = BigInt(value) - BigInt(edit.current);
-	if (diff === 0n) return undefined;
-	const abs = diff < 0n ? -diff : diff;
-	return `${diff > 0n ? '▲' : '▼'} ${formatMoney(abs.toString(), edit.currency, { whole: true })}`;
+	if (edit.kind !== 'amount' && edit.kind !== 'money') return undefined;
+	if (!edit.currency || edit.sign || edit.current === undefined) return undefined;
+	return moneyDelta(edit.current, value, edit.currency);
 }
 
 /** Whether the figure is money, which Hide amounts hides: an amount, or a number of units that gives a value away (as
  * the sheet hides them). A rate or a date is not, and opens at once. */
 export function isMoney(edit: Pick<FigureEdit, 'kind' | 'currency'>): boolean {
-	return edit.kind === 'shares' || (edit.kind === 'amount' && edit.currency !== undefined);
+	return edit.kind === 'shares' || edit.kind === 'money' || (edit.kind === 'amount' && edit.currency !== undefined);
 }
 
 /** The figure as the field opens holding it, written the way it is typed ("415,000", "10 Mar 2026", "Jul 2041"), so a
@@ -105,6 +125,7 @@ export function typedStart(edit: FigureEdit, hidden: boolean): string {
 	if (hidden || edit.current === undefined) return '';
 	if (edit.kind === 'amount')
 		return formatMoney(edit.current, edit.currency ?? 'GBP', { whole: true }).replace(/[^\d,]/g, '');
+	if (edit.kind === 'money') return moneyText(edit.current, edit.currency ?? 'GBP').replace(/[^\d,.-]/g, '');
 	if (edit.kind === 'date') return dayText(edit.current).replace(/^\w+ /, '');
 	if (edit.kind === 'month') return monthLabel(edit.current);
 	if (edit.kind === 'account') return inFours(edit.current);
@@ -126,7 +147,9 @@ export function fromRecord(e: RecordEdit, record: string, sub?: string): FigureE
 	const field = e.field === 'value' ? 'value' : lowerFirst(e.label.replace(/, a year$/, ''));
 	// MA-452: an account number is typed as its digits; a key detail the record has none of opens empty, and Before
 	// reads "Not applicable", as its row does.
-	const kind: FigureKind = e.kind === 'text' && e.field === 'account_number' ? 'account' : e.kind;
+	// MA-459: a record's amounts carry their pence.
+	const kind: FigureKind =
+		e.kind === 'amount' ? 'money' : e.kind === 'text' && e.field === 'account_number' ? 'account' : e.kind;
 	const none = e.current === '' && (kind === 'text' || kind === 'account' || kind === 'date');
 	return {
 		kind,
@@ -194,5 +217,48 @@ export function auditLine(a: {
 }): string {
 	const time = `${String(a.at.getHours()).padStart(2, '0')}:${String(a.at.getMinutes()).padStart(2, '0')}`;
 	const change = `${a.field ? `${a.field} ` : ''}${a.before} → ${a.after}${a.note ? `, ${a.note}` : ''}`;
-	return `Audit · ${a.record} · ${change} · ${a.who} · ${a.day} ${time} · ${a.how ?? 'in place'}`;
+	return auditText(`${a.record} · ${change}`, a.who, a.day, time, a.how ?? 'in place');
+}
+
+const auditText = (what: string, who: string, day: string, time: string, how: string) =>
+	`Audit · ${what} · ${who} · ${day} ${time} · ${how}`;
+
+/** A correction in words, before and after its Save: the figure ("Home, Reading · value"), the change ("£415,000 →
+ * £428,000.50") and the record's field, which says how its figures hide. */
+export interface Change {
+	title: string;
+	words: string;
+	field: string;
+}
+
+/** The change a Save makes to a record's figure, `record` being the record's name. */
+export function changeOf(e: RecordEdit, record: string, value: string): Change {
+	const f = fromRecord(e, record);
+	return { title: f.title, words: `${f.before} → ${figureText(f, value)}`, field: e.field };
+}
+
+/** Fields whose figures carry no currency sign and still hide under Hide amounts: a number held gives its value away,
+ * and an account number hides with the amounts (MA-452). */
+const UNSIGNED = new Set(['units', 'account_number']);
+
+/** A change's words under Hide amounts. */
+export function hiddenWords(words: string, field?: string): string {
+	return field !== undefined && UNSIGNED.has(field) ? `${MASK} → ${MASK}` : maskAmounts(words, true);
+}
+
+/** The saved line written from the api's answer. Audit still reads stub data, so this line offers no way there. */
+export interface KeptLine extends Saved {
+	fromApi: true;
+	/** The same line under Hide amounts. */
+	hidden: string;
+}
+
+/** The saved line for a correction the api took (MA-459): the audit row's own line, with who and when as the api
+ * answered. When nothing needed writing it says so, and claims no audit row. */
+export function keptLine(c: Change, kept: Kept): KeptLine {
+	const say = (words: string) =>
+		kept.changed
+			? auditText(`${c.title} ${words}`, kept.by, kept.day, kept.time, 'in place')
+			: `${c.title} ${words} was already on record`;
+	return { fromApi: true, audit: say(c.words), hidden: say(hiddenWords(c.words, c.field)) };
 }

@@ -2,6 +2,7 @@
  * grouped, beside a summary until a record is chosen, then that record on one sheet. Every amount is a decimal string
  * with its currency, formatted and hidden at the door; the door works out no figure. Words that carry an amount are
  * plain strings, hidden at the door by the amount they hold. Types only: no framework, no Intl. */
+import type { Bit, CurveSection, GainFig } from './curve.ts';
 import type { DisplayCurrency, Fig } from './overview.ts';
 import type { Saved } from './projection.ts';
 
@@ -81,11 +82,22 @@ export interface XirrWorking {
 	heads?: readonly [string, string, string];
 	rows: WorkingRow[];
 	solve: string[];
+	/** MA-459: the two parts a return over several accounts is made of, solved and assumed, and the sum that joins them. */
+	parts?: XirrPart[];
+	sum?: Bit[];
 	note?: string;
 	/** An admin's: opens the chat on the record with `ask`. */
 	offer?: { label: string; note: string; ask: string };
 	/** A member who is not an admin: "Only an admin adds pay-ins or valuations; ask one in the chat." */
 	lock?: string;
+}
+
+/** MA-459: "Solved: 7.18%", the balance it stands for, that balance's share of the whole, and whose it is. */
+export interface XirrPart {
+	label: string;
+	fig: Fig;
+	shareText: string;
+	note: string;
 }
 
 /** The method chip on the record: the button that opens its working. */
@@ -235,6 +247,15 @@ export interface ListGroup {
 	rest?: { wide?: GroupRest; narrow?: GroupRest };
 	/** "Show all 34 deposits": the kind's page of its own. */
 	all?: { label: string; href: string };
+	/** MA-459: "All investments", above the group's rows: the curve and every account, once an account is held. */
+	overview?: GroupOverview;
+}
+
+/** The row that opens every record of a kind together. */
+export interface GroupOverview {
+	label: string;
+	note: string;
+	href: '/assets/investments';
 }
 
 /** One choice of a filter's menu, with how many records it holds. */
@@ -418,6 +439,19 @@ export interface RecordCorrection {
 	value: string;
 	/** The value the screen showed when it was typed over: refused if the record has moved since. */
 	seen: string;
+	/** MA-459: this Save's own id, the same when it is sent again, so a Save whose answer was lost is written once. */
+	id: string;
+}
+
+/** MA-459: what the write service answers once it has a correction: the record's version, whether anything moved (a
+ * Save sent twice, or a figure that already reads so, moves nothing), and who and when for the saved line. No figure. */
+export interface Kept {
+	version: number;
+	changed: boolean;
+	/** "Akash", "Mon 21 Dec", "09:52". */
+	by: string;
+	day: string;
+	time: string;
 }
 
 export interface ChartTick {
@@ -526,7 +560,146 @@ export type SheetSection =
 	/** MA-450, an MIS: what comes back at maturity, and the line under it. */
 	| { kind: 'maturity'; title: string; aside: string; head: string; text: string }
 	/** MA-452: the record's key details, just above Files (last on a sheet with none), and the line under them. */
-	| { kind: 'details'; title: string; aside: string; rows: KeyDetail[]; foot?: string };
+	| { kind: 'details'; title: string; aside: string; rows: KeyDetail[]; foot?: string }
+	/** MA-459, an investment account: its balance against the money put in; or, with one balance, what went in and today;
+	 * its returns; every payment and balance by date; and what is inside it. */
+	| CurveSection
+	| WentInSection
+	| ReturnsSection
+	| LedgerSection
+	| InsideSection;
+
+/* ---------- MA-459: an investment account (board Web v4 · Investment account, 1a) ---------- */
+
+/** One balance and a known total put in: the two as bars, and what to send for the curve. */
+export interface WentInSection {
+	kind: 'went_in';
+	title: string;
+	aside: string;
+	/** Put in first, then the balance; `share` is of the larger, 0 to 1. */
+	rows: { label: string; fig: Fig; share: number }[];
+	text: string;
+	/** An admin's: what the chat opens with. */
+	ask?: string;
+}
+
+export interface ReturnsSection {
+	kind: 'returns';
+	cells: ReturnCell[];
+	/** A line each: what the figures leave out, or a total that differs from the dated payments. */
+	foot?: Bit[][];
+}
+
+export interface ReturnCell {
+	id: 'put_in' | 'taken_out' | 'gain' | 'xirr' | 'first' | 'last';
+	label: string;
+	fig?: Fig;
+	/** Words in the figure's place: "Nothing", "Not on record", "9.4%", a day. */
+	text?: string;
+	/** The way the gain went: ▲ in the gain colour, ▼ in the quiet one. */
+	up?: boolean;
+	/** Before the note: "19.0%" of what went in. */
+	pct?: string;
+	note: Bit[];
+	chip?: XirrChip;
+	edit?: RecordEdit;
+}
+
+export interface LedgerSection {
+	kind: 'ledger';
+	title: string;
+	aside: string;
+	/** `runs`: equal monthly payments folded into one row each, eight rows at most; `years`: every payment by tax year. */
+	payments?: { label: string; runs: LedgerRow[]; more?: string; years: LedgerYear[] };
+	/** The newest `first` show until the reader asks for them all. */
+	balances: { label: string; first: number; rows: LedgerRow[]; more?: string };
+}
+
+export interface LedgerYear {
+	label: string;
+	said: Bit[];
+	rows: LedgerRow[];
+}
+
+/** One payment, balance or run of payments. A payment's day is its note, a balance's its title. */
+export interface LedgerRow {
+	id: string;
+	title: Bit[];
+	note: Bit[];
+	fig: Fig;
+	alt?: Fig;
+	gain?: GainFig;
+	/** An admin's, on a single row only: its amount and its date, each corrected in the one editor. */
+	edits?: { amount: RecordEdit; day: RecordEdit };
+}
+
+export interface InsideSection {
+	kind: 'inside';
+	title: string;
+	aside?: string;
+	rows: InsidePart[];
+	/** Nothing is on record of what is inside. */
+	empty?: string;
+	foot?: Bit[];
+}
+
+export interface InsidePart {
+	name: string;
+	fig?: Fig;
+	/** How many it holds, hidden with the amounts. */
+	units?: string;
+	/** Of the account's balance, 0 to 1. */
+	share?: number;
+	shareText?: string;
+}
+
+/** Every investment together (`GET /v1/investments`), at `/assets/investments`. */
+export interface InvestmentsPage {
+	/** No investment is on record in this view: `emptyText` says how to begin. */
+	empty: boolean;
+	emptyText?: string;
+	admin: boolean;
+	/** "6 accounts · Akash, Mashu and Mani · UK and India". */
+	over: string;
+	title: string;
+	total: Fig;
+	alt: Fig;
+	/** "£1 = ₹110 today". */
+	altNote: string;
+	currency: DisplayCurrency;
+	/** What Ask and Update say in the chat. */
+	ask: string;
+	update: string;
+	sections: InvestmentsSection[];
+	/** Beside "The accounts": "each in its own currency". */
+	aside: string;
+	groups: AccountGroup[];
+}
+
+export type InvestmentsSection = Extract<SheetSection, { kind: 'curve' | 'single' | 'returns' }>;
+
+/** The accounts of one owner, or of the same owners together. */
+export interface AccountGroup {
+	label: string;
+	total: Fig;
+	rows: AccountRow[];
+}
+
+export interface AccountRow {
+	id: string;
+	href: string;
+	name: string;
+	/** "Harbour Invest · UK". */
+	sub: string;
+	/** Absent while nothing says what went in. */
+	putIn?: Fig;
+	gain?: GainFig;
+	xirr: XirrMark;
+	fig: Fig;
+	alt?: Fig;
+	/** The balance's day: "today", "on Fri 18 Dec 2026". */
+	when: string;
+}
 
 /** MA-452 (board Web v4 · Key details): one key detail, always present in its place. `blank` when the record has none
  * ("Not applicable", drawn in secondary ink); `private` for an account number on record, which Hide amounts hides with
@@ -569,6 +742,8 @@ export interface RecordSheet {
 	kind: 'asset' | 'debt';
 	/** No record at this address: a mistyped link, or a record deleted in the chat. */
 	missing?: boolean;
+	/** MA-459: where the way back goes when it is not the page's own list: every investment together. */
+	back?: { href: '/assets/investments'; label: string };
 	over: string;
 	title: string;
 	/** Under the title on the phone, where the title is the page's: "Direct Growth · MF folio · CAMS". */

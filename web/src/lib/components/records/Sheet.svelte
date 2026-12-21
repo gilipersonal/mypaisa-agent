@@ -11,6 +11,10 @@
 	// adds its payout beside its rate, its payouts on a strip, and what comes back at maturity; its rate and opening day
 	// are corrected in place there. Every sheet ends with its key details just above Files (MA-452, board Web v4 · Key
 	// details: KeyDetails.svelte), each row corrected in place in the one editor, Read from opening its kept file here.
+	// An investment account (MA-459, board Investments 1a) leads with its curve, then its returns, every payment and
+	// balance by date, each amount and date corrected in the same editor, and what is inside it; its way back goes to
+	// every investment. Each Save carries its own request id, kept while the same Save is tried again, so it is written
+	// once; once kept, the row says who and when from the api's answer.
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
 	import { tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
@@ -27,6 +31,7 @@
 	import EditFigure from '#lib/components/correct/EditFigure.svelte';
 	import Editor from '#lib/components/correct/Editor.svelte';
 	import { useCorrections } from '#lib/components/correct/queue.svelte.ts';
+	import { SaveId } from '#lib/components/correct/record-correcting.ts';
 	import SavedLine from '#lib/components/correct/SavedLine.svelte';
 	import Waiting from '#lib/components/correct/Waiting.svelte';
 	import { countUp } from '#lib/components/home/count.ts';
@@ -35,13 +40,17 @@
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import type { Decimal } from '#lib/formatting/money.ts';
-	import { figureText, fromRecord } from '#lib/wealth/edit.ts';
+	import { refusalWords } from '#lib/wealth/correct-outbox.ts';
+	import { changeOf, fromRecord, keptLine, type KeptLine } from '#lib/wealth/edit.ts';
 	import type { KeyDetail, RecordEdit, RecordSheet, Stat } from '#lib/wealth/records.ts';
+	import BalanceCurve from './BalanceCurve.svelte';
 	import Bars from './Bars.svelte';
 	import DatedRows from './DatedRows.svelte';
 	import FileViewer from './FileViewer.svelte';
+	import Inside from './Inside.svelte';
 	import KeyDetails from './KeyDetails.svelte';
 	import { browserCopy, CopyState } from './key-details.svelte.ts';
+	import Ledger from './Ledger.svelte';
 	import LineChart from './LineChart.svelte';
 	import Money from './Money.svelte';
 	import { fileKey, opensFile, saveLink } from './open-file.ts';
@@ -49,6 +58,8 @@
 	import { ACTIVITY, AUDIT } from './places.ts';
 	import RecChip from './RecChip.svelte';
 	import RecIcon from './RecIcon.svelte';
+	import Returns from './Returns.svelte';
+	import WentIn from './WentIn.svelte';
 	import Words from './Words.svelte';
 	import XirrChip from './XirrChip.svelte';
 	import { FileViewerState } from './viewer.svelte.ts';
@@ -61,6 +72,8 @@
 	const privacy = usePrivacy();
 	const queries = useQueryClient();
 	const uid = $props.id();
+	/** The way back the api names (an account's, to every investment), or the page's own. */
+	const way = $derived(sheet.back ?? back);
 	/** The figure being corrected: one at a time on the sheet. */
 	let editing = $state<string | undefined>();
 
@@ -70,7 +83,10 @@
 		// shows the new figure as Before.
 		onSettled: () => queries.invalidateQueries({ queryKey: wealthKeys.all })
 	}));
-	const refused = $derived(correct.error?.message);
+	const refused = $derived(correct.error ? refusalWords(correct.error, correct.variables.field) : undefined);
+	const saveId = new SaveId();
+	/** The figure saved last on this sheet and its line, from the service's answer (MA-459). */
+	let kept = $state.raw<{ field: string; line: KeptLine } | undefined>();
 
 	// The record's value is the page's headline: it counts up once as the sheet reveals (MA-390 1c, t4), and a refetch
 	// that moves it puts the coral wash on it.
@@ -92,7 +108,9 @@
 
 	function open(field: string) {
 		correct.reset();
+		saveId.done();
 		corrections.forget(keyOf(field));
+		kept = undefined;
 		editing = field;
 	}
 
@@ -104,28 +122,34 @@
 	function cancel() {
 		const was = editing;
 		editing = undefined;
+		saveId.done();
 		correct.reset();
 		if (was) void focusBack(was);
 	}
 
 	async function save(edit: RecordEdit, value: string) {
-		const correction = { recordId: edit.recordId, field: edit.field, value, seen: edit.current };
+		const change = { recordId: edit.recordId, field: edit.field, value, seen: edit.current };
+		const correction = { ...change, id: saveId.for(change) };
+		// read before the Save: once it is kept the figure has moved
+		const said = changeOf(edit, sheet.title, value);
 		if (!corrections.online) {
 			// Offline: kept in this browser and sent once when the connection is back, with the figure the screen showed.
-			const f = fromRecord(edit, sheet.title);
 			corrections.queue(
 				keyOf(edit.field),
 				{ to: 'record', correction },
-				`${f.before} → ${figureText(f, value)}`,
-				edit.field === 'value' ? 'the value' : 'the figure'
+				said.words,
+				edit.field === 'value' ? 'the value' : 'the figure',
+				said.title
 			);
 		} else {
 			try {
-				await correct.mutateAsync(correction);
+				kept = { field: edit.field, line: keptLine(said, await correct.mutateAsync(correction)) };
 			} catch {
 				return; // the field stays open and says why
 			}
+			corrections.taken(keyOf(edit.field));
 		}
+		saveId.done();
 		editing = undefined;
 		void focusBack(edit.field);
 	}
@@ -179,8 +203,23 @@
 	{/if}
 {/snippet}
 
-{#snippet waiting(fields: readonly string[])}
+<!-- what a corrected figure's row keeps: it waits to be sent, or its saved line from the service's answer; a sheet whose
+     document carries its own (`saved`) shows that one -->
+{#snippet rowsKeep(fields: readonly string[])}
 	{#each fields as f (f)}<Waiting key={keyOf(f)} />{/each}
+	{#if kept && !sheet.saved && kept.field !== editing && fields.includes(kept.field)}<SavedLine
+			saved={kept.line}
+		/>{/if}
+{/snippet}
+
+{#snippet inPlace(edit: RecordEdit)}
+	<Editor
+		edit={fromRecord(edit, sheet.title)}
+		error={refused}
+		busy={correct.isPending}
+		onSave={(v: string) => void save(edit, v)}
+		onCancel={cancel}
+	/>
 {/snippet}
 
 {#snippet statValue(s: Stat)}
@@ -216,7 +255,7 @@
 			onCancel={cancel}
 		/>
 	{/if}
-	{@render waiting(statFields(stats))}
+	{@render rowsKeep(statFields(stats))}
 	{#if sheet.saved?.at === 'section' && sheet.saved.section === i && !edit}<SavedLine
 			saved={sheet.saved}
 			head={headOf(statFields(stats))}
@@ -232,7 +271,7 @@
 
 <article class="rec" aria-labelledby="{uid}-t">
 	<section class="sec">
-		<a class="backl" href={resolve(back.href)}><ChevronLeft class="lc" aria-hidden="true" />{back.label}</a>
+		<a class="backl" href={resolve(way.href)}><ChevronLeft class="lc" aria-hidden="true" />{way.label}</a>
 		<div class="rech">
 			<div class="flex min-w-0 flex-col gap-0.5">
 				<span class="mp-over mp-ink2">{sheet.over}</span>
@@ -258,8 +297,9 @@
 			{/if}
 			{#if sheet.alt !== undefined || sheet.valueNote !== undefined}
 				<span class="mp-sub mp-ink2">
-					{#if sheet.alt}<Money fig={sheet.alt} />{/if}{#if sheet.alt && sheet.valueNote}&nbsp;·
-					{/if}{sheet.valueNote ?? ''}
+					{#if sheet.alt}<Money
+							fig={sheet.alt}
+						/>{/if}{#if sheet.alt && sheet.valueNote}&nbsp;·&nbsp;{/if}{sheet.valueNote ?? ''}
 				</span>
 			{/if}
 		</div>
@@ -274,7 +314,7 @@
 				onCancel={cancel}
 			/>
 		{/if}
-		{@render waiting(['value'])}
+		{@render rowsKeep(['value'])}
 		{#if sheet.saved?.at === 'value' && editing !== 'value'}<SavedLine
 				saved={sheet.saved}
 				head={headOf(['value'])}
@@ -356,7 +396,7 @@
 						onCancel={cancel}
 					/>
 				{/if}
-				{@render waiting(statFields(s.stats))}
+				{@render rowsKeep(statFields(s.stats))}
 				{#if sheet.saved?.at === 'section' && sheet.saved.section === i && !edit}<SavedLine
 						saved={sheet.saved}
 						head={headOf(statFields(s.stats))}
@@ -516,24 +556,35 @@
 				copy={copier}
 				onEdit={open}
 				onOpenFile={openFrom}
+				editor={inPlace}
 			>
-				{#snippet editor(edit: RecordEdit)}
-					<Editor
-						edit={fromRecord(edit, sheet.title)}
-						error={refused}
-						busy={correct.isPending}
-						onSave={(v: string) => void save(edit, v)}
-						onCancel={cancel}
-					/>
-				{/snippet}
 				{#snippet after()}
-					{@render waiting(fields)}
+					{@render rowsKeep(fields)}
 					{#if sheet.saved?.at === 'section' && sheet.saved.section === i && !fields.some((f) => f === editing)}<SavedLine
 							saved={sheet.saved}
 							head={headOf(fields)}
 						/>{/if}
 				{/snippet}
 			</KeyDetails>
+		{:else if s.kind === 'curve'}
+			<section class="sec"><BalanceCurve section={s} /></section>
+		{:else if s.kind === 'went_in'}
+			<WentIn section={s} id="{uid}-s{i}" />
+		{:else if s.kind === 'returns'}
+			<Returns section={s} {uid} {editing} onEdit={open} editor={inPlace} after={rowsKeep} />
+		{:else if s.kind === 'ledger'}
+			<Ledger
+				section={s}
+				{uid}
+				index={i}
+				{editing}
+				kept={kept?.field}
+				onEdit={open}
+				editor={inPlace}
+				after={rowsKeep}
+			/>
+		{:else if s.kind === 'inside'}
+			<Inside section={s} id="{uid}-s{i}" />
 		{:else}
 			<section class="sec" aria-labelledby="{uid}-s{i}">
 				<div class="ctl">

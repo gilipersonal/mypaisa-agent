@@ -8,7 +8,15 @@ import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '../wealth/
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '../wealth/projection.ts';
 import type { PlanChange, Plans } from '../wealth/plans.ts';
 import type { Portfolio } from '../wealth/portfolio.ts';
-import type { AssetFilters, AssetsPage, DebtsPage, RecordCorrection, RecordSheet } from '../wealth/records.ts';
+import type {
+	AssetFilters,
+	AssetsPage,
+	DebtsPage,
+	InvestmentsPage,
+	Kept,
+	RecordCorrection,
+	RecordSheet
+} from '../wealth/records.ts';
 
 export interface WealthSource {
 	/** The day's ECB reference rates every converted figure is at (MA-213): a chat card's pounds are shown in the
@@ -44,6 +52,9 @@ export interface WealthSource {
 	/** Assets (MA-217): the records of what is owned in the view, filtered, with the summary beside them, in the currency
 	 * the member reads totals in. */
 	assets(view: string, currency: DisplayCurrency, filters: AssetFilters): Promise<AssetsPage>;
+	/** Every investment together (MA-459): the balances against the money put in, the combined return, and each account
+	 * under whose it is, in the view and the currency the member reads totals in. */
+	investments(view: string, currency: DisplayCurrency): Promise<InvestmentsPage>;
 	/** The chat's Portfolio card (MA-36): the holdings in the view (funds, shares, ETFs and the silver ETC, never a
 	 * pension), each valued at the day's close with its move, in the currency the member reads totals in. A view this
 	 * member has no tab for is answered for the household. */
@@ -56,8 +67,9 @@ export interface WealthSource {
 	debt(id: string, currency: DisplayCurrency): Promise<RecordSheet>;
 	/** An admin's correction in place to a figure of an asset or a debt (ARCHITECTURE §4.10). Refused for a member who
 	 * is not an admin, for a value the figure cannot take, and when the record has moved since the screen showed it;
-	 * the refusal's message is the reason, in the words the sheet shows. */
-	correctRecord(correction: RecordCorrection): Promise<void>;
+	 * the refusal's message is the reason, in the words the sheet shows. Kept, it answers who and when (MA-459); the same
+	 * `id` sent again writes nothing more. */
+	correctRecord(correction: RecordCorrection): Promise<Kept>;
 	/** The Budget page's month (MA-263): this month's planned surplus, income and plan, with any line a rearrangement
 	 * put in and its audit row, in the currency the member reads totals in. */
 	budgetMonth(currency: DisplayCurrency): Promise<BudgetMonth>;

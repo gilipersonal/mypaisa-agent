@@ -12,7 +12,7 @@
 		back,
 		name
 	}: {
-		back: { href: '/assets' | '/debts'; label: string };
+		back: { href: '/assets' | '/debts' | '/assets/investments'; label: string };
 		/** The record's name, from the list row that opened it; unknown on a link opened cold. */
 		name?: string | undefined;
 	} = $props();

@@ -11,6 +11,8 @@
 	// illustrative (MA-217 Q3). In api mode a viewer is refused Assets until MA-396 (S2), and the page says so in place.
 	// MA-446 (option A): above the kinds and the summary, What it is made of: one bar of the whole, split by kind or by
 	// owner, each part tapped open in its panel (`PartsChart`); it shows while the summary carries it.
+	// MA-459 (Investments 1a): every investment together, at /assets/investments, takes a record's place beside the list;
+	// an account's way back goes there.
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
@@ -19,11 +21,11 @@
 	import Layers from '@lucide/svelte/icons/layers';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
-	import { assetQuery, assetsQuery, overviewQuery } from '#lib/api/queries.ts';
+	import { assetQuery, assetsQuery, investmentsQuery, overviewQuery } from '#lib/api/queries.ts';
 	import { viewerRefusal } from '#lib/api/wealth-api.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { afterReveal } from '#lib/components/home/count.ts';
-	import { PAGE_ASKS, assetAsk } from '#lib/components/header/ask.ts';
+	import { INVESTMENTS_ASK, PAGE_ASKS, assetAsk } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
 	import { NARROW_UNDER } from '#lib/components/lists/paging.ts';
@@ -33,6 +35,8 @@
 	import type { Overview } from '#lib/wealth/overview.ts';
 	import { NO_FILTERS, type LookRow } from '#lib/wealth/records.ts';
 	import DatedRows from './DatedRows.svelte';
+	import InvestmentsPane from './InvestmentsPane.svelte';
+	import InvestmentsShape from './InvestmentsShape.svelte';
 	import { assetsView } from './filters.svelte.ts';
 	import KindsPane from './KindsPane.svelte';
 	import KindsShape from './KindsShape.svelte';
@@ -52,7 +56,14 @@
 	import SummaryHero from './SummaryHero.svelte';
 	import SummaryShape from './SummaryShape.svelte';
 
-	let { id }: { id?: string | undefined } = $props();
+	let {
+		id,
+		investments = false
+	}: {
+		id?: string | undefined;
+		/** Every investment together is open, in a record's place. */
+		investments?: boolean;
+	} = $props();
 
 	const source = useWealth();
 	const choice = useHeaderChoice();
@@ -70,6 +81,11 @@
 	const record = createQuery(() => ({
 		...assetQuery(source, id ?? '', choice.currency),
 		enabled: id !== undefined
+	}));
+	const every = createQuery(() => ({
+		...investmentsQuery(source, choice.view, choice.currency),
+		enabled: investments,
+		placeholderData: keepPreviousData
 	}));
 	const people = createQuery(() => ({
 		...overviewQuery(source, choice.view, choice.currency),
@@ -94,7 +110,14 @@
 	/** Needs a look: the few things to look at first; the rest wait in their kinds. */
 	const look = $derived<LookRow[]>(data?.summary.look?.slice(0, 3) ?? []);
 	/** A viewer's refusal (403 `not_for_viewers`, MA-217 S2), said in the page's place: trying again changes nothing. */
-	const refused = $derived(viewerRefusal(page.error) ?? viewerRefusal(record.error));
+	const refused = $derived(
+		viewerRefusal(page.error) ?? viewerRefusal(record.error) ?? (investments ? viewerRefusal(every.error) : undefined)
+	);
+	/** A record, or every investment, is open beside the list, or alone on a phone. */
+	const open = $derived(id !== undefined || investments);
+	const read = $derived(investments ? every.data !== undefined : record.data !== undefined);
+	/** Where the phone's crumb goes: an investment account's to every investment, any other's to Assets. */
+	const crumb = $derived(record.data?.back ?? { href: '/assets' as const, label: 'Assets' });
 	const parts = $derived(data ? partsOf(data.summary) : undefined);
 </script>
 
@@ -163,11 +186,12 @@
 
 {#snippet groupsPane()}
 	{#if data?.few}
-		<ListPane groups={data.groups} chosen={id} base="/assets" label="The records" />
+		<ListPane groups={data.groups} chosen={id} overview={investments} base="/assets" label="The records" />
 	{:else if data}
 		<KindsPane
 			groups={data.groups}
 			chosen={id}
+			overview={investments}
 			base="/assets"
 			label="The records, by kind"
 			narrow={phone.current}
@@ -243,7 +267,9 @@
 			</div>
 		</Msg>
 	{:else if record.data}
-		<Sheet sheet={record.data} back={{ href: '/assets', label: 'All assets' }} />
+		{#key record.data.id}
+			<Sheet sheet={record.data} back={{ href: '/assets', label: 'All assets' }} />
+		{/key}
 	{:else if record.isError}
 		<Msg
 			icon="refresh-cw"
@@ -265,11 +291,47 @@
 	{/if}
 {/snippet}
 
+{#snippet investmentsPane()}
+	{#if every.data}
+		<InvestmentsPane page={every.data} />
+	{:else if every.isError}
+		<Msg
+			icon="refresh-cw"
+			bad
+			alert
+			title="The investments could not be read"
+			text="Nothing is lost: the records are as they were. Try again in a moment."
+		>
+			<div class="flex flex-wrap gap-2">
+				<button type="button" class="mp-btn mp-btn-tinted min-h-11" onclick={() => every.refetch()}>
+					<RefreshCw class="lc lc-s" aria-hidden="true" />Try again
+				</button>
+				<a class="mp-btn mp-btn-plain" href={resolve('/assets')}>All assets</a>
+			</div>
+		</Msg>
+	{:else}
+		<InvestmentsShape />
+		<p class="sr-only" aria-live="polite">Reading the investments…</p>
+	{/if}
+{/snippet}
+
+{#snippet pane()}
+	{#if investments}{@render investmentsPane()}{:else}{@render recordPane()}{/if}
+{/snippet}
+
 <div class="mp-pagepad adp">
 	<header class="mp-pagehead">
 		<div class="hd-t">
-			{#if solo && id}
+			{#if solo && investments}
 				<a class="crumb" href={resolve('/assets')}><ChevronLeft class="lc" aria-hidden="true" />Assets</a>
+				<h1 id="page-title" class="mp-large ttl">Investments</h1>
+				{#if every.data === undefined && !every.isError}
+					<p class="mp-foot mp-ink2 pp">Reading the investments</p>
+				{/if}
+			{:else if solo && id}
+				<a class="crumb" href={resolve(crumb.href)}>
+					<ChevronLeft class="lc" aria-hidden="true" />{crumb.label}
+				</a>
 				<h1 id="page-title" class="mp-large ttl">
 					{record.data?.missing ? 'Not found' : (record.data?.title ?? chosenRow?.name ?? 'Assets')}
 				</h1>
@@ -286,7 +348,11 @@
 		<HeaderControls
 			views={people.data?.views}
 			rate={people.data?.rate}
-			ask={id && record.data && !record.data.missing ? assetAsk(record.data.title) : PAGE_ASKS.assets}
+			ask={investments
+				? INVESTMENTS_ASK
+				: id && record.data && !record.data.missing
+					? assetAsk(record.data.title)
+					: PAGE_ASKS.assets}
 		/>
 	</header>
 	<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
@@ -316,10 +382,10 @@
 				</button>
 			</Msg>
 		</div>
-	{:else if data?.empty}
+	{:else if data?.empty && !investments}
 		{@render empty(data.admin, data.adminName)}
-	{:else if solo && id}
-		<div class="rp" class:mp-reveal={record.data !== undefined}>{@render recordPane()}</div>
+	{:else if open && (solo || data?.empty)}
+		<div class="rp" class:mp-reveal={read}>{@render pane()}</div>
 	{:else if solo}
 		<div class="l5-colm" class:mp-reveal={reveal}>
 			{@render partsCard()}
@@ -329,10 +395,10 @@
 			{@render groupsPane()}
 		</div>
 		{#if !data}<p class="sr-only" aria-live="polite">Reading the records…</p>{/if}
-	{:else if id}
+	{:else if open}
 		<div class="two">
 			<div class="lcol" class:mp-reveal={reveal}>{@render groupsPane()}</div>
-			<div class="rp" class:mp-reveal={record.data !== undefined}>{@render recordPane()}</div>
+			<div class="rp" class:mp-reveal={read}>{@render pane()}</div>
 		</div>
 	{:else}
 		<div class="contents" class:mp-reveal={reveal}>{@render partsCard()}</div>

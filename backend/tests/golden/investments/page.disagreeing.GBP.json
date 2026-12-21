@@ -39,7 +39,7 @@
           "when": "on Mon 30 Nov 2026",
           "xirr": {
             "method": "xirr",
-            "text": "XIRR 3% · From pay-ins",
+            "text": "XIRR 3%",
             "tone": "neutral"
           }
         }
@@ -54,7 +54,7 @@
   "sections": [
     {
       "aria": "The balances of 1 account together against the money in, on 3 days from Tue 31 Mar 2026 to Mon 30 Nov 2026, up 4.0% by the last.",
-      "foot": "Drawn from the balances on record of 1 account, a dot on each day one was read. Last known balance: each dot adds what every account held when it was last read by then. Between them the line is only a join.",
+      "foot": "Drawn from the balances on record of 1 account, a dot on each of the 3 days one was read. Last known balance: each dot adds what every account held when it was last read by then. Between them the line is only a join.",
       "kind": "curve",
       "legend": [
         {

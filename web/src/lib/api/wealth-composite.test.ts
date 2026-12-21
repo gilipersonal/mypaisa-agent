@@ -9,7 +9,6 @@ import type { WealthSource } from './wealth.ts';
 import {
 	CompositeWealthSource,
 	INVESTED_OWED_WAITS,
-	SAVE_WAITS,
 	WAITING_CARDS,
 	heldCard,
 	heldOverview,
@@ -164,7 +163,9 @@ describe('CompositeWealthSource', () => {
 			assets: () => Promise.reject(new Error('unused')),
 			asset: () => Promise.reject(new Error('unused')),
 			debts: () => Promise.reject(new Error('unused')),
-			debt: () => Promise.reject(new Error('unused'))
+			debt: () => Promise.reject(new Error('unused')),
+			investments: () => Promise.reject(new Error('unused')),
+			correctRecord: () => Promise.reject(new Error('unused'))
 		};
 		const stub = recording();
 		const out = await new CompositeWealthSource(api, stub.source).overview('someone-else', 'USD');
@@ -244,17 +245,18 @@ describe('CompositeWealthSource', () => {
 		expect(stub.calls).toEqual([]);
 	});
 
-	it('MA-388 AC7: a correction in place is refused until MA-28, and reaches neither source (D4)', async () => {
+	it('MA-459 AC27: a correction in place and every investment together are the api’s; the stub is never asked', async () => {
 		const api = recording();
 		const stub = recording();
 		const c: WealthSource = new CompositeWealthSource(api.source, stub.source);
-		await expect(c.correctRecord({ recordId: 'home', field: 'value', value: '1', seen: '2' })).rejects.toThrow(
-			SAVE_WAITS
-		);
-		expect(SAVE_WAITS).toBe(
-			'Saving a correction here comes with MA-28. Nothing has changed; your figure is still here.'
-		);
-		expect([...api.calls, ...stub.calls]).toEqual([]);
+		const correction = { recordId: 'home', field: 'value', value: '1', seen: '2', id: 'r1' };
+		await expect(c.correctRecord(correction)).resolves.toBe('correctRecord');
+		await expect(c.investments('mashu', 'INR')).resolves.toBe('investments');
+		expect(api.calls).toEqual([
+			['correctRecord', [correction]],
+			['investments', ['mashu', 'INR']]
+		]);
+		expect(stub.calls).toEqual([]);
 	});
 });
 

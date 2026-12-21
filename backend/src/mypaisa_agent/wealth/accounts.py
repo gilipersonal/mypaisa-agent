@@ -65,7 +65,7 @@ from mypaisa_agent.wealth.curve import (
 from mypaisa_agent.wealth.deposits import months_from
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, in_head
 from mypaisa_agent.wealth.ledger import Entry, entries
-from mypaisa_agent.wealth.parts import beside_fig
+from mypaisa_agent.wealth.parts import beside_fig, paise_fig
 from mypaisa_agent.wealth.returns import MONEY_IN, Growth, counted_flows, moves_of
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, clamp_share, js_round, sum_of
 from mypaisa_agent.wealth.rows import money_attr, name_of, text_attr
@@ -518,7 +518,7 @@ def _payment_row(v: View, e: Entry, title: str) -> LedgerRow:
         id=f"event.{e.seq}",
         title=(words(title),),
         note=(words(day_text(e.day)),),
-        fig=whole(e.amount, v.ccy, "+" if paid else MINUS),
+        fig=paise_fig(e.amount, v.ccy, "+" if paid else MINUS),
         alt=beside_fig(e.amount, v.ccy, v.head, v.a.figures.rates),
         edits=_edits(v, e, "Payment" if paid else "Withdrawal", PAYMENT_NOTE),
     )
@@ -530,7 +530,7 @@ def _run_row(v: View, run: Sequence[Entry]) -> LedgerRow:
         id=f"run.{run[0].seq}",
         title=(amount(run[0].amount, v.ccy), words(f" a month, {len(run)} times")),
         note=(words(f"{day_text(run[0].day)} to {day_text(run[-1].day)}"),),
-        fig=whole(total, v.ccy, "+"),
+        fig=paise_fig(total, v.ccy, "+"),
         alt=beside_fig(total, v.ccy, v.head, v.a.figures.rates),
     )
 
@@ -579,7 +579,7 @@ def _balance_row(v: View, e: Entry) -> LedgerRow:
         id=f"event.{e.seq}",
         title=(words(day_text(e.day)),),
         note=(amount(dot.net, v.ccy), words(" in by then")) if known else (),
-        fig=whole(e.amount, v.ccy),
+        fig=paise_fig(e.amount, v.ccy),
         gain=gain_fig(dot.gain, None, v.ccy) if known else None,
         edits=_edits(v, e, "Balance", BALANCE_NOTE if newest else OLD_BALANCE_NOTE),
     )

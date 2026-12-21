@@ -29,7 +29,7 @@
           "when": "on Wed 30 Sep 2026",
           "xirr": {
             "method": "default",
-            "text": "XIRR 6% · Default",
+            "text": "6% · Default",
             "tone": "pause"
           }
         }

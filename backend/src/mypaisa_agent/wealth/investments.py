@@ -44,7 +44,7 @@ from mypaisa_agent.wealth.curve import words as said
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS, in_head, rate_text
 from mypaisa_agent.wealth.home import resolve_view
 from mypaisa_agent.wealth.parts import alt_of, beside_fig
-from mypaisa_agent.wealth.returns import Flow, Solve, flow_of, xirr
+from mypaisa_agent.wealth.returns import Flow, Growth, Solve, flow_of, xirr
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round, largest_remainder, ratio, sum_of
 from mypaisa_agent.wealth.rows import owner_names, text_attr
 from mypaisa_agent.wealth.totals import INDIA, RUPEE, UK, member_name
@@ -207,7 +207,8 @@ def _curve(w: Whole) -> CurveSection | SingleSection:
         Told(
             title="Balance against money in",
             foot=(
-                f"Drawn from the balances on record of {w.counting(n)}, a dot on each day one was read. Last known "
+                f"Drawn from the balances on record of {w.counting(n)}, a dot on each of the {len(dots)} days one "
+                f"was read. Last known "
                 f"balance: each dot adds what every account held when it was last read by then{at_rate}. Between them "
                 f"the line is only a join.{rest}"
             ),
@@ -406,6 +407,16 @@ def _returns(w: Whole) -> ReturnsSection:
 # ---------- the accounts ----------
 
 
+def _row_mark(growth: Growth) -> XirrMark:
+    """The row's chip, shorter than the list's, as the board draws it: "XIRR 9.4%" where it is solved, for the row is
+    under "Gain, XIRR" already; "6% · Default" where it is assumed, which always says so."""
+    mark = xirr_mark(growth) or XirrMark(method="default", text=NOT_WORKED_OUT, tone="pause")
+    if growth.rate_pct is None:
+        return mark
+    text = mark.text.removeprefix("XIRR ") if mark.method == "default" else mark.text.partition(" · ")[0]
+    return mark.model_copy(update={"text": text})
+
+
 def _row(w: Whole, x: Counted) -> AccountRow:
     account, holding = x.account, x.holding
     put_in, gain, ccy = account.put_in, account.gain, account.ccy
@@ -420,7 +431,7 @@ def _row(w: Whole, x: Counted) -> AccountRow:
         gain=None
         if put_in is None or gain is None
         else gain_fig(WIDE.multiply(gain, x.weight), WIDE.multiply(put_in, x.weight), ccy),
-        xirr=xirr_mark(account.growth) or XirrMark(method="default", text=NOT_WORKED_OUT, tone="pause"),
+        xirr=_row_mark(account.growth),
         fig=whole(x.held.value, ccy),
         alt=beside_fig(x.held.value, ccy, w.head, w.a.figures.rates),
         when="today" if account.as_of == w.a.figures.today else f"on {day_text(account.as_of)}",

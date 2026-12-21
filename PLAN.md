@@ -1646,7 +1646,7 @@ maths arrives.
   figures masked, as privacy mode masks them, applied by the api from the
   asker's role (`ARCHITECTURE.md` §4.5, §11); masking every other read is
   MA-396's. Then H2 (a
-  correction in place, for real: MA-28, MA-74), H3 (live prices and rates:
+  correction in place, for real: Planned, MA-459), H3 (live prices and rates:
   MA-22) and H4 (Home on dev in AWS: MA-266, MA-347, MA-109, MA-75, MA-144,
   and MA-428, the two refusals that stopped dev's first releases).
 - **Kind specs and the draft tools (MA-197, `ARCHITECTURE.md` §7).** A
@@ -1682,13 +1682,15 @@ maths arrives.
 - **The api's data routes (MA-74),** behind phase 1's authorizer: each
   member gets only what they may see, the JSON limited to it, and
   `PATCH /v1/records/{id}` accepts a correction only from an admin and only
-  to a figure the kind marks editable.
+  to a figure the kind marks editable. The corrections half is Planned with
+  MA-459; who sees what stays here.
 - **Delete through the chat (MA-309, `ARCHITECTURE.md` §4.1, §4.6):** only
   in an admin's chat: the agent shows the record on a card, Confirm, then the
   second check; the record is marked `deleted`, a status hidden from every
   view, its events, audit rows and files kept for good, and restorable
   through the chat the same way. Closing (`closed`, `matured`, `sold`) stays
-  separate.
+  separate. Deleting an event includes removing a payment, which MA-459
+  corrects in place but never removes.
 - **The audit log from day one (MA-28, MA-40, MA-265, `ARCHITECTURE.md` §4.6):** an
   `AuditEvent` row in the same `transact_write_items` call as every record
   change (`TransactWriteUnit` in `registry/uow.py`, its chain built in MA-270),
@@ -1758,7 +1760,8 @@ maths arrives.
   bodies' unit counts were cut to MA-386.
 - **Offline corrections sent twice (MA-374):** two tabs can send the same
   queued correction, and one with no figure seen can overwrite another
-  door's change; found on MA-201's security read.
+  door's change; found on MA-201's security read. MA-459 (Planned) fixes it
+  for records; it stays open for Budget and the Projection.
 - **Offline words kept in the browser (MA-375):** unsent chat messages and
   corrections stay in the browser's storage in plain text with no expiry;
   found on MA-201's security read.
@@ -1823,7 +1826,9 @@ maths arrives.
   left off), just above Files. Picked 21 Dec 2026 ("Build it as drawn"). The account number
   is kept on the record in full and shown in full to everyone who can open it; privacy mode
   hides it and its Copy ("Full number always"); the PAN and the address stay out of every
-  record. An admin fills a Not applicable row in place, on the sheet; saving waits for MA-28.
+  record. An admin fills a Not applicable row in place, on the sheet; saving is Planned with
+  MA-459 (the general save route, `PATCH /v1/records/{id}`); until it lands, Save is refused with a line
+  and nothing changes.
   Every kind gains `account_number`, `held_with`, `scheme`, `holders`, `nominee` and
   `details_from`. Left for later, with the chat's evals (`ARCHITECTURE.md` §21.3): a document-reading eval set
   of images and PDFs, not built in MA-452.
@@ -1905,6 +1910,9 @@ rupees, dollars or euros.
   the penny at the day's rate. Records are in the UK and India today; one in
   the US or the euro area is added as data (its kinds and priors) when it is
   needed.
+- **A compounding deposit's chart fits its own size (MA-458, bug):** its sheet
+  draws on a fixed scale of about five lakh rupees; until this is fixed such
+  deposits show on the plain sheet (found 21 Dec 2026).
 - **What a maturity does (MA-202):** a check-in before and on the maturity
   date asks whether the deposit was renewed, paid out or moved; a renewal,
   with or without the interest, starts a successor record linked to the old
@@ -2052,7 +2060,8 @@ the dated ledger. Prices exist only to value what the household holds.
   6% a year with its working, and a pension its XIRR over its dated
   valuations, the default with fewer than two (Arun, 11 Dec 2026: "6% shown,
   agent offers"; "XIRR from its valuations"), both built in phase 2 by
-  MA-217. Split from MA-94.
+  MA-217. An investment account's XIRR and the combined return come with
+  MA-459. Split from MA-94.
 - **No history, no invented return (MA-215):** a holding with no dated pay-in
   or pay-out shows the household's default 6% a year, labelled as the
   default with its working, and the agent offers to take past transactions
@@ -2069,6 +2078,23 @@ the dated ledger. Prices exist only to value what the household holds.
   More opens all 32 holdings in place, past MA-381's eight rows, and a
   member with no holdings shows £0 instead of the empty state; its board is
   carried to MA-381's pick first.
+- **Investment accounts, with a curve and an XIRR (MA-459, `ARCHITECTURE.md`
+  §4.8, §4.10, §6, §8.3):** an account known by its balance (a Stocks and
+  Shares ISA, a general investment account, a demat account, a fund folio)
+  shows its balance against what was put in, as a curve with a dot at each
+  balance on record, with its XIRR, dated payments and gain or loss; a page
+  for every investment together, single holdings included, with a combined
+  return that counts every account, the undated ones at the household's
+  default 6% (Arun, 21 Dec 2026: "A: the curve first"; "All, using 6% for
+  the rest"). It also brings the way to save a correction in place on any
+  record, a payment's amount and day included (`PATCH /v1/records/{id}`:
+  "All of those"). The pencils that cannot save yet (a holding's units, an
+  MIS's principal, a compounding deposit's terms) stay and say why. Adding a
+  payment stays the chat's, and removing one is MA-309's. The contract is
+  `docs/backend/investments-design.md`.
+- **A holding's units save (MA-460, `ARCHITECTURE.md` §4.10):** correcting a
+  holding's units on its page saves, and its value and the totals follow at the
+  same price (filed 21 Dec 2026 from MA-459, which holds the units back).
 - **What changed and why (MA-315, `ARCHITECTURE.md` §6.2, §7.1, §21.2):**
   the `Attribution` view splits any change in net worth, by member, record,
   class and country, into saved, markets, currency, accrual, revaluations,
@@ -2791,17 +2817,17 @@ How the dates are worked out:
 | 2 The first record: one dynamic structure, one write path | 86.5 | 70 | Mon 12 Jul 2027 | Mon 18 Oct 2027 |
 | 3 Deposits, policies and four currencies | 18 | 15 | Tue 19 Oct 2027 | Mon 8 Nov 2027 |
 | 4 Debts and check-ins | 19 | 16 | Tue 9 Nov 2027 | Tue 30 Nov 2027 |
-| 5 Investments, priced | 27 | 22 | Wed 1 Dec 2027 | Mon 10 Jan 2028 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Tue 11 Jan 2028 | Mon 24 Jan 2028 |
-| 7 Projection | 36.5 | 30 | Tue 25 Jan 2028 | Mon 6 Mar 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Tue 7 Mar 2028 | Fri 7 Apr 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Mon 10 Apr 2028 | Mon 15 May 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Tue 16 May 2028 | Thu 1 Jun 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Fri 2 Jun 2028 | Tue 13 Jun 2028 |
+| 5 Investments, priced | 32 | 26 | Wed 1 Dec 2027 | Fri 14 Jan 2028 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Mon 17 Jan 2028 | Fri 28 Jan 2028 |
+| 7 Projection | 36.5 | 30 | Mon 31 Jan 2028 | Fri 10 Mar 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Mon 13 Mar 2028 | Thu 13 Apr 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Tue 18 Apr 2028 | Fri 19 May 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Mon 22 May 2028 | Wed 7 Jun 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Thu 8 Jun 2028 | Mon 19 Jun 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Wed 14 Jun 2028 | Wed 5 Jul 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Thu 6 Jul 2028 | Tue 18 Jul 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Wed 19 Jul 2028 | Fri 28 Jul 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Tue 20 Jun 2028 | Tue 11 Jul 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Wed 12 Jul 2028 | Mon 24 Jul 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Tue 25 Jul 2028 | Thu 3 Aug 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

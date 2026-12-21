@@ -1,9 +1,9 @@
-/** A correction in place on a record's sheet (MA-217, MA-214; ARCHITECTURE §4.10), checked before Save: a rate, a whole
- * amount, a full date or a number of shares, typed as it is written. The rate and the amount are the Projection's own
- * rules (`./correct.ts`); a full date and shares are new to the field (board Web v4 · Assets and debts 1a, "Each kind
+/** A correction in place on a record's sheet (MA-217, MA-214; ARCHITECTURE §4.10), checked before Save: a rate, an
+ * amount with up to two places (MA-459), a full date or a number of shares, typed as it is written. The rate is the Projection's own rule
+ * (`./correct.ts`), and so is an amount's whole part; its pence, a full date and shares are new to the field (board Web v4 · Assets and debts 1a, "Each kind
  * of editable figure"). The door and whatever stands behind the seam check with the same rules. Plain string work, so
  * an amount is never a float. */
-import { formatMoney } from '#lib/formatting/money.ts';
+import { formatMoney, type Currency, type Decimal } from '#lib/formatting/money.ts';
 import { parseAmount, parseRate } from './correct.ts';
 import type { RecordEdit } from './records.ts';
 
@@ -53,6 +53,52 @@ export function parseShares(typed: string): string | undefined {
 	return `${String(Number(whole))}${kept ? `.${kept}` : ''}`;
 }
 
+/** Twelve figures and their commas, with room for noughts before them. */
+const MONEY_LONGEST = 20;
+const MONEY = /^([\d,]+)(?:\.(\d{0,2}))?$/;
+
+/** An amount on a record (MA-459): above nothing, with or without its commas, up to two places; noughts that say
+ * nothing are dropped, so it reads as the api writes one: "512.50" is "512.5". */
+export function parseMoney(typed: string): Decimal | undefined {
+	const [, whole = '', fraction = ''] = MONEY.exec(typed.trim()) ?? [];
+	const kept = fraction.replace(/0+$/, '');
+	if (whole.length > MONEY_LONGEST) return undefined;
+	const units = /^0+$/.test(whole) ? '0' : parseAmount(whole);
+	if (units === undefined || (units === '0' && !kept)) return undefined;
+	return `${units}${kept ? `.${kept}` : ''}`;
+}
+
+/** An amount written out with its pence when it has any, whole when it has none: "£512.37", "£415,000". */
+export function moneyText(amount: Decimal, currency: Currency): string {
+	return formatMoney(amount, currency).replace(/\.00$/, '');
+}
+
+/** Whether two amounts are the same money, however their noughts are written. */
+export function sameMoney(a: Decimal, b: Decimal): boolean {
+	return difference(a, b) === '0';
+}
+
+/** `a` less `b`, exactly, on whole numbers of their smallest place: never a float. */
+function difference(a: Decimal, b: Decimal): Decimal {
+	const places = Math.max(...[a, b].map((x) => x.split('.')[1]?.length ?? 0));
+	const units = (x: Decimal) => {
+		const [whole = '0', fraction = ''] = x.split('.');
+		return BigInt(whole + fraction.padEnd(places, '0'));
+	};
+	const diff = units(a) - units(b);
+	if (diff === 0n) return '0';
+	const digits = (diff < 0n ? -diff : diff).toString().padStart(places + 1, '0');
+	const cut = digits.length - places;
+	return `${diff < 0n ? '-' : ''}${digits.slice(0, cut)}${places ? `.${digits.slice(cut)}` : ''}`;
+}
+
+/** The change in an amount, for the chip beside before → after: "▲ £13,000", "▼ £0.63"; nothing for no change. */
+export function moneyDelta(before: Decimal, after: Decimal, currency: Currency): string | undefined {
+	const diff = difference(after, before);
+	if (diff === '0') return undefined;
+	return `${diff.startsWith('-') ? '▼' : '▲'} ${moneyText(diff.replace('-', ''), currency)}`;
+}
+
 /** The longest key detail kept as words (MA-452): a society's name, the names a slip gives. */
 export const TEXT_MAX = 200;
 
@@ -74,14 +120,18 @@ export function parseRecordValue(kind: RecordEdit['kind'], typed: string): strin
 	if (kind === 'rate') return parseRate(typed);
 	if (kind === 'date') return parseDay(typed);
 	if (kind === 'shares') return parseShares(typed);
-	return parseAmount(typed);
+	return parseMoney(typed);
 }
 
 /** Whether Save has something to save: a value the figure can take, and not the figure as it stands. */
 export function recordChanges(edit: Pick<RecordEdit, 'kind' | 'current'>, typed: string): boolean {
 	const value = parseRecordValue(edit.kind, typed);
-	return value !== undefined && value !== edit.current;
+	if (value === undefined) return false;
+	return edit.kind === 'amount' ? !sameMoney(value, edit.current) : value !== edit.current;
 }
+
+/** What to say of an amount on a record that cannot be saved as typed. */
+export const MONEY_PROBLEM = 'Type an amount above nothing, with up to two decimals: 512.37';
 
 /** What to say while what is typed cannot be saved; nothing while the field is still empty. */
 export function recordProblem(kind: RecordEdit['kind'], typed: string): string | undefined {
@@ -90,7 +140,7 @@ export function recordProblem(kind: RecordEdit['kind'], typed: string): string |
 	if (kind === 'date') return 'Type a day as it is written: 12 Mar 2026';
 	if (kind === 'shares') return 'Type a number above nothing, with up to four decimals: 24.0506';
 	if (kind === 'text') return `Type up to ${String(TEXT_MAX)} characters`;
-	return 'Type a whole amount above nothing: 35,000';
+	return MONEY_PROBLEM;
 }
 
 /** A value as the sheet writes it: "7.25%", "Thu 12 Mar 2026", "25.0506 shares" or the amount. */
@@ -98,7 +148,7 @@ export function recordValueText(edit: Pick<RecordEdit, 'kind' | 'currency' | 'un
 	if (edit.kind === 'rate') return `${value}%`;
 	if (edit.kind === 'date') return dayText(value);
 	if (edit.kind === 'shares') return value;
-	return edit.currency ? formatMoney(value, edit.currency, { whole: true }) : value;
+	return edit.currency ? moneyText(value, edit.currency) : value;
 }
 
 /** The change in an amount, for the chip beside before → after: "▲ £13,000". */
@@ -107,8 +157,5 @@ export function recordDelta(
 	value: string
 ): string | undefined {
 	if (edit.kind !== 'amount' || !edit.currency) return undefined;
-	const diff = BigInt(value) - BigInt(edit.current);
-	if (diff === 0n) return undefined;
-	const abs = diff < 0n ? -diff : diff;
-	return `${diff > 0n ? '▲' : '▼'} ${formatMoney(abs.toString(), edit.currency, { whole: true })}`;
+	return moneyDelta(edit.current, value, edit.currency);
 }

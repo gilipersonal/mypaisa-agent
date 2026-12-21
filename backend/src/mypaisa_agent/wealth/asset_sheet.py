@@ -80,7 +80,7 @@ from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS, rate_pair
 from mypaisa_agent.wealth.home import money as fig
 from mypaisa_agent.wealth.key_details import before_files, key_details
 from mypaisa_agent.wealth.money_text import format_money
-from mypaisa_agent.wealth.parts import alt_of, beside_fig
+from mypaisa_agent.wealth.parts import alt_of, beside_fig, paise_fig
 from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, BEING_BUILT, LINKED_BY_ID, LONG_SUB, kind_word, shown_name
 from mypaisa_agent.wealth.returns import A_VALUATION, YEAR_DAYS, Growth, Valuation, growth_of
 from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, js_round, ratio, sum_of
@@ -789,14 +789,6 @@ def payout_days(opened: str, matures: str) -> tuple[str, ...]:
     day = int(opened[8:10])
     every = (day_in(add_months(opened, m), day) for m in range(1, months_from(opened, matures) + 1))
     return tuple(d for d in every if d <= matures)
-
-
-def paise_fig(n: Decimal, ccy: Currency, pre: str | None = None, post: str | None = None) -> Fig:
-    """An MIS amount as it is paid (MA-450, settled: a payout with paise shows its paise): to the paise, a half rounded
-    up, and whole when it has none."""
-    held = n.quantize(CENTS, rounding=ROUND_HALF_UP, context=WIDE)
-    amount = js_round(held) if held == held.to_integral_value() else held
-    return Fig(amount=amount, currency=ccy, pre=pre or None, post=post or None)
 
 
 def paise_text(n: Decimal, ccy: Currency) -> str:

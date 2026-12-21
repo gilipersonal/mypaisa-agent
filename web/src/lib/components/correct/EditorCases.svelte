@@ -3,7 +3,7 @@
 	// test can render them and read what a member sees and what the markup holds.
 	import { PrivacyMode, providePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { maskAmounts } from '#lib/privacy/mask.ts';
-	import type { FigureEdit } from '#lib/wealth/edit.ts';
+	import type { FigureEdit, KeptLine } from '#lib/wealth/edit.ts';
 	import type { Saved } from '#lib/wealth/projection.ts';
 	import EditFigure from './EditFigure.svelte';
 	import Editor from './Editor.svelte';
@@ -15,7 +15,7 @@
 		error,
 		busy = false,
 		saved
-	}: { on: boolean; edit: FigureEdit; error?: string; busy?: boolean; saved?: Saved } = $props();
+	}: { on: boolean; edit: FigureEdit; error?: string; busy?: boolean; saved?: Saved | KeptLine } = $props();
 	providePrivacy(
 		new PrivacyMode({
 			getItem: () => (on ? '1' : null),

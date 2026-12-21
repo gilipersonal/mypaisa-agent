@@ -6,7 +6,7 @@ import { buildOverview } from '#lib/stub/overview.ts';
 import { HOUSEHOLD } from '#lib/stub/sums.ts';
 import { ApiError, createApiClient } from './client.ts';
 import { assetQuery, assetsQuery, debtQuery, debtsQuery, memberKeys, membersQuery, overviewQuery } from './queries.ts';
-import { ApiWealthSource, signedInMember, viewerRefusal } from './wealth-api.ts';
+import { ApiWealthSource, refusedForGood, signedInMember, viewerRefusal } from './wealth-api.ts';
 import { heldOverview } from './wealth-composite.ts';
 
 const json = (status: number, body: unknown, type = 'application/json') =>
@@ -264,5 +264,106 @@ describe('ApiWealthSource on Debts', () => {
 			'http://api.test/v1/debts?view=household&currency=GBP',
 			'http://api.test/v1/debts/hdfc?currency=GBP'
 		]);
+	});
+});
+
+describe('ApiWealthSource on investments and a correction in place', () => {
+	const correction = { recordId: 'isa', field: 'event.17.amount', value: '512.37', seen: '500', id: 'save-1' };
+	/** A fetch that keeps each request it was given. */
+	function keeping(...responses: Response[]) {
+		const asked: Request[] = [];
+		const fetchImpl = (input: Request) => {
+			asked.push(input);
+			return Promise.resolve(responses.shift() ?? json(500, {}));
+		};
+		return { api: new ApiWealthSource(createApiClient('http://api.test', fetchImpl as typeof fetch)), asked };
+	}
+
+	it('MA-459 AC11: reads every investment for the view and the currency, and passes the body on unchanged', async () => {
+		const body = { empty: false, title: 'Investments', groups: [], beyond: 'kept as it came' };
+		const { fetchImpl, urls } = answering(json(200, body));
+		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl));
+		await expect(api.investments('mashu', 'INR')).resolves.toStrictEqual(body);
+		expect(urls).toEqual(['http://api.test/v1/investments?view=mashu&currency=INR']);
+	});
+
+	it('MA-459 AC15: a viewer is refused every investment, as Assets is', async () => {
+		const problem = { type: 'x#not_for_viewers', detail: 'Assets are not shown to a viewer yet.' };
+		const { fetchImpl } = answering(json(403, problem, 'application/problem+json'));
+		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl));
+		const err = await api.investments(HOUSEHOLD, 'GBP').catch((e: unknown) => e);
+		expect(viewerRefusal(err)).toBe('Assets are not shown to a viewer yet.');
+	});
+
+	it('MA-459 AC23: a correction is sent once, as four fields with this Save’s own id, and answers who and when', async () => {
+		const answer = { version: 47, changed: true, by: 'Akash', day: 'Mon 21 Dec', time: '09:52' };
+		const { api, asked } = keeping(json(200, { recordId: 'isa', ...answer }));
+		await expect(api.correctRecord(correction)).resolves.toStrictEqual(answer);
+		expect(asked).toHaveLength(1);
+		const [sent] = asked;
+		expect(sent?.method).toBe('PATCH');
+		expect(sent?.url).toBe('http://api.test/v1/records/isa');
+		await expect(sent?.json()).resolves.toStrictEqual({
+			field: 'event.17.amount',
+			value: '512.37',
+			seen: '500',
+			requestId: 'save-1'
+		});
+	});
+
+	it.each([
+		[400, 'figure_follows', true],
+		[404, 'not_found', true],
+		[409, 'figure_moved', true],
+		[401, 'session_ended', false],
+		[503, 'record_unreadable', false]
+	] as const)('MA-459 AC27: a %i %s is an ApiError with its code; refused for good: %s', async (status, code, good) => {
+		const problem = { type: `https://mypaisapp.com/problems#${code}`, status, detail: 'Refused.' };
+		const { api } = keeping(json(status, problem, 'application/problem+json'));
+		const err = await api.correctRecord(correction).catch((e: unknown) => e);
+		expect(err).toBeInstanceOf(ApiError);
+		expect(err).toMatchObject({ status, code });
+		expect(refusedForGood(err)).toBe(good);
+	});
+
+	it('MA-459 AC22: a correction goes through the one client every read uses: each of its fetch options is a read’s', async () => {
+		const { api, asked } = keeping(json(200, {}), json(200, { recordId: 'isa', version: 1 }), json(200, {}));
+		await api.overview(HOUSEHOLD, 'GBP');
+		await api.correctRecord(correction);
+		await api.investments(HOUSEHOLD, 'GBP');
+		/** Every option a request carries as words, by its name, but what differs between any two calls. */
+		const own = new Set(['url', 'method', 'duplex']);
+		const names = Object.getOwnPropertyNames(Request.prototype).filter((n) => !own.has(n));
+		const options = asked.map((r) => {
+			const kept: Record<string, unknown> = {};
+			for (const n of names) {
+				const v: unknown = Reflect.get(r, n);
+				if (n !== 'bodyUsed' && (typeof v === 'string' || typeof v === 'boolean')) kept[n] = v;
+			}
+			return kept;
+		});
+		const [read, write, page] = options;
+		expect(Object.keys(read ?? {}).length).toBeGreaterThan(5);
+		expect(write).toEqual(read);
+		expect(page).toEqual(read);
+		// the session's cookie rides on the app's own origin alone
+		expect(Object.values(write ?? {})).toContain('same-origin');
+	});
+
+	it('MA-459 AC22: a correction whose session has ended tells the page, as any call does', async () => {
+		const told: string[] = [];
+		const problem = { type: 'x#session_ended', detail: 'Signed out.' };
+		const fetchImpl = () => Promise.resolve(json(401, problem, 'application/problem+json'));
+		const client = createApiClient('http://api.test', fetchImpl, (refusal) => told.push(refusal.code));
+		await expect(new ApiWealthSource(client).correctRecord(correction)).rejects.toThrow('Signed out.');
+		expect(told).toEqual(['session_ended']);
+	});
+
+	it('MA-459 AC27: no answer is not a refusal, so what waits is kept', async () => {
+		const down = () => Promise.reject(new TypeError('Failed to fetch'));
+		const api = new ApiWealthSource(createApiClient('http://api.test', down));
+		const err = await api.correctRecord(correction).catch((e: unknown) => e);
+		expect(err).toBeInstanceOf(TypeError);
+		expect(refusedForGood(err)).toBe(false);
 	});
 });

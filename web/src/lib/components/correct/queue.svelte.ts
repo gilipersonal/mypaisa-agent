@@ -5,9 +5,12 @@ import { getContext, setContext } from 'svelte';
 import type { WealthSource } from '#lib/api/wealth.ts';
 import type { Connectivity } from '#lib/chat/session.svelte.ts';
 import type { CorrectionOutbox, CorrectionSend, PendingCorrection } from '#lib/wealth/correct-outbox.ts';
+import { keptLine, type KeptLine } from '#lib/wealth/edit.ts';
+import type { Kept } from '#lib/wealth/records.ts';
 
-/** What became of a waiting correction once the connection came back: sent at a time, or refused with the reason. */
-export type Settled = { sent: string } | { refused: string };
+/** What became of a waiting correction once the connection came back: sent at a time, with the line its row keeps when
+ * the api answered it (MA-459), or refused with the reason. */
+export type Settled = { sent: string; line?: KeptLine } | { refused: string };
 
 const clock = (at: Date) => `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
 
@@ -15,6 +18,8 @@ export class CorrectionQueue {
 	online = $state(true);
 	pending = $state<PendingCorrection[]>([]);
 	settled = $state<Record<string, Settled>>({});
+	/** The ids a flush could not get an answer for: they wait although the browser is online. */
+	#unanswered = $state<string[]>([]);
 
 	constructor(
 		private readonly outbox: CorrectionOutbox,
@@ -54,16 +59,19 @@ export class CorrectionQueue {
 		};
 	}
 
-	/** Keeps a correction saved while offline, with its clock, for the figure `key`. */
-	queue(key: string, send: CorrectionSend, words: string, what: string): PendingCorrection {
+	/** Keeps a correction saved while offline, with its clock, for the figure `key`; a record's also names its figure
+	 * (`title`), for the line its row keeps once sent. A record's Save keeps the id it already has: one that got no answer
+	 * and is pressed again offline is still the same Save (MA-459). */
+	queue(key: string, send: CorrectionSend, words: string, what: string, title?: string): PendingCorrection {
 		const pending: PendingCorrection = {
-			id: this.newId(),
+			id: send.to === 'record' ? send.correction.id : this.newId(),
 			member: this.member,
 			key,
 			at: this.#now().toISOString(),
 			words,
 			what,
-			send
+			send,
+			...(title === undefined ? {} : { title })
 		};
 		this.outbox.add(pending);
 		this.pending = [...this.pending.filter((p) => p.key !== key), pending];
@@ -75,6 +83,19 @@ export class CorrectionQueue {
 	drop(id: string): void {
 		this.outbox.remove(id);
 		this.pending = this.pending.filter((p) => p.id !== id);
+	}
+
+	/** The api took a correction of this figure from the open page: one still waiting for it is out of date and never goes
+	 * (MA-459), and what became of an earlier one is cleared. */
+	taken(key: string): void {
+		const waiting = this.waiting(key);
+		if (waiting) this.drop(waiting.id);
+		this.forget(key);
+	}
+
+	/** Whether this one waits because MyPaisa did not answer, not because the browser is offline. */
+	unanswered(id: string): boolean {
+		return this.online && this.#unanswered.includes(id);
 	}
 
 	waiting(key: string): PendingCorrection | undefined {
@@ -106,20 +127,31 @@ export class CorrectionQueue {
 			(p) => this.#send(p),
 			() => !this.net.online()
 		);
+		this.#unanswered = this.outbox.mine(this.member).map((p) => p.id);
 		if (outcomes.length === 0) return;
 		const at = clock(this.#now());
 		const next = { ...this.settled };
-		for (const o of outcomes) next[o.pending.key] = 'sent' in o ? { sent: at } : { refused: o.refused };
+		for (const o of outcomes) next[o.pending.key] = 'sent' in o ? sentAt(at, o) : { refused: o.refused };
 		this.settled = next;
 		this.pending = this.outbox.mine(this.member);
 		await this.refresh();
 	}
 
-	#send(p: PendingCorrection): Promise<void> {
-		if (p.send.to === 'record') return this.source.correctRecord(p.send.correction);
-		if (p.send.to === 'projection') return this.source.correctProjection(p.send.correction);
-		return this.source.correctBudget(p.send.correction);
+	async #send(p: PendingCorrection): Promise<Kept | undefined> {
+		if (p.send.to === 'record') {
+			// Its own id, whichever tab or visit sends it, so the api writes it once (MA-459).
+			return this.source.correctRecord({ ...p.send.correction, id: p.id });
+		}
+		if (p.send.to === 'projection') await this.source.correctProjection(p.send.correction);
+		else await this.source.correctBudget(p.send.correction);
+		return undefined;
 	}
+}
+
+function sentAt(at: string, o: { pending: PendingCorrection; answer?: Kept }): Settled {
+	const { send, title, what, words } = o.pending;
+	if (send.to !== 'record' || !o.answer) return { sent: at };
+	return { sent: at, line: keptLine({ title: title ?? what, words, field: send.correction.field }, o.answer) };
 }
 
 const KEY = Symbol('mp.corrections');

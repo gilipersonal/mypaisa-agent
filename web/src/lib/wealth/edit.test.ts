@@ -2,13 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { adminOf } from '#lib/stub/oracle.ts';
 import {
 	auditLine,
+	changeOf,
 	figureChanges,
 	figureDelta,
 	figureProblem,
 	figureText,
 	fromRecord,
 	fromSpec,
+	hiddenWords,
 	isMoney,
+	keptLine,
 	parseFigure,
 	startsHidden,
 	typedStart,
@@ -16,7 +19,7 @@ import {
 	type FigureEdit
 } from './edit.ts';
 import type { EditSpec } from './projection.ts';
-import type { RecordEdit } from './records.ts';
+import type { Kept, RecordEdit } from './records.ts';
 
 /** A name to write the audit lines with: the household's admin. */
 const NAME = adminOf().name;
@@ -62,7 +65,7 @@ describe('MA-201 AC1: one editor, every page', () => {
 	it('MA-201 AC1: a record’s value, a Budget plan and an assumption are one shape, the field holding the figure', () => {
 		const home = fromRecord(homeValue, 'Home, Reading', homeValue.sub);
 		expect(home).toMatchObject({
-			kind: 'amount',
+			kind: 'money',
 			title: 'Home, Reading · value',
 			sub: 'Valued Thu 30 Apr 2026',
 			before: '£415,000',
@@ -181,5 +184,72 @@ describe('MA-201 AC4: Hide amounts never puts the figure in the field', () => {
 		expect(startsHidden(rate, true)).toBe(false);
 		expect(typedStart(rate, startsHidden(rate, true))).toBe('4.17');
 		expect(startsHidden({ kind: 'amount' }, true)).toBe(false);
+	});
+});
+
+const payment: RecordEdit = {
+	recordId: 'isa',
+	field: 'event.17.amount',
+	kind: 'amount',
+	label: 'Paid in',
+	current: '500',
+	lead: '£',
+	currency: 'GBP',
+	note: ''
+};
+const took: Kept = { version: 47, changed: true, by: NAME, day: 'Mon 21 Dec', time: '09:52' };
+
+describe('MA-459: a record’s amounts to the penny', () => {
+	it('MA-459 AC27: pence survive the field, before → after and the change', () => {
+		const pence = fromRecord({ ...payment, current: '1512.37' }, 'Elm ISA');
+		expect([pence.kind, pence.before, typedStart(pence, false)]).toEqual(['money', '£1,512.37', '1,512.37']);
+		expect(figureChanges(pence, typedStart(pence, false))).toBe(false);
+		expect(figureChanges(pence, '1,512.370')).toBe(false);
+		expect(figureProblem('money', '1,512.375')).toBe('Type an amount above nothing, with up to two decimals: 512.37');
+		const value = parseFigure('money', '1,520.40') ?? '';
+		expect([value, figureText(pence, value), figureDelta(pence, value)]).toEqual(['1520.4', '£1,520.40', '▲ £8.03']);
+		const whole = fromRecord(payment, 'Elm ISA');
+		expect([whole.before, typedStart(whole, false), figureDelta(whole, '512.37')]).toEqual(['£500', '500', '▲ £12.37']);
+		// the same money, its noughts written another way, is no change
+		expect(figureChanges({ kind: 'money', current: '512.50' }, '512.5')).toBe(false);
+		expect(startsHidden(whole, true)).toBe(true);
+		expect(typedStart(whole, true)).toBe('');
+	});
+
+	it('MA-459 AC27: the Projection, Plans and Budget still take whole amounts', () => {
+		expect(fromSpec(eatingOut).kind).toBe('amount');
+		expect(parseFigure('amount', '180.50')).toBeUndefined();
+	});
+});
+
+describe('MA-459: the saved line, from the api’s answer', () => {
+	it('MA-459 AC27: names the figure, the change, and who and when as the api answered', () => {
+		const line = keptLine(changeOf(homeValue, 'Home, Reading', '428000.5'), took);
+		expect(line.audit).toBe(
+			`Audit · Home, Reading · value £415,000 → £428,000.50 · ${NAME} · Mon 21 Dec 09:52 · in place`
+		);
+		expect(line.hidden).toBe(`Audit · Home, Reading · value £•••• → £•••• · ${NAME} · Mon 21 Dec 09:52 · in place`);
+	});
+
+	it('MA-459 AC27: when nothing needed writing it says so, and claims no audit row', () => {
+		const line = keptLine(changeOf(homeValue, 'Home, Reading', '428000'), { ...took, changed: false });
+		expect(line.audit).toBe('Home, Reading · value £415,000 → £428,000 was already on record');
+		expect(line.hidden).not.toMatch(/\d/);
+	});
+
+	it('MA-459 AC27: an account number and a number of units hide too, though no currency marks them', () => {
+		const account: RecordEdit = {
+			recordId: 'isa',
+			field: 'account_number',
+			kind: 'text',
+			label: 'Account number',
+			current: '112233445566',
+			note: ''
+		};
+		const line = keptLine(changeOf(account, 'Elm ISA', '112233445577'), took);
+		expect(line.audit).toContain('1122 3344 5566 → 1122 3344 5577');
+		expect(line.hidden).toContain('Elm ISA · account number •••• → ••••');
+		expect(hiddenWords('24.0506 → 25', 'units')).toBe('•••• → ••••');
+		expect(hiddenWords('7.1% → 7.25%', 'rate')).toBe('7.1% → 7.25%');
 	});
 });

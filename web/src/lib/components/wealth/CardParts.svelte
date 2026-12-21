@@ -51,7 +51,8 @@
 			/>
 		{/if}
 		<Waiting key={recordKey(edit)} />
-		{#if saved && c.saved === place && !c.editing(place)}<SavedLine {saved} />{/if}
+		{@const line = c.line ?? saved}
+		{#if line && c.saved === place && !c.editing(place)}<SavedLine saved={line} />{/if}
 	{/if}
 {/snippet}
 

@@ -1,5 +1,5 @@
 <div data-type="panel-custom" data-icon=":moneybag:" data-color="#E3FCEF"><p><strong>🏦 The whole wealth</strong> · epic <a href="https://duttaarun2015.atlassian.net/browse/MA-188" data-card-appearance="inline"></a> · <span data-type="status" data-color="yellow">In progress</span> · <time datetime="2027-10-19">Tue 19 Oct 2027</time> to <time datetime="2027-11-08">Mon 8 Nov 2027</time></p>
-<p>18 build days, 15 working days · 7 stories, 4 with screens</p>
+<p>18 build days, 15 working days · 8 stories, 4 with screens</p>
 </div>
 <div data-type="panel-success"><p><strong>Exit demo.</strong> you register an SBI fixed deposit and a UK saver, a sentence each; both accrue to the penny and their maturities show on the dashboard; the currency switch shows the household in pounds, rupees in lakh and crore, dollars or euros, with the ECB rate and its date.</p>
 </div>
@@ -12,6 +12,7 @@
 <tr><td><a href="https://duttaarun2015.atlassian.net/browse/MA-202" data-card-appearance="inline"></a></td><td>A maturing deposit asks whether it was renewed, paid out or moved, and a renewal starts its successor record</td><td>Story</td><td>2</td><td><span data-type="status" data-color="neutral">To Do</span></td><td data-background="#DEEBFF"><span data-type="status" data-color="blue">planned</span></td><td>3</td><td>§4.9</td></tr>
 <tr><td><a href="https://duttaarun2015.atlassian.net/browse/MA-213" data-card-appearance="inline"></a></td><td>Net worth and every figure show in pounds, rupees, dollars or euros at the day&#x27;s ECB rate, at every door</td><td>Story</td><td>3</td><td data-background="#FFFAE6"><span data-type="status" data-color="yellow">In Progress</span></td><td data-background="#E3FCEF"><span data-type="status" data-color="green">picked</span></td><td>9</td><td>§4.7, §5.3</td></tr>
 <tr><td><a href="https://duttaarun2015.atlassian.net/browse/MA-450" data-card-appearance="inline"></a></td><td>An MIS deposit&#x27;s sheet shows its monthly payout, its rate a year, and the payouts paid and still to come until it matures</td><td>Story</td><td>0</td><td data-background="#E3FCEF"><span data-type="status" data-color="green">Done</span></td><td data-background="#E3FCEF"><span data-type="status" data-color="green">picked</span></td><td>4</td><td>§8.3</td></tr>
+<tr><td><a href="https://duttaarun2015.atlassian.net/browse/MA-458" data-card-appearance="inline"></a></td><td>A compounding deposit&#x27;s chart fits its own size, not a fixed scale of about five lakh rupees</td><td>Bug</td><td>0</td><td><span data-type="status" data-color="neutral">To Do</span></td><td><span data-type="status" data-color="neutral">none</span></td><td></td><td>§8.3</td></tr>
 </tbody>
 </table>
 </div>
@@ -28,7 +29,7 @@
 <tbody><tr><td>Web app: desktop</td><td><a href="https://duttaarun2015.atlassian.net/browse/MA-93">MA-93</a>, <a href="https://duttaarun2015.atlassian.net/browse/MA-202">MA-202</a>, <a href="https://duttaarun2015.atlassian.net/browse/MA-213">MA-213</a>, <a href="https://duttaarun2015.atlassian.net/browse/MA-450">MA-450</a></td></tr>
 <tr><td>Web app: phone (390)</td><td><a href="https://duttaarun2015.atlassian.net/browse/MA-93">MA-93</a>, <a href="https://duttaarun2015.atlassian.net/browse/MA-202">MA-202</a>, <a href="https://duttaarun2015.atlassian.net/browse/MA-213">MA-213</a></td></tr>
 <tr><td>iOS app: iPhone</td><td><a href="https://duttaarun2015.atlassian.net/browse/MA-93">MA-93</a>, <a href="https://duttaarun2015.atlassian.net/browse/MA-202">MA-202</a>, <a href="https://duttaarun2015.atlassian.net/browse/MA-213">MA-213</a>, <a href="https://duttaarun2015.atlassian.net/browse/MA-450">MA-450</a></td></tr>
-<tr><td>Back end, agent and infrastructure (no screen)</td><td><a href="https://duttaarun2015.atlassian.net/browse/MA-44">MA-44</a>, <a href="https://duttaarun2015.atlassian.net/browse/MA-94">MA-94</a>, <a href="https://duttaarun2015.atlassian.net/browse/MA-105">MA-105</a></td></tr>
+<tr><td>Back end, agent and infrastructure (no screen)</td><td><a href="https://duttaarun2015.atlassian.net/browse/MA-44">MA-44</a>, <a href="https://duttaarun2015.atlassian.net/browse/MA-94">MA-94</a>, <a href="https://duttaarun2015.atlassian.net/browse/MA-105">MA-105</a>, <a href="https://duttaarun2015.atlassian.net/browse/MA-458">MA-458</a></td></tr>
 </tbody>
 </table>
 </div>
@@ -38,6 +39,7 @@
 <li><strong>The old tracker&#x27;s maths as golden fixtures (MA-105):</strong> the old wealth tracker holds no real data (its families are invented and nothing persists), but it has well-tested maths and a complete set of screens. Its <code>xirr.ts</code>, <code>amortisation.ts</code>, <code>forecast.ts</code>, <code>budget.ts</code> and <code>currency.ts</code> cases are ported as golden fixtures with a parity check, and its screens are listed for the Overview (MA-95). The family&#x27;s real data arrives through the chat.</li>
 <li><strong>ECB rates, rupees included (MA-44):</strong> ECB FX rates and market calendars loaded daily, INR in the FX chain; the ECB-rate estimate for an amount in the wrong currency (MA-156) joins here.</li>
 <li><strong>Four currencies (MA-213):</strong> net worth and every figure in GBP, INR, USD or EUR (your ask of 29 Oct 2026, MA-275), a switch per member, with the ECB rate and its date shown; rupees in lakh and crore; the four views agree to the penny at the day&#x27;s rate. Records are in the UK and India today; one in the US or the euro area is added as data (its kinds and priors) when it is needed.</li>
+<li><strong>A compounding deposit&#x27;s chart fits its own size (MA-458, bug):</strong> its sheet draws on a fixed scale of about five lakh rupees; until this is fixed such deposits show on the plain sheet (found 21 Dec 2026).</li>
 <li><strong>What a maturity does (MA-202):</strong> a check-in before and on the maturity date asks whether the deposit was renewed, paid out or moved; a renewal, with or without the interest, starts a successor record linked to the old one; nothing is deleted.</li>
 <li><strong>An MIS shows its monthly income (MA-450):</strong> a Monthly Income Scheme&#x27;s sheet shows its payout a month, its rate a year, the payouts paid and still to come, and the principal it returns at maturity (Arun, 20 Dec 2026).</li>
 </ul>

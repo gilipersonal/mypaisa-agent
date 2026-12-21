@@ -276,6 +276,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/investments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every investment together: the curve of the balances on record, the combined return and each account */
+        get: operations["investments_v1_investments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/members": {
         parameters: {
             query?: never;
@@ -344,10 +361,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/records/{record_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Correct one figure of a record in place: a correction in its ledger with its audit row, or nothing */
+        patch: operations["correct_record_v1_records__record_id__patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccountGroup */
+        AccountGroup: {
+            /** Label */
+            label: string;
+            /** Rows */
+            rows: components["schemas"]["AccountRow"][];
+            total: components["schemas"]["Fig"];
+        };
+        /** AccountRow */
+        AccountRow: {
+            /** Alt */
+            alt?: components["schemas"]["Fig"];
+            fig: components["schemas"]["Fig"];
+            /** Gain */
+            gain?: components["schemas"]["GainFig"];
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Putin */
+            putIn?: components["schemas"]["Fig"];
+            /** Sub */
+            sub: string;
+            /** When */
+            when: string;
+            xirr: components["schemas"]["XirrMark"];
+        };
         /** AssetFilters */
         AssetFilters: {
             /**
@@ -475,6 +538,15 @@ export interface components {
             title: string;
             /** Years */
             years: components["schemas"]["BarYear"][];
+        };
+        /**
+         * Bit
+         * @description MA-459: a piece of a sentence, words or an amount, exactly one of them.
+         */
+        Bit: {
+            fig?: components["schemas"]["Fig"];
+            /** Text */
+            text?: string;
         };
         /** ByMember */
         ByMember: {
@@ -638,6 +710,44 @@ export interface components {
             owner_name?: string | null;
         };
         /**
+         * CorrectionIn
+         * @description `field` is a pencil's `field`, `value` the figure as corrected, in the form its `current` has, `seen` that
+         *     `current` as the page last read it, and `requestId` the id the page gave this Save, the same each time it is
+         *     sent.
+         */
+        CorrectionIn: {
+            /** Field */
+            field: string;
+            /**
+             * Requestid
+             * Format: uuid
+             */
+            requestId: string;
+            /** Seen */
+            seen: string;
+            /** Value */
+            value: string;
+        };
+        /**
+         * CorrectionOut
+         * @description The record at `version`. `changed` is false when this call wrote nothing: the figure was already that value, or
+         *     this Save was already made. `by`, `day` and `time` say who saved it and when, on the household's clock.
+         */
+        CorrectionOut: {
+            /** By */
+            by: string;
+            /** Changed */
+            changed: boolean;
+            /** Day */
+            day: string;
+            /** Recordid */
+            recordId: string;
+            /** Time */
+            time: string;
+            /** Version */
+            version: number;
+        };
+        /**
          * CreationOptions
          * @description `PublicKeyCredentialCreationOptionsJSON` (§3.3 step 2).
          */
@@ -688,6 +798,109 @@ export interface components {
              * @constant
              */
             type: "public-key";
+        };
+        /** CurveKey */
+        CurveKey: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "balance" | "in" | "gain" | "loss" | "paid" | "taken";
+            /** Text */
+            text: string;
+        };
+        /** CurveMark */
+        CurveMark: {
+            /** Day */
+            day: string;
+            /**
+             * Way
+             * @enum {string}
+             */
+            way: "in" | "out";
+        };
+        /** CurvePoint */
+        CurvePoint: {
+            balance: components["schemas"]["Fig"];
+            /** Day */
+            day: string;
+            /** Gain */
+            gain?: components["schemas"]["GainFig"];
+            /** Iny */
+            inY?: number;
+            /** Label */
+            label: string;
+            /** Moneyin */
+            moneyIn?: components["schemas"]["Fig"];
+            /** Y */
+            y: number;
+        };
+        /** CurveRange */
+        CurveRange: {
+            /** From */
+            from: string;
+            /** High */
+            high: number;
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "1m" | "6m" | "1y" | "tax" | "all";
+            /** Label */
+            label: string;
+            /** Low */
+            low: number;
+            /** Off */
+            off?: string;
+            /** Said */
+            said?: components["schemas"]["Bit"][];
+            /** To */
+            to: string;
+            /** Xs */
+            xs: components["schemas"]["ChartTick"][];
+            /** Ys */
+            ys: components["schemas"]["ChartTick"][];
+        };
+        /**
+         * CurveSection
+         * @description The recorded balances against the money put in.
+         */
+        CurveSection: {
+            /** Aria */
+            aria: string;
+            /** Foot */
+            foot: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "curve";
+            /** Legend */
+            legend: components["schemas"]["CurveKey"][];
+            /** Marks */
+            marks: components["schemas"]["CurveMark"][];
+            /** Points */
+            points: components["schemas"]["CurvePoint"][];
+            /** Putlabel */
+            putLabel: string;
+            /** Ranges */
+            ranges: components["schemas"]["CurveRange"][];
+            /**
+             * Start
+             * @constant
+             */
+            start: "all";
+            /** Steps */
+            steps: components["schemas"]["CurveStep"][];
+            /** Title */
+            title: string;
+        };
+        /** CurveStep */
+        CurveStep: {
+            /** Day */
+            day: string;
+            /** Y */
+            y: number;
         };
         /** DatedChip */
         DatedChip: {
@@ -992,12 +1205,40 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** GainFig */
+        GainFig: {
+            fig: components["schemas"]["Fig"];
+            /** Pct */
+            pct?: string;
+            /** Up */
+            up?: boolean;
+            /**
+             * Word
+             * @enum {string}
+             */
+            word: "Gain" | "Loss";
+        };
         /** GoogleIn */
         GoogleIn: {
             /** Claim */
             claim?: string | null;
             /** Id Token */
             id_token: string;
+        };
+        /**
+         * GroupOverview
+         * @description MA-459: the row that opens every investment together.
+         */
+        GroupOverview: {
+            /**
+             * Href
+             * @constant
+             */
+            href: "/assets/investments";
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
         };
         /** GroupRest */
         GroupRest: {
@@ -1023,6 +1264,72 @@ export interface components {
             /** Rate */
             rate: string;
         };
+        /** InsidePart */
+        InsidePart: {
+            fig?: components["schemas"]["Fig"];
+            /** Name */
+            name: string;
+            /** Share */
+            share?: number;
+            /** Sharetext */
+            shareText?: string;
+            /** Units */
+            units?: string;
+        };
+        /** InsideSection */
+        InsideSection: {
+            /** Aside */
+            aside?: string;
+            /** Empty */
+            empty?: string;
+            /** Foot */
+            foot?: components["schemas"]["Bit"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "inside";
+            /** Rows */
+            rows: components["schemas"]["InsidePart"][];
+            /** Title */
+            title: string;
+        };
+        /**
+         * InvestmentsPage
+         * @description Every investment together (GET /v1/investments).
+         */
+        InvestmentsPage: {
+            /** Admin */
+            admin: boolean;
+            alt: components["schemas"]["Fig"];
+            /** Altnote */
+            altNote: string;
+            /** Aside */
+            aside: string;
+            /** Ask */
+            ask: string;
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "GBP" | "INR" | "USD" | "EUR";
+            /** Empty */
+            empty: boolean;
+            /** Emptytext */
+            emptyText?: string;
+            /** Groups */
+            groups: components["schemas"]["AccountGroup"][];
+            /** Over */
+            over: string;
+            /** Sections */
+            sections: components["schemas"]["InvestmentsSection"][];
+            /** Title */
+            title: string;
+            total: components["schemas"]["Fig"];
+            /** Update */
+            update: string;
+        };
+        InvestmentsSection: components["schemas"]["CurveSection"] | components["schemas"]["SingleSection"] | components["schemas"]["ReturnsSection"];
         /** JointLoan */
         JointLoan: {
             /** Aside */
@@ -1120,6 +1427,76 @@ export interface components {
             /** Kind */
             kind: string;
         };
+        /** LedgerBalances */
+        LedgerBalances: {
+            /** First */
+            first: number;
+            /** Label */
+            label: string;
+            /** More */
+            more?: string;
+            /** Rows */
+            rows: components["schemas"]["LedgerRow"][];
+        };
+        /**
+         * LedgerEdits
+         * @description An admin's two pencils on one payment or balance: `event.<seq>.amount` and `event.<seq>.day`.
+         */
+        LedgerEdits: {
+            amount: components["schemas"]["RecordEdit"];
+            day: components["schemas"]["RecordEdit"];
+        };
+        /** LedgerPayments */
+        LedgerPayments: {
+            /** Label */
+            label: string;
+            /** More */
+            more?: string;
+            /** Runs */
+            runs: components["schemas"]["LedgerRow"][];
+            /** Years */
+            years: components["schemas"]["LedgerYear"][];
+        };
+        /** LedgerRow */
+        LedgerRow: {
+            /** Alt */
+            alt?: components["schemas"]["Fig"];
+            /** Edits */
+            edits?: components["schemas"]["LedgerEdits"];
+            fig: components["schemas"]["Fig"];
+            /** Gain */
+            gain?: components["schemas"]["GainFig"];
+            /** Id */
+            id: string;
+            /** Note */
+            note: components["schemas"]["Bit"][];
+            /** Title */
+            title: components["schemas"]["Bit"][];
+        };
+        /** LedgerSection */
+        LedgerSection: {
+            /** Aside */
+            aside: string;
+            balances: components["schemas"]["LedgerBalances"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "ledger";
+            /** Payments */
+            payments?: components["schemas"]["LedgerPayments"];
+            /** Title */
+            title: string;
+        };
+        /** LedgerYear */
+        LedgerYear: {
+            /** Label */
+            label: string;
+            /** Rows */
+            rows: components["schemas"]["LedgerRow"][];
+            /** Said */
+            said: components["schemas"]["Bit"][];
+        };
         /** LegendItem */
         LegendItem: {
             /**
@@ -1188,6 +1565,8 @@ export interface components {
             /** Name */
             name: string;
             noun: components["schemas"]["KindNoun"];
+            /** Overview */
+            overview?: components["schemas"]["GroupOverview"];
             /** Rest */
             rest?: components["schemas"]["RowRest"];
             /** Rows */
@@ -1741,7 +2120,8 @@ export interface components {
         };
         /**
          * RecordSheet
-         * @description One asset's sheet (GET /v1/assets/{record_id}). `missing` is present, and true, only for an id with no record,
+         * @description One asset's sheet (GET /v1/assets/{record_id}). `back` is present only on an investment account's (MA-459);
+         *     `missing` is present, and true, only for an id with no record,
          *     or a deleted one.
          */
         RecordSheet: {
@@ -1751,6 +2131,8 @@ export interface components {
             alt?: components["schemas"]["Fig"];
             /** Ask */
             ask: string;
+            /** Back */
+            back?: components["schemas"]["SheetBack"];
             /** Chips */
             chips: components["schemas"]["RecChip"][];
             /** Id */
@@ -1827,6 +2209,41 @@ export interface components {
              * @constant
              */
             userVerification: "required";
+        };
+        /** ReturnCell */
+        ReturnCell: {
+            /** Chip */
+            chip?: components["schemas"]["XirrChip"];
+            /** Edit */
+            edit?: components["schemas"]["RecordEdit"];
+            fig?: components["schemas"]["Fig"];
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "put_in" | "taken_out" | "gain" | "xirr" | "first" | "last";
+            /** Label */
+            label: string;
+            /** Note */
+            note: components["schemas"]["Bit"][];
+            /** Pct */
+            pct?: string;
+            /** Text */
+            text?: string;
+            /** Up */
+            up?: boolean;
+        };
+        /** ReturnsSection */
+        ReturnsSection: {
+            /** Cells */
+            cells: components["schemas"]["ReturnCell"][];
+            /** Foot */
+            foot?: components["schemas"]["Bit"][][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "returns";
         };
         /** RingPart */
         RingPart: {
@@ -1945,7 +2362,17 @@ export interface components {
              */
             kind: "runoff";
         };
-        SheetSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["EventsSection"] | components["schemas"]["KeyDetailsSection"] | components["schemas"]["FilesSection"] | components["schemas"]["PayoutSection"] | components["schemas"]["PayoutsSection"] | components["schemas"]["MaturitySection"];
+        /** SheetBack */
+        SheetBack: {
+            /**
+             * Href
+             * @constant
+             */
+            href: "/assets/investments";
+            /** Label */
+            label: string;
+        };
+        SheetSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["EventsSection"] | components["schemas"]["KeyDetailsSection"] | components["schemas"]["FilesSection"] | components["schemas"]["PayoutSection"] | components["schemas"]["PayoutsSection"] | components["schemas"]["MaturitySection"] | components["schemas"]["CurveSection"] | components["schemas"]["WentInSection"] | components["schemas"]["ReturnsSection"] | components["schemas"]["LedgerSection"] | components["schemas"]["InsideSection"];
         /** ShowAll */
         ShowAll: {
             /** Href */
@@ -2157,6 +2584,32 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** WentInRow */
+        WentInRow: {
+            fig: components["schemas"]["Fig"];
+            /** Label */
+            label: string;
+            /** Share */
+            share: number;
+        };
+        /** WentInSection */
+        WentInSection: {
+            /** Aside */
+            aside: string;
+            /** Ask */
+            ask?: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "went_in";
+            /** Rows */
+            rows: components["schemas"]["WentInRow"][];
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
         /** WhatIf */
         WhatIf: {
             /** Icon */
@@ -2257,6 +2710,16 @@ export interface components {
             /** Note */
             note: string;
         };
+        /** XirrPart */
+        XirrPart: {
+            fig: components["schemas"]["Fig"];
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
+            /** Sharetext */
+            shareText: string;
+        };
         /** XirrWorking */
         XirrWorking: {
             /** Heads */
@@ -2273,10 +2736,14 @@ export interface components {
             note?: string;
             /** Offer */
             offer?: components["schemas"]["XirrOffer"];
+            /** Parts */
+            parts?: components["schemas"]["XirrPart"][];
             /** Rows */
             rows: components["schemas"]["WorkingRow"][];
             /** Solve */
             solve: string[];
+            /** Sum */
+            sum?: components["schemas"]["Bit"][];
             /** Title */
             title: string;
         };
@@ -3171,6 +3638,61 @@ export interface operations {
             };
         };
     };
+    investments_v1_investments_get: {
+        parameters: {
+            query?: {
+                /** @description `household`, or a member's id for their tab */
+                view?: string;
+                /** @description The currency every figure is shown in */
+                currency?: "GBP" | "INR" | "USD" | "EUR";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestmentsPage"];
+                };
+            };
+            /** @description No member is signed in (unauthenticated) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The member is not one of the household's (not_a_member), or is a viewer (not_for_viewers) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description No rates are stored (no_rates), no settings are (no_settings), or a record cannot be read (record_unreadable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     members_v1_members_get: {
         parameters: {
             query?: never;
@@ -3348,6 +3870,91 @@ export interface operations {
                 content?: never;
             };
             /** @description No rates are stored (no_rates) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    correct_record_v1_records__record_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The record's id, as its pencil names it */
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionOut"];
+                };
+            };
+            /** @description Not a figure this record corrects in place (not_correctable), one whose value has to follow it (figure_follows), or a value outside the rules (does_not_fit_kind) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No member is signed in (unauthenticated), or the session ended */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not from MyPaisa's own page (origin_refused), not one of the household's members (not_a_member), or not its owner or an admin (not_a_writer) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such record in this household, or a deleted one (not_found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The figure changed at another door (figure_moved), or other changes kept landing first (stale_version, audit_chain_moved) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not sent as application/json (unsupported_media) */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The record cannot be read just now (record_unreadable) */
             503: {
                 headers: {
                     [name: string]: unknown;

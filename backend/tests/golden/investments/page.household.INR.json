@@ -43,7 +43,7 @@
           "when": "today",
           "xirr": {
             "method": "xirr",
-            "text": "XIRR 9.4% · From pay-ins",
+            "text": "XIRR 9.4%",
             "tone": "neutral"
           }
         },
@@ -73,7 +73,7 @@
           "when": "today",
           "xirr": {
             "method": "xirr",
-            "text": "XIRR 10.8% · From pay-ins",
+            "text": "XIRR 10.8%",
             "tone": "neutral"
           }
         },
@@ -107,7 +107,7 @@
           "when": "today",
           "xirr": {
             "method": "xirr",
-            "text": "XIRR −5.4% · From pay-ins",
+            "text": "XIRR −5.4%",
             "tone": "neutral"
           }
         }
@@ -150,7 +150,7 @@
           "when": "on Fri 18 Dec 2026",
           "xirr": {
             "method": "default",
-            "text": "XIRR 6% · Default",
+            "text": "6% · Default",
             "tone": "pause"
           }
         },
@@ -180,7 +180,7 @@
           "when": "today",
           "xirr": {
             "method": "xirr",
-            "text": "XIRR 12.6% · From pay-ins",
+            "text": "XIRR 12.6%",
             "tone": "neutral"
           }
         }
@@ -205,7 +205,7 @@
           "when": "on Wed 30 Sep 2026",
           "xirr": {
             "method": "default",
-            "text": "XIRR 6% · Default",
+            "text": "6% · Default",
             "tone": "pause"
           }
         }
@@ -220,7 +220,7 @@
   "sections": [
     {
       "aria": "The balances of 4 accounts together against the money in, on 29 days from Sat 30 Sep 2023 to Mon 21 Dec 2026, up 14.7% by the last.",
-      "foot": "Drawn from the balances on record of 4 accounts, a dot on each day one was read. Last known balance: each dot adds what every account held when it was last read by then, pounds at today’s rate. Between them the line is only a join. The other 2 accounts are not in it.",
+      "foot": "Drawn from the balances on record of 4 accounts, a dot on each of the 29 days one was read. Last known balance: each dot adds what every account held when it was last read by then, pounds at today’s rate. Between them the line is only a join. The other 2 accounts are not in it.",
       "kind": "curve",
       "legend": [
         {

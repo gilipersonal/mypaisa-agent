@@ -922,7 +922,7 @@
               }
             },
             "fig": {
-              "amount": "512",
+              "amount": "512.37",
               "currency": "GBP",
               "pre": "+"
             },
@@ -1117,7 +1117,7 @@
                   }
                 },
                 "fig": {
-                  "amount": "512",
+                  "amount": "512.37",
                   "currency": "GBP",
                   "pre": "+"
                 },
