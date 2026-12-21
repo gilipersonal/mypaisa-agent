@@ -517,9 +517,9 @@
   "rec-a-wealth": {
    "id": "1409199",
    "title": "🧮 §6 · The wealth maths",
-   "version": 23,
-   "sha256": "a93d3a40646cc4e94a73d77813c3b642bef262333c979fbdf8b7661ece6ac9bb",
-   "source_sha256": "a93d3a40646cc4e94a73d77813c3b642bef262333c979fbdf8b7661ece6ac9bb",
+   "version": 24,
+   "sha256": "0f886084d8deb5c312ecdcd631d093fe44459296e01551b2b5ccf98b69c5267e",
+   "source_sha256": "0f886084d8deb5c312ecdcd631d093fe44459296e01551b2b5ccf98b69c5267e",
    "readback_sha256": "d8ec08cd3537b376996838760c78a11940831c613a0e7fb5a8378941c3454416",
    "readback_source_sha256": "a93d3a40646cc4e94a73d77813c3b642bef262333c979fbdf8b7661ece6ac9bb",
    "readback_ok": true,
