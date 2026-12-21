@@ -106,7 +106,19 @@ function opener(connected = true): Focusable & { focused: number } {
 	};
 }
 
-const strip = (html: string) => html.replace(/<!--[^>]*-->/g, '');
+/** Svelte's hydration comments removed by position (a regex here trips CodeQL's incomplete-sanitisation rule). */
+function strip(html: string): string {
+	let out = '';
+	let at = 0;
+	for (;;) {
+		const open = html.indexOf('<!--', at);
+		if (open === -1) return out + html.slice(at);
+		const close = html.indexOf('-->', open + 4);
+		if (close === -1) return out + html.slice(at);
+		out += html.slice(at, open);
+		at = close + 3;
+	}
+}
 const words = (html: string) =>
 	strip(html)
 		.replace(/<[^>]*>/g, ' ')
