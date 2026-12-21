@@ -36,7 +36,7 @@ Artifact: https://claude.ai/artifact/JgPhPPfC8JCbixgGY7go39 (private, created 21
 
 1a's states, all in the browser file: put in known, no dates (`#f-no-dates`); one balance only, seen by a member who is
 not an admin (`#f-one-balance`); at a loss (`#f-loss`); a rupee account (`#f-rupee`); Hide amounts (`#f-hide`); loading
-(`#f-loading`); the curve did not load (`#f-error`); no account yet (`#f-empty`); a long name at 320 (`#f-long`).
+(`#f-loading`); the curve did not load (`#f-error`, not built: the curve comes with the page); no account yet (`#f-empty`); a long name at 320 (`#f-long`).
 
 1a on iPad, drawn after the pick, in `ios-v1/iPad v4 · Investment account.dc.html`: `iPad · Investments 1a · Light`
 (`#f-ipad-1a`), the group and one account side by side in landscape. The foldable and iPad in portrait are not drawn.

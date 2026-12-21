@@ -2,7 +2,7 @@
 
 Drawn up 21 Dec 2026 from the picked board (1a, the curve leads; `docs/design/reviews/MA-459/decision.md`) and the code
 as it stood at `c86deb3a`. Status: accepted by Arun, 21 Dec 2026
-("Build it"), with his answers in section 8. Every figure here is the board's,
+("Build it"), with his answers in section 8; built 21 Dec 2026, with the differences in section 11. Every figure here is the board's,
 made up.
 
 Backend paths are under `backend/src/mypaisa_agent/`.
@@ -237,11 +237,11 @@ Dev waits for MA-456.
 ## 7. Risks
 
 - **`valuation.py` folds every record.** The flag defaults to off; tests 1 to 3 guard it.
-- **There is no way for Arun to enter payments himself yet.** No write route exists (MA-28), and reading a list in the chat waits. Until then the lead enters them through the write service.
-- **A payment cannot be corrected or removed.** The ledger has no such event.
+- **There is no way for Arun to enter payments himself yet.** He can correct a payment on the page (`PATCH /v1/records/{id}`, section 9) but not add one: adding is the chat's, and reading a list there waits. Until then the lead enters them through the write service.
+- **A payment cannot be removed** until MA-309 builds it in the chat. One entered twice waits.
 
 **Where the build differs from the picked board** (change the board first):
-- No pencils on payment or balance rows.
+- Two pencils on a payment or balance row, its amount and its date, where the board draws one.
 - The curve cannot fail alone, because it comes with the record.
 - The group's dots and foot words change, and it has no payment marks.
 - List letters follow today's rule ("ST", not "SI").
@@ -451,3 +451,27 @@ Where this section and an earlier one differ, this one holds.
 - **Order:** A, B, D, E and F start together with C's first half. A lands `ledger.py` first, then E finishes, A writes `openapi.json`, and C finishes.
 - **At the join:** run `backend/tests/integration` on DynamoDB Local for test 23, since only the real table proves the race.
 - **Review:** this is the first write route over records, so offer `crew:security` on E in the merge question.
+
+## 11. As built (21 Dec 2026)
+
+Where this section and an earlier one differ, this one holds.
+
+**The correction route** (9.2):
+- A lost race goes back to step 2, not 3, so the loser of two sends of one Save finds that it was made.
+- A repeated request answers with the original save's version and time, and `changed: false`.
+- A day is from 1900 to 2199, an amount has 12 digits at most before the point, and text is one line. A maturity is
+  never before the opening.
+- 503 `record_unreadable` is a new answer: the record's view, kind or events cannot be read, so nothing is saved.
+
+**What the pages show:**
+- Masking also hides a chart's scale labels, and drops every pencil (`edit`, `edits` and `valueEdit`).
+- Payments and balances show their pence or paise.
+- A single payment or balance row has two pencils, its amount and its date.
+- This kind has no "Matures or ends" pencil.
+- A rupee loan in its last month composes with no what-ifs.
+
+**A file this contract did not name:** `wealth/curve.py`, the curve for one account or several.
+
+**Left, each with its story:** a holding's units (MA-460); an MIS's principal and a compounding deposit's terms (MA-94);
+removing a payment (MA-309); adding one (the chat); Budget's and the Projection's double send (MA-374); who sees what
+(MA-74, MA-396).

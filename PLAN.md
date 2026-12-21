@@ -1646,7 +1646,7 @@ maths arrives.
   figures masked, as privacy mode masks them, applied by the api from the
   asker's role (`ARCHITECTURE.md` §4.5, §11); masking every other read is
   MA-396's. Then H2 (a
-  correction in place, for real: Planned, MA-459), H3 (live prices and rates:
+  correction in place, for real: built, MA-459), H3 (live prices and rates:
   MA-22) and H4 (Home on dev in AWS: MA-266, MA-347, MA-109, MA-75, MA-144,
   and MA-428, the two refusals that stopped dev's first releases).
 - **Kind specs and the draft tools (MA-197, `ARCHITECTURE.md` §7).** A
@@ -1682,8 +1682,8 @@ maths arrives.
 - **The api's data routes (MA-74),** behind phase 1's authorizer: each
   member gets only what they may see, the JSON limited to it, and
   `PATCH /v1/records/{id}` accepts a correction only from an admin and only
-  to a figure the kind marks editable. The corrections half is Planned with
-  MA-459; who sees what stays here.
+  to a figure the kind marks editable. The corrections half was built
+  in MA-459; who sees what stays here.
 - **Delete through the chat (MA-309, `ARCHITECTURE.md` §4.1, §4.6):** only
   in an admin's chat: the agent shows the record on a card, Confirm, then the
   second check; the record is marked `deleted`, a status hidden from every
@@ -1760,7 +1760,7 @@ maths arrives.
   bodies' unit counts were cut to MA-386.
 - **Offline corrections sent twice (MA-374):** two tabs can send the same
   queued correction, and one with no figure seen can overwrite another
-  door's change; found on MA-201's security read. MA-459 (Planned) fixes it
+  door's change; found on MA-201's security read. MA-459 fixed it
   for records; it stays open for Budget and the Projection.
 - **Offline words kept in the browser (MA-375):** unsent chat messages and
   corrections stay in the browser's storage in plain text with no expiry;
@@ -1826,9 +1826,8 @@ maths arrives.
   left off), just above Files. Picked 21 Dec 2026 ("Build it as drawn"). The account number
   is kept on the record in full and shown in full to everyone who can open it; privacy mode
   hides it and its Copy ("Full number always"); the PAN and the address stay out of every
-  record. An admin fills a Not applicable row in place, on the sheet; saving is Planned with
-  MA-459 (the general save route, `PATCH /v1/records/{id}`); until it lands, Save is refused with a line
-  and nothing changes.
+  record. An admin fills a Not applicable row in place, on the sheet; it saves through
+  the general save route, `PATCH /v1/records/{id}` (built, MA-459).
   Every kind gains `account_number`, `held_with`, `scheme`, `holders`, `nominee` and
   `details_from`. Left for later, with the chat's evals (`ARCHITECTURE.md` §21.3): a document-reading eval set
   of images and PDFs, not built in MA-452.
@@ -2060,8 +2059,8 @@ the dated ledger. Prices exist only to value what the household holds.
   6% a year with its working, and a pension its XIRR over its dated
   valuations, the default with fewer than two (Arun, 11 Dec 2026: "6% shown,
   agent offers"; "XIRR from its valuations"), both built in phase 2 by
-  MA-217. An investment account's XIRR and the combined return come with
-  MA-459. Split from MA-94.
+  MA-217. An investment account's XIRR and the combined return were
+  built in MA-459. Split from MA-94.
 - **No history, no invented return (MA-215):** a holding with no dated pay-in
   or pay-out shows the household's default 6% a year, labelled as the
   default with its working, and the agent offers to take past transactions
@@ -2088,8 +2087,9 @@ the dated ledger. Prices exist only to value what the household holds.
   default 6% (Arun, 21 Dec 2026: "A: the curve first"; "All, using 6% for
   the rest"). It also brings the way to save a correction in place on any
   record, a payment's amount and day included (`PATCH /v1/records/{id}`:
-  "All of those"). The pencils that cannot save yet (a holding's units, an
-  MIS's principal, a compounding deposit's terms) stay and say why. Adding a
+  "All of those"). The pencils that cannot save yet (a holding's units,
+  MA-460; an MIS's principal and a compounding deposit's terms, MA-94) stay
+  and say why. Adding a
   payment stays the chat's, and removing one is MA-309's. The contract is
   `docs/backend/investments-design.md`.
 - **A holding's units save (MA-460, `ARCHITECTURE.md` §4.10):** correcting a

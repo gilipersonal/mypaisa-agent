@@ -44,7 +44,7 @@ the stub until their screen's turn, by the same screen-by-screen rule; by card i
 | Slice | What lands | Stories |
 | --- | --- | --- |
 | **H1** | The local stack in Docker (MA-387); records in DynamoDB, seeded with household-v5; the Overview's hero and seven cards, What we own and owe among them, computed in Python; `GET /v1/overview`, `/v1/own-owe` and `/v1/rates`; a viewer gets the household's overview with its figures masked, as privacy mode masks them, applied by the api from the asker's role (ARCHITECTURE §4.5, §11; masking every other read is MA-396's); the web app reads those three from the api | MA-387, MA-270, MA-27, MA-33, MA-110, MA-388 |
-| **H2** | A correction in place, for real: `PATCH /v1/records/{id}` through the one write service, the event and its hash-chained audit row in one transaction. Planned with MA-459 (`docs/backend/investments-design.md` §9): the general route, for every record | MA-459 (MA-28 keeps the full audit model, MA-74 who sees what) |
+| **H2** | A correction in place, for real: `PATCH /v1/records/{id}` through the one write service, the event and its hash-chained audit row in one transaction. Built (MA-459, `docs/backend/investments-design.md` §9; `backend/tests/api/test_records_route.py`): the general route, for every record | MA-459 (MA-28 keeps the full audit model, MA-74 who sees what) |
 | **H3** | Live prices and rates: ECB's daily rates and Twelve Data's prices, fetched on a schedule and stored as `Valuation` rows | MA-22 (your free key into SSM), and the price story |
 | **H4** | Home on dev in AWS: the FastAPI Lambda, Cognito sign-in and the api domain | MA-266, MA-347, MA-109, MA-75, MA-144 |
 
@@ -70,7 +70,7 @@ registry (boto3: DynamoDB, later S3, SSM)  implements the ports; only the compos
 | Wealth maths | `wealth/` (MA-27) | Pure functions. Built (MA-27): the valuation method library's `last_figure` and `fixed_maturity`, with the fold of a record's events (`accrual`, `amortising` and `market_priced` in their phases). Built (MA-388): FX conversion (`fx.py`), the stub's rounding in Decimal (`rounding.py`), owners' shares (`shares.py`), totals by member, kind, country and liquidity (`totals.py`), the words (`words.py`, and `record_words.py`: household-v5's board words keyed to its record ids, ported as they are until they become record data), the rows (`rows.py`), and the composers that turn totals into the Overview document and the ring (`home.py`, `own_owe.py`). Built (MA-217): a record's growth (`returns.py`, section 12), the method chip, its working and the methods card (`xirr_words.py`), money as words (`money_text.py`), and the composers of the Assets page and one asset's sheet (`assets.py`, `asset_sheet.py`), with their charts (`charts.py`) and a deposit's quarters (`deposits.py`) | `domain` |
 | Ports | `repositories/` | `Protocol`s. Built (MA-27): `RecordRepository`, `KindRepository`, `MemberRepository`, `EventQueries`, `UnitOfWork`, `Clock`, `IdSource`. Built (MA-110): `HouseholdRepository`. Built (MA-388): `RatesRepository`, `KindRepository.all`, `RecordRepository.states` and `UnitOfWork.put_rates`. Built (MA-217): `RecordRepository.all_events`. Planned: `AuditLog`, reading the audit rows back (MA-28) | `domain` |
 | Adapters | `registry/` (MA-270, MA-27) | Built (MA-270): `keys.py`, `serde.py` (each field read from the model, so a `Decimal` stays a number, no float at the wire), `client.py` (refuses a `Scan`), `uow.py` (`TransactWriteUnit`, which refuses to commit a change without its hash-chained audit row), `pagination.py` (HMAC-signed cursors; the key's SSM parameter is MA-392). Built (MA-27): `records.py`, one class per records port (kinds, members, records, the history's questions, the unit of work), storing the records, kinds, events and views modelled in `domain/`; the one write service is `services/records.py`, with a minimal `AuditEvent` (`domain/audit.py`) that MA-28 completes. Built (MA-388): the rates port (`DynamoRates`, the `FX#<day>` item) and `put_rates`. Built (MA-217): every event of the household in one paged Query (`DynamoRecords.all_events`) | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
-| Services | `services/` | The use cases. Built (MA-27): `RecordWriteService` (`services/records.py`), `RecordQueryService` (`services/record_queries.py`). Built (MA-388): `HomeReader`, `OverviewService`, `OwnOweService` and `RatesService` (`services/home.py`), the viewer's mask (`services/masking.py`), and `set_rates` in the write service. Built (MA-217): `AssetsReader` and `AssetsService` (`services/assets.py`), with `holdings_of` in `services/home.py` taking which statuses it keeps. Planned (MA-459): H2's correction route, through `CorrectionService` (`services/corrections.py`), calls the one write service. Each takes its ports by constructor and returns domain objects. They know nothing of HTTP | `repositories`, `wealth`, `domain`, `core` |
+| Services | `services/` | The use cases. Built (MA-27): `RecordWriteService` (`services/records.py`), `RecordQueryService` (`services/record_queries.py`). Built (MA-388): `HomeReader`, `OverviewService`, `OwnOweService` and `RatesService` (`services/home.py`), the viewer's mask (`services/masking.py`), and `set_rates` in the write service. Built (MA-217): `AssetsReader` and `AssetsService` (`services/assets.py`), with `holdings_of` in `services/home.py` taking which statuses it keeps. Built (MA-459): `CorrectionService` (`services/corrections.py`), H2's correction route, which calls the one write service, and `InvestmentsService` (`services/investments.py`). Each takes its ports by constructor and returns domain objects. They know nothing of HTTP | `repositories`, `wealth`, `domain`, `core` |
 | Api | `api/` | Routers under `/v1/`, request and response schemas apart from the domain, dependency providers, RFC 9457 problems | everything above |
 | Composition root | `api/container.py` (built, MA-388) | Builds the one `Container` for the environment, holding every port's adapter, the clock and the readiness probes | `registry` (the api's only module that does; the seed's `seed/wiring.py` is the other root, MA-110) |
 
@@ -123,7 +123,7 @@ async def overview(service: OverviewServiceDep, me: CurrentMember, view: str, cu
 
 Built (MA-388): `create_app(settings, container)` replaced `create_app(settings, probes)`, and the readiness probes
 moved inside the container. As built, the `Container` also holds the household's settings port (`household`) and has
-no `uow` until H2, since the api wrote nothing then (since MA-185 it holds the unit of work, for sign-in's items; H2's correction route is Planned, MA-459); `build_container(settings, *, dynamodb=None, clock=None)`
+no `uow` until H2, since the api wrote nothing then (since MA-185 it holds the unit of work, for sign-in's items, and since MA-459 for a record's corrections); `build_container(settings, *, dynamodb=None, clock=None)`
 takes a client and a clock of the caller's, or makes a client (the dummy pair `local`/`local` at an endpoint, the
 default credential chain without one) and calls nothing (`backend/tests/unit/test_container.py`); and one
 `HomeReader` reads the household once for the Overview and What we own and owe (`services/home.py`). A test builds
@@ -275,10 +275,9 @@ backend's own regression set.
   the five still-stubbed cards (`due`, `cash-flow`, `moved`, `saving`, `invested-owed`) stay in their places by card
   id, and every field beside the rows (the hero, the views, the head, the foot, `masked`) is the api's (Arun, 11 Dec
   2026). The list of stubbed cards is one constant, `STUBBED_CARDS`, and it shrinks screen by screen. A correction in
-  place is refused with a line until its route lands (Arun, 11 Dec 2026: "Refuse with a line"): "Saving a correction
-  here comes with MA-28. Nothing has changed; your figure is still here." The route is Planned with MA-459, not MA-28,
-  and the line goes when it lands; the pencils that cannot save yet (a holding's units, an MIS's principal, a
-  compounding deposit's terms) stay and say why.
+  place was refused with a line (Arun, 11 Dec 2026: "Refuse with a line") until MA-459 built its route: Save on Home,
+  Assets and Debts now goes to `PATCH /v1/records/{id}`. The pencils that cannot save yet (a holding's units, MA-460; an
+  MIS's principal and a compounding deposit's terms, MA-94) stay and say why.
 - Retired by MA-185 (14 Dec 2026): MA-388 chose the source with a setting, `VITE_WEALTH_SOURCE=api|stub`, set by
   `pnpm dev:api`, which signed in through MA-414's `web/src/lib/local/session.ts`, and refused a build with `api`
   (`wealthSourceGuard` in `web/vite.config.ts`). All of it is gone: Home and Assets read only the api, in `pnpm dev`, a
@@ -439,7 +438,7 @@ statement"), which opens the chat with its ask, never a form; a member who is no
 pay-ins or valuations; ask one in the chat." MA-212 keeps XIRR at account, member and household scope, CAGR beside it,
 and the spreadsheet fixtures.
 
-**Investment accounts.** Planned (MA-459, `docs/backend/investments-design.md`): an account known by its balance is a kind
+**Investment accounts.** Built (MA-459, `docs/backend/investments-design.md`): an account known by its balance is a kind
 of its own, `investment_account`, with its own sheet, and `GET /v1/investments` answers the page of all investments with
 their combined return. household-v5 is not changed, so this section's goldens stay as they are.
 

@@ -841,8 +841,8 @@ phase 2 (MA-27, MA-28, MA-197) and every wealth phase after it adds only kinds.
    Since MA-110 a `last_figure` kind that carries a maturity date (a deposit's or a policy's) takes a `maturity`
    event: folding it sets the record's status to `matured` and keeps the maturity value as its last figure (Arun,
    11 Dec 2026: "Status matured"); a `last_figure` kind with no maturity field still refuses one.
-   Planned (MA-459): a `last_figure` kind may be marked `backdated`, so its payments and dated balances may be older
-   than its opening (below).
+   Since MA-459 a `last_figure` kind may be marked `backdated`, so its payments and dated balances may be older
+   than its opening (below; `wealth/valuation.py`, `floor_of`).
    A spec only combines them (§6). A new
    kind, or a new field on a kind, is data: the agent can propose one from the
    templates ("Sukanya Samriddhi: accrual at its rate to 21 years"), an admin
@@ -914,7 +914,7 @@ a value over time folds the events, and does not take the latest-dated
 valuation, because a correction of the figure wins whatever its date (MA-27
 review round 2, R2-f7).
 
-**Planned (MA-459, `docs/backend/investments-design.md`): payments and balances older than the opening.** A kind
+**Built (MA-459, `docs/backend/investments-design.md`): payments and balances older than the opening.** A kind
 marked `backdated` (`investment_account` alone) takes a contribution, a withdrawal, a valuation, a balance checkpoint
 or an amendment dated before its opening; a correction or a closure dated before it is still refused, and every other
 kind refuses all of them as today. A backdated payment never moves the balance, and an older balance joins the history
@@ -922,7 +922,8 @@ and moves nothing. The kind also takes a new event, `amendment`, which states a 
 day as corrected (`{target, amount}`, its `effective_date` the corrected day), never which way the money moved.
 Correcting a payment never moves the balance; correcting a balance's date can. `wealth/ledger.py` gives the payments
 and balances as they stand, and every reader of them (the fold, the XIRR, the curve) reads that; the history index
-keeps a payment as first recorded, so the first route to read it must read the ledger too.
+keeps a payment as first recorded, so the first route to read it must read the ledger too
+(`backend/tests/unit/test_wealth_ledger.py`, `test_record_amendments.py`).
 
 `register`'s audit row records the kind and its version, the owners with
 their shares, `ccy`, `country`, `liquidity`, the parent, the instrument, the
@@ -1000,11 +1001,12 @@ loans, mortgages, EMIs and cards in phase 4 (amortising, MA-204); shares, ETFs,
 OEICs, mutual funds, bonds and gold, in the UK and India, in phase 5 (market-priced),
 each a new version of its kind.
 
-Planned (MA-459): one more asset kind, `investment_account`, for an account known by its balance (an ISA, a general
+Built (MA-459): one more asset kind, `investment_account`, for an account known by its balance (an ISA, a general
 investment account, a demat account, a fund folio), valued `last_figure` with `xirr_or_default`. Its fields are the
 usual name, owner and currency, `invested` (the total put in, when there are no dates), the key details, and `inside`,
 of a new field type: the holdings a statement names, each with a value or its units, kept as one field and not as
-child records, so nothing is counted twice (Arun, 21 Dec 2026: "One entry per demat").
+child records, so nothing is counted twice (Arun, 21 Dec 2026: "One entry per demat"; `domain/inside.py`,
+`backend/tests/unit/test_seed_catalogue.py`). household-v5 holds no record of it.
 
 ### 4.9 Commitments and check-ins
 
@@ -1090,7 +1092,7 @@ Rule 4 (§1), built in phase 2 (MA-201, MA-309), with the roles of phase 8
   1. Tap the figure and type the new value.
   2. A before → after line appears, with Save.
   3. Save writes the change as a `correction` event with its audit row
-     (`via: inline_edit`). Planned (MA-459): a payment's or a balance's amount
+     (`via: inline_edit`). Since MA-459 a payment's or a balance's amount
      or day on an investment account is saved as an `amendment` event instead
      (§4.8), with the entry before and after in its audit row.
   The web app does it the same way on every page, in the row (MA-201 f1,
@@ -1134,7 +1136,10 @@ Rule 4 (§1), built in phase 2 (MA-201, MA-309), with the roles of phase 8
   kept file is `POST /v1/documents/{id}/open`, since it writes the opening's
   audit row (Arun, 21 Dec 2026, MA-148; `docs/backend/files-design.md`).
   Adding and deleting have no route: they go through the chat.
-  Planned (MA-459, for records; `docs/backend/investments-design.md` §9): the
+  Built (MA-459, for records; `docs/backend/investments-design.md` §9;
+  `api/routers/records.py`, `services/corrections.py`, `wealth/corrections.py`;
+  `backend/tests/api/test_records_route.py`,
+  `backend/tests/unit/test_correction_service.py`): the
   general route, for every record and not payments alone (Arun, 21 Dec 2026:
   "All of those"). The body is four fields, all required, and any other is
   refused: `field` (`value`, an editable field of the record's own kind
@@ -1145,11 +1150,11 @@ Rule 4 (§1), built in phase 2 (MA-201, MA-309), with the roles of phase 8
   another field of the record does not refuse it. A correction is dated the
   day of what it corrects, so fixing a typo never re-dates a figure. No
   refusal and no answer holds an amount. The pencils that cannot save yet (a
-  holding's units, an MIS's principal, a compounding deposit's terms) stay and
-  say why (400 `figure_follows`): the value must follow them and nothing works
-  it out yet. Until the route lands, Save is refused with a line and nothing
-  changes. Budget and the Projection keep their own saves (MA-374 stays open
-  for them).
+  holding's units, MA-460; an MIS's principal and a compounding deposit's
+  terms, MA-94) stay and say why (400 `figure_follows`): the value must follow
+  them and nothing works it out yet. Plan items and saved Projection
+  assumptions are not on the route yet; Budget's and the Projection's
+  corrections still go to the stub (MA-374 stays open for them).
 - **Who may change what:** only an admin adds, corrects or deletes, on any
   member's records, and alone saves plan items, a rearrangement's Confirm and
   the Projection's assumptions (§4.5, §6). The owner grants or takes back
@@ -1344,7 +1349,9 @@ phase 3), and extends it:
   to no rate, and the parity gate (§12.1) holds the solve equal to the
   stub's. Matching a spreadsheet's XIRR on fixture ledgers, and the old
   tracker's cases, is MA-212's.
-  Planned (MA-459): an investment account's XIRR, over its dated payments as
+  Built (MA-459; `wealth/accounts.py`, `wealth/investments.py`;
+  `backend/tests/unit/test_wealth_accounts.py`, `test_wealth_investments.py`):
+  an investment account's XIRR, over its dated payments as
   corrected, in day order whatever order they were recorded in, up to its last
   balance's day; a payment after that day is listed, named and left out of the
   figures. Put in is the sum of the dated contributions, else the total given
@@ -2219,7 +2226,7 @@ figure its kind marks editable in place; every other member views (§4.10):
   a flat being built wait for a story that stores them (MA-408), and the
   sheets' chart scales are household-v5's until MA-409 works them out from
   the figures. iOS reads them from the api when its phase starts.
-- **An investment account and all investments** (Planned, MA-459; Arun picked
+- **An investment account and all investments** (built in the browser, MA-459; Arun picked
   1a, the curve leads, 21 Dec 2026: "A: the curve first"): the account's sheet
   opens with its curve, the balance against the money in, a dot at each
   balance on record and never an invented one, with a reading and 1M, 6M, 1Y,
@@ -2231,7 +2238,9 @@ figure its kind marks editable in place; every other member views (§4.10):
   together, then the accounts by owner, the funds and shares tracked one by
   one included ("Yes, include them"). An admin corrects a payment's or a
   balance's amount and date in place (§4.10); nothing on it adds, buys or
-  sells. The backend composes both (`GET /v1/investments` for the page). The
+  sells. The backend composes both (`GET /v1/investments` for the page), and
+  its documents are held by `backend/tests/golden/test_investments_golden.py`.
+  iOS waits for Arun's word. The
   boards are `Web v4 · Investment account`, `iPhone v4 · Investment account`
   and `iPad v4 · Investment account`
   (`docs/design/reviews/MA-459/decision.md`).
@@ -2252,9 +2261,9 @@ figure its kind marks editable in place; every other member views (§4.10):
   Read from names the kept file the details were read from and opens it in
   the file viewer (MA-148). An admin corrects any row in place but Read from,
   a Not applicable one included ("On the sheet"): filling one corrects a field
-  of a record that exists and creates nothing; saving is Planned with
-  MA-459 (the general save route, `PATCH /v1/records/{id}`, §4.10); until it
-  lands, Save is refused with a line and nothing changes. The rows read text fields every kind gains
+  of a record that exists and creates nothing. It saves through the general
+  save route, `PATCH /v1/records/{id}` (built, MA-459, §4.10); a compounding
+  deposit's dates are held back and say why (MA-94). The rows read text fields every kind gains
   in `seed/kinds.json`: `account_number`, `held_with`, `scheme`, `holders`,
   `nominee` and `details_from` (the kept document's id); the existing
   `account` field stays the wrapper the record is held in (as "ISA"). The
@@ -2401,7 +2410,7 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   MA-184, MA-185; the whole-wealth screens drawn by MA-193), in Warm
   ledger, with the motion of §8.1. Two columns at laptop width; the adaptive
   shell of MyPaisa DS v1 below it.
-- **Investments and saving a correction** (Planned, MA-459): the page of all
+- **Investments and saving a correction** (built, MA-459): the page of all
   investments is `/assets/investments`, beside the list as a kind's page is,
   and an investment account's sheet draws its curve from the points, steps and
   ranges the api sends; the page works out no money (§8.3). A single payment
@@ -2409,7 +2418,9 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   the one editor; a folded run carries none. Every Save on a record goes to
   `PATCH /v1/records/{id}` (§4.10) with one request id, sent again if that
   Save is retried, so two tabs write it once. The queue of corrections saved
-  offline drops one only when the api answers a 4xx other than 401.
+  offline drops one only when the api answers a 4xx other than 401
+  (`web/src/lib/wealth/correct-outbox.test.ts`,
+  `web/src/lib/components/correct/queue.svelte.test.ts`).
 - **The stub household** (MA-378, 2 Dec 2026): until each phase's backend
   story brings the api, the pages run on a stub household in
   `web/src/lib/stub/`, its records copied from a design figure set and held
@@ -3311,8 +3322,8 @@ calling nothing (with an endpoint, the dummy pair `local`/`local`; without, the 
 `create_app(settings, container)` keeps it on the app, in place of the old `create_app(settings, probes)`, and
 FastAPI's `Depends` builds each service from it per request (`api/deps.py`); there is no module global, no service
 locator and no DI framework, and a test passes a `Container` of in-memory fakes. Since MA-185 it holds the unit of
-work and sign-in's ports, and the api writes sign-in's items alone, through the write service; the household's other
-writes wait for H2, the correction route (Planned, MA-459). The registry's contracts above hold since MA-270, and the wealth contracts since MA-27.
+work and sign-in's ports, and the api writes sign-in's items through the write service; since MA-459 it also writes a
+record's corrections, through the correction route (H2). The registry's contracts above hold since MA-270, and the wealth contracts since MA-27.
 The composition root `api/container.py` is the api's one module that imports the registry and boto3 (MA-388); the seed's wiring, `seed/wiring.py`, is the other composition root and imports it since MA-110. The seed (`backend/src/mypaisa_agent/seed/`, MA-110) is a command, not a layer: `python -m mypaisa_agent.seed`, run only by `scripts/seed.sh` (§17.1), builds its own ports in `seed/wiring.py` and writes through the same write service; nothing in the package imports it. Who is asking is one dependency, `CurrentMember` (`api/deps.py`, built in MA-388), and no header path enters
 `backend/src`: `CurrentMember` reads the session cookie alone and `SessionGate` checks the session, the member's status and their session epoch on every call (built, MA-75: `api/deps.py`, `services/sessions.py`; `backend/tests/unit/test_session_gate.py`, `backend/tests/api/test_current_member.py`). It reads no header and no query; no cookie is 401 `unauthenticated`, an ended session
 401 `session_ended` with the cookie cleared, and a paused member 403 `paused`. No router changed. The api's Lambda
@@ -3335,13 +3346,13 @@ screen shows come in its document, so both doors show the same text and a wordin
 golden test holds the backend's Home equal to the web stub's, figure for figure and word for word, on household-v5 in every view and currency, until the stub retires (MA-388: the stub writes the files in `backend/tests/golden/home/` from `web/src/lib/stub/golden-home.test.ts`, which the web gate runs against them, and `backend/tests/golden/test_home_parity.py` compares the api's documents with them). Assets is held the same way (MA-217): the stub writes `backend/tests/golden/assets/` from `web/src/lib/stub/golden-assets.test.ts`, every view and currency, the filters and every one of household-v5's assets' sheets, and `backend/tests/golden/test_assets_parity.py` compares the api's documents with them; where the stub's float maths split from exact Decimal, the stub was made exact (`web/src/lib/stub/exact.ts`), never the backend made to match it. An agent's tools (MA-271) call the
 same services through the same container, so a figure has one code path whether a screen or the chat states it.
 
-Planned (MA-459, `docs/backend/investments-design.md`): two routes. `GET /v1/investments` (query `view` and
-`currency`) answers the page of all investments (`api/routers/investments.py`, through `AssetsReader`, with Assets'
+Built (MA-459, `docs/backend/investments-design.md`): two routes. `GET /v1/investments` (query `view` and
+`currency`) answers the page of all investments (`api/routers/investments.py`, through `InvestmentsService` in `services/investments.py` and `AssetsReader`, with Assets'
 own 401, 403 and 503 answers, so a viewer is refused), a route of its own because its curve would weigh down every
 Assets load. `PATCH /v1/records/{record_id}` saves a correction in place (`api/routers/records.py`, through
 `CorrectionService` in `services/corrections.py` and the one write service), the first route that writes a household's
-records (§4.10). `wealth/` gains `ledger.py`, `accounts.py`, `investments.py` and `corrections.py`, and `domain/`
-gains `inside.py` and `investments.py`. The investment sheets have no second implementation in the web stub: the
+records (§4.10). `wealth/` gained `ledger.py`, `accounts.py`, `curve.py`, `investments.py` and `corrections.py`, and `domain/`
+gained `inside.py` and `investments.py`. The investment sheets have no second implementation in the web stub: the
 backend writes `backend/tests/golden/investments/` from the board's made-up accounts and the web tests render those
 files, so household-v5 and its goldens are unchanged.
 
