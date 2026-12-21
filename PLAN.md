@@ -1040,6 +1040,10 @@ Claude's:
   and DynamoDB Local stop answering a public key and any Host, so neither a
   page through DNS rebinding nor another local process reaches the owner's
   kept files and figures (MA-148's security check, 21 Dec 2026).
+- **The release takes the PDF viewer's file (MA-461, bug):** the release
+  refused the viewer's `.mjs` worker, so CI on `main` failed from MA-148's
+  merge on and nothing could reach dev. It serves it as JavaScript, and the
+  web gate runs the release's own check on every pull request's build.
 
 **Tests:** the skeleton's gates on the empty project; `terraform validate`
 and a plan for both environments; the web shell at 390 and 1440 in both

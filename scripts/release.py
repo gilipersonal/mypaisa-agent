@@ -125,6 +125,7 @@ INVALIDATE = ("/", "/index.html")
 CONTENT_TYPES = {
     "html": "text/html; charset=utf-8",
     "js": "text/javascript; charset=utf-8",
+    "mjs": "text/javascript; charset=utf-8",
     "css": "text/css; charset=utf-8",
     "json": "application/json",
     "webmanifest": "application/manifest+json",
@@ -2370,6 +2371,7 @@ GOOD_BUILD = {
     "_app/version.json": '{"version":"1"}',
     "_app/immutable/entry/start.Ab12.js": "export {};",
     "_app/immutable/assets/app.Cd34.css": "body{}",
+    "_app/immutable/assets/pdf.worker.min.Ef56.mjs": "export {};",
     ASSOCIATION: '{"applinks":{"details":[]},"webcredentials":{"apps":[]}}',
     "manifest.webmanifest": "{}",
     "fonts/inter.woff2": "w",
@@ -2406,6 +2408,8 @@ def _web_cases(expect: Callable[..., None], scratch: Path, workflow: str, ci_tex
         by_key["_app/immutable/entry/start.Ab12.js"] == (IMMUTABLE, "text/javascript; charset=utf-8")
         and by_key["_app/immutable/assets/app.Cd34.css"] == (IMMUTABLE, "text/css; charset=utf-8")
         and IMMUTABLE == "public, max-age=31536000, immutable"))
+    expect("web-files: the PDF viewer's worker, an .mjs, as JavaScript (MA-461)", lambda: _true(
+        by_key["_app/immutable/assets/pdf.worker.min.Ef56.mjs"] == (IMMUTABLE, "text/javascript; charset=utf-8")))
     expect("web-files: the association file as application/json, no-cache", lambda: _true(
         by_key[ASSOCIATION] == (NO_CACHE, "application/json")))
     expect("web-files: the page as HTML, the fonts and the manifest by their own types", lambda: _true(
@@ -2417,8 +2421,8 @@ def _web_cases(expect: Callable[..., None], scratch: Path, workflow: str, ci_tex
         ("no association file (a hidden folder dropped)", {ASSOCIATION: None}, f"has no {ASSOCIATION}"),
         ("the association file not JSON", {ASSOCIATION: "<html>"}, "is not JSON"),
         ("the association file a JSON list", {ASSOCIATION: "[]"}, "not an object"),
-        ("no hashed asset", {"_app/immutable/entry/start.Ab12.js": None, "_app/immutable/assets/app.Cd34.css": None},
-         "no hashed asset"),
+        ("no hashed asset", {"_app/immutable/entry/start.Ab12.js": None, "_app/immutable/assets/app.Cd34.css": None,
+                             "_app/immutable/assets/pdf.worker.min.Ef56.mjs": None}, "no hashed asset"),
         ("a source map, a kind with no type", {"_app/immutable/entry/start.Ab12.js.map": "{}"}, "no Content-Type for .map"),
         ("a file with no extension", {"LICENSE": "x"}, "a file with no extension"),
         ("a .DS_Store", {"icons/.DS_Store": "x"}, "a file with no extension"),

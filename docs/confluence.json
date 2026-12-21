@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 190,
-   "sha256": "b47a094e6b135cf352a3ef6ef28bc3032bfd539ac6c0cc4025e4aa29292b711f",
-   "source_sha256": "b47a094e6b135cf352a3ef6ef28bc3032bfd539ac6c0cc4025e4aa29292b711f",
+   "version": 191,
+   "sha256": "09d622125d055e14897a624bb5a5df55d27c40ae43f43833cd710d0efd2a79e7",
+   "source_sha256": "09d622125d055e14897a624bb5a5df55d27c40ae43f43833cd710d0efd2a79e7",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -31,9 +31,9 @@
   "phases": {
    "id": "197133",
    "title": "The phases, one page each",
-   "version": 131,
-   "sha256": "3ef8927db30cde194347eae76fa9174af26a126c231f8fd71616901d8cc27232",
-   "source_sha256": "3ef8927db30cde194347eae76fa9174af26a126c231f8fd71616901d8cc27232",
+   "version": 132,
+   "sha256": "bd103ef5d678f630b7e7bc8afdd57a75ae6f23ebf717bb7a601d46d4792d05cf",
+   "source_sha256": "bd103ef5d678f630b7e7bc8afdd57a75ae6f23ebf717bb7a601d46d4792d05cf",
    "readback_sha256": "9a94f8c63c74a9d58b06fa05dd970e9ab3dc47d5e5aaf7c01d3f3a61f3782bd5",
    "readback_source_sha256": "29e841252aba905f4440c7069075f323be014cb9415327820611f3d3dcb832ad",
    "readback_ok": true,
@@ -86,9 +86,9 @@
   "phase-00": {
    "id": "294942",
    "title": "Phase 0 · Foundations at every door",
-   "version": 181,
-   "sha256": "7736d056c8e0bb507ab10f3a2e724d880a92c6ad47bd7b3be693971e5e3ecadb",
-   "source_sha256": "7736d056c8e0bb507ab10f3a2e724d880a92c6ad47bd7b3be693971e5e3ecadb",
+   "version": 182,
+   "sha256": "12eeb8507b70435f2024cb55cb4d0458af8a0d599a96cb1dbf5ecb115a534c9d",
+   "source_sha256": "12eeb8507b70435f2024cb55cb4d0458af8a0d599a96cb1dbf5ecb115a534c9d",
    "readback_sha256": "97015287fefc38bbf1265cc2e529dae8f7cb34d188c4a3e2fd4546afdf66bc50",
    "readback_source_sha256": "21e6f46140730daac572f7f1e16c3cbff03c6dfa429c8b888557637ee46ecc46",
    "readback_ok": true,
@@ -605,9 +605,9 @@
   "rec-a-delivery": {
    "id": "1540302",
    "title": "🚀 §17 · Environments, domains and delivery",
-   "version": 97,
-   "sha256": "d0a5d894876a1c9ac198b66b3e4bacedd7597e277f064548ec57897a1b9a5002",
-   "source_sha256": "d0a5d894876a1c9ac198b66b3e4bacedd7597e277f064548ec57897a1b9a5002",
+   "version": 98,
+   "sha256": "b2648b9e994fa579353379c4f22268c976d421f9b84df9b08ca65440609f9fc1",
+   "source_sha256": "b2648b9e994fa579353379c4f22268c976d421f9b84df9b08ca65440609f9fc1",
    "readback_sha256": "3c7cc80e0d70325d16ac9801d2a1cc276bed0e65e8063bd46655d23bbd60ef56",
    "readback_source_sha256": "35bbf55145790ebc59540427db29bcc8c68a155c29d20ede89849b1fbd612351",
    "readback_ok": true,
@@ -3022,7 +3022,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "ab69ef40d341dd6c9737c2be137e89ad5ca87c60ac6cfe91d7d391c741b41697"
+   "sha256": "3fac2932cc190b5cd3aade34ab6784c9b0ba6fb011b3069596411c37bc46742a"
   }
  }
 }

@@ -7,6 +7,7 @@
 #   scripts/web_gates.sh --check-stub <build folder>  # only the check that no build carries the stub sign-in (MA-417)
 #   scripts/web_gates.sh --check-csp <build folder>   # only the check that the built CSP names no Google and no style host (MA-426)
 #   scripts/web_gates.sh --check-build <build folder> # only the build step's own check: its files and its script-src (MA-194, MA-435 R3-f1)
+#   scripts/web_gates.sh --check-release <build folder> # only the check that the release takes every file of the build (MA-461)
 # Playwright, axe and Argos do not run here (MA-303, MA-304, MA-362); only the check that axe has one importer does. Playwright functional tests run locally, by crew:qa-web, only when Arun asks.
 # axe and Argos run only in .github/workflows/qa-web.yml on GitHub, started only when Arun asks; axe never runs on the laptop.
 set -euo pipefail
@@ -167,6 +168,14 @@ build_check() {
   echo "build check: ${#build_files[@]} files and a hashed script-src with no unsafe-inline"
 }
 
+# The release takes every file of the build (MA-461): the release's own check (scripts/release.py web-check: each file's
+# type known, no link, no name the upload misreads), on the gate's build. Until MA-461 it ran on a push to main alone, so
+# the PDF viewer's .mjs passed its pull request and stopped every release after the merge. It refuses a folder that is
+# not there; scripts/web_gates_selftest.sh plants each fault and expects it.
+release_check() {
+  python3 "$PWD/../scripts/release.py" web-check --build "$1"
+}
+
 if [[ "${1:-}" == "--check-axe" ]]; then
   axe_check "${2:?--check-axe needs the web folder to check}"
   exit
@@ -181,6 +190,10 @@ if [[ "${1:-}" == "--check-stub" ]]; then
 fi
 if [[ "${1:-}" == "--check-csp" ]]; then
   csp_check "${2:?--check-csp needs the build folder}"
+  exit
+fi
+if [[ "${1:-}" == "--check-release" ]]; then
+  release_check "${2:?--check-release needs the build folder}"
   exit
 fi
 if [[ "${1:-}" == "--check-build" ]]; then
@@ -223,6 +236,8 @@ marker="mypaisa-local-canary-$(od -An -N12 -tx1 /dev/urandom | tr -d ' \n')"
 printf '{"schema":"household-v5","about":"%s"}\n' "$marker" >"$canary"
 MYPAISA_FIGURES=local MYPAISA_LOCAL_FIGURES="$canary" pnpm --silent build >/dev/null
 build_check build
+step "the release takes every file of the build, each with its type (MA-461)"
+release_check build
 csp=$(grep -o 'http-equiv="content-security-policy" content="[^"]*"' build/index.html || true)
 step "the owner's local figures are not in the build (MA-378)"
 local_figures_check build "$marker"
