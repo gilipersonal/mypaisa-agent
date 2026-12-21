@@ -80,6 +80,8 @@ job. In order:
 7. the build, which must emit the CSP and the service worker, and carry no stub sign-in: the gate fails on
    `/v1/auth/local`, `auth/local`, `mp_local_session`, `StubSession` or `mp.session` in the build, counting with `grep -c` after it
    reads a known string, and `scripts/web_gates_selftest.sh` plants each to prove it bites (MA-185, lesson 49);
+   and the release must take every file of it: the gate runs `scripts/release.py web-check` on the build, so a new kind of
+   file gets its type in `CONTENT_TYPES` in the change that brings it (MA-461);
 8. `pnpm audit` at high.
 
 Playwright runs on the laptop, by `crew:qa-web`, when Arun asks (MA-304). axe and Argos run only in `qa-web.yml` on GitHub, started by hand, never on the laptop (MA-362, `.claude/rules/testing.md`).

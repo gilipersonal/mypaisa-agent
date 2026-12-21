@@ -164,6 +164,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-448 | The owner's local stack runs live: the api reloads from the checkout as code changes, so each change shows on the laptop at once | In Progress | §17.1 | none |  |
 | MA-449 | The owner's live local api keeps serving after its one-hour AWS credentials expire, and stack.sh auth keeps it live | Done | §17.1 | none |  |
 | MA-453 | The laptop's file store and DynamoDB Local answer a public key and any Host, so a page or local process can reach the owner's files and figures | To Do | §13, §17.1 | none |  |
+| MA-461 | Main's CI fails and nothing can be released to dev: the release refuses the PDF viewer's .mjs file | In Progress | §17.2 | none |  |
 
 ## Phase 1: Talk: sign in and chat with the agent at every door (MA-10)
 

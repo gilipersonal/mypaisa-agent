@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The web gate's axe check, its local-figures canary check (MA-378), its stub sign-in check (MA-417), its CSP check (MA-426) and its build check (MA-194, MA-435 R3-f1), proved to bite (MA-304, MA-362; lessons 12, 16 and 49 of .claude/rules/independent-review.md).
+# The web gate's axe check, its local-figures canary check (MA-378), its stub sign-in check (MA-417), its CSP check (MA-426), its build check (MA-194, MA-435 R3-f1) and its release check (MA-461), proved to bite (MA-304, MA-362; lessons 12, 16 and 49 of .claude/rules/independent-review.md).
 # Each case copies web/e2e, web/src and web's top-level files into a fresh folder, plants one fault, runs the gate's own
 # check on it (scripts/web_gates.sh --check-axe) and expects the failure it names; the untouched copy must pass, so the
 # harness makes no failure of its own. scripts/web_gates.sh runs this after the check; run it alone the same way.
@@ -294,6 +294,38 @@ d=$(whole_build build-no-script "connect-src 'self'"); expect_build "a page with
 d=$(whole_build build-no-hash "script-src 'self'"); expect_build "a script-src with no hash" "$d" "carries no SvelteKit hash"
 d=$(whole_build build-inline "script-src 'self' 'sha256-abc=' 'unsafe-inline'"); expect_build "a script-src that allows unsafe-inline" "$d" "allows unsafe-inline"
 expect_build "no build folder" "$work/build-missing" "no build folder at"
+
+# The release takes every file of the build (MA-461): the gate runs the release's own check (scripts/release.py
+# web-check), so a kind of file the release cannot type fails the pull request that brings it. A whole build with the PDF
+# viewer's .mjs passes; a kind with no type is refused by its name; a folder that is not there fails closed; and the
+# gate itself calls the check on the build it makes.
+# expect_release <case> <dir> <pass|text the failure must say>
+expect_release() {
+  local name=$1 dir=$2 want=$3 out rc
+  set +e
+  out=$("$gate" --check-release "$dir" 2>&1)
+  rc=$?
+  set -e
+  if [[ "$want" == pass ]]; then
+    if (( rc == 0 )); then passed=$((passed + 1)); else failed=$((failed + 1)); printf 'FAIL %s: expected a pass, got exit %s:\n%s\n' "$name" "$rc" "$out"; fi
+  elif (( rc != 0 )) && [[ "$out" == *"$want"* ]]; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    printf 'FAIL %s: expected a failure saying "%s", got exit %s:\n%s\n' "$name" "$want" "$rc" "$out"
+  fi
+}
+release_build() {
+  local dir; dir=$(whole_build "$1")
+  mkdir -p "$dir/_app/immutable/assets"
+  printf 'export default null;\n' >"$dir/_app/immutable/assets/pdf.worker.min.B5Yc7dP4.mjs"
+  printf '%s' "$dir"
+}
+d=$(release_build release-clean); expect_release "a build with the PDF viewer's .mjs" "$d" pass
+d=$(release_build release-unknown); printf 'x' >"$d/_app/immutable/assets/planted.Ab12.xyz"
+expect_release "a kind of file the release has no type for" "$d" "planted.Ab12.xyz: the release names no Content-Type for .xyz"
+expect_release "no build folder for the release" "$work/release-missing" "no web build at"
+if [[ $(grep -cx 'release_check build' "$gate") == 1 ]]; then passed=$((passed + 1)); else failed=$((failed + 1)); printf 'FAIL the gate does not run the release check on its own build, once\n'; fi
 
 # The second clock's canary (MA-35 review round 2, R2-a1): the canary passes when the suite runs on the clock the gate
 # names, and fails when the tests run on another (as a config pinning them to London would make them).
