@@ -278,7 +278,7 @@ def test_ma217_ac2_an_asset_answers_its_sheet(akash: TestClient) -> None:
             assert cast("Doc", sheet["alt"])["currency"] == currency  # and beside it, the currency asked
         assert sheet["sections"]
         kinds = {s["kind"] for s in cast("list[Doc]", sheet["sections"])}
-        assert kinds <= {"chart", "single", "stats", "callout", "events", "files"}
+        assert kinds <= {"chart", "single", "stats", "callout", "events", "details", "files"}
         assert "working" not in kinds  # 2c: the working is the chip's, not a section
     # a matured record has a sheet too, though it is on no page
     matured = get(akash, sheet_path("fixed_deposit_1"))

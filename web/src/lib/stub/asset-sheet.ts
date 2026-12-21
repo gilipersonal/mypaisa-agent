@@ -54,6 +54,7 @@ import {
 	type Exact
 } from './exact.ts';
 import { kindOf } from './home-charts.ts';
+import { beforeFiles, keyDetails } from './key-details.ts';
 import { linkedIds, type StubAsset, type StubHousehold, type StubRecordCorrection } from './household.ts';
 import { addMonths, depositValue, monthsFrom, quarters } from './loans.ts';
 import { MONEY_WORDS } from './rates.ts';
@@ -1586,7 +1587,8 @@ export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurre
 							: { ...savedText(h, a, c), at: 'section' as const, section: savedSection }
 				}
 			: {}),
-		sections: built.sections,
+		// MA-452: the key details just above Files, or last on a sheet with none.
+		sections: beforeFiles(built.sections, keyDetails(a, 'asset', admin)),
 		admin,
 		...(admin ? {} : { lock: lockLine(h) }),
 		ask: `Ask about ${name}`,

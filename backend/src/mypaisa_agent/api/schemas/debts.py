@@ -22,6 +22,7 @@ from mypaisa_agent.api.schemas.assets import (
     EventsSection,
     FilesSection,
     GroupRest,
+    KeyDetailsSection,
     KindNoun,
     LegendItem,
     PartLine,
@@ -206,6 +207,7 @@ type DebtSection = Annotated[
     | BarsSection
     | WhatIfsSection
     | EventsSection
+    | KeyDetailsSection
     | FilesSection,
     Field(discriminator="kind"),
 ]

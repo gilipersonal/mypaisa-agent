@@ -1790,3 +1790,143 @@ button.mchip:focus-visible {
 	background: var(--mp-surface);
 	color: var(--mp-ink-2);
 }
+
+/* MA-452 (board Web v4 · Key details): a record's key details, just above Files. Label beside value from 560 px of
+   sheet, over it under that; Copy and the pencil at the right, 44 px each; Read from a row that opens the kept file.
+   The sizes are the board's; every colour is a token, and Not applicable is secondary ink, never the tertiary grey. */
+.adp .kd {
+	display: flex;
+	flex-direction: column;
+}
+.adp .kd-r {
+	display: grid;
+	grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr) auto;
+	column-gap: 16px;
+	align-items: center;
+	min-height: 52px;
+	padding: 6px 0;
+	box-sizing: border-box;
+}
+.adp .kd-r + .kd-r {
+	border-top: 1px solid var(--mp-line);
+}
+.adp .kd-v {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.adp .kd-num {
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.03em;
+	white-space: nowrap;
+}
+.adp .kd-a {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	justify-self: end;
+}
+.adp .kd-copy,
+.adp .kd-pen {
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+	transition: background-color var(--mo-fast, 180ms) linear;
+}
+.adp .kd-copy {
+	min-height: 44px;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 10px;
+	border-radius: 10px;
+	font: 600 14px/18px var(--mp-font);
+	color: var(--mp-accent);
+	white-space: nowrap;
+}
+.adp .kd-copy .lc {
+	width: 16px;
+	height: 16px;
+}
+.adp .kd-copy.done {
+	color: var(--mp-add);
+}
+.adp .kd-pen {
+	width: 44px;
+	height: 44px;
+	margin: 0 -10px 0 0;
+	display: inline-grid;
+	place-items: center;
+	border-radius: 12px;
+	color: var(--mp-accent);
+}
+.adp .kd-copy:hover,
+.adp .kd-pen:hover {
+	background: var(--mp-surface-2);
+}
+.adp .kd-copy:focus-visible,
+.adp .kd-pen:focus-visible,
+.adp .kd-go:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+.adp button.kd-go {
+	width: 100%;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.adp .kd-src {
+	display: inline-flex;
+	align-items: flex-start;
+	gap: 8px;
+	color: var(--mp-accent);
+	font: 600 15px/20px var(--mp-font);
+}
+.adp .kd-src > .lc {
+	width: 18px;
+	height: 18px;
+	margin-top: 1px;
+	flex: none;
+}
+.adp .kd-chev {
+	width: 20px;
+	height: 20px;
+	color: var(--mp-ink-2);
+}
+/* an admin correcting one row: the row takes the width, as Correct in place draws it */
+.adp .kd-r.ed {
+	grid-template-columns: minmax(0, 1fr);
+	align-items: start;
+	padding: 6px 0 8px;
+}
+/* a record's sheet under 560 px of its own width: the label over its value, the buttons at the right */
+@container rec (max-width: 559px) {
+	.adp .kd-r {
+		grid-template-columns: minmax(0, 1fr) auto;
+		row-gap: 2px;
+		padding: 10px 0;
+	}
+	.adp .kd-r > .kd-l {
+		grid-column: 1;
+		grid-row: 1;
+	}
+	.adp .kd-r > .kd-v {
+		grid-column: 1;
+		grid-row: 2;
+	}
+	.adp .kd-r > .kd-a {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+	}
+	.adp .kd-r.ed {
+		grid-template-columns: minmax(0, 1fr);
+		padding: 6px 0 8px;
+	}
+}

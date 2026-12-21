@@ -160,4 +160,9 @@ public enum TestIDs {
   public static let fileViewerFit = "mp.file.fit"
   public static let fileViewerPrevPage = "mp.file.prevPage"
   public static let fileViewerNextPage = "mp.file.nextPage"
+  // MA-452 Key details on a record's sheet
+  public static let keyDetails = "mp.details.section"
+  public static let keyDetailCopy = "mp.details.copy"
+  public static let keyDetailEdit = "mp.details.edit"
+  public static let keyDetailReadFrom = "mp.details.readFrom"
 }

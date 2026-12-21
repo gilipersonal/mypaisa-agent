@@ -163,7 +163,12 @@ export const TestIDs = {
 	fileViewerZoomOut: 'mp.file.zoomOut',
 	fileViewerFit: 'mp.file.fit',
 	fileViewerPrevPage: 'mp.file.prevPage',
-	fileViewerNextPage: 'mp.file.nextPage'
+	fileViewerNextPage: 'mp.file.nextPage',
+	// MA-452 Key details on a record's sheet
+	keyDetails: 'mp.details.section',
+	keyDetailCopy: 'mp.details.copy',
+	keyDetailEdit: 'mp.details.edit',
+	keyDetailReadFrom: 'mp.details.readFrom'
 } as const;
 
 export type TestID = (typeof TestIDs)[keyof typeof TestIDs];

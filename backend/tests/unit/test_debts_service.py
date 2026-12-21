@@ -161,7 +161,7 @@ async def test_the_sheet_on_the_wire_carries_its_bars_and_what_ifs(v5: FakeStore
     doc = cast("Doc", json.loads(sheet.model_dump_json(by_alias=True, exclude_none=True)))
     assert (doc["kind"], "missing" in doc, doc["valueNote"]) == ("debt", False, "left to pay")
     sections = cast("list[Doc]", doc["sections"])
-    assert [s["kind"] for s in sections] == ["chart", "stats", "bars", "whatifs", "events", "files"]
+    assert [s["kind"] for s in sections] == ["chart", "stats", "bars", "whatifs", "events", "details", "files"]
     bars = sections[2]
     year = cast("list[Doc]", bars["years"])[0]
     assert set(year) == {"label", "interest", "principal", "ahead", "now", "tick"}

@@ -18,8 +18,31 @@ from tests.seedkit import Json, plan_of, schema_lists, v5
 PROPERTY = frozenset({"property", "property_under_construction"})
 DEPOSITS = frozenset({"fixed_deposit", "rent_deposit", "fixed_saver", "recurring_deposit", "kvp", "mis", "ppf"})
 CASH = frozenset({"cash", "savings_account", "current_account"})
-# The fields the stub corrects in place (record-correct.ts FIELDS, less the figure), as the kinds name them.
-CORRECTED_IN_PLACE = frozenset({"principal", "rate", "opened", "units_held", "bought_for"})
+# The fields the stub corrects in place (record-correct.ts FIELDS, less the figure), as the kinds name them; and since
+# MA-452 a record's key details, Read from (`details_from`) included: the system sets it when a document is
+# read, and the sheet draws no pencil on it; with the end and purchase days they show.
+CORRECTED_IN_PLACE = frozenset(
+    {
+        "principal",
+        "rate",
+        "opened",
+        "units_held",
+        "bought_for",
+        "account_number",
+        "held_with",
+        "scheme",
+        "holders",
+        "nominee",
+        "details_from",
+        "maturity_date",
+        "bought_on",
+        "ends",
+    }
+)
+# MA-452: the key details' fields every kind's newest version adds, a debt's without the Nominee.
+KEY_DETAILS = ("account_number", "held_with", "scheme", "holders", "nominee", "details_from")
+# MA-452: the days the key details show that an admin corrects in place from that version on.
+KEY_DAYS = frozenset({"maturity_date", "bought_on", "ends"})
 # The kinds that grow by their valuations, which keep one undated earlier value at version 3 (MA-217, Arun's Q1 b).
 VALUED = frozenset({"workplace_pension", "nps", "property", "property_under_construction"})
 
@@ -43,15 +66,21 @@ def catalogue() -> tuple[KindSpec, ...]:
 
 def test_the_catalogue_is_exactly_household_v5s_26_kinds(catalogue: tuple[KindSpec, ...]) -> None:
     """MA-110 AC3: the kinds are data, exactly household-v5's: 26 kinds, each at version 1, each asset kind at
-    version 2 as well (MA-388), and the four valuation kinds at version 3 (MA-217)."""
+    version 2 as well (MA-388), the four valuation kinds at version 3 (MA-217), and every kind one version more with
+    its key details (MA-452): an asset kind at 3, a valuation kind at 4, a debt kind at 2."""
     asset_kinds, debt_kinds, _, _ = schema_lists()
     assert len({s.kind for s in catalogue}) == 26
     assert {s.kind for s in catalogue if s.side is Side.ASSET} == set(asset_kinds)
     assert {s.kind for s in catalogue if s.side is Side.DEBT} == set(debt_kinds)
     assert len(asset_kinds) + len(debt_kinds) == 26
-    assert Counter(s.version for s in catalogue) == {1: 26, 2: len(asset_kinds), 3: len(VALUED)}
-    assert {s.kind for s in catalogue if s.version == 2} == set(asset_kinds)
-    assert {s.kind for s in catalogue if s.version == 3} == VALUED
+    assert Counter(s.version for s in catalogue) == {1: 26, 2: 26, 3: len(asset_kinds), 4: len(VALUED)}
+    assert {s.kind for s in catalogue if s.version == 2} == set(asset_kinds) | set(debt_kinds)
+    assert {s.kind for s in catalogue if s.version == 3} == set(asset_kinds)
+    assert {s.kind for s in catalogue if s.version == 4} == VALUED
+    newest_of = newest(catalogue)
+    assert {k: s.version for k, s in newest_of.items()} == {
+        k: 4 if k in VALUED else 3 if k in asset_kinds else 2 for k in (*asset_kinds, *debt_kinds)
+    }
 
 
 def test_ma388_each_asset_kinds_version_2_is_version_1_with_an_optional_valued_day(
@@ -60,7 +89,7 @@ def test_ma388_each_asset_kinds_version_2_is_version_1_with_an_optional_valued_d
     """MA-388 (S4): version 2 of every asset kind adds `valued`, the day its figure was valued, a date that is neither
     required nor corrected in place; everything else is version 1's, which stays as it was written."""
     first = {s.kind: s for s in catalogue if s.version == 1}
-    for spec in (s for s in catalogue if s.version == 2):
+    for spec in (s for s in catalogue if s.version == 2 and s.side is Side.ASSET):
         was = first[spec.kind]
         assert spec.model_copy(update={"version": 1, "fields": spec.fields[:-1]}) == was, spec.kind
         assert spec.fields[-1] == FieldSpec(name="valued", type=FieldType.DATE), spec.kind
@@ -73,7 +102,7 @@ def test_ma217_each_valuation_kinds_version_3_is_version_2_with_its_one_undated_
     """MA-217 (Arun's Q1 b): version 3 of each kind that grows by its valuations adds `undated_value` (money) and
     `undated_note` (text), neither required nor corrected in place; version 2 stays as it was written."""
     second = {s.kind: s for s in catalogue if s.version == 2}
-    for spec in (s for s in catalogue if s.version == 3):
+    for spec in (s for s in catalogue if s.version == 3 and s.kind in VALUED):
         was = second[spec.kind]
         assert spec.model_copy(update={"version": 2, "fields": spec.fields[:-2]}) == was, spec.kind
         assert spec.fields[-2:] == (
@@ -83,6 +112,30 @@ def test_ma217_each_valuation_kinds_version_3_is_version_2_with_its_one_undated_
         assert was.field("undated_value") is None, spec.kind
     valued = {GrowthMethod.VALUATION_XIRR, GrowthMethod.VALUATION_CAGR}
     assert {s.kind for s in catalogue if s.growth in valued} == VALUED
+
+
+def test_ma452_each_kinds_newest_version_adds_its_key_details_and_corrects_the_days_they_show(
+    catalogue: tuple[KindSpec, ...],
+) -> None:
+    """MA-452: every kind's newest version is the one before it with the key details' text fields after its own, each
+    corrected in place, `details_from` included (the system sets it; Read from has no pencil), a debt's without
+    `nominee` (Arun: "Leave Nominee off debts"); and the days the section shows (a maturity, a purchase, a loan's
+    end day) corrected in place too. A BNPL's end is a month, which no correction in place takes yet, so it stays as
+    it was."""
+    by_version = {(s.kind, s.version): s for s in catalogue}
+    for spec in newest(catalogue).values():
+        was = by_version[(spec.kind, spec.version - 1)]
+        names = KEY_DETAILS if spec.side is Side.ASSET else tuple(n for n in KEY_DETAILS if n != "nominee")
+        added = spec.fields[len(was.fields) :]
+        assert added == tuple(FieldSpec(name=n, type=FieldType.TEXT, editable=True) for n in names), spec.kind
+        for before, after in zip(was.fields, spec.fields, strict=False):
+            days = after.name in KEY_DAYS and after.type is FieldType.DATE
+            assert after == before.model_copy(update={"editable": True} if days else {}), (spec.kind, after.name)
+        assert all(was.field(n) is None for n in KEY_DETAILS), spec.kind
+        assert spec.model_copy(update={"version": was.version, "fields": was.fields}) == was, spec.kind
+    bnpl = newest(catalogue)["bnpl"].field("ends")
+    assert bnpl is not None
+    assert not bnpl.editable
 
 
 def test_every_kind_passes_check_kind_and_is_last_figure(catalogue: tuple[KindSpec, ...]) -> None:

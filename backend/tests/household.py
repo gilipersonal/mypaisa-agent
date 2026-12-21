@@ -5,6 +5,7 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 
 from mypaisa_agent.domain.kinds import (
+    SYSTEM_EVENTS,
     EventType,
     FieldSpec,
     FieldType,
@@ -44,7 +45,8 @@ def money(amount: str, ccy: Currency) -> Money:
     return Money(amount=Decimal(amount), currency=ccy)
 
 
-EVERY_EVENT_BUT_MATURITY = tuple(e for e in EventType if e is not EventType.MATURITY)
+# Every event a kind may list but a maturity; a system event (MA-452's kind upgrade) no kind lists.
+EVERY_EVENT_BUT_MATURITY = tuple(e for e in EventType if e is not EventType.MATURITY and e not in SYSTEM_EVENTS)
 
 SAVINGS = KindSpec(
     kind="savings",

@@ -2172,6 +2172,26 @@ figure its kind marks editable in place; every other member views (§4.10):
   interest left, by member; one loan's balance against its plan, the yearly
   split, the end date, prepayment what-ifs from the engine, its events and
   its files.
+- **Key details** on every asset's and every debt's sheet (MA-452, picked
+  21 Dec 2026: Arun, "Build it as drawn"; Planned until it lands), the last
+  section but one, just above Files: label and value rows, the same on every
+  sheet, eight on an asset's (Account number, Held with, Scheme or type, In
+  the names of, Opened, Matures or ends, Nominee, Read from) and seven on a
+  debt's, Nominee left off ("Leave Nominee off debts"). A row the record has
+  no value for reads **Not applicable**, never left out. The account number is
+  kept and shown in full, with Copy, to everyone who can open the record
+  ("Full number always"); privacy mode hides it and its Copy with it ("Hide
+  Copy too"), and the api blanks it in a masked (viewer) document (§13).
+  Read from names the kept file the details were read from and opens it in
+  the file viewer (MA-148). An admin corrects any row in place but Read from,
+  a Not applicable one included ("On the sheet"): filling one corrects a field
+  of a record that exists and creates nothing; saving waits for MA-28, as
+  every correction in place does. The rows read text fields every kind gains
+  in `seed/kinds.json`: `account_number`, `held_with`, `scheme`, `holders`,
+  `nominee` and `details_from` (the kept document's id); the existing
+  `account` field stays the wrapper the record is held in (as "ISA"). The
+  boards are `Web v4 · Key details` and `iPhone v4 · Key details`
+  (`docs/design/reviews/MA-452/decision.md`).
 - **Budget** (phase 6): plan against actual per category, income, EMIs,
   surplus and savings rate, per member and for the household, in GBP, INR,
   USD or EUR (§11).
@@ -3247,7 +3267,11 @@ dedupe, untrusted text), plus: every file a member sends is kept for good in a
 private, encrypted bucket
 and opens only through five-minute links after a role check (§4.6, MA-148,
 MA-149); extracted figures carry their source line, and extracted records
-never keep a PAN, an address or an account number; a protected PDF's
+never keep a PAN or an address; an account number is kept on its record, in
+full, and shown in full to everyone who can open the record, hidden by
+privacy mode and blanked by the api in a masked (viewer) document
+(`services/masking.py`; Arun, 21 Dec 2026, MA-452: "Full number always";
+Planned until MA-452 lands, §8.3); a protected PDF's
 password is never stored; privacy mode hides pounds in every card, every
 screen and every notification, each amount shown as the same fixed text,
 `£••••` (or `₹••••`, `$••••`, `€••••`), so neither the figure nor its length
@@ -4589,8 +4613,9 @@ that names the file it came from. The file itself is kept in S3 like every
 other (§4.6, MA-148). A protected PDF's password is typed once into the
 app, which opens the file on the device and sends the statement's lines with
 the original; the password is never stored, logged or sent; or the member
-sends an unlocked copy. The records never keep the PAN, the address or an
-account number, though the file is kept as sent.
+sends an unlocked copy. The records never keep the PAN or the address,
+though the file is kept as sent; an account number is kept on its record, in
+full, in the record's Key details (§8.3, §13, MA-452).
 
 ### 20.3 Accounts, INR and GBP, and a tax flag (IN3, MA-153)
 
@@ -4773,6 +4798,13 @@ Arun makes the workspace and puts the key by hand (MA-21). The evals run on the
 seed household and never touch dev's ceiling or its ladder, so a run always
 tests the model that ships. Unit tests still never reach the Anthropic API
 (TECH_STACK §6).
+
+**Reading documents** (later, with the chat's evals; asked on 21 Dec 2026
+with MA-452, which leaves it out and files nothing for it yet). A set of
+cases on images and PDFs (slips, statements) checks that the agent reads a
+record's key details correctly (§8.3): the account number, who holds it,
+where, the scheme and the dates, each from the made-up documents of the
+synthetic household.
 
 **Non-determinism.** A case runs several trials; safety needs every one,
 regression is compared as a paired difference with its standard error, and a

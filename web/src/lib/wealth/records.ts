@@ -395,8 +395,9 @@ export interface DebtsPage {
 export interface RecordEdit {
 	recordId: string;
 	field: string;
-	/** A rate in per cent, a whole amount, a full date ("12 Mar 2026"), or a number of shares (four decimals). */
-	kind: 'rate' | 'amount' | 'date' | 'shares';
+	/** A rate in per cent, a whole amount, a full date ("12 Mar 2026"), a number of shares (four decimals), or words
+	 * (MA-452: a key detail, as who it is held with; an account number, its digits). */
+	kind: 'rate' | 'amount' | 'date' | 'shares' | 'text';
 	/** "Value of Home, Reading", "Rate, a year". */
 	label: string;
 	/** The value as it stands, in the form a correction sends: "415000", "7.1", "2026-03-10", "24.0506". */
@@ -523,7 +524,23 @@ export type SheetSection =
 			stats: Stat[];
 	  }
 	/** MA-450, an MIS: what comes back at maturity, and the line under it. */
-	| { kind: 'maturity'; title: string; aside: string; head: string; text: string };
+	| { kind: 'maturity'; title: string; aside: string; head: string; text: string }
+	/** MA-452: the record's key details, just above Files (last on a sheet with none), and the line under them. */
+	| { kind: 'details'; title: string; aside: string; rows: KeyDetail[]; foot?: string };
+
+/** MA-452 (board Web v4 · Key details): one key detail, always present in its place. `blank` when the record has none
+ * ("Not applicable", drawn in secondary ink); `private` for an account number on record, which Hide amounts hides with
+ * its Copy and pencil; `documentId` the kept file Read from opens; `edit` the field an admin corrects in place. */
+export interface KeyDetail {
+	id: string;
+	label: string;
+	value: string;
+	note?: string;
+	blank?: true;
+	private?: true;
+	documentId?: string;
+	edit?: RecordEdit;
+}
 
 /** A file kept with the record (MA-148): its name and note, and, once the api lists it, the document's `id`, which Open
  * asks the api to open (null when the api writes none, as the backend's model may). A row with no `id` opens the chat

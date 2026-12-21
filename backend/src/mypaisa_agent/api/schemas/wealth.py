@@ -35,7 +35,7 @@ class Fig(Wire):
 class RecordEdit(Wire):
     record_id: str
     field: str
-    kind: Literal["rate", "amount", "date", "shares"]
+    kind: Literal["rate", "amount", "date", "shares", "text"]
     label: str
     current: str
     lead: str | SkipJsonSchema[None] = None

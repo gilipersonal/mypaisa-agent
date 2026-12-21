@@ -17,6 +17,7 @@ from mypaisa_agent.domain.asset_sheet import (
     ChartSection,
     EventsSection,
     FilesSection,
+    KeyDetailsSection,
     SingleSection,
     StatsSection,
 )
@@ -70,6 +71,7 @@ type DebtSection = Annotated[
     | BarsSection
     | WhatIfsSection
     | EventsSection
+    | KeyDetailsSection
     | FilesSection,
     Field(discriminator="kind"),
 ]

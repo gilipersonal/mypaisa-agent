@@ -30,11 +30,12 @@ class Fig(DomainModel):
 class RecordEdit(DomainModel):
     """A figure an admin corrects in place (MA-201), in the record's own currency. `current` is the value as it stands,
     in the form a correction sends ("415000"); `lead` and `unit` stand before and after its digits; `note` is the line
-    under Save; `sub` the quieter line under the figure's name ("Valued Thu 30 Apr 2026")."""
+    under Save; `sub` the quieter line under the figure's name ("Valued Thu 30 Apr 2026"). A `text` edit corrects one
+    of a record's key details (MA-452): `current` is the text as the record keeps it, "" while it has none."""
 
     record_id: str
     field: str
-    kind: Literal["rate", "amount", "date", "shares"]
+    kind: Literal["rate", "amount", "date", "shares", "text"]
     label: str
     current: str
     lead: str | None = None

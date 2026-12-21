@@ -9,7 +9,8 @@ shown (`wealth/debts.py`); corrections in place are the stub's scenes alone, and
 no sheet here says "after the correction" or carries the stub's `saved` note; and a debt is shown to everyone, viewers
 included (Arun, 20 Dec 2026). An id with no debt on record (an asset's, a deleted record's, or none) is the `missing`
 sheet, never "Illustrative figures" (MA-217 Q3). The words the stub picks by household-v5 record id are ported as they
-are (D3). Pure."""
+are (D3). Every sheet but the missing one has its key details just above Files (MA-452, `wealth/key_details.py`): a
+debt keeps no files yet, so its Read from is Not applicable. Pure."""
 
 from decimal import Decimal
 from typing import NamedTuple
@@ -58,6 +59,7 @@ from mypaisa_agent.wealth.debts import (
     rate_text,
 )
 from mypaisa_agent.wealth.deposits import add_months
+from mypaisa_agent.wealth.key_details import before_files, key_details
 from mypaisa_agent.wealth.loans import Payment, payment_for, repays, schedule
 from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.record_words import kind_word
@@ -885,7 +887,7 @@ def compose_debt(a: AssetFigures, reader: Reader, record_id: str, currency: Curr
         value_note="left to pay" if d.is_loan else "owed today",
         line=built.line,
         chips=built.chips,
-        sections=built.sections,
+        sections=before_files(built.sections, key_details(holding, c.admin)),
         admin=c.admin,
         lock=None if c.admin else lock_line(a.figures),
         ask=f"Ask about {name}",

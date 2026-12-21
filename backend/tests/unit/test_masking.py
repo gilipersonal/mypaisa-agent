@@ -1,6 +1,7 @@
 """A viewer's documents are masked as privacy mode masks them (MA-388 AC4, ARCHITECTURE §11): `masked`, every amount 0
 wherever it sits, no `edit`, and nothing else changed. The walk is generic, so it is checked against every amount the
-documents can hold, found by walking them independently of the code under test."""
+documents can hold, found by walking them independently of the code under test. Since MA-452 a private key detail (the
+account number) is hidden too, so a masked document never carries one."""
 
 from collections.abc import Iterator
 from decimal import Decimal
@@ -8,9 +9,12 @@ from typing import cast
 
 from pydantic import BaseModel
 
+from mypaisa_agent.domain.asset_sheet import AssetSheet, KeyDetail
 from mypaisa_agent.domain.overview import Fig, Overview, OwnOwe, RecordRow
-from mypaisa_agent.services.masking import mask_overview, mask_own_owe
+from mypaisa_agent.services.masking import mask_document, mask_overview, mask_own_owe
+from mypaisa_agent.wealth.asset_sheet import compose_asset
 from tests.home_docs import bare_overview, full_overview, full_own_owe
+from tests.unit.test_wealth_asset_sheet import changed, read
 
 
 def walk(node: object, path: str = "$") -> Iterator[tuple[str, object]]:
@@ -96,3 +100,57 @@ def test_the_walk_reads_every_part_of_the_sample() -> None:
     kinds = {str(getattr(node, "kind", "")) for _, node in walk(full_overview()) if isinstance(node, BaseModel)}
     assert {"meters", "stack", "due", "runoff", "rows", "list", "text", "link", "ownowe"} <= kinds
     assert isinstance(mask_overview(full_overview()), Overview)
+
+
+# ---------- MA-452: a private key detail is hidden with the amounts ----------
+
+DOTS = "\u2022\u2022\u2022\u2022"
+NUMBER = "556677001234"  # made up, never a household's
+
+
+def filled_mis() -> AssetSheet:
+    """household-v5's MIS with a made-up account number and the other details, as an admin reads it."""
+    _, base = read()
+    a = changed(base, "mis_1", attrs={"account_number": NUMBER, "held_with": "Post Office", "scheme": "MIS"})
+    reader, _ = read()
+    return compose_asset(a, reader, "mis_1", "INR")
+
+
+def details(doc: BaseModel) -> list[KeyDetail]:
+    return [node for _, node in walk(doc) if isinstance(node, KeyDetail)]
+
+
+def test_ma452_a_masked_sheet_never_carries_the_account_number() -> None:
+    doc = filled_mis()
+    masked = mask_document(doc)
+    (number,) = [r for r in details(masked) if r.id == "account_number"]
+    assert (number.value, number.private, number.edit) == (DOTS, True, None)
+    text = masked.model_dump_json()
+    assert NUMBER not in text
+    assert "5566 7700 1234" not in text
+    assert "5566 7700 1234" in doc.model_dump_json()  # the sample carries it before the mask
+
+
+def test_ma452_the_other_key_details_stay_as_composed_and_lose_their_pencils() -> None:
+    doc = filled_mis()
+    masked = mask_document(doc)
+    before = {r.id: r for r in details(doc)}
+    after = {r.id: r for r in details(masked)}
+    assert before.keys() == after.keys()
+    assert all(r.edit is not None for i, r in before.items() if i != "read_from")
+    assert all(r.edit is None for r in after.values())
+    for i in before.keys() - {"account_number"}:
+        assert after[i] == before[i].model_copy(update={"edit": None}), i
+    assert after["held_with"].value == "Post Office"
+
+
+def test_ma452_a_not_applicable_account_number_is_not_private_and_stays_in_words() -> None:
+    reader, a = read()
+    masked = mask_document(compose_asset(a, reader, "mis_1", "INR"))
+    (number,) = [r for r in details(masked) if r.id == "account_number"]
+    assert (number.value, number.private, number.blank) == ("Not applicable", False, True)
+
+
+def test_ma452_the_overview_and_own_owe_masks_are_the_same_walk() -> None:
+    doc = full_overview()
+    assert mask_overview(doc) == mask_document(doc).model_copy(update={"masked": True})

@@ -63,6 +63,7 @@ import {
 } from './parts.ts';
 import { MONEY_WORDS } from './rates.ts';
 import { HOUSEHOLD, largestRemainder, toGbp, weight, type View } from './sums.ts';
+import { beforeFiles, keyDetails } from './key-details.ts';
 
 /** When a loan's fixed rate ends, as its terms say it (the mortgage's "fixed to 30 Jun 2028"). */
 const FIXED_UNTIL: Record<string, string> = { mortgage: '2028-06-30' };
@@ -1597,7 +1598,8 @@ export function buildDebtSheet(h: StubHousehold, id: string, head: DisplayCurren
 		line: built.line,
 		chips: built.chips,
 		...(built.savedText ? { saved: { ...built.savedText, at: 'section' as const, section: statsAt } } : {}),
-		sections: built.sections,
+		// MA-452: the key details just above Files, or last on a sheet with none.
+		sections: beforeFiles(built.sections, keyDetails(d, 'debt', admin)),
 		admin,
 		...(admin ? {} : { lock: lockLine(h) }),
 		ask: `Ask about ${name}`,

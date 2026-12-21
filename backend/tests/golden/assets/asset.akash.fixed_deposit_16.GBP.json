@@ -66,6 +66,116 @@
       "title": "The record"
     },
     {
+      "aside": "tap a detail to correct it",
+      "foot": "No document was read for these details.",
+      "kind": "details",
+      "rows": [
+        {
+          "blank": true,
+          "edit": {
+            "current": "",
+            "field": "account_number",
+            "kind": "text",
+            "label": "Account number",
+            "note": "Digits only; the spaces are put in for reading. Save writes a correction with its audit row; nothing else on the record changes.",
+            "recordId": "fixed_deposit_16"
+          },
+          "id": "account_number",
+          "label": "Account number",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "edit": {
+            "current": "",
+            "field": "held_with",
+            "kind": "text",
+            "label": "Held with",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "fixed_deposit_16"
+          },
+          "id": "held_with",
+          "label": "Held with",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "edit": {
+            "current": "",
+            "field": "scheme",
+            "kind": "text",
+            "label": "Scheme or type",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "fixed_deposit_16"
+          },
+          "id": "scheme",
+          "label": "Scheme or type",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "edit": {
+            "current": "",
+            "field": "holders",
+            "kind": "text",
+            "label": "In the names of",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "fixed_deposit_16"
+          },
+          "id": "holders",
+          "label": "In the names of",
+          "value": "Not applicable"
+        },
+        {
+          "edit": {
+            "current": "2026-08-24",
+            "field": "opened",
+            "kind": "date",
+            "label": "Opened",
+            "note": "Save writes a correction with its audit row. Anything worked out from the date follows it.",
+            "recordId": "fixed_deposit_16"
+          },
+          "id": "opened",
+          "label": "Opened",
+          "value": "Mon 24 Aug 2026"
+        },
+        {
+          "edit": {
+            "current": "2027-08-24",
+            "field": "maturity_date",
+            "kind": "date",
+            "label": "Matures or ends",
+            "note": "Save writes a correction with its audit row. Anything worked out from the date follows it.",
+            "recordId": "fixed_deposit_16"
+          },
+          "id": "matures",
+          "label": "Matures or ends",
+          "value": "Tue 24 Aug 2027"
+        },
+        {
+          "blank": true,
+          "edit": {
+            "current": "",
+            "field": "nominee",
+            "kind": "text",
+            "label": "Nominee",
+            "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+            "recordId": "fixed_deposit_16"
+          },
+          "id": "nominee",
+          "label": "Nominee",
+          "value": "Not applicable"
+        },
+        {
+          "blank": true,
+          "id": "read_from",
+          "label": "Read from",
+          "value": "Not applicable"
+        }
+      ],
+      "title": "Key details"
+    },
+    {
       "aside": "none yet",
       "empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here.",
       "kind": "files",

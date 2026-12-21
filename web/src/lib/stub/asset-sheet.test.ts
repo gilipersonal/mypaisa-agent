@@ -56,7 +56,7 @@ describe('one asset’s sheet', () => {
 			['In pounds', 'GBP 5101', 'paid in £4,175']
 		]);
 		expect(s.chips.map((c) => c.text)).toEqual(['Liquid', 'SIP ₹10,000 on the 10th']);
-		expect(s.sections.map((x) => x.kind)).toEqual(['chart', 'stats', 'events', 'files']);
+		expect(s.sections.map((x) => x.kind)).toEqual(['chart', 'stats', 'events', 'details', 'files']);
 		expect(section(s, 'files')).toMatchObject({ rows: [], aside: 'none yet' });
 		// The working solves the record's own dated flows, its first SIP to the value's day, to the board's 10.7%.
 		const x = s.xirr;
@@ -193,7 +193,7 @@ describe('one asset’s sheet', () => {
 	it('MA-445 item 2: the flat being built has an Events section after its stats and before its files', () => {
 		const flat = assetOf('property_under_construction_1');
 		const s = buildAssetSheet(boards(), flat.id, 'GBP');
-		expect(s.sections.map((x) => x.kind)).toEqual(['single', 'stats', 'events', 'files']);
+		expect(s.sections.map((x) => x.kind)).toEqual(['single', 'stats', 'events', 'details', 'files']);
 		const events = section(s, 'events');
 		expect([events?.title, events?.aside]).toEqual(['Events', '1 event']);
 		expect(events?.rows.map((r) => [r.id, r.icon, r.title, r.note, amount(r.fig)])).toEqual([
@@ -235,7 +235,7 @@ describe('one asset’s sheet', () => {
 			});
 		});
 		const s = buildAssetSheet(new StubHousehold({ figures: set }), 'property_1', 'INR');
-		expect(s.sections.map((x) => x.kind)).toEqual(['single', 'stats', 'events']);
+		expect(s.sections.map((x) => x.kind)).toEqual(['single', 'stats', 'events', 'details']);
 		expect(section(s, 'single')?.title).toBe('One value on record');
 		expect(section(s, 'stats')?.stats.map((x) => x.id)).toEqual(['mortgage', 'equity', 'half', 'valued']);
 		expect(section(s, 'events')?.rows.map((r) => r.id)).toEqual(['valued']);
@@ -245,7 +245,7 @@ describe('one asset’s sheet', () => {
 	it('MA-445 item 1: household-v5’s undated flats with no price show one value; Home and Pune keep their charts', () => {
 		for (const id of ['property_1', 'property_2']) {
 			const s = buildAssetSheet(boards(), id, 'INR');
-			expect(s.sections.map((x) => x.kind)).toEqual(['single', 'stats', 'events']);
+			expect(s.sections.map((x) => x.kind)).toEqual(['single', 'stats', 'events', 'details']);
 			expect(section(s, 'stats')?.stats.some((x) => x.id === 'bought' || x.id === 'gain')).toBe(false);
 		}
 		for (const id of ['home', 'pune']) expect(buildAssetSheet(boards(), id, 'GBP').sections[0]?.kind).toBe('chart');
@@ -628,7 +628,7 @@ describe('2c on one asset: the method chip and the working it opens', () => {
 			}
 		});
 		// The board's sheet: one value, the record (no "XIRR Not yet"), and no files yet.
-		expect(s.sections.map((x) => x.kind)).toEqual(['single', 'stats', 'files']);
+		expect(s.sections.map((x) => x.kind)).toEqual(['single', 'stats', 'details', 'files']);
 		expect(section(s, 'stats')?.stats.map((x) => [x.label, amount(x.fig) ?? x.text, x.note])).toEqual([
 			['Value', 'INR 636274', 'the newest consolidated statement'],
 			['Whose', `${ADMIN.name}’s`, 'all of it']

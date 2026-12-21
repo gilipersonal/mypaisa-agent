@@ -769,7 +769,7 @@ export interface components {
             note: string;
             repaid?: components["schemas"]["Repaid"];
         };
-        DebtSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["BarsSection"] | components["schemas"]["WhatIfsSection"] | components["schemas"]["EventsSection"] | components["schemas"]["FilesSection"];
+        DebtSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["BarsSection"] | components["schemas"]["WhatIfsSection"] | components["schemas"]["EventsSection"] | components["schemas"]["KeyDetailsSection"] | components["schemas"]["FilesSection"];
         /**
          * DebtSheet
          * @description One debt's sheet (GET /v1/debts/{record_id}). `missing` is present, and true, only for an id with no debt on
@@ -1029,6 +1029,54 @@ export interface components {
             aside: string;
             /** Text */
             text: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * KeyDetail
+         * @description MA-452: one key detail. `blank` is present, and true, only when the record has none ("Not applicable");
+         *     `private` only for the account number, which masking hides; `documentId` the kept file Read from opens.
+         */
+        KeyDetail: {
+            /**
+             * Blank
+             * @constant
+             */
+            blank?: true;
+            /** Documentid */
+            documentId?: string;
+            /** Edit */
+            edit?: components["schemas"]["RecordEdit"];
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Note */
+            note?: string;
+            /**
+             * Private
+             * @constant
+             */
+            private?: true;
+            /** Value */
+            value: string;
+        };
+        /**
+         * KeyDetailsSection
+         * @description MA-452: a record's key details, just above Files.
+         */
+        KeyDetailsSection: {
+            /** Aside */
+            aside: string;
+            /** Foot */
+            foot?: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "details";
+            /** Rows */
+            rows: components["schemas"]["KeyDetail"][];
             /** Title */
             title: string;
         };
@@ -1657,7 +1705,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "rate" | "amount" | "date" | "shares";
+            kind: "rate" | "amount" | "date" | "shares" | "text";
             /** Label */
             label: string;
             /** Lead */
@@ -1897,7 +1945,7 @@ export interface components {
              */
             kind: "runoff";
         };
-        SheetSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["EventsSection"] | components["schemas"]["FilesSection"] | components["schemas"]["PayoutSection"] | components["schemas"]["PayoutsSection"] | components["schemas"]["MaturitySection"];
+        SheetSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["EventsSection"] | components["schemas"]["KeyDetailsSection"] | components["schemas"]["FilesSection"] | components["schemas"]["PayoutSection"] | components["schemas"]["PayoutsSection"] | components["schemas"]["MaturitySection"];
         /** ShowAll */
         ShowAll: {
             /** Href */

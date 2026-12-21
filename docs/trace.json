@@ -8779,7 +8779,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Every record's sheet shows its key details, the account number among them, with \"Not applicable\" where none is given",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "design"
       ],
@@ -8789,12 +8789,61 @@
         "21.3"
       ],
       "ui": true,
-      "design": "todo",
-      "boards": [],
-      "notes": "Filed 21 Dec 2026 from MA-148's security check, from Arun's ask: \"Can you please track that too? If no account number is given, just leave that field not applicable.\" Each record's sheet shows its key details, the account number among them, and \"Not applicable\" where none is given. Also: the agent's evals gain a document-reading set (Arun: \"the agent has to be evaluated using this kind of techniques so that it can understand different images and PDFs\"). No board yet: the sheets' key details are drawn with /design-first before it starts. Estimate 0 until planned.",
-      "open": [
-        "Account numbers on a record: MA-148's acceptance says extracted records never keep a PAN, an address or account numbers; keep the account number in full shown masked with the full number for an admin, in full, or the last four digits only?"
-      ]
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 · Key details.dc.html",
+          "board": "Browser · Key details · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Key details.dc.html",
+          "board": "Browser · Key details · Phone 390 · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Key details.dc.html",
+          "board": "Browser · Key details · Not applicable"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Key details.dc.html",
+          "board": "Browser · Key details · Correcting"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 · Key details.dc.html",
+          "board": "Browser · Key details · Privacy on"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 · Key details.dc.html",
+          "board": "iPhone · Key details · Light"
+        }
+      ],
+      "code": [
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/debt_sheet.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/domain/debt_sheet.py",
+        "backend/src/mypaisa_agent/domain/overview.py",
+        "backend/src/mypaisa_agent/services/masking.py",
+        "backend/src/mypaisa_agent/seed/kinds.json",
+        "backend/src/mypaisa_agent/seed/plan.py",
+        "backend/src/mypaisa_agent/api/schemas/**",
+        "backend/openapi.json",
+        "backend/tests/golden/assets/**",
+        "backend/tests/golden/debts/**",
+        "web/src/lib/components/records/**",
+        "web/src/lib/stub/**",
+        "web/src/lib/wealth/**",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/test-ids.ts",
+        "ios/MyPaisaCore/Testing/TestIDs.swift"
+      ],
+      "notes": "Filed 21 Dec 2026 from MA-148's security check, from Arun's ask: \"Can you please track that too? If no account number is given, just leave that field not applicable.\" Each record's sheet shows its key details, the account number among them, and \"Not applicable\" where none is given. Also asked, and left for later (below): the agent's evals gain a document-reading set (Arun: \"the agent has to be evaluated using this kind of techniques so that it can understand different images and PDFs\"). Drawn: the Key details section on every sheet (21 Dec 2026, one board set at both doors, docs/design/reviews/MA-452/). Picked: the one board set (Arun, 21 Dec 2026, \"Build it as drawn\"; docs/design/reviews/MA-452/decision.md). Settled: Account numbers on a record: full number always (Arun, 21 Dec 2026): the record keeps the account number and shows it in full to everyone who can open the record; privacy mode hides it, and the api blanks it in a masked (viewer) document. This replaces MA-148's rule for account numbers only: the PAN and the address still stay out of every record. Settled: May an admin fill a Not applicable row in place: yes, on the sheet (\"On the sheet\"). Settled: Keep the eight rows the same on every sheet: no, a debt shows seven with Nominee left off (\"Leave Nominee off debts\"). Settled: Under Hide amounts, does the account number's Copy hide too: yes (\"Hide Copy too\"). The build adds text fields to every kind: account_number, held_with, scheme, holders, nominee and details_from (the id of the kept document the details were read from); the existing account field stays the wrapper (as \"ISA\"). Saving a correction in place waits for MA-28, as every in-place correction does today. Left out of MA-452: the agent's document-reading eval set (images and PDFs: slips, statements, so the agent reads key details correctly) is not built here; it belongs with the chat's evals (ARCHITECTURE §21.3), and nothing new is filed for it yet.",
+      "open": []
     },
     {
       "key": "MA-453",

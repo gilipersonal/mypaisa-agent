@@ -101,7 +101,8 @@ class Liquidity(StrEnum):
 
 
 class EventType(StrEnum):
-    """Every event a kind may accept. A spec lists the ones its records take."""
+    """Every event a kind may accept. A spec lists the ones its records take; a system event (`SYSTEM_EVENTS`) no spec
+    lists, and only the write service's own migration writes one."""
 
     OPENING = "opening"
     BALANCE_CHECKPOINT = "balance_checkpoint"
@@ -120,6 +121,11 @@ class EventType(StrEnum):
     RATE_CHANGE = "rate_change"
     MATURITY = "maturity"
     CLOSURE = "closure"
+    KIND_UPGRADE = "kind_upgrade"  # the record moved to a newer version of its kind (MA-452): the system's alone
+
+
+# The events no kind lists, so no caller appends one: the write service writes each through its own system-only method.
+SYSTEM_EVENTS = frozenset({EventType.KIND_UPGRADE})
 
 
 # A transaction is dated money moving: the events the questions on transactions read (§4.1's Transaction, folded in).

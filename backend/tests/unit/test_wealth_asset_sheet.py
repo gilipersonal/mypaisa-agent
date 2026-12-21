@@ -289,7 +289,7 @@ def test_ma217_ac9_the_fund_grows_its_own_dated_flows_at_their_xirr() -> None:
     assert s.chips[1].hidden == "SIP on the 10th"
     assert s.xirr is not None
     assert s.xirr.text == "XIRR 10.7% · From pay-ins"
-    assert [x.kind for x in s.sections] == ["chart", "stats", "events", "files"]  # no working section (2c)
+    assert [x.kind for x in s.sections] == ["chart", "stats", "events", "details", "files"]  # no working section (2c)
 
     chart = chart_of(s).chart
     assert len(chart.value) == 46
@@ -477,7 +477,7 @@ def test_ma445_item1_a_property_with_one_valuation_today_and_no_price_shows_one_
     reader, a = read()
     today = a.figures.today.isoformat()
     s = compose_asset(no_price(a, "property_1", valued=today), reader, "property_1", "INR")
-    assert [x.kind for x in s.sections] == ["single", "stats", "events"]
+    assert [x.kind for x in s.sections] == ["single", "stats", "events", "details"]
     (one,) = sections(s, SingleSection)
     assert isinstance(one, SingleSection)
     assert one.title == "One value on record"
@@ -495,7 +495,7 @@ def test_ma445_item1_household_v5s_undated_flats_with_no_price_show_one_value() 
     for record_id in ("property_1", "property_2"):
         for currency in ("GBP", "INR"):
             s = sheet(record_id, currency)
-            assert [x.kind for x in s.sections] == ["single", "stats", "events"], (record_id, currency)
+            assert [x.kind for x in s.sections] == ["single", "stats", "events", "details"], (record_id, currency)
             assert {"bought", "gain"}.isdisjoint(x.id for x in stats_of(s, "The property").stats)
 
 
@@ -503,7 +503,7 @@ def test_ma445_item1_a_purchase_and_a_valuation_on_one_day_are_one_point_but_the
     reader, a = read()
     bought_on = holding("home").state.attrs["bought_on"]
     s = compose_asset(changed(a, "home", attrs={"valued": bought_on}), reader, "home", "GBP")
-    assert [x.kind for x in s.sections] == ["single", "stats", "events"]
+    assert [x.kind for x in s.sections] == ["single", "stats", "events", "details"]
     assert [x.id for x in stats_of(s, "The property").stats][:2] == ["bought", "gain"]
     assert [r.id for r in events_of(s).rows] == ["checkin", "valued", "bought"]
 
@@ -548,7 +548,8 @@ def test_ma444_a_flat_being_built_shows_its_valuation_dated_with_its_own_note() 
         "Akash's valuation of the flat, an estimate. The money paid towards it is followed on the SBI loan."
     )
     assert s.sub == "Being built · handover 2029"
-    assert [x.kind for x in s.sections] == ["single", "stats", "events", "files"]  # Q1 c: no payment schedule
+    # Q1 c: no payment schedule
+    assert [x.kind for x in s.sections] == ["single", "stats", "events", "details", "files"]
     assert s.value_edit is None  # not corrected in place: Arun's question on MA-444
 
 
@@ -992,6 +993,7 @@ def test_ma450_ac1_the_head_is_the_principal_with_monthly_income_and_matures_and
         "MaturitySection",
         "StatsSection",
         "EventsSection",
+        "KeyDetailsSection",  # MA-452: just above Files
         "FilesSection",  # MA-148: a deposit's kept files, the MIS's included
     ]
 
@@ -1191,7 +1193,7 @@ def test_ma450_ac7_amounts_keep_their_paise_to_two_places_and_whole_ones_none() 
 def test_ma450_ac7_the_wire_carries_the_paise_and_every_new_section() -> None:
     wire = record_sheet_out(mis()).model_dump(mode="json", by_alias=True, exclude_none=True)
     kinds = [x["kind"] for x in wire["sections"]]
-    assert kinds == ["payout", "payouts", "maturity", "stats", "events", "files"]
+    assert kinds == ["payout", "payouts", "maturity", "stats", "events", "details", "files"]
     payout, payouts = wire["sections"][0], wire["sections"][1]
     assert payout["stats"][0]["fig"] == {"amount": "5018.75", "currency": "INR"}
     assert (payouts["soFar"], payouts["ahead"]["amount"], payouts["toCome"]) == (

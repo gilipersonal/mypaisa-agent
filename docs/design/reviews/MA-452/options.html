@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Key Details</title>
+<meta name="claude:search" content="A design round for a personal finance web and iPhone app: one board for a Key details section on every record's sheet, listing its account number in full with a copy button, where it is held, its scheme, whose names it is in, its dates, its nominee and the document it was read from, each Not applicable where the record has none. The drawn boards open in a tabbed frame.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one reading column; the request and today's look, then each option (recommended first) with what it is best at,
+   what it gives up, and its boards in a frame switched by tabs. Warm ledger tokens (MyPaisa DS v1), as MA-450's host. */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 36px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 34px/40px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 78ch; color: var(--hero-ink2); }
+.top q { color: var(--hero-ink); }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav a { color: var(--hero-ink); background: rgba(255,255,255,.12); border-radius: 999px; padding: 10px 14px; text-decoration: none; font: 600 14px/20px var(--ui); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+section { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.ihead { display: flex; gap: 14px; align-items: flex-start; }
+.ikey { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--hero); color: var(--hero-ink); display: grid; place-items: center; font: 800 20px/1 var(--round); }
+.ihead > div { min-width: 0; }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
+.rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); vertical-align: 3px; margin-left: 6px; }
+.lead { margin: 4px 0 0; color: var(--ink2); max-width: 82ch; }
+.lead b { color: var(--ink); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.card { background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.card p { margin: 0; font-size: 15px; line-height: 21px; }
+.card .h { font: 600 13px/18px var(--ui); color: var(--ink2); margin-bottom: 4px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+.frame iframe { display: block; width: 100%; height: min(940px, 86vh); border: 0; }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.now { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.now figure { margin: 0; background: var(--surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; min-width: 0; }
+.now img { display: block; width: 100%; height: auto; max-width: 100%; }
+.now figcaption { padding: 10px 14px; font-size: 14px; color: var(--ink2); }
+.rule { background: var(--surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); padding: 14px 16px; max-width: 86ch; }
+.rule p { margin: 0; }
+#options { display: flex; flex-direction: column; gap: 40px; }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; }
+@media (max-width: 640px) { .two, .now { grid-template-columns: minmax(0, 1fr); } .top h1 { font-size: 28px; line-height: 34px; } .frame iframe { height: 80vh; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-452 &middot; one board &middot; Mon 21 Dec 2026</span>
+    <h1>Key details: a record&rsquo;s most important facts, the account number in full</h1>
+    <p>Your words, 21 Dec 2026: <q>The screenshot ... has an account number. Can you please track that too? If no account number is given, just leave that field not applicable. ... The record section needs to track all the null flags or the most important metadata for a particular transaction or asset or debt.</q> And your answer on how it shows: the full number, always, to everyone who can open the record; Hide amounts hides it.</p>
+    <p>You decided the content, so this round is one board, not options: a Key details section just above Files on every asset&rsquo;s and debt&rsquo;s sheet, drawn on MA-450&rsquo;s MIS sheet in the browser at desktop (light), at 390 (dark), correcting the account number and with amounts hidden, on a flat with four rows Not applicable, and on iPhone (light). Figures, names and numbers are illustrative and made up: account number 5566 7700 1234, held with Post Office, Rose Lane S.O. Never your real figures.</p>
+    <nav class="nav" aria-label="Sections"><a href="#today">Today</a><a href="#opt-KD">The board</a></nav>
+  </header>
+
+  <section id="today" aria-labelledby="today-h">
+    <h2 id="today-h">Today</h2>
+    <p class="lead">No sheet shows an <b>account number</b>: no record holds one, since MA-148 said extracted records keep none. Each record&rsquo;s <b>account</b> field holds where it is held (&ldquo;Post Office deposit&rdquo;, &ldquo;Demat &middot; HDFC Securities&rdquo;), not a number. The other facts (whose names, opened, ends, where they were read from) are spread over the sheet&rsquo;s sections, and a missing one is simply not shown.</p>
+  </section>
+
+  <div id="options"></div>
+
+  <div class="rule"><p><b>The eight rows, in order, on every sheet.</b> Account number, Held with, Scheme or type, In the names of, Opened, Matures or ends, Nominee, Read from. A row with nothing to show reads <b>Not applicable</b>. An admin corrects a row in place with its pencil (Read from excepted); nothing is added in place. Under Hide amounts only the account number is hidden, as dots.</p></div>
+
+  <p class="foot">Waiting for your word; nothing of it is built. The full record, with three questions, is decision.md in this round&rsquo;s folder.</p>
+</div>
+<script>
+(function () {
+  // every board path is written here, in the page's own table; nothing is read back from the page
+  var WEB = "app-v1/Web v4 · Key details.dc.html";
+  var IOS = "ios-v1/iPhone v4 · Key details.dc.html";
+  var OPTIONS = [
+    { k: "KD", name: "Key details, just above Files",
+      lead: "MA-450's MIS sheet as picked, with one new section between Events and Files: eight label and value rows, always all eight. The account number in full, in fours for reading, with Copy; where it is held; the scheme; whose names it is in; when it opened and when it ends; the nominee; and the document it was read from, which opens the kept slip in the file viewer. Not applicable where the record has none.",
+      best: "One place on every record that says what it is, where it is held, whose it is and where we read that, the same on every sheet, so a missing fact is seen rather than hidden. The account number you asked for leads it, ready to copy.",
+      cost: "Some facts repeat what other sections show (the MIS's dates are in its head and At maturity; the owners in Owners). Showing the full number needs MA-148's rule and the repo's privacy gate changed with it: decision.md names both, and asks three small questions.",
+      boards: [["Web, desktop, light", WEB, "f-browser-light"], ["Web, 390, dark", WEB, "f-browser-phone-390-dark"], ["Not applicable", WEB, "f-browser-not-applicable"], ["Correcting", WEB, "f-browser-correcting"], ["Privacy on", WEB, "f-browser-privacy-on"], ["iPhone, light", IOS, "f-iphone-light"]] }
+  ];
+  var enc = function (s) { return s.split("/").map(encodeURIComponent).join("/"); };
+  // published, the page sits at the root of docs/design; shown from the repo, it sits in reviews/MA-452
+  var base = /\/reviews\/MA-452\/options\.html$/.test(location.pathname) ? "../../" : "";
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  OPTIONS.forEach(function (o) {
+    var root = document.getElementById("options");
+    var sec = el("section"); sec.id = "opt-" + o.k; sec.setAttribute("aria-labelledby", "h-" + o.k);
+    var head = el("div", "ihead"), key = el("span", "ikey", o.k), hd = el("div"), h2 = el("h2", null, o.name);
+    h2.id = "h-" + o.k;
+    if (o.rec) h2.appendChild(el("span", "rec", "Recommended"));
+    hd.appendChild(h2); hd.appendChild(el("p", "lead", o.lead));
+    head.appendChild(key); head.appendChild(hd); sec.appendChild(head);
+    var two = el("div", "two");
+    [["Best at", o.best], ["Gives up", o.cost]].forEach(function (c) { var d = el("div", "card"); d.appendChild(el("div", "h", c[0])); d.appendChild(el("p", null, c[1])); two.appendChild(d); });
+    sec.appendChild(two);
+    var tabs = el("div", "tabs"); tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Boards of " + o.name);
+    var frame = el("div", "frame"), ifr = document.createElement("iframe");
+    ifr.loading = "lazy"; ifr.title = o.name + " boards"; frame.appendChild(ifr);
+    var open = el("p", "open");
+    function show(b, btn) {
+      ifr.src = base + enc(b[1]) + "#" + b[2];
+      open.textContent = "";
+      var a = el("a", null, "Open " + b[1].split("/").pop() + " on its own");
+      a.href = base + enc(b[1]) + "#" + b[2]; a.target = "_blank"; a.rel = "noopener";
+      open.appendChild(a);
+      Array.prototype.forEach.call(tabs.children, function (t) { t.setAttribute("aria-selected", t === btn ? "true" : "false"); });
+    }
+    o.boards.forEach(function (b) {
+      var t = el("button", null, b[0]); t.type = "button"; t.setAttribute("role", "tab");
+      t.addEventListener("click", function () { show(b, t); });
+      tabs.appendChild(t);
+    });
+    sec.appendChild(tabs); sec.appendChild(frame); sec.appendChild(open);
+    root.appendChild(sec);
+    show(o.boards[0], tabs.children[0]);
+  });
+  var h = (location.hash || "").slice(1);
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>

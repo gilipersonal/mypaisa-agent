@@ -61,7 +61,7 @@ def test_the_hdfc_loan_is_worked_out_from_its_schedule(v5: AssetFigures) -> None
         "Of ₹40,00,000 borrowed at 8.5% over 15 years, EMIs from Wed 5 Aug 2015. 136 EMIs paid, no prepayments."
     )
     assert [c.text for c in s.chips] == ["On its original plan", "Ends Jul 2030"]
-    assert [x.kind for x in s.sections] == ["chart", "stats", "bars", "whatifs", "events", "files"]
+    assert [x.kind for x in s.sections] == ["chart", "stats", "bars", "whatifs", "events", "details", "files"]
     stats = stats_of(s)
     assert [(t.id, t.note) for t in stats.stats] == [
         ("payment", "on the 5th · £358 · not autopay"),
@@ -131,7 +131,7 @@ def test_the_mortgage_is_ahead_of_its_plan_after_the_overpayment(v5: AssetFigure
         "£5,000 overpaid on Fri 1 Mar 2024."
     )
     assert [c.text for c in s.chips] == ["8 months ahead of plan", "Ends Oct 2045"]
-    assert [x.kind for x in s.sections] == ["chart", "stats", "events", "files"]
+    assert [x.kind for x in s.sections] == ["chart", "stats", "events", "details", "files"]
     stats = stats_of(s)
     assert stats.title == "The mortgage"
     assert [(t.id, t.fig.amount if t.fig else t.text) for t in stats.stats] == [
@@ -176,7 +176,7 @@ def test_the_card_is_its_last_statement(v5: AssetFigures) -> None:
         "and no interest is charged."
     )
     assert [c.text for c in s.chips] == ["Paid in full", "Next statement Tue 1 Dec"]
-    assert [x.kind for x in s.sections] == ["stats", "events", "files"]
+    assert [x.kind for x in s.sections] == ["stats", "events", "details", "files"]
     assert [r.id for r in events_of(s).rows] == ["next", "paid", "statement"]
     assert events_of(s).rows[0].note == "due Sun 20 Dec; MyPaisa asks then: in full, the minimum, or part?"
     assert all(t.edit is None for t in stats_of(s).stats)  # a card has no pencil
@@ -190,7 +190,7 @@ def test_a_pre_emi_loan_with_no_history_runs_to_its_planned_payoff(v5: AssetFigu
         "possession. An estimate: drawn so far: the stages due by the end of 2026."
     )
     assert [c.text for c in s.chips] == ["Ends Jan 2030", "An estimate"]
-    assert [x.kind for x in s.sections] == ["single", "stats", "events", "files"]
+    assert [x.kind for x in s.sections] == ["single", "stats", "events", "details", "files"]
     assert [(t.id, t.note) for t in stats_of(s).stats] == [
         ("payment", "a month · £150 · autopay"),
         ("rate", "interest only, until it is paid off"),
