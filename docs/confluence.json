@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 186,
-   "sha256": "7fc45bb4d25161c1f970daa8e407c63d4e21cb32a74af72561d915bc5fc5274d",
-   "source_sha256": "7fc45bb4d25161c1f970daa8e407c63d4e21cb32a74af72561d915bc5fc5274d",
+   "version": 187,
+   "sha256": "1a74031fca30f1f27839519b7cd2ee0240c999cf85d07a100231e66560846d26",
+   "source_sha256": "1a74031fca30f1f27839519b7cd2ee0240c999cf85d07a100231e66560846d26",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -31,9 +31,9 @@
   "phases": {
    "id": "197133",
    "title": "The phases, one page each",
-   "version": 128,
-   "sha256": "3a45696d2a54d3eaeccdd9c96faee59411c523782c66e15e2095bc8a235d6112",
-   "source_sha256": "3a45696d2a54d3eaeccdd9c96faee59411c523782c66e15e2095bc8a235d6112",
+   "version": 129,
+   "sha256": "43e0830cbc330db362d217e548ecec62ee3add09a3dee561ef30f881931419ec",
+   "source_sha256": "43e0830cbc330db362d217e548ecec62ee3add09a3dee561ef30f881931419ec",
    "readback_sha256": "9a94f8c63c74a9d58b06fa05dd970e9ab3dc47d5e5aaf7c01d3f3a61f3782bd5",
    "readback_source_sha256": "29e841252aba905f4440c7069075f323be014cb9415327820611f3d3dcb832ad",
    "readback_ok": true,
@@ -42,9 +42,9 @@
   "screens": {
    "id": "197153",
    "title": "Screens, area by area",
-   "version": 47,
-   "sha256": "0d928a366d672b34b9e1e7d8861cf16b4334f26b7e80df44efa99f8efb5cf4b1",
-   "source_sha256": "0d928a366d672b34b9e1e7d8861cf16b4334f26b7e80df44efa99f8efb5cf4b1",
+   "version": 48,
+   "sha256": "332427e71af2fa7cb43a9912c7a5fd39823b4ceb4dd3c76ca7411c6c23c4000a",
+   "source_sha256": "332427e71af2fa7cb43a9912c7a5fd39823b4ceb4dd3c76ca7411c6c23c4000a",
    "readback_sha256": "146f2dc41deff3461f57643b3587e1088e0adb78465ebf5423cc22cb7605c224",
    "readback_source_sha256": "c257d1862fdca7d8a14058e348c6fceccc4093a9e6f66ea40e6c7b894b33bff6",
    "readback_ok": true,
@@ -53,9 +53,9 @@
   "decisions": {
    "id": "327919",
    "title": "Design decisions and the UX choices kept",
-   "version": 10,
-   "sha256": "23adb4881cd875c5c9724af503cfc68cbf5296c08406562c5a844e399974d7a7",
-   "source_sha256": "23adb4881cd875c5c9724af503cfc68cbf5296c08406562c5a844e399974d7a7",
+   "version": 11,
+   "sha256": "361c3954f0eb1cded9a70e947795d03221f0effd21fe3dd49e7a4054426d634d",
+   "source_sha256": "361c3954f0eb1cded9a70e947795d03221f0effd21fe3dd49e7a4054426d634d",
    "readback_sha256": "44cbbad1b40f69a29768029f4939541bbc981a27d90700eee064499c970fa78e",
    "readback_source_sha256": "e82ecc0e4960bac1e5aea10917ac5300c38883589ef7174c4f969938ce1ed8af",
    "readback_ok": true,
@@ -119,9 +119,9 @@
   "phase-03": {
    "id": "327959",
    "title": "Phase 3 · Deposits, policies and four currencies",
-   "version": 53,
-   "sha256": "f4eb99c31a6be6809f5a2247044430fb7f78cfeee525f083ca0b919c0b7f6417",
-   "source_sha256": "f4eb99c31a6be6809f5a2247044430fb7f78cfeee525f083ca0b919c0b7f6417",
+   "version": 54,
+   "sha256": "101051755466fc31c39c36c5b963f1c1d995fe52e64a7f1c5a5d95731619ca9e",
+   "source_sha256": "101051755466fc31c39c36c5b963f1c1d995fe52e64a7f1c5a5d95731619ca9e",
    "readback_sha256": "cc765f81d558074c705ed65dfdee8df30d4ebd030a8c35cba3da2abda2c94546",
    "readback_source_sha256": "d45c66e9ee893d2988b1689ef49306827d8f1f00ebad7ff643ad1ee176a8094c",
    "readback_ok": true,
@@ -330,9 +330,9 @@
   "screens-assets": {
    "id": "66185",
    "title": "Screens · Assets and debts",
-   "version": 20,
-   "sha256": "89ebb5fb1e96abf87cea33ac8b1ec204b33a9ad2973a14965900c6c37bc4840c",
-   "source_sha256": "89ebb5fb1e96abf87cea33ac8b1ec204b33a9ad2973a14965900c6c37bc4840c",
+   "version": 21,
+   "sha256": "1a4e5690a78203f9972dd0ef21fefc18ba4e918769937d1d4a0377631c7fb09d",
+   "source_sha256": "1a4e5690a78203f9972dd0ef21fefc18ba4e918769937d1d4a0377631c7fb09d",
    "readback_sha256": "ded89fbd002d9d9d891e68f5ec4c6ec3144ee98bd0f5c841311d2919525be80a",
    "readback_source_sha256": "c236b9707154bcd9e28145e655efc272e4d52aea71a4357e007589ed390367d7",
    "readback_ok": true,
@@ -539,9 +539,9 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 119,
-   "sha256": "93b1ca597f3d512ea0076862e779956facb999f96b9f936f602382a0708a89f2",
-   "source_sha256": "93b1ca597f3d512ea0076862e779956facb999f96b9f936f602382a0708a89f2",
+   "version": 120,
+   "sha256": "d09b6165b9cc296412f6c45bffccb5dad5ae66a498db6000ec0f083a2cc838be",
+   "source_sha256": "d09b6165b9cc296412f6c45bffccb5dad5ae66a498db6000ec0f083a2cc838be",
    "readback_sha256": "f32b7fef0bbcc9f663586818ef6ad82dad012055fa4f6ead619bc549726d70f4",
    "readback_source_sha256": "7afe1c853085a13fd5549b8980aff02370d5447f190ba463f61de250c5086f2f",
    "readback_ok": true,
@@ -943,15 +943,15 @@
   },
   "phase-03-web.jpg": {
    "page": "phase-03",
-   "media": "674dfc88-f38e-4c8c-b52f-fe7a518187b5",
+   "media": "2e9ccadc-fe10-4fad-991e-42521c389d16",
    "collection": "contentId-327959",
-   "source": "78cd3196afe9e22288c2e3eddf31dc716b936bb24208bd919d42b4b497b20ee7"
+   "source": "53917bfa34c3d52d95205621d146d8d1203dbb34f318d20a4301241d41b8155e"
   },
   "phase-03-ios.jpg": {
    "page": "phase-03",
-   "media": "9d75c9be-48e6-4be3-9f55-d99ed9d0cf4f",
+   "media": "705740c7-382d-4f09-a94d-d48a69781af7",
    "collection": "contentId-327959",
-   "source": "e59288c3e68f8d44a4083b8caf7ce179a1e43c831f0c15454e0f7841061c5eb9"
+   "source": "17884066012652192542e804c135bea68098f1d10301541ea647f578b6c3cfaf"
   },
   "phase-04-web.jpg": {
    "page": "phase-04",
@@ -2974,13 +2974,25 @@
    "media": "b6afbb25-0c85-4759-bae1-6082efc825cd",
    "collection": "contentId-66185",
    "source": "2eeedab123485eaa0244b3e929089a9e5a365fb4c5add9a7a4e303e35cfdceb0"
+  },
+  "screens-assets-web-v4-an-mis-deposit.jpg": {
+   "page": "screens-assets",
+   "media": "43c736d7-3241-4e2e-ba0b-012708440f3e",
+   "collection": "contentId-66185",
+   "source": "216c767824f8f8540c136cde1eda5117d52cefd007490dc2cb047af2f51b85f9"
+  },
+  "screens-assets-iphone-v4-an-mis-deposit.jpg": {
+   "page": "screens-assets",
+   "media": "45d63248-be97-46ec-8478-6e4b6d0984d3",
+   "collection": "contentId-66185",
+   "source": "d258f04edece3b9e7f3688a695b656a32821af8ea84fa10c85b82b2cabd778ef"
   }
  },
  "databases": {
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "6230ec043ec60c50163d5d661cb1ff2bc6bfa52db317074a48af8bfa8a9c1634"
+   "sha256": "702301599e42bceeea25e88f07ce66616204a602e87f616c3529c0fde50363f5"
   }
  }
 }
