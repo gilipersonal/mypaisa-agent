@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Investment Accounts</title>
+<meta name="claude:search" content="A design round for a personal finance web and iPhone app: three options for tracking stock and fund investment accounts across a household, with a balance curve against the money put in, the gain or loss, the XIRR, every dated payment and withdrawal, and the group of accounts in pounds and rupees. The drawn boards open in a tabbed frame.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one reading column; the request and today's look, then each option (recommended first) with what it is best at,
+   what it gives up, and its boards in a frame switched by tabs. Warm ledger tokens (MyPaisa DS v1), as MA-452's host. */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 36px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 34px/40px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 78ch; color: var(--hero-ink2); }
+.top q { color: var(--hero-ink); }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav a { color: var(--hero-ink); background: rgba(255,255,255,.12); border-radius: 999px; padding: 10px 14px; text-decoration: none; font: 600 14px/20px var(--ui); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+section { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.ihead { display: flex; gap: 14px; align-items: flex-start; }
+.ikey { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--hero); color: var(--hero-ink); display: grid; place-items: center; font: 800 20px/1 var(--round); }
+.ihead > div { min-width: 0; }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
+.rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); vertical-align: 3px; margin-left: 6px; }
+.lead { margin: 4px 0 0; color: var(--ink2); max-width: 82ch; }
+.lead b { color: var(--ink); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.card { background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.card p { margin: 0; font-size: 15px; line-height: 21px; }
+.card .h { font: 600 13px/18px var(--ui); color: var(--ink2); margin-bottom: 4px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+/* a desktop board is 1440 wide, so its frame runs wider than the text */
+.frame { width: min(1540px, 100vw - 32px); margin-inline: calc(50% - min(770px, 50vw - 16px)); }
+.frame iframe { display: block; width: 100%; height: min(940px, 86vh); border: 0; }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.now { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.now figure { margin: 0; background: var(--surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; min-width: 0; }
+.now img { display: block; width: 100%; height: auto; max-width: 100%; }
+.now figcaption { padding: 10px 14px; font-size: 14px; color: var(--ink2); }
+.rule { background: var(--surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); padding: 14px 16px; max-width: 86ch; }
+.rule p { margin: 0; }
+#options { display: flex; flex-direction: column; gap: 40px; }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; }
+@media (max-width: 640px) { .two, .now { grid-template-columns: minmax(0, 1fr); } .top h1 { font-size: 28px; line-height: 34px; } .frame iframe { height: 80vh; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-459 &middot; three options &middot; Mon 21 Dec 2026</span>
+    <h1>Investment accounts: the curve, the XIRR and every payment</h1>
+    <p>Your words, 21 Dec 2026: <q>I need to track this as a separate stock shares and investment section, not as deposit. It should be able to calculate the XIRR, the date of investments, and other things that you feel is necessary. ... I need the investments to be shown with proper graphs and charts as needed, so that I can see the curve. This is just one. I'll be giving you more such investments soon for myself and my wife and my other stock shares in India.</q></p>
+    <p>Each option draws one account and all the accounts together, in the browser at desktop (light) and at 390 (dark), and on iPhone (light). The curves work: drag or hover to read a balance, and use the switches. Every name, account and figure is made up, never yours, and each XIRR is solved from the payments drawn.</p>
+    <nav class="nav" aria-label="Sections"><a href="#today">Today</a><a href="#opt-1a">1a, recommended</a><a href="#opt-1b">1b</a><a href="#opt-1c">1c</a></nav>
+  </header>
+
+  <section id="today" aria-labelledby="today-h">
+    <h2 id="today-h">Today</h2>
+    <p class="lead">Assets already has an <b>Investments</b> group. A holding known by its units and price has a full sheet. An account known only by its balance, such as an ISA or an Indian demat, falls to a plain sheet that says <b>One value on record</b>, with no curve and nowhere to show what went in and when. The XIRR chip and its working are built, with 6% shown as Default when there are no dates.</p>
+  </section>
+
+  <div id="options"></div>
+
+  <div class="rule"><p><b>The same in all three.</b> The line is drawn only from balances on record, with a dot at each, and says how many there are. With no payment dates there is no curve: the gain or loss still shows, and the XIRR is 6% marked Default. A loss is &#9660; and quiet grey, never red. A rupee account shows rupees with pounds beside it. Payments arrive through the chat; a figure is corrected in place. Key details and Files end the sheet.</p></div>
+
+  <p class="foot">Waiting for your pick; nothing of it is built. The full record, with four questions, is decision.md in this round&rsquo;s folder. iPad and the foldable are drawn after the pick.</p>
+</div>
+<script>
+(function () {
+  // every board path is written here, in the page's own table; nothing is read back from the page
+  var WEB = "app-v1/Web v4 · Investment account.dc.html";
+  var IOS = "ios-v1/iPhone v4 · Investment account.dc.html";
+  var OPTIONS = [
+    { k: "1a", rec: true, name: "The curve leads",
+      lead: "The balance as one line, the money put in as a blue step under it, and the gap shaded as gain or loss. Switch between 1M, 6M, 1Y, Tax year and All. Under it: put in, taken out, gain, XIRR, and each payment by date. The group is the same chart for every account together, then the accounts by whose they are.",
+      best: "Seeing the curve you asked for, and how much of it is your own money. It works the same for one account and for all of them, and it still says something useful before the dates arrive.",
+      cost: "The year-by-year split is one switch away, not on show. Accounts are compared in a list, not side by side.",
+      boards: [["One account, desktop", WEB, "f-1a-desktop"], ["All accounts, desktop", WEB, "f-1a-all-desktop"], ["One account, 390, dark", WEB, "f-1a-phone"], ["All accounts, 390, dark", WEB, "f-1a-all-phone"], ["No dates yet", WEB, "f-no-dates"], ["One balance only", WEB, "f-one-balance"], ["At a loss", WEB, "f-loss"], ["In rupees", WEB, "f-rupee"], ["Hide amounts", WEB, "f-hide"], ["Loading, error, empty", WEB, "f-loading"], ["iPhone", IOS, "f-1a"], ["iPhone, all accounts", IOS, "f-1a-all"]] },
+    { k: "1b", name: "The story of the money",
+      lead: "One sum first: put in, taken out, what the investments did, today. Then each tax year as bars that carry one year's balance to the next, with the same figures in a table, and the curve second. The group lays every account on one scale in pounds.",
+      best: "Showing whether the growth came from your saving or from the market, and which year lost money.",
+      cost: "The curve is below the fold. It needs a balance at the end of each tax year; without one, that year cannot be split.",
+      boards: [["One account, desktop", WEB, "f-1b-desktop"], ["All accounts, desktop", WEB, "f-1b-all-desktop"], ["One account, 390, dark", WEB, "f-1b-phone"], ["All accounts, 390, dark", WEB, "f-1b-all-phone"], ["iPhone", IOS, "f-1b"], ["iPhone, all accounts", IOS, "f-1b-all"]] },
+    { k: "1c", name: "All accounts first",
+      lead: "Investments becomes its own page. Every account has a small curve of its gain or loss as a share of what went in, all on one scale, so a rupee folio and a pound ISA compare fairly. A pointer on one moves the reading on all of them. An account opens with the others a tap away.",
+      best: "Comparing six or more accounts across people and countries at a glance.",
+      cost: "How big an account is becomes a number, not a shape. An account with no payments on record has no curve here. It leaves the list-beside-record layout every other kind uses.",
+      boards: [["All accounts, desktop", WEB, "f-1c-desktop"], ["One account, desktop", WEB, "f-1c-account-desktop"], ["All accounts, 390, dark", WEB, "f-1c-phone"], ["One account, 390, dark", WEB, "f-1c-account-phone"], ["iPhone", IOS, "f-1c"], ["iPhone, one account", IOS, "f-1c-account"]] }
+  ];
+  var enc = function (s) { return s.split("/").map(encodeURIComponent).join("/"); };
+  // published, the page sits at the root of docs/design; shown from the repo, it sits in reviews/MA-459
+  var base = /\/reviews\/MA-459\/options\.html$/.test(location.pathname) ? "../../" : "";
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  OPTIONS.forEach(function (o) {
+    var root = document.getElementById("options");
+    var sec = el("section"); sec.id = "opt-" + o.k; sec.setAttribute("aria-labelledby", "h-" + o.k);
+    var head = el("div", "ihead"), key = el("span", "ikey", o.k), hd = el("div"), h2 = el("h2", null, o.name);
+    h2.id = "h-" + o.k;
+    if (o.rec) h2.appendChild(el("span", "rec", "Recommended"));
+    hd.appendChild(h2); hd.appendChild(el("p", "lead", o.lead));
+    head.appendChild(key); head.appendChild(hd); sec.appendChild(head);
+    var two = el("div", "two");
+    [["Best at", o.best], ["Gives up", o.cost]].forEach(function (c) { var d = el("div", "card"); d.appendChild(el("div", "h", c[0])); d.appendChild(el("p", null, c[1])); two.appendChild(d); });
+    sec.appendChild(two);
+    var tabs = el("div", "tabs"); tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Boards of " + o.name);
+    var frame = el("div", "frame"), ifr = document.createElement("iframe");
+    ifr.loading = "lazy"; ifr.title = o.name + " boards"; frame.appendChild(ifr);
+    var open = el("p", "open");
+    function show(b, btn) {
+      ifr.src = base + enc(b[1]) + "#" + b[2];
+      open.textContent = "";
+      var a = el("a", null, "Open " + b[1].split("/").pop() + " on its own");
+      a.href = base + enc(b[1]) + "#" + b[2]; a.target = "_blank"; a.rel = "noopener";
+      open.appendChild(a);
+      Array.prototype.forEach.call(tabs.children, function (t) { t.setAttribute("aria-selected", t === btn ? "true" : "false"); });
+    }
+    o.boards.forEach(function (b) {
+      var t = el("button", null, b[0]); t.type = "button"; t.setAttribute("role", "tab");
+      t.addEventListener("click", function () { show(b, t); });
+      tabs.appendChild(t);
+    });
+    sec.appendChild(tabs); sec.appendChild(frame); sec.appendChild(open);
+    root.appendChild(sec);
+    show(o.boards[0], tabs.children[0]);
+  });
+  var h = (location.hash || "").slice(1);
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>
