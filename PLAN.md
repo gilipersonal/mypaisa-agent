@@ -1827,6 +1827,11 @@ maths arrives.
   Every kind gains `account_number`, `held_with`, `scheme`, `holders`, `nominee` and
   `details_from`. Left for later, with the chat's evals (`ARCHITECTURE.md` §21.3): a document-reading eval set
   of images and PDFs, not built in MA-452.
+- **Older records take the newest kind (MA-456, `ARCHITECTURE.md` §4.10):** a seed run moves each
+  record written at an older kind version to the newest through the system's `upgrade_kind`, so dev and
+  the laptop take MA-452's key details without a refusal (filed 21 Dec 2026 from MA-452).
+- **Architecture v4 on account numbers (MA-457):** the Architecture v4 explainer says an account number is
+  kept on its record, as MA-452 settled, with its pictures captured again (filed 21 Dec 2026 from MA-452).
 
 **Tests:** a property test that every write, from the chat or in place,
 produces exactly one event and one audit row, and the chain verifies; the

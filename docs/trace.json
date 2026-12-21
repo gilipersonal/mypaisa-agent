@@ -4233,7 +4233,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "Every file and image a member sends is kept in S3 for good, with a Document row and an audit entry that point to it",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -7823,7 +7823,7 @@
       "epic": "MA-188",
       "phase": 3,
       "summary": "An MIS deposit's sheet shows its monthly payout, its rate a year, and the payouts paid and still to come until it matures",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -8840,10 +8840,67 @@
         "web/src/lib/wealth/**",
         "web/src/lib/api-types.d.ts",
         "web/src/lib/test-ids.ts",
-        "ios/MyPaisaCore/Testing/TestIDs.swift"
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "backend/src/mypaisa_agent/domain/kinds.py",
+        "backend/src/mypaisa_agent/services/records.py",
+        "backend/src/mypaisa_agent/wealth/key_details.py",
+        "backend/src/mypaisa_agent/wealth/valuation.py",
+        "backend/tests/api/test_assets_routes.py",
+        "backend/tests/api/test_debts_routes.py",
+        "backend/tests/household.py",
+        "backend/tests/unit/test_debts_service.py",
+        "backend/tests/unit/test_kind_upgrade.py",
+        "backend/tests/unit/test_masking.py",
+        "backend/tests/unit/test_seed_catalogue.py",
+        "backend/tests/unit/test_seed_guards.py",
+        "backend/tests/unit/test_seed_plan.py",
+        "backend/tests/unit/test_seed_run.py",
+        "backend/tests/unit/test_wealth_asset_sheet.py",
+        "backend/tests/unit/test_wealth_debt_sheet.py",
+        "backend/tests/unit/test_wealth_key_details.py",
+        "web/src/lib/components/correct/Editor.svelte",
+        "web/src/lib/styles/records.css"
       ],
-      "notes": "Filed 21 Dec 2026 from MA-148's security check, from Arun's ask: \"Can you please track that too? If no account number is given, just leave that field not applicable.\" Each record's sheet shows its key details, the account number among them, and \"Not applicable\" where none is given. Also asked, and left for later (below): the agent's evals gain a document-reading set (Arun: \"the agent has to be evaluated using this kind of techniques so that it can understand different images and PDFs\"). Drawn: the Key details section on every sheet (21 Dec 2026, one board set at both doors, docs/design/reviews/MA-452/). Picked: the one board set (Arun, 21 Dec 2026, \"Build it as drawn\"; docs/design/reviews/MA-452/decision.md). Settled: Account numbers on a record: full number always (Arun, 21 Dec 2026): the record keeps the account number and shows it in full to everyone who can open the record; privacy mode hides it, and the api blanks it in a masked (viewer) document. This replaces MA-148's rule for account numbers only: the PAN and the address still stay out of every record. Settled: May an admin fill a Not applicable row in place: yes, on the sheet (\"On the sheet\"). Settled: Keep the eight rows the same on every sheet: no, a debt shows seven with Nominee left off (\"Leave Nominee off debts\"). Settled: Under Hide amounts, does the account number's Copy hide too: yes (\"Hide Copy too\"). The build adds text fields to every kind: account_number, held_with, scheme, holders, nominee and details_from (the id of the kept document the details were read from); the existing account field stays the wrapper (as \"ISA\"). Saving a correction in place waits for MA-28, as every in-place correction does today. Left out of MA-452: the agent's document-reading eval set (images and PDFs: slips, statements, so the agent reads key details correctly) is not built here; it belongs with the chat's evals (ARCHITECTURE §21.3), and nothing new is filed for it yet.",
+      "notes": "Left for MA-457: architecture-v4.html's \"Claude reads the PDF\" hop still says no account number is kept. Filed 21 Dec 2026 from MA-148's security check, from Arun's ask: \"Can you please track that too? If no account number is given, just leave that field not applicable.\" Each record's sheet shows its key details, the account number among them, and \"Not applicable\" where none is given. Also asked, and left for later (below): the agent's evals gain a document-reading set (Arun: \"the agent has to be evaluated using this kind of techniques so that it can understand different images and PDFs\"). Drawn: the Key details section on every sheet (21 Dec 2026, one board set at both doors, docs/design/reviews/MA-452/). Picked: the one board set (Arun, 21 Dec 2026, \"Build it as drawn\"; docs/design/reviews/MA-452/decision.md). Settled: Account numbers on a record: full number always (Arun, 21 Dec 2026): the record keeps the account number and shows it in full to everyone who can open the record; privacy mode hides it, and the api blanks it in a masked (viewer) document. This replaces MA-148's rule for account numbers only: the PAN and the address still stay out of every record. Settled: May an admin fill a Not applicable row in place: yes, on the sheet (\"On the sheet\"). Settled: Keep the eight rows the same on every sheet: no, a debt shows seven with Nominee left off (\"Leave Nominee off debts\"). Settled: Under Hide amounts, does the account number's Copy hide too: yes (\"Hide Copy too\"). The build adds text fields to every kind: account_number, held_with, scheme, holders, nominee and details_from (the id of the kept document the details were read from); the existing account field stays the wrapper (as \"ISA\"). Saving a correction in place waits for MA-28, as every in-place correction does today. Left out of MA-452: the agent's document-reading eval set (images and PDFs: slips, statements, so the agent reads key details correctly) is not built here; it belongs with the chat's evals (ARCHITECTURE §21.3), and nothing new is filed for it yet.",
       "open": []
+    },
+    {
+      "key": "MA-456",
+      "type": "Task",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A seed run moves records written at an older kind version to the newest, so dev and the laptop take MA-452's key details",
+      "status": "To Do",
+      "labels": [
+        "backend"
+      ],
+      "arch": [
+        "4.10"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [],
+      "notes": "Filed 21 Dec 2026 from MA-452: every kind gained a newer version and the write service a system-only upgrade_kind (a kind_upgrade event), but the seed still refuses a stored record whose kind version differs from the catalogue's newest and nothing calls upgrade_kind, so re-seeding dev or the laptop stops and their older records cannot hold the key details. The owner's two MIS records on the laptop were moved by hand that day, through the write service as the system, after a backup. Estimate 0 until planned."
+    },
+    {
+      "key": "MA-457",
+      "type": "Task",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Architecture v4 says an account number is kept on its record, as MA-452 settled",
+      "status": "To Do",
+      "labels": [
+        "docs"
+      ],
+      "arch": [
+        "13"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "code": [],
+      "notes": "Filed 21 Dec 2026 from MA-452, which left docs/design/architecture-v4.html's \"Claude reads the PDF\" hop saying no account number is kept: changing it asks for about 30 explainer pictures to be captured again, and the MyPaisa Architecture v4 artifact may sit on another account. Estimate 0 until planned."
     },
     {
       "key": "MA-453",
@@ -16223,7 +16280,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "The owner's live local api keeps serving after its one-hour AWS credentials expire, and stack.sh auth keeps it live",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "dev-experience"
       ],

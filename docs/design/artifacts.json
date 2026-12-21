@@ -57,8 +57,8 @@
         "scripts/boards_page/viewer.html"
       ],
       "note": "index.html is built by scripts/boards_page/build.py from the three board folders; see its docstring for the publish. Retired by MA-296 on 30 Oct 2026 and kept in sync again since MA-324.",
-      "sources_sha256": "574c97f061a1c2a6fd8020072665508dac06473d3c81fe5ba440ceff92f4d0a4",
-      "version": "1797829539-028b",
+      "sources_sha256": "448beca9723d602be6aaad6c2e6417e77123ce1c38f6beea4ab906674246a2a4",
+      "version": "1797843421-caf1",
       "published_at": "2026-12-21"
     },
     {
@@ -69,9 +69,9 @@
         "index.html": "docs/design/agent-journey.html"
       },
       "note": "Replaces HPcNrDt2TvR2hdMBzjFE9u, which this session's Claude account cannot open (it lives on the account that made it), so it could not be republished after MA-362 changed one sentence; Arun chose a new artifact, 26 Nov 2026 (MA-362). It replaced Mg2VPWVEAdbJPfeivYZ5J7, which no longer exists (MA-324). The Architecture v4 and Inside MyPaisa pages still link to the old URL: their own artifacts are on the same other account and are updated from there.",
-      "sources_sha256": "f715d7774e2cae34365910f3302bdb36fb6426de2befb8f8f1e17e8879fff09e",
-      "version": "1795692108-ee8c",
-      "published_at": "2026-11-26"
+      "sources_sha256": "edbee9e9dbe396720a3ac12cf52e51c7abe429c1a56305dac0081632040dc942",
+      "version": "1797843425-958b",
+      "published_at": "2026-12-21"
     },
     {
       "name": "MyPaisa Market Agent",
