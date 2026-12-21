@@ -3,7 +3,7 @@
 # It is not the shipped `stream` image: that holds backend/src alone, and the stand-ins must never ship. Compose runs
 # the shipped image too, under the `images` profile (compose.yaml). Built from the repo root:
 #   docker compose -f scripts/local/compose.yaml build api
-FROM ghcr.io/astral-sh/uv:0.13.15-python3.14-trixie-slim@sha256:7e6ab7c586d3c3f04c87402afbd6ff91173fc7b127f4ee76e89c57e95a7cfca6
+FROM ghcr.io/astral-sh/uv:0.14.0-python3.14-trixie-slim@sha256:e77ac878fd4efce2e1def4c187ce5c96b81ad57ef7a744adb29e668650479e02
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \
