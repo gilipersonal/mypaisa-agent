@@ -8848,6 +8848,7 @@
         "backend/tests/api/test_assets_routes.py",
         "backend/tests/api/test_debts_routes.py",
         "backend/tests/household.py",
+        "backend/tests/integration/test_seed.py",
         "backend/tests/unit/test_debts_service.py",
         "backend/tests/unit/test_kind_upgrade.py",
         "backend/tests/unit/test_masking.py",
