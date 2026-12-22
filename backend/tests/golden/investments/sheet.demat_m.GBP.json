@@ -34,7 +34,7 @@
         },
         {
           "id": "taken_out",
-          "label": "Taken out",
+          "label": "Withdrawn",
           "note": [],
           "text": "Not on record"
         },
@@ -194,6 +194,19 @@
   ],
   "sub": "India",
   "title": "Demat account",
+  "trail": {
+    "gap": {
+      "asks": [],
+      "day": "Wed 30 Sep 2026",
+      "fig": {
+        "amount": "220000",
+        "currency": "INR"
+      },
+      "lock": "An admin can send what is missing in the chat.",
+      "text": "Only one figure is on record, so nothing here says whether it rose or fell."
+    },
+    "title": "What is on record"
+  },
   "update": "Update Demat account",
   "value": {
     "amount": "220000",

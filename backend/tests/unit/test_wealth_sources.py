@@ -6,9 +6,21 @@ from decimal import Decimal
 
 import pytest
 
-from mypaisa_agent.domain.asset_sheet import AssetSheet, EventsSection, FilesSection, History, HistoryRow, LedgerSection
+from mypaisa_agent.domain.asset_sheet import (
+    AssetSheet,
+    EventsSection,
+    FilesSection,
+    History,
+    HistoryRow,
+    KeyDetailsSection,
+    LedgerSection,
+    PayoutSection,
+    PayoutsSection,
+    StatsSection,
+)
 from mypaisa_agent.domain.assets import Bit, RowSource
 from mypaisa_agent.domain.documents import DocumentLink, Mime
+from mypaisa_agent.domain.kinds import EventType
 from mypaisa_agent.domain.records import Event
 from mypaisa_agent.domain.sources import Gave, SourceLink, event_name
 from mypaisa_agent.services.masking import mask_document
@@ -199,6 +211,92 @@ def test_ma464_a_deposits_payouts_lead_to_the_slip_that_gave_its_terms() -> None
         ("rate", "Rate", True, "7.3%"),
         ("opened", "Opening date", True, "Wed 2 Apr 2025"),
     ]
+
+
+def details(doc: AssetSheet) -> dict[str, RowSource]:
+    """The mark on the head's figure, on every figure under it and on every key detail that has one."""
+    out = {} if doc.value_source is None else {"value": doc.value_source}
+    for s in doc.sections:
+        if isinstance(s, StatsSection | PayoutSection | PayoutsSection):
+            out |= {f"stat {x.id}": x.source for x in s.stats if x.source is not None}
+        if isinstance(s, KeyDetailsSection):
+            out |= {f"detail {x.id}": x.source for x in s.rows if x.source is not None}
+    return out
+
+
+@pytest.mark.parametrize("who", ["akash", "mashu"])
+def test_ma466_every_figure_of_a_monthly_deposit_opens_the_slip_it_was_read_from(who: str) -> None:
+    reader, a = read(who)
+    slip = file(b"slip", "mis_1")
+    gave = gives(slip, "principal", "rate", "opened", "maturity_date", "monthly_payout")
+    doc = compose_asset(a, reader, "mis_1", "GBP", (slip,), (gave,))
+
+    def at(mark: str) -> RowSource:
+        return RowSource(kind="file", file=slip.document_id, n=1, mark=mark)
+
+    assert details(doc) == {
+        "value": at("principal"),
+        "stat payout": at("monthly_payout"),
+        "stat rate": at("rate"),
+        "stat opened": at("opened"),
+        "detail opened": at("opened"),
+        "detail matures": at("maturity_date"),
+    }
+    (row,) = files_of(doc).rows
+    assert {m.id for m in row.marks} == {m.mark for m in details(doc).values()}
+    assert plain(row.gave) == ("Gave the amount, the rate, the opening date, the maturity date and the monthly payout.")
+
+
+def test_ma466_a_term_deposits_figures_open_its_receipt_and_one_it_did_not_give_has_no_mark() -> None:
+    reader, a = read()
+    receipt = file(b"receipt", "fixed_deposit_3")
+    gave = gives(receipt, "principal", "opened", "maturity_date", "at_maturity")
+    doc = compose_asset(a, reader, "fixed_deposit_3", "GBP", (receipt,), (gave,))
+    assert set(details(doc)) == {"value", "stat at", "stat matures", "detail opened", "detail matures"}
+
+
+def test_ma466_a_figure_worked_out_from_the_receipt_is_not_said_to_be_on_it() -> None:
+    reader, a = read()
+    receipt = file(b"receipt", "sbi_fd")
+    gave = gives(receipt, "principal", "opened", "at_maturity")
+    doc = compose_asset(a, reader, "sbi_fd", "GBP", (receipt,), (gave,))
+    assert set(details(doc)) == {"stat principal", "stat opened", "detail opened"}
+
+
+def test_ma466_a_propertys_price_and_day_open_the_deed_they_were_read_from() -> None:
+    reader, a = read()
+    deed = file(b"deed", "home")
+    doc = compose_asset(a, reader, "home", "GBP", (deed,), (gives(deed, "bought_for", "bought_on"),))
+    assert {k: v.mark for k, v in details(doc).items()} == {"stat bought": "bought_for", "detail opened": "bought_on"}
+
+
+def test_ma466_a_detail_corrected_after_its_slip_was_tied_says_so() -> None:
+    reader, a = read()
+    slip = file(b"slip", "mis_1")
+    history = a.history["mis_1"]
+    fixed = history[0].model_copy(
+        update={
+            "seq": history[-1].seq + 1,
+            "type": EventType.CORRECTION,
+            "payload": {"field": "rate", "value": Decimal("7.4")},
+            "recorded_at": LINKED + timedelta(days=1),
+        }
+    )
+    later = a.model_copy(update={"history": {**a.history, "mis_1": (*history, fixed)}})
+    marks = details(compose_asset(later, reader, "mis_1", "GBP", (slip,), (gives(slip, "rate", "opened"),)))
+    assert marks["stat rate"].changed
+    assert not marks["stat opened"].changed
+
+
+def test_ma466_with_no_figure_tied_no_deposit_figure_has_a_mark() -> None:
+    reader, a = read()
+    assert details(compose_asset(a, reader, "mis_1", "GBP", (file(b"slip", "mis_1"),))) == {}
+
+
+def test_ma466_a_slip_the_reader_may_not_open_has_no_id_and_no_mark_to_light() -> None:
+    reader, a = read()
+    doc = compose_asset(a, reader, "mis_1", "GBP", (), (gives(file(b"slip", "mis_1"), "rate"),))
+    assert details(doc) == {"stat rate": RowSource(kind="file")}
 
 
 def test_ma463_an_events_own_file_is_its_source() -> None:

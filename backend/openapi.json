@@ -188,6 +188,9 @@
           },
           "summary": {
             "$ref": "#/components/schemas/AssetsSummary"
+          },
+          "trail": {
+            "$ref": "#/components/schemas/Trail"
           }
         },
         "required": [
@@ -1014,7 +1017,8 @@
               "gain",
               "loss",
               "paid",
-              "taken"
+              "taken",
+              "fee"
             ],
             "title": "Key",
             "type": "string"
@@ -1038,12 +1042,7 @@
             "type": "string"
           },
           "way": {
-            "enum": [
-              "in",
-              "out"
-            ],
-            "title": "Way",
-            "type": "string"
+            "$ref": "#/components/schemas/PaymentWay"
           }
         },
         "required": [
@@ -2059,6 +2058,29 @@
         "title": "GainFig",
         "type": "object"
       },
+      "GapAsk": {
+        "properties": {
+          "ask": {
+            "title": "Ask",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "note",
+          "ask"
+        ],
+        "title": "GapAsk",
+        "type": "object"
+      },
       "GaveMark": {
         "description": "MA-463: one figure a file gave, and where it is read on the photo, parts of its height.",
         "properties": {
@@ -2310,6 +2332,10 @@
           "source": {
             "$ref": "#/components/schemas/RowSource",
             "title": "Source"
+          },
+          "way": {
+            "$ref": "#/components/schemas/PaymentWay",
+            "title": "Way"
           },
           "what": {
             "title": "What",
@@ -2590,6 +2616,10 @@
             "title": "Private",
             "type": "boolean"
           },
+          "source": {
+            "$ref": "#/components/schemas/RowSource",
+            "title": "Source"
+          },
           "value": {
             "title": "Value",
             "type": "string"
@@ -2753,6 +2783,42 @@
         "title": "KindTo",
         "type": "object"
       },
+      "KindTrail": {
+        "properties": {
+          "down": {
+            "title": "Down",
+            "type": "number"
+          },
+          "fell": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Fell"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "number"
+          },
+          "rest": {
+            "title": "Rest",
+            "type": "number"
+          },
+          "rose": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Rose"
+          },
+          "up": {
+            "title": "Up",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kept",
+          "up",
+          "down",
+          "rest"
+        ],
+        "title": "KindTrail",
+        "type": "object"
+      },
       "LedgerBalances": {
         "properties": {
           "first": {
@@ -2866,6 +2932,10 @@
           "under": {
             "title": "Under",
             "type": "string"
+          },
+          "way": {
+            "$ref": "#/components/schemas/PaymentWay",
+            "title": "Way"
           }
         },
         "required": [
@@ -3056,6 +3126,10 @@
             "$ref": "#/components/schemas/ShowAll",
             "title": "All"
           },
+          "bar": {
+            "$ref": "#/components/schemas/KindTrail",
+            "title": "Bar"
+          },
           "count": {
             "title": "Count",
             "type": "integer"
@@ -3106,6 +3180,9 @@
           },
           "total": {
             "$ref": "#/components/schemas/Fig"
+          },
+          "trail": {
+            "$ref": "#/components/schemas/Trail"
           }
         },
         "required": [
@@ -3159,6 +3236,10 @@
           "fig": {
             "$ref": "#/components/schemas/Fig"
           },
+          "gain": {
+            "$ref": "#/components/schemas/RowGain",
+            "title": "Gain"
+          },
           "href": {
             "title": "Href",
             "type": "string"
@@ -3171,6 +3252,13 @@
             "title": "Lead",
             "type": "string"
           },
+          "moved": {
+            "items": {
+              "$ref": "#/components/schemas/TrailPart"
+            },
+            "title": "Moved",
+            "type": "array"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -3182,6 +3270,10 @@
           "period": {
             "title": "Period",
             "type": "string"
+          },
+          "pic": {
+            "$ref": "#/components/schemas/RowPic",
+            "title": "Pic"
           },
           "restIf": {
             "$ref": "#/components/schemas/GroupRest",
@@ -4069,6 +4161,14 @@
         "title": "PasskeysOut",
         "type": "object"
       },
+      "PaymentWay": {
+        "enum": [
+          "in",
+          "out",
+          "fee"
+        ],
+        "type": "string"
+      },
       "PayoutSection": {
         "description": "MA-450: an MIS's payout beside its rate, and the sentence that joins them.",
         "properties": {
@@ -4478,6 +4578,10 @@
             "title": "Title",
             "type": "string"
           },
+          "trail": {
+            "$ref": "#/components/schemas/SheetTrail",
+            "title": "Trail"
+          },
           "update": {
             "title": "Update",
             "type": "string"
@@ -4492,6 +4596,10 @@
           "valueNote": {
             "title": "Valuenote",
             "type": "string"
+          },
+          "valueSource": {
+            "$ref": "#/components/schemas/RowSource",
+            "title": "Valuesource"
           },
           "xirr": {
             "$ref": "#/components/schemas/XirrChip",
@@ -4761,8 +4869,70 @@
         "title": "RingPart",
         "type": "object"
       },
+      "RowGain": {
+        "properties": {
+          "pct": {
+            "title": "Pct",
+            "type": "string"
+          },
+          "up": {
+            "title": "Up",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "up",
+          "pct"
+        ],
+        "title": "RowGain",
+        "type": "object"
+      },
+      "RowPic": {
+        "properties": {
+          "base": {
+            "title": "Base",
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "house",
+              "floors",
+              "steps",
+              "months",
+              "block",
+              "account",
+              "pension",
+              "policy",
+              "cash",
+              "one"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "up": {
+            "title": "Up",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "RowPic",
+        "type": "object"
+      },
       "RowSource": {
-        "description": "MA-463: where a figure came from; `file` the kept file it opens and `n` its number, omitted when the reader may\nnot open it; `changed` when it was corrected since.",
+        "description": "MA-463: where a figure came from; `file` the kept file it opens and `n` its number, omitted when the reader may\nnot open it; `mark` a detail's name among what the file gave (MA-466); `changed` when it was corrected since.",
         "properties": {
           "changed": {
             "const": true,
@@ -4780,6 +4950,10 @@
               "estimate"
             ],
             "title": "Kind",
+            "type": "string"
+          },
+          "mark": {
+            "title": "Mark",
             "type": "string"
           },
           "n": {
@@ -5106,6 +5280,34 @@
           }
         ]
       },
+      "SheetTrail": {
+        "properties": {
+          "gap": {
+            "$ref": "#/components/schemas/TrailGap",
+            "title": "Gap"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TrailStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "whatIf": {
+            "$ref": "#/components/schemas/TrailWhatIf",
+            "title": "Whatif"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "SheetTrail",
+        "type": "object"
+      },
       "ShowAll": {
         "properties": {
           "href": {
@@ -5321,6 +5523,10 @@
             "title": "Note",
             "type": "string"
           },
+          "source": {
+            "$ref": "#/components/schemas/RowSource",
+            "title": "Source"
+          },
           "text": {
             "title": "Text",
             "type": "string"
@@ -5471,6 +5677,209 @@
           "text"
         ],
         "title": "TextPart",
+        "type": "object"
+      },
+      "Trail": {
+        "properties": {
+          "aside": {
+            "title": "Aside",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TrailStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Title",
+            "type": "array"
+          }
+        },
+        "required": [
+          "title",
+          "steps"
+        ],
+        "title": "Trail",
+        "type": "object"
+      },
+      "TrailGap": {
+        "properties": {
+          "asks": {
+            "items": {
+              "$ref": "#/components/schemas/GapAsk"
+            },
+            "title": "Asks",
+            "type": "array"
+          },
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "lock": {
+            "title": "Lock",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fig",
+          "day",
+          "text",
+          "asks"
+        ],
+        "title": "TrailGap",
+        "type": "object"
+      },
+      "TrailPart": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "way": {
+            "$ref": "#/components/schemas/TrailWay"
+          }
+        },
+        "required": [
+          "way",
+          "fig"
+        ],
+        "title": "TrailPart",
+        "type": "object"
+      },
+      "TrailRow": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RowSource",
+            "title": "Source"
+          },
+          "sub": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Sub"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "way": {
+            "$ref": "#/components/schemas/TrailWay",
+            "title": "Way"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "note",
+          "fig"
+        ],
+        "title": "TrailRow",
+        "type": "object"
+      },
+      "TrailStep": {
+        "description": "A step of the trail; the steps before `now` add up to it, `out`, `fee` and `down` taken away.",
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Note",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/TrailRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "way": {
+            "$ref": "#/components/schemas/TrailWay"
+          }
+        },
+        "required": [
+          "way",
+          "label",
+          "name",
+          "note",
+          "fig",
+          "rows"
+        ],
+        "title": "TrailStep",
+        "type": "object"
+      },
+      "TrailWay": {
+        "enum": [
+          "in",
+          "out",
+          "fee",
+          "up",
+          "down",
+          "rest",
+          "now"
+        ],
+        "type": "string"
+      },
+      "TrailWhatIf": {
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "real": {
+            "title": "Real",
+            "type": "boolean"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/WhatIfStop"
+            },
+            "title": "Stops",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "at",
+          "real",
+          "stops"
+        ],
+        "title": "TrailWhatIf",
         "type": "object"
       },
       "UserEntity": {
@@ -5699,6 +6108,62 @@
         "title": "WhatIf",
         "type": "object"
       },
+      "WhatIfOut": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "up": {
+            "title": "Up",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "WhatIfOut",
+        "type": "object"
+      },
+      "WhatIfStop": {
+        "properties": {
+          "down": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Down"
+          },
+          "now": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Now"
+          },
+          "outs": {
+            "items": {
+              "$ref": "#/components/schemas/WhatIfOut"
+            },
+            "title": "Outs",
+            "type": "array"
+          },
+          "say": {
+            "$ref": "#/components/schemas/Bit"
+          },
+          "up": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Up"
+          }
+        },
+        "required": [
+          "say",
+          "outs"
+        ],
+        "title": "WhatIfStop",
+        "type": "object"
+      },
       "WhatIfsSection": {
         "properties": {
           "aside": {
@@ -5769,6 +6234,112 @@
         "title": "Whose",
         "type": "object"
       },
+      "WorkingExample": {
+        "description": "MA-467: one payment put through the formula, each line following from those above it as they are written.",
+        "properties": {
+          "change": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Change"
+          },
+          "counted": {
+            "title": "Counted",
+            "type": "string"
+          },
+          "growth": {
+            "title": "Growth",
+            "type": "string"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "on": {
+            "title": "On",
+            "type": "string"
+          },
+          "paid": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          },
+          "sign": {
+            "enum": [
+              "+",
+              "\u2212"
+            ],
+            "title": "Sign",
+            "type": "string"
+          },
+          "up": {
+            "const": true,
+            "title": "Up",
+            "type": "boolean"
+          },
+          "way": {
+            "$ref": "#/components/schemas/PaymentWay"
+          },
+          "whose": {
+            "title": "Whose",
+            "type": "string"
+          },
+          "worth": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "years": {
+            "title": "Years",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "way",
+          "label",
+          "paid",
+          "on",
+          "years",
+          "counted",
+          "sign",
+          "rate",
+          "growth",
+          "worth",
+          "kept"
+        ],
+        "title": "WorkingExample",
+        "type": "object"
+      },
+      "WorkingFormula": {
+        "description": "MA-467: the formula every payment goes through; `down` when the rate is a loss.",
+        "properties": {
+          "down": {
+            "const": true,
+            "title": "Down",
+            "type": "boolean"
+          },
+          "worth": {
+            "title": "Worth",
+            "type": "string"
+          }
+        },
+        "required": [
+          "worth"
+        ],
+        "title": "WorkingFormula",
+        "type": "object"
+      },
       "WorkingPayment": {
         "properties": {
           "day": {
@@ -5791,6 +6362,9 @@
             "title": "Span",
             "type": "string"
           },
+          "way": {
+            "$ref": "#/components/schemas/PaymentWay"
+          },
           "what": {
             "title": "What",
             "type": "string"
@@ -5801,6 +6375,7 @@
         },
         "required": [
           "day",
+          "way",
           "span",
           "paid",
           "worth"
@@ -5892,6 +6467,17 @@
             },
             "title": "Estimate",
             "type": "array"
+          },
+          "examples": {
+            "items": {
+              "$ref": "#/components/schemas/WorkingExample"
+            },
+            "title": "Examples",
+            "type": "array"
+          },
+          "formula": {
+            "$ref": "#/components/schemas/WorkingFormula",
+            "title": "Formula"
           },
           "missing": {
             "const": true,

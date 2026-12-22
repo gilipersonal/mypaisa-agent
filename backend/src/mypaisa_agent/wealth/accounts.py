@@ -16,7 +16,7 @@ It imports neither the page's composer nor the sheets', which both call it. Ever
 
 from collections.abc import Mapping, Sequence
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Final, NamedTuple
 
 from mypaisa_agent.domain.asset_sheet import (
@@ -39,7 +39,7 @@ from mypaisa_agent.domain.asset_sheet import (
     WentInRow,
     WentInSection,
 )
-from mypaisa_agent.domain.assets import AssetFigures, Bit, RowSource, XirrChip
+from mypaisa_agent.domain.assets import AssetFigures, Bit, PaymentWay, RowSource, XirrChip
 from mypaisa_agent.domain.home import Holding, Reader
 from mypaisa_agent.domain.inside import Part, read_inside
 from mypaisa_agent.domain.money import Currency
@@ -67,7 +67,7 @@ from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, in_head
 from mypaisa_agent.wealth.history import history_of_rows
 from mypaisa_agent.wealth.ledger import Entry, entries
 from mypaisa_agent.wealth.parts import beside_fig, paise_fig
-from mypaisa_agent.wealth.returns import MONEY_IN, Growth, counted_flows, moves_of
+from mypaisa_agent.wealth.returns import MONEY_IN, Growth, counted_flows, moves_of, way_of
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, clamp_share, js_round, sum_of
 from mypaisa_agent.wealth.rows import money_attr, name_of, text_attr
 from mypaisa_agent.wealth.sources import Sources
@@ -77,9 +77,13 @@ from mypaisa_agent.wealth.xirr_words import FROM_WORDS, xirr_chip
 
 INVESTED: Final = "invested"
 INSIDE: Final = "inside"
+TENTH: Final = Decimal("0.1")
 RUN_FROM: Final = 3  # equal payments in this many months running are one row
 NO_GAIN: Final = "0.0%"
 MINUS: Final = "\u2212"  # the board's minus sign
+
+# A payment as an admin's pencil names it.
+NAMED: Final[dict[PaymentWay, str]] = {"in": "Payment", "out": "Withdrawal", "fee": "Fee"}
 
 SAVE: Final = "Save writes a correction with its audit row."
 BALANCE_NOTE: Final = f"{SAVE} The gain and the return follow it."
@@ -149,6 +153,11 @@ class Account(NamedTuple):
         return sum_of([e.amount for e in self.counted if e.type not in MONEY_IN])
 
     @property
+    def fees(self) -> Decimal:
+        """The part of what was withdrawn that was fees."""
+        return sum_of([e.amount for e in self.counted if e.is_fee])
+
+    @property
     def gain(self) -> Decimal | None:
         """The balance, plus what was taken out, less what was put in; not known without a balance or what went in."""
         put_in = self.put_in
@@ -192,6 +201,7 @@ class Gained(NamedTuple):
 
     put_in: Decimal
     taken_out: Decimal
+    fees: Decimal
     gain: Decimal
 
 
@@ -208,6 +218,7 @@ def gained(held: Sequence[tuple[Account, Decimal]], rates: DayRates, head: Curre
     return Gained(
         put_in=sum_of([counts(put, a, w) for a, w, put, _ in known]),
         taken_out=sum_of([counts(a.taken_out, a, w) for a, w, _, _ in known]),
+        fees=sum_of([counts(a.fees, a, w) for a, w, _, _ in known]),
         gain=sum_of([counts(gain, a, w) for a, w, _, gain in known]),
     )
 
@@ -318,7 +329,7 @@ def account_curve(v: View) -> CurveSection:
         Curve(
             dots=dots,
             steps=steps if dated else [],
-            marks=[CurveMark(day=e.day.isoformat(), way="in" if e.type in MONEY_IN else "out") for e in a.counted],
+            marks=[CurveMark(day=e.day.isoformat(), way=way_of(e)) for e in a.counted],
             ccy=a.ccy,
             today=v.a.figures.today,
             india=a.holding.record.country == INDIA,
@@ -371,6 +382,15 @@ def _put_in_cell(v: View) -> ReturnCell:
     )
 
 
+def fees_said(fees: Decimal, out: Decimal, ccy: Currency, sep: str = " · ") -> tuple[Bit, ...]:
+    """How much of what was withdrawn was fees, to the penny, so they are never lost in it (MA-468)."""
+    if fees <= 0:
+        return ()
+    if fees == out:
+        return (words(f"{sep}all of it fees"),)
+    return (words(sep), Bit(fig=paise_fig(fees, ccy)), words(" of it fees"))
+
+
 def _taken_out_cell(v: View) -> ReturnCell:
     a = v.account
     out = [e for e in a.counted if e.type not in MONEY_IN]
@@ -379,14 +399,18 @@ def _taken_out_cell(v: View) -> ReturnCell:
         beside = v.beside(a.taken_out)
         return ReturnCell(
             id="taken_out",
-            label="Taken out",
+            label="Withdrawn",
             fig=whole(a.taken_out, a.ccy),
-            note=(*beside, words(f" · {when}" if beside else when)),
+            note=(
+                *beside,
+                words(f" · {when}" if beside else when),
+                *fees_said(a.fees, a.taken_out, a.ccy),
+            ),
         )
     if a.put_in is None:
-        return ReturnCell(id="taken_out", label="Taken out", text="Not on record")
+        return ReturnCell(id="taken_out", label="Withdrawn", text="Not on record")
     said = "no withdrawal on record" if a.paid else "none given"
-    return ReturnCell(id="taken_out", label="Taken out", text="Nothing", note=(words(said),))
+    return ReturnCell(id="taken_out", label="Withdrawn", text="Nothing", note=(words(said),))
 
 
 def gain_cell(gain: Decimal | None, put_in: Decimal | None, ccy: Currency, beside: Sequence[Bit] = ()) -> ReturnCell:
@@ -405,6 +429,12 @@ def _chip(v: View) -> XirrChip | None:
     return None if chip is None else chip.model_copy(update={"text": FROM_WORDS[chip.method]})
 
 
+def rate_way(rate_pct: Decimal) -> bool | None:
+    """Whether a measured rate is a rise or a fall as it is shown, for its colour; an assumed one is neither."""
+    shown = rate_pct.quantize(TENTH, rounding=ROUND_HALF_UP, context=WIDE)
+    return None if shown.is_zero() else shown > 0
+
+
 def _xirr_cell(v: View) -> ReturnCell:
     g, a = v.account.growth, v.account
     if g.rate_pct is None:
@@ -416,7 +446,14 @@ def _xirr_cell(v: View) -> ReturnCell:
         note = NOT_EARNED if below else ASSUMED
     else:
         note = f"a year, from {plural(len(a.counted), 'payment')}"
-    return ReturnCell(id="xirr", label="XIRR", text=places_pct(g.rate_pct, 1), note=(words(note),), chip=_chip(v))
+    return ReturnCell(
+        id="xirr",
+        label="XIRR",
+        text=places_pct(g.rate_pct, 1),
+        up=rate_way(g.rate_pct) if g.method != "default" else None,
+        note=(words(note),),
+        chip=_chip(v),
+    )
 
 
 def _foot(v: View) -> tuple[tuple[Bit, ...], ...]:
@@ -439,7 +476,7 @@ def _foot(v: View) -> tuple[tuple[Bit, ...], ...]:
         )
     after = [
         (sum_of([e.amount for e in a.later if (e.type in MONEY_IN) is way_in]), said)
-        for way_in, said in ((True, " paid in"), (False, " taken out"))
+        for way_in, said in ((True, " paid in"), (False, " withdrawn"))
     ]
     told = [(n, said) for n, said in after if n > 0]
     if told:
@@ -523,8 +560,9 @@ def _payment_row(v: View, e: Entry, title: str) -> LedgerRow:
         title=(words(title),),
         note=(words(day_text(e.day)),),
         fig=paise_fig(e.amount, v.ccy, "+" if paid else MINUS),
+        way=way_of(e),
         alt=beside_fig(e.amount, v.ccy, v.head, v.a.figures.rates),
-        edits=_edits(v, e, "Payment" if paid else "Withdrawal", PAYMENT_NOTE),
+        edits=_edits(v, e, NAMED[way_of(e)], PAYMENT_NOTE),
         source=v.source(e),
     )
 
@@ -536,6 +574,7 @@ def _run_row(v: View, run: Sequence[Entry]) -> LedgerRow:
         title=(amount(run[0].amount, v.ccy), words(f" a month, {len(run)} times")),
         note=(words(f"{day_text(run[0].day)} to {day_text(run[-1].day)}"),),
         fig=paise_fig(total, v.ccy, "+"),
+        way="in",
         alt=beside_fig(total, v.ccy, v.head, v.a.figures.rates),
     )
 
@@ -550,7 +589,7 @@ def _payments(v: View) -> LedgerPayments | None:
     for run in runs:
         for e in run:
             if e.type not in MONEY_IN:
-                titles[e.seq] = "Taken out"
+                titles[e.seq] = "Fee, withdrawn" if e.is_fee else "Withdrawn"
             elif len(run) > 1:
                 titles[e.seq] = "Monthly payment"
             else:
@@ -581,8 +620,9 @@ def _history(v: View, titles: Mapping[int, str]) -> History | None:
                 on=day_text(e.day),
                 what=titles[e.seq],
                 fig=paise_fig(e.amount, v.ccy, "+" if e.type in MONEY_IN else MINUS),
+                way=way_of(e),
                 source=v.source(e),
-                edits=_edits(v, e, "Payment" if e.type in MONEY_IN else "Withdrawal", PAYMENT_NOTE),
+                edits=_edits(v, e, NAMED[way_of(e)], PAYMENT_NOTE),
             )
             for e in moves
         ],
@@ -595,12 +635,13 @@ def _history(v: View, titles: Mapping[int, str]) -> History | None:
 
 
 def in_and_out(moves: Sequence[Entry], ccy: Currency) -> tuple[Bit, ...]:
-    """ "£1,200 in, £300 out", either left out at nothing."""
+    """ "£1,200 in, £300 withdrawn, £12.50 of it fees", each left out at nothing."""
     put = sum_of([e.amount for e in moves if e.type in MONEY_IN])
     out = sum_of([e.amount for e in moves if e.type not in MONEY_IN])
     said = [amount(put, ccy), words(" in")] if put > 0 else []
     if out > 0:
-        said += [*([words(", ")] if said else []), amount(out, ccy), words(" out")]
+        said += [*([words(", ")] if said else []), amount(out, ccy), words(" withdrawn")]
+        said += fees_said(sum_of([e.amount for e in moves if e.is_fee]), out, ccy, ", ")
     return tuple(said)
 
 

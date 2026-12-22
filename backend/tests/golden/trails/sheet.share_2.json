@@ -1,0 +1,782 @@
+{
+	"title": "How it got here",
+	"steps": [
+		{
+			"way": "in",
+			"label": "Put in",
+			"name": "Put in",
+			"note": [
+				{
+					"text": "as recorded"
+				}
+			],
+			"fig": {
+				"amount": "187601.58",
+				"currency": "INR"
+			},
+			"rows": [
+				{
+					"id": "invested",
+					"title": "Total put in",
+					"note": "as recorded",
+					"way": "in",
+					"fig": {
+						"amount": "187601.58",
+						"currency": "INR"
+					}
+				}
+			]
+		},
+		{
+			"way": "up",
+			"label": "Rose",
+			"name": "Rose",
+			"note": [
+				{
+					"text": "165.3% of what went in"
+				}
+			],
+			"fig": {
+				"amount": "310040.16",
+				"currency": "INR"
+			},
+			"rows": [
+				{
+					"id": "change",
+					"title": "The price now, against what was paid",
+					"note": "the price moves each day",
+					"way": "up",
+					"fig": {
+						"amount": "310040.16",
+						"currency": "INR"
+					}
+				}
+			]
+		},
+		{
+			"way": "now",
+			"label": "Now",
+			"name": "Now",
+			"note": [
+				{
+					"text": "what is left after all of it"
+				}
+			],
+			"fig": {
+				"amount": "497641.74",
+				"currency": "INR"
+			},
+			"rows": [
+				{
+					"id": "now",
+					"title": "Value",
+					"note": "on Wed 2 Dec 2026",
+					"fig": {
+						"amount": "497641.74",
+						"currency": "INR"
+					}
+				}
+			]
+		}
+	],
+	"whatIf": {
+		"label": "If the price were",
+		"at": 10,
+		"real": true,
+		"stops": [
+			{
+				"say": {
+					"fig": {
+						"amount": "1430.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "248822",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "61220",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "61220.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "248822",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "1573.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "273704",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "86102",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "86102.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "273704",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "1716.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "298586",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "110984",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "110984.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "298586",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "1859.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "323468",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "135866",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "135866.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "323468",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "2002.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "348350",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "160748",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "160748.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "348350",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "2145.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "373232",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "185630",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "185630.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "373232",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "2288.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "398114",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "210512",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "210512.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "398114",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "2431.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "422996",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "235394",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "235394.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "422996",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "2574.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "447878",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "260276",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "260276.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "447878",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "2717.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "472760",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "285158",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "285158.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "472760",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "2860.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "497642",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "310040",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "310040.16",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "497641.74",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "3003.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "522524",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "334922",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "334922.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "522524",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "3146.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "547406",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "359804",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "359804.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "547406",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "3289.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "572288",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "384686",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "384686.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "572288",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "3432.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "597170",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "409568",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "409568.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "597170",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "3575.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "622052",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "434450",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "434450.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "622052",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "3718.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "646934",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "459332",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "459332.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "646934",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "3861.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "671816",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "484214",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "484214.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "671816",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "4004.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "696698",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "509096",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "509096.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "696698",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "4147.01",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "721580",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "533978",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "533978.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "721580",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "4290.02",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "746463",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "558861",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "558861.42",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "746463",
+					"currency": "INR"
+				}
+			}
+		]
+	}
+}

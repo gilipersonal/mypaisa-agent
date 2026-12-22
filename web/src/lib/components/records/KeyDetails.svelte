@@ -18,6 +18,7 @@
 	import { MASK } from '#lib/privacy/mask.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { KeyDetail, RecordEdit } from '#lib/wealth/records.ts';
+	import SourceMark from './SourceMark.svelte';
 	import {
 		copies,
 		detailsAside,
@@ -113,8 +114,9 @@
 							{#if r.note}<span class="mp-foot mp-ink2">{r.note}</span>{/if}
 						{/if}
 					</div>
-					{#if copies(r, privacy.on) || edit}
+					{#if copies(r, privacy.on) || (edit ?? r.source)}
 						<div class="kd-a">
+							{#if r.source}<SourceMark source={r.source} day={r.label} small />{/if}
 							{#if copies(r, privacy.on)}
 								<button
 									type="button"

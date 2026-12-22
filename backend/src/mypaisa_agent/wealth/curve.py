@@ -257,7 +257,7 @@ def _said(c: Curve, base: Dot, last: Dot) -> tuple[Bit, ...] | None:
     ]
     out += [amount(paid, c.ccy), words(" paid in")] if paid > 0 else [words("nothing paid in")]
     if taken > 0:
-        out += [words(", "), amount(taken, c.ccy), words(" taken out")]
+        out += [words(", "), amount(taken, c.ccy), words(" withdrawn")]
     pre = arrow(did)
     out += [
         words(f", and the investments {'lost' if pre == DOWN else 'gained'} "),
@@ -359,8 +359,9 @@ def curve_section(c: Curve, told: Told) -> CurveSection:
             CurveKey(key="gain", text=f"{UP}Gain"),
             CurveKey(key="loss", text=f"{DOWN}Loss"),
         ]
-    keys += [CurveKey(key="paid", text="Paid in")] if "in" in marked else []
-    keys += [CurveKey(key="taken", text="Taken out")] if "out" in marked else []
+    keys += [CurveKey(key="paid", text="Invested")] if "in" in marked else []
+    keys += [CurveKey(key="taken", text="Withdrawn")] if "out" in marked else []
+    keys += [CurveKey(key="fee", text="Fee")] if "fee" in marked else []
     return CurveSection(
         kind="curve",
         title=told.title,

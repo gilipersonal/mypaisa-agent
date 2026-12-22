@@ -44,11 +44,11 @@ from mypaisa_agent.wealth.asset_sheet import (
     lender_of,
     liquid_chip,
     lock_line,
-    payout_days,
     pct_of,
     term_words,
     time_to,
 )
+from mypaisa_agent.wealth.deposits import payout_days
 from mypaisa_agent.wealth.parts import paise_fig
 from mypaisa_agent.wealth.rounding import WIDE
 from tests.fakes import FakeKinds, FakeMembers, FakeRates, FakeRecords, FakeSettings
@@ -224,8 +224,9 @@ def test_ma217_ac5_every_asset_answers_its_sheet_with_whole_figures(currency: Cu
         priced = [st.fig for sec in sections(s, StatsSection) if isinstance(sec, StatsSection) for st in sec.stats]
         exact = [f for f in figs(s) if f.amount.as_tuple().exponent == -2]
         if x.record.kind != "mis":  # MA-450: an MIS payout keeps its paise, and its totals and shares with it
-            # only the price or NAV stat is to the penny, and what went in and out in the XIRR's working (MA-462)
-            worked = list(figs(s.xirr.working)) if s.xirr else []
+            # only the price or NAV stat is to the penny, what went in and out in the XIRR's working (MA-462), and the
+            # money trail's steps, which add up as recorded (MA-469)
+            worked = [*(figs(s.xirr.working) if s.xirr else ()), *figs(s.trail)]
             assert all(f in priced or f in worked for f in exact)
 
 

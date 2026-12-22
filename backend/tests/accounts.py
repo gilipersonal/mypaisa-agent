@@ -236,13 +236,16 @@ def money(n: Decimal | str, ccy: Currency = "GBP") -> Money:
     return Money(amount=Decimal(n), currency=ccy)
 
 
-def paid(day: date | str, n: Decimal | str, ccy: Currency = "GBP") -> EventDraft:
-    """A payment in, or one taken out when `n` is below nothing."""
+def paid(day: date | str, n: Decimal | str, ccy: Currency = "GBP", note: str | None = None) -> EventDraft:
+    """A payment in, or one withdrawn when `n` is below nothing; a withdrawal whose note opens with "Fee" is a fee."""
     amount = Decimal(n)
+    payload: dict[str, DraftValue] = {"amount": money(abs(amount), ccy)}
+    if note is not None:
+        payload["note"] = note
     return EventDraft(
         type=EventType.CONTRIBUTION if amount > 0 else EventType.WITHDRAWAL,
         effective_date=date.fromisoformat(day) if isinstance(day, str) else day,
-        payload={"amount": money(abs(amount), ccy)},
+        payload=payload,
     )
 
 

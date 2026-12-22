@@ -2,9 +2,10 @@
  * grouped, beside a summary until a record is chosen, then that record on one sheet. Every amount is a decimal string
  * with its currency, formatted and hidden at the door; the door works out no figure. Words that carry an amount are
  * plain strings, hidden at the door by the amount they hold. Types only: no framework, no Intl. */
-import type { Bit, CurveSection, GainFig } from './curve.ts';
+import type { Bit, CurveSection, GainFig, PaymentWay } from './curve.ts';
 import type { DisplayCurrency, Fig } from './overview.ts';
 import type { Saved } from './projection.ts';
+import type { KindTrail, RowGain, RowPic, SheetTrail, Trail, TrailPart } from './trail.ts';
 
 /** Home's five kinds, in Home's order (MA-359); a debt is a loan or a card. */
 export type KindId = 'property' | 'pensions' | 'investments' | 'deposits' | 'cash';
@@ -53,6 +54,10 @@ export interface ListRow {
 	xirr?: XirrMark;
 	/** MA-217: the rest line its group leaves when this row, past the first ones, is chosen and shown after them. */
 	restIf?: GroupRest;
+	/** MA-469: what it rose or fell by, its small picture, and its part of each step of the page's money trail. */
+	gain?: RowGain;
+	pic?: RowPic;
+	moved?: TrailPart[];
 }
 
 /** MA-217 (2c): how an XIRR came. */
@@ -85,6 +90,37 @@ export interface WorkingTry {
 	fits?: boolean;
 }
 
+/** MA-467: the formula every payment goes through; `down` when the rate is a loss. */
+export interface WorkingFormula {
+	/** "Worth today", or "Worth then" for a balance read before today. */
+	worth: string;
+	down?: boolean;
+}
+
+/** MA-467: one payment put through the formula, each line following from those above it as they are written. */
+export interface WorkingExample {
+	/** Its button: "First", "Withdrawn", "Fee", "Newest". */
+	name: string;
+	way: PaymentWay;
+	label: string;
+	paid: Fig;
+	on: string;
+	/** Whose account it is in, when the rate is over several. */
+	whose?: string;
+	years: string;
+	/** "1,267 days ÷ 365.25" */
+	counted: string;
+	sign: '+' | '−';
+	rate: string;
+	growth: string;
+	worth: Fig;
+	/** How much of the bar the payment is, "73.3%"; the rest is what the rate added or took. */
+	kept: string;
+	change?: Fig;
+	up?: boolean;
+	note?: string;
+}
+
 /** MA-462: one step of the working. */
 export interface WorkingStep {
 	title: string;
@@ -94,6 +130,8 @@ export interface WorkingStep {
 	/** A payment whose amount was estimated, named. */
 	estimate?: Bit[];
 	tries?: WorkingTry[];
+	formula?: WorkingFormula;
+	examples?: WorkingExample[];
 }
 
 /** MA-463: where a figure came from: the kept file that gave it (`file` and its number `n`, absent when the reader may
@@ -102,6 +140,8 @@ export interface RowSource {
 	kind: 'file' | 'typed' | 'estimate';
 	file?: string;
 	n?: number;
+	/** MA-466: a detail's name among what the file gave (`rate`), whose line the file opens at. */
+	mark?: string;
 	changed?: true;
 }
 
@@ -112,6 +152,8 @@ export interface HistoryRow {
 	on: string;
 	what: string;
 	fig: Fig;
+	/** What a payment was; absent for a payout. */
+	way?: PaymentWay;
 	source?: RowSource;
 	/** An admin's two pencils. */
 	edits?: { amount: RecordEdit; day: RecordEdit };
@@ -141,7 +183,9 @@ export interface GaveMark {
 /** MA-462: a payment, how long it was in ("3 yr 6 mo") and what it comes to at the rate. */
 export interface WorkingPayment {
 	day: string;
-	/** "taken out", or whose account it is in. */
+	/** Its colour and its mark. */
+	way: PaymentWay;
+	/** "withdrawn", "fee, withdrawn", or whose account it is in. */
 	what?: string;
 	estimate?: boolean;
 	span: string;
@@ -339,6 +383,9 @@ export interface ListGroup {
 	all?: { label: string; href: string };
 	/** MA-459: "All investments", above the group's rows: the curve and every account, once an account is held. */
 	overview?: GroupOverview;
+	/** MA-469: its bar in the list, and its own money trail when a record in it says what went in. */
+	bar?: KindTrail;
+	trail?: Trail;
 }
 
 /** The row that opens every record of a kind together. */
@@ -380,6 +427,8 @@ export interface Stat {
 	note: string;
 	/** The figure an admin may correct in place. */
 	edit?: RecordEdit;
+	/** MA-466: the kept file it was read from. */
+	source?: RowSource;
 	/** It is being corrected beside it: "being corrected". */
 	editing?: boolean;
 }
@@ -467,6 +516,8 @@ export interface AssetsPage {
 	few?: { title: string; text: string };
 	/** MA-381: while the Kind filter is set and the kind's records have dates, the periods they mature in. */
 	periods?: KindPeriod[];
+	/** MA-469: how everything shown got to what it is. */
+	trail?: Trail;
 }
 
 /** A row of By member on Debts. */
@@ -714,6 +765,8 @@ export interface LedgerRow {
 	title: Bit[];
 	note: Bit[];
 	fig: Fig;
+	/** What a payment was; absent for a balance. */
+	way?: PaymentWay;
 	alt?: Fig;
 	gain?: GainFig;
 	/** An admin's, on a single row only: its amount and its date, each corrected in the one editor. */
@@ -803,6 +856,8 @@ export interface KeyDetail {
 	private?: true;
 	documentId?: string;
 	edit?: RecordEdit;
+	/** MA-466: the kept file it was read from. */
+	source?: RowSource;
 }
 
 /** A file kept with the record (MA-148): its name and note, and, once the api lists it, the document's `id`, which Open
@@ -850,6 +905,8 @@ export interface RecordSheet {
 	/** After the value: "valued Thu 30 Apr", "left to pay". */
 	valueNote?: string;
 	valueEdit?: RecordEdit;
+	/** MA-466: the kept file the value was read from: a deposit's, what was put in. */
+	valueSource?: RowSource;
 	/** A sentence of what the record is; `secret` is a part that gives the value away (units × price). */
 	line?: string;
 	secret?: string;
@@ -857,6 +914,8 @@ export interface RecordSheet {
 	/** MA-217 (2c): the method chip, the button that opens how its XIRR is worked out. */
 	xirr?: XirrChip;
 	saved?: SavedNote;
+	/** MA-469: an asset's money trail, first after its head. */
+	trail?: SheetTrail;
 	sections: SheetSection[];
 	admin: boolean;
 	/** For a member who is not an admin: who corrects a figure (MA-201), "Only an admin corrects a figure; <the admin> is one.

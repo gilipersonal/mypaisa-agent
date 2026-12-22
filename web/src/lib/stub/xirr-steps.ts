@@ -2,7 +2,7 @@
  * whose words and sums these are; the parity gate holds the two equal on household-v5. */
 import type { Bit } from '#lib/wealth/curve.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
-import type { WorkingStep, WorkingTry, XirrWorking } from '#lib/wealth/records.ts';
+import type { WorkingExample, WorkingStep, WorkingTry, XirrWorking } from '#lib/wealth/records.ts';
 import { dayLabel } from './dates.ts';
 import type { StubAsset } from './household.ts';
 import { MONEY_WORDS } from './rates.ts';
@@ -48,6 +48,63 @@ export function paidFig(n: number, ccy: Ccy): Fig {
 	return { amount, currency: ccy, ...(cents(n) < 0 ? { pre: MINUS } : {}) };
 }
 
+/** How the digits past the rate's four and the years' two are shared out, fewest first. */
+const MORE = Array.from({ length: 14 }, (_, m) => Array.from({ length: m + 1 }, (_, e) => [m, e] as const)).flat();
+
+/** A payment put through the formula, each line written with the fewest digits at which the next follows from it
+ * (MA-467, `_digits` and `_example` in the backend). */
+function example(s: Solved, name: string, p: Paid): WorkingExample {
+	const paid = Math.abs(cents(p.amount)) / 100;
+	const worth = (n: number) => (paid >= 100 ? Math.round(n) : cents(n) / 100);
+	const years = yearsTo(p.day, s.closing);
+	const growth = Math.pow(1 + s.rate, years);
+	const at = (n: number, places: number) => Number(n.toFixed(places));
+	const lines = () => {
+		for (const [more, extra] of MORE) {
+			const [rate, held] = [at(s.rate, 4 + extra), at(years, 2 + more - extra)];
+			const again = Math.pow(1 + rate, held);
+			for (let g = 3; g < 13 && at(again, g) === at(growth, g); g++)
+				if (worth(paid * at(again, g)) === worth(paid * growth)) return { rate, years: held, growth: at(again, g) };
+		}
+		return { rate: s.rate, years, growth };
+	};
+	const l = lines();
+	const came = worth(paid * l.growth);
+	const moved = cents(came - paid) / 100;
+	const days = Math.round(years * 365.25);
+	const taken = p.amount < 0;
+	return {
+		name,
+		way: taken ? 'out' : 'in',
+		label: taken ? 'Withdrawn' : 'Payment',
+		paid: paidFig(paid, s.ccy),
+		on: dayLabel(p.day, true),
+		years: String(l.years),
+		counted: `${days.toLocaleString('en-GB')} day${days === 1 ? '' : 's'} ÷ 365.25`,
+		sign: l.rate < 0 ? MINUS : '+',
+		rate: String(Math.abs(l.rate)),
+		growth: String(l.growth),
+		worth: paidFig(came, s.ccy),
+		kept: `${((Math.min(paid, came) / Math.max(paid, came)) * 100).toFixed(1)}%`,
+		...(moved === 0 ? {} : { change: paidFig(Math.abs(moved), s.ccy) }),
+		...(moved > 0 ? { up: true } : {}),
+		...(taken ? { note: 'Money withdrawn grows the same way, then comes off the total.' } : {})
+	};
+}
+
+/** The first payment, the largest withdrawn and the newest, each once. */
+function examples(s: Solved): WorkingExample[] {
+	const [first, newest] = [s.payments[0], s.payments.at(-1)];
+	const outs = s.payments.filter((p) => p.amount < 0);
+	const least = Math.min(...outs.map((p) => p.amount));
+	const taken = outs.find((p) => p.amount === least);
+	return [
+		...(first ? [example(s, 'First', first)] : []),
+		...(taken && taken !== first ? [example(s, 'Withdrawn', taken)] : []),
+		...(newest && newest !== first && newest !== taken ? [example(s, 'Newest', newest)] : [])
+	];
+}
+
 /** "3 yr 6 mo", "3 yr", "7 mo"; under half a month, in days. */
 export function spanWords(years: number): string {
 	const months = Math.round(years * 12);
@@ -90,7 +147,7 @@ export function stepsWorking(s: Solved): XirrWorking {
 	if (outs.length === 0) wentIn.push({ text: 'Nothing came out.' });
 	else {
 		const times = ['', 'once', 'twice'][outs.length] ?? `${String(outs.length)} times`;
-		wentIn.push({ fig: paidFig(takenOut, s.ccy), strong: true }, { text: ` out, ${times}.` });
+		wentIn.push({ fig: paidFig(takenOut, s.ccy), strong: true }, { text: ` withdrawn, ${times}.` });
 	}
 
 	const total = (s.balance + takenOut - putIn) / putIn;
@@ -129,30 +186,37 @@ export function stepsWorking(s: Solved): XirrWorking {
 		};
 	});
 
+	const n = s.payments.length;
+	const [they, does] = n === 1 ? ['it comes', 'it does'] : ['they come', 'they do'];
 	const steps: WorkingStep[] = [
-		{ title: 'What went in and came out', text: wentIn },
 		{
-			title: `How long each ${one} was in`,
+			title: 'The formula',
+			text: [{ text: 'Each payment grows by the rate for every year it was in.' }],
+			formula: { worth: today ? 'Worth today' : 'Worth then', ...(s.rate < 0 ? { down: true } : {}) }
+		},
+		{ title: 'Worked out on one payment', text: [], examples: examples(s) },
+		{
+			title: n === 1 ? 'The one rate that fits' : `The same for all ${String(n)}, added up`,
+			text: [
+				...wentIn,
+				{
+					text: ` The XIRR is the one rate at which ${they} to ${today ? 'today’s balance' : 'the balance'}. The engine tries rates until ${does}.`
+				}
+			],
+			tries
+		},
+		{
+			title: `${yearly === plain ? 'How it compares with' : 'Why it is not'} the plain ${word}`,
 			text: [
 				{ text: `${tenth(total * 100)}% is the whole ${word} so far. The average ${one} ` },
 				{ text: `${today ? 'has been' : 'had been'} in for ${bigger ? 'only ' : ''}` },
 				{ text: spanWords(average), strong: true },
 				{ text: so }
 			]
-		},
-		{
-			title: 'The one rate that fits',
-			text: [
-				{
-					text: `Every payment is grown from its own day. The engine tries rates until they come to ${today ? 'today’s balance' : 'the balance'}.`
-				}
-			],
-			tries
 		}
 	];
 	const added = sum(s.payments.map((p) => cents(grown(p, s.rate))));
 	const [small, few] = SMALL_MONEY[s.ccy];
-	const n = s.payments.length;
 	return {
 		title: `XIRR: how ${signedRate(s.rate, 1)} a year is worked out`,
 		lead: [
@@ -170,6 +234,7 @@ export function stepsWorking(s: Solved): XirrWorking {
 			heads: ['Date', 'Paid', 'Time in', today ? 'Worth today' : 'Worth then'],
 			rows: s.payments.map((p) => ({
 				day: dayLabel(p.day, true),
+				way: p.amount > 0 ? 'in' : 'out',
 				...(p.what ? { what: p.what } : {}),
 				span: spanWords(yearsTo(p.day, s.closing)),
 				paid: paidFig(p.amount, s.ccy),

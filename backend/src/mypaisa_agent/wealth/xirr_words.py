@@ -31,7 +31,7 @@ from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS
 from mypaisa_agent.wealth.own_owe import ring_class
 from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, KIND_NOUNS, kind_word, shown_name
-from mypaisa_agent.wealth.returns import MONEY_IN, Growth, Valuation, counted_flows, year_text, years_between
+from mypaisa_agent.wealth.returns import MONEY_IN, Growth, Valuation, counted_flows, way_of, year_text, years_between
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round
 from mypaisa_agent.wealth.rows import money_attr, name_of, name_of_member
 from mypaisa_agent.wealth.sources import Sources, is_estimate
@@ -164,15 +164,16 @@ def payments_of(a: AssetFigures, holding: Holding, sources: Sources | None = Non
     when the sheet knows (MA-463)."""
     history = a.history.get(holding.record.record_id, ())
     by_seq = {e.seq: e for e in history}
-    said = {EventType.WITHDRAWAL: "taken out", EventType.SELL: "sold"}
+    said = {EventType.WITHDRAWAL: "withdrawn", EventType.SELL: "sold"}
     return sorted(
         (
             Paid(
                 e.day,
                 e.amount if e.type in MONEY_IN else -e.amount,
-                said.get(e.type),
+                "fee, withdrawn" if e.is_fee else said.get(e.type),
                 is_estimate(e, by_seq),
                 None if sources is None else sources.of(e),
+                way_of(e),
             )
             for e in counted_flows(holding, history)
         ),

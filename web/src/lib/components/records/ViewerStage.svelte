@@ -15,6 +15,7 @@
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import { refusalParts } from './file-facts.ts';
+	import { holdLit } from './lit-line.ts';
 	import PdfPages from './PdfPages.svelte';
 	import { ZOOM_FIT, doubleTapZoom, isDoubleTap, pinchZoom, type FileViewerState, type Tap } from './viewer.svelte.ts';
 
@@ -50,7 +51,7 @@
 
 	$effect(() => {
 		if (!fill || !stage || !picture || ratio === undefined || !lit) return;
-		stage.scrollTop = lit.top * picture.offsetHeight - stage.clientHeight / 3;
+		return holdLit(stage, picture, lit);
 	});
 
 	// Try again takes the focus when the file could not be opened, as the board rings it.

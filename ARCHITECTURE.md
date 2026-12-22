@@ -2226,7 +2226,11 @@ figure its kind marks editable in place; every other member views (§4.10):
   (`MethodsCard.svelte`). A return from payments is told in three steps, then
   payment by payment down to the balance (MA-462, Arun's pick 1a, 22 Dec
   2026; `XirrSteps.svelte`, `wealth/xirr_steps.py`), and on an account it
-  opens from an info icon beside the figure. Neither Assets nor Debts says "Illustrative
+  opens from an info icon beside the figure; the steps open with the formula, then
+  put one payment through it line by line (the first, the largest withdrawn or the
+  newest, as the reader chooses), each line written with the digits that give the
+  next (MA-467, Arun's pick 1a, 22 Dec 2026; `_example` in `wealth/xirr_steps.py`,
+  `XirrExample.svelte`). Neither Assets nor Debts says "Illustrative
   figures", at either door (Arun, 11 Dec 2026). A property's CAGR and a
   deposit's implied rate have no working yet (MA-410), the payment stages of
   a flat being built wait for a story that stores them (MA-408), and the
@@ -2241,7 +2245,10 @@ figure its kind marks editable in place; every other member views (§4.10):
   and opens it beside the list with its line lit (over the list under 900 px), or
   says Typed in or Estimate; payouts worked out from a record's terms say so once,
   above the list. The XIRR's steps carry the same marks, and Files says what each
-  file gave. Hide amounts covers the pictures too (`wealth/history.py`,
+  file gave. A deposit's amount, payout, rate and dates, and any record's figure or
+  key detail read straight from a file, carry the mark where they stand (MA-466,
+  `with_sources` in `wealth/asset_sheet.py`); a figure worked out from others
+  carries none. Hide amounts covers the pictures too (`wealth/history.py`,
   `wealth/sources.py`, `web/src/lib/components/records/History.svelte`,
   `HistoryList.svelte`, `SourceMark.svelte`).
 - **Long lists** (built in the browser, MA-465; Arun picked 1a, first three rows,
@@ -2255,11 +2262,43 @@ figure its kind marks editable in place; every other member views (§4.10):
   the page with that list over it. The api counts the rows and words the line for
   those left out, so the page still adds up to the kind's total (`wealth/folds.py`,
   `web/src/lib/components/lists/`). Budget, Activity and Audit keep MA-381's.
+- **What a payment is, and which way a figure went** (built in the browser, MA-468;
+  Arun, 22 Dec 2026: "The withdrawal and the investment and the fees should be
+  shown in different color codes ... if it's a loss ... red. If there's an increase,
+  then show in green"): money put in is blue, a withdrawal amber and a fee purple,
+  each with its own mark and its name, in the list, the chart, the XIRR's steps and
+  the history. A fee is a withdrawal whose note begins "Fee": it counts as withdrawn,
+  in the total and in the XIRR, and is still named a fee ("of it fees";
+  `is_fee` in `wealth/ledger.py`). A rise or a gain is green with ▲ and a fall or a
+  loss is red with ▼, a measured XIRR included, on every screen and on the hero
+  (`--mp-up`, `--mp-down`, `--mp-hero-down`); what is owed is neither. Colour is
+  never the only sign. The XIRR's pop-up stands on a raised surface with an edge and
+  a shadow, as the drop-downs do (MA-467, `.xw-pop` in `records.css`).
+- **The money trail** (built in the browser, MA-469; Arun picked 1c, 22 Dec 2026: "I'll
+  go with 1C actually.", `docs/design/reviews/MA-469/decision.md`): one picture for
+  investments and deposits together, for either kind and for one record of them (Arun,
+  the same day: "property won't have it. Cash also won't have it."; a pension has none
+  either; `takes_money`): put in, withdrawn, fees, rose,
+  fell, now, each bar starting where the last one ended, in MA-468's colours. Side by
+  side where there is room, a row each on a phone. A reader points, taps or uses the
+  arrow keys to read one step, and what is behind it is listed under it, the records on
+  the page and the dated rows on a record, by MA-465's rule for long lists. Each kind in
+  the list has a thin bar of its value and what it rose and fell by, and each record a small picture of what
+  it is and the percentage it rose or fell by. The api composes every step and holds
+  that they add up to the figure shown (`wealth/trail.py`, `wealth/trail_sheet.py`);
+  money the records cannot explain is a step of its own, "Not known", never a rise. A
+  record of either kind with one figure says what would fill it in, and only an admin has the button
+  that opens the chat. What if, where a record has a figure to change, shows the
+  picture at another value from stops the api worked out: it is marked, saves nothing
+  and has a way back. Hide amounts covers every amount and leaves the shape
+  (`web/src/lib/components/records/Trail*.svelte`, `SheetTrail.svelte`,
+  `WhatIfBox.svelte`, `MiniPic.svelte`; its documents are held by
+  `backend/tests/golden/test_trail_golden.py`).
 - **An investment account and all investments** (built in the browser, MA-459; Arun picked
   1a, the curve leads, 21 Dec 2026: "A: the curve first"): the account's sheet
   opens with its curve, the balance against the money in, a dot at each
   balance on record and never an invented one, with a reading and 1M, 6M, 1Y,
-  Tax year and All; then put in, taken out, gain or loss, XIRR and the first
+  Tax year and All; then put in, withdrawn, gain or loss, XIRR and the first
   and last payment; the payments and balances by date; the holdings inside;
   Key details; and Files. With one balance and a known total put in it shows
   the two amounts, and with one balance alone it says so. The page of all

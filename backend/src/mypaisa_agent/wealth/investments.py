@@ -34,8 +34,10 @@ from mypaisa_agent.wealth.accounts import (
     Account,
     Gained,
     day_text,
+    fees_said,
     gain_cell,
     gained,
+    rate_way,
     read_account,
 )
 from mypaisa_agent.wealth.assets import APOSTROPHE, Held, Page, growths_of, is_account, kind_total, shown
@@ -363,9 +365,9 @@ def _xirr_cell(w: Whole, c: Combined, made: Gained | None) -> ReturnCell:
         why = "the flows on record give no yearly rate" if failed else "there is no balance to weigh it by"
         chip = XirrChip(method="xirr", text=NOT_SOLVED, tone="pause", working=_unsolved(intro))
         return ReturnCell(id="xirr", label="XIRR", text=NOT_SOLVED, note=(said(why),), chip=chip)
-    text = places_pct(c.rate, 1)
+    text, up = places_pct(c.rate, 1), rate_way(c.rate)
     if c.solved_rate is None:
-        rate = rate_pct_text(default)
+        up, rate = None, rate_pct_text(default)
         working = XirrWorking(title=assumed_title(rate), intro=DEFAULT_INTRO)
         chip = XirrChip(method="default", text=FROM_WORDS["default"], tone="pause", working=working)
         note = ACCOUNTS_BELOW if made is not None and js_round(made.gain) < 0 else ASSUMED
@@ -377,7 +379,7 @@ def _xirr_cell(w: Whole, c: Combined, made: Gained | None) -> ReturnCell:
         working = _mixed_working(w, c, c.rate, c.solved_rate)
         chip = XirrChip(method="xirr", text=f"{rest} of {n} default", tone="pause", working=working)
         note = f"a year, part assumed: {n - rest} solved, {rest} at the default {rate_pct_text(default)}"
-    return ReturnCell(id="xirr", label="XIRR", text=text, note=(said(note),), chip=chip)
+    return ReturnCell(id="xirr", label="XIRR", text=text, up=up, note=(said(note),), chip=chip)
 
 
 def _left_out(w: Whole) -> tuple[tuple[Bit, ...], ...]:
@@ -415,7 +417,7 @@ def _returns(w: Whole) -> ReturnsSection:
     n, k = len(w.items), len(known)
     if made is None:
         put = ReturnCell(id="put_in", label="Put in", text="Not on record", note=(said("no payment sent yet"),))
-        out = ReturnCell(id="taken_out", label="Taken out", text="Not on record")
+        out = ReturnCell(id="taken_out", label="Withdrawn", text="Not on record")
         gain = gain_cell(None, None, w.head)
     else:
         whose = w.every(n) if k == n else f"{k} of the {w.counting(n)}"
@@ -423,10 +425,15 @@ def _returns(w: Whole) -> ReturnsSection:
         sources = [x for x in known if x.account.taken_out > 0]
         if sources:
             where = f"from {w.named(sources[0]) if len(sources) == 1 else w.counting(len(sources))}"
-            out = ReturnCell(id="taken_out", label="Taken out", fig=whole(made.taken_out, w.head), note=(said(where),))
+            out = ReturnCell(
+                id="taken_out",
+                label="Withdrawn",
+                fig=whole(made.taken_out, w.head),
+                note=(said(where), *fees_said(made.fees, made.taken_out, w.head)),
+            )
         else:
             none = (said("no withdrawal on record"),)
-            out = ReturnCell(id="taken_out", label="Taken out", text="Nothing", note=none)
+            out = ReturnCell(id="taken_out", label="Withdrawn", text="Nothing", note=none)
         gain = gain_cell(made.gain, made.put_in, w.head)
     cells = (put, out, gain, _xirr_cell(w, combined_return(w), made))
     return ReturnsSection(kind="returns", cells=cells, foot=_left_out(w) or None)

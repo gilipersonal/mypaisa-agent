@@ -125,9 +125,10 @@ def test_ma462_ac2_parag_parikhs_working_lists_all_46_sips_down_to_its_balance()
     assert (w.intro, w.heads, w.rows, w.solve) == (None, None, (), ())
     assert w.steps is not None
     assert [x.title for x in w.steps] == [
-        "What went in and came out",
-        "How long each rupee was in",
-        "The one rate that fits",
+        "The formula",
+        "Worked out on one payment",
+        "The same for all 46, added up",
+        "Why it is not the plain gain",
     ]
     assert w.payments is not None
     assert w.payments.label == "Check it: all 46 payments"
@@ -155,7 +156,7 @@ def test_ma462_ac2_what_came_out_is_said_and_signed() -> None:
         ("Fri 5 Jan 2024", None, gbp(1000)),
         ("Fri 1 Mar 2024", None, gbp(500)),
         ("Sun 1 Sep 2024", "sold", gbp(300, "\u2212")),
-        ("Thu 2 Jan 2025", "taken out", gbp(200, "\u2212")),
+        ("Thu 2 Jan 2025", "withdrawn", gbp(200, "\u2212")),
     ]
 
 
@@ -169,7 +170,7 @@ def test_ma462_ac4_an_estimate_is_marked_until_it_is_corrected() -> None:
     chip = xirr_chip(marked, AKASH, h, g)
     assert chip is not None
     assert chip.working.steps is not None
-    assert chip.working.steps[0].estimate is not None
+    assert chip.working.steps[2].estimate is not None
     payload = {"target": Decimal(2), "amount": Money(amount=Decimal(1010), currency="GBP")}
     corrected = noted.model_copy(update={"seq": 3, "type": EventType.AMENDMENT, "payload": payload})
     backdated = h.model_copy(update={"spec": h.spec.model_copy(update={"backdated": True})})

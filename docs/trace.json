@@ -15677,7 +15677,7 @@
       "epic": "MA-189",
       "phase": 5,
       "summary": "An investment's XIRR opens a pop-up that shows how it was worked out, every payment included, on phone and desktop",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -15777,7 +15777,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Every figure shows the file it came from, and every file shows the figures it gave",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -15917,12 +15917,394 @@
       "notes": "Arun, 22 Dec 2026: \"there is kind of a lineage, data lineage\". Picked 1a: One list, 22 Dec 2026, in one round with MA-464 (docs/design/reviews/MA-463/decision.md). Related: MA-148, MA-37, MA-455, MA-462. Drawn: iPad: the list with the file beside it. Drawn: A file opened from Files, with the figures it gave. Built in the browser on 22 Dec 2026; the app waits for its phase. Design: docs/backend/files-design.md \u00a712. Tying a figure to its file as the chat reads it is MA-37."
     },
     {
+      "key": "MA-467",
+      "type": "Story",
+      "epic": "MA-189",
+      "phase": 5,
+      "summary": "The XIRR pop-up shows its formula with a worked example, and stands clear of the page behind it",
+      "status": "In Review",
+      "labels": [
+        "design",
+        "backend",
+        "frontend"
+      ],
+      "arch": [
+        "6",
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 XIRR formula.dc.html",
+          "board": "Browser \u00b7 XIRR formula 1a \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 XIRR formula.dc.html",
+          "board": "Browser \u00b7 XIRR formula 1a \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 XIRR formula.dc.html",
+          "board": "iPhone \u00b7 XIRR formula 1a \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 XIRR formula.dc.html",
+          "board": "Browser \u00b7 XIRR formula 1a, at a loss \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 XIRR formula.dc.html",
+          "board": "Browser \u00b7 XIRR formula 1a, Hide amounts \u00b7 Dark"
+        }
+      ],
+      "undrawn": [],
+      "code": [
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/wealth/accounts.py",
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/assets.py",
+        "backend/src/mypaisa_agent/wealth/curve.py",
+        "backend/src/mypaisa_agent/wealth/deposits.py",
+        "backend/src/mypaisa_agent/wealth/investments.py",
+        "backend/src/mypaisa_agent/wealth/ledger.py",
+        "backend/src/mypaisa_agent/wealth/returns.py",
+        "backend/src/mypaisa_agent/wealth/sources.py",
+        "backend/src/mypaisa_agent/wealth/trail.py",
+        "backend/src/mypaisa_agent/wealth/trail_sheet.py",
+        "backend/src/mypaisa_agent/wealth/xirr_steps.py",
+        "backend/src/mypaisa_agent/wealth/xirr_words.py",
+        "backend/tests/accounts.py",
+        "backend/tests/api/test_records_route.py",
+        "backend/tests/golden/**",
+        "backend/tests/unit/test_wealth_accounts.py",
+        "backend/tests/unit/test_wealth_asset_sheet.py",
+        "backend/tests/unit/test_wealth_sources.py",
+        "backend/tests/unit/test_wealth_trail.py",
+        "backend/tests/unit/test_wealth_xirr_steps.py",
+        "backend/tests/unit/test_wealth_xirr_words.py",
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Resources/Colors.xcassets/down.colorset/Contents.json",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Resources/Colors.xcassets/heroDown.colorset/Contents.json",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Theme/MPColor.swift",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/home/cards/cards.css",
+        "web/src/lib/components/records/**",
+        "web/src/lib/stub/**",
+        "web/src/lib/styles/history.css",
+        "web/src/lib/styles/plans.css",
+        "web/src/lib/styles/portfolio.css",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/styles/tokens.css",
+        "web/src/lib/styles/trail.css",
+        "web/src/lib/styles/viewer.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/curve.ts",
+        "web/src/lib/wealth/records.ts",
+        "web/src/lib/wealth/trail.ts",
+        "web/pnpm-lock.yaml",
+        "web/pnpm-workspace.yaml"
+      ],
+      "notes": "Arun, 22 Dec 2026: \"I need the formula to be shown with an example worked out somehow so that the users are aware what is happening\". Picked 1a, 22 Dec 2026: \"1a: My own payment\" (docs/design/reviews/MA-467/decision.md). The raised pop-up, the formula and the worked example are built in the browser; the app waits for its phase. MA-466, MA-468 and MA-469 ship on this story's branch, so its code lists their files too. Related: MA-462, MA-468."
+    },
+    {
+      "key": "MA-468",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Investments, withdrawals and fees each have a name and a colour, a rise is green and a fall is red",
+      "status": "In Review",
+      "labels": [
+        "design",
+        "backend",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Investment account.dc.html",
+          "board": "Browser \u00b7 Investments 1a \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Investment account.dc.html",
+          "board": "Browser \u00b7 Investments 1a, all accounts \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Investment account.dc.html",
+          "board": "Browser \u00b7 Investments 1a \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Investment account.dc.html",
+          "board": "Browser \u00b7 Investments 1a, all accounts \u00b7 Phone 390 \u00b7 Dark"
+        }
+      ],
+      "undrawn": [],
+      "code": [
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/wealth/accounts.py",
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/curve.py",
+        "backend/src/mypaisa_agent/wealth/investments.py",
+        "backend/src/mypaisa_agent/wealth/ledger.py",
+        "backend/src/mypaisa_agent/wealth/returns.py",
+        "backend/src/mypaisa_agent/wealth/sources.py",
+        "backend/src/mypaisa_agent/wealth/xirr_steps.py",
+        "backend/src/mypaisa_agent/wealth/xirr_words.py",
+        "backend/tests/accounts.py",
+        "backend/tests/golden/**",
+        "backend/tests/unit/**",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Resources/Colors.xcassets/down.colorset/**",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Resources/Colors.xcassets/heroDown.colorset/**",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Theme/MPColor.swift",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/home/cards/cards.css",
+        "web/src/lib/components/records/**",
+        "web/src/lib/stub/**",
+        "web/src/lib/styles/history.css",
+        "web/src/lib/styles/plans.css",
+        "web/src/lib/styles/portfolio.css",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/styles/tokens.css",
+        "web/src/lib/wealth/curve.ts",
+        "web/src/lib/wealth/records.ts"
+      ],
+      "notes": "Arun, 22 Dec 2026: \"The withdrawal and the investment and the fees should be shown in different color codes ... if it's a loss ... red. If there's an increase, then show in green\". His words are the pick: MA-459's boards keep their layout and no board is redrawn. A fee counts as withdrawn and is still named a fee. Built in the browser on 22 Dec 2026; the app waits for its phase. Related: MA-459, MA-462, MA-466."
+    },
+    {
+      "key": "MA-469",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "The Assets page is visual and interactive for every kind of asset",
+      "status": "In Review",
+      "labels": [
+        "design",
+        "backend",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 One asset open \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 One asset open \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A deposit that matures \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A deposit that matures \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A deposit that matures \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A deposit that matures \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A priced holding \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A priced holding \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A priced holding \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A priced holding \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 An investment account \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 An investment account \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 An investment account \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 An investment account \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 The fallback: one balance only \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 The fallback: one balance only \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 The fallback: one balance only \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 The fallback: one balance only \u00b7 Phone 390 \u00b7 Dark"
+        }
+      ],
+      "undrawn": [],
+      "code": [
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/assets.py",
+        "backend/src/mypaisa_agent/wealth/deposits.py",
+        "backend/src/mypaisa_agent/wealth/returns.py",
+        "backend/src/mypaisa_agent/wealth/trail.py",
+        "backend/src/mypaisa_agent/wealth/trail_sheet.py",
+        "backend/tests/api/test_records_route.py",
+        "backend/tests/golden/**",
+        "backend/tests/unit/test_wealth_asset_sheet.py",
+        "backend/tests/unit/test_wealth_trail.py",
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/records/**",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/styles/trail.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/records.ts",
+        "web/src/lib/wealth/trail.ts"
+      ],
+      "notes": "Arun, 22 Dec 2026: \"Make this assets page, extremely illustrative and interactive for all different assets that I'm going to add\". Picked 1c, the money trail, 22 Dec 2026: \"I'll go with 1C actually.\" (docs/design/reviews/MA-469/decision.md). Investments and deposits only, his words the same day: \"property won't have it. Cash also won't have it.\"; pensions have none either. So 1c's four property boards are not cited. Built in the browser on 22 Dec 2026, read from the database; the app waits for its phase. Related: MA-468, MA-217."
+    },
+    {
+      "key": "MA-466",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A deposit's amount, rate and dates do not show the slip they came from",
+      "status": "In Review",
+      "labels": [
+        "backend",
+        "bug",
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "4.6",
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 History and files.dc.html",
+          "board": "iPhone \u00b7 History and files 1a \u00b7 Light"
+        }
+      ],
+      "undrawn": [],
+      "code": [
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/sources.py",
+        "backend/tests/unit/**",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/records/**",
+        "web/src/lib/wealth/records.ts"
+      ],
+      "notes": "Arun, 22 Dec 2026: \"I don't see the linkage when I click on a particular payment or for a ISA or for anything where a screenshot was attached.\" MA-463 marked payments, balances and the XIRR's steps, and left a deposit's own figures without a mark. The mark is the one picked there (1a), set beside each figure a file gave; no board is redrawn. A figure worked out from others, or that no file gave, has none. Built in the browser on 22 Dec 2026; the app waits for its phase. Related: MA-463, MA-452, MA-37."
+    },
+    {
       "key": "MA-465",
       "type": "Story",
       "epic": "MA-187",
       "phase": 2,
       "summary": "A long list shows a few rows and opens the rest in a scrolling pop-up, on Home, Assets, Debts and a record",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design",
         "web",
@@ -16020,7 +16402,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A record's full history opens where you are, in a scrolling pop-up, never on the Activity page",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],

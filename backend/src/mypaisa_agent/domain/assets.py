@@ -28,6 +28,10 @@ XirrMethod = Literal["xirr", "valuation_xirr", "default"]
 ShownMethod = Literal["xirr", "default", "fixed_maturity", "valuation_xirr", "valuation_cagr", "none"]
 
 
+# What a payment was: money put in, money withdrawn, or a fee, which counts as money withdrawn (MA-468).
+PaymentWay = Literal["in", "out", "fee"]
+
+
 class AssetFilters(DomainModel):
     kind: KindId | Literal["all"] = "all"
     country: Literal["all", "UK", "IN"] = "all"
@@ -113,32 +117,71 @@ class WorkingTry(DomainModel):
     fits: bool = False
 
 
+class WorkingFormula(DomainModel):
+    """The formula every payment goes through (MA-467), as the page sets it out: `worth` is what it gives, "Worth
+    today" or "Worth then"; `down` when the rate is a loss."""
+
+    worth: str
+    down: bool = False
+
+
+class WorkingExample(DomainModel):
+    """One payment put through the formula, line by line (MA-467). Each line follows from the ones above it on a
+    calculator, as they are written. `name` is its button ("First", "Withdrawn", "Fee", "Newest"); `whose` its account,
+    when there are several; `years` the time it was in and `counted` the days it was counted from; `sign` and `rate`
+    the formula's own; `growth` what one unit came to; `kept` the part of the bar the payment is ("73.3%"), and
+    `change` what the rate added or took, absent when it moved by less than is shown."""
+
+    name: str
+    way: PaymentWay
+    label: str
+    paid: Fig
+    on: str
+    whose: str | None = None
+    years: str
+    counted: str
+    sign: Literal["+", "\u2212"]
+    rate: str
+    growth: str
+    worth: Fig
+    kept: str
+    change: Fig | None = None
+    up: bool = False
+    note: str | None = None
+
+
 class WorkingStep(DomainModel):
     """One step of how a rate was reached (MA-462). `missing` marks what is not on record; `estimate` names a payment
-    whose amount was estimated; `tries` are the rates on either side of the one that fits."""
+    whose amount was estimated; `tries` are the rates on either side of the one that fits; `formula` and `examples` are
+    the steps that show how each payment is grown (MA-467)."""
 
     title: str
     text: tuple[Bit, ...]
     missing: bool = False
     estimate: tuple[Bit, ...] | None = None
     tries: tuple[WorkingTry, ...] | None = None
+    formula: WorkingFormula | None = None
+    examples: tuple[WorkingExample, ...] | None = None
 
 
 class RowSource(DomainModel):
     """Where a payment or a balance came from (MA-463): `file` the kept file it opens and `n` its number among those
-    that gave something, neither when the reader may not open it; `changed` when it was corrected since."""
+    that gave something, neither when the reader may not open it; `changed` when it was corrected since. `mark` is a
+    detail's name among what the file gave (`rate`), whose line the file opens at; a payment's is its row's own id."""
 
     kind: Literal["file", "typed", "estimate"]
     file: str | None = None
     n: int | None = None
+    mark: str | None = None
     changed: bool = False
 
 
 class WorkingPayment(DomainModel):
     """A payment as the working lists it: its day, how long it was in ("3 yr 6 mo"), and what it comes to at the rate.
-    `what` says it when it is not a plain payment in ("taken out"), or whose account it is in."""
+    `what` says it when it is not a plain payment in ("withdrawn"), or whose account it is in; `way` its colour."""
 
     day: str
+    way: PaymentWay
     what: str | None = None
     estimate: bool = False
     span: str
@@ -190,6 +233,140 @@ class XirrChip(XirrMark):
     working: XirrWorking
 
 
+# ---------- the money trail (MA-469, option 1c) ----------
+
+# What a step of the trail did to the money: put in, withdrawn to the member, a fee (withdrawn too), a rise, a fall,
+# what is held with no word of what went in, and what is there now.
+TrailWay = Literal["in", "out", "fee", "up", "down", "rest", "now"]
+PicKind = Literal["house", "floors", "steps", "months", "block", "account", "pension", "policy", "cash", "one"]
+
+
+class TrailRow(DomainModel):
+    """One thing a step is made of: a payment, a valuation's change, a quarter's interest, the loan on a home. `fig` is
+    never below nothing, `way` says which way it went (absent on a part of what is there now); `sub` is the figure it
+    left ("the valuation"); `source` the file that gave it."""
+
+    id: str
+    title: str
+    note: str
+    way: TrailWay | None = None
+    fig: Fig
+    sub: Fig | None = None
+    source: RowSource | None = None
+
+
+class TrailStep(DomainModel):
+    """A step: `label` under its bar, `name` in the reading above ("Withdrawn to you"), `note` what it counts, `fig`
+    how much, never below nothing. The steps add up to `now`, to the penny."""
+
+    way: TrailWay
+    label: str
+    name: str
+    note: tuple[Bit, ...] = ()
+    fig: Fig
+    rows: tuple[TrailRow, ...] = ()
+
+
+class Trail(DomainModel):
+    """How the money got to what it is now. The steps start at nothing and end at `now`, the last of them."""
+
+    title: tuple[Bit, ...]
+    aside: str | None = None
+    steps: tuple[TrailStep, ...]
+
+
+class WhatIfOut(DomainModel):
+    label: str
+    fig: Fig | None = None
+    text: str | None = None
+    up: bool | None = None
+
+
+class WhatIfStop(DomainModel):
+    """One place of the slider: what is supposed (`say`), what follows, and the steps it changes, where it changes the
+    picture: `up` and `down` absent when there is none, `now` absent when the picture stays."""
+
+    say: Bit
+    outs: tuple[WhatIfOut, ...]
+    up: Fig | None = None
+    down: Fig | None = None
+    now: Fig | None = None
+
+
+class WhatIf(DomainModel):
+    """One figure supposed otherwise, each stop worked out here: only to look at, never saved. `at` is the stop the
+    record stands at; a growth rate the record does not hold is no `real` one, so there is nothing to go back to."""
+
+    label: str
+    at: int
+    real: bool = True
+    stops: tuple[WhatIfStop, ...]
+
+
+class GapAsk(DomainModel):
+    """What would fill a gap, and the words its button opens the chat with."""
+
+    title: str
+    note: str
+    ask: str
+
+
+class TrailGap(DomainModel):
+    """A record that says only what it is worth: the one figure, its day, and what would fill in the rest. `asks` is
+    empty for a member who does not write, and `lock` says who does."""
+
+    fig: Fig
+    day: str
+    text: str
+    asks: tuple[GapAsk, ...] = ()
+    lock: str | None = None
+
+
+class SheetTrail(DomainModel):
+    """A record's own trail: its steps, or the gap in their place, and its what-if; for a home, a pension or cash its
+    what-if alone."""
+
+    title: str
+    steps: tuple[TrailStep, ...] | None = None
+    gap: TrailGap | None = None
+    what_if: WhatIf | None = None
+
+
+class TrailPart(DomainModel):
+    """A record's part of one step of the page's trail, in the page's currency."""
+
+    way: TrailWay
+    fig: Fig
+
+
+class RowGain(DomainModel):
+    up: bool
+    pct: str
+
+
+class RowPic(DomainModel):
+    """A record's small picture: what it is (`kind`), and only what is on record of it. `share` is the loan on a house,
+    the floors drawn, the term gone, the payouts made, or the part of a block that was put in; `points` an account's
+    balances, 0 to 1 of its highest, and `base` the money still in, on the same scale."""
+
+    kind: PicKind
+    share: Decimal | None = None
+    up: bool | None = None
+    points: tuple[Decimal, ...] | None = None
+    base: Decimal | None = None
+
+
+class KindTrail(DomainModel):
+    """A kind's line in the list: its bar's four parts, of the largest kind's bar, and what rose and fell."""
+
+    kept: Decimal
+    up: Decimal
+    down: Decimal
+    rest: Decimal
+    rose: Fig | None = None
+    fell: Fig | None = None
+
+
 # ---------- the list ----------
 
 
@@ -217,6 +394,9 @@ class ListRow(DomainModel):
     when: str | None = None
     period: str | None = None
     rest_if: GroupRest | None = None
+    gain: RowGain | None = None
+    pic: RowPic | None = None
+    moved: tuple[TrailPart, ...] | None = None
 
 
 class KindNoun(DomainModel):
@@ -256,6 +436,8 @@ class ListGroup(DomainModel):
     rest: GroupRest | None = None
     all: ShowAll | None = None
     overview: GroupOverview | None = None
+    bar: KindTrail | None = None
+    trail: Trail | None = None
 
 
 class FilterOption(DomainModel):
@@ -280,7 +462,7 @@ class FilterMenu(DomainModel):
 
 class Stat(DomainModel):
     """A figure and its name: `fig`, or `text` in its place; `up` whether a change went up; `edit` set when the reader
-    corrects it in place."""
+    corrects it in place; `source` the kept file it was read from (MA-466)."""
 
     id: str
     label: str
@@ -289,6 +471,7 @@ class Stat(DomainModel):
     up: bool | None = None
     note: str
     edit: RecordEdit | None = None
+    source: RowSource | None = None
 
 
 class SummaryHero(DomainModel):
@@ -499,7 +682,8 @@ class KindPeriod(DomainModel):
 
 class AssetsPage(DomainModel):
     """`empty` while the household has no assets; `matching` the words over a filtered list, and `no_match` set when
-    the filters match nothing; `few` set for a household with few records; `periods` set on a kind's page."""
+    the filters match nothing; `few` set for a household with few records; `periods` set on a kind's page; `trail` how
+    the money got to what it is (MA-469), absent while no record says what went in."""
 
     empty: bool
     head: str
@@ -514,6 +698,7 @@ class AssetsPage(DomainModel):
     currency: Currency
     few: Few | None = None
     periods: tuple[KindPeriod, ...] | None = None
+    trail: Trail | None = None
 
 
 # ---------- what the page is composed from ----------

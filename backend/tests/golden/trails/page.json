@@ -1,0 +1,1839 @@
+{
+	"trail": {
+		"title": [
+			{
+				"text": "How investments and deposits got to "
+			},
+			{
+				"fig": {
+					"amount": "298944",
+					"currency": "GBP"
+				}
+			}
+		],
+		"aside": "at today’s exchange rate",
+		"steps": [
+			{
+				"way": "in",
+				"label": "Put in",
+				"name": "Put in",
+				"note": [
+					{
+						"text": "every payment on record"
+					}
+				],
+				"fig": {
+					"amount": "160899",
+					"currency": "GBP"
+				},
+				"rows": []
+			},
+			{
+				"way": "out",
+				"label": "Withdrawn",
+				"name": "Withdrawn to you",
+				"note": [
+					{
+						"text": "to you, payouts included"
+					}
+				],
+				"fig": {
+					"amount": "2118",
+					"currency": "GBP"
+				},
+				"rows": []
+			},
+			{
+				"way": "up",
+				"label": "Rose",
+				"name": "Rose",
+				"note": [
+					{
+						"text": "gains and interest"
+					}
+				],
+				"fig": {
+					"amount": "55920",
+					"currency": "GBP"
+				},
+				"rows": []
+			},
+			{
+				"way": "down",
+				"label": "Fell",
+				"name": "Fell",
+				"note": [
+					{
+						"text": "losses"
+					}
+				],
+				"fig": {
+					"amount": "4593",
+					"currency": "GBP"
+				},
+				"rows": []
+			},
+			{
+				"way": "rest",
+				"label": "Not known",
+				"name": "No gain on record",
+				"note": [
+					{
+						"text": "what went in is not on record for these"
+					}
+				],
+				"fig": {
+					"amount": "88836",
+					"currency": "GBP"
+				},
+				"rows": []
+			},
+			{
+				"way": "now",
+				"label": "Now",
+				"name": "Now",
+				"note": [
+					{
+						"text": "what is left after all of it"
+					}
+				],
+				"fig": {
+					"amount": "298944",
+					"currency": "GBP"
+				},
+				"rows": []
+			}
+		]
+	},
+	"groups": [
+		{
+			"id": "property",
+			"bar": {
+				"kept": 0.0,
+				"up": 0.1922,
+				"down": 0.0,
+				"rest": 0.8078,
+				"rose": {
+					"amount": "125842",
+					"currency": "GBP"
+				}
+			},
+			"rows": [
+				{
+					"id": "home",
+					"gain": {
+						"up": true,
+						"pct": "25.8%"
+					},
+					"pic": {
+						"kind": "house",
+						"share": 0.5375
+					}
+				},
+				{
+					"id": "pune",
+					"gain": {
+						"up": true,
+						"pct": "69.2%"
+					},
+					"pic": {
+						"kind": "house",
+						"share": 0.135
+					}
+				},
+				{
+					"id": "property_1",
+					"pic": {
+						"kind": "house",
+						"share": 0.3063
+					}
+				},
+				{
+					"id": "property_2",
+					"pic": {
+						"kind": "house",
+						"share": 0.0
+					}
+				},
+				{
+					"id": "property_under_construction_1",
+					"pic": {
+						"kind": "floors",
+						"share": 0.3238
+					}
+				}
+			]
+		},
+		{
+			"id": "pensions",
+			"bar": {
+				"kept": 0.0,
+				"up": 0.0,
+				"down": 0.0,
+				"rest": 0.3099
+			},
+			"rows": [
+				{
+					"id": "pension_arun",
+					"pic": {
+						"kind": "pension"
+					}
+				},
+				{
+					"id": "workplace_pension_1",
+					"pic": {
+						"kind": "pension"
+					}
+				},
+				{
+					"id": "sipp_asha",
+					"pic": {
+						"kind": "pension"
+					}
+				},
+				{
+					"id": "workplace_pension_2",
+					"pic": {
+						"kind": "pension"
+					}
+				},
+				{
+					"id": "nps_1",
+					"pic": {
+						"kind": "pension"
+					}
+				}
+			]
+		},
+		{
+			"id": "investments",
+			"bar": {
+				"kept": 0.1337,
+				"up": 0.0819,
+				"down": 0.007,
+				"rest": 0.0532,
+				"rose": {
+					"amount": "53640",
+					"currency": "GBP"
+				},
+				"fell": {
+					"amount": "4593",
+					"currency": "GBP"
+				}
+			},
+			"trail": {
+				"title": [
+					{
+						"text": "How investments got to "
+					},
+					{
+						"fig": {
+							"amount": "176058",
+							"currency": "GBP"
+						}
+					}
+				],
+				"aside": "at today’s exchange rate",
+				"steps": [
+					{
+						"way": "in",
+						"label": "Put in",
+						"name": "Put in",
+						"note": [
+							{
+								"text": "every payment on record"
+							}
+						],
+						"fig": {
+							"amount": "92184",
+							"currency": "GBP"
+						},
+						"rows": []
+					},
+					{
+						"way": "up",
+						"label": "Rose",
+						"name": "Rose",
+						"note": [
+							{
+								"text": "gains and interest"
+							}
+						],
+						"fig": {
+							"amount": "53640",
+							"currency": "GBP"
+						},
+						"rows": []
+					},
+					{
+						"way": "down",
+						"label": "Fell",
+						"name": "Fell",
+						"note": [
+							{
+								"text": "losses"
+							}
+						],
+						"fig": {
+							"amount": "4593",
+							"currency": "GBP"
+						},
+						"rows": []
+					},
+					{
+						"way": "rest",
+						"label": "Not known",
+						"name": "No gain on record",
+						"note": [
+							{
+								"text": "what went in is not on record for these"
+							}
+						],
+						"fig": {
+							"amount": "34827",
+							"currency": "GBP"
+						},
+						"rows": []
+					},
+					{
+						"way": "now",
+						"label": "Now",
+						"name": "Now",
+						"note": [
+							{
+								"text": "what is left after all of it"
+							}
+						],
+						"fig": {
+							"amount": "176058",
+							"currency": "GBP"
+						},
+						"rows": []
+					}
+				]
+			},
+			"rows": [
+				{
+					"id": "share_1",
+					"gain": {
+						"up": true,
+						"pct": "16.7%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.8572,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "31772",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "5293",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "balanced",
+					"pic": {
+						"kind": "one"
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "22925",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_14",
+					"gain": {
+						"up": true,
+						"pct": "99.6%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.5009,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "7989",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "7960",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_11",
+					"gain": {
+						"up": true,
+						"pct": "161.4%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.3826,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "4200",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "6777",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_18",
+					"gain": {
+						"up": true,
+						"pct": "45.0%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.6898,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "7382",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "3320",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_7",
+					"gain": {
+						"up": true,
+						"pct": "116.4%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.4621,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "4151",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "4831",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_5",
+					"gain": {
+						"up": true,
+						"pct": "114.7%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.4658,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "3529",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "4048",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_17",
+					"gain": {
+						"up": false,
+						"pct": "4.6%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.9536,
+						"up": false
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "7205",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "down",
+							"fig": {
+								"amount": "334",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "mutual_fund_1",
+					"pic": {
+						"kind": "one"
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "5775",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "ppfas",
+					"gain": {
+						"up": true,
+						"pct": "22.2%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.8185,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "4175",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "926",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_3",
+					"gain": {
+						"up": true,
+						"pct": "178.1%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.3596,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "1807",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "3219",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_22",
+					"gain": {
+						"up": true,
+						"pct": "116.1%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.4628,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "2300",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "2670",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_2",
+					"gain": {
+						"up": true,
+						"pct": "165.3%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.377,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "1703",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "2814",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_4",
+					"gain": {
+						"up": true,
+						"pct": "151.6%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.3975,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "1659",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "2515",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_20",
+					"gain": {
+						"up": true,
+						"pct": "146.2%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.4062,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "1494",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "2184",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "mutual_fund_2",
+					"pic": {
+						"kind": "one"
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "3511",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_10",
+					"gain": {
+						"up": true,
+						"pct": "82.9%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.5467,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "1710",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "1418",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_9",
+					"gain": {
+						"up": true,
+						"pct": "88.3%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.5312,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "1633",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "1441",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_8",
+					"gain": {
+						"up": true,
+						"pct": "38.3%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.723,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "2040",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "782",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_19",
+					"gain": {
+						"up": true,
+						"pct": "77.6%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.5631,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "1438",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "1116",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_6",
+					"gain": {
+						"up": true,
+						"pct": "171.3%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.3687,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "864",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "1480",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "infosys",
+					"pic": {
+						"kind": "one"
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "1612",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_15",
+					"gain": {
+						"up": true,
+						"pct": "121.4%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.4517,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "589",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "715",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "nasdaq",
+					"pic": {
+						"kind": "one"
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "512",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "robotics",
+					"pic": {
+						"kind": "one"
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "304",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_16",
+					"gain": {
+						"up": true,
+						"pct": "4.3%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.9586,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "203",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "9",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_21",
+					"gain": {
+						"up": true,
+						"pct": "165.9%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.3761,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "71",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "118",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "silver",
+					"pic": {
+						"kind": "one"
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "188",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_13",
+					"gain": {
+						"up": true,
+						"pct": "50.7%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.6634,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "9",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "5",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "share_12",
+					"gain": {
+						"up": false,
+						"pct": "100.0%"
+					},
+					"pic": {
+						"kind": "block",
+						"share": 0.0,
+						"up": false
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "4258",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "down",
+							"fig": {
+								"amount": "4258",
+								"currency": "GBP"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "deposits",
+			"bar": {
+				"kept": 0.1017,
+				"up": 0.0035,
+				"down": 0.0,
+				"rest": 0.0825,
+				"rose": {
+					"amount": "2280",
+					"currency": "GBP"
+				}
+			},
+			"trail": {
+				"title": [
+					{
+						"text": "How deposits got to "
+					},
+					{
+						"fig": {
+							"amount": "122886",
+							"currency": "GBP"
+						}
+					}
+				],
+				"aside": "at today’s exchange rate",
+				"steps": [
+					{
+						"way": "in",
+						"label": "Put in",
+						"name": "Put in",
+						"note": [
+							{
+								"text": "every payment on record"
+							}
+						],
+						"fig": {
+							"amount": "68715",
+							"currency": "GBP"
+						},
+						"rows": []
+					},
+					{
+						"way": "out",
+						"label": "Withdrawn",
+						"name": "Withdrawn to you",
+						"note": [
+							{
+								"text": "to you, payouts included"
+							}
+						],
+						"fig": {
+							"amount": "2118",
+							"currency": "GBP"
+						},
+						"rows": []
+					},
+					{
+						"way": "up",
+						"label": "Rose",
+						"name": "Rose",
+						"note": [
+							{
+								"text": "gains and interest"
+							}
+						],
+						"fig": {
+							"amount": "2280",
+							"currency": "GBP"
+						},
+						"rows": []
+					},
+					{
+						"way": "rest",
+						"label": "Not known",
+						"name": "No gain on record",
+						"note": [
+							{
+								"text": "what went in is not on record for these"
+							}
+						],
+						"fig": {
+							"amount": "54009",
+							"currency": "GBP"
+						},
+						"rows": []
+					},
+					{
+						"way": "now",
+						"label": "Now",
+						"name": "Now",
+						"note": [
+							{
+								"text": "what is left after all of it"
+							}
+						],
+						"fig": {
+							"amount": "122886",
+							"currency": "GBP"
+						},
+						"rows": []
+					}
+				]
+			},
+			"rows": [
+				{
+					"id": "fixed_deposit_17",
+					"pic": {
+						"kind": "steps",
+						"share": 0.7296,
+						"up": false
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "11545",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "saver",
+					"pic": {
+						"kind": "steps",
+						"share": 0.9671,
+						"up": false
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "10000",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "mis_1",
+					"gain": {
+						"up": true,
+						"pct": "12.2%"
+					},
+					"pic": {
+						"kind": "months",
+						"share": 0.3333
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "7488",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "out",
+							"fig": {
+								"amount": "911",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "911",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "ppf",
+					"pic": {
+						"kind": "one"
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "6172",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "endowment_4",
+					"pic": {
+						"kind": "policy"
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "6126",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "endowment_2",
+					"pic": {
+						"kind": "policy"
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "5754",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "mis_2",
+					"gain": {
+						"up": true,
+						"pct": "11.3%"
+					},
+					"pic": {
+						"kind": "months",
+						"share": 0.3333
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "5682",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "out",
+							"fig": {
+								"amount": "639",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "639",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "endowment_1",
+					"pic": {
+						"kind": "policy"
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "5455",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "mis_3",
+					"gain": {
+						"up": true,
+						"pct": "11.3%"
+					},
+					"pic": {
+						"kind": "months",
+						"share": 0.3333
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "5046",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "out",
+							"fig": {
+								"amount": "568",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "568",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "endowment_3",
+					"pic": {
+						"kind": "policy"
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "4774",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "sbi_fd",
+					"gain": {
+						"up": true,
+						"pct": "3.6%"
+					},
+					"pic": {
+						"kind": "steps",
+						"share": 0.2436,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "4538",
+								"currency": "GBP"
+							}
+						},
+						{
+							"way": "up",
+							"fig": {
+								"amount": "163",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "fixed_deposit_5",
+					"pic": {
+						"kind": "steps",
+						"share": 0.9047,
+						"up": false
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "4284",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "endowment_5",
+					"pic": {
+						"kind": "policy"
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "4039",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "fixed_deposit_18",
+					"pic": {
+						"kind": "steps",
+						"share": 0.5889,
+						"up": false
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "4039",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "fixed_deposit_3",
+					"pic": {
+						"kind": "steps",
+						"share": 0.989,
+						"up": false
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "3830",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "ulip_1",
+					"pic": {
+						"kind": "policy"
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "3394",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "fixed_deposit_4",
+					"pic": {
+						"kind": "steps",
+						"share": 0.9047,
+						"up": false
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "3367",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "fixed_deposit_2",
+					"pic": {
+						"kind": "steps",
+						"share": 0.9047,
+						"up": false
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "3222",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "fixed_deposit_21",
+					"pic": {
+						"kind": "one"
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "3158",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "lic",
+					"pic": {
+						"kind": "policy"
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "3086",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "fixed_deposit_16",
+					"pic": {
+						"kind": "steps",
+						"share": 0.274,
+						"up": false
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "2995",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "fixed_deposit_6",
+					"pic": {
+						"kind": "steps",
+						"share": 0.9047,
+						"up": false
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "2687",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "fixed_deposit_7",
+					"pic": {
+						"kind": "steps",
+						"share": 0.9047,
+						"up": false
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "2614",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "fixed_deposit_8",
+					"pic": {
+						"kind": "steps",
+						"share": 0.9047,
+						"up": false
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "2369",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "rent_deposit_1",
+					"pic": {
+						"kind": "cash"
+					},
+					"moved": [
+						{
+							"way": "rest",
+							"fig": {
+								"amount": "2050",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "fixed_deposit_20",
+					"pic": {
+						"kind": "steps",
+						"share": 0.4989,
+						"up": false
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "1643",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "fixed_deposit_11",
+					"pic": {
+						"kind": "block",
+						"share": 1.0,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "1479",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "fixed_deposit_12",
+					"pic": {
+						"kind": "block",
+						"share": 1.0,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "653",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "fixed_deposit_19",
+					"pic": {
+						"kind": "steps",
+						"share": 0.5633,
+						"up": false
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "626",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"id": "fixed_deposit_13",
+					"pic": {
+						"kind": "block",
+						"share": 1.0,
+						"up": true
+					},
+					"moved": [
+						{
+							"way": "in",
+							"fig": {
+								"amount": "608",
+								"currency": "GBP"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "cash",
+			"bar": {
+				"kept": 0.0,
+				"up": 0.0,
+				"down": 0.0,
+				"rest": 0.0331
+			},
+			"rows": [
+				{
+					"id": "cash_2",
+					"pic": {
+						"kind": "cash"
+					}
+				},
+				{
+					"id": "cash_1",
+					"pic": {
+						"kind": "cash"
+					}
+				},
+				{
+					"id": "nre",
+					"pic": {
+						"kind": "cash"
+					}
+				},
+				{
+					"id": "savings_account_5",
+					"pic": {
+						"kind": "cash"
+					}
+				},
+				{
+					"id": "savings_account_4",
+					"pic": {
+						"kind": "cash"
+					}
+				},
+				{
+					"id": "savings_account_13",
+					"pic": {
+						"kind": "cash"
+					}
+				},
+				{
+					"id": "savings_account_6",
+					"pic": {
+						"kind": "cash"
+					}
+				},
+				{
+					"id": "savings_account_8",
+					"pic": {
+						"kind": "cash"
+					}
+				},
+				{
+					"id": "savings_account_3",
+					"pic": {
+						"kind": "cash"
+					}
+				},
+				{
+					"id": "savings_account_9",
+					"pic": {
+						"kind": "cash"
+					}
+				},
+				{
+					"id": "savings_account_12",
+					"pic": {
+						"kind": "cash"
+					}
+				},
+				{
+					"id": "savings_account_1",
+					"pic": {
+						"kind": "cash"
+					}
+				},
+				{
+					"id": "savings_account_2",
+					"pic": {
+						"kind": "cash"
+					}
+				},
+				{
+					"id": "savings_account_7",
+					"pic": {
+						"kind": "cash"
+					}
+				},
+				{
+					"id": "savings_account_11",
+					"pic": {
+						"kind": "cash"
+					}
+				},
+				{
+					"id": "pot",
+					"pic": {
+						"kind": "cash"
+					}
+				},
+				{
+					"id": "savings_account_10",
+					"pic": {
+						"kind": "cash"
+					}
+				}
+			]
+		}
+	]
+}

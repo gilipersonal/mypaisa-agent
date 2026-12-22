@@ -24,9 +24,9 @@ from mypaisa_agent.domain.money import Currency, Money
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.records import Event
 from mypaisa_agent.domain.sources import Gave, SourceLink, event_name
-from mypaisa_agent.wealth.ledger import Entry, entries
+from mypaisa_agent.wealth.ledger import NOTE, Entry, entries
 from mypaisa_agent.wealth.parts import paise_fig
-from mypaisa_agent.wealth.returns import MONEY_IN, NOTE
+from mypaisa_agent.wealth.returns import MONEY_IN
 from mypaisa_agent.wealth.rounding import sum_of
 from mypaisa_agent.wealth.words import day_label, list_words, plural, rate_pct_text
 
@@ -38,6 +38,13 @@ FIELD_WORDS: Final = {
     "rate": "rate",
     "opened": "opening date",
     "maturity_date": "maturity date",
+    "monthly_payout": "monthly payout",
+    "at_maturity": "maturity value",
+    "bought_for": "price paid",
+    "bought_on": "day it was bought",
+    "units_held": "units",
+    "sum_assured": "sum assured",
+    "premium_year": "premium",
 }
 
 
@@ -80,6 +87,15 @@ class Sources(NamedTuple):
         if is_estimate(entry, self.events):
             return RowSource(kind="estimate")
         return RowSource(kind="typed") if self.given else None
+
+    def of_field(self, field: str) -> RowSource | None:
+        """The file a detail was read from (MA-466); None when no file is said to have given it: a detail with no mark
+        is not called typed in, since a slip may name it all the same."""
+        given = self.given.get(field)
+        if given is None:
+            return None
+        source = self._file(given.document_id, changed=self._corrected(field, given.at))
+        return source.model_copy(update={"mark": field}) if source.file is not None else source
 
     def of_terms(self) -> RowSource | None:
         """The file a deposit's terms were read from: the one that gave its amount, its rate or its opening date, else
@@ -197,7 +213,7 @@ def _said(field: str, value: object) -> tuple[Fig | None, str | None]:
             return None, rate_pct_text(value) if field == "rate" else f"{value:f}"
         case date():
             return None, _day(value)
-        case str() if field in {"opened", "maturity_date"}:
+        case str() if field in {"opened", "maturity_date", "bought_on"}:
             return None, day_label(value, with_year=True)
         case _:
             return None, None if value is None else str(value)

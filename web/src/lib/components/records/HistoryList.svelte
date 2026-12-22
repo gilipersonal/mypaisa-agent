@@ -19,6 +19,7 @@
 	import { fileWords, useKeptFiles, viewerFileOf } from './kept-files.ts';
 	import Money from './Money.svelte';
 	import SourceMark from './SourceMark.svelte';
+	import WayMark from './WayMark.svelte';
 	import { isPhoto, type FileViewerState, type ViewerFile } from './viewer.svelte.ts';
 	import ViewerStage from './ViewerStage.svelte';
 
@@ -123,8 +124,10 @@
 			<span class="hd">
 				{#if edits}{@render pencil(row, edits.day, 'date', day)}{:else}{row.day}{/if}
 			</span>
-			<span class="hw">{row.what}</span>
-			<span class="ha nowrap">
+			<span class="hw">
+				{#if row.way}<WayMark way={row.way} small />{/if}{row.what}
+			</span>
+			<span class="ha nowrap{row.way ? ` way way-${row.way}` : ''}">
 				{#if edits}{@render pencil(row, edits.amount, 'amount', fig)}{:else}{@render fig()}{/if}
 			</span>
 			{#if row.source}

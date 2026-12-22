@@ -70,9 +70,10 @@ describe('one asset’s sheet', () => {
 			[]
 		]);
 		expect(w?.steps?.map((x) => x.title)).toEqual([
-			'What went in and came out',
-			'How long each rupee was in',
-			'The one rate that fits'
+			'The formula',
+			'Worked out on one payment',
+			'The same for all 46, added up',
+			'Why it is not the plain gain'
 		]);
 		// Every SIP is listed, none folded away, down to a total that is the record's own value.
 		expect([w?.payments?.label, w?.payments?.rows.length]).toEqual(['Check it: all 46 payments', 46]);
@@ -869,7 +870,7 @@ describe('2c on one asset: the method chip and the working it opens', () => {
 		});
 		const s = buildAssetSheet(new StubHousehold({ figures: set }), 'ppfas', 'GBP');
 		expect(s.chips[1]?.text).toBe('SIP £10,000 on the 2nd');
-		expect(s.xirr?.working.steps?.[1]?.title).toBe('How long each pound was in');
+		expect(s.xirr?.working.steps?.[1]?.examples?.[0]?.paid).toEqual({ amount: '10000', currency: 'GBP' });
 		expect(s.xirr?.working.payments?.rows[1]?.paid).toEqual({ amount: '10000', currency: 'GBP' });
 	});
 

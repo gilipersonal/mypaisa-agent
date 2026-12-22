@@ -1,4 +1,12 @@
-import type { Bit, CurvePoint, CurveRange, CurveRangeId, CurveSection, CurveStep } from '#lib/wealth/curve.ts';
+import type {
+	Bit,
+	CurvePoint,
+	CurveRange,
+	CurveRangeId,
+	CurveSection,
+	CurveStep,
+	PaymentWay
+} from '#lib/wealth/curve.ts';
 import type { ChartTick } from '#lib/wealth/records.ts';
 import { chartLabels, linePath, scaleText, textWidth, type Anchor } from './chart.ts';
 import { figSaid, figText } from './parts.ts';
@@ -28,7 +36,7 @@ export interface CurveShape {
 	steps: string;
 	gain: string;
 	loss: string;
-	marks: { x: number; way: 'in' | 'out' }[];
+	marks: { x: number; way: PaymentWay }[];
 }
 
 /** Where the join between two points is at a place across. */

@@ -4,6 +4,8 @@
 	// amounts hidden the shares and bars stay. One kind open at a time, in the page's own flow: its first rows, then the
 	// rest over the page (MA-465, KindRows.svelte). Nothing here scrolls on its own. Keys: the arrows move between the
 	// kinds and the records, Escape goes back to the summary.
+	// MA-469 (option 1c): on Assets a kind's line is its count, its bar of what went in, what it rose and fell by and what
+	// has no gain on record, all kinds on one scale, and its total with the rise and the fall under it.
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -15,7 +17,9 @@
 	import { groupOf } from './kinds.ts';
 	import Money from './Money.svelte';
 	import OverviewRow from './OverviewRow.svelte';
+	import ShortMoney from './ShortMoney.svelte';
 	import Words from './Words.svelte';
+	import '#lib/styles/trail.css';
 
 	let {
 		groups,
@@ -99,6 +103,7 @@
 					<button
 						type="button"
 						class="l5-kth"
+						class:kbar={g.bar !== undefined}
 						aria-expanded={open}
 						aria-controls={open ? `kb-${g.id}` : undefined}
 						data-kind={g.id}
@@ -107,19 +112,37 @@
 							view.toggle(g.id);
 						}}
 					>
-						<span class="sw tone-{g.tone}" aria-hidden="true"></span>
-						<span class="l5-ktn">
-							<span class="mp-sub mp-w6">{g.label}</span>
-							{#if g.line}<span class="mp-foot mp-ink2"><Words text={g.line} /></span>{/if}
-						</span>
-						<span class="l5-ktv">
-							<span class="mp-hl nowrap"><Money fig={g.total} /></span>
-							{#if g.shareText}<span class="mp-foot mp-ink2 nowrap">{g.shareText} {of}</span>{/if}
-						</span>
+						{#if g.bar}
+							<span class="l5-ktn">
+								<span class="mp-sub mp-w6">{g.label}</span>
+								<span class="kb" aria-hidden="true">
+									{#each [['in', g.bar.kept], ['up', g.bar.up], ['down', g.bar.down], ['rest', g.bar.rest]] as const as [way, share] (way)}
+										{#if share > 0}<i class="b-{way}" style:width="{share * 100}%"></i>{/if}
+									{/each}
+								</span>
+							</span>
+							<span class="l5-ktv">
+								<span class="mp-hl nowrap"><Money fig={g.total} /></span>
+								<span class="trl-pct">
+									{#if g.bar.rose}<span class="mp-up">▲ <ShortMoney fig={g.bar.rose} /></span>{/if}
+									{#if g.bar.fell}<span class="mp-dq">▼ <ShortMoney fig={g.bar.fell} /></span>{/if}
+								</span>
+							</span>
+						{:else}
+							<span class="sw tone-{g.tone}" aria-hidden="true"></span>
+							<span class="l5-ktn">
+								<span class="mp-sub mp-w6">{g.label}</span>
+								{#if g.line}<span class="mp-foot mp-ink2"><Words text={g.line} /></span>{/if}
+							</span>
+							<span class="l5-ktv">
+								<span class="mp-hl nowrap"><Money fig={g.total} /></span>
+								{#if g.shareText}<span class="mp-foot mp-ink2 nowrap">{g.shareText} {of}</span>{/if}
+							</span>
+						{/if}
 						<ChevronDown class="lc chv" aria-hidden="true" />
 					</button>
 				</h3>
-				{#if g.share !== undefined}
+				{#if g.share !== undefined && !g.bar}
 					<span class="mp-track l5-bar thin" aria-hidden="true">
 						<span class="tone-{g.tone}" style:width="{Math.max(g.share * 100, 1)}%"></span>
 					</span>

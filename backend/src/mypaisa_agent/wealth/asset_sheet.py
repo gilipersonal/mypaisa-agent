@@ -47,6 +47,8 @@ from mypaisa_agent.domain.asset_sheet import (
     History,
     HistoryFrom,
     HistoryRow,
+    KeyDetail,
+    KeyDetailsSection,
     LegendItem,
     LineChart,
     MaturitySection,
@@ -87,15 +89,24 @@ from mypaisa_agent.wealth.assets import (
     whose_split,
 )
 from mypaisa_agent.wealth.charts import Axis, days_between, dot, points, x_ticks, y_ticks
-from mypaisa_agent.wealth.deposits import add_months, day_in, deposit_value, months_from, quarters
+from mypaisa_agent.wealth.deposits import add_months, day_in, deposit_value, months_from, payout_days, quarters
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS, rate_pair
 from mypaisa_agent.wealth.history import history_of_rows
 from mypaisa_agent.wealth.home import money as fig
 from mypaisa_agent.wealth.key_details import before_files, key_details
 from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.parts import alt_of, beside_fig, paise_fig
-from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, BEING_BUILT, LINKED_BY_ID, LONG_SUB, kind_word, shown_name
-from mypaisa_agent.wealth.returns import A_VALUATION, MONEY_IN, YEAR_DAYS, Growth, Valuation, counted_flows, growth_of
+from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, BEING_BUILT, LONG_SUB, kind_word, shown_name
+from mypaisa_agent.wealth.returns import (
+    A_VALUATION,
+    MONEY_IN,
+    YEAR_DAYS,
+    Growth,
+    Valuation,
+    counted_flows,
+    growth_of,
+    way_of,
+)
 from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, js_round, ratio, sum_of
 from mypaisa_agent.wealth.rows import (
     LINE_TERMINATORS,
@@ -110,6 +121,8 @@ from mypaisa_agent.wealth.rows import (
 )
 from mypaisa_agent.wealth.sources import Sources, read_sources
 from mypaisa_agent.wealth.totals import amount_of, member_name
+from mypaisa_agent.wealth.trail import linked_ids, loan_against
+from mypaisa_agent.wealth.trail_sheet import Read, sheet_trail
 from mypaisa_agent.wealth.words import (
     CENTS,
     COUNTRY_SHORT,
@@ -368,23 +381,9 @@ def each_share(s: Sheet, noun: str) -> Stat:
     )
 
 
-def linked_ids(holding: Holding) -> list[str]:
-    """The records a debt is drawn against, from its `linked` text: ids split at commas (`linkedIds`)."""
-    return [x.strip() for x in (text_attr(holding, "linked") or "").split(",") if x.strip()]
-
-
 def loan_on(s: Sheet) -> Holding | None:
     """The first debt drawn against the record, or a debt the board links to it by id (S9)."""
-    record_id = s.holding.record.record_id
-    by_id = LINKED_BY_ID.get(record_id, ())
-    return next(
-        (
-            d
-            for d in s.h.holdings
-            if d.spec.side is Side.DEBT and (record_id in linked_ids(d) or d.record.record_id in by_id)
-        ),
-        None,
-    )
+    return loan_against(s.h, s.holding.record.record_id)
 
 
 def lender_of(name: str) -> str:
@@ -625,8 +624,9 @@ def fund_history(s: Sheet) -> History | None:
                 id=f"event.{e.seq}",
                 day=day_label(iso(e.day)),
                 on=day_label(iso(e.day), with_year=True),
-                what="SIP" if e.type in MONEY_IN else "Taken out",
+                what="SIP" if e.type in MONEY_IN else "Withdrawn",
                 fig=paise_fig(e.amount, ccy, "+" if e.type in MONEY_IN else MINUS),
+                way=way_of(e),
                 source=sources.of(e),
             )
             for e in moves
@@ -847,14 +847,6 @@ def deposit_sections(s: Sheet) -> Built:
 PAYOUT_ROWS = 3  # the newest payouts Events names one by one
 THREE_ACROSS = 3  # Owners shows three across when it has three figures
 OPENED_NOTE = "Save writes a correction with its audit row. The payout days follow from it."
-
-
-def payout_days(opened: str, matures: str) -> tuple[str, ...]:
-    """The days an MIS pays out: monthly on the day of the month it opened (held to a month's last day: the 31st is
-    30 Apr, and 28 or 29 Feb), from a month after it opened to the day it matures."""
-    day = int(opened[8:10])
-    every = (day_in(add_months(opened, m), day) for m in range(1, months_from(opened, matures) + 1))
-    return tuple(d for d in every if d <= matures)
 
 
 def paise_text(n: Decimal, ccy: Currency) -> str:
@@ -1764,6 +1756,7 @@ def other_sections(s: Sheet) -> Built:
                     if beside is not None
                     else "the engine\u2019s"
                 ),
+                source=s.sources.of_field("at_maturity"),
             )
         )
     assured = money_attr(s.holding, "sum_assured")
@@ -1910,6 +1903,40 @@ def asset_of(a: AssetFigures, record_id: str) -> Holding | None:
     return None
 
 
+# The figures and details whose id on a sheet is not the name of the field they are read from.
+FIELD_OF = {
+    "matures": "maturity_date",
+    "payout": "monthly_payout",
+    "bought": "bought_for",
+    "units": "units_held",
+    "assured": "sum_assured",
+    "premium": "premium_year",
+}
+
+
+def with_sources(sections: Sequence[SheetSection], sources: Sources) -> tuple[SheetSection, ...]:
+    """The sections with the kept file each detail was read from beside it (MA-466): every figure and key detail whose
+    field a file is said to have given. A figure worked out from others is named for none, so it has no mark."""
+
+    def marked[T: (Stat, KeyDetail)](x: T) -> T:
+        field = FIELD_OF.get(x.id, x.id)
+        if field == "opened" and field not in sources.holding.state.attrs:
+            field = "bought_on"  # a property opens the day it was bought (`wealth/key_details.py`)
+        source = sources.of_field(field)
+        return x if source is None else x.model_copy(update={"source": source})
+
+    out: list[SheetSection] = []
+    for x in sections:
+        match x:
+            case StatsSection() | PayoutSection() | PayoutsSection():
+                out.append(x.model_copy(update={"stats": tuple(marked(stat) for stat in x.stats)}))
+            case KeyDetailsSection():
+                out.append(x.model_copy(update={"rows": tuple(marked(row) for row in x.rows)}))
+            case _:
+                out.append(x)
+    return tuple(out)
+
+
 def compose_asset(  # noqa: PLR0913, PLR0917 - the sheet, who reads it, its files and what they gave
     a: AssetFigures,
     reader: Reader,
@@ -1948,6 +1975,8 @@ def compose_asset(  # noqa: PLR0913, PLR0917 - the sheet, who reads it, its file
         )
     )
     line, secret = built.line, built.secret
+    sources = s.sources
+    is_principal = money_attr(holding, "principal") == value  # a deposit's head is what was put in, until it grows
     units = number_attr(holding, "units_held")
     nav = number_attr(holding, "nav")
     if builder_of(holding) == "fund" and units is not None:
@@ -1966,11 +1995,15 @@ def compose_asset(  # noqa: PLR0913, PLR0917 - the sheet, who reads it, its file
         alt=built.alt if built.alt is not None else beside_fig(value, record.ccy, currency, h.rates),
         value_note=built.value_note,
         value_edit=built.value_edit if built.value_edit is not None else value_edit(reader, holding, SAVE_NOTE),
+        value_source=sources.of_field("principal") if is_principal else None,
         line=line,
         secret=secret,
         chips=built.chips,
-        xirr=None if record.kind in ACCOUNT_KINDS else xirr_chip(a, reader, holding, growth, s.sources),
-        sections=before_files(built.sections, key_details(holding, admin, s.files)),
+        xirr=None if record.kind in ACCOUNT_KINDS else xirr_chip(a, reader, holding, growth, sources),
+        sections=with_sources(before_files(built.sections, key_details(holding, admin, s.files)), sources),
+        trail=sheet_trail(Read(h, holding, a.history.get(record_id, ()), growth, sources, admin))
+        if any(x.record.record_id == record_id for x in h.holdings)
+        else None,
         admin=admin,
         lock=None if admin else lock_line(h),
         ask=f"Ask about {name}",

@@ -40,9 +40,12 @@ export interface CurveStep {
 }
 
 /** A dated payment, for its mark on the time axis. */
+/** What a payment was: put in, withdrawn, or a fee, which counts as money withdrawn (MA-468). */
+export type PaymentWay = 'in' | 'out' | 'fee';
+
 export interface CurveMark {
 	day: string;
-	way: 'in' | 'out';
+	way: PaymentWay;
 }
 
 export type CurveRangeId = '1m' | '6m' | '1y' | 'tax' | 'all';
@@ -73,7 +76,7 @@ export interface CurveSection {
 	start: CurveRangeId;
 	/** The money in's name in the reading: "Money in", or "Money in, net" once something was taken out. */
 	putLabel: string;
-	legend: { key: 'balance' | 'in' | 'gain' | 'loss' | 'paid' | 'taken'; text: string }[];
+	legend: { key: 'balance' | 'in' | 'gain' | 'loss' | 'paid' | 'taken' | 'fee'; text: string }[];
 	foot: string;
 	aria: string;
 }

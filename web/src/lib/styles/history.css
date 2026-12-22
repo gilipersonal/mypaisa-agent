@@ -349,6 +349,10 @@ button.hfrom {
 	.hw {
 		font: inherit;
 	}
+	/* clear of the day's pencil */
+	.hw .wm {
+		margin-left: 10px;
+	}
 	.hr.marked {
 		grid-template-columns: 96px minmax(0, 1fr) auto 78px;
 	}

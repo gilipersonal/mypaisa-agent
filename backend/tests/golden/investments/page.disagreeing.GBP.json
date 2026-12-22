@@ -292,7 +292,7 @@
               }
             },
             {
-              "text": " taken out"
+              "text": " withdrawn"
             },
             {
               "text": ", and the investments gained "
@@ -392,7 +392,7 @@
               }
             },
             {
-              "text": " taken out"
+              "text": " withdrawn"
             },
             {
               "text": ", and the investments gained "
@@ -529,7 +529,7 @@
             "currency": "GBP"
           },
           "id": "taken_out",
-          "label": "Taken out",
+          "label": "Withdrawn",
           "note": [
             {
               "text": "from Akash’s Share dealing account"
@@ -597,6 +597,7 @@
                       "currency": "GBP"
                     },
                     "span": "1 yr 11 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "3170.42",
                       "currency": "GBP"
@@ -609,6 +610,7 @@
                       "currency": "GBP"
                     },
                     "span": "11 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "2566.44",
                       "currency": "GBP"
@@ -622,7 +624,8 @@
                       "pre": "−"
                     },
                     "span": "7 mo",
-                    "what": "taken out",
+                    "way": "out",
+                    "what": "withdrawn",
                     "worth": {
                       "amount": "254.08",
                       "currency": "GBP",
@@ -636,6 +639,7 @@
                       "currency": "GBP"
                     },
                     "span": "4 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "517.21",
                       "currency": "GBP"
@@ -658,6 +662,99 @@
               "solve": [],
               "steps": [
                 {
+                  "formula": {
+                    "worth": "Worth then"
+                  },
+                  "text": [
+                    {
+                      "text": "Each payment grows by the rate for every year it was in."
+                    }
+                  ],
+                  "title": "The formula"
+                },
+                {
+                  "examples": [
+                    {
+                      "change": {
+                        "amount": "170",
+                        "currency": "GBP"
+                      },
+                      "counted": "693 days ÷ 365.25",
+                      "growth": "1.0568",
+                      "kept": "94.6%",
+                      "label": "Payment",
+                      "name": "First",
+                      "on": "Mon 6 Jan 2025",
+                      "paid": {
+                        "amount": "3000",
+                        "currency": "GBP"
+                      },
+                      "rate": "0.0295",
+                      "sign": "+",
+                      "up": true,
+                      "way": "in",
+                      "worth": {
+                        "amount": "3170",
+                        "currency": "GBP"
+                      },
+                      "years": "1.9"
+                    },
+                    {
+                      "change": {
+                        "amount": "4",
+                        "currency": "GBP"
+                      },
+                      "counted": "203 days ÷ 365.25",
+                      "growth": "1.016",
+                      "kept": "98.4%",
+                      "label": "Withdrawn",
+                      "name": "Withdrawn",
+                      "note": "Money withdrawn grows the same way, then comes off the total.",
+                      "on": "Mon 11 May 2026",
+                      "paid": {
+                        "amount": "250",
+                        "currency": "GBP"
+                      },
+                      "rate": "0.0295",
+                      "sign": "+",
+                      "up": true,
+                      "way": "out",
+                      "worth": {
+                        "amount": "254",
+                        "currency": "GBP"
+                      },
+                      "years": "0.56"
+                    },
+                    {
+                      "change": {
+                        "amount": "4.63",
+                        "currency": "GBP"
+                      },
+                      "counted": "118 days ÷ 365.25",
+                      "growth": "1.009",
+                      "kept": "99.1%",
+                      "label": "Payment",
+                      "name": "Newest",
+                      "on": "Tue 4 Aug 2026",
+                      "paid": {
+                        "amount": "512.37",
+                        "currency": "GBP"
+                      },
+                      "rate": "0.0295",
+                      "sign": "+",
+                      "up": true,
+                      "way": "in",
+                      "worth": {
+                        "amount": "517",
+                        "currency": "GBP"
+                      },
+                      "years": "0.32"
+                    }
+                  ],
+                  "text": [],
+                  "title": "Worked out on one payment"
+                },
+                {
                   "text": [
                     {
                       "fig": {
@@ -677,36 +774,16 @@
                       "strong": true
                     },
                     {
-                      "text": " out, once."
-                    }
-                  ],
-                  "title": "What went in and came out"
-                },
-                {
-                  "text": [
-                    {
-                      "text": "4.0% is the whole gain so far. The average pound "
+                      "text": " withdrawn, once"
                     },
                     {
-                      "text": "had been in for "
+                      "text": "."
                     },
                     {
-                      "strong": true,
-                      "text": "1 yr 4 mo"
-                    },
-                    {
-                      "text": ", so one year’s share of it is smaller."
+                      "text": " The XIRR is the one rate at which they come to the balance. The engine tries rates until they do."
                     }
                   ],
-                  "title": "How long each pound was in"
-                },
-                {
-                  "text": [
-                    {
-                      "text": "Every payment is grown from its own day. The engine tries rates until they come to the balance."
-                    }
-                  ],
-                  "title": "The one rate that fits",
+                  "title": "The same for all 4, added up",
                   "tries": [
                     {
                       "bar": "87.5%",
@@ -754,6 +831,24 @@
                       "rate": "10%"
                     }
                   ]
+                },
+                {
+                  "text": [
+                    {
+                      "text": "4.0% is the whole gain so far. The average pound "
+                    },
+                    {
+                      "text": "had been in for "
+                    },
+                    {
+                      "strong": true,
+                      "text": "1 yr 4 mo"
+                    },
+                    {
+                      "text": ", so one year’s share of it is smaller."
+                    }
+                  ],
+                  "title": "Why it is not the plain gain"
                 }
               ],
               "title": "XIRR: how 3.0% a year is worked out"
@@ -766,7 +861,8 @@
               "text": "a year, from 4 payments"
             }
           ],
-          "text": "3.0%"
+          "text": "3.0%",
+          "up": true
         }
       ],
       "foot": [

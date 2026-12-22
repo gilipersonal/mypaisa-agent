@@ -1440,7 +1440,7 @@
             "currency": "GBP"
           },
           "id": "taken_out",
-          "label": "Taken out",
+          "label": "Withdrawn",
           "note": [
             {
               "text": "from Akash’s Stocks and Shares ISA"
@@ -1535,7 +1535,8 @@
               "text": "a year, part assumed: 4 solved, 2 at the default 6%"
             }
           ],
-          "text": "7.0%"
+          "text": "7.0%",
+          "up": true
         }
       ],
       "foot": [

@@ -37,7 +37,7 @@
         },
         {
           "key": "paid",
-          "text": "Paid in"
+          "text": "Invested"
         }
       ],
       "marks": [
@@ -779,7 +779,7 @@
         },
         {
           "id": "taken_out",
-          "label": "Taken out",
+          "label": "Withdrawn",
           "note": [
             {
               "text": "no withdrawal on record"
@@ -854,6 +854,7 @@
                       "currency": "INR"
                     },
                     "span": "3 yr 4 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "279448.38",
                       "currency": "INR"
@@ -866,6 +867,7 @@
                       "currency": "INR"
                     },
                     "span": "2 yr 10 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "162097.16",
                       "currency": "INR"
@@ -878,6 +880,7 @@
                       "currency": "INR"
                     },
                     "span": "2 yr 4 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "210281.79",
                       "currency": "INR"
@@ -890,6 +893,7 @@
                       "currency": "INR"
                     },
                     "span": "1 yr 10 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "119758.56",
                       "currency": "INR"
@@ -902,6 +906,7 @@
                       "currency": "INR"
                     },
                     "span": "1 yr 4 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "164379.66",
                       "currency": "INR"
@@ -914,6 +919,7 @@
                       "currency": "INR"
                     },
                     "span": "10 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "84109.18",
                       "currency": "INR"
@@ -926,6 +932,7 @@
                       "currency": "INR"
                     },
                     "span": "4 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "79925.27",
                       "currency": "INR"
@@ -948,6 +955,73 @@
               "solve": [],
               "steps": [
                 {
+                  "formula": {
+                    "worth": "Worth today"
+                  },
+                  "text": [
+                    {
+                      "text": "Each payment grows by the rate for every year it was in."
+                    }
+                  ],
+                  "title": "The formula"
+                },
+                {
+                  "examples": [
+                    {
+                      "change": {
+                        "amount": "81448",
+                        "currency": "INR"
+                      },
+                      "counted": "1,229 days ÷ 365.25",
+                      "growth": "1.411355",
+                      "kept": "70.9%",
+                      "label": "Payment",
+                      "name": "First",
+                      "on": "Thu 10 Aug 2023",
+                      "paid": {
+                        "amount": "198000",
+                        "currency": "INR"
+                      },
+                      "rate": "0.1078242",
+                      "sign": "+",
+                      "up": true,
+                      "way": "in",
+                      "worth": {
+                        "amount": "279448",
+                        "currency": "INR"
+                      },
+                      "years": "3.36482"
+                    },
+                    {
+                      "change": {
+                        "amount": "2925",
+                        "currency": "INR"
+                      },
+                      "counted": "133 days ÷ 365.25",
+                      "growth": "1.03799",
+                      "kept": "96.3%",
+                      "label": "Payment",
+                      "name": "Newest",
+                      "on": "Mon 10 Aug 2026",
+                      "paid": {
+                        "amount": "77000",
+                        "currency": "INR"
+                      },
+                      "rate": "0.10782",
+                      "sign": "+",
+                      "up": true,
+                      "way": "in",
+                      "worth": {
+                        "amount": "79925",
+                        "currency": "INR"
+                      },
+                      "years": "0.3641"
+                    }
+                  ],
+                  "text": [],
+                  "title": "Worked out on one payment"
+                },
+                {
                   "text": [
                     {
                       "fig": {
@@ -961,35 +1035,12 @@
                     },
                     {
                       "text": "Nothing came out."
-                    }
-                  ],
-                  "title": "What went in and came out"
-                },
-                {
-                  "text": [
-                    {
-                      "text": "25.0% is the whole gain so far. The average rupee "
                     },
                     {
-                      "text": "has been in for "
-                    },
-                    {
-                      "strong": true,
-                      "text": "2 yr 2 mo"
-                    },
-                    {
-                      "text": ", so one year’s share of it is smaller."
+                      "text": " The XIRR is the one rate at which they come to today’s balance. The engine tries rates until they do."
                     }
                   ],
-                  "title": "How long each rupee was in"
-                },
-                {
-                  "text": [
-                    {
-                      "text": "Every payment is grown from its own day. The engine tries rates until they come to today’s balance."
-                    }
-                  ],
-                  "title": "The one rate that fits",
+                  "title": "The same for all 7, added up",
                   "tries": [
                     {
                       "bar": "81.7%",
@@ -1037,6 +1088,24 @@
                       "rate": "15%"
                     }
                   ]
+                },
+                {
+                  "text": [
+                    {
+                      "text": "25.0% is the whole gain so far. The average rupee "
+                    },
+                    {
+                      "text": "has been in for "
+                    },
+                    {
+                      "strong": true,
+                      "text": "2 yr 2 mo"
+                    },
+                    {
+                      "text": ", so one year’s share of it is smaller."
+                    }
+                  ],
+                  "title": "Why it is not the plain gain"
                 }
               ],
               "title": "XIRR: how 10.8% a year is worked out"
@@ -1049,7 +1118,8 @@
               "text": "a year, from 7 payments"
             }
           ],
-          "text": "10.8%"
+          "text": "10.8%",
+          "up": true
         },
         {
           "id": "first",
@@ -1888,6 +1958,7 @@
                   },
                   "id": "event.21",
                   "on": "Mon 10 Aug 2026",
+                  "way": "in",
                   "what": "Payment"
                 },
                 {
@@ -1919,6 +1990,7 @@
                   },
                   "id": "event.20",
                   "on": "Mon 9 Feb 2026",
+                  "way": "in",
                   "what": "Payment"
                 }
               ],
@@ -1966,6 +2038,7 @@
                   },
                   "id": "event.19",
                   "on": "Mon 11 Aug 2025",
+                  "way": "in",
                   "what": "Payment"
                 },
                 {
@@ -1997,6 +2070,7 @@
                   },
                   "id": "event.18",
                   "on": "Mon 10 Feb 2025",
+                  "way": "in",
                   "what": "Payment"
                 }
               ],
@@ -2044,6 +2118,7 @@
                   },
                   "id": "event.17",
                   "on": "Thu 8 Aug 2024",
+                  "way": "in",
                   "what": "Payment"
                 },
                 {
@@ -2075,6 +2150,7 @@
                   },
                   "id": "event.16",
                   "on": "Mon 12 Feb 2024",
+                  "way": "in",
                   "what": "Payment"
                 }
               ],
@@ -2122,6 +2198,7 @@
                   },
                   "id": "event.15",
                   "on": "Thu 10 Aug 2023",
+                  "way": "in",
                   "what": "Opening payment"
                 }
               ],
@@ -2181,7 +2258,8 @@
               {
                 "text": "Payment"
               }
-            ]
+            ],
+            "way": "in"
           },
           {
             "alt": {
@@ -2223,7 +2301,8 @@
               {
                 "text": "Payment"
               }
-            ]
+            ],
+            "way": "in"
           },
           {
             "alt": {
@@ -2265,7 +2344,8 @@
               {
                 "text": "Payment"
               }
-            ]
+            ],
+            "way": "in"
           }
         ]
       },
@@ -2432,6 +2512,785 @@
   ],
   "sub": "India",
   "title": "Demat account",
+  "trail": {
+    "steps": [
+      {
+        "fig": {
+          "amount": "880000",
+          "currency": "INR"
+        },
+        "label": "Put in",
+        "name": "Put in",
+        "note": [
+          {
+            "text": "7 payments"
+          }
+        ],
+        "rows": [
+          {
+            "fig": {
+              "amount": "77000",
+              "currency": "INR"
+            },
+            "id": "event.21",
+            "note": "Mon 10 Aug 2026",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "77000",
+              "currency": "INR"
+            },
+            "id": "event.20",
+            "note": "Mon 9 Feb 2026",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "143000",
+              "currency": "INR"
+            },
+            "id": "event.19",
+            "note": "Mon 11 Aug 2025",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "99000",
+              "currency": "INR"
+            },
+            "id": "event.18",
+            "note": "Mon 10 Feb 2025",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "165000",
+              "currency": "INR"
+            },
+            "id": "event.17",
+            "note": "Thu 8 Aug 2024",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "121000",
+              "currency": "INR"
+            },
+            "id": "event.16",
+            "note": "Mon 12 Feb 2024",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "198000",
+              "currency": "INR"
+            },
+            "id": "event.15",
+            "note": "Thu 10 Aug 2023",
+            "title": "Payment",
+            "way": "in"
+          }
+        ],
+        "way": "in"
+      },
+      {
+        "fig": {
+          "amount": "220000",
+          "currency": "INR"
+        },
+        "label": "Rose",
+        "name": "Rose",
+        "note": [
+          {
+            "text": "25.0% of what went in"
+          }
+        ],
+        "rows": [
+          {
+            "fig": {
+              "amount": "220000",
+              "currency": "INR"
+            },
+            "id": "change",
+            "note": "less what went in",
+            "title": "What is there now",
+            "way": "up"
+          }
+        ],
+        "way": "up"
+      },
+      {
+        "fig": {
+          "amount": "1100000",
+          "currency": "INR"
+        },
+        "label": "Now",
+        "name": "Now",
+        "note": [
+          {
+            "text": "what is left after all of it"
+          }
+        ],
+        "rows": [
+          {
+            "fig": {
+              "amount": "1100000",
+              "currency": "INR"
+            },
+            "id": "now",
+            "note": "on Mon 21 Dec 2026",
+            "title": "Balance"
+          }
+        ],
+        "way": "now"
+      }
+    ],
+    "title": "How it got here",
+    "whatIf": {
+      "at": 10,
+      "label": "If the balance were",
+      "real": true,
+      "stops": [
+        {
+          "down": {
+            "amount": "110000",
+            "currency": "INR"
+          },
+          "now": {
+            "amount": "770000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "110000",
+                "currency": "INR"
+              },
+              "label": "Loss",
+              "up": false
+            },
+            {
+              "label": "Of what went in",
+              "text": "12.5%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "770000",
+              "currency": "INR"
+            }
+          }
+        },
+        {
+          "down": {
+            "amount": "80000",
+            "currency": "INR"
+          },
+          "now": {
+            "amount": "800000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "80000",
+                "currency": "INR"
+              },
+              "label": "Loss",
+              "up": false
+            },
+            {
+              "label": "Of what went in",
+              "text": "9.1%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "800000",
+              "currency": "INR"
+            }
+          }
+        },
+        {
+          "down": {
+            "amount": "40000",
+            "currency": "INR"
+          },
+          "now": {
+            "amount": "840000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "40000",
+                "currency": "INR"
+              },
+              "label": "Loss",
+              "up": false
+            },
+            {
+              "label": "Of what went in",
+              "text": "4.5%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "840000",
+              "currency": "INR"
+            }
+          }
+        },
+        {
+          "down": {
+            "amount": "10000",
+            "currency": "INR"
+          },
+          "now": {
+            "amount": "870000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "10000",
+                "currency": "INR"
+              },
+              "label": "Loss",
+              "up": false
+            },
+            {
+              "label": "Of what went in",
+              "text": "1.1%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "870000",
+              "currency": "INR"
+            }
+          }
+        },
+        {
+          "now": {
+            "amount": "900000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "20000",
+                "currency": "INR"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "2.3%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "900000",
+              "currency": "INR"
+            }
+          },
+          "up": {
+            "amount": "20000",
+            "currency": "INR"
+          }
+        },
+        {
+          "now": {
+            "amount": "940000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "60000",
+                "currency": "INR"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "6.8%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "940000",
+              "currency": "INR"
+            }
+          },
+          "up": {
+            "amount": "60000",
+            "currency": "INR"
+          }
+        },
+        {
+          "now": {
+            "amount": "970000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "90000",
+                "currency": "INR"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "10.2%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "970000",
+              "currency": "INR"
+            }
+          },
+          "up": {
+            "amount": "90000",
+            "currency": "INR"
+          }
+        },
+        {
+          "now": {
+            "amount": "1000000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "120000",
+                "currency": "INR"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "13.6%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "1000000",
+              "currency": "INR"
+            }
+          },
+          "up": {
+            "amount": "120000",
+            "currency": "INR"
+          }
+        },
+        {
+          "now": {
+            "amount": "1030000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "150000",
+                "currency": "INR"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "17.0%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "1030000",
+              "currency": "INR"
+            }
+          },
+          "up": {
+            "amount": "150000",
+            "currency": "INR"
+          }
+        },
+        {
+          "now": {
+            "amount": "1070000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "190000",
+                "currency": "INR"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "21.6%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "1070000",
+              "currency": "INR"
+            }
+          },
+          "up": {
+            "amount": "190000",
+            "currency": "INR"
+          }
+        },
+        {
+          "now": {
+            "amount": "1100000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "220000",
+                "currency": "INR"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "25.0%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "1100000",
+              "currency": "INR"
+            }
+          },
+          "up": {
+            "amount": "220000",
+            "currency": "INR"
+          }
+        },
+        {
+          "now": {
+            "amount": "1130000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "250000",
+                "currency": "INR"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "28.4%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "1130000",
+              "currency": "INR"
+            }
+          },
+          "up": {
+            "amount": "250000",
+            "currency": "INR"
+          }
+        },
+        {
+          "now": {
+            "amount": "1170000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "290000",
+                "currency": "INR"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "33.0%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "1170000",
+              "currency": "INR"
+            }
+          },
+          "up": {
+            "amount": "290000",
+            "currency": "INR"
+          }
+        },
+        {
+          "now": {
+            "amount": "1200000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "320000",
+                "currency": "INR"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "36.4%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "1200000",
+              "currency": "INR"
+            }
+          },
+          "up": {
+            "amount": "320000",
+            "currency": "INR"
+          }
+        },
+        {
+          "now": {
+            "amount": "1230000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "350000",
+                "currency": "INR"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "39.8%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "1230000",
+              "currency": "INR"
+            }
+          },
+          "up": {
+            "amount": "350000",
+            "currency": "INR"
+          }
+        },
+        {
+          "now": {
+            "amount": "1270000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "390000",
+                "currency": "INR"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "44.3%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "1270000",
+              "currency": "INR"
+            }
+          },
+          "up": {
+            "amount": "390000",
+            "currency": "INR"
+          }
+        },
+        {
+          "now": {
+            "amount": "1300000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "420000",
+                "currency": "INR"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "47.7%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "1300000",
+              "currency": "INR"
+            }
+          },
+          "up": {
+            "amount": "420000",
+            "currency": "INR"
+          }
+        },
+        {
+          "now": {
+            "amount": "1330000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "450000",
+                "currency": "INR"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "51.1%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "1330000",
+              "currency": "INR"
+            }
+          },
+          "up": {
+            "amount": "450000",
+            "currency": "INR"
+          }
+        },
+        {
+          "now": {
+            "amount": "1360000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "480000",
+                "currency": "INR"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "54.5%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "1360000",
+              "currency": "INR"
+            }
+          },
+          "up": {
+            "amount": "480000",
+            "currency": "INR"
+          }
+        },
+        {
+          "now": {
+            "amount": "1400000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "520000",
+                "currency": "INR"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "59.1%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "1400000",
+              "currency": "INR"
+            }
+          },
+          "up": {
+            "amount": "520000",
+            "currency": "INR"
+          }
+        },
+        {
+          "now": {
+            "amount": "1430000",
+            "currency": "INR"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "550000",
+                "currency": "INR"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "62.5%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "1430000",
+              "currency": "INR"
+            }
+          },
+          "up": {
+            "amount": "550000",
+            "currency": "INR"
+          }
+        }
+      ]
+    }
+  },
   "update": "Update Demat account",
   "value": {
     "amount": "1100000",

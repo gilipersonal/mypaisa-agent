@@ -161,6 +161,11 @@ or an estimate. "Typed in" is said only once some file is tied to the record. A 
 file", with no id and no number. A figure corrected after its file was tied says so. `wealth/history.py` composes the
 list; the XIRR's steps carry the same marks (MA-462), and Files says what each file gave.
 
+**A detail's mark (MA-466).** The head's value (while it is the principal), every figure under it and every key detail
+carry the source of the field they are read from, with `mark`, the field's name among what the file gave, so the file
+opens with that line lit. A detail no file gave has no mark and is not called typed in; a figure worked out from others
+(a compounding deposit's value at maturity) never has one.
+
 **The command, until the chat does it (MA-37).** `stack.sh link [--owner] <record-id> <sources.json>`, or
 `scripts/seed.sh link local|dev`, with keep's guards: the owner's households are his own hand's alone. The JSON is a
 list, one entry a figure: `document_id`, then `day`, `amount` and `what` (`in`, `out`, `balance`), or `field`; and

@@ -1,0 +1,737 @@
+{
+	"title": "How it got here",
+	"steps": [
+		{
+			"way": "in",
+			"label": "Put in",
+			"name": "Put in",
+			"note": [
+				{
+					"text": "on Tue 10 Mar 2026"
+				}
+			],
+			"fig": {
+				"amount": "500000",
+				"currency": "INR"
+			},
+			"rows": [
+				{
+					"id": "principal",
+					"title": "Opened with",
+					"note": "on Tue 10 Mar 2026",
+					"way": "in",
+					"fig": {
+						"amount": "500000",
+						"currency": "INR"
+					}
+				}
+			]
+		},
+		{
+			"way": "up",
+			"label": "Interest",
+			"name": "Interest",
+			"note": [
+				{
+					"text": "3.6% of what went in"
+				}
+			],
+			"fig": {
+				"amount": "17908",
+				"currency": "INR"
+			},
+			"rows": [
+				{
+					"id": "interest.2026-09-10",
+					"title": "Interest added",
+					"note": "Thu 10 Sep 2026",
+					"way": "up",
+					"fig": {
+						"amount": "9033",
+						"currency": "INR"
+					},
+					"sub": {
+						"amount": "517908",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "interest.2026-06-10",
+					"title": "Interest added",
+					"note": "Wed 10 Jun 2026",
+					"way": "up",
+					"fig": {
+						"amount": "8875",
+						"currency": "INR"
+					},
+					"sub": {
+						"amount": "508875",
+						"currency": "INR"
+					}
+				}
+			]
+		},
+		{
+			"way": "now",
+			"label": "Now",
+			"name": "Now",
+			"note": [
+				{
+					"text": "what is left after all of it"
+				}
+			],
+			"fig": {
+				"amount": "517908",
+				"currency": "INR"
+			},
+			"rows": [
+				{
+					"id": "now",
+					"title": "Value",
+					"note": "on Wed 2 Dec 2026",
+					"fig": {
+						"amount": "517908",
+						"currency": "INR"
+					}
+				}
+			]
+		}
+	],
+	"whatIf": {
+		"label": "If the rate were",
+		"at": 10,
+		"real": true,
+		"stops": [
+			{
+				"say": {
+					"text": "4.6%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "573536",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "73536",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "11566",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "511566",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "4.85%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "577803",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "77803",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "12199",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "512199",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "5.1%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "582099",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "82099",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "12831",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "512831",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "5.35%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "586425",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "86425",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "13464",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "513464",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "5.6%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "590780",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "90780",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "14098",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "514098",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "5.85%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "595164",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "95164",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "14732",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "514732",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "6.1%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "599578",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "99578",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "15366",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "515366",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "6.35%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "604023",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "104023",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "16001",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "516001",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "6.6%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "608497",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "108497",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "16636",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "516636",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "6.85%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "613002",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "113002",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "17272",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "517272",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "7.1%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "617538",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "117538",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "17908",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "517908",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "7.35%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "622104",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "122104",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "18544",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "518544",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "7.6%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "626701",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "126701",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "19181",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "519181",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "7.85%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "631329",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "131329",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "19818",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "519818",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "8.1%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "635988",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "135988",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "20455",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "520455",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "8.35%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "640679",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "140679",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "21093",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "521093",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "8.6%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "645402",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "145402",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "21731",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "521731",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "8.85%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "650157",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "150157",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "22370",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "522370",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "9.1%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "654944",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "154944",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "23009",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "523009",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "9.35%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "659763",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "159763",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "23648",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "523648",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"text": "9.6%"
+				},
+				"outs": [
+					{
+						"label": "At maturity",
+						"fig": {
+							"amount": "664614",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Interest in all",
+						"fig": {
+							"amount": "164614",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "24288",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "524288",
+					"currency": "INR"
+				}
+			}
+		]
+	}
+}

@@ -457,6 +457,7 @@ export interface components {
             /** Periods */
             periods?: components["schemas"]["KindPeriod"][];
             summary: components["schemas"]["AssetsSummary"];
+            trail?: components["schemas"]["Trail"];
         };
         /** AssetsSummary */
         AssetsSummary: {
@@ -810,7 +811,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "balance" | "in" | "gain" | "loss" | "paid" | "taken";
+            key: "balance" | "in" | "gain" | "loss" | "paid" | "taken" | "fee";
             /** Text */
             text: string;
         };
@@ -818,11 +819,7 @@ export interface components {
         CurveMark: {
             /** Day */
             day: string;
-            /**
-             * Way
-             * @enum {string}
-             */
-            way: "in" | "out";
+            way: components["schemas"]["PaymentWay"];
         };
         /** CurvePoint */
         CurvePoint: {
@@ -1235,6 +1232,15 @@ export interface components {
              */
             word: "Gain" | "Loss";
         };
+        /** GapAsk */
+        GapAsk: {
+            /** Ask */
+            ask: string;
+            /** Note */
+            note: string;
+            /** Title */
+            title: string;
+        };
         /**
          * GaveMark
          * @description MA-463: one figure a file gave, and where it is read on the photo, parts of its height.
@@ -1338,6 +1344,8 @@ export interface components {
             on: string;
             /** Source */
             source?: components["schemas"]["RowSource"];
+            /** Way */
+            way?: components["schemas"]["PaymentWay"];
             /** What */
             what: string;
         };
@@ -1451,6 +1459,8 @@ export interface components {
              * @constant
              */
             private?: true;
+            /** Source */
+            source?: components["schemas"]["RowSource"];
             /** Value */
             value: string;
         };
@@ -1513,6 +1523,21 @@ export interface components {
             /** Kind */
             kind: string;
         };
+        /** KindTrail */
+        KindTrail: {
+            /** Down */
+            down: number;
+            /** Fell */
+            fell?: components["schemas"]["Fig"];
+            /** Kept */
+            kept: number;
+            /** Rest */
+            rest: number;
+            /** Rose */
+            rose?: components["schemas"]["Fig"];
+            /** Up */
+            up: number;
+        };
         /** LedgerBalances */
         LedgerBalances: {
             /** First */
@@ -1559,6 +1584,8 @@ export interface components {
             title: components["schemas"]["Bit"][];
             /** Under */
             under?: string;
+            /** Way */
+            way?: components["schemas"]["PaymentWay"];
         };
         /** LedgerSection */
         LedgerSection: {
@@ -1633,6 +1660,8 @@ export interface components {
         ListGroup: {
             /** All */
             all?: components["schemas"]["ShowAll"];
+            /** Bar */
+            bar?: components["schemas"]["KindTrail"];
             /** Count */
             count: number;
             id: components["schemas"]["KindId"];
@@ -1655,6 +1684,7 @@ export interface components {
             shareText: string;
             tone: components["schemas"]["GroupTone"];
             total: components["schemas"]["Fig"];
+            trail?: components["schemas"]["Trail"];
         };
         /** ListPart */
         ListPart: {
@@ -1673,18 +1703,24 @@ export interface components {
             /** Chip */
             chip?: components["schemas"]["RecChip"];
             fig: components["schemas"]["Fig"];
+            /** Gain */
+            gain?: components["schemas"]["RowGain"];
             /** Href */
             href: string;
             /** Id */
             id: string;
             /** Lead */
             lead: string;
+            /** Moved */
+            moved?: components["schemas"]["TrailPart"][];
             /** Name */
             name: string;
             /** Note */
             note: string;
             /** Period */
             period?: string;
+            /** Pic */
+            pic?: components["schemas"]["RowPic"];
             /** Restif */
             restIf?: components["schemas"]["GroupRest"];
             /** When */
@@ -2045,6 +2081,8 @@ export interface components {
             /** Passkeys */
             passkeys: number;
         };
+        /** @enum {string} */
+        PaymentWay: "in" | "out" | "fee";
         /**
          * PayoutSection
          * @description MA-450: an MIS's payout beside its rate, and the sentence that joins them.
@@ -2239,6 +2277,8 @@ export interface components {
             sub: string;
             /** Title */
             title: string;
+            /** Trail */
+            trail?: components["schemas"]["SheetTrail"];
             /** Update */
             update: string;
             value: components["schemas"]["Fig"];
@@ -2246,6 +2286,8 @@ export interface components {
             valueEdit?: components["schemas"]["RecordEdit"];
             /** Valuenote */
             valueNote?: string;
+            /** Valuesource */
+            valueSource?: components["schemas"]["RowSource"];
             /** Xirr */
             xirr?: components["schemas"]["XirrChip"];
         };
@@ -2350,10 +2392,33 @@ export interface components {
              */
             tone: "c1" | "c2" | "c3" | "c4" | "c5" | "owed";
         };
+        /** RowGain */
+        RowGain: {
+            /** Pct */
+            pct: string;
+            /** Up */
+            up: boolean;
+        };
+        /** RowPic */
+        RowPic: {
+            /** Base */
+            base?: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "house" | "floors" | "steps" | "months" | "block" | "account" | "pension" | "policy" | "cash" | "one";
+            /** Points */
+            points?: number[];
+            /** Share */
+            share?: number;
+            /** Up */
+            up?: boolean;
+        };
         /**
          * RowSource
          * @description MA-463: where a figure came from; `file` the kept file it opens and `n` its number, omitted when the reader may
-         *     not open it; `changed` when it was corrected since.
+         *     not open it; `mark` a detail's name among what the file gave (MA-466); `changed` when it was corrected since.
          */
         RowSource: {
             /**
@@ -2368,6 +2433,8 @@ export interface components {
              * @enum {string}
              */
             kind: "file" | "typed" | "estimate";
+            /** Mark */
+            mark?: string;
             /** N */
             n?: number;
         };
@@ -2465,6 +2532,17 @@ export interface components {
             label: string;
         };
         SheetSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["EventsSection"] | components["schemas"]["KeyDetailsSection"] | components["schemas"]["FilesSection"] | components["schemas"]["PayoutSection"] | components["schemas"]["PayoutsSection"] | components["schemas"]["MaturitySection"] | components["schemas"]["CurveSection"] | components["schemas"]["WentInSection"] | components["schemas"]["ReturnsSection"] | components["schemas"]["LedgerSection"] | components["schemas"]["InsideSection"];
+        /** SheetTrail */
+        SheetTrail: {
+            /** Gap */
+            gap?: components["schemas"]["TrailGap"];
+            /** Steps */
+            steps?: components["schemas"]["TrailStep"][];
+            /** Title */
+            title: string;
+            /** Whatif */
+            whatIf?: components["schemas"]["TrailWhatIf"];
+        };
         /** ShowAll */
         ShowAll: {
             /** Href */
@@ -2565,6 +2643,8 @@ export interface components {
             label: string;
             /** Note */
             note: string;
+            /** Source */
+            source?: components["schemas"]["RowSource"];
             /** Text */
             text?: string;
             /** Up */
@@ -2628,6 +2708,77 @@ export interface components {
             kind: "text";
             /** Text */
             text: string;
+        };
+        /** Trail */
+        Trail: {
+            /** Aside */
+            aside?: string;
+            /** Steps */
+            steps: components["schemas"]["TrailStep"][];
+            /** Title */
+            title: components["schemas"]["Bit"][];
+        };
+        /** TrailGap */
+        TrailGap: {
+            /** Asks */
+            asks: components["schemas"]["GapAsk"][];
+            /** Day */
+            day: string;
+            fig: components["schemas"]["Fig"];
+            /** Lock */
+            lock?: string;
+            /** Text */
+            text: string;
+        };
+        /** TrailPart */
+        TrailPart: {
+            fig: components["schemas"]["Fig"];
+            way: components["schemas"]["TrailWay"];
+        };
+        /** TrailRow */
+        TrailRow: {
+            fig: components["schemas"]["Fig"];
+            /** Id */
+            id: string;
+            /** Note */
+            note: string;
+            /** Source */
+            source?: components["schemas"]["RowSource"];
+            /** Sub */
+            sub?: components["schemas"]["Fig"];
+            /** Title */
+            title: string;
+            /** Way */
+            way?: components["schemas"]["TrailWay"];
+        };
+        /**
+         * TrailStep
+         * @description A step of the trail; the steps before `now` add up to it, `out`, `fee` and `down` taken away.
+         */
+        TrailStep: {
+            fig: components["schemas"]["Fig"];
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: components["schemas"]["Bit"][];
+            /** Rows */
+            rows: components["schemas"]["TrailRow"][];
+            way: components["schemas"]["TrailWay"];
+        };
+        /** @enum {string} */
+        TrailWay: "in" | "out" | "fee" | "up" | "down" | "rest" | "now";
+        /** TrailWhatIf */
+        TrailWhatIf: {
+            /** At */
+            at: number;
+            /** Label */
+            label: string;
+            /** Real */
+            real: boolean;
+            /** Stops */
+            stops: components["schemas"]["WhatIfStop"][];
         };
         /** UserEntity */
         UserEntity: {
@@ -2715,6 +2866,28 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** WhatIfOut */
+        WhatIfOut: {
+            fig?: components["schemas"]["Fig"];
+            /** Label */
+            label: string;
+            /** Text */
+            text?: string;
+            /** Up */
+            up?: boolean;
+        };
+        /** WhatIfStop */
+        WhatIfStop: {
+            /** Down */
+            down?: components["schemas"]["Fig"];
+            /** Now */
+            now?: components["schemas"]["Fig"];
+            /** Outs */
+            outs: components["schemas"]["WhatIfOut"][];
+            say: components["schemas"]["Bit"];
+            /** Up */
+            up?: components["schemas"]["Fig"];
+        };
         /** WhatIfsSection */
         WhatIfsSection: {
             /** Aside */
@@ -2742,6 +2915,60 @@ export interface components {
             /** Title */
             title: string;
         };
+        /**
+         * WorkingExample
+         * @description MA-467: one payment put through the formula, each line following from those above it as they are written.
+         */
+        WorkingExample: {
+            /** Change */
+            change?: components["schemas"]["Fig"];
+            /** Counted */
+            counted: string;
+            /** Growth */
+            growth: string;
+            /** Kept */
+            kept: string;
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string;
+            /** On */
+            on: string;
+            paid: components["schemas"]["Fig"];
+            /** Rate */
+            rate: string;
+            /**
+             * Sign
+             * @enum {string}
+             */
+            sign: "+" | "−";
+            /**
+             * Up
+             * @constant
+             */
+            up?: true;
+            way: components["schemas"]["PaymentWay"];
+            /** Whose */
+            whose?: string;
+            worth: components["schemas"]["Fig"];
+            /** Years */
+            years: string;
+        };
+        /**
+         * WorkingFormula
+         * @description MA-467: the formula every payment goes through; `down` when the rate is a loss.
+         */
+        WorkingFormula: {
+            /**
+             * Down
+             * @constant
+             */
+            down?: true;
+            /** Worth */
+            worth: string;
+        };
         /** WorkingPayment */
         WorkingPayment: {
             /** Day */
@@ -2756,6 +2983,7 @@ export interface components {
             source?: components["schemas"]["RowSource"];
             /** Span */
             span: string;
+            way: components["schemas"]["PaymentWay"];
             /** What */
             what?: string;
             worth: components["schemas"]["Fig"];
@@ -2794,6 +3022,10 @@ export interface components {
         WorkingStep: {
             /** Estimate */
             estimate?: components["schemas"]["Bit"][];
+            /** Examples */
+            examples?: components["schemas"]["WorkingExample"][];
+            /** Formula */
+            formula?: components["schemas"]["WorkingFormula"];
             /**
              * Missing
              * @constant

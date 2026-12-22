@@ -37,6 +37,7 @@ from mypaisa_agent.domain.assets import (
     KindNoun,
     KindPeriod,
     KindTo,
+    KindTrail,
     ListGroup,
     ListRow,
     LookRow,
@@ -51,6 +52,8 @@ from mypaisa_agent.domain.assets import (
     Split,
     Stat,
     SummaryHero,
+    Trail,
+    TrailWay,
     Whose,
 )
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding, Reader
@@ -86,6 +89,22 @@ from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round, largest_remainde
 from mypaisa_agent.wealth.rows import money_attr, name_of, name_of_member, number_attr, text_attr
 from mypaisa_agent.wealth.shares import weight
 from mypaisa_agent.wealth.totals import RUPEE, amount_of, assets_of, member_name
+from mypaisa_agent.wealth.trail import (
+    TAKES_MONEY,
+    Counted,
+    Moved,
+    counted,
+    kind_bars,
+    page_trail,
+    parts_of,
+    read_moved,
+    row_gain,
+    row_pic,
+    settle,
+    summed,
+    takes_money,
+    value_alone,
+)
 from mypaisa_agent.wealth.words import (
     MONTH_NAMES,
     day_label,
@@ -391,6 +410,7 @@ class Held(NamedTuple):
     gbp: Decimal
     shown: Decimal
     growth: Growth
+    moved: Moved | None = None
 
 
 class Page(NamedTuple):
@@ -418,7 +438,8 @@ def held_in(a: AssetFigures, view: str, head: Currency, growths: Mapping[str, Gr
                 value=value,
                 gbp=to_gbp(value, h.record.ccy, rates),
                 shown=in_head(value, h.record.ccy, head, rates),
-                growth=growths[h.record.record_id],
+                growth=(growth := growths[h.record.record_id]),
+                moved=read_moved(h, a.history.get(h.record.record_id, ()), growth, a.figures.today.isoformat()),
             )
         )
     return out
@@ -566,7 +587,16 @@ def row_of(p: Page, x: Held) -> ListRow:
         alt=beside_fig(x.value, h.record.ccy, head, rates),
         when=day or None,
         period=period,
+        gain=row_gain(x.moved),
+        pic=row_pic(a.figures, h, a.history.get(h.record.record_id, ()), x.growth, x.moved),
+        moved=parts_of(counted_in(p, x), head) if takes_money(h) else None,
     )
+
+
+def counted_in(p: Page, x: Held) -> Counted:
+    """The record as the page's trail counts it (MA-469): the view's part of it, in the page's currency."""
+    rates = p.a.figures.rates
+    return counted(x.moved, x.shown, lambda n: in_head(WIDE.multiply(n, x.weight), x.holding.record.ccy, p.head, rates))
 
 
 def _valuation_parts(items: Sequence[Held], today: str) -> list[str]:
@@ -626,7 +656,21 @@ def kind_line(a: AssetFigures, kind: KindId, items: Sequence[Held]) -> str:
     return " · ".join(kept) or ("In the UK" if n == 1 else "All in the UK")
 
 
-def _group(p: Page, kind: Kind, unsorted: Sequence[Held], kind_total: Decimal, all_gbp: Decimal) -> ListGroup:
+def abroad(p: Page, items: Sequence[Held]) -> bool:
+    """Whether any of it is held in a currency other than the page's."""
+    return any(x.holding.record.ccy != p.head for x in items)
+
+
+class Drawn(NamedTuple):
+    """A kind's money trail (MA-469): its steps, None for a kind that has none, and its bar in the list."""
+
+    ways: Mapping[TrailWay, Decimal] | None
+    bar: KindTrail
+
+
+def _group(  # noqa: PLR0913, PLR0917 - a kind, its records, its total and its trail
+    p: Page, kind: Kind, unsorted: Sequence[Held], kind_total: Decimal, all_gbp: Decimal, drawn: Drawn
+) -> ListGroup:
     items = sorted(unsorted, key=lambda x: x.gbp, reverse=True)  # stable: ties keep their order
     noun = KIND_NOUN[kind.id]
     fold = Fold([x.shown for x in items], noun, kind_total, p.head)
@@ -650,16 +694,43 @@ def _group(p: Page, kind: Kind, unsorted: Sequence[Held], kind_total: Decimal, a
         if rest is not None
         else None,
         overview=OVERVIEW if any(is_account(x.holding) for x in items) else None,
+        bar=drawn.bar,
+        trail=page_trail(kind.label.lower(), drawn.ways, kind_total, p.head, abroad=abroad(p, items))
+        if drawn.ways is not None
+        else None,
     )
 
 
-def groups_of(p: Page, held: Sequence[Held], total: Decimal, all_gbp: Decimal) -> tuple[ListGroup, ...]:
+class Kinds(NamedTuple):
+    """The kinds with their rows, and the page's own money trail: the investments' and the deposits' steps added up
+    (MA-469)."""
+
+    groups: tuple[ListGroup, ...]
+    trail: Trail | None
+
+
+def kinds_of(p: Page, held: Sequence[Held], total: Decimal, all_gbp: Decimal) -> Kinds:
     """The kinds with their rows, largest first, each with the line for the rows below the fold, and on every row past
     the first rows the line it leaves when chosen (S14). The kinds' totals add up to `total`."""
     kinds = [(k, [x for x in held if kind_of(x.holding) == k.id]) for k in KINDS]
     kinds = [(k, items) for k, items in kinds if items]
     totals = largest_remainder([sum_of([x.shown for x in items]) for _, items in kinds], total)
-    return tuple(_group(p, k, items, part, all_gbp) for (k, items), part in zip(kinds, totals, strict=True))
+    ways = [settle([counted_in(p, x) for x in items], part) for (_, items), part in zip(kinds, totals, strict=True)]
+    moves = [k.id in TAKES_MONEY for k, _ in kinds]
+    shown_ways = [w if m else value_alone(w, part) for w, m, part in zip(ways, moves, totals, strict=True)]
+    bars = kind_bars(list(zip(shown_ways, totals, strict=True)), p.head)
+    groups = tuple(
+        _group(p, k, items, part, all_gbp, Drawn(w if m else None, bar))
+        for (k, items), part, w, m, bar in zip(kinds, totals, ways, moves, bars, strict=True)
+    )
+    trail = page_trail(
+        list_words([k.label.lower() for (k, _), m in zip(kinds, moves, strict=True) if m]),
+        summed([w for w, m in zip(ways, moves, strict=True) if m]),
+        sum_of([part for part, m in zip(totals, moves, strict=True) if m]),
+        p.head,
+        abroad=abroad(p, [x for x in held if takes_money(x.holding)]),
+    )
+    return Kinds(groups, trail)
 
 
 def periods_of(a: AssetFigures, items: Sequence[Held], total: Decimal, head: Currency) -> tuple[KindPeriod, ...]:
@@ -1360,6 +1431,7 @@ def compose_assets(a: AssetFigures, reader: Reader, view: str, currency: Currenc
         if filters.kind != "all" and any(matures(x.holding) for x in shown_held)
         else None
     )
+    kinds_drawn = kinds_of(page, shown_held, shown_total, all_gbp)
     return AssetsPage(
         empty=n == 0,
         head=head_words,
@@ -1369,7 +1441,8 @@ def compose_assets(a: AssetFigures, reader: Reader, view: str, currency: Currenc
         menus=menus(a, every, filters),
         matching=f"{len(shown_held)} of {plural(n, 'record')}" if filtered else None,
         no_match=no_match(filters) if filtered and not shown_held else None,
-        groups=groups_of(page, shown_held, shown_total, all_gbp),
+        groups=kinds_drawn.groups,
+        trail=kinds_drawn.trail,
         summary=summary,
         currency=head,
         few=few,

@@ -400,8 +400,19 @@
 .adp .kvg.c4 > div:nth-last-child(-n + 4) {
 	padding-bottom: 0;
 }
-.adp .kvg.c2 > div:last-child:nth-child(odd) {
+/* the last figure takes the room left in its row, so no empty cell shows the lines' colour */
+.adp .kvg.c2 > div:last-child:nth-child(odd),
+.adp .kvg.c3 > div:last-child:nth-child(3n + 1),
+.adp .kvg.c4 > div:last-child:nth-child(4n + 1),
+.adp .split2 > div:last-child:nth-child(odd) {
 	grid-column: 1 / -1;
+}
+.adp .kvg.c3 > div:last-child:nth-child(3n + 2),
+.adp .kvg.c4 > div:last-child:nth-child(4n + 3) {
+	grid-column: span 2;
+}
+.adp .kvg.c4 > div:last-child:nth-child(4n + 2) {
+	grid-column: span 3;
 }
 .adp .kvv {
 	display: flex;
@@ -1143,6 +1154,9 @@
 	.adp .kvg:is(.c3, .c4) > div:nth-last-child(2):nth-child(odd) {
 		padding-bottom: 0;
 	}
+	.adp .kvg:is(.c3, .c4) > div:last-child:nth-child(even) {
+		grid-column: auto;
+	}
 	.adp .kvg:is(.c3, .c4) > div:last-child:nth-child(odd) {
 		grid-column: 1 / -1;
 	}
@@ -1608,7 +1622,8 @@ button.mchip:focus-visible {
 .xw .xw-code {
 	padding: 10px 12px;
 	border-radius: 10px;
-	background: var(--mp-surface-2);
+	background: var(--mp-bg);
+	box-shadow: inset 0 0 0 1px var(--mp-sunk-line);
 }
 .xw-offer {
 	display: flex;
@@ -1626,7 +1641,8 @@ button.mchip:focus-visible {
 .xw-lock {
 	padding: 10px 12px;
 	border-radius: 10px;
-	background: var(--mp-surface-2);
+	background: var(--mp-bg);
+	box-shadow: inset 0 0 0 1px var(--mp-sunk-line);
 }
 .xw-pop {
 	z-index: 30;
@@ -1634,16 +1650,16 @@ button.mchip:focus-visible {
 	max-height: min(calc(100dvh - 32px), var(--bits-popover-content-available-height, 100dvh));
 	overflow: auto;
 	overscroll-behavior: contain;
-	--xbg: var(--mp-surface);
+	/* the header's drop-downs' raised paper, edge and shadow (header.css's .vpop), so it stands clear of the page */
+	--xbg: var(--mp-raised);
 	box-sizing: border-box;
 	padding: 12px 18px 18px;
 	border-radius: var(--mp-r-card);
-	background: var(--mp-surface);
+	background: var(--mp-raised);
 	color: var(--mp-ink);
 	box-shadow:
-		0 0 0 1px var(--mp-line),
-		var(--mp-shadow),
-		var(--mp-shadow);
+		0 0 0 1px var(--mp-raised-line),
+		var(--mp-shadow-raised);
 	outline: none;
 }
 .xw-sheet {
@@ -1654,6 +1670,45 @@ button.mchip:focus-visible {
 }
 .xw-sheet .tb4 > .td4 {
 	padding: 7px 0;
+}
+/* MA-468: a payment's colour and mark, one each for an investment, a withdrawal and a fee. Green and red are not among
+   them: those say a rise and a fall, and nothing else. */
+.way-in {
+	--way: var(--mp-chart-2);
+}
+.way-out {
+	--way: var(--mp-chart-4);
+}
+.way-fee {
+	--way: var(--mp-chart-5);
+}
+.way {
+	color: var(--way);
+}
+.wm {
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	width: 32px;
+	height: 32px;
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--way) 14%, transparent);
+	color: var(--way);
+}
+.wm .lc {
+	width: 18px;
+	height: 18px;
+}
+.wm.wm-s {
+	width: 20px;
+	height: 20px;
+	margin: -3px 6px -3px 0;
+	border-radius: 6px;
+	vertical-align: -2px;
+}
+.wm.wm-s .lc {
+	width: 13px;
+	height: 13px;
 }
 /* MA-462 (option 1a, board Web v4 · XIRR working): the info icon beside an XIRR, and the working in steps with every
    payment under them. The sizes are the board's; every colour is a token. */
@@ -1730,7 +1785,8 @@ button.mchip:focus-visible {
 	width: 26px;
 	height: 26px;
 	border-radius: 50%;
-	background: var(--mp-surface-2);
+	background: var(--mp-bg);
+	box-shadow: inset 0 0 0 1px var(--mp-sunk-line);
 	color: var(--mp-ink);
 	font: 700 13px/1 var(--mp-font);
 }
@@ -1762,6 +1818,127 @@ button.mchip:focus-visible {
 .xsteps p b,
 .xsteps p .nowrap {
 	color: var(--mp-ink);
+}
+/* MA-467 (board Web v5 · XIRR formula 1a): the formula, and one payment put through it line by line */
+.xsteps .fx {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 2px 9px;
+	margin-top: 6px;
+	padding: 13px 14px;
+	border-radius: 12px;
+	background: var(--mp-bg);
+	box-shadow: inset 0 0 0 1px var(--mp-sunk-line);
+	font-size: 17px;
+	line-height: 26px;
+	font-weight: 600;
+	color: var(--mp-ink);
+}
+.fx i {
+	font-style: normal;
+	color: var(--mp-ink-2);
+}
+.xsteps .fx b {
+	font-weight: 600;
+}
+.xsteps .fx b.mp-up,
+.ex b.mp-up {
+	color: var(--mp-up);
+}
+.xsteps .fx b.mp-dq,
+.ex b.mp-dq {
+	color: var(--mp-down);
+}
+.fx sup,
+.ex sup {
+	margin-left: 2px;
+	font-size: 0.74em;
+	font-weight: 650;
+	line-height: 0;
+	vertical-align: 0.55em;
+	color: var(--mp-ink);
+}
+.xsteps .mp-seg,
+.ex {
+	margin: 6px 0 0;
+}
+.ex {
+	padding: 4px 14px;
+	border-radius: 12px;
+	background: var(--mp-bg);
+	box-shadow: inset 0 0 0 1px var(--mp-sunk-line);
+	font-variant-numeric: tabular-nums;
+}
+.ex > div {
+	display: grid;
+	grid-template-columns: minmax(104px, auto) minmax(0, 1fr);
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	padding: 4px 0;
+	box-sizing: border-box;
+}
+.ex > div + div {
+	border-top: 1px solid var(--mp-line);
+}
+.ex dt {
+	display: flex;
+	align-items: center;
+	font-size: 14px;
+	line-height: 19px;
+	color: var(--mp-ink-2);
+}
+.ex dd {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0 12px;
+	margin: 0;
+	font-size: 14px;
+	line-height: 19px;
+	color: var(--mp-ink-2);
+}
+.ex dd > b {
+	font-size: 16px;
+	line-height: 21px;
+}
+.ex dd > b:not([class]) {
+	color: var(--mp-ink);
+}
+.ex .ans dt {
+	font-weight: 700;
+	color: var(--mp-ink);
+}
+.ex-bar {
+	display: flex;
+	gap: 2px;
+	height: 14px;
+	margin-top: 6px;
+}
+.ex-bar i {
+	flex: none;
+	min-width: 3px;
+	border-radius: 4px;
+	background: currentColor;
+}
+.ex-bar .rest {
+	flex: 1;
+}
+.xsteps .ex-key {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0 12px;
+	font-size: 13px;
+	line-height: 18px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+.xsteps .ex-note {
+	font-size: 13px;
+	line-height: 18px;
 }
 .xtry,
 .xt {
@@ -1800,7 +1977,8 @@ button.mchip:focus-visible {
 	height: 8px;
 	overflow: hidden;
 	border-radius: 4px;
-	background: var(--mp-surface-2);
+	background: var(--mp-bg);
+	box-shadow: inset 0 0 0 1px var(--mp-sunk-line);
 }
 .xr .bar i {
 	display: block;
@@ -1809,12 +1987,14 @@ button.mchip:focus-visible {
 	background: var(--mp-ink-3);
 }
 .xr.fit {
-	background: var(--mp-surface-2);
+	background: var(--mp-bg);
+	box-shadow: inset 0 0 0 1px var(--mp-sunk-line);
 	color: var(--mp-ink);
 	font-weight: 650;
 }
 .xr.fit .bar {
 	background: transparent;
+	box-shadow: none;
 }
 .xr.fit .bar i {
 	background: var(--mp-chart-2);
@@ -1833,7 +2013,8 @@ button.mchip:focus-visible {
 	margin-top: 4px;
 	padding: 10px 12px;
 	border-radius: 10px;
-	background: var(--mp-surface-2);
+	background: var(--mp-bg);
+	box-shadow: inset 0 0 0 1px var(--mp-sunk-line);
 	font-size: 14px;
 	line-height: 19px;
 }
@@ -1976,7 +2157,7 @@ button.mchip:focus-visible {
 	.xw-pop {
 		box-shadow:
 			0 0 0 1px var(--mp-ink-3),
-			var(--mp-shadow);
+			var(--mp-shadow-raised);
 	}
 }
 
@@ -2242,8 +2423,10 @@ button.mchip:focus-visible {
 .adp .iv-pc {
 	font-weight: 600;
 	font-size: 0.86em;
-	color: var(--mp-ink);
 	white-space: nowrap;
+}
+.adp .iv-pc:not(.mp-up, .mp-dq) {
+	color: var(--mp-ink);
 }
 .adp .mp-foot > .iv-pc {
 	font-size: inherit;
@@ -2326,6 +2509,9 @@ button.mchip.chip-s::after {
 	padding: 5px 0;
 	box-sizing: border-box;
 	font-variant-numeric: tabular-nums;
+}
+.adp .iv-pr.wayed:not(.ed) {
+	grid-template-columns: auto minmax(0, 1fr) auto;
 }
 .adp .iv-pr + .iv-pr,
 .adp .iv-pane > ul + .iv-yr {

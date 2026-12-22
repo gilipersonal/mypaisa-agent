@@ -29,7 +29,7 @@
 	font-weight: 700;
 }
 .po-dn {
-	color: var(--mp-down-quiet);
+	color: var(--mp-down);
 }
 .po-up {
 	color: var(--mp-up);

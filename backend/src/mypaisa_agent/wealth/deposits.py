@@ -68,3 +68,11 @@ def deposit_value(principal: Decimal, rate: Decimal, opened: str, matures: str, 
     then."""
     done = [q for q in quarters(principal, rate, opened, matures) if q.day <= day]
     return done[-1].value if done else principal
+
+
+def payout_days(opened: str, matures: str) -> tuple[str, ...]:
+    """The days an MIS pays out: monthly on the day of the month it opened (held to a month's last day: the 31st is
+    30 Apr, and 28 or 29 Feb), from a month after it opened to the day it matures."""
+    day = int(opened[8:10])
+    every = (day_in(add_months(opened, m), day) for m in range(1, months_from(opened, matures) + 1))
+    return tuple(d for d in every if d <= matures)

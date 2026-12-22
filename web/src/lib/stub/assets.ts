@@ -370,7 +370,7 @@ function paymentsWorking(h: StubHousehold, a: StubAsset, g: Growth, rate: number
 			.map((f) => ({
 				day: f.day,
 				amount: -f.amount,
-				...(f.what === 'out' ? { what: f.units ? 'sold' : 'taken out' } : {})
+				...(f.what === 'out' ? { what: f.units ? 'sold' : 'withdrawn' } : {})
 			}))
 			.sort((x, y) => (x.day < y.day ? -1 : x.day > y.day ? 1 : 0)),
 		closing: closing?.day ?? h.today,

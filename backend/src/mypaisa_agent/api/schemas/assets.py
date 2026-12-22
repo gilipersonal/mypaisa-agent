@@ -26,6 +26,7 @@ from mypaisa_agent.domain.numbers import decimal_text
 TWO_PLACES = -2
 
 type KindId = Literal["property", "pensions", "investments", "deposits", "cash"]
+type PaymentWay = Literal["in", "out", "fee"]
 type GroupTone = Literal["c1", "c2", "c3", "c4", "c5"]
 type XirrMethod = Literal["xirr", "valuation_xirr", "default"]
 
@@ -86,26 +87,58 @@ class WorkingTry(Wire):
     fits: Literal[True] | SkipJsonSchema[None] = None
 
 
+class WorkingFormula(Wire):
+    """MA-467: the formula every payment goes through; `down` when the rate is a loss."""
+
+    worth: str
+    down: Literal[True] | SkipJsonSchema[None] = None
+
+
+class WorkingExample(Wire):
+    """MA-467: one payment put through the formula, each line following from those above it as they are written."""
+
+    name: str
+    way: PaymentWay
+    label: str
+    paid: Fig
+    on: str
+    whose: str | SkipJsonSchema[None] = None
+    years: str
+    counted: str
+    sign: Literal["+", "\u2212"]
+    rate: str
+    growth: str
+    worth: Fig
+    kept: str
+    change: Fig | SkipJsonSchema[None] = None
+    up: Literal[True] | SkipJsonSchema[None] = None
+    note: str | SkipJsonSchema[None] = None
+
+
 class WorkingStep(Wire):
     title: str
     text: list[Bit]
     missing: Literal[True] | SkipJsonSchema[None] = None
     estimate: list[Bit] | SkipJsonSchema[None] = None
     tries: list[WorkingTry] | SkipJsonSchema[None] = None
+    formula: WorkingFormula | SkipJsonSchema[None] = None
+    examples: list[WorkingExample] | SkipJsonSchema[None] = None
 
 
 class RowSource(Wire):
     """MA-463: where a figure came from; `file` the kept file it opens and `n` its number, omitted when the reader may
-    not open it; `changed` when it was corrected since."""
+    not open it; `mark` a detail's name among what the file gave (MA-466); `changed` when it was corrected since."""
 
     kind: Literal["file", "typed", "estimate"]
     file: str | SkipJsonSchema[None] = None
     n: int | SkipJsonSchema[None] = None
+    mark: str | SkipJsonSchema[None] = None
     changed: Literal[True] | SkipJsonSchema[None] = None
 
 
 class WorkingPayment(Wire):
     day: str
+    way: PaymentWay
     what: str | SkipJsonSchema[None] = None
     estimate: Literal[True] | SkipJsonSchema[None] = None
     span: str
@@ -150,6 +183,108 @@ class XirrChip(XirrMark):
 # ---------- the list ----------
 
 
+# ---------- the money trail (MA-469) ----------
+
+type TrailWay = Literal["in", "out", "fee", "up", "down", "rest", "now"]
+
+
+class TrailRow(Wire):
+    id: str
+    title: str
+    note: str
+    way: TrailWay | SkipJsonSchema[None] = None
+    fig: Fig
+    sub: Fig | SkipJsonSchema[None] = None
+    source: RowSource | SkipJsonSchema[None] = None
+
+
+class TrailStep(Wire):
+    """A step of the trail; the steps before `now` add up to it, `out`, `fee` and `down` taken away."""
+
+    way: TrailWay
+    label: str
+    name: str
+    note: list[Bit]
+    fig: Fig
+    rows: list[TrailRow]
+
+
+class Trail(Wire):
+    title: list[Bit]
+    aside: str | SkipJsonSchema[None] = None
+    steps: list[TrailStep]
+
+
+class WhatIfOut(Wire):
+    label: str
+    fig: Fig | SkipJsonSchema[None] = None
+    text: str | SkipJsonSchema[None] = None
+    up: bool | SkipJsonSchema[None] = None
+
+
+class WhatIfStop(Wire):
+    say: Bit
+    outs: list[WhatIfOut]
+    up: Fig | SkipJsonSchema[None] = None
+    down: Fig | SkipJsonSchema[None] = None
+    now: Fig | SkipJsonSchema[None] = None
+
+
+class TrailWhatIf(Wire):
+    label: str
+    at: int
+    real: bool
+    stops: list[WhatIfStop]
+
+
+class GapAsk(Wire):
+    title: str
+    note: str
+    ask: str
+
+
+class TrailGap(Wire):
+    fig: Fig
+    day: str
+    text: str
+    asks: list[GapAsk]
+    lock: str | SkipJsonSchema[None] = None
+
+
+class SheetTrail(Wire):
+    title: str
+    steps: list[TrailStep] | SkipJsonSchema[None] = None
+    gap: TrailGap | SkipJsonSchema[None] = None
+    what_if: TrailWhatIf | SkipJsonSchema[None] = None
+
+
+class TrailPart(Wire):
+    way: TrailWay
+    fig: Fig
+
+
+class RowGain(Wire):
+    up: bool
+    pct: str
+
+
+class RowPic(Wire):
+    kind: Literal["house", "floors", "steps", "months", "block", "account", "pension", "policy", "cash", "one"]
+    share: float | SkipJsonSchema[None] = None
+    up: bool | SkipJsonSchema[None] = None
+    points: list[float] | SkipJsonSchema[None] = None
+    base: float | SkipJsonSchema[None] = None
+
+
+class KindTrail(Wire):
+    kept: float
+    up: float
+    down: float
+    rest: float
+    rose: Fig | SkipJsonSchema[None] = None
+    fell: Fig | SkipJsonSchema[None] = None
+
+
 class GroupRest(Wire):
     label: str
     total: Fig
@@ -168,6 +303,9 @@ class ListRow(Wire):
     when: str | SkipJsonSchema[None] = None
     period: str | SkipJsonSchema[None] = None
     rest_if: GroupRest | SkipJsonSchema[None] = None
+    gain: RowGain | SkipJsonSchema[None] = None
+    pic: RowPic | SkipJsonSchema[None] = None
+    moved: list[TrailPart] | SkipJsonSchema[None] = None
 
 
 class KindNoun(Wire):
@@ -203,6 +341,8 @@ class ListGroup(Wire):
     rest: GroupRest | SkipJsonSchema[None] = None
     all: ShowAll | SkipJsonSchema[None] = None
     overview: GroupOverview | SkipJsonSchema[None] = None
+    bar: KindTrail | SkipJsonSchema[None] = None
+    trail: Trail | SkipJsonSchema[None] = None
 
 
 class AssetFilters(Wire):
@@ -239,6 +379,7 @@ class Stat(Wire):
     up: bool | SkipJsonSchema[None] = None
     note: str
     edit: RecordEdit | SkipJsonSchema[None] = None
+    source: RowSource | SkipJsonSchema[None] = None
 
 
 class SummaryHero(Wire):
@@ -427,6 +568,7 @@ class AssetsPage(Wire):
     currency: Currency
     few: Few | SkipJsonSchema[None] = None
     periods: list[KindPeriod] | SkipJsonSchema[None] = None
+    trail: Trail | SkipJsonSchema[None] = None
 
 
 # ---------- the sheet ----------
@@ -506,6 +648,7 @@ class HistoryRow(Wire):
     on: str
     what: str
     fig: Fig
+    way: PaymentWay | SkipJsonSchema[None] = None
     source: RowSource | SkipJsonSchema[None] = None
     edits: LedgerEdits | SkipJsonSchema[None] = None
 
@@ -585,6 +728,7 @@ class KeyDetail(Wire):
     private: Literal[True] | SkipJsonSchema[None] = None
     document_id: str | SkipJsonSchema[None] = None
     edit: RecordEdit | SkipJsonSchema[None] = None
+    source: RowSource | SkipJsonSchema[None] = None
 
 
 class KeyDetailsSection(Wire):
@@ -667,7 +811,7 @@ class CurveStep(Wire):
 
 class CurveMark(Wire):
     day: str
-    way: Literal["in", "out"]
+    way: PaymentWay
 
 
 class CurveRange(Wire):
@@ -684,7 +828,7 @@ class CurveRange(Wire):
 
 
 class CurveKey(Wire):
-    key: Literal["balance", "in", "gain", "loss", "paid", "taken"]
+    key: Literal["balance", "in", "gain", "loss", "paid", "taken", "fee"]
     text: str
 
 
@@ -742,6 +886,7 @@ class LedgerRow(Wire):
     title: list[Bit]
     note: list[Bit]
     fig: Fig
+    way: PaymentWay | SkipJsonSchema[None] = None
     alt: Fig | SkipJsonSchema[None] = None
     gain: GainFig | SkipJsonSchema[None] = None
     edits: LedgerEdits | SkipJsonSchema[None] = None
@@ -828,11 +973,13 @@ class RecordSheet(Wire):
     alt: Fig | SkipJsonSchema[None] = None
     value_note: str | SkipJsonSchema[None] = None
     value_edit: RecordEdit | SkipJsonSchema[None] = None
+    value_source: RowSource | SkipJsonSchema[None] = None
     line: str | SkipJsonSchema[None] = None
     secret: str | SkipJsonSchema[None] = None
     chips: list[RecChip]
     xirr: XirrChip | SkipJsonSchema[None] = None
     sections: list[SheetSection]
+    trail: SheetTrail | SkipJsonSchema[None] = None
     admin: bool
     lock: str | SkipJsonSchema[None] = None
     ask: str
@@ -892,6 +1039,27 @@ def _bits_or_none(bits: tuple[d.Bit, ...] | None) -> list[Bit] | None:
     return None if bits is None else bits_out(bits)
 
 
+def _working_example(x: d.WorkingExample) -> WorkingExample:
+    return WorkingExample(
+        name=x.name,
+        way=x.way,
+        label=x.label,
+        paid=fig_out(x.paid),
+        on=x.on,
+        whose=x.whose,
+        years=x.years,
+        counted=x.counted,
+        sign=x.sign,
+        rate=x.rate,
+        growth=x.growth,
+        worth=fig_out(x.worth),
+        kept=x.kept,
+        change=_fig_or_none(x.change),
+        up=True if x.up else None,
+        note=x.note,
+    )
+
+
 def _working_step(x: d.WorkingStep) -> WorkingStep:
     return WorkingStep(
         title=x.title,
@@ -911,11 +1079,104 @@ def _working_step(x: d.WorkingStep) -> WorkingStep:
             )
             for t in x.tries
         ],
+        formula=None
+        if x.formula is None
+        else WorkingFormula(worth=x.formula.worth, down=True if x.formula.down else None),
+        examples=None if x.examples is None else [_working_example(e) for e in x.examples],
     )
 
 
 def _source_or_none(x: d.RowSource | None) -> RowSource | None:
-    return None if x is None else RowSource(kind=x.kind, file=x.file, n=x.n, changed=True if x.changed else None)
+    return (
+        None
+        if x is None
+        else RowSource(kind=x.kind, file=x.file, n=x.n, mark=x.mark, changed=True if x.changed else None)
+    )
+
+
+def _step(x: d.TrailStep) -> TrailStep:
+    return TrailStep(
+        way=x.way,
+        label=x.label,
+        name=x.name,
+        note=bits_out(x.note),
+        fig=fig_out(x.fig),
+        rows=[
+            TrailRow(
+                id=r.id,
+                title=r.title,
+                note=r.note,
+                way=r.way,
+                fig=fig_out(r.fig),
+                sub=_fig_or_none(r.sub),
+                source=_source_or_none(r.source),
+            )
+            for r in x.rows
+        ],
+    )
+
+
+def trail_out(t: d.Trail | None) -> Trail | None:
+    if t is None:
+        return None
+    return Trail(title=bits_out(t.title), aside=t.aside, steps=[_step(x) for x in t.steps])
+
+
+def _what_if(w: d.WhatIf | None) -> TrailWhatIf | None:
+    if w is None:
+        return None
+    stops = [
+        WhatIfStop(
+            say=_bit(x.say),
+            outs=[WhatIfOut(label=n.label, fig=_fig_or_none(n.fig), text=n.text, up=n.up) for n in x.outs],
+            up=_fig_or_none(x.up),
+            down=_fig_or_none(x.down),
+            now=_fig_or_none(x.now),
+        )
+        for x in w.stops
+    ]
+    return TrailWhatIf(label=w.label, at=w.at, real=w.real, stops=stops)
+
+
+def _sheet_trail(t: d.SheetTrail | None) -> SheetTrail | None:
+    if t is None:
+        return None
+    gap = None
+    if t.gap is not None:
+        gap = TrailGap(
+            fig=fig_out(t.gap.fig),
+            day=t.gap.day,
+            text=t.gap.text,
+            asks=[GapAsk(title=a.title, note=a.note, ask=a.ask) for a in t.gap.asks],
+            lock=t.gap.lock,
+        )
+    steps = None if t.steps is None else [_step(x) for x in t.steps]
+    return SheetTrail(title=t.title, steps=steps, gap=gap, what_if=_what_if(t.what_if))
+
+
+def _place(share: Decimal | None) -> float | None:
+    """A length on a picture, to a ten-thousandth of it."""
+    return None if share is None else round(float(share), 4)
+
+
+def _pic(p: d.RowPic | None) -> RowPic | None:
+    if p is None:
+        return None
+    points = None if p.points is None else [round(float(x), 4) for x in p.points]
+    return RowPic(kind=p.kind, share=_place(p.share), up=p.up, points=points, base=_place(p.base))
+
+
+def _kind_trail(b: d.KindTrail | None) -> KindTrail | None:
+    if b is None:
+        return None
+    return KindTrail(
+        kept=round(float(b.kept), 4),
+        up=round(float(b.up), 4),
+        down=round(float(b.down), 4),
+        rest=round(float(b.rest), 4),
+        rose=_fig_or_none(b.rose),
+        fell=_fig_or_none(b.fell),
+    )
 
 
 def _working_payments(p: d.WorkingPayments) -> WorkingPayments:
@@ -925,6 +1186,7 @@ def _working_payments(p: d.WorkingPayments) -> WorkingPayments:
         rows=[
             WorkingPayment(
                 day=r.day,
+                way=r.way,
                 what=r.what,
                 estimate=True if r.estimate else None,
                 span=r.span,
@@ -980,6 +1242,9 @@ def _list_row(r: d.ListRow) -> ListRow:
         when=r.when,
         period=r.period,
         rest_if=_rest(r.rest_if),
+        gain=None if r.gain is None else RowGain(up=r.gain.up, pct=r.gain.pct),
+        pic=_pic(r.pic),
+        moved=None if r.moved is None else [TrailPart(way=x.way, fig=fig_out(x.fig)) for x in r.moved],
     )
 
 
@@ -1001,6 +1266,8 @@ def _group(g: d.ListGroup) -> ListGroup:
         overview=None
         if g.overview is None
         else GroupOverview(label=g.overview.label, note=g.overview.note, href=g.overview.href),
+        bar=_kind_trail(g.bar),
+        trail=trail_out(g.trail),
     )
 
 
@@ -1025,6 +1292,7 @@ def stat_out(t: d.Stat) -> Stat:
         up=t.up,
         note=t.note,
         edit=None if t.edit is None else edit_out(t.edit),
+        source=_source_or_none(t.source),
     )
 
 
@@ -1173,6 +1441,7 @@ def assets_page_out(doc: d.AssetsPage) -> AssetsPage:
             )
             for p in doc.periods
         ],
+        trail=trail_out(doc.trail),
     )
 
 
@@ -1227,6 +1496,7 @@ def key_detail_out(r: s.KeyDetail) -> KeyDetail:
         private=_true_or_none(r.private),
         document_id=r.document_id,
         edit=None if r.edit is None else edit_out(r.edit),
+        source=_source_or_none(r.source),
     )
 
 
@@ -1241,6 +1511,7 @@ def _history_row(r: s.HistoryRow) -> HistoryRow:
         on=r.on,
         what=r.what,
         fig=fig_out(r.fig),
+        way=r.way,
         source=_source_or_none(r.source),
         edits=_edits_or_none(r.edits),
     )
@@ -1406,6 +1677,7 @@ def _ledger_row(r: s.LedgerRow) -> LedgerRow:
         title=bits_out(r.title),
         note=bits_out(r.note),
         fig=fig_out(r.fig),
+        way=r.way,
         alt=_fig_or_none(r.alt),
         gain=_gain_or_none(r.gain),
         edits=_edits_or_none(r.edits),
@@ -1527,11 +1799,13 @@ def record_sheet_out(doc: s.AssetSheet) -> RecordSheet:
         alt=_fig_or_none(doc.alt),
         value_note=doc.value_note,
         value_edit=None if doc.value_edit is None else edit_out(doc.value_edit),
+        value_source=_source_or_none(doc.value_source),
         line=doc.line,
         secret=doc.secret,
         chips=[chip_out(c) for c in doc.chips],
         xirr=None if doc.xirr is None else xirr_chip_out(doc.xirr),
         sections=[section_out(x) for x in doc.sections],
+        trail=_sheet_trail(doc.trail),
         admin=doc.admin,
         lock=doc.lock,
         ask=doc.ask,

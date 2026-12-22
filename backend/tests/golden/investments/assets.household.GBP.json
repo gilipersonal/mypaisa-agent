@@ -18,6 +18,20 @@
         "href": "/assets/kind/investments",
         "label": "Show all 6 investments"
       },
+      "bar": {
+        "down": 0.0205,
+        "fell": {
+          "amount": "1240",
+          "currency": "GBP"
+        },
+        "kept": 0.8258,
+        "rest": 0.0331,
+        "rose": {
+          "amount": "7280",
+          "currency": "GBP"
+        },
+        "up": 0.1206
+      },
       "count": 6,
       "id": "investments",
       "label": "Investments · 6",
@@ -45,11 +59,61 @@
             "amount": "27060",
             "currency": "GBP"
           },
+          "gain": {
+            "pct": "19.0%",
+            "up": true
+          },
           "href": "/assets/isa",
           "id": "isa",
           "lead": "ST",
+          "moved": [
+            {
+              "fig": {
+                "amount": "24000",
+                "currency": "GBP"
+              },
+              "way": "in"
+            },
+            {
+              "fig": {
+                "amount": "1500",
+                "currency": "GBP"
+              },
+              "way": "out"
+            },
+            {
+              "fig": {
+                "amount": "4560",
+                "currency": "GBP"
+              },
+              "way": "up"
+            }
+          ],
           "name": "Stocks and Shares ISA",
           "note": "Akash · UK",
+          "pic": {
+            "base": 0.8315,
+            "kind": "account",
+            "points": [
+              0.1833,
+              0.252,
+              0.3211,
+              0.3851,
+              0.4412,
+              0.5137,
+              0.5085,
+              0.5536,
+              0.6415,
+              0.711,
+              0.7506,
+              0.8518,
+              0.9416,
+              0.9612,
+              0.9786,
+              1.0
+            ],
+            "up": true
+          },
           "xirr": {
             "method": "xirr",
             "text": "XIRR 9.4% · From pay-ins",
@@ -65,11 +129,52 @@
             "amount": "1100000",
             "currency": "INR"
           },
+          "gain": {
+            "pct": "25.0%",
+            "up": true
+          },
           "href": "/assets/demat",
           "id": "demat",
           "lead": "DE",
+          "moved": [
+            {
+              "fig": {
+                "amount": "8000",
+                "currency": "GBP"
+              },
+              "way": "in"
+            },
+            {
+              "fig": {
+                "amount": "2000",
+                "currency": "GBP"
+              },
+              "way": "up"
+            }
+          ],
           "name": "Demat account",
           "note": "Akash · India",
+          "pic": {
+            "base": 0.8,
+            "kind": "account",
+            "points": [
+              0.188,
+              0.198,
+              0.315,
+              0.344,
+              0.501,
+              0.482,
+              0.531,
+              0.589,
+              0.705,
+              0.729,
+              0.776,
+              0.844,
+              0.947,
+              1.0
+            ],
+            "up": true
+          },
           "xirr": {
             "method": "xirr",
             "text": "XIRR 10.8% · From pay-ins",
@@ -81,11 +186,36 @@
             "amount": "8640",
             "currency": "GBP"
           },
+          "gain": {
+            "pct": "4.0%",
+            "up": false
+          },
           "href": "/assets/isa_m",
           "id": "isa_m",
           "lead": "ST",
+          "moved": [
+            {
+              "fig": {
+                "amount": "9000",
+                "currency": "GBP"
+              },
+              "way": "in"
+            },
+            {
+              "fig": {
+                "amount": "360",
+                "currency": "GBP"
+              },
+              "way": "down"
+            }
+          ],
           "name": "Stocks and Shares ISA",
           "note": "Mashu · UK",
+          "pic": {
+            "kind": "block",
+            "share": 0.96,
+            "up": false
+          },
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -97,11 +227,50 @@
             "amount": "7120",
             "currency": "GBP"
           },
+          "gain": {
+            "pct": "11.0%",
+            "up": false
+          },
           "href": "/assets/gia",
           "id": "gia",
           "lead": "GE",
+          "moved": [
+            {
+              "fig": {
+                "amount": "8000",
+                "currency": "GBP"
+              },
+              "way": "in"
+            },
+            {
+              "fig": {
+                "amount": "880",
+                "currency": "GBP"
+              },
+              "way": "down"
+            }
+          ],
           "name": "General investment account",
           "note": "Akash · UK",
+          "pic": {
+            "base": 1.0,
+            "kind": "account",
+            "points": [
+              0.2831,
+              0.4807,
+              0.4682,
+              0.7486,
+              0.6671,
+              0.8715,
+              0.8895,
+              0.8536,
+              0.9599,
+              1.0,
+              0.9641,
+              0.9834
+            ],
+            "up": false
+          },
           "restIf": {
             "label": "The other 2 investments",
             "total": {
@@ -124,11 +293,50 @@
             "amount": "475200",
             "currency": "INR"
           },
+          "gain": {
+            "pct": "20.0%",
+            "up": true
+          },
           "href": "/assets/folio",
           "id": "folio",
           "lead": "FU",
+          "moved": [
+            {
+              "fig": {
+                "amount": "3600",
+                "currency": "GBP"
+              },
+              "way": "in"
+            },
+            {
+              "fig": {
+                "amount": "720",
+                "currency": "GBP"
+              },
+              "way": "up"
+            }
+          ],
           "name": "Fund folio",
           "note": "Mashu · India",
+          "pic": {
+            "base": 0.8333,
+            "kind": "account",
+            "points": [
+              0.0708,
+              0.1458,
+              0.2269,
+              0.294,
+              0.3565,
+              0.4583,
+              0.537,
+              0.6296,
+              0.6944,
+              0.8056,
+              0.9074,
+              1.0
+            ],
+            "up": true
+          },
           "restIf": {
             "label": "The other 2 investments",
             "total": {
@@ -154,8 +362,20 @@
           "href": "/assets/demat_m",
           "id": "demat_m",
           "lead": "DE",
+          "moved": [
+            {
+              "fig": {
+                "amount": "2000",
+                "currency": "GBP"
+              },
+              "way": "rest"
+            }
+          ],
           "name": "Demat account",
           "note": "Mani · India",
+          "pic": {
+            "kind": "one"
+          },
           "restIf": {
             "label": "The other 2 investments",
             "total": {
@@ -176,6 +396,112 @@
       "total": {
         "amount": "59140",
         "currency": "GBP"
+      },
+      "trail": {
+        "aside": "at today’s exchange rate",
+        "steps": [
+          {
+            "fig": {
+              "amount": "52600",
+              "currency": "GBP"
+            },
+            "label": "Put in",
+            "name": "Put in",
+            "note": [
+              {
+                "text": "every payment on record"
+              }
+            ],
+            "rows": [],
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "1500",
+              "currency": "GBP"
+            },
+            "label": "Withdrawn",
+            "name": "Withdrawn to you",
+            "note": [
+              {
+                "text": "to you, payouts included"
+              }
+            ],
+            "rows": [],
+            "way": "out"
+          },
+          {
+            "fig": {
+              "amount": "7280",
+              "currency": "GBP"
+            },
+            "label": "Rose",
+            "name": "Rose",
+            "note": [
+              {
+                "text": "gains and interest"
+              }
+            ],
+            "rows": [],
+            "way": "up"
+          },
+          {
+            "fig": {
+              "amount": "1240",
+              "currency": "GBP"
+            },
+            "label": "Fell",
+            "name": "Fell",
+            "note": [
+              {
+                "text": "losses"
+              }
+            ],
+            "rows": [],
+            "way": "down"
+          },
+          {
+            "fig": {
+              "amount": "2000",
+              "currency": "GBP"
+            },
+            "label": "Not known",
+            "name": "No gain on record",
+            "note": [
+              {
+                "text": "what went in is not on record for these"
+              }
+            ],
+            "rows": [],
+            "way": "rest"
+          },
+          {
+            "fig": {
+              "amount": "59140",
+              "currency": "GBP"
+            },
+            "label": "Now",
+            "name": "Now",
+            "note": [
+              {
+                "text": "what is left after all of it"
+              }
+            ],
+            "rows": [],
+            "way": "now"
+          }
+        ],
+        "title": [
+          {
+            "text": "How investments got to "
+          },
+          {
+            "fig": {
+              "amount": "59140",
+              "currency": "GBP"
+            }
+          }
+        ]
       }
     }
   ],
@@ -653,5 +979,111 @@
       ],
       "title": "Whose and where"
     }
+  },
+  "trail": {
+    "aside": "at today’s exchange rate",
+    "steps": [
+      {
+        "fig": {
+          "amount": "52600",
+          "currency": "GBP"
+        },
+        "label": "Put in",
+        "name": "Put in",
+        "note": [
+          {
+            "text": "every payment on record"
+          }
+        ],
+        "rows": [],
+        "way": "in"
+      },
+      {
+        "fig": {
+          "amount": "1500",
+          "currency": "GBP"
+        },
+        "label": "Withdrawn",
+        "name": "Withdrawn to you",
+        "note": [
+          {
+            "text": "to you, payouts included"
+          }
+        ],
+        "rows": [],
+        "way": "out"
+      },
+      {
+        "fig": {
+          "amount": "7280",
+          "currency": "GBP"
+        },
+        "label": "Rose",
+        "name": "Rose",
+        "note": [
+          {
+            "text": "gains and interest"
+          }
+        ],
+        "rows": [],
+        "way": "up"
+      },
+      {
+        "fig": {
+          "amount": "1240",
+          "currency": "GBP"
+        },
+        "label": "Fell",
+        "name": "Fell",
+        "note": [
+          {
+            "text": "losses"
+          }
+        ],
+        "rows": [],
+        "way": "down"
+      },
+      {
+        "fig": {
+          "amount": "2000",
+          "currency": "GBP"
+        },
+        "label": "Not known",
+        "name": "No gain on record",
+        "note": [
+          {
+            "text": "what went in is not on record for these"
+          }
+        ],
+        "rows": [],
+        "way": "rest"
+      },
+      {
+        "fig": {
+          "amount": "59140",
+          "currency": "GBP"
+        },
+        "label": "Now",
+        "name": "Now",
+        "note": [
+          {
+            "text": "what is left after all of it"
+          }
+        ],
+        "rows": [],
+        "way": "now"
+      }
+    ],
+    "title": [
+      {
+        "text": "How investments got to "
+      },
+      {
+        "fig": {
+          "amount": "59140",
+          "currency": "GBP"
+        }
+      }
+    ]
   }
 }

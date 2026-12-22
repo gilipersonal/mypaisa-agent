@@ -38,6 +38,7 @@ ORIGIN = "http://localhost:5173"
 GOLDEN = Path(__file__).resolve().parents[1] / "golden"
 V5_DOCUMENTS = ("home", "assets", "debts")  # the golden documents composed from household-v5
 INVESTMENTS = "investments"  # and those composed from the made-up accounts of `tests/accounts.py`
+TRAILS = "trails"  # MA-469: parts of the Assets page and of sheets, which carry no pencil
 CURRENCY_THEN_DIGIT = re.compile(r"[£₹$€]\s?[0-9]")
 type Response = Any  # starlette's TestClient answers httpx2's Response, which this project does not import
 
@@ -176,7 +177,7 @@ def test_ma459_every_pencil_in_every_golden_document_saves_or_is_held_back_and_s
 
 def test_ma459_no_golden_folder_is_left_unread() -> None:
     folders = {p.name for p in GOLDEN.iterdir() if p.is_dir() and not p.name.startswith("__")}
-    assert folders == {*V5_DOCUMENTS, INVESTMENTS}
+    assert folders == {*V5_DOCUMENTS, INVESTMENTS, TRAILS}
 
 
 @pytest.mark.parametrize("case", [c for c in LISTED if pencils_of(GOLDEN / INVESTMENTS / c.file)], ids=lambda c: c.file)
