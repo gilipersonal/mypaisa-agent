@@ -245,7 +245,8 @@ Dev waits for MA-456.
 - The curve cannot fail alone, because it comes with the record.
 - The group's dots and foot words change, and it has no payment marks.
 - List letters follow today's rule ("ST", not "SI").
-- The single-account working keeps its built words ("pay-in", "value at the close").
+- The single-account working kept its built words ("pay-in", "value at the close") until MA-462 told it in steps with every
+  payment, behind an info icon beside the XIRR (`docs/design/reviews/MA-462/decision.md`).
 
 ## 8. Arun's answers (21 Dec 2026)
 

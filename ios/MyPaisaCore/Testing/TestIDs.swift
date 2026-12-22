@@ -93,6 +93,7 @@ public enum TestIDs {
   public static let xirrMark = "mp.xirr.mark"
   public static let xirrChip = "mp.xirr.chip"
   public static let xirrWorking = "mp.xirr.working"
+  public static let xirrPayments = "mp.xirr.payments"
   public static let xirrOffer = "mp.xirr.offer"
   public static let xirrMethods = "mp.xirr.methods"
   // MA-381 Budget

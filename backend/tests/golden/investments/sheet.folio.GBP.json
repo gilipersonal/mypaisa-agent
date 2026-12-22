@@ -980,84 +980,586 @@
             "text": "From pay-ins",
             "tone": "neutral",
             "working": {
-              "heads": [
-                "Date and flow",
-                "Amount",
-                "Years"
-              ],
-              "intro": "Every rupee in and out, dated, with today’s value as the last flow. The engine finds the yearly rate at which they net to nothing.",
-              "note": "Years count 365.25 days. Newton’s method, with bisection if it ever strays. Claude only puts it into words.",
-              "rows": [
+              "lead": [
                 {
-                  "fig": {
-                    "amount": "11000",
-                    "currency": "INR",
-                    "pre": "−"
-                  },
-                  "label": "Wed 10 Jan 2024 · pay-in",
-                  "years": "0.00"
+                  "text": "Put the same payments, on the same days, into an account paying "
                 },
                 {
-                  "fig": {
-                    "amount": "11000",
-                    "currency": "INR",
-                    "pre": "−"
-                  },
-                  "label": "Mon 12 Feb 2024 · pay-in",
-                  "years": "0.09"
+                  "strong": true,
+                  "text": "12.6% a year"
                 },
                 {
-                  "fig": {
-                    "amount": "352000",
-                    "currency": "INR",
-                    "pre": "−"
-                  },
-                  "label": "32 more pay-ins and pay-outs",
-                  "years": "…"
-                },
-                {
-                  "fig": {
-                    "amount": "11000",
-                    "currency": "INR",
-                    "pre": "−"
-                  },
-                  "label": "Tue 10 Nov 2026 · pay-in",
-                  "years": "2.83"
-                },
-                {
-                  "fig": {
-                    "amount": "11000",
-                    "currency": "INR",
-                    "pre": "−"
-                  },
-                  "label": "Thu 10 Dec 2026 · pay-in",
-                  "years": "2.92"
+                  "text": " and you would have "
                 },
                 {
                   "fig": {
                     "amount": "475200",
-                    "currency": "INR",
-                    "pre": "+"
+                    "currency": "INR"
                   },
-                  "label": "Mon 21 Dec 2026 · value at the close",
-                  "strong": true,
-                  "years": "2.95"
+                  "strong": true
+                },
+                {
+                  "text": " today. That is what this one holds."
                 }
               ],
-              "solve": [
-                "solve  Σ flow ÷ (1 + r)^years = 0",
-                "newton 8% → 12.201% → 12.637% → 12.641%",
-                "check  at r = 12.641% the 37 flows net to nothing",
-                "shown  12.6% a year"
+              "note": "Worked out by MyPaisa’s engine, not by the AI. A year is 365.25 days. Each line is rounded to the paisa, so adding them by hand can differ by a few paise.",
+              "payments": {
+                "heads": [
+                  "Date",
+                  "Paid",
+                  "Time in",
+                  "Worth today"
+                ],
+                "label": "Check it: all 36 payments",
+                "rows": [
+                  {
+                    "day": "Wed 10 Jan 2024",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "2 yr 11 mo",
+                    "worth": {
+                      "amount": "15620.35",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 12 Feb 2024",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "2 yr 10 mo",
+                    "worth": {
+                      "amount": "15453.26",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 11 Mar 2024",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "2 yr 9 mo",
+                    "worth": {
+                      "amount": "15312.88",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Wed 10 Apr 2024",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "2 yr 8 mo",
+                    "worth": {
+                      "amount": "15163.89",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Fri 10 May 2024",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "2 yr 7 mo",
+                    "worth": {
+                      "amount": "15016.35",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 10 Jun 2024",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "2 yr 6 mo",
+                    "worth": {
+                      "amount": "14865.40",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Wed 10 Jul 2024",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "2 yr 5 mo",
+                    "worth": {
+                      "amount": "14720.77",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 12 Aug 2024",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "2 yr 4 mo",
+                    "worth": {
+                      "amount": "14563.29",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Tue 10 Sep 2024",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "2 yr 3 mo",
+                    "worth": {
+                      "amount": "14426.30",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Thu 10 Oct 2024",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "2 yr 2 mo",
+                    "worth": {
+                      "amount": "14285.93",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 11 Nov 2024",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "2 yr 1 mo",
+                    "worth": {
+                      "amount": "14137.72",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Tue 10 Dec 2024",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "2 yr",
+                    "worth": {
+                      "amount": "14004.73",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Fri 10 Jan 2025",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "1 yr 11 mo",
+                    "worth": {
+                      "amount": "13863.95",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 10 Feb 2025",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "1 yr 10 mo",
+                    "worth": {
+                      "amount": "13724.58",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 10 Mar 2025",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "1 yr 9 mo",
+                    "worth": {
+                      "amount": "13599.91",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Thu 10 Apr 2025",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "1 yr 8 mo",
+                    "worth": {
+                      "amount": "13463.20",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 12 May 2025",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "1 yr 7 mo",
+                    "worth": {
+                      "amount": "13323.52",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Tue 10 Jun 2025",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "1 yr 6 mo",
+                    "worth": {
+                      "amount": "13198.18",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Thu 10 Jul 2025",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "1 yr 5 mo",
+                    "worth": {
+                      "amount": "13069.77",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 11 Aug 2025",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "1 yr 4 mo",
+                    "worth": {
+                      "amount": "12934.17",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Wed 10 Sep 2025",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "1 yr 3 mo",
+                    "worth": {
+                      "amount": "12808.33",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Fri 10 Oct 2025",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "1 yr 2 mo",
+                    "worth": {
+                      "amount": "12683.71",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 10 Nov 2025",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "1 yr 1 mo",
+                    "worth": {
+                      "amount": "12556.20",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Wed 10 Dec 2025",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "1 yr",
+                    "worth": {
+                      "amount": "12434.04",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 12 Jan 2026",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "11 mo",
+                    "worth": {
+                      "amount": "12301.02",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Tue 10 Feb 2026",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "10 mo",
+                    "worth": {
+                      "amount": "12185.31",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Tue 10 Mar 2026",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "9 mo",
+                    "worth": {
+                      "amount": "12074.62",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Fri 10 Apr 2026",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "8 mo",
+                    "worth": {
+                      "amount": "11953.24",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 11 May 2026",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "7 mo",
+                    "worth": {
+                      "amount": "11833.08",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Wed 10 Jun 2026",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "6 mo",
+                    "worth": {
+                      "amount": "11717.95",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Fri 10 Jul 2026",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "5 mo",
+                    "worth": {
+                      "amount": "11603.94",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 10 Aug 2026",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "4 mo",
+                    "worth": {
+                      "amount": "11487.29",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Thu 10 Sep 2026",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "3 mo",
+                    "worth": {
+                      "amount": "11371.82",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 12 Oct 2026",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "2 mo",
+                    "worth": {
+                      "amount": "11253.84",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Tue 10 Nov 2026",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "1 mo",
+                    "worth": {
+                      "amount": "11147.97",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Thu 10 Dec 2026",
+                    "paid": {
+                      "amount": "11000",
+                      "currency": "INR"
+                    },
+                    "span": "11 days",
+                    "worth": {
+                      "amount": "11039.51",
+                      "currency": "INR"
+                    }
+                  }
+                ],
+                "total": {
+                  "label": "Together",
+                  "paid": {
+                    "amount": "396000",
+                    "currency": "INR"
+                  },
+                  "worth": {
+                    "amount": "475200",
+                    "currency": "INR"
+                  }
+                }
+              },
+              "rows": [],
+              "solve": [],
+              "steps": [
+                {
+                  "text": [
+                    {
+                      "fig": {
+                        "amount": "396000",
+                        "currency": "INR"
+                      },
+                      "strong": true
+                    },
+                    {
+                      "text": " in, over 36 payments. "
+                    },
+                    {
+                      "text": "Nothing came out."
+                    }
+                  ],
+                  "title": "What went in and came out"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "20.0% is the whole gain so far. The average rupee "
+                    },
+                    {
+                      "text": "has been in for "
+                    },
+                    {
+                      "strong": true,
+                      "text": "1 yr 6 mo"
+                    },
+                    {
+                      "text": ", so one year’s share of it is smaller."
+                    }
+                  ],
+                  "title": "How long each rupee was in"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "Every payment is grown from its own day. The engine tries rates until they come to today’s balance."
+                    }
+                  ],
+                  "title": "The one rate that fits",
+                  "tries": [
+                    {
+                      "bar": "87.1%",
+                      "fig": {
+                        "amount": "457853",
+                        "currency": "INR"
+                      },
+                      "hidden": "too low",
+                      "note": {
+                        "fig": {
+                          "amount": "17347",
+                          "currency": "INR",
+                          "post": " short"
+                        }
+                      },
+                      "rate": "10%"
+                    },
+                    {
+                      "bar": "90.4%",
+                      "fig": {
+                        "amount": "475200",
+                        "currency": "INR"
+                      },
+                      "fits": true,
+                      "hidden": "matches",
+                      "note": {
+                        "text": "matches"
+                      },
+                      "rate": "12.6%"
+                    },
+                    {
+                      "bar": "100.0%",
+                      "fig": {
+                        "amount": "525819",
+                        "currency": "INR"
+                      },
+                      "hidden": "too high",
+                      "note": {
+                        "fig": {
+                          "amount": "50619",
+                          "currency": "INR",
+                          "post": " over"
+                        }
+                      },
+                      "rate": "20%"
+                    }
+                  ]
+                }
               ],
-              "title": "XIRR 12.6% a year, from pay-ins"
+              "title": "XIRR: how 12.6% a year is worked out"
             }
           },
           "id": "xirr",
           "label": "XIRR",
           "note": [
             {
-              "text": "a year, over 37 dated flows"
+              "text": "a year, from 36 payments"
             }
           ],
           "text": "12.6%"

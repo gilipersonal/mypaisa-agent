@@ -4,9 +4,11 @@
 	// button that opens how the XIRR is worked out: from 600 px a popover under the chip (bits-ui's Popover), under 600 px
 	// a sheet from the bottom (bits-ui's Dialog, as the header's pills do). Escape, a tap outside or the close button
 	// shuts it, and focus goes back to the chip. A 26 px chip with a 44 px target. In the list the same words are a mark,
-	// never a button (S18: a row is one link with no control inside it).
+	// never a button (S18: a row is one link with no control inside it). On an account's returns the figure stands on its
+	// own, so the button is an info icon beside it (MA-462), and how the figure came is the cell's own words.
 	import { Dialog, Popover } from 'bits-ui';
 	import { MediaQuery } from 'svelte/reactivity';
+	import Info from '@lucide/svelte/icons/info';
 	import X from '@lucide/svelte/icons/x';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
@@ -16,11 +18,11 @@
 
 	let {
 		chip,
-		small = false
+		beside
 	}: {
 		chip: XirrChip;
-		/** Under its own figure on an account's returns (MA-459), where it says only how the figure came. */
-		small?: boolean;
+		/** The figure an info icon stands beside, "9.4%", on an account's returns; without it, the chip in full. */
+		beside?: string;
 	} = $props();
 
 	const shell = useShell();
@@ -28,9 +30,16 @@
 	const phone = new MediaQuery('(max-width: 599px)', false);
 	let open = $state(false);
 
-	const tone = $derived(`${chip.tone === 'pause' ? 'mp-pause' : 'mp-neutral'}${small ? ' chip-s' : ''}`);
-	/** Its name says XIRR where its words do not: "XIRR, From pay-ins. How it is worked out". */
-	const label = $derived(`${chip.text.startsWith('XIRR') ? '' : 'XIRR, '}${chip.text}. How it is worked out`);
+	const cls = $derived(
+		beside === undefined ? `mp-chip mchip ${chip.tone === 'pause' ? 'mp-pause' : 'mp-neutral'}` : 'xi'
+	);
+	const label = $derived(
+		beside === undefined
+			? `${chip.text}. How it is worked out`
+			: /\d/.test(beside)
+				? `How this XIRR of ${beside} is worked out`
+				: 'Why this XIRR is not worked out'
+	);
 	const NAME = 'How this XIRR is worked out';
 
 	/** The offer: the working closes (focus back on the chip), then the chat opens on the record with its ask. */
@@ -51,18 +60,18 @@
 </script>
 
 {#snippet face()}
-	<RecIcon name="info" small />{chip.text}
+	{#if beside === undefined}<RecIcon name="info" small />{chip.text}{:else}<Info class="lc" aria-hidden="true" />{/if}
 {/snippet}
 
 {#if phone.current}
 	<Dialog.Root bind:open>
-		<Dialog.Trigger class="mp-chip mchip {tone}" aria-label={label} data-testid={TestIDs.xirrChip}>
+		<Dialog.Trigger class={cls} aria-label={label} data-testid={TestIDs.xirrChip}>
 			{@render face()}
 		</Dialog.Trigger>
 		<Dialog.Portal>
 			<Dialog.Overlay class="mp-scrim vscrim" />
 			<Dialog.Content
-				class="mp-sheet vsheet xw-sheet"
+				class="mp mp-sheet vsheet xw-sheet"
 				aria-label={NAME}
 				onpointerdown={swipeStart}
 				onpointerup={swipeEnd}
@@ -79,12 +88,12 @@
 	</Dialog.Root>
 {:else}
 	<Popover.Root bind:open>
-		<Popover.Trigger class="mp-chip mchip {tone}" aria-label={label} data-testid={TestIDs.xirrChip}>
+		<Popover.Trigger class={cls} aria-label={label} data-testid={TestIDs.xirrChip}>
 			{@render face()}
 		</Popover.Trigger>
 		<Popover.Portal>
 			<Popover.Content
-				class="xw-pop"
+				class="mp xw-pop"
 				role="dialog"
 				aria-label={NAME}
 				side="bottom"

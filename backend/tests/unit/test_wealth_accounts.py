@@ -106,7 +106,7 @@ def test_ma459_the_isa_is_solved_over_44_flows_at_9_4_and_gained_4560(board: Acc
     assert (said(put.fig), plain(put.note), put.edit) == ("24000 GBP", "42 payments", None)
     assert (said(out.fig), plain(out.note)) == ("1500 GBP", "once, on Tue 17 Jun 2025")
     assert (gain.label, said(gain.fig), gain.pct, gain.up) == ("Gain", "▲ 4560 GBP", "19.0%", True)
-    assert (xirr.text, plain(xirr.note)) == ("9.4%", "a year, over 44 dated flows")
+    assert (xirr.text, plain(xirr.note)) == ("9.4%", "a year, from 43 payments")
     assert xirr.chip is not None
     assert (xirr.chip.text, xirr.chip.tone) == ("From pay-ins", "neutral")
     assert [(c.label, c.text, plain(c.note)) for c in (cell(doc, "first"), cell(doc, "last"))] == [
@@ -145,7 +145,7 @@ def test_ma459_each_dated_account_is_the_boards(  # noqa: PLR0913, PLR0917 - the
     g, x = cell(doc, "gain"), cell(doc, "xirr")
     assert said(cell(doc, "put_in").fig) == put
     assert (g.label, said(g.fig), g.pct, g.up) == (word, gain, pct, word == "Gain")
-    assert (x.text, plain(x.note)) == (xirr, f"a year, over {flows} dated flows")
+    assert (x.text, plain(x.note)) == (xirr, f"a year, from {flows - 1} payments")
     assert (cell(doc, "taken_out").text, plain(cell(doc, "taken_out").note)) == ("Nothing", "no withdrawal on record")
 
 

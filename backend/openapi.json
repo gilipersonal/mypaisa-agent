@@ -409,6 +409,11 @@
           "fig": {
             "$ref": "#/components/schemas/Fig"
           },
+          "strong": {
+            "const": true,
+            "title": "Strong",
+            "type": "boolean"
+          },
           "text": {
             "title": "Text",
             "type": "string"
@@ -5572,6 +5577,87 @@
         "title": "Whose",
         "type": "object"
       },
+      "WorkingPayment": {
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "estimate": {
+            "const": true,
+            "title": "Estimate",
+            "type": "boolean"
+          },
+          "paid": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "span": {
+            "title": "Span",
+            "type": "string"
+          },
+          "what": {
+            "title": "What",
+            "type": "string"
+          },
+          "worth": {
+            "$ref": "#/components/schemas/Fig"
+          }
+        },
+        "required": [
+          "day",
+          "span",
+          "paid",
+          "worth"
+        ],
+        "title": "WorkingPayment",
+        "type": "object"
+      },
+      "WorkingPayments": {
+        "properties": {
+          "heads": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Heads",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/WorkingPayment"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "total": {
+            "$ref": "#/components/schemas/WorkingTotal"
+          }
+        },
+        "required": [
+          "label",
+          "heads",
+          "rows",
+          "total"
+        ],
+        "title": "WorkingPayments",
+        "type": "object"
+      },
       "WorkingRow": {
         "properties": {
           "fig": {
@@ -5600,6 +5686,104 @@
           "years"
         ],
         "title": "WorkingRow",
+        "type": "object"
+      },
+      "WorkingStep": {
+        "properties": {
+          "estimate": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Estimate",
+            "type": "array"
+          },
+          "missing": {
+            "const": true,
+            "title": "Missing",
+            "type": "boolean"
+          },
+          "text": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Text",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tries": {
+            "items": {
+              "$ref": "#/components/schemas/WorkingTry"
+            },
+            "title": "Tries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "title",
+          "text"
+        ],
+        "title": "WorkingStep",
+        "type": "object"
+      },
+      "WorkingTotal": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "paid": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "worth": {
+            "$ref": "#/components/schemas/Fig"
+          }
+        },
+        "required": [
+          "label",
+          "paid",
+          "worth"
+        ],
+        "title": "WorkingTotal",
+        "type": "object"
+      },
+      "WorkingTry": {
+        "description": "MA-462: a rate beside the one that fits, and by how much it misses the balance.",
+        "properties": {
+          "bar": {
+            "title": "Bar",
+            "type": "string"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "fits": {
+            "const": true,
+            "title": "Fits",
+            "type": "boolean"
+          },
+          "hidden": {
+            "title": "Hidden",
+            "type": "string"
+          },
+          "note": {
+            "$ref": "#/components/schemas/Bit"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rate",
+          "fig",
+          "bar",
+          "note",
+          "hidden"
+        ],
+        "title": "WorkingTry",
         "type": "object"
       },
       "XirrChip": {
@@ -5769,6 +5953,13 @@
             "title": "Intro",
             "type": "string"
           },
+          "lead": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Lead",
+            "type": "array"
+          },
           "lock": {
             "title": "Lock",
             "type": "string"
@@ -5788,6 +5979,10 @@
             "title": "Parts",
             "type": "array"
           },
+          "payments": {
+            "$ref": "#/components/schemas/WorkingPayments",
+            "title": "Payments"
+          },
           "rows": {
             "items": {
               "$ref": "#/components/schemas/WorkingRow"
@@ -5800,6 +5995,13 @@
               "type": "string"
             },
             "title": "Solve",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/WorkingStep"
+            },
+            "title": "Steps",
             "type": "array"
           },
           "sum": {
@@ -5816,7 +6018,6 @@
         },
         "required": [
           "title",
-          "intro",
           "rows",
           "solve"
         ],

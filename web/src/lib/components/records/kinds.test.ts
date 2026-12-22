@@ -150,7 +150,9 @@ describe('nothing scrolls inside its own box, and nothing is created in place', 
 		}));
 		expect(rules.length).toBeGreaterThan(100);
 		const scrolls = rules.filter((r) => /overflow(-[xy])?\s*:\s*(auto|scroll)/.test(r.body)).map((r) => r.sel);
-		expect(scrolls).toEqual([]);
+		// The XIRR's pop-up floats over the page and scrolls as one when it is taller than the window (MA-462); its list
+		// of payments has no box of its own.
+		expect(scrolls).toEqual(['.xw-pop']);
 		const capped = rules.filter((r) => /max-height\s*:\s*calc\(100d?vh/.test(r.body)).map((r) => r.sel);
 		expect(capped).toEqual([]);
 		const stuck = rules.filter((r) => /position\s*:\s*sticky/.test(r.body) && /\.(lcol|lp|l5-)/.test(r.sel));

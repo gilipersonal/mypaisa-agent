@@ -2105,7 +2105,8 @@ the dated ledger. Prices exist only to value what the household holds.
   how long it was in, and every payment with what it comes to today, adding up
   to the balance (Arun, 22 Dec 2026: "I need to see how XIR is being
   calculated"). It replaces MA-217's first version, which folds many payments
-  into one line. Three options are drawn; built after his pick.
+  into one line. Arun picked 1a, in steps and then every payment, 22 Dec
+  2026; built in the browser, the app's when its asset screens are.
 - **What changed and why (MA-315, `ARCHITECTURE.md` §6.2, §7.1, §21.2):**
   the `Attribution` view splits any change in net worth, by member, record,
   class and country, into saved, markets, currency, accrual, revaluations,

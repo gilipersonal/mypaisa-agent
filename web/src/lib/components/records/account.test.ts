@@ -371,7 +371,10 @@ describe('MA-459: returns, what went in, and what is inside', () => {
 		expect(h).toMatch(/mp-dq[^>]*>▼ £360/);
 		expect(words(h)).toContain('−4.0% of what went in');
 		expect(words(h)).toContain('assumed, not earned: this account is below what went in');
-		expect(h).toContain('aria-label="XIRR, Default. How it is worked out"');
+		expect(h).toContain('aria-label="How this XIRR of 6.0% is worked out"');
+		// how it came stands under the figure while it is assumed, and once
+		expect(h).toMatch(/<span class="mp-chip chip-s mp-pause iv-how">Default<\/span>/);
+		expect(count(words(h), 'Default')).toBe(1);
 		expect(h).toContain('id="s-e-invested"');
 		expect(words(h)).toContain('First payment Mon 3 Jul 2023 £3,500');
 	});

@@ -65,6 +65,7 @@ class Bit(Wire):
 
     text: str | SkipJsonSchema[None] = None
     fig: Fig | SkipJsonSchema[None] = None
+    strong: Literal[True] | SkipJsonSchema[None] = None
 
 
 class XirrPart(Wire):
@@ -74,9 +75,53 @@ class XirrPart(Wire):
     note: str
 
 
+class WorkingTry(Wire):
+    """MA-462: a rate beside the one that fits, and by how much it misses the balance."""
+
+    rate: str
+    fig: Fig
+    bar: str
+    note: Bit
+    hidden: str
+    fits: Literal[True] | SkipJsonSchema[None] = None
+
+
+class WorkingStep(Wire):
+    title: str
+    text: list[Bit]
+    missing: Literal[True] | SkipJsonSchema[None] = None
+    estimate: list[Bit] | SkipJsonSchema[None] = None
+    tries: list[WorkingTry] | SkipJsonSchema[None] = None
+
+
+class WorkingPayment(Wire):
+    day: str
+    what: str | SkipJsonSchema[None] = None
+    estimate: Literal[True] | SkipJsonSchema[None] = None
+    span: str
+    paid: Fig
+    worth: Fig
+
+
+class WorkingTotal(Wire):
+    label: str
+    paid: Fig
+    worth: Fig
+
+
+class WorkingPayments(Wire):
+    label: str
+    heads: tuple[str, str, str, str]
+    rows: list[WorkingPayment]
+    total: WorkingTotal
+
+
 class XirrWorking(Wire):
     title: str
-    intro: str
+    intro: str | SkipJsonSchema[None] = None
+    lead: list[Bit] | SkipJsonSchema[None] = None
+    steps: list[WorkingStep] | SkipJsonSchema[None] = None
+    payments: WorkingPayments | SkipJsonSchema[None] = None
     heads: tuple[str, str, str] | SkipJsonSchema[None] = None
     rows: list[WorkingRow]
     solve: list[str]
@@ -784,18 +829,66 @@ def _working_row(r: d.WorkingRow) -> WorkingRow:
     )
 
 
+def _bit(b: d.Bit) -> Bit:
+    return Bit(text=b.text, fig=_fig_or_none(b.fig), strong=True if b.strong else None)
+
+
 def bits_out(bits: tuple[d.Bit, ...]) -> list[Bit]:
-    return [Bit(text=b.text, fig=_fig_or_none(b.fig)) for b in bits]
+    return [_bit(b) for b in bits]
 
 
 def _bits_or_none(bits: tuple[d.Bit, ...] | None) -> list[Bit] | None:
     return None if bits is None else bits_out(bits)
 
 
+def _working_step(x: d.WorkingStep) -> WorkingStep:
+    return WorkingStep(
+        title=x.title,
+        text=bits_out(x.text),
+        missing=True if x.missing else None,
+        estimate=_bits_or_none(x.estimate),
+        tries=None
+        if x.tries is None
+        else [
+            WorkingTry(
+                rate=t.rate,
+                fig=fig_out(t.fig),
+                bar=t.bar,
+                note=_bit(t.note),
+                hidden=t.hidden,
+                fits=True if t.fits else None,
+            )
+            for t in x.tries
+        ],
+    )
+
+
+def _working_payments(p: d.WorkingPayments) -> WorkingPayments:
+    return WorkingPayments(
+        label=p.label,
+        heads=p.heads,
+        rows=[
+            WorkingPayment(
+                day=r.day,
+                what=r.what,
+                estimate=True if r.estimate else None,
+                span=r.span,
+                paid=fig_out(r.paid),
+                worth=fig_out(r.worth),
+            )
+            for r in p.rows
+        ],
+        total=WorkingTotal(label=p.total.label, paid=fig_out(p.total.paid), worth=fig_out(p.total.worth)),
+    )
+
+
 def working_out(w: d.XirrWorking) -> XirrWorking:
     return XirrWorking(
         title=w.title,
         intro=w.intro,
+        lead=_bits_or_none(w.lead),
+        steps=None if w.steps is None else [_working_step(x) for x in w.steps],
+        payments=None if w.payments is None else _working_payments(w.payments),
         heads=w.heads,
         rows=[_working_row(r) for r in w.rows],
         solve=list(w.solve),

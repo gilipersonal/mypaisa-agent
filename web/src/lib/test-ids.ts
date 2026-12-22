@@ -94,6 +94,7 @@ export const TestIDs = {
 	xirrMark: 'mp.xirr.mark',
 	xirrChip: 'mp.xirr.chip',
 	xirrWorking: 'mp.xirr.working',
+	xirrPayments: 'mp.xirr.payments',
 	xirrOffer: 'mp.xirr.offer',
 	xirrMethods: 'mp.xirr.methods',
 	// MA-381 Budget

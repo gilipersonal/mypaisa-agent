@@ -45,10 +45,11 @@ class RecChip(DomainModel):
 
 class Bit(DomainModel):
     """A piece of a sentence (MA-459): words or an amount, exactly one of them, so no amount sits in a string and
-    masking the figures masks the sentence."""
+    masking the figures masks the sentence. `strong` is the piece the sentence turns on (MA-462)."""
 
     text: str | None = None
     fig: Fig | None = None
+    strong: bool = False
 
     @model_validator(mode="after")
     def _one(self) -> Bit:
@@ -99,16 +100,72 @@ class XirrPart(DomainModel):
     note: str
 
 
-class XirrWorking(DomainModel):
-    """What the chip's popover (a sheet on a phone) shows, every word the backend's. `heads` and `rows` are absent for
-    the default; an admin gets `offer`, a member who is not an admin `lock`. `parts` and `sum` are a return's over
-    several accounts (MA-459): what was solved, what was assumed, and the sum that joins them."""
+class WorkingTry(DomainModel):
+    """A rate the engine might have tried (MA-462): what the payments come to at it, how long its bar is against the
+    longest ("82.4%"), and how far that is from the balance ("£2,209 short"), or "matches". `hidden` stands in the
+    note's place while amounts are hidden: "too low"."""
+
+    rate: str
+    fig: Fig
+    bar: str
+    note: Bit
+    hidden: str
+    fits: bool = False
+
+
+class WorkingStep(DomainModel):
+    """One step of how a rate was reached (MA-462). `missing` marks what is not on record; `estimate` names a payment
+    whose amount was estimated; `tries` are the rates on either side of the one that fits."""
 
     title: str
-    intro: str
+    text: tuple[Bit, ...]
+    missing: bool = False
+    estimate: tuple[Bit, ...] | None = None
+    tries: tuple[WorkingTry, ...] | None = None
+
+
+class WorkingPayment(DomainModel):
+    """A payment as the working lists it: its day, how long it was in ("3 yr 6 mo"), and what it comes to at the rate.
+    `what` says it when it is not a plain payment in ("taken out"), or whose account it is in."""
+
+    day: str
+    what: str | None = None
+    estimate: bool = False
+    span: str
+    paid: Fig
+    worth: Fig
+
+
+class WorkingTotal(DomainModel):
+    label: str
+    paid: Fig
+    worth: Fig
+
+
+class WorkingPayments(DomainModel):
+    """Every payment behind a rate, none folded away, down to a total that is the balance (MA-462)."""
+
+    label: str
+    heads: tuple[str, str, str, str]
+    rows: tuple[WorkingPayment, ...]
+    total: WorkingTotal
+
+
+class XirrWorking(DomainModel):
+    """What the chip's popover (a sheet on a phone) shows, every word the backend's. A return from payments, and the
+    default in its place, opens with `lead` and its `steps`, then `payments` (MA-462); a pension's, and one not worked
+    out, with `intro`, its `heads` and `rows` and the engine's `solve`. An admin gets `offer`, a member who is not an
+    admin `lock`. `parts` and `sum` are a return's over several accounts (MA-459): what was solved, what was assumed,
+    and the sum that joins them."""
+
+    title: str
+    intro: str | None = None
+    lead: tuple[Bit, ...] | None = None
+    steps: tuple[WorkingStep, ...] | None = None
+    payments: WorkingPayments | None = None
     heads: tuple[str, str, str] | None = None
-    rows: tuple[WorkingRow, ...]
-    solve: tuple[str, ...]
+    rows: tuple[WorkingRow, ...] = ()
+    solve: tuple[str, ...] = ()
     parts: tuple[XirrPart, ...] | None = None
     sum: tuple[Bit, ...] | None = None
     note: str | None = None

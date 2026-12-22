@@ -224,7 +224,9 @@ def test_ma217_ac5_every_asset_answers_its_sheet_with_whole_figures(currency: Cu
         priced = [st.fig for sec in sections(s, StatsSection) if isinstance(sec, StatsSection) for st in sec.stats]
         exact = [f for f in figs(s) if f.amount.as_tuple().exponent == -2]
         if x.record.kind != "mis":  # MA-450: an MIS payout keeps its paise, and its totals and shares with it
-            assert all(f in priced for f in exact)  # only the price or NAV stat is to the penny
+            # only the price or NAV stat is to the penny, and what went in and out in the XIRR's working (MA-462)
+            worked = list(figs(s.xirr.working)) if s.xirr else []
+            assert all(f in priced or f in worked for f in exact)
 
 
 def test_ma217_ac2_an_id_with_no_asset_is_the_missing_sheet() -> None:

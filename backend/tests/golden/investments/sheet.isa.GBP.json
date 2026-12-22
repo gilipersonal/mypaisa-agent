@@ -1198,83 +1198,680 @@
             "text": "From pay-ins",
             "tone": "neutral",
             "working": {
-              "heads": [
-                "Date and flow",
-                "Amount",
-                "Years"
-              ],
-              "intro": "Every pound in and out, dated, with today’s value as the last flow. The engine finds the yearly rate at which they net to nothing.",
-              "note": "Years count 365.25 days. Newton’s method, with bisection if it ever strays. Claude only puts it into words.",
-              "rows": [
+              "lead": [
                 {
-                  "fig": {
-                    "amount": "3500",
-                    "currency": "GBP",
-                    "pre": "−"
-                  },
-                  "label": "Mon 3 Jul 2023 · pay-in",
-                  "years": "0.00"
+                  "text": "Put the same payments, on the same days, into an account paying "
                 },
                 {
-                  "fig": {
-                    "amount": "500",
-                    "currency": "GBP",
-                    "pre": "−"
-                  },
-                  "label": "Tue 1 Aug 2023 · pay-in",
-                  "years": "0.08"
+                  "strong": true,
+                  "text": "9.4% a year"
                 },
                 {
-                  "fig": {
-                    "amount": "20500",
-                    "currency": "GBP"
-                  },
-                  "label": "39 more pay-ins and pay-outs",
-                  "years": "…"
-                },
-                {
-                  "fig": {
-                    "amount": "500",
-                    "currency": "GBP",
-                    "pre": "−"
-                  },
-                  "label": "Mon 2 Nov 2026 · pay-in",
-                  "years": "3.33"
-                },
-                {
-                  "fig": {
-                    "amount": "500",
-                    "currency": "GBP",
-                    "pre": "−"
-                  },
-                  "label": "Tue 1 Dec 2026 · pay-in",
-                  "years": "3.41"
+                  "text": " and you would have "
                 },
                 {
                   "fig": {
                     "amount": "27060",
-                    "currency": "GBP",
-                    "pre": "+"
+                    "currency": "GBP"
                   },
-                  "label": "Mon 21 Dec 2026 · value at the close",
-                  "strong": true,
-                  "years": "3.47"
+                  "strong": true
+                },
+                {
+                  "text": " today. That is what this one holds."
                 }
               ],
-              "solve": [
-                "solve  Σ flow ÷ (1 + r)^years = 0",
-                "newton 8% → 9.316% → 9.36%",
-                "check  at r = 9.36% the 44 flows net to nothing",
-                "shown  9.4% a year"
+              "note": "Worked out by MyPaisa’s engine, not by the AI. A year is 365.25 days.",
+              "payments": {
+                "heads": [
+                  "Date",
+                  "Paid",
+                  "Time in",
+                  "Worth today"
+                ],
+                "label": "Check it: all 43 payments",
+                "rows": [
+                  {
+                    "day": "Mon 3 Jul 2023",
+                    "paid": {
+                      "amount": "3500",
+                      "currency": "GBP"
+                    },
+                    "span": "3 yr 6 mo",
+                    "worth": {
+                      "amount": "4773.74",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Tue 1 Aug 2023",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "3 yr 5 mo",
+                    "worth": {
+                      "amount": "677.13",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Fri 1 Sep 2023",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "3 yr 4 mo",
+                    "worth": {
+                      "amount": "672.01",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 2 Oct 2023",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "3 yr 3 mo",
+                    "worth": {
+                      "amount": "666.93",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Wed 1 Nov 2023",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "3 yr 2 mo",
+                    "worth": {
+                      "amount": "662.05",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Fri 1 Dec 2023",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "3 yr 1 mo",
+                    "worth": {
+                      "amount": "657.20",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Tue 2 Jan 2024",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "3 yr",
+                    "worth": {
+                      "amount": "652.07",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Thu 1 Feb 2024",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "2 yr 11 mo",
+                    "worth": {
+                      "amount": "647.29",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Fri 1 Mar 2024",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "2 yr 10 mo",
+                    "worth": {
+                      "amount": "642.71",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 1 Apr 2024",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "2 yr 9 mo",
+                    "worth": {
+                      "amount": "637.85",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Wed 1 May 2024",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "2 yr 8 mo",
+                    "worth": {
+                      "amount": "633.18",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 3 Jun 2024",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "2 yr 7 mo",
+                    "worth": {
+                      "amount": "628.08",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 1 Jul 2024",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "2 yr 6 mo",
+                    "worth": {
+                      "amount": "623.79",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Thu 1 Aug 2024",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "2 yr 5 mo",
+                    "worth": {
+                      "amount": "619.07",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 2 Sep 2024",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "2 yr 4 mo",
+                    "worth": {
+                      "amount": "614.23",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Tue 1 Oct 2024",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "2 yr 3 mo",
+                    "worth": {
+                      "amount": "609.89",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Fri 1 Nov 2024",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "2 yr 2 mo",
+                    "worth": {
+                      "amount": "605.27",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 2 Dec 2024",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "2 yr 1 mo",
+                    "worth": {
+                      "amount": "600.69",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Thu 2 Jan 2025",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "2 yr",
+                    "worth": {
+                      "amount": "596.15",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 3 Feb 2025",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "1 yr 11 mo",
+                    "worth": {
+                      "amount": "591.49",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 3 Mar 2025",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "1 yr 10 mo",
+                    "worth": {
+                      "amount": "587.45",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Tue 1 Apr 2025",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "1 yr 9 mo",
+                    "worth": {
+                      "amount": "583.29",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Thu 1 May 2025",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "1 yr 8 mo",
+                    "worth": {
+                      "amount": "579.02",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 2 Jun 2025",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "1 yr 7 mo",
+                    "worth": {
+                      "amount": "574.50",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Tue 17 Jun 2025",
+                    "paid": {
+                      "amount": "1500",
+                      "currency": "GBP",
+                      "pre": "−"
+                    },
+                    "span": "1 yr 6 mo",
+                    "what": "taken out",
+                    "worth": {
+                      "amount": "1717.18",
+                      "currency": "GBP",
+                      "pre": "−"
+                    }
+                  },
+                  {
+                    "day": "Tue 1 Jul 2025",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "1 yr 6 mo",
+                    "worth": {
+                      "amount": "570.43",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Fri 1 Aug 2025",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "1 yr 5 mo",
+                    "worth": {
+                      "amount": "566.12",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 1 Sep 2025",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "1 yr 4 mo",
+                    "worth": {
+                      "amount": "561.84",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Wed 1 Oct 2025",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "1 yr 3 mo",
+                    "worth": {
+                      "amount": "557.72",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 3 Nov 2025",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "1 yr 2 mo",
+                    "worth": {
+                      "amount": "553.23",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 1 Dec 2025",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "1 yr 1 mo",
+                    "worth": {
+                      "amount": "549.45",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Fri 2 Jan 2026",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "1 yr",
+                    "worth": {
+                      "amount": "545.16",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 2 Feb 2026",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "11 mo",
+                    "worth": {
+                      "amount": "541.04",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 2 Mar 2026",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "10 mo",
+                    "worth": {
+                      "amount": "537.34",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Wed 1 Apr 2026",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "9 mo",
+                    "worth": {
+                      "amount": "533.40",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Fri 1 May 2026",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "8 mo",
+                    "worth": {
+                      "amount": "529.50",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 1 Jun 2026",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "7 mo",
+                    "worth": {
+                      "amount": "525.49",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Wed 1 Jul 2026",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "6 mo",
+                    "worth": {
+                      "amount": "521.64",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 3 Aug 2026",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "5 mo",
+                    "worth": {
+                      "amount": "517.44",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Tue 1 Sep 2026",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "4 mo",
+                    "worth": {
+                      "amount": "513.78",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Thu 1 Oct 2026",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "3 mo",
+                    "worth": {
+                      "amount": "510.02",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 2 Nov 2026",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "2 mo",
+                    "worth": {
+                      "amount": "506.04",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Tue 1 Dec 2026",
+                    "paid": {
+                      "amount": "500",
+                      "currency": "GBP"
+                    },
+                    "span": "1 mo",
+                    "worth": {
+                      "amount": "502.46",
+                      "currency": "GBP"
+                    }
+                  }
+                ],
+                "total": {
+                  "label": "Together",
+                  "paid": {
+                    "amount": "22500",
+                    "currency": "GBP"
+                  },
+                  "worth": {
+                    "amount": "27060",
+                    "currency": "GBP"
+                  }
+                }
+              },
+              "rows": [],
+              "solve": [],
+              "steps": [
+                {
+                  "text": [
+                    {
+                      "fig": {
+                        "amount": "24000",
+                        "currency": "GBP"
+                      },
+                      "strong": true
+                    },
+                    {
+                      "text": " in, over 42 payments. "
+                    },
+                    {
+                      "fig": {
+                        "amount": "1500",
+                        "currency": "GBP"
+                      },
+                      "strong": true
+                    },
+                    {
+                      "text": " out, once."
+                    }
+                  ],
+                  "title": "What went in and came out"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "19.0% is the whole gain so far. The average pound "
+                    },
+                    {
+                      "text": "has been in for "
+                    },
+                    {
+                      "strong": true,
+                      "text": "1 yr 11 mo"
+                    },
+                    {
+                      "text": ", so one year’s share of it is smaller."
+                    }
+                  ],
+                  "title": "How long each pound was in"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "Every payment is grown from its own day. The engine tries rates until they come to today’s balance."
+                    }
+                  ],
+                  "title": "The one rate that fits",
+                  "tries": [
+                    {
+                      "bar": "82.4%",
+                      "fig": {
+                        "amount": "24851",
+                        "currency": "GBP"
+                      },
+                      "hidden": "too low",
+                      "note": {
+                        "fig": {
+                          "amount": "2209",
+                          "currency": "GBP",
+                          "post": " short"
+                        }
+                      },
+                      "rate": "5%"
+                    },
+                    {
+                      "bar": "89.8%",
+                      "fig": {
+                        "amount": "27060",
+                        "currency": "GBP"
+                      },
+                      "fits": true,
+                      "hidden": "matches",
+                      "note": {
+                        "text": "matches"
+                      },
+                      "rate": "9.4%"
+                    },
+                    {
+                      "bar": "100.0%",
+                      "fig": {
+                        "amount": "30150",
+                        "currency": "GBP"
+                      },
+                      "hidden": "too high",
+                      "note": {
+                        "fig": {
+                          "amount": "3090",
+                          "currency": "GBP",
+                          "post": " over"
+                        }
+                      },
+                      "rate": "15%"
+                    }
+                  ]
+                }
               ],
-              "title": "XIRR 9.4% a year, from pay-ins"
+              "title": "XIRR: how 9.4% a year is worked out"
             }
           },
           "id": "xirr",
           "label": "XIRR",
           "note": [
             {
-              "text": "a year, over 44 dated flows"
+              "text": "a year, from 43 payments"
             }
           ],
           "text": "9.4%"

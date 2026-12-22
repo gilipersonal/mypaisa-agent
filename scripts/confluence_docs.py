@@ -145,6 +145,7 @@ AREAS = [
       "Web v4 · Key details.dc.html", "iPhone v4 · Key details.dc.html",
       "Web v4 · Investment account.dc.html", "iPhone v4 · Investment account.dc.html", "iPad v4 · Investment account.dc.html",
       "Web v4 · XIRR working.dc.html", "iPhone v4 · XIRR working.dc.html",
+      "iPad v4 · XIRR working.dc.html",
       "Web v4 · Assets and debts charts.dc.html", "iPhone v4 · Assets and debts charts.dc.html"]),
     ("budget", "Budget and statements",
      "Each member's income, a plan per category, plan against actual, statements read and categorised, and the month closed on the 1st.",

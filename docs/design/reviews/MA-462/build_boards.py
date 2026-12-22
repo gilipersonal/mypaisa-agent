@@ -1,4 +1,5 @@
-"""MA-462: draws the XIRR working's three options from the investment account boards (MA-459, picked 1a).
+"""MA-462: draws the XIRR working's three options from the investment account boards (MA-459, picked 1a), and since
+Arun's pick of 1a (22 Dec 2026) iPad and All investments, with 1a's words as the build says them.
 
 Run from backend/, so the figures come from the app's own solver:
     uv run python ../docs/design/reviews/MA-462/build_boards.py
@@ -15,6 +16,7 @@ from mypaisa_agent.wealth.returns import Flow, xirr
 DESIGN = Path(__file__).resolve().parents[2]
 WEB = DESIGN / "app-v1" / "Web v4 · Investment account.dc.html"
 IOS = DESIGN / "ios-v1" / "iPhone v4 · Investment account.dc.html"
+PAD = DESIGN / "ios-v1" / "iPad v4 · Investment account.dc.html"
 TODAY = date(2026, 12, 21)
 M = "\u2212"
 
@@ -89,11 +91,19 @@ def solve(acc):
 
 
 ISA, YOUNG = solve(ISA), solve(YOUNG)
+WHO = {**{d: "Akash’s Stocks and Shares ISA" for d, _ in ISA["flows"]}, **{d: "Akash’s General investment account" for d, _ in YOUNG["flows"]}}
+assert len(WHO) == len(ISA["flows"]) + len(YOUNG["flows"])  # no two share a day, so a day names its account
+BOTH = solve(dict(name="Both accounts", bal=ISA["bal"] + YOUNG["bal"], est=set(), who=WHO, flows=sorted(ISA["flows"] + YOUNG["flows"])))
 MASK = '<span class="xmask" role="img" aria-label="Hidden"></span>'
 
 
 def money(a, hide=False, pence=True):
     return MASK if hide else f'<span class="nowrap">{gbp(a, pence)}</span>'
+
+
+def said(a, hide=False):
+    """An amount in a sentence: pence only when it has some."""
+    return money(a, hide, a != a.to_integral_value())
 
 
 def signed(a, hide=False):
@@ -119,7 +129,9 @@ def table(acc, hide=False, factor=False, by_year=False):
             ys = [x for x in acc["rows"] if x[0].year == yr]
             out.append(f'<tr class="yr"><th scope="rowgroup">{yr}</th><td class="r">{signed(sum(x[1] for x in ys), hide)}</td><td class="t"></td>' + ("<td class='g'></td>" if factor else "") + f'<td class="r">{signed(sum(x[4] for x in ys), hide)}</td></tr>')
         tag = '<span class="mp-chip chip-s mp-pause xest">Estimate</span>' if d in acc["est"] else ""
-        word = "" if a > 0 else '<span class="xs">taken out</span>'
+        whose = acc["who"].get(d) if "who" in acc else None
+        word = " · ".join(t for t in (whose, "" if a > 0 else "taken out") if t)
+        word = f'<span class="xs">{word}</span>' if word else ""
         out.append(f'<tr><td><span class="nowrap">{day(d)}</span>{word}{tag}<span class="xs tm">in for {span(y)}</span></td><td class="r">{signed(a, hide)}</td><td class="r t s">{span(y)}</td>'
                    + (f'<td class="r g s">×{g:.3f}</td>' if factor else "") + f'<td class="r">{signed(w, hide)}</td></tr>')
     net = acc["in"] - acc["out"]
@@ -129,7 +141,7 @@ def table(acc, hide=False, factor=False, by_year=False):
 
 def cents(acc):
     c = acc["cents"]
-    return f" Each line is rounded to the penny, so adding them by hand can differ by {abs(int(c * 100))}p." if c else ""
+    return " Each line is rounded to the penny, so adding them by hand can differ by a few pence." if c else ""
 
 
 FOOT = "Worked out by MyPaisa’s engine, not by the AI. A year is 365.25 days."
@@ -138,13 +150,13 @@ FOOT = "Worked out by MyPaisa’s engine, not by the AI. A year is 365.25 days."
 def meaning(acc, hide):
     r = acc["r"]
     word = "paying" if r >= 0 else "losing"
-    return (f'<p class="xlead">Put the same payments, on the same days, into an account {word} <b>{pct(abs(r))} a year</b> and you would have <b>{money(acc["bal"], hide, False)}</b> today. That is what this one holds.</p>')
+    return (f'<p class="xlead">Put the same payments, on the same days, into an account {word} <b>{pct(abs(r))} a year</b> and you would have <b>{money(acc["bal"], hide, False)}</b> today. That is what {"these accounts hold" if "who" in acc else "this one holds"}.</p>')
 
 
 def why(acc):
     total, avg = acc["gain"] / acc["in"], acc["avg"]
     word = "gain" if total >= 0 else "loss"
-    whole = f"{pct(total)} is the whole {word} so far."
+    whole = f"{pct(abs(total))} is the whole {word} so far."
     if avg >= 1:
         return f"{whole} The average pound has been in for <b>{span(avg)}</b>, so one year’s share of it is smaller."
     return f"{whole} The average pound has been in for only <b>{span(avg)}</b>, so the {word} for a full year is bigger."
@@ -153,7 +165,8 @@ def why(acc):
 def tries(acc, hide):
     """Three rates tried: one too low, the one that fits, one too high."""
     r = acc["r"]
-    lo, hi = (D("0.05"), D("0.15")) if r > 0 else (D("-0.15"), D("0.05"))
+    near = lambda n, way: (n / 5).to_integral_value(rounding=way) * 5 / 100  # round rates, at least 2.5% off the answer
+    lo, hi = near(r * 100 - D("2.5"), "ROUND_FLOOR"), near(r * 100 + D("2.5"), "ROUND_CEILING")
     vals = [(lo, acc["at"](lo)), (r, acc["bal"]), (hi, acc["at"](hi))]
     top = max(v for _, v in vals)  # the bars start at nothing, so their lengths compare truly
     out = ['<div class="xtry">']
@@ -173,12 +186,12 @@ def steps(acc, hide=False, opened=False):
     est = ""
     if acc["est"]:
         e = next(x for x in acc["flows"] if x[0] in acc["est"])
-        est = f'<p class="xnote"><span class="mp-chip chip-s mp-pause">Estimate</span><span>{money(e[1], hide)} on {day(e[0])} is an estimate. Correct it on the page and the rate follows.</span></p>'
+        est = f'<p class="xnote"><span class="mp-chip chip-s mp-pause">Estimate</span><span>{said(e[1], hide)} on {day(e[0])} is an estimate. Correct it on the page and the rate follows.</span></p>'
     return (head(f'XIRR: how {pct(acc["r"])} a year is worked out') + meaning(acc, hide)
-            + f'<ol class="xsteps"><li><h3>What went in and came out</h3><p>{money(acc["in"], hide)} in, over {ins} payments. {money(acc["out"], hide)} out, {"once" if outs == 1 else f"{outs} times"}.</p>{est}</li>'
+            + f'<ol class="xsteps"><li><h3>What went in and came out</h3><p><b>{said(acc["in"], hide)}</b> in, over {ins} payments. <b>{said(acc["out"], hide)}</b> out, {"once" if outs == 1 else "twice" if outs == 2 else f"{outs} times"}.</p>{est}</li>'
             + f'<li><h3>How long each pound was in</h3><p>{why(acc)}</p></li>'
             + f'<li><h3>The one rate that fits</h3><p>Every payment is grown from its own day. The engine tries rates until they come to today’s balance.</p>{tries(acc, hide)}</li></ol>'
-            + f'<details class="xall"{' open="open" data-x-open="1"' if opened else ""}><summary>{CHEV}<span>Check it: all {n} payments</span></summary><div class="xscroll" tabindex="0" role="region" aria-label="Every payment">{table(acc, hide)}</div></details>'
+            + f'<details class="xall"{' open="open" data-x-open="1"' if opened else ""}><summary>{CHEV}<span>Check it: all {n} payments</span></summary><div class="xscroll">{table(acc, hide)}</div></details>'
             + f'<p class="mp-foot mp-ink2 pp">{FOOT}{cents(acc)}</p>')
 
 
@@ -221,7 +234,7 @@ def default(admin=True):
            if admin else '<p class="xnote"><span>Only an admin adds payments. Ask one of them in the chat.</span></p>')
     return (head("XIRR: 6% is assumed, not worked out")
             + '<p class="xlead">Nothing on record says <b>when</b> the money went in, so there is no rate to find. MyPaisa uses the household’s default of <b>6% a year</b> until it does.</p>'
-            + '<ol class="xsteps"><li class="ok"><h3>What went in</h3><p>£9,000.00, given as one total.</p></li><li class="no"><h3>How long each pound was in</h3><p>Not on record. This is what is missing.</p></li><li class="ok"><h3>What it is worth</h3><p>£8,640.00 on Fri 18 Dec 2026.</p></li></ol>' + end)
+            + '<ol class="xsteps"><li class="ok"><h3>What went in</h3><p><b>£9,000</b>, given as one total.</p></li><li class="no"><h3>How long each pound was in</h3><p>Not on record. This is what is missing.</p></li><li class="ok"><h3>What it is worth</h3><p><b>£8,640</b> on Fri 18 Dec 2026.</p></li></ol>' + end)
 
 
 CSS = """
@@ -258,7 +271,7 @@ CSS = """
 .xall summary::-webkit-details-marker{display:none}
 .xchev{width:20px;height:20px;transform:rotate(-90deg)}.xall[open] .xchev{transform:none}
 @media (prefers-reduced-motion:no-preference){.xchev{transition:transform .2s cubic-bezier(.2,.8,.2,1)}}
-.xscroll{max-height:300px;overflow:auto;overscroll-behavior:contain;margin-bottom:8px}
+.xscroll{margin-bottom:8px}
 .xt{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;line-height:19px}
 .xt th,.xt td{padding:8px 0 8px 12px;text-align:left;border-bottom:1px solid var(--mp-line);font-weight:400;vertical-align:top}
 .xt th:first-child,.xt td:first-child{padding-left:0}.xt .r{text-align:right;white-space:nowrap}
@@ -284,7 +297,7 @@ CSS = """
 /* where it opens */
 .xpop{position:absolute;z-index:20;box-sizing:border-box;padding:12px 20px 20px;background:var(--mp-surface);border-radius:var(--mp-r-card);box-shadow:0 0 0 1px var(--mp-line),0 18px 48px rgba(20,23,31,.26)}
 .xpop[hidden],.xpanel[hidden],.xscrim[hidden]{display:none}
-.iv-xh .xpop{top:66px;right:0;width:520px}
+.iv-xh .xpop{top:66px;right:0;width:520px}.iv-xh .xpop.ipad{top:52px}
 .xscrim{position:absolute;inset:0;z-index:38;background:var(--mp-scrim)}
 .xpanel{position:absolute;z-index:40;top:12px;right:12px;bottom:12px;width:760px;box-sizing:border-box;padding:14px 24px 20px;background:var(--mp-surface);border-radius:24px;box-shadow:0 0 0 1px var(--mp-line),0 18px 60px rgba(20,23,31,.34)}
 .xpanel .xscroll.big{flex:1;min-height:0;max-height:none;margin:0}
@@ -348,7 +361,7 @@ def icon(html):
     new, n = pat.subn(rf'\1<button type="button" class="xi" aria-haspopup="dialog" aria-expanded="true" aria-label="How this XIRR of 9.4% is worked out">{INFO}</button>\2', html)
     assert n == 1, n
     assert "a year, over 44 dated flows" in new
-    return new.replace("a year, over 44 dated flows", "a year, from your 43 payments", 1)
+    return new.replace("a year, over 44 dated flows", "a year, from 43 payments", 1)
 
 
 def frame(src, fid, nxt):
@@ -367,7 +380,7 @@ def col(fid, name, body):
     return f'<div class="dv-col" id="{fid}"><div class="dv-cap">{name}</div>{body}</div>'
 
 
-web, ios = WEB.read_text(), IOS.read_text()
+web, ios, pad = WEB.read_text(), IOS.read_text(), PAD.read_text()
 DESK = icon(strip_pop(frame(web, "f-1a-desktop", "f-1a-all-desktop")))
 PHONE = frame(web, "f-1a-phone", "f-1a-all-phone")
 IPH = frame(ios, "f-1a", "f-1a-all")
@@ -393,6 +406,50 @@ def desktop(name, body, width=None):
     return f.replace("bf w1440", "bf w1440 crop down", 1)  # the page scrolled down to its returns
 
 
+def chip_to_icon(f, figure, mark=""):
+    """The chip under a figure becomes the icon beside it; an assumed rate keeps an amber mark under it."""
+    pat = re.compile(rf'(<span class="mp-hl kvv"><span>{re.escape(figure)}</span>)(</span>)<button type="button" class="mp-chip chip-s mchip [a-z-]*" data-iv-chip="1".*?</button>', re.S)
+    amber = f'<span class="mp-chip chip-s mp-pause" style="align-self:flex-start">{mark}</span>' if mark else ""
+    f, n = pat.subn(rf'\1<button type="button" class="xi" aria-haspopup="dialog" aria-expanded="true" aria-label="How this XIRR of {figure} is worked out">{INFO}</button>\2{amber}', f)
+    assert n == 1, (figure, n)
+    return f
+
+
+def div_end(f, i):
+    """Where the div that opens at `i` closes."""
+    depth = 0
+    for m in re.compile(r"<div\b|</div>").finditer(f, i):
+        depth += 1 if m.group() != "</div>" else -1
+        if depth == 0:
+            return m.end()
+    raise AssertionError("an open div")
+
+
+def mixed(f):
+    """What is before a figure's own working, the working's inside, and what is after (MA-459's words, unchanged)."""
+    i = f.index('<div class="pop" role="dialog"')
+    end = div_end(f, i)
+    inner = f[f.index(">", i) + 1 : end - len("</div>")].replace('data-iv-shut="1"', 'data-x-shut="1"')
+    return f[:i], inner, f[end:]
+
+
+def all_desktop(name):
+    f = chip_to_icon(frame(web, "f-1a-all-desktop", "f-1a-phone"), "7.0%", "2 of 6 default")
+    a, inner, b = mixed(f)
+    return named(f'{a}<div class="xpop xw" {DIALOG}>{inner}</div>{b}', name).replace("bf w1440", "bf w1440 crop down", 1)
+
+
+def ipad(name, body):
+    i = pad.index('<div class="dv-col" id="f-ipad-1a">')
+    f = pad[i : div_end(pad, i)]
+    f = f[f.index("</div>") + 6 : f.rindex("</div>")]  # past the caption, without the column
+    f = chip_to_icon(chip_to_icon(f, "7.0%", "2 of 6 default"), "9.4%").replace("a year, over 44 dated flows", "a year, from 43 payments", 1)
+    f = f.replace('aria-expanded="true" aria-label="How this XIRR of 7.0%', 'aria-expanded="false" aria-label="How this XIRR of 7.0%', 1)
+    i = f.rindex('<div class="pop" role="dialog"')
+    a, _, b = mixed(f[i:])
+    return named(f'{f[:i]}{a}<div class="xpop xw ipad" {DIALOG}>{body}</div>{b}', name)
+
+
 def desktop_panel(name, body):
     f = named(DESK, name).replace("bf w1440", "bf w1440 crop", 1)
     k = f.rindex("</div>")
@@ -415,11 +472,11 @@ def state(theme, name, body):
 
 
 def intro(kind):
-    links = "".join(f'<a href="#{k}">{t}</a>' for k, t in (("1a", "1a, in steps (recommended)"), ("1b", "1b, payment by payment"), ("1c", "1c, slide the rate")))
+    links = "".join(f'<a href="#{k}">{t}</a>' for k, t in (("1a", "1a, in steps (picked)"), ("1b", "1b, payment by payment"), ("1c", "1c, slide the rate")))
     links += '<a href="#states">1a’s states</a>' if kind == "Web" else ""
     return (f'<section class="dv-turn" id="t0" data-screen-label="{kind} v4 · XIRR working: intro"><div class="dv-thd"><a class="dv-tid" href="#t0">MA-462</a><span class="dv-tname">How an XIRR is worked out</span></div>'
             '<p class="dv-intro">Arun, Tue 22 Dec 2026: <b>“For investments, I need to see how XIR is being calculated. When I click on a pop-up or some info icon, a pop-up should come up and it should show the calculations both for Android app or mobile app or for desktop app.”</b></p>'
-            '<div class="plan"><a class="plan-k" href="#">MA-462</a><span>ARCHITECTURE.md §6, §8.3, §8.4</span><span class="plan-s">Planned: waiting for Arun’s pick.</span><span>The info icon opens and closes each one; Escape and a tap outside close it too.</span>'
+            '<div class="plan"><a class="plan-k" href="#">MA-462</a><span>ARCHITECTURE.md §6, §8.3, §8.4</span><span class="plan-s">1a picked by Arun, 22 Dec 2026. 1b and 1c were not picked and stay as the record.</span><span>The info icon opens and closes each one; Escape and a tap outside close it too.</span>'
             f'<span>Every name, account and figure is made up. The ISA is MA-459’s: 43 payments, solved by the app’s own code at {pct(ISA["r"], 3)}.</span></div><div class="dv-idx">{links}</div></section>')
 
 
@@ -433,13 +490,14 @@ LEAD = {
     "1b": "Opens straight on the sum: every payment, how much it has grown by, and what it is worth today, by year, down to a total that equals your balance. <b>Best at:</b> checking the figure line by line. <b>Gives up:</b> it covers most of the page, and it is a lot of figures if you only want to know what the rate means.",
     "1c": "A chart you can move. Slide the rate and see what your payments would have come to; where the line meets your balance is the XIRR. <b>Best at:</b> showing why it is this rate and no other. <b>Gives up:</b> it takes some playing with, and it says little about any one payment.",
 }
-NAMES = {"1a": "In steps, then every payment (recommended)", "1b": "Payment by payment", "1c": "Slide the rate"}
+NAMES = {"1a": "In steps, then every payment (picked)", "1b": "Payment by payment", "1c": "Slide the rate"}
 
 wb = [intro("Web")]
 wb.append(option("1a", NAMES["1a"], LEAD["1a"], [
     col("f-1a-desktop", "Browser · XIRR working 1a · Desktop", desktop("Browser · XIRR working 1a · Desktop", steps(ISA))),
     col("f-1a-phone", "Browser · XIRR working 1a · Phone 390 · Dark", phone("Browser · XIRR working 1a · Phone 390 · Dark", steps(ISA))),
-    col("f-1a-phone-all", "Browser · XIRR working 1a, every payment · Phone 390 · Light", phone("Browser · XIRR working 1a, every payment · Phone 390 · Light", steps(ISA, opened=True), "t-light"))]))
+    col("f-1a-phone-all", "Browser · XIRR working 1a, every payment · Phone 390 · Light", phone("Browser · XIRR working 1a, every payment · Phone 390 · Light", steps(ISA, opened=True), "t-light")),
+    col("f-1a-all-desktop", "Browser · XIRR working 1a, all investments · Desktop", all_desktop("Browser · XIRR working 1a, all investments · Desktop"))]))
 wb.append(option("1b", NAMES["1b"], LEAD["1b"], [
     col("f-1b-desktop", "Browser · XIRR working 1b · Desktop", desktop_panel("Browser · XIRR working 1b · Desktop", ledger(ISA))),
     col("f-1b-phone", "Browser · XIRR working 1b · Phone 390 · Dark", phone("Browser · XIRR working 1b · Phone 390 · Dark", ledger(ISA), full=True))]))
@@ -449,11 +507,14 @@ wb.append(option("1c", NAMES["1c"], LEAD["1c"], [
 NOTES = ('<div class="bnotes"><p><b>At a loss, under a year.</b> The yearly rate is a bigger loss than the loss itself, and step 2 says why. An estimated payment is named.</p>'
          '<p><b>No dates.</b> The 6% is the household’s default, and it says so; the button opens the chat, for an admin only.</p>'
          '<p><b>Hide amounts</b> covers every pound. Rates, dates, counts and lengths of time stay.</p>'
+         '<p><b>All investments.</b> With every account solved and read on one day it is the same three steps over all their payments, each saying whose account it is in. Read on different days there is no one total to check, so it says how they join and sends you to an account. With part of it assumed it shows the two parts and their sum.</p>'
+         '<p><b>One scroll.</b> A pop-up taller than the window scrolls as one; the list has no box of its own, and its headings and total stay in view on a desktop.</p>'
          '<p><b>Android</b> opens the web app, so it gets the phone sheet drawn at 390.</p></div>')
 wb.append('<section class="dv-turn" id="states"><div class="dv-opt"><div class="dv-olabel"><span class="dv-oid">1a</span><span class="dv-oname">1a’s other states</span></div><div class="dv-row states">' + "".join([
     col("f-loss", "Browser · XIRR working 1a, at a loss, with an estimate · Light", state("t-light", "Browser · XIRR working 1a, at a loss, with an estimate · Light", steps(YOUNG, opened=True))),
     col("f-hide", "Browser · XIRR working 1a, Hide amounts · Dark", state("t-dark", "Browser · XIRR working 1a, Hide amounts · Dark", steps(ISA, hide=True))),
     col("f-default", "Browser · XIRR working 1a, the 6% default · Light", state("t-light", "Browser · XIRR working 1a, the 6% default · Light", default())),
+    col("f-all", "Browser · XIRR working 1a, all investments, two accounts on one day · Light", state("t-light", "Browser · XIRR working 1a, all investments, two accounts on one day · Light", steps(BOTH))),
     col("f-member", "Browser · XIRR working 1a, the 6% default, not an admin · Dark", state("t-dark", "Browser · XIRR working 1a, the 6% default, not an admin · Dark", default(False)))]) + f"</div>{NOTES}</div></section>")
 END = "\n    </x-dc>\n  </body>\n</html>\n"
 (DESIGN / "app-v1" / "Web v4 · XIRR working.dc.html").write_text(shell(web, "Web v4 · XIRR working") + "".join(wb) + END)
@@ -466,5 +527,9 @@ for k, body, full in (("1a", steps(ISA), False), ("1b", ledger(ISA), True), ("1c
     ib.append(option(k, NAMES[k], LEAD[k], cols))
 (DESIGN / "ios-v1" / "iPhone v4 · XIRR working.dc.html").write_text(shell(ios, "iPhone v4 · XIRR working") + "".join(ib) + END)
 
-for a in (ISA, YOUNG):
+pb = [intro("iPad"), option("1a", NAMES["1a"], "On iPad the pop-up opens beside the figure, as it does in a browser, with the group still in view on the left.", [
+    col("f-ipad", "iPad · XIRR working 1a · Light", ipad("iPad · XIRR working 1a · Light", steps(ISA)))])]
+(DESIGN / "ios-v1" / "iPad v4 · XIRR working.dc.html").write_text(shell(pad, "iPad v4 · XIRR working") + "".join(pb) + END)
+
+for a in (ISA, YOUNG, BOTH):
     print(a["name"], "rate", pct(a["r"], 3), "in", a["in"], "out", a["out"], "gain", a["gain"], pct(a["gain"] / a["in"]), "avg", span(a["avg"]), "cents", a["cents"], "at 5%", round(a["at"](D("0.05")), 2), "at 15%", round(a["at"](D("0.15")), 2), "at -15%", round(a["at"](D("-0.15")), 2))

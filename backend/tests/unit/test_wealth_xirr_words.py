@@ -16,10 +16,11 @@ from mypaisa_agent.domain.kinds import EventType
 from mypaisa_agent.domain.money import Money
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.wealth.returns import Growth, Solve, growth_of
-from mypaisa_agent.wealth.xirr_words import method_parts, methods_card, rate_shown, xirr_chip, xirr_mark
+from mypaisa_agent.wealth.xirr_words import method_parts, methods_card, payments_of, rate_shown, xirr_chip, xirr_mark
 from tests.unit.test_wealth_returns import event, growth, holding_of, v5_assets
 
 LOCK = "Only an admin adds pay-ins or valuations; ask one in the chat."
+PAYMENTS_LOCK = "Only an admin adds payments. Ask one of them in the chat."
 
 
 def reader_for(member_id: str) -> Reader:
@@ -116,104 +117,70 @@ def test_ma217_ac4_a_chip_needs_a_kind_that_takes_an_xirr() -> None:
 # ---------- the working: from pay-ins ----------
 
 
-def test_ma217_ac4_parag_parikhs_working_is_the_boards() -> None:
+def test_ma462_ac2_parag_parikhs_working_lists_all_46_sips_down_to_its_balance() -> None:
     chip = chip_of("ppfas")
     w = chip.working
     assert (chip.text, chip.tone) == ("XIRR 10.7% · From pay-ins", "neutral")
-    assert w.title == "XIRR 10.7% a year, from pay-ins"
-    assert w.intro == (
-        "Every rupee in and out, dated, with today\u2019s value as the last flow. The engine finds the yearly rate at "
-        "which "
-        "they net to nothing."
-    )
-    assert w.heads == ("Date and flow", "Amount", "Years")
-    assert w.rows == (
-        WorkingRow(label="Tue 10 Jan 2023 · SIP", fig=inr(10000, "\u2212"), years="0.00"),
-        WorkingRow(label="Fri 10 Feb 2023 · SIP", fig=inr(10000, "\u2212"), years="0.08"),
-        WorkingRow(label="42 more SIPs, one on each 10th", fig=inr(420000, "\u2212"), years="…"),
-        WorkingRow(label="Thu 10 Sep 2026 · SIP", fig=inr(10000, "\u2212"), years="3.67"),
-        WorkingRow(label="Sat 10 Oct 2026 · SIP", fig=inr(10000, "\u2212"), years="3.75"),
-        WorkingRow(label="Fri 23 Oct 2026 · value at the close", fig=inr(561995, "+"), years="3.78", strong=True),
-    )
-    assert w.solve == (
-        "solve  Σ flow ÷ (1 + r)^years = 0",
-        "newton 8% → 10.501% → 10.686% → 10.687%",
-        "check  at r = 10.687% the 47 flows net to ₹0",
-        "shown  10.7% a year",
-    )
-    assert w.note == (
-        "Years count 365.25 days. Newton\u2019s method, with bisection if it ever strays. "
-        "Claude only puts it into words."
-    )
+    assert w.title == "XIRR: how 10.7% a year is worked out"
+    assert (w.intro, w.heads, w.rows, w.solve) == (None, None, (), ())
+    assert w.steps is not None
+    assert [x.title for x in w.steps] == [
+        "What went in and came out",
+        "How long each rupee was in",
+        "The one rate that fits",
+    ]
+    assert w.payments is not None
+    assert w.payments.label == "Check it: all 46 payments"
+    assert w.payments.heads == ("Date", "Paid", "Time in", "Worth then")  # its value is of 23 Oct, before today
+    assert len(w.payments.rows) == 46
+    first = w.payments.rows[0]
+    assert (first.day, first.what, first.span, first.paid) == ("Tue 10 Jan 2023", None, "3 yr 9 mo", inr(10000))
+    assert (w.payments.total.paid, w.payments.total.worth) == (inr(460000), inr(561995))
     assert (w.offer, w.lock) == (None, None)  # a measured XIRR asks for nothing
 
 
-def test_ma217_s19_up_to_six_flows_are_each_listed_in_the_records_own_money() -> None:
+def test_ma462_ac2_what_came_out_is_said_and_signed() -> None:
     a, h, g = fund(
         (EventType.CONTRIBUTION, date(2024, 1, 5), 1000),
         (EventType.BUY, date(2024, 3, 1), 500),
-        (EventType.SELL, date(2024, 9, 1), 300),
         (EventType.WITHDRAWAL, date(2025, 1, 2), 200),
+        (EventType.SELL, date(2024, 9, 1), 300),  # recorded last, listed by its day
         value=1400,
         on=date(2026, 1, 5),
     )
     chip = xirr_chip(a, AKASH, h, g)
     assert chip is not None
-    assert chip.working.intro.startswith("Every pound in and out")
-    assert [r.label for r in chip.working.rows] == [
-        "Fri 5 Jan 2024 · pay-in",
-        "Fri 1 Mar 2024 · buy",
-        "Sun 1 Sep 2024 · sell",
-        "Thu 2 Jan 2025 · pay-out",
-        "Mon 5 Jan 2026 · value at the close",
+    assert chip.working.payments is not None
+    assert [(r.day, r.what, r.paid) for r in chip.working.payments.rows] == [
+        ("Fri 5 Jan 2024", None, gbp(1000)),
+        ("Fri 1 Mar 2024", None, gbp(500)),
+        ("Sun 1 Sep 2024", "sold", gbp(300, "\u2212")),
+        ("Thu 2 Jan 2025", "taken out", gbp(200, "\u2212")),
     ]
-    assert [r.fig for r in chip.working.rows] == [
-        gbp(1000, "\u2212"),
-        gbp(500, "\u2212"),
-        gbp(300, "+"),
-        gbp(200, "+"),
-        gbp(1400, "+"),
-    ]
-    assert chip.working.solve[2].endswith("the 5 flows net to £0")
 
 
-def test_ma217_ac4_past_six_the_middle_of_mixed_flows_is_one_unsigned_line() -> None:
-    days = [date(2024, m, 1) for m in range(1, 9)]
-    kinds = [EventType.CONTRIBUTION] * 3 + [EventType.WITHDRAWAL] + [EventType.CONTRIBUTION] * 4
-    a, h, g = fund(*[(k, d, 100) for k, d in zip(kinds, days, strict=True)], value=800, on=date(2025, 1, 1))
-    chip = xirr_chip(a, AKASH, h, g)
+def test_ma462_ac4_an_estimate_is_marked_until_it_is_corrected() -> None:
+    a, h, g = fund((EventType.CONTRIBUTION, date(2024, 1, 5), 1000), value=1400, on=date(2026, 1, 5))
+    history = a.history["share_1"]
+    noted = history[1].model_copy(update={"payload": {**history[1].payload, "note": "Estimate: from a gap"}})
+    marked = a.model_copy(update={"history": {**a.history, "share_1": (history[0], noted)}})
+    assert [p.estimate for p in payments_of(marked, h)] == [True]
+    assert [p.estimate for p in payments_of(a, h)] == [False]
+    chip = xirr_chip(marked, AKASH, h, g)
     assert chip is not None
-    middle = chip.working.rows[2]
-    assert middle == WorkingRow(label="4 more pay-ins and pay-outs", fig=gbp(400), years="…")
-
-
-def test_ma217_ac4_past_six_a_middle_all_paid_out_is_plus_and_all_paid_in_not_sips_is_minus() -> None:
-    days = [date(2024, m, 1) for m in range(1, 9)]
-    outs = [EventType.CONTRIBUTION] * 2 + [EventType.WITHDRAWAL] * 4 + [EventType.CONTRIBUTION] * 2
-    flows = [(k, d, 10 if k is EventType.WITHDRAWAL else 100) for k, d in zip(outs, days, strict=True)]
-    a, h, g = fund(*flows, value=400, on=date(2025, 1, 1))
-    chip = xirr_chip(a, AKASH, h, g)
-    assert chip is not None
-    assert chip.working.rows[2] == WorkingRow(label="4 more pay-ins and pay-outs", fig=gbp(40, "+"), years="…")
-    a, h, g = fund(*[(EventType.CONTRIBUTION, d, 100) for d in days], value=900, on=date(2025, 1, 1), sip=(100, 2))
-    chip = xirr_chip(a, AKASH, h, g)
-    assert chip is not None
-    assert chip.working.rows[0].label == "Mon 1 Jan 2024 · pay-in"  # the SIP is on the 2nd, these on the 1st
-    assert chip.working.rows[2] == WorkingRow(label="4 more pay-ins and pay-outs", fig=gbp(400, "\u2212"), years="…")
-
-
-def test_ma217_s19_a_sip_on_the_22nd_reads_as_a_true_ordinal() -> None:
-    days = [date(2024, m, 22) for m in range(1, 9)]
-    a, h, g = fund(*[(EventType.CONTRIBUTION, d, 250) for d in days], value=2500, on=date(2025, 1, 1), sip=(250, 22))
-    chip = xirr_chip(a, AKASH, h, g)
-    assert chip is not None
-    assert chip.working.rows[2].label == "4 more SIPs, one on each 22nd"
+    assert chip.working.steps is not None
+    assert chip.working.steps[0].estimate is not None
+    payload = {"target": Decimal(2), "amount": Money(amount=Decimal(1010), currency="GBP")}
+    corrected = noted.model_copy(update={"seq": 3, "type": EventType.AMENDMENT, "payload": payload})
+    backdated = h.model_copy(update={"spec": h.spec.model_copy(update={"backdated": True})})
+    after = marked.model_copy(update={"history": {**a.history, "share_1": (history[0], noted, corrected)}})
+    assert [(p.amount, p.estimate) for p in payments_of(after, backdated)] == [(Decimal(1010), False)]
 
 
 def test_ma217_ac4_a_working_whose_flows_disagree_with_the_records_is_refused() -> None:
     a, h, g = fund((EventType.CONTRIBUTION, date(2024, 1, 5), 1000), value=1400, on=date(2026, 1, 5))
     wrong = a.model_copy(update={"history": {**a.history, "share_1": a.history["share_1"][:1]}})
-    with pytest.raises(ValueError, match="pay-ins and pay-outs"):
+    with pytest.raises(ValueError, match="the record's own"):
         xirr_chip(wrong, AKASH, h, g)
 
 
@@ -251,32 +218,47 @@ def test_ma217_ac4_akashs_pension_working_is_the_boards() -> None:
 # ---------- the working: the default ----------
 
 
-def test_ma217_ac4_a_fund_at_the_default_offers_an_admin_the_chat() -> None:
+def test_ma462_ac5_a_fund_at_the_default_says_what_is_missing_and_offers_an_admin_the_chat() -> None:
     w = chip_of("mutual_fund_1").working
-    assert w.title == "XIRR 6% a year, the default"
-    assert w.intro == (
-        "No dated pay-ins or pay-outs are on record, so this uses the household\u2019s default growth of 6% a year. "
-        "Add a "
-        "pay-in with its date and the real XIRR replaces it."
+    assert w.title == "XIRR: 6% is assumed, not worked out"
+    assert w.lead is not None
+    assert "".join(b.text or "" for b in w.lead) == (
+        "Nothing on record says when the money went in, so there is no rate to find. MyPaisa uses the household\u2019s "
+        "default of 6% a year until it does."
     )
-    assert (w.heads, w.rows, w.note) == (None, (), None)
-    assert w.solve == (
-        "rule   dated flows → XIRR over them",
-        "found  no dated flow on record",
-        "shown  6% a year, the default",
-    )
+    assert w.steps is not None
+    assert [(x.title, x.missing) for x in w.steps][1:] == [
+        ("How long each rupee was in", True),
+        ("What it is worth", False),
+    ]
+    assert (w.intro, w.payments, w.rows, w.solve, w.note) == (None, None, (), (), None)
     assert w.offer == XirrOffer(
-        label="Give MyPaisa the past pay-ins",
-        note="Opens the chat: a statement, the pay-ins with their dates, or an estimate. Each comes back as a card to "
+        label="Give MyPaisa the past payments",
+        note="Opens the chat: a statement, screenshots, or the payments with their dates. Each comes back as a card to "
         "confirm.",
-        ask="Give the past pay-ins for Mutual funds · Akash",
+        ask="Give the past payments for Mutual funds · Akash",
     )
     assert w.lock is None
 
 
+@pytest.mark.parametrize("given", [None, 0, 9000])
+def test_ma462_ac5_the_total_given_is_shown_and_none_is_missing(given: int | None) -> None:
+    a, h = v5_assets(), holding_of("mutual_fund_1")
+    attrs = {k: v for k, v in h.state.attrs.items() if k != "invested"}
+    if given is not None:
+        attrs["invested"] = Money(amount=Decimal(given), currency="INR")
+    held = h.model_copy(update={"state": h.state.model_copy(update={"attrs": attrs})})
+    chip = xirr_chip(a, AKASH, held, growth("mutual_fund_1"))
+    assert chip is not None
+    assert chip.working.steps is not None
+    first = chip.working.steps[0]
+    assert first.missing is (not given)
+    assert (first.text[0].fig, first.text[0].text) == ((inr(9000), None) if given else (None, "Not on record."))
+
+
 def test_ma217_ac4_a_member_who_is_not_an_admin_gets_the_lock_line() -> None:
     w = chip_of("mutual_fund_1", MASHU).working
-    assert (w.offer, w.lock) == (None, LOCK)
+    assert (w.offer, w.lock) == (None, PAYMENTS_LOCK)
 
 
 def test_ma217_s16_a_pension_with_one_valuation_has_its_own_words_and_offer() -> None:
@@ -315,8 +297,9 @@ def test_ma217_ac3_the_default_follows_the_households_setting() -> None:
     chip = xirr_chip(a, AKASH, holding_of("mutual_fund_1"), g)
     assert chip is not None
     assert chip.text == "XIRR 7% · Default"
-    assert "default growth of 7% a year" in chip.working.intro
-    assert chip.working.solve[-1] == "shown  7% a year, the default"
+    assert chip.working.title == "XIRR: 7% is assumed, not worked out"
+    assert chip.working.lead is not None
+    assert "7% a year" in [b.text for b in chip.working.lead]
 
 
 # ---------- the working: not worked out (Q4 c) ----------
@@ -333,10 +316,10 @@ def test_ma217_q4c_flows_that_meet_at_no_rate_say_so_and_make_the_defaults_offer
     )
     assert (w.heads, w.rows, w.solve, w.note) == (None, (), (), None)
     assert w.offer is not None
-    assert w.offer.label == "Give MyPaisa the past pay-ins"
+    assert w.offer.label == "Give MyPaisa the past payments"
     mashu = xirr_chip(a, MASHU, h, g)
     assert mashu is not None
-    assert (mashu.working.offer, mashu.working.lock) == (None, LOCK)
+    assert (mashu.working.offer, mashu.working.lock) == (None, PAYMENTS_LOCK)
 
 
 def test_ma217_q4c_flows_that_all_go_one_way_say_so() -> None:

@@ -411,7 +411,7 @@ def _xirr_cell(v: View) -> ReturnCell:
         below = a.gain is not None and js_round(a.gain) < 0
         note = NOT_EARNED if below else ASSUMED
     else:
-        note = f"a year, over {len(g.flows)} dated flows"
+        note = f"a year, from {plural(len(a.counted), 'payment')}"
     return ReturnCell(id="xirr", label="XIRR", text=places_pct(g.rate_pct, 1), note=(words(note),), chip=_chip(v))
 
 

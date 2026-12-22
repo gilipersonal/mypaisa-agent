@@ -18,7 +18,7 @@ import { StubHousehold } from '#lib/stub/household.ts';
 import { StubWealthSource } from '#lib/stub/source.ts';
 import { TestIDs } from '#lib/test-ids.ts';
 import type { CurveSection } from '#lib/wealth/curve.ts';
-import type { DisplayCurrency } from '#lib/wealth/overview.ts';
+import type { DisplayCurrency, Fig } from '#lib/wealth/overview.ts';
 import {
 	NO_FILTERS,
 	type AssetsPage,
@@ -26,7 +26,8 @@ import {
 	type LedgerRow,
 	type LedgerSection,
 	type RecordEdit,
-	type RecordSheet
+	type RecordSheet,
+	type XirrWorking
 } from '#lib/wealth/records.ts';
 import { fromRecord, typedStart } from '#lib/wealth/edit.ts';
 import AccountCases from './AccountCases.svelte';
@@ -117,6 +118,40 @@ const caseOf = (file: string): Case => {
 	if (!found) throw new Error(`no golden ${file}`);
 	return found;
 };
+
+/** The XIRR's working in each document that shows one: closed on the page, so drawn here on its own. */
+const workings = () =>
+	[...PAGES.map((c) => pageOf(c.file)), ...SHEETS.map((c) => sheetOf(c.file))].flatMap((d, i) => {
+		const file = [...PAGES, ...SHEETS][i]?.file ?? '';
+		return d.sections.flatMap((x) =>
+			x.kind === 'returns' ? x.cells.flatMap((c) => (c.chip ? [{ file, working: c.chip.working }] : [])) : []
+		);
+	});
+const drawWorking = (working: XirrWorking, on: boolean) =>
+	clean(render(AccountCases, { props: { c: { kind: 'working', working }, on } }).body);
+const pennies = (f: Fig) => Math.round(Number(f.amount) * 100) * (f.pre === '−' ? -1 : 1);
+
+describe('MA-462: how each XIRR in the backend’s documents was worked out', () => {
+	it.each(workings())('MA-462 AC2: $file lists every payment, and they add up to the balance', ({ working }) => {
+		const h = drawWorking(working, false);
+		expect(words(h)).toContain(working.title);
+		expect(words(h)).not.toMatch(/undefined|NaN|\[object|Infinity/);
+		const list = working.payments;
+		if (!list) return;
+		expect(count(h, '<tr>')).toBe(list.rows.length + 2);
+		const off = list.rows.reduce((n, r) => n + pennies(r.worth), 0) - pennies(list.total.worth);
+		// each line is rounded on its own; the foot says so when that shows
+		expect(Math.abs(off)).toBeLessThanOrEqual(list.rows.length / 2);
+		expect(working.note?.includes('Each line is rounded') ?? false).toBe(off !== 0);
+		expect(list.rows.reduce((n, r) => n + pennies(r.paid), 0)).toBe(pennies(list.total.paid));
+	});
+
+	it('MA-462 AC7: with amounts hidden no working leaves a digit after a currency sign', () => {
+		const all = workings();
+		expect(all.filter((w) => w.working.payments).length).toBeGreaterThan(4);
+		for (const { working } of all) expect(leaks(drawWorking(working, true))).toEqual([]);
+	});
+});
 
 describe('MA-459: the backend’s investment documents', () => {
 	it('MA-459 AC16: every file is a case and every case a file, so none goes undrawn', () => {

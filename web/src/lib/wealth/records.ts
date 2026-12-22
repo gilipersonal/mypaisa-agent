@@ -74,11 +74,59 @@ export interface WorkingRow {
 	strong?: boolean;
 }
 
+/** MA-462: a rate beside the one that fits: what the payments come to at it, its bar against the longest ("82.4%"), and
+ * how far it misses the balance; `hidden` stands in the note's place while amounts are hidden. */
+export interface WorkingTry {
+	rate: string;
+	fig: Fig;
+	bar: string;
+	note: Bit;
+	hidden: string;
+	fits?: boolean;
+}
+
+/** MA-462: one step of the working. */
+export interface WorkingStep {
+	title: string;
+	text: Bit[];
+	/** What this step needs is not on record. */
+	missing?: boolean;
+	/** A payment whose amount was estimated, named. */
+	estimate?: Bit[];
+	tries?: WorkingTry[];
+}
+
+/** MA-462: a payment, how long it was in ("3 yr 6 mo") and what it comes to at the rate. */
+export interface WorkingPayment {
+	day: string;
+	/** "taken out", or whose account it is in. */
+	what?: string;
+	estimate?: boolean;
+	span: string;
+	paid: Fig;
+	worth: Fig;
+}
+
+export interface WorkingPayments {
+	/** "Check it: all 43 payments" */
+	label: string;
+	heads: readonly [string, string, string, string];
+	rows: WorkingPayment[];
+	total: { label: string; paid: Fig; worth: Fig };
+}
+
 /** What the chip's popover (a sheet on a phone) shows: every word the backend's. */
 export interface XirrWorking {
 	title: string;
-	intro: string;
-	/** The table's three heads: "Date and flow", "Amount", "Years". */
+	/** A pension's opening line, or why there is no XIRR; a return from payments opens with `lead`. */
+	intro?: string;
+	/** MA-462: what the rate means, in one sentence. */
+	lead?: Bit[];
+	/** MA-462: how the rate was reached, or which part of the sum is not on record. */
+	steps?: WorkingStep[];
+	/** MA-462: every payment, none folded away, down to a total that is the balance. */
+	payments?: WorkingPayments;
+	/** The table's three heads: "Date and valuation", "Amount", "Years". */
 	heads?: readonly [string, string, string];
 	rows: WorkingRow[];
 	solve: string[];

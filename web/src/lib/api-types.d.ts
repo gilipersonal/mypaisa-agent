@@ -545,6 +545,11 @@ export interface components {
          */
         Bit: {
             fig?: components["schemas"]["Fig"];
+            /**
+             * Strong
+             * @constant
+             */
+            strong?: true;
             /** Text */
             text?: string;
         };
@@ -2650,6 +2655,37 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** WorkingPayment */
+        WorkingPayment: {
+            /** Day */
+            day: string;
+            /**
+             * Estimate
+             * @constant
+             */
+            estimate?: true;
+            paid: components["schemas"]["Fig"];
+            /** Span */
+            span: string;
+            /** What */
+            what?: string;
+            worth: components["schemas"]["Fig"];
+        };
+        /** WorkingPayments */
+        WorkingPayments: {
+            /** Heads */
+            heads: [
+                string,
+                string,
+                string,
+                string
+            ];
+            /** Label */
+            label: string;
+            /** Rows */
+            rows: components["schemas"]["WorkingPayment"][];
+            total: components["schemas"]["WorkingTotal"];
+        };
         /** WorkingRow */
         WorkingRow: {
             fig?: components["schemas"]["Fig"];
@@ -2664,6 +2700,48 @@ export interface components {
             text?: string;
             /** Years */
             years: string;
+        };
+        /** WorkingStep */
+        WorkingStep: {
+            /** Estimate */
+            estimate?: components["schemas"]["Bit"][];
+            /**
+             * Missing
+             * @constant
+             */
+            missing?: true;
+            /** Text */
+            text: components["schemas"]["Bit"][];
+            /** Title */
+            title: string;
+            /** Tries */
+            tries?: components["schemas"]["WorkingTry"][];
+        };
+        /** WorkingTotal */
+        WorkingTotal: {
+            /** Label */
+            label: string;
+            paid: components["schemas"]["Fig"];
+            worth: components["schemas"]["Fig"];
+        };
+        /**
+         * WorkingTry
+         * @description MA-462: a rate beside the one that fits, and by how much it misses the balance.
+         */
+        WorkingTry: {
+            /** Bar */
+            bar: string;
+            fig: components["schemas"]["Fig"];
+            /**
+             * Fits
+             * @constant
+             */
+            fits?: true;
+            /** Hidden */
+            hidden: string;
+            note: components["schemas"]["Bit"];
+            /** Rate */
+            rate: string;
         };
         /** XirrChip */
         XirrChip: {
@@ -2729,7 +2807,9 @@ export interface components {
                 string
             ];
             /** Intro */
-            intro: string;
+            intro?: string;
+            /** Lead */
+            lead?: components["schemas"]["Bit"][];
             /** Lock */
             lock?: string;
             /** Note */
@@ -2738,10 +2818,14 @@ export interface components {
             offer?: components["schemas"]["XirrOffer"];
             /** Parts */
             parts?: components["schemas"]["XirrPart"][];
+            /** Payments */
+            payments?: components["schemas"]["WorkingPayments"];
             /** Rows */
             rows: components["schemas"]["WorkingRow"][];
             /** Solve */
             solve: string[];
+            /** Steps */
+            steps?: components["schemas"]["WorkingStep"][];
             /** Sum */
             sum?: components["schemas"]["Bit"][];
             /** Title */

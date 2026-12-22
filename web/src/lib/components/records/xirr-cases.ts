@@ -4,6 +4,6 @@ import type { ListRow, XirrChip, XirrMethods, XirrWorking } from '#lib/wealth/re
 
 export type XirrCase =
 	| { kind: 'row'; row: ListRow }
-	| { kind: 'chip'; chip: XirrChip }
+	| { kind: 'chip'; chip: XirrChip; beside?: string }
 	| { kind: 'working'; working: XirrWorking }
 	| { kind: 'methods'; methods: XirrMethods };

@@ -49,7 +49,7 @@ on a phone; every payment to the penny, adding up to the balance; every figure t
 
 **Android** opens the web app, so it gets the phone sheet drawn at 390: the plan has no Android app.
 
-**Not drawn yet:** iPad, and the pop-up on All investments (its return joins several accounts); both follow the pick.
+**Drawn after the pick:** iPad (`ios-v1/iPad v4 · XIRR working.dc.html`), and the pop-up on All investments, whose return joins several accounts.
 
 ### The figures
 
@@ -66,4 +66,21 @@ grown at that rate come to its balance to the penny. The account at a loss is th
 
 ## The pick
 
-Waiting for Arun.
+**1a, in steps, then every payment.** Arun, 22 Dec 2026: "1a: In steps". 1b and 1c stay on the boards as the record.
+
+### What the build settled, with the boards changed to match
+
+- **It covers every return worked out from payments** (accounts and funds) and the 6% default. A pension's working, over
+  its valuations, stays as MA-217 built it.
+- **The rates tried are round ones on either side of the answer:** multiples of 5% near nothing, 25% past 25%, 100% past
+  100%. They illustrate the solve; the engine takes its own steps.
+- **An estimate** is a payment whose note opens with "Estimate" and that has not been corrected since. Correcting it on
+  the page clears the mark.
+- **A balance read before today** never says "today": "on Mon 30 Nov 2026", "Worth then".
+- **One scroll.** The pop-up scrolls as one, and the list has no box of its own (MA-381); its headings and total stay in
+  view on a desktop.
+- **All investments.** Every account solved and read on one day: the same steps over all their payments, each saying whose
+  account it is in. Read on different days there is no one total to check, so it says how they join and points to an
+  account. Part of it assumed: MA-459's two parts and their sum, unchanged.
+- **The icon stands beside the XIRR on an account and on All investments.** Other records keep MA-217's chip, which
+  opens the same pop-up. An assumed rate keeps its amber "Default" under the figure.

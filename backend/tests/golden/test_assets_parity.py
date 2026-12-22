@@ -187,14 +187,12 @@ def test_the_comparison_names_a_dropped_section_and_an_extra_key() -> None:
 
 def test_the_comparison_names_a_changed_amount_deep_in_the_working() -> None:
     api = ppfas_gbp()
-    rows = cast(
-        "list[dict[str, Json]]", cast("dict[str, Json]", cast("dict[str, Json]", api["xirr"])["working"])["rows"]
-    )
-    with_fig = next(i for i, row in enumerate(rows) if "fig" in row)
-    fig = cast("dict[str, Json]", rows[with_fig]["fig"])
+    working = cast("dict[str, Json]", cast("dict[str, Json]", api["xirr"])["working"])
+    rows = cast("list[dict[str, Json]]", cast("dict[str, Json]", working["payments"])["rows"])
+    fig = cast("dict[str, Json]", rows[3]["worth"])
     was = fig["amount"]
     fig["amount"] = "1"
-    assert differences(api, ppfas_gbp()) == [f"$.xirr.working.rows[{with_fig}].fig.amount: api='1' stub={was!r}"]
+    assert differences(api, ppfas_gbp()) == [f"$.xirr.working.payments.rows[3].worth.amount: api='1' stub={was!r}"]
 
 
 def test_the_comparison_reads_a_page_golden_as_its_own_twin_and_a_currency_swap_as_a_fault() -> None:

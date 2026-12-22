@@ -120,15 +120,64 @@
     "text": "XIRR 6% · Default",
     "tone": "pause",
     "working": {
-      "intro": "No dated pay-ins or pay-outs are on record, so this uses the household’s default growth of 6% a year. Add a pay-in with its date and the real XIRR replaces it.",
-      "lock": "Only an admin adds pay-ins or valuations; ask one in the chat.",
-      "rows": [],
-      "solve": [
-        "rule   dated flows → XIRR over them",
-        "found  no dated flow on record",
-        "shown  6% a year, the default"
+      "lead": [
+        {
+          "text": "Nothing on record says "
+        },
+        {
+          "strong": true,
+          "text": "when"
+        },
+        {
+          "text": " the money went in, so there is no rate to find. MyPaisa uses the household’s default of "
+        },
+        {
+          "strong": true,
+          "text": "6% a year"
+        },
+        {
+          "text": " until it does."
+        }
       ],
-      "title": "XIRR 6% a year, the default"
+      "lock": "Only an admin adds payments. Ask one of them in the chat.",
+      "rows": [],
+      "solve": [],
+      "steps": [
+        {
+          "missing": true,
+          "text": [
+            {
+              "text": "Not on record."
+            }
+          ],
+          "title": "What went in"
+        },
+        {
+          "missing": true,
+          "text": [
+            {
+              "text": "Not on record. This is what is missing."
+            }
+          ],
+          "title": "How long each rupee was in"
+        },
+        {
+          "text": [
+            {
+              "fig": {
+                "amount": "636274",
+                "currency": "INR"
+              },
+              "strong": true
+            },
+            {
+              "text": " on Wed 2 Dec 2026."
+            }
+          ],
+          "title": "What it is worth"
+        }
+      ],
+      "title": "XIRR: 6% is assumed, not worked out"
     }
   }
 }

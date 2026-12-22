@@ -15687,7 +15687,7 @@
         "8.4"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
           "project": "app",
@@ -15703,26 +15703,6 @@
           "project": "app",
           "file": "Web v4 \u00b7 XIRR working.dc.html",
           "board": "Browser \u00b7 XIRR working 1a, every payment \u00b7 Phone 390 \u00b7 Light"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 XIRR working.dc.html",
-          "board": "Browser \u00b7 XIRR working 1b \u00b7 Desktop"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 XIRR working.dc.html",
-          "board": "Browser \u00b7 XIRR working 1b \u00b7 Phone 390 \u00b7 Dark"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 XIRR working.dc.html",
-          "board": "Browser \u00b7 XIRR working 1c \u00b7 Desktop"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 XIRR working.dc.html",
-          "board": "Browser \u00b7 XIRR working 1c \u00b7 Phone 390 \u00b7 Dark"
         },
         {
           "project": "app",
@@ -15755,22 +15735,41 @@
           "board": "iPhone \u00b7 XIRR working 1a, every payment \u00b7 Dark"
         },
         {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 XIRR working.dc.html",
-          "board": "iPhone \u00b7 XIRR working 1b \u00b7 Light"
+          "project": "app",
+          "file": "Web v4 \u00b7 XIRR working.dc.html",
+          "board": "Browser \u00b7 XIRR working 1a, all investments \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 XIRR working.dc.html",
+          "board": "Browser \u00b7 XIRR working 1a, all investments, two accounts on one day \u00b7 Light"
         },
         {
           "project": "ios",
-          "file": "iPhone v4 \u00b7 XIRR working.dc.html",
-          "board": "iPhone \u00b7 XIRR working 1c \u00b7 Light"
+          "file": "iPad v4 \u00b7 XIRR working.dc.html",
+          "board": "iPad \u00b7 XIRR working 1a \u00b7 Light"
         }
       ],
-      "undrawn": [
-        "iPad: the pop-up beside the account",
-        "All investments: the pop-up for a return over several accounts"
+      "undrawn": [],
+      "code": [
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/wealth/accounts.py",
+        "backend/src/mypaisa_agent/wealth/investments.py",
+        "backend/src/mypaisa_agent/wealth/xirr_steps.py",
+        "backend/src/mypaisa_agent/wealth/xirr_words.py",
+        "backend/openapi.json",
+        "backend/tests/golden/**",
+        "backend/tests/unit/**",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/records/**",
+        "web/src/lib/stub/**",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/**",
+        "ios/MyPaisaCore/Testing/TestIDs.swift"
       ],
-      "code": [],
-      "notes": "Filed 22 Dec 2026 on Arun's words: \"When I click on a pop-up or some info icon, a pop-up should come up and it should show the calculations both for Android app or mobile app or for desktop app.\" Replaces the first version built in MA-217 (2c), which folds many payments into one line. Three options drawn, 1a recommended; waiting for his pick. Android is the web app at phone width. Related: MA-410, MA-459."
+      "notes": "Filed 22 Dec 2026 on Arun's words: \"When I click on a pop-up or some info icon, a pop-up should come up and it should show the calculations both for Android app or mobile app or for desktop app.\" Replaces the first version built in MA-217 (2c), which folds many payments into one line. Arun picked 1a, 22 Dec 2026: \"1a: In steps\"; 1b and 1c stay on the boards as the record. Drawn: iPad: the pop-up beside the account. Drawn: All investments: the pop-up for a return over several accounts. Built in the browser; the app's when its asset screens are built. Android is the web app at phone width. Related: MA-410, MA-459."
     },
     {
       "key": "MA-383",

@@ -815,84 +815,238 @@
             "text": "From pay-ins",
             "tone": "neutral",
             "working": {
-              "heads": [
-                "Date and flow",
-                "Amount",
-                "Years"
-              ],
-              "intro": "Every rupee in and out, dated, with today’s value as the last flow. The engine finds the yearly rate at which they net to nothing.",
-              "note": "Years count 365.25 days. Newton’s method, with bisection if it ever strays. Claude only puts it into words.",
-              "rows": [
+              "lead": [
                 {
-                  "fig": {
-                    "amount": "198000",
-                    "currency": "INR",
-                    "pre": "−"
-                  },
-                  "label": "Thu 10 Aug 2023 · pay-in",
-                  "years": "0.00"
+                  "text": "Put the same payments, on the same days, into an account paying "
                 },
                 {
-                  "fig": {
-                    "amount": "121000",
-                    "currency": "INR",
-                    "pre": "−"
-                  },
-                  "label": "Mon 12 Feb 2024 · pay-in",
-                  "years": "0.51"
+                  "strong": true,
+                  "text": "10.8% a year"
                 },
                 {
-                  "fig": {
-                    "amount": "407000",
-                    "currency": "INR",
-                    "pre": "−"
-                  },
-                  "label": "3 more pay-ins and pay-outs",
-                  "years": "…"
-                },
-                {
-                  "fig": {
-                    "amount": "77000",
-                    "currency": "INR",
-                    "pre": "−"
-                  },
-                  "label": "Mon 9 Feb 2026 · pay-in",
-                  "years": "2.50"
-                },
-                {
-                  "fig": {
-                    "amount": "77000",
-                    "currency": "INR",
-                    "pre": "−"
-                  },
-                  "label": "Mon 10 Aug 2026 · pay-in",
-                  "years": "3.00"
+                  "text": " and you would have "
                 },
                 {
                   "fig": {
                     "amount": "1100000",
-                    "currency": "INR",
-                    "pre": "+"
+                    "currency": "INR"
                   },
-                  "label": "Mon 21 Dec 2026 · value at the close",
-                  "strong": true,
-                  "years": "3.36"
+                  "strong": true
+                },
+                {
+                  "text": " today. That is what this one holds."
                 }
               ],
-              "solve": [
-                "solve  Σ flow ÷ (1 + r)^years = 0",
-                "newton 8% → 10.61% → 10.782%",
-                "check  at r = 10.782% the 8 flows net to nothing",
-                "shown  10.8% a year"
+              "note": "Worked out by MyPaisa’s engine, not by the AI. A year is 365.25 days.",
+              "payments": {
+                "heads": [
+                  "Date",
+                  "Paid",
+                  "Time in",
+                  "Worth today"
+                ],
+                "label": "Check it: all 7 payments",
+                "rows": [
+                  {
+                    "day": "Thu 10 Aug 2023",
+                    "paid": {
+                      "amount": "198000",
+                      "currency": "INR"
+                    },
+                    "span": "3 yr 4 mo",
+                    "worth": {
+                      "amount": "279448.38",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 12 Feb 2024",
+                    "paid": {
+                      "amount": "121000",
+                      "currency": "INR"
+                    },
+                    "span": "2 yr 10 mo",
+                    "worth": {
+                      "amount": "162097.16",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Thu 8 Aug 2024",
+                    "paid": {
+                      "amount": "165000",
+                      "currency": "INR"
+                    },
+                    "span": "2 yr 4 mo",
+                    "worth": {
+                      "amount": "210281.79",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 10 Feb 2025",
+                    "paid": {
+                      "amount": "99000",
+                      "currency": "INR"
+                    },
+                    "span": "1 yr 10 mo",
+                    "worth": {
+                      "amount": "119758.56",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 11 Aug 2025",
+                    "paid": {
+                      "amount": "143000",
+                      "currency": "INR"
+                    },
+                    "span": "1 yr 4 mo",
+                    "worth": {
+                      "amount": "164379.66",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 9 Feb 2026",
+                    "paid": {
+                      "amount": "77000",
+                      "currency": "INR"
+                    },
+                    "span": "10 mo",
+                    "worth": {
+                      "amount": "84109.18",
+                      "currency": "INR"
+                    }
+                  },
+                  {
+                    "day": "Mon 10 Aug 2026",
+                    "paid": {
+                      "amount": "77000",
+                      "currency": "INR"
+                    },
+                    "span": "4 mo",
+                    "worth": {
+                      "amount": "79925.27",
+                      "currency": "INR"
+                    }
+                  }
+                ],
+                "total": {
+                  "label": "Together",
+                  "paid": {
+                    "amount": "880000",
+                    "currency": "INR"
+                  },
+                  "worth": {
+                    "amount": "1100000",
+                    "currency": "INR"
+                  }
+                }
+              },
+              "rows": [],
+              "solve": [],
+              "steps": [
+                {
+                  "text": [
+                    {
+                      "fig": {
+                        "amount": "880000",
+                        "currency": "INR"
+                      },
+                      "strong": true
+                    },
+                    {
+                      "text": " in, over 7 payments. "
+                    },
+                    {
+                      "text": "Nothing came out."
+                    }
+                  ],
+                  "title": "What went in and came out"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "25.0% is the whole gain so far. The average rupee "
+                    },
+                    {
+                      "text": "has been in for "
+                    },
+                    {
+                      "strong": true,
+                      "text": "2 yr 2 mo"
+                    },
+                    {
+                      "text": ", so one year’s share of it is smaller."
+                    }
+                  ],
+                  "title": "How long each rupee was in"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "Every payment is grown from its own day. The engine tries rates until they come to today’s balance."
+                    }
+                  ],
+                  "title": "The one rate that fits",
+                  "tries": [
+                    {
+                      "bar": "81.7%",
+                      "fig": {
+                        "amount": "977530",
+                        "currency": "INR"
+                      },
+                      "hidden": "too low",
+                      "note": {
+                        "fig": {
+                          "amount": "122470",
+                          "currency": "INR",
+                          "post": " short"
+                        }
+                      },
+                      "rate": "5%"
+                    },
+                    {
+                      "bar": "92.0%",
+                      "fig": {
+                        "amount": "1100000",
+                        "currency": "INR"
+                      },
+                      "fits": true,
+                      "hidden": "matches",
+                      "note": {
+                        "text": "matches"
+                      },
+                      "rate": "10.8%"
+                    },
+                    {
+                      "bar": "100.0%",
+                      "fig": {
+                        "amount": "1196181",
+                        "currency": "INR"
+                      },
+                      "hidden": "too high",
+                      "note": {
+                        "fig": {
+                          "amount": "96181",
+                          "currency": "INR",
+                          "post": " over"
+                        }
+                      },
+                      "rate": "15%"
+                    }
+                  ]
+                }
               ],
-              "title": "XIRR 10.8% a year, from pay-ins"
+              "title": "XIRR: how 10.8% a year is worked out"
             }
           },
           "id": "xirr",
           "label": "XIRR",
           "note": [
             {
-              "text": "a year, over 8 dated flows"
+              "text": "a year, from 7 payments"
             }
           ],
           "text": "10.8%"

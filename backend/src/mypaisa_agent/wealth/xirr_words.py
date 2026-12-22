@@ -1,18 +1,22 @@
 """Each XIRR's words (MA-217, picked option 2c; home-slice-design §12): the method chip a row wears, the record's chip
 with its working, the kind lines' counts, and the summary card "How each XIRR is worked out". Every word is the
 contract's (§6.4) and Arun's answers' of 11 Dec 2026: Q4 c for an XIRR that cannot be worked out, Q4 d for a method
-that more than one record takes, and the pension's default words (S16) exactly as decision.md records them.
+that more than one record takes, and the pension's default words (S16) exactly as decision.md records them. Since
+MA-462 (Arun, 22 Dec 2026, option 1a) a return over payments is told in steps with every payment (`xirr_steps.py`), and
+the default says which part of the sum is missing; a pension keeps its two valuations.
 
 A default rate is written as the household set it ("6%"); a measured one to one place ("10.7%", S13). A rate is the
 record's own: its flows and valuations are in its own currency, and so are the working's amounts."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from decimal import Decimal
 
 from mypaisa_agent.domain.assets import (
     AssetFigures,
+    Bit,
     MethodRow,
     WorkingRow,
+    WorkingStep,
     XirrChip,
     XirrMark,
     XirrMethod,
@@ -24,28 +28,24 @@ from mypaisa_agent.domain.home import Holding, Reader
 from mypaisa_agent.domain.kinds import EventType, GrowthMethod
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
+from mypaisa_agent.domain.records import Event
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS
 from mypaisa_agent.wealth.ledger import Entry
 from mypaisa_agent.wealth.own_owe import ring_class
 from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, KIND_NOUNS, kind_word, shown_name
-from mypaisa_agent.wealth.returns import MONEY_IN, Flow, Growth, Valuation, counted_flows, year_text, years_between
-from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round, sum_of
-from mypaisa_agent.wealth.rows import money_attr, name_of, name_of_member, number_attr
-from mypaisa_agent.wealth.words import day_label, fixed_pct, list_words, one_place_pct, ordinal, plural, rate_pct_text
+from mypaisa_agent.wealth.returns import MONEY_IN, NOTE, Growth, Valuation, counted_flows, year_text, years_between
+from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round
+from mypaisa_agent.wealth.rows import money_attr, name_of, name_of_member
+from mypaisa_agent.wealth.words import day_label, fixed_pct, list_words, one_place_pct, plural, rate_pct_text
+from mypaisa_agent.wealth.xirr_steps import Paid, Solved, paid_fig, steps_working
 
 MINUS = "\u2212"  # the board's minus sign, U+2212
 APOSTROPHE = "\u2019"  # the board's apostrophe, U+2019
 FROM_WORDS: dict[XirrMethod, str] = {"xirr": "From pay-ins", "valuation_xirr": "From valuations", "default": "Default"}
 NOT_WORKED_OUT = "XIRR · Not worked out"
-LISTED = 6  # up to this many flows before the closing value are listed one by one
-ENDS = 2  # past that, the first two and the last two, with the rest in one line between them
 STEP_PLACES = 3
 
-PAY_INS_HEADS = ("Date and flow", "Amount", "Years")
 VALUATIONS_HEADS = ("Date and valuation", "Amount", "Years")
-PAY_INS_NOTE = (
-    "Years count 365.25 days. Newton\u2019s method, with bisection if it ever strays. Claude only puts it into words."
-)
 VALUATIONS_INTRO = (
     "Each dated valuation, the first as money in and the newest as money out. The engine finds the yearly rate that "
     "makes them meet."
@@ -57,9 +57,10 @@ VALUATIONS_NOTE = (
 )
 SOLVE_LINE = "solve  Σ flow ÷ (1 + r)^years = 0"
 LOCK = "Only an admin adds pay-ins or valuations; ask one in the chat."
+PAYMENTS_LOCK = "Only an admin adds payments. Ask one of them in the chat."
 PAY_INS_OFFER = (
-    "Give MyPaisa the past pay-ins",
-    "Opens the chat: a statement, the pay-ins with their dates, or an estimate. Each comes back as a card to confirm.",
+    "Give MyPaisa the past payments",
+    "Opens the chat: a statement, screenshots, or the payments with their dates. Each comes back as a card to confirm.",
 )
 STATEMENT_OFFER = (
     "Send MyPaisa an earlier statement",
@@ -136,15 +137,13 @@ def _step_texts(g: Growth) -> list[str]:
     return out
 
 
-def _solve_lines(g: Growth, what: str, currency: Currency | None) -> tuple[str, ...]:
-    """The engine's solve. An account's says its flows net to nothing (`currency` None, MA-459): none of its strings
-    holds an amount, not even one of nothing."""
+def _solve_lines(g: Growth, currency: Currency) -> tuple[str, ...]:
+    """The engine's solve over a pension's two valuations."""
     steps = _step_texts(g)
-    nothing = "nothing" if currency is None else f"{CURRENCY_SYMBOL[currency]}0"
     return (
         SOLVE_LINE,
         f"newton {' → '.join(steps)}",
-        f"check  at r = {steps[-1]} the {len(g.flows)} {what} net to {nothing}",
+        f"check  at r = {steps[-1]} the {len(g.flows)} valuations net to {CURRENCY_SYMBOL[currency]}0",
         f"shown  {rate_shown(g)} a year",
     )
 
@@ -152,84 +151,53 @@ def _solve_lines(g: Growth, what: str, currency: Currency | None) -> tuple[str, 
 def _offer(reader: Reader, holding: Holding, pay_ins: bool) -> tuple[XirrOffer | None, str | None]:  # noqa: FBT001
     """An admin's offer, which opens the chat on the record; for anyone else the lock line."""
     if not reader.member.writes:
-        return None, LOCK
+        return None, PAYMENTS_LOCK if pay_ins else LOCK
     name = shown_name(holding.record.record_id, name_of(holding))
     if pay_ins:
         label, note = PAY_INS_OFFER
-        return XirrOffer(label=label, note=note, ask=f"Give the past pay-ins for {name}"), None
+        return XirrOffer(label=label, note=note, ask=f"Give the past payments for {name}"), None
     label, note = STATEMENT_OFFER
     return XirrOffer(label=label, note=note, ask=f"Send an earlier statement for {name}"), None
 
 
-def _is_sip(holding: Holding, paid: Entry) -> bool:
-    """A pay-in of the record's SIP amount on its SIP day."""
-    amount, day = money_attr(holding, "sip_amount"), number_attr(holding, "sip_day")
-    return (
-        paid.type in MONEY_IN
-        and amount is not None
-        and day is not None
-        and paid.amount == amount
-        and paid.day.day == day
+def _is_estimate(paid: Entry, events: Mapping[int, Event]) -> bool:
+    """A payment recorded as an estimate (its note opens with the word) and not corrected since: a correction is what
+    turns it into the real one."""
+    note = events[paid.seq].payload.get(NOTE)
+    return paid.set_by == paid.seq and isinstance(note, str) and note.lower().startswith("estimate")
+
+
+def payments_of(a: AssetFigures, holding: Holding) -> list[Paid]:
+    """The record's payments that count, in day order, each as the working lists it (MA-462)."""
+    history = a.history.get(holding.record.record_id, ())
+    by_seq = {e.seq: e for e in history}
+    said = {EventType.WITHDRAWAL: "taken out", EventType.SELL: "sold"}
+    return sorted(
+        (
+            Paid(e.day, e.amount if e.type in MONEY_IN else -e.amount, said.get(e.type), _is_estimate(e, by_seq))
+            for e in counted_flows(holding, history)
+        ),
+        key=lambda p: p.day,
     )
 
 
-def _flow_word(holding: Holding, paid: Entry) -> str:
-    if _is_sip(holding, paid):
-        return "SIP"
-    match paid.type:
-        case EventType.CONTRIBUTION:
-            return "pay-in"
-        case EventType.BUY:
-            return "buy"
-        case EventType.SELL:
-            return "sell"
-        case _:
-            return "pay-out"
-
-
-def _flow_row(flow: Flow, word: str, first: Flow, currency: Currency) -> WorkingRow:
-    return WorkingRow(
-        label=f"{day_label(flow.day.isoformat(), with_year=True)} · {word}",
-        fig=_fig(abs(flow.amount), currency, MINUS if flow.amount < 0 else "+"),
-        years=year_text(years_between(first.day, flow.day)),
-    )
-
-
-def _pay_in_rows(a: AssetFigures, holding: Holding, g: Growth) -> tuple[WorkingRow, ...]:
-    """Up to six flows one by one; past that the first two, one line for the rest, the last two; then the value at the
-    close."""
-    currency = holding.record.ccy
-    events = counted_flows(holding, a.history.get(holding.record.record_id, ()))
-    paid, closing = g.flows[:-1], g.flows[-1]
-    if len(events) != len(paid):
-        msg = "the working's flows are the record's pay-ins and pay-outs"
+def _payments_working(a: AssetFigures, reader: Reader, holding: Holding, g: Growth) -> XirrWorking:
+    """A measured XIRR over the record's payments, in steps (`wealth/xirr_steps.py`)."""
+    paid, closing = payments_of(a, holding), g.flows[-1]
+    if g.solve is None or g.solve.rate is None or len(paid) != len(g.flows) - 1:
+        msg = "the working's payments are the record's own, and its rate is solved over them"
         raise ValueError(msg)
-    first = g.flows[0]
-    rows = [_flow_row(f, _flow_word(holding, e), first, currency) for f, e in zip(paid, events, strict=True)]
-    if len(paid) > LISTED:
-        middle = list(zip(paid[ENDS:-ENDS], events[ENDS:-ENDS], strict=True))
-        sips = all(_is_sip(holding, e) for _, e in middle)
-        sip_day = number_attr(holding, "sip_day")
-        n = len(middle)
-        label = (
-            f"{n} more SIPs, one on each {ordinal(int(sip_day))}"
-            if sips and sip_day is not None
-            else f"{n} more pay-ins and pay-outs"
-        )
-        ins = all(f.amount < 0 for f, _ in middle)
-        outs = all(f.amount > 0 for f, _ in middle)
-        pre = MINUS if ins else ("+" if outs else None)
-        summed = sum_of([abs(f.amount) for f, _ in middle])
-        rows = [*rows[:ENDS], WorkingRow(label=label, fig=_fig(summed, currency, pre), years="…"), *rows[-ENDS:]]
-    rows.append(
-        WorkingRow(
-            label=f"{day_label(closing.day.isoformat(), with_year=True)} · value at the close",
-            fig=_fig(closing.amount, currency, "+"),
-            years=year_text(years_between(first.day, closing.day)),
-            strong=True,
+    return steps_working(
+        Solved(
+            payments=paid,
+            closing=closing.day,
+            balance=closing.amount,
+            rate=g.solve.rate,
+            ccy=holding.record.ccy,
+            today=a.figures.today,
+            writes=reader.member.writes,
         )
     )
-    return tuple(rows)
 
 
 def _valuation_label(v: Valuation) -> str:
@@ -258,34 +226,71 @@ def _valuation_rows(holding: Holding, g: Growth) -> tuple[WorkingRow, ...]:
     return tuple(rows)
 
 
-def _default_working(reader: Reader, holding: Holding, g: Growth) -> XirrWorking:
-    rate = rate_shown(g)
-    shown = f"shown  {rate} a year, the default"
-    if holding.spec.growth is GrowthMethod.VALUATION_XIRR:
-        dated = [v for v in g.valuations if v.day is not None]
-        one = dated[0].day if len(dated) == 1 else None
-        found = "found  none" if one is None else f"found  {len(dated)}, {day_label(one.isoformat(), with_year=True)}"
-        offer, lock = _offer(reader, holding, pay_ins=False)
-        return XirrWorking(
-            title=f"XIRR {rate} a year, the default",
-            intro=(
-                "No second dated valuation is on record, so this uses the household\u2019s default growth of "
-                f"{rate} a year. Send an earlier statement with its date and the real XIRR replaces it."
-            ),
-            rows=(),
-            solve=("rule   2 or more dated valuations → XIRR", found, shown),
-            offer=offer,
-            lock=lock,
-        )
+def assumed_lead(rate: str) -> tuple[Bit, ...]:
+    """Why the household's default stands where a rate would."""
+    return (
+        Bit(text="Nothing on record says "),
+        Bit(text="when", strong=True),
+        Bit(
+            text=f" the money went in, so there is no rate to find. MyPaisa uses the household{APOSTROPHE}s default of "
+        ),
+        Bit(text=f"{rate} a year", strong=True),
+        Bit(text=" until it does."),
+    )
+
+
+def assumed_title(rate: str) -> str:
+    return f"XIRR: {rate} is assumed, not worked out"
+
+
+def _assumed_working(reader: Reader, holding: Holding, g: Growth) -> XirrWorking:
+    """The default for a record with no dated payment: what a rate needs, and which part is not on record (MA-462)."""
+    rate, ccy = rate_shown(g), holding.record.ccy
+    given, state = money_attr(holding, "invested"), holding.state
+    known = given is not None and given > 0
     offer, lock = _offer(reader, holding, pay_ins=True)
+    return XirrWorking(
+        title=assumed_title(rate),
+        lead=assumed_lead(rate),
+        steps=(
+            WorkingStep(
+                title="What went in",
+                text=(Bit(fig=paid_fig(given, ccy), strong=True), Bit(text=", given as one total."))
+                if given is not None and known
+                else (Bit(text="Not on record."),),
+                missing=not known,
+            ),
+            WorkingStep(
+                title=f"How long each {MONEY_WORDS[ccy][1]} was in",
+                text=(Bit(text="Not on record. This is what is missing."),),
+                missing=True,
+            ),
+            WorkingStep(
+                title="What it is worth",
+                text=(
+                    Bit(fig=paid_fig(state.value.amount, ccy), strong=True),
+                    Bit(text=f" on {day_label(state.as_of.isoformat(), with_year=True)}."),
+                ),
+            ),
+        ),
+        offer=offer,
+        lock=lock,
+    )
+
+
+def _pension_default_working(reader: Reader, holding: Holding, g: Growth) -> XirrWorking:
+    rate = rate_shown(g)
+    dated = [v for v in g.valuations if v.day is not None]
+    one = dated[0].day if len(dated) == 1 else None
+    found = "found  none" if one is None else f"found  {len(dated)}, {day_label(one.isoformat(), with_year=True)}"
+    offer, lock = _offer(reader, holding, pay_ins=False)
     return XirrWorking(
         title=f"XIRR {rate} a year, the default",
         intro=(
-            "No dated pay-ins or pay-outs are on record, so this uses the household\u2019s default growth of "
-            f"{rate} a year. Add a pay-in with its date and the real XIRR replaces it."
+            "No second dated valuation is on record, so this uses the household\u2019s default growth of "
+            f"{rate} a year. Send an earlier statement with its date and the real XIRR replaces it."
         ),
-        rows=(),
-        solve=("rule   dated flows → XIRR over them", "found  no dated flow on record", shown),
+        solve=("rule   2 or more dated valuations → XIRR", found, f"shown  {rate} a year, the default"),
         offer=offer,
         lock=lock,
     )
@@ -299,33 +304,23 @@ def _working(a: AssetFigures, reader: Reader, holding: Holding, g: Growth) -> Xi
         return XirrWorking(
             title="XIRR not worked out",
             intro=ONE_SIDED_INTRO if one_sided else NO_ROOT_INTRO,
-            rows=(),
-            solve=(),
             offer=offer,
             lock=lock,
         )
     if g.method == "xirr":
-        return XirrWorking(
-            title=f"XIRR {rate_shown(g)} a year, from pay-ins",
-            intro=(
-                f"Every {MONEY_WORDS[currency][1]} in and out, dated, with today\u2019s value as the last flow. The "
-                "engine finds the yearly rate at which they net to nothing."
-            ),
-            heads=PAY_INS_HEADS,
-            rows=_pay_in_rows(a, holding, g),
-            solve=_solve_lines(g, "flows", None if holding.spec.backdated else currency),
-            note=PAY_INS_NOTE,
-        )
+        return _payments_working(a, reader, holding, g)
     if g.method == "valuation_xirr":
         return XirrWorking(
             title=f"XIRR {rate_shown(g)} a year, from valuations",
             intro=VALUATIONS_INTRO,
             heads=VALUATIONS_HEADS,
             rows=_valuation_rows(holding, g),
-            solve=_solve_lines(g, "valuations", currency),
+            solve=_solve_lines(g, currency),
             note=VALUATIONS_NOTE,
         )
-    return _default_working(reader, holding, g)
+    if holding.spec.growth is GrowthMethod.VALUATION_XIRR:
+        return _pension_default_working(reader, holding, g)
+    return _assumed_working(reader, holding, g)
 
 
 def xirr_chip(a: AssetFigures, reader: Reader, holding: Holding, g: Growth) -> XirrChip | None:

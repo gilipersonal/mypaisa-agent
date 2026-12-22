@@ -553,75 +553,212 @@
             "text": "From pay-ins",
             "tone": "neutral",
             "working": {
-              "heads": [
-                "Date and flow",
-                "Amount",
-                "Years"
-              ],
-              "intro": "Every pound in and out, dated, with today’s value as the last flow. The engine finds the yearly rate at which they net to nothing.",
-              "note": "Years count 365.25 days. Newton’s method, with bisection if it ever strays. Claude only puts it into words.",
-              "rows": [
+              "lead": [
                 {
-                  "fig": {
-                    "amount": "3000",
-                    "currency": "GBP",
-                    "pre": "−"
-                  },
-                  "label": "Mon 6 Jan 2025 · pay-in",
-                  "years": "0.00"
+                  "text": "Put the same payments, on the same days, into an account paying "
                 },
                 {
-                  "fig": {
-                    "amount": "2500",
-                    "currency": "GBP",
-                    "pre": "−"
-                  },
-                  "label": "Mon 5 Jan 2026 · pay-in",
-                  "years": "1.00"
+                  "strong": true,
+                  "text": "3.0% a year"
                 },
                 {
-                  "fig": {
-                    "amount": "250",
-                    "currency": "GBP",
-                    "pre": "+"
-                  },
-                  "label": "Mon 11 May 2026 · pay-out",
-                  "years": "1.34"
-                },
-                {
-                  "fig": {
-                    "amount": "512",
-                    "currency": "GBP",
-                    "pre": "−"
-                  },
-                  "label": "Tue 4 Aug 2026 · pay-in",
-                  "years": "1.57"
+                  "text": " and you would have "
                 },
                 {
                   "fig": {
                     "amount": "6000",
-                    "currency": "GBP",
-                    "pre": "+"
+                    "currency": "GBP"
                   },
-                  "label": "Mon 30 Nov 2026 · value at the close",
-                  "strong": true,
-                  "years": "1.90"
+                  "strong": true
+                },
+                {
+                  "text": " on Mon 30 Nov 2026. That is what this one holds."
                 }
               ],
-              "solve": [
-                "solve  Σ flow ÷ (1 + r)^years = 0",
-                "newton 8% → 2.553% → 2.952% → 2.955%",
-                "check  at r = 2.955% the 5 flows net to nothing",
-                "shown  3% a year"
+              "note": "Worked out by MyPaisa’s engine, not by the AI. A year is 365.25 days. Each line is rounded to the penny, so adding them by hand can differ by a few pence.",
+              "payments": {
+                "heads": [
+                  "Date",
+                  "Paid",
+                  "Time in",
+                  "Worth then"
+                ],
+                "label": "Check it: all 4 payments",
+                "rows": [
+                  {
+                    "day": "Mon 6 Jan 2025",
+                    "paid": {
+                      "amount": "3000",
+                      "currency": "GBP"
+                    },
+                    "span": "1 yr 11 mo",
+                    "worth": {
+                      "amount": "3170.42",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 5 Jan 2026",
+                    "paid": {
+                      "amount": "2500",
+                      "currency": "GBP"
+                    },
+                    "span": "11 mo",
+                    "worth": {
+                      "amount": "2566.44",
+                      "currency": "GBP"
+                    }
+                  },
+                  {
+                    "day": "Mon 11 May 2026",
+                    "paid": {
+                      "amount": "250",
+                      "currency": "GBP",
+                      "pre": "−"
+                    },
+                    "span": "7 mo",
+                    "what": "taken out",
+                    "worth": {
+                      "amount": "254.08",
+                      "currency": "GBP",
+                      "pre": "−"
+                    }
+                  },
+                  {
+                    "day": "Tue 4 Aug 2026",
+                    "paid": {
+                      "amount": "512.37",
+                      "currency": "GBP"
+                    },
+                    "span": "4 mo",
+                    "worth": {
+                      "amount": "517.21",
+                      "currency": "GBP"
+                    }
+                  }
+                ],
+                "total": {
+                  "label": "Together",
+                  "paid": {
+                    "amount": "5762.37",
+                    "currency": "GBP"
+                  },
+                  "worth": {
+                    "amount": "6000",
+                    "currency": "GBP"
+                  }
+                }
+              },
+              "rows": [],
+              "solve": [],
+              "steps": [
+                {
+                  "text": [
+                    {
+                      "fig": {
+                        "amount": "6012.37",
+                        "currency": "GBP"
+                      },
+                      "strong": true
+                    },
+                    {
+                      "text": " in, over 3 payments. "
+                    },
+                    {
+                      "fig": {
+                        "amount": "250",
+                        "currency": "GBP"
+                      },
+                      "strong": true
+                    },
+                    {
+                      "text": " out, once."
+                    }
+                  ],
+                  "title": "What went in and came out"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "4.0% is the whole gain so far. The average pound "
+                    },
+                    {
+                      "text": "had been in for "
+                    },
+                    {
+                      "strong": true,
+                      "text": "1 yr 4 mo"
+                    },
+                    {
+                      "text": ", so one year’s share of it is smaller."
+                    }
+                  ],
+                  "title": "How long each pound was in"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "Every payment is grown from its own day. The engine tries rates until they come to the balance."
+                    }
+                  ],
+                  "title": "The one rate that fits",
+                  "tries": [
+                    {
+                      "bar": "87.5%",
+                      "fig": {
+                        "amount": "5762",
+                        "currency": "GBP"
+                      },
+                      "hidden": "too low",
+                      "note": {
+                        "fig": {
+                          "amount": "238",
+                          "currency": "GBP",
+                          "post": " short"
+                        }
+                      },
+                      "rate": "0%"
+                    },
+                    {
+                      "bar": "91.1%",
+                      "fig": {
+                        "amount": "6000",
+                        "currency": "GBP"
+                      },
+                      "fits": true,
+                      "hidden": "matches",
+                      "note": {
+                        "text": "matches"
+                      },
+                      "rate": "3.0%"
+                    },
+                    {
+                      "bar": "100.0%",
+                      "fig": {
+                        "amount": "6584",
+                        "currency": "GBP"
+                      },
+                      "hidden": "too high",
+                      "note": {
+                        "fig": {
+                          "amount": "584",
+                          "currency": "GBP",
+                          "post": " over"
+                        }
+                      },
+                      "rate": "10%"
+                    }
+                  ]
+                }
               ],
-              "title": "XIRR 3% a year, from pay-ins"
+              "title": "XIRR: how 3.0% a year is worked out"
             }
           },
           "id": "xirr",
           "label": "XIRR",
           "note": [
             {
-              "text": "a year, over 5 dated flows"
+              "text": "a year, from 4 payments"
             }
           ],
           "text": "3.0%"

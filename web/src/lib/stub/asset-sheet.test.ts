@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { formatMoney } from '#lib/formatting/money.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
 import type { RecordSheet, SheetSection } from '#lib/wealth/records.ts';
-import { XIRR_LOCK, buildAssets } from './assets.ts';
+import { PAYMENTS_LOCK, XIRR_LOCK, buildAssets } from './assets.ts';
 import { buildAssetSheet } from './asset-sheet.ts';
 import { dayLabel } from './dates.ts';
 import { SCENES } from './figures-v5.ts';
@@ -62,29 +62,22 @@ describe('one asset’s sheet', () => {
 		const x = s.xirr;
 		expect([x?.method, x?.text, x?.tone]).toEqual(['xirr', 'XIRR 10.7% · From pay-ins', 'neutral']);
 		const w = x?.working;
-		expect([w?.title, w?.heads]).toEqual(['XIRR 10.7% a year, from pay-ins', ['Date and flow', 'Amount', 'Years']]);
-		expect(w?.intro).toBe(
-			'Every rupee in and out, dated, with today’s value as the last flow. The engine finds the yearly rate at which they net to nothing.'
-		);
-		expect(
-			w?.rows.map((r) => [r.label, r.fig ? `${r.fig.pre ?? ''}${amount(r.fig) ?? ''}` : '', r.years, r.strong ?? false])
-		).toEqual([
-			['Tue 10 Jan 2023 · SIP', '−INR 10000', '0.00', false],
-			['Fri 10 Feb 2023 · SIP', '−INR 10000', '0.08', false],
-			['42 more SIPs, one on each 10th', '−INR 420000', '…', false],
-			['Thu 10 Sep 2026 · SIP', '−INR 10000', '3.67', false],
-			['Sat 10 Oct 2026 · SIP', '−INR 10000', '3.75', false],
-			[`${dayLabel(g?.to ?? '', true)} · value at the close`, '+INR 561995', '3.78', true]
+		expect([w?.title, w?.intro, w?.heads, w?.rows, w?.solve]).toEqual([
+			'XIRR: how 10.7% a year is worked out',
+			undefined,
+			undefined,
+			[],
+			[]
 		]);
-		expect(w?.solve).toEqual([
-			'solve  Σ flow ÷ (1 + r)^years = 0',
-			'newton 8% → 10.501% → 10.686% → 10.687%',
-			'check  at r = 10.687% the 47 flows net to ₹0',
-			'shown  10.7% a year'
+		expect(w?.steps?.map((x) => x.title)).toEqual([
+			'What went in and came out',
+			'How long each rupee was in',
+			'The one rate that fits'
 		]);
-		expect(w?.note).toBe(
-			'Years count 365.25 days. Newton’s method, with bisection if it ever strays. Claude only puts it into words.'
-		);
+		// Every SIP is listed, none folded away, down to a total that is the record's own value.
+		expect([w?.payments?.label, w?.payments?.rows.length]).toEqual(['Check it: all 46 payments', 46]);
+		expect(w?.payments?.rows[0]).toMatchObject({ day: 'Tue 10 Jan 2023', span: '3 yr 9 mo' });
+		expect([amount(w?.payments?.total.paid), amount(w?.payments?.total.worth)]).toEqual(['INR 460000', 'INR 561995']);
 		// A rate from its flows has no offer and no lock: there is nothing to replace.
 		expect([w?.offer, w?.lock]).toEqual([undefined, undefined]);
 		// S11: the figure set's own rate is a cross-check, equal at one decimal; the sheet never reads it.
@@ -598,7 +591,7 @@ describe('a correction in place', () => {
 const workingRows = (s: RecordSheet) =>
 	s.xirr?.working.rows.map((r) => [r.label, r.fig ? `${r.fig.pre ?? ''}${amount(r.fig) ?? ''}` : r.text, r.years]);
 const PAY_INS =
-	'Opens the chat: a statement, the pay-ins with their dates, or an estimate. Each comes back as a card to confirm.';
+	'Opens the chat: a statement, screenshots, or the payments with their dates. Each comes back as a card to confirm.';
 const STATEMENT = 'Opens the chat: an earlier statement with its date. It comes back as a card to confirm.';
 
 describe('2c on one asset: the method chip and the working it opens', () => {
@@ -615,19 +608,37 @@ describe('2c on one asset: the method chip and the working it opens', () => {
 			text: 'XIRR 6% · Default',
 			tone: 'pause',
 			working: {
-				title: 'XIRR 6% a year, the default',
-				intro:
-					'No dated pay-ins or pay-outs are on record, so this uses the household’s default growth of 6% a year. Add a pay-in with its date and the real XIRR replaces it.',
-				rows: [],
-				solve: [
-					'rule   dated flows → XIRR over them',
-					'found  no dated flow on record',
-					'shown  6% a year, the default'
+				title: 'XIRR: 6% is assumed, not worked out',
+				lead: [
+					{ text: 'Nothing on record says ' },
+					{ text: 'when', strong: true },
+					{
+						text: ' the money went in, so there is no rate to find. MyPaisa uses the household’s default of '
+					},
+					{ text: '6% a year', strong: true },
+					{ text: ' until it does.' }
 				],
+				steps: [
+					expect.objectContaining({ title: 'What went in' }),
+					{
+						title: 'How long each rupee was in',
+						text: [{ text: 'Not on record. This is what is missing.' }],
+						missing: true
+					},
+					{
+						title: 'What it is worth',
+						text: [
+							{ fig: { amount: '636274', currency: 'INR' }, strong: true },
+							{ text: expect.stringMatching(/^ on \w{3} \d+ \w{3} 2026\.$/) as string }
+						]
+					}
+				],
+				rows: [],
+				solve: [],
 				offer: {
-					label: 'Give MyPaisa the past pay-ins',
+					label: 'Give MyPaisa the past payments',
 					note: PAY_INS,
-					ask: 'Give the past pay-ins for Mutual funds · Akash'
+					ask: 'Give the past payments for Mutual funds · Akash'
 				}
 			}
 		});
@@ -644,9 +655,9 @@ describe('2c on one asset: the method chip and the working it opens', () => {
 		expect([s.xirr?.text, s.xirr?.working.offer, s.xirr?.working.lock]).toEqual([
 			'XIRR 6% · Default',
 			undefined,
-			'Only an admin adds pay-ins or valuations; ask one in the chat.'
+			'Only an admin adds payments. Ask one of them in the chat.'
 		]);
-		expect(XIRR_LOCK).toBe(s.xirr?.working.lock);
+		expect(PAYMENTS_LOCK).toBe(s.xirr?.working.lock);
 		const nps = buildAssetSheet(boards(MEMBER), 'nps_1', 'GBP');
 		expect([nps.xirr?.working.offer, nps.xirr?.working.lock]).toEqual([undefined, XIRR_LOCK]);
 	});
@@ -757,9 +768,9 @@ describe('2c on one asset: the method chip and the working it opens', () => {
 		const sipp = buildAssetSheet(boards(), 'sipp_asha', 'GBP');
 		expect([
 			sipp.xirr?.text,
-			sipp.xirr?.working.intro.startsWith('No dated pay-ins or pay-outs'),
+			sipp.xirr?.working.title === 'XIRR: 6% is assumed, not worked out',
 			sipp.xirr?.working.offer?.label
-		]).toEqual(['XIRR 6% · Default', true, 'Give MyPaisa the past pay-ins']);
+		]).toEqual(['XIRR 6% · Default', true, 'Give MyPaisa the past payments']);
 		const ppf = buildAssetSheet(boards(), 'ppf', 'GBP');
 		expect([ppf.xirr?.text, section(ppf, 'stats')?.stats[0]?.text]).toEqual(['XIRR 6% · Default', '7.1%']);
 		// A deposit, a property and cash take no XIRR (Q4 a): no chip.
@@ -830,9 +841,9 @@ describe('2c on one asset: the method chip and the working it opens', () => {
 				rows: [],
 				solve: [],
 				offer: {
-					label: 'Give MyPaisa the past pay-ins',
+					label: 'Give MyPaisa the past payments',
 					note: PAY_INS,
-					ask: 'Give the past pay-ins for IPO allotment · Zerodha'
+					ask: 'Give the past payments for IPO allotment · Zerodha'
 				}
 			}
 		});
@@ -841,7 +852,7 @@ describe('2c on one asset: the method chip and the working it opens', () => {
 		expect([one?.intro, one?.offer, one?.lock]).toEqual([
 			'The flows on record all go one way, so no XIRR can be worked out.',
 			undefined,
-			XIRR_LOCK
+			PAYMENTS_LOCK
 		]);
 	});
 
@@ -858,9 +869,8 @@ describe('2c on one asset: the method chip and the working it opens', () => {
 		});
 		const s = buildAssetSheet(new StubHousehold({ figures: set }), 'ppfas', 'GBP');
 		expect(s.chips[1]?.text).toBe('SIP £10,000 on the 2nd');
-		expect(s.xirr?.working.intro.startsWith('Every pound in and out')).toBe(true);
-		expect(s.xirr?.working.solve[2]).toMatch(/ the 47 flows net to £0$/);
-		expect(workingRows(s)?.[2]?.[0]).toBe('42 more SIPs, one on each 2nd');
+		expect(s.xirr?.working.steps?.[1]?.title).toBe('How long each pound was in');
+		expect(s.xirr?.working.payments?.rows[1]?.paid).toEqual({ amount: '10000', currency: 'GBP' });
 	});
 
 	it('MA-217 AC2: a holding reads its own units and price first, as the records store them (Q1 a)', () => {

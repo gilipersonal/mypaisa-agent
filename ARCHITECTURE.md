@@ -2220,7 +2220,10 @@ figure its kind marks editable in place; every other member views (§4.10):
   and on the record a button that opens the working, a popover from 600 px
   and a sheet from the bottom below (`web/src/lib/components/records/XirrChip.svelte`,
   `XirrWorking.svelte`), and the summary card counts the methods
-  (`MethodsCard.svelte`). Neither Assets nor Debts says "Illustrative
+  (`MethodsCard.svelte`). A return from payments is told in three steps, then
+  payment by payment down to the balance (MA-462, Arun's pick 1a, 22 Dec
+  2026; `XirrSteps.svelte`, `wealth/xirr_steps.py`), and on an account it
+  opens from an info icon beside the figure. Neither Assets nor Debts says "Illustrative
   figures", at either door (Arun, 11 Dec 2026). A property's CAGR and a
   deposit's implied rate have no working yet (MA-410), the payment stages of
   a flat being built wait for a story that stores them (MA-408), and the
