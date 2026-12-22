@@ -78,7 +78,16 @@ const HISTORY: History = {
 const parts = { ask: () => Promise.resolve(LINK), save: () => undefined, now: () => new Date(0) };
 const FILES: KeptFiles = { record: 'ISA', rows: [PICTURE, SLIP], parts, open: () => undefined };
 
-const clean = (h: string) => h.replaceAll(/<!--[^>]*-->/g, '');
+/** Removes every match until none is left, so nothing a removal joins back together survives (CodeQL). */
+function stripAll(s: string, pattern: RegExp): string {
+	let out = s;
+	for (let before = ''; before !== out;) {
+		before = out;
+		out = out.replace(pattern, '');
+	}
+	return out;
+}
+const clean = (h: string) => stripAll(h, /<!--[^>]*-->/g);
 const html = (props: Parameters<typeof draw>[0]) => clean(draw(props));
 function draw(props: {
 	history?: History;
