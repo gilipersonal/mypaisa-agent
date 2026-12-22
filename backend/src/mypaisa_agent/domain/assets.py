@@ -28,6 +28,10 @@ XirrMethod = Literal["xirr", "valuation_xirr", "default"]
 ShownMethod = Literal["xirr", "default", "fixed_maturity", "valuation_xirr", "valuation_cagr", "none"]
 
 
+# What a payment was: money put in, money withdrawn, or a fee, which counts as money withdrawn (MA-468).
+PaymentWay = Literal["in", "out", "fee"]
+
+
 class AssetFilters(DomainModel):
     kind: KindId | Literal["all"] = "all"
     country: Literal["all", "UK", "IN"] = "all"
@@ -138,9 +142,10 @@ class RowSource(DomainModel):
 
 class WorkingPayment(DomainModel):
     """A payment as the working lists it: its day, how long it was in ("3 yr 6 mo"), and what it comes to at the rate.
-    `what` says it when it is not a plain payment in ("taken out"), or whose account it is in."""
+    `what` says it when it is not a plain payment in ("withdrawn"), or whose account it is in; `way` its colour."""
 
     day: str
+    way: PaymentWay
     what: str | None = None
     estimate: bool = False
     span: str

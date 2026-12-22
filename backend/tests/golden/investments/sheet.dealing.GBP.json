@@ -37,11 +37,11 @@
         },
         {
           "key": "paid",
-          "text": "Paid in"
+          "text": "Invested"
         },
         {
           "key": "taken",
-          "text": "Taken out"
+          "text": "Withdrawn"
         }
       ],
       "marks": [
@@ -279,7 +279,7 @@
               }
             },
             {
-              "text": " taken out"
+              "text": " withdrawn"
             },
             {
               "text": ", and the investments gained "
@@ -379,7 +379,7 @@
               }
             },
             {
-              "text": " taken out"
+              "text": " withdrawn"
             },
             {
               "text": ", and the investments gained "
@@ -524,7 +524,7 @@
             "currency": "GBP"
           },
           "id": "taken_out",
-          "label": "Taken out",
+          "label": "Withdrawn",
           "note": [
             {
               "text": "once, on Mon 11 May 2026"
@@ -592,6 +592,7 @@
                       "currency": "GBP"
                     },
                     "span": "1 yr 11 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "3170.42",
                       "currency": "GBP"
@@ -604,6 +605,7 @@
                       "currency": "GBP"
                     },
                     "span": "11 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "2566.44",
                       "currency": "GBP"
@@ -617,7 +619,8 @@
                       "pre": "−"
                     },
                     "span": "7 mo",
-                    "what": "taken out",
+                    "way": "out",
+                    "what": "withdrawn",
                     "worth": {
                       "amount": "254.08",
                       "currency": "GBP",
@@ -631,6 +634,7 @@
                       "currency": "GBP"
                     },
                     "span": "4 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "517.21",
                       "currency": "GBP"
@@ -672,7 +676,10 @@
                       "strong": true
                     },
                     {
-                      "text": " out, once."
+                      "text": " withdrawn, once"
+                    },
+                    {
+                      "text": "."
                     }
                   ],
                   "title": "What went in and came out"
@@ -761,7 +768,8 @@
               "text": "a year, from 4 payments"
             }
           ],
-          "text": "3.0%"
+          "text": "3.0%",
+          "up": true
         },
         {
           "id": "first",
@@ -1038,7 +1046,8 @@
               {
                 "text": "Payment"
               }
-            ]
+            ],
+            "way": "in"
           },
           {
             "edits": {
@@ -1076,7 +1085,8 @@
               {
                 "text": "Payment"
               }
-            ]
+            ],
+            "way": "in"
           },
           {
             "edits": {
@@ -1112,9 +1122,10 @@
             ],
             "title": [
               {
-                "text": "Taken out"
+                "text": "Withdrawn"
               }
-            ]
+            ],
+            "way": "out"
           },
           {
             "edits": {
@@ -1152,7 +1163,8 @@
               {
                 "text": "Payment"
               }
-            ]
+            ],
+            "way": "in"
           },
           {
             "edits": {
@@ -1190,7 +1202,8 @@
               {
                 "text": "Opening payment"
               }
-            ]
+            ],
+            "way": "in"
           }
         ]
       },

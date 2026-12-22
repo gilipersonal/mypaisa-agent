@@ -12,7 +12,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from mypaisa_agent.domain.assets import Bit, DatedRow, RecChip, RowSource, Stat, XirrChip
+from mypaisa_agent.domain.assets import Bit, DatedRow, PaymentWay, RecChip, RowSource, Stat, XirrChip
 from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.overview import Fig, RecordEdit
 
@@ -104,6 +104,7 @@ class HistoryRow(DomainModel):
     on: str
     what: str
     fig: Fig
+    way: PaymentWay | None = None  # what a payment was; none for a payout, which is the record's own
     source: RowSource | None = None
     edits: LedgerEdits | None = None
 
@@ -301,7 +302,7 @@ class CurveStep(DomainModel):
 
 class CurveMark(DomainModel):
     day: str
-    way: Literal["in", "out"]
+    way: PaymentWay
 
 
 class CurveRange(DomainModel):
@@ -321,7 +322,7 @@ class CurveRange(DomainModel):
 
 
 class CurveKey(DomainModel):
-    key: Literal["balance", "in", "gain", "loss", "paid", "taken"]
+    key: Literal["balance", "in", "gain", "loss", "paid", "taken", "fee"]
     text: str
 
 
@@ -393,6 +394,7 @@ class LedgerRow(DomainModel):
     title: tuple[Bit, ...]
     note: tuple[Bit, ...]
     fig: Fig
+    way: PaymentWay | None = None  # what a payment was; none for a balance
     alt: Fig | None = None
     gain: GainFig | None = None
     edits: LedgerEdits | None = None

@@ -8,6 +8,7 @@
 	import Money from './Money.svelte';
 	import RecChip from './RecChip.svelte';
 	import RecIcon from './RecIcon.svelte';
+	import Tinted from './Tinted.svelte';
 	import Words from './Words.svelte';
 
 	let {
@@ -45,7 +46,7 @@
 						class="mp-chip chip-s mchip {row.xirr.tone === 'pause' ? 'mp-pause' : 'mp-neutral'}"
 						data-testid={TestIDs.xirrMark}
 					>
-						<RecIcon name="info" small />{row.xirr.text}
+						<RecIcon name="info" small /><Tinted text={row.xirr.text} rate={row.xirr.tone !== 'pause'} />
 					</span>
 				{/if}
 			</span>

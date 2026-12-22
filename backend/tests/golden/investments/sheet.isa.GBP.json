@@ -37,11 +37,11 @@
         },
         {
           "key": "paid",
-          "text": "Paid in"
+          "text": "Invested"
         },
         {
           "key": "taken",
-          "text": "Taken out"
+          "text": "Withdrawn"
         }
       ],
       "marks": [
@@ -1169,7 +1169,7 @@
             "currency": "GBP"
           },
           "id": "taken_out",
-          "label": "Taken out",
+          "label": "Withdrawn",
           "note": [
             {
               "text": "once, on Tue 17 Jun 2025"
@@ -1237,6 +1237,7 @@
                       "currency": "GBP"
                     },
                     "span": "3 yr 6 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "4773.74",
                       "currency": "GBP"
@@ -1249,6 +1250,7 @@
                       "currency": "GBP"
                     },
                     "span": "3 yr 5 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "677.13",
                       "currency": "GBP"
@@ -1261,6 +1263,7 @@
                       "currency": "GBP"
                     },
                     "span": "3 yr 4 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "672.01",
                       "currency": "GBP"
@@ -1273,6 +1276,7 @@
                       "currency": "GBP"
                     },
                     "span": "3 yr 3 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "666.93",
                       "currency": "GBP"
@@ -1285,6 +1289,7 @@
                       "currency": "GBP"
                     },
                     "span": "3 yr 2 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "662.05",
                       "currency": "GBP"
@@ -1297,6 +1302,7 @@
                       "currency": "GBP"
                     },
                     "span": "3 yr 1 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "657.20",
                       "currency": "GBP"
@@ -1309,6 +1315,7 @@
                       "currency": "GBP"
                     },
                     "span": "3 yr",
+                    "way": "in",
                     "worth": {
                       "amount": "652.07",
                       "currency": "GBP"
@@ -1321,6 +1328,7 @@
                       "currency": "GBP"
                     },
                     "span": "2 yr 11 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "647.29",
                       "currency": "GBP"
@@ -1333,6 +1341,7 @@
                       "currency": "GBP"
                     },
                     "span": "2 yr 10 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "642.71",
                       "currency": "GBP"
@@ -1345,6 +1354,7 @@
                       "currency": "GBP"
                     },
                     "span": "2 yr 9 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "637.85",
                       "currency": "GBP"
@@ -1357,6 +1367,7 @@
                       "currency": "GBP"
                     },
                     "span": "2 yr 8 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "633.18",
                       "currency": "GBP"
@@ -1369,6 +1380,7 @@
                       "currency": "GBP"
                     },
                     "span": "2 yr 7 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "628.08",
                       "currency": "GBP"
@@ -1381,6 +1393,7 @@
                       "currency": "GBP"
                     },
                     "span": "2 yr 6 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "623.79",
                       "currency": "GBP"
@@ -1393,6 +1406,7 @@
                       "currency": "GBP"
                     },
                     "span": "2 yr 5 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "619.07",
                       "currency": "GBP"
@@ -1405,6 +1419,7 @@
                       "currency": "GBP"
                     },
                     "span": "2 yr 4 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "614.23",
                       "currency": "GBP"
@@ -1417,6 +1432,7 @@
                       "currency": "GBP"
                     },
                     "span": "2 yr 3 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "609.89",
                       "currency": "GBP"
@@ -1429,6 +1445,7 @@
                       "currency": "GBP"
                     },
                     "span": "2 yr 2 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "605.27",
                       "currency": "GBP"
@@ -1441,6 +1458,7 @@
                       "currency": "GBP"
                     },
                     "span": "2 yr 1 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "600.69",
                       "currency": "GBP"
@@ -1453,6 +1471,7 @@
                       "currency": "GBP"
                     },
                     "span": "2 yr",
+                    "way": "in",
                     "worth": {
                       "amount": "596.15",
                       "currency": "GBP"
@@ -1465,6 +1484,7 @@
                       "currency": "GBP"
                     },
                     "span": "1 yr 11 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "591.49",
                       "currency": "GBP"
@@ -1477,6 +1497,7 @@
                       "currency": "GBP"
                     },
                     "span": "1 yr 10 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "587.45",
                       "currency": "GBP"
@@ -1489,6 +1510,7 @@
                       "currency": "GBP"
                     },
                     "span": "1 yr 9 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "583.29",
                       "currency": "GBP"
@@ -1501,6 +1523,7 @@
                       "currency": "GBP"
                     },
                     "span": "1 yr 8 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "579.02",
                       "currency": "GBP"
@@ -1513,6 +1536,7 @@
                       "currency": "GBP"
                     },
                     "span": "1 yr 7 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "574.50",
                       "currency": "GBP"
@@ -1526,7 +1550,8 @@
                       "pre": "−"
                     },
                     "span": "1 yr 6 mo",
-                    "what": "taken out",
+                    "way": "out",
+                    "what": "withdrawn",
                     "worth": {
                       "amount": "1717.18",
                       "currency": "GBP",
@@ -1540,6 +1565,7 @@
                       "currency": "GBP"
                     },
                     "span": "1 yr 6 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "570.43",
                       "currency": "GBP"
@@ -1552,6 +1578,7 @@
                       "currency": "GBP"
                     },
                     "span": "1 yr 5 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "566.12",
                       "currency": "GBP"
@@ -1564,6 +1591,7 @@
                       "currency": "GBP"
                     },
                     "span": "1 yr 4 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "561.84",
                       "currency": "GBP"
@@ -1576,6 +1604,7 @@
                       "currency": "GBP"
                     },
                     "span": "1 yr 3 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "557.72",
                       "currency": "GBP"
@@ -1588,6 +1617,7 @@
                       "currency": "GBP"
                     },
                     "span": "1 yr 2 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "553.23",
                       "currency": "GBP"
@@ -1600,6 +1630,7 @@
                       "currency": "GBP"
                     },
                     "span": "1 yr 1 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "549.45",
                       "currency": "GBP"
@@ -1612,6 +1643,7 @@
                       "currency": "GBP"
                     },
                     "span": "1 yr",
+                    "way": "in",
                     "worth": {
                       "amount": "545.16",
                       "currency": "GBP"
@@ -1624,6 +1656,7 @@
                       "currency": "GBP"
                     },
                     "span": "11 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "541.04",
                       "currency": "GBP"
@@ -1636,6 +1669,7 @@
                       "currency": "GBP"
                     },
                     "span": "10 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "537.34",
                       "currency": "GBP"
@@ -1648,6 +1682,7 @@
                       "currency": "GBP"
                     },
                     "span": "9 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "533.40",
                       "currency": "GBP"
@@ -1660,6 +1695,7 @@
                       "currency": "GBP"
                     },
                     "span": "8 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "529.50",
                       "currency": "GBP"
@@ -1672,6 +1708,7 @@
                       "currency": "GBP"
                     },
                     "span": "7 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "525.49",
                       "currency": "GBP"
@@ -1684,6 +1721,7 @@
                       "currency": "GBP"
                     },
                     "span": "6 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "521.64",
                       "currency": "GBP"
@@ -1696,6 +1734,7 @@
                       "currency": "GBP"
                     },
                     "span": "5 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "517.44",
                       "currency": "GBP"
@@ -1708,6 +1747,7 @@
                       "currency": "GBP"
                     },
                     "span": "4 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "513.78",
                       "currency": "GBP"
@@ -1720,6 +1760,7 @@
                       "currency": "GBP"
                     },
                     "span": "3 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "510.02",
                       "currency": "GBP"
@@ -1732,6 +1773,7 @@
                       "currency": "GBP"
                     },
                     "span": "2 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "506.04",
                       "currency": "GBP"
@@ -1744,6 +1786,7 @@
                       "currency": "GBP"
                     },
                     "span": "1 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "502.46",
                       "currency": "GBP"
@@ -1785,7 +1828,10 @@
                       "strong": true
                     },
                     {
-                      "text": " out, once."
+                      "text": " withdrawn, once"
+                    },
+                    {
+                      "text": "."
                     }
                   ],
                   "title": "What went in and came out"
@@ -1874,7 +1920,8 @@
               "text": "a year, from 43 payments"
             }
           ],
-          "text": "9.4%"
+          "text": "9.4%",
+          "up": true
         },
         {
           "id": "first",
@@ -2794,7 +2841,7 @@
               }
             },
             {
-              "text": " out"
+              "text": " withdrawn"
             }
           ],
           "title": "Every payment",
@@ -2831,6 +2878,7 @@
                   },
                   "id": "event.59",
                   "on": "Tue 1 Dec 2026",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -2862,6 +2910,7 @@
                   },
                   "id": "event.58",
                   "on": "Mon 2 Nov 2026",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -2893,6 +2942,7 @@
                   },
                   "id": "event.57",
                   "on": "Thu 1 Oct 2026",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -2924,6 +2974,7 @@
                   },
                   "id": "event.56",
                   "on": "Tue 1 Sep 2026",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -2955,6 +3006,7 @@
                   },
                   "id": "event.55",
                   "on": "Mon 3 Aug 2026",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -2986,6 +3038,7 @@
                   },
                   "id": "event.54",
                   "on": "Wed 1 Jul 2026",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3017,6 +3070,7 @@
                   },
                   "id": "event.53",
                   "on": "Mon 1 Jun 2026",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3048,6 +3102,7 @@
                   },
                   "id": "event.52",
                   "on": "Fri 1 May 2026",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3079,6 +3134,7 @@
                   },
                   "id": "event.51",
                   "on": "Wed 1 Apr 2026",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3110,6 +3166,7 @@
                   },
                   "id": "event.50",
                   "on": "Mon 2 Mar 2026",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3141,6 +3198,7 @@
                   },
                   "id": "event.49",
                   "on": "Mon 2 Feb 2026",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3172,6 +3230,7 @@
                   },
                   "id": "event.48",
                   "on": "Fri 2 Jan 2026",
+                  "way": "in",
                   "what": "Monthly payment"
                 }
               ],
@@ -3219,6 +3278,7 @@
                   },
                   "id": "event.47",
                   "on": "Mon 1 Dec 2025",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3250,6 +3310,7 @@
                   },
                   "id": "event.46",
                   "on": "Mon 3 Nov 2025",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3281,6 +3342,7 @@
                   },
                   "id": "event.45",
                   "on": "Wed 1 Oct 2025",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3312,6 +3374,7 @@
                   },
                   "id": "event.44",
                   "on": "Mon 1 Sep 2025",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3343,6 +3406,7 @@
                   },
                   "id": "event.43",
                   "on": "Fri 1 Aug 2025",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3374,6 +3438,7 @@
                   },
                   "id": "event.42",
                   "on": "Tue 1 Jul 2025",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3405,7 +3470,8 @@
                   },
                   "id": "event.41",
                   "on": "Tue 17 Jun 2025",
-                  "what": "Taken out"
+                  "way": "out",
+                  "what": "Withdrawn"
                 },
                 {
                   "day": "Mon 2 Jun",
@@ -3436,6 +3502,7 @@
                   },
                   "id": "event.40",
                   "on": "Mon 2 Jun 2025",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3467,6 +3534,7 @@
                   },
                   "id": "event.39",
                   "on": "Thu 1 May 2025",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3498,6 +3566,7 @@
                   },
                   "id": "event.38",
                   "on": "Tue 1 Apr 2025",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3529,6 +3598,7 @@
                   },
                   "id": "event.37",
                   "on": "Mon 3 Mar 2025",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3560,6 +3630,7 @@
                   },
                   "id": "event.36",
                   "on": "Mon 3 Feb 2025",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3591,6 +3662,7 @@
                   },
                   "id": "event.35",
                   "on": "Thu 2 Jan 2025",
+                  "way": "in",
                   "what": "Monthly payment"
                 }
               ],
@@ -3614,7 +3686,7 @@
                   }
                 },
                 {
-                  "text": " out"
+                  "text": " withdrawn"
                 }
               ]
             },
@@ -3650,6 +3722,7 @@
                   },
                   "id": "event.34",
                   "on": "Mon 2 Dec 2024",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3681,6 +3754,7 @@
                   },
                   "id": "event.33",
                   "on": "Fri 1 Nov 2024",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3712,6 +3786,7 @@
                   },
                   "id": "event.32",
                   "on": "Tue 1 Oct 2024",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3743,6 +3818,7 @@
                   },
                   "id": "event.31",
                   "on": "Mon 2 Sep 2024",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3774,6 +3850,7 @@
                   },
                   "id": "event.30",
                   "on": "Thu 1 Aug 2024",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3805,6 +3882,7 @@
                   },
                   "id": "event.29",
                   "on": "Mon 1 Jul 2024",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3836,6 +3914,7 @@
                   },
                   "id": "event.28",
                   "on": "Mon 3 Jun 2024",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3867,6 +3946,7 @@
                   },
                   "id": "event.27",
                   "on": "Wed 1 May 2024",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3898,6 +3978,7 @@
                   },
                   "id": "event.26",
                   "on": "Mon 1 Apr 2024",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3929,6 +4010,7 @@
                   },
                   "id": "event.25",
                   "on": "Fri 1 Mar 2024",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3960,6 +4042,7 @@
                   },
                   "id": "event.24",
                   "on": "Thu 1 Feb 2024",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -3991,6 +4074,7 @@
                   },
                   "id": "event.23",
                   "on": "Tue 2 Jan 2024",
+                  "way": "in",
                   "what": "Monthly payment"
                 }
               ],
@@ -4038,6 +4122,7 @@
                   },
                   "id": "event.22",
                   "on": "Fri 1 Dec 2023",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -4069,6 +4154,7 @@
                   },
                   "id": "event.21",
                   "on": "Wed 1 Nov 2023",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -4100,6 +4186,7 @@
                   },
                   "id": "event.20",
                   "on": "Mon 2 Oct 2023",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -4131,6 +4218,7 @@
                   },
                   "id": "event.19",
                   "on": "Fri 1 Sep 2023",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -4162,6 +4250,7 @@
                   },
                   "id": "event.18",
                   "on": "Tue 1 Aug 2023",
+                  "way": "in",
                   "what": "Monthly payment"
                 },
                 {
@@ -4193,6 +4282,7 @@
                   },
                   "id": "event.17",
                   "on": "Mon 3 Jul 2023",
+                  "way": "in",
                   "what": "Opening payment"
                 }
               ],
@@ -4234,7 +4324,8 @@
               {
                 "text": " a month, 18 times"
               }
-            ]
+            ],
+            "way": "in"
           },
           {
             "edits": {
@@ -4270,9 +4361,10 @@
             ],
             "title": [
               {
-                "text": "Taken out"
+                "text": "Withdrawn"
               }
-            ]
+            ],
+            "way": "out"
           },
           {
             "fig": {
@@ -4296,7 +4388,8 @@
               {
                 "text": " a month, 23 times"
               }
-            ]
+            ],
+            "way": "in"
           },
           {
             "edits": {
@@ -4334,7 +4427,8 @@
               {
                 "text": "Opening payment"
               }
-            ]
+            ],
+            "way": "in"
           }
         ]
       },

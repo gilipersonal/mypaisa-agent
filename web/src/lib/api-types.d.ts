@@ -810,7 +810,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "balance" | "in" | "gain" | "loss" | "paid" | "taken";
+            key: "balance" | "in" | "gain" | "loss" | "paid" | "taken" | "fee";
             /** Text */
             text: string;
         };
@@ -818,11 +818,7 @@ export interface components {
         CurveMark: {
             /** Day */
             day: string;
-            /**
-             * Way
-             * @enum {string}
-             */
-            way: "in" | "out";
+            way: components["schemas"]["PaymentWay"];
         };
         /** CurvePoint */
         CurvePoint: {
@@ -1338,6 +1334,8 @@ export interface components {
             on: string;
             /** Source */
             source?: components["schemas"]["RowSource"];
+            /** Way */
+            way?: components["schemas"]["PaymentWay"];
             /** What */
             what: string;
         };
@@ -1561,6 +1559,8 @@ export interface components {
             title: components["schemas"]["Bit"][];
             /** Under */
             under?: string;
+            /** Way */
+            way?: components["schemas"]["PaymentWay"];
         };
         /** LedgerSection */
         LedgerSection: {
@@ -2047,6 +2047,8 @@ export interface components {
             /** Passkeys */
             passkeys: number;
         };
+        /** @enum {string} */
+        PaymentWay: "in" | "out" | "fee";
         /**
          * PayoutSection
          * @description MA-450: an MIS's payout beside its rate, and the sentence that joins them.
@@ -2764,6 +2766,7 @@ export interface components {
             source?: components["schemas"]["RowSource"];
             /** Span */
             span: string;
+            way: components["schemas"]["PaymentWay"];
             /** What */
             what?: string;
             worth: components["schemas"]["Fig"];

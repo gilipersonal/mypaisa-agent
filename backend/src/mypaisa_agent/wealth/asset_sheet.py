@@ -97,7 +97,16 @@ from mypaisa_agent.wealth.key_details import before_files, key_details
 from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.parts import alt_of, beside_fig, paise_fig
 from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, BEING_BUILT, LINKED_BY_ID, LONG_SUB, kind_word, shown_name
-from mypaisa_agent.wealth.returns import A_VALUATION, MONEY_IN, YEAR_DAYS, Growth, Valuation, counted_flows, growth_of
+from mypaisa_agent.wealth.returns import (
+    A_VALUATION,
+    MONEY_IN,
+    YEAR_DAYS,
+    Growth,
+    Valuation,
+    counted_flows,
+    growth_of,
+    way_of,
+)
 from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, js_round, ratio, sum_of
 from mypaisa_agent.wealth.rows import (
     LINE_TERMINATORS,
@@ -627,8 +636,9 @@ def fund_history(s: Sheet) -> History | None:
                 id=f"event.{e.seq}",
                 day=day_label(iso(e.day)),
                 on=day_label(iso(e.day), with_year=True),
-                what="SIP" if e.type in MONEY_IN else "Taken out",
+                what="SIP" if e.type in MONEY_IN else "Withdrawn",
                 fig=paise_fig(e.amount, ccy, "+" if e.type in MONEY_IN else MINUS),
+                way=way_of(e),
                 source=sources.of(e),
             )
             for e in moves

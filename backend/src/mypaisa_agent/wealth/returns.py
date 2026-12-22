@@ -24,13 +24,13 @@ from datetime import date
 from decimal import ROUND_HALF_UP, Decimal, Overflow
 from typing import Literal, NamedTuple
 
-from mypaisa_agent.domain.assets import ShownMethod
+from mypaisa_agent.domain.assets import PaymentWay, ShownMethod
 from mypaisa_agent.domain.home import Holding
 from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.kinds import EventType, GrowthMethod
 from mypaisa_agent.domain.money import Money
 from mypaisa_agent.domain.records import Event
-from mypaisa_agent.wealth.ledger import Entry, amount_of, entries
+from mypaisa_agent.wealth.ledger import NOTE, Entry, amount_of, entries, is_fee
 from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO
 
 YEAR_DAYS = Decimal("365.25")
@@ -51,7 +51,6 @@ MONEY_OUT = frozenset({EventType.WITHDRAWAL, EventType.SELL})
 DATED_FIGURES = frozenset({EventType.OPENING, EventType.VALUATION, EventType.BALANCE_CHECKPOINT})
 A_VALUATION = "a valuation"  # a valuation's note when neither the event nor the record names it
 NO_DATE = "a figure with no date"  # the undated figure's note when the record names none
-NOTE = "note"
 VALUE_NOTE = "value_note"
 UNDATED_VALUE = "undated_value"
 UNDATED_NOTE = "undated_note"
@@ -201,7 +200,14 @@ def counted_flows(holding: Holding, events: Sequence[Event]) -> list[Entry]:
     yet, so counting it would read as a loss. Every other kind's are as they always were, each one, as recorded."""
     if holding.spec.backdated:
         return [e for e in moves_of(events) if e.day <= holding.state.as_of]
-    return [Entry(e.seq, e.type, e.effective_date, amount_of(e), e.seq) for e in flow_events(events)]
+    return [Entry(e.seq, e.type, e.effective_date, amount_of(e), e.seq, is_fee(e)) for e in flow_events(events)]
+
+
+def way_of(entry: Entry) -> PaymentWay:
+    """What a payment was: put in, withdrawn, or a fee, which is money withdrawn that went to the account (MA-468)."""
+    if entry.type in MONEY_IN:
+        return "in"
+    return "fee" if entry.is_fee else "out"
 
 
 def flow_of(entry: Entry) -> Flow:

@@ -521,6 +521,7 @@
                 },
                 "id": "event.47",
                 "on": "Sat 10 Oct 2026",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -532,6 +533,7 @@
                 },
                 "id": "event.46",
                 "on": "Thu 10 Sep 2026",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -543,6 +545,7 @@
                 },
                 "id": "event.45",
                 "on": "Mon 10 Aug 2026",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -554,6 +557,7 @@
                 },
                 "id": "event.44",
                 "on": "Fri 10 Jul 2026",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -565,6 +569,7 @@
                 },
                 "id": "event.43",
                 "on": "Wed 10 Jun 2026",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -576,6 +581,7 @@
                 },
                 "id": "event.42",
                 "on": "Sun 10 May 2026",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -587,6 +593,7 @@
                 },
                 "id": "event.41",
                 "on": "Fri 10 Apr 2026",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -598,6 +605,7 @@
                 },
                 "id": "event.40",
                 "on": "Tue 10 Mar 2026",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -609,6 +617,7 @@
                 },
                 "id": "event.39",
                 "on": "Tue 10 Feb 2026",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -620,6 +629,7 @@
                 },
                 "id": "event.38",
                 "on": "Sat 10 Jan 2026",
+                "way": "in",
                 "what": "SIP"
               }
             ],
@@ -647,6 +657,7 @@
                 },
                 "id": "event.37",
                 "on": "Wed 10 Dec 2025",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -658,6 +669,7 @@
                 },
                 "id": "event.36",
                 "on": "Mon 10 Nov 2025",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -669,6 +681,7 @@
                 },
                 "id": "event.35",
                 "on": "Fri 10 Oct 2025",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -680,6 +693,7 @@
                 },
                 "id": "event.34",
                 "on": "Wed 10 Sep 2025",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -691,6 +705,7 @@
                 },
                 "id": "event.33",
                 "on": "Sun 10 Aug 2025",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -702,6 +717,7 @@
                 },
                 "id": "event.32",
                 "on": "Thu 10 Jul 2025",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -713,6 +729,7 @@
                 },
                 "id": "event.31",
                 "on": "Tue 10 Jun 2025",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -724,6 +741,7 @@
                 },
                 "id": "event.30",
                 "on": "Sat 10 May 2025",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -735,6 +753,7 @@
                 },
                 "id": "event.29",
                 "on": "Thu 10 Apr 2025",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -746,6 +765,7 @@
                 },
                 "id": "event.28",
                 "on": "Mon 10 Mar 2025",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -757,6 +777,7 @@
                 },
                 "id": "event.27",
                 "on": "Mon 10 Feb 2025",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -768,6 +789,7 @@
                 },
                 "id": "event.26",
                 "on": "Fri 10 Jan 2025",
+                "way": "in",
                 "what": "SIP"
               }
             ],
@@ -795,6 +817,7 @@
                 },
                 "id": "event.25",
                 "on": "Tue 10 Dec 2024",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -806,6 +829,7 @@
                 },
                 "id": "event.24",
                 "on": "Sun 10 Nov 2024",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -817,6 +841,7 @@
                 },
                 "id": "event.23",
                 "on": "Thu 10 Oct 2024",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -828,6 +853,7 @@
                 },
                 "id": "event.22",
                 "on": "Tue 10 Sep 2024",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -839,6 +865,7 @@
                 },
                 "id": "event.21",
                 "on": "Sat 10 Aug 2024",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -850,6 +877,7 @@
                 },
                 "id": "event.20",
                 "on": "Wed 10 Jul 2024",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -861,6 +889,7 @@
                 },
                 "id": "event.19",
                 "on": "Mon 10 Jun 2024",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -872,6 +901,7 @@
                 },
                 "id": "event.18",
                 "on": "Fri 10 May 2024",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -883,6 +913,7 @@
                 },
                 "id": "event.17",
                 "on": "Wed 10 Apr 2024",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -894,6 +925,7 @@
                 },
                 "id": "event.16",
                 "on": "Sun 10 Mar 2024",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -905,6 +937,7 @@
                 },
                 "id": "event.15",
                 "on": "Sat 10 Feb 2024",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -916,6 +949,7 @@
                 },
                 "id": "event.14",
                 "on": "Wed 10 Jan 2024",
+                "way": "in",
                 "what": "SIP"
               }
             ],
@@ -943,6 +977,7 @@
                 },
                 "id": "event.13",
                 "on": "Sun 10 Dec 2023",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -954,6 +989,7 @@
                 },
                 "id": "event.12",
                 "on": "Fri 10 Nov 2023",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -965,6 +1001,7 @@
                 },
                 "id": "event.11",
                 "on": "Tue 10 Oct 2023",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -976,6 +1013,7 @@
                 },
                 "id": "event.10",
                 "on": "Sun 10 Sep 2023",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -987,6 +1025,7 @@
                 },
                 "id": "event.9",
                 "on": "Thu 10 Aug 2023",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -998,6 +1037,7 @@
                 },
                 "id": "event.8",
                 "on": "Mon 10 Jul 2023",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -1009,6 +1049,7 @@
                 },
                 "id": "event.7",
                 "on": "Sat 10 Jun 2023",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -1020,6 +1061,7 @@
                 },
                 "id": "event.6",
                 "on": "Wed 10 May 2023",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -1031,6 +1073,7 @@
                 },
                 "id": "event.5",
                 "on": "Mon 10 Apr 2023",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -1042,6 +1085,7 @@
                 },
                 "id": "event.4",
                 "on": "Fri 10 Mar 2023",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -1053,6 +1097,7 @@
                 },
                 "id": "event.3",
                 "on": "Fri 10 Feb 2023",
+                "way": "in",
                 "what": "SIP"
               },
               {
@@ -1064,6 +1109,7 @@
                 },
                 "id": "event.2",
                 "on": "Tue 10 Jan 2023",
+                "way": "in",
                 "what": "SIP"
               }
             ],
@@ -1295,6 +1341,7 @@
               "currency": "INR"
             },
             "span": "3 yr 9 mo",
+            "way": "in",
             "worth": {
               "amount": "14684.09",
               "currency": "INR"
@@ -1307,6 +1354,7 @@
               "currency": "INR"
             },
             "span": "3 yr 8 mo",
+            "way": "in",
             "worth": {
               "amount": "14558.09",
               "currency": "INR"
@@ -1319,6 +1367,7 @@
               "currency": "INR"
             },
             "span": "3 yr 7 mo",
+            "way": "in",
             "worth": {
               "amount": "14445.21",
               "currency": "INR"
@@ -1331,6 +1380,7 @@
               "currency": "INR"
             },
             "span": "3 yr 6 mo",
+            "way": "in",
             "worth": {
               "amount": "14321.27",
               "currency": "INR"
@@ -1343,6 +1393,7 @@
               "currency": "INR"
             },
             "span": "3 yr 5 mo",
+            "way": "in",
             "worth": {
               "amount": "14202.33",
               "currency": "INR"
@@ -1355,6 +1406,7 @@
               "currency": "INR"
             },
             "span": "3 yr 4 mo",
+            "way": "in",
             "worth": {
               "amount": "14080.46",
               "currency": "INR"
@@ -1367,6 +1419,7 @@
               "currency": "INR"
             },
             "span": "3 yr 3 mo",
+            "way": "in",
             "worth": {
               "amount": "13963.53",
               "currency": "INR"
@@ -1379,6 +1432,7 @@
               "currency": "INR"
             },
             "span": "3 yr 2 mo",
+            "way": "in",
             "worth": {
               "amount": "13843.71",
               "currency": "INR"
@@ -1391,6 +1445,7 @@
               "currency": "INR"
             },
             "span": "3 yr 1 mo",
+            "way": "in",
             "worth": {
               "amount": "13724.92",
               "currency": "INR"
@@ -1403,6 +1458,7 @@
               "currency": "INR"
             },
             "span": "3 yr",
+            "way": "in",
             "worth": {
               "amount": "13610.94",
               "currency": "INR"
@@ -1415,6 +1471,7 @@
               "currency": "INR"
             },
             "span": "2 yr 11 mo",
+            "way": "in",
             "worth": {
               "amount": "13494.15",
               "currency": "INR"
@@ -1427,6 +1484,7 @@
               "currency": "INR"
             },
             "span": "2 yr 10 mo",
+            "way": "in",
             "worth": {
               "amount": "13382.08",
               "currency": "INR"
@@ -1439,6 +1497,7 @@
               "currency": "INR"
             },
             "span": "2 yr 9 mo",
+            "way": "in",
             "worth": {
               "amount": "13267.25",
               "currency": "INR"
@@ -1451,6 +1510,7 @@
               "currency": "INR"
             },
             "span": "2 yr 8 mo",
+            "way": "in",
             "worth": {
               "amount": "13153.41",
               "currency": "INR"
@@ -1463,6 +1523,7 @@
               "currency": "INR"
             },
             "span": "2 yr 7 mo",
+            "way": "in",
             "worth": {
               "amount": "13047.80",
               "currency": "INR"
@@ -1475,6 +1536,7 @@
               "currency": "INR"
             },
             "span": "2 yr 6 mo",
+            "way": "in",
             "worth": {
               "amount": "12935.84",
               "currency": "INR"
@@ -1487,6 +1549,7 @@
               "currency": "INR"
             },
             "span": "2 yr 5 mo",
+            "way": "in",
             "worth": {
               "amount": "12828.41",
               "currency": "INR"
@@ -1499,6 +1562,7 @@
               "currency": "INR"
             },
             "span": "2 yr 4 mo",
+            "way": "in",
             "worth": {
               "amount": "12718.34",
               "currency": "INR"
@@ -1511,6 +1575,7 @@
               "currency": "INR"
             },
             "span": "2 yr 3 mo",
+            "way": "in",
             "worth": {
               "amount": "12612.71",
               "currency": "INR"
@@ -1523,6 +1588,7 @@
               "currency": "INR"
             },
             "span": "2 yr 2 mo",
+            "way": "in",
             "worth": {
               "amount": "12504.49",
               "currency": "INR"
@@ -1535,6 +1601,7 @@
               "currency": "INR"
             },
             "span": "2 yr 1 mo",
+            "way": "in",
             "worth": {
               "amount": "12397.19",
               "currency": "INR"
@@ -1547,6 +1614,7 @@
               "currency": "INR"
             },
             "span": "2 yr",
+            "way": "in",
             "worth": {
               "amount": "12294.23",
               "currency": "INR"
@@ -1559,6 +1627,7 @@
               "currency": "INR"
             },
             "span": "1 yr 11 mo",
+            "way": "in",
             "worth": {
               "amount": "12188.74",
               "currency": "INR"
@@ -1571,6 +1640,7 @@
               "currency": "INR"
             },
             "span": "1 yr 10 mo",
+            "way": "in",
             "worth": {
               "amount": "12087.51",
               "currency": "INR"
@@ -1583,6 +1653,7 @@
               "currency": "INR"
             },
             "span": "1 yr 9 mo",
+            "way": "in",
             "worth": {
               "amount": "11983.79",
               "currency": "INR"
@@ -1595,6 +1666,7 @@
               "currency": "INR"
             },
             "span": "1 yr 8 mo",
+            "way": "in",
             "worth": {
               "amount": "11880.97",
               "currency": "INR"
@@ -1607,6 +1679,7 @@
               "currency": "INR"
             },
             "span": "1 yr 7 mo",
+            "way": "in",
             "worth": {
               "amount": "11788.85",
               "currency": "INR"
@@ -1619,6 +1692,7 @@
               "currency": "INR"
             },
             "span": "1 yr 6 mo",
+            "way": "in",
             "worth": {
               "amount": "11687.69",
               "currency": "INR"
@@ -1631,6 +1705,7 @@
               "currency": "INR"
             },
             "span": "1 yr 5 mo",
+            "way": "in",
             "worth": {
               "amount": "11590.63",
               "currency": "INR"
@@ -1643,6 +1718,7 @@
               "currency": "INR"
             },
             "span": "1 yr 4 mo",
+            "way": "in",
             "worth": {
               "amount": "11491.17",
               "currency": "INR"
@@ -1655,6 +1731,7 @@
               "currency": "INR"
             },
             "span": "1 yr 3 mo",
+            "way": "in",
             "worth": {
               "amount": "11395.74",
               "currency": "INR"
@@ -1667,6 +1744,7 @@
               "currency": "INR"
             },
             "span": "1 yr 2 mo",
+            "way": "in",
             "worth": {
               "amount": "11297.96",
               "currency": "INR"
@@ -1679,6 +1757,7 @@
               "currency": "INR"
             },
             "span": "1 yr 1 mo",
+            "way": "in",
             "worth": {
               "amount": "11201.01",
               "currency": "INR"
@@ -1691,6 +1770,7 @@
               "currency": "INR"
             },
             "span": "1 yr",
+            "way": "in",
             "worth": {
               "amount": "11107.99",
               "currency": "INR"
@@ -1703,6 +1783,7 @@
               "currency": "INR"
             },
             "span": "11 mo",
+            "way": "in",
             "worth": {
               "amount": "11012.68",
               "currency": "INR"
@@ -1715,6 +1796,7 @@
               "currency": "INR"
             },
             "span": "10 mo",
+            "way": "in",
             "worth": {
               "amount": "10921.22",
               "currency": "INR"
@@ -1727,6 +1809,7 @@
               "currency": "INR"
             },
             "span": "9 mo",
+            "way": "in",
             "worth": {
               "amount": "10827.50",
               "currency": "INR"
@@ -1739,6 +1822,7 @@
               "currency": "INR"
             },
             "span": "8 mo",
+            "way": "in",
             "worth": {
               "amount": "10734.60",
               "currency": "INR"
@@ -1751,6 +1835,7 @@
               "currency": "INR"
             },
             "span": "7 mo",
+            "way": "in",
             "worth": {
               "amount": "10651.37",
               "currency": "INR"
@@ -1763,6 +1848,7 @@
               "currency": "INR"
             },
             "span": "6 mo",
+            "way": "in",
             "worth": {
               "amount": "10559.97",
               "currency": "INR"
@@ -1775,6 +1861,7 @@
               "currency": "INR"
             },
             "span": "5 mo",
+            "way": "in",
             "worth": {
               "amount": "10472.27",
               "currency": "INR"
@@ -1787,6 +1874,7 @@
               "currency": "INR"
             },
             "span": "4 mo",
+            "way": "in",
             "worth": {
               "amount": "10382.41",
               "currency": "INR"
@@ -1799,6 +1887,7 @@
               "currency": "INR"
             },
             "span": "3 mo",
+            "way": "in",
             "worth": {
               "amount": "10296.19",
               "currency": "INR"
@@ -1811,6 +1900,7 @@
               "currency": "INR"
             },
             "span": "2 mo",
+            "way": "in",
             "worth": {
               "amount": "10207.84",
               "currency": "INR"
@@ -1823,6 +1913,7 @@
               "currency": "INR"
             },
             "span": "1 mo",
+            "way": "in",
             "worth": {
               "amount": "10120.25",
               "currency": "INR"
@@ -1835,6 +1926,7 @@
               "currency": "INR"
             },
             "span": "13 days",
+            "way": "in",
             "worth": {
               "amount": "10036.20",
               "currency": "INR"

@@ -18,6 +18,7 @@
 	import BalanceCurve from './BalanceCurve.svelte';
 	import Gain from './Gain.svelte';
 	import Money from './Money.svelte';
+	import Tinted from './Tinted.svelte';
 	import RecIcon from './RecIcon.svelte';
 	import Returns from './Returns.svelte';
 	import Words from './Words.svelte';
@@ -64,7 +65,9 @@
 			<span class="mp-sub">
 				{#if r.gain}<Gain gain={r.gain} />{:else}<span class="iv-na">Not known</span>{/if}
 			</span>
-			<span class="mp-chip chip-s mchip {r.xirr.tone === 'pause' ? 'mp-pause' : 'mp-neutral'}">{r.xirr.text}</span>
+			<span class="mp-chip chip-s mchip {r.xirr.tone === 'pause' ? 'mp-pause' : 'mp-neutral'}">
+				<Tinted text={r.xirr.text} rate={r.xirr.tone !== 'pause'} />
+			</span>
 		</span>
 		<span class="iv-cell iv-r">
 			<span class="mp-sub mp-w6 nowrap"><Money fig={r.fig} /></span>

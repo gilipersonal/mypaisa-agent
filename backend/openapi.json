@@ -1014,7 +1014,8 @@
               "gain",
               "loss",
               "paid",
-              "taken"
+              "taken",
+              "fee"
             ],
             "title": "Key",
             "type": "string"
@@ -1038,12 +1039,7 @@
             "type": "string"
           },
           "way": {
-            "enum": [
-              "in",
-              "out"
-            ],
-            "title": "Way",
-            "type": "string"
+            "$ref": "#/components/schemas/PaymentWay"
           }
         },
         "required": [
@@ -2311,6 +2307,10 @@
             "$ref": "#/components/schemas/RowSource",
             "title": "Source"
           },
+          "way": {
+            "$ref": "#/components/schemas/PaymentWay",
+            "title": "Way"
+          },
           "what": {
             "title": "What",
             "type": "string"
@@ -2870,6 +2870,10 @@
           "under": {
             "title": "Under",
             "type": "string"
+          },
+          "way": {
+            "$ref": "#/components/schemas/PaymentWay",
+            "title": "Way"
           }
         },
         "required": [
@@ -4072,6 +4076,14 @@
         ],
         "title": "PasskeysOut",
         "type": "object"
+      },
+      "PaymentWay": {
+        "enum": [
+          "in",
+          "out",
+          "fee"
+        ],
+        "type": "string"
       },
       "PayoutSection": {
         "description": "MA-450: an MIS's payout beside its rate, and the sentence that joins them.",
@@ -5807,6 +5819,9 @@
             "title": "Span",
             "type": "string"
           },
+          "way": {
+            "$ref": "#/components/schemas/PaymentWay"
+          },
           "what": {
             "title": "What",
             "type": "string"
@@ -5817,6 +5832,7 @@
         },
         "required": [
           "day",
+          "way",
           "span",
           "paid",
           "worth"

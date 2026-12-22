@@ -2,7 +2,7 @@
  * grouped, beside a summary until a record is chosen, then that record on one sheet. Every amount is a decimal string
  * with its currency, formatted and hidden at the door; the door works out no figure. Words that carry an amount are
  * plain strings, hidden at the door by the amount they hold. Types only: no framework, no Intl. */
-import type { Bit, CurveSection, GainFig } from './curve.ts';
+import type { Bit, CurveSection, GainFig, PaymentWay } from './curve.ts';
 import type { DisplayCurrency, Fig } from './overview.ts';
 import type { Saved } from './projection.ts';
 
@@ -114,6 +114,8 @@ export interface HistoryRow {
 	on: string;
 	what: string;
 	fig: Fig;
+	/** What a payment was; absent for a payout. */
+	way?: PaymentWay;
 	source?: RowSource;
 	/** An admin's two pencils. */
 	edits?: { amount: RecordEdit; day: RecordEdit };
@@ -143,7 +145,9 @@ export interface GaveMark {
 /** MA-462: a payment, how long it was in ("3 yr 6 mo") and what it comes to at the rate. */
 export interface WorkingPayment {
 	day: string;
-	/** "taken out", or whose account it is in. */
+	/** Its colour and its mark. */
+	way: PaymentWay;
+	/** "withdrawn", "fee, withdrawn", or whose account it is in. */
 	what?: string;
 	estimate?: boolean;
 	span: string;
@@ -718,6 +722,8 @@ export interface LedgerRow {
 	title: Bit[];
 	note: Bit[];
 	fig: Fig;
+	/** What a payment was; absent for a balance. */
+	way?: PaymentWay;
 	alt?: Fig;
 	gain?: GainFig;
 	/** An admin's, on a single row only: its amount and its date, each corrected in the one editor. */

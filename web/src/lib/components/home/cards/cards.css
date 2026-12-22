@@ -73,7 +73,7 @@ a.cf:focus-visible {
 	min-width: 0;
 }
 .cf-dn {
-	color: var(--mp-down-quiet);
+	color: var(--mp-down);
 }
 .cf-barw {
 	display: flex;
@@ -125,7 +125,7 @@ a.cf:focus-visible {
 	color: var(--mp-up);
 }
 .g-dn {
-	color: var(--mp-down-quiet);
+	color: var(--mp-down);
 }
 .rv {
 	display: flex;
@@ -213,7 +213,7 @@ button.gp-row:focus-visible,
 	background: var(--mp-up);
 }
 .gp-fill.dn {
-	background: var(--mp-down-quiet);
+	background: var(--mp-down);
 }
 .gp-none {
 	display: block;

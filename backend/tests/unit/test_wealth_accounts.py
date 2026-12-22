@@ -223,7 +223,7 @@ def test_ma459_a_payment_after_the_last_balance_is_listed_named_and_counted_in_n
     assert (listed.label, plain(listed.runs[0].note)) == ("Payments · 2", "Fri 4 Dec 2026")
     taken = sheet_of(one(b, paid("2026-12-04", "500"), paid("2026-12-05", "-20")), "x")
     (both,) = foot_of(taken)
-    assert both.startswith("500 GBP paid in and 20 GBP taken out, after the last balance")
+    assert both.startswith("500 GBP paid in and 20 GBP withdrawn, after the last balance")
 
 
 def test_ma459_payments_all_after_the_last_balance_leave_the_total_given_to_count() -> None:
@@ -343,8 +343,8 @@ def test_ma459_the_curves_scale_and_words_are_the_contracts(board: Accounts) -> 
         "Money in, net of what came out",
         "▲ Gain",
         "▼ Loss",
-        "Paid in",
-        "Taken out",
+        "Invested",
+        "Withdrawn",
     ]
     assert curve.foot.startswith("Drawn from the 16 balances on record, a dot at each.")
     loss = section(sheet_of(board, "gia"), CurveSection)
@@ -390,7 +390,7 @@ def test_ma459_a_range_with_too_few_balances_says_why_and_one_taken_out_is_told(
     }
     b = account("2026-04-05:1000 2026-10-31:950 2026-12-20:900", "2025-01-05:900 2026-05-05:100 2026-06-05:-50")
     assert plain(ranges(sheet_of(one(b), "x"))["tax"].said) == (
-        "From 1000 GBP on Sun 5 Apr 2026: 100 GBP paid in, 50 GBP taken out, and the investments lost ▼ 150 GBP."
+        "From 1000 GBP on Sun 5 Apr 2026: 100 GBP paid in, 50 GBP withdrawn, and the investments lost ▼ 150 GBP."
     )
 
 
@@ -454,17 +454,17 @@ def test_ma459_43_payments_read_as_four_rows_and_open_by_year(board: Accounts) -
     assert held is not None
     assert [(plain(r.title), plain(r.note), said(r.fig), r.edits is None) for r in held.runs] == [
         ("500 GBP a month, 18 times", "Tue 1 Jul 2025 to Tue 1 Dec 2026", "+9000 GBP", True),
-        ("Taken out", "Tue 17 Jun 2025", f"{MINUS}1500 GBP", False),
+        ("Withdrawn", "Tue 17 Jun 2025", f"{MINUS}1500 GBP", False),
         ("500 GBP a month, 23 times", "Tue 1 Aug 2023 to Mon 2 Jun 2025", "+11500 GBP", True),
         ("Opening payment", "Mon 3 Jul 2023", "+3500 GBP", False),
     ]
     every = held.history
     assert every is not None
     assert (held.label, every.open, every.title) == ("Payments · 43", "Show all 43 payments", "Every payment")
-    assert plain(every.sub) == "43 payments: 24000 GBP in, 1500 GBP out"
+    assert plain(every.sub) == "43 payments: 24000 GBP in, 1500 GBP withdrawn"
     assert [(y.label, plain(y.said), len(y.rows)) for y in every.years] == [
         ("2026", "6000 GBP in", 12),
-        ("2025", "6000 GBP in, 1500 GBP out", 13),
+        ("2025", "6000 GBP in, 1500 GBP withdrawn", 13),
         ("2024", "6000 GBP in", 12),
         ("2023", "6000 GBP in", 6),
     ]
@@ -618,3 +618,72 @@ def test_ma459_a_member_reads_every_account_and_corrects_none(board: Accounts) -
     doc = sheet_of(board, "isa", member="mashu")
     assert not [n for _, n in walk(doc) if isinstance(n, RecordEdit)]
     assert (doc.admin, doc.value.amount) == (False, money("27060").amount)
+
+
+# ---------- fees (MA-468) ----------
+
+
+def with_fees() -> Accounts:
+    """2,000 in, 300 withdrawn and two fees, one of them to the penny; made up."""
+    return one(
+        account("2026-12-20:1800", "2025-01-06:1500 2025-07-07:500 2026-03-02:-300"),
+        paid("2026-04-01", "-12.5", note="Fee"),
+        paid("2026-10-01", "-7.25", note="Fees for the quarter"),
+        paid("2026-10-05", "-10", note="Feeling flush"),
+    )
+
+
+def test_ma468_ac2_a_fee_is_named_a_fee_and_counts_as_money_withdrawn() -> None:
+    doc = sheet_of(with_fees(), "x")
+    held = section(doc, LedgerSection).payments
+    assert held is not None
+    assert held.history is not None
+    rows = [r for y in held.history.years for r in y.rows]
+    assert [(r.what, r.way, said(r.fig)) for r in rows] == [
+        ("Withdrawn", "out", f"{MINUS}10 GBP"),
+        ("Fee, withdrawn", "fee", f"{MINUS}7.25 GBP"),
+        ("Fee, withdrawn", "fee", f"{MINUS}12.50 GBP"),
+        ("Withdrawn", "out", f"{MINUS}300 GBP"),
+        ("Payment", "in", "+500 GBP"),
+        ("Opening payment", "in", "+1500 GBP"),
+    ]
+    assert plain(held.history.sub) == "6 payments: 2000 GBP in, 330 GBP withdrawn, 19.75 GBP of it fees"
+    out = cell(doc, "taken_out")
+    assert (out.label, said(out.fig)) == ("Withdrawn", "330 GBP")
+    assert plain(out.note) == "4 times · 19.75 GBP of it fees"
+    fee = next(r for r in rows if r.way == "fee")
+    assert fee.edits is not None
+    assert fee.edits.amount.label == "Fee of Thu 1 Oct 2026"
+
+
+def test_ma468_ac3_each_payment_says_what_it_was_on_the_page_and_on_the_curve() -> None:
+    doc = sheet_of(
+        one(
+            account("2026-06-01:1000 2026-12-20:1800", "2025-01-06:1500 2026-03-02:-300"),
+            paid("2026-04-01", "-12.5", note="Fee"),
+        ),
+        "x",
+    )
+    curve = section(doc, CurveSection)
+    assert [m.way for m in curve.marks] == ["in", "out", "fee"]
+    assert [k.text for k in curve.legend][-3:] == ["Invested", "Withdrawn", "Fee"]
+    held = section(doc, LedgerSection)
+    assert held.payments is not None
+    assert [r.way for r in held.payments.runs] == ["fee", "out", "in"]
+    assert all(r.way is None for r in held.balances.rows)
+
+
+def test_ma468_ac2_only_fees_withdrawn_says_so() -> None:
+    doc = sheet_of(
+        one(account("2026-12-20:1800", "2025-01-06:1500"), paid("2026-04-01", "-12.5", note="fee")),
+        "x",
+    )
+    assert plain(cell(doc, "taken_out").note) == "once, on Wed 1 Apr 2026 · all of it fees"
+
+
+def test_ma468_ac4_a_measured_return_says_which_way_it_went_and_an_assumed_one_does_not() -> None:
+    up = sheet_of(one(account("2026-12-20:1800", "2025-01-06:1500")), "x")
+    down = sheet_of(one(account("2026-12-20:1200", "2025-01-06:1500")), "x")
+    flat = sheet_of(one(account("2026-12-20:1500", "2025-01-06:1500")), "x")
+    assumed = sheet_of(one(account("2026-12-20:1800", invested="1500")), "x")
+    assert [cell(d, "xirr").up for d in (up, down, flat, assumed)] == [True, False, None, None]

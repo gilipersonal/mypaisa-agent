@@ -1011,7 +1011,7 @@
 	height: 16px;
 }
 .pk .down {
-	color: var(--mp-down-quiet);
+	color: var(--mp-down);
 }
 .pk .up {
 	color: var(--mp-add);

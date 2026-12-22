@@ -26,6 +26,7 @@ from mypaisa_agent.domain.numbers import decimal_text
 TWO_PLACES = -2
 
 type KindId = Literal["property", "pensions", "investments", "deposits", "cash"]
+type PaymentWay = Literal["in", "out", "fee"]
 type GroupTone = Literal["c1", "c2", "c3", "c4", "c5"]
 type XirrMethod = Literal["xirr", "valuation_xirr", "default"]
 
@@ -107,6 +108,7 @@ class RowSource(Wire):
 
 class WorkingPayment(Wire):
     day: str
+    way: PaymentWay
     what: str | SkipJsonSchema[None] = None
     estimate: Literal[True] | SkipJsonSchema[None] = None
     span: str
@@ -508,6 +510,7 @@ class HistoryRow(Wire):
     on: str
     what: str
     fig: Fig
+    way: PaymentWay | SkipJsonSchema[None] = None
     source: RowSource | SkipJsonSchema[None] = None
     edits: LedgerEdits | SkipJsonSchema[None] = None
 
@@ -670,7 +673,7 @@ class CurveStep(Wire):
 
 class CurveMark(Wire):
     day: str
-    way: Literal["in", "out"]
+    way: PaymentWay
 
 
 class CurveRange(Wire):
@@ -687,7 +690,7 @@ class CurveRange(Wire):
 
 
 class CurveKey(Wire):
-    key: Literal["balance", "in", "gain", "loss", "paid", "taken"]
+    key: Literal["balance", "in", "gain", "loss", "paid", "taken", "fee"]
     text: str
 
 
@@ -745,6 +748,7 @@ class LedgerRow(Wire):
     title: list[Bit]
     note: list[Bit]
     fig: Fig
+    way: PaymentWay | SkipJsonSchema[None] = None
     alt: Fig | SkipJsonSchema[None] = None
     gain: GainFig | SkipJsonSchema[None] = None
     edits: LedgerEdits | SkipJsonSchema[None] = None
@@ -933,6 +937,7 @@ def _working_payments(p: d.WorkingPayments) -> WorkingPayments:
         rows=[
             WorkingPayment(
                 day=r.day,
+                way=r.way,
                 what=r.what,
                 estimate=True if r.estimate else None,
                 span=r.span,
@@ -1251,6 +1256,7 @@ def _history_row(r: s.HistoryRow) -> HistoryRow:
         on=r.on,
         what=r.what,
         fig=fig_out(r.fig),
+        way=r.way,
         source=_source_or_none(r.source),
         edits=_edits_or_none(r.edits),
     )
@@ -1416,6 +1422,7 @@ def _ledger_row(r: s.LedgerRow) -> LedgerRow:
         title=bits_out(r.title),
         note=bits_out(r.note),
         fig=fig_out(r.fig),
+        way=r.way,
         alt=_fig_or_none(r.alt),
         gain=_gain_or_none(r.gain),
         edits=_edits_or_none(r.edits),

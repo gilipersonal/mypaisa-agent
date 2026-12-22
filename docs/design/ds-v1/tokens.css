@@ -30,13 +30,15 @@
   --mp-hero-ink: #FFFFFF;
   --mp-hero-ink-2: #B7C2D6;  /* 9.0:1 on hero */
   --mp-hero-up: #8BE8AC;     /* a gain on the hero: 10.9:1, 4.0:1 at 25% */
+  --mp-hero-down: #FFB3C1;   /* a fall on the hero: 9.5:1, 3.6:1 at 25% (MA-468) */
   /* accent */
   --mp-coral: #FF6B4F;       /* fills, lines and marks on the hero; never small text on light */
   --mp-accent: #C2381F;      /* text, links and filled buttons on light: 5.4:1 */
   --mp-on-accent: #FFFFFF;
   /* meaning */
   --mp-up: #1D7A3E;          /* gains: green with ▲ */
-  --mp-down-quiet: #4E5462;  /* everyday falls: quiet ink with ▼, never alarm red */
+  --mp-down: #B5123F;        /* a fall or a loss: red with ▼ (Arun, 22 Dec 2026, MA-468); green and red mean only rise and fall */
+  --mp-down-quiet: #4E5462;  /* what is owed, on a chart: a quiet ink, no fall */
   --mp-alert: #B5123F;       /* red tier alerts and destructive actions only: a crimson, clearly apart from the coral accent; 6.7:1 */
   --mp-alert-bg: #FCE4EA;
   --mp-on-alert: #FFFFFF;    /* a count badge on the crimson */
@@ -95,11 +97,13 @@
   --mp-hero-ink: #FFFFFF;
   --mp-hero-ink-2: #B7C2D6;
   --mp-hero-up: #A6F0C2;     /* 11.0:1, 4.2:1 at 25% */
+  --mp-hero-down: #FFB3C1;   /* 8.6:1, 3.5:1 at 25% */
   --mp-coral: #FF7A5E;
   --mp-accent: #FFAF9B;      /* lighter than the coral marks, so links and labels hold at 25% brightness, on a selected tab, a sheet's
                                 header and a tint too (MA-181, MA-240) */
   --mp-on-accent: #1A0B06;   /* 7.5:1 */
   --mp-up: #44D17A;
+  --mp-down: #FF9AAE;
   --mp-down-quiet: #C5CCD7;
   --mp-alert: #FF9AAE;       /* raised for 25% brightness (MA-181): 3.2:1 dimmed on surface, still apart from the coral accent */
   --mp-alert-bg: #3A1724;
@@ -157,10 +161,12 @@
     --mp-hero-ink: #FFFFFF;
     --mp-hero-ink-2: #B7C2D6;
     --mp-hero-up: #A6F0C2;
+    --mp-hero-down: #FFB3C1;
     --mp-coral: #FF7A5E;
     --mp-accent: #FFAF9B;
     --mp-on-accent: #1A0B06;
     --mp-up: #44D17A;
+    --mp-down: #FF9AAE;
     --mp-down-quiet: #C5CCD7;
     --mp-alert: #FF9AAE;
     --mp-alert-bg: #3A1724;
@@ -240,7 +246,7 @@
 .mp-ink2 { color: var(--mp-ink-2); }
 .mp-ink3 { color: var(--mp-ink-3); }
 .mp-up   { color: var(--mp-up); }
-.mp-dq   { color: var(--mp-down-quiet); }
+.mp-dq   { color: var(--mp-down); }
 .mp-acc  { color: var(--mp-accent); }
 .mp-w6 { font-weight: 600; } .mp-w7 { font-weight: 700; }
 .mp a:not([class]), .mp a.mp-link { color: var(--mp-accent); text-underline-offset: 2px; }
@@ -394,7 +400,7 @@ a.mp-row:focus-visible, button.mp-row:focus-visible, [role="button"]:focus-visib
 .iconbtn { width: 44px; height: 44px; border-radius: 12px; border: 0; display: grid; place-items: center; background: var(--mp-surface-2); color: var(--mp-ink); cursor: pointer; flex: none; }
 .coin { width: 32px; height: 32px; border-radius: 50%; background: var(--mp-hero); color: var(--mp-coral); display: grid; place-items: center; font: 800 1rem/1 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif; flex: none; }
 .upchip { color: var(--mp-hero-up); background: rgba(68, 209, 122, 0.16); }   /* a rising month on the hero: 7.9:1 / 7.1:1 */
-.dnchip { color: var(--mp-hero-ink-2); background: var(--mp-hero-2); } /* a falling month on the hero, never red: 7.6:1 / 6.8:1 */
+.dnchip { color: var(--mp-hero-down); background: rgba(255, 154, 174, 0.16); } /* a falling month on the hero (MA-468) */
 .mp-scrim { position: absolute; inset: 0; background: rgba(5, 8, 14, 0.42); }
 .mp-disabled, [aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
 .mp-track { background: var(--mp-track); box-shadow: inset 0 0 0 1px var(--mp-line); border-radius: 999px; overflow: hidden; }  /* empty part of a bar or meter stays visible */
@@ -726,7 +732,7 @@ a.mp-row:focus-visible, button.mp-row:focus-visible, [role="button"]:focus-visib
 :where(.mp-ck-pulse) .sw-flr { width:14px; height:0; border-top:1.5px dashed var(--mp-pause) }
 :where(.mp-ck-pulse) .sw-tk { width:3px; height:11px; border-radius:1px; background:var(--mp-ink) }
 :where(.mp-ck-pulse) .sw-up { width:6px; height:11px; border-radius:1px; background:var(--mp-up) }
-:where(.mp-ck-pulse) .sw-dn { width:6px; height:11px; border-radius:1px; background:var(--mp-down-quiet) }
+:where(.mp-ck-pulse) .sw-dn { width:6px; height:11px; border-radius:1px; background:var(--mp-down) }
 :where(.mp-ck-pulse) .sw-pa { width:14px; height:0; border-top:2px dashed var(--mp-chart-4) }
 :where(.mp-ck-pulse) .sw-pb { width:14px; height:0; border-top:2px dashed var(--mp-chart-2) }
 :where(.mp-ck-pulse) .sw-for { width:11px; height:8px; border-radius:2px; background:var(--mp-pillar-for) }

@@ -20,7 +20,7 @@ onto its day and takes its place.
 from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
-from typing import NamedTuple
+from typing import Final, NamedTuple
 
 from mypaisa_agent.domain.kinds import FIGURES, TRANSACTIONS, EventType, KindViolation
 from mypaisa_agent.domain.money import Money
@@ -28,19 +28,23 @@ from mypaisa_agent.domain.records import Event
 
 AMOUNT = "amount"
 TARGET = "target"
+NOTE: Final = "note"
+FEE_WORDS: Final = frozenset({"fee", "fees"})  # the word a fee's note opens with
 # The events that add a balance: a correction of the figure changes one, and adds none.
 BALANCES = FIGURES - {EventType.CORRECTION}
 
 
 class Entry(NamedTuple):
     """A payment or a balance as it stands: the `seq` and type of the event that added it, its day and its amount in
-    the record's own currency, and `set_by`, the last event that set either."""
+    the record's own currency, and `set_by`, the last event that set either. `is_fee` says a withdrawal was a fee: it is
+    money withdrawn like any other, and is named for what it was (MA-468)."""
 
     seq: int
     type: EventType
     day: date
     amount: Decimal
     set_by: int
+    is_fee: bool = False
 
     @property
     def is_balance(self) -> bool:
@@ -59,6 +63,16 @@ def amount_of(event: Event) -> Decimal:
         msg = f"a {event.type} event carries its amount as money"
         raise TypeError(msg)
     return money.amount
+
+
+def _first_word(note: str) -> str:
+    return next(iter(note.lower().split()), "").rstrip(":,.;")
+
+
+def is_fee(event: Event) -> bool:
+    """A withdrawal whose note opens with "Fee" or "Fees": what the account took for itself."""
+    note = event.payload.get(NOTE)
+    return event.type is EventType.WITHDRAWAL and isinstance(note, str) and _first_word(note) in FEE_WORDS
 
 
 def target_of(event: Event) -> int:
@@ -84,7 +98,9 @@ def entries(events: Sequence[Event]) -> tuple[Entry, ...]:
         if event.type is EventType.AMENDMENT:
             _amend(standing, event)
         elif event.type in TRANSACTIONS:
-            standing[event.seq] = Entry(event.seq, event.type, event.effective_date, amount_of(event), event.seq)
+            standing[event.seq] = Entry(
+                event.seq, event.type, event.effective_date, amount_of(event), event.seq, is_fee(event)
+            )
         elif (figure := event.figure) is None:
             continue
         elif event.type is EventType.CORRECTION:

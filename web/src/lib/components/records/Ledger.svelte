@@ -15,6 +15,7 @@
 	import History from './History.svelte';
 	import Money from './Money.svelte';
 	import SourceMark from './SourceMark.svelte';
+	import WayMark from './WayMark.svelte';
 
 	let {
 		section,
@@ -70,10 +71,11 @@
 
 {#snippet line(row: LedgerRow, live: boolean)}
 	{@const edit = live && row.edits && [row.edits.amount, row.edits.day].find((e) => e.field === editing)}
-	<li class="iv-pr" class:ed={edit}>
+	<li class="iv-pr" class:ed={edit} class:wayed={row.way}>
 		{#if edit}
 			{@render editor(edit)}
 		{:else}
+			{#if row.way}<WayMark way={row.way} />{/if}
 			<div class="rt">
 				<span class="mp-sub mp-w6">{@render words(row, 'title', live)}</span>
 				<span class="mp-foot mp-ink2">
@@ -88,7 +90,7 @@
 				</span>
 			</div>
 			<div class="rv">
-				<span class="mp-sub mp-w6 nowrap">
+				<span class="mp-sub mp-w6 nowrap{row.way ? ` way way-${row.way}` : ''}">
 					{#if row.edits && live}
 						{@const field = row.edits.amount.field}
 						<EditFigure

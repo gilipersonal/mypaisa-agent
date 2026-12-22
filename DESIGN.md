@@ -10,6 +10,7 @@ colors:
   hero-ink: "#FFFFFF"
   hero-ink-secondary: "#B7C2D6"
   hero-up: "#8BE8AC"
+  hero-down: "#FFB3C1"
   ground: "#F6F4F1"
   canvas-backdrop: "#ECEAE6"
   surface: "#FFFFFF"
@@ -24,6 +25,7 @@ colors:
   privacy-mask-hero: "#3A5284"
   positive: "#1D7A3E"
   positive-soft: "#E2F2E7"
+  negative: "#B5123F"
   alert: "#B5123F"
   alert-soft: "#FCE4EA"
   series-blue: "#2453C9"
@@ -232,7 +234,7 @@ The system is **adaptive across two native materials** built on one token sheet 
 
 ## Colors
 
-Warm stone-paper neutrals contrasted against a single deep navy hero card, terracotta/coral action and primary chart strokes, quiet everyday drawdowns (never alarm red for a routine fall in a holding's value), and fixed semantic encodings for chart series, currencies, and asset classes.
+Warm stone-paper neutrals contrasted against a single deep navy hero card, terracotta/coral action and primary chart strokes, a rise in green and a fall in red, always with its arrow, and fixed semantic encodings for chart series, currencies, and asset classes.
 
 ### Primary
 - **Terracotta Accent** (`primary`): Filled primary buttons (`.mp-btn-primary`), text links, active navigation labels, and primary chart strokes on light cards (`night-primary` lifts on dark surfaces so links hold at `25%` brightness).
@@ -244,7 +246,7 @@ Warm stone-paper neutrals contrasted against a single deep navy hero card, terra
 - **Sterling Slate & Rupee Amber** (`currency-gbp`, `currency-inr`): Fixed currency encodings (`>= 3:1` on both `surface` and `track`, including at `25%` brightness).
 
 ### Tertiary
-- **Emerald Gain** (`positive`, `positive-soft`): Positive gains (`▲`) and funded states. Everyday downward moves use quiet slate (`ink-secondary` with `▼`), never alarm red.
+- **Emerald Gain** (`positive`, `positive-soft`): Positive gains (`▲`) and funded states. A fall or a loss uses crimson (`negative` with `▼`; Arun, 22 Dec 2026, MA-468).
 - **Alert Crimson** (`alert`, `alert-soft`): Red-tier system alerts, overdue warnings, and destructive confirmations only — kept visually distinct from `primary` terracotta.
 - **Series Amber, Rust & Violet** (`series-amber`, `series-rust`, `series-violet`): Multi-series chart strokes (`--mp-chart-4`, `--mp-chart-5`). In `tokens.css` these hues still carry the names of the stance chips MA-307 retired (`--mp-hold`, `--mp-pause`, `--mp-trim`, `--mp-reb`, with `--mp-add` and `--mp-watch`); no design shows a stance or a buy, add, hold, pause, trim or sell call.
 
@@ -256,7 +258,7 @@ Warm stone-paper neutrals contrasted against a single deep navy hero card, terra
 - **Ledger Hairline, Empty Bar Track & Privacy Masks** (`hairline`, `track`, `privacy-mask`, `privacy-mask-hero`): Structural `1px` dividers, clearly visible empty meter troughs, and unmistakable redacted balance pills.
 
 ### Named Rules
-**The Quiet Drawdown Rule.** Green (`positive` with `▲`) is reserved for gains, while a routine daily fall in a holding's value uses quiet secondary ink (`ink-secondary` with `▼`); crimson (`alert`) appears only on genuine red-tier alerts and destructive actions.
+**The Rise and Fall Rule.** Green (`positive` with `▲`) means a rise or a gain, and red (`negative` with `▼`) a fall or a loss, everywhere a figure moves (Arun, 22 Dec 2026, MA-468; it replaces the Quiet Drawdown Rule). The arrow always stands beside the colour, a category never takes green or red, and what is owed is neither. Red also marks red-tier alerts and destructive actions (`alert`).
 
 **The 25% Brightness Rule.** Every colour token lives in the top-level `:root, .t-light` and `.t-dark` blocks of `tokens.css` (and the same blocks in `ios.css`) and must stay legible both at `100%` and at `25%` indoor screen luminance. The `contrast_check.py` gate that measured this on the boards was stopped by MA-303 (Arun, 2 Nov 2026); the rule is now measured on the built web app by MA-304, QA on request; iOS QA comes after MA-165, with no story yet.
 

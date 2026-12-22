@@ -37,7 +37,7 @@
         },
         {
           "key": "paid",
-          "text": "Paid in"
+          "text": "Invested"
         }
       ],
       "marks": [
@@ -779,7 +779,7 @@
         },
         {
           "id": "taken_out",
-          "label": "Taken out",
+          "label": "Withdrawn",
           "note": [
             {
               "text": "no withdrawal on record"
@@ -854,6 +854,7 @@
                       "currency": "INR"
                     },
                     "span": "3 yr 4 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "279448.38",
                       "currency": "INR"
@@ -866,6 +867,7 @@
                       "currency": "INR"
                     },
                     "span": "2 yr 10 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "162097.16",
                       "currency": "INR"
@@ -878,6 +880,7 @@
                       "currency": "INR"
                     },
                     "span": "2 yr 4 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "210281.79",
                       "currency": "INR"
@@ -890,6 +893,7 @@
                       "currency": "INR"
                     },
                     "span": "1 yr 10 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "119758.56",
                       "currency": "INR"
@@ -902,6 +906,7 @@
                       "currency": "INR"
                     },
                     "span": "1 yr 4 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "164379.66",
                       "currency": "INR"
@@ -914,6 +919,7 @@
                       "currency": "INR"
                     },
                     "span": "10 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "84109.18",
                       "currency": "INR"
@@ -926,6 +932,7 @@
                       "currency": "INR"
                     },
                     "span": "4 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "79925.27",
                       "currency": "INR"
@@ -1049,7 +1056,8 @@
               "text": "a year, from 7 payments"
             }
           ],
-          "text": "10.8%"
+          "text": "10.8%",
+          "up": true
         },
         {
           "id": "first",
@@ -1888,6 +1896,7 @@
                   },
                   "id": "event.21",
                   "on": "Mon 10 Aug 2026",
+                  "way": "in",
                   "what": "Payment"
                 },
                 {
@@ -1919,6 +1928,7 @@
                   },
                   "id": "event.20",
                   "on": "Mon 9 Feb 2026",
+                  "way": "in",
                   "what": "Payment"
                 }
               ],
@@ -1966,6 +1976,7 @@
                   },
                   "id": "event.19",
                   "on": "Mon 11 Aug 2025",
+                  "way": "in",
                   "what": "Payment"
                 },
                 {
@@ -1997,6 +2008,7 @@
                   },
                   "id": "event.18",
                   "on": "Mon 10 Feb 2025",
+                  "way": "in",
                   "what": "Payment"
                 }
               ],
@@ -2044,6 +2056,7 @@
                   },
                   "id": "event.17",
                   "on": "Thu 8 Aug 2024",
+                  "way": "in",
                   "what": "Payment"
                 },
                 {
@@ -2075,6 +2088,7 @@
                   },
                   "id": "event.16",
                   "on": "Mon 12 Feb 2024",
+                  "way": "in",
                   "what": "Payment"
                 }
               ],
@@ -2122,6 +2136,7 @@
                   },
                   "id": "event.15",
                   "on": "Thu 10 Aug 2023",
+                  "way": "in",
                   "what": "Opening payment"
                 }
               ],
@@ -2181,7 +2196,8 @@
               {
                 "text": "Payment"
               }
-            ]
+            ],
+            "way": "in"
           },
           {
             "alt": {
@@ -2223,7 +2239,8 @@
               {
                 "text": "Payment"
               }
-            ]
+            ],
+            "way": "in"
           },
           {
             "alt": {
@@ -2265,7 +2282,8 @@
               {
                 "text": "Payment"
               }
-            ]
+            ],
+            "way": "in"
           }
         ]
       },

@@ -148,7 +148,7 @@ const byDefault: XirrWorking = {
 		ask: 'Give the past payments for Mutual funds · Akash'
 	}
 };
-/** The board's return from payments, cut to three of them, one an estimate and one taken out. */
+/** The board's return from payments, cut to three of them, one an estimate and one withdrawn. */
 const fromPayments: XirrWorking = {
 	title: 'XIRR: how 9.4% a year is worked out',
 	lead: [
@@ -188,15 +188,16 @@ const fromPayments: XirrWorking = {
 		label: 'Check it: all 3 payments',
 		heads: ['Date', 'Paid', 'Time in', 'Worth today'],
 		rows: [
-			{ day: 'Mon 3 Jul 2023', span: '3 yr 6 mo', paid: gbp('3500'), worth: gbp('4777.27') },
+			{ day: 'Mon 3 Jul 2023', way: 'in', span: '3 yr 6 mo', paid: gbp('3500'), worth: gbp('4777.27') },
 			{
 				day: 'Tue 17 Jun 2025',
-				what: 'taken out',
+				way: 'out',
+				what: 'withdrawn',
 				span: '1 yr 6 mo',
 				paid: gbp('1500', '−'),
 				worth: gbp('1717.76', '−')
 			},
-			{ day: 'Thu 4 Jun 2026', estimate: true, span: '7 mo', paid: gbp('500'), worth: gbp('525.10') }
+			{ day: 'Thu 4 Jun 2026', way: 'in', estimate: true, span: '7 mo', paid: gbp('500'), worth: gbp('525.10') }
 		],
 		total: { label: 'Together', paid: gbp('2500'), worth: gbp('3584.61') }
 	},
@@ -263,7 +264,7 @@ describe('MA-462: a return from payments, in steps and then payment by payment',
 		expect(m).toMatch(/<b><span class="nowrap">£24,000<\/span><\/b>/);
 		expect(t).toMatch(/Check it: all 3 payments Date ?Paid ?Time in ?Worth today ?Mon 3 Jul 2023/);
 		expect(t).toMatch(/£3,500\.00 ?3 yr 6 mo ?£4,777\.27/);
-		expect(t).toMatch(/taken out in for 1 yr 6 mo ?−£1,500\.00 ?1 yr 6 mo ?−£1,717\.76/);
+		expect(t).toMatch(/withdrawn in for 1 yr 6 mo ?−£1,500\.00 ?1 yr 6 mo ?−£1,717\.76/);
 		expect(t).toMatch(/Together ?£2,500\.00 ?£3,584\.61/);
 		expect(m).toContain(`data-testid="${TestIDs.xirrPayments}"`);
 		// closed until asked for

@@ -172,7 +172,9 @@
 					<span class="mp-foot mp-ink2">{p.gain.word}</span>
 					<b>
 						<span class:mp-up={p.gain.up === true} class:mp-dq={p.gain.up === false}><Money fig={p.gain.fig} /></span>
-						{#if p.gain.pct}<span class="bc-pct">{p.gain.pct}</span>{/if}
+						{#if p.gain.pct}<span class="bc-pct" class:mp-up={p.gain.up === true} class:mp-dq={p.gain.up === false}>
+								{p.gain.pct}
+							</span>{/if}
 					</b>
 				</span>
 			{/if}
@@ -222,7 +224,7 @@
 			</div>
 			{#if section.marks.length > 0}
 				<div class="bc-pays" aria-hidden="true">
-					{#each shape.marks as m, i (i)}<i class:out={m.way === 'out'} style:left={pc(m.x)}></i>{/each}
+					{#each shape.marks as m, i (i)}<i class="way-{m.way}" style:left={pc(m.x)}></i>{/each}
 				</div>
 			{/if}
 			<div class="mp-chartaxis bc-ax" aria-hidden="true">
@@ -325,6 +327,8 @@
 	.bc-pct {
 		font-weight: 600;
 		font-size: 0.86em;
+	}
+	.bc-pct:not(:global(.mp-up, .mp-dq)) {
 		color: var(--mp-ink);
 	}
 
@@ -367,7 +371,7 @@
 		fill: color-mix(in srgb, var(--mp-up) 20%, transparent);
 	}
 	.bc-loss {
-		fill: color-mix(in srgb, var(--mp-down-quiet) 34%, transparent);
+		fill: color-mix(in srgb, var(--mp-down) 26%, transparent);
 	}
 	.bc-gy {
 		position: absolute;
@@ -435,14 +439,22 @@
 		height: 5px;
 		border-radius: 50%;
 		transform: translate(-50%, -50%);
-		background: var(--mp-chart-2);
+		background: var(--way);
 	}
-	.bc-pays > .out {
+	/* a withdrawal is a ring and a fee a diamond, so each reads without its colour */
+	.bc-pays > .way-out {
 		z-index: 1;
 		width: 11px;
 		height: 11px;
 		background: var(--mp-surface);
-		box-shadow: inset 0 0 0 2.5px var(--mp-chart-2);
+		box-shadow: inset 0 0 0 2.5px var(--way);
+	}
+	.bc-pays > .way-fee {
+		z-index: 1;
+		width: 7px;
+		height: 7px;
+		border-radius: 1px;
+		transform: translate(-50%, -50%) rotate(45deg);
 	}
 	.bc-ax {
 		margin-top: 4px;
@@ -500,7 +512,7 @@
 		background: color-mix(in srgb, var(--mp-up) 32%, var(--mp-surface));
 	}
 	.k-loss {
-		background: color-mix(in srgb, var(--mp-down-quiet) 42%, var(--mp-surface));
+		background: color-mix(in srgb, var(--mp-down) 40%, var(--mp-surface));
 	}
 	.k-paid,
 	.k-taken {
@@ -512,7 +524,15 @@
 	}
 	.k-taken {
 		background: var(--mp-surface);
-		box-shadow: inset 0 0 0 2px var(--mp-chart-2);
+		box-shadow: inset 0 0 0 2px var(--mp-chart-4);
+	}
+	.k-fee {
+		width: 7px;
+		height: 7px;
+		border-radius: 1px;
+		vertical-align: 0;
+		transform: rotate(45deg);
+		background: var(--mp-chart-5);
 	}
 
 	/* a phone's width: the switch across, a shorter plot, the figures by their own widths */

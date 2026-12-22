@@ -24,6 +24,7 @@ from typing import Final, NamedTuple
 
 from mypaisa_agent.domain.assets import (
     Bit,
+    PaymentWay,
     RowSource,
     WorkingPayment,
     WorkingPayments,
@@ -57,13 +58,19 @@ FOOT: Final = f"Worked out by MyPaisa{APOSTROPHE}s engine, not by the AI. A year
 
 
 class Paid(NamedTuple):
-    """A payment that counts: in above nothing, out below it. `what` says it when it is not a plain payment in."""
+    """A payment that counts: in above nothing, out below it. `what` says it when it is not a plain payment in, and
+    `kind` which it was, when it was more than its sign says: a fee."""
 
     day: date
     amount: Decimal
     what: str | None = None
     estimate: bool = False
     source: RowSource | None = None
+    kind: PaymentWay | None = None
+
+    @property
+    def way(self) -> PaymentWay:
+        return self.kind or ("in" if self.amount > 0 else "out")
 
 
 class Solved(NamedTuple):
@@ -85,6 +92,10 @@ class Solved(NamedTuple):
     @property
     def taken_out(self) -> Decimal:
         return sum_of([-p.amount for p in self.payments if p.amount < 0])
+
+    @property
+    def fees(self) -> Decimal:
+        return sum_of([-p.amount for p in self.payments if p.way == "fee"])
 
     def years(self, p: Paid) -> Decimal:
         return years_between(p.day, self.closing)
@@ -190,7 +201,13 @@ def _went_in(s: Solved) -> WorkingStep:
         text.append(_say("Nothing came out."))
     else:
         times = "once" if outs == 1 else ("twice" if outs == TWICE else f"{outs} times")
-        text += [Bit(fig=paid_fig(s.taken_out, s.ccy), strong=True), _say(f" out, {times}.")]
+        text += [Bit(fig=paid_fig(s.taken_out, s.ccy), strong=True), _say(f" withdrawn, {times}")]
+        if s.fees == s.taken_out:
+            text.append(_say(", all of it fees."))
+        elif s.fees > 0:
+            text += [_say(", "), Bit(fig=paid_fig(s.fees, s.ccy), strong=True), _say(" of it fees.")]
+        else:
+            text.append(_say("."))
     return WorkingStep(title="What went in and came out", text=tuple(text), estimate=_estimates(s))
 
 
@@ -254,6 +271,7 @@ def _payments(s: Solved) -> tuple[WorkingPayments, str]:
     rows = tuple(
         WorkingPayment(
             day=day_label(p.day.isoformat(), with_year=True),
+            way=p.way,
             what=p.what,
             estimate=p.estimate,
             span=span_words(s.years(p)),

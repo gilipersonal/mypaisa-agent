@@ -5,6 +5,7 @@
 	import { maskWritten } from '#lib/privacy/mask.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { pieces, spoken } from './mask.ts';
+	import Tinted from './Tinted.svelte';
 
 	let { text, secrets = [] }: { text: string; secrets?: readonly string[] } = $props();
 	const privacy = usePrivacy();
@@ -12,5 +13,5 @@
 </script>
 
 {#if privacy.on}<span class="sr-only">{spoken(text, true, secrets)}</span><span aria-hidden="true">
-		{#each parts as p, i (i)}{p.hide ? maskWritten(p.text) : p.text}{/each}
-	</span>{:else}{text}{/if}
+		{#each parts as p, i (i)}{#if p.hide}{maskWritten(p.text)}{:else}<Tinted text={p.text} />{/if}{/each}
+	</span>{:else}<Tinted {text} />{/if}

@@ -292,7 +292,7 @@
               }
             },
             {
-              "text": " taken out"
+              "text": " withdrawn"
             },
             {
               "text": ", and the investments gained "
@@ -392,7 +392,7 @@
               }
             },
             {
-              "text": " taken out"
+              "text": " withdrawn"
             },
             {
               "text": ", and the investments gained "
@@ -529,7 +529,7 @@
             "currency": "GBP"
           },
           "id": "taken_out",
-          "label": "Taken out",
+          "label": "Withdrawn",
           "note": [
             {
               "text": "from Akash’s Share dealing account"
@@ -597,6 +597,7 @@
                       "currency": "GBP"
                     },
                     "span": "1 yr 11 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "3170.42",
                       "currency": "GBP"
@@ -609,6 +610,7 @@
                       "currency": "GBP"
                     },
                     "span": "11 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "2566.44",
                       "currency": "GBP"
@@ -622,7 +624,8 @@
                       "pre": "−"
                     },
                     "span": "7 mo",
-                    "what": "taken out",
+                    "way": "out",
+                    "what": "withdrawn",
                     "worth": {
                       "amount": "254.08",
                       "currency": "GBP",
@@ -636,6 +639,7 @@
                       "currency": "GBP"
                     },
                     "span": "4 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "517.21",
                       "currency": "GBP"
@@ -677,7 +681,10 @@
                       "strong": true
                     },
                     {
-                      "text": " out, once."
+                      "text": " withdrawn, once"
+                    },
+                    {
+                      "text": "."
                     }
                   ],
                   "title": "What went in and came out"
@@ -766,7 +773,8 @@
               "text": "a year, from 4 payments"
             }
           ],
-          "text": "3.0%"
+          "text": "3.0%",
+          "up": true
         }
       ],
       "foot": [

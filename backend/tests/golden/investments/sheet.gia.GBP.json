@@ -37,7 +37,7 @@
         },
         {
           "key": "paid",
-          "text": "Paid in"
+          "text": "Invested"
         }
       ],
       "marks": [
@@ -693,7 +693,7 @@
         },
         {
           "id": "taken_out",
-          "label": "Taken out",
+          "label": "Withdrawn",
           "note": [
             {
               "text": "no withdrawal on record"
@@ -762,6 +762,7 @@
                       "currency": "GBP"
                     },
                     "span": "2 yr 10 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "1705.65",
                       "currency": "GBP"
@@ -774,6 +775,7 @@
                       "currency": "GBP"
                     },
                     "span": "2 yr 6 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "1304.13",
                       "currency": "GBP"
@@ -786,6 +788,7 @@
                       "currency": "GBP"
                     },
                     "span": "2 yr 1 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "1780.23",
                       "currency": "GBP"
@@ -798,6 +801,7 @@
                       "currency": "GBP"
                     },
                     "span": "1 yr 7 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "1376.53",
                       "currency": "GBP"
@@ -810,6 +814,7 @@
                       "currency": "GBP"
                     },
                     "span": "10 mo",
+                    "way": "in",
                     "worth": {
                       "amount": "953.46",
                       "currency": "GBP"
@@ -933,7 +938,8 @@
               "text": "a year, from 5 payments"
             }
           ],
-          "text": "−5.4%"
+          "text": "−5.4%",
+          "up": false
         },
         {
           "id": "first",
@@ -1649,7 +1655,8 @@
               {
                 "text": "Payment"
               }
-            ]
+            ],
+            "way": "in"
           },
           {
             "edits": {
@@ -1687,7 +1694,8 @@
               {
                 "text": "Payment"
               }
-            ]
+            ],
+            "way": "in"
           },
           {
             "edits": {
@@ -1725,7 +1733,8 @@
               {
                 "text": "Payment"
               }
-            ]
+            ],
+            "way": "in"
           },
           {
             "edits": {
@@ -1763,7 +1772,8 @@
               {
                 "text": "Payment"
               }
-            ]
+            ],
+            "way": "in"
           },
           {
             "edits": {
@@ -1801,7 +1811,8 @@
               {
                 "text": "Opening payment"
               }
-            ]
+            ],
+            "way": "in"
           }
         ]
       },

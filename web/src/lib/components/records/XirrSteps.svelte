@@ -12,6 +12,7 @@
 	import Bits from './Bits.svelte';
 	import Money from './Money.svelte';
 	import SourceMark from './SourceMark.svelte';
+	import WayMark from './WayMark.svelte';
 
 	let { working }: { working: XirrWorking } = $props();
 	const privacy = usePrivacy();
@@ -66,13 +67,13 @@
 				{#each list.rows as r, i (i)}
 					<tr>
 						<td>
-							<span class="nowrap">{r.day}</span>
+							<WayMark way={r.way} small /><span class="nowrap">{r.day}</span>
 							{#if r.source?.kind === 'file'}<SourceMark source={r.source} day={r.day} small />{/if}
 							{#if r.estimate}<span class="mp-chip chip-s mp-pause xest">Estimate</span>{/if}
 							{#if r.what}<span class="xs">{r.what}</span>{/if}
 							<span class="xs tm">in for {r.span}</span>
 						</td>
-						<td class="r"><Money fig={r.paid} exact /></td>
+						<td class="r way way-{r.way}"><Money fig={r.paid} exact /></td>
 						<td class="r t s">{r.span}</td>
 						<td class="r"><Money fig={r.worth} exact /></td>
 					</tr>

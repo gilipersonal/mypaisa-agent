@@ -155,7 +155,7 @@ def test_ma462_ac2_what_came_out_is_said_and_signed() -> None:
         ("Fri 5 Jan 2024", None, gbp(1000)),
         ("Fri 1 Mar 2024", None, gbp(500)),
         ("Sun 1 Sep 2024", "sold", gbp(300, "\u2212")),
-        ("Thu 2 Jan 2025", "taken out", gbp(200, "\u2212")),
+        ("Thu 2 Jan 2025", "withdrawn", gbp(200, "\u2212")),
     ]
 
 

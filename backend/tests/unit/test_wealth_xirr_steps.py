@@ -27,7 +27,7 @@ def paid(flows: str, estimates: tuple[str, ...] = ()) -> list[Paid]:
     for item in flows.split():
         day, amount = item.split(":")
         n = Decimal(amount)
-        out.append(Paid(date.fromisoformat(day), n, "taken out" if n < 0 else None, day in estimates))
+        out.append(Paid(date.fromisoformat(day), n, "withdrawn" if n < 0 else None, day in estimates))
     return out
 
 
@@ -90,7 +90,7 @@ def test_ma462_ac1_the_isa_reads_as_the_board_draws_it() -> None:
         "How long each pound was in",
         "The one rate that fits",
     ]
-    assert plain(steps(w)[0].text) == "24000 in, over 42 payments. 1500 out, once."
+    assert plain(steps(w)[0].text) == "24000 in, over 42 payments. 1500 withdrawn, once."
     assert plain(steps(w)[1].text) == (
         "19.0% is the whole gain so far. The average pound has been in for 1 yr 11 mo, so one year\u2019s share of it "
         "is smaller."
@@ -161,7 +161,7 @@ def test_ma462_ac2_pence_are_kept_and_a_withdrawal_is_signed_on_both_sides() -> 
     rows = {r.day: r for r in listed(steps_working(LOSS)).rows}
     assert said(rows["Mon 12 Oct 2026"].paid) == "450.50"
     out = rows["Tue 18 Aug 2026"]
-    assert (out.what, said(out.paid), out.worth.pre) == ("taken out", f"{MINUS}250", MINUS)
+    assert (out.what, said(out.paid), out.worth.pre) == ("withdrawn", f"{MINUS}250", MINUS)
 
 
 # ---------- its edges ----------
@@ -176,7 +176,7 @@ def test_ma462_one_payment_and_nothing_out_reads_plainly() -> None:
 @pytest.mark.parametrize(("outs", "words"), [(1, "once"), (2, "twice"), (3, "3 times")])
 def test_ma462_how_often_money_came_out(outs: int, words: str) -> None:
     flows = " ".join(["2025-01-06:1000", *[f"2025-0{m}-03:-10" for m in range(2, 2 + outs)]])
-    assert plain(steps(steps_working(solved(paid(flows), "1100")))[0].text).endswith(f"{outs * 10} out, {words}.")
+    assert plain(steps(steps_working(solved(paid(flows), "1100")))[0].text).endswith(f"{outs * 10} withdrawn, {words}.")
 
 
 def test_ma462_a_balance_read_before_today_never_says_today() -> None:
@@ -242,3 +242,14 @@ def test_ma462_a_rate_at_the_floor_has_none_below_it() -> None:
 )
 def test_ma462_how_long_reads_in_years_and_months(days: int, words: str) -> None:
     assert span_words(Decimal(timedelta(days=days).days) / Decimal("365.25")) == words
+
+
+def test_ma468_ac2_the_steps_say_how_much_of_what_was_withdrawn_was_fees() -> None:
+    day = date(2025, 1, 6)
+    fee = Paid(date(2025, 6, 2), Decimal("-12.5"), "fee, withdrawn", kind="fee")
+    held = ISA._replace(payments=(Paid(day, Decimal(1000)), fee, Paid(date(2025, 7, 1), Decimal(-100), "withdrawn")))
+    w = steps_working(held)
+    assert plain(steps(w)[0].text) == "1000 in, in one payment. 112.50 withdrawn, twice, 12.50 of it fees."
+    assert [r.way for r in listed(w).rows] == ["in", "fee", "out"]
+    alone = steps_working(ISA._replace(payments=(Paid(day, Decimal(1000)), fee)))
+    assert plain(steps(alone)[0].text) == "1000 in, in one payment. 12.50 withdrawn, once, all of it fees."

@@ -14,6 +14,7 @@
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { XirrChip } from '#lib/wealth/records.ts';
 	import RecIcon from './RecIcon.svelte';
+	import Tinted from './Tinted.svelte';
 	import XirrWorking from './XirrWorking.svelte';
 
 	let {
@@ -60,7 +61,10 @@
 </script>
 
 {#snippet face()}
-	{#if beside === undefined}<RecIcon name="info" small />{chip.text}{:else}<Info class="lc" aria-hidden="true" />{/if}
+	{#if beside === undefined}<RecIcon name="info" small /><Tinted
+			text={chip.text}
+			rate={chip.tone !== 'pause'}
+		/>{:else}<Info class="lc" aria-hidden="true" />{/if}
 {/snippet}
 
 {#if phone.current}

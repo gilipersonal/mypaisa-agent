@@ -24,9 +24,9 @@ from mypaisa_agent.domain.money import Currency, Money
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.records import Event
 from mypaisa_agent.domain.sources import Gave, SourceLink, event_name
-from mypaisa_agent.wealth.ledger import Entry, entries
+from mypaisa_agent.wealth.ledger import NOTE, Entry, entries
 from mypaisa_agent.wealth.parts import paise_fig
-from mypaisa_agent.wealth.returns import MONEY_IN, NOTE
+from mypaisa_agent.wealth.returns import MONEY_IN
 from mypaisa_agent.wealth.rounding import sum_of
 from mypaisa_agent.wealth.words import day_label, list_words, plural, rate_pct_text
 

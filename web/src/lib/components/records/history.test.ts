@@ -231,6 +231,7 @@ describe('MA-463: the file behind each figure', () => {
 				rows: [
 					{
 						day: 'Mon 5 Oct 2026',
+						way: 'in' as const,
 						span: '2 mo',
 						paid: gbp('500'),
 						worth: gbp('510'),

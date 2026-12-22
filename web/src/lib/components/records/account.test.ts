@@ -79,7 +79,7 @@ const run = (id: string, times: number, note: string, total: string): LedgerRow 
 	note: [{ text: note }],
 	fig: gbp(total, '+')
 });
-const TAKEN = single(26, 'Taken out', 'Tue 17 Jun 2025', '2025-06-17', gbp('1500', '−'));
+const TAKEN = single(26, 'Withdrawn', 'Tue 17 Jun 2025', '2025-06-17', gbp('1500', '−'));
 const OPENING = single(2, 'Opening payment', 'Mon 3 Jul 2023', '2023-07-03', gbp('3500', '+'));
 const balance = (seq: number, day: string, iso: string, value: string, gain: string, up = true): LedgerRow => ({
 	id: `b${String(seq)}`,
@@ -175,7 +175,7 @@ const RETURNS: ReturnsSection = {
 	kind: 'returns',
 	cells: [
 		{ id: 'put_in', label: 'Put in', fig: gbp('9000'), note: [{ text: 'the total, no dates' }], edit: PUT_IN },
-		{ id: 'taken_out', label: 'Taken out', text: 'Nothing', note: [{ text: 'none given' }] },
+		{ id: 'taken_out', label: 'Withdrawn', text: 'Nothing', note: [{ text: 'none given' }] },
 		{ id: 'gain', label: 'Loss', fig: gbp('360', '▼ '), up: false, pct: '−4.0%', note: [{ text: 'of what went in' }] },
 		{
 			id: 'xirr',
@@ -400,7 +400,7 @@ describe('MA-459: returns, what went in, and what is inside', () => {
 			kind: 'returns',
 			cells: [
 				{ id: 'put_in', label: 'Put in', text: 'Not on record', note: [{ text: 'no payment sent yet' }] },
-				{ id: 'taken_out', label: 'Taken out', text: 'Not on record', note: [] },
+				{ id: 'taken_out', label: 'Withdrawn', text: 'Not on record', note: [] },
 				{ id: 'gain', label: 'Gain or loss', text: 'Not known', note: [] }
 			]
 		};

@@ -90,7 +90,7 @@ export function stepsWorking(s: Solved): XirrWorking {
 	if (outs.length === 0) wentIn.push({ text: 'Nothing came out.' });
 	else {
 		const times = ['', 'once', 'twice'][outs.length] ?? `${String(outs.length)} times`;
-		wentIn.push({ fig: paidFig(takenOut, s.ccy), strong: true }, { text: ` out, ${times}.` });
+		wentIn.push({ fig: paidFig(takenOut, s.ccy), strong: true }, { text: ` withdrawn, ${times}.` });
 	}
 
 	const total = (s.balance + takenOut - putIn) / putIn;
@@ -170,6 +170,7 @@ export function stepsWorking(s: Solved): XirrWorking {
 			heads: ['Date', 'Paid', 'Time in', today ? 'Worth today' : 'Worth then'],
 			rows: s.payments.map((p) => ({
 				day: dayLabel(p.day, true),
+				way: p.amount > 0 ? 'in' : 'out',
 				...(p.what ? { what: p.what } : {}),
 				span: spanWords(yearsTo(p.day, s.closing)),
 				paid: paidFig(p.amount, s.ccy),

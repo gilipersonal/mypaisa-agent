@@ -775,7 +775,7 @@
         },
         {
           "id": "taken_out",
-          "label": "Taken out",
+          "label": "Withdrawn",
           "note": [
             {
               "text": "no withdrawal on record"
@@ -871,7 +871,8 @@
               "text": "a year, part assumed: 1 solved, 1 at the default 6%"
             }
           ],
-          "text": "8.2%"
+          "text": "8.2%",
+          "up": true
         }
       ],
       "kind": "returns"

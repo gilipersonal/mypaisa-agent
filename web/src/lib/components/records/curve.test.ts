@@ -82,8 +82,8 @@ function section(a: Account): CurveSection {
 			{ key: 'in', text: out ? 'Money in, net of what came out' : 'Money in' },
 			{ key: 'gain', text: '▲ Gain' },
 			...(lost ? [{ key: 'loss' as const, text: '▼ Loss' }] : []),
-			{ key: 'paid', text: 'Paid in' },
-			...(out ? [{ key: 'taken' as const, text: 'Taken out' }] : [])
+			{ key: 'paid', text: 'Invested' },
+			...(out ? [{ key: 'taken' as const, text: 'Withdrawn' }] : [])
 		],
 		foot: `Drawn from the ${String(a.bal.length)} balances on record, a dot at each. Between them the line is only a join: MyPaisa never fills in a balance it was not given.`,
 		aria: 'The balance against the money put in'
@@ -113,7 +113,7 @@ const MONTHLY =
 		' '
 	);
 
-/** f-1a-desktop, f-1a-phone and f-hide: a gain, monthly payments and one taken out. */
+/** f-1a-desktop, f-1a-phone and f-hide: a gain, monthly payments and one withdrawn. */
 const isa = section({
 	ccy: 'GBP',
 	bal: [
@@ -391,11 +391,11 @@ describe('the line, the steps and the gap between them', () => {
 });
 
 describe('the payments on the time axis', () => {
-	it('MA-459 AC16: a mark for each payment, the one taken out hollow', () => {
+	it('MA-459 AC16: a mark for each payment, the one withdrawn hollow', () => {
 		const all = html({ section: isa });
 		const pays = all.slice(all.indexOf('class="bc-pays'), all.indexOf('mp-chartaxis'));
 		expect(count(pays, '<i')).toBe(43);
-		expect(pays.match(/<i class="[^"]*\bout\b/g)).toHaveLength(1);
+		expect(pays.match(/<i class="[^"]*\bway-out\b/g)).toHaveLength(1);
 	});
 
 	it('MA-459 AC16: the household’s curve, with no payment marks, draws no row for them', () => {
@@ -410,7 +410,7 @@ describe('the reading', () => {
 		);
 	});
 
-	it('MA-459 AC7: an account below what went in reads Loss with ▼, in quiet ink', () => {
+	it('MA-459 AC7: an account below what went in reads Loss with ▼, in red', () => {
 		const h = html({ section: gia });
 		expect(reading(h)).toBe('Today, Mon 21 Dec 2026 Balance £7,120 Money in £8,000 Loss ▼ £880 −11.0%');
 		expect(h).toContain('mp-dq');

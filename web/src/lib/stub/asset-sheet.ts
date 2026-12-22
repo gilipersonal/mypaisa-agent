@@ -854,7 +854,10 @@ function sips(days: readonly string[], amount: number, ccy: StubAsset['ccy']): H
 	const wentIn = (rows: readonly HistoryRow[]): Bit[] => [{ fig: fig(rows.length * amount, ccy) }, { text: ' in' }];
 	const rows = days
 		// the record's opening is its event 1, so its first payment is 2
-		.map((d, i) => historyRow(`event.${String(i + 2)}`, d, 'SIP', fig(amount, ccy, '+')))
+		.map((d, i) => ({
+			...historyRow(`event.${String(i + 2)}`, d, 'SIP', fig(amount, ccy, '+')),
+			way: 'in' as const
+		}))
 		.reverse();
 	const n = count(days.length, 'SIP');
 	return historyOf(rows, wentIn, {

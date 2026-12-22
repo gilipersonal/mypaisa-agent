@@ -1,14 +1,16 @@
 <script lang="ts">
-	// An account's returns, or every account's together (MA-459; board Investments 1a): put in, taken out, the gain or the
+	// An account's returns, or every account's together (MA-459; board Investments 1a): put in, withdrawn, the gain or the
 	// loss and the XIRR with the info icon that opens its working (MA-462), then the first and the last payment, and a line for what the
 	// figures leave out. What is not on record reads so in quiet ink, never as a zero. An admin corrects a total given
 	// with no dates in the one editor, which the sheet draws (`editor`).
 	import type { Snippet } from 'svelte';
 	import EditFigure from '#lib/components/correct/EditFigure.svelte';
+	import type { PaymentWay } from '#lib/wealth/curve.ts';
 	import type { RecordEdit, ReturnCell, ReturnsSection } from '#lib/wealth/records.ts';
 	import { notKnown } from './accounts.ts';
 	import Bits from './Bits.svelte';
 	import Money from './Money.svelte';
+	import WayMark from './WayMark.svelte';
 	import XirrChip from './XirrChip.svelte';
 
 	let {
@@ -30,6 +32,8 @@
 		after?: Snippet<[readonly string[]]>;
 	} = $props();
 
+	/** The cells that are a kind of payment take its mark. */
+	const WAYS: Partial<Record<ReturnCell['id'], PaymentWay>> = { put_in: 'in', taken_out: 'out' };
 	const days = $derived(section.cells.filter((c) => c.id === 'first' || c.id === 'last'));
 	const figures = $derived(section.cells.filter((c) => !days.includes(c)));
 	const edits = $derived(section.cells.flatMap((c) => (c.edit ? [c.edit] : [])));
@@ -40,15 +44,18 @@
 	{#if c.fig}
 		<span class="nowrap" class:mp-up={c.up === true} class:mp-dq={c.up === false}><Money fig={c.fig} /></span>
 	{:else}
-		<span class:iv-na={notKnown(c.text)}>{c.text ?? ''}</span>
+		<span class:iv-na={notKnown(c.text)} class:mp-up={c.up === true} class:mp-dq={c.up === false}>{c.text ?? ''}</span>
 	{/if}
 {/snippet}
 
 {#snippet grid(cells: readonly ReturnCell[], cols: 2 | 4)}
 	<div class="kvg c{cols} iv-kv">
 		{#each cells as c (c.id)}
+			{@const way = c.fig ? WAYS[c.id] : undefined}
 			<div>
-				<span class="mp-foot mp-ink2">{c.label}</span>
+				<span class="mp-foot mp-ink2">
+					{#if way}<WayMark {way} small />{/if}{c.label}
+				</span>
 				<span class="mp-hl kvv">
 					{#if c.edit && onEdit}
 						{@const field = c.edit.field}
@@ -74,7 +81,7 @@
 					<span class="mp-foot mp-ink2">being corrected</span>
 				{:else if c.pct !== undefined || c.note.length > 0}
 					<span class="mp-foot mp-ink2">
-						{#if c.pct}<b class="iv-pc">{c.pct}</b>{/if}
+						{#if c.pct}<b class="iv-pc" class:mp-up={c.up === true} class:mp-dq={c.up === false}>{c.pct}</b>{/if}
 						<Bits bits={c.note} />
 					</span>
 				{/if}
