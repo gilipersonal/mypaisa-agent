@@ -106,7 +106,7 @@ def test_ma459_the_isa_is_solved_over_44_flows_at_9_4_and_gained_4560(board: Acc
     assert (said(put.fig), plain(put.note), put.edit) == ("24000 GBP", "42 payments", None)
     assert (said(out.fig), plain(out.note)) == ("1500 GBP", "once, on Tue 17 Jun 2025")
     assert (gain.label, said(gain.fig), gain.pct, gain.up) == ("Gain", "▲ 4560 GBP", "19.0%", True)
-    assert (xirr.text, plain(xirr.note)) == ("9.4%", "a year, over 44 dated flows")
+    assert (xirr.text, plain(xirr.note)) == ("9.4%", "a year, from 43 payments")
     assert xirr.chip is not None
     assert (xirr.chip.text, xirr.chip.tone) == ("From pay-ins", "neutral")
     assert [(c.label, c.text, plain(c.note)) for c in (cell(doc, "first"), cell(doc, "last"))] == [
@@ -145,7 +145,7 @@ def test_ma459_each_dated_account_is_the_boards(  # noqa: PLR0913, PLR0917 - the
     g, x = cell(doc, "gain"), cell(doc, "xirr")
     assert said(cell(doc, "put_in").fig) == put
     assert (g.label, said(g.fig), g.pct, g.up) == (word, gain, pct, word == "Gain")
-    assert (x.text, plain(x.note)) == (xirr, f"a year, over {flows} dated flows")
+    assert (x.text, plain(x.note)) == (xirr, f"a year, from {flows - 1} payments")
     assert (cell(doc, "taken_out").text, plain(cell(doc, "taken_out").note)) == ("Nothing", "no withdrawal on record")
 
 
@@ -448,7 +448,7 @@ def test_ma459_a_tax_year_starts_on_6_april_and_in_india_on_the_1st() -> None:
 # ---------- the payments and balances ----------
 
 
-def test_ma459_43_payments_read_as_four_rows_and_open_by_tax_year(board: Accounts) -> None:
+def test_ma459_43_payments_read_as_four_rows_and_open_by_year(board: Accounts) -> None:
     ledger = section(sheet_of(board, "isa"), LedgerSection)
     held = ledger.payments
     assert held is not None
@@ -458,18 +458,23 @@ def test_ma459_43_payments_read_as_four_rows_and_open_by_tax_year(board: Account
         ("500 GBP a month, 23 times", "Tue 1 Aug 2023 to Mon 2 Jun 2025", "+11500 GBP", True),
         ("Opening payment", "Mon 3 Jul 2023", "+3500 GBP", False),
     ]
-    assert (held.label, held.more) == ("Payments · 43", "Show all 43 by date")
-    assert [(y.label, plain(y.said), len(y.rows)) for y in held.years] == [
-        ("Tax year 2026-27", "4000 GBP in", 8),
-        ("Tax year 2025-26", "6000 GBP in, 1500 GBP out", 13),
-        ("Tax year 2024-25", "6000 GBP in", 12),
-        ("Tax year 2023-24", "8000 GBP in", 10),
+    every = held.history
+    assert every is not None
+    assert (held.label, every.open, every.title) == ("Payments · 43", "Show all 43 payments", "Every payment")
+    assert plain(every.sub) == "43 payments: 24000 GBP in, 1500 GBP out"
+    assert [(y.label, plain(y.said), len(y.rows)) for y in every.years] == [
+        ("2026", "6000 GBP in", 12),
+        ("2025", "6000 GBP in, 1500 GBP out", 13),
+        ("2024", "6000 GBP in", 12),
+        ("2023", "6000 GBP in", 6),
     ]
-    rows = [r for y in held.years for r in y.rows]
-    assert plain(rows[0].title) == "Monthly payment"
+    rows = [r for y in every.years for r in y.rows]
+    assert (rows[0].what, rows[0].day, rows[0].on) == ("Monthly payment", "Tue 1 Dec", "Tue 1 Dec 2026")
     assert all(r.edits is not None for r in rows)
+    assert plain(every.foot) == "No file is linked to these yet"
     kept = ledger.balances
-    assert (kept.label, kept.first, len(kept.rows), kept.more) == ("Balances · 16", 6, 16, "Show all 16 balances")
+    assert (kept.label, kept.first, len(kept.rows), kept.more) == ("Balances · 16", 3, 16, "Show all 16 balances")
+    assert (kept.rows[0].under, kept.rows[-1].under) == ("2026", "2023")
     assert (plain(kept.rows[0].title), plain(kept.rows[0].note)) == ("Mon 21 Dec 2026", "22500 GBP in by then")
     assert kept.rows[0].gain is not None
     assert (said(kept.rows[0].gain.fig), kept.rows[0].gain.pct) == ("▲ 4560 GBP", None)
@@ -494,12 +499,13 @@ def test_ma459_a_run_is_three_equal_payments_in_months_running_with_nothing_betw
     assert runs("") == []
 
 
-def test_ma459_the_short_list_is_eight_rows_at_most_and_the_newest() -> None:
+def test_ma465_the_short_list_is_three_rows_past_five_and_the_newest() -> None:
     flows = " ".join(f"2025-{m:02}-05:{100 + m}" for m in range(1, 13))
     held = section(sheet_of(one(account("2026-11-30:1500", flows)), "x"), LedgerSection).payments
     assert held is not None
-    assert [plain(r.note) for r in held.runs][::7] == ["Fri 5 Dec 2025", "Mon 5 May 2025"]
-    assert (len(held.runs), held.more, sum(len(y.rows) for y in held.years)) == (8, "Show all 12 by date", 12)
+    assert [plain(r.note) for r in held.runs] == ["Fri 5 Dec 2025", "Wed 5 Nov 2025", "Sun 5 Oct 2025"]
+    assert held.history is not None
+    assert (len(held.runs), sum(len(y.rows) for y in held.history.years)) == (3, 12)
 
 
 # ---------- what is inside ----------

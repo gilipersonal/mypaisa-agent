@@ -48,7 +48,7 @@
 	const skeleton = ['52%', '40%', '34%', '46%'];
 
 	function openAssets() {
-		assetsView.set({ kind: 'investments', country: 'all', matures: 'any' });
+		assetsView.open = 'investments';
 		onTap('go.assets');
 	}
 </script>

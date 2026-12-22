@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { formatMoney } from '#lib/formatting/money.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
-import { buildAssets, growthOf, kindLine, methodsCard, ordinal, SHOW_NARROW, SHOW_WIDE } from './assets.ts';
+import { buildAssets, growthOf, kindLine, methodsCard, ordinal } from './assets.ts';
+import { FIRST_ROWS, WHOLE_ROWS } from './folds.ts';
 import { dayLabel, shortDay } from './dates.ts';
 import { SCENES } from './figures-v5.ts';
 import { buildOwnOwe } from './home-charts.ts';
@@ -119,7 +120,7 @@ describe('the Assets page on stub data', () => {
 			const gbp = g.rows.map((r) => (r.fig.currency === 'GBP' ? n(r.fig) : n(r.alt)));
 			expect(gbp).toEqual([...gbp].sort((a, b) => b - a));
 		}
-		expect(p.groups.some((g) => g.rows.length > SHOW_WIDE && g.rest?.wide !== undefined)).toBe(true);
+		expect(p.groups.some((g) => g.rows.length > WHOLE_ROWS && g.rest !== undefined)).toBe(true);
 	});
 
 	it('MA-217 AC1: By kind and Whose and where hold Home’s ring and its member split', () => {
@@ -367,38 +368,35 @@ describe('2c on the Assets page: every XIRR wears its method, on household-v5 as
 		).toEqual([['ppf', 'XIRR 6% · Default']]);
 	});
 
-	it('MA-217 AC9: the fold under the eight largest, and the rest each row leaves when it is chosen above it (S14)', () => {
+	it('MA-217 AC9, MA-465 AC1: the rest under the three largest, and what each row leaves when it is chosen (S14)', () => {
 		const inv = groupOf(buildAssets(v5(), HOUSEHOLD, 'GBP'), 'investments');
 		const rows = inv?.rows ?? [];
-		expect(rows.slice(0, SHOW_WIDE).every((r) => r.xirr?.text === 'XIRR 6% · Default')).toBe(true);
-		expect([inv?.rest?.wide?.label, amount(inv?.rest?.wide?.total)]).toEqual(['The other 22 investments', 'GBP 55010']);
-		const chosen = (id: string) => rows.find((r) => r.id === id)?.restIf;
-		// The board's checks: 21 and £49,909 with Parag Parikh shown above, 21 and £49,235 with Mutual funds · Akash.
-		expect([chosen('ppfas')?.wide?.label, amount(chosen('ppfas')?.wide?.total)]).toEqual([
-			'The other 21 investments',
-			'GBP 49909'
-		]);
-		expect(amount(chosen('mutual_fund_1')?.wide?.total)).toBe('GBP 49235');
-		expect(amount(chosen('ppfas')?.narrow?.total)).toBe('GBP 73339');
-		// A row inside the first rows leaves the fold as it is; one past five and inside eight changes only the phone's.
-		expect(rows.slice(0, SHOW_NARROW).every((r) => r.restIf === undefined)).toBe(true);
-		expect(rows.slice(SHOW_NARROW, SHOW_WIDE).every((r) => r.restIf?.wide === undefined && r.restIf?.narrow)).toBe(
-			true
-		);
+		expect(inv?.rest?.label).toBe('The other 27 investments');
+		expect(rows.slice(0, FIRST_ROWS).every((r) => r.restIf === undefined)).toBe(true);
+		expect(rows.slice(FIRST_ROWS).every((r) => r.restIf?.label === 'The other 26 investments')).toBe(true);
 		// The rows shown and the rest add up to the kind, whichever row is chosen.
 		const shownOf = (r: (typeof rows)[number]) => Number(r.alt?.amount ?? r.fig.amount);
-		for (const [i, r] of rows.entries()) {
-			if (i < SHOW_WIDE || !r.restIf?.wide) continue;
-			const shown = rows.slice(0, SHOW_WIDE).reduce((a, x) => a + shownOf(x), 0) + shownOf(r);
-			expect(Math.abs(shown + n(r.restIf.wide.total) - n(inv?.total))).toBeLessThanOrEqual(SHOW_WIDE + 1);
-		}
-		// The last row past the fold leaves nothing to fold: no rest line.
-		const small = new StubHousehold({ empty: true });
-		for (let i = 1; i <= 9; i++)
-			small.add({ ...assetOf('balanced'), id: `f${String(i)}`, value: i * 10 }, FIRST, 'confirmed in the chat');
-		const nine = groupOf(buildAssets(small, HOUSEHOLD, 'GBP'), 'investments');
-		expect(nine?.rows.at(-1)?.restIf?.wide).toBeUndefined();
-		expect(nine?.rows.at(-1)?.restIf?.narrow?.label).toBe('The other 3 investments');
+		const three = rows.slice(0, FIRST_ROWS).reduce((a, x) => a + shownOf(x), 0);
+		expect(Math.abs(three + n(inv?.rest?.total) - n(inv?.total))).toBeLessThanOrEqual(FIRST_ROWS);
+		for (const r of rows.slice(FIRST_ROWS))
+			expect(Math.abs(three + shownOf(r) + n(r.restIf?.total) - n(inv?.total))).toBeLessThanOrEqual(FIRST_ROWS + 1);
+		// Six is the first number that folds; five stay whole.
+		const funds = (many: number) => {
+			const h = new StubHousehold({ empty: true });
+			for (let i = 1; i <= many; i++)
+				h.add({ ...assetOf('balanced'), id: `f${String(i)}`, value: i * 10 }, FIRST, 'confirmed in the chat');
+			return groupOf(buildAssets(h, HOUSEHOLD, 'GBP'), 'investments');
+		};
+		expect([funds(5)?.rest, funds(5)?.all, funds(5)?.rows.some((r) => r.restIf)]).toEqual([
+			undefined,
+			undefined,
+			false
+		]);
+		expect([funds(6)?.rest?.label, funds(6)?.all?.label, funds(6)?.rows.at(-1)?.restIf?.label]).toEqual([
+			'The other 3 investments',
+			'Show all 6 investments',
+			'The other 2 investments'
+		]);
 	});
 
 	it('MA-217 AC4: the summary card counts how each XIRR is worked out (§6.4, the board’s words)', () => {

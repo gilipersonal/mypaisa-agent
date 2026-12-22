@@ -25,7 +25,8 @@ from mypaisa_agent.domain.household import SeededFrom
 from mypaisa_agent.domain.members import Role
 from mypaisa_agent.domain.records import EventSource
 from mypaisa_agent.domain.system import SystemActor
-from mypaisa_agent.repositories.records import HouseholdRepository, MemberRepository
+from mypaisa_agent.repositories.documents import DocumentStore
+from mypaisa_agent.repositories.records import HouseholdRepository, MemberRepository, RecordRepository
 from mypaisa_agent.seed.errors import SeedRefusedError
 from mypaisa_agent.seed.guards import CLAUDE_MARKS, Target
 from mypaisa_agent.services.documents import DocumentService
@@ -39,11 +40,14 @@ class KeepRefusedError(SeedRefusedError):
 
 @dataclass(frozen=True, slots=True)
 class KeepPorts:
-    """The documents service and what the keep checks first: built by `wiring.connect_keep`, or a test's fakes."""
+    """The documents service and what `keep` and `link` (MA-463) check first: built by `wiring.connect_keep`, or a
+    test's fakes."""
 
     service: DocumentService
     household: HouseholdRepository
     members: MemberRepository
+    records: RecordRepository
+    documents: DocumentStore
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,7 +68,7 @@ def owners_hand(env: Mapping[str, str], *, interactive: bool) -> bool:
 def refuse_unless_the_owners_hand(target: Target, env: Mapping[str, str], *, interactive: bool) -> None:
     """A `KeepRefusedError` for dev from anything but the owner's own hand, before anything is read or written."""
     if target == "dev" and not owners_hand(env, interactive=interactive):
-        msg = "keeping a file on dev is the owner's alone: refused inside Claude Code, its agents or no terminal"
+        msg = "a file on dev is the owner's alone to keep or link: refused inside Claude Code or with no terminal"
         raise KeepRefusedError(msg)
 
 

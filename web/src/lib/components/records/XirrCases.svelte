@@ -29,6 +29,7 @@
 
 {#if c.kind === 'row'}<RecordRow row={c.row} base="/assets" chosen={undefined} />{:else if c.kind === 'chip'}<XirrChip
 		chip={c.chip}
+		{...c.beside === undefined ? {} : { beside: c.beside }}
 	/>{:else if c.kind === 'working'}<XirrWorking
 		working={c.working}
 		onOffer={(ask: string) => asked.push(ask)}

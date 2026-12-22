@@ -14,7 +14,7 @@ as it stands (`wealth/ledger.py`), exactly, as a correction sends it. A run of p
 
 It imports neither the page's composer nor the sheets', which both call it. Every sum is in `WIDE`. Pure."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import date
 from decimal import Decimal
 from typing import Final, NamedTuple
@@ -22,6 +22,8 @@ from typing import Final, NamedTuple
 from mypaisa_agent.domain.asset_sheet import (
     CurveMark,
     CurveSection,
+    History,
+    HistoryRow,
     InsidePart,
     InsideSection,
     LedgerBalances,
@@ -29,7 +31,6 @@ from mypaisa_agent.domain.asset_sheet import (
     LedgerPayments,
     LedgerRow,
     LedgerSection,
-    LedgerYear,
     ReturnCell,
     ReturnsSection,
     Secret,
@@ -38,7 +39,7 @@ from mypaisa_agent.domain.asset_sheet import (
     WentInRow,
     WentInSection,
 )
-from mypaisa_agent.domain.assets import AssetFigures, Bit, XirrChip
+from mypaisa_agent.domain.assets import AssetFigures, Bit, RowSource, XirrChip
 from mypaisa_agent.domain.home import Holding, Reader
 from mypaisa_agent.domain.inside import Part, read_inside
 from mypaisa_agent.domain.money import Currency
@@ -57,18 +58,19 @@ from mypaisa_agent.wealth.curve import (
     curve_section,
     gain_fig,
     gain_pct,
-    tax_label,
-    tax_start,
     whole,
     words,
 )
 from mypaisa_agent.wealth.deposits import months_from
+from mypaisa_agent.wealth.folds import first_rows
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, in_head
+from mypaisa_agent.wealth.history import history_of_rows
 from mypaisa_agent.wealth.ledger import Entry, entries
 from mypaisa_agent.wealth.parts import beside_fig, paise_fig
 from mypaisa_agent.wealth.returns import MONEY_IN, Growth, counted_flows, moves_of
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, clamp_share, js_round, sum_of
 from mypaisa_agent.wealth.rows import money_attr, name_of, text_attr
+from mypaisa_agent.wealth.sources import Sources
 from mypaisa_agent.wealth.totals import INDIA, amount_of
 from mypaisa_agent.wealth.words import COUNTRY_SHORT, day_label, grouped_units, percent_text, places_pct, plural
 from mypaisa_agent.wealth.xirr_words import FROM_WORDS, xirr_chip
@@ -76,8 +78,6 @@ from mypaisa_agent.wealth.xirr_words import FROM_WORDS, xirr_chip
 INVESTED: Final = "invested"
 INSIDE: Final = "inside"
 RUN_FROM: Final = 3  # equal payments in this many months running are one row
-RUNS_SENT: Final = 8
-FIRST_BALANCES: Final = 6
 NO_GAIN: Final = "0.0%"
 MINUS: Final = "\u2212"  # the board's minus sign
 
@@ -222,6 +222,7 @@ class View(NamedTuple):
     reader: Reader
     account: Account
     head: Currency
+    sources: Sources | None = None
 
     @property
     def admin(self) -> bool:
@@ -230,6 +231,9 @@ class View(NamedTuple):
     @property
     def ccy(self) -> Currency:
         return self.account.ccy
+
+    def source(self, e: Entry) -> RowSource | None:
+        return None if self.sources is None else self.sources.of(e)
 
     def beside(self, n: Decimal) -> list[Bit]:
         """The same in the head's currency, when the account is not held in it."""
@@ -397,7 +401,7 @@ def gain_cell(gain: Decimal | None, put_in: Decimal | None, ccy: Currency, besid
 
 def _chip(v: View) -> XirrChip | None:
     """The chip under the figure, so it says only how the figure came: "From pay-ins", "Default"."""
-    chip = xirr_chip(v.a, v.reader, v.account.holding, v.account.growth)
+    chip = xirr_chip(v.a, v.reader, v.account.holding, v.account.growth, v.sources)
     return None if chip is None else chip.model_copy(update={"text": FROM_WORDS[chip.method]})
 
 
@@ -411,7 +415,7 @@ def _xirr_cell(v: View) -> ReturnCell:
         below = a.gain is not None and js_round(a.gain) < 0
         note = NOT_EARNED if below else ASSUMED
     else:
-        note = f"a year, over {len(g.flows)} dated flows"
+        note = f"a year, from {plural(len(a.counted), 'payment')}"
     return ReturnCell(id="xirr", label="XIRR", text=places_pct(g.rate_pct, 1), note=(words(note),), chip=_chip(v))
 
 
@@ -521,6 +525,7 @@ def _payment_row(v: View, e: Entry, title: str) -> LedgerRow:
         fig=paise_fig(e.amount, v.ccy, "+" if paid else MINUS),
         alt=beside_fig(e.amount, v.ccy, v.head, v.a.figures.rates),
         edits=_edits(v, e, "Payment" if paid else "Withdrawal", PAYMENT_NOTE),
+        source=v.source(e),
     )
 
 
@@ -551,24 +556,52 @@ def _payments(v: View) -> LedgerPayments | None:
             else:
                 titles[e.seq] = "Opening payment" if e.seq == first else "Payment"
     single = {e.seq: _payment_row(v, e, titles[e.seq]) for e in moves}
-    short = [single[r[0].seq] if len(r) == 1 else _run_row(v, r) for r in reversed(runs)][:RUNS_SENT]
-    india = v.account.holding.record.country == INDIA
-    years: list[LedgerYear] = []
-    for start in dict.fromkeys(tax_start(e.day, india) for e in reversed(moves)):
-        held = [e for e in reversed(moves) if tax_start(e.day, india) == start]
-        put = sum_of([e.amount for e in held if e.type in MONEY_IN])
-        out = sum_of([e.amount for e in held if e.type not in MONEY_IN])
-        said = [amount(put, v.ccy), words(" in")] if put > 0 else []
-        if out > 0:
-            said += [*([words(", ")] if said else []), amount(out, v.ccy), words(" out")]
-        years.append(LedgerYear(label=tax_label(start), said=tuple(said), rows=tuple(single[e.seq] for e in held)))
+    folded = [single[r[0].seq] if len(r) == 1 else _run_row(v, r) for r in reversed(runs)]
+    short = folded[: first_rows(len(folded))]
     n = len(moves)
     return LedgerPayments(
-        label=f"Payments · {n}",
-        runs=tuple(short),
-        more=f"Show all {n} by date" if len(short) < n else None,
-        years=tuple(years),
+        label=f"Payments · {n}", runs=tuple(short), history=_history(v, titles) if len(short) < n else None
     )
+
+
+def _history(v: View, titles: Mapping[int, str]) -> History | None:
+    """Every payment, newest first, by calendar year, each with its mark and an admin's pencils (MA-464)."""
+    moves = list(reversed(v.account.moves))
+    by_id = {f"event.{e.seq}": e for e in moves}
+
+    def said(rows: Sequence[HistoryRow]) -> tuple[Bit, ...]:
+        return in_and_out([by_id[r.id] for r in rows], v.ccy)
+
+    n = plural(len(moves), "payment")
+    return history_of_rows(
+        [
+            HistoryRow(
+                id=f"event.{e.seq}",
+                day=day_label(e.day.isoformat()),
+                on=day_text(e.day),
+                what=titles[e.seq],
+                fig=paise_fig(e.amount, v.ccy, "+" if e.type in MONEY_IN else MINUS),
+                source=v.source(e),
+                edits=_edits(v, e, "Payment" if e.type in MONEY_IN else "Withdrawal", PAYMENT_NOTE),
+            )
+            for e in moves
+        ],
+        open_label=f"Show all {n}",
+        title="Every payment",
+        sub=(words(f"{n}: "), *in_and_out(moves, v.ccy)),
+        said=said,
+        foot=() if v.sources is None else v.sources.foot(moves),
+    )
+
+
+def in_and_out(moves: Sequence[Entry], ccy: Currency) -> tuple[Bit, ...]:
+    """ "£1,200 in, £300 out", either left out at nothing."""
+    put = sum_of([e.amount for e in moves if e.type in MONEY_IN])
+    out = sum_of([e.amount for e in moves if e.type not in MONEY_IN])
+    said = [amount(put, ccy), words(" in")] if put > 0 else []
+    if out > 0:
+        said += [*([words(", ")] if said else []), amount(out, ccy), words(" out")]
+    return tuple(said)
 
 
 def _balance_row(v: View, e: Entry) -> LedgerRow:
@@ -582,6 +615,8 @@ def _balance_row(v: View, e: Entry) -> LedgerRow:
         fig=paise_fig(e.amount, v.ccy),
         gain=gain_fig(dot.gain, None, v.ccy) if known else None,
         edits=_edits(v, e, "Balance", BALANCE_NOTE if newest else OLD_BALANCE_NOTE),
+        source=v.source(e),
+        under=str(e.day.year),
     )
 
 
@@ -595,9 +630,9 @@ def _ledger(v: View) -> LedgerSection:
         payments=_payments(v),
         balances=LedgerBalances(
             label=f"Balances · {n}",
-            first=FIRST_BALANCES,
+            first=first_rows(n),
             rows=rows,
-            more=f"Show all {n} balances" if n > FIRST_BALANCES else None,
+            more=f"Show all {n} balances" if n > first_rows(n) else None,
         ),
     )
 

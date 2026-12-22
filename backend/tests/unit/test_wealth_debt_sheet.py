@@ -271,3 +271,18 @@ def test_a_closed_debt_is_reachable_by_its_sheet(v5: AssetFigures) -> None:
     )
     s = compose_debt(moved, reader_for("akash", moved), "bnpl_1", "GBP")
     assert (s.missing, s.title, s.ask, s.update) == (False, "Monzo Flex", "Ask about Monzo Flex", "Update Monzo Flex")
+
+
+def test_ma464_a_loans_history_adds_up_and_an_overpayment_stands_alone(v5: AssetFigures) -> None:
+    (events,) = [s for s in sheet(v5, "mortgage").sections if isinstance(s, EventsSection)]
+    every = events.history
+    assert every is not None
+    rows = [r for y in every.years for r in y.rows]
+    assert (every.open, every.title, len(rows)) == ("Show all 66 payments", "Every payment", 67)
+    (lump,) = [r for r in rows if r.what == "Overpaid"]
+    assert len({r.fig.amount for r in rows if r is not lump}) == 1  # each payment is the same without the lump
+    assert every.sub[1].fig is not None
+    assert every.sub[1].fig.amount == sum(r.fig.amount for r in rows)
+    assert [y.label for y in every.years] == sorted((y.label for y in every.years), reverse=True)
+    assert every.worked is not None
+    assert (every.worked.title, every.worked.source) == ("Worked out from the loan\u2019s terms", None)

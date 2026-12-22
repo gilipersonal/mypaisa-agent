@@ -173,19 +173,10 @@
         "one": "investment"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 22 investments",
-          "total": {
-            "amount": "6971540",
-            "currency": "INR"
-          }
-        },
-        "wide": {
-          "label": "The other 19 investments",
-          "total": {
-            "amount": "4708883",
-            "currency": "INR"
-          }
+        "label": "The other 24 investments",
+        "total": {
+          "amount": "9180310",
+          "currency": "INR"
         }
       },
       "rows": [
@@ -255,6 +246,13 @@
           "lead": "AD",
           "name": "Adani Ports & SEZ",
           "note": "India",
+          "restIf": {
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "8001109",
+              "currency": "INR"
+            }
+          },
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -271,6 +269,13 @@
           "lead": "TC",
           "name": "TCS",
           "note": "Your 85.13% · India",
+          "restIf": {
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "8150741",
+              "currency": "INR"
+            }
+          },
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -288,12 +293,10 @@
           "name": "Cipla",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6136666",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "8345436",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -313,12 +316,10 @@
           "name": "Infosys",
           "note": "Your 79.98% · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6180031",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "8388801",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -338,12 +339,10 @@
           "name": "Mutual funds · Akash",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6335266",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "8544036",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -363,19 +362,10 @@
           "name": "Tata Steel",
           "note": "Your 73.32% · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6416494",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4153837",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "8625264",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -395,19 +385,10 @@
           "name": "Axis Bank",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6417797",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4155139",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "8626567",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -427,19 +408,10 @@
           "name": "Laurus Labs",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6423851",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4161194",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "8632621",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -459,19 +431,10 @@
           "name": "Biocon",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6511591",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4248934",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "8720361",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -491,19 +454,10 @@
           "name": "UTI AMC",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6566289",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4303632",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "8775059",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -523,19 +477,10 @@
           "name": "Aurobindo Pharma",
           "note": "Your 74.51% · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6600747",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4338090",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "8809517",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -555,19 +500,10 @@
           "name": "Suzlon",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6626969",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4364312",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "8835739",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -587,19 +523,10 @@
           "name": "IRCTC",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6660630",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4397973",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "8869400",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -619,19 +546,10 @@
           "name": "Vodafone Idea",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6690191",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4427534",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "8898961",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -651,19 +569,10 @@
           "name": "Reliance",
           "note": "Your 73.06% · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6724057",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4461400",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "8932827",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -683,19 +592,10 @@
           "name": "HDFC Bank",
           "note": "Your 81.59% · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6760801",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4498144",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "8969571",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -715,19 +615,10 @@
           "name": "Infosys",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6793880",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4531223",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "9002650",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -747,19 +638,10 @@
           "name": "Larsen & Toubro",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6827821",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4565163",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "9036591",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -783,19 +665,10 @@
           "name": "Robotics ETF",
           "note": "GIA",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6938045",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4675388",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "9146815",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -815,19 +688,10 @@
           "name": "Lupin",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6948171",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4685514",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "9156941",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -847,19 +711,10 @@
           "name": "ICICI Bank",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6950622",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4687965",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "9159392",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -883,19 +738,10 @@
           "name": "Silver ETC",
           "note": "GIA",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6950826",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4688169",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "9159596",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -915,19 +761,10 @@
           "name": "URJA Global",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6970054",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4707397",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "9178824",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -947,19 +784,10 @@
           "name": "UJAAS",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6971540",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 18 investments",
-              "total": {
-                "amount": "4708883",
-                "currency": "INR"
-              }
+            "label": "The other 23 investments",
+            "total": {
+              "amount": "9180310",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -992,19 +820,10 @@
         "one": "deposit"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 5 deposits",
-          "total": {
-            "amount": "1910777",
-            "currency": "INR"
-          }
-        },
-        "wide": {
-          "label": "The other 2 deposits",
-          "total": {
-            "amount": "573869",
-            "currency": "INR"
-          }
+        "label": "The other 7 deposits",
+        "total": {
+          "amount": "3037777",
+          "currency": "INR"
         }
       },
       "rows": [
@@ -1063,6 +882,13 @@
           "name": "LIC Jeevan Labh",
           "note": "India · matures Apr 2034",
           "period": "later",
+          "restIf": {
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "2436777",
+              "currency": "INR"
+            }
+          },
           "when": "2034-04-29"
         },
         {
@@ -1076,6 +902,13 @@
           "name": "LIC New Money Back Policy",
           "note": "India · matures Sep 2041",
           "period": "later",
+          "restIf": {
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "2511777",
+              "currency": "INR"
+            }
+          },
           "when": "2041-09-09"
         },
         {
@@ -1090,12 +923,10 @@
           "note": "India · matures Mar 2029",
           "period": "later",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 deposits",
-              "total": {
-                "amount": "1392869",
-                "currency": "INR"
-              }
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "2519869",
+              "currency": "INR"
             }
           },
           "when": "2029-03-10"
@@ -1112,12 +943,10 @@
           "note": "India · matures Dec 2033",
           "period": "later",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 deposits",
-              "total": {
-                "amount": "1465777",
-                "currency": "INR"
-              }
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "2592777",
+              "currency": "INR"
             }
           },
           "when": "2033-12-07"
@@ -1134,12 +963,10 @@
           "note": "India · matures Oct 2035",
           "period": "later",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 deposits",
-              "total": {
-                "amount": "1536777",
-                "currency": "INR"
-              }
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "2663777",
+              "currency": "INR"
             }
           },
           "when": "2035-10-08"
@@ -1156,19 +983,10 @@
           "note": "India",
           "period": "none",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 deposits",
-              "total": {
-                "amount": "1562777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 1 deposit",
-              "total": {
-                "amount": "225869",
-                "currency": "INR"
-              }
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "2689777",
+              "currency": "INR"
             }
           }
         },
@@ -1188,19 +1006,10 @@
           "note": "Yours",
           "period": "none",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 deposits",
-              "total": {
-                "amount": "1684908",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 1 deposit",
-              "total": {
-                "amount": "348000",
-                "currency": "INR"
-              }
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "2811908",
+              "currency": "INR"
             }
           }
         }
@@ -1228,12 +1037,10 @@
         "one": "cash account"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 1 cash account",
-          "total": {
-            "amount": "9971",
-            "currency": "INR"
-          }
+        "label": "The other 3 cash accounts",
+        "total": {
+          "amount": "71601",
+          "currency": "INR"
         }
       },
       "rows": [
@@ -1287,7 +1094,14 @@
           "id": "savings_account_11",
           "lead": "SA",
           "name": "Savings · SBI",
-          "note": "India"
+          "note": "India",
+          "restIf": {
+            "label": "The other 2 cash accounts",
+            "total": {
+              "amount": "39451",
+              "currency": "INR"
+            }
+          }
         },
         {
           "fig": {
@@ -1298,7 +1112,14 @@
           "id": "savings_account_12",
           "lead": "OT",
           "name": "Other Indian bank balances",
-          "note": "Your half · India"
+          "note": "Your half · India",
+          "restIf": {
+            "label": "The other 2 cash accounts",
+            "total": {
+              "amount": "42121",
+              "currency": "INR"
+            }
+          }
         },
         {
           "alt": {
@@ -1313,7 +1134,14 @@
           "id": "pot",
           "lead": "MP",
           "name": "Monzo pot",
-          "note": "Your half"
+          "note": "Your half",
+          "restIf": {
+            "label": "The other 2 cash accounts",
+            "total": {
+              "amount": "61630",
+              "currency": "INR"
+            }
+          }
         }
       ],
       "share": 0.016581638211521643,
@@ -1996,7 +1824,8 @@
           "id": "sbi_fd",
           "note": "Sat 10 Mar 2029 · Akash · outcome still to be asked",
           "subText": "at maturity",
-          "title": "Fixed deposit · SBI"
+          "title": "Fixed deposit · SBI",
+          "under": "2029"
         },
         {
           "fig": {
@@ -2007,7 +1836,8 @@
           "id": "ppf",
           "note": "Mon 31 Mar 2031 · Akash · 7.1%",
           "subText": "today",
-          "title": "PPF · SBI"
+          "title": "PPF · SBI",
+          "under": "2031"
         },
         {
           "fig": {
@@ -2018,7 +1848,8 @@
           "id": "endowment_5",
           "note": "Wed 7 Dec 2033 · Akash · premium ₹27,000 a year",
           "subText": "sum assured",
-          "title": "LIC New Endowment Plan"
+          "title": "LIC New Endowment Plan",
+          "under": "2033"
         },
         {
           "fig": {
@@ -2029,7 +1860,8 @@
           "id": "endowment_1",
           "note": "Sat 29 Apr 2034 · Akash · premium ₹45,000 a year",
           "subText": "sum assured",
-          "title": "LIC Jeevan Labh"
+          "title": "LIC Jeevan Labh",
+          "under": "2034"
         },
         {
           "fig": {
@@ -2040,7 +1872,8 @@
           "id": "ulip_1",
           "note": "Mon 8 Oct 2035 · Akash · outcome still to be asked",
           "subText": "at maturity",
-          "title": "HDFC Life Combo Sanchay (ULIP)"
+          "title": "HDFC Life Combo Sanchay (ULIP)",
+          "under": "2035"
         },
         {
           "fig": {
@@ -2051,7 +1884,8 @@
           "id": "endowment_2",
           "note": "Wed 13 Mar 2041 · Akash · premium ₹18,000 a year",
           "subText": "sum assured",
-          "title": "LIC Jeevan Anand"
+          "title": "LIC Jeevan Anand",
+          "under": "2041"
         },
         {
           "fig": {
@@ -2062,7 +1896,8 @@
           "id": "endowment_3",
           "note": "Mon 9 Sep 2041 · Akash · premium ₹49,000 a year",
           "subText": "sum assured",
-          "title": "LIC New Money Back Policy"
+          "title": "LIC New Money Back Policy",
+          "under": "2041"
         },
         {
           "fig": {
@@ -2073,7 +1908,8 @@
           "id": "endowment_4",
           "note": "Fri 22 Dec 2045 · Akash · premium ₹57,500 a year",
           "subText": "sum assured",
-          "title": "LIC Jeevan Anand, second policy"
+          "title": "LIC Jeevan Anand, second policy",
+          "under": "2045"
         }
       ]
     },

@@ -749,7 +749,10 @@ anything reads it, whatever happens next, with a `Document` row and an audit
 row of its own; every change made from it carries its `document_id`
 (MA-148; built for a file kept with a record, `docs/backend/files-design.md`:
 the bytes first, then the `Document`, its link to the record and the audit
-row in one transaction; the chat's upload is MA-37's). Nothing is deleted after reading: the bucket has no expiry rule,
+row in one transaction; the chat's upload is MA-37's). Which figures of a record
+a kept file gave is a link of its own, written once with an audit row, holding names
+and a place on the photo and never an amount (built, MA-463, `domain/sources.py`,
+`docs/backend/files-design.md` §12). Nothing is deleted after reading: the bucket has no expiry rule,
 and prod's is versioned and protected from destruction. On the Audit screen a
 row made from a file shows its kind, name and size, a thumbnail for an
 image, and Open; a Files view lists every file with the changes it fed
@@ -2220,12 +2223,38 @@ figure its kind marks editable in place; every other member views (§4.10):
   and on the record a button that opens the working, a popover from 600 px
   and a sheet from the bottom below (`web/src/lib/components/records/XirrChip.svelte`,
   `XirrWorking.svelte`), and the summary card counts the methods
-  (`MethodsCard.svelte`). Neither Assets nor Debts says "Illustrative
+  (`MethodsCard.svelte`). A return from payments is told in three steps, then
+  payment by payment down to the balance (MA-462, Arun's pick 1a, 22 Dec
+  2026; `XirrSteps.svelte`, `wealth/xirr_steps.py`), and on an account it
+  opens from an info icon beside the figure. Neither Assets nor Debts says "Illustrative
   figures", at either door (Arun, 11 Dec 2026). A property's CAGR and a
   deposit's implied rate have no working yet (MA-410), the payment stages of
   a flat being built wait for a story that stores them (MA-408), and the
   sheets' chart scales are household-v5's until MA-409 works them out from
   the figures. iOS reads them from the api when its phase starts.
+- **A record's history, and the file behind each figure** (built in the browser,
+  MA-463 and MA-464; Arun picked 1a, one list, 22 Dec 2026,
+  `docs/design/reviews/MA-463/decision.md`): every payout, payment or instalment
+  opens over the page it is on, a pop-up from 600 px and a sheet from the bottom
+  below, as one list that scrolls, with a jump to each year. No record links to
+  Activity, which stays the log (§9). A row names the picture it was read from
+  and opens it beside the list with its line lit (over the list under 900 px), or
+  says Typed in or Estimate; payouts worked out from a record's terms say so once,
+  above the list. The XIRR's steps carry the same marks, and Files says what each
+  file gave. Hide amounts covers the pictures too (`wealth/history.py`,
+  `wealth/sources.py`, `web/src/lib/components/records/History.svelte`,
+  `HistoryList.svelte`, `SourceMark.svelte`).
+- **Long lists** (built in the browser, MA-465; Arun picked 1a, first three rows,
+  22 Dec 2026, `docs/design/reviews/MA-465/decision.md`): on Home, Assets, Debts,
+  Investments and a record's sheet, a list of five rows or fewer stays whole; a
+  longer one shows its first three and "Show all 14 files", which opens every row
+  in the same pop-up, a sheet from the bottom below 600 px. Rows arrive a dozen
+  at a time as the reader scrolls and the foot counts them, with no page numbers;
+  the month, the year or the owner holds at the top, with a jump to each. A kind's
+  list has its search, order and country inside, and `/assets/kind/<kind>` opens
+  the page with that list over it. The api counts the rows and words the line for
+  those left out, so the page still adds up to the kind's total (`wealth/folds.py`,
+  `web/src/lib/components/lists/`). Budget, Activity and Audit keep MA-381's.
 - **An investment account and all investments** (built in the browser, MA-459; Arun picked
   1a, the curve leads, 21 Dec 2026: "A: the curve first"): the account's sheet
   opens with its curve, the balance against the money in, a dot at each

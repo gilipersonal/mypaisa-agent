@@ -12,7 +12,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from mypaisa_agent.domain.assets import Bit, DatedRow, RecChip, Stat, XirrChip
+from mypaisa_agent.domain.assets import Bit, DatedRow, RecChip, RowSource, Stat, XirrChip
 from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.overview import Fig, RecordEdit
 
@@ -90,21 +90,83 @@ class CalloutSection(DomainModel):
     text: str
 
 
+class LedgerEdits(DomainModel):
+    amount: RecordEdit
+    day: RecordEdit
+
+
+class HistoryRow(DomainModel):
+    """One payment in a history: `day` as the list writes it under its year ("Mon 1 Sep"), `on` with the year; `edits`
+    an admin's two pencils."""
+
+    id: str
+    day: str
+    on: str
+    what: str
+    fig: Fig
+    source: RowSource | None = None
+    edits: LedgerEdits | None = None
+
+
+class HistoryYear(DomainModel):
+    label: str
+    said: tuple[Bit, ...]
+    rows: tuple[HistoryRow, ...]
+
+
+class HistoryFrom(DomainModel):
+    """What every row was worked out from, when none was read one by one: a deposit's terms, and the file that gave
+    them."""
+
+    title: str
+    text: tuple[Bit, ...]
+    source: RowSource | None = None
+
+
+class History(DomainModel):
+    """A record's whole history, opened over the page (MA-464): `open` the button's words; `years` newest first."""
+
+    open: str
+    title: str
+    sub: tuple[Bit, ...]
+    years: tuple[HistoryYear, ...]
+    worked: HistoryFrom | None = None
+    foot: tuple[Bit, ...] = ()
+
+
 class EventsSection(DomainModel):
     kind: Literal["events"]
     title: str
     aside: str
     rows: tuple[DatedRow, ...]
-    link: str | None = None
+    history: History | None = None
     foot: str | None = None
 
 
+class GaveMark(DomainModel):
+    """One figure a file gave (MA-463): `id` as a row of the history names it; `top` and `height` where it is read on
+    the photo, parts of its height."""
+
+    id: str
+    label: str
+    fig: Fig | None = None
+    text: str | None = None
+    top: Decimal | None = None
+    height: Decimal | None = None
+
+
 class FileRow(DomainModel):
-    """A kept file on a sheet (MA-148): `id` is its document's, which Open sends; `name` the name it came with."""
+    """A kept file on a sheet (MA-148): `id` is its document's, which Open sends; `name` the name it came with. When it
+    gave the record something (MA-463), `label` is its place among those that did ("Picture 3 of 5"), `gave` what it
+    gave, and `marks` each figure. `under` is the month it was sent, its heading in the full list (MA-465)."""
 
     name: str
     note: str
     id: str | None = None
+    label: str | None = None
+    gave: tuple[Bit, ...] = ()
+    marks: tuple[GaveMark, ...] = ()
+    under: str | None = None
 
 
 class FilesSection(DomainModel):
@@ -321,14 +383,9 @@ class ReturnsSection(DomainModel):
     foot: tuple[tuple[Bit, ...], ...] | None = None
 
 
-class LedgerEdits(DomainModel):
-    amount: RecordEdit
-    day: RecordEdit
-
-
 class LedgerRow(DomainModel):
     """One payment, one balance, or a run of equal monthly payments; `edits` an admin's two pencils, on a single row
-    only, never on a run."""
+    only, never on a run; `under` a balance's year, its heading in the full list (MA-465)."""
 
     id: str
     title: tuple[Bit, ...]
@@ -337,26 +394,21 @@ class LedgerRow(DomainModel):
     alt: Fig | None = None
     gain: GainFig | None = None
     edits: LedgerEdits | None = None
-
-
-class LedgerYear(DomainModel):
-    label: str
-    said: tuple[Bit, ...]
-    rows: tuple[LedgerRow, ...]
+    source: RowSource | None = None
+    under: str | None = None
 
 
 class LedgerPayments(DomainModel):
-    """`runs` is the short list, eight rows at most; `years` every payment, by tax year, newest first; `more` the words
-    that open them, absent when the short list is all of them."""
+    """`runs` is the short list: every run when there are five or fewer, else the newest three (MA-465); `history` every
+    payment, absent when the short list is all of them."""
 
     label: str
     runs: tuple[LedgerRow, ...]
-    more: str | None = None
-    years: tuple[LedgerYear, ...]
+    history: History | None = None
 
 
 class LedgerBalances(DomainModel):
-    """Every balance, newest first; the first `first` show until the reader asks for them all (`more`)."""
+    """Every balance, newest first; the first `first` show on the page, and `more` opens them all over it."""
 
     label: str
     first: int

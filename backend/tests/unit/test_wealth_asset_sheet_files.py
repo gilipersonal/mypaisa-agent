@@ -12,7 +12,7 @@ import pytest
 from mypaisa_agent.domain.asset_sheet import FileRow, FilesSection
 from mypaisa_agent.domain.documents import Document, DocumentKind, DocumentLink, Mime, document_id_for
 from mypaisa_agent.domain.records import EventSource
-from mypaisa_agent.wealth.asset_sheet import compose_asset, file_note, files_section, no_files, size_words
+from mypaisa_agent.wealth.asset_sheet import compose_asset, file_note, no_files, size_words
 from tests.unit.test_wealth_asset_sheet import read
 
 DEPOSIT = "sbi_fd"
@@ -66,10 +66,6 @@ def test_ma148_d1_a_deposits_sheet_ends_with_its_empty_files_section() -> None:
     assert no_files("A deposit receipt") == EMPTY_DEPOSIT
 
 
-def test_ma148_with_no_files_every_section_is_as_it_was() -> None:
-    assert files_section("A statement", ()) == no_files("A statement")
-
-
 def test_ma148_d2_a_deposits_files_newest_first_with_their_notes() -> None:
     older = link(b"older", datetime(2026, 12, 20, 10, 0, tzinfo=UTC))
     newer = link(b"newer", datetime(2026, 12, 21, 9, 0, tzinfo=UTC), caption="the deposit slip")
@@ -77,8 +73,8 @@ def test_ma148_d2_a_deposits_files_newest_first_with_their_notes() -> None:
     assert section.aside == "2 files"
     assert section.empty is None
     assert section.rows == (
-        FileRow(id=newer.document_id, name="slip.png", note="Photo · the deposit slip"),
-        FileRow(id=older.document_id, name="slip.png", note="Photo · Sun 20 Dec 2026 · 1.2 MB"),
+        FileRow(id=newer.document_id, name="slip.png", note="Photo · the deposit slip", under="December 2026"),
+        FileRow(id=older.document_id, name="slip.png", note="Photo · Sun 20 Dec 2026 · 1.2 MB", under="December 2026"),
     )
 
 

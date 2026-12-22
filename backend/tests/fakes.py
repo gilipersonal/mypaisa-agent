@@ -47,6 +47,7 @@ from mypaisa_agent.domain.kinds import TRANSACTIONS, AttrValue, EventType, KindS
 from mypaisa_agent.domain.members import Member
 from mypaisa_agent.domain.rates import DayRates
 from mypaisa_agent.domain.records import Event, Record, RecordState
+from mypaisa_agent.domain.sources import SourceLink
 from mypaisa_agent.identity import broker
 from mypaisa_agent.identity.secrets import b64url_bytes, b64url_text
 from mypaisa_agent.registry import keys
@@ -124,6 +125,7 @@ class FakeHousehold:
     settings: HouseholdSettings | None = None  # the HOUSEHOLD item (MA-110)
     rates: dict[date, DayRates] = field(default_factory=dict[date, DayRates])  # each FX#<day> item (MA-388)
     documents: dict[str, Document] = field(default_factory=dict[str, Document])  # each DOC# item (MA-148)
+    sources: dict[str, SourceLink] = field(default_factory=dict[str, SourceLink])  # each GAVE# item (MA-463)
     # each DOCOF# item, by record and document (MA-148)
     links: dict[tuple[str, str], DocumentLink] = field(default_factory=dict[tuple[str, str], DocumentLink])
 
@@ -589,6 +591,15 @@ class FakeUnitOfWork:
         household.links[link.record_id, link.document_id] = link
         self._done(household, audit, change)
 
+    async def link_source(self, portfolio_id: str, *, source: SourceLink, audit: AuditEvent, change: Change) -> None:
+        household = self.store.of(portfolio_id)
+        self._check(household, change)
+        if source.source_id in household.sources:
+            msg = "The item already exists."
+            raise ConflictError(msg)
+        household.sources[source.source_id] = source
+        self._done(household, audit, change)
+
     async def record_opening(self, portfolio_id: str, *, audit: AuditEvent, change: Change) -> None:
         household = self.store.of(portfolio_id)
         self._check(household, change)
@@ -608,6 +619,11 @@ class FakeDocuments:
         """The record's files in the table's key order (`DOCOF#<record>#<sent at>#<document>`), oldest sent first."""
         links = [link for (rid, _), link in self.store.of(portfolio_id).links.items() if rid == record_id]
         return sorted(links, key=lambda link: keys.doc_of_sk(link.record_id, link.sent_at, link.document_id))
+
+    async def sources_of(self, portfolio_id: str, record_id: str) -> list[SourceLink]:
+        """What the record's files gave it (MA-463), oldest link first."""
+        found = [s for s in self.store.of(portfolio_id).sources.values() if s.record_id == record_id]
+        return sorted(found, key=lambda s: (s.linked_at, s.source_id))
 
 
 @dataclass

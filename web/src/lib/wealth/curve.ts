@@ -9,6 +9,8 @@ import type { ChartTick } from './records.ts';
 export interface Bit {
 	text?: string;
 	fig?: Fig;
+	/** MA-462: the piece the sentence turns on, set heavier. */
+	strong?: boolean;
 }
 
 /** What the money did: `fig` is the size of it with "▲ " or "▼ " before it; at nothing, "Gain" with neither. */

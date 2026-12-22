@@ -18,10 +18,15 @@ what the app's viewer shows beside the file: its name, type, size, caption, when
 display name, else their member id. Opened `via` the sheet, an image or a PDF is shown inline; downloaded
 (`OpenVia.DOWNLOAD`), the same checks and its own audit row, its link always saves the file under its name.
 
+**What it gave** (`DocumentService.link_source`, MA-463): a file already kept with a record is tied to payments,
+balances and details already on it, each checked to be there, in one write with its audit row (`domain/sources.py`).
+Nothing on the record changes, and the same link again changes nothing.
+
 **The sheet** (`DocumentService.visible`): the record's files the reader may open, for the Assets sheet's Files
 section (`services/assets.py`); one the reader may not open is not listed."""
 
 import hashlib
+from collections.abc import Sequence
 from datetime import datetime
 
 from mypaisa_agent.core.errors import (
@@ -51,10 +56,12 @@ from mypaisa_agent.domain.documents import (
 )
 from mypaisa_agent.domain.members import Member, Principal, Role
 from mypaisa_agent.domain.records import EventSource
+from mypaisa_agent.domain.sources import Gave, SourceLink, event_name
 from mypaisa_agent.domain.system import Writer
 from mypaisa_agent.repositories.documents import DocumentStore, FileStore
 from mypaisa_agent.repositories.records import Clock, MemberRepository, RecordRepository
 from mypaisa_agent.services.records import RecordWriteService
+from mypaisa_agent.wealth.ledger import entries
 
 NO_STORE = "No file store is set up here: nothing is kept or opened."
 NOT_KEPT = "There is no such file."
@@ -144,6 +151,32 @@ class DocumentService:
                 return link
         record_key = hashlib.sha256(record_id.encode()).hexdigest()[:KEY_HASH_HEX]
         return await self._writes.link_document(who, kept, record_id, f"link:{kept.document_id}:{record_key}")
+
+    async def link_source(
+        self, who: Writer, *, record_id: str, document_id: str, gave: Sequence[Gave]
+    ) -> tuple[SourceLink, bool]:
+        """Say which of the record's figures its kept file `document_id` gave: a payment or a balance that stands, by
+        its event, or a detail it holds. Returns the link, and whether it is new (MA-463)."""
+        pid = who.portfolio_id
+        kept = await self._documents.get(pid, document_id)
+        with_it = {link.document_id for link in await self._documents.of_record(pid, record_id)}
+        if kept is None or document_id not in with_it:
+            msg = "The file is not kept with this record."
+            raise NotFoundError(msg)
+        state = await self._records.state(pid, record_id)
+        if state is None:
+            msg = "There is no such record."
+            raise NotFoundError(msg)
+        standing = {event_name(e.seq) for e in entries(await self._records.events(pid, record_id))}
+        if missing := [g.what for g in gave if g.what not in standing and g.what not in state.attrs]:
+            msg = f"The record has no {', '.join(missing)}."
+            raise InvalidInputError(msg)
+        source = SourceLink.of(record_id, document_id, self._clock.now(), tuple(gave))
+        for link in await self._documents.sources_of(pid, record_id):
+            if link.source_id == source.source_id:
+                return link, False
+        await self._writes.link_source(who, kept, source)
+        return source, True
 
     async def _reader(self, who: Principal) -> Member:
         member = await self._members.get(who.portfolio_id, who.member_id)

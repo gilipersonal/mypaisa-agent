@@ -23,6 +23,7 @@ the file sent, once both are normalised, and records the receipt beside the page
 """
 from __future__ import annotations
 
+import collections
 import hashlib
 import html
 import json
@@ -144,6 +145,10 @@ AREAS = [
       "Web v4 · An MIS deposit.dc.html", "iPhone v4 · An MIS deposit.dc.html",
       "Web v4 · Key details.dc.html", "iPhone v4 · Key details.dc.html",
       "Web v4 · Investment account.dc.html", "iPhone v4 · Investment account.dc.html", "iPad v4 · Investment account.dc.html",
+      "Web v4 · XIRR working.dc.html", "iPhone v4 · XIRR working.dc.html",
+      "iPad v4 · XIRR working.dc.html",
+      "Web v4 · History and files.dc.html", "iPhone v4 · History and files.dc.html", "iPad v4 · History and files.dc.html",
+      "Web v4 · Long lists.dc.html", "iPhone v4 · Long lists.dc.html", "iPad v4 · Long lists.dc.html",
       "Web v4 · Assets and debts charts.dc.html", "iPhone v4 · Assets and debts charts.dc.html"]),
     ("budget", "Budget and statements",
      "Each member's income, a plan per category, plan against actual, statements read and categorised, and the month closed on the 1st.",
@@ -1743,6 +1748,23 @@ def canonical(body: str) -> list[str]:
     return c.out
 
 
+def same_but_linked(want: list[str], got: list[str]) -> bool:
+    """Whether the read-back differs only by plain addresses Confluence linked by itself (MA-463, the Decisions page):
+    the words and tags are the same, and every card we sent is still a card."""
+    def flat(parts: list[str]) -> list[str]:
+        out: list[str] = [""]
+        for x in parts:
+            if x.startswith("<card "):
+                x = x[6:-1]
+            elif re.fullmatch(r"</?[a-z][\w-]*(?: .*)?>", x, re.S):
+                out += [x, ""]
+                continue
+            out[-1] += "".join(x.split())
+        return out
+    cards = lambda parts: collections.Counter(x for x in parts if x.startswith("<card "))  # noqa: E731
+    return flat(want) == flat(got) and not cards(want) - cards(got)
+
+
 def readback_body(raw: str) -> tuple[str, dict]:
     """The page body in a read-back file, which must be getConfluenceContent's whole reply (detail full, html): a bare
     body is refused, since only the reply carries the page's id and version, and both are checked."""
@@ -1841,7 +1863,7 @@ def record_readback(slug_: str, raw: str) -> int:
     want, got = canonical(path.read_text()), canonical(body)
     # MA-307: a publish that sends the body alone leaves the old title live; the read-back checks the title too.
     title_ok = meta["title"] is None or meta["title"] == rec.get("title")
-    ok = want == got and title_ok
+    ok = (want == got or same_but_linked(want, got)) and title_ok
     import datetime  # noqa: PLC0415
     receipt = {"readback_sha256": sha("\n".join(got)), "readback_source_sha256": published_sha(rec), "readback_ok": ok,
                "readback_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
@@ -1947,8 +1969,16 @@ def selftest() -> int:
                 r_meta = record_readback("p", envelope(live_link))
                 r_meta_href = record_readback("p", envelope(live_link.replace("pages/7", "pages/8")))
                 r_meta_word = record_readback("p", envelope(live_link.replace("chat and sign-in", "chat")))
+                (PAGES / "p.html").write_text(page + "<p>From the round (https://x/a/1): one, &lt;https://x/a/2&gt;</p>")
+                record_page("p", "42", 3, "P", published=True)
+                card = lambda u: f'<a href="{u}" data-card-appearance="inline">{u}</a>'  # noqa: E731
+                live_auto = live + f"<p>From the round ({card('https://x/a/1')}): one, &lt;{card('https://x/a/2')}&gt;</p>"
+                r_auto = record_readback("p", envelope(live_auto))
+                r_auto_href = record_readback("p", envelope(live_auto.replace("x/a/2", "x/a/3")))
+                r_auto_word = record_readback("p", envelope(live_auto.replace("the round", "round")))
                 (PAGES / "p.html").write_text(page)
                 record_page("p", "42", 3, "P", published=True)
+                r_card_lost = record_readback("p", envelope(live.replace(card("https://x/browse/MA-16"), "https://x/browse/MA-16")))
             finally:
                 sys.stdout = out
             expect("an identical body (Confluence's own ids, dates, cards and macro ids aside) passes", (r_same, ok_same), (0, True))
@@ -1971,6 +2001,10 @@ def selftest() -> int:
             expect("a page link Confluence notes as renamed (data-confluence-metadata) passes (MA-301: phase-04, screens)", r_meta, 0)
             expect("... but that link pointing elsewhere fails", r_meta_href, 1)
             expect("... and that link losing a word fails", r_meta_word, 1)
+            expect("a plain address Confluence links by itself passes (MA-463: the Decisions page)", r_auto, 0)
+            expect("... but one linked to another address fails", r_auto_href, 1)
+            expect("... and one beside a lost word fails", r_auto_word, 1)
+            expect("... and a card we sent that comes back as plain text fails", r_card_lost, 1)
             (PAGES / "p.html").write_text(page + "<p>More.</p>")
             record_page("p", "42", 4, "P", published=True)
             errs, notes = receipt_findings(load(MANIFEST)["pages"], ["p"])

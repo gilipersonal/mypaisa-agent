@@ -428,14 +428,14 @@ def test_ma148_keep_says_when_the_seed_is_missing(fakes: Fakes, copied: Path, sl
     (copied.parents[1] / "seed.sh").unlink()
     done = fakes.run(copied, "keep", "fixed_deposit_1", str(slip), **V5_UP)
     assert done.returncode == 3
-    assert "scripts/seed.sh is missing or not executable; nothing kept" in done.stderr
+    assert "scripts/seed.sh is missing or not executable; nothing written" in done.stderr
 
 
 def test_ma148_the_real_stack_sh_hands_keep_to_the_repos_own_seed_sh() -> None:
     """The copy above proves the handover; this holds that the repo's own stack.sh names the repo's own seed.sh."""
     text = STACK.read_text(encoding="utf-8")
     assert '"$repo/scripts/seed.sh" "${kept[@]}"' in text
-    assert "kept=(keep local " in text
+    assert 'kept=("$cmd" local ' in text
 
 
 # keep --owner: his alone
@@ -493,6 +493,34 @@ def test_ma148_keep_owner_from_his_terminal_reaches_the_seed(fakes: Fakes, copie
         "seedenv ddb=http://127.0.0.1:8000 s3=http://127.0.0.1:7070 bucket=mypaisa-local-documents",
     ]
     assert HIDDEN_NAME not in ran.stderr
+
+
+# link (MA-463): which figures the kept files gave, under keep's own guards
+
+
+def test_ma463_link_hands_the_sources_to_the_seed_and_takes_nothing_else(
+    fakes: Fakes, copied: Path, slip: Path
+) -> None:
+    done = fakes.run(copied, "link", "fixed_deposit_1", str(slip), **V5_UP)
+    assert done.returncode == 0, done.stderr
+    assert seeded(fakes)[0] == f"seed link local fixed_deposit_1 {slip}"
+    assert HIDDEN_NAME not in done.stdout + done.stderr
+    for extra in (("--caption", "x"), ("--member", "mashu"), (str(slip),)):
+        refused = fakes.run(copied, "link", "fixed_deposit_1", str(slip), *extra, **V5_UP)
+        assert refused.returncode == 2
+        assert "link takes [--owner] <record-id> <sources.json>" in refused.stderr
+
+
+def test_ma463_link_owner_is_his_alone(fakes: Fakes, copied: Path, slip: Path) -> None:
+    under = fakes.run(copied, "link", "--owner", "fixed_deposit_1", str(slip), ps="owner", **OWNER_UP)
+    assert under.returncode == 2
+    assert "link --owner is the owner's alone: it is refused inside Claude Code" in under.stderr
+    assert fakes.calls() == []
+    plain = fakes.run(copied, "link", "fixed_deposit_1", str(slip), ps="owner", **V5_UP)
+    assert "link without --owner is for household-v5's" in plain.stderr
+    ran = fakes.run_on_a_terminal(copied, "link", "--owner", "fixed_deposit_1", str(slip), ps="owner", **OWNER_UP)
+    assert ran.returncode == 0, ran.stderr
+    assert seeded(fakes)[0] == f"seed link local fixed_deposit_1 {slip}"
 
 
 # reset: household-v5's both; the owner's database alone, his files only with --files

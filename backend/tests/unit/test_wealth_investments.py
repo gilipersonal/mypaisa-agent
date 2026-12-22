@@ -15,6 +15,8 @@ from mypaisa_agent.wealth.asset_sheet import compose_asset
 from mypaisa_agent.wealth.assets import compose_assets
 from mypaisa_agent.wealth.investments import compose_investments
 from mypaisa_agent.wealth.own_owe import compose_own_owe
+from mypaisa_agent.wealth.returns import growth_of
+from mypaisa_agent.wealth.xirr_words import xirr_chip
 from tests.accounts import BOARD, Accounts, Board, account, dated, only, paid
 from tests.unit.test_wealth_accounts import A_SIGN, plain, said, walk
 
@@ -247,10 +249,41 @@ UNDATED = account("2026-12-21:900", invested="1000")
 def test_ma459_every_account_solved_has_nothing_assumed() -> None:
     page = page_of(Accounts({"a": SOLVED, "b": SOLVED}))
     xirr = cell(page, "xirr")
-    assert (xirr.text, plain(xirr.note)) == ("10.0%", "a year, over 3 dated flows")  # both balances are one flow
+    assert (xirr.text, plain(xirr.note)) == ("10.0%", "a year, from 2 payments")
     assert xirr.chip is not None
     assert (xirr.chip.text, xirr.chip.tone, xirr.chip.working.parts) == ("From pay-ins", "neutral", None)
+    w = xirr.chip.working  # both balances were read on one day, so every payment is listed, with whose it is
+    assert w.payments is not None
+    assert [(r.what, said(r.paid), said(r.worth)) for r in w.payments.rows] == [
+        ("Akash\u2019s Account", "1100 GBP", "1210 GBP"),
+        ("Akash\u2019s Account", "1100 GBP", "1210 GBP"),
+    ]
+    assert (said(w.payments.total.paid), said(w.payments.total.worth)) == ("2200 GBP", "2420 GBP")
     assert plain(cell(page, "put_in").note) == "both accounts"
+    assert w.lead is not None
+    assert w.lead[-1].text == " today. That is what these accounts hold."
+
+
+def test_ma462_ac6_accounts_read_on_different_days_say_how_they_join_and_claim_no_total() -> None:
+    other = account("2026-01-01:1000 2026-12-18:1210", "2025-12-21:1100")
+    w = working(page_of(Accounts({"a": SOLVED, "b": other})))
+    assert (w.payments, w.steps) == (None, None)
+    assert w.intro is not None
+    assert "open an account to see its payments add up" in w.intro
+
+
+def test_ma462_ac6_the_one_account_is_its_own_working_in_the_pages_currency() -> None:
+    held = Accounts(only("demat"))
+    ours = working(page_of(held))
+    reader, a = held.read("akash")
+    (holding,) = [h for h in a.figures.holdings if h.record.record_id == "demat"]
+    chip = xirr_chip(a, reader, holding, growth_of(holding, a.history["demat"], a.settings))
+    assert chip is not None
+    own = chip.working
+    assert ours.payments is not None
+    assert own.payments is not None
+    assert [(r.day, r.what, r.span) for r in ours.payments.rows] == [(r.day, r.what, r.span) for r in own.payments.rows]
+    assert (ours.title, said(ours.payments.total.worth)) == (own.title, "10000 GBP")  # 11,00,000 rupees at 110
 
 
 def test_ma459_no_account_solved_is_the_default_and_says_not_earned_below_what_went_in() -> None:
@@ -288,7 +321,7 @@ def test_ma459_flows_that_cannot_be_solved_are_not_worked_out_and_never_the_defa
     gone = cell(page_of(Accounts({"a": account("2026-01-01:5 2026-12-21:0", "2025-12-21:1100")})), "xirr")
     assert gone.text == "Not worked out"
     assert gone.chip is not None
-    assert "all go one way" in gone.chip.working.intro
+    assert "all go one way" in (gone.chip.working.intro or "")
 
 
 def test_ma459_nothing_left_to_weigh_is_not_worked_out() -> None:

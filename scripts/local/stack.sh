@@ -7,6 +7,7 @@
 #   scripts/local/stack.sh auth              fresh credentials for the api in Cognito mode, live if it was (the owner alone)
 #   scripts/local/stack.sh claim [--owner] <member-id> [--email <address>]   a claim link (the owner alone)
 #   scripts/local/stack.sh keep [--owner] <record-id> <file> [--caption <text>] [--member <id>]   keep a file on a record
+#   scripts/local/stack.sh link [--owner] <record-id> <sources.json>   say which of its figures its kept files gave
 #   scripts/local/stack.sh down              stop the stack; the databases and their files stay in their volumes
 #   scripts/local/stack.sh reset             stop it and empty household-v5's database and its files
 #   scripts/local/stack.sh reset --owner [--files]   stop it and empty the owner's database; his files only with --files
@@ -240,10 +241,12 @@ case "$cmd" in
     MYPAISA_DYNAMODB_ENDPOINT=http://127.0.0.1:8000 "$repo/scripts/seed.sh" claim local "$member" \
       ${email:+--email "$email"}
     ;;
-  keep)
+  keep | link)
     # One file kept on a record (MA-148, files-design §5), through scripts/seed.sh keep local: the same keep the chat
     # will use, with its audit row. The file's name and content are never printed here, not even in a refusal.
+    # `link` (MA-463) says which figures the record's kept files gave, from a JSON file, under the same guards.
     usage="keep takes [--owner] <record-id> <file> [--caption <text>] [--member <id>]"
+    if [[ "$cmd" == link ]]; then usage="link takes [--owner] <record-id> <sources.json>"; fi
     owner="" record="" file="" member="" caption="" captioned="" given=0
     while [[ $# -gt 0 ]]; do
       case "$1" in
@@ -261,11 +264,12 @@ case "$cmd" in
       esac
     done
     if [[ -n "$owner" ]]; then
-      owner_only "keep --owner"
-      interactive || die "keep --owner runs only from the owner's own interactive terminal" 2
+      owner_only "$cmd --owner"
+      interactive || die "$cmd --owner runs only from the owner's own interactive terminal" 2
     fi
     [[ -n "$record" && -n "$file" ]] || die "$usage" 2
-    [[ -f "$file" && -r "$file" ]] || die "the file to keep is not a file this shell can read (its name is not shown)" 2
+    [[ "$cmd" == keep || ( -z "$captioned" && -z "$member" ) ]] || die "$usage" 2
+    [[ -f "$file" && -r "$file" ]] || die "the file to $cmd is not a file this shell can read (its name is not shown)" 2
     # The seed runs from backend/ (uv run --directory), so a relative path is made whole here.
     file="$(cd "$(dirname "$file")" && pwd)/$(basename "$file")"
     need_docker
@@ -274,13 +278,13 @@ case "$cmd" in
       volume_up "$owner_files_volume" "whether the owner's files are up" ||
         die "the owner's files store is not up: run stack.sh up --owner again, which starts it (MA-148)"
     else
-      ! owner_up || die "the owner's own database is up: keep without --owner is for household-v5's"
+      ! owner_up || die "the owner's own database is up: $cmd without --owner is for household-v5's"
       v5_up || die "household-v5's database is not up: run stack.sh up first"
       volume_up "$v5_files_volume" "whether household-v5's files are up" ||
         die "household-v5's files store is not up: run stack.sh up again, which starts it (MA-148)"
     fi
-    [[ -x "$repo/scripts/seed.sh" ]] || die "scripts/seed.sh is missing or not executable; nothing kept" 3
-    kept=(keep local "$record" "$file")
+    [[ -x "$repo/scripts/seed.sh" ]] || die "scripts/seed.sh is missing or not executable; nothing written" 3
+    kept=("$cmd" local "$record" "$file")
     if [[ -n "$member" ]]; then kept+=(--member "$member"); fi
     if [[ -n "$captioned" ]]; then kept+=(--caption "$caption"); fi
     # The laptop's view of the stand-ins: DynamoDB Local and versitygw on 127.0.0.1, as claim reaches DynamoDB Local.
@@ -350,5 +354,5 @@ case "$cmd" in
     ;;
   ps) need_docker; "${compose[@]}" ps ;;
   logs) need_docker; "${compose[@]}" logs --tail 200 "$@" ;;
-  *) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

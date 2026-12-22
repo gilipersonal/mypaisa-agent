@@ -339,6 +339,284 @@
     },
     {
       "aside": "21 payments made",
+      "history": {
+        "foot": [],
+        "open": "Show all 21 payments",
+        "sub": [
+          {
+            "text": "21 payments: "
+          },
+          {
+            "fig": {
+              "amount": "7287",
+              "currency": "GBP"
+            }
+          },
+          {
+            "text": " paid"
+          }
+        ],
+        "title": "Every payment",
+        "worked": {
+          "text": [
+            {
+              "fig": {
+                "amount": "14500",
+                "currency": "GBP"
+              },
+              "strong": true
+            },
+            {
+              "text": " at 6.9% over 4 years"
+            }
+          ],
+          "title": "Worked out from the loan’s terms"
+        },
+        "years": [
+          {
+            "label": "2026",
+            "rows": [
+              {
+                "day": "Fri 20 Nov",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2026-11-20.payment",
+                "on": "Fri 20 Nov 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Tue 20 Oct",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2026-10-20.payment",
+                "on": "Tue 20 Oct 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Sun 20 Sep",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2026-09-20.payment",
+                "on": "Sun 20 Sep 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Thu 20 Aug",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2026-08-20.payment",
+                "on": "Thu 20 Aug 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Mon 20 Jul",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2026-07-20.payment",
+                "on": "Mon 20 Jul 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Sat 20 Jun",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2026-06-20.payment",
+                "on": "Sat 20 Jun 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Wed 20 May",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2026-05-20.payment",
+                "on": "Wed 20 May 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Mon 20 Apr",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2026-04-20.payment",
+                "on": "Mon 20 Apr 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Fri 20 Mar",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2026-03-20.payment",
+                "on": "Fri 20 Mar 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Fri 20 Feb",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2026-02-20.payment",
+                "on": "Fri 20 Feb 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Tue 20 Jan",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2026-01-20.payment",
+                "on": "Tue 20 Jan 2026",
+                "what": "Payment"
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "3817",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " paid"
+              }
+            ]
+          },
+          {
+            "label": "2025",
+            "rows": [
+              {
+                "day": "Sat 20 Dec",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2025-12-20.payment",
+                "on": "Sat 20 Dec 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Thu 20 Nov",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2025-11-20.payment",
+                "on": "Thu 20 Nov 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Mon 20 Oct",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2025-10-20.payment",
+                "on": "Mon 20 Oct 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Sat 20 Sep",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2025-09-20.payment",
+                "on": "Sat 20 Sep 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Wed 20 Aug",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2025-08-20.payment",
+                "on": "Wed 20 Aug 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Sun 20 Jul",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2025-07-20.payment",
+                "on": "Sun 20 Jul 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Fri 20 Jun",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2025-06-20.payment",
+                "on": "Fri 20 Jun 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Tue 20 May",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2025-05-20.payment",
+                "on": "Tue 20 May 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Sun 20 Apr",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2025-04-20.payment",
+                "on": "Sun 20 Apr 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Thu 20 Mar",
+                "fig": {
+                  "amount": "347",
+                  "currency": "GBP"
+                },
+                "id": "2025-03-20.payment",
+                "on": "Thu 20 Mar 2025",
+                "what": "Payment"
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "3470",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " paid"
+              }
+            ]
+          }
+        ]
+      },
       "kind": "events",
       "rows": [
         {

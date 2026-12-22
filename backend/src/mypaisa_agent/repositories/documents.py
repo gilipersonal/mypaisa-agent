@@ -9,6 +9,7 @@ from datetime import timedelta
 from typing import Protocol
 
 from mypaisa_agent.domain.documents import Document, DocumentLink, Mime
+from mypaisa_agent.domain.sources import SourceLink
 
 
 class DocumentStore(Protocol):
@@ -18,6 +19,11 @@ class DocumentStore(Protocol):
 
     async def of_record(self, portfolio_id: str, record_id: str) -> list[DocumentLink]:
         """The record's files: one Query, begins_with `DOCOF#<record_id>#`, oldest sent first."""
+        ...
+
+    async def sources_of(self, portfolio_id: str, record_id: str) -> list[SourceLink]:
+        """Which of the record's figures its files gave (MA-463): one Query, begins_with `GAVE#<record_id>#`, oldest
+        link first."""
         ...
 
 

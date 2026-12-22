@@ -292,7 +292,7 @@ def gbp(amount: str, pre: str | None = None) -> Fig:
 
 MINUS = "\u2212"  # the working's sign for money in
 EDIT = RecordEdit(record_id="fund", field="value", kind="amount", label="Value", current="4175", note="Saved.")
-REST = d.RowRest(wide=d.GroupRest(label="The other 21 funds", total=gbp("49909")), narrow=None)
+REST = d.GroupRest(label="The other 21 funds", total=gbp("49909"))
 MARK = d.XirrMark(method="default", text="XIRR 6% · Default", tone="pause")
 
 
@@ -462,7 +462,30 @@ def full_sheet() -> s.AssetSheet:
             title="Events",
             aside="3",
             rows=(d.DatedRow(id="e1", icon="repeat", title="SIP", note="went through", fig=gbp("5000")),),
-            link="See all",
+            history=s.History(
+                open="Show all 2 SIPs",
+                title="Every SIP",
+                sub=(d.Bit(text="2 SIPs"),),
+                years=(
+                    s.HistoryYear(
+                        label="2026",
+                        said=(d.Bit(fig=gbp("5000")),),
+                        rows=(
+                            s.HistoryRow(
+                                id="event.2",
+                                day="Thu 10 Sep",
+                                on="Thu 10 Sep 2026",
+                                what="SIP",
+                                fig=gbp("5000"),
+                                source=d.RowSource(kind="file", file="doc", n=1, changed=True),
+                                edits=s.LedgerEdits(amount=EDIT, day=EDIT),
+                            ),
+                        ),
+                    ),
+                ),
+                worked=s.HistoryFrom(title="Worked out", text=(d.Bit(text="terms"),), source=d.RowSource(kind="file")),
+                foot=(d.Bit(text="1 typed in"),),
+            ),
             foot="Oldest first",
         ),
         s.FilesSection(kind="files", aside="0 files", rows=(s.FileRow(name="a.pdf", note="Nov"),), empty="None yet"),
@@ -562,7 +585,7 @@ def test_ma217_ac1_the_page_is_camel_case_with_amounts_as_text_and_ratios_as_num
     group = body["groups"][0]
     assert group["shareText"] == "25%"
     assert group["share"] == 0.25
-    assert group["rest"] == {"wide": {"label": "The other 21 funds", "total": {"amount": "49909", "currency": "GBP"}}}
+    assert group["rest"] == {"label": "The other 21 funds", "total": {"amount": "49909", "currency": "GBP"}}
     row = group["rows"][0]
     assert row["restIf"] == group["rest"]
     assert row["xirr"] == {"method": "default", "text": "XIRR 6% · Default", "tone": "pause"}
@@ -659,7 +682,6 @@ WEB_TYPES = {
     "XirrMethods",
     "MethodRow",
     "GroupRest",
-    "RowRest",
     "ListRow",
     "ListGroup",
     "KindNoun",

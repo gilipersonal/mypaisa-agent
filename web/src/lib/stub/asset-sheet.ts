@@ -8,9 +8,12 @@ import { ratePair } from '#lib/formatting/fx.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
 import { auditLine } from '#lib/wealth/edit.ts';
 import type { DisplayCurrency, Fig } from '#lib/wealth/overview.ts';
+import type { Bit } from '#lib/wealth/curve.ts';
 import type { Saved } from '#lib/wealth/projection.ts';
 import type {
 	DatedRow,
+	History,
+	HistoryRow,
 	LineChart,
 	RecChip,
 	RecordEdit,
@@ -53,6 +56,7 @@ import {
 	times,
 	type Exact
 } from './exact.ts';
+import { historyOf, historyRow, NO_FILE } from './history.ts';
 import { kindOf } from './home-charts.ts';
 import { beforeFiles, keyDetails } from './key-details.ts';
 import { linkedIds, type StubAsset, type StubHousehold, type StubRecordCorrection } from './household.ts';
@@ -304,7 +308,7 @@ function fundSections(
 			title: 'Events',
 			aside: `${String(n)} SIPs so far`,
 			rows: events,
-			...(n > 0 ? { link: `All ${String(n)} in Activity` } : {})
+			...(n > 0 ? { history: sips(days, amount, a.ccy) } : {})
 		},
 		// S6: files are empty until MA-80; the fund's made-up statement went.
 		noFiles('A statement')
@@ -810,12 +814,55 @@ function misSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency, admi
 				title: 'Events',
 				aside: count(paid + 1, 'event'),
 				rows,
-				...(paid > 0 ? { link: `All ${count(paid, 'payout')} in Activity` } : {}),
+				...(paid > 0
+					? {
+							history: historyOf(
+								days
+									.slice(0, paid)
+									.reverse()
+									.map((d) => historyRow(d, d, 'Payout', paiseFig(each, a.ccy, '+'))),
+								(rows) => [{ fig: paiseFig(many(rows.length), a.ccy) }, { text: ' in' }],
+								{
+									open: `Show all ${count(paid, 'payout')}`,
+									title: 'Every payout',
+									sub: [
+										{ text: `${count(paid, 'payout')}: ` },
+										{ fig: paiseFig(many(paid), a.ccy) },
+										{ text: ' so far' }
+									],
+									worked: {
+										title: 'Worked out from the deposit’s terms',
+										text: [
+											{ fig: fig(principalN, a.ccy), strong: true },
+											{ text: ` at ${rateText} a year, opened ${dayLabel(opened, true)}` }
+										]
+									},
+									foot: []
+								}
+							)
+						}
+					: {}),
 				...(nextDay ? { foot: `Next payout: ${dayLabel(nextDay, true)}.` } : {})
 			},
 			noFiles('A deposit receipt')
 		] satisfies SheetSection[]
 	};
+}
+
+/** Every SIP on record, newest first (MA-464). */
+function sips(days: readonly string[], amount: number, ccy: StubAsset['ccy']): History {
+	const wentIn = (rows: readonly HistoryRow[]): Bit[] => [{ fig: fig(rows.length * amount, ccy) }, { text: ' in' }];
+	const rows = days
+		// the record's opening is its event 1, so its first payment is 2
+		.map((d, i) => historyRow(`event.${String(i + 2)}`, d, 'SIP', fig(amount, ccy, '+')))
+		.reverse();
+	const n = count(days.length, 'SIP');
+	return historyOf(rows, wentIn, {
+		open: `Show all ${n}`,
+		title: 'Every SIP',
+		sub: [{ text: `${n}: ` }, ...wentIn(rows)],
+		foot: NO_FILE
+	});
 }
 
 /* ---------- a property: its valuations as steps, what it is worth to each owner ---------- */

@@ -113,19 +113,10 @@
         "one": "investment"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 25 investments",
-          "total": {
-            "amount": "8642508",
-            "currency": "INR"
-          }
-        },
-        "wide": {
-          "label": "The other 22 investments",
-          "total": {
-            "amount": "6060982",
-            "currency": "INR"
-          }
+        "label": "The other 27 investments",
+        "total": {
+          "amount": "11031117",
+          "currency": "INR"
         }
       },
       "rows": [
@@ -195,6 +186,13 @@
           "lead": "TC",
           "name": "TCS",
           "note": "Joint · India",
+          "restIf": {
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "9821709",
+              "currency": "INR"
+            }
+          },
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -211,6 +209,13 @@
           "lead": "AD",
           "name": "Adani Ports & SEZ",
           "note": "Akash · India",
+          "restIf": {
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "9851916",
+              "currency": "INR"
+            }
+          },
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -228,12 +233,10 @@
           "name": "Infosys",
           "note": "Joint · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "7652874",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10041483",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -253,12 +256,10 @@
           "name": "Cipla",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "7807634",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10196243",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -278,12 +279,10 @@
           "name": "Tata Steel",
           "note": "Joint · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "7885490",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10274099",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -303,19 +302,10 @@
           "name": "Mutual funds · Akash",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8006234",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5424708",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10394843",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -335,19 +325,10 @@
           "name": "Parag Parikh Flexi Cap",
           "note": "Mashu · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8080513",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5498987",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10469122",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -367,19 +348,10 @@
           "name": "Axis Bank",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8088765",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5507238",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10477374",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -399,19 +371,10 @@
           "name": "Laurus Labs",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8094819",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5513293",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10483428",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -431,19 +394,10 @@
           "name": "Aurobindo Pharma",
           "note": "Joint · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8144866",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5563340",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10533475",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -463,19 +417,10 @@
           "name": "Biocon",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8182559",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5601033",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10571168",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -495,19 +440,10 @@
           "name": "UTI AMC",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8237257",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5655731",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10625866",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -527,19 +463,10 @@
           "name": "Mutual funds · Mashu",
           "note": "Mashu · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8255700",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5674174",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10644309",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -559,19 +486,10 @@
           "name": "Suzlon",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8297937",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5716411",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10686546",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -591,19 +509,10 @@
           "name": "Reliance",
           "note": "Joint · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8303769",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5722243",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10692378",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -623,19 +532,10 @@
           "name": "IRCTC",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8331598",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5750072",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10720207",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -655,19 +555,10 @@
           "name": "Vodafone Idea",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8361159",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5779633",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10749768",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -687,19 +578,10 @@
           "name": "HDFC Bank",
           "note": "Joint · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8384218",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5802692",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10772827",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -719,19 +601,10 @@
           "name": "Infosys",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8464848",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5883322",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10853457",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -751,19 +624,10 @@
           "name": "Larsen & Toubro",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8498789",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5917262",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10887398",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -787,19 +651,10 @@
           "name": "NASDAQ 100 ETF",
           "note": "Mashu · ISA",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8586096",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6004570",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10974705",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -823,19 +678,10 @@
           "name": "Robotics ETF",
           "note": "Akash · GIA",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8609013",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6027487",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10997622",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -855,19 +701,10 @@
           "name": "Lupin",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8619139",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6037613",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "11007748",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -887,19 +724,10 @@
           "name": "ICICI Bank",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8621590",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6040064",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "11010199",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -923,19 +751,10 @@
           "name": "Silver ETC",
           "note": "Akash · GIA",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8621794",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6040268",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "11010403",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -955,19 +774,10 @@
           "name": "URJA Global",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8641022",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6059496",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "11029631",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -987,19 +797,10 @@
           "name": "UJAAS",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8642508",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6060982",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "11031117",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -1080,19 +881,10 @@
         "one": "cash account"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 12 cash accounts",
-          "total": {
-            "amount": "630389",
-            "currency": "INR"
-          }
-        },
-        "wide": {
-          "label": "The other 9 cash accounts",
-          "total": {
-            "amount": "358833",
-            "currency": "INR"
-          }
+        "label": "The other 14 cash accounts",
+        "total": {
+          "amount": "913669",
+          "currency": "INR"
         }
       },
       "rows": [
@@ -1146,7 +938,14 @@
           "id": "savings_account_5",
           "lead": "SA",
           "name": "Savings · BOI",
-          "note": "Mani · India"
+          "note": "Mani · India",
+          "restIf": {
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "769389",
+              "currency": "INR"
+            }
+          }
         },
         {
           "fig": {
@@ -1157,7 +956,14 @@
           "id": "savings_account_4",
           "lead": "SA",
           "name": "Savings · BOI",
-          "note": "Mani · India"
+          "note": "Mani · India",
+          "restIf": {
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "774669",
+              "currency": "INR"
+            }
+          }
         },
         {
           "alt": {
@@ -1174,12 +980,10 @@
           "name": "Savings · Monzo",
           "note": "Akash",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "516243",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "799523",
+              "currency": "INR"
             }
           }
         },
@@ -1194,12 +998,10 @@
           "name": "Savings · SBI",
           "note": "Mani · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "543729",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "827009",
+              "currency": "INR"
             }
           }
         },
@@ -1214,12 +1016,10 @@
           "name": "Savings · SBI",
           "note": "Mani · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "559639",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "842919",
+              "currency": "INR"
             }
           }
         },
@@ -1234,19 +1034,10 @@
           "name": "Savings · BOI",
           "note": "Mani · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "560739",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "289183",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "844019",
+              "currency": "INR"
             }
           }
         },
@@ -1261,19 +1052,10 @@
           "name": "Pension Savings · SBI",
           "note": "Mani · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "570889",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "299333",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "854169",
+              "currency": "INR"
             }
           }
         },
@@ -1288,19 +1070,10 @@
           "name": "Other Indian bank balances",
           "note": "Joint · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "571429",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "299873",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "854709",
+              "currency": "INR"
             }
           }
         },
@@ -1315,19 +1088,10 @@
           "name": "Savings Bank · Post Office",
           "note": "Mani · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "593099",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "321543",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "876379",
+              "currency": "INR"
             }
           }
         },
@@ -1342,19 +1106,10 @@
           "name": "Savings Bank · Post Office",
           "note": "Mani · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "594999",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "323443",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "878279",
+              "currency": "INR"
             }
           }
         },
@@ -1369,19 +1124,10 @@
           "name": "Savings [Debit card] · SBI",
           "note": "Mani · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "595169",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "323613",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "878449",
+              "currency": "INR"
             }
           }
         },
@@ -1396,19 +1142,10 @@
           "name": "Savings · SBI",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "598239",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "326683",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "881519",
+              "currency": "INR"
             }
           }
         },
@@ -1427,19 +1164,10 @@
           "name": "Monzo pot",
           "note": "Joint",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "610447",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "338890",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "893727",
+              "currency": "INR"
             }
           }
         },
@@ -1454,19 +1182,10 @@
           "name": "Savings · Allahabad Bank",
           "note": "Mani · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "619659",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "348103",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "902939",
+              "currency": "INR"
             }
           }
         }

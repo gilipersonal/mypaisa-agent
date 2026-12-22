@@ -1,8 +1,8 @@
 <script lang="ts">
 	// What moved net worth (MA-95; board MA-95 b 2b, the parts ranked): the month's change, then the parts the attribution
 	// engine splits it into, largest first, each with a bar from no change (a fall points left), its figure with ▲ or ▼
-	// and "added" or "took off", so colour is never the only signal. A part's row opens the records behind it in place;
-	// each record opens its page. The parts with nothing in them share one quiet line, the ruled total adds them up, Why?
+	// and "added" or "took off", so colour is never the only signal. A part's row opens the records behind it in place, past
+	// five the first three and the rest over the page (MA-465); each record opens its page. The parts with nothing in them share one quiet line, the ruled total adds them up, Why?
 	// puts its question in the chat's composer, never sent (MA-80), and Technical shows the engine's working. Before the first prices only the parts that need
 	// none show, and no total; on the first day of a month the month before, closed, is one tap away. Nothing is edited
 	// here. With Hide amounts on every amount is the mask; the bars stay.
@@ -10,10 +10,12 @@
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
+	import ShowAll from '#lib/components/lists/ShowAll.svelte';
+	import { headed, keptCount } from '#lib/components/lists/paging.ts';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
-	import type { Moved } from '#lib/wealth/overview.ts';
+	import type { Moved, MovedRecord } from '#lib/wealth/overview.ts';
 	import { figText, pc } from './text.ts';
 	import Words from './Words.svelte';
 	import '../charts/charts.css';
@@ -28,6 +30,21 @@
 	let technical = $state(false);
 	let previous = $state(false);
 </script>
+
+{#snippet recordRows(rows: readonly MovedRecord[])}
+	{#each rows as r (r.id)}
+		<a class="g-rec" href={resolve(r.href)}>
+			<span class="g-recn">
+				<span class="mp-sub">{r.name}</span>
+				<span class="mp-foot mp-ink2"><Words parts={r.note} /></span>
+			</span>
+			<span class="mp-sub mp-w6 mp-num nowrap" class:g-up={r.up} class:g-dn={!r.up}>
+				{figText(r.fig, privacy.on)}
+			</span>
+			<ChevronRight class="lc lc-s chv" aria-hidden="true" />
+		</a>
+	{/each}
+{/snippet}
 
 {#snippet body(m: Moved, key: string)}
 	{#if m.head}
@@ -82,18 +99,15 @@
 				</button>
 				{#if open === id}
 					<div class="g-recs" id="{uid}-{id}" role="group" aria-label="{p.label}, the records behind it">
-						{#each p.records as r (r.id)}
-							<a class="g-rec" href={resolve(r.href)}>
-								<span class="g-recn">
-									<span class="mp-sub">{r.name}</span>
-									<span class="mp-foot mp-ink2"><Words parts={r.note} /></span>
-								</span>
-								<span class="mp-sub mp-w6 mp-num nowrap" class:g-up={r.up} class:g-dn={!r.up}>
-									{figText(r.fig, privacy.on)}
-								</span>
-								<ChevronRight class="lc lc-s chv" aria-hidden="true" />
-							</a>
-						{/each}
+						{@render recordRows(p.records.slice(0, keptCount(p.records.length)))}
+						{#if p.records.length > keptCount(p.records.length)}
+							<ShowAll
+								title={p.label}
+								noun="records"
+								groups={headed(p.records, (r) => (r.up ? 'Added' : 'Took off'))}
+								rows={recordRows}
+							/>
+						{/if}
 						<p class="pp mp-foot mp-ink2">{p.recordsNote}</p>
 					</div>
 				{/if}

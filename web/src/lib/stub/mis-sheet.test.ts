@@ -171,9 +171,9 @@ describe('MA-450: household-v5’s MIS, in paise', () => {
 			['first', 'calendar-check', 'First payout · Fri 2 May 2025', '20 so far, ₹5,018.75 each', '+', '5018.75'],
 			['opened', 'flag', 'Opened · Wed 2 Apr 2025', 'for 5 years at 7.3%', undefined, '825000']
 		]);
-		expect([e.aside, e.link, e.foot]).toEqual([
+		expect([e.aside, e.history?.open, e.foot]).toEqual([
 			'21 events',
-			'All 20 payouts in Activity',
+			'Show all 20 payouts',
 			'Next payout: Sat 2 Jan 2027.'
 		]);
 	});
@@ -273,13 +273,13 @@ describe('MA-450: every figure is worked out from the record', () => {
 		]);
 		const e = section(s, 'events');
 		expect(e.rows.map((r) => r.id)).toEqual(['opened']);
-		expect([e.aside, e.link, e.foot]).toEqual(['1 event', undefined, 'Next payout: Fri 2 May 2025.']);
+		expect([e.aside, e.history, e.foot]).toEqual(['1 event', undefined, 'Next payout: Fri 2 May 2025.']);
 	});
 
 	it('MA-450 AC6: with three paid, the first is among them and is not listed twice', () => {
 		const e = section(buildAssetSheet(withMis({}, '2025-07-02'), 'mis_1', 'INR'), 'events');
 		expect(e.rows.map((r) => r.id)).toEqual(['2025-07-02', '2025-06-02', '2025-05-02', 'opened']);
-		expect(e.link).toBe('All 3 payouts in Activity');
+		expect(e.history?.open).toBe('Show all 3 payouts');
 	});
 
 	it('MA-450 AC1 AC4: past maturity every payout is paid and the principal came back', () => {

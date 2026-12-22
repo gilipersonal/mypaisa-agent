@@ -397,8 +397,8 @@ came:
 
 | `method` | When | What the sheet says under "show the working" |
 | --- | --- | --- |
-| `xirr` | the record has dated flows | the flows, each with its date and amount, today's value, and the rate that makes them meet |
-| `default` | a kind that takes XIRR, with no dated flow on record | "No dated pay-ins or pay-outs are on record, so this uses the household's default growth of 6% a year. Add a pay-in with its date and the real XIRR replaces it." |
+| `xirr` | the record has dated flows | since MA-462, three steps and then every payment with how long it was in and what it comes to at the rate, down to the balance (`wealth/xirr_steps.py`) |
+| `default` | a kind that takes XIRR, with no dated flow on record | since MA-462, "XIRR: 6% is assumed, not worked out", and which part of the sum is not on record: when the money went in |
 | `fixed_maturity` | a deposit or policy | the maturity value and date, and the rate they imply (information only). Planned (MA-410): built today it carries only its method, with no chip and no working, and is counted among the records that take no XIRR (Arun, 11 Dec 2026, Q4 a) |
 | `valuation_xirr` | a pension (the workplace pension, the NPS) | its dated valuations, each with its date and figure, and the rate that makes them meet: the XIRR over its first and newest (Arun, 11 Dec 2026: "XIRR from its valuations"), with the footnote "Whatever was paid in between the two valuations counts as growth here, so this is the pension's growth with its contributions in it. Years count 365.25 days; Claude only puts it into words." (Arun: "Show it, with a footnote"); the ones between the first and the newest show in its events only, and "Last valued" says "the newest of N dated valuations" (Q4 b); one earlier value with no date is listed as "No date", left out; with fewer than two, the default 6% a year, in the pension's own words: "No second dated valuation is on record, so this uses the household's default growth of 6% a year. Send an earlier statement with its date and the real XIRR replaces it." (`docs/design/reviews/MA-217/round-2/decision.md`) |
 | `valuation_cagr` | property | the dated valuations and the yearly growth between them, or the household's property CAGR (6%). Planned (MA-410): built today it carries only its method, as `fixed_maturity` does |
@@ -412,6 +412,12 @@ with focus back on the chip (`web/src/lib/components/records/XirrChip.svelte`, `
 focus return are bits-ui's, and no test of ours proves them yet). The summary has a
 card, "How each XIRR is worked out", that counts the methods (`MethodsCard.svelte`). Hide amounts masks every amount in
 the working; the rates stay. The PPF keeps the default, as the rules say: "6% · Default" beside its credited 7.1%.
+
+**In steps (MA-462, Arun's pick 1a, 22 Dec 2026).** A return from payments says what the rate means in one sentence, then
+what went in and came out, how long the average pound was in (and so why the yearly rate is not the plain gain), and the
+one rate that fits beside one too low and one too high; then every payment, none folded away, adding up to the balance.
+The document carries it as `lead`, `steps` and `payments`, every amount a figure, so Hide amounts hides them. A payment
+whose note opens with "Estimate", not corrected since, is marked as one. A pension keeps its table and its solve.
 
 **No rate.** Flows that all go one way, or that meet at no rate from −99% to 1,000%, give no XIRR. The chip then reads
 "XIRR · Not worked out" in amber, and the working, titled "XIRR not worked out", says why: "The dated flows on record do

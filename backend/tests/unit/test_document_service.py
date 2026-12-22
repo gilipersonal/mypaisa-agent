@@ -13,6 +13,7 @@ name here is made up."""
 import hashlib
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 
 import pytest
 
@@ -31,9 +32,11 @@ from mypaisa_agent.core.errors import (
 )
 from mypaisa_agent.domain.audit import AuditAction, AuditEntity, OpenVia
 from mypaisa_agent.domain.documents import MAX_BYTES, DocumentLink, Mime, document_id_for
-from mypaisa_agent.domain.kinds import Liquidity
+from mypaisa_agent.domain.kinds import EventType, Liquidity
 from mypaisa_agent.domain.members import Member, Principal, Role
-from mypaisa_agent.domain.records import EventSource, Record
+from mypaisa_agent.domain.money import Money
+from mypaisa_agent.domain.records import Event, EventSource, Record, RecordState, RecordStatus
+from mypaisa_agent.domain.sources import Gave, SourceLink
 from mypaisa_agent.domain.system import SystemActor
 from mypaisa_agent.services.documents import DocumentService
 from mypaisa_agent.services.records import RecordWriteService
@@ -518,3 +521,83 @@ async def test_ma148_the_sheet_lists_only_the_files_the_reader_may_open() -> Non
     assert sorted(f.sent_by for f in owner) == ["asha", "mira"]
     assert [f.sent_by for f in mira] == ["mira"]
     assert guest == ()
+
+
+# ---------- what a file gave (MA-463) ----------
+
+
+async def tied(w: World) -> str:
+    """A deposit with a rate and one payment, and a file kept with it: the file's id."""
+    link = await keep(w)
+    paid = Money(amount=Decimal(500), currency="INR")
+    household = w.store.of(PID)
+    household.states["fd_1"] = RecordState(
+        record_id="fd_1",
+        value=Money(amount=Decimal(1000), currency="INR"),
+        as_of=NOW.date(),
+        opened_on=NOW.date(),
+        status=RecordStatus.OPEN,
+        attrs={"rate": Decimal("7.1")},
+        attrs_as_of={"rate": NOW.date()},
+        seq=1,
+    )
+    household.events["fd_1"] = [
+        Event(
+            record_id="fd_1",
+            seq=1,
+            type=EventType.CONTRIBUTION,
+            effective_date=NOW.date(),
+            payload={"amount": paid},
+            source=EventSource.MIGRATION,
+            actor="system:migration",
+            recorded_at=NOW,
+        )
+    ]
+    return link.document_id
+
+
+async def test_ma463_a_file_is_tied_to_figures_already_on_record_with_one_row_that_holds_no_amount() -> None:
+    w = world()
+    document_id = await tied(w)
+    gave = (Gave(what="event.1", top=Decimal("0.5"), height=Decimal("0.1")), Gave(what="rate"))
+    source, new = await w.service.link_source(SYSTEM, record_id="fd_1", document_id=document_id, gave=gave)
+    household = w.store.of(PID)
+    assert (new, source.gave, list(household.sources.values())) == (True, gave, [source])
+    row = household.audit[-1]
+    assert (row.action, row.entity, row.entity_id) == (AuditAction.LINK, AuditEntity.DOCUMENT, document_id)
+    assert row.after == {"record_id": "fd_1", "gave": "event.1,rate"}
+    rows = len(household.audit)
+    again: tuple[SourceLink, bool] = await w.service.link_source(
+        SYSTEM, record_id="fd_1", document_id=document_id, gave=gave[::-1]
+    )
+    assert (again, len(household.audit)) == ((source, False), rows)
+
+
+async def test_ma463_a_figure_the_record_does_not_hold_ties_nothing() -> None:
+    w = world()
+    document_id = await tied(w)
+    rows = len(w.store.of(PID).audit)
+    for what in ("event.2", "principal"):
+        with pytest.raises(InvalidInputError, match=what):
+            await w.service.link_source(
+                SYSTEM, record_id="fd_1", document_id=document_id, gave=(Gave(what="rate"), Gave(what=what))
+            )
+    assert (w.store.of(PID).sources, len(w.store.of(PID).audit)) == ({}, rows)
+
+
+async def test_ma463_only_a_file_kept_with_the_record_is_tied_to_it() -> None:
+    w = world()
+    document_id = await tied(w)
+    for record_id, doc in (("fd_2", document_id), ("fd_1", "0" * 32)):
+        with pytest.raises(NotFoundError):
+            await w.service.link_source(SYSTEM, record_id=record_id, document_id=doc, gave=(Gave(what="rate"),))
+
+
+async def test_ma463_a_viewer_ties_nothing() -> None:
+    w = world()
+    document_id = await tied(w)
+    with pytest.raises(ForbiddenError):
+        await w.service.link_source(
+            asking("guest"), record_id="fd_1", document_id=document_id, gave=(Gave(what="rate"),)
+        )
+    assert w.store.of(PID).sources == {}

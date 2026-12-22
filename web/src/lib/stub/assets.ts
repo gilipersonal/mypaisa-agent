@@ -72,6 +72,7 @@ import {
 	type ExactSplit
 } from './parts.ts';
 import { MONEY_WORDS } from './rates.ts';
+import { assumedWorking, stepsWorking } from './xirr-steps.ts';
 import {
 	BEHIND_DAY,
 	COUNTRY_WORD,
@@ -89,6 +90,7 @@ import {
 	nameOf,
 	viewWords
 } from './record-parts.ts';
+import { firstRows } from './folds.ts';
 import { HOUSEHOLD, liquidityOf, weight, type View } from './sums.ts';
 
 export const KINDS: readonly { id: KindId; label: string; tone: GroupTone }[] = [
@@ -99,10 +101,6 @@ export const KINDS: readonly { id: KindId; label: string; tone: GroupTone }[] = 
 	{ id: 'cash', label: 'Cash', tone: 'c3' }
 ];
 
-/** MA-381 (board Web v5 · Lists 1a): an opened kind shows its eight largest, five under 600 px, then one line for the
- * rest and "Show all", its page of its own. */
-export const SHOW_WIDE = 8;
-export const SHOW_NARROW = 5;
 /** Up to twelve records the page lists them all under their kinds, with nothing to fold (board 7). */
 export const FEW = 12;
 
@@ -332,12 +330,10 @@ export function numberWord(n: number): string {
 
 /** What only an admin may do with an XIRR, said to a member who is not one. */
 export const XIRR_LOCK = 'Only an admin adds pay-ins or valuations; ask one in the chat.';
-const XIRR_NOTE =
-	'Years count 365.25 days. Newton’s method, with bisection if it ever strays. Claude only puts it into words.';
+export const PAYMENTS_LOCK = 'Only an admin adds payments. Ask one of them in the chat.';
 /** S17: the footnote under a pension's XIRR over its valuations (the owner: "Show it, with a footnote"). */
 const VALUATIONS_NOTE =
 	'Whatever was paid in between the two valuations counts as growth here, so this is the pension’s growth with its contributions in it. Years count 365.25 days; Claude only puts it into words.';
-const MONEY_WORD = (ccy: StubAsset['ccy']) => MONEY_WORDS[ccy].one;
 
 /** The offer under a default, or an XIRR not worked out, for an admin: it opens the chat on the record. */
 function offerOf(g: Growth, name: string): NonNullable<XirrWorking['offer']> {
@@ -348,9 +344,9 @@ function offerOf(g: Growth, name: string): NonNullable<XirrWorking['offer']> {
 				ask: `Send an earlier statement for ${name}`
 			}
 		: {
-				label: 'Give MyPaisa the past pay-ins',
-				note: 'Opens the chat: a statement, the pay-ins with their dates, or an estimate. Each comes back as a card to confirm.',
-				ask: `Give the past pay-ins for ${name}`
+				label: 'Give MyPaisa the past payments',
+				note: 'Opens the chat: a statement, screenshots, or the payments with their dates. Each comes back as a card to confirm.',
+				ask: `Give the past payments for ${name}`
 			};
 }
 
@@ -365,72 +361,24 @@ function stepsText(steps: readonly number[]): string[] {
 const yearsFrom = (first: string, day: string) =>
 	((Date.parse(day) - Date.parse(first)) / (365.25 * 86_400_000)).toFixed(2);
 
-/** How a flow is named in the working: a SIP when it is the SIP's amount on its day, else a pay-in or a pay-out, a buy
- * or a sell. */
-function flowWord(a: StubAsset, f: Flow): string {
-	const [sipAmount, sipDay] = a.sip ?? [];
-	if (f.what === 'in' && -f.amount === sipAmount && Number(f.day.slice(8, 10)) === sipDay) return 'SIP';
-	if (f.units) return f.what === 'in' ? 'buy' : 'sell';
-	return f.what === 'in' ? 'pay-in' : 'pay-out';
-}
-
-/** The working of an XIRR from dated flows (§6.4, From pay-ins): up to six flows one by one, else the first two, the
- * rest in one line, and the last two; then the value at the close. */
-function payInsWorking(a: StubAsset, g: Growth): XirrWorking {
-	const shown = rateShown(g);
+/** The working of an XIRR from dated flows, in steps with every payment (MA-462, `xirr-steps.ts`). */
+function paymentsWorking(h: StubHousehold, a: StubAsset, g: Growth, rate: number): XirrWorking {
 	const closing = g.flows.at(-1);
-	const before = g.flows.slice(0, -1);
-	const first = g.flows[0]?.day ?? '';
-	const row = (f: Flow): WorkingRow => ({
-		label: `${dayLabel(f.day, true)} · ${flowWord(a, f)}`,
-		fig: fig(Math.abs(f.amount), a.ccy, f.amount < 0 ? '−' : '+'),
-		years: yearsFrom(first, f.day)
+	return stepsWorking({
+		payments: g.flows
+			.filter((f) => f.what !== 'value')
+			.map((f) => ({
+				day: f.day,
+				amount: -f.amount,
+				...(f.what === 'out' ? { what: f.units ? 'sold' : 'taken out' } : {})
+			}))
+			.sort((x, y) => (x.day < y.day ? -1 : x.day > y.day ? 1 : 0)),
+		closing: closing?.day ?? h.today,
+		balance: closing?.amount ?? 0,
+		rate,
+		ccy: a.ccy,
+		today: h.today
 	});
-	let rows: WorkingRow[];
-	if (before.length <= 6) rows = before.map(row);
-	else {
-		const middle = before.slice(2, -2);
-		const sips = middle.every((f) => flowWord(a, f) === 'SIP');
-		const ins = middle.every((f) => f.amount < 0);
-		const outs = middle.every((f) => f.amount > 0);
-		rows = [
-			...before.slice(0, 2).map(row),
-			{
-				label: sips
-					? `${String(middle.length)} more SIPs, one on each ${ordinal(a.sip?.[1] ?? 1)}`
-					: `${String(middle.length)} more pay-ins and pay-outs`,
-				fig: fig(
-					middle.reduce((s, f) => s + Math.abs(f.amount), 0),
-					a.ccy,
-					ins ? '−' : outs ? '+' : undefined
-				),
-				years: '…'
-			},
-			...before.slice(-2).map(row)
-		];
-	}
-	if (closing) {
-		rows.push({
-			label: `${dayLabel(closing.day, true)} · value at the close`,
-			fig: fig(closing.amount, a.ccy, '+'),
-			years: yearsFrom(first, closing.day),
-			strong: true
-		});
-	}
-	const steps = stepsText(g.solve?.steps ?? []);
-	return {
-		title: `XIRR ${shown} a year, from pay-ins`,
-		intro: `Every ${MONEY_WORD(a.ccy)} in and out, dated, with today’s value as the last flow. The engine finds the yearly rate at which they net to nothing.`,
-		heads: ['Date and flow', 'Amount', 'Years'],
-		rows,
-		solve: [
-			'solve  Σ flow ÷ (1 + r)^years = 0',
-			`newton ${steps.join(' → ')}`,
-			`check  at r = ${steps.at(-1) ?? ''} the ${String(g.flows.length)} flows net to ${currencySymbol(a.ccy)}0`,
-			`shown  ${shown} a year`
-		],
-		note: XIRR_NOTE
-	};
 }
 
 /** The working of a pension's XIRR over its dated valuations (§6.4, From valuations): the first as money in, the
@@ -473,24 +421,19 @@ function valuationsWorking(a: StubAsset, g: Growth): XirrWorking {
 	};
 }
 
-/** The working of the household's default (§6.4; a pension's words are decision.md's, S16 and the addendum). */
-function defaultWorking(g: Growth): XirrWorking {
+/** The working of a pension's default (§6.4; decision.md's words, S16 and the addendum). */
+function pensionDefaultWorking(g: Growth): XirrWorking {
 	const shown = rateShown(g);
-	const pension = g.takes === 'valuation_xirr';
 	const one = g.valuations[0];
 	return {
 		title: `XIRR ${shown} a year, the default`,
-		intro: pension
-			? `No second dated valuation is on record, so this uses the household’s default growth of ${shown} a year. Send an earlier statement with its date and the real XIRR replaces it.`
-			: `No dated pay-ins or pay-outs are on record, so this uses the household’s default growth of ${shown} a year. Add a pay-in with its date and the real XIRR replaces it.`,
+		intro: `No second dated valuation is on record, so this uses the household’s default growth of ${shown} a year. Send an earlier statement with its date and the real XIRR replaces it.`,
 		rows: [],
-		solve: pension
-			? [
-					'rule   2 or more dated valuations → XIRR',
-					one ? `found  ${String(g.valuations.length)}, ${dayLabel(one.day, true)}` : 'found  none',
-					`shown  ${shown} a year, the default`
-				]
-			: ['rule   dated flows → XIRR over them', 'found  no dated flow on record', `shown  ${shown} a year, the default`]
+		solve: [
+			'rule   2 or more dated valuations → XIRR',
+			one ? `found  ${String(g.valuations.length)}, ${dayLabel(one.day, true)}` : 'found  none',
+			`shown  ${shown} a year, the default`
+		]
 	};
 }
 
@@ -514,16 +457,19 @@ export function xirrChip(h: StubHousehold, a: StubAsset, g: Growth): XirrChip | 
 	if (!mark) return undefined;
 	const name = nameOf(a);
 	const asks = g.method === 'default' || unsolved(g);
-	const working = unsolved(g)
-		? unsolvedWorking(g)
-		: g.method === 'xirr'
-			? payInsWorking(a, g)
-			: g.method === 'valuation_xirr'
-				? valuationsWorking(a, g)
-				: defaultWorking(g);
+	const working =
+		unsolved(g) || g.rate === undefined
+			? unsolvedWorking(g)
+			: g.method === 'xirr'
+				? paymentsWorking(h, a, g, g.rate)
+				: g.method === 'valuation_xirr'
+					? valuationsWorking(a, g)
+					: g.takes === 'valuation_xirr'
+						? pensionDefaultWorking(g)
+						: assumedWorking(a, rateShown(g), figureDay(h, a));
 	if (asks) {
 		if (isAdmin(h)) working.offer = offerOf(g, name);
-		else working.lock = XIRR_LOCK;
+		else working.lock = g.takes === 'valuation_xirr' ? XIRR_LOCK : PAYMENTS_LOCK;
 	}
 	return { ...mark, working };
 }
@@ -978,22 +924,20 @@ function groupsOf(
 			const left = kindTotal - roundOf(shown);
 			return figOf(left > 0n ? left : 0n, head);
 		};
-		// The rest after the first rows.
-		const restAfter = (shown: number): GroupRest | undefined => {
-			const left = items.length - shown;
-			if (left <= 0) return undefined;
-			return { label: other(left), total: restOf(sumOf(items.slice(0, shown), 'counted')) };
-		};
-		// S14: the rest a row past the first rows leaves when it is chosen and shown above the fold.
-		const restIf = (index: number, shown: number): GroupRest | undefined => {
-			const left = items.length - shown - 1;
-			if (index < shown || left <= 0) return undefined;
+		// The line for the rows after the first ones.
+		const first = firstRows(items.length);
+		const left = items.length - first;
+		const rest: GroupRest | undefined =
+			left > 0 ? { label: other(left), total: restOf(sumOf(items.slice(0, first), 'counted')) } : undefined;
+		// S14: the line a row past the first ones leaves when it is chosen and shown after them.
+		const restIf = (index: number): GroupRest | undefined => {
 			const row = items[index];
-			if (!row) return undefined;
-			return { label: other(left), total: restOf(total([sumOf(items.slice(0, shown), 'counted'), row.counted])) };
+			if (index < first || left <= 1 || !row) return undefined;
+			return {
+				label: other(left - 1),
+				total: restOf(total([sumOf(items.slice(0, first), 'counted'), row.counted]))
+			};
 		};
-		const wide = restAfter(SHOW_WIDE);
-		const narrow = restAfter(SHOW_NARROW);
 		const kindPounds = sumOf(items, 'pounds');
 		const share = shareOf(kindPounds, allPounds);
 		return {
@@ -1009,14 +953,11 @@ function groupsOf(
 			line: kindLine(h, g.k.id, items),
 			rows: items.map((x, at) => {
 				const row = rowOf(h, x, view, head, behind);
-				const ifWide = restIf(at, SHOW_WIDE);
-				const ifNarrow = restIf(at, SHOW_NARROW);
-				return ifWide || ifNarrow
-					? { ...row, restIf: { ...(ifWide ? { wide: ifWide } : {}), ...(ifNarrow ? { narrow: ifNarrow } : {}) } }
-					: row;
+				const ifChosen = restIf(at);
+				return ifChosen ? { ...row, restIf: ifChosen } : row;
 			}),
-			...(wide || narrow ? { rest: { ...(wide ? { wide } : {}), ...(narrow ? { narrow } : {}) } } : {}),
-			...(narrow
+			...(rest ? { rest } : {}),
+			...(rest
 				? { all: { label: `Show all ${String(items.length)} ${noun.many}`, href: `/assets/kind/${g.k.id}` } }
 				: {})
 		};
@@ -1242,7 +1183,7 @@ function maturing(h: StubHousehold, held: readonly Held[], head: DisplayCurrency
 			const day = a.matures ?? h.today;
 			const soon = maturesOf(a, h.today) === 'year';
 			const who = h.member(a.owners[0]?.[0] ?? '')?.name ?? '';
-			const base = { id: a.id, icon: icon[a.kind] ?? 'calendar', title: nameOf(a) };
+			const base = { id: a.id, icon: icon[a.kind] ?? 'calendar', title: nameOf(a), under: day.slice(0, 4) };
 			const when = soon ? dayLabel(day) : dayLabel(day, true);
 			if (a.sum_assured !== undefined) {
 				const premium =

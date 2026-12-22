@@ -53,6 +53,10 @@ web/
   update replaces them cleanly; the app sets sizes at the call site (`class="min-h-11"`).
 - **Accessibility:** one `main` landmark, a skip link, 44 px targets (`min-h-11`), visible focus, and `aria-live` where
   a value updates. A button is never disabled while it refetches, so focus stays put.
+- **Long lists** (MA-465): a list that can grow never runs down the page. Five rows or fewer stay whole; past that the
+  first three and `lists/ShowAll.svelte`, which opens them all over the page, a dozen more as the reader scrolls. No
+  page numbers, and no scroll box in a card. A figure's pencil is in one place at a time: the page's rows have none
+  while the list is open.
 - **The page shell:** pages sit inside the shell in `components/shell/`; the design system's adaptive shell
   (`.mp-app`, `.mp-shell`, `.mp-cols`) arrives with the first real screens (MA-199, MA-183 to MA-185).
 

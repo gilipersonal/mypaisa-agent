@@ -5,14 +5,14 @@ off.
 Names are snake_case here; the wire (`api/schemas/debts.py`) is the web's camelCase. An amount is a `Fig` with its
 currency; a ratio (a share, a chart's place) is a `Decimal` here and a JSON number on the wire; an optional field is
 `None` here and omitted on the wire. The parts the page shares with Assets (`SummaryHero`, `Stat`, `DatedRow`,
-`RowRest`, `KindNoun`, `ShowAll`) and with a sheet's chart (`ChartTick`, `ChartDot`, `LegendItem`) are theirs. The
+`GroupRest`, `KindNoun`, `ShowAll`) and with a sheet's chart (`ChartTick`, `ChartDot`, `LegendItem`) are theirs. The
 wealth maths composes it (`wealth/debts.py`). Pure: no I/O."""
 
 from decimal import Decimal
 from typing import Literal
 
 from mypaisa_agent.domain.asset_sheet import ChartDot, ChartTick, LegendItem
-from mypaisa_agent.domain.assets import DatedRow, KindNoun, PartLine, PartsChart, RowRest, ShowAll, SummaryHero
+from mypaisa_agent.domain.assets import DatedRow, GroupRest, KindNoun, PartLine, PartsChart, ShowAll, SummaryHero
 from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
@@ -39,6 +39,7 @@ class DebtRow(DomainModel):
     fig: Fig
     alt: Fig | None = None
     repaid: Repaid | None = None
+    rest_if: GroupRest | None = None
 
 
 class DebtGroup(DomainModel):
@@ -56,7 +57,7 @@ class DebtGroup(DomainModel):
     share_text: str
     line: str
     rows: tuple[DebtRow, ...]
-    rest: RowRest | None = None
+    rest: GroupRest | None = None
     all: ShowAll | None = None
 
 

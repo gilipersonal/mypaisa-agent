@@ -1,17 +1,73 @@
 /** Long lists read at a glance (MA-381, board Web v5 · Lists 1a): the one rule any list page keeps. A list opens on its
- * groups; an opened group shows its first rows in the page's own flow (8, or 5 under 600 px), then one line for the
- * rest and "Show all", a page of its own that adds the next 20 in the page on request. Never a box with its own
- * scrollbar, never a list that runs on. These are the counts and the plain words of that rule; they work out no
- * amount, which the data brings. Shared by every list page: Assets and Debts, Budget, Audit, Activity, Files. */
+ * groups; an opened group shows its first rows in the page's own flow, then one line for the rest. Never a list that runs
+ * on. On Home, Assets, Debts and a record (MA-465, the pick 1a) five rows or fewer stay whole; a longer list shows its
+ * first three and "Show all", which opens it over the page and adds a dozen rows at a time as the reader scrolls. Budget
+ * still shows 8, or 5 under 600 px (MA-381). These are the counts of that rule; they work out no amount, which the data
+ * brings. */
 
-/** An opened group's rows before its rest line, by the page's width. */
+/** A list of this many rows or fewer stays whole, with no button. */
+export const WHOLE_ROWS = 5;
+/** What a longer one shows on the page. */
+export const FIRST_ROWS = 3;
+/** How many rows join a list over the page each time the reader nears its end. */
+export const SCROLL_STEP = 12;
+
+/** How many of a list's rows stay on the page. */
+export function keptCount(total: number): number {
+	return total > WHOLE_ROWS ? FIRST_ROWS : total;
+}
+
+/** A list over the page: rows under a heading ("December 2026", "Akash"), or one group with none. */
+export interface LongGroup<T> {
+	id: string;
+	label?: string | undefined;
+	/** The jump's words, when the heading's are long. */
+	short?: string | undefined;
+	rows: readonly T[];
+}
+
+/** Rows under the headings they carry, in their own order; one group with no heading when any row has none. */
+export function headed<T>(rows: readonly T[], under: (row: T) => string | undefined): LongGroup<T>[] {
+	const out: { id: string; label: string; rows: T[] }[] = [];
+	for (const row of rows) {
+		const label = under(row);
+		if (label === undefined) return [{ id: 'all', rows }];
+		const at = out.find((g) => g.label === label);
+		if (at) at.rows.push(row);
+		else out.push({ id: label, label, rows: [row] });
+	}
+	return out;
+}
+
+/** The first `count` rows of the groups together; a group none of whose rows are reached yet is left out. */
+export function upTo<T>(groups: readonly LongGroup<T>[], count: number): LongGroup<T>[] {
+	const out: LongGroup<T>[] = [];
+	let left = count;
+	for (const g of groups) {
+		if (left <= 0) break;
+		if (g.rows.length === 0) continue;
+		out.push({ ...g, rows: g.rows.slice(0, left) });
+		left -= g.rows.length;
+	}
+	return out;
+}
+
+/** How many rows must be drawn for a jump to a group to bring its heading to the top: all of it, and a step after. */
+export function reaching(groups: readonly LongGroup<unknown>[], id: string): number {
+	const at = groups.findIndex((g) => g.id === id);
+	return groups.slice(0, at + 1).reduce((n, g) => n + g.rows.length, 0) + SCROLL_STEP;
+}
+
+/** Under the list: "12 of 34, more as you scroll", then "All 34". */
+export function footOf(shown: number, total: number): string {
+	return shown < total ? `${String(shown)} of ${String(total)}, more as you scroll` : `All ${String(total)}`;
+}
+
+/** Budget's rows before its rest line, by the page's width (MA-381). */
 export const SHOW_WIDE = 8;
 export const SHOW_NARROW = 5;
 /** The page width, in CSS pixels, under which a group shows its narrow count. */
 export const NARROW_UNDER = 600;
-/** How many rows a page of its own adds each time it is asked for more. */
-export const PAGE_STEP = 20;
-
 /** How many rows an opened group shows at a width. */
 export function shownCount(narrow: boolean): number {
 	return narrow ? SHOW_NARROW : SHOW_WIDE;
@@ -41,21 +97,6 @@ export function matching<T>(rows: readonly T[], query: string, text: (row: T) =>
 		const t = text(r).toLowerCase();
 		return words.every((w) => t.includes(w));
 	});
-}
-
-/** The next step's words: "Show the next 20", or "Show the last 6" when fewer are left. */
-export function nextLabel(left: number, step = PAGE_STEP): string {
-	return left > step ? `Show the next ${String(step)}` : `Show the last ${String(left)}`;
-}
-
-/** The line under it: "26 more deposits · they join this page". */
-export function nextNote(left: number, noun: { one: string; many: string }): string {
-	return `${String(left)} more ${left === 1 ? noun.one : noun.many} · they join this page`;
-}
-
-/** How many rows a page of its own shows after `asked` more steps. */
-export function pageCount(asked: number, total: number, step = PAGE_STEP): number {
-	return Math.min(total, step * (asked + 1));
 }
 
 /** Rows laid out under their groups, in the groups' order, keeping each row's order within its group; a row whose

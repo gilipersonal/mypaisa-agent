@@ -74,19 +74,10 @@
         "one": "deposit"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 13 deposits",
-          "total": {
-            "amount": "37621",
-            "currency": "USD"
-          }
-        },
-        "wide": {
-          "label": "The other 10 deposits",
-          "total": {
-            "amount": "23592",
-            "currency": "USD"
-          }
+        "label": "The other 15 deposits",
+        "total": {
+          "amount": "49269",
+          "currency": "USD"
         }
       },
       "rows": [
@@ -156,6 +147,13 @@
           "name": "MIS 5 yrs · Post Office",
           "note": "India · matures Apr 2030",
           "period": "later",
+          "restIf": {
+            "label": "The other 14 deposits",
+            "total": {
+              "amount": "42969",
+              "currency": "USD"
+            }
+          },
           "when": "2030-04-02"
         },
         {
@@ -173,6 +171,13 @@
           "name": "Term Deposit 5 yr (7.75%) · Post Office",
           "note": "India · matures Tue 25 May",
           "period": "q2027-2",
+          "restIf": {
+            "label": "The other 14 deposits",
+            "total": {
+              "amount": "43921",
+              "currency": "USD"
+            }
+          },
           "when": "2027-05-25"
         },
         {
@@ -191,12 +196,10 @@
           "note": "India · matures Dec 2028",
           "period": "y2028",
           "restIf": {
-            "narrow": {
-              "label": "The other 12 deposits",
-              "total": {
-                "amount": "32578",
-                "currency": "USD"
-              }
+            "label": "The other 14 deposits",
+            "total": {
+              "amount": "44227",
+              "currency": "USD"
             }
           },
           "when": "2028-12-22"
@@ -217,12 +220,10 @@
           "note": "India · matures Thu 10 Dec",
           "period": "m0",
           "restIf": {
-            "narrow": {
-              "label": "The other 12 deposits",
-              "total": {
-                "amount": "32839",
-                "currency": "USD"
-              }
+            "label": "The other 14 deposits",
+            "total": {
+              "amount": "44488",
+              "currency": "USD"
             }
           },
           "when": "2026-12-10"
@@ -243,12 +244,10 @@
           "note": "India · matures Tue 25 May",
           "period": "q2027-2",
           "restIf": {
-            "narrow": {
-              "label": "The other 12 deposits",
-              "total": {
-                "amount": "33417",
-                "currency": "USD"
-              }
+            "label": "The other 14 deposits",
+            "total": {
+              "amount": "45065",
+              "currency": "USD"
             }
           },
           "when": "2027-05-25"
@@ -269,19 +268,10 @@
           "note": "India · matures Tue 25 May",
           "period": "q2027-2",
           "restIf": {
-            "narrow": {
-              "label": "The other 12 deposits",
-              "total": {
-                "amount": "33598",
-                "currency": "USD"
-              }
-            },
-            "wide": {
-              "label": "The other 9 deposits",
-              "total": {
-                "amount": "19570",
-                "currency": "USD"
-              }
+            "label": "The other 14 deposits",
+            "total": {
+              "amount": "45247",
+              "currency": "USD"
             }
           },
           "when": "2027-05-25"
@@ -302,19 +292,10 @@
           "note": "India · matures Tue 24 Aug",
           "period": "q2027-3",
           "restIf": {
-            "narrow": {
-              "label": "The other 12 deposits",
-              "total": {
-                "amount": "33881",
-                "currency": "USD"
-              }
-            },
-            "wide": {
-              "label": "The other 9 deposits",
-              "total": {
-                "amount": "19853",
-                "currency": "USD"
-              }
+            "label": "The other 14 deposits",
+            "total": {
+              "amount": "45530",
+              "currency": "USD"
             }
           },
           "when": "2027-08-24"
@@ -335,19 +316,10 @@
           "note": "India · matures Tue 25 May",
           "period": "q2027-2",
           "restIf": {
-            "narrow": {
-              "label": "The other 12 deposits",
-              "total": {
-                "amount": "34267",
-                "currency": "USD"
-              }
-            },
-            "wide": {
-              "label": "The other 9 deposits",
-              "total": {
-                "amount": "20238",
-                "currency": "USD"
-              }
+            "label": "The other 14 deposits",
+            "total": {
+              "amount": "45915",
+              "currency": "USD"
             }
           },
           "when": "2027-05-25"
@@ -368,19 +340,10 @@
           "note": "India · matures Tue 25 May",
           "period": "q2027-2",
           "restIf": {
-            "narrow": {
-              "label": "The other 12 deposits",
-              "total": {
-                "amount": "34357",
-                "currency": "USD"
-              }
-            },
-            "wide": {
-              "label": "The other 9 deposits",
-              "total": {
-                "amount": "20329",
-                "currency": "USD"
-              }
+            "label": "The other 14 deposits",
+            "total": {
+              "amount": "46006",
+              "currency": "USD"
             }
           },
           "when": "2027-05-25"
@@ -401,19 +364,10 @@
           "note": "India · matures Tue 25 May",
           "period": "q2027-2",
           "restIf": {
-            "narrow": {
-              "label": "The other 12 deposits",
-              "total": {
-                "amount": "34663",
-                "currency": "USD"
-              }
-            },
-            "wide": {
-              "label": "The other 9 deposits",
-              "total": {
-                "amount": "20635",
-                "currency": "USD"
-              }
+            "label": "The other 14 deposits",
+            "total": {
+              "amount": "46312",
+              "currency": "USD"
             }
           },
           "when": "2027-05-25"
@@ -434,19 +388,10 @@
           "note": "India · matures Mar 2028",
           "period": "y2028",
           "restIf": {
-            "narrow": {
-              "label": "The other 12 deposits",
-              "total": {
-                "amount": "35570",
-                "currency": "USD"
-              }
-            },
-            "wide": {
-              "label": "The other 9 deposits",
-              "total": {
-                "amount": "21541",
-                "currency": "USD"
-              }
+            "label": "The other 14 deposits",
+            "total": {
+              "amount": "47218",
+              "currency": "USD"
             }
           },
           "when": "2028-03-03"
@@ -467,19 +412,10 @@
           "note": "India · matures Tue 24 Aug",
           "period": "q2027-3",
           "restIf": {
-            "narrow": {
-              "label": "The other 12 deposits",
-              "total": {
-                "amount": "35774",
-                "currency": "USD"
-              }
-            },
-            "wide": {
-              "label": "The other 9 deposits",
-              "total": {
-                "amount": "21745",
-                "currency": "USD"
-              }
+            "label": "The other 14 deposits",
+            "total": {
+              "amount": "47422",
+              "currency": "USD"
             }
           },
           "when": "2027-08-24"
@@ -500,19 +436,10 @@
           "note": "India · matures Mar 2028",
           "period": "y2028",
           "restIf": {
-            "narrow": {
-              "label": "The other 12 deposits",
-              "total": {
-                "amount": "36805",
-                "currency": "USD"
-              }
-            },
-            "wide": {
-              "label": "The other 9 deposits",
-              "total": {
-                "amount": "22776",
-                "currency": "USD"
-              }
+            "label": "The other 14 deposits",
+            "total": {
+              "amount": "48454",
+              "currency": "USD"
             }
           },
           "when": "2028-03-24"
@@ -533,19 +460,10 @@
           "note": "India · matures Aug 2028",
           "period": "y2028",
           "restIf": {
-            "narrow": {
-              "label": "The other 12 deposits",
-              "total": {
-                "amount": "36839",
-                "currency": "USD"
-              }
-            },
-            "wide": {
-              "label": "The other 9 deposits",
-              "total": {
-                "amount": "22810",
-                "currency": "USD"
-              }
+            "label": "The other 14 deposits",
+            "total": {
+              "amount": "48488",
+              "currency": "USD"
             }
           },
           "when": "2028-08-31"
@@ -566,19 +484,10 @@
           "note": "India · matures Tue 24 Aug",
           "period": "q2027-3",
           "restIf": {
-            "narrow": {
-              "label": "The other 12 deposits",
-              "total": {
-                "amount": "36861",
-                "currency": "USD"
-              }
-            },
-            "wide": {
-              "label": "The other 9 deposits",
-              "total": {
-                "amount": "22833",
-                "currency": "USD"
-              }
+            "label": "The other 14 deposits",
+            "total": {
+              "amount": "48510",
+              "currency": "USD"
             }
           },
           "when": "2027-08-24"
@@ -607,19 +516,10 @@
         "one": "cash account"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 5 cash accounts",
-          "total": {
-            "amount": "2018",
-            "currency": "USD"
-          }
-        },
-        "wide": {
-          "label": "The other 2 cash accounts",
-          "total": {
-            "amount": "520",
-            "currency": "USD"
-          }
+        "label": "The other 7 cash accounts",
+        "total": {
+          "amount": "3609",
+          "currency": "USD"
         }
       },
       "rows": [
@@ -681,7 +581,14 @@
           "id": "savings_account_8",
           "lead": "SA",
           "name": "Savings · SBI",
-          "note": "India"
+          "note": "India",
+          "restIf": {
+            "label": "The other 6 cash accounts",
+            "total": {
+              "amount": "2807",
+              "currency": "USD"
+            }
+          }
         },
         {
           "alt": {
@@ -696,7 +603,14 @@
           "id": "savings_account_3",
           "lead": "SA",
           "name": "Savings · BOI",
-          "note": "India"
+          "note": "India",
+          "restIf": {
+            "label": "The other 6 cash accounts",
+            "total": {
+              "amount": "2820",
+              "currency": "USD"
+            }
+          }
         },
         {
           "alt": {
@@ -713,12 +627,10 @@
           "name": "Pension Savings · SBI",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 cash accounts",
-              "total": {
-                "amount": "1344",
-                "currency": "USD"
-              }
+            "label": "The other 6 cash accounts",
+            "total": {
+              "amount": "2935",
+              "currency": "USD"
             }
           }
         },
@@ -737,12 +649,10 @@
           "name": "Savings Bank · Post Office",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 cash accounts",
-              "total": {
-                "amount": "1596",
-                "currency": "USD"
-              }
+            "label": "The other 6 cash accounts",
+            "total": {
+              "amount": "3186",
+              "currency": "USD"
             }
           }
         },
@@ -761,12 +671,10 @@
           "name": "Savings Bank · Post Office",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 cash accounts",
-              "total": {
-                "amount": "1617",
-                "currency": "USD"
-              }
+            "label": "The other 6 cash accounts",
+            "total": {
+              "amount": "3208",
+              "currency": "USD"
             }
           }
         },
@@ -785,19 +693,10 @@
           "name": "Savings [Debit card] · SBI",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 cash accounts",
-              "total": {
-                "amount": "1619",
-                "currency": "USD"
-              }
-            },
-            "wide": {
-              "label": "The other 1 cash account",
-              "total": {
-                "amount": "121",
-                "currency": "USD"
-              }
+            "label": "The other 6 cash accounts",
+            "total": {
+              "amount": "3210",
+              "currency": "USD"
             }
           }
         },
@@ -816,19 +715,10 @@
           "name": "Savings · Allahabad Bank",
           "note": "India",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 cash accounts",
-              "total": {
-                "amount": "1897",
-                "currency": "USD"
-              }
-            },
-            "wide": {
-              "label": "The other 1 cash account",
-              "total": {
-                "amount": "399",
-                "currency": "USD"
-              }
+            "label": "The other 6 cash accounts",
+            "total": {
+              "amount": "3487",
+              "currency": "USD"
             }
           }
         }
@@ -1311,7 +1201,8 @@
             "amount": "5559",
             "currency": "USD"
           },
-          "title": "Term Deposit 2 yr (7.6%) · Post Office"
+          "title": "Term Deposit 2 yr (7.6%) · Post Office",
+          "under": "2026"
         },
         {
           "fig": {
@@ -1325,7 +1216,8 @@
             "amount": "5790",
             "currency": "USD"
           },
-          "title": "TD 5 yr · Post Office"
+          "title": "TD 5 yr · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -1339,7 +1231,8 @@
             "amount": "6051",
             "currency": "USD"
           },
-          "title": "Term Deposit 5 yr (7.35%) · Post Office"
+          "title": "Term Deposit 5 yr (7.35%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -1353,7 +1246,8 @@
             "amount": "7851",
             "currency": "USD"
           },
-          "title": "Term Deposit 5 yr (7.75%) · Post Office"
+          "title": "Term Deposit 5 yr (7.75%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -1367,7 +1261,8 @@
             "amount": "4676",
             "currency": "USD"
           },
-          "title": "Term Deposit 5 yr (6.7%) · Post Office"
+          "title": "Term Deposit 5 yr (6.7%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -1381,7 +1276,8 @@
             "amount": "4709",
             "currency": "USD"
           },
-          "title": "Term Deposit 5 yr (7.4%) · Post Office"
+          "title": "Term Deposit 5 yr (7.4%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -1395,7 +1291,8 @@
             "amount": "4236",
             "currency": "USD"
           },
-          "title": "Term Deposit 5 yr (7.25%) · Post Office"
+          "title": "Term Deposit 5 yr (7.25%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -1409,7 +1306,8 @@
             "amount": "1985",
             "currency": "USD"
           },
-          "title": "Fixed Deposit @7.25% · BOI"
+          "title": "Fixed Deposit @7.25% · BOI",
+          "under": "2027"
         },
         {
           "fig": {
@@ -1423,7 +1321,8 @@
             "amount": "816",
             "currency": "USD"
           },
-          "title": "Fixed Deposit @7.3% · BOI"
+          "title": "Fixed Deposit @7.3% · BOI",
+          "under": "2027"
         },
         {
           "fig": {
@@ -1437,7 +1336,8 @@
             "amount": "3998",
             "currency": "USD"
           },
-          "title": "Fixed Deposit @6.75% for 1 year · BOI"
+          "title": "Fixed Deposit @6.75% for 1 year · BOI",
+          "under": "2027"
         },
         {
           "fig": {
@@ -1451,7 +1351,8 @@
             "amount": "2476",
             "currency": "USD"
           },
-          "title": "Fixed Deposit 2.5yrs @7.6% · SBI"
+          "title": "Fixed Deposit 2.5yrs @7.6% · SBI",
+          "under": "2028"
         },
         {
           "fig": {
@@ -1465,7 +1366,8 @@
             "amount": "874",
             "currency": "USD"
           },
-          "title": "Fixed Deposit @6.95% · BOI"
+          "title": "Fixed Deposit @6.95% · BOI",
+          "under": "2028"
         },
         {
           "fig": {
@@ -1479,7 +1381,8 @@
             "amount": "14414",
             "currency": "USD"
           },
-          "title": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI"
+          "title": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI",
+          "under": "2028"
         },
         {
           "fig": {
@@ -1493,7 +1396,8 @@
             "amount": "1063",
             "currency": "USD"
           },
-          "title": "Fixed Deposit 4yrs @7.75% · SBI"
+          "title": "Fixed Deposit 4yrs @7.75% · SBI",
+          "under": "2028"
         },
         {
           "fig": {
@@ -1507,7 +1411,8 @@
             "amount": "7365",
             "currency": "USD"
           },
-          "title": "Fixed Deposit 5yrs @7.65% · SBI"
+          "title": "Fixed Deposit 5yrs @7.65% · SBI",
+          "under": "2028"
         },
         {
           "fig": {
@@ -1521,7 +1426,8 @@
             "amount": "9348",
             "currency": "USD"
           },
-          "title": "MIS 5 yrs · Post Office"
+          "title": "MIS 5 yrs · Post Office",
+          "under": "2030"
         },
         {
           "fig": {
@@ -1535,7 +1441,8 @@
             "amount": "7093",
             "currency": "USD"
           },
-          "title": "MIS 5 yrs · Post Office"
+          "title": "MIS 5 yrs · Post Office",
+          "under": "2030"
         },
         {
           "fig": {
@@ -1549,7 +1456,8 @@
             "amount": "6300",
             "currency": "USD"
           },
-          "title": "MIS 5 yrs · Post Office"
+          "title": "MIS 5 yrs · Post Office",
+          "under": "2030"
         }
       ]
     },

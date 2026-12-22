@@ -239,6 +239,45 @@
 	user-select: none;
 	-webkit-user-drag: none;
 }
+/* the line a figure was read from (MA-463), placed on the photo itself, which `contain` leaves smaller than its box */
+.fo-zoom {
+	position: relative;
+	container-type: size;
+}
+.fo-frame {
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	width: min(100cqw, 100cqh * var(--r));
+	aspect-ratio: var(--r);
+	pointer-events: none;
+}
+.fo-lit {
+	position: absolute;
+	inset-inline: 0;
+	border-radius: 6px;
+	background: color-mix(in srgb, var(--mp-accent) 18%, transparent);
+	box-shadow: inset 0 0 0 2px var(--mp-accent);
+}
+/* beside a record's history: as wide as the stage, scrolled to that line */
+.fo-stage.fo-img.fo-fill {
+	display: block;
+	padding: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	touch-action: pan-x pan-y;
+}
+.fo-fill .fo-zoom {
+	height: auto;
+	container-type: normal;
+}
+.fo-fill .fo-zoom img {
+	height: auto;
+}
+.fo-fill .fo-frame {
+	width: auto;
+	aspect-ratio: auto;
+}
 /* a PDF: its pages one under another, each the column's width at Fit width */
 .fo-stage.fo-pdf {
 	display: block;
@@ -355,6 +394,20 @@
 }
 .fo-meta {
 	margin: 0;
+}
+.fo-gave {
+	display: flex;
+	gap: 6px;
+	margin: 0;
+	font-size: 14px;
+	line-height: 20px;
+}
+.fo-gave .lc {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin-top: 2px;
+	color: var(--mp-up);
 }
 .fo-note {
 	display: flex;

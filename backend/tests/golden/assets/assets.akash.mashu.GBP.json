@@ -182,19 +182,10 @@
         "one": "investment"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 4 investments",
-          "total": {
-            "amount": "2923",
-            "currency": "GBP"
-          }
-        },
-        "wide": {
-          "label": "The other 1 investment",
-          "total": {
-            "amount": "432",
-            "currency": "GBP"
-          }
+        "label": "The other 6 investments",
+        "total": {
+          "amount": "6353",
+          "currency": "GBP"
         }
       },
       "rows": [
@@ -272,6 +263,13 @@
           "lead": "IN",
           "name": "Infosys",
           "note": "Mashu’s 20.02% · India",
+          "restIf": {
+            "label": "The other 5 investments",
+            "total": {
+              "amount": "4555",
+              "currency": "GBP"
+            }
+          },
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -292,6 +290,13 @@
           "lead": "TC",
           "name": "TCS",
           "note": "Mashu’s 14.87% · India",
+          "restIf": {
+            "label": "The other 5 investments",
+            "total": {
+              "amount": "4721",
+              "currency": "GBP"
+            }
+          },
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -313,12 +318,10 @@
           "name": "Aurobindo Pharma",
           "note": "Mashu’s 25.49% · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 3 investments",
-              "total": {
-                "amount": "1772",
-                "currency": "GBP"
-              }
+            "label": "The other 5 investments",
+            "total": {
+              "amount": "5202",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -342,12 +345,10 @@
           "name": "Reliance",
           "note": "Mashu’s 26.94% · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 3 investments",
-              "total": {
-                "amount": "2095",
-                "currency": "GBP"
-              }
+            "label": "The other 5 investments",
+            "total": {
+              "amount": "5525",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -367,12 +368,10 @@
           "name": "NASDAQ 100 ETF",
           "note": "ISA",
           "restIf": {
-            "narrow": {
-              "label": "The other 3 investments",
-              "total": {
-                "amount": "2411",
-                "currency": "GBP"
-              }
+            "label": "The other 5 investments",
+            "total": {
+              "amount": "5841",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -396,12 +395,10 @@
           "name": "HDFC Bank",
           "note": "Mashu’s 18.41% · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 3 investments",
-              "total": {
-                "amount": "2491",
-                "currency": "GBP"
-              }
+            "label": "The other 5 investments",
+            "total": {
+              "amount": "5922",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -1218,7 +1215,8 @@
           "id": "saver",
           "note": "Mon 14 Dec · Mashu · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Fixed-rate saver · Nationwide"
+          "title": "Fixed-rate saver · Nationwide",
+          "under": "2026"
         },
         {
           "fig": {
@@ -1229,7 +1227,8 @@
           "id": "lic",
           "note": "Fri 28 Mar 2031 · Mashu · premium ₹42,000 a year",
           "subText": "sum assured",
-          "title": "LIC Jeevan Anand"
+          "title": "LIC Jeevan Anand",
+          "under": "2031"
         }
       ]
     },

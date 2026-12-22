@@ -74,18 +74,12 @@ describe('the record charts', () => {
 	});
 });
 
-describe('the Assets filters, kept for the visit', () => {
-	it('MA-381 AC2: one kind open at a time, a kind page’s Country set and cleared, kept for the visit', () => {
-		assetsView.set({ country: 'IN' });
-		expect([assetsView.filters.country, assetsView.filtered]).toEqual(['IN', true]);
-		assetsView.clear();
-		expect(assetsView.filtered).toBe(false);
+describe('the kind opened, kept for the visit', () => {
+	it('MA-381 AC2: one kind open at a time, at each door', () => {
 		assetsView.toggle('investments');
-		assetsView.order = 'soonest';
-		expect([assetsView.open, assetsView.order]).toEqual(['investments', 'soonest']);
-		// Opening another kind closes the one open, and its order starts again at Largest first.
+		expect(assetsView.open).toBe('investments');
 		assetsView.toggle('deposits');
-		expect([assetsView.open, assetsView.order]).toEqual(['deposits', 'largest']);
+		expect(assetsView.open).toBe('deposits');
 		assetsView.toggle('deposits');
 		expect(assetsView.open).toBeUndefined();
 		debtsView.toggle('loans');
@@ -134,18 +128,81 @@ const valuations: XirrWorking = {
 	],
 	note: 'Whatever was paid in between the two valuations counts as growth here, so this is the pension’s growth with its contributions in it. Years count 365.25 days; Claude only puts it into words.'
 };
-/** The board's fund at the default (t4, 24), an admin's. */
+/** The board's record at the default (MA-462, Web v4 · XIRR working), an admin's. */
 const byDefault: XirrWorking = {
-	title: 'XIRR 6% a year, the default',
-	intro:
-		'No dated pay-ins or pay-outs are on record, so this uses the household’s default growth of 6% a year. Add a pay-in with its date and the real XIRR replaces it.',
+	title: 'XIRR: 6% is assumed, not worked out',
+	lead: [{ text: 'Nothing on record says ' }, { text: 'when', strong: true }, { text: ' the money went in.' }],
+	steps: [
+		{ title: 'What went in', text: [{ fig: gbp('9000'), strong: true }, { text: ', given as one total.' }] },
+		{
+			title: 'How long each pound was in',
+			text: [{ text: 'Not on record. This is what is missing.' }],
+			missing: true
+		}
+	],
 	rows: [],
-	solve: ['rule   dated flows → XIRR over them', 'found  no dated flow on record', 'shown  6% a year, the default'],
+	solve: [],
 	offer: {
-		label: 'Give MyPaisa the past pay-ins',
-		note: 'Opens the chat: a statement, the pay-ins with their dates, or an estimate. Each comes back as a card to confirm.',
-		ask: 'Give the past pay-ins for Mutual funds · Akash'
+		label: 'Give MyPaisa the past payments',
+		note: 'Opens the chat: a statement, screenshots, or the payments with their dates. Each comes back as a card to confirm.',
+		ask: 'Give the past payments for Mutual funds · Akash'
 	}
+};
+/** The board's return from payments, cut to three of them, one an estimate and one taken out. */
+const fromPayments: XirrWorking = {
+	title: 'XIRR: how 9.4% a year is worked out',
+	lead: [
+		{ text: 'Into an account paying ' },
+		{ text: '9.4% a year', strong: true },
+		{ fig: gbp('27060'), strong: true }
+	],
+	steps: [
+		{
+			title: 'What went in and came out',
+			text: [{ fig: gbp('24000'), strong: true }, { text: ' in, over 42 payments.' }],
+			estimate: [{ fig: gbp('500') }, { text: ' on Thu 4 Jun 2026 is an estimate.' }]
+		},
+		{
+			title: 'The one rate that fits',
+			text: [{ text: 'Every payment is grown from its own day.' }],
+			tries: [
+				{
+					rate: '5%',
+					fig: gbp('24851'),
+					bar: '82.4%',
+					note: { fig: { ...gbp('2209'), post: ' short' } },
+					hidden: 'too low'
+				},
+				{ rate: '9.4%', fig: gbp('27060'), bar: '89.8%', note: { text: 'matches' }, hidden: 'matches', fits: true },
+				{
+					rate: '15%',
+					fig: gbp('30150'),
+					bar: '100.0%',
+					note: { fig: { ...gbp('3090'), post: ' over' } },
+					hidden: 'too high'
+				}
+			]
+		}
+	],
+	payments: {
+		label: 'Check it: all 3 payments',
+		heads: ['Date', 'Paid', 'Time in', 'Worth today'],
+		rows: [
+			{ day: 'Mon 3 Jul 2023', span: '3 yr 6 mo', paid: gbp('3500'), worth: gbp('4777.27') },
+			{
+				day: 'Tue 17 Jun 2025',
+				what: 'taken out',
+				span: '1 yr 6 mo',
+				paid: gbp('1500', '−'),
+				worth: gbp('1717.76', '−')
+			},
+			{ day: 'Thu 4 Jun 2026', estimate: true, span: '7 mo', paid: gbp('500'), worth: gbp('525.10') }
+		],
+		total: { label: 'Together', paid: gbp('2500'), worth: gbp('3584.61') }
+	},
+	rows: [],
+	solve: [],
+	note: 'Worked out by MyPaisa’s engine, not by the AI. A year is 365.25 days.'
 };
 const LOCK = 'Only an admin adds pay-ins or valuations; ask one in the chat.';
 const chip: XirrChip = { method: 'default', text: 'XIRR 6% · Default', tone: 'pause', working: byDefault };
@@ -173,18 +230,18 @@ describe('MA-217 AC4: the working, every word the document’s', () => {
 		expect(t).toContain(`+£${MASK} 1.65`);
 		expect(t).toContain('newton 8% → 17.515% → 18.771% → 18.789%');
 		expect(t).toContain('shown 18.8% a year');
-		expect(seen(draw({ kind: 'working', working: byDefault }, true))).toContain('shown 6% a year, the default');
 	});
 
 	it('MA-217 AC4: the default with an admin’s offer, which asks the chat and opens no form', () => {
 		const m = draw({ kind: 'working', working: byDefault });
 		expect(m).not.toMatch(/<form\b|role="table"/);
-		expect(m).toContain('aria-label="How the figure was chosen"');
 		expect(m).toMatch(new RegExp(`<button[^>]*title="Opens the chat"[^>]*data-testid="${TestIDs.xirrOffer}"`));
 		const t = seen(m);
-		// Each line of the rule is its own line of the block, spaced as the board spaces it.
-		expect([...m.matchAll(/<span>([^<]*)<\/span>/g)].map((x) => x[1])).toEqual(byDefault.solve);
-		expect(t).toContain('Give MyPaisa the past pay-ins Opens the chat: a statement');
+		expect(t).toContain('Nothing on record says when the money went in.');
+		expect(t).toContain('What went in £9,000, given as one total.');
+		// the one part that is not on record is the one marked
+		expect(m.match(/<li class="[^"]*\bno\b[^"]*">/g)).toHaveLength(1);
+		expect(t).toContain('Give MyPaisa the past payments Opens the chat: a statement');
 		expect(t).not.toContain(LOCK);
 	});
 
@@ -193,6 +250,53 @@ describe('MA-217 AC4: the working, every word the document’s', () => {
 		const m = draw({ kind: 'working', working: { ...rest, lock: LOCK } });
 		expect(seen(m)).toContain(LOCK);
 		expect(m).not.toContain(TestIDs.xirrOffer);
+	});
+});
+
+describe('MA-462: a return from payments, in steps and then payment by payment', () => {
+	it('MA-462 AC2: what it means, the steps, the rates tried and every payment, to the penny, down to the balance', () => {
+		const m = draw({ kind: 'working', working: fromPayments });
+		const t = seen(m);
+		expect(t).toContain('What went in and came out £24,000 in, over 42 payments.');
+		expect(t).toMatch(/5% ?£24,851 ?£2,209 short ?9\.4% ?£27,060 ?matches ?15% ?£30,150 ?£3,090 over/);
+		expect(m).toMatch(/width: ?82\.4%/);
+		expect(m).toMatch(/<b><span class="nowrap">£24,000<\/span><\/b>/);
+		expect(t).toMatch(/Check it: all 3 payments Date ?Paid ?Time in ?Worth today ?Mon 3 Jul 2023/);
+		expect(t).toMatch(/£3,500\.00 ?3 yr 6 mo ?£4,777\.27/);
+		expect(t).toMatch(/taken out in for 1 yr 6 mo ?−£1,500\.00 ?1 yr 6 mo ?−£1,717\.76/);
+		expect(t).toMatch(/Together ?£2,500\.00 ?£3,584\.61/);
+		expect(m).toContain(`data-testid="${TestIDs.xirrPayments}"`);
+		// closed until asked for
+		expect(m).not.toMatch(/<details[^>]*\bopen\b/);
+	});
+
+	it('MA-462 AC4: an estimated payment is named in the first step and marked on its own line, no other', () => {
+		const m = draw({ kind: 'working', working: fromPayments });
+		expect(seen(m)).toContain('Estimate£500 on Thu 4 Jun 2026 is an estimate.');
+		expect(m.match(/xest/g)).toHaveLength(1);
+		expect(seen(m)).toContain('Thu 4 Jun 2026 Estimate in for 7 mo');
+	});
+
+	it('MA-462 AC7: amounts hidden leave the rates, the days and the times, and say which way a rate misses', () => {
+		const t = seen(draw({ kind: 'working', working: fromPayments }, true));
+		expect(t).not.toMatch(/£\s?\d/);
+		expect(t).not.toMatch(/short|over £/);
+		expect(t).toContain('too low');
+		expect(t).toContain('too high');
+		expect(t).toContain('9.4% a year');
+		expect(t).toContain('Mon 3 Jul 2023');
+		expect(t).toContain('3 yr 6 mo');
+	});
+
+	it('MA-462 AC1: beside its figure the button is an info icon that says which XIRR it explains', () => {
+		const measured: XirrChip = { method: 'xirr', text: 'From pay-ins', tone: 'neutral', working: fromPayments };
+		const button = (beside: string) => /<button[^>]*>/.exec(draw({ kind: 'chip', chip: measured, beside }))?.[0] ?? '';
+		expect(button('9.4%')).toContain('aria-label="How this XIRR of 9.4% is worked out"');
+		expect(button('9.4%')).toMatch(/class="xi"/);
+		expect(button('9.4%')).toContain('aria-expanded="false"');
+		expect(button('9.4%')).toContain(`data-testid="${TestIDs.xirrChip}"`);
+		expect(button('Not worked out')).toContain('aria-label="Why this XIRR is not worked out"');
+		expect(seen(draw({ kind: 'chip', chip: measured, beside: '9.4%' }))).toBe('');
 	});
 });
 

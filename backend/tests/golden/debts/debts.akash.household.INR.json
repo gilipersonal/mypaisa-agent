@@ -9,7 +9,8 @@
       "icon": "bell",
       "id": "hdfc",
       "note": "MyPaisa asks Akash: was December’s EMI paid?",
-      "title": "Sat 5 Dec · HDFC EMI"
+      "title": "Sat 5 Dec · HDFC EMI",
+      "under": "December 2026"
     },
     {
       "fig": {
@@ -19,13 +20,15 @@
       "icon": "calendar",
       "id": "car",
       "note": "autopay",
-      "title": "Sun 20 Dec · Car loan"
+      "title": "Sun 20 Dec · Car loan",
+      "under": "December 2026"
     },
     {
       "icon": "bell",
       "id": "card",
       "note": "MyPaisa asks: in full, the minimum, or part? The amount comes from the Tue 1 Dec statement",
-      "title": "Sun 20 Dec · Barclaycard bill"
+      "title": "Sun 20 Dec · Barclaycard bill",
+      "under": "December 2026"
     },
     {
       "fig": {
@@ -35,7 +38,8 @@
       "icon": "calendar",
       "id": "home_loan_2",
       "note": "autopay",
-      "title": "Fri 1 Jan · Home loan"
+      "title": "Fri 1 Jan · Home loan",
+      "under": "January 2027"
     },
     {
       "fig": {
@@ -45,7 +49,8 @@
       "icon": "calendar",
       "id": "car_loan_1",
       "note": "autopay",
-      "title": "Fri 1 Jan · Car finance"
+      "title": "Fri 1 Jan · Car finance",
+      "under": "January 2027"
     },
     {
       "fig": {
@@ -55,7 +60,8 @@
       "icon": "calendar",
       "id": "bnpl_1",
       "note": "autopay",
-      "title": "Fri 1 Jan · Monzo Flex"
+      "title": "Fri 1 Jan · Monzo Flex",
+      "under": "January 2027"
     },
     {
       "fig": {
@@ -65,7 +71,8 @@
       "icon": "calendar",
       "id": "mortgage",
       "note": "autopay, assumed paid after a grace period",
-      "title": "Fri 1 Jan · Mortgage"
+      "title": "Fri 1 Jan · Mortgage",
+      "under": "January 2027"
     }
   ],
   "currency": "INR",
@@ -87,19 +94,10 @@
         "one": "loan"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 4 loans",
-          "total": {
-            "amount": "2552723",
-            "currency": "INR"
-          }
-        },
-        "wide": {
-          "label": "The other 1 loan",
-          "total": {
-            "amount": "41318",
-            "currency": "INR"
-          }
+        "label": "The other 6 loans",
+        "total": {
+          "amount": "5701799",
+          "currency": "INR"
         }
       },
       "rows": [
@@ -157,7 +155,14 @@
           "id": "car_loan_1",
           "lead": "CA",
           "name": "Car finance",
-          "note": "Akash · £357 a month"
+          "note": "Akash · £357 a month",
+          "restIf": {
+            "label": "The other 5 loans",
+            "total": {
+              "amount": "4037310",
+              "currency": "INR"
+            }
+          }
         },
         {
           "fig": {
@@ -172,6 +177,13 @@
           "repaid": {
             "share": 0.6288533175,
             "text": "63% repaid"
+          },
+          "restIf": {
+            "label": "The other 5 loans",
+            "total": {
+              "amount": "4217212",
+              "currency": "INR"
+            }
           }
         },
         {
@@ -191,6 +203,13 @@
           "repaid": {
             "share": 0.40388551724137933,
             "text": "40% repaid"
+          },
+          "restIf": {
+            "label": "The other 5 loans",
+            "total": {
+              "amount": "4749441",
+              "currency": "INR"
+            }
           }
         },
         {
@@ -206,7 +225,14 @@
           "id": "personal_loan_1",
           "lead": "PE",
           "name": "Personal loan · HSBC",
-          "note": "Mashu · to be paid off Sep 2027"
+          "note": "Mashu · to be paid off Sep 2027",
+          "restIf": {
+            "label": "The other 5 loans",
+            "total": {
+              "amount": "4888561",
+              "currency": "INR"
+            }
+          }
         },
         {
           "alt": {
@@ -221,7 +247,14 @@
           "id": "personal_loan_2",
           "lead": "PE",
           "name": "Personal loan · Monzo",
-          "note": "Akash · to be paid off Sep 2027"
+          "note": "Akash · to be paid off Sep 2027",
+          "restIf": {
+            "label": "The other 5 loans",
+            "total": {
+              "amount": "4955991",
+              "currency": "INR"
+            }
+          }
         },
         {
           "alt": {
@@ -236,7 +269,14 @@
           "id": "bnpl_1",
           "lead": "MO",
           "name": "Monzo Flex",
-          "note": "Mashu · £125 a month · ends May 2027"
+          "note": "Mashu · £125 a month · ends May 2027",
+          "restIf": {
+            "label": "The other 5 loans",
+            "total": {
+              "amount": "5660482",
+              "currency": "INR"
+            }
+          }
         }
       ],
       "share": 1,

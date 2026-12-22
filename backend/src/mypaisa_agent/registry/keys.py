@@ -26,7 +26,9 @@ prefix begins with `PASSKEYOF`.
 
 A kept file (MA-148, docs/backend/files-design.md §3) is `DOC#<document_id>`, and each record it is kept with lists it
 as `DOCOF#<record_id>#<sent at>#<document_id>`, so a record's files are one Query in the order they were sent, and no
-index is added (§4.1). `begins_with(sk, "DOC#")` never reads a `DOCOF#` item: their fourth characters differ."""
+index is added (§4.1). `begins_with(sk, "DOC#")` never reads a `DOCOF#` item: their fourth characters differ.
+What a file gave a record (MA-463) is `GAVE#<record_id>#<source_id>`, so a record's figures and their files are one
+Query more; no other prefix begins with `G`."""
 
 import re
 from datetime import UTC, date, datetime
@@ -75,6 +77,7 @@ OUTSIDE_PARTITIONS = (IDENTITY, PASSKEY, SESSION, CLAIM)
 PASSKEY_OF = "PASSKEYOF#"  # a member's passkeys, listed in the household's partition (MA-185)
 DOC = "DOC#"  # a kept file (MA-148)
 DOC_OF = "DOCOF#"  # a record's kept files, by when each was sent (MA-148)
+GAVE = "GAVE#"  # which of a record's figures a kept file gave (MA-463)
 
 _TS_FORMAT = "%Y-%m-%dT%H:%M:%S.%fZ"  # always 27 characters, so AUDIT# keys sort by time
 
@@ -222,6 +225,15 @@ def doc_of_prefix(record_id: str) -> str:
 
 def doc_of_sk(record_id: str, sent_at: datetime, document_id: str) -> str:
     return doc_of_prefix(record_id) + _timestamp(sent_at) + SEP + check_id(document_id, "document id")
+
+
+def gave_prefix(record_id: str) -> str:
+    """The sk prefix of what every file gave one record, for a Query."""
+    return GAVE + check_id(record_id, "record id") + SEP
+
+
+def gave_sk(record_id: str, source_id: str) -> str:
+    return gave_prefix(record_id) + check_id(source_id, "source id")
 
 
 def portfolio_pk(portfolio_id: str) -> str:

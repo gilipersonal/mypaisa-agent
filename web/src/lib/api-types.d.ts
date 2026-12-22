@@ -545,6 +545,11 @@ export interface components {
          */
         Bit: {
             fig?: components["schemas"]["Fig"];
+            /**
+             * Strong
+             * @constant
+             */
+            strong?: true;
             /** Text */
             text?: string;
         };
@@ -931,6 +936,8 @@ export interface components {
             text?: string;
             /** Title */
             title: string;
+            /** Under */
+            under?: string;
         };
         /** DebtGroup */
         DebtGroup: {
@@ -951,7 +958,7 @@ export interface components {
             name: string;
             noun: components["schemas"]["KindNoun"];
             /** Rest */
-            rest?: components["schemas"]["RowRest"];
+            rest?: components["schemas"]["GroupRest"];
             /** Rows */
             rows: components["schemas"]["DebtRow"][];
             /** Share */
@@ -981,6 +988,8 @@ export interface components {
             /** Note */
             note: string;
             repaid?: components["schemas"]["Repaid"];
+            /** Restif */
+            restIf?: components["schemas"]["GroupRest"];
         };
         DebtSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["BarsSection"] | components["schemas"]["WhatIfsSection"] | components["schemas"]["EventsSection"] | components["schemas"]["KeyDetailsSection"] | components["schemas"]["FilesSection"];
         /**
@@ -1115,13 +1124,12 @@ export interface components {
             aside: string;
             /** Foot */
             foot?: string;
+            history?: components["schemas"]["History"];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
             kind: "events";
-            /** Link */
-            link?: string;
             /** Rows */
             rows: components["schemas"]["DatedRow"][];
             /** Title */
@@ -1150,15 +1158,24 @@ export interface components {
         };
         /**
          * FileRow
-         * @description A kept file (MA-148): `id` is its document's, which Open sends; omitted on a row with none.
+         * @description A kept file (MA-148): `id` is its document's, which Open sends; omitted on a row with none. `label`, `gave` and
+         *     `marks` are what it gave the record (MA-463), omitted when it gave nothing on record.
          */
         FileRow: {
+            /** Gave */
+            gave?: components["schemas"]["Bit"][];
             /** Id */
             id?: string;
+            /** Label */
+            label?: string;
+            /** Marks */
+            marks?: components["schemas"]["GaveMark"][];
             /** Name */
             name: string;
             /** Note */
             note: string;
+            /** Under */
+            under?: string;
         };
         /** FilesSection */
         FilesSection: {
@@ -1218,6 +1235,23 @@ export interface components {
              */
             word: "Gain" | "Loss";
         };
+        /**
+         * GaveMark
+         * @description MA-463: one figure a file gave, and where it is read on the photo, parts of its height.
+         */
+        GaveMark: {
+            fig?: components["schemas"]["Fig"];
+            /** Height */
+            height?: number;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Text */
+            text?: string;
+            /** Top */
+            top?: number;
+        };
         /** GoogleIn */
         GoogleIn: {
             /** Claim */
@@ -1263,6 +1297,58 @@ export interface components {
             over: string;
             /** Rate */
             rate: string;
+        };
+        /**
+         * History
+         * @description MA-464: a record's whole history, newest first, opened over the page by the button that says `open`.
+         */
+        History: {
+            /** Foot */
+            foot: components["schemas"]["Bit"][];
+            /** Open */
+            open: string;
+            /** Sub */
+            sub: components["schemas"]["Bit"][];
+            /** Title */
+            title: string;
+            /** Worked */
+            worked?: components["schemas"]["HistoryFrom"];
+            /** Years */
+            years: components["schemas"]["HistoryYear"][];
+        };
+        /** HistoryFrom */
+        HistoryFrom: {
+            /** Source */
+            source?: components["schemas"]["RowSource"];
+            /** Text */
+            text: components["schemas"]["Bit"][];
+            /** Title */
+            title: string;
+        };
+        /** HistoryRow */
+        HistoryRow: {
+            /** Day */
+            day: string;
+            /** Edits */
+            edits?: components["schemas"]["LedgerEdits"];
+            fig: components["schemas"]["Fig"];
+            /** Id */
+            id: string;
+            /** On */
+            on: string;
+            /** Source */
+            source?: components["schemas"]["RowSource"];
+            /** What */
+            what: string;
+        };
+        /** HistoryYear */
+        HistoryYear: {
+            /** Label */
+            label: string;
+            /** Rows */
+            rows: components["schemas"]["HistoryRow"][];
+            /** Said */
+            said: components["schemas"]["Bit"][];
         };
         /** InsidePart */
         InsidePart: {
@@ -1448,14 +1534,11 @@ export interface components {
         };
         /** LedgerPayments */
         LedgerPayments: {
+            history?: components["schemas"]["History"];
             /** Label */
             label: string;
-            /** More */
-            more?: string;
             /** Runs */
             runs: components["schemas"]["LedgerRow"][];
-            /** Years */
-            years: components["schemas"]["LedgerYear"][];
         };
         /** LedgerRow */
         LedgerRow: {
@@ -1470,8 +1553,12 @@ export interface components {
             id: string;
             /** Note */
             note: components["schemas"]["Bit"][];
+            /** Source */
+            source?: components["schemas"]["RowSource"];
             /** Title */
             title: components["schemas"]["Bit"][];
+            /** Under */
+            under?: string;
         };
         /** LedgerSection */
         LedgerSection: {
@@ -1487,15 +1574,6 @@ export interface components {
             payments?: components["schemas"]["LedgerPayments"];
             /** Title */
             title: string;
-        };
-        /** LedgerYear */
-        LedgerYear: {
-            /** Label */
-            label: string;
-            /** Rows */
-            rows: components["schemas"]["LedgerRow"][];
-            /** Said */
-            said: components["schemas"]["Bit"][];
         };
         /** LegendItem */
         LegendItem: {
@@ -1568,7 +1646,7 @@ export interface components {
             /** Overview */
             overview?: components["schemas"]["GroupOverview"];
             /** Rest */
-            rest?: components["schemas"]["RowRest"];
+            rest?: components["schemas"]["GroupRest"];
             /** Rows */
             rows: components["schemas"]["ListRow"][];
             /** Share */
@@ -1608,7 +1686,7 @@ export interface components {
             /** Period */
             period?: string;
             /** Restif */
-            restIf?: components["schemas"]["RowRest"];
+            restIf?: components["schemas"]["GroupRest"];
             /** When */
             when?: string;
             /** Xirr */
@@ -2272,12 +2350,26 @@ export interface components {
              */
             tone: "c1" | "c2" | "c3" | "c4" | "c5" | "owed";
         };
-        /** RowRest */
-        RowRest: {
-            /** Narrow */
-            narrow?: components["schemas"]["GroupRest"];
-            /** Wide */
-            wide?: components["schemas"]["GroupRest"];
+        /**
+         * RowSource
+         * @description MA-463: where a figure came from; `file` the kept file it opens and `n` its number, omitted when the reader may
+         *     not open it; `changed` when it was corrected since.
+         */
+        RowSource: {
+            /**
+             * Changed
+             * @constant
+             */
+            changed?: true;
+            /** File */
+            file?: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "file" | "typed" | "estimate";
+            /** N */
+            n?: number;
         };
         /** RowsPart */
         RowsPart: {
@@ -2650,6 +2742,39 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** WorkingPayment */
+        WorkingPayment: {
+            /** Day */
+            day: string;
+            /**
+             * Estimate
+             * @constant
+             */
+            estimate?: true;
+            paid: components["schemas"]["Fig"];
+            /** Source */
+            source?: components["schemas"]["RowSource"];
+            /** Span */
+            span: string;
+            /** What */
+            what?: string;
+            worth: components["schemas"]["Fig"];
+        };
+        /** WorkingPayments */
+        WorkingPayments: {
+            /** Heads */
+            heads: [
+                string,
+                string,
+                string,
+                string
+            ];
+            /** Label */
+            label: string;
+            /** Rows */
+            rows: components["schemas"]["WorkingPayment"][];
+            total: components["schemas"]["WorkingTotal"];
+        };
         /** WorkingRow */
         WorkingRow: {
             fig?: components["schemas"]["Fig"];
@@ -2664,6 +2789,48 @@ export interface components {
             text?: string;
             /** Years */
             years: string;
+        };
+        /** WorkingStep */
+        WorkingStep: {
+            /** Estimate */
+            estimate?: components["schemas"]["Bit"][];
+            /**
+             * Missing
+             * @constant
+             */
+            missing?: true;
+            /** Text */
+            text: components["schemas"]["Bit"][];
+            /** Title */
+            title: string;
+            /** Tries */
+            tries?: components["schemas"]["WorkingTry"][];
+        };
+        /** WorkingTotal */
+        WorkingTotal: {
+            /** Label */
+            label: string;
+            paid: components["schemas"]["Fig"];
+            worth: components["schemas"]["Fig"];
+        };
+        /**
+         * WorkingTry
+         * @description MA-462: a rate beside the one that fits, and by how much it misses the balance.
+         */
+        WorkingTry: {
+            /** Bar */
+            bar: string;
+            fig: components["schemas"]["Fig"];
+            /**
+             * Fits
+             * @constant
+             */
+            fits?: true;
+            /** Hidden */
+            hidden: string;
+            note: components["schemas"]["Bit"];
+            /** Rate */
+            rate: string;
         };
         /** XirrChip */
         XirrChip: {
@@ -2729,7 +2896,9 @@ export interface components {
                 string
             ];
             /** Intro */
-            intro: string;
+            intro?: string;
+            /** Lead */
+            lead?: components["schemas"]["Bit"][];
             /** Lock */
             lock?: string;
             /** Note */
@@ -2738,10 +2907,14 @@ export interface components {
             offer?: components["schemas"]["XirrOffer"];
             /** Parts */
             parts?: components["schemas"]["XirrPart"][];
+            /** Payments */
+            payments?: components["schemas"]["WorkingPayments"];
             /** Rows */
             rows: components["schemas"]["WorkingRow"][];
             /** Solve */
             solve: string[];
+            /** Steps */
+            steps?: components["schemas"]["WorkingStep"][];
             /** Sum */
             sum?: components["schemas"]["Bit"][];
             /** Title */

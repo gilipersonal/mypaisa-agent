@@ -30,4 +30,4 @@
 	);
 </script>
 
-<CardParts {parts} {c} />
+<CardParts title="Home" {parts} {c} />

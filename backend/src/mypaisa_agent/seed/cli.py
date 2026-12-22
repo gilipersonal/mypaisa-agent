@@ -27,7 +27,11 @@ NAME] [--portfolio ID]` keeps one file with a record (MA-148, `keep.py`), run th
 a refusal (dev from anything but the owner's hand, a guard, the owner's household without his hand, the member), with
 nothing written; 1 when the file cannot be read, is refused (not a photo or a PDF, over 20 MB), the record, table,
 bucket or endpoint is not there, or the write fails. It prints the document's id, its record, its type and its size,
-never the file's name."""
+never the file's name.
+
+`python -m mypaisa_agent.seed link --target local|dev --record ID --file SOURCES.json [--table NAME] [--portfolio ID]`
+says which of the record's figures its kept files gave (MA-463, `link.py`), run through `scripts/seed.sh link`, with
+keep's guards and exits. It prints the record's id and counts, never a day, an amount or a file's name."""
 
 import argparse
 import asyncio
@@ -56,6 +60,7 @@ from mypaisa_agent.seed.figures import read_figures
 from mypaisa_agent.seed.guards import SeedTarget, is_checkout_v5, resolve_keep_target, resolve_target
 from mypaisa_agent.seed.keep import KeptFile, keep_file, owners_hand
 from mypaisa_agent.seed.keep import refuse_unless_the_owners_hand as keep_needs_the_owner
+from mypaisa_agent.seed.link import link_sources, read_sources
 from mypaisa_agent.seed.plan import SeedPlan, build_plan
 from mypaisa_agent.seed.run import SeedReport, seed
 from mypaisa_agent.seed.wiring import connect, connect_claim, connect_keep, empty
@@ -121,9 +126,9 @@ def main(
     claim's test); unset, they are looked at."""
     environ: Mapping[str, str] = os.environ if env is None else env
     args_given = list(sys.argv[1:] if argv is None else argv)
-    if args_given[:1] in (["claim"], ["keep"]):
+    if args_given[:1] in (["claim"], ["keep"], ["link"]):
         here = sys.stdin.isatty() and sys.stdout.isatty() if interactive is None else interactive
-        run = _claim if args_given[0] == "claim" else _keep
+        run = {"claim": _claim, "keep": _keep, "link": _link}[args_given[0]]
         return run(args_given[1:], environ, interactive=here)
     try:
         args = _parser().parse_args(argv)
@@ -250,6 +255,53 @@ def _keep_parser() -> argparse.ArgumentParser:
     parser.add_argument("--table", help="local only: a mypaisa-local-* or mypaisa-test-* table")
     parser.add_argument("--portfolio", default="household", help="the household's id (default: household)")
     return parser
+
+
+def _link_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m mypaisa_agent.seed link",
+        description="Say which of a record's figures its kept files gave (MA-463), through scripts/seed.sh link.",
+    )
+    parser.add_argument("--target", required=True, help="local (DynamoDB Local and the S3 stand-in) or dev")
+    parser.add_argument("--record", required=True, help="the record's id")
+    parser.add_argument("--file", required=True, type=Path, help="the sources, as JSON")
+    parser.add_argument("--table", help="local only: a mypaisa-local-* or mypaisa-test-* table")
+    parser.add_argument("--portfolio", default="household", help="the household's id (default: household)")
+    return parser
+
+
+def _link(argv: Sequence[str], environ: Mapping[str, str], *, interactive: bool) -> int:
+    """Tie a record's figures to the files that gave them: keep's guards, then every figure matched before a write."""
+    try:
+        args = _link_parser().parse_args(argv)
+        keep_needs_the_owner(args.target, environ, interactive=interactive)
+        target = resolve_keep_target(args.target, table=args.table, portfolio=args.portfolio, env=environ)
+        figures = read_sources(read_file(args.file))
+        done = asyncio.run(
+            link_sources(
+                connect_keep(target),
+                portfolio_id=target.portfolio,
+                record_id=args.record,
+                figures=figures,
+                hand=owners_hand(environ, interactive=interactive),
+            )
+        )
+    except SystemExit as e:  # argparse's own exit: 0 for --help, 2 for a usage error
+        return e.code if isinstance(e.code, int) else EXIT_REFUSED
+    except SeedRefusedError as e:
+        _err(f"seed link: refused: {e}; nothing written")
+        return EXIT_REFUSED
+    except OSError as e:  # the file cannot be read: its name and the OS's words stay out of the output
+        _err(f"seed link: the sources file cannot be read ({type(e).__name__}); nothing written")
+        return 1
+    except (NoTableError, UnreachableError, MyPaisaError) as e:
+        _err(f"seed link: {type(e).__name__}: {e}")
+        return 1
+    _out(
+        f"linked record {args.record} in {target.table}: {done.figures} figures from {done.files} files; "
+        f"{done.new} new links, {done.files - done.new} already there"
+    )
+    return 0
 
 
 def read_file(file: Path) -> bytes:

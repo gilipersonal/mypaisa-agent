@@ -9,7 +9,8 @@
       "icon": "bell",
       "id": "hdfc",
       "note": "MyPaisa asks Akash: was December’s EMI paid?",
-      "title": "Sat 5 Dec · HDFC EMI"
+      "title": "Sat 5 Dec · HDFC EMI",
+      "under": "December 2026"
     },
     {
       "fig": {
@@ -19,13 +20,15 @@
       "icon": "calendar",
       "id": "car",
       "note": "autopay",
-      "title": "Sun 20 Dec · Car loan"
+      "title": "Sun 20 Dec · Car loan",
+      "under": "December 2026"
     },
     {
       "icon": "bell",
       "id": "card",
       "note": "MyPaisa asks: in full, the minimum, or part? The amount comes from the Tue 1 Dec statement",
-      "title": "Sun 20 Dec · Barclaycard bill"
+      "title": "Sun 20 Dec · Barclaycard bill",
+      "under": "December 2026"
     },
     {
       "fig": {
@@ -35,7 +38,8 @@
       "icon": "calendar",
       "id": "home_loan_2",
       "note": "autopay",
-      "title": "Fri 1 Jan · Home loan"
+      "title": "Fri 1 Jan · Home loan",
+      "under": "January 2027"
     },
     {
       "fig": {
@@ -45,7 +49,8 @@
       "icon": "calendar",
       "id": "car_loan_1",
       "note": "autopay",
-      "title": "Fri 1 Jan · Car finance"
+      "title": "Fri 1 Jan · Car finance",
+      "under": "January 2027"
     },
     {
       "fig": {
@@ -55,7 +60,8 @@
       "icon": "calendar",
       "id": "mortgage",
       "note": "autopay, assumed paid after a grace period, at your half",
-      "title": "Fri 1 Jan · Mortgage"
+      "title": "Fri 1 Jan · Mortgage",
+      "under": "January 2027"
     }
   ],
   "currency": "INR",
@@ -77,12 +83,10 @@
         "one": "loan"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 2 loans",
-          "total": {
-            "amount": "1698167",
-            "currency": "INR"
-          }
+        "label": "The other 4 loans",
+        "total": {
+          "amount": "4847243",
+          "currency": "INR"
         }
       },
       "rows": [
@@ -140,7 +144,14 @@
           "id": "car_loan_1",
           "lead": "CA",
           "name": "Car finance",
-          "note": "£357 a month"
+          "note": "£357 a month",
+          "restIf": {
+            "label": "The other 3 loans",
+            "total": {
+              "amount": "3182753",
+              "currency": "INR"
+            }
+          }
         },
         {
           "fig": {
@@ -155,6 +166,13 @@
           "repaid": {
             "share": 0.6288533175,
             "text": "63% repaid"
+          },
+          "restIf": {
+            "label": "The other 3 loans",
+            "total": {
+              "amount": "3362656",
+              "currency": "INR"
+            }
           }
         },
         {
@@ -174,6 +192,13 @@
           "repaid": {
             "share": 0.40388551724137933,
             "text": "40% repaid"
+          },
+          "restIf": {
+            "label": "The other 3 loans",
+            "total": {
+              "amount": "3894884",
+              "currency": "INR"
+            }
           }
         },
         {
@@ -189,7 +214,14 @@
           "id": "personal_loan_2",
           "lead": "PE",
           "name": "Personal loan · Monzo",
-          "note": "to be paid off Sep 2027"
+          "note": "to be paid off Sep 2027",
+          "restIf": {
+            "label": "The other 3 loans",
+            "total": {
+              "amount": "4101434",
+              "currency": "INR"
+            }
+          }
         }
       ],
       "share": 1,

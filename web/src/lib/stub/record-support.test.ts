@@ -1,16 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { stubRates } from './rates.ts';
-import {
-	buildAssets,
-	jointShare,
-	maturesOf,
-	shareNoun,
-	shareWord,
-	SHOW_NARROW,
-	SHOW_WIDE,
-	viewShare,
-	whoseSplit
-} from './assets.ts';
+import { buildAssets, jointShare, maturesOf, shareNoun, shareWord, viewShare, whoseSplit } from './assets.ts';
 import { at, scaleLabel, up } from './charts.ts';
 import { dayLabel } from './dates.ts';
 import { SCENES } from './figures-v5.ts';
@@ -207,24 +197,17 @@ describe('the Assets page in other views', () => {
 		expect(stubRates(SCENES.clock).perPound.USD).toBe(String(usd));
 	});
 
-	it('MA-381 AC2: an opened kind shows its eight largest (five on a phone), then the rest in one line that adds up', () => {
+	it('MA-465 AC1: an opened kind shows its three largest, then the rest in one line that adds up', () => {
 		const h = new StubHousehold({ empty: true });
 		for (let i = 1; i <= 10; i++) h.add(fund(`f${String(i)}`, i * 10), at9, 'confirmed in the chat');
 		const folded = buildAssets(h, HOUSEHOLD, 'GBP').groups.find((g) => g.id === 'investments');
-		expect([folded?.rows.length, folded?.count, folded?.rest?.wide?.label, folded?.rest?.narrow?.label]).toEqual([
+		// The seven smallest are the funds of £10 to £70: what the rest line says they hold.
+		expect([folded?.rows.length, folded?.count, folded?.rest]).toEqual([
 			10,
 			10,
-			'The other 2 investments',
-			'The other 5 investments'
+			{ label: 'The other 7 investments', total: { amount: '280', currency: 'GBP' } }
 		]);
-		// The two smallest are the funds of £10 and £20: what the rest line says they hold.
-		expect(folded?.rest?.wide?.total).toEqual({ amount: '30', currency: 'GBP' });
-		expect([SHOW_WIDE, SHOW_NARROW, folded?.all?.label, folded?.all?.href]).toEqual([
-			8,
-			5,
-			'Show all 10 investments',
-			'/assets/kind/investments'
-		]);
+		expect(folded?.all).toEqual({ label: 'Show all 10 investments', href: '/assets/kind/investments' });
 	});
 
 	it('MA-217 AC1: each Matures choice, and a single filter that leaves nothing, in words', () => {

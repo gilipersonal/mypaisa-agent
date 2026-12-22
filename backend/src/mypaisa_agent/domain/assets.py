@@ -45,10 +45,11 @@ class RecChip(DomainModel):
 
 class Bit(DomainModel):
     """A piece of a sentence (MA-459): words or an amount, exactly one of them, so no amount sits in a string and
-    masking the figures masks the sentence."""
+    masking the figures masks the sentence. `strong` is the piece the sentence turns on (MA-462)."""
 
     text: str | None = None
     fig: Fig | None = None
+    strong: bool = False
 
     @model_validator(mode="after")
     def _one(self) -> Bit:
@@ -99,16 +100,83 @@ class XirrPart(DomainModel):
     note: str
 
 
-class XirrWorking(DomainModel):
-    """What the chip's popover (a sheet on a phone) shows, every word the backend's. `heads` and `rows` are absent for
-    the default; an admin gets `offer`, a member who is not an admin `lock`. `parts` and `sum` are a return's over
-    several accounts (MA-459): what was solved, what was assumed, and the sum that joins them."""
+class WorkingTry(DomainModel):
+    """A rate the engine might have tried (MA-462): what the payments come to at it, how long its bar is against the
+    longest ("82.4%"), and how far that is from the balance ("£2,209 short"), or "matches". `hidden` stands in the
+    note's place while amounts are hidden: "too low"."""
+
+    rate: str
+    fig: Fig
+    bar: str
+    note: Bit
+    hidden: str
+    fits: bool = False
+
+
+class WorkingStep(DomainModel):
+    """One step of how a rate was reached (MA-462). `missing` marks what is not on record; `estimate` names a payment
+    whose amount was estimated; `tries` are the rates on either side of the one that fits."""
 
     title: str
-    intro: str
+    text: tuple[Bit, ...]
+    missing: bool = False
+    estimate: tuple[Bit, ...] | None = None
+    tries: tuple[WorkingTry, ...] | None = None
+
+
+class RowSource(DomainModel):
+    """Where a payment or a balance came from (MA-463): `file` the kept file it opens and `n` its number among those
+    that gave something, neither when the reader may not open it; `changed` when it was corrected since."""
+
+    kind: Literal["file", "typed", "estimate"]
+    file: str | None = None
+    n: int | None = None
+    changed: bool = False
+
+
+class WorkingPayment(DomainModel):
+    """A payment as the working lists it: its day, how long it was in ("3 yr 6 mo"), and what it comes to at the rate.
+    `what` says it when it is not a plain payment in ("taken out"), or whose account it is in."""
+
+    day: str
+    what: str | None = None
+    estimate: bool = False
+    span: str
+    paid: Fig
+    worth: Fig
+    source: RowSource | None = None
+
+
+class WorkingTotal(DomainModel):
+    label: str
+    paid: Fig
+    worth: Fig
+
+
+class WorkingPayments(DomainModel):
+    """Every payment behind a rate, none folded away, down to a total that is the balance (MA-462)."""
+
+    label: str
+    heads: tuple[str, str, str, str]
+    rows: tuple[WorkingPayment, ...]
+    total: WorkingTotal
+
+
+class XirrWorking(DomainModel):
+    """What the chip's popover (a sheet on a phone) shows, every word the backend's. A return from payments, and the
+    default in its place, opens with `lead` and its `steps`, then `payments` (MA-462); a pension's, and one not worked
+    out, with `intro`, its `heads` and `rows` and the engine's `solve`. An admin gets `offer`, a member who is not an
+    admin `lock`. `parts` and `sum` are a return's over several accounts (MA-459): what was solved, what was assumed,
+    and the sum that joins them."""
+
+    title: str
+    intro: str | None = None
+    lead: tuple[Bit, ...] | None = None
+    steps: tuple[WorkingStep, ...] | None = None
+    payments: WorkingPayments | None = None
     heads: tuple[str, str, str] | None = None
-    rows: tuple[WorkingRow, ...]
-    solve: tuple[str, ...]
+    rows: tuple[WorkingRow, ...] = ()
+    solve: tuple[str, ...] = ()
     parts: tuple[XirrPart, ...] | None = None
     sum: tuple[Bit, ...] | None = None
     note: str | None = None
@@ -132,17 +200,10 @@ class GroupRest(DomainModel):
     total: Fig
 
 
-class RowRest(DomainModel):
-    """The rest line a row leaves when it is chosen and shown above the fold: past the first 8 rows (`wide`) and past
-    the first 5 (`narrow`). The door works out no figure (MA-217 S14)."""
-
-    wide: GroupRest | None = None
-    narrow: GroupRest | None = None
-
-
 class ListRow(DomainModel):
     """`lead` is the two letters that stand for the record until it has an icon (MA-241); `alt` the value in the other
-    currency; `rest_if` set on a row past the first rows."""
+    currency; `rest_if`, on a row past the first rows, the rest line its kind leaves when the row is chosen and shown
+    above the fold: the door works out no figure (MA-217 S14)."""
 
     id: str
     href: str
@@ -155,7 +216,7 @@ class ListRow(DomainModel):
     alt: Fig | None = None
     when: str | None = None
     period: str | None = None
-    rest_if: RowRest | None = None
+    rest_if: GroupRest | None = None
 
 
 class KindNoun(DomainModel):
@@ -192,7 +253,7 @@ class ListGroup(DomainModel):
     share: Decimal
     share_text: str
     line: str
-    rest: RowRest | None = None
+    rest: GroupRest | None = None
     all: ShowAll | None = None
     overview: GroupOverview | None = None
 
@@ -258,7 +319,8 @@ class DatedChip(DomainModel):
 
 class DatedRow(DomainModel):
     """A dated line, on Maturing next and in a sheet's Events: `fig` its amount and `sub` the same in another currency
-    (or `sub_text` in words); `text` stands where there is no figure."""
+    (or `sub_text` in words); `text` stands where there is no figure; `under` the heading it sits under in the full
+    list, its month or its year (MA-465)."""
 
     id: str
     icon: str
@@ -269,6 +331,7 @@ class DatedRow(DomainModel):
     sub_text: str | None = None
     text: str | None = None
     chip: DatedChip | None = None
+    under: str | None = None
 
 
 class Split(DomainModel):

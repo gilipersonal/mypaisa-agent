@@ -9,6 +9,7 @@ link; an opening writes its audit row alone. A record's files read back in one Q
 import hashlib
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 
 import boto3
 import pytest
@@ -19,6 +20,7 @@ from mypaisa_agent.core.errors import ConflictError
 from mypaisa_agent.domain.audit import AuditAction, AuditEntity, AuditEvent, OpenVia
 from mypaisa_agent.domain.documents import Document, DocumentKind, DocumentLink, Mime, document_id_for
 from mypaisa_agent.domain.records import EventSource
+from mypaisa_agent.domain.sources import Gave, SourceLink
 from mypaisa_agent.registry import keys
 from mypaisa_agent.registry.client import DynamoTable
 from mypaisa_agent.registry.documents import DynamoDocuments
@@ -190,3 +192,22 @@ def test_ma148_the_keys_of_a_kept_file() -> None:
     assert keys.doc_of_prefix("fd_1") == "DOCOF#fd_1#"
     with pytest.raises(InvalidKeyError):
         keys.doc_sk("a#b")
+
+
+async def test_ma463_what_a_file_gave_is_written_once_with_one_row_and_read_back_oldest_first(
+    table: DynamoTable,
+) -> None:
+    uow, docs = DynamoUnitOfWork(table), DynamoDocuments(table)
+    doc = document(b"one")
+    gave = (Gave(what="event.2", top=Decimal("0.12345"), height=Decimal("0.05")), Gave(what="rate"))
+    first = SourceLink.of("fd_1", doc.document_id, T0, gave)
+    second = SourceLink.of("fd_1", doc.document_id, T0 + timedelta(hours=1), (Gave(what="event.3"),))
+    other = SourceLink.of("fd_2", doc.document_id, T0, (Gave(what="rate"),))
+    for n, link in enumerate((second, first, other)):
+        await uow.link_source(PID, source=link, audit=audit(doc, AuditAction.LINK), change=change(f"gave:{n}"))
+    assert await docs.sources_of(PID, "fd_1") == [first, second]
+    assert await docs.sources_of(PID, "fd_2") == [other]
+    assert len(await items(table, keys.AUDIT)) == 3
+    with pytest.raises(ConflictError):
+        await uow.link_source(PID, source=first, audit=audit(doc, AuditAction.LINK), change=change("gave:9"))
+    assert len(await items(table, keys.AUDIT)) == 3

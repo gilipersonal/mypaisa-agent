@@ -52,8 +52,8 @@ backend/src/mypaisa_agent/
   registry/       the DynamoDB single-table adapters (MA-270): keys, serde (Decimal kept as a number, no float;
                   Money quantizes itself), a table that refuses a Scan, the unit of work (versioned writes,
                   idempotency, the hash-chained audit row, never committed without it) and signed cursors; the kept
-                  files' DOC# and DOCOF# items (documents.py, MA-148); who may import it is under "Imports point one
-                  way" below
+                  files' DOC# and DOCOF# items (documents.py, MA-148) and what each gave, GAVE# (MA-463); who may import it
+                  is under "Imports point one way" below
   wealth/         the wealth maths (MA-27): the valuation methods and the fold of a record's events; since MA-388
                   FX, owners' shares, the totals and the composers of Home's documents (home.py, own_owe.py);
                   since MA-217 a record's XIRR or its default (returns.py), its words (xirr_words.py,
@@ -61,15 +61,19 @@ backend/src/mypaisa_agent/
                   charts.py, deposits.py); since MA-459 a record's payments and balances as they stand, amended ones as
                   corrected (ledger.py, which the fold and the returns read), an investment account's figures and its
                   sheet (accounts.py), its curve (curve.py), every investment together (investments.py), and what a
-                  correction in place may name, how it stands and what it may become (corrections.py); pure, and
-                  imports only domain
+                  correction in place may name, how it stands and what it may become (corrections.py); since MA-463
+                  the file each figure came from (sources.py) and a record's whole history as one list (history.py);
+                  since MA-465 how a long list is shortened (folds.py: five rows whole, else three and the rest);
+                  pure, and imports only domain
   domain/         entities and value objects as frozen Pydantic models; pure, no I/O; what an investment account holds
-                  inside it, as one field (inside.py), and every investment together (investments.py) are MA-459's
+                  inside it, as one field (inside.py), and every investment together (investments.py) are MA-459's; which
+                  figures a kept file gave (sources.py) is MA-463's
   core/           settings (pydantic-settings, MYPAISA_*) and the error classes every layer raises
   seed/           the seed (MA-110): household-v5, or the owner's own figures on his laptop and, since MA-431, on
                   dev, written through the write service as the system; the kinds as data (kinds.json), a pure
                   plan, the guards, its own wiring; a file kept with a record before the chat takes files (keep.py,
-                  MA-148). Run through scripts/seed.sh local|dev|claim|keep (its --dry-run aside, which connects to
+                  MA-148), and which figures it gave (link.py, MA-463). Run through
+                  scripts/seed.sh local|dev|claim|keep|link (its --dry-run aside, which connects to
                   nothing); nothing imports it
 ```
 

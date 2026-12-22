@@ -15,6 +15,7 @@ from mypaisa_agent.domain.kinds import AttrValue, EventType, KindSpec
 from mypaisa_agent.domain.members import Member
 from mypaisa_agent.domain.rates import DayRates
 from mypaisa_agent.domain.records import Event, Record, RecordState
+from mypaisa_agent.domain.sources import SourceLink
 
 DEFAULT_PAGE = 100
 
@@ -235,6 +236,11 @@ class UnitOfWork(Protocol):
 
     async def link_document(self, portfolio_id: str, *, link: DocumentLink, audit: AuditEvent, change: Change) -> None:
         """A kept document's `DOCOF#` link to another record, with its audit row; a `ConflictError` if it exists."""
+        ...
+
+    async def link_source(self, portfolio_id: str, *, source: SourceLink, audit: AuditEvent, change: Change) -> None:
+        """What a kept file gave a record (MA-463), a new `GAVE#` item with its audit row; a `ConflictError` if it
+        exists. Written once, never changed."""
         ...
 
     async def record_opening(self, portfolio_id: str, *, audit: AuditEvent, change: Change) -> None:

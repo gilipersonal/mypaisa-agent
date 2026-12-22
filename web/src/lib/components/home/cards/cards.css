@@ -265,6 +265,10 @@ button.gp-row:focus-visible,
 	display: flex;
 	flex-direction: column;
 }
+.g-recs > .ll-all {
+	margin: 6px 0 10px;
+	background: var(--mp-surface);
+}
 .g-recs > p {
 	padding-top: 8px;
 	border-top: 1px solid var(--mp-line);

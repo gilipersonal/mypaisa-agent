@@ -30,8 +30,9 @@ rounded up, which is what the table's TTL reads (MA-393) and which never removes
 only tidies: every deadline is still checked, in a condition or in code.
 
 A kept file's rows (MA-148, docs/backend/files-design.md §3) are the change writer's too: its `DOC#` item and its first
-`DOCOF#` link (five items with the idempotency key, the audit row and the head), a link to another record (four), and
-an opening, which writes its audit row alone (three). Each item is written once, conditioned on not existing."""
+`DOCOF#` link (five items with the idempotency key, the audit row and the head), a link to another record (four), what a
+file gave a record (MA-463: its `GAVE#` item, four), and an opening, which writes its audit row alone (three). Each item
+is written once, conditioned on not existing."""
 
 import hashlib
 import json
@@ -59,6 +60,7 @@ from mypaisa_agent.domain.documents import Document, DocumentLink
 from mypaisa_agent.domain.identity import Claim, IdentityLink, Issuer, Passkey, Provider, Session
 from mypaisa_agent.domain.members import WEBAUTHN_HANDLE_PATTERN
 from mypaisa_agent.domain.numbers import decimal_text
+from mypaisa_agent.domain.sources import SourceLink
 from mypaisa_agent.registry import keys
 from mypaisa_agent.registry.client import MAX_TRANSACT_ITEMS, DynamoTable, Item, error_code
 from mypaisa_agent.registry.errors import (
@@ -783,6 +785,13 @@ class ChangeWriter:
         the audit row: four items in one transaction."""
         unit = TransactWriteUnit(self._table, portfolio_id)
         self._put_link(unit, portfolio_pk(portfolio_id), link)
+        await self._commit(portfolio_id, unit, audit, change)
+
+    async def link_source(self, portfolio_id: str, *, source: SourceLink, audit: AuditEvent, change: Change) -> None:
+        """What a kept file gave a record, its `GAVE#` item only if there is none, else a `ConflictError`, with the
+        audit row: four items in one transaction (MA-463)."""
+        pk, unit = portfolio_pk(portfolio_id), TransactWriteUnit(self._table, portfolio_id)
+        unit.put_new(to_item(source, key(pk, keys.gave_sk(source.record_id, source.source_id))))
         await self._commit(portfolio_id, unit, audit, change)
 
     async def record_opening(self, portfolio_id: str, *, audit: AuditEvent, change: Change) -> None:

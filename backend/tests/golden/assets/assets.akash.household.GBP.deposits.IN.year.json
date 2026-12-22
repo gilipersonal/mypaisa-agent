@@ -24,19 +24,10 @@
         "one": "deposit"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 5 deposits",
-          "total": {
-            "amount": "9757",
-            "currency": "GBP"
-          }
-        },
-        "wide": {
-          "label": "The other 2 deposits",
-          "total": {
-            "amount": "2087",
-            "currency": "GBP"
-          }
+        "label": "The other 7 deposits",
+        "total": {
+          "amount": "15974",
+          "currency": "GBP"
         }
       },
       "rows": [
@@ -106,6 +97,13 @@
           "name": "TD 5 yr · Post Office",
           "note": "Mani · India · matures Tue 25 May",
           "period": "q2027-2",
+          "restIf": {
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "12752",
+              "currency": "GBP"
+            }
+          },
           "when": "2027-05-25"
         },
         {
@@ -123,6 +121,13 @@
           "name": "Fixed Deposit @6.75% for 1 year · BOI",
           "note": "Mani · India · matures Tue 24 Aug",
           "period": "q2027-3",
+          "restIf": {
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "12979",
+              "currency": "GBP"
+            }
+          },
           "when": "2027-08-24"
         },
         {
@@ -141,12 +146,10 @@
           "note": "Mani · India · matures Tue 25 May",
           "period": "q2027-2",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 deposits",
-              "total": {
-                "amount": "7070",
-                "currency": "GBP"
-              }
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "13287",
+              "currency": "GBP"
             }
           },
           "when": "2027-05-25"
@@ -167,12 +170,10 @@
           "note": "Mani · India · matures Tue 25 May",
           "period": "q2027-2",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 deposits",
-              "total": {
-                "amount": "7143",
-                "currency": "GBP"
-              }
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "13360",
+              "currency": "GBP"
             }
           },
           "when": "2027-05-25"
@@ -193,12 +194,10 @@
           "note": "Mani · India · matures Tue 25 May",
           "period": "q2027-2",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 deposits",
-              "total": {
-                "amount": "7388",
-                "currency": "GBP"
-              }
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "13605",
+              "currency": "GBP"
             }
           },
           "when": "2027-05-25"
@@ -219,19 +218,10 @@
           "note": "Mani · India · matures Tue 24 Aug",
           "period": "q2027-3",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 deposits",
-              "total": {
-                "amount": "8277",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 1 deposit",
-              "total": {
-                "amount": "608",
-                "currency": "GBP"
-              }
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "14494",
+              "currency": "GBP"
             }
           },
           "when": "2027-08-24"
@@ -252,19 +242,10 @@
           "note": "Mani · India · matures Tue 24 Aug",
           "period": "q2027-3",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 deposits",
-              "total": {
-                "amount": "9149",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 1 deposit",
-              "total": {
-                "amount": "1479",
-                "currency": "GBP"
-              }
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "15366",
+              "currency": "GBP"
             }
           },
           "when": "2027-08-24"
@@ -483,7 +464,8 @@
             "amount": "4452",
             "currency": "GBP"
           },
-          "title": "Term Deposit 2 yr (7.6%) · Post Office"
+          "title": "Term Deposit 2 yr (7.6%) · Post Office",
+          "under": "2026"
         },
         {
           "fig": {
@@ -497,7 +479,8 @@
             "amount": "4637",
             "currency": "GBP"
           },
-          "title": "TD 5 yr · Post Office"
+          "title": "TD 5 yr · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -511,7 +494,8 @@
             "amount": "4846",
             "currency": "GBP"
           },
-          "title": "Term Deposit 5 yr (7.35%) · Post Office"
+          "title": "Term Deposit 5 yr (7.35%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -525,7 +509,8 @@
             "amount": "6288",
             "currency": "GBP"
           },
-          "title": "Term Deposit 5 yr (7.75%) · Post Office"
+          "title": "Term Deposit 5 yr (7.75%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -539,7 +524,8 @@
             "amount": "3745",
             "currency": "GBP"
           },
-          "title": "Term Deposit 5 yr (6.7%) · Post Office"
+          "title": "Term Deposit 5 yr (6.7%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -553,7 +539,8 @@
             "amount": "3771",
             "currency": "GBP"
           },
-          "title": "Term Deposit 5 yr (7.4%) · Post Office"
+          "title": "Term Deposit 5 yr (7.4%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -567,7 +554,8 @@
             "amount": "3393",
             "currency": "GBP"
           },
-          "title": "Term Deposit 5 yr (7.25%) · Post Office"
+          "title": "Term Deposit 5 yr (7.25%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -581,7 +569,8 @@
             "amount": "1590",
             "currency": "GBP"
           },
-          "title": "Fixed Deposit @7.25% · BOI"
+          "title": "Fixed Deposit @7.25% · BOI",
+          "under": "2027"
         },
         {
           "fig": {
@@ -595,7 +584,8 @@
             "amount": "654",
             "currency": "GBP"
           },
-          "title": "Fixed Deposit @7.3% · BOI"
+          "title": "Fixed Deposit @7.3% · BOI",
+          "under": "2027"
         },
         {
           "fig": {
@@ -609,7 +599,8 @@
             "amount": "3202",
             "currency": "GBP"
           },
-          "title": "Fixed Deposit @6.75% for 1 year · BOI"
+          "title": "Fixed Deposit @6.75% for 1 year · BOI",
+          "under": "2027"
         }
       ]
     }

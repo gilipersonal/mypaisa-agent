@@ -11,6 +11,8 @@
 #   scripts/seed.sh claim local|dev <member-id> [--email <address>]   a member's claim link (MA-416), the owner alone
 #   scripts/seed.sh keep local|dev <record-id> <file> [--member <id>] [--caption <text>]   one photo or PDF kept with
 #                           a record (MA-148); dev, and the owner's own database, the owner alone
+#   scripts/seed.sh link local|dev <record-id> <sources.json>   which of the record's figures its kept files gave
+#                           (MA-463): the same guards as keep's
 #
 # prod is never seeded. Exit 0: seeded, or nothing left to do; 1: the file refused, a conflict with what is stored, a
 # failed check after writing, the table missing, or the endpoint not answering or no AWS credentials; 2: a refusal
@@ -30,7 +32,8 @@
 # Local at MYPAISA_DYNAMODB_ENDPOINT and the S3 stand-in at MYPAISA_S3_ENDPOINT, in MYPAISA_DOCUMENTS_BUCKET_NAME
 # (stack.sh keep sets all three); while the owner's database is up, it is his alone (refused inside Claude Code and its
 # agents, and from anything but an interactive terminal). dev writes to AWS dev's table and mypaisa-dev-documents, the
-# owner alone. A relative file is read from where this runs.
+# owner alone. A relative file is read from where this runs. `link` (MA-463, files-design §12) then says which of the
+# record's payments, balances and details each kept file gave: every one is matched to the record before any is written.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/.." && pwd)"
@@ -39,7 +42,7 @@ owner_volume=mypaisa-local-ddb-owner
 
 die() { printf 'seed: %s\n' "$1" >&2; exit "${2:-2}"; }
 
-usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 
 under_claude() { [[ -n "${CLAUDECODE:-}" || -n "${CLAUDE_CODE_ENTRYPOINT:-}" ]]; }
 
@@ -105,12 +108,13 @@ claim() {
 }
 
 keep() {
-  # scripts/seed.sh keep local|dev <record-id> <file> [--member <id>] [--caption <text>]
-  local where="${1:-}" record="${2:-}" given="${3:-}" member="" caption="" file=""
-  [[ "$where" == local || "$where" == dev ]] || die "keep takes local or dev, then a record id and a file"
+  # scripts/seed.sh keep local|dev <record-id> <file> [--member <id>] [--caption <text>], and link <record-id> <json>
+  local act="$1" where="${2:-}" record="${3:-}" given="${4:-}" member="" caption="" file=""
+  [[ "$where" == local || "$where" == dev ]] || die "$act takes local or dev, then a record id and a file"
   [[ -n "$record" && "$record" != -* && -n "$given" && "$given" != -* ]] ||
-    die "keep takes local or dev, then a record id and a file"
-  shift 3
+    die "$act takes local or dev, then a record id and a file"
+  shift 4
+  [[ "$act" == keep || $# -eq 0 ]] || die "link takes a record id and a file, nothing after them"
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --member) [[ $# -ge 2 && -n "$2" ]] || die "--member takes a member id"; member="$2"; shift 2 ;;
@@ -118,23 +122,23 @@ keep() {
       *) die "keep takes [--member <id>] [--caption <text>] after the file, not $1" ;;
     esac
   done
-  [[ -f "$given" ]] || die "keep: no such file"
+  [[ -f "$given" ]] || die "$act: no such file"
   # uv runs the command from backend/, so the file is passed as an absolute path
   file="$(cd "$(dirname "$given")" && pwd)/$(basename "$given")"
   environment_is "$where"
   if [[ "$where" == local ]]; then
     [[ -n "${MYPAISA_DYNAMODB_ENDPOINT:-}" ]] ||
-      die "local needs MYPAISA_DYNAMODB_ENDPOINT, DynamoDB Local's address: run stack.sh keep"
-    [[ -n "${MYPAISA_S3_ENDPOINT:-}" ]] || die "local needs MYPAISA_S3_ENDPOINT, the S3 stand-in's address: run stack.sh keep"
+      die "local needs MYPAISA_DYNAMODB_ENDPOINT, DynamoDB Local's address: run stack.sh $act"
+    [[ -n "${MYPAISA_S3_ENDPOINT:-}" ]] || die "local needs MYPAISA_S3_ENDPOINT, the S3 stand-in's address: run stack.sh $act"
     [[ -n "${MYPAISA_DOCUMENTS_BUCKET_NAME:-}" ]] ||
-      die "local needs MYPAISA_DOCUMENTS_BUCKET_NAME, the stand-in's bucket: run stack.sh keep"
+      die "local needs MYPAISA_DOCUMENTS_BUCKET_NAME, the stand-in's bucket: run stack.sh $act"
     if owner_up; then
       if under_claude; then die "the owner's database is up: his files are his alone, refused inside Claude Code"; fi
-      interactive || die "the owner's database is up: his files are kept only from an interactive terminal"
+      interactive || die "the owner's database is up: his files are kept and linked only from an interactive terminal"
     fi
   else
-    if under_claude; then die "keeping a file on dev is the owner's alone: refused inside Claude Code and its agents"; fi
-    interactive || die "a file is kept on dev only from an interactive terminal"
+    if under_claude; then die "a file on dev is the owner's alone to keep or link: refused inside Claude Code and its agents"; fi
+    interactive || die "a file is kept or linked on dev only from an interactive terminal"
     [[ -z "${MYPAISA_DYNAMODB_ENDPOINT+set}" ]] || die "dev writes to AWS's own DynamoDB: unset MYPAISA_DYNAMODB_ENDPOINT"
     [[ -z "${MYPAISA_S3_ENDPOINT+set}" ]] || die "dev keeps files in AWS's own S3: unset MYPAISA_S3_ENDPOINT"
   fi
@@ -142,13 +146,12 @@ keep() {
   local extra=()
   [[ -z "$member" ]] || extra+=(--member "$member")
   [[ -z "$caption" ]] || extra+=(--caption "$caption")
-  exec uv run --directory "$repo/backend" python -m mypaisa_agent.seed keep --target "$where" --record "$record" \
+  exec uv run --directory "$repo/backend" python -m mypaisa_agent.seed "$act" --target "$where" --record "$record" \
     --file "$file" ${extra[@]+"${extra[@]}"}
 }
 
 target="${1:-}"
-if [[ "$target" == keep ]]; then
-  shift
+if [[ "$target" == keep || "$target" == link ]]; then
   keep "$@"
 fi
 if [[ "$target" == claim ]]; then

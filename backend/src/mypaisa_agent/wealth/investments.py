@@ -58,7 +58,16 @@ from mypaisa_agent.wealth.words import (
     plural,
     rate_pct_text,
 )
-from mypaisa_agent.wealth.xirr_words import FROM_WORDS, NO_ROOT_INTRO, NOT_WORKED_OUT, ONE_SIDED_INTRO, xirr_mark
+from mypaisa_agent.wealth.xirr_steps import Solved, steps_working
+from mypaisa_agent.wealth.xirr_words import (
+    FROM_WORDS,
+    NO_ROOT_INTRO,
+    NOT_WORKED_OUT,
+    ONE_SIDED_INTRO,
+    assumed_title,
+    payments_of,
+    xirr_mark,
+)
 
 TITLE: Final = "Investments"
 BOTH: Final = 2
@@ -75,8 +84,9 @@ DEFAULT_INTRO: Final = (
     "growth. When the payments and their dates are on record, a real XIRR replaces it."
 )
 POOLED_INTRO: Final = (
-    "Every payment in and out of each account, dated, with each account\u2019s last balance as its own closing flow, "
-    "solved together. The engine finds the one yearly rate at which they net to nothing."
+    "Every payment in and out of every account is grown from its own day to the day that account\u2019s balance was "
+    "read. The engine tries rates until one makes them all meet their balances together. The balances were read on "
+    "different days, so there is no single total to check here: open an account to see its payments add up."
 )
 
 
@@ -278,8 +288,6 @@ def _mixed_working(w: Whole, c: Combined, rate: Decimal, solved_rate: Decimal) -
             f"{capital(w.every(len(w.items)))} count, in two parts. Each part weighs as much as its balance today, in "
             f"{MONEY_WORDS[w.head][0]}."
         ),
-        rows=(),
-        solve=(),
         parts=(
             XirrPart(
                 label=f"Solved: {solved_text}",
@@ -310,8 +318,38 @@ def _mixed_working(w: Whole, c: Combined, rate: Decimal, solved_rate: Decimal) -
     )
 
 
+def _pooled_working(w: Whole, rate_pct: Decimal) -> XirrWorking:
+    """Every account solved. When their balances were read on one day it is one account's working over all their
+    payments (MA-462), in the page's currency at the day's rates, each payment naming its account when there are
+    several. Read on different days, no one total closes the sum, so it says how they are joined."""
+    days = {x.account.as_of for x in w.items}
+    if len(days) > 1:
+        return XirrWorking(title=f"XIRR: how {places_pct(rate_pct, 1)} a year is worked out", intro=POOLED_INTRO)
+    several = len(w.items) > 1
+    paid = [
+        p._replace(
+            amount=w.in_head(p.amount, x),
+            what=" · ".join(t for t in (w.named(x) if several else None, p.what) if t) or None,
+        )
+        for x in w.items
+        for p in payments_of(w.a, x.holding)
+    ]
+    return steps_working(
+        Solved(
+            payments=sorted(paid, key=lambda p: p.day),
+            closing=next(iter(days)),
+            balance=sum_of([w.in_head(x.account.value, x) for x in w.items]),
+            rate=WIDE.divide(rate_pct, HUNDRED),
+            ccy=w.head,
+            today=w.a.figures.today,
+            writes=w.page.reader.member.writes,
+            accounts=len(w.items),
+        )
+    )
+
+
 def _unsolved(intro: str) -> XirrWorking:
-    return XirrWorking(title="XIRR not worked out", intro=intro, rows=(), solve=())
+    return XirrWorking(title="XIRR not worked out", intro=intro)
 
 
 def _xirr_cell(w: Whole, c: Combined, made: Gained | None) -> ReturnCell:
@@ -328,23 +366,13 @@ def _xirr_cell(w: Whole, c: Combined, made: Gained | None) -> ReturnCell:
     text = places_pct(c.rate, 1)
     if c.solved_rate is None:
         rate = rate_pct_text(default)
-        working = XirrWorking(
-            title=f"XIRR {rate} a year, the default",
-            intro=DEFAULT_INTRO,
-            rows=(),
-            solve=("rule   no dated flows → default", f"shown  {rate} a year"),
-        )
+        working = XirrWorking(title=assumed_title(rate), intro=DEFAULT_INTRO)
         chip = XirrChip(method="default", text=FROM_WORDS["default"], tone="pause", working=working)
         note = ACCOUNTS_BELOW if made is not None and js_round(made.gain) < 0 else ASSUMED
     elif rest == 0:
-        working = XirrWorking(
-            title=f"XIRR {text} a year, from pay-ins",
-            intro=POOLED_INTRO,
-            rows=(),
-            solve=(f"solved  {places_pct(c.solved_rate, 2)} over {c.flows} dated flows", f"shown   {text} a year"),
-        )
+        working = _pooled_working(w, c.solved_rate)
         chip = XirrChip(method="xirr", text=FROM_WORDS["xirr"], tone="neutral", working=working)
-        note = f"a year, over {c.flows} dated flows"
+        note = f"a year, from {plural(sum(len(x.account.counted) for x in w.items), 'payment')}"
     else:
         working = _mixed_working(w, c, c.rate, c.solved_rate)
         chip = XirrChip(method="xirr", text=f"{rest} of {n} default", tone="pause", working=working)

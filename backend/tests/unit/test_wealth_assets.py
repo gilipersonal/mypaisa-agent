@@ -20,15 +20,14 @@ from mypaisa_agent.domain.assets import (
     AssetFilters,
     AssetsPage,
     ChartPart,
-    GroupRest,
     KindTo,
     ListGroup,
+    ListRow,
     PartLine,
     PartList,
     PartsChart,
     PartSwitch,
     RecordTo,
-    RowRest,
     ViewTo,
 )
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding, Reader
@@ -176,36 +175,39 @@ def test_ma217_q3_no_illustrative_figures_on_any_assets_page() -> None:
     assert not [w for w in every_text(page(filters=AssetFilters(kind="deposits"))) if "Illustrative" in w]
 
 
-def test_ma217_ac9_the_folds_with_a_record_chosen_are_the_boards() -> None:
+def test_ma465_ac1_a_kind_past_five_shows_three_and_the_rest_adds_up_whichever_record_is_chosen() -> None:
     investments = group(page(), "investments")
-    assert investments.rest == RowRest(
-        wide=GroupRest(label="The other 22 investments", total=gbp(55010)),
-        narrow=GroupRest(label="The other 25 investments", total=gbp(78440)),
-    )
-    by_id = {r.id: r for r in investments.rows}
-    assert by_id["ppfas"].rest_if is not None
-    assert by_id["ppfas"].rest_if.wide == GroupRest(label="The other 21 investments", total=gbp(49909))
-    assert by_id["mutual_fund_1"].rest_if is not None
-    assert by_id["mutual_fund_1"].rest_if.wide == GroupRest(label="The other 21 investments", total=gbp(49235))
     rows = investments.rows
-    assert all(r.rest_if is None for r in rows[:5])
-    assert all(r.rest_if is not None and r.rest_if.wide is None and r.rest_if.narrow is not None for r in rows[5:8])
-    assert all(r.rest_if is not None and r.rest_if.wide is not None for r in rows[8:-1])
+    assert investments.rest is not None
+    assert investments.rest.label == "The other 27 investments"
+    assert all(r.rest_if is None for r in rows[:3])
+    assert {r.rest_if.label for r in rows[3:] if r.rest_if} == {"The other 26 investments"}
+
+    def counted(r: ListRow) -> Decimal:
+        return (r.alt or r.fig).amount
+
+    three = sum(counted(r) for r in rows[:3])
+    assert abs(three + investments.rest.total.amount - investments.total.amount) <= 3
+    for r in rows[3:]:
+        assert r.rest_if is not None
+        assert abs(three + counted(r) + r.rest_if.total.amount - investments.total.amount) <= 4
     assert investments.all is not None
     assert (investments.all.label, investments.all.href) == ("Show all 30 investments", "/assets/kind/investments")
 
 
-def test_ma217_ac9_the_last_row_left_below_the_fold_leaves_no_rest_line() -> None:
+@pytest.mark.parametrize(
+    ("held", "rest", "last"),
+    [(5, None, None), (6, "The other 3 investments", "The other 2 investments")],
+)
+def test_ma465_ac1_five_records_stay_whole_and_six_show_three(held: int, rest: str | None, last: str | None) -> None:
     a = v5_assets()
-    keep = [h for h in a.figures.holdings if h.record.kind in {"workplace_pension", "nps", "sipp"}][:3]
-    six = [h for h in a.figures.holdings if h.record.kind == "share"][:6]
-    small = a.model_copy(update={"figures": a.figures.model_copy(update={"holdings": (*keep, *six)})})
+    shares = tuple(h for h in a.figures.holdings if h.record.kind == "share")[:held]
+    small = a.model_copy(update={"figures": a.figures.model_copy(update={"holdings": shares})})
     investments = group(page(a=small), "investments")
-    assert investments.rest is not None
-    assert investments.rest.wide is None
-    assert investments.rest.narrow is not None
-    assert investments.rest.narrow.label == "The other 1 investment"
-    assert investments.rows[5].rest_if is None
+    assert (investments.rest.label if investments.rest else None) == rest
+    assert (investments.all is None) == (rest is None)
+    final = investments.rows[-1].rest_if
+    assert (final.label if final else None) == last
 
 
 def test_ma217_ac1_a_row_says_when_it_matures_and_a_deposit_with_no_day_says_so() -> None:

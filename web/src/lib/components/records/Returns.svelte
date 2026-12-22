@@ -1,6 +1,6 @@
 <script lang="ts">
 	// An account's returns, or every account's together (MA-459; board Investments 1a): put in, taken out, the gain or the
-	// loss and the XIRR with the chip that opens its working, then the first and the last payment, and a line for what the
+	// loss and the XIRR with the info icon that opens its working (MA-462), then the first and the last payment, and a line for what the
 	// figures leave out. What is not on record reads so in quiet ink, never as a zero. An admin corrects a total given
 	// with no dates in the one editor, which the sheet draws (`editor`).
 	import type { Snippet } from 'svelte';
@@ -65,8 +65,11 @@
 					{:else}
 						{@render value(c)}
 					{/if}
+					{#if c.chip}<XirrChip chip={c.chip} beside={c.text ?? ''} />{/if}
 				</span>
-				{#if c.chip}<XirrChip chip={c.chip} small />{/if}
+				{#if c.chip?.tone === 'pause' && c.chip.text !== c.text}
+					<span class="mp-chip chip-s mp-pause iv-how">{c.chip.text}</span>
+				{/if}
 				{#if c.edit && editing === c.edit.field}
 					<span class="mp-foot mp-ink2">being corrected</span>
 				{:else if c.pct !== undefined || c.note.length > 0}

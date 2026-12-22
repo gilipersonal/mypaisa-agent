@@ -42,16 +42,15 @@
 		{editor}
 		{after}
 		tab={c.tab}
-		all={{ payments: c.all === true, balances: c.all === true }}
 	/>
 {:else if c.kind === 'returns'}
 	<Returns section={c.section} uid="s" editing={c.editing} onEdit={() => undefined} {editor} {after} />
 {:else if c.kind === 'inside'}
-	<Inside section={c.section} id="s-s3" all={c.all === true} />
+	<Inside section={c.section} id="s-s3" />
 {:else if c.kind === 'went_in'}
 	<WentIn section={c.section} id="s-s1" />
 {:else if c.kind === 'working'}
 	<XirrWorking working={c.working} onOffer={() => undefined} />
 {:else}
-	<InvestmentsPane page={c.page} all={c.all === true} />
+	<InvestmentsPane page={c.page} />
 {/if}

@@ -51,8 +51,8 @@ export interface ListRow {
 	period?: string;
 	/** MA-217 (2c): the method chip, a mark beside the row's figure. */
 	xirr?: XirrMark;
-	/** MA-217: the rest line its group leaves when this row, past the first 8 (or 5), is shown above the fold. */
-	restIf?: { wide?: GroupRest; narrow?: GroupRest };
+	/** MA-217: the rest line its group leaves when this row, past the first ones, is chosen and shown after them. */
+	restIf?: GroupRest;
 }
 
 /** MA-217 (2c): how an XIRR came. */
@@ -74,11 +74,102 @@ export interface WorkingRow {
 	strong?: boolean;
 }
 
+/** MA-462: a rate beside the one that fits: what the payments come to at it, its bar against the longest ("82.4%"), and
+ * how far it misses the balance; `hidden` stands in the note's place while amounts are hidden. */
+export interface WorkingTry {
+	rate: string;
+	fig: Fig;
+	bar: string;
+	note: Bit;
+	hidden: string;
+	fits?: boolean;
+}
+
+/** MA-462: one step of the working. */
+export interface WorkingStep {
+	title: string;
+	text: Bit[];
+	/** What this step needs is not on record. */
+	missing?: boolean;
+	/** A payment whose amount was estimated, named. */
+	estimate?: Bit[];
+	tries?: WorkingTry[];
+}
+
+/** MA-463: where a figure came from: the kept file that gave it (`file` and its number `n`, absent when the reader may
+ * not open it), typed in, or an estimate; `changed` when it was corrected after the file was tied to it. */
+export interface RowSource {
+	kind: 'file' | 'typed' | 'estimate';
+	file?: string;
+	n?: number;
+	changed?: true;
+}
+
+/** MA-464: one payment of a record's whole history: `day` as the list writes it under its year, `on` with the year. */
+export interface HistoryRow {
+	id: string;
+	day: string;
+	on: string;
+	what: string;
+	fig: Fig;
+	source?: RowSource;
+	/** An admin's two pencils. */
+	edits?: { amount: RecordEdit; day: RecordEdit };
+}
+
+/** MA-464: a record's whole history, newest first, opened over the page by the button that says `open`. `worked` is what
+ * the rows were worked out from when none was read one by one (a deposit's payouts, a loan's payments). */
+export interface History {
+	open: string;
+	title: string;
+	sub: Bit[];
+	years: { label: string; said: Bit[]; rows: HistoryRow[] }[];
+	worked?: { title: string; text: Bit[]; source?: RowSource };
+	foot: Bit[];
+}
+
+/** MA-463: one figure a file gave, and where it is read on the photo, parts of its height. `id` is its history row's. */
+export interface GaveMark {
+	id: string;
+	label: string;
+	fig?: Fig;
+	text?: string;
+	top?: number;
+	height?: number;
+}
+
+/** MA-462: a payment, how long it was in ("3 yr 6 mo") and what it comes to at the rate. */
+export interface WorkingPayment {
+	day: string;
+	/** "taken out", or whose account it is in. */
+	what?: string;
+	estimate?: boolean;
+	span: string;
+	paid: Fig;
+	worth: Fig;
+	source?: RowSource;
+}
+
+export interface WorkingPayments {
+	/** "Check it: all 43 payments" */
+	label: string;
+	heads: readonly [string, string, string, string];
+	rows: WorkingPayment[];
+	total: { label: string; paid: Fig; worth: Fig };
+}
+
 /** What the chip's popover (a sheet on a phone) shows: every word the backend's. */
 export interface XirrWorking {
 	title: string;
-	intro: string;
-	/** The table's three heads: "Date and flow", "Amount", "Years". */
+	/** A pension's opening line, or why there is no XIRR; a return from payments opens with `lead`. */
+	intro?: string;
+	/** MA-462: what the rate means, in one sentence. */
+	lead?: Bit[];
+	/** MA-462: how the rate was reached, or which part of the sum is not on record. */
+	steps?: WorkingStep[];
+	/** MA-462: every payment, none folded away, down to a total that is the balance. */
+	payments?: WorkingPayments;
+	/** The table's three heads: "Date and valuation", "Amount", "Years". */
 	heads?: readonly [string, string, string];
 	rows: WorkingRow[];
 	solve: string[];
@@ -242,10 +333,9 @@ export interface ListGroup {
 	share?: number;
 	shareText?: string;
 	line?: string;
-	/** Opened, it shows its 8 largest (`wide`) or 5 under 600 px (`narrow`), then this line for the rest; absent where
-	 * nothing is left over. */
-	rest?: { wide?: GroupRest; narrow?: GroupRest };
-	/** "Show all 34 deposits": the kind's page of its own. */
+	/** Past five rows it shows its three largest, then this line for the rest (MA-465); absent when every row shows. */
+	rest?: GroupRest;
+	/** "Show all 34 deposits", which opens them over the page; `href` is the kind's address, the page with it open. */
 	all?: { label: string; href: string };
 	/** MA-459: "All investments", above the group's rows: the curve and every account, once an account is held. */
 	overview?: GroupOverview;
@@ -328,6 +418,8 @@ export interface DatedRow {
 	/** Words in place of a figure: "open", "to come". */
 	text?: string;
 	chip?: { tone: 'info' | 'add' | 'pause'; text: string };
+	/** The heading it sits under in its full list (MA-465): its month, "December 2026", or its year. */
+	under?: string;
 }
 
 export interface Split {
@@ -536,7 +628,7 @@ export type SheetSection =
 			rows: { id: string; icon: string; title: string; note: string; saves: string }[];
 			note: string;
 	  }
-	| { kind: 'events'; title: string; aside: string; rows: DatedRow[]; link?: string; foot?: string }
+	| { kind: 'events'; title: string; aside: string; rows: DatedRow[]; history?: History; foot?: string }
 	| { kind: 'files'; aside: string; rows: FileRow[]; empty?: string }
 	/** MA-450, an MIS: the payout beside its rate, each cell drawn large with its note as its unit, the sentence that
 	 * joins them and the payout in the head's money. */
@@ -609,16 +701,11 @@ export interface LedgerSection {
 	kind: 'ledger';
 	title: string;
 	aside: string;
-	/** `runs`: equal monthly payments folded into one row each, eight rows at most; `years`: every payment by tax year. */
-	payments?: { label: string; runs: LedgerRow[]; more?: string; years: LedgerYear[] };
-	/** The newest `first` show until the reader asks for them all. */
+	/** `runs`: equal monthly payments folded into one row each, the newest three when there are more than five (MA-465);
+	 * `history`: every payment, absent when the short list is all of them. */
+	payments?: { label: string; runs: LedgerRow[]; history?: History };
+	/** The newest `first` show on the page; `more` opens them all over it. */
 	balances: { label: string; first: number; rows: LedgerRow[]; more?: string };
-}
-
-export interface LedgerYear {
-	label: string;
-	said: Bit[];
-	rows: LedgerRow[];
 }
 
 /** One payment, balance or run of payments. A payment's day is its note, a balance's its title. */
@@ -631,6 +718,9 @@ export interface LedgerRow {
 	gain?: GainFig;
 	/** An admin's, on a single row only: its amount and its date, each corrected in the one editor. */
 	edits?: { amount: RecordEdit; day: RecordEdit };
+	source?: RowSource;
+	/** A balance's year, its heading in the full list (MA-465). */
+	under?: string;
 }
 
 export interface InsideSection {
@@ -722,6 +812,13 @@ export interface FileRow {
 	id?: string | null;
 	name: string;
 	note: string;
+	/** MA-463: its place among the files that gave the record something ("Picture 3 of 5"), what it gave in a sentence,
+	 * and each figure; absent when nothing says it gave any. */
+	label?: string;
+	gave?: Bit[];
+	marks?: GaveMark[];
+	/** The month it was sent, its heading in the full list (MA-465). */
+	under?: string;
 }
 
 /** MA-450: a year under an MIS's strip of payouts, and how many of its steps fall in it. */

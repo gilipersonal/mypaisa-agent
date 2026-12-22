@@ -18,7 +18,7 @@ import { StubHousehold } from '#lib/stub/household.ts';
 import { StubWealthSource } from '#lib/stub/source.ts';
 import { TestIDs } from '#lib/test-ids.ts';
 import type { CurveSection } from '#lib/wealth/curve.ts';
-import type { DisplayCurrency } from '#lib/wealth/overview.ts';
+import type { DisplayCurrency, Fig } from '#lib/wealth/overview.ts';
 import {
 	NO_FILTERS,
 	type AssetsPage,
@@ -26,11 +26,13 @@ import {
 	type LedgerRow,
 	type LedgerSection,
 	type RecordEdit,
-	type RecordSheet
+	type RecordSheet,
+	type XirrWorking
 } from '#lib/wealth/records.ts';
 import { fromRecord, typedStart } from '#lib/wealth/edit.ts';
 import AccountCases from './AccountCases.svelte';
-import { FIRST_ROWS, firstOf } from './accounts.ts';
+import { WHOLE_ROWS } from '#lib/components/lists/paging.ts';
+import { firstOf } from './accounts.ts';
 import { shapeOf } from './curve.ts';
 
 const DIR = fileURLToPath(new URL('../../../../../backend/tests/golden/investments/', import.meta.url));
@@ -107,16 +109,46 @@ const ledgers = (): { name: string; ledger: LedgerSection }[] =>
 	SHEETS.flatMap((c) =>
 		sheetOf(c.file).sections.flatMap((x) => (x.kind === 'ledger' ? [{ name: c.file, ledger: x }] : []))
 	);
-const allRows = (l: LedgerSection): LedgerRow[] => [
-	...(l.payments?.runs ?? []),
-	...(l.payments?.years ?? []).flatMap((y) => y.rows),
-	...l.balances.rows
-];
+const allRows = (l: LedgerSection): LedgerRow[] => [...(l.payments?.runs ?? []), ...l.balances.rows];
 const caseOf = (file: string): Case => {
 	const found = CASES.find((c) => c.file === file);
 	if (!found) throw new Error(`no golden ${file}`);
 	return found;
 };
+
+/** The XIRR's working in each document that shows one: closed on the page, so drawn here on its own. */
+const workings = () =>
+	[...PAGES.map((c) => pageOf(c.file)), ...SHEETS.map((c) => sheetOf(c.file))].flatMap((d, i) => {
+		const file = [...PAGES, ...SHEETS][i]?.file ?? '';
+		return d.sections.flatMap((x) =>
+			x.kind === 'returns' ? x.cells.flatMap((c) => (c.chip ? [{ file, working: c.chip.working }] : [])) : []
+		);
+	});
+const drawWorking = (working: XirrWorking, on: boolean) =>
+	clean(render(AccountCases, { props: { c: { kind: 'working', working }, on } }).body);
+const pennies = (f: Fig) => Math.round(Number(f.amount) * 100) * (f.pre === '−' ? -1 : 1);
+
+describe('MA-462: how each XIRR in the backend’s documents was worked out', () => {
+	it.each(workings())('MA-462 AC2: $file lists every payment, and they add up to the balance', ({ working }) => {
+		const h = drawWorking(working, false);
+		expect(words(h)).toContain(working.title);
+		expect(words(h)).not.toMatch(/undefined|NaN|\[object|Infinity/);
+		const list = working.payments;
+		if (!list) return;
+		expect(count(h, '<tr>')).toBe(list.rows.length + 2);
+		const off = list.rows.reduce((n, r) => n + pennies(r.worth), 0) - pennies(list.total.worth);
+		// each line is rounded on its own; the foot says so when that shows
+		expect(Math.abs(off)).toBeLessThanOrEqual(list.rows.length / 2);
+		expect(working.note?.includes('Each line is rounded') ?? false).toBe(off !== 0);
+		expect(list.rows.reduce((n, r) => n + pennies(r.paid), 0)).toBe(pennies(list.total.paid));
+	});
+
+	it('MA-462 AC7: with amounts hidden no working leaves a digit after a currency sign', () => {
+		const all = workings();
+		expect(all.filter((w) => w.working.payments).length).toBeGreaterThan(4);
+		for (const { working } of all) expect(leaks(drawWorking(working, true))).toEqual([]);
+	});
+});
 
 describe('MA-459: the backend’s investment documents', () => {
 	it('MA-459 AC16: every file is a case and every case a file, so none goes undrawn', () => {
@@ -151,25 +183,29 @@ describe('MA-459: the backend’s investment documents', () => {
 
 	it.each(ledgers())('MA-459 AC16: $name opened in full, with amounts hidden, leaves none either', ({ ledger }) => {
 		for (const tab of ['payments', 'balances'] as const) {
-			const c = { kind: 'ledger', section: ledger, tab, all: true } as const;
+			const every = { ...ledger, balances: { ...ledger.balances, first: ledger.balances.rows.length } };
+			const c = { kind: 'ledger', section: every, tab } as const;
 			expect(leaks(clean(render(AccountCases, { props: { c, on: true } }).body))).toEqual([]);
 		}
 	});
 
 	it.each(ledgers())(
-		'MA-459 AC12: $name shows eight rows at most before the reader asks, and says how to see the rest',
+		'MA-459 AC12, MA-465 AC1: $name shows five rows at most on the page, and says how to see the rest',
 		({ ledger }) => {
 			for (const tab of ['payments', 'balances'] as const) {
-				expect(firstOf(ledger, tab).length).toBeLessThanOrEqual(FIRST_ROWS);
+				expect(firstOf(ledger, tab).length).toBeLessThanOrEqual(WHOLE_ROWS);
 				const c = { kind: 'ledger', section: ledger, tab } as const;
 				const first = clean(render(AccountCases, { props: { c } }).body);
 				const shown = count(first, 'class="iv-pr');
-				expect(shown).toBeLessThanOrEqual(FIRST_ROWS);
-				const part = tab === 'payments' ? ledger.payments : ledger.balances;
-				const every = tab === 'payments' ? (ledger.payments?.years ?? []).flatMap((y) => y.rows) : ledger.balances.rows;
-				if (part && shown < every.length) {
-					expect(part.more).toBeTruthy();
-					expect(first).toContain(part.more);
+				expect(shown).toBeLessThanOrEqual(WHOLE_ROWS);
+				const more = tab === 'payments' ? ledger.payments?.history?.open : ledger.balances.more;
+				const every =
+					tab === 'payments'
+						? (ledger.payments?.history?.years ?? []).flatMap((y) => y.rows).length
+						: ledger.balances.rows.length;
+				if (shown < every) {
+					expect(more).toBeTruthy();
+					expect(first).toContain(more);
 				}
 			}
 		}

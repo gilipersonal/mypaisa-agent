@@ -28,7 +28,6 @@ from mypaisa_agent.api.schemas.assets import (
     PartLine,
     PartsChart,
     RecChip,
-    RowRest,
     ShowAll,
     SingleSection,
     Stat,
@@ -67,6 +66,7 @@ class DebtRow(Wire):
     fig: Fig
     alt: Fig | SkipJsonSchema[None] = None
     repaid: Repaid | SkipJsonSchema[None] = None
+    rest_if: GroupRest | SkipJsonSchema[None] = None
 
 
 class DebtGroup(Wire):
@@ -81,7 +81,7 @@ class DebtGroup(Wire):
     share_text: str
     line: str
     rows: list[DebtRow]
-    rest: RowRest | SkipJsonSchema[None] = None
+    rest: GroupRest | SkipJsonSchema[None] = None
     all: ShowAll | SkipJsonSchema[None] = None
 
 
@@ -251,10 +251,6 @@ def _rest(r: a.GroupRest | None) -> GroupRest | None:
     return None if r is None else GroupRest(label=r.label, total=fig_out(r.total))
 
 
-def _row_rest(r: a.RowRest | None) -> RowRest | None:
-    return None if r is None else RowRest(wide=_rest(r.wide), narrow=_rest(r.narrow))
-
-
 def _points(points: tuple[tuple[Decimal, Decimal], ...]) -> list[tuple[float, float]]:
     return [(float(x), float(y)) for x, y in points]
 
@@ -269,6 +265,7 @@ def _row(r: d.DebtRow) -> DebtRow:
         fig=fig_out(r.fig),
         alt=_fig_or_none(r.alt),
         repaid=None if r.repaid is None else Repaid(share=float(r.repaid.share), text=r.repaid.text),
+        rest_if=_rest(r.rest_if),
     )
 
 
@@ -285,7 +282,7 @@ def _group(g: d.DebtGroup) -> DebtGroup:
         share_text=g.share_text,
         line=g.line,
         rows=[_row(r) for r in g.rows],
-        rest=_row_rest(g.rest),
+        rest=_rest(g.rest),
         all=None if g.all is None else ShowAll(label=g.all.label, href=g.all.href),
     )
 

@@ -1,8 +1,8 @@
 <script lang="ts">
-	// How one XIRR is worked out (MA-217, round 2's 2c; board Web v4 · Assets and debts 1a, t4, 24 to 28): its title, its
-	// intro, the dated flows or valuations it solves over with their years, the engine's solve or the rule it followed,
-	// the footnote, then an admin's offer (it opens the chat, never a form) or, for a member who is not one, who adds
-	// pay-ins. A return over several accounts (MA-459) shows its two parts instead, solved and assumed, and the sum that
+	// How one XIRR is worked out. A return from payments, and the default in its place, reads in steps and then payment by
+	// payment (MA-462, option 1a: `XirrSteps`). A pension's shows its intro, its dated valuations with their years and the
+	// engine's solve (MA-217, 2c; board Web v4 · Assets and debts 1a, t4, 24 to 28). Then the footnote, and an admin's
+	// offer (it opens the chat, never a form) or, for a member who is not one, who adds what is missing. A return over several accounts (MA-459) shows its two parts instead, solved and assumed, and the sum that
 	// joins them. Every word and figure is the document's; with amounts hidden each amount hides and the rates stay.
 	import type { Snippet } from 'svelte';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
@@ -12,6 +12,7 @@
 	import Money from './Money.svelte';
 	import RecIcon from './RecIcon.svelte';
 	import Words from './Words.svelte';
+	import XirrSteps from './XirrSteps.svelte';
 
 	let {
 		working,
@@ -35,7 +36,8 @@
 		<h2 class="mp-hl m-0">{working.title}</h2>
 		{@render close?.()}
 	</div>
-	<p class="mp-sub pp">{working.intro}</p>
+	{#if working.intro}<p class="mp-sub pp">{working.intro}</p>{/if}
+	<XirrSteps {working} />
 	{#if working.heads && working.rows.length > 0}
 		<div class="tb4 xw-tb" role="table" aria-label={working.heads[0]}>
 			<div role="row" class="contents">

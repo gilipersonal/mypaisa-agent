@@ -1,51 +1,10 @@
 {
  "version": 1,
  "about": "Jira read incrementally by /plan-sync (MA-303): the last sync's time, the keys still drifting, the trace keys Jira does not have (missing, kept out of the query and reported), the last query printed (its JQL, kind, the keys it names and its time), and per key a short hash of what Jira said (summary, parent, labels, status, due date) and of the trace's row. Written only by `python3 scripts/plan_sync.py jira-sync query` and `record`: `record <file> --for-query` moves last_sync to the query's time only when the file answers that query whole; `record <file> --keys MA-n` records those keys and never moves it. `/plan-sync --all` reads everything again.",
- "last_sync": "2026-12-13T16:35:57+00:00",
+ "last_sync": "2026-12-22T14:40:18+00:00",
  "pending": [],
  "missing": [],
- "query": {
-  "jql": "project = MA AND (updated >= \"2026-12-12\" OR key in (MA-9, MA-10, MA-12, MA-13, MA-14, MA-18, MA-127, MA-147, MA-175, MA-187, MA-188, MA-189, MA-190, MA-191, MA-192, MA-401, MA-421, MA-422, MA-423, MA-424, MA-425, MA-426, MA-428, MA-429, MA-430, MA-431, MA-432, MA-433, MA-434, MA-435, MA-436, MA-437, MA-438, MA-439, MA-440)) ORDER BY key ASC",
-  "kind": "incremental",
-  "keys": [
-   "MA-9",
-   "MA-10",
-   "MA-12",
-   "MA-13",
-   "MA-14",
-   "MA-18",
-   "MA-127",
-   "MA-147",
-   "MA-175",
-   "MA-187",
-   "MA-188",
-   "MA-189",
-   "MA-190",
-   "MA-191",
-   "MA-192",
-   "MA-401",
-   "MA-421",
-   "MA-422",
-   "MA-423",
-   "MA-424",
-   "MA-425",
-   "MA-426",
-   "MA-428",
-   "MA-429",
-   "MA-430",
-   "MA-431",
-   "MA-432",
-   "MA-433",
-   "MA-434",
-   "MA-435",
-   "MA-436",
-   "MA-437",
-   "MA-438",
-   "MA-439",
-   "MA-440"
-  ],
-  "at": "2026-12-19T08:49:50+00:00"
- },
+ "query": null,
  "issues": {
   "MA-1": {
    "jira": "d34b43cedd9c",
@@ -80,28 +39,28 @@
    "repo": "8a040fc2832e"
   },
   "MA-9": {
-   "jira": "7c16e569f211",
-   "repo": "4af9559111fc"
+   "jira": "5f683c137362",
+   "repo": "4190fd1b81f7"
   },
   "MA-10": {
-   "jira": "65b1a9ec9b78",
-   "repo": "be88d2593f28"
+   "jira": "583fc45bee75",
+   "repo": "d4de97150538"
   },
   "MA-11": {
    "jira": "d0fc6d582063",
    "repo": "5501d81425b4"
   },
   "MA-12": {
-   "jira": "5b11307e26de",
-   "repo": "d22c382d8809"
+   "jira": "13ec129ec05e",
+   "repo": "bc35bc1919ad"
   },
   "MA-13": {
-   "jira": "dbd764526450",
-   "repo": "434a1f36d9f7"
+   "jira": "3d92bfef753d",
+   "repo": "39440c6bdc27"
   },
   "MA-14": {
-   "jira": "ed7b8313fb84",
-   "repo": "3e9ef459a161"
+   "jira": "a72ac6293262",
+   "repo": "9a297f16f903"
   },
   "MA-15": {
    "jira": "6039b3b77308",
@@ -116,8 +75,8 @@
    "repo": "80c0cc5a3eb8"
   },
   "MA-18": {
-   "jira": "13cd90bd60c7",
-   "repo": "ce8d3cc5560d"
+   "jira": "6c9e5b35d1eb",
+   "repo": "3a11bc7ed0b4"
   },
   "MA-19": {
    "jira": "2492daf037e8",
@@ -336,16 +295,16 @@
    "repo": "cca48701fefc"
   },
   "MA-73": {
-   "jira": "c44ef4816564",
-   "repo": "24f61e6882bc"
+   "jira": "020752b6f679",
+   "repo": "4346f6ea3d23"
   },
   "MA-74": {
    "jira": "394ab85c63f2",
    "repo": "14e4db3dd3d6"
   },
   "MA-75": {
-   "jira": "38202c0f65ce",
-   "repo": "2d9e271566a7"
+   "jira": "6b48f9408fa0",
+   "repo": "e1ccb2dcb246"
   },
   "MA-76": {
    "jira": "56cf40bba4a9",
@@ -552,8 +511,8 @@
    "repo": "e341a1fc7b7a"
   },
   "MA-127": {
-   "jira": "35835c711338",
-   "repo": "24adc24b2112"
+   "jira": "724aaeeb088e",
+   "repo": "6c0e7b4bb533"
   },
   "MA-128": {
    "jira": "c98ccdfd1d81",
@@ -620,8 +579,8 @@
    "repo": "ae53dbb4f9f3"
   },
   "MA-144": {
-   "jira": "8841935cfe89",
-   "repo": "013362a33c6a"
+   "jira": "ce50f3f5e1f3",
+   "repo": "394c686902f3"
   },
   "MA-145": {
    "jira": "870d6b7551ce",
@@ -632,12 +591,12 @@
    "repo": "95dc826e8df3"
   },
   "MA-147": {
-   "jira": "065e2598deae",
-   "repo": "816652e1b83f"
+   "jira": "f4b061148c8c",
+   "repo": "3bfa26203828"
   },
   "MA-148": {
-   "jira": "e02c514e871f",
-   "repo": "1697d829f69b"
+   "jira": "47999fc0537c",
+   "repo": "6da83994b52f"
   },
   "MA-149": {
    "jira": "107e15b59e0a",
@@ -744,8 +703,8 @@
    "repo": "0e32425cbb74"
   },
   "MA-175": {
-   "jira": "ab4c31a53d09",
-   "repo": "e1d15f2ad7b9"
+   "jira": "c3b40e5391c2",
+   "repo": "50c5d2f14c3a"
   },
   "MA-176": {
    "jira": "68f96852bf15",
@@ -784,36 +743,36 @@
    "repo": "78a854af5fa1"
   },
   "MA-185": {
-   "jira": "4d4ccf774b96",
-   "repo": "d3d928136a26"
+   "jira": "51ed77510939",
+   "repo": "e52e65577454"
   },
   "MA-186": {
    "jira": "d6cd623365de",
    "repo": "068db28c1a5e"
   },
   "MA-187": {
-   "jira": "6db30d9e5497",
-   "repo": "0fbd6323720a"
-  },
-  "MA-188": {
-   "jira": "d3d29df2ba9b",
+   "jira": "2ed1eda11aec",
    "repo": "01b69e428ab1"
   },
+  "MA-188": {
+   "jira": "1b92f76cc9d1",
+   "repo": "306c0a1b97b8"
+  },
   "MA-189": {
-   "jira": "26851d7327a1",
-   "repo": "d7c3c81929c7"
+   "jira": "956f6d787a57",
+   "repo": "6a918ca0ba61"
   },
   "MA-190": {
-   "jira": "c085b50badc8",
-   "repo": "5bbafcf9726b"
+   "jira": "921a22dd40a6",
+   "repo": "0ce294828dc8"
   },
   "MA-191": {
-   "jira": "a1b78c075052",
-   "repo": "c088a32795ad"
+   "jira": "600746da8e9b",
+   "repo": "5b0d5868be5b"
   },
   "MA-192": {
-   "jira": "1b0b49e430ad",
-   "repo": "26ea2f1d7a5b"
+   "jira": "fa3284d25be8",
+   "repo": "ba683eb03290"
   },
   "MA-193": {
    "jira": "ce10ace664d1",
@@ -1108,16 +1067,16 @@
    "repo": "1ba0d476b3b6"
   },
   "MA-266": {
-   "jira": "bf57deab8b1e",
-   "repo": "7482d66d8d1a"
+   "jira": "74d895c94254",
+   "repo": "aa15df4fa953"
   },
   "MA-267": {
    "jira": "90ab8c77c47b",
    "repo": "fc7f28df0800"
   },
   "MA-268": {
-   "jira": "a6bc0a49a504",
-   "repo": "61ffa667526a"
+   "jira": "8845b6cb436d",
+   "repo": "1034558409b0"
   },
   "MA-269": {
    "jira": "9f525701a68f",
@@ -1568,8 +1527,8 @@
    "repo": "5558c357b6b0"
   },
   "MA-377": {
-   "jira": "fecdefe1cd6a",
-   "repo": "542769950d3e"
+   "jira": "29484df5a9d6",
+   "repo": "9a8c6a4441c6"
   },
   "MA-379": {
    "jira": "80c5af6eaf33",
@@ -1648,8 +1607,8 @@
    "repo": "32d153478e4a"
   },
   "MA-401": {
-   "jira": "0bd15fd5dffc",
-   "repo": "942225c5248a"
+   "jira": "ad552ede67f6",
+   "repo": "304b3dfa17f2"
   },
   "MA-402": {
    "jira": "fd85e5c0f360",
@@ -1708,12 +1667,12 @@
    "repo": "30a20b4b9c59"
   },
   "MA-416": {
-   "jira": "16da87973c50",
-   "repo": "5e3ebacff344"
+   "jira": "e8d17c948176",
+   "repo": "8c9bb078ef53"
   },
   "MA-417": {
-   "jira": "6dc36e22a88a",
-   "repo": "92f268fdf9ba"
+   "jira": "60585232a933",
+   "repo": "435719378688"
   },
   "MA-418": {
    "jira": "540a21900240",
@@ -1728,32 +1687,184 @@
    "repo": "d4ef14f2d4f7"
   },
   "MA-440": {
-   "jira": "3d3f48a1aa88",
-   "repo": "3b59becc1a29"
+   "jira": "e01c3c950358",
+   "repo": "b9587c95629c"
   },
   "MA-441": {
-   "jira": "3c889db6a8a1",
-   "repo": "9dc1dfd57492"
+   "jira": "f29cd8130d01",
+   "repo": "183b4732d32a"
   },
   "MA-424": {
-   "jira": "f60cc5178b49",
-   "repo": "cc8aaa695286"
+   "jira": "21e8ec9e7a20",
+   "repo": "70daeb0ce00f"
   },
   "MA-436": {
-   "jira": "44af2faf938a",
-   "repo": "0528f198e4cb"
+   "jira": "45a8db6b9f9e",
+   "repo": "51dc5cd6199b"
   },
   "MA-429": {
-   "jira": "389d832dd9c5",
-   "repo": "19f48980ec11"
+   "jira": "3ccf80eed836",
+   "repo": "cd04ff533caf"
   },
   "MA-438": {
-   "jira": "ecb9e553ed57",
-   "repo": "a830f3fd52ab"
+   "jira": "7a079cf5fbbf",
+   "repo": "93a4278d0b33"
   },
   "MA-439": {
-   "jira": "189f5398c0a3",
-   "repo": "c7c937019b33"
+   "jira": "bc3b7f9005a6",
+   "repo": "5f0a1c2f079a"
+  },
+  "MA-421": {
+   "jira": "3f153e2dc310",
+   "repo": "f5de6bce31f4"
+  },
+  "MA-422": {
+   "jira": "baddff35ef90",
+   "repo": "8e14abd52470"
+  },
+  "MA-423": {
+   "jira": "d74bcc30a599",
+   "repo": "da885bbd6277"
+  },
+  "MA-425": {
+   "jira": "f2fea1218928",
+   "repo": "d81bc15b1793"
+  },
+  "MA-426": {
+   "jira": "692499557247",
+   "repo": "b65fd85e13cb"
+  },
+  "MA-427": {
+   "jira": "10c39b146b0e",
+   "repo": "35cf1983077f"
+  },
+  "MA-428": {
+   "jira": "47380f516365",
+   "repo": "e697c2f72e65"
+  },
+  "MA-430": {
+   "jira": "d50d51d2b805",
+   "repo": "9467c66b8192"
+  },
+  "MA-431": {
+   "jira": "19ab32b7980c",
+   "repo": "eca3968e51a3"
+  },
+  "MA-432": {
+   "jira": "5d3078fda081",
+   "repo": "cc9ecbb9922d"
+  },
+  "MA-433": {
+   "jira": "fff56e2d527d",
+   "repo": "0329e778a077"
+  },
+  "MA-434": {
+   "jira": "9d8c9e502a28",
+   "repo": "866e977997f3"
+  },
+  "MA-435": {
+   "jira": "1dd3da2f393c",
+   "repo": "862485e38c72"
+  },
+  "MA-437": {
+   "jira": "bce15858a05e",
+   "repo": "c0cb83fa2f8b"
+  },
+  "MA-442": {
+   "jira": "1eaddac58a63",
+   "repo": "5f9bec4e3374"
+  },
+  "MA-443": {
+   "jira": "1d0cf4f27e4a",
+   "repo": "008a5004abe8"
+  },
+  "MA-444": {
+   "jira": "26ec5cc385d2",
+   "repo": "0ad7b1466004"
+  },
+  "MA-445": {
+   "jira": "7a60b9ece811",
+   "repo": "48b13f3c86cb"
+  },
+  "MA-446": {
+   "jira": "a4ccab996ed2",
+   "repo": "3ead990d4489"
+  },
+  "MA-447": {
+   "jira": "9e4fdec88fd6",
+   "repo": "96c94826ec79"
+  },
+  "MA-448": {
+   "jira": "d818e58d0446",
+   "repo": "7b2a641ff0da"
+  },
+  "MA-449": {
+   "jira": "0882f7da0498",
+   "repo": "9cf3cc8f973a"
+  },
+  "MA-450": {
+   "jira": "e494fb901c06",
+   "repo": "105221eaf0aa"
+  },
+  "MA-451": {
+   "jira": "a03a6e820539",
+   "repo": "913949eb9bf7"
+  },
+  "MA-452": {
+   "jira": "ca95f5a4d243",
+   "repo": "dec042a7b397"
+  },
+  "MA-453": {
+   "jira": "4c3c6fdac7c5",
+   "repo": "1c9eb90d79cc"
+  },
+  "MA-454": {
+   "jira": "b7a7a68c340c",
+   "repo": "b5683f40cf32"
+  },
+  "MA-455": {
+   "jira": "fdacec2d70c5",
+   "repo": "3accaa0728b9"
+  },
+  "MA-456": {
+   "jira": "ad936d5f1cf1",
+   "repo": "2bbbe2c59aca"
+  },
+  "MA-457": {
+   "jira": "1a247e088068",
+   "repo": "db4d875e907f"
+  },
+  "MA-458": {
+   "jira": "6d6c13ae5138",
+   "repo": "31094dc59dd3"
+  },
+  "MA-459": {
+   "jira": "418cbb65bd4c",
+   "repo": "4a63d75b22f8"
+  },
+  "MA-460": {
+   "jira": "ab945cfea44f",
+   "repo": "1d9eb20f86cb"
+  },
+  "MA-461": {
+   "jira": "3c2075a0d71d",
+   "repo": "acc185e7c9ed"
+  },
+  "MA-462": {
+   "jira": "64bad5313557",
+   "repo": "f31f8404cd21"
+  },
+  "MA-463": {
+   "jira": "32d9e0f9f996",
+   "repo": "b7c82d4b0083"
+  },
+  "MA-464": {
+   "jira": "89923726b545",
+   "repo": "4d1ed94661cb"
+  },
+  "MA-465": {
+   "jira": "a0c8f7a0aaea",
+   "repo": "d95615151985"
   }
  }
 }

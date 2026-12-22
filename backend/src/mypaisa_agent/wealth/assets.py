@@ -31,7 +31,6 @@ from mypaisa_agent.domain.assets import (
     FilterMenu,
     FilterOption,
     GroupOverview,
-    GroupRest,
     GroupTone,
     KindBar,
     KindId,
@@ -48,7 +47,6 @@ from mypaisa_agent.domain.assets import (
     PartsChart,
     RecChip,
     RecordTo,
-    RowRest,
     ShowAll,
     Split,
     Stat,
@@ -64,6 +62,7 @@ from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.rates import POUND, DayRates
 from mypaisa_agent.domain.records import Owner
 from mypaisa_agent.wealth.accounts import accounts_line, gained, read_account
+from mypaisa_agent.wealth.folds import Fold
 from mypaisa_agent.wealth.fx import MONEY_WORDS, convert, in_head, rate_pair, to_gbp
 from mypaisa_agent.wealth.home import resolve_view
 from mypaisa_agent.wealth.money_text import format_money
@@ -120,10 +119,6 @@ KINDS: tuple[Kind, ...] = (
     Kind("deposits", "Deposits", "c5"),
     Kind("cash", "Cash", "c3"),
 )
-# MA-381 (board Web v5 · Lists 1a): an opened kind shows its eight largest, five under 600 px, then one line for
-# the rest.
-SHOW_WIDE = 8
-SHOW_NARROW = 5
 # Up to twelve records the page lists them all under their kinds, with nothing to fold (board 7).
 FEW = 12
 KIND_NOUN: Mapping[str, KindNoun] = KIND_NOUNS  # what one and many of a kind are called (`assets.ts`)
@@ -631,50 +626,12 @@ def kind_line(a: AssetFigures, kind: KindId, items: Sequence[Held]) -> str:
     return " · ".join(kept) or ("In the UK" if n == 1 else "All in the UK")
 
 
-class _Fold(NamedTuple):
-    """A kind's rows, largest first, what one and many are called, and the kind's total in the head's currency."""
-
-    items: Sequence[Held]
-    noun: KindNoun
-    total: Decimal
-    head: Currency
-
-    def rest(self, left: int, total: Decimal) -> GroupRest:
-        return GroupRest(
-            label=f"The other {left} {self.noun.one if left == 1 else self.noun.many}",
-            total=fig(max(ZERO, total), self.head),
-        )
-
-    def after(self, n: int) -> GroupRest | None:
-        """The line for the rows after the first `n`: so many more, and the kind's total less the first rows'."""
-        left = len(self.items) - n
-        if left <= 0:
-            return None
-        return self.rest(left, WIDE.subtract(self.total, js_round(sum_of([x.shown for x in self.items[:n]]))))
-
-    def chosen(self, i: int, n: int) -> GroupRest | None:
-        """The rest line row `i` leaves when it is chosen and shown after the first `n` (S14): one fewer below the
-        fold, and the kind's total less the first rows and the chosen one, rounded once; none for a row among the
-        first, or for the last row left."""
-        left = len(self.items) - n - 1
-        if i < n or left <= 0:
-            return None
-        shown_above = js_round(WIDE.add(sum_of([x.shown for x in self.items[:n]]), self.items[i].shown))
-        return self.rest(left, WIDE.subtract(self.total, shown_above))
-
-
 def _group(p: Page, kind: Kind, unsorted: Sequence[Held], kind_total: Decimal, all_gbp: Decimal) -> ListGroup:
     items = sorted(unsorted, key=lambda x: x.gbp, reverse=True)  # stable: ties keep their order
     noun = KIND_NOUN[kind.id]
-    fold = _Fold(items, noun, kind_total, p.head)
-    rows: list[ListRow] = []
-    for i, x in enumerate(items):
-        row = row_of(p, x)
-        wide, narrow = fold.chosen(i, SHOW_WIDE), fold.chosen(i, SHOW_NARROW)
-        if wide is not None or narrow is not None:
-            row = row.model_copy(update={"rest_if": RowRest(wide=wide, narrow=narrow)})
-        rows.append(row)
-    wide, narrow = fold.after(SHOW_WIDE), fold.after(SHOW_NARROW)
+    fold = Fold([x.shown for x in items], noun, kind_total, p.head)
+    rows = [row_of(p, x).model_copy(update={"rest_if": fold.rest_if(i)}) for i, x in enumerate(items)]
+    rest = fold.rest()
     share = ratio(sum_of([x.gbp for x in items]), all_gbp)
     return ListGroup(
         id=kind.id,
@@ -688,9 +645,9 @@ def _group(p: Page, kind: Kind, unsorted: Sequence[Held], kind_total: Decimal, a
         share=share,
         share_text=share_text(share),
         line=kind_line(p.a, kind.id, items),
-        rest=RowRest(wide=wide, narrow=narrow) if wide is not None or narrow is not None else None,
+        rest=rest,
         all=ShowAll(label=f"Show all {len(items)} {noun.many}", href=f"/assets/kind/{kind.id}")
-        if narrow is not None
+        if rest is not None
         else None,
         overview=OVERVIEW if any(is_account(x.holding) for x in items) else None,
     )
@@ -979,6 +936,7 @@ def maturing(a: AssetFigures, held: Sequence[Held], head: Currency) -> tuple[Dat
                     id=h.record.record_id,
                     icon=icon,
                     title=shown(h),
+                    under=day[:4],
                     note=f"{when} · {who}{premium}",
                     fig=fig(assured, ccy),
                     sub_text="sum assured",
@@ -994,6 +952,7 @@ def maturing(a: AssetFigures, held: Sequence[Held], head: Currency) -> tuple[Dat
                     id=h.record.record_id,
                     icon=icon,
                     title=shown(h),
+                    under=day[:4],
                     note=f"{when} · {who} · {asks}",
                     fig=fig(at_maturity, ccy),
                     sub=beside,
@@ -1008,6 +967,7 @@ def maturing(a: AssetFigures, held: Sequence[Held], head: Currency) -> tuple[Dat
                 id=h.record.record_id,
                 icon=icon,
                 title=shown(h),
+                under=day[:4],
                 note=f"{when} · {who}{said}",
                 fig=fig(amount_of(h), ccy),
                 sub_text="today",

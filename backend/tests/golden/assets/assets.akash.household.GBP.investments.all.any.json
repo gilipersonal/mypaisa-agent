@@ -24,19 +24,10 @@
         "one": "investment"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 25 investments",
-          "total": {
-            "amount": "78440",
-            "currency": "GBP"
-          }
-        },
-        "wide": {
-          "label": "The other 22 investments",
-          "total": {
-            "amount": "55010",
-            "currency": "GBP"
-          }
+        "label": "The other 27 investments",
+        "total": {
+          "amount": "100119",
+          "currency": "GBP"
         }
       },
       "rows": [
@@ -106,6 +97,13 @@
           "lead": "TC",
           "name": "TCS",
           "note": "Joint · India",
+          "restIf": {
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "89142",
+              "currency": "GBP"
+            }
+          },
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -126,6 +124,13 @@
           "lead": "AD",
           "name": "Adani Ports & SEZ",
           "note": "Akash · India",
+          "restIf": {
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "89416",
+              "currency": "GBP"
+            }
+          },
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -147,12 +152,10 @@
           "name": "Infosys",
           "note": "Joint · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "69458",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "91137",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -176,12 +179,10 @@
           "name": "Cipla",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "70862",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "92542",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -205,12 +206,10 @@
           "name": "Tata Steel",
           "note": "Joint · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "71569",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "93248",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -234,19 +233,10 @@
           "name": "Mutual funds · Akash",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "72665",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "49235",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "94344",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -270,19 +260,10 @@
           "name": "Parag Parikh Flexi Cap",
           "note": "Mashu · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "73339",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "49909",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "95018",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -306,19 +287,10 @@
           "name": "Axis Bank",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "73414",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "49984",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "95093",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -342,19 +314,10 @@
           "name": "Laurus Labs",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "73469",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "50039",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "95148",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -378,19 +341,10 @@
           "name": "Aurobindo Pharma",
           "note": "Joint · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "73923",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "50493",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "95602",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -414,19 +368,10 @@
           "name": "Biocon",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "74265",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "50835",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "95944",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -450,19 +395,10 @@
           "name": "UTI AMC",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "74762",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "51332",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "96441",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -486,19 +422,10 @@
           "name": "Mutual funds · Mashu",
           "note": "Mashu · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "74929",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "51499",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "96608",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -522,19 +449,10 @@
           "name": "Suzlon",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "75312",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "51882",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "96992",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -558,19 +476,10 @@
           "name": "Reliance",
           "note": "Joint · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "75365",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "51935",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "97044",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -594,19 +503,10 @@
           "name": "IRCTC",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "75618",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "52188",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "97297",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -630,19 +530,10 @@
           "name": "Vodafone Idea",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "75886",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "52456",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "97565",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -666,19 +557,10 @@
           "name": "HDFC Bank",
           "note": "Joint · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "76095",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "52665",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "97775",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -702,19 +584,10 @@
           "name": "Infosys",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "76827",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "53397",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "98506",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -738,19 +611,10 @@
           "name": "Larsen & Toubro",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "77135",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "53705",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "98814",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -770,19 +634,10 @@
           "name": "NASDAQ 100 ETF",
           "note": "Mashu · ISA",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "77928",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "54498",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "99607",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -802,19 +657,10 @@
           "name": "Robotics ETF",
           "note": "Akash · GIA",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "78136",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "54706",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "99815",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -838,19 +684,10 @@
           "name": "Lupin",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "78228",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "54798",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "99907",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -874,19 +711,10 @@
           "name": "ICICI Bank",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "78250",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "54820",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "99929",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -906,19 +734,10 @@
           "name": "Silver ETC",
           "note": "Akash · GIA",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "78252",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "54822",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "99931",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -942,19 +761,10 @@
           "name": "URJA Global",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "78426",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "54996",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "100105",
+              "currency": "GBP"
             }
           },
           "xirr": {
@@ -978,19 +788,10 @@
           "name": "UJAAS",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "78440",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "55010",
-                "currency": "GBP"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "100119",
+              "currency": "GBP"
             }
           },
           "xirr": {

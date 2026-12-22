@@ -409,6 +409,11 @@
           "fig": {
             "$ref": "#/components/schemas/Fig"
           },
+          "strong": {
+            "const": true,
+            "title": "Strong",
+            "type": "boolean"
+          },
           "text": {
             "title": "Text",
             "type": "string"
@@ -1317,6 +1322,10 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "under": {
+            "title": "Under",
+            "type": "string"
           }
         },
         "required": [
@@ -1362,7 +1371,7 @@
             "$ref": "#/components/schemas/KindNoun"
           },
           "rest": {
-            "$ref": "#/components/schemas/RowRest",
+            "$ref": "#/components/schemas/GroupRest",
             "title": "Rest"
           },
           "rows": {
@@ -1436,6 +1445,10 @@
           },
           "repaid": {
             "$ref": "#/components/schemas/Repaid"
+          },
+          "restIf": {
+            "$ref": "#/components/schemas/GroupRest",
+            "title": "Restif"
           }
         },
         "required": [
@@ -1786,13 +1799,12 @@
             "title": "Foot",
             "type": "string"
           },
+          "history": {
+            "$ref": "#/components/schemas/History"
+          },
           "kind": {
             "const": "events",
             "title": "Kind",
-            "type": "string"
-          },
-          "link": {
-            "title": "Link",
             "type": "string"
           },
           "rows": {
@@ -1867,11 +1879,29 @@
         "type": "object"
       },
       "FileRow": {
-        "description": "A kept file (MA-148): `id` is its document's, which Open sends; omitted on a row with none.",
+        "description": "A kept file (MA-148): `id` is its document's, which Open sends; omitted on a row with none. `label`, `gave` and\n`marks` are what it gave the record (MA-463), omitted when it gave nothing on record.",
         "properties": {
+          "gave": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Gave",
+            "type": "array"
+          },
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "marks": {
+            "items": {
+              "$ref": "#/components/schemas/GaveMark"
+            },
+            "title": "Marks",
+            "type": "array"
           },
           "name": {
             "title": "Name",
@@ -1879,6 +1909,10 @@
           },
           "note": {
             "title": "Note",
+            "type": "string"
+          },
+          "under": {
+            "title": "Under",
             "type": "string"
           }
         },
@@ -2025,6 +2059,40 @@
         "title": "GainFig",
         "type": "object"
       },
+      "GaveMark": {
+        "description": "MA-463: one figure a file gave, and where it is read on the photo, parts of its height.",
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "height": {
+            "title": "Height",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "top": {
+            "title": "Top",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "GaveMark",
+        "type": "object"
+      },
       "GoogleIn": {
         "additionalProperties": false,
         "properties": {
@@ -2144,6 +2212,147 @@
           "rate"
         ],
         "title": "Hero",
+        "type": "object"
+      },
+      "History": {
+        "description": "MA-464: a record's whole history, newest first, opened over the page by the button that says `open`.",
+        "properties": {
+          "foot": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Foot",
+            "type": "array"
+          },
+          "open": {
+            "title": "Open",
+            "type": "string"
+          },
+          "sub": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Sub",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "worked": {
+            "$ref": "#/components/schemas/HistoryFrom",
+            "title": "Worked"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryYear"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "open",
+          "title",
+          "sub",
+          "years",
+          "foot"
+        ],
+        "title": "History",
+        "type": "object"
+      },
+      "HistoryFrom": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/RowSource",
+            "title": "Source"
+          },
+          "text": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Text",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "text"
+        ],
+        "title": "HistoryFrom",
+        "type": "object"
+      },
+      "HistoryRow": {
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "edits": {
+            "$ref": "#/components/schemas/LedgerEdits",
+            "title": "Edits"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "on": {
+            "title": "On",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RowSource",
+            "title": "Source"
+          },
+          "what": {
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "day",
+          "on",
+          "what",
+          "fig"
+        ],
+        "title": "HistoryRow",
+        "type": "object"
+      },
+      "HistoryYear": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "said": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Said",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "said",
+          "rows"
+        ],
+        "title": "HistoryYear",
         "type": "object"
       },
       "InsidePart": {
@@ -2593,12 +2802,11 @@
       },
       "LedgerPayments": {
         "properties": {
+          "history": {
+            "$ref": "#/components/schemas/History"
+          },
           "label": {
             "title": "Label",
-            "type": "string"
-          },
-          "more": {
-            "title": "More",
             "type": "string"
           },
           "runs": {
@@ -2607,19 +2815,11 @@
             },
             "title": "Runs",
             "type": "array"
-          },
-          "years": {
-            "items": {
-              "$ref": "#/components/schemas/LedgerYear"
-            },
-            "title": "Years",
-            "type": "array"
           }
         },
         "required": [
           "label",
-          "runs",
-          "years"
+          "runs"
         ],
         "title": "LedgerPayments",
         "type": "object"
@@ -2652,12 +2852,20 @@
             "title": "Note",
             "type": "array"
           },
+          "source": {
+            "$ref": "#/components/schemas/RowSource",
+            "title": "Source"
+          },
           "title": {
             "items": {
               "$ref": "#/components/schemas/Bit"
             },
             "title": "Title",
             "type": "array"
+          },
+          "under": {
+            "title": "Under",
+            "type": "string"
           }
         },
         "required": [
@@ -2699,35 +2907,6 @@
           "balances"
         ],
         "title": "LedgerSection",
-        "type": "object"
-      },
-      "LedgerYear": {
-        "properties": {
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "rows": {
-            "items": {
-              "$ref": "#/components/schemas/LedgerRow"
-            },
-            "title": "Rows",
-            "type": "array"
-          },
-          "said": {
-            "items": {
-              "$ref": "#/components/schemas/Bit"
-            },
-            "title": "Said",
-            "type": "array"
-          }
-        },
-        "required": [
-          "label",
-          "said",
-          "rows"
-        ],
-        "title": "LedgerYear",
         "type": "object"
       },
       "LegendItem": {
@@ -2904,7 +3083,7 @@
             "title": "Overview"
           },
           "rest": {
-            "$ref": "#/components/schemas/RowRest",
+            "$ref": "#/components/schemas/GroupRest",
             "title": "Rest"
           },
           "rows": {
@@ -3005,7 +3184,7 @@
             "type": "string"
           },
           "restIf": {
-            "$ref": "#/components/schemas/RowRest",
+            "$ref": "#/components/schemas/GroupRest",
             "title": "Restif"
           },
           "when": {
@@ -4582,18 +4761,36 @@
         "title": "RingPart",
         "type": "object"
       },
-      "RowRest": {
+      "RowSource": {
+        "description": "MA-463: where a figure came from; `file` the kept file it opens and `n` its number, omitted when the reader may\nnot open it; `changed` when it was corrected since.",
         "properties": {
-          "narrow": {
-            "$ref": "#/components/schemas/GroupRest",
-            "title": "Narrow"
+          "changed": {
+            "const": true,
+            "title": "Changed",
+            "type": "boolean"
           },
-          "wide": {
-            "$ref": "#/components/schemas/GroupRest",
-            "title": "Wide"
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "file",
+              "typed",
+              "estimate"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
           }
         },
-        "title": "RowRest",
+        "required": [
+          "kind"
+        ],
+        "title": "RowSource",
         "type": "object"
       },
       "RowsPart": {
@@ -5572,6 +5769,91 @@
         "title": "Whose",
         "type": "object"
       },
+      "WorkingPayment": {
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "estimate": {
+            "const": true,
+            "title": "Estimate",
+            "type": "boolean"
+          },
+          "paid": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RowSource",
+            "title": "Source"
+          },
+          "span": {
+            "title": "Span",
+            "type": "string"
+          },
+          "what": {
+            "title": "What",
+            "type": "string"
+          },
+          "worth": {
+            "$ref": "#/components/schemas/Fig"
+          }
+        },
+        "required": [
+          "day",
+          "span",
+          "paid",
+          "worth"
+        ],
+        "title": "WorkingPayment",
+        "type": "object"
+      },
+      "WorkingPayments": {
+        "properties": {
+          "heads": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Heads",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/WorkingPayment"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "total": {
+            "$ref": "#/components/schemas/WorkingTotal"
+          }
+        },
+        "required": [
+          "label",
+          "heads",
+          "rows",
+          "total"
+        ],
+        "title": "WorkingPayments",
+        "type": "object"
+      },
       "WorkingRow": {
         "properties": {
           "fig": {
@@ -5600,6 +5882,104 @@
           "years"
         ],
         "title": "WorkingRow",
+        "type": "object"
+      },
+      "WorkingStep": {
+        "properties": {
+          "estimate": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Estimate",
+            "type": "array"
+          },
+          "missing": {
+            "const": true,
+            "title": "Missing",
+            "type": "boolean"
+          },
+          "text": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Text",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tries": {
+            "items": {
+              "$ref": "#/components/schemas/WorkingTry"
+            },
+            "title": "Tries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "title",
+          "text"
+        ],
+        "title": "WorkingStep",
+        "type": "object"
+      },
+      "WorkingTotal": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "paid": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "worth": {
+            "$ref": "#/components/schemas/Fig"
+          }
+        },
+        "required": [
+          "label",
+          "paid",
+          "worth"
+        ],
+        "title": "WorkingTotal",
+        "type": "object"
+      },
+      "WorkingTry": {
+        "description": "MA-462: a rate beside the one that fits, and by how much it misses the balance.",
+        "properties": {
+          "bar": {
+            "title": "Bar",
+            "type": "string"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "fits": {
+            "const": true,
+            "title": "Fits",
+            "type": "boolean"
+          },
+          "hidden": {
+            "title": "Hidden",
+            "type": "string"
+          },
+          "note": {
+            "$ref": "#/components/schemas/Bit"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rate",
+          "fig",
+          "bar",
+          "note",
+          "hidden"
+        ],
+        "title": "WorkingTry",
         "type": "object"
       },
       "XirrChip": {
@@ -5769,6 +6149,13 @@
             "title": "Intro",
             "type": "string"
           },
+          "lead": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Lead",
+            "type": "array"
+          },
           "lock": {
             "title": "Lock",
             "type": "string"
@@ -5788,6 +6175,10 @@
             "title": "Parts",
             "type": "array"
           },
+          "payments": {
+            "$ref": "#/components/schemas/WorkingPayments",
+            "title": "Payments"
+          },
           "rows": {
             "items": {
               "$ref": "#/components/schemas/WorkingRow"
@@ -5800,6 +6191,13 @@
               "type": "string"
             },
             "title": "Solve",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/WorkingStep"
+            },
+            "title": "Steps",
             "type": "array"
           },
           "sum": {
@@ -5816,7 +6214,6 @@
         },
         "required": [
           "title",
-          "intro",
           "rows",
           "solve"
         ],

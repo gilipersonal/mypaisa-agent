@@ -198,19 +198,74 @@
     "text": "XIRR 6% · Default",
     "tone": "pause",
     "working": {
-      "intro": "No dated pay-ins or pay-outs are on record, so this uses the household’s default growth of 6% a year. Add a pay-in with its date and the real XIRR replaces it.",
+      "lead": [
+        {
+          "text": "Nothing on record says "
+        },
+        {
+          "strong": true,
+          "text": "when"
+        },
+        {
+          "text": " the money went in, so there is no rate to find. MyPaisa uses the household’s default of "
+        },
+        {
+          "strong": true,
+          "text": "6% a year"
+        },
+        {
+          "text": " until it does."
+        }
+      ],
       "offer": {
-        "ask": "Give the past pay-ins for Axis Bank",
-        "label": "Give MyPaisa the past pay-ins",
-        "note": "Opens the chat: a statement, the pay-ins with their dates, or an estimate. Each comes back as a card to confirm."
+        "ask": "Give the past payments for Axis Bank",
+        "label": "Give MyPaisa the past payments",
+        "note": "Opens the chat: a statement, screenshots, or the payments with their dates. Each comes back as a card to confirm."
       },
       "rows": [],
-      "solve": [
-        "rule   dated flows → XIRR over them",
-        "found  no dated flow on record",
-        "shown  6% a year, the default"
+      "solve": [],
+      "steps": [
+        {
+          "text": [
+            {
+              "fig": {
+                "amount": "199115.55",
+                "currency": "INR"
+              },
+              "strong": true
+            },
+            {
+              "text": ", given as one total."
+            }
+          ],
+          "title": "What went in"
+        },
+        {
+          "missing": true,
+          "text": [
+            {
+              "text": "Not on record. This is what is missing."
+            }
+          ],
+          "title": "How long each rupee was in"
+        },
+        {
+          "text": [
+            {
+              "fig": {
+                "amount": "553743.39",
+                "currency": "INR"
+              },
+              "strong": true
+            },
+            {
+              "text": " on Wed 2 Dec 2026."
+            }
+          ],
+          "title": "What it is worth"
+        }
       ],
-      "title": "XIRR 6% a year, the default"
+      "title": "XIRR: 6% is assumed, not worked out"
     }
   }
 }

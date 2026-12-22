@@ -510,7 +510,7 @@ describe('MA-148 AC3: the focus moves in, is kept, and goes back to Open', () =>
 		expect(source).toMatch(/<Dialog\.Description[^>]*>\{file\?\.note/);
 		// Open hands itself to the viewer as what takes the focus back, and says it opens a dialog.
 		expect(sheet).toMatch(
-			/aria-haspopup="dialog"\s*onclick=\{\(e\) => \{\s*viewer\.open\(\{[^}]*\}, e\.currentTarget\);/
+			/aria-haspopup="dialog"\s*onclick=\{\(e\) => \{\s*if \(file\) viewer\.open\(file, e\.currentTarget\);/
 		);
 		expect(sheet).toContain('<FileViewer {viewer} hidden={privacy.on} />');
 	});

@@ -7,6 +7,8 @@ import { formatMoney } from '#lib/formatting/money.ts';
 import { auditLine } from '#lib/wealth/edit.ts';
 import type { DisplayCurrency } from '#lib/wealth/overview.ts';
 import type {
+	History,
+	HistoryRow,
 	BarYear,
 	ChartPart,
 	DatedRow,
@@ -29,6 +31,8 @@ import type {
 } from '#lib/wealth/records.ts';
 import { dot, points, xTicks, yTicks, type Axis } from './charts.ts';
 import { dayLabel, dayParts } from './dates.ts';
+import { firstRows } from './folds.ts';
+import { historyOf, historyRow } from './history.ts';
 import { linkedIds, type StubDebt, type StubHousehold, type StubRecordCorrection } from './household.ts';
 import { addMonths, monthsFrom, paymentFor, repays, schedule, type Payment } from './loans.ts';
 import {
@@ -109,6 +113,8 @@ const pcOf = (d: StubDebt, member: string) => d.owners.find(([id]) => id === mem
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
 const rate = (r: number) => `${String(Number((r * 100).toFixed(2)))}%`;
 const money = (n: number, ccy: StubDebt['ccy']) => formatMoney(String(Math.round(n)), ccy, { whole: true });
+/** "December 2026": the heading a long list puts its rows under (MA-465). */
+const monthOf = (day: string) => `${monthName(day)} ${day.slice(0, 4)}`;
 const monthYear = (day: string) => `${dayParts(day).month} ${day.slice(0, 4)}`;
 const ordinal = (n: number) =>
 	`${String(n)}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
@@ -144,10 +150,7 @@ function loanKind(d: StubDebt): LoanKind {
 	return found;
 }
 
-/** MA-381 (board Web v5 · Lists 1a): an opened kind shows its eight largest, five under 600 px, then the rest in one
- * line and "Show all"; up to twelve debts the page lists them all under their kinds. */
-export const DEBT_SHOW_WIDE = 8;
-export const DEBT_SHOW_NARROW = 5;
+/** Up to twelve debts the page lists them under their kinds, none folded away (MA-381, board Web v5 · Lists 1a). */
 export const DEBT_FEW = 12;
 
 const DEBT_KINDS = {
@@ -180,17 +183,21 @@ function debtGroup(
 	head: DisplayCurrency
 ): ListGroup {
 	const k = DEBT_KINDS[id];
-	const restAfter = (first: number): GroupRest | undefined => {
-		const left = items.length - first;
+	const first = firstRows(items.length);
+	const restAfter = (on: readonly StubDebt[]): GroupRest | undefined => {
+		const left = items.length - on.length;
 		if (left <= 0) return undefined;
-		const firstPart = Math.round(sum(items.slice(0, first).map(shown)));
 		return {
 			label: `The other ${String(left)} ${left === 1 ? k.noun.one : k.noun.many}`,
-			total: fig(Math.max(0, kindTotal - firstPart), head)
+			total: fig(Math.max(0, kindTotal - Math.round(sum(on.map(shown)))), head)
 		};
 	};
-	const wide = restAfter(DEBT_SHOW_WIDE);
-	const narrow = restAfter(DEBT_SHOW_NARROW);
+	const rest = restAfter(items.slice(0, first));
+	/** The line a row past the first ones leaves when it is chosen and shown after them. */
+	const restIf = (at: number): GroupRest | undefined => {
+		const d = items[at];
+		return d && at >= first ? restAfter([...items.slice(0, first), d]) : undefined;
+	};
 	const share = allGbp === 0 ? 0 : sum(items.map(gbp)) / allGbp;
 	const tenths = Math.round(share * 1000) / 10;
 	return {
@@ -204,9 +211,12 @@ function debtGroup(
 		share,
 		shareText: share > 0 && tenths === 0 ? 'under 0.1%' : `${tenths.toFixed(1)}%`,
 		line: debtLine(items),
-		rows,
-		...(wide || narrow ? { rest: { ...(wide ? { wide } : {}), ...(narrow ? { narrow } : {}) } } : {}),
-		...(narrow ? { all: { label: `Show all ${String(items.length)} ${k.noun.many}`, href: `/debts/kind/${id}` } } : {})
+		rows: rows.map((r, at) => {
+			const ifChosen = restIf(at);
+			return ifChosen ? { ...r, restIf: ifChosen } : r;
+		}),
+		...(rest ? { rest } : {}),
+		...(rest ? { all: { label: `Show all ${String(items.length)} ${k.noun.many}`, href: `/debts/kind/${id}` } } : {})
 	};
 }
 
@@ -342,7 +352,8 @@ function comingUp(h: StubHousehold, view: View): DatedRow[] {
 							? `autopay, assumed paid after a grace period${w < 1 ? `, at ${viewOwner(h, view)} ${shareNoun(pcOf(d, view))}` : ''}`
 							: 'autopay'
 						: `MyPaisa asks ${who}: was ${monthName(day)}’s EMI paid?`,
-					fig: fig(pay * w, d.ccy)
+					fig: fig(pay * w, d.ccy),
+					under: monthOf(day)
 				}
 			});
 		} else if (d.next_statement) {
@@ -352,7 +363,8 @@ function comingUp(h: StubHousehold, view: View): DatedRow[] {
 					id: d.id,
 					icon: 'bell',
 					title: `${dayLabel(d.next_statement.due)} · ${nameOf(d)} bill`,
-					note: `MyPaisa asks: in full, the minimum, or part? The amount comes from the ${dayLabel(d.next_statement.date)} statement`
+					note: `MyPaisa asks: in full, the minimum, or part? The amount comes from the ${dayLabel(d.next_statement.date)} statement`,
+					under: monthOf(d.next_statement.due)
 				}
 			});
 		}
@@ -1257,6 +1269,40 @@ function undatedSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, a
 	};
 }
 
+/** Every payment made, newest first, an overpayment on its own day (MA-464), worked out from the loan's terms. */
+function loanHistory(d: StubDebt, l: ReturnType<typeof loanOf>, terms: string): { history?: History } {
+	const word = d.ccy === 'INR' ? 'EMI' : 'Payment';
+	const lumps = new Map((d.overpaid ?? []).map((o) => [o[0].slice(0, 7), o]));
+	const paid: [day: string, what: string, amount: number][] = [];
+	for (const p of l.asPaid) {
+		const lump = lumps.get(p.month);
+		if (lump) paid.push([lump[0], 'Overpaid', lump[1]]);
+		paid.push([endDay(d, p.month), word, p.interest + p.principal - (lump?.[1] ?? 0)]);
+	}
+	if (paid.length === 0) return {};
+	paid.sort((a, b) => (a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : 0));
+	const n = count(l.asPaid.length, word === 'EMI' ? 'EMI' : 'payment');
+	const cameTo = (rows: readonly HistoryRow[]) => [
+		{ fig: fig(sum(rows.map((r) => Number(r.fig.amount))), d.ccy) },
+		{ text: ' paid' }
+	];
+	const rows = paid.map(([day, what, amount]) =>
+		historyRow(`${day}.${what.toLowerCase()}`, day, what, fig(amount, d.ccy))
+	);
+	return {
+		history: historyOf(rows, cameTo, {
+			open: `Show all ${n}`,
+			title: `Every ${word === 'EMI' ? 'EMI' : 'payment'}`,
+			sub: [{ text: `${n}: ` }, ...cameTo(rows)],
+			worked: {
+				title: 'Worked out from the loan’s terms',
+				text: [{ fig: fig(d.principal ?? 0, d.ccy), strong: true }, { text: ` at ${terms}` }]
+			},
+			foot: []
+		})
+	};
+}
+
 function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admin: boolean) {
 	if (d.first_payment === undefined || d.principal === undefined) return undatedSections(h, d, head, admin);
 	const l = loanOf(h, d);
@@ -1473,7 +1519,8 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 		kind: 'events',
 		title: 'Events',
 		aside: inr ? `${String(made)} EMIs paid` : `${count(made, 'payment')} made`,
-		rows: events
+		rows: events,
+		...loanHistory(d, l, `${rate(d.rate ?? 0)} over ${count(years, 'year')}`)
 	});
 	sections.push(
 		inr

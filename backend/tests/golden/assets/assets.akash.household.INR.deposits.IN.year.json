@@ -24,19 +24,10 @@
         "one": "deposit"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 5 deposits",
-          "total": {
-            "amount": "1075000",
-            "currency": "INR"
-          }
-        },
-        "wide": {
-          "label": "The other 2 deposits",
-          "total": {
-            "amount": "230000",
-            "currency": "INR"
-          }
+        "label": "The other 7 deposits",
+        "total": {
+          "amount": "1760000",
+          "currency": "INR"
         }
       },
       "rows": [
@@ -90,6 +81,13 @@
           "name": "TD 5 yr · Post Office",
           "note": "Mani · India · matures Tue 25 May",
           "period": "q2027-2",
+          "restIf": {
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "1405000",
+              "currency": "INR"
+            }
+          },
           "when": "2027-05-25"
         },
         {
@@ -103,6 +101,13 @@
           "name": "Fixed Deposit @6.75% for 1 year · BOI",
           "note": "Mani · India · matures Tue 24 Aug",
           "period": "q2027-3",
+          "restIf": {
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "1430000",
+              "currency": "INR"
+            }
+          },
           "when": "2027-08-24"
         },
         {
@@ -117,12 +122,10 @@
           "note": "Mani · India · matures Tue 25 May",
           "period": "q2027-2",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 deposits",
-              "total": {
-                "amount": "779000",
-                "currency": "INR"
-              }
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "1464000",
+              "currency": "INR"
             }
           },
           "when": "2027-05-25"
@@ -139,12 +142,10 @@
           "note": "Mani · India · matures Tue 25 May",
           "period": "q2027-2",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 deposits",
-              "total": {
-                "amount": "787000",
-                "currency": "INR"
-              }
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "1472000",
+              "currency": "INR"
             }
           },
           "when": "2027-05-25"
@@ -161,12 +162,10 @@
           "note": "Mani · India · matures Tue 25 May",
           "period": "q2027-2",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 deposits",
-              "total": {
-                "amount": "814000",
-                "currency": "INR"
-              }
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "1499000",
+              "currency": "INR"
             }
           },
           "when": "2027-05-25"
@@ -183,19 +182,10 @@
           "note": "Mani · India · matures Tue 24 Aug",
           "period": "q2027-3",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 deposits",
-              "total": {
-                "amount": "912000",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 1 deposit",
-              "total": {
-                "amount": "67000",
-                "currency": "INR"
-              }
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "1597000",
+              "currency": "INR"
             }
           },
           "when": "2027-08-24"
@@ -212,19 +202,10 @@
           "note": "Mani · India · matures Tue 24 Aug",
           "period": "q2027-3",
           "restIf": {
-            "narrow": {
-              "label": "The other 4 deposits",
-              "total": {
-                "amount": "1008000",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 1 deposit",
-              "total": {
-                "amount": "163000",
-                "currency": "INR"
-              }
+            "label": "The other 6 deposits",
+            "total": {
+              "amount": "1693000",
+              "currency": "INR"
             }
           },
           "when": "2027-08-24"
@@ -436,7 +417,8 @@
           "id": "fixed_deposit_3",
           "note": "Thu 10 Dec · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Term Deposit 2 yr (7.6%) · Post Office"
+          "title": "Term Deposit 2 yr (7.6%) · Post Office",
+          "under": "2026"
         },
         {
           "fig": {
@@ -447,7 +429,8 @@
           "id": "fixed_deposit_2",
           "note": "Tue 25 May · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "TD 5 yr · Post Office"
+          "title": "TD 5 yr · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -458,7 +441,8 @@
           "id": "fixed_deposit_4",
           "note": "Tue 25 May · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Term Deposit 5 yr (7.35%) · Post Office"
+          "title": "Term Deposit 5 yr (7.35%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -469,7 +453,8 @@
           "id": "fixed_deposit_5",
           "note": "Tue 25 May · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Term Deposit 5 yr (7.75%) · Post Office"
+          "title": "Term Deposit 5 yr (7.75%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -480,7 +465,8 @@
           "id": "fixed_deposit_6",
           "note": "Tue 25 May · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Term Deposit 5 yr (6.7%) · Post Office"
+          "title": "Term Deposit 5 yr (6.7%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -491,7 +477,8 @@
           "id": "fixed_deposit_7",
           "note": "Tue 25 May · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Term Deposit 5 yr (7.4%) · Post Office"
+          "title": "Term Deposit 5 yr (7.4%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -502,7 +489,8 @@
           "id": "fixed_deposit_8",
           "note": "Tue 25 May · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Term Deposit 5 yr (7.25%) · Post Office"
+          "title": "Term Deposit 5 yr (7.25%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -513,7 +501,8 @@
           "id": "fixed_deposit_11",
           "note": "Tue 24 Aug · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Fixed Deposit @7.25% · BOI"
+          "title": "Fixed Deposit @7.25% · BOI",
+          "under": "2027"
         },
         {
           "fig": {
@@ -524,7 +513,8 @@
           "id": "fixed_deposit_13",
           "note": "Tue 24 Aug · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Fixed Deposit @7.3% · BOI"
+          "title": "Fixed Deposit @7.3% · BOI",
+          "under": "2027"
         },
         {
           "fig": {
@@ -535,7 +525,8 @@
           "id": "fixed_deposit_16",
           "note": "Tue 24 Aug · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Fixed Deposit @6.75% for 1 year · BOI"
+          "title": "Fixed Deposit @6.75% for 1 year · BOI",
+          "under": "2027"
         }
       ]
     }
