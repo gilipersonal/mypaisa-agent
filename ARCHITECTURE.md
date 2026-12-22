@@ -2226,8 +2226,11 @@ figure its kind marks editable in place; every other member views (§4.10):
   (`MethodsCard.svelte`). A return from payments is told in three steps, then
   payment by payment down to the balance (MA-462, Arun's pick 1a, 22 Dec
   2026; `XirrSteps.svelte`, `wealth/xirr_steps.py`), and on an account it
-  opens from an info icon beside the figure; the formula with an example worked
-  out is Planned (MA-467, `docs/design/reviews/MA-467/`). Neither Assets nor Debts says "Illustrative
+  opens from an info icon beside the figure; the steps open with the formula, then
+  put one payment through it line by line (the first, the largest withdrawn or the
+  newest, as the reader chooses), each line written with the digits that give the
+  next (MA-467, Arun's pick 1a, 22 Dec 2026; `_example` in `wealth/xirr_steps.py`,
+  `XirrExample.svelte`). Neither Assets nor Debts says "Illustrative
   figures", at either door (Arun, 11 Dec 2026). A property's CAGR and a
   deposit's implied rate have no working yet (MA-410), the payment stages of
   a flat being built wait for a story that stores them (MA-408), and the

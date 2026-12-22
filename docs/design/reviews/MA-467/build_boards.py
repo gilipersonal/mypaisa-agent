@@ -85,7 +85,7 @@ def a(acc, uid, hide=False):
     n = len(acc["flows"])
     return (f'<div class="xin{"" if acc["r"] >= 0 else " loss"}">' + head(f'XIRR: how {pct(acc["r"])} a year is worked out') + meaning(acc, hide)
             + f'<ol class="xsteps"><li><h3>The formula</h3><p>Each payment grows by the rate for every year it was in.</p>{FORMULA}</li>'
-            + f'<li><h3>Worked out on one of yours</h3>{example(acc, uid, hide)}</li>'
+            + f'<li><h3>Worked out on one payment</h3>{example(acc, uid, hide)}</li>'
             + f'<li><h3>The same for all {n}, added up</h3><p>{went(acc, hide)} The XIRR is the one rate at which they come to your balance. The engine tries rates until they do.</p>{tries(acc, hide)}</li>'
             + f'<li><h3>Why it is not the plain {"gain" if acc["gain"] >= 0 else "loss"}</h3><p>{why(acc)}</p></li></ol>' + tail(acc, hide) + "</div>")
 

@@ -52,4 +52,9 @@ All made up: MA-462's two accounts, solved by the app's own code at 9.360% and -
 
 ## The pick
 
-Waiting for Arun.
+**1a, worked out on one of your own payments** (Arun, 22 Dec 2026: "1a: My own payment"). Built in the browser the same
+day; the app's when its asset screens are.
+
+One wording changed from the round: step 2 reads "Worked out on one payment", not "on one of yours", because the
+pop-up also opens on another member's account and on all accounts together. The boards say the same; the Artifact is the
+round as Arun saw it.

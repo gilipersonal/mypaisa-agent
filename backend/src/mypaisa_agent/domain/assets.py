@@ -117,15 +117,51 @@ class WorkingTry(DomainModel):
     fits: bool = False
 
 
+class WorkingFormula(DomainModel):
+    """The formula every payment goes through (MA-467), as the page sets it out: `worth` is what it gives, "Worth
+    today" or "Worth then"; `down` when the rate is a loss."""
+
+    worth: str
+    down: bool = False
+
+
+class WorkingExample(DomainModel):
+    """One payment put through the formula, line by line (MA-467). Each line follows from the ones above it on a
+    calculator, as they are written. `name` is its button ("First", "Withdrawn", "Fee", "Newest"); `whose` its account,
+    when there are several; `years` the time it was in and `counted` the days it was counted from; `sign` and `rate`
+    the formula's own; `growth` what one unit came to; `kept` the part of the bar the payment is ("73.3%"), and
+    `change` what the rate added or took, absent when it moved by less than is shown."""
+
+    name: str
+    way: PaymentWay
+    label: str
+    paid: Fig
+    on: str
+    whose: str | None = None
+    years: str
+    counted: str
+    sign: Literal["+", "\u2212"]
+    rate: str
+    growth: str
+    worth: Fig
+    kept: str
+    change: Fig | None = None
+    up: bool = False
+    note: str | None = None
+
+
 class WorkingStep(DomainModel):
     """One step of how a rate was reached (MA-462). `missing` marks what is not on record; `estimate` names a payment
-    whose amount was estimated; `tries` are the rates on either side of the one that fits."""
+    whose amount was estimated; `tries` are the rates on either side of the one that fits; `formula` and `examples` are
+    the steps that show how each payment is grown (MA-467)."""
 
     title: str
     text: tuple[Bit, ...]
     missing: bool = False
     estimate: tuple[Bit, ...] | None = None
     tries: tuple[WorkingTry, ...] | None = None
+    formula: WorkingFormula | None = None
+    examples: tuple[WorkingExample, ...] | None = None
 
 
 class RowSource(DomainModel):

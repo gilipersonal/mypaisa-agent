@@ -1,6 +1,6 @@
 <script lang="ts">
-	// An XIRR in steps, then every payment (MA-462, option 1a; board Web v4 · XIRR working): what the rate means, the
-	// steps that reach it with the rates tried on either side, and each payment with how long it was in and what it comes
+	// An XIRR in steps, then every payment (MA-462 and MA-467, options 1a; board Web v5 · XIRR formula): what the rate
+	// means, the formula with one payment put through it, the steps that reach the rate with the rates tried on either side, and each payment with how long it was in and what it comes
 	// to, down to a total that is the balance. Every word and figure is the document's; with amounts hidden each amount
 	// hides, a miss reads "too low" or "too high", and the rates, the days and the times stay.
 	// A payment read from a file carries its mark (MA-463).
@@ -13,9 +13,11 @@
 	import Money from './Money.svelte';
 	import SourceMark from './SourceMark.svelte';
 	import WayMark from './WayMark.svelte';
+	import XirrExample from './XirrExample.svelte';
 
 	let { working }: { working: XirrWorking } = $props();
 	const privacy = usePrivacy();
+	const worth = $derived(working.steps?.find((s) => s.formula)?.formula?.worth ?? 'Worth today');
 </script>
 
 {#if working.lead}<p class="xlead"><Bits bits={working.lead} /></p>{/if}
@@ -24,7 +26,15 @@
 		{#each working.steps as step (step.title)}
 			<li class:no={step.missing}>
 				<h3>{step.title}</h3>
-				<p><Bits bits={step.text} /></p>
+				{#if step.text.length > 0}<p><Bits bits={step.text} /></p>{/if}
+				{#if step.formula}
+					{@const f = step.formula}
+					<p class="fx">
+						<span>{f.worth}</span><i>=</i><span class="way way-in">payment</span><i>×</i>
+						<span>(1 + <b class={f.down ? 'mp-dq' : 'mp-up'}>rate</b>)<sup>years in</sup></span>
+					</p>
+				{/if}
+				{#if step.examples}<XirrExample examples={step.examples} {worth} />{/if}
 				{#if step.estimate}
 					<p class="xnote">
 						<span class="mp-chip chip-s mp-pause">Estimate</span><span><Bits bits={step.estimate} /></span>

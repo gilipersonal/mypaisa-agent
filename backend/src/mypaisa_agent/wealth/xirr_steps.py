@@ -1,8 +1,9 @@
-"""An XIRR in steps, then every payment (MA-462, Arun's pick 1a of 22 Dec 2026; board Web v4 · XIRR working).
+"""An XIRR in steps, then every payment (MA-462, MA-467: Arun's picks, 22 Dec 2026; board Web v5 · XIRR formula).
 
 One sentence says what the rate means: the same payments, on the same days, in an account paying it, come to the
-balance. Three steps say how it was reached: what went in and came out; how long each pound was in, and so why the
-yearly rate is not the plain gain; and the one rate that fits, beside one too low and one too high. Then every payment,
+balance. Four steps say how it was reached: the formula; one of the payments put through it, line by line; the same for
+all of them, and the one rate that fits, beside one too low and one too high; and how long the average pound was in, and
+so why the yearly rate is not the plain gain. Then every payment,
 with how long it was in and what it comes to at the rate, down to a total that is the balance: nothing is folded away,
 so the sum can be checked line by line.
 
@@ -11,13 +12,17 @@ counts them (`returns.years_between`). At the solved rate they add up to the bal
 (the flows' net present value at `r`, taken to the balance's day). Each line is rounded to the penny on its own, so the
 lines can add up to a penny or two more or less; the total is the balance itself, and the foot says so when they do.
 
+**The example** is the first payment, the largest withdrawn (a fee when nothing else was) and the newest, the reader's
+choice of which. Each line is written with the fewest digits at which the next one follows from it as it is written, so
+nobody checking it on a calculator is a pound out (`_digits`). It comes to the whole pound, and to the penny under 100.
+
 **The rates tried** are round ones on either side of the answer, far enough from it to miss: multiples of 5% near
 nothing, of 25% past 25%, of 100% past 100%. They illustrate the solve; the solver took its own steps.
 
 **How long the average pound was in** is each payment's amount times its years, a withdrawal's counted off, over what
 went in. Every amount is a figure, never words, so hiding amounts hides it. Pure."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import date
 from decimal import ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_UP, Decimal
 from typing import Final, NamedTuple
@@ -26,6 +31,8 @@ from mypaisa_agent.domain.assets import (
     Bit,
     PaymentWay,
     RowSource,
+    WorkingExample,
+    WorkingFormula,
     WorkingPayment,
     WorkingPayments,
     WorkingStep,
@@ -54,6 +61,11 @@ SMALL_MONEY: Final[dict[Currency, tuple[str, str]]] = {
     "USD": ("cent", "a few cents"),
     "EUR": ("cent", "a few cents"),
 }
+HUNDREDS: Final = Decimal(100)  # from here an example comes to the whole pound, below it to the penny
+MORE_PLACES: Final = 14  # how many digits the rate (from four) and the years (from two) may gain between them
+GROWTH_PLACES: Final = range(3, 13)
+NAMED: Final[dict[PaymentWay, str]] = {"in": "Payment", "out": "Withdrawn", "fee": "Fee, withdrawn"}
+COMES_OFF: Final = "Money withdrawn grows the same way, then comes off the total."
 FOOT: Final = f"Worked out by MyPaisa{APOSTROPHE}s engine, not by the AI. A year is 365.25 days."
 
 
@@ -190,7 +202,7 @@ def _estimates(s: Solved) -> tuple[Bit, ...] | None:
     return (_say(f"{len(held)} payments are estimates. {fix} and the rate follows."),)
 
 
-def _went_in(s: Solved) -> WorkingStep:
+def _went_in(s: Solved) -> list[Bit]:
     ins = sum(1 for p in s.payments if p.amount > 0)
     outs = len(s.payments) - ins
     text = [
@@ -208,7 +220,85 @@ def _went_in(s: Solved) -> WorkingStep:
             text += [_say(", "), Bit(fig=paid_fig(s.fees, s.ccy), strong=True), _say(" of it fees.")]
         else:
             text.append(_say("."))
-    return WorkingStep(title="What went in and came out", text=tuple(text), estimate=_estimates(s))
+    return text
+
+
+def _places(n: Decimal, places: int) -> Decimal:
+    return n.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP, context=WIDE)
+
+
+def _plain(n: Decimal) -> str:
+    """A number as it is written on a line, with no zeros after its last digit."""
+    text = f"{n:f}"
+    return text.rstrip("0").rstrip(".") if "." in text else text
+
+
+class _Digits(NamedTuple):
+    """The lines of an example as they are written."""
+
+    rate: Decimal
+    years: Decimal
+    growth: Decimal
+
+
+def _digits(s: Solved, p: Paid, worth: Callable[[Decimal], Decimal]) -> _Digits:
+    """The fewest digits at which the written rate and years give the written growth, and the written growth the written
+    worth."""
+    years = s.years(p)
+    growth = WIDE.power(WIDE.add(ONE, s.rate), years)
+    paid = _pence(p.amount.copy_abs())
+    out = _Digits(s.rate, years, growth)
+    for more, extra in ((m, e) for m in range(MORE_PLACES) for e in range(m + 1)):
+        rate, held = _places(s.rate, 4 + extra), _places(years, 2 + more - extra)
+        again = WIDE.power(WIDE.add(ONE, rate), held)
+        for g in GROWTH_PLACES:
+            out = _Digits(rate, held, _places(again, g))
+            if out.growth != _places(growth, g):
+                break  # more digits only move them further apart: the rate and the years need more
+            if worth(WIDE.multiply(paid, out.growth)) == worth(WIDE.multiply(paid, growth)):
+                return out
+    return out
+
+
+def _example(s: Solved, name: str, p: Paid) -> WorkingExample:
+    paid = _pence(p.amount.copy_abs())
+    worth = js_round if paid >= HUNDREDS else _pence
+    lines = _digits(s, p, worth)
+    came = worth(WIDE.multiply(paid, lines.growth))
+    moved = WIDE.subtract(came, paid)
+    share = WIDE.divide(min(paid, came), max(paid, came))
+    days = (s.closing - p.day).days
+    return WorkingExample(
+        name=name,
+        way=p.way,
+        label=NAMED[p.way],
+        paid=paid_fig(paid, s.ccy),
+        on=day_label(p.day.isoformat(), with_year=True),
+        whose=p.what if s.accounts > 1 else None,
+        years=_plain(lines.years),
+        counted=f"{days:,} day{'' if days == 1 else 's'} \u00f7 365.25",
+        sign=MINUS if lines.rate < 0 else "+",
+        rate=_plain(lines.rate.copy_abs()),
+        growth=_plain(lines.growth),
+        worth=paid_fig(came, s.ccy),
+        kept=places_pct(WIDE.multiply(share, HUNDRED), 1),
+        change=None if moved == 0 else paid_fig(moved.copy_abs(), s.ccy),
+        up=moved > 0,
+        note=None if p.amount > 0 else COMES_OFF,
+    )
+
+
+def _examples(s: Solved) -> tuple[WorkingExample, ...]:
+    """The first payment, the largest withdrawn and the newest, each once."""
+    first, newest = s.payments[0], s.payments[-1]
+    out = [p for p in s.payments if p.way == "out"] or [p for p in s.payments if p.way == "fee"]
+    taken = min(out, key=lambda p: p.amount) if out else None
+    picked = [("First", first)]
+    if taken is not None and taken is not first:
+        picked.append(("Fee" if taken.way == "fee" else "Withdrawn", taken))
+    if newest is not first and newest is not taken:
+        picked.append(("Newest", newest))
+    return tuple(_example(s, name, p) for name, p in picked)
 
 
 def _how_long(s: Solved) -> WorkingStep:
@@ -230,7 +320,7 @@ def _how_long(s: Solved) -> WorkingStep:
     else:
         so = f". The yearly rate counts each {one} for the time it was in."
     return WorkingStep(
-        title=f"How long each {one} was in",
+        title=f"{'How it compares with' if yearly == plain else 'Why it is not'} the plain {word}",
         text=(
             _say(f"{plain}% is the whole {word} so far. The average {one} "),
             _say(f"{'has been' if s.closing == s.today else 'had been'} in for {'only ' if bigger else ''}"),
@@ -305,18 +395,30 @@ def _payments(s: Solved) -> tuple[WorkingPayments, str]:
 
 
 def steps_working(s: Solved) -> XirrWorking:
-    """How a solved XIRR was reached: what it means, the three steps, and every payment."""
+    """How a solved XIRR was reached: what it means, the four steps, and every payment."""
     payments, foot = _payments(s)
     balance = f"today{APOSTROPHE}s balance" if s.closing == s.today else "the balance"
+    n, today = len(s.payments), s.closing == s.today
+    formula = WorkingStep(
+        title="The formula",
+        text=(_say("Each payment grows by the rate for every year it was in."),),
+        formula=WorkingFormula(worth="Worth today" if today else "Worth then", down=s.rate < 0),
+    )
+    worked = WorkingStep(title="Worked out on one payment", text=(), examples=_examples(s))
+    they, do = ("it comes", "it does") if n == 1 else ("they come", "they do")
     fits = WorkingStep(
-        title="The one rate that fits",
-        text=(_say(f"Every payment is grown from its own day. The engine tries rates until they come to {balance}."),),
+        title="The one rate that fits" if n == 1 else f"The same for all {n}, added up",
+        text=(
+            *_went_in(s),
+            _say(f" The XIRR is the one rate at which {they} to {balance}. The engine tries rates until {do}."),
+        ),
+        estimate=_estimates(s),
         tries=_tries(s),
     )
     return XirrWorking(
         title=f"XIRR: how {MINUS if s.rate < 0 else ''}{rate_words(s.rate)} a year is worked out",
         lead=_lead(s),
-        steps=(_went_in(s), _how_long(s), fits),
+        steps=(formula, worked, fits, _how_long(s)),
         payments=payments,
         note=foot,
     )

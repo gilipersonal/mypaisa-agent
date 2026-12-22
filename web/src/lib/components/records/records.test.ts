@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { MASK } from '#lib/privacy/mask.ts';
 import { TestIDs } from '#lib/test-ids.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
-import type { ListRow, XirrChip, XirrMethods, XirrWorking } from '#lib/wealth/records.ts';
+import type { ListRow, WorkingExample, XirrChip, XirrMethods, XirrWorking } from '#lib/wealth/records.ts';
 import { areaPath, labelSide, linePath } from './chart.ts';
 import { assetsView, debtsView } from './filters.svelte.ts';
 import { pieces, spoken } from './mask.ts';
@@ -205,6 +205,53 @@ const fromPayments: XirrWorking = {
 	solve: [],
 	note: 'Worked out by MyPaisa’s engine, not by the AI. A year is 365.25 days.'
 };
+/** The board's formula and the first two of its examples (MA-467, Web v5 · XIRR formula 1a). */
+const examples = [
+	{
+		name: 'First',
+		way: 'in',
+		label: 'Payment',
+		paid: gbp('3500'),
+		on: 'Mon 3 Jul 2023',
+		years: '3.47',
+		counted: '1,267 days ÷ 365.25',
+		sign: '+',
+		rate: '0.0936',
+		growth: '1.364',
+		worth: gbp('4774'),
+		kept: '73.3%',
+		change: gbp('1274'),
+		up: true
+	},
+	{
+		name: 'Withdrawn',
+		way: 'out',
+		label: 'Withdrawn',
+		paid: gbp('1500'),
+		on: 'Tue 17 Jun 2025',
+		years: '1.511',
+		counted: '552 days ÷ 365.25',
+		sign: '+',
+		rate: '0.0936',
+		growth: '1.1448',
+		worth: gbp('1717'),
+		kept: '87.4%',
+		change: gbp('217'),
+		up: true,
+		note: 'Money withdrawn grows the same way, then comes off the total.'
+	}
+] as const satisfies readonly WorkingExample[];
+const worked: XirrWorking = {
+	...fromPayments,
+	steps: [
+		{
+			title: 'The formula',
+			text: [{ text: 'Each payment grows by the rate for every year it was in.' }],
+			formula: { worth: 'Worth today' }
+		},
+		{ title: 'Worked out on one payment', text: [], examples: [...examples] }
+	]
+};
 const LOCK = 'Only an admin adds pay-ins or valuations; ask one in the chat.';
 const chip: XirrChip = { method: 'default', text: 'XIRR 6% · Default', tone: 'pause', working: byDefault };
 
@@ -269,6 +316,54 @@ describe('MA-462: a return from payments, in steps and then payment by payment',
 		expect(m).toContain(`data-testid="${TestIDs.xirrPayments}"`);
 		// closed until asked for
 		expect(m).not.toMatch(/<details[^>]*\bopen\b/);
+	});
+
+	it('MA-467 AC2, AC3: the formula, then one payment put through it, the reader’s choice of which', () => {
+		const m = draw({ kind: 'working', working: worked });
+		const t = seen(m);
+		expect(t).toMatch(/Worth today ?= ?payment ?× ?\(1 \+ ?rate\) ?years in/);
+		expect(m).toMatch(/role="group" aria-label="Which payment"/);
+		expect(m.match(/aria-pressed="true"/g)).toHaveLength(1);
+		expect(t).toMatch(/First ?Withdrawn/);
+		expect(t).toMatch(/Payment ?£3,500(\.00)? ?on Mon 3 Jul 2023/);
+		expect(t).toMatch(/Years in ?3\.47 ?1,267 days ÷ 365\.25/);
+		expect(t).toMatch(/Growth ?× 1\.364 ?\(1 \+ ?0\.0936\) ?3\.47/);
+		expect(t).toMatch(/Worth today ?£4,774(\.00)? ?£3,500(\.00)? × 1\.364/);
+		// every part of the example wears the payment's colour, through the class that paints it
+		expect(m.match(/class="way way-in/g)).toHaveLength(4);
+		expect(m).not.toMatch(/class="way-/);
+		expect(t).toMatch(/▲ ?£1,274(\.00)? of growth/);
+		expect(m).toMatch(/<i class="way way-in[^"]*" style="width: ?73\.3%/);
+	});
+
+	it('MA-467 AC5: amounts hidden take the pounds and the bar, and leave the rate, the days and the years', () => {
+		const m = draw({ kind: 'working', working: worked }, true);
+		const t = seen(m);
+		expect(t).not.toMatch(/£\s?\d/);
+		expect(m).not.toContain('ex-bar');
+		expect(t).toContain('1,267 days ÷ 365.25');
+		expect(t).toContain('0.0936');
+		expect(t).toContain('× 1.364');
+	});
+
+	it('MA-467 AC6: one payment has nothing to choose between, and at a loss the rate is red and taken off', () => {
+		const [first] = examples;
+		const lost = { ...first, sign: '−' as const, rate: '0.0498', change: gbp('57'), up: false };
+		const m = draw({
+			kind: 'working',
+			working: {
+				...worked,
+				steps: [
+					{ title: 'The formula', text: [], formula: { worth: 'Worth then', down: true } },
+					{ title: 'Worked out on one payment', text: [], examples: [lost] }
+				]
+			}
+		});
+		expect(m).not.toContain('aria-label="Which payment"');
+		expect(m).toMatch(/<b class="mp-dq[^"]*">rate<\/b>/);
+		expect(m).toMatch(/1 −\s*<b class="mp-dq[^"]*">0\.0498<\/b>/);
+		expect(seen(m)).toMatch(/▼ ?£57(\.00)? lost/);
+		expect(seen(m)).toMatch(/Worth then ?£4,774/);
 	});
 
 	it('MA-462 AC4: an estimated payment is named in the first step and marked on its own line, no other', () => {

@@ -5797,6 +5797,112 @@
         "title": "Whose",
         "type": "object"
       },
+      "WorkingExample": {
+        "description": "MA-467: one payment put through the formula, each line following from those above it as they are written.",
+        "properties": {
+          "change": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Change"
+          },
+          "counted": {
+            "title": "Counted",
+            "type": "string"
+          },
+          "growth": {
+            "title": "Growth",
+            "type": "string"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "on": {
+            "title": "On",
+            "type": "string"
+          },
+          "paid": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          },
+          "sign": {
+            "enum": [
+              "+",
+              "\u2212"
+            ],
+            "title": "Sign",
+            "type": "string"
+          },
+          "up": {
+            "const": true,
+            "title": "Up",
+            "type": "boolean"
+          },
+          "way": {
+            "$ref": "#/components/schemas/PaymentWay"
+          },
+          "whose": {
+            "title": "Whose",
+            "type": "string"
+          },
+          "worth": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "years": {
+            "title": "Years",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "way",
+          "label",
+          "paid",
+          "on",
+          "years",
+          "counted",
+          "sign",
+          "rate",
+          "growth",
+          "worth",
+          "kept"
+        ],
+        "title": "WorkingExample",
+        "type": "object"
+      },
+      "WorkingFormula": {
+        "description": "MA-467: the formula every payment goes through; `down` when the rate is a loss.",
+        "properties": {
+          "down": {
+            "const": true,
+            "title": "Down",
+            "type": "boolean"
+          },
+          "worth": {
+            "title": "Worth",
+            "type": "string"
+          }
+        },
+        "required": [
+          "worth"
+        ],
+        "title": "WorkingFormula",
+        "type": "object"
+      },
       "WorkingPayment": {
         "properties": {
           "day": {
@@ -5924,6 +6030,17 @@
             },
             "title": "Estimate",
             "type": "array"
+          },
+          "examples": {
+            "items": {
+              "$ref": "#/components/schemas/WorkingExample"
+            },
+            "title": "Examples",
+            "type": "array"
+          },
+          "formula": {
+            "$ref": "#/components/schemas/WorkingFormula",
+            "title": "Formula"
           },
           "missing": {
             "const": true,

@@ -1949,6 +1949,73 @@
       "solve": [],
       "steps": [
         {
+          "formula": {
+            "worth": "Worth then"
+          },
+          "text": [
+            {
+              "text": "Each payment grows by the rate for every year it was in."
+            }
+          ],
+          "title": "The formula"
+        },
+        {
+          "examples": [
+            {
+              "change": {
+                "amount": "4684",
+                "currency": "INR"
+              },
+              "counted": "1,382 days ÷ 365.25",
+              "growth": "1.4684",
+              "kept": "68.1%",
+              "label": "Payment",
+              "name": "First",
+              "on": "Tue 10 Jan 2023",
+              "paid": {
+                "amount": "10000",
+                "currency": "INR"
+              },
+              "rate": "0.10687",
+              "sign": "+",
+              "up": true,
+              "way": "in",
+              "worth": {
+                "amount": "14684",
+                "currency": "INR"
+              },
+              "years": "3.7837"
+            },
+            {
+              "change": {
+                "amount": "36",
+                "currency": "INR"
+              },
+              "counted": "13 days ÷ 365.25",
+              "growth": "1.0036",
+              "kept": "99.6%",
+              "label": "Payment",
+              "name": "Newest",
+              "on": "Sat 10 Oct 2026",
+              "paid": {
+                "amount": "10000",
+                "currency": "INR"
+              },
+              "rate": "0.1069",
+              "sign": "+",
+              "up": true,
+              "way": "in",
+              "worth": {
+                "amount": "10036",
+                "currency": "INR"
+              },
+              "years": "0.0356"
+            }
+          ],
+          "text": [],
+          "title": "Worked out on one payment"
+        },
+        {
           "text": [
             {
               "fig": {
@@ -1962,35 +2029,12 @@
             },
             {
               "text": "Nothing came out."
-            }
-          ],
-          "title": "What went in and came out"
-        },
-        {
-          "text": [
-            {
-              "text": "22.2% is the whole gain so far. The average rupee "
             },
             {
-              "text": "had been in for "
-            },
-            {
-              "strong": true,
-              "text": "1 yr 11 mo"
-            },
-            {
-              "text": ", so one year’s share of it is smaller."
+              "text": " The XIRR is the one rate at which they come to the balance. The engine tries rates until they do."
             }
           ],
-          "title": "How long each rupee was in"
-        },
-        {
-          "text": [
-            {
-              "text": "Every payment is grown from its own day. The engine tries rates until they come to the balance."
-            }
-          ],
-          "title": "The one rate that fits",
+          "title": "The same for all 46, added up",
           "tries": [
             {
               "bar": "83.2%",
@@ -2038,6 +2082,24 @@
               "rate": "15%"
             }
           ]
+        },
+        {
+          "text": [
+            {
+              "text": "22.2% is the whole gain so far. The average rupee "
+            },
+            {
+              "text": "had been in for "
+            },
+            {
+              "strong": true,
+              "text": "1 yr 11 mo"
+            },
+            {
+              "text": ", so one year’s share of it is smaller."
+            }
+          ],
+          "title": "Why it is not the plain gain"
         }
       ],
       "title": "XIRR: how 10.7% a year is worked out"

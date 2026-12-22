@@ -87,12 +87,42 @@ class WorkingTry(Wire):
     fits: Literal[True] | SkipJsonSchema[None] = None
 
 
+class WorkingFormula(Wire):
+    """MA-467: the formula every payment goes through; `down` when the rate is a loss."""
+
+    worth: str
+    down: Literal[True] | SkipJsonSchema[None] = None
+
+
+class WorkingExample(Wire):
+    """MA-467: one payment put through the formula, each line following from those above it as they are written."""
+
+    name: str
+    way: PaymentWay
+    label: str
+    paid: Fig
+    on: str
+    whose: str | SkipJsonSchema[None] = None
+    years: str
+    counted: str
+    sign: Literal["+", "\u2212"]
+    rate: str
+    growth: str
+    worth: Fig
+    kept: str
+    change: Fig | SkipJsonSchema[None] = None
+    up: Literal[True] | SkipJsonSchema[None] = None
+    note: str | SkipJsonSchema[None] = None
+
+
 class WorkingStep(Wire):
     title: str
     text: list[Bit]
     missing: Literal[True] | SkipJsonSchema[None] = None
     estimate: list[Bit] | SkipJsonSchema[None] = None
     tries: list[WorkingTry] | SkipJsonSchema[None] = None
+    formula: WorkingFormula | SkipJsonSchema[None] = None
+    examples: list[WorkingExample] | SkipJsonSchema[None] = None
 
 
 class RowSource(Wire):
@@ -900,6 +930,27 @@ def _bits_or_none(bits: tuple[d.Bit, ...] | None) -> list[Bit] | None:
     return None if bits is None else bits_out(bits)
 
 
+def _working_example(x: d.WorkingExample) -> WorkingExample:
+    return WorkingExample(
+        name=x.name,
+        way=x.way,
+        label=x.label,
+        paid=fig_out(x.paid),
+        on=x.on,
+        whose=x.whose,
+        years=x.years,
+        counted=x.counted,
+        sign=x.sign,
+        rate=x.rate,
+        growth=x.growth,
+        worth=fig_out(x.worth),
+        kept=x.kept,
+        change=_fig_or_none(x.change),
+        up=True if x.up else None,
+        note=x.note,
+    )
+
+
 def _working_step(x: d.WorkingStep) -> WorkingStep:
     return WorkingStep(
         title=x.title,
@@ -919,6 +970,10 @@ def _working_step(x: d.WorkingStep) -> WorkingStep:
             )
             for t in x.tries
         ],
+        formula=None
+        if x.formula is None
+        else WorkingFormula(worth=x.formula.worth, down=True if x.formula.down else None),
+        examples=None if x.examples is None else [_working_example(e) for e in x.examples],
     )
 
 

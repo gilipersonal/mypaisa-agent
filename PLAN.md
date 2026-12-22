@@ -1867,7 +1867,8 @@ maths arrives.
 - **A visual, interactive Assets page (MA-469, `ARCHITECTURE.md` §8.3):**
   every kind of asset has its own picture of itself, and a reader taps to see
   more (Arun, 22 Dec 2026: "Make this assets page, extremely illustrative and
-  interactive for all different assets"); a design round first.
+  interactive for all different assets"); three options are drawn and wait
+  for his pick.
 - **Long lists stay short (MA-465, `ARCHITECTURE.md` §8.3):** a list of more
   than five rows shows its first three and "Show all", which opens MA-464's
   pop-up, a sheet from the bottom on a phone, its rows arriving a dozen at a
@@ -2145,8 +2146,9 @@ the dated ledger. Prices exist only to value what the household holds.
   §8.4):** the XIRR's pop-up shows the formula in plain words and one example
   worked line by line, and stands clear of the page behind it as the
   drop-downs do (Arun, 22 Dec 2026: "so that the users are aware what is
-  happening"). The raised pop-up is built in the browser; the formula has a
-  design round first.
+  happening"). Arun picked 1a, worked out on one of the reader's own
+  payments, 22 Dec 2026; built in the browser, the app's when its asset
+  screens are.
 - **What changed and why (MA-315, `ARCHITECTURE.md` §6.2, §7.1, §21.2):**
   the `Attribution` view splits any change in net worth, by member, record,
   class and country, into saved, markets, currency, accrual, revaluations,

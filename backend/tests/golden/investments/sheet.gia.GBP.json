@@ -837,6 +837,72 @@
               "solve": [],
               "steps": [
                 {
+                  "formula": {
+                    "down": true,
+                    "worth": "Worth today"
+                  },
+                  "text": [
+                    {
+                      "text": "Each payment grows by the rate for every year it was in."
+                    }
+                  ],
+                  "title": "The formula"
+                },
+                {
+                  "examples": [
+                    {
+                      "change": {
+                        "amount": "294",
+                        "currency": "GBP"
+                      },
+                      "counted": "1,049 days ÷ 365.25",
+                      "growth": "0.853",
+                      "kept": "85.3%",
+                      "label": "Payment",
+                      "name": "First",
+                      "on": "Tue 6 Feb 2024",
+                      "paid": {
+                        "amount": "2000",
+                        "currency": "GBP"
+                      },
+                      "rate": "0.0539",
+                      "sign": "−",
+                      "way": "in",
+                      "worth": {
+                        "amount": "1706",
+                        "currency": "GBP"
+                      },
+                      "years": "2.87"
+                    },
+                    {
+                      "change": {
+                        "amount": "47",
+                        "currency": "GBP"
+                      },
+                      "counted": "314 days ÷ 365.25",
+                      "growth": "0.953",
+                      "kept": "95.3%",
+                      "label": "Payment",
+                      "name": "Newest",
+                      "on": "Tue 10 Feb 2026",
+                      "paid": {
+                        "amount": "1000",
+                        "currency": "GBP"
+                      },
+                      "rate": "0.0539",
+                      "sign": "−",
+                      "way": "in",
+                      "worth": {
+                        "amount": "953",
+                        "currency": "GBP"
+                      },
+                      "years": "0.86"
+                    }
+                  ],
+                  "text": [],
+                  "title": "Worked out on one payment"
+                },
+                {
                   "text": [
                     {
                       "fig": {
@@ -850,35 +916,12 @@
                     },
                     {
                       "text": "Nothing came out."
-                    }
-                  ],
-                  "title": "What went in and came out"
-                },
-                {
-                  "text": [
-                    {
-                      "text": "11.0% is the whole loss so far. The average pound "
                     },
                     {
-                      "text": "has been in for "
-                    },
-                    {
-                      "strong": true,
-                      "text": "2 yr 1 mo"
-                    },
-                    {
-                      "text": ", so one year’s share of it is smaller."
+                      "text": " The XIRR is the one rate at which they come to today’s balance. The engine tries rates until they do."
                     }
                   ],
-                  "title": "How long each pound was in"
-                },
-                {
-                  "text": [
-                    {
-                      "text": "Every payment is grown from its own day. The engine tries rates until they come to today’s balance."
-                    }
-                  ],
-                  "title": "The one rate that fits",
+                  "title": "The same for all 5, added up",
                   "tries": [
                     {
                       "bar": "80.2%",
@@ -926,6 +969,24 @@
                       "rate": "0%"
                     }
                   ]
+                },
+                {
+                  "text": [
+                    {
+                      "text": "11.0% is the whole loss so far. The average pound "
+                    },
+                    {
+                      "text": "has been in for "
+                    },
+                    {
+                      "strong": true,
+                      "text": "2 yr 1 mo"
+                    },
+                    {
+                      "text": ", so one year’s share of it is smaller."
+                    }
+                  ],
+                  "title": "Why it is not the plain loss"
                 }
               ],
               "title": "XIRR: how −5.4% a year is worked out"

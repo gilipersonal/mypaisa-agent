@@ -1497,6 +1497,73 @@
               "solve": [],
               "steps": [
                 {
+                  "formula": {
+                    "worth": "Worth today"
+                  },
+                  "text": [
+                    {
+                      "text": "Each payment grows by the rate for every year it was in."
+                    }
+                  ],
+                  "title": "The formula"
+                },
+                {
+                  "examples": [
+                    {
+                      "change": {
+                        "amount": "4620",
+                        "currency": "INR"
+                      },
+                      "counted": "1,076 days ÷ 365.25",
+                      "growth": "1.42",
+                      "kept": "70.4%",
+                      "label": "Payment",
+                      "name": "First",
+                      "on": "Wed 10 Jan 2024",
+                      "paid": {
+                        "amount": "11000",
+                        "currency": "INR"
+                      },
+                      "rate": "0.1264",
+                      "sign": "+",
+                      "up": true,
+                      "way": "in",
+                      "worth": {
+                        "amount": "15620",
+                        "currency": "INR"
+                      },
+                      "years": "2.946"
+                    },
+                    {
+                      "change": {
+                        "amount": "40",
+                        "currency": "INR"
+                      },
+                      "counted": "11 days ÷ 365.25",
+                      "growth": "1.0036",
+                      "kept": "99.6%",
+                      "label": "Payment",
+                      "name": "Newest",
+                      "on": "Thu 10 Dec 2026",
+                      "paid": {
+                        "amount": "11000",
+                        "currency": "INR"
+                      },
+                      "rate": "0.1264",
+                      "sign": "+",
+                      "up": true,
+                      "way": "in",
+                      "worth": {
+                        "amount": "11040",
+                        "currency": "INR"
+                      },
+                      "years": "0.03"
+                    }
+                  ],
+                  "text": [],
+                  "title": "Worked out on one payment"
+                },
+                {
                   "text": [
                     {
                       "fig": {
@@ -1510,35 +1577,12 @@
                     },
                     {
                       "text": "Nothing came out."
-                    }
-                  ],
-                  "title": "What went in and came out"
-                },
-                {
-                  "text": [
-                    {
-                      "text": "20.0% is the whole gain so far. The average rupee "
                     },
                     {
-                      "text": "has been in for "
-                    },
-                    {
-                      "strong": true,
-                      "text": "1 yr 6 mo"
-                    },
-                    {
-                      "text": ", so one year’s share of it is smaller."
+                      "text": " The XIRR is the one rate at which they come to today’s balance. The engine tries rates until they do."
                     }
                   ],
-                  "title": "How long each rupee was in"
-                },
-                {
-                  "text": [
-                    {
-                      "text": "Every payment is grown from its own day. The engine tries rates until they come to today’s balance."
-                    }
-                  ],
-                  "title": "The one rate that fits",
+                  "title": "The same for all 36, added up",
                   "tries": [
                     {
                       "bar": "87.1%",
@@ -1586,6 +1630,24 @@
                       "rate": "20%"
                     }
                   ]
+                },
+                {
+                  "text": [
+                    {
+                      "text": "20.0% is the whole gain so far. The average rupee "
+                    },
+                    {
+                      "text": "has been in for "
+                    },
+                    {
+                      "strong": true,
+                      "text": "1 yr 6 mo"
+                    },
+                    {
+                      "text": ", so one year’s share of it is smaller."
+                    }
+                  ],
+                  "title": "Why it is not the plain gain"
                 }
               ],
               "title": "XIRR: how 12.6% a year is worked out"

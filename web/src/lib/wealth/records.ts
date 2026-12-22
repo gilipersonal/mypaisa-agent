@@ -85,6 +85,37 @@ export interface WorkingTry {
 	fits?: boolean;
 }
 
+/** MA-467: the formula every payment goes through; `down` when the rate is a loss. */
+export interface WorkingFormula {
+	/** "Worth today", or "Worth then" for a balance read before today. */
+	worth: string;
+	down?: boolean;
+}
+
+/** MA-467: one payment put through the formula, each line following from those above it as they are written. */
+export interface WorkingExample {
+	/** Its button: "First", "Withdrawn", "Fee", "Newest". */
+	name: string;
+	way: PaymentWay;
+	label: string;
+	paid: Fig;
+	on: string;
+	/** Whose account it is in, when the rate is over several. */
+	whose?: string;
+	years: string;
+	/** "1,267 days ÷ 365.25" */
+	counted: string;
+	sign: '+' | '−';
+	rate: string;
+	growth: string;
+	worth: Fig;
+	/** How much of the bar the payment is, "73.3%"; the rest is what the rate added or took. */
+	kept: string;
+	change?: Fig;
+	up?: boolean;
+	note?: string;
+}
+
 /** MA-462: one step of the working. */
 export interface WorkingStep {
 	title: string;
@@ -94,6 +125,8 @@ export interface WorkingStep {
 	/** A payment whose amount was estimated, named. */
 	estimate?: Bit[];
 	tries?: WorkingTry[];
+	formula?: WorkingFormula;
+	examples?: WorkingExample[];
 }
 
 /** MA-463: where a figure came from: the kept file that gave it (`file` and its number `n`, absent when the reader may

@@ -2752,6 +2752,60 @@ export interface components {
             /** Title */
             title: string;
         };
+        /**
+         * WorkingExample
+         * @description MA-467: one payment put through the formula, each line following from those above it as they are written.
+         */
+        WorkingExample: {
+            /** Change */
+            change?: components["schemas"]["Fig"];
+            /** Counted */
+            counted: string;
+            /** Growth */
+            growth: string;
+            /** Kept */
+            kept: string;
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string;
+            /** On */
+            on: string;
+            paid: components["schemas"]["Fig"];
+            /** Rate */
+            rate: string;
+            /**
+             * Sign
+             * @enum {string}
+             */
+            sign: "+" | "−";
+            /**
+             * Up
+             * @constant
+             */
+            up?: true;
+            way: components["schemas"]["PaymentWay"];
+            /** Whose */
+            whose?: string;
+            worth: components["schemas"]["Fig"];
+            /** Years */
+            years: string;
+        };
+        /**
+         * WorkingFormula
+         * @description MA-467: the formula every payment goes through; `down` when the rate is a loss.
+         */
+        WorkingFormula: {
+            /**
+             * Down
+             * @constant
+             */
+            down?: true;
+            /** Worth */
+            worth: string;
+        };
         /** WorkingPayment */
         WorkingPayment: {
             /** Day */
@@ -2805,6 +2859,10 @@ export interface components {
         WorkingStep: {
             /** Estimate */
             estimate?: components["schemas"]["Bit"][];
+            /** Examples */
+            examples?: components["schemas"]["WorkingExample"][];
+            /** Formula */
+            formula?: components["schemas"]["WorkingFormula"];
             /**
              * Missing
              * @constant

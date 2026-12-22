@@ -15934,7 +15934,7 @@
         "8.4"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
           "project": "app",
@@ -15954,36 +15954,6 @@
         {
           "project": "app",
           "file": "Web v5 \u00b7 XIRR formula.dc.html",
-          "board": "Browser \u00b7 XIRR formula 1b \u00b7 Desktop"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 XIRR formula.dc.html",
-          "board": "Browser \u00b7 XIRR formula 1b \u00b7 Phone 390 \u00b7 Dark"
-        },
-        {
-          "project": "ios",
-          "file": "iPhone v5 \u00b7 XIRR formula.dc.html",
-          "board": "iPhone \u00b7 XIRR formula 1b \u00b7 Light"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 XIRR formula.dc.html",
-          "board": "Browser \u00b7 XIRR formula 1c \u00b7 Desktop"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 XIRR formula.dc.html",
-          "board": "Browser \u00b7 XIRR formula 1c \u00b7 Phone 390 \u00b7 Dark"
-        },
-        {
-          "project": "ios",
-          "file": "iPhone v5 \u00b7 XIRR formula.dc.html",
-          "board": "iPhone \u00b7 XIRR formula 1c \u00b7 Light"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 XIRR formula.dc.html",
           "board": "Browser \u00b7 XIRR formula 1a, at a loss \u00b7 Light"
         },
         {
@@ -15994,10 +15964,20 @@
       ],
       "undrawn": [],
       "code": [
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/wealth/xirr_steps.py",
+        "backend/tests/golden/**",
+        "backend/tests/unit/test_wealth_xirr_steps.py",
+        "backend/tests/unit/test_wealth_xirr_words.py",
+        "web/src/lib/api-types.d.ts",
         "web/src/lib/components/records/**",
-        "web/src/lib/styles/records.css"
+        "web/src/lib/stub/**",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/wealth/records.ts"
       ],
-      "notes": "Arun, 22 Dec 2026: \"I need the formula to be shown with an example worked out somehow so that the users are aware what is happening\". Three options wait for his pick (docs/design/reviews/MA-467/decision.md). The raised pop-up, as the drop-downs have, needs no pick and is built in the browser on 22 Dec 2026; the formula is not built. Related: MA-462, MA-468."
+      "notes": "Arun, 22 Dec 2026: \"I need the formula to be shown with an example worked out somehow so that the users are aware what is happening\". Picked 1a, 22 Dec 2026: \"1a: My own payment\" (docs/design/reviews/MA-467/decision.md). The raised pop-up, the formula and the worked example are built in the browser; the app waits for its phase. Related: MA-462, MA-468."
     },
     {
       "key": "MA-468",
@@ -16091,11 +16071,67 @@
         "8.4"
       ],
       "ui": true,
-      "design": "todo",
-      "boards": [],
+      "design": "planned",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1a.dc.html",
+          "board": "Browser \u00b7 Visual assets 1a \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1a.dc.html",
+          "board": "Browser \u00b7 Visual assets 1a \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1a.dc.html",
+          "board": "Browser \u00b7 Visual assets 1a \u00b7 One asset open \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1a.dc.html",
+          "board": "Browser \u00b7 Visual assets 1a \u00b7 An investment account \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1a.dc.html",
+          "board": "Browser \u00b7 Visual assets 1a \u00b7 A property \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1b.dc.html",
+          "board": "Browser \u00b7 Visual assets 1b \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1b.dc.html",
+          "board": "Browser \u00b7 Visual assets 1b \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1b.dc.html",
+          "board": "Browser \u00b7 Visual assets 1b \u00b7 A row opened in place \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 One asset open \u00b7 Desktop"
+        }
+      ],
       "undrawn": [],
       "code": [],
-      "notes": "Arun, 22 Dec 2026: \"Make this assets page, extremely illustrative and interactive for all different assets that I'm going to add\". Its design round is being drawn (docs/design/reviews/MA-469/); nothing is built. Related: MA-468, MA-217."
+      "notes": "Arun, 22 Dec 2026: \"Make this assets page, extremely illustrative and interactive for all different assets that I'm going to add\". Three options wait for his pick: a map, a timeline or a money trail (docs/design/reviews/MA-469/decision.md); nothing is built. Related: MA-468, MA-217."
     },
     {
       "key": "MA-466",
