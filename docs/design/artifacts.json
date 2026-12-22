@@ -278,6 +278,12 @@
       "url": "https://claude.ai/artifact/JgPhPPfC8JCbixgGY7go39",
       "status": "record",
       "note": "MA-459's three-option round, 21 Dec 2026; a dated record. Its page is docs/design/reviews/MA-459/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-459/. Version 1797852853-b46a."
+    },
+    {
+      "name": "MA-462 design review",
+      "url": "https://claude.ai/artifact/2Bs7CGRWLYS5qosjK4uduv",
+      "status": "record",
+      "note": "MA-462's three-option round, 22 Dec 2026; a dated record. Its page is docs/design/reviews/MA-462/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-462/. Version 1797940279-cce9."
     }
   ]
 }

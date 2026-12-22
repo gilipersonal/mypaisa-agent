@@ -15672,6 +15672,107 @@
       "notes": "Filed 21 Dec 2026 from MA-459: its save route holds back a holding's units, because the value is units times price and nothing works it out again when the units change. The pencil stays and Save says why (Arun, 21 Dec 2026: \"Keep them, say why\"). An MIS's principal and a compounding deposit's terms are held back too and go with MA-94. Estimate 0 until planned."
     },
     {
+      "key": "MA-462",
+      "type": "Story",
+      "epic": "MA-189",
+      "phase": 5,
+      "summary": "An investment's XIRR opens a pop-up that shows how it was worked out, every payment included, on phone and desktop",
+      "status": "In Progress",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "6",
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "planned",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 XIRR working.dc.html",
+          "board": "Browser \u00b7 XIRR working 1a \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 XIRR working.dc.html",
+          "board": "Browser \u00b7 XIRR working 1a \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 XIRR working.dc.html",
+          "board": "Browser \u00b7 XIRR working 1a, every payment \u00b7 Phone 390 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 XIRR working.dc.html",
+          "board": "Browser \u00b7 XIRR working 1b \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 XIRR working.dc.html",
+          "board": "Browser \u00b7 XIRR working 1b \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 XIRR working.dc.html",
+          "board": "Browser \u00b7 XIRR working 1c \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 XIRR working.dc.html",
+          "board": "Browser \u00b7 XIRR working 1c \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 XIRR working.dc.html",
+          "board": "Browser \u00b7 XIRR working 1a, at a loss, with an estimate \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 XIRR working.dc.html",
+          "board": "Browser \u00b7 XIRR working 1a, Hide amounts \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 XIRR working.dc.html",
+          "board": "Browser \u00b7 XIRR working 1a, the 6% default \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 XIRR working.dc.html",
+          "board": "Browser \u00b7 XIRR working 1a, the 6% default, not an admin \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 XIRR working.dc.html",
+          "board": "iPhone \u00b7 XIRR working 1a \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 XIRR working.dc.html",
+          "board": "iPhone \u00b7 XIRR working 1a, every payment \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 XIRR working.dc.html",
+          "board": "iPhone \u00b7 XIRR working 1b \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 XIRR working.dc.html",
+          "board": "iPhone \u00b7 XIRR working 1c \u00b7 Light"
+        }
+      ],
+      "undrawn": [
+        "iPad: the pop-up beside the account",
+        "All investments: the pop-up for a return over several accounts"
+      ],
+      "code": [],
+      "notes": "Filed 22 Dec 2026 on Arun's words: \"When I click on a pop-up or some info icon, a pop-up should come up and it should show the calculations both for Android app or mobile app or for desktop app.\" Replaces the first version built in MA-217 (2c), which folds many payments into one line. Three options drawn, 1a recommended; waiting for his pick. Android is the web app at phone width. Related: MA-410, MA-459."
+    },
+    {
       "key": "MA-383",
       "type": "Bug",
       "epic": "MA-187",

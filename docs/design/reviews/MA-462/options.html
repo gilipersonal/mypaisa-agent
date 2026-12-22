@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How XIRR is worked out</title>
+<meta name="claude:search" content="A design round for a personal finance web and iPhone app: three options for a pop-up, opened from an info icon, that shows how an investment's yearly return (XIRR) was calculated. One explains it in three steps, one lists every payment and what it is worth today, one is a chart with a slider. The drawn boards open in a tabbed frame.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one reading column; the request and today's look, then each option (recommended first) with what it is best at,
+   what it gives up, and its boards in a frame switched by tabs. Warm ledger tokens (MyPaisa DS v1), as MA-452's host. */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 36px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 34px/40px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 78ch; color: var(--hero-ink2); }
+.top q { color: var(--hero-ink); }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav a { color: var(--hero-ink); background: rgba(255,255,255,.12); border-radius: 999px; padding: 10px 14px; text-decoration: none; font: 600 14px/20px var(--ui); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+section { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.ihead { display: flex; gap: 14px; align-items: flex-start; }
+.ikey { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--hero); color: var(--hero-ink); display: grid; place-items: center; font: 800 20px/1 var(--round); }
+.ihead > div { min-width: 0; }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
+.rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); vertical-align: 3px; margin-left: 6px; }
+.rec.not { background: var(--fill); color: var(--ink2); }
+.lead { margin: 4px 0 0; color: var(--ink2); max-width: 82ch; }
+.lead b { color: var(--ink); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.card { background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.card p { margin: 0; font-size: 15px; line-height: 21px; }
+.card .h { font: 600 13px/18px var(--ui); color: var(--ink2); margin-bottom: 4px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+/* a desktop board is 1440 wide, so its frame runs wider than the text */
+.frame { width: min(1540px, 100vw - 32px); margin-inline: calc(50% - min(770px, 50vw - 16px)); }
+.frame iframe { display: block; border: 0; transform-origin: 0 0; }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.now { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.now figure { margin: 0; background: var(--surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; min-width: 0; }
+.now img { display: block; width: 100%; height: auto; max-width: 100%; }
+.now figcaption { padding: 10px 14px; font-size: 14px; color: var(--ink2); }
+.rule { background: var(--surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); padding: 14px 16px; max-width: 86ch; }
+.rule p { margin: 0; }
+#options { display: flex; flex-direction: column; gap: 40px; }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; }
+@media (max-width: 640px) { .two, .now { grid-template-columns: minmax(0, 1fr); } .top h1 { font-size: 28px; line-height: 34px; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-462 &middot; waiting for your pick &middot; Tue 22 Dec 2026</span>
+    <h1>How an XIRR is worked out</h1>
+    <p>Your words: <q>For investments, I need to see how XIR is being calculated. When I click on a pop-up or some info icon, a pop-up should come up and it should show the calculations both for Android app or mobile app or for desktop app.</q></p>
+    <p>Three ways to show it. Each is drawn in the browser on a desktop and on a phone, and on iPhone. Android opens the web app, so it gets the 390 phone boards. They work: close one and open it again from the info icon, open the list of payments, move the slider. Every name, account and figure is made up, never yours, and each rate is solved by the app&rsquo;s own code.</p>
+    <nav class="nav" aria-label="Sections"><a href="#today">Today</a><a href="#opt-1a">1a, recommended</a><a href="#opt-1b">1b</a><a href="#opt-1c">1c</a></nav>
+  </header>
+
+  <section id="today" aria-labelledby="today-h">
+    <h2 id="today-h">Today</h2>
+    <p class="lead">The browser already has a first version, behind the small <b>From pay-ins</b> chip under the XIRR. With many payments it shows the first two and the last two, and folds the rest into one line such as &ldquo;39 more pay-ins and pay-outs&rdquo;. It rounds small payments to whole pounds, writes the sum in the engine&rsquo;s own terms, and never says why the yearly rate differs from the plain gain or loss. So it cannot be checked.</p>
+  </section>
+
+  <div id="options"></div>
+
+  <div class="rule"><p><b>The same in all three.</b> A clear info icon beside the XIRR opens it: a pop-up on desktop, a sheet from the bottom on a phone. Every payment can be seen, to the penny, with how long it was in and what it comes to today, and they add up to your balance. Hide amounts covers the pounds. The engine works out every figure, never the AI.</p></div>
+
+  <p class="foot">Nothing is built yet. iPad and the all-investments pop-up are drawn once you pick. The record is decision.md in this round&rsquo;s folder.</p>
+</div>
+<script>
+(function () {
+  // every board path is written here, in the page's own table; nothing is read back from the page
+  var WEB = "app-v1/Web v4 · XIRR working.dc.html";
+  var IOS = "ios-v1/iPhone v4 · XIRR working.dc.html";
+  var OPTIONS = [
+    { k: "1a", tag: "Recommended", picked: true, name: "In steps, then every payment",
+      lead: "One sentence says what the rate means. Then three steps: what went in and came out, how long each pound was in, and the one rate that fits, with a rate that is too low and one that is too high beside it. Every payment is one tap below.",
+      best: "An answer at a glance that you can still check to the penny. Step 2 says why the yearly rate is not the same as your plain gain or loss.",
+      cost: "The full list of payments is not on show until you open it.",
+      boards: [["Desktop", WEB, "f-1a-desktop"], ["Phone, dark", WEB, "f-1a-phone"], ["Phone, every payment", WEB, "f-1a-phone-all"], ["iPhone", IOS, "f-1a"], ["iPhone, every payment, dark", IOS, "f-1a-all"], ["At a loss, with an estimate", WEB, "f-loss"], ["Hide amounts", WEB, "f-hide"], ["The 6% default", WEB, "f-default"]] },
+    { k: "1b", tag: "Option", name: "Payment by payment",
+      lead: "Opens straight on the sum. Each payment, how long it was in, how much it has grown by and what it is worth today, year by year, down to a total that equals your balance. The first payment is worked through at the top.",
+      best: "Checking the figure line by line, as you would in a spreadsheet.",
+      cost: "It covers most of the page, and it is a lot of figures if you only want to know what the rate means.",
+      boards: [["Desktop", WEB, "f-1b-desktop"], ["Phone, dark", WEB, "f-1b-phone"], ["iPhone", IOS, "f-1b"]] },
+    { k: "1c", tag: "Option", name: "Slide the rate",
+      lead: "A chart you can move. Slide the rate and see what the same payments would have come to today. Where the line meets your balance is the XIRR. The list of payments is below it.",
+      best: "Showing why it is this rate and no other.",
+      cost: "It takes some playing with, and it says little about any one payment.",
+      boards: [["Desktop", WEB, "f-1c-desktop"], ["Phone, dark", WEB, "f-1c-phone"], ["iPhone", IOS, "f-1c"]] }
+  ];
+  var enc = function (s) { return s.split("/").map(encodeURIComponent).join("/"); };
+  // published, the page sits at the root of docs/design; shown from the repo, it sits in reviews/MA-462
+  var base = /\/reviews\/MA-462\/options\.html$/.test(location.pathname) ? "../../" : "";
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  OPTIONS.forEach(function (o) {
+    var root = document.getElementById("options");
+    var sec = el("section"); sec.id = "opt-" + o.k; sec.setAttribute("aria-labelledby", "h-" + o.k);
+    var head = el("div", "ihead"), key = el("span", "ikey", o.k), hd = el("div"), h2 = el("h2", null, o.name);
+    h2.id = "h-" + o.k;
+    h2.appendChild(el("span", o.picked ? "rec" : "rec not", o.tag));
+    hd.appendChild(h2); hd.appendChild(el("p", "lead", o.lead));
+    head.appendChild(key); head.appendChild(hd); sec.appendChild(head);
+    var two = el("div", "two");
+    [["Best at", o.best], ["Gives up", o.cost]].forEach(function (c) { var d = el("div", "card"); d.appendChild(el("div", "h", c[0])); d.appendChild(el("p", null, c[1])); two.appendChild(d); });
+    sec.appendChild(two);
+    var tabs = el("div", "tabs"); tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Boards of " + o.name);
+    var frame = el("div", "frame"), ifr = document.createElement("iframe");
+    ifr.loading = "lazy"; ifr.title = o.name + " boards"; frame.appendChild(ifr);
+    var open = el("p", "open");
+    // a board keeps its own width and is scaled down to the frame, so the pop-up on its right is never cut off
+    var now;
+    function size() {
+      if (!now) return;
+      var W = frame.clientWidth, desk = now[0] === "Desktop", need = desk ? 1540 : now[1] === IOS ? 510 : now[2] === "f-1a-phone" || /phone/.test(now[2]) ? 490 : 580;
+      var k = Math.min(1, W / need), tall = desk ? 1020 : 960;
+      ifr.style.width = (W / k) + "px"; ifr.style.height = tall + "px"; ifr.style.transform = "scale(" + k + ")"; frame.style.height = (tall * k) + "px";
+    }
+    addEventListener("resize", size);
+    function show(b, btn) {
+      now = b; size();
+      ifr.src = base + enc(b[1]) + "#" + b[2];
+      open.textContent = "";
+      var a = el("a", null, "Open " + b[1].split("/").pop() + " on its own");
+      a.href = base + enc(b[1]) + "#" + b[2]; a.target = "_blank"; a.rel = "noopener";
+      open.appendChild(a);
+      Array.prototype.forEach.call(tabs.children, function (t) { t.setAttribute("aria-selected", t === btn ? "true" : "false"); });
+    }
+    o.boards.forEach(function (b) {
+      var t = el("button", null, b[0]); t.type = "button"; t.setAttribute("role", "tab");
+      t.addEventListener("click", function () { show(b, t); });
+      tabs.appendChild(t);
+    });
+    sec.appendChild(tabs); sec.appendChild(frame); sec.appendChild(open);
+    root.appendChild(sec);
+    var first = innerWidth < 700 ? 1 : 0;  // on a phone, the phone's board first
+    show(o.boards[first], tabs.children[first]);
+  });
+  var h = (location.hash || "").slice(1);
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>

@@ -2099,6 +2099,13 @@ the dated ledger. Prices exist only to value what the household holds.
 - **A holding's units save (MA-460, `ARCHITECTURE.md` §4.10):** correcting a
   holding's units on its page saves, and its value and the totals follow at the
   same price (filed 21 Dec 2026 from MA-459, which holds the units back).
+- **How an XIRR is worked out (MA-462, `ARCHITECTURE.md` §6, §8.3, §8.4):** an
+  info icon beside an investment's XIRR opens a pop-up on desktop and a sheet
+  on a phone that shows how the rate was reached: what went in and came out,
+  how long it was in, and every payment with what it comes to today, adding up
+  to the balance (Arun, 22 Dec 2026: "I need to see how XIR is being
+  calculated"). It replaces MA-217's first version, which folds many payments
+  into one line. Three options are drawn; built after his pick.
 - **What changed and why (MA-315, `ARCHITECTURE.md` §6.2, §7.1, §21.2):**
   the `Attribution` view splits any change in net worth, by member, record,
   class and country, into saved, markets, currency, accrual, revaluations,
@@ -2821,17 +2828,17 @@ How the dates are worked out:
 | 2 The first record: one dynamic structure, one write path | 86.5 | 70 | Mon 12 Jul 2027 | Mon 18 Oct 2027 |
 | 3 Deposits, policies and four currencies | 18 | 15 | Tue 19 Oct 2027 | Mon 8 Nov 2027 |
 | 4 Debts and check-ins | 19 | 16 | Tue 9 Nov 2027 | Tue 30 Nov 2027 |
-| 5 Investments, priced | 32 | 26 | Wed 1 Dec 2027 | Fri 14 Jan 2028 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Mon 17 Jan 2028 | Fri 28 Jan 2028 |
-| 7 Projection | 36.5 | 30 | Mon 31 Jan 2028 | Fri 10 Mar 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Mon 13 Mar 2028 | Thu 13 Apr 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Tue 18 Apr 2028 | Fri 19 May 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Mon 22 May 2028 | Wed 7 Jun 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Thu 8 Jun 2028 | Mon 19 Jun 2028 |
+| 5 Investments, priced | 34 | 28 | Wed 1 Dec 2027 | Tue 18 Jan 2028 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Wed 19 Jan 2028 | Tue 1 Feb 2028 |
+| 7 Projection | 36.5 | 30 | Wed 2 Feb 2028 | Tue 14 Mar 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Wed 15 Mar 2028 | Wed 19 Apr 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Thu 20 Apr 2028 | Tue 23 May 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Wed 24 May 2028 | Fri 9 Jun 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Mon 12 Jun 2028 | Wed 21 Jun 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Tue 20 Jun 2028 | Tue 11 Jul 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Wed 12 Jul 2028 | Mon 24 Jul 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Tue 25 Jul 2028 | Thu 3 Aug 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Thu 22 Jun 2028 | Thu 13 Jul 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Fri 14 Jul 2028 | Wed 26 Jul 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Thu 27 Jul 2028 | Mon 7 Aug 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you
