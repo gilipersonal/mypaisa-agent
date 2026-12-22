@@ -16008,7 +16008,9 @@
         "web/src/lib/test-ids.ts",
         "web/src/lib/wealth/curve.ts",
         "web/src/lib/wealth/records.ts",
-        "web/src/lib/wealth/trail.ts"
+        "web/src/lib/wealth/trail.ts",
+        "web/pnpm-lock.yaml",
+        "web/pnpm-workspace.yaml"
       ],
       "notes": "Arun, 22 Dec 2026: \"I need the formula to be shown with an example worked out somehow so that the users are aware what is happening\". Picked 1a, 22 Dec 2026: \"1a: My own payment\" (docs/design/reviews/MA-467/decision.md). The raised pop-up, the formula and the worked example are built in the browser; the app waits for its phase. MA-466, MA-468 and MA-469 ship on this story's branch, so its code lists their files too. Related: MA-462, MA-468."
     },
