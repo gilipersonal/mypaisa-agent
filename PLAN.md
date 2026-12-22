@@ -1844,12 +1844,17 @@ maths arrives.
 - **The file behind every figure (MA-463, `ARCHITECTURE.md` §4.6, §8.3):** each
   payment, balance and detail names the kept file it was read from and opens
   it, a file lists the figures it gave, and a calculation leads to both; a
-  figure with no file says why (Arun, 22 Dec 2026: "data lineage"). Three
-  options are drawn, in one round with MA-464; built after his pick.
+  figure with no file says why (Arun, 22 Dec 2026: "data lineage"). Picked
+  1a, one list with the file beside it, in one round with MA-464.
 - **A record's history in place (MA-464, `ARCHITECTURE.md` §8.3):** every
   payout, payment or instalment opens over the page it is on, as one
   scrolling list, and no record links to Activity (Arun, 22 Dec 2026: "These
   are not activities per se").
+- **Long lists stay short (MA-465, `ARCHITECTURE.md` §8.3):** a list of more
+  than five rows shows a few and opens the rest in MA-464's pop-up, a sheet
+  from the bottom on a phone, its rows arriving as the reader scrolls; on
+  Home, Assets, Debts, Investments and a record's sheet (Arun, 22 Dec 2026).
+  Three options are drawn; built after his pick.
 
 **Tests:** a property test that every write, from the chat or in place,
 produces exactly one event and one audit row, and the chain verifies; the
@@ -2836,20 +2841,20 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 83.75 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 127.25 (and 0.5 of yours) | 102 | Fri 12 Feb 2027 | Fri 9 Jul 2027 |
-| 2 The first record: one dynamic structure, one write path | 92.5 | 74 | Mon 12 Jul 2027 | Fri 22 Oct 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Mon 25 Oct 2027 | Fri 12 Nov 2027 |
-| 4 Debts and check-ins | 19 | 16 | Mon 15 Nov 2027 | Mon 6 Dec 2027 |
-| 5 Investments, priced | 34 | 28 | Tue 7 Dec 2027 | Mon 24 Jan 2028 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Tue 25 Jan 2028 | Mon 7 Feb 2028 |
-| 7 Projection | 36.5 | 30 | Tue 8 Feb 2028 | Mon 20 Mar 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Tue 21 Mar 2028 | Tue 25 Apr 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Wed 26 Apr 2028 | Tue 30 May 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Wed 31 May 2028 | Thu 15 Jun 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Fri 16 Jun 2028 | Tue 27 Jun 2028 |
+| 2 The first record: one dynamic structure, one write path | 95.5 | 77 | Mon 12 Jul 2027 | Wed 27 Oct 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Thu 28 Oct 2027 | Wed 17 Nov 2027 |
+| 4 Debts and check-ins | 19 | 16 | Thu 18 Nov 2027 | Thu 9 Dec 2027 |
+| 5 Investments, priced | 34 | 28 | Fri 10 Dec 2027 | Thu 27 Jan 2028 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Fri 28 Jan 2028 | Thu 10 Feb 2028 |
+| 7 Projection | 36.5 | 30 | Fri 11 Feb 2028 | Thu 23 Mar 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Fri 24 Mar 2028 | Fri 28 Apr 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Tue 2 May 2028 | Fri 2 Jun 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Mon 5 Jun 2028 | Tue 20 Jun 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Wed 21 Jun 2028 | Fri 30 Jun 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Wed 28 Jun 2028 | Wed 19 Jul 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Thu 20 Jul 2028 | Tue 1 Aug 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Wed 2 Aug 2028 | Fri 11 Aug 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Mon 3 Jul 2028 | Mon 24 Jul 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Tue 25 Jul 2028 | Fri 4 Aug 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Mon 7 Aug 2028 | Wed 16 Aug 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

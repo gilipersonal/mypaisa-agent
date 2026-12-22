@@ -44,4 +44,4 @@ Host page: `options.html`. Boards: `build_boards.py`, from MA-462's and MA-450's
 
 ## The pick
 
-Waiting for Arun.
+Arun, 22 Dec 2026: "1a: One list". What stays on the page around it, and every other long list, is MA-465.

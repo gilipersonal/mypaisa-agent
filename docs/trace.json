@@ -15777,7 +15777,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Every figure shows the file it came from, and every file shows the figures it gave",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "design"
       ],
@@ -15787,7 +15787,7 @@
         "8.4"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
           "project": "app",
@@ -15808,26 +15808,6 @@
           "project": "app",
           "file": "Web v4 \u00b7 History and files.dc.html",
           "board": "Browser \u00b7 History and files 1a, the file \u00b7 Phone 390 \u00b7 Light"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 History and files.dc.html",
-          "board": "Browser \u00b7 History and files 1b \u00b7 Desktop"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 History and files.dc.html",
-          "board": "Browser \u00b7 History and files 1b \u00b7 Phone 390 \u00b7 Dark"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 History and files.dc.html",
-          "board": "Browser \u00b7 History and files 1c \u00b7 Desktop"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 History and files.dc.html",
-          "board": "Browser \u00b7 History and files 1c \u00b7 Phone 390 \u00b7 Dark"
         },
         {
           "project": "app",
@@ -15853,16 +15833,6 @@
           "project": "ios",
           "file": "iPhone v4 \u00b7 History and files.dc.html",
           "board": "iPhone \u00b7 History and files 1a, a deposit\u2019s payouts \u00b7 Light"
-        },
-        {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 History and files.dc.html",
-          "board": "iPhone \u00b7 History and files 1b \u00b7 Light"
-        },
-        {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 History and files.dc.html",
-          "board": "iPhone \u00b7 History and files 1c \u00b7 Light"
         }
       ],
       "undrawn": [
@@ -15870,17 +15840,19 @@
         "A file opened from Files, with the figures it gave"
       ],
       "code": [],
-      "notes": "Arun, 22 Dec 2026: \"there is kind of a lineage, data lineage\". Three options drawn in one round with MA-464, 1a recommended; waiting for his pick (docs/design/reviews/MA-463/decision.md). Related: MA-148, MA-37, MA-455, MA-462."
+      "notes": "Arun, 22 Dec 2026: \"there is kind of a lineage, data lineage\". Picked 1a: One list, 22 Dec 2026, in one round with MA-464 (docs/design/reviews/MA-463/decision.md). Related: MA-148, MA-37, MA-455, MA-462."
     },
     {
-      "key": "MA-464",
+      "key": "MA-465",
       "type": "Story",
       "epic": "MA-187",
       "phase": 2,
-      "summary": "A record's full history opens where you are, in a scrolling pop-up, never on the Activity page",
-      "status": "To Do",
+      "summary": "A long list shows a few rows and opens the rest in a scrolling pop-up, on Home, Assets, Debts and a record",
+      "status": "In Progress",
       "labels": [
-        "design"
+        "design",
+        "web",
+        "frontend"
       ],
       "arch": [
         "8.3",
@@ -15891,6 +15863,95 @@
       "boards": [
         {
           "project": "app",
+          "file": "Web v4 \u00b7 Long lists.dc.html",
+          "board": "Browser \u00b7 Long lists 1a \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Long lists.dc.html",
+          "board": "Browser \u00b7 Long lists 1a \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Long lists.dc.html",
+          "board": "Browser \u00b7 Long lists 1b \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Long lists.dc.html",
+          "board": "Browser \u00b7 Long lists 1b \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Long lists.dc.html",
+          "board": "Browser \u00b7 Long lists 1c \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Long lists.dc.html",
+          "board": "Browser \u00b7 Long lists 1c \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Long lists.dc.html",
+          "board": "Browser \u00b7 Long lists, the pop-up \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Long lists.dc.html",
+          "board": "Browser \u00b7 Long lists, the sheet \u00b7 Phone 390 \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 Long lists.dc.html",
+          "board": "iPhone \u00b7 Long lists 1a \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 Long lists.dc.html",
+          "board": "iPhone \u00b7 Long lists 1b \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 Long lists.dc.html",
+          "board": "iPhone \u00b7 Long lists 1c \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 Long lists.dc.html",
+          "board": "iPhone \u00b7 Long lists, the sheet \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 Long lists.dc.html",
+          "board": "iPhone \u00b7 Long lists, the sheet, files \u00b7 Dark"
+        }
+      ],
+      "undrawn": [
+        "iPad: a long list and its pop-up"
+      ],
+      "code": [],
+      "notes": "Arun, 22 Dec 2026: \"showing it all on one screen like this doesn't make sense ... I think infinite scroll is a better option\". Three options for what stays on the page, 1a recommended; waiting for his pick (docs/design/reviews/MA-465/decision.md). The pop-up is MA-464's. Related: MA-463, MA-464, MA-381."
+    },
+    {
+      "key": "MA-464",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A record's full history opens where you are, in a scrolling pop-up, never on the Activity page",
+      "status": "In Progress",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
           "file": "Web v4 \u00b7 History and files.dc.html",
           "board": "Browser \u00b7 History and files 1a \u00b7 Desktop"
         },
@@ -15908,26 +15969,6 @@
           "project": "app",
           "file": "Web v4 \u00b7 History and files.dc.html",
           "board": "Browser \u00b7 History and files 1a, the file \u00b7 Phone 390 \u00b7 Light"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 History and files.dc.html",
-          "board": "Browser \u00b7 History and files 1b \u00b7 Desktop"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 History and files.dc.html",
-          "board": "Browser \u00b7 History and files 1b \u00b7 Phone 390 \u00b7 Dark"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 History and files.dc.html",
-          "board": "Browser \u00b7 History and files 1c \u00b7 Desktop"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 History and files.dc.html",
-          "board": "Browser \u00b7 History and files 1c \u00b7 Phone 390 \u00b7 Dark"
         },
         {
           "project": "app",
@@ -15953,16 +15994,6 @@
           "project": "ios",
           "file": "iPhone v4 \u00b7 History and files.dc.html",
           "board": "iPhone \u00b7 History and files 1a, a deposit\u2019s payouts \u00b7 Light"
-        },
-        {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 History and files.dc.html",
-          "board": "iPhone \u00b7 History and files 1b \u00b7 Light"
-        },
-        {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 History and files.dc.html",
-          "board": "iPhone \u00b7 History and files 1c \u00b7 Light"
         }
       ],
       "undrawn": [
@@ -15970,7 +16001,7 @@
         "Debts: a loan's instalments in the list"
       ],
       "code": [],
-      "notes": "Arun, 22 Dec 2026: \"These are not activities per se, as in login log or activities.\" Drawn in one round with MA-463, 1a recommended; waiting for his pick (docs/design/reviews/MA-463/decision.md). Activity stays the log (MA-196)."
+      "notes": "Arun, 22 Dec 2026: \"These are not activities per se, as in login log or activities.\" Picked 1a: One list, 22 Dec 2026, in one round with MA-463 (docs/design/reviews/MA-463/decision.md). Activity stays the log (MA-196)."
     },
     {
       "key": "MA-383",
