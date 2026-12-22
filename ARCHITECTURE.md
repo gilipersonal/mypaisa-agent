@@ -2241,7 +2241,10 @@ figure its kind marks editable in place; every other member views (§4.10):
   and opens it beside the list with its line lit (over the list under 900 px), or
   says Typed in or Estimate; payouts worked out from a record's terms say so once,
   above the list. The XIRR's steps carry the same marks, and Files says what each
-  file gave. Hide amounts covers the pictures too (`wealth/history.py`,
+  file gave. A deposit's amount, payout, rate and dates, and any record's figure or
+  key detail read straight from a file, carry the mark where they stand (MA-466,
+  `with_sources` in `wealth/asset_sheet.py`); a figure worked out from others
+  carries none. Hide amounts covers the pictures too (`wealth/history.py`,
   `wealth/sources.py`, `web/src/lib/components/records/History.svelte`,
   `HistoryList.svelte`, `SourceMark.svelte`).
 - **Long lists** (built in the browser, MA-465; Arun picked 1a, first three rows,

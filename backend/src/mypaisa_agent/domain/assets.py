@@ -126,11 +126,13 @@ class WorkingStep(DomainModel):
 
 class RowSource(DomainModel):
     """Where a payment or a balance came from (MA-463): `file` the kept file it opens and `n` its number among those
-    that gave something, neither when the reader may not open it; `changed` when it was corrected since."""
+    that gave something, neither when the reader may not open it; `changed` when it was corrected since. `mark` is a
+    detail's name among what the file gave (`rate`), whose line the file opens at; a payment's is its row's own id."""
 
     kind: Literal["file", "typed", "estimate"]
     file: str | None = None
     n: int | None = None
+    mark: str | None = None
     changed: bool = False
 
 
@@ -280,7 +282,7 @@ class FilterMenu(DomainModel):
 
 class Stat(DomainModel):
     """A figure and its name: `fig`, or `text` in its place; `up` whether a change went up; `edit` set when the reader
-    corrects it in place."""
+    corrects it in place; `source` the kept file it was read from (MA-466)."""
 
     id: str
     label: str
@@ -289,6 +291,7 @@ class Stat(DomainModel):
     up: bool | None = None
     note: str
     edit: RecordEdit | None = None
+    source: RowSource | None = None
 
 
 class SummaryHero(DomainModel):

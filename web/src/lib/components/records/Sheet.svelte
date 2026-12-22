@@ -44,7 +44,7 @@
 	import type { Decimal } from '#lib/formatting/money.ts';
 	import { refusalWords } from '#lib/wealth/correct-outbox.ts';
 	import { changeOf, fromRecord, keptLine, type KeptLine } from '#lib/wealth/edit.ts';
-	import type { FileRow, KeyDetail, RecordEdit, RecordSheet, Stat } from '#lib/wealth/records.ts';
+	import type { FileRow, KeyDetail, RecordEdit, RecordSheet, RowSource, Stat } from '#lib/wealth/records.ts';
 	import BalanceCurve from './BalanceCurve.svelte';
 	import Bars from './Bars.svelte';
 	import Bits from './Bits.svelte';
@@ -63,6 +63,7 @@
 	import RecChip from './RecChip.svelte';
 	import RecIcon from './RecIcon.svelte';
 	import Returns from './Returns.svelte';
+	import SourceMark from './SourceMark.svelte';
 	import WentIn from './WentIn.svelte';
 	import Words from './Words.svelte';
 	import XirrChip from './XirrChip.svelte';
@@ -246,6 +247,11 @@
 	{#if s.fig}<Money fig={s.fig} />{:else}{s.text}{/if}
 {/snippet}
 
+<!-- the file a detail was read from, beside it (MA-466) -->
+{#snippet from(label: string, source: RowSource | undefined)}
+	{#if source}<SourceMark {source} day={label} small />{/if}
+{/snippet}
+
 {#snippet pencil(st: Stat)}
 	{#if st.edit}
 		{@const field = st.edit.field}
@@ -262,6 +268,7 @@
 	{:else}
 		{@render statValue(st)}
 	{/if}
+	{@render from(st.label, st.source)}
 {/snippet}
 
 {#snippet editorIn(stats: readonly Stat[], i: number)}
@@ -359,6 +366,7 @@
 			{:else}
 				<span class="mp-num-l" use:moved={sheet.value.amount}><Money fig={valueFig} /></span>
 			{/if}
+			{@render from('The amount', sheet.valueSource)}
 			{#if sheet.alt !== undefined || sheet.valueNote !== undefined}
 				<span class="mp-sub mp-ink2">
 					{#if sheet.alt}<Money
@@ -429,21 +437,7 @@
 						<div>
 							<span class="mp-foot mp-ink2">{st.label}</span>
 							<span class="mp-hl kvv" class:mp-up={st.up}>
-								{#if st.edit}
-									{@const field = st.edit.field}
-									<EditFigure
-										id="{uid}-e-{field}"
-										label="Correct {st.label}"
-										open={editing === field}
-										onclick={() => {
-											open(field);
-										}}
-									>
-										{@render statValue(st)}
-									</EditFigure>
-								{:else}
-									{@render statValue(st)}
-								{/if}
+								{@render pencil(st)}
 							</span>
 							<span class="mp-foot mp-ink2">
 								{#if st.edit && editing === st.edit.field}being corrected{:else}<Words text={st.note} />{/if}

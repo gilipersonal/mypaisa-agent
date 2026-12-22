@@ -47,6 +47,8 @@ from mypaisa_agent.domain.asset_sheet import (
     History,
     HistoryFrom,
     HistoryRow,
+    KeyDetail,
+    KeyDetailsSection,
     LegendItem,
     LineChart,
     MaturitySection,
@@ -1764,6 +1766,7 @@ def other_sections(s: Sheet) -> Built:
                     if beside is not None
                     else "the engine\u2019s"
                 ),
+                source=s.sources.of_field("at_maturity"),
             )
         )
     assured = money_attr(s.holding, "sum_assured")
@@ -1910,6 +1913,40 @@ def asset_of(a: AssetFigures, record_id: str) -> Holding | None:
     return None
 
 
+# The figures and details whose id on a sheet is not the name of the field they are read from.
+FIELD_OF = {
+    "matures": "maturity_date",
+    "payout": "monthly_payout",
+    "bought": "bought_for",
+    "units": "units_held",
+    "assured": "sum_assured",
+    "premium": "premium_year",
+}
+
+
+def with_sources(sections: Sequence[SheetSection], sources: Sources) -> tuple[SheetSection, ...]:
+    """The sections with the kept file each detail was read from beside it (MA-466): every figure and key detail whose
+    field a file is said to have given. A figure worked out from others is named for none, so it has no mark."""
+
+    def marked[T: (Stat, KeyDetail)](x: T) -> T:
+        field = FIELD_OF.get(x.id, x.id)
+        if field == "opened" and field not in sources.holding.state.attrs:
+            field = "bought_on"  # a property opens the day it was bought (`wealth/key_details.py`)
+        source = sources.of_field(field)
+        return x if source is None else x.model_copy(update={"source": source})
+
+    out: list[SheetSection] = []
+    for x in sections:
+        match x:
+            case StatsSection() | PayoutSection() | PayoutsSection():
+                out.append(x.model_copy(update={"stats": tuple(marked(stat) for stat in x.stats)}))
+            case KeyDetailsSection():
+                out.append(x.model_copy(update={"rows": tuple(marked(row) for row in x.rows)}))
+            case _:
+                out.append(x)
+    return tuple(out)
+
+
 def compose_asset(  # noqa: PLR0913, PLR0917 - the sheet, who reads it, its files and what they gave
     a: AssetFigures,
     reader: Reader,
@@ -1948,6 +1985,8 @@ def compose_asset(  # noqa: PLR0913, PLR0917 - the sheet, who reads it, its file
         )
     )
     line, secret = built.line, built.secret
+    sources = s.sources
+    is_principal = money_attr(holding, "principal") == value  # a deposit's head is what was put in, until it grows
     units = number_attr(holding, "units_held")
     nav = number_attr(holding, "nav")
     if builder_of(holding) == "fund" and units is not None:
@@ -1966,11 +2005,12 @@ def compose_asset(  # noqa: PLR0913, PLR0917 - the sheet, who reads it, its file
         alt=built.alt if built.alt is not None else beside_fig(value, record.ccy, currency, h.rates),
         value_note=built.value_note,
         value_edit=built.value_edit if built.value_edit is not None else value_edit(reader, holding, SAVE_NOTE),
+        value_source=sources.of_field("principal") if is_principal else None,
         line=line,
         secret=secret,
         chips=built.chips,
-        xirr=None if record.kind in ACCOUNT_KINDS else xirr_chip(a, reader, holding, growth, s.sources),
-        sections=before_files(built.sections, key_details(holding, admin, s.files)),
+        xirr=None if record.kind in ACCOUNT_KINDS else xirr_chip(a, reader, holding, growth, sources),
+        sections=with_sources(before_files(built.sections, key_details(holding, admin, s.files)), sources),
         admin=admin,
         lock=None if admin else lock_line(h),
         ask=f"Ask about {name}",

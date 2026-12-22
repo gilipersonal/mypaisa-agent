@@ -1854,6 +1854,11 @@ maths arrives.
   payout, payment or instalment opens over the page it is on, as one
   scrolling list, and no record links to Activity (Arun, 22 Dec 2026: "These
   are not activities per se").
+- **A deposit's own figures open the slip they came from (MA-466,
+  `ARCHITECTURE.md` §8.3):** its amount, payout, rate and dates each carry
+  MA-463's mark when a kept file gave them, and so does any record's plain
+  figure; one that no file gave, or that is worked out, carries none (a bug,
+  filed 22 Dec 2026). Built in the browser.
 - **Long lists stay short (MA-465, `ARCHITECTURE.md` §8.3):** a list of more
   than five rows shows its first three and "Show all", which opens MA-464's
   pop-up, a sheet from the bottom on a phone, its rows arriving a dozen at a
@@ -2846,7 +2851,7 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 83.75 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 127.25 (and 0.5 of yours) | 102 | Fri 12 Feb 2027 | Fri 9 Jul 2027 |
-| 2 The first record: one dynamic structure, one write path | 95.5 | 77 | Mon 12 Jul 2027 | Wed 27 Oct 2027 |
+| 2 The first record: one dynamic structure, one write path | 96 | 77 | Mon 12 Jul 2027 | Wed 27 Oct 2027 |
 | 3 Deposits, policies and four currencies | 18 | 15 | Thu 28 Oct 2027 | Wed 17 Nov 2027 |
 | 4 Debts and check-ins | 19 | 16 | Thu 18 Nov 2027 | Thu 9 Dec 2027 |
 | 5 Investments, priced | 34 | 28 | Fri 10 Dec 2027 | Thu 27 Jan 2028 |

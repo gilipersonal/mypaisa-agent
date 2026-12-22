@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Where a figure came from (MA-463, the pick 1a; board Web v4 · History and files): a small picture with its number,
 	// a button that opens the file; "Typed in"; or an amber Estimate. A file the reader may not open says so and is no
-	// button. `day` names the figure when the button is read aloud: never an amount.
+	// button. `day` names the figure when the button is read aloud, by its day or its label: never an amount.
 	import FileText from '@lucide/svelte/icons/file-text';
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import { TestIDs } from '#lib/test-ids.ts';
@@ -19,7 +19,7 @@
 	}: {
 		source: RowSource;
 		day: string;
-		/** The figure's id among what the file gave: its line is lit. */
+		/** The figure's id among what the file gave: its line is lit. A detail's comes with its source (`mark`). */
 		figure?: string;
 		small?: boolean;
 		/** In the whole history: whether this row's picture is the one beside the list. */
@@ -29,7 +29,7 @@
 	} = $props();
 
 	const kept = useKeptFiles();
-	const file = $derived(viewerFileOf(kept?.(), source, figure));
+	const file = $derived(viewerFileOf(kept?.(), source, figure ?? source.mark));
 </script>
 
 {#if source.kind === 'estimate'}

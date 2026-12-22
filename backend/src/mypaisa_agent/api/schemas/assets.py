@@ -96,11 +96,12 @@ class WorkingStep(Wire):
 
 class RowSource(Wire):
     """MA-463: where a figure came from; `file` the kept file it opens and `n` its number, omitted when the reader may
-    not open it; `changed` when it was corrected since."""
+    not open it; `mark` a detail's name among what the file gave (MA-466); `changed` when it was corrected since."""
 
     kind: Literal["file", "typed", "estimate"]
     file: str | SkipJsonSchema[None] = None
     n: int | SkipJsonSchema[None] = None
+    mark: str | SkipJsonSchema[None] = None
     changed: Literal[True] | SkipJsonSchema[None] = None
 
 
@@ -239,6 +240,7 @@ class Stat(Wire):
     up: bool | SkipJsonSchema[None] = None
     note: str
     edit: RecordEdit | SkipJsonSchema[None] = None
+    source: RowSource | SkipJsonSchema[None] = None
 
 
 class SummaryHero(Wire):
@@ -585,6 +587,7 @@ class KeyDetail(Wire):
     private: Literal[True] | SkipJsonSchema[None] = None
     document_id: str | SkipJsonSchema[None] = None
     edit: RecordEdit | SkipJsonSchema[None] = None
+    source: RowSource | SkipJsonSchema[None] = None
 
 
 class KeyDetailsSection(Wire):
@@ -828,6 +831,7 @@ class RecordSheet(Wire):
     alt: Fig | SkipJsonSchema[None] = None
     value_note: str | SkipJsonSchema[None] = None
     value_edit: RecordEdit | SkipJsonSchema[None] = None
+    value_source: RowSource | SkipJsonSchema[None] = None
     line: str | SkipJsonSchema[None] = None
     secret: str | SkipJsonSchema[None] = None
     chips: list[RecChip]
@@ -915,7 +919,11 @@ def _working_step(x: d.WorkingStep) -> WorkingStep:
 
 
 def _source_or_none(x: d.RowSource | None) -> RowSource | None:
-    return None if x is None else RowSource(kind=x.kind, file=x.file, n=x.n, changed=True if x.changed else None)
+    return (
+        None
+        if x is None
+        else RowSource(kind=x.kind, file=x.file, n=x.n, mark=x.mark, changed=True if x.changed else None)
+    )
 
 
 def _working_payments(p: d.WorkingPayments) -> WorkingPayments:
@@ -1025,6 +1033,7 @@ def stat_out(t: d.Stat) -> Stat:
         up=t.up,
         note=t.note,
         edit=None if t.edit is None else edit_out(t.edit),
+        source=_source_or_none(t.source),
     )
 
 
@@ -1227,6 +1236,7 @@ def key_detail_out(r: s.KeyDetail) -> KeyDetail:
         private=_true_or_none(r.private),
         document_id=r.document_id,
         edit=None if r.edit is None else edit_out(r.edit),
+        source=_source_or_none(r.source),
     )
 
 
@@ -1527,6 +1537,7 @@ def record_sheet_out(doc: s.AssetSheet) -> RecordSheet:
         alt=_fig_or_none(doc.alt),
         value_note=doc.value_note,
         value_edit=None if doc.value_edit is None else edit_out(doc.value_edit),
+        value_source=_source_or_none(doc.value_source),
         line=doc.line,
         secret=doc.secret,
         chips=[chip_out(c) for c in doc.chips],

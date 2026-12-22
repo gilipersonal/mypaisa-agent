@@ -15917,6 +15917,58 @@
       "notes": "Arun, 22 Dec 2026: \"there is kind of a lineage, data lineage\". Picked 1a: One list, 22 Dec 2026, in one round with MA-464 (docs/design/reviews/MA-463/decision.md). Related: MA-148, MA-37, MA-455, MA-462. Drawn: iPad: the list with the file beside it. Drawn: A file opened from Files, with the figures it gave. Built in the browser on 22 Dec 2026; the app waits for its phase. Design: docs/backend/files-design.md \u00a712. Tying a figure to its file as the chat reads it is MA-37."
     },
     {
+      "key": "MA-466",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A deposit's amount, rate and dates do not show the slip they came from",
+      "status": "In Progress",
+      "labels": [
+        "backend",
+        "bug",
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "4.6",
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 History and files.dc.html",
+          "board": "iPhone \u00b7 History and files 1a \u00b7 Light"
+        }
+      ],
+      "undrawn": [],
+      "code": [
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/sources.py",
+        "backend/tests/unit/**",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/records/**",
+        "web/src/lib/wealth/records.ts"
+      ],
+      "notes": "Arun, 22 Dec 2026: \"I don't see the linkage when I click on a particular payment or for a ISA or for anything where a screenshot was attached.\" MA-463 marked payments, balances and the XIRR's steps, and left a deposit's own figures without a mark. The mark is the one picked there (1a), set beside each figure a file gave; no board is redrawn. A figure worked out from others, or that no file gave, has none. Built in the browser on 22 Dec 2026; the app waits for its phase. Related: MA-463, MA-452, MA-37."
+    },
+    {
       "key": "MA-465",
       "type": "Story",
       "epic": "MA-187",

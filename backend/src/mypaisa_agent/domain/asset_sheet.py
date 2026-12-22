@@ -235,7 +235,8 @@ class MaturitySection(DomainModel):
 class KeyDetail(DomainModel):
     """One key detail: its `label`, its `value` as shown ("Not applicable" with `blank` set, when the record has none),
     the quieter line under it (`note`); `private` when masking must hide the value (the account number);
-    `document_id` the kept file it opens (Read from); `edit` the field an admin corrects in place."""
+    `document_id` the kept file it opens (Read from); `edit` the field an admin corrects in place; `source` the kept
+    file it was read from (MA-466)."""
 
     id: str
     label: str
@@ -245,6 +246,7 @@ class KeyDetail(DomainModel):
     private: bool = False
     document_id: str | None = None
     edit: RecordEdit | None = None
+    source: RowSource | None = None
 
 
 class KeyDetailsSection(DomainModel):
@@ -476,9 +478,9 @@ class SheetBack(DomainModel):
 
 class AssetSheet(DomainModel):
     """One asset's sheet. `missing` is set for an id with no record, or a deleted one; `value_edit` when the reader
-    corrects the value in place; `xirr` the method chip with its working, for a record that takes an XIRR; `lock` the
-    line a member who is not an admin reads in place of the pencil; `ask` and `update` what the chat opens with; `back`
-    where an investment account's way back goes (MA-459)."""
+    corrects the value in place, and `value_source` the file it was read from (MA-466); `xirr` the method chip with its
+    working, for a record that takes an XIRR; `lock` the line a member who is not an admin reads in place of the pencil;
+    `ask` and `update` what the chat opens with; `back` where an investment account's way back goes (MA-459)."""
 
     id: str
     kind: Literal["asset"] = "asset"
@@ -491,6 +493,7 @@ class AssetSheet(DomainModel):
     alt: Fig | None = None
     value_note: str | None = None
     value_edit: RecordEdit | None = None
+    value_source: RowSource | None = None
     line: str | None = None
     secret: str | None = None
     chips: tuple[RecChip, ...]

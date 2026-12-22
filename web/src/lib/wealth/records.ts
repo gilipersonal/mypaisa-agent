@@ -102,6 +102,8 @@ export interface RowSource {
 	kind: 'file' | 'typed' | 'estimate';
 	file?: string;
 	n?: number;
+	/** MA-466: a detail's name among what the file gave (`rate`), whose line the file opens at. */
+	mark?: string;
 	changed?: true;
 }
 
@@ -380,6 +382,8 @@ export interface Stat {
 	note: string;
 	/** The figure an admin may correct in place. */
 	edit?: RecordEdit;
+	/** MA-466: the kept file it was read from. */
+	source?: RowSource;
 	/** It is being corrected beside it: "being corrected". */
 	editing?: boolean;
 }
@@ -803,6 +807,8 @@ export interface KeyDetail {
 	private?: true;
 	documentId?: string;
 	edit?: RecordEdit;
+	/** MA-466: the kept file it was read from. */
+	source?: RowSource;
 }
 
 /** A file kept with the record (MA-148): its name and note, and, once the api lists it, the document's `id`, which Open
@@ -850,6 +856,8 @@ export interface RecordSheet {
 	/** After the value: "valued Thu 30 Apr", "left to pay". */
 	valueNote?: string;
 	valueEdit?: RecordEdit;
+	/** MA-466: the kept file the value was read from: a deposit's, what was put in. */
+	valueSource?: RowSource;
 	/** A sentence of what the record is; `secret` is a part that gives the value away (units × price). */
 	line?: string;
 	secret?: string;

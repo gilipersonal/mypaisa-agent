@@ -2590,6 +2590,10 @@
             "title": "Private",
             "type": "boolean"
           },
+          "source": {
+            "$ref": "#/components/schemas/RowSource",
+            "title": "Source"
+          },
           "value": {
             "title": "Value",
             "type": "string"
@@ -4493,6 +4497,10 @@
             "title": "Valuenote",
             "type": "string"
           },
+          "valueSource": {
+            "$ref": "#/components/schemas/RowSource",
+            "title": "Valuesource"
+          },
           "xirr": {
             "$ref": "#/components/schemas/XirrChip",
             "title": "Xirr"
@@ -4762,7 +4770,7 @@
         "type": "object"
       },
       "RowSource": {
-        "description": "MA-463: where a figure came from; `file` the kept file it opens and `n` its number, omitted when the reader may\nnot open it; `changed` when it was corrected since.",
+        "description": "MA-463: where a figure came from; `file` the kept file it opens and `n` its number, omitted when the reader may\nnot open it; `mark` a detail's name among what the file gave (MA-466); `changed` when it was corrected since.",
         "properties": {
           "changed": {
             "const": true,
@@ -4780,6 +4788,10 @@
               "estimate"
             ],
             "title": "Kind",
+            "type": "string"
+          },
+          "mark": {
+            "title": "Mark",
             "type": "string"
           },
           "n": {
@@ -5320,6 +5332,10 @@
           "note": {
             "title": "Note",
             "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RowSource",
+            "title": "Source"
           },
           "text": {
             "title": "Text",

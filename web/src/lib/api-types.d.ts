@@ -1451,6 +1451,8 @@ export interface components {
              * @constant
              */
             private?: true;
+            /** Source */
+            source?: components["schemas"]["RowSource"];
             /** Value */
             value: string;
         };
@@ -2246,6 +2248,8 @@ export interface components {
             valueEdit?: components["schemas"]["RecordEdit"];
             /** Valuenote */
             valueNote?: string;
+            /** Valuesource */
+            valueSource?: components["schemas"]["RowSource"];
             /** Xirr */
             xirr?: components["schemas"]["XirrChip"];
         };
@@ -2353,7 +2357,7 @@ export interface components {
         /**
          * RowSource
          * @description MA-463: where a figure came from; `file` the kept file it opens and `n` its number, omitted when the reader may
-         *     not open it; `changed` when it was corrected since.
+         *     not open it; `mark` a detail's name among what the file gave (MA-466); `changed` when it was corrected since.
          */
         RowSource: {
             /**
@@ -2368,6 +2372,8 @@ export interface components {
              * @enum {string}
              */
             kind: "file" | "typed" | "estimate";
+            /** Mark */
+            mark?: string;
             /** N */
             n?: number;
         };
@@ -2565,6 +2571,8 @@ export interface components {
             label: string;
             /** Note */
             note: string;
+            /** Source */
+            source?: components["schemas"]["RowSource"];
             /** Text */
             text?: string;
             /** Up */
