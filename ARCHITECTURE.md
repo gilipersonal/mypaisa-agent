@@ -2226,7 +2226,8 @@ figure its kind marks editable in place; every other member views (§4.10):
   (`MethodsCard.svelte`). A return from payments is told in three steps, then
   payment by payment down to the balance (MA-462, Arun's pick 1a, 22 Dec
   2026; `XirrSteps.svelte`, `wealth/xirr_steps.py`), and on an account it
-  opens from an info icon beside the figure. Neither Assets nor Debts says "Illustrative
+  opens from an info icon beside the figure; the formula with an example worked
+  out is Planned (MA-467, `docs/design/reviews/MA-467/`). Neither Assets nor Debts says "Illustrative
   figures", at either door (Arun, 11 Dec 2026). A property's CAGR and a
   deposit's implied rate have no working yet (MA-410), the payment stages of
   a flat being built wait for a story that stores them (MA-408), and the
@@ -2258,11 +2259,23 @@ figure its kind marks editable in place; every other member views (§4.10):
   the page with that list over it. The api counts the rows and words the line for
   those left out, so the page still adds up to the kind's total (`wealth/folds.py`,
   `web/src/lib/components/lists/`). Budget, Activity and Audit keep MA-381's.
+- **What a payment is, and which way a figure went** (built in the browser, MA-468;
+  Arun, 22 Dec 2026: "The withdrawal and the investment and the fees should be
+  shown in different color codes ... if it's a loss ... red. If there's an increase,
+  then show in green"): money put in is blue, a withdrawal amber and a fee purple,
+  each with its own mark and its name, in the list, the chart, the XIRR's steps and
+  the history. A fee is a withdrawal whose note begins "Fee": it counts as withdrawn,
+  in the total and in the XIRR, and is still named a fee ("of it fees";
+  `is_fee` in `wealth/ledger.py`). A rise or a gain is green with ▲ and a fall or a
+  loss is red with ▼, a measured XIRR included, on every screen and on the hero
+  (`--mp-up`, `--mp-down`, `--mp-hero-down`); what is owed is neither. Colour is
+  never the only sign. The XIRR's pop-up stands on a raised surface with an edge and
+  a shadow, as the drop-downs do (MA-467, `.xw-pop` in `records.css`).
 - **An investment account and all investments** (built in the browser, MA-459; Arun picked
   1a, the curve leads, 21 Dec 2026: "A: the curve first"): the account's sheet
   opens with its curve, the balance against the money in, a dot at each
   balance on record and never an invented one, with a reading and 1M, 6M, 1Y,
-  Tax year and All; then put in, taken out, gain or loss, XIRR and the first
+  Tax year and All; then put in, withdrawn, gain or loss, XIRR and the first
   and last payment; the payments and balances by date; the holdings inside;
   Key details; and Files. With one balance and a known total put in it shows
   the two amounts, and with one balance alone it says so. The page of all

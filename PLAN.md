@@ -1859,6 +1859,15 @@ maths arrives.
   MA-463's mark when a kept file gave them, and so does any record's plain
   figure; one that no file gave, or that is worked out, carries none (a bug,
   filed 22 Dec 2026). Built in the browser.
+- **Payments, withdrawals and fees each have a colour (MA-468,
+  `ARCHITECTURE.md` §8.3):** money put in, withdrawn and paid as a fee each
+  carry their own name, mark and colour; a fee counts as withdrawn; a rise is
+  green and a fall or a loss is red, on every screen (Arun, 22 Dec 2026).
+  Built in the browser.
+- **A visual, interactive Assets page (MA-469, `ARCHITECTURE.md` §8.3):**
+  every kind of asset has its own picture of itself, and a reader taps to see
+  more (Arun, 22 Dec 2026: "Make this assets page, extremely illustrative and
+  interactive for all different assets"); a design round first.
 - **Long lists stay short (MA-465, `ARCHITECTURE.md` §8.3):** a list of more
   than five rows shows its first three and "Show all", which opens MA-464's
   pop-up, a sheet from the bottom on a phone, its rows arriving a dozen at a
@@ -2132,6 +2141,12 @@ the dated ledger. Prices exist only to value what the household holds.
   calculated"). It replaces MA-217's first version, which folds many payments
   into one line. Arun picked 1a, in steps and then every payment, 22 Dec
   2026; built in the browser, the app's when its asset screens are.
+- **The XIRR's formula, with an example (MA-467, `ARCHITECTURE.md` §6, §8.3,
+  §8.4):** the XIRR's pop-up shows the formula in plain words and one example
+  worked line by line, and stands clear of the page behind it as the
+  drop-downs do (Arun, 22 Dec 2026: "so that the users are aware what is
+  happening"). The raised pop-up is built in the browser; the formula has a
+  design round first.
 - **What changed and why (MA-315, `ARCHITECTURE.md` §6.2, §7.1, §21.2):**
   the `Attribution` view splits any change in net worth, by member, record,
   class and country, into saved, markets, currency, accrual, revaluations,
@@ -2851,20 +2866,20 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 83.75 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 127.25 (and 0.5 of yours) | 102 | Fri 12 Feb 2027 | Fri 9 Jul 2027 |
-| 2 The first record: one dynamic structure, one write path | 96 | 77 | Mon 12 Jul 2027 | Wed 27 Oct 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Thu 28 Oct 2027 | Wed 17 Nov 2027 |
-| 4 Debts and check-ins | 19 | 16 | Thu 18 Nov 2027 | Thu 9 Dec 2027 |
-| 5 Investments, priced | 34 | 28 | Fri 10 Dec 2027 | Thu 27 Jan 2028 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Fri 28 Jan 2028 | Thu 10 Feb 2028 |
-| 7 Projection | 36.5 | 30 | Fri 11 Feb 2028 | Thu 23 Mar 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Fri 24 Mar 2028 | Fri 28 Apr 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Tue 2 May 2028 | Fri 2 Jun 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Mon 5 Jun 2028 | Tue 20 Jun 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Wed 21 Jun 2028 | Fri 30 Jun 2028 |
+| 2 The first record: one dynamic structure, one write path | 102.5 | 82 | Mon 12 Jul 2027 | Wed 3 Nov 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Thu 4 Nov 2027 | Wed 24 Nov 2027 |
+| 4 Debts and check-ins | 19 | 16 | Thu 25 Nov 2027 | Thu 16 Dec 2027 |
+| 5 Investments, priced | 35.5 | 29 | Fri 17 Dec 2027 | Fri 4 Feb 2028 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Mon 7 Feb 2028 | Fri 18 Feb 2028 |
+| 7 Projection | 36.5 | 30 | Mon 21 Feb 2028 | Fri 31 Mar 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Mon 3 Apr 2028 | Tue 9 May 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Wed 10 May 2028 | Mon 12 Jun 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Tue 13 Jun 2028 | Wed 28 Jun 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Thu 29 Jun 2028 | Mon 10 Jul 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Mon 3 Jul 2028 | Mon 24 Jul 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Tue 25 Jul 2028 | Fri 4 Aug 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Mon 7 Aug 2028 | Wed 16 Aug 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Tue 11 Jul 2028 | Tue 1 Aug 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Wed 2 Aug 2028 | Mon 14 Aug 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Tue 15 Aug 2028 | Thu 24 Aug 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

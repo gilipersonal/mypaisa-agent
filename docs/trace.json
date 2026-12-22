@@ -15917,6 +15917,187 @@
       "notes": "Arun, 22 Dec 2026: \"there is kind of a lineage, data lineage\". Picked 1a: One list, 22 Dec 2026, in one round with MA-464 (docs/design/reviews/MA-463/decision.md). Related: MA-148, MA-37, MA-455, MA-462. Drawn: iPad: the list with the file beside it. Drawn: A file opened from Files, with the figures it gave. Built in the browser on 22 Dec 2026; the app waits for its phase. Design: docs/backend/files-design.md \u00a712. Tying a figure to its file as the chat reads it is MA-37."
     },
     {
+      "key": "MA-467",
+      "type": "Story",
+      "epic": "MA-189",
+      "phase": 5,
+      "summary": "The XIRR pop-up shows its formula with a worked example, and stands clear of the page behind it",
+      "status": "In Progress",
+      "labels": [
+        "design",
+        "backend",
+        "frontend"
+      ],
+      "arch": [
+        "6",
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "planned",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 XIRR formula.dc.html",
+          "board": "Browser \u00b7 XIRR formula 1a \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 XIRR formula.dc.html",
+          "board": "Browser \u00b7 XIRR formula 1a \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 XIRR formula.dc.html",
+          "board": "iPhone \u00b7 XIRR formula 1a \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 XIRR formula.dc.html",
+          "board": "Browser \u00b7 XIRR formula 1b \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 XIRR formula.dc.html",
+          "board": "Browser \u00b7 XIRR formula 1b \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 XIRR formula.dc.html",
+          "board": "iPhone \u00b7 XIRR formula 1b \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 XIRR formula.dc.html",
+          "board": "Browser \u00b7 XIRR formula 1c \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 XIRR formula.dc.html",
+          "board": "Browser \u00b7 XIRR formula 1c \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 XIRR formula.dc.html",
+          "board": "iPhone \u00b7 XIRR formula 1c \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 XIRR formula.dc.html",
+          "board": "Browser \u00b7 XIRR formula 1a, at a loss \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 XIRR formula.dc.html",
+          "board": "Browser \u00b7 XIRR formula 1a, Hide amounts \u00b7 Dark"
+        }
+      ],
+      "undrawn": [],
+      "code": [
+        "web/src/lib/components/records/**",
+        "web/src/lib/styles/records.css"
+      ],
+      "notes": "Arun, 22 Dec 2026: \"I need the formula to be shown with an example worked out somehow so that the users are aware what is happening\". Three options wait for his pick (docs/design/reviews/MA-467/decision.md). The raised pop-up, as the drop-downs have, needs no pick and is built in the browser on 22 Dec 2026; the formula is not built. Related: MA-462, MA-468."
+    },
+    {
+      "key": "MA-468",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Investments, withdrawals and fees each have a name and a colour, a rise is green and a fall is red",
+      "status": "In Progress",
+      "labels": [
+        "design",
+        "backend",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Investment account.dc.html",
+          "board": "Browser \u00b7 Investments 1a \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Investment account.dc.html",
+          "board": "Browser \u00b7 Investments 1a, all accounts \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Investment account.dc.html",
+          "board": "Browser \u00b7 Investments 1a \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Investment account.dc.html",
+          "board": "Browser \u00b7 Investments 1a, all accounts \u00b7 Phone 390 \u00b7 Dark"
+        }
+      ],
+      "undrawn": [],
+      "code": [
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/wealth/accounts.py",
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/curve.py",
+        "backend/src/mypaisa_agent/wealth/investments.py",
+        "backend/src/mypaisa_agent/wealth/ledger.py",
+        "backend/src/mypaisa_agent/wealth/returns.py",
+        "backend/src/mypaisa_agent/wealth/sources.py",
+        "backend/src/mypaisa_agent/wealth/xirr_steps.py",
+        "backend/src/mypaisa_agent/wealth/xirr_words.py",
+        "backend/tests/accounts.py",
+        "backend/tests/golden/**",
+        "backend/tests/unit/**",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Resources/Colors.xcassets/down.colorset/**",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Resources/Colors.xcassets/heroDown.colorset/**",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Theme/MPColor.swift",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/home/cards/cards.css",
+        "web/src/lib/components/records/**",
+        "web/src/lib/stub/**",
+        "web/src/lib/styles/history.css",
+        "web/src/lib/styles/plans.css",
+        "web/src/lib/styles/portfolio.css",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/styles/tokens.css",
+        "web/src/lib/wealth/curve.ts",
+        "web/src/lib/wealth/records.ts"
+      ],
+      "notes": "Arun, 22 Dec 2026: \"The withdrawal and the investment and the fees should be shown in different color codes ... if it's a loss ... red. If there's an increase, then show in green\". His words are the pick: MA-459's boards keep their layout and no board is redrawn. A fee counts as withdrawn and is still named a fee. Built in the browser on 22 Dec 2026; the app waits for its phase. Related: MA-459, MA-462, MA-466."
+    },
+    {
+      "key": "MA-469",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "The Assets page is visual and interactive for every kind of asset",
+      "status": "In Progress",
+      "labels": [
+        "design",
+        "backend",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "todo",
+      "boards": [],
+      "undrawn": [],
+      "code": [],
+      "notes": "Arun, 22 Dec 2026: \"Make this assets page, extremely illustrative and interactive for all different assets that I'm going to add\". Its design round is being drawn (docs/design/reviews/MA-469/); nothing is built. Related: MA-468, MA-217."
+    },
+    {
       "key": "MA-466",
       "type": "Bug",
       "epic": "MA-187",
