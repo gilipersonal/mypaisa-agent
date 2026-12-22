@@ -1,11 +1,15 @@
 """The money trail (MA-469, option 1c, Arun's pick of 22 Dec 2026; board Web v5 · Visual assets 1c): one picture for
-every asset, a kind of them and all of them together. What was put in, less what was withdrawn and the fees, plus what
-rose, less what fell, is what is there now.
+an investment or a deposit, for either kind and for the two together. What was put in, less what was withdrawn and the
+fees, plus what rose, less what fell, is what is there now.
+
+**Investments and deposits only** (Arun, 22 Dec 2026: "the put in put out is only there for investments. and
+deposits property won't have it. Cash also won't have it."): `takes_money`. A pension is neither,
+so it has none. What a home rose or fell by since its price still shows, in its row and in its kind's bar.
 
 **Only what the record holds.** What went in is, for an investment account, its dated payments or the total it gives
-(`wealth/accounts.py`); for a home, its price; for any other record, the total or the principal it gives, else the
-dated payments its XIRR solves. A record that says none of these has no trail (`read_moved` is None): on the page its
-whole value stands apart as `rest`, "no gain on record", and is never called a rise.
+(`wealth/accounts.py`); for any other record, the total or the principal it gives, else the dated payments its XIRR
+solves. A record that says none of these has no trail (`read_moved` is None): on the page its whole value stands apart
+as `rest`, "no gain on record", and is never called a rise.
 
 **It adds up.** A record's steps add up to its value exactly. A kind's, in the page's currency, are rounded and add up
 to the kind's total as the list shows it (`settle`), and the page's are the kinds' own sums, so they add up to the
@@ -13,12 +17,11 @@ page's.
 
 A fee is money withdrawn like any other and still named for what it was (MA-468). An MIS pays its interest out, so its
 payouts are both a rise and money withdrawn, and the principal stays. A home's rises and falls are counted between each
-two of its valuations, so one that rose and then fell shows both.
+two of its valuations.
 
 No amount is in a string (`services/masking.py`). Every sum is in `WIDE`. Pure."""
 
 from collections.abc import Callable, Mapping, Sequence
-from datetime import date
 from decimal import Decimal
 from typing import Final, NamedTuple
 
@@ -31,6 +34,7 @@ from mypaisa_agent.domain.records import Event
 from mypaisa_agent.wealth.accounts import read_account
 from mypaisa_agent.wealth.curve import amount, gain_pct, whole, words
 from mypaisa_agent.wealth.deposits import payout_days
+from mypaisa_agent.wealth.own_owe import ring_class
 from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, BEING_BUILT, LINKED_BY_ID
 from mypaisa_agent.wealth.returns import Growth, counted_flows, dated_valuations, way_of
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, clamp_share, js_round, sum_of
@@ -44,6 +48,7 @@ ORDER: Final[tuple[TrailWay, ...]] = ("in", "out", "fee", "up", "down", "rest")
 # the steps that add to what is there now; the others take from it
 ADDS: Final[frozenset[TrailWay]] = frozenset({"in", "up", "rest"})
 MIS: Final = "mis"
+TAKES_MONEY: Final = frozenset({"investments", "deposits"})  # the kinds money is put into and taken out of
 CASH: Final = frozenset({"cash", "savings_account", "current_account", "rent_deposit"})
 POLICIES: Final = frozenset({"endowment", "ulip"})
 TWO_BALANCES: Final = 2
@@ -60,7 +65,7 @@ LABELS: Final[Mapping[TrailWay, str]] = {
 }
 NAMES: Final[Mapping[TrailWay, str]] = {**LABELS, "out": "Withdrawn to you", "rest": "No gain on record"}
 PAGE_NOTES: Final[Mapping[TrailWay, str]] = {
-    "in": "every payment and purchase price on record",
+    "in": "every payment on record",
     "out": "to you, payouts included",
     "fee": "taken by the accounts, counted as withdrawn",
     "up": "gains and interest",
@@ -71,6 +76,11 @@ PAGE_NOTES: Final[Mapping[TrailWay, str]] = {
 
 
 # ---------- one record ----------
+
+
+def takes_money(holding: Holding) -> bool:
+    """Whether the record has a money trail: an investment or a deposit, never a home, a pension or cash."""
+    return ring_class(holding) in TAKES_MONEY
 
 
 class Moved(NamedTuple):
@@ -142,20 +152,17 @@ def payouts_of(holding: Holding, today: str) -> Payouts | None:
     return Payouts(each, tuple(d for d in days if d <= today), len(days))
 
 
-def home_path(holding: Holding, events: Sequence[Event]) -> tuple[tuple[date | None, Decimal], ...] | None:
-    """A home's price and each figure recorded after it, by day, the last its value now; None with no price."""
+def home_path(holding: Holding, events: Sequence[Event]) -> tuple[Decimal, ...] | None:
+    """A home's price and each figure recorded after it, the last its value now; None with no price."""
     price = money_attr(holding, "bought_for")
     if price is None:
         return None
     bought = text_attr(holding, "bought_on")
     start = day_of(bought) if bought else None
     since = [
-        (v.day, v.amount)
-        for v in dated_valuations(holding, events)
-        if v.day is not None and (start is None or v.day > start)
+        v.amount for v in dated_valuations(holding, events) if v.day is not None and (start is None or v.day > start)
     ]
-    value = amount_of(holding)
-    return ((start, price), *since[:-1], (since[-1][0] if since else holding.state.as_of, shown_value(value)))
+    return (price, *since[:-1], shown_value(amount_of(holding)))
 
 
 def read_moved(holding: Holding, events: Sequence[Event], growth: Growth, today: str) -> Moved | None:
@@ -170,11 +177,7 @@ def read_moved(holding: Holding, events: Sequence[Event], growth: Growth, today:
     by = {way: sum_of([e.amount for e in moves if way_of(e) == way]) for way in ("in", "out", "fee")}
     path = home_path(holding, events)
     if path is not None:
-        return (
-            _net(WIDE.add(path[0][1], by["in"]), by["out"], by["fee"], value)
-            if moves
-            else _stepped([figure for _, figure in path])
-        )
+        return _net(WIDE.add(path[0], by["in"]), by["out"], by["fee"], value) if moves else _stepped(path)
     put = next((n for f in ("invested", "principal") if (n := money_attr(holding, f)) is not None), None)
     payouts = payouts_of(holding, today)
     if payouts is not None and put is not None:
@@ -337,6 +340,11 @@ def step(way: TrailWay, fig: Fig, note: str) -> TrailStep:
 
 def summed(kinds: Sequence[Mapping[TrailWay, Decimal]]) -> dict[TrailWay, Decimal]:
     return {way: sum_of([k[way] for k in kinds]) for way in ORDER}
+
+
+def value_alone(ways: Mapping[TrailWay, Decimal], total: Decimal) -> dict[TrailWay, Decimal]:
+    """A kind with no money trail, as its bar shows it: its value in one plain part, and what rose or fell of it."""
+    return {**ways, "rest": WIDE.subtract(total, min(ways["up"], total))}
 
 
 def kind_bars(kinds: Sequence[tuple[Mapping[TrailWay, Decimal], Decimal]], head: Currency) -> tuple[KindTrail, ...]:

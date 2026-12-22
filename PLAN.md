@@ -1865,8 +1865,9 @@ maths arrives.
   green and a fall or a loss is red, on every screen (Arun, 22 Dec 2026).
   Built in the browser.
 - **A visual, interactive Assets page (MA-469, `ARCHITECTURE.md` §8.3):**
-  one picture for every kind of asset, all of them together and each record,
-  shows how the money got to today: put in, withdrawn, fees, rose, fell, now
+  one picture for investments and deposits, together, apart and for each
+  record, shows how the money got to today: put in, withdrawn, fees, rose,
+  fell, now; property, pensions and cash have none
   (Arun, 22 Dec 2026: "Make this assets page, extremely illustrative and
   interactive for all different assets"). Picked 1c, the money trail. Built in
   the browser.

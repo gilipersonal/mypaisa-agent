@@ -89,6 +89,8 @@
 		// shows the new figure as Before.
 		onSettled: () => queries.invalidateQueries({ queryKey: wealthKeys.all })
 	}));
+	/** Whether it has a money trail: a home, a pension or cash has only its what-if, at the end (MA-469). */
+	const drawn = $derived(sheet.trail?.steps !== undefined || sheet.trail?.gap !== undefined);
 	const refused = $derived(correct.error ? refusalWords(correct.error, correct.variables.field) : undefined);
 	const saveId = new SaveId();
 	/** The figure saved last on this sheet and its line, from the service's answer (MA-459). */
@@ -409,14 +411,14 @@
 		{@render acts('low')}
 	</section>
 
-	{#if sheet.trail}<SheetTrail trail={sheet.trail} id="{uid}-trail" />{/if}
+	{#if sheet.trail && drawn}<SheetTrail trail={sheet.trail} id="{uid}-trail" />{/if}
 
 	{#each sheet.sections as s, i (i)}
 		{#if s.kind === 'chart'}
 			<section class="sec" aria-label="The value over time">
 				<LineChart chart={s.chart} large />
 			</section>
-		{:else if s.kind === 'single' && sheet.trail}
+		{:else if s.kind === 'single' && drawn}
 			<!-- MA-469: the trail says it, with what would fill it in -->
 		{:else if s.kind === 'single'}
 			<section class="sec">
@@ -663,6 +665,8 @@
 			</section>
 		{/if}
 	{/each}
+
+	{#if sheet.trail && !drawn}<SheetTrail trail={sheet.trail} id="{uid}-trail" />{/if}
 </article>
 
 <FileViewer {viewer} hidden={privacy.on} />

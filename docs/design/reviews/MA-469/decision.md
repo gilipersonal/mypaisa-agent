@@ -82,6 +82,12 @@ is solved by the app's own code.
 **1c, the money trail.** Arun, 22 Dec 2026: "I'll go with 1C actually." 1a had been recommended; 1a and 1b stay in the
 repo as drawn and are not built.
 
+Then, on seeing it built, 22 Dec 2026: "Okay, the put in put out is only there for investments. and deposits property
+won't have it. Cash also won't have it." So the money trail is for investments and deposits alone, the page's picture
+counts those two, and the property and one-balance boards of 1c are not built as drawn: a home keeps its own chart of
+what it was bought for and is worth, with what it rose by in its row, and a home, a pension and cash keep only a What if.
+Pensions, which he did not name, are left out as neither an investment nor a deposit.
+
 What the build does beyond the boards, or differently:
 
 - "What it is made of" and "Whose and where" stay on the page, under the list on a wide screen and after the trail on a

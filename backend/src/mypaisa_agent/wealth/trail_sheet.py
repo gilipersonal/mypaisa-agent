@@ -1,6 +1,7 @@
-"""One record's money trail on its sheet (MA-469, option 1c): the steps that got it to what it is now, what each is
-made of from the records, and a what-if; or, for a record that says only what it is worth, that one figure and what
-would fill in the rest. The arithmetic is `wealth/trail.py`'s.
+"""An investment's or a deposit's money trail on its sheet (MA-469, option 1c): the steps that got it to what it is
+now, what each is made of from the records, and a what-if; or, for a record that says only what it is worth, that one
+figure and what would fill in the rest. A home, a pension or cash has only its what-if (`takes_money`). The arithmetic
+is `wealth/trail.py`'s.
 
 **A what-if** supposes one figure otherwise and works the picture out again, a stop at a time, so the page works out
 nothing (rule 2): a home's value, a holding's price, an account's balance, a compounding deposit's rate; and, with no
@@ -25,7 +26,6 @@ from mypaisa_agent.domain.assets import (
     WhatIfStop,
 )
 from mypaisa_agent.domain.home import Holding, HouseholdFigures
-from mypaisa_agent.domain.kinds import GrowthMethod
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.records import Event
@@ -45,21 +45,19 @@ from mypaisa_agent.wealth.trail import (
     LABELS,
     NAMES,
     Moved,
-    home_path,
     loan_against,
     moved_at,
     payouts_of,
     read_moved,
+    takes_money,
 )
 from mypaisa_agent.wealth.words import day_label, fixed_pct, plural, rate_pct_text
 
 TITLE: Final = "How it got here"
+TRY_TITLE: Final = "Try another figure"
 GAP_TITLE: Final = "What is on record"
 ONE_FIGURE: Final = "Only one figure is on record, so nothing here says whether it rose or fell."
 CASH_FIGURE: Final = "A balance alone does not say how much of it is interest."
-VALUATIONS: Final = (
-    "Its valuations are on record, but not what was paid in, so nothing here says how much of the difference is growth."
-)
 NOTHING_ADDED: Final = "An admin can send what is missing in the chat."
 WAYS: Final[tuple[TrailWay, ...]] = ("in", "out", "fee", "up", "down")
 PAID: Final[dict[TrailWay, str]] = {"in": "Payment", "out": "Withdrawal", "fee": "Fee, withdrawn"}
@@ -110,10 +108,13 @@ def long_day(day: str) -> str:
     return day_label(day, with_year=True)
 
 
-def sheet_trail(r: Read) -> SheetTrail:
-    """The record's trail and its what-if, or what stands in the trail's place."""
+def sheet_trail(r: Read) -> SheetTrail | None:
+    """The record's trail and its what-if, or what stands in the trail's place; for a record that takes no money, its
+    what-if alone, or None."""
     m = read_moved(r.holding, r.events, r.growth, r.today)
     what_if = what_if_of(r, m)
+    if not takes_money(r.holding):
+        return None if what_if is None else SheetTrail(title=TRY_TITLE, what_if=no_picture(what_if))
     if m is None:
         return SheetTrail(title=GAP_TITLE, gap=gap_of(r), what_if=what_if)
     return SheetTrail(title=TITLE, steps=steps_of(r, m), what_if=what_if)
@@ -150,9 +151,7 @@ def steps_of(r: Read, m: Moved) -> tuple[TrailStep, ...]:
 
 
 def label_of(r: Read, way: TrailWay) -> str:
-    """A home is bought, a deposit earns interest, and an MIS pays out."""
-    if way == "in" and r.is_home and money_attr(r.holding, "bought_for") is not None:
-        return "Bought for"
+    """A deposit earns interest, and an MIS pays out."""
     if way == "out" and payouts_of(r.holding, r.today) is not None:
         return "Paid out"
     if way == "up" and money_attr(r.holding, "principal") is not None:
@@ -160,7 +159,7 @@ def label_of(r: Read, way: TrailWay) -> str:
     return LABELS[way]
 
 
-def note_of(r: Read, m: Moved, way: TrailWay) -> tuple[Bit, ...]:  # noqa: PLR0911 - one return per note
+def note_of(r: Read, m: Moved, way: TrailWay) -> tuple[Bit, ...]:
     count = sum(1 for e in counted_flows(r.holding, r.events) if way_of(e) == way)
     match way:
         case "in":
@@ -176,15 +175,13 @@ def note_of(r: Read, m: Moved, way: TrailWay) -> tuple[Bit, ...]:  # noqa: PLR09
         case "fee":
             return (words(f"{plural(count, 'fee')}, counted as withdrawn"),)
         case _:
-            if len(m.path) > TWO:
-                return (words(f"every {'rise' if way == 'up' else 'fall'} between two valuations"),)
             pct = gain_pct(m.gain.copy_abs(), m.put_in) if m.put_in > 0 else None
             return (words(f"{pct} of what went in"),) if pct is not None else ()
 
 
 def began(r: Read) -> str:
-    """When it was bought or opened, "on 14 Mar 2016", or that the total is as recorded."""
-    day = text_attr(r.holding, "bought_on" if r.is_home else "opened")
+    """When it was opened, "on 14 Mar 2016", or that the total is as recorded."""
+    day = text_attr(r.holding, "opened")
     return f"on {long_day(day)}" if day else "as recorded"
 
 
@@ -194,7 +191,7 @@ def began(r: Read) -> str:
 def rows_of(r: Read, m: Moved, way: TrailWay) -> tuple[TrailRow, ...]:
     paid = [e for e in reversed(counted_flows(r.holding, r.events)) if way_of(e) == way]
     if way in PAID and paid:
-        rows = [
+        return tuple(
             TrailRow(
                 id=f"event.{e.seq}",
                 title=PAID[way],
@@ -204,8 +201,7 @@ def rows_of(r: Read, m: Moved, way: TrailWay) -> tuple[TrailRow, ...]:
                 source=r.sources.of(e),
             )
             for e in paid
-        ]
-        return tuple(rows) if not (r.is_home and way == "in") else (*rows, first_row(r, way))
+        )
     match way:
         case "in":
             return (first_row(r, way),)
@@ -216,14 +212,14 @@ def rows_of(r: Read, m: Moved, way: TrailWay) -> tuple[TrailRow, ...]:
 
 
 def first_row(r: Read, way: TrailWay) -> TrailRow:
-    """The one amount that began it: a home's price, a deposit's principal, or the total put in."""
-    for field, title in (("bought_for", "Bought"), ("invested", "Total put in"), ("principal", "Opened with")):
+    """The one amount that began it: a deposit's principal, or the total put in."""
+    for field, title in (("invested", "Total put in"), ("principal", "Opened with")):
         n = money_attr(r.holding, field)
         if n is not None:
             return TrailRow(
                 id=field, title=title, note=began(r), way=way, fig=fig(n, r.ccy), source=r.sources.of_field(field)
             )
-    msg = "a trail with no payment has a price, a total or a principal"
+    msg = "a trail with no payment has a total or a principal"
     raise ValueError(msg)
 
 
@@ -239,24 +235,7 @@ def payout_rows(r: Read) -> tuple[TrailRow, ...]:
 
 
 def change_rows(r: Read, m: Moved, way: TrailWay) -> tuple[TrailRow, ...]:
-    """What a rise or a fall is: each valuation that made it, each quarter's interest, or the one sum."""
-    path = home_path(r.holding, r.events) if m.path else None
-    if path is not None:
-        rows: list[TrailRow] = []
-        for i in range(1, len(path)):
-            before, (day, after) = path[i - 1][1], path[i]
-            change = WIDE.subtract(after, before)
-            if day is not None and (change > 0 if way == "up" else change < 0):
-                row = TrailRow(
-                    id=f"valued.{day.isoformat()}",
-                    title="Valuation",
-                    note=f"valued on {day_text(day)}",
-                    way=way,
-                    fig=fig(change.copy_abs(), r.ccy),
-                    sub=fig(after, r.ccy),
-                )
-                rows.append(row)
-        return tuple(reversed(rows))
+    """What a rise or a fall is: each quarter's interest, or the one sum."""
     terms = terms_of(r)
     if way == "up" and terms is not None:
         done = [q for q in quarters(*terms) if q.day <= r.today]
@@ -307,24 +286,6 @@ def price_of(holding: Holding) -> tuple[Decimal, Decimal] | None:
 
 
 def now_rows(r: Read, m: Moved) -> tuple[TrailRow, ...]:
-    """The loan on a home and what is left of it, the equity; any other record's figure and its day."""
-    loan = loan_against(r.h, r.holding.record.record_id) if r.is_home else None
-    if loan is not None and loan.record.ccy == r.ccy:
-        owed = amount_of(loan)
-        return (
-            TrailRow(
-                id="loan",
-                title=shown_name(loan.record.record_id, name_of(loan)),
-                note="the loan on it, the lender\u2019s part",
-                fig=fig(js_round(owed), r.ccy),
-            ),
-            TrailRow(
-                id="equity",
-                title="Equity",
-                note="the value less the loan",
-                fig=fig(js_round(WIDE.subtract(m.value, owed)), r.ccy),
-            ),
-        )
     title = "Balance" if r.kind in ACCOUNT_KINDS else "Value"
     return (TrailRow(id="now", title=title, note=f"on {day_text(r.holding.state.as_of)}", fig=fig(m.value, r.ccy)),)
 
@@ -334,12 +295,10 @@ def now_rows(r: Read, m: Moved) -> tuple[TrailRow, ...]:
 
 def gap_of(r: Read) -> TrailGap:
     asks = asks_of(r)
-    several = r.growth.method == "valuation_xirr" and len(dated_valuations(r.holding, r.events)) >= TWO
-    text = VALUATIONS if several else CASH_FIGURE if r.kind in CASH else ONE_FIGURE
     return TrailGap(
         fig=Fig(amount=js_round(amount_of(r.holding)), currency=r.ccy),
         day=day_text(r.holding.state.as_of),
-        text=text,
+        text=CASH_FIGURE if r.kind in CASH else ONE_FIGURE,
         asks=asks if r.admin else (),
         lock=NOTHING_ADDED if asks and not r.admin else None,
     )
@@ -351,15 +310,7 @@ def asks_of(r: Read) -> tuple[GapAsk, ...]:
     name = shown_name(r.holding.record.record_id, name_of(r.holding))
     has = r.holding.spec.field
     out: list[GapAsk] = []
-    if r.is_home:
-        out.append(
-            GapAsk(
-                title="Say what it was bought for, and when",
-                note="Then it shows what it rose or fell by.",
-                ask=f"Add what {name} was bought for, and when",
-            )
-        )
-    elif has("invested") is not None or has("principal") is not None:
+    if has("invested") is not None or has("principal") is not None:
         out.append(
             GapAsk(
                 title="Say what was put in, and when",
@@ -375,8 +326,7 @@ def asks_of(r: Read) -> tuple[GapAsk, ...]:
                 ask=f"Add the rate {name} pays",
             )
         )
-    dated = r.kind in ACCOUNT_KINDS or r.holding.spec.growth is GrowthMethod.VALUATION_XIRR
-    if dated and len(dated_valuations(r.holding, r.events)) < TWO:
+    if r.kind in ACCOUNT_KINDS and len(dated_valuations(r.holding, r.events)) < TWO:
         out.append(
             GapAsk(
                 title="Send an older statement",
@@ -426,6 +376,12 @@ def drawn(m: Moved, ccy: Currency, say: Bit, outs: Sequence[WhatIfOut]) -> WhatI
         down=fig(m.down, ccy) if m.down > 0 else None,
         now=fig(m.value, ccy),
     )
+
+
+def no_picture(w: WhatIf) -> WhatIf:
+    """A what-if on a sheet with no trail: what comes of each stop, and no steps to redraw."""
+    stops = tuple(WhatIfStop(say=x.say, outs=x.outs) for x in w.stops)
+    return WhatIf(label=w.label, at=w.at, real=w.real, stops=stops)
 
 
 def gain_out(m: Moved, ccy: Currency) -> WhatIfOut:

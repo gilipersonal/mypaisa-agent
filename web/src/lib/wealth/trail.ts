@@ -1,5 +1,6 @@
-/** The money trail (MA-469, option 1c, picked 22 Dec 2026; board Web v5 · Visual assets 1c): one picture for every
- * asset, every kind and everything owned: what was put in, what was withdrawn, the fees, what it rose and fell by, and
+/** The money trail (MA-469, option 1c, picked 22 Dec 2026; board Web v5 · Visual assets 1c): one picture for
+ * an investment or a deposit, for either kind and for the two together, never for a home, a pension or cash
+ * (22 Dec 2026): what was put in, what was withdrawn, the fees, what it rose and fell by, and
  * what is there now. Every figure is the backend's; the door draws lengths from them and works out no amount. Types
  * only: no framework, no Intl. */
 import type { Bit } from './curve.ts';

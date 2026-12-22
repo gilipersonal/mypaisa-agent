@@ -22,7 +22,7 @@ from tests.golden.seeded import app_for, asking, seeded
 
 GOLDEN = Path(__file__).parent / "trails"
 WRITE = os.environ.get("MP_WRITE_GOLDEN") == "1"
-SHEETS = ("home", "mis_1", "sbi_fd", "share_2", "ppfas", "pot", "workplace_pension_1", "nasdaq")
+SHEETS = ("home", "mis_1", "sbi_fd", "share_2", "ppfas", "workplace_pension_1", "nasdaq")
 ROW = ("id", "gain", "pic", "moved")
 GROUP = ("id", "bar", "trail")
 
@@ -62,7 +62,9 @@ def test_ma469_ac3_the_pages_trail_is_the_golden(household: TestClient) -> None:
 
 @pytest.mark.parametrize("record_id", SHEETS)
 def test_ma469_ac1_a_sheets_trail_is_the_golden(household: TestClient, record_id: str) -> None:
-    held_to(f"sheet.{record_id}", household.get(f"/v1/assets/{record_id}", params={"currency": "GBP"}).json()["trail"])
+    held_to(
+        f"sheet.{record_id}", household.get(f"/v1/assets/{record_id}", params={"currency": "GBP"}).json().get("trail")
+    )
 
 
 def test_ma469_ac1_an_account_with_a_fee_is_the_golden(fees: TestClient) -> None:

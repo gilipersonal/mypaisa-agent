@@ -1,8 +1,8 @@
-"""MA-469 (option 1c, board Web v5 · Visual assets 1c): the money trail of one asset, of a kind and of everything
-owned. The household is household-v5 (made up) and the made-up accounts of `tests/accounts.py`."""
+"""MA-469 (option 1c, board Web v5 · Visual assets 1c): the money trail of an investment or a deposit, of either
+kind and of the two together. The household is household-v5 (made up) and the made-up
+accounts of `tests/accounts.py`."""
 
 import random
-from datetime import date
 from decimal import Decimal
 from typing import cast
 
@@ -21,16 +21,15 @@ from mypaisa_agent.domain.assets import (
     WhatIf,
 )
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW
-from mypaisa_agent.domain.kinds import EventType
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.services.masking import mask_document
 from mypaisa_agent.wealth.asset_sheet import compose_asset
 from mypaisa_agent.wealth.assets import compose_assets
 from mypaisa_agent.wealth.rounding import WIDE
-from mypaisa_agent.wealth.trail import Counted, Moved, kind_bars, moved_at, row_gain, settle
+from mypaisa_agent.wealth.trail import TAKES_MONEY, Counted, Moved, kind_bars, moved_at, row_gain, settle
 from tests.accounts import Accounts, account, paid
 from tests.unit.test_wealth_accounts import A_SIGN, plain, said, walk
-from tests.unit.test_wealth_asset_sheet import asset_ids, changed, event, gbp, read, with_history
+from tests.unit.test_wealth_asset_sheet import asset_ids, changed, read
 
 TAKES = frozenset({"out", "fee", "down"})
 
@@ -105,29 +104,31 @@ def test_ma469_ac1_an_account_counts_payments_withdrawals_and_fees_to_the_penny(
     assert [(r.title, said(r.fig)) for r in step(trail, "fee").rows] == [("Fee, withdrawn", "12.35 GBP")]
 
 
-def test_ma469_ac1_a_home_shows_every_rise_and_every_fall_between_its_valuations() -> None:
+@pytest.mark.parametrize(
+    ("record_id", "asks"),
+    [("home", "If it were valued at"), ("workplace_pension_1", "If it grew each year by"), ("pot", None)],
+)
+def test_ma469_ac8_a_home_a_pension_and_cash_have_no_put_in_or_withdrawn(record_id: str, asks: str | None) -> None:
     reader, a = read("akash")
-    events = (
-        event("home", 1, EventType.OPENING, date(2026, 4, 30), value=gbp("415000")),
-        event("home", 2, EventType.VALUATION, date(2021, 6, 18), value=gbp("330000")),
-        event("home", 3, EventType.VALUATION, date(2023, 6, 1), value=gbp("430000")),
-        event("home", 4, EventType.VALUATION, date(2024, 6, 1), value=gbp("400000")),
-    )
-    trail = compose_asset(with_history(a, "home", events), reader, "home", "GBP").trail
+    trail = compose_asset(a, reader, record_id, "GBP").trail
+    assert row(page(), record_id).moved is None
+    if asks is None:
+        assert trail is None
+        return
     assert trail is not None
-    assert told(trail) == [
-        ("in", "Bought for", "330000 GBP"),
-        ("up", "Rose", "115000 GBP"),
-        ("down", "Fell", "30000 GBP"),
-        ("now", "Now", "415000 GBP"),
-    ]
-    assert adds_up(trail.steps or ())
-    assert [(r.note, said(r.fig), said(r.sub)) for r in step(trail, "up").rows] == [
-        ("valued on Thu 30 Apr 2026", "15000 GBP", "415000 GBP"),
-        ("valued on Thu 1 Jun 2023", "100000 GBP", "430000 GBP"),
-    ]
-    assert plain(step(trail, "down").note) == "every fall between two valuations"
-    assert [r.title for r in step(trail, "now").rows] == ["Mortgage · Nationwide", "Equity"]
+    assert (trail.title, trail.steps, trail.gap) == ("Try another figure", None, None)
+    assert what_if(trail).label == asks
+
+
+def test_ma469_ac8_the_page_counts_investments_and_deposits_alone() -> None:
+    doc = page()
+    assert {g.id for g in doc.groups if g.trail} == {"investments", "deposits"}
+    assert {g.id for g in doc.groups if any(x.moved for x in g.rows)} == {"investments", "deposits"}
+    bars = {g.id: g.bar for g in doc.groups}
+    assert [b.kept for k in ("property", "pensions", "cash") if (b := bars[k]) is not None] == [0, 0, 0]
+    homes = bars["property"]
+    assert homes is not None
+    assert homes.rose is not None  # what a home rose by since its price still shows
 
 
 def test_ma469_ac1_a_monthly_payout_is_interest_that_was_paid_out_and_the_deposit_stays() -> None:
@@ -154,11 +155,8 @@ def test_ma469_ac1_a_deposit_lists_each_quarter_of_interest() -> None:
 @pytest.mark.parametrize(
     ("record_id", "text", "asks"),
     [
-        ("property_1", "Only one figure", ["Say what it was bought for, and when"]),
         ("lic", "Only one figure", ["Say what was put in, and when"]),
-        ("workplace_pension_1", "Its valuations are on record", ["Say what was put in, and when"]),
-        ("nps_1", "Only one figure", ["Say what was put in, and when", "Send an older statement"]),
-        ("pot", "A balance alone", ["Say the rate it pays"]),
+        ("nasdaq", "Only one figure", ["Say what was put in, and when"]),
     ],
 )
 def test_ma469_ac2_an_asset_that_does_not_say_what_went_in_never_claims_a_rise(
@@ -205,7 +203,7 @@ def test_ma469_ac3_the_kinds_and_the_page_add_up_to_their_totals(view: str, curr
     doc = page(view, currency)
     assert doc.trail is not None
     assert adds_up(doc.trail.steps)
-    assert doc.trail.steps[-1].fig.amount == sum(g.total.amount for g in doc.groups)
+    assert doc.trail.steps[-1].fig.amount == sum(g.total.amount for g in doc.groups if g.id in TAKES_MONEY)
     for g in doc.groups:
         assert g.bar is not None
         assert 0 <= g.bar.kept + g.bar.up + g.bar.down + g.bar.rest <= Decimal("1.0000001")
@@ -217,18 +215,15 @@ def test_ma469_ac3_the_kinds_and_the_page_add_up_to_their_totals(view: str, curr
         assert kinds == sum(s.fig.amount for s in doc.trail.steps if s.way == way)
 
 
-def test_ma469_ac3_what_the_page_says_and_a_joint_home_counts_by_its_share() -> None:
+def test_ma469_ac3_what_the_page_says_and_a_home_keeps_its_rise() -> None:
     doc = page()
     assert doc.trail is not None
-    assert plain(doc.trail.title) == "How what we own got to 1178527 GBP"
+    assert plain(doc.trail.title) == "How investments and deposits got to 298944 GBP"
     assert doc.trail.aside == "at today\u2019s exchange rate"
     kinds = {g.id: g for g in doc.groups}
-    assert (kinds["pensions"].trail, kinds["cash"].trail) == (None, None)  # nothing says what went in
-    assert kinds["property"].trail is not None
-    assert plain(kinds["property"].trail.title).startswith("How property got to ")
+    assert kinds["deposits"].trail is not None
+    assert plain(kinds["deposits"].trail.title).startswith("How deposits got to ")
     whole, part = row(doc, "home"), row(page("akash"), "home")
-    assert [(p.way, p.fig.amount) for p in whole.moved or ()] == [("in", 330000), ("up", 85000)]
-    assert [(p.way, p.fig.amount) for p in part.moved or ()] == [("in", 165000), ("up", 42500)]
     assert whole.gain == part.gain
     assert whole.gain is not None
     assert (whole.gain.up, whole.gain.pct) == (True, "25.8%")
@@ -363,7 +358,7 @@ def test_ma469_ac5_a_home_at_another_value_moves_its_equity_and_its_gain() -> No
         ("Equity", "87920 GBP", None),
         ("Loss", "19000 GBP", False),
     ]
-    assert (low.up, said(low.down)) == (None, "19000 GBP")
+    assert (low.up, low.down, low.now) == (None, None, None)  # no picture to redraw
 
 
 def test_ma469_ac5_a_price_a_rate_a_balance_and_ten_years() -> None:
@@ -389,7 +384,6 @@ def test_ma469_ac5_a_cash_account_with_a_rate_says_a_years_interest_and_low_rate
     assert pot is not None
     wi = what_if(pot)
     assert (wi.stops[wi.at].say.text, said(wi.stops[wi.at].outs[0].fig)) == ("4.2%", "8 GBP")
-    assert [q.title for q in (pot.gap.asks if pot.gap else ())] == []
     low = compose_asset(changed(a, "sbi_fd", attrs={"rate": Decimal(1)}), reader, "sbi_fd", "GBP").trail
     assert low is not None
     assert [s.say.text for s in what_if(low).stops[:2]] == ["0.25%", "0.5%"]

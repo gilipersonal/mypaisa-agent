@@ -1,8 +1,9 @@
 <script lang="ts">
-	// One asset's money trail on its sheet (MA-469, option 1c; board Web v5 · Visual assets 1c): the picture, what the step
+	// An investment's or a deposit's money trail on its sheet (MA-469, option 1c; board Web v5 · Visual assets 1c): the picture, what the step
 	// picked is made of, each row with the file it came from (MA-463), and a what-if to try a price, a value or a rate:
 	// only to look at, nothing is saved. An asset that does not say what went in shows the figure it has and what is
-	// missing; each thing that would fill it in opens the chat, and nothing is added here.
+	// missing; each thing that would fill it in opens the chat, and nothing is added here. A home, a pension
+	// or cash has only its what-if.
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import ShowAll from '#lib/components/lists/ShowAll.svelte';

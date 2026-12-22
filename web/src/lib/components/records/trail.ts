@@ -132,11 +132,11 @@ export function supposed(steps: readonly TrailStep[], stop: WhatIfStop, note: st
 	];
 }
 
-/** The records behind a step of the page's trail, largest first; behind `now`, every record at its own value. */
+/** The records behind a step of the page's trail, largest first; behind `now`, every record the trail counts, at its own value. A home, a pension and cash have no part. */
 export function rowsBehind(rows: readonly ListRow[], way: TrailWay): { row: ListRow; fig: Fig }[] {
 	return rows
 		.flatMap((row) => {
-			const fig = way === 'now' ? (row.alt ?? row.fig) : row.moved?.find((p) => p.way === way)?.fig;
+			const fig = way === 'now' && row.moved ? (row.alt ?? row.fig) : row.moved?.find((p) => p.way === way)?.fig;
 			return fig ? [{ row, fig }] : [];
 		})
 		.sort((a, b) => size(b.fig) - size(a.fig));

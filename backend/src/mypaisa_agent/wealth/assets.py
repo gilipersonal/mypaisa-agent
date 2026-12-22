@@ -90,6 +90,7 @@ from mypaisa_agent.wealth.rows import money_attr, name_of, name_of_member, numbe
 from mypaisa_agent.wealth.shares import weight
 from mypaisa_agent.wealth.totals import RUPEE, amount_of, assets_of, member_name
 from mypaisa_agent.wealth.trail import (
+    TAKES_MONEY,
     Counted,
     Moved,
     counted,
@@ -101,6 +102,8 @@ from mypaisa_agent.wealth.trail import (
     row_pic,
     settle,
     summed,
+    takes_money,
+    value_alone,
 )
 from mypaisa_agent.wealth.words import (
     MONTH_NAMES,
@@ -586,7 +589,7 @@ def row_of(p: Page, x: Held) -> ListRow:
         period=period,
         gain=row_gain(x.moved),
         pic=row_pic(a.figures, h, a.history.get(h.record.record_id, ()), x.growth, x.moved),
-        moved=parts_of(counted_in(p, x), head),
+        moved=parts_of(counted_in(p, x), head) if takes_money(h) else None,
     )
 
 
@@ -659,9 +662,9 @@ def abroad(p: Page, items: Sequence[Held]) -> bool:
 
 
 class Drawn(NamedTuple):
-    """A kind's money trail (MA-469): its steps, and its bar in the list."""
+    """A kind's money trail (MA-469): its steps, None for a kind that has none, and its bar in the list."""
 
-    ways: Mapping[TrailWay, Decimal]
+    ways: Mapping[TrailWay, Decimal] | None
     bar: KindTrail
 
 
@@ -692,12 +695,15 @@ def _group(  # noqa: PLR0913, PLR0917 - a kind, its records, its total and its t
         else None,
         overview=OVERVIEW if any(is_account(x.holding) for x in items) else None,
         bar=drawn.bar,
-        trail=page_trail(kind.label.lower(), drawn.ways, kind_total, p.head, abroad=abroad(p, items)),
+        trail=page_trail(kind.label.lower(), drawn.ways, kind_total, p.head, abroad=abroad(p, items))
+        if drawn.ways is not None
+        else None,
     )
 
 
 class Kinds(NamedTuple):
-    """The kinds with their rows, and the page's own money trail: the kinds' steps added up (MA-469)."""
+    """The kinds with their rows, and the page's own money trail: the investments' and the deposits' steps added up
+    (MA-469)."""
 
     groups: tuple[ListGroup, ...]
     trail: Trail | None
@@ -710,15 +716,21 @@ def kinds_of(p: Page, held: Sequence[Held], total: Decimal, all_gbp: Decimal) ->
     kinds = [(k, items) for k, items in kinds if items]
     totals = largest_remainder([sum_of([x.shown for x in items]) for _, items in kinds], total)
     ways = [settle([counted_in(p, x) for x in items], part) for (_, items), part in zip(kinds, totals, strict=True)]
-    bars = kind_bars(list(zip(ways, totals, strict=True)), p.head)
+    moves = [k.id in TAKES_MONEY for k, _ in kinds]
+    shown_ways = [w if m else value_alone(w, part) for w, m, part in zip(ways, moves, totals, strict=True)]
+    bars = kind_bars(list(zip(shown_ways, totals, strict=True)), p.head)
     groups = tuple(
-        _group(p, k, items, part, all_gbp, Drawn(w, bar))
-        for (k, items), part, w, bar in zip(kinds, totals, ways, bars, strict=True)
+        _group(p, k, items, part, all_gbp, Drawn(w if m else None, bar))
+        for (k, items), part, w, m, bar in zip(kinds, totals, ways, moves, bars, strict=True)
     )
-    own = view_words(p.a, p.reader, p.view).own
-    return Kinds(
-        groups, page_trail(f"{own[:1].lower()}{own[1:]}", summed(ways), sum_of(totals), p.head, abroad=abroad(p, held))
+    trail = page_trail(
+        list_words([k.label.lower() for (k, _), m in zip(kinds, moves, strict=True) if m]),
+        summed([w for w, m in zip(ways, moves, strict=True) if m]),
+        sum_of([part for part, m in zip(totals, moves, strict=True) if m]),
+        p.head,
+        abroad=abroad(p, [x for x in held if takes_money(x.holding)]),
     )
+    return Kinds(groups, trail)
 
 
 def periods_of(a: AssetFigures, items: Sequence[Held], total: Decimal, head: Currency) -> tuple[KindPeriod, ...]:

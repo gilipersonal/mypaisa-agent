@@ -2,11 +2,11 @@
 	"trail": {
 		"title": [
 			{
-				"text": "How what we own got to "
+				"text": "How investments and deposits got to "
 			},
 			{
 				"fig": {
-					"amount": "1178527",
+					"amount": "298944",
 					"currency": "GBP"
 				}
 			}
@@ -19,11 +19,11 @@
 				"name": "Put in",
 				"note": [
 					{
-						"text": "every payment and purchase price on record"
+						"text": "every payment on record"
 					}
 				],
 				"fig": {
-					"amount": "549893",
+					"amount": "160899",
 					"currency": "GBP"
 				},
 				"rows": []
@@ -53,7 +53,7 @@
 					}
 				],
 				"fig": {
-					"amount": "181762",
+					"amount": "55920",
 					"currency": "GBP"
 				},
 				"rows": []
@@ -83,7 +83,7 @@
 					}
 				],
 				"fig": {
-					"amount": "453583",
+					"amount": "88836",
 					"currency": "GBP"
 				},
 				"rows": []
@@ -98,7 +98,7 @@
 					}
 				],
 				"fig": {
-					"amount": "1178527",
+					"amount": "298944",
 					"currency": "GBP"
 				},
 				"rows": []
@@ -109,90 +109,14 @@
 		{
 			"id": "property",
 			"bar": {
-				"kept": 0.594,
+				"kept": 0.0,
 				"up": 0.1922,
 				"down": 0.0,
-				"rest": 0.2139,
+				"rest": 0.8078,
 				"rose": {
 					"amount": "125842",
 					"currency": "GBP"
 				}
-			},
-			"trail": {
-				"title": [
-					{
-						"text": "How property got to "
-					},
-					{
-						"fig": {
-							"amount": "654913",
-							"currency": "GBP"
-						}
-					}
-				],
-				"aside": "at today’s exchange rate",
-				"steps": [
-					{
-						"way": "in",
-						"label": "Put in",
-						"name": "Put in",
-						"note": [
-							{
-								"text": "every payment and purchase price on record"
-							}
-						],
-						"fig": {
-							"amount": "388994",
-							"currency": "GBP"
-						},
-						"rows": []
-					},
-					{
-						"way": "up",
-						"label": "Rose",
-						"name": "Rose",
-						"note": [
-							{
-								"text": "gains and interest"
-							}
-						],
-						"fig": {
-							"amount": "125842",
-							"currency": "GBP"
-						},
-						"rows": []
-					},
-					{
-						"way": "rest",
-						"label": "Not known",
-						"name": "No gain on record",
-						"note": [
-							{
-								"text": "what went in is not on record for these"
-							}
-						],
-						"fig": {
-							"amount": "140077",
-							"currency": "GBP"
-						},
-						"rows": []
-					},
-					{
-						"way": "now",
-						"label": "Now",
-						"name": "Now",
-						"note": [
-							{
-								"text": "what is left after all of it"
-							}
-						],
-						"fig": {
-							"amount": "654913",
-							"currency": "GBP"
-						},
-						"rows": []
-					}
-				]
 			},
 			"rows": [
 				{
@@ -204,23 +128,7 @@
 					"pic": {
 						"kind": "house",
 						"share": 0.5375
-					},
-					"moved": [
-						{
-							"way": "in",
-							"fig": {
-								"amount": "330000",
-								"currency": "GBP"
-							}
-						},
-						{
-							"way": "up",
-							"fig": {
-								"amount": "85000",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "pune",
@@ -231,71 +139,28 @@
 					"pic": {
 						"kind": "house",
 						"share": 0.135
-					},
-					"moved": [
-						{
-							"way": "in",
-							"fig": {
-								"amount": "58994",
-								"currency": "GBP"
-							}
-						},
-						{
-							"way": "up",
-							"fig": {
-								"amount": "40842",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "property_1",
 					"pic": {
 						"kind": "house",
 						"share": 0.3063
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "76693",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "property_2",
 					"pic": {
 						"kind": "house",
 						"share": 0.0
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "32402",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "property_under_construction_1",
 					"pic": {
 						"kind": "floors",
 						"share": 0.3238
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "30983",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				}
 			]
 		},
@@ -312,76 +177,31 @@
 					"id": "pension_arun",
 					"pic": {
 						"kind": "pension"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "86400",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "workplace_pension_1",
 					"pic": {
 						"kind": "pension"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "64396",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "sipp_asha",
 					"pic": {
 						"kind": "pension"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "31250",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "workplace_pension_2",
 					"pic": {
 						"kind": "pension"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "16535",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "nps_1",
 					"pic": {
 						"kind": "pension"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "4381",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				}
 			]
 		},
@@ -421,7 +241,7 @@
 						"name": "Put in",
 						"note": [
 							{
-								"text": "every payment and purchase price on record"
+								"text": "every payment on record"
 							}
 						],
 						"fig": {
@@ -1276,7 +1096,7 @@
 						"name": "Put in",
 						"note": [
 							{
-								"text": "every payment and purchase price on record"
+								"text": "every payment on record"
 							}
 						],
 						"fig": {
@@ -1915,256 +1735,103 @@
 					"id": "cash_2",
 					"pic": {
 						"kind": "cash"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "7852",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "cash_1",
 					"pic": {
 						"kind": "cash"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "3612",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "nre",
 					"pic": {
 						"kind": "cash"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "1951",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "savings_account_5",
 					"pic": {
 						"kind": "cash"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "1309",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "savings_account_4",
 					"pic": {
 						"kind": "cash"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "1262",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "savings_account_13",
 					"pic": {
 						"kind": "cash"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "1036",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "savings_account_6",
 					"pic": {
 						"kind": "cash"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "787",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "savings_account_8",
 					"pic": {
 						"kind": "cash"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "642",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "savings_account_3",
 					"pic": {
 						"kind": "cash"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "632",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "savings_account_9",
 					"pic": {
 						"kind": "cash"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "540",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "savings_account_12",
 					"pic": {
 						"kind": "cash"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "535",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "savings_account_1",
 					"pic": {
 						"kind": "cash"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "338",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "savings_account_2",
 					"pic": {
 						"kind": "cash"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "321",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "savings_account_7",
 					"pic": {
 						"kind": "cash"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "320",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "savings_account_11",
 					"pic": {
 						"kind": "cash"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "292",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "pot",
 					"pic": {
 						"kind": "cash"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "181",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				},
 				{
 					"id": "savings_account_10",
 					"pic": {
 						"kind": "cash"
-					},
-					"moved": [
-						{
-							"way": "rest",
-							"fig": {
-								"amount": "97",
-								"currency": "GBP"
-							}
-						}
-					]
+					}
 				}
 			]
 		}

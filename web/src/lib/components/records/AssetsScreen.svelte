@@ -14,8 +14,8 @@
 	// owner, each part tapped open in its panel (`PartsChart`); it shows while the summary carries it.
 	// MA-459 (Investments 1a): every investment together, at /assets/investments, takes a record's place beside the list;
 	// an account's way back goes there.
-	// MA-469 (option 1c, picked 22 Dec 2026): first after what we own, the money trail of everything owned, or of the kind
-	// open in the list, with the records behind the step picked. What it is made of moved under it.
+	// MA-469 (option 1c, picked 22 Dec 2026): first after what we own, the money trail of the investments and deposits,
+	// or of the one open in the list, with the records behind the step picked. What it is made of moved under it.
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';

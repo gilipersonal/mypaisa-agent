@@ -323,7 +323,8 @@ class TrailGap(DomainModel):
 
 
 class SheetTrail(DomainModel):
-    """A record's own trail: its steps, or the gap in their place, and its what-if."""
+    """A record's own trail: its steps, or the gap in their place, and its what-if; for a home, a pension or cash its
+    what-if alone."""
 
     title: str
     steps: tuple[TrailStep, ...] | None = None

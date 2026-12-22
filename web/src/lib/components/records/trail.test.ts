@@ -146,22 +146,23 @@ describe('where the bars stand', () => {
 	});
 });
 
-describe('everything owned', () => {
+describe('the investments and the deposits', () => {
 	it('MA-469 AC3: the page says how it got to its total, each step by name with its amount', () => {
 		const text = words(html({ kind: 'page', trail: TRAIL, rows: ROWS }));
-		expect(text).toContain('How what we own got to £1,178,527');
-		for (const said of ['Put in £549,893', 'Withdrawn −£2,118', 'Rose ▲ £181,762', 'Fell ▼ £4,593', 'Now £1,178,527'])
+		expect(text).toContain('How investments and deposits got to £298,944');
+		for (const said of ['Put in £160,899', 'Withdrawn −£2,118', 'Rose ▲ £55,920', 'Fell ▼ £4,593', 'Now £298,944'])
 			expect(text.replace(/([−▲▼]) ?£/g, '$1 £').replaceAll('− £', '−£')).toContain(said);
-		expect(text).toContain('Rose: the largest 3 of 27');
-		expect(text).toContain('Show all 27 records');
+		expect(text).toContain('Rose: the largest 3 of 25');
+		expect(text).toContain('Show all 25 records');
 	});
 
 	it('MA-469 AC3: under a step, the records behind it, largest first, each its part of that step alone', () => {
 		const rose = rowsBehind(ROWS, 'up');
-		expect(rose.map((r) => r.row.id).slice(0, 2)).toEqual(['home', 'pune']);
-		expect(rose[0]?.fig.amount).toBe('85000');
-		expect(rowsBehind(ROWS, 'now')).toHaveLength(ROWS.length);
-		expect(rowsBehind([{ ...ROWS[0], alt: money('7') } as ListRow], 'now')[0]?.fig.amount).toBe('7');
+		expect(rose.map((r) => r.row.id).slice(0, 2)).toEqual(['share_14', 'share_11']);
+		expect(rose[0]?.fig.amount).toBe('7960');
+		const counted = PAGE.groups.filter((g) => g.trail).flatMap((g) => g.rows).length;
+		expect(rowsBehind(ROWS, 'now')).toHaveLength(counted);
+		expect(rowsBehind([{ ...ROWS[0], alt: money('7'), moved: [] } as ListRow], 'now')[0]?.fig.amount).toBe('7');
 		expect(rowsBehind(ROWS, 'fee')).toEqual([]);
 		expect([rowsHead('Rose', 3, 27), rowsHead('Fell', 2, 2), rowsHead('Fees', 1, 1)]).toEqual([
 			'Rose: the largest 3 of 27',
@@ -171,12 +172,20 @@ describe('everything owned', () => {
 	});
 
 	it('MA-469 AC3: a kind open in the list shows its own trail and the way back to every kind', () => {
-		const property = PAGE.groups.find((g) => g.id === 'property');
-		if (!property?.trail) throw new Error('property has a trail');
-		const h = html({ kind: 'page', trail: property.trail, rows: rowsOf(property), onAll: () => undefined });
-		expect(words(h)).toContain('How property got to £654,913');
+		const deposits = PAGE.groups.find((g) => g.id === 'deposits');
+		if (!deposits?.trail) throw new Error('deposits have a trail');
+		const h = html({ kind: 'page', trail: deposits.trail, rows: rowsOf(deposits), onAll: () => undefined });
+		expect(words(h)).toContain('How deposits got to £122,886');
 		expect(h).toContain('All kinds');
 		expect(html({ kind: 'page', trail: TRAIL, rows: ROWS })).not.toContain('All kinds');
+	});
+
+	it('MA-469 AC8: property, pensions and cash have no put in and no withdrawn, in the list or behind a step', () => {
+		expect(PAGE.groups.filter((g) => g.trail).map((g) => g.id)).toEqual(['investments', 'deposits']);
+		const apart = PAGE.groups.filter((g) => !g.trail);
+		expect(apart.map((g) => g.bar?.kept)).toEqual([0, 0, 0]);
+		for (const way of ['in', 'out', 'up', 'rest', 'now'] as const)
+			expect(rowsBehind(apart.flatMap(rowsOf), way)).toEqual([]);
 	});
 
 	it('MA-469 AC4: a kind’s line has its bar and what it rose and fell by; one with no bar is as it was', () => {
@@ -205,9 +214,9 @@ describe('one step at a time', () => {
 
 	it('MA-469 AC1: wide it writes amounts in short, and in full in the reading; narrow it has room for them', () => {
 		const wide = words(html({ kind: 'chart', trail: TRAIL, width: 900 }));
-		expect(wide).toContain('£549.9k');
-		expect(wide).toContain('£181,762');
-		expect(words(html({ kind: 'chart', trail: TRAIL, width: 340 }))).toContain('£549,893');
+		expect(wide).toContain('£160.9k');
+		expect(wide).toContain('£55,920');
+		expect(words(html({ kind: 'chart', trail: TRAIL, width: 340 }))).toContain('£160,899');
 	});
 });
 
@@ -220,27 +229,24 @@ describe('one asset', () => {
 		expect(text).toContain('£12.35');
 	});
 
-	it.each(['home', 'mis_1', 'sbi_fd', 'share_2', 'ppfas'])('MA-469 AC1: %s says how it got here', (id) => {
+	it.each(['mis_1', 'sbi_fd', 'share_2', 'ppfas'])('MA-469 AC1: %s says how it got here', (id) => {
 		const trail = sheet(id);
 		const text = words(html({ kind: 'sheet', trail }));
 		expect(text).toContain('How it got here');
 		for (const s of trail.steps ?? []) expect(text).toContain(s.label);
 	});
 
-	it.each(['pot', 'workplace_pension_1', 'nasdaq'])(
-		'MA-469 AC2: %s shows the one figure it has, and each thing missing opens the chat',
-		(id) => {
-			const trail = sheet(id);
-			const h = html({ kind: 'sheet', trail });
-			expect(h).not.toContain('role="tablist"');
-			expect(words(h)).toContain('What would fill this in');
-			expect(h.match(/title="Opens the chat"/g)).toHaveLength(trail.gap?.asks.length ?? 0);
-			expect(words(h)).toContain('Nothing is added on this page.');
-		}
-	);
+	it.each(['nasdaq'])('MA-469 AC2: %s shows the one figure it has, and each thing missing opens the chat', (id) => {
+		const trail = sheet(id);
+		const h = html({ kind: 'sheet', trail });
+		expect(h).not.toContain('role="tablist"');
+		expect(words(h)).toContain('What would fill this in');
+		expect(h.match(/title="Opens the chat"/g)).toHaveLength(trail.gap?.asks.length ?? 0);
+		expect(words(h)).toContain('Nothing is added on this page.');
+	});
 
 	it('MA-469 AC2: a member who is not an admin reads who can, with no button', () => {
-		const pot = sheet('pot');
+		const pot = sheet('nasdaq');
 		if (!pot.gap) throw new Error('a gap');
 		const h = html({ kind: 'sheet', trail: { ...pot, gap: { ...pot.gap, asks: [], lock: 'An admin can.' } } });
 		expect(words(h)).toContain('An admin can.');
@@ -249,36 +255,45 @@ describe('one asset', () => {
 });
 
 describe('what if', () => {
-	const home = sheet('home');
+	const share = sheet('share_2');
 
 	it('MA-469 AC5: at another value the picture is that value’s, says so, and offers the way back', () => {
-		const record = html({ kind: 'sheet', trail: home });
+		const record = html({ kind: 'sheet', trail: share });
 		expect(record).not.toContain('Back to the record');
 		expect(record).not.toContain('trl-if');
-		const low = html({ kind: 'sheet', trail: home, place: 0 });
+		const low = html({ kind: 'sheet', trail: share, place: 0 });
 		expect(low).toContain('trl-if');
 		const text = words(low);
 		expect(text).toContain('Back to the record');
 		expect(text).toContain('what if, not on the record');
-		expect(text).toContain('£311,000');
+		expect(text).toContain('₹2,48,822');
 		expect(text).toContain('Only to look at. It is not a forecast and nothing is saved.');
-		expect(low).toContain('aria-valuetext="£311,000.00"');
+		expect(low).toContain('aria-valuetext="₹1,430.01"');
 	});
 
 	it('MA-469 AC5: only what it rose or fell by and its end change, and those have no rows from the records', () => {
-		const stop = home.whatIf?.stops[0];
-		if (!home.steps || !stop) throw new Error('a what-if');
-		const steps = supposed(home.steps, stop, 'what if');
+		const stop = share.whatIf?.stops[0];
+		if (!share.steps || !stop) throw new Error('a what-if');
+		const steps = supposed(share.steps, stop, 'what if');
 		expect(steps.map((s) => [s.way, s.label, s.fig.amount])).toEqual([
-			['in', 'Bought for', '330000'],
-			['down', 'Fell', '19000'],
-			['now', 'Now', '311000']
+			['in', 'Put in', '187601.58'],
+			['up', 'Rose', '61220.42'],
+			['now', 'Now', '248822']
 		]);
 		expect(steps.map((s) => s.rows.length)).toEqual([1, 0, 0]);
-		const up = supposed(home.steps.slice(0, 1), { say: {}, outs: [], up: money('5') }, 'what if');
-		expect(up.map((s) => s.label)).toEqual(['Bought for', 'Rose']);
-		const same = supposed(home.steps, { say: {}, outs: [] }, 'what if');
-		expect(same.at(-1)?.fig.amount).toBe('415000');
+		const up = supposed(share.steps.slice(0, 1), { say: {}, outs: [], up: money('5') }, 'what if');
+		expect(up.map((s) => s.label)).toEqual(['Put in', 'Rose']);
+		const same = supposed(share.steps, { say: {}, outs: [] }, 'what if');
+		expect(same.at(-1)?.fig.amount).toBe('497641.74');
+	});
+
+	it('MA-469 AC8: a home has only its what-if: no picture, no put in, nothing to fill in', () => {
+		const h = html({ kind: 'sheet', trail: sheet('home'), place: 0 });
+		expect(h).not.toContain('role="tablist"');
+		expect(words(h)).toContain('Try another figure');
+		expect(words(h)).toContain('Equity £87,920');
+		for (const gone of ['Put in', 'Withdrawn', 'Bought for', 'What would fill this in'])
+			expect(words(h)).not.toContain(gone);
 	});
 
 	it('MA-469 AC5: a figure to start from that is no record’s says Start again', () => {
@@ -296,7 +311,7 @@ describe('amounts hidden', () => {
 			{ kind: 'page', trail: TRAIL, rows: ROWS },
 			{ kind: 'chart', trail: TRAIL, width: 900 },
 			{ kind: 'kinds', groups: groups(), open: 'property' },
-			...['fees', 'home', 'mis_1', 'sbi_fd', 'share_2', 'ppfas', 'pot', 'nasdaq', 'workplace_pension_1'].map(
+			...['fees', 'home', 'mis_1', 'sbi_fd', 'share_2', 'ppfas', 'nasdaq', 'workplace_pension_1'].map(
 				(id): TrailCase => ({ kind: 'sheet', trail: sheet(id), place: 0 })
 			)
 		];
@@ -305,7 +320,7 @@ describe('amounts hidden', () => {
 			expect(html(c, true)).not.toMatch(AMOUNT);
 		}
 		expect(html({ kind: 'sheet', trail: sheet('home'), place: 0 }, true)).toContain('aria-valuetext="amount hidden"');
-		expect(words(html({ kind: 'page', trail: TRAIL, rows: ROWS }, true))).toContain('Rose: the largest 3 of 27');
+		expect(words(html({ kind: 'page', trail: TRAIL, rows: ROWS }, true))).toContain('Rose: the largest 3 of 25');
 	});
 });
 

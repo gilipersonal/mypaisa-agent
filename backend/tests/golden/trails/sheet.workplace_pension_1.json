@@ -1,20 +1,5 @@
 {
-	"title": "What is on record",
-	"gap": {
-		"fig": {
-			"amount": "64396",
-			"currency": "GBP"
-		},
-		"day": "Wed 2 Sep 2026",
-		"text": "Its valuations are on record, but not what was paid in, so nothing here says how much of the difference is growth.",
-		"asks": [
-			{
-				"title": "Say what was put in, and when",
-				"note": "Then it shows its gain or its loss.",
-				"ask": "Add what was put into Workplace pension · Aviva, and when"
-			}
-		]
-	},
+	"title": "Try another figure",
 	"whatIf": {
 		"label": "If it grew each year by",
 		"at": 10,

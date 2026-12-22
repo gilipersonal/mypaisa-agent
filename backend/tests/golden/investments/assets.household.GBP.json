@@ -409,7 +409,7 @@
             "name": "Put in",
             "note": [
               {
-                "text": "every payment and purchase price on record"
+                "text": "every payment on record"
               }
             ],
             "rows": [],
@@ -992,7 +992,7 @@
         "name": "Put in",
         "note": [
           {
-            "text": "every payment and purchase price on record"
+            "text": "every payment on record"
           }
         ],
         "rows": [],
@@ -1076,7 +1076,7 @@
     ],
     "title": [
       {
-        "text": "How what we own got to "
+        "text": "How investments got to "
       },
       {
         "fig": {

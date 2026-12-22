@@ -1,5 +1,5 @@
 <script lang="ts">
-	// How everything owned, or the kind open in the list, got to what it is (MA-469, option 1c): the money trail, and under
+	// How the investments and the deposits, or the one of them open in the list, got to what they are (MA-469, option 1c): the money trail, and under
 	// it the records behind the step picked, the largest three and the rest over the page (MA-465).
 	import ShowAll from '#lib/components/lists/ShowAll.svelte';
 	import { keptCount } from '#lib/components/lists/paging.ts';
