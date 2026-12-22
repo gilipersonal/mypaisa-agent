@@ -149,6 +149,8 @@ AREAS = [
       "iPad v4 · XIRR working.dc.html",
       "Web v4 · History and files.dc.html", "iPhone v4 · History and files.dc.html", "iPad v4 · History and files.dc.html",
       "Web v4 · Long lists.dc.html", "iPhone v4 · Long lists.dc.html", "iPad v4 · Long lists.dc.html",
+      "Web v5 · XIRR formula.dc.html", "iPhone v5 · XIRR formula.dc.html",
+      "Web v5 · Visual assets 1c.dc.html",
       "Web v4 · Assets and debts charts.dc.html", "iPhone v4 · Assets and debts charts.dc.html"]),
     ("budget", "Budget and statements",
      "Each member's income, a plan per category, plan against actual, statements read and categorised, and the month closed on the 1st.",

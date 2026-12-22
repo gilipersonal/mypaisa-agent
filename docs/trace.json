@@ -15677,7 +15677,7 @@
       "epic": "MA-189",
       "phase": 5,
       "summary": "An investment's XIRR opens a pop-up that shows how it was worked out, every payment included, on phone and desktop",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -15777,7 +15777,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Every figure shows the file it came from, and every file shows the figures it gave",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -15922,7 +15922,7 @@
       "epic": "MA-189",
       "phase": 5,
       "summary": "The XIRR pop-up shows its formula with a worked example, and stands clear of the page behind it",
-      "status": "In Progress",
+      "status": "In Review",
       "labels": [
         "design",
         "backend",
@@ -15966,18 +15966,51 @@
       "code": [
         "backend/openapi.json",
         "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
         "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/wealth/accounts.py",
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/assets.py",
+        "backend/src/mypaisa_agent/wealth/curve.py",
+        "backend/src/mypaisa_agent/wealth/deposits.py",
+        "backend/src/mypaisa_agent/wealth/investments.py",
+        "backend/src/mypaisa_agent/wealth/ledger.py",
+        "backend/src/mypaisa_agent/wealth/returns.py",
+        "backend/src/mypaisa_agent/wealth/sources.py",
+        "backend/src/mypaisa_agent/wealth/trail.py",
+        "backend/src/mypaisa_agent/wealth/trail_sheet.py",
         "backend/src/mypaisa_agent/wealth/xirr_steps.py",
+        "backend/src/mypaisa_agent/wealth/xirr_words.py",
+        "backend/tests/accounts.py",
+        "backend/tests/api/test_records_route.py",
         "backend/tests/golden/**",
+        "backend/tests/unit/test_wealth_accounts.py",
+        "backend/tests/unit/test_wealth_asset_sheet.py",
+        "backend/tests/unit/test_wealth_sources.py",
+        "backend/tests/unit/test_wealth_trail.py",
         "backend/tests/unit/test_wealth_xirr_steps.py",
         "backend/tests/unit/test_wealth_xirr_words.py",
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Resources/Colors.xcassets/down.colorset/Contents.json",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Resources/Colors.xcassets/heroDown.colorset/Contents.json",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Theme/MPColor.swift",
         "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/home/cards/cards.css",
         "web/src/lib/components/records/**",
         "web/src/lib/stub/**",
+        "web/src/lib/styles/history.css",
+        "web/src/lib/styles/plans.css",
+        "web/src/lib/styles/portfolio.css",
         "web/src/lib/styles/records.css",
-        "web/src/lib/wealth/records.ts"
+        "web/src/lib/styles/tokens.css",
+        "web/src/lib/styles/trail.css",
+        "web/src/lib/styles/viewer.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/curve.ts",
+        "web/src/lib/wealth/records.ts",
+        "web/src/lib/wealth/trail.ts"
       ],
-      "notes": "Arun, 22 Dec 2026: \"I need the formula to be shown with an example worked out somehow so that the users are aware what is happening\". Picked 1a, 22 Dec 2026: \"1a: My own payment\" (docs/design/reviews/MA-467/decision.md). The raised pop-up, the formula and the worked example are built in the browser; the app waits for its phase. Related: MA-462, MA-468."
+      "notes": "Arun, 22 Dec 2026: \"I need the formula to be shown with an example worked out somehow so that the users are aware what is happening\". Picked 1a, 22 Dec 2026: \"1a: My own payment\" (docs/design/reviews/MA-467/decision.md). The raised pop-up, the formula and the worked example are built in the browser; the app waits for its phase. MA-466, MA-468 and MA-469 ship on this story's branch, so its code lists their files too. Related: MA-462, MA-468."
     },
     {
       "key": "MA-468",
@@ -15985,7 +16018,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Investments, withdrawals and fees each have a name and a colour, a rise is green and a fall is red",
-      "status": "In Progress",
+      "status": "In Review",
       "labels": [
         "design",
         "backend",
@@ -16060,7 +16093,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "The Assets page is visual and interactive for every kind of asset",
-      "status": "In Progress",
+      "status": "In Review",
       "labels": [
         "design",
         "backend",
@@ -16146,26 +16179,6 @@
         {
           "project": "app",
           "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
-          "board": "Browser \u00b7 Visual assets 1c \u00b7 A property \u00b7 Desktop"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
-          "board": "Browser \u00b7 Visual assets 1c \u00b7 A property \u00b7 Desktop \u00b7 Dark"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
-          "board": "Browser \u00b7 Visual assets 1c \u00b7 A property \u00b7 Phone 390"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
-          "board": "Browser \u00b7 Visual assets 1c \u00b7 A property \u00b7 Phone 390 \u00b7 Dark"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
           "board": "Browser \u00b7 Visual assets 1c \u00b7 An investment account \u00b7 Desktop"
         },
         {
@@ -16229,7 +16242,7 @@
         "web/src/lib/wealth/records.ts",
         "web/src/lib/wealth/trail.ts"
       ],
-      "notes": "Arun, 22 Dec 2026: \"Make this assets page, extremely illustrative and interactive for all different assets that I'm going to add\". Picked 1c, the money trail, 22 Dec 2026: \"I'll go with 1C actually.\" (docs/design/reviews/MA-469/decision.md). Investments and deposits only, his words the same day: \"property won't have it. Cash also won't have it.\"; pensions have none either. Built in the browser on 22 Dec 2026, read from the database; the app waits for its phase. Related: MA-468, MA-217."
+      "notes": "Arun, 22 Dec 2026: \"Make this assets page, extremely illustrative and interactive for all different assets that I'm going to add\". Picked 1c, the money trail, 22 Dec 2026: \"I'll go with 1C actually.\" (docs/design/reviews/MA-469/decision.md). Investments and deposits only, his words the same day: \"property won't have it. Cash also won't have it.\"; pensions have none either. So 1c's four property boards are not cited. Built in the browser on 22 Dec 2026, read from the database; the app waits for its phase. Related: MA-468, MA-217."
     },
     {
       "key": "MA-466",
@@ -16237,7 +16250,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A deposit's amount, rate and dates do not show the slip they came from",
-      "status": "In Progress",
+      "status": "In Review",
       "labels": [
         "backend",
         "bug",
@@ -16289,7 +16302,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A long list shows a few rows and opens the rest in a scrolling pop-up, on Home, Assets, Debts and a record",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design",
         "web",
@@ -16387,7 +16400,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A record's full history opens where you are, in a scrolling pop-up, never on the Activity page",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
