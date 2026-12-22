@@ -1478,6 +1478,10 @@
 	outline: none;
 	min-height: 40px;
 }
+/* the pill draws the ring */
+.mp .l5-q:focus-visible {
+	outline: none;
+}
 .adp .l5-q::placeholder {
 	color: var(--mp-ink-2);
 }
@@ -1549,14 +1553,6 @@
 .l5-more .l5-all .lc {
 	width: 18px;
 	height: 18px;
-}
-.l5-next {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 6px;
-	padding: 4px 0 8px;
-	text-align: center;
 }
 
 /* MA-217 (2c, board Web v4 · Assets and debts 1a, t4): how each XIRR came. The method chip, a mark in a row and the
@@ -2269,10 +2265,6 @@ button.mchip:focus-visible {
 /* the small chip is 22 px, so its target reaches further to stay 44 */
 button.mchip.chip-s::after {
 	inset: -11px -2px;
-}
-.adp .iv-more {
-	align-self: flex-start;
-	margin-left: -8px;
 }
 
 /* put in and the balance, one scale */

@@ -119,7 +119,7 @@ const LEDGER: LedgerSection = {
 	},
 	balances: {
 		label: 'Balances · 8',
-		first: 6,
+		first: 3,
 		more: 'Show all 8 balances',
 		rows: [
 			balance(60, 'Mon 21 Dec 2026', '2026-12-21', '27060', '4560'),
@@ -285,6 +285,12 @@ const SHEET: RecordSheet = {
 	update: 'Update Stocks and Shares ISA'
 };
 
+/** The same account with every balance drawn, as the list over the page draws them. */
+const whole = (s: LedgerSection): LedgerSection => {
+	const { more: _more, ...balances } = s.balances;
+	return { ...s, balances: { ...balances, first: balances.rows.length } };
+};
+
 describe('MA-459: payments and balances by date', () => {
 	it('MA-459 AC12: 43 payments open as four rows, and a button opens all of them over the page', () => {
 		const h = html({ kind: 'ledger', section: LEDGER });
@@ -296,24 +302,22 @@ describe('MA-459: payments and balances by date', () => {
 		expect(h).toMatch(/aria-pressed="true"[^>]*data-tab="payments"/);
 	});
 
-	it('MA-459 AC12: neither tab passes eight rows before the reader asks, whatever is sent', () => {
-		const many = Array.from({ length: 12 }, (_, i) => ({ ...OPENING, id: `x${String(i)}` }));
-		const s: LedgerSection = {
-			...LEDGER,
-			payments: { label: 'Payments · 12', runs: many },
-			balances: { ...LEDGER.balances, first: 12, rows: many }
-		};
-		expect(firstOf(s, 'payments')).toHaveLength(8);
-		expect(firstOf(s, 'balances')).toHaveLength(8);
-		expect(firstOf({ ...s, balances: { ...s.balances, first: 6 } }, 'balances')).toHaveLength(6);
+	it('MA-465 AC1: a tab shows on the page the rows the api counts, and no more', () => {
+		expect(firstOf(LEDGER, 'payments')).toHaveLength(4);
+		expect(firstOf(LEDGER, 'balances')).toHaveLength(3);
 	});
 
-	it('MA-459 AC4: the balances tab shows six, each with what was in by then and its gain or loss', () => {
+	it('MA-459 AC4, MA-465 AC1: the balances tab shows three of eight, each with what was in by then and its gain or loss', () => {
 		const c = { kind: 'ledger', section: LEDGER, tab: 'balances' } as const;
-		expect(count(html(c), '<li')).toBe(6);
+		expect(count(html(c), '<li')).toBe(3);
 		expect(text(c)).toContain('Mon 21 Dec 2026 £22,500 in by then £27,060 Gain ▲ £4,560');
-		expect(count(html({ ...c, all: true }), '<li')).toBe(8);
-		expect(html({ ...c, all: true })).toMatch(/mp-dq[^>]*><span class="sr-only">Loss<\/span> ▼ £240/);
+		const button = html(c)
+			.split('<button')
+			.find((b) => b.includes(TestIDs.ledgerMore));
+		expect(button).toContain('aria-haspopup="dialog"');
+		expect(button).toContain('Show all 8 balances');
+		expect(count(html({ ...c, section: whole(LEDGER) }), '<li')).toBe(8);
+		expect(html({ ...c, section: whole(LEDGER) })).toMatch(/mp-dq[^>]*><span class="sr-only">Loss<\/span> ▼ £240/);
 	});
 
 	it('MA-459 AC4: an account with no payments has no tabs, only its balances', () => {
@@ -322,7 +326,7 @@ describe('MA-459: payments and balances by date', () => {
 		expect(firstOf(rest, 'payments')).toEqual([]);
 		const h = html({ kind: 'ledger', section: rest });
 		expect(h).not.toContain(TestIDs.ledgerTab);
-		expect(count(h, '<li')).toBe(6);
+		expect(count(h, '<li')).toBe(3);
 	});
 
 	it('MA-459 AC27: a single row has two pencils, its amount and its date, named without the amount; a run has none', () => {
@@ -424,15 +428,15 @@ describe('MA-459: returns, what went in, and what is inside', () => {
 		expect(html({ kind: 'went_in', section })).not.toContain('<button');
 	});
 
-	it('MA-459 AC13: what is inside shows each part’s amount or its units and its share, eight before the reader asks', () => {
+	it('MA-459 AC13: what is inside shows each part’s amount or its units and its share, three on the page past five', () => {
 		const t = text({ kind: 'inside', section: INSIDE });
 		expect(t).toContain('Global Index Fund £16,500 61%');
 		expect(t).toContain('Lotus Pharma 1240 units');
 		const rows = Array.from({ length: 30 }, (_, i) => ({ name: `Part ${String(i + 1)}`, units: '1' }));
 		const many = { ...INSIDE, rows };
-		expect(count(html({ kind: 'inside', section: many }), '<li')).toBe(8);
+		expect(count(html({ kind: 'inside', section: many }), '<li')).toBe(3);
 		expect(text({ kind: 'inside', section: many })).toContain('Show all 30 parts');
-		expect(count(html({ kind: 'inside', section: many, all: true }), '<li')).toBe(30);
+		expect(count(html({ kind: 'inside', section: { ...INSIDE, rows: rows.slice(0, 5) } }), '<li')).toBe(5);
 		const none = text({
 			kind: 'inside',
 			section: { kind: 'inside', title: 'Inside', rows: [], empty: 'Not on record.' }
@@ -461,20 +465,22 @@ describe('MA-459: every investment together', () => {
 		expect(count(h, '>today<')).toBe(1);
 	});
 
-	it('MA-459 AC11: eight accounts at most before the reader asks, every owner among them', () => {
+	it('MA-459 AC11, MA-465 AC1: past five accounts three show, every owner among them', () => {
 		const group = (label: string, n: number) => ({
 			label,
 			total: gbp('1'),
 			rows: Array.from({ length: n }, (_, i) => row(`${label}${String(i)}`))
 		});
 		const groups = [group('A', 20), group('B', 1), group('C', 3)];
-		expect(firstAccounts(groups).map((r) => r.length)).toEqual([4, 1, 3]);
-		expect(firstAccounts(groups)[0]?.map((r) => r.id)).toEqual(['A0', 'A1', 'A2', 'A3']);
+		expect(firstAccounts(groups).map((r) => r.length)).toEqual([1, 1, 1]);
+		expect(firstAccounts([group('A', 20), group('B', 1)])[0]?.map((r) => r.id)).toEqual(['A0', 'A1']);
+		expect(firstAccounts([group('A', 4), group('B', 1)]).map((r) => r.length)).toEqual([4, 1]);
+		// Four owners: one account each, so none of them is left out.
+		expect(firstAccounts(['A', 'B', 'C', 'D'].map((x) => group(x, 3))).map((r) => r.length)).toEqual([1, 1, 1, 1]);
 		expect(firstAccounts([])).toEqual([]);
 		const page = { ...PAGE, groups };
-		expect(count(html({ kind: 'page', page }), TestIDs.investmentsAccount)).toBe(8);
-		expect(text({ kind: 'page', page })).toContain('Show all 24');
-		expect(count(html({ kind: 'page', page, all: true }), TestIDs.investmentsAccount)).toBe(24);
+		expect(count(html({ kind: 'page', page }), TestIDs.investmentsAccount)).toBe(3);
+		expect(text({ kind: 'page', page })).toContain('Show all 24 accounts');
 	});
 
 	it('MA-459 AC11: with none on record it says how to begin, and only an admin is sent to the chat', () => {
@@ -484,16 +490,16 @@ describe('MA-459: every investment together', () => {
 	});
 
 	it('MA-459 AC11: nothing here adds an account, buys or sells', () => {
-		const all = [html({ kind: 'page', page: PAGE }), html({ kind: 'ledger', section: LEDGER, all: true })].join('');
+		const all = [html({ kind: 'page', page: PAGE }), html({ kind: 'ledger', section: whole(LEDGER) })].join('');
 		expect(words(all)).not.toMatch(/\b(add|buy|sell|trade|top up)\b/i);
 	});
 });
 
 describe('MA-459 AC16: Hide amounts', () => {
 	const cases: AccountCase[] = [
-		{ kind: 'ledger', section: LEDGER, all: true },
+		{ kind: 'ledger', section: whole(LEDGER) },
 		{ kind: 'ledger', section: LEDGER },
-		{ kind: 'ledger', section: LEDGER, tab: 'balances', all: true },
+		{ kind: 'ledger', section: whole(LEDGER), tab: 'balances' },
 		{ kind: 'returns', section: RETURNS },
 		{ kind: 'inside', section: INSIDE },
 		{ kind: 'working', working: WORKING },

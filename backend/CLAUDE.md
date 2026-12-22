@@ -63,6 +63,7 @@ backend/src/mypaisa_agent/
                   sheet (accounts.py), its curve (curve.py), every investment together (investments.py), and what a
                   correction in place may name, how it stands and what it may become (corrections.py); since MA-463
                   the file each figure came from (sources.py) and a record's whole history as one list (history.py);
+                  since MA-465 how a long list is shortened (folds.py: five rows whole, else three and the rest);
                   pure, and imports only domain
   domain/         entities and value objects as frozen Pydantic models; pure, no I/O; what an investment account holds
                   inside it, as one field (inside.py), and every investment together (investments.py) are MA-459's; which

@@ -155,11 +155,6 @@ class GroupRest(Wire):
     total: Fig
 
 
-class RowRest(Wire):
-    wide: GroupRest | SkipJsonSchema[None] = None
-    narrow: GroupRest | SkipJsonSchema[None] = None
-
-
 class ListRow(Wire):
     id: str
     href: str
@@ -172,7 +167,7 @@ class ListRow(Wire):
     alt: Fig | SkipJsonSchema[None] = None
     when: str | SkipJsonSchema[None] = None
     period: str | SkipJsonSchema[None] = None
-    rest_if: RowRest | SkipJsonSchema[None] = None
+    rest_if: GroupRest | SkipJsonSchema[None] = None
 
 
 class KindNoun(Wire):
@@ -205,7 +200,7 @@ class ListGroup(Wire):
     share: float
     share_text: str
     line: str
-    rest: RowRest | SkipJsonSchema[None] = None
+    rest: GroupRest | SkipJsonSchema[None] = None
     all: ShowAll | SkipJsonSchema[None] = None
     overview: GroupOverview | SkipJsonSchema[None] = None
 
@@ -280,6 +275,7 @@ class DatedRow(Wire):
     sub_text: str | SkipJsonSchema[None] = None
     text: str | SkipJsonSchema[None] = None
     chip: DatedChip | SkipJsonSchema[None] = None
+    under: str | SkipJsonSchema[None] = None
 
 
 class Split(Wire):
@@ -567,6 +563,7 @@ class FileRow(Wire):
     label: str | SkipJsonSchema[None] = None
     gave: list[Bit] | SkipJsonSchema[None] = None
     marks: list[GaveMark] | SkipJsonSchema[None] = None
+    under: str | SkipJsonSchema[None] = None
 
 
 class FilesSection(Wire):
@@ -749,6 +746,7 @@ class LedgerRow(Wire):
     gain: GainFig | SkipJsonSchema[None] = None
     edits: LedgerEdits | SkipJsonSchema[None] = None
     source: RowSource | SkipJsonSchema[None] = None
+    under: str | SkipJsonSchema[None] = None
 
 
 class LedgerPayments(Wire):
@@ -968,10 +966,6 @@ def _rest(r: d.GroupRest | None) -> GroupRest | None:
     return None if r is None else GroupRest(label=r.label, total=fig_out(r.total))
 
 
-def _row_rest(r: d.RowRest | None) -> RowRest | None:
-    return None if r is None else RowRest(wide=_rest(r.wide), narrow=_rest(r.narrow))
-
-
 def _list_row(r: d.ListRow) -> ListRow:
     return ListRow(
         id=r.id,
@@ -985,7 +979,7 @@ def _list_row(r: d.ListRow) -> ListRow:
         alt=_fig_or_none(r.alt),
         when=r.when,
         period=r.period,
-        rest_if=_row_rest(r.rest_if),
+        rest_if=_rest(r.rest_if),
     )
 
 
@@ -1002,7 +996,7 @@ def _group(g: d.ListGroup) -> ListGroup:
         share=float(g.share),
         share_text=g.share_text,
         line=g.line,
-        rest=_row_rest(g.rest),
+        rest=_rest(g.rest),
         all=None if g.all is None else ShowAll(label=g.all.label, href=g.all.href),
         overview=None
         if g.overview is None
@@ -1045,6 +1039,7 @@ def dated_out(r: d.DatedRow) -> DatedRow:
         sub_text=r.sub_text,
         text=r.text,
         chip=None if r.chip is None else DatedChip(tone=r.chip.tone, text=r.chip.text),
+        under=r.under,
     )
 
 
@@ -1286,6 +1281,7 @@ def file_row_out(f: s.FileRow) -> FileRow:
             for m in f.marks
         ]
         or None,
+        under=f.under,
     )
 
 
@@ -1414,6 +1410,7 @@ def _ledger_row(r: s.LedgerRow) -> LedgerRow:
         gain=_gain_or_none(r.gain),
         edits=_edits_or_none(r.edits),
         source=_source_or_none(r.source),
+        under=r.under,
     )
 
 

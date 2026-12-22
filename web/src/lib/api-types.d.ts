@@ -936,6 +936,8 @@ export interface components {
             text?: string;
             /** Title */
             title: string;
+            /** Under */
+            under?: string;
         };
         /** DebtGroup */
         DebtGroup: {
@@ -956,7 +958,7 @@ export interface components {
             name: string;
             noun: components["schemas"]["KindNoun"];
             /** Rest */
-            rest?: components["schemas"]["RowRest"];
+            rest?: components["schemas"]["GroupRest"];
             /** Rows */
             rows: components["schemas"]["DebtRow"][];
             /** Share */
@@ -986,6 +988,8 @@ export interface components {
             /** Note */
             note: string;
             repaid?: components["schemas"]["Repaid"];
+            /** Restif */
+            restIf?: components["schemas"]["GroupRest"];
         };
         DebtSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["BarsSection"] | components["schemas"]["WhatIfsSection"] | components["schemas"]["EventsSection"] | components["schemas"]["KeyDetailsSection"] | components["schemas"]["FilesSection"];
         /**
@@ -1170,6 +1174,8 @@ export interface components {
             name: string;
             /** Note */
             note: string;
+            /** Under */
+            under?: string;
         };
         /** FilesSection */
         FilesSection: {
@@ -1551,6 +1557,8 @@ export interface components {
             source?: components["schemas"]["RowSource"];
             /** Title */
             title: components["schemas"]["Bit"][];
+            /** Under */
+            under?: string;
         };
         /** LedgerSection */
         LedgerSection: {
@@ -1638,7 +1646,7 @@ export interface components {
             /** Overview */
             overview?: components["schemas"]["GroupOverview"];
             /** Rest */
-            rest?: components["schemas"]["RowRest"];
+            rest?: components["schemas"]["GroupRest"];
             /** Rows */
             rows: components["schemas"]["ListRow"][];
             /** Share */
@@ -1678,7 +1686,7 @@ export interface components {
             /** Period */
             period?: string;
             /** Restif */
-            restIf?: components["schemas"]["RowRest"];
+            restIf?: components["schemas"]["GroupRest"];
             /** When */
             when?: string;
             /** Xirr */
@@ -2341,13 +2349,6 @@ export interface components {
              * @enum {string}
              */
             tone: "c1" | "c2" | "c3" | "c4" | "c5" | "owed";
-        };
-        /** RowRest */
-        RowRest: {
-            /** Narrow */
-            narrow?: components["schemas"]["GroupRest"];
-            /** Wide */
-            wide?: components["schemas"]["GroupRest"];
         };
         /**
          * RowSource

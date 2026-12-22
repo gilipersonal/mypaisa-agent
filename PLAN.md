@@ -1002,7 +1002,8 @@ Claude's:
   box, and no list runs on without end: each long list opens on the shape of
   what is there and lets the member open what they need, at both doors
   (Arun, 2 Dec 2026: "more human centric", "more sophisticated and good on
-  the eye"); a design round first.
+  the eye"); a design round first. Since MA-465 a list past five rows shows
+  three, and a kind's page of its own is a list over the page.
 - **Wave 1 of the web UI on stub data (MA-371):** one options round for the
   cards that open their pages (MA-80), the chat's basics (MA-35), files in the
   chat (MA-37), what changed this week (MA-40), the Portfolio and Confirm cards
@@ -1851,10 +1852,11 @@ maths arrives.
   scrolling list, and no record links to Activity (Arun, 22 Dec 2026: "These
   are not activities per se").
 - **Long lists stay short (MA-465, `ARCHITECTURE.md` §8.3):** a list of more
-  than five rows shows a few and opens the rest in MA-464's pop-up, a sheet
-  from the bottom on a phone, its rows arriving as the reader scrolls; on
-  Home, Assets, Debts, Investments and a record's sheet (Arun, 22 Dec 2026).
-  Three options are drawn; built after his pick.
+  than five rows shows its first three and "Show all", which opens MA-464's
+  pop-up, a sheet from the bottom on a phone, its rows arriving a dozen at a
+  time as the reader scrolls; on Home, Assets, Debts, Investments and a
+  record's sheet (Arun, 22 Dec 2026). Picked 1a, first three rows; it takes
+  the place of MA-381's page of one kind. Built in the browser.
 
 **Tests:** a property test that every write, from the chat or in place,
 produces exactly one event and one audit row, and the chain verifies; the

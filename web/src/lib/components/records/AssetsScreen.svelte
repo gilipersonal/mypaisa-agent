@@ -1,9 +1,10 @@
 <script lang="ts">
 	// Assets (MA-217; board Web v4 · Assets and debts 1a, item a, picked 1 Dec 2026; MA-381, board Web v5 · Lists 1a,
 	// option a, picked 2 Dec 2026): the page opens on its kinds, never its rows, beside the summary: what we own, what
-	// needs a look and what matures next. A kind opens in the page's own flow to its eight largest (five under 600 px),
-	// then one line for the rest and "Show all", its page of its own; nothing scrolls inside a card. With 12 records or
-	// fewer the page lists them all under their kinds. A chosen record opens beside the kinds from 700 px of page, its
+	// needs a look and what matures next. A kind opens in the page's own flow: five rows or fewer whole, else its three
+	// largest, one line for the rest and "Show all", which opens them over the page (MA-465); nothing scrolls inside a
+	// card. `/assets/kind/<kind>` is this page with that kind's list open. With 12 records or fewer no kind folds away. A
+	// chosen record opens beside the kinds from 700 px of page, its
 	// own page under it; each has its own address, so Back works. Every figure is read through the wealth source's
 	// queries, in the view and currency the head's pills set. Nothing is created or deleted here: that is the chat's.
 	// While it is read it shows its own cards' shapes, a record its name at once, then each column reveals in one
@@ -28,13 +29,14 @@
 	import { INVESTMENTS_ASK, PAGE_ASKS, assetAsk } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
-	import { NARROW_UNDER } from '#lib/components/lists/paging.ts';
+	import ShowAll from '#lib/components/lists/ShowAll.svelte';
+	import { keptCount } from '#lib/components/lists/paging.ts';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { Overview } from '#lib/wealth/overview.ts';
 	import { NO_FILTERS, type LookRow } from '#lib/wealth/records.ts';
-	import DatedRows from './DatedRows.svelte';
+	import DatedList from './DatedList.svelte';
 	import InvestmentsPane from './InvestmentsPane.svelte';
 	import InvestmentsShape from './InvestmentsShape.svelte';
 	import { assetsView } from './filters.svelte.ts';
@@ -58,9 +60,12 @@
 
 	let {
 		id,
+		kind,
 		investments = false
 	}: {
 		id?: string | undefined;
+		/** The kind the address names, whose list opens over the page. */
+		kind?: string | undefined;
 		/** Every investment together is open, in a record's place. */
 		investments?: boolean;
 	} = $props();
@@ -71,8 +76,6 @@
 	/** Under 700 px of page the record is a page of its own. The page is the window under 1024 px, and is never under
 	 * 700 px beside the sidebar. */
 	const narrow = new MediaQuery('(max-width: 699px)', false);
-	/** Under 600 px an opened kind shows five rows, not eight. */
-	const phone = new MediaQuery(`(max-width: ${String(NARROW_UNDER - 1)}px)`, false);
 
 	const page = createQuery(() => ({
 		...assetsQuery(source, choice.view, choice.currency, NO_FILTERS),
@@ -107,8 +110,7 @@
 		});
 	});
 	const reveal = $derived(data !== undefined && !settled);
-	/** Needs a look: the few things to look at first; the rest wait in their kinds. */
-	const look = $derived<LookRow[]>(data?.summary.look?.slice(0, 3) ?? []);
+	const look = $derived<LookRow[]>(data?.summary.look ?? []);
 	/** A viewer's refusal (403 `not_for_viewers`, MA-217 S2), said in the page's place: trying again changes nothing. */
 	const refused = $derived(
 		viewerRefusal(page.error) ?? viewerRefusal(record.error) ?? (investments ? viewerRefusal(every.error) : undefined)
@@ -186,7 +188,7 @@
 
 {#snippet groupsPane()}
 	{#if data?.few}
-		<ListPane groups={data.groups} chosen={id} overview={investments} base="/assets" label="The records" />
+		<ListPane groups={data.groups} chosen={id} overview={investments} base="/assets" label="The records" asked={kind} />
 	{:else if data}
 		<KindsPane
 			groups={data.groups}
@@ -194,7 +196,7 @@
 			overview={investments}
 			base="/assets"
 			label="The records, by kind"
-			narrow={phone.current}
+			asked={kind}
 			view={assetsView}
 		/>
 	{:else}
@@ -228,28 +230,37 @@
 	{/if}
 {/snippet}
 
+{#snippet lookRows(rows: readonly LookRow[])}
+	{#each rows as r (r.id)}
+		<a
+			class="l5-att"
+			href={'record' in r.to
+				? resolve('/assets/[id]', { id: r.to.record })
+				: resolve('/assets/kind/[kind]', { kind: r.to.kind })}
+		>
+			<span class="mp-icontile mp-pause"><RecIcon name={r.icon} /></span>
+			<span class="rt">
+				<span class="mp-sub mp-w6">{r.title}</span>
+				<span class="mp-foot mp-ink2"><Words text={r.note} /></span>
+			</span>
+			<ChevronRight class="lc chv2" aria-hidden="true" />
+		</a>
+	{/each}
+{/snippet}
+
 {#snippet needsLook()}
 	{#if look.length > 0}
 		<section class="l5-card" aria-labelledby="ad-look" data-testid={TestIDs.listLook}>
 			<div class="l5-ch">
-				<h2 id="ad-look" class="mp-hl m-0">Needs a look · {String(data?.summary.look?.length ?? 0)}</h2>
+				<h2 id="ad-look" class="mp-hl m-0">Needs a look · {String(look.length)}</h2>
 				<span class="mp-foot mp-ink2">from the records</span>
 			</div>
-			{#each look as r (r.id)}
-				<a
-					class="l5-att"
-					href={'record' in r.to
-						? resolve('/assets/[id]', { id: r.to.record })
-						: resolve('/assets/kind/[kind]', { kind: r.to.kind })}
-				>
-					<span class="mp-icontile mp-pause"><RecIcon name={r.icon} /></span>
-					<span class="rt">
-						<span class="mp-sub mp-w6">{r.title}</span>
-						<span class="mp-foot mp-ink2"><Words text={r.note} /></span>
-					</span>
-					<ChevronRight class="lc chv2" aria-hidden="true" />
-				</a>
-			{/each}
+			{@render lookRows(look.slice(0, keptCount(look.length)))}
+			{#if look.length > keptCount(look.length)}
+				<div class="l5-more">
+					<ShowAll title="Needs a look" noun="things" groups={[{ id: 'all', rows: look }]} rows={lookRows} />
+				</div>
+			{/if}
 		</section>
 	{/if}
 {/snippet}
@@ -424,11 +435,9 @@
 						<section class="mp-card cpad" aria-labelledby="ad-maturing">
 							<div class="ctl">
 								<h2 id="ad-maturing" class="mp-hl m-0">Maturing next</h2>
-								<span class="mp-foot mp-ink2">
-									{s.maturing.rows.length > 5 ? `5 of ${String(s.maturing.rows.length)}` : 'from the records'}
-								</span>
+								<span class="mp-foot mp-ink2">from the records</span>
 							</div>
-							<DatedRows rows={s.maturing.rows.slice(0, 5)} />
+							<DatedList rows={s.maturing.rows} title="Maturing next" noun="records" />
 							<p class="mp-foot mp-ink2 pp">{s.maturing.foot}</p>
 						</section>
 					{/if}

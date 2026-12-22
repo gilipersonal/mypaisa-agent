@@ -37,4 +37,13 @@ A pick of 1a or 1b retires MA-381's page of one kind as where "Show all" goes fr
 
 ## The pick
 
-Waiting for Arun.
+Arun, 22 Dec 2026: "1a: First three rows".
+
+- Every list that can grow follows it: a kind's records on Assets and Debts, Maturing next, Needs a look, Coming up, a
+  record's files, an account's balances and what is inside it, every investment, and Home's What moved and Maturing next.
+- MA-381's page of one kind is retired as where "Show all" goes. Its address, `/assets/kind/<kind>`, opens the page with
+  that kind's list over it, with the page's search, order and country inside; the kinds first, one opened in the page, and
+  the periods, stay as MA-381 picked them.
+- Left as they are: a chart's own legend (What we own and owe, What it is made of), and Budget, Activity and Audit, which
+  keep MA-381's.
+- Drawn after the pick: iPad (`ios-v1/iPad v4 · Long lists.dc.html`).

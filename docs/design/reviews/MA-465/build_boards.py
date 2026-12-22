@@ -162,9 +162,9 @@ def page(kind, ph=False, theme="t-light", name=""):
 
 
 def intro(kind):
-    links = "".join(f'<a href="#{k}">{k}</a>' for k in NAMES) + '<a href="#pop">The pop-up</a>'
+    links = "".join(f'<a href="#{k}">{k}</a>' for k in (NAMES if kind != "iPad" else ["1a"])) + ('<a href="#pop">The pop-up</a>' if kind != "iPad" else "")
     return (f'<section class="dv-turn" id="t0" data-screen-label="{kind} v4 · Long lists: intro"><div class="dv-thd"><a class="dv-tid" href="#t0">MA-465</a><span class="dv-tname">Long lists: a few rows on the page, the rest in a scrolling pop-up</span></div>'
-            f'<p class="dv-intro">Arun, Tue 22 Dec 2026: <b>“{ASK}”</b></p><div class="plan"><a class="plan-k" href="#">MA-465</a><span>ARCHITECTURE.md §8.3, §8.4</span><span class="plan-s">Planned: waiting for Arun’s pick.</span><span>The same four lists in each option: a record’s files, Debts’ coming up, Assets’ deposits and Home’s What moved. Every name and figure is made up.</span></div><div class="dv-idx">{links}</div></section>')
+            f'<p class="dv-intro">Arun, Tue 22 Dec 2026: <b>“{ASK}”</b></p><div class="plan"><a class="plan-k" href="#">MA-465</a><span>ARCHITECTURE.md §8.3, §8.4</span><span class="plan-s">Picked: 1a, First three rows (Arun, 22 Dec 2026).</span><span>The same four lists in each option: a record’s files, Debts’ coming up, Assets’ deposits and Home’s What moved. Every name and figure is made up.</span></div><div class="dv-idx">{links}</div></section>')
 
 
 def opt(k, cols):
@@ -197,3 +197,9 @@ for k, kind in (("1a", "a"), ("1b", "b"), ("1c", "c")):
     ios.append(opt(k, [col(f"f-{k}", f"{P} {k} · Light", page(kind, True, name=f"{P} {k} · Light"))]))
 ios.append(the_pop(col("f-pop", f"{P}, the sheet · Light", H["iphone"](f"{P}, the sheet · Light", pop("deposits", 12)).replace("Every payment", "Deposits")) + col("f-pop-files", f"{P}, the sheet, files · Dark", H["iphone"](f"{P}, the sheet, files · Dark", pop("files"), "t-dark").replace("Every payment", "Files"))))
 (DESIGN / "ios-v1" / "iPhone v4 · Long lists.dc.html").write_text(shell(B["ios"], "iPhone v4 · Long lists") + "".join(ios) + H["END"])
+
+Q = "iPad · Long lists"
+pad = [intro("iPad"),
+       opt("1a", [col("f-1a", f"{Q} 1a · Light", page("a", name=f"{Q} 1a · Light")),
+                  col("f-1a-pop", f"{Q} 1a, the pop-up · Light", H["ipad"](f"{Q} 1a, the pop-up · Light", pop("deposits", 12)).replace("Every payment", "Deposits"))])]
+(DESIGN / "ios-v1" / "iPad v4 · Long lists.dc.html").write_text(shell(B["pad"], "iPad v4 · Long lists") + "".join(pad) + H["END"])

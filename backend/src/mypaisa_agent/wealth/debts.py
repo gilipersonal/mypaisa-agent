@@ -29,14 +29,12 @@ from mypaisa_agent.domain.assets import (
     ChartPart,
     DatedChip,
     DatedRow,
-    GroupRest,
     KindNoun,
     PartLine,
     PartList,
     PartsChart,
     PartTone,
     RecordTo,
-    RowRest,
     ShowAll,
     Stat,
     SummaryHero,
@@ -77,6 +75,7 @@ from mypaisa_agent.wealth.assets import (
 )
 from mypaisa_agent.wealth.charts import Axis, dot, points, x_ticks, y_ticks
 from mypaisa_agent.wealth.deposits import add_months, months_from
+from mypaisa_agent.wealth.folds import Fold
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS, in_head, to_gbp
 from mypaisa_agent.wealth.home import resolve_view
 from mypaisa_agent.wealth.loans import Payment, left_after, repays, schedule
@@ -100,7 +99,7 @@ from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, js_round, largest_rem
 from mypaisa_agent.wealth.rows import flag_attr, member_of, money_attr, name_of, name_of_member, number_attr, text_attr
 from mypaisa_agent.wealth.shares import weight
 from mypaisa_agent.wealth.totals import amount_of, debts_of, member_name
-from mypaisa_agent.wealth.words import CENTS, MONTH_NAMES, MONTHS, WEEKDAYS, list_words, plural
+from mypaisa_agent.wealth.words import CENTS, MONTH_NAMES, MONTHS, WEEKDAYS, list_words, month_of, plural
 
 CARD_KIND = "credit_card"
 MORTGAGE_KIND = "mortgage"
@@ -128,10 +127,7 @@ NUMBER = (
     "eleven",
     "twelve",
 )
-# MA-381 (board Web v5 · Lists 1a): an opened kind shows its eight largest, five under 600 px, then the rest in one
-# line and "Show all"; up to twelve debts the page lists them all under their kinds.
-DEBT_SHOW_WIDE = 8
-DEBT_SHOW_NARROW = 5
+# Up to twelve debts the page lists them under their kinds, none folded away (MA-381, board Web v5 · Lists 1a).
 DEBT_FEW = 12
 
 
@@ -535,17 +531,8 @@ def debt_group(  # noqa: PLR0913, PLR0917 - the stub's own signature
     its first rows and the rest in one line, whose total keeps the shown rows and the rest adding up to the kind's."""
     k = DEBT_KINDS[kind]
 
-    def rest_after(first: int) -> GroupRest | None:
-        left = len(items) - first
-        if left <= 0:
-            return None
-        first_part = js_round(sum_of([shown(d) for d in items[:first]]))
-        return GroupRest(
-            label=f"The other {left} {k.noun.one if left == 1 else k.noun.many}",
-            total=fig(max(ZERO, WIDE.subtract(kind_total, first_part)), head),
-        )
-
-    wide, narrow = rest_after(DEBT_SHOW_WIDE), rest_after(DEBT_SHOW_NARROW)
+    fold = Fold([shown(d) for d in items], k.noun, kind_total, head)
+    rest = fold.rest()
     share = ZERO if all_gbp == 0 else WIDE.divide(sum_of([gbp(d) for d in items]), all_gbp)
     return DebtGroup(
         id=kind,
@@ -558,10 +545,10 @@ def debt_group(  # noqa: PLR0913, PLR0917 - the stub's own signature
         share=share,
         share_text=share_text(share),
         line=debt_line(items),
-        rows=tuple(rows),
-        rest=RowRest(wide=wide, narrow=narrow) if wide is not None or narrow is not None else None,
+        rows=tuple(r.model_copy(update={"rest_if": fold.rest_if(i)}) for i, r in enumerate(rows)),
+        rest=rest,
         all=ShowAll(label=f"Show all {len(items)} {k.noun.many}", href=f"/debts/kind/{kind}")
-        if narrow is not None
+        if rest is not None
         else None,
     )
 
@@ -637,6 +624,7 @@ def coming_up(c: Ctx, debts: Sequence[Debt], view: str) -> tuple[DatedRow, ...]:
                         title=f"{day_label(day)} · {what}",
                         note=note,
                         fig=fig(WIDE.multiply(pay, w), d.ccy),
+                        under=month_of(day),
                     ),
                 )
             )
@@ -651,6 +639,7 @@ def coming_up(c: Ctx, debts: Sequence[Debt], view: str) -> tuple[DatedRow, ...]:
                         title=f"{day_label(nxt.due)} · {name_shown(d)} bill",
                         note="MyPaisa asks: in full, the minimum, or part? The amount comes from the "
                         f"{day_label(nxt.day)} statement",
+                        under=month_of(nxt.due),
                     ),
                 )
             )

@@ -206,3 +206,8 @@ def grouped_units(units: Decimal) -> str:
     whole, dot, fraction = decimal_text(units).partition(".")
     sign = "-" if whole.startswith("-") else ""
     return f"{sign}{_thousands(whole.removeprefix('-'))}{dot}{fraction}"
+
+
+def month_of(iso: str) -> str:
+    """ "December 2026", the month a day falls in: the heading a long list puts its rows under (MA-465)."""
+    return f"{MONTH_NAMES[int(iso[5:7]) - 1]} {iso[:4]}"

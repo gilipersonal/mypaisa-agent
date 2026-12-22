@@ -1,32 +1,34 @@
 <script lang="ts">
 	// Every investment together (MA-459; board Investments 1a, all accounts), beside the list at desktop and alone on a
 	// phone: the total, the balances against the money put in, the combined return with how much of it is assumed, and
-	// each account under whose it is, in its own currency, a link to its own page. Eight accounts before the reader asks,
-	// every owner among them. Update opens the chat; nothing here adds an account, buys or sells. With none on record it
+	// each account under whose it is, in its own currency, a link to its own page. Past five accounts, three show, every owner
+	// among them, and the rest open over the page under whose they are (MA-465). Update opens the chat; nothing here adds an account, buys or sells. With none on record it
 	// says how to begin.
 	import { resolve } from '$app/paths';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import SquarePen from '@lucide/svelte/icons/square-pen';
+	import ShowAll from '#lib/components/lists/ShowAll.svelte';
+	import type { LongGroup } from '#lib/components/lists/paging.ts';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { AccountRow, InvestmentsPage } from '#lib/wealth/records.ts';
-	import { firstAccounts, FIRST_ROWS } from './accounts.ts';
+	import { firstAccounts } from './accounts.ts';
 	import BalanceCurve from './BalanceCurve.svelte';
 	import Gain from './Gain.svelte';
 	import Money from './Money.svelte';
 	import RecIcon from './RecIcon.svelte';
 	import Returns from './Returns.svelte';
-	import ShowAll from './ShowAll.svelte';
 	import Words from './Words.svelte';
 
-	let { page, all = $bindable(false) }: { page: InvestmentsPage; all?: boolean } = $props();
+	let { page }: { page: InvestmentsPage } = $props();
 
 	const shell = useShell();
 	const uid = $props.id();
 	const count = $derived(page.groups.reduce((n, g) => n + g.rows.length, 0));
-	const shown = $derived(all ? page.groups.map((g) => g.rows) : firstAccounts(page.groups));
+	const shown = $derived(firstAccounts(page.groups));
+	const kept = $derived(shown.reduce((n, rows) => n + rows.length, 0));
 </script>
 
 {#snippet acts(where: 'top' | 'low')}
@@ -71,6 +73,15 @@
 		</span>
 		<ChevronRight class="lc go" aria-hidden="true" />
 	</a>
+{/snippet}
+
+{#snippet accounts(rows: readonly AccountRow[])}
+	{#each rows as r (r.id)}{@render account(r)}{/each}
+{/snippet}
+
+{#snippet ownerTotal(g: LongGroup<AccountRow>)}
+	{@const owner = page.groups.find((x) => x.label === g.id)}
+	{#if owner}<Money fig={owner.total} />{/if}
 {/snippet}
 
 <article class="rec" aria-labelledby="{uid}-t" data-testid={TestIDs.investmentsView}>
@@ -137,16 +148,16 @@
 						<span class="mp-sub mp-w6">{g.label}</span>
 						<span class="mp-sub mp-w6 nowrap"><Money fig={g.total} /></span>
 					</h4>
-					{#each shown[k] ?? [] as r (r.id)}{@render account(r)}{/each}
+					{@render accounts(shown[k] ?? [])}
 				{/each}
 			</div>
-			{#if count > FIRST_ROWS}
+			{#if count > kept}
 				<ShowAll
-					label="Show all {String(count)}"
-					open={all}
-					onToggle={() => {
-						all = !all;
-					}}
+					title="The accounts"
+					noun="accounts"
+					groups={page.groups.map((g) => ({ id: g.label, label: g.label, rows: g.rows }))}
+					rows={accounts}
+					said={ownerTotal}
 				/>
 			{/if}
 		</section>

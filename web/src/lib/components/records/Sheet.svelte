@@ -35,6 +35,8 @@
 	import SavedLine from '#lib/components/correct/SavedLine.svelte';
 	import Waiting from '#lib/components/correct/Waiting.svelte';
 	import { countUp } from '#lib/components/home/count.ts';
+	import ShowAll from '#lib/components/lists/ShowAll.svelte';
+	import { headed, keptCount } from '#lib/components/lists/paging.ts';
 	import { moved } from '#lib/components/loading/moved.ts';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
@@ -42,7 +44,7 @@
 	import type { Decimal } from '#lib/formatting/money.ts';
 	import { refusalWords } from '#lib/wealth/correct-outbox.ts';
 	import { changeOf, fromRecord, keptLine, type KeptLine } from '#lib/wealth/edit.ts';
-	import type { KeyDetail, RecordEdit, RecordSheet, Stat } from '#lib/wealth/records.ts';
+	import type { FileRow, KeyDetail, RecordEdit, RecordSheet, Stat } from '#lib/wealth/records.ts';
 	import BalanceCurve from './BalanceCurve.svelte';
 	import Bars from './Bars.svelte';
 	import Bits from './Bits.svelte';
@@ -285,6 +287,50 @@
 		<h3 id="{uid}-s{i}" class="mp-hl m-0">{title}</h3>
 		<span class="mp-foot mp-ink2">{aside}</span>
 	</div>
+{/snippet}
+
+{#snippet fileRows(rows: readonly FileRow[])}
+	{#each rows as f (fileKey(f))}
+		{#if opensFile(f)}
+			{@const file = fromRow(files, f)}
+			<div class="filerow">
+				<span class="mp-icontile tl"><FileText class="lc lc-s" aria-hidden="true" /></span>
+				<div class="rt">
+					<span class="mp-foot mp-w6">{f.name}</span>
+					<span class="mp-foot mp-ink2">{f.note}</span>
+					{#if f.gave}<span class="mp-foot"><Bits bits={f.gave} /></span>{/if}
+				</div>
+				<button
+					type="button"
+					class="mp-btn mp-btn-plain min-h-11"
+					data-testid={TestIDs.sheetFileOpen}
+					aria-haspopup="dialog"
+					onclick={(e) => {
+						if (file) viewer.open(file, e.currentTarget);
+					}}
+				>
+					Open<span class="sr-only"> {f.name}</span>
+				</button>
+			</div>
+		{:else}
+			<div class="filerow">
+				<span class="mp-icontile tl"><FileText class="lc lc-s" aria-hidden="true" /></span>
+				<div class="rt">
+					<span class="mp-foot mp-w6">{f.name}</span>
+					<span class="mp-foot mp-ink2">{f.note}</span>
+				</div>
+				<button
+					type="button"
+					class="mp-btn mp-btn-plain"
+					onclick={() => {
+						shell.openChat(`Open ${f.name}`);
+					}}
+				>
+					Open<span class="sr-only"> {f.name}</span>
+				</button>
+			</div>
+		{/if}
+	{/each}
 {/snippet}
 
 <article class="rec" aria-labelledby="{uid}-t">
@@ -602,47 +648,11 @@
 					<span class="mp-foot mp-ink2">{s.aside}</span>
 				</div>
 				{#if s.rows.length > 0}
-					{#each s.rows as f (fileKey(f))}
-						{#if opensFile(f)}
-							{@const file = fromRow(files, f)}
-							<div class="filerow">
-								<span class="mp-icontile tl"><FileText class="lc lc-s" aria-hidden="true" /></span>
-								<div class="rt">
-									<span class="mp-foot mp-w6">{f.name}</span>
-									<span class="mp-foot mp-ink2">{f.note}</span>
-									{#if f.gave}<span class="mp-foot"><Bits bits={f.gave} /></span>{/if}
-								</div>
-								<button
-									type="button"
-									class="mp-btn mp-btn-plain min-h-11"
-									data-testid={TestIDs.sheetFileOpen}
-									aria-haspopup="dialog"
-									onclick={(e) => {
-										if (file) viewer.open(file, e.currentTarget);
-									}}
-								>
-									Open<span class="sr-only"> {f.name}</span>
-								</button>
-							</div>
-						{:else}
-							<div class="filerow">
-								<span class="mp-icontile tl"><FileText class="lc lc-s" aria-hidden="true" /></span>
-								<div class="rt">
-									<span class="mp-foot mp-w6">{f.name}</span>
-									<span class="mp-foot mp-ink2">{f.note}</span>
-								</div>
-								<button
-									type="button"
-									class="mp-btn mp-btn-plain"
-									onclick={() => {
-										shell.openChat(`Open ${f.name}`);
-									}}
-								>
-									Open<span class="sr-only"> {f.name}</span>
-								</button>
-							</div>
-						{/if}
-					{/each}
+					{@const few = keptCount(s.rows.length)}
+					{@render fileRows(s.rows.slice(0, few))}
+					{#if s.rows.length > few}
+						<ShowAll title="Files" noun="files" groups={headed(s.rows, (f) => f.under)} rows={fileRows} />
+					{/if}
 					<p class="ftn mp-foot mp-ink2 pp">
 						<Lock class="lc" aria-hidden="true" /><span>
 							A file opens with a link that works for five minutes, and the opening is logged.

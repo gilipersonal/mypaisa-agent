@@ -1,3 +1,4 @@
+import { keptCount } from '#lib/components/lists/paging.ts';
 import { MASK } from '#lib/privacy/mask.ts';
 import type { AccountGroup, AccountRow, LedgerRow, LedgerSection } from '#lib/wealth/records.ts';
 import type { Bit } from '#lib/wealth/curve.ts';
@@ -5,9 +6,6 @@ import type { Bit } from '#lib/wealth/curve.ts';
 /** An investment account's payments, balances and parts, and the list of every account (MA-459; board Web v4 ·
  * Investment account, 1a): which rows show before the reader asks, and what a pencil is called. Every figure is the
  * api's; nothing here adds one up. */
-
-/** A list shows at most this many rows before the reader asks for the rest. */
-export const FIRST_ROWS = 8;
 
 export type LedgerTab = 'payments' | 'balances';
 
@@ -17,10 +15,11 @@ export function tabOf(section: LedgerSection, asked: LedgerTab | undefined): Led
 	return asked ?? 'payments';
 }
 
-/** The rows a tab shows before the reader asks: the payments' folded runs, or the newest balances. */
+/** The rows a tab shows on the page (MA-465): the payments' folded runs, or the newest balances, as the api counts
+ * them. */
 export function firstOf(section: LedgerSection, tab: LedgerTab): LedgerRow[] {
-	if (tab === 'payments') return (section.payments?.runs ?? []).slice(0, FIRST_ROWS);
-	return section.balances.rows.slice(0, Math.min(section.balances.first, FIRST_ROWS));
+	if (tab === 'payments') return section.payments?.runs ?? [];
+	return section.balances.rows.slice(0, section.balances.first);
 }
 
 /** The words of a sentence without its amounts, for a name read aloud: a control's name never carries an amount. */
@@ -41,9 +40,11 @@ export function fieldsOf(row: LedgerRow): string[] {
 	return row.edits ? [row.edits.amount.field, row.edits.day.field] : [];
 }
 
-/** The accounts shown before the reader asks, `count` in all. Each owner's group gives a row in turn, so nobody's
- * accounts are left out because another holds many; the groups and their rows keep their order. */
-export function firstAccounts(groups: readonly AccountGroup[], count = FIRST_ROWS): AccountRow[][] {
+/** The accounts shown on the page: every one of five or fewer, else three (MA-465), or one for each owner when there
+ * are more owners than that. Each owner's group gives a row in turn, so nobody's accounts are left out because another
+ * holds many; the groups and their rows keep their order. */
+export function firstAccounts(groups: readonly AccountGroup[]): AccountRow[][] {
+	const count = Math.max(keptCount(groups.reduce((n, g) => n + g.rows.length, 0)), groups.length);
 	const take = groups.map(() => 0);
 	const longest = Math.max(0, ...groups.map((g) => g.rows.length));
 	let left = count;

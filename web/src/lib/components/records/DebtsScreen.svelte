@@ -3,7 +3,8 @@
 	// as Assets is. The loans and the card at the left, each with how much is repaid and when it ends, and what is coming
 	// up under them; beside them what we owe, how it runs off to the day the last loan ends, by member, and the card;
 	// until a loan is chosen, then that loan on one sheet beside them. With 12 debts or fewer they are listed under their
-	// kinds; from 13 the page opens on its kinds as Assets does. Nothing scrolls inside a card. Under 700 px of page, two
+	// kinds; from 13 the page opens on its kinds as Assets does; a list past five shows three and opens over the page
+	// (MA-465), a kind's at `/debts/kind/<kind>` too. Nothing scrolls inside a card. Under 700 px of page, two
 	// pages. Nothing is created or deleted here. While it is read it shows its own cards' shapes, a loan its name at
 	// once, then each column reveals in one cascade (MA-390 1c). MA-446 (option A): above the loans and the summary,
 	// What we owe, part by part: one bar of the whole, split by loan or by member, each part tapped open in its panel
@@ -23,7 +24,7 @@
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import type { Overview } from '#lib/wealth/overview.ts';
-	import DatedRows from './DatedRows.svelte';
+	import DatedList from './DatedList.svelte';
 	import { debtsView } from './filters.svelte.ts';
 	import KindsPane from './KindsPane.svelte';
 	import ListPane from './ListPane.svelte';
@@ -41,13 +42,19 @@
 	import SummaryShape from './SummaryShape.svelte';
 	import Words from './Words.svelte';
 
-	let { id }: { id?: string | undefined } = $props();
+	let {
+		id,
+		kind
+	}: {
+		id?: string | undefined;
+		/** The kind the address names, whose list opens over the page. */
+		kind?: string | undefined;
+	} = $props();
 
 	const source = useWealth();
 	const choice = useHeaderChoice();
 	const shell = useShell();
 	const narrow = new MediaQuery('(max-width: 699px)', false);
-	const phone = new MediaQuery('(max-width: 599px)', false);
 
 	const page = createQuery(() => ({
 		...debtsQuery(source, choice.view, choice.currency),
@@ -173,14 +180,14 @@
 					{/if}
 					{#if data}
 						{#if data.few}
-							<ListPane groups={data.groups} chosen={id} base="/debts" label="The debts" />
+							<ListPane groups={data.groups} chosen={id} base="/debts" label="The debts" asked={kind} />
 						{:else}
 							<KindsPane
 								groups={data.groups}
 								chosen={id}
 								base="/debts"
 								label="The debts, by kind"
-								narrow={phone.current}
+								asked={kind}
 								view={debtsView}
 								of="of what we owe"
 							/>
@@ -191,7 +198,7 @@
 									<h2 id="ad-coming" class="mp-hl m-0">Coming up</h2>
 									<span class="mp-foot mp-ink2">payments and check-ins</span>
 								</div>
-								<DatedRows rows={data.comingUp} />
+								<DatedList rows={data.comingUp} title="Coming up" noun="payments and check-ins" />
 							</section>
 						{/if}
 					{:else}
@@ -281,7 +288,7 @@
 									<span class="mp-foot mp-ink2">{s.card.aside}</span>
 								</div>
 								<p class="mp-sub pp"><b>{s.card.lead}</b> <Words text={s.card.text} /></p>
-								<DatedRows rows={s.card.rows} />
+								<DatedList rows={s.card.rows} title={s.card.title} noun="lines" />
 								<p class="ftn mp-foot mp-ink2 pp"><RecIcon name="info" small /><span>{s.card.foot}</span></p>
 							</section>
 						{/if}

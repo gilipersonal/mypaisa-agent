@@ -1596,7 +1596,7 @@
     {
       "aside": "newest first",
       "balances": {
-        "first": 6,
+        "first": 3,
         "label": "Balances · 12",
         "more": "Show all 12 balances",
         "rows": [
@@ -1650,7 +1650,8 @@
               {
                 "text": "Mon 21 Dec 2026"
               }
-            ]
+            ],
+            "under": "2026"
           },
           {
             "edits": {
@@ -1702,7 +1703,8 @@
               {
                 "text": "Wed 30 Sep 2026"
               }
-            ]
+            ],
+            "under": "2026"
           },
           {
             "edits": {
@@ -1754,7 +1756,8 @@
               {
                 "text": "Tue 30 Jun 2026"
               }
-            ]
+            ],
+            "under": "2026"
           },
           {
             "edits": {
@@ -1806,7 +1809,8 @@
               {
                 "text": "Tue 31 Mar 2026"
               }
-            ]
+            ],
+            "under": "2026"
           },
           {
             "edits": {
@@ -1858,7 +1862,8 @@
               {
                 "text": "Wed 31 Dec 2025"
               }
-            ]
+            ],
+            "under": "2025"
           },
           {
             "edits": {
@@ -1910,7 +1915,8 @@
               {
                 "text": "Tue 30 Sep 2025"
               }
-            ]
+            ],
+            "under": "2025"
           },
           {
             "edits": {
@@ -1962,7 +1968,8 @@
               {
                 "text": "Mon 30 Jun 2025"
               }
-            ]
+            ],
+            "under": "2025"
           },
           {
             "edits": {
@@ -2014,7 +2021,8 @@
               {
                 "text": "Mon 31 Mar 2025"
               }
-            ]
+            ],
+            "under": "2025"
           },
           {
             "edits": {
@@ -2066,7 +2074,8 @@
               {
                 "text": "Tue 31 Dec 2024"
               }
-            ]
+            ],
+            "under": "2024"
           },
           {
             "edits": {
@@ -2118,7 +2127,8 @@
               {
                 "text": "Mon 30 Sep 2024"
               }
-            ]
+            ],
+            "under": "2024"
           },
           {
             "edits": {
@@ -2170,7 +2180,8 @@
               {
                 "text": "Sun 30 Jun 2024"
               }
-            ]
+            ],
+            "under": "2024"
           },
           {
             "edits": {
@@ -2222,7 +2233,8 @@
               {
                 "text": "Sun 31 Mar 2024"
               }
-            ]
+            ],
+            "under": "2024"
           }
         ]
       },

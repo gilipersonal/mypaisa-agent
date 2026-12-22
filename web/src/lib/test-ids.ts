@@ -86,10 +86,8 @@ export const TestIDs = {
 	listRest: 'mp.list.rest',
 	listShowAll: 'mp.list.showAll',
 	listLook: 'mp.list.look',
-	kindPage: 'mp.kind.page',
 	kindSearch: 'mp.kind.search',
 	kindOrder: 'mp.kind.order',
-	kindNext: 'mp.kind.next',
 	// MA-217 How each XIRR is worked out (2c)
 	xirrMark: 'mp.xirr.mark',
 	xirrChip: 'mp.xirr.chip',
@@ -179,6 +177,12 @@ export const TestIDs = {
 	investmentsAll: 'mp.investments.all',
 	investmentsView: 'mp.investments.view',
 	investmentsAccount: 'mp.investments.account',
+	// MA-465 A long list over the page
+	longList: 'mp.long.list',
+	longListOpen: 'mp.long.open',
+	longListClose: 'mp.long.close',
+	longListJump: 'mp.long.jump',
+	longListFoot: 'mp.long.foot',
 	// MA-463 and MA-464 A record's whole history over the page, and the file behind each figure
 	history: 'mp.history',
 	historyOpen: 'mp.history.open',

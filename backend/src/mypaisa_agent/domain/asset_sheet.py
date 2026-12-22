@@ -158,7 +158,7 @@ class GaveMark(DomainModel):
 class FileRow(DomainModel):
     """A kept file on a sheet (MA-148): `id` is its document's, which Open sends; `name` the name it came with. When it
     gave the record something (MA-463), `label` is its place among those that did ("Picture 3 of 5"), `gave` what it
-    gave, and `marks` each figure."""
+    gave, and `marks` each figure. `under` is the month it was sent, its heading in the full list (MA-465)."""
 
     name: str
     note: str
@@ -166,6 +166,7 @@ class FileRow(DomainModel):
     label: str | None = None
     gave: tuple[Bit, ...] = ()
     marks: tuple[GaveMark, ...] = ()
+    under: str | None = None
 
 
 class FilesSection(DomainModel):
@@ -384,7 +385,7 @@ class ReturnsSection(DomainModel):
 
 class LedgerRow(DomainModel):
     """One payment, one balance, or a run of equal monthly payments; `edits` an admin's two pencils, on a single row
-    only, never on a run."""
+    only, never on a run; `under` a balance's year, its heading in the full list (MA-465)."""
 
     id: str
     title: tuple[Bit, ...]
@@ -394,11 +395,12 @@ class LedgerRow(DomainModel):
     gain: GainFig | None = None
     edits: LedgerEdits | None = None
     source: RowSource | None = None
+    under: str | None = None
 
 
 class LedgerPayments(DomainModel):
-    """`runs` is the short list, eight rows at most; `history` every payment, absent when the short list is all of
-    them."""
+    """`runs` is the short list: every run when there are five or fewer, else the newest three (MA-465); `history` every
+    payment, absent when the short list is all of them."""
 
     label: str
     runs: tuple[LedgerRow, ...]
@@ -406,7 +408,7 @@ class LedgerPayments(DomainModel):
 
 
 class LedgerBalances(DomainModel):
-    """Every balance, newest first; the first `first` show until the reader asks for them all (`more`)."""
+    """Every balance, newest first; the first `first` show on the page, and `more` opens them all over it."""
 
     label: str
     first: int

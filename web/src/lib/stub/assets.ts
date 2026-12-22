@@ -90,6 +90,7 @@ import {
 	nameOf,
 	viewWords
 } from './record-parts.ts';
+import { firstRows } from './folds.ts';
 import { HOUSEHOLD, liquidityOf, weight, type View } from './sums.ts';
 
 export const KINDS: readonly { id: KindId; label: string; tone: GroupTone }[] = [
@@ -100,10 +101,6 @@ export const KINDS: readonly { id: KindId; label: string; tone: GroupTone }[] = 
 	{ id: 'cash', label: 'Cash', tone: 'c3' }
 ];
 
-/** MA-381 (board Web v5 · Lists 1a): an opened kind shows its eight largest, five under 600 px, then one line for the
- * rest and "Show all", its page of its own. */
-export const SHOW_WIDE = 8;
-export const SHOW_NARROW = 5;
 /** Up to twelve records the page lists them all under their kinds, with nothing to fold (board 7). */
 export const FEW = 12;
 
@@ -927,22 +924,20 @@ function groupsOf(
 			const left = kindTotal - roundOf(shown);
 			return figOf(left > 0n ? left : 0n, head);
 		};
-		// The rest after the first rows.
-		const restAfter = (shown: number): GroupRest | undefined => {
-			const left = items.length - shown;
-			if (left <= 0) return undefined;
-			return { label: other(left), total: restOf(sumOf(items.slice(0, shown), 'counted')) };
-		};
-		// S14: the rest a row past the first rows leaves when it is chosen and shown above the fold.
-		const restIf = (index: number, shown: number): GroupRest | undefined => {
-			const left = items.length - shown - 1;
-			if (index < shown || left <= 0) return undefined;
+		// The line for the rows after the first ones.
+		const first = firstRows(items.length);
+		const left = items.length - first;
+		const rest: GroupRest | undefined =
+			left > 0 ? { label: other(left), total: restOf(sumOf(items.slice(0, first), 'counted')) } : undefined;
+		// S14: the line a row past the first ones leaves when it is chosen and shown after them.
+		const restIf = (index: number): GroupRest | undefined => {
 			const row = items[index];
-			if (!row) return undefined;
-			return { label: other(left), total: restOf(total([sumOf(items.slice(0, shown), 'counted'), row.counted])) };
+			if (index < first || left <= 1 || !row) return undefined;
+			return {
+				label: other(left - 1),
+				total: restOf(total([sumOf(items.slice(0, first), 'counted'), row.counted]))
+			};
 		};
-		const wide = restAfter(SHOW_WIDE);
-		const narrow = restAfter(SHOW_NARROW);
 		const kindPounds = sumOf(items, 'pounds');
 		const share = shareOf(kindPounds, allPounds);
 		return {
@@ -958,14 +953,11 @@ function groupsOf(
 			line: kindLine(h, g.k.id, items),
 			rows: items.map((x, at) => {
 				const row = rowOf(h, x, view, head, behind);
-				const ifWide = restIf(at, SHOW_WIDE);
-				const ifNarrow = restIf(at, SHOW_NARROW);
-				return ifWide || ifNarrow
-					? { ...row, restIf: { ...(ifWide ? { wide: ifWide } : {}), ...(ifNarrow ? { narrow: ifNarrow } : {}) } }
-					: row;
+				const ifChosen = restIf(at);
+				return ifChosen ? { ...row, restIf: ifChosen } : row;
 			}),
-			...(wide || narrow ? { rest: { ...(wide ? { wide } : {}), ...(narrow ? { narrow } : {}) } } : {}),
-			...(narrow
+			...(rest ? { rest } : {}),
+			...(rest
 				? { all: { label: `Show all ${String(items.length)} ${noun.many}`, href: `/assets/kind/${g.k.id}` } }
 				: {})
 		};
@@ -1191,7 +1183,7 @@ function maturing(h: StubHousehold, held: readonly Held[], head: DisplayCurrency
 			const day = a.matures ?? h.today;
 			const soon = maturesOf(a, h.today) === 'year';
 			const who = h.member(a.owners[0]?.[0] ?? '')?.name ?? '';
-			const base = { id: a.id, icon: icon[a.kind] ?? 'calendar', title: nameOf(a) };
+			const base = { id: a.id, icon: icon[a.kind] ?? 'calendar', title: nameOf(a), under: day.slice(0, 4) };
 			const when = soon ? dayLabel(day) : dayLabel(day, true);
 			if (a.sum_assured !== undefined) {
 				const premium =

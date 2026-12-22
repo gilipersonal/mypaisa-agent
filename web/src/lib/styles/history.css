@@ -21,6 +21,38 @@
 		var(--mp-shadow-raised);
 	outline: none;
 }
+/* "Show all 14 files" under a list's first rows, and "Show all 43 payments" (MA-465, the pick 1a) */
+.ll-all {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	width: 100%;
+	min-height: 44px;
+	padding: 6px 14px;
+	border: 0;
+	border-radius: 12px;
+	background: var(--mp-surface-2);
+	color: var(--mp-accent);
+	font: 600 15px/21px var(--mp-font);
+	cursor: pointer;
+}
+.ll-all .lc {
+	flex: none;
+	width: 18px;
+	height: 18px;
+}
+.ll-all:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+/* a menu opened from inside it (a kind's order and country) sits over it, not behind */
+:root:has(.hm) :is(.vpop, .vsheet) {
+	z-index: 55;
+}
+.hm ~ .vscrim {
+	z-index: 54;
+}
 .hgrab {
 	flex: none;
 	padding: 8px 0 6px;
@@ -87,6 +119,23 @@
 .hyrs button[aria-pressed='true'] {
 	background: var(--mp-ink);
 	color: var(--hbg);
+}
+.htools {
+	grid-column: 1 / -1;
+	padding-right: 10px;
+	padding-top: 6px;
+}
+/* a long list's rows, drawn as the page draws them, in the pop-up's own width */
+.hrows {
+	container: rec lst / inline-size;
+	padding: 0 var(--hpad);
+}
+/* a record's row brings its own 16 px, so its tint reaches past its words */
+.hrows:has(> .rr) {
+	padding: 0 calc(var(--hpad) - 16px);
+}
+.hnone {
+	padding: 12px var(--hpad);
 }
 /* the list: it scrolls under its year's heading and fades at its foot, so it reads as going on */
 .hs {

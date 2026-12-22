@@ -2244,6 +2244,17 @@ figure its kind marks editable in place; every other member views (§4.10):
   file gave. Hide amounts covers the pictures too (`wealth/history.py`,
   `wealth/sources.py`, `web/src/lib/components/records/History.svelte`,
   `HistoryList.svelte`, `SourceMark.svelte`).
+- **Long lists** (built in the browser, MA-465; Arun picked 1a, first three rows,
+  22 Dec 2026, `docs/design/reviews/MA-465/decision.md`): on Home, Assets, Debts,
+  Investments and a record's sheet, a list of five rows or fewer stays whole; a
+  longer one shows its first three and "Show all 14 files", which opens every row
+  in the same pop-up, a sheet from the bottom below 600 px. Rows arrive a dozen
+  at a time as the reader scrolls and the foot counts them, with no page numbers;
+  the month, the year or the owner holds at the top, with a jump to each. A kind's
+  list has its search, order and country inside, and `/assets/kind/<kind>` opens
+  the page with that list over it. The api counts the rows and words the line for
+  those left out, so the page still adds up to the kind's total (`wealth/folds.py`,
+  `web/src/lib/components/lists/`). Budget, Activity and Audit keep MA-381's.
 - **An investment account and all investments** (built in the browser, MA-459; Arun picked
   1a, the curve leads, 21 Dec 2026: "A: the curve first"): the account's sheet
   opens with its curve, the balance against the money in, a dot at each

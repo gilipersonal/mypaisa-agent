@@ -128,12 +128,10 @@
         "one": "deposit"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 1 deposit",
-          "total": {
-            "amount": "3394",
-            "currency": "GBP"
-          }
+        "label": "The other 3 deposits",
+        "total": {
+          "amount": "12207",
+          "currency": "GBP"
         }
       },
       "rows": [
@@ -203,6 +201,13 @@
           "name": "LIC New Money Back Policy",
           "note": "Akash · India · matures Sep 2041",
           "period": "later",
+          "restIf": {
+            "label": "The other 2 deposits",
+            "total": {
+              "amount": "7433",
+              "currency": "GBP"
+            }
+          },
           "when": "2041-09-09"
         },
         {
@@ -220,6 +225,13 @@
           "name": "LIC New Endowment Plan",
           "note": "Akash · India · matures Dec 2033",
           "period": "later",
+          "restIf": {
+            "label": "The other 2 deposits",
+            "total": {
+              "amount": "8168",
+              "currency": "GBP"
+            }
+          },
           "when": "2033-12-07"
         },
         {
@@ -237,6 +249,13 @@
           "name": "HDFC Life Combo Sanchay (ULIP)",
           "note": "Akash · India · matures Oct 2035",
           "period": "later",
+          "restIf": {
+            "label": "The other 2 deposits",
+            "total": {
+              "amount": "8812",
+              "currency": "GBP"
+            }
+          },
           "when": "2035-10-08"
         }
       ],
@@ -409,7 +428,8 @@
           "id": "endowment_5",
           "note": "Wed 7 Dec 2033 · Akash · premium ₹27,000 a year",
           "subText": "sum assured",
-          "title": "LIC New Endowment Plan"
+          "title": "LIC New Endowment Plan",
+          "under": "2033"
         },
         {
           "fig": {
@@ -420,7 +440,8 @@
           "id": "endowment_1",
           "note": "Sat 29 Apr 2034 · Akash · premium ₹45,000 a year",
           "subText": "sum assured",
-          "title": "LIC Jeevan Labh"
+          "title": "LIC Jeevan Labh",
+          "under": "2034"
         },
         {
           "fig": {
@@ -434,7 +455,8 @@
             "amount": "6126",
             "currency": "GBP"
           },
-          "title": "HDFC Life Combo Sanchay (ULIP)"
+          "title": "HDFC Life Combo Sanchay (ULIP)",
+          "under": "2035"
         },
         {
           "fig": {
@@ -445,7 +467,8 @@
           "id": "endowment_2",
           "note": "Wed 13 Mar 2041 · Akash · premium ₹18,000 a year",
           "subText": "sum assured",
-          "title": "LIC Jeevan Anand"
+          "title": "LIC Jeevan Anand",
+          "under": "2041"
         },
         {
           "fig": {
@@ -456,7 +479,8 @@
           "id": "endowment_3",
           "note": "Mon 9 Sep 2041 · Akash · premium ₹49,000 a year",
           "subText": "sum assured",
-          "title": "LIC New Money Back Policy"
+          "title": "LIC New Money Back Policy",
+          "under": "2041"
         },
         {
           "fig": {
@@ -467,7 +491,8 @@
           "id": "endowment_4",
           "note": "Fri 22 Dec 2045 · Akash · premium ₹57,500 a year",
           "subText": "sum assured",
-          "title": "LIC Jeevan Anand, second policy"
+          "title": "LIC Jeevan Anand, second policy",
+          "under": "2045"
         }
       ]
     }

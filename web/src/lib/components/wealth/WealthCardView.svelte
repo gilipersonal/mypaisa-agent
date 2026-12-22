@@ -54,6 +54,6 @@
 				{card.aside}
 			</span>
 		</div>
-		<CardParts parts={card.parts} {onStart} {c} />
+		<CardParts title={card.title} parts={card.parts} {onStart} {c} />
 	</section>
 {/if}

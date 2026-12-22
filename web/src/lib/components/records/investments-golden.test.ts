@@ -31,7 +31,8 @@ import {
 } from '#lib/wealth/records.ts';
 import { fromRecord, typedStart } from '#lib/wealth/edit.ts';
 import AccountCases from './AccountCases.svelte';
-import { FIRST_ROWS, firstOf } from './accounts.ts';
+import { WHOLE_ROWS } from '#lib/components/lists/paging.ts';
+import { firstOf } from './accounts.ts';
 import { shapeOf } from './curve.ts';
 
 const DIR = fileURLToPath(new URL('../../../../../backend/tests/golden/investments/', import.meta.url));
@@ -182,20 +183,21 @@ describe('MA-459: the backend’s investment documents', () => {
 
 	it.each(ledgers())('MA-459 AC16: $name opened in full, with amounts hidden, leaves none either', ({ ledger }) => {
 		for (const tab of ['payments', 'balances'] as const) {
-			const c = { kind: 'ledger', section: ledger, tab, all: true } as const;
+			const every = { ...ledger, balances: { ...ledger.balances, first: ledger.balances.rows.length } };
+			const c = { kind: 'ledger', section: every, tab } as const;
 			expect(leaks(clean(render(AccountCases, { props: { c, on: true } }).body))).toEqual([]);
 		}
 	});
 
 	it.each(ledgers())(
-		'MA-459 AC12: $name shows eight rows at most before the reader asks, and says how to see the rest',
+		'MA-459 AC12, MA-465 AC1: $name shows five rows at most on the page, and says how to see the rest',
 		({ ledger }) => {
 			for (const tab of ['payments', 'balances'] as const) {
-				expect(firstOf(ledger, tab).length).toBeLessThanOrEqual(FIRST_ROWS);
+				expect(firstOf(ledger, tab).length).toBeLessThanOrEqual(WHOLE_ROWS);
 				const c = { kind: 'ledger', section: ledger, tab } as const;
 				const first = clean(render(AccountCases, { props: { c } }).body);
 				const shown = count(first, 'class="iv-pr');
-				expect(shown).toBeLessThanOrEqual(FIRST_ROWS);
+				expect(shown).toBeLessThanOrEqual(WHOLE_ROWS);
 				const more = tab === 'payments' ? ledger.payments?.history?.open : ledger.balances.more;
 				const every =
 					tab === 'payments'

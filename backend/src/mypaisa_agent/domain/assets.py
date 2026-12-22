@@ -200,17 +200,10 @@ class GroupRest(DomainModel):
     total: Fig
 
 
-class RowRest(DomainModel):
-    """The rest line a row leaves when it is chosen and shown above the fold: past the first 8 rows (`wide`) and past
-    the first 5 (`narrow`). The door works out no figure (MA-217 S14)."""
-
-    wide: GroupRest | None = None
-    narrow: GroupRest | None = None
-
-
 class ListRow(DomainModel):
     """`lead` is the two letters that stand for the record until it has an icon (MA-241); `alt` the value in the other
-    currency; `rest_if` set on a row past the first rows."""
+    currency; `rest_if`, on a row past the first rows, the rest line its kind leaves when the row is chosen and shown
+    above the fold: the door works out no figure (MA-217 S14)."""
 
     id: str
     href: str
@@ -223,7 +216,7 @@ class ListRow(DomainModel):
     alt: Fig | None = None
     when: str | None = None
     period: str | None = None
-    rest_if: RowRest | None = None
+    rest_if: GroupRest | None = None
 
 
 class KindNoun(DomainModel):
@@ -260,7 +253,7 @@ class ListGroup(DomainModel):
     share: Decimal
     share_text: str
     line: str
-    rest: RowRest | None = None
+    rest: GroupRest | None = None
     all: ShowAll | None = None
     overview: GroupOverview | None = None
 
@@ -326,7 +319,8 @@ class DatedChip(DomainModel):
 
 class DatedRow(DomainModel):
     """A dated line, on Maturing next and in a sheet's Events: `fig` its amount and `sub` the same in another currency
-    (or `sub_text` in words); `text` stands where there is no figure."""
+    (or `sub_text` in words); `text` stands where there is no figure; `under` the heading it sits under in the full
+    list, its month or its year (MA-465)."""
 
     id: str
     icon: str
@@ -337,6 +331,7 @@ class DatedRow(DomainModel):
     sub_text: str | None = None
     text: str | None = None
     chip: DatedChip | None = None
+    under: str | None = None
 
 
 class Split(DomainModel):

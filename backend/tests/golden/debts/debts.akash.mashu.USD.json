@@ -9,7 +9,8 @@
       "icon": "calendar",
       "id": "bnpl_1",
       "note": "autopay",
-      "title": "Fri 1 Jan · Monzo Flex"
+      "title": "Fri 1 Jan · Monzo Flex",
+      "under": "January 2027"
     },
     {
       "fig": {
@@ -19,7 +20,8 @@
       "icon": "calendar",
       "id": "mortgage",
       "note": "autopay, assumed paid after a grace period, at Mashu’s half",
-      "title": "Fri 1 Jan · Mortgage"
+      "title": "Fri 1 Jan · Mortgage",
+      "under": "January 2027"
     }
   ],
   "currency": "USD",

@@ -967,7 +967,7 @@
     {
       "aside": "newest first",
       "balances": {
-        "first": 6,
+        "first": 3,
         "label": "Balances · 12",
         "more": "Show all 12 balances",
         "rows": [
@@ -1021,7 +1021,8 @@
               {
                 "text": "Mon 21 Dec 2026"
               }
-            ]
+            ],
+            "under": "2026"
           },
           {
             "edits": {
@@ -1073,7 +1074,8 @@
               {
                 "text": "Mon 5 Oct 2026"
               }
-            ]
+            ],
+            "under": "2026"
           },
           {
             "edits": {
@@ -1125,7 +1127,8 @@
               {
                 "text": "Sun 5 Jul 2026"
               }
-            ]
+            ],
+            "under": "2026"
           },
           {
             "edits": {
@@ -1177,7 +1180,8 @@
               {
                 "text": "Sun 5 Apr 2026"
               }
-            ]
+            ],
+            "under": "2026"
           },
           {
             "edits": {
@@ -1229,7 +1233,8 @@
               {
                 "text": "Mon 5 Jan 2026"
               }
-            ]
+            ],
+            "under": "2026"
           },
           {
             "edits": {
@@ -1281,7 +1286,8 @@
               {
                 "text": "Sun 5 Oct 2025"
               }
-            ]
+            ],
+            "under": "2025"
           },
           {
             "edits": {
@@ -1333,7 +1339,8 @@
               {
                 "text": "Sat 5 Jul 2025"
               }
-            ]
+            ],
+            "under": "2025"
           },
           {
             "edits": {
@@ -1385,7 +1392,8 @@
               {
                 "text": "Sat 5 Apr 2025"
               }
-            ]
+            ],
+            "under": "2025"
           },
           {
             "edits": {
@@ -1437,7 +1445,8 @@
               {
                 "text": "Sun 5 Jan 2025"
               }
-            ]
+            ],
+            "under": "2025"
           },
           {
             "edits": {
@@ -1489,7 +1498,8 @@
               {
                 "text": "Sat 5 Oct 2024"
               }
-            ]
+            ],
+            "under": "2024"
           },
           {
             "edits": {
@@ -1541,7 +1551,8 @@
               {
                 "text": "Fri 5 Jul 2024"
               }
-            ]
+            ],
+            "under": "2024"
           },
           {
             "edits": {
@@ -1593,7 +1604,8 @@
               {
                 "text": "Fri 5 Apr 2024"
               }
-            ]
+            ],
+            "under": "2024"
           }
         ]
       },

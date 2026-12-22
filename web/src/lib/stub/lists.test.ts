@@ -1,13 +1,14 @@
 /** MA-381 (board Web v5 · Lists 1a, option a): long lists read at a glance, on the stub. The real household's shape is
  * household-v5's 93 assets and 10 debts with made-up figures; the first twelve of its records stand for a smaller one. A page opens on
- * its kinds, each with its count, total, share and plain line; an opened kind shows 8 (5 on a phone) and the rest in one
- * line that keeps the figures adding up; a kind's page of its own groups its rows by when they mature. */
+ * its kinds, each with its count, total, share and plain line; an opened kind past five shows three and the rest in
+ * one line that keeps the figures adding up (MA-465); a kind's full list groups its rows by when they mature. */
 import { describe, expect, it } from 'vitest';
-import { SHOW_NARROW as DOOR_NARROW, SHOW_WIDE as DOOR_WIDE } from '#lib/components/lists/paging.ts';
+import { FIRST_ROWS as DOOR_FIRST, WHOLE_ROWS as DOOR_WHOLE } from '#lib/components/lists/paging.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
 import type { ListGroup } from '#lib/wealth/records.ts';
-import { FEW, SHOW_NARROW, SHOW_WIDE, buildAssets, kindLine, periodOf } from './assets.ts';
-import { DEBT_FEW, DEBT_SHOW_NARROW, DEBT_SHOW_WIDE, buildDebts, debtLine } from './debts.ts';
+import { FEW, buildAssets, kindLine, periodOf } from './assets.ts';
+import { DEBT_FEW, buildDebts, debtLine } from './debts.ts';
+import { FIRST_ROWS, WHOLE_ROWS } from './folds.ts';
 import { StubHousehold, v5Figures, type FigureSet, type StubAsset } from './household.ts';
 import { V5, v5Copy } from './oracle.ts';
 import { HOUSEHOLD } from './sums.ts';
@@ -40,29 +41,22 @@ describe('the kinds first, on the real household’s shape', () => {
 		expect(sumOf(p.groups.map((g) => n(g.total)))).toBe(n(p.summary.hero.total));
 	});
 
-	it('MA-381 AC2: a long kind shows 8, or 5 on a phone, then "The other N" whose total keeps the kind adding up', () => {
+	it('MA-465 AC1: a kind past five shows three, then "The other N" whose total keeps the kind adding up', () => {
 		const p = buildAssets(v5(), HOUSEHOLD, 'GBP');
-		expect([SHOW_WIDE, SHOW_NARROW, DEBT_SHOW_WIDE, DEBT_SHOW_NARROW]).toEqual([DOOR_WIDE, DOOR_NARROW, 8, 5]);
-		const long = p.groups.filter((g) => g.rows.length > SHOW_WIDE);
+		expect([FIRST_ROWS, WHOLE_ROWS]).toEqual([DOOR_FIRST, DOOR_WHOLE]);
+		const long = p.groups.filter((g) => g.rows.length > WHOLE_ROWS);
 		expect(long.length).toBeGreaterThanOrEqual(3);
 		for (const g of long) {
-			const left = g.rows.length - SHOW_WIDE;
-			expect(g.rest?.wide?.label).toBe(
-				`The other ${String(left)} ${left === 1 ? (g.noun?.one ?? '') : (g.noun?.many ?? '')}`
-			);
+			const left = g.rows.length - FIRST_ROWS;
+			expect(g.rest?.label).toBe(`The other ${String(left)} ${g.noun?.many ?? ''}`);
 			expect(g.all).toEqual({
 				label: `Show all ${String(g.rows.length)} ${g.noun?.many ?? ''}`,
 				href: `/assets/kind/${g.id}`
 			});
-			expect(addsUp(g, SHOW_WIDE, g.rest?.wide?.total)).toBe(true);
-			expect(addsUp(g, SHOW_NARROW, g.rest?.narrow?.total)).toBe(true);
+			expect(addsUp(g, FIRST_ROWS, g.rest?.total)).toBe(true);
 		}
-		// A kind of five or fewer has no rest line and no Show all; one of six to eight has them on a phone only.
-		for (const g of p.groups.filter((x) => x.rows.length <= SHOW_NARROW))
+		for (const g of p.groups.filter((x) => x.rows.length <= WHOLE_ROWS))
 			expect([g.rest, g.all]).toEqual([undefined, undefined]);
-		const mid = p.groups.filter((x) => x.rows.length > SHOW_NARROW && x.rows.length <= SHOW_WIDE);
-		for (const g of mid)
-			expect([g.rest?.wide, g.rest?.narrow !== undefined, g.all !== undefined]).toEqual([undefined, true, true]);
 	});
 
 	it('MA-381 AC2: Needs a look names what to look at first, each leading to its record or its kind', () => {
@@ -210,11 +204,13 @@ describe('Debts by kind', () => {
 		const big = buildDebts(new StubHousehold({ figures: v5Figures(many) }), HOUSEHOLD, 'GBP');
 		const loans = big.groups.find((g) => g.id === 'loans');
 		expect(big.few).toBeUndefined();
-		expect(loans?.rest?.wide?.label).toBe(`The other ${String((loans?.rows.length ?? 0) - DEBT_SHOW_WIDE)} loans`);
+		expect(loans?.rest?.label).toBe(`The other ${String((loans?.rows.length ?? 0) - FIRST_ROWS)} loans`);
+		expect(loans?.rows.at(-1)?.restIf?.label).toBe(
+			`The other ${String((loans?.rows.length ?? 0) - FIRST_ROWS - 1)} loans`
+		);
 		expect(loans?.all?.href).toBe('/debts/kind/loans');
 		if (loans) {
-			expect(addsUp(loans, DEBT_SHOW_WIDE, loans.rest?.wide?.total)).toBe(true);
-			expect(addsUp(loans, DEBT_SHOW_NARROW, loans.rest?.narrow?.total)).toBe(true);
+			expect(addsUp(loans, FIRST_ROWS, loans.rest?.total)).toBe(true);
 		}
 	});
 });

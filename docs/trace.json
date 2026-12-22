@@ -875,7 +875,7 @@
         "web/src/lib/components/projection/ProjectionPage.svelte",
         "web/src/lib/components/records/AssetsScreen.svelte",
         "web/src/lib/components/records/DebtsScreen.svelte",
-        "web/src/lib/components/records/KindScreen.svelte",
+        "web/src/lib/components/records/KindList.svelte",
         "web/src/lib/components/shell/AppShell.svelte",
         "web/src/lib/components/shell/PauseBanner.svelte",
         "web/src/lib/components/shell/PauseCase.svelte",
@@ -9922,7 +9922,7 @@
         "web/src/lib/components/records/DatedRows.svelte",
         "web/src/lib/components/records/DebtsScreen.svelte",
         "web/src/lib/components/records/FilterBar.svelte",
-        "web/src/lib/components/records/KindScreen.svelte",
+        "web/src/lib/components/records/KindList.svelte",
         "web/src/lib/components/records/KindsPane.svelte",
         "web/src/lib/components/records/LineChart.svelte",
         "web/src/lib/components/records/ListPane.svelte",
@@ -15640,7 +15640,7 @@
         "backend/tests/golden/test_investments_golden.py",
         "web/src/lib/components/header/PageAskCase.svelte",
         "web/src/lib/components/header/ask.ts",
-        "web/src/lib/components/lists/RestLine.svelte",
+        "web/src/lib/components/lists/paging.ts",
         "web/src/lib/components/wealth/CardParts.svelte",
         "web/src/lib/components/wealth/CardPartsCase.svelte",
         "web/src/lib/components/wealth/card-parts.test.ts",
@@ -15915,7 +15915,7 @@
         "8.4"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
           "project": "app",
@@ -15926,26 +15926,6 @@
           "project": "app",
           "file": "Web v4 \u00b7 Long lists.dc.html",
           "board": "Browser \u00b7 Long lists 1a \u00b7 Phone 390 \u00b7 Dark"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 Long lists.dc.html",
-          "board": "Browser \u00b7 Long lists 1b \u00b7 Desktop"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 Long lists.dc.html",
-          "board": "Browser \u00b7 Long lists 1b \u00b7 Phone 390 \u00b7 Dark"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 Long lists.dc.html",
-          "board": "Browser \u00b7 Long lists 1c \u00b7 Desktop"
-        },
-        {
-          "project": "app",
-          "file": "Web v4 \u00b7 Long lists.dc.html",
-          "board": "Browser \u00b7 Long lists 1c \u00b7 Phone 390 \u00b7 Dark"
         },
         {
           "project": "app",
@@ -15965,29 +15945,56 @@
         {
           "project": "ios",
           "file": "iPhone v4 \u00b7 Long lists.dc.html",
-          "board": "iPhone \u00b7 Long lists 1b \u00b7 Light"
-        },
-        {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 Long lists.dc.html",
-          "board": "iPhone \u00b7 Long lists 1c \u00b7 Light"
-        },
-        {
-          "project": "ios",
-          "file": "iPhone v4 \u00b7 Long lists.dc.html",
           "board": "iPhone \u00b7 Long lists, the sheet \u00b7 Light"
         },
         {
           "project": "ios",
           "file": "iPhone v4 \u00b7 Long lists.dc.html",
           "board": "iPhone \u00b7 Long lists, the sheet, files \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPad v4 \u00b7 Long lists.dc.html",
+          "board": "iPad \u00b7 Long lists 1a \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPad v4 \u00b7 Long lists.dc.html",
+          "board": "iPad \u00b7 Long lists 1a, the pop-up \u00b7 Light"
         }
       ],
-      "undrawn": [
-        "iPad: a long list and its pop-up"
+      "undrawn": [],
+      "code": [
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/api/schemas/debts.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/domain/debts.py",
+        "backend/src/mypaisa_agent/wealth/accounts.py",
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/assets.py",
+        "backend/src/mypaisa_agent/wealth/debts.py",
+        "backend/src/mypaisa_agent/wealth/folds.py",
+        "backend/src/mypaisa_agent/wealth/words.py",
+        "backend/tests/golden/**",
+        "backend/tests/unit/**",
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/chat/PortfolioCard.svelte",
+        "web/src/lib/components/home/cards/**",
+        "web/src/lib/components/lists/**",
+        "web/src/lib/components/records/**",
+        "web/src/lib/components/wealth/**",
+        "web/src/lib/stub/**",
+        "web/src/lib/styles/history.css",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/records.ts",
+        "web/src/routes/assets/+layout.svelte",
+        "web/src/routes/debts/+layout.svelte"
       ],
-      "code": [],
-      "notes": "Arun, 22 Dec 2026: \"showing it all on one screen like this doesn't make sense ... I think infinite scroll is a better option\". Three options for what stays on the page, 1a recommended; waiting for his pick (docs/design/reviews/MA-465/decision.md). The pop-up is MA-464's. Related: MA-463, MA-464, MA-381."
+      "notes": "Arun, 22 Dec 2026: \"showing it all on one screen like this doesn't make sense ... I think infinite scroll is a better option\". Picked 1a: First three rows, 22 Dec 2026 (docs/design/reviews/MA-465/decision.md): five rows or fewer stay whole, else the first three and Show all, which opens MA-464's pop-up. MA-381's page of one kind is retired as where Show all goes; its address opens the list over the page. Drawn: iPad: a long list and its pop-up. Built in the browser on 22 Dec 2026; the app waits for its phase. Related: MA-463, MA-464, MA-381."
     },
     {
       "key": "MA-464",
@@ -17900,7 +17907,7 @@
         "web/src/lib/components/plans/PlansView.svelte",
         "web/src/lib/components/records/AssetsScreen.svelte",
         "web/src/lib/components/records/DebtsScreen.svelte",
-        "web/src/lib/components/records/KindScreen.svelte",
+        "web/src/lib/components/records/KindList.svelte",
         "web/src/lib/components/records/KindsPane.svelte",
         "web/src/lib/components/records/ListPane.svelte",
         "web/src/lib/components/records/RecordRow.svelte",
@@ -17978,7 +17985,7 @@
           "board": "Assets on iPhone: overview first, open a group"
         }
       ],
-      "notes": "Arun, 2 Dec 2026: the scroll pane inside a card (Assets' grouped list) \"is not looking good, I need a different approach. Check all places where we have used this kind of concept and give a different approach, more human centric\", and \"All list views seem to go on forever\". A design-first round draws 2 or 3 options for every page with an inner-scrolling or long flat list, at both doors; the boards are this round's work. Picked 2 Dec 2026: option a, overview first, open a group (docs/design/reviews/MA-381/decision.md). Settled: record view: keep the side-by-side split on wide screens (MA-217 1a), only the list's scroll box goes. Settled: hidden amounts: group tiles keep their shares and bars."
+      "notes": "Arun, 2 Dec 2026: the scroll pane inside a card (Assets' grouped list) \"is not looking good, I need a different approach. Check all places where we have used this kind of concept and give a different approach, more human centric\", and \"All list views seem to go on forever\". A design-first round draws 2 or 3 options for every page with an inner-scrolling or long flat list, at both doors; the boards are this round's work. Picked 2 Dec 2026: option a, overview first, open a group (docs/design/reviews/MA-381/decision.md). Settled: record view: keep the side-by-side split on wide screens (MA-217 1a), only the list's scroll box goes. Settled: hidden amounts: group tiles keep their shares and bars. Its page of one kind became a list over the page on 22 Dec 2026 (MA-465)."
     },
     {
       "key": "MA-421",

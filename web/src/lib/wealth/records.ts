@@ -51,8 +51,8 @@ export interface ListRow {
 	period?: string;
 	/** MA-217 (2c): the method chip, a mark beside the row's figure. */
 	xirr?: XirrMark;
-	/** MA-217: the rest line its group leaves when this row, past the first 8 (or 5), is shown above the fold. */
-	restIf?: { wide?: GroupRest; narrow?: GroupRest };
+	/** MA-217: the rest line its group leaves when this row, past the first ones, is chosen and shown after them. */
+	restIf?: GroupRest;
 }
 
 /** MA-217 (2c): how an XIRR came. */
@@ -333,10 +333,9 @@ export interface ListGroup {
 	share?: number;
 	shareText?: string;
 	line?: string;
-	/** Opened, it shows its 8 largest (`wide`) or 5 under 600 px (`narrow`), then this line for the rest; absent where
-	 * nothing is left over. */
-	rest?: { wide?: GroupRest; narrow?: GroupRest };
-	/** "Show all 34 deposits": the kind's page of its own. */
+	/** Past five rows it shows its three largest, then this line for the rest (MA-465); absent when every row shows. */
+	rest?: GroupRest;
+	/** "Show all 34 deposits", which opens them over the page; `href` is the kind's address, the page with it open. */
 	all?: { label: string; href: string };
 	/** MA-459: "All investments", above the group's rows: the curve and every account, once an account is held. */
 	overview?: GroupOverview;
@@ -419,6 +418,8 @@ export interface DatedRow {
 	/** Words in place of a figure: "open", "to come". */
 	text?: string;
 	chip?: { tone: 'info' | 'add' | 'pause'; text: string };
+	/** The heading it sits under in its full list (MA-465): its month, "December 2026", or its year. */
+	under?: string;
 }
 
 export interface Split {
@@ -700,10 +701,10 @@ export interface LedgerSection {
 	kind: 'ledger';
 	title: string;
 	aside: string;
-	/** `runs`: equal monthly payments folded into one row each, eight rows at most; `history`: every payment, absent when
-	 * the short list is all of them. */
+	/** `runs`: equal monthly payments folded into one row each, the newest three when there are more than five (MA-465);
+	 * `history`: every payment, absent when the short list is all of them. */
 	payments?: { label: string; runs: LedgerRow[]; history?: History };
-	/** The newest `first` show until the reader asks for them all. */
+	/** The newest `first` show on the page; `more` opens them all over it. */
 	balances: { label: string; first: number; rows: LedgerRow[]; more?: string };
 }
 
@@ -718,6 +719,8 @@ export interface LedgerRow {
 	/** An admin's, on a single row only: its amount and its date, each corrected in the one editor. */
 	edits?: { amount: RecordEdit; day: RecordEdit };
 	source?: RowSource;
+	/** A balance's year, its heading in the full list (MA-465). */
+	under?: string;
 }
 
 export interface InsideSection {
@@ -814,6 +817,8 @@ export interface FileRow {
 	label?: string;
 	gave?: Bit[];
 	marks?: GaveMark[];
+	/** The month it was sent, its heading in the full list (MA-465). */
+	under?: string;
 }
 
 /** MA-450: a year under an MIS's strip of payouts, and how many of its steps fall in it. */

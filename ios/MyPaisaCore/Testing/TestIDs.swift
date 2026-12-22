@@ -85,10 +85,8 @@ public enum TestIDs {
   public static let listRest = "mp.list.rest"
   public static let listShowAll = "mp.list.showAll"
   public static let listLook = "mp.list.look"
-  public static let kindPage = "mp.kind.page"
   public static let kindSearch = "mp.kind.search"
   public static let kindOrder = "mp.kind.order"
-  public static let kindNext = "mp.kind.next"
   // MA-217 How each XIRR is worked out (2c)
   public static let xirrMark = "mp.xirr.mark"
   public static let xirrChip = "mp.xirr.chip"
@@ -175,6 +173,12 @@ public enum TestIDs {
   public static let investmentsAll = "mp.investments.all"
   public static let investmentsView = "mp.investments.view"
   public static let investmentsAccount = "mp.investments.account"
+  // MA-465 A long list over the page
+  public static let longList = "mp.long.list"
+  public static let longListOpen = "mp.long.open"
+  public static let longListClose = "mp.long.close"
+  public static let longListJump = "mp.long.jump"
+  public static let longListFoot = "mp.long.foot"
   // MA-463 and MA-464 A record's whole history over the page, and the file behind each figure
   public static let history = "mp.history"
   public static let historyOpen = "mp.history.open"

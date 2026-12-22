@@ -229,19 +229,10 @@
         "one": "investment"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 25 investments",
-          "total": {
-            "amount": "8642508",
-            "currency": "INR"
-          }
-        },
-        "wide": {
-          "label": "The other 22 investments",
-          "total": {
-            "amount": "6060982",
-            "currency": "INR"
-          }
+        "label": "The other 27 investments",
+        "total": {
+          "amount": "11031117",
+          "currency": "INR"
         }
       },
       "rows": [
@@ -311,6 +302,13 @@
           "lead": "TC",
           "name": "TCS",
           "note": "Joint · India",
+          "restIf": {
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "9821709",
+              "currency": "INR"
+            }
+          },
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -327,6 +325,13 @@
           "lead": "AD",
           "name": "Adani Ports & SEZ",
           "note": "Akash · India",
+          "restIf": {
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "9851916",
+              "currency": "INR"
+            }
+          },
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -344,12 +349,10 @@
           "name": "Infosys",
           "note": "Joint · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "7652874",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10041483",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -369,12 +372,10 @@
           "name": "Cipla",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "7807634",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10196243",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -394,12 +395,10 @@
           "name": "Tata Steel",
           "note": "Joint · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "7885490",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10274099",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -419,19 +418,10 @@
           "name": "Mutual funds · Akash",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8006234",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5424708",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10394843",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -451,19 +441,10 @@
           "name": "Parag Parikh Flexi Cap",
           "note": "Mashu · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8080513",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5498987",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10469122",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -483,19 +464,10 @@
           "name": "Axis Bank",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8088765",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5507238",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10477374",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -515,19 +487,10 @@
           "name": "Laurus Labs",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8094819",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5513293",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10483428",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -547,19 +510,10 @@
           "name": "Aurobindo Pharma",
           "note": "Joint · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8144866",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5563340",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10533475",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -579,19 +533,10 @@
           "name": "Biocon",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8182559",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5601033",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10571168",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -611,19 +556,10 @@
           "name": "UTI AMC",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8237257",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5655731",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10625866",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -643,19 +579,10 @@
           "name": "Mutual funds · Mashu",
           "note": "Mashu · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8255700",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5674174",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10644309",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -675,19 +602,10 @@
           "name": "Suzlon",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8297937",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5716411",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10686546",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -707,19 +625,10 @@
           "name": "Reliance",
           "note": "Joint · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8303769",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5722243",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10692378",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -739,19 +648,10 @@
           "name": "IRCTC",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8331598",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5750072",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10720207",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -771,19 +671,10 @@
           "name": "Vodafone Idea",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8361159",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5779633",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10749768",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -803,19 +694,10 @@
           "name": "HDFC Bank",
           "note": "Joint · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8384218",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5802692",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10772827",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -835,19 +717,10 @@
           "name": "Infosys",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8464848",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5883322",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10853457",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -867,19 +740,10 @@
           "name": "Larsen & Toubro",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8498789",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "5917262",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10887398",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -903,19 +767,10 @@
           "name": "NASDAQ 100 ETF",
           "note": "Mashu · ISA",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8586096",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6004570",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10974705",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -939,19 +794,10 @@
           "name": "Robotics ETF",
           "note": "Akash · GIA",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8609013",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6027487",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "10997622",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -971,19 +817,10 @@
           "name": "Lupin",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8619139",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6037613",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "11007748",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -1003,19 +840,10 @@
           "name": "ICICI Bank",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8621590",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6040064",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "11010199",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -1039,19 +867,10 @@
           "name": "Silver ETC",
           "note": "Akash · GIA",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8621794",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6040268",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "11010403",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -1071,19 +890,10 @@
           "name": "URJA Global",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8641022",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6059496",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "11029631",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -1103,19 +913,10 @@
           "name": "UJAAS",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 investments",
-              "total": {
-                "amount": "8642508",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 investments",
-              "total": {
-                "amount": "6060982",
-                "currency": "INR"
-              }
+            "label": "The other 26 investments",
+            "total": {
+              "amount": "11031117",
+              "currency": "INR"
             }
           },
           "xirr": {
@@ -1148,19 +949,10 @@
         "one": "deposit"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 25 deposits",
-          "total": {
-            "amount": "8985777",
-            "currency": "INR"
-          }
-        },
-        "wide": {
-          "label": "The other 22 deposits",
-          "total": {
-            "amount": "7124777",
-            "currency": "INR"
-          }
+        "label": "The other 27 deposits",
+        "total": {
+          "amount": "10340777",
+          "currency": "INR"
         }
       },
       "rows": [
@@ -1218,6 +1010,13 @@
           "name": "PPF · SBI",
           "note": "Akash · India · matures Mar 2031",
           "period": "later",
+          "restIf": {
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "9660777",
+              "currency": "INR"
+            }
+          },
           "when": "2031-03-31",
           "xirr": {
             "method": "default",
@@ -1236,6 +1035,13 @@
           "name": "LIC Jeevan Anand, second policy",
           "note": "Akash · India · matures Dec 2045",
           "period": "later",
+          "restIf": {
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "9665777",
+              "currency": "INR"
+            }
+          },
           "when": "2045-12-22"
         },
         {
@@ -1250,12 +1056,10 @@
           "note": "Akash · India · matures Mar 2041",
           "period": "later",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8351777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "9706777",
+              "currency": "INR"
             }
           },
           "when": "2041-03-13"
@@ -1272,12 +1076,10 @@
           "note": "Mani · India · matures Apr 2030",
           "period": "later",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8359777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "9714777",
+              "currency": "INR"
             }
           },
           "when": "2030-04-02"
@@ -1294,12 +1096,10 @@
           "note": "Akash · India · matures Apr 2034",
           "period": "later",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8384777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "9739777",
+              "currency": "INR"
             }
           },
           "when": "2034-04-29"
@@ -1316,19 +1116,10 @@
           "note": "Mani · India · matures Apr 2030",
           "period": "later",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8429777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6568777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "9784777",
+              "currency": "INR"
             }
           },
           "when": "2030-04-02"
@@ -1345,19 +1136,10 @@
           "note": "Akash · India · matures Sep 2041",
           "period": "later",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8459777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6598777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "9814777",
+              "currency": "INR"
             }
           },
           "when": "2041-09-09"
@@ -1374,19 +1156,10 @@
           "note": "Akash · India · matures Mar 2029",
           "period": "later",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8467869",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6606869",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "9822869",
+              "currency": "INR"
             }
           },
           "when": "2029-03-10"
@@ -1403,19 +1176,10 @@
           "note": "Mani · India · matures Tue 25 May",
           "period": "q2027-2",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8513777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6652777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "9868777",
+              "currency": "INR"
             }
           },
           "when": "2027-05-25"
@@ -1432,19 +1196,10 @@
           "note": "Akash · India · matures Dec 2033",
           "period": "later",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8540777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6679777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "9895777",
+              "currency": "INR"
             }
           },
           "when": "2033-12-07"
@@ -1461,19 +1216,10 @@
           "note": "Mani · India · matures Dec 2028",
           "period": "y2028",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8540777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6679777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "9895777",
+              "currency": "INR"
             }
           },
           "when": "2028-12-22"
@@ -1490,19 +1236,10 @@
           "note": "Mani · India · matures Thu 10 Dec",
           "period": "m0",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8563777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6702777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "9918777",
+              "currency": "INR"
             }
           },
           "when": "2026-12-10"
@@ -1519,19 +1256,10 @@
           "note": "Akash · India · matures Oct 2035",
           "period": "later",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8611777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6750777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "9966777",
+              "currency": "INR"
             }
           },
           "when": "2035-10-08"
@@ -1548,19 +1276,10 @@
           "note": "Mani · India · matures Tue 25 May",
           "period": "q2027-2",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8614777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6753777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "9969777",
+              "currency": "INR"
             }
           },
           "when": "2027-05-25"
@@ -1577,19 +1296,10 @@
           "note": "Mani · India · matures Tue 25 May",
           "period": "q2027-2",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8630777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6769777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "9985777",
+              "currency": "INR"
             }
           },
           "when": "2027-05-25"
@@ -1606,19 +1316,10 @@
           "note": "Akash · India",
           "period": "none",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8637777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6776777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "9992777",
+              "currency": "INR"
             }
           }
         },
@@ -1634,19 +1335,10 @@
           "note": "Mashu · India · matures Mar 2031",
           "period": "later",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8645777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6784777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "10000777",
+              "currency": "INR"
             }
           },
           "when": "2031-03-28"
@@ -1663,19 +1355,10 @@
           "note": "Mani · India · matures Tue 24 Aug",
           "period": "q2027-3",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8655777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6794777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "10010777",
+              "currency": "INR"
             }
           },
           "when": "2027-08-24"
@@ -1692,19 +1375,10 @@
           "note": "Mani · India · matures Tue 25 May",
           "period": "q2027-2",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8689777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6828777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "10044777",
+              "currency": "INR"
             }
           },
           "when": "2027-05-25"
@@ -1721,19 +1395,10 @@
           "note": "Mani · India · matures Tue 25 May",
           "period": "q2027-2",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8697777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6836777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "10052777",
+              "currency": "INR"
             }
           },
           "when": "2027-05-25"
@@ -1750,19 +1415,10 @@
           "note": "Mani · India · matures Tue 25 May",
           "period": "q2027-2",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8724777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6863777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "10079777",
+              "currency": "INR"
             }
           },
           "when": "2027-05-25"
@@ -1783,19 +1439,10 @@
           "note": "Akash",
           "period": "none",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8759908",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6898908",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "10114908",
+              "currency": "INR"
             }
           }
         },
@@ -1811,19 +1458,10 @@
           "note": "Mani · India · matures Mar 2028",
           "period": "y2028",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8804777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6943777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "10159777",
+              "currency": "INR"
             }
           },
           "when": "2028-03-03"
@@ -1840,19 +1478,10 @@
           "note": "Mani · India · matures Tue 24 Aug",
           "period": "q2027-3",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8822777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "6961777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "10177777",
+              "currency": "INR"
             }
           },
           "when": "2027-08-24"
@@ -1869,19 +1498,10 @@
           "note": "Mani · India · matures Mar 2028",
           "period": "y2028",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8913777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "7052777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "10268777",
+              "currency": "INR"
             }
           },
           "when": "2028-03-24"
@@ -1898,19 +1518,10 @@
           "note": "Mani · India · matures Aug 2028",
           "period": "y2028",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8916777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "7055777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "10271777",
+              "currency": "INR"
             }
           },
           "when": "2028-08-31"
@@ -1927,19 +1538,10 @@
           "note": "Mani · India · matures Tue 24 Aug",
           "period": "q2027-3",
           "restIf": {
-            "narrow": {
-              "label": "The other 24 deposits",
-              "total": {
-                "amount": "8918777",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 21 deposits",
-              "total": {
-                "amount": "7057777",
-                "currency": "INR"
-              }
+            "label": "The other 26 deposits",
+            "total": {
+              "amount": "10273777",
+              "currency": "INR"
             }
           },
           "when": "2027-08-24"
@@ -1968,19 +1570,10 @@
         "one": "cash account"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 12 cash accounts",
-          "total": {
-            "amount": "630388",
-            "currency": "INR"
-          }
-        },
-        "wide": {
-          "label": "The other 9 cash accounts",
-          "total": {
-            "amount": "358832",
-            "currency": "INR"
-          }
+        "label": "The other 14 cash accounts",
+        "total": {
+          "amount": "913668",
+          "currency": "INR"
         }
       },
       "rows": [
@@ -2034,7 +1627,14 @@
           "id": "savings_account_5",
           "lead": "SA",
           "name": "Savings · BOI",
-          "note": "Mani · India"
+          "note": "Mani · India",
+          "restIf": {
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "769388",
+              "currency": "INR"
+            }
+          }
         },
         {
           "fig": {
@@ -2045,7 +1645,14 @@
           "id": "savings_account_4",
           "lead": "SA",
           "name": "Savings · BOI",
-          "note": "Mani · India"
+          "note": "Mani · India",
+          "restIf": {
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "774668",
+              "currency": "INR"
+            }
+          }
         },
         {
           "alt": {
@@ -2062,12 +1669,10 @@
           "name": "Savings · Monzo",
           "note": "Akash",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "516242",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "799522",
+              "currency": "INR"
             }
           }
         },
@@ -2082,12 +1687,10 @@
           "name": "Savings · SBI",
           "note": "Mani · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "543728",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "827008",
+              "currency": "INR"
             }
           }
         },
@@ -2102,12 +1705,10 @@
           "name": "Savings · SBI",
           "note": "Mani · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "559638",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "842918",
+              "currency": "INR"
             }
           }
         },
@@ -2122,19 +1723,10 @@
           "name": "Savings · BOI",
           "note": "Mani · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "560738",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "289182",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "844018",
+              "currency": "INR"
             }
           }
         },
@@ -2149,19 +1741,10 @@
           "name": "Pension Savings · SBI",
           "note": "Mani · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "570888",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "299332",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "854168",
+              "currency": "INR"
             }
           }
         },
@@ -2176,19 +1759,10 @@
           "name": "Other Indian bank balances",
           "note": "Joint · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "571428",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "299872",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "854708",
+              "currency": "INR"
             }
           }
         },
@@ -2203,19 +1777,10 @@
           "name": "Savings Bank · Post Office",
           "note": "Mani · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "593098",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "321542",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "876378",
+              "currency": "INR"
             }
           }
         },
@@ -2230,19 +1795,10 @@
           "name": "Savings Bank · Post Office",
           "note": "Mani · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "594998",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "323442",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "878278",
+              "currency": "INR"
             }
           }
         },
@@ -2257,19 +1813,10 @@
           "name": "Savings [Debit card] · SBI",
           "note": "Mani · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "595168",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "323612",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "878448",
+              "currency": "INR"
             }
           }
         },
@@ -2284,19 +1831,10 @@
           "name": "Savings · SBI",
           "note": "Akash · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "598238",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "326682",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "881518",
+              "currency": "INR"
             }
           }
         },
@@ -2315,19 +1853,10 @@
           "name": "Monzo pot",
           "note": "Joint",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "610446",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "338889",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "893726",
+              "currency": "INR"
             }
           }
         },
@@ -2342,19 +1871,10 @@
           "name": "Savings · Allahabad Bank",
           "note": "Mani · India",
           "restIf": {
-            "narrow": {
-              "label": "The other 11 cash accounts",
-              "total": {
-                "amount": "619658",
-                "currency": "INR"
-              }
-            },
-            "wide": {
-              "label": "The other 8 cash accounts",
-              "total": {
-                "amount": "348102",
-                "currency": "INR"
-              }
+            "label": "The other 13 cash accounts",
+            "total": {
+              "amount": "902938",
+              "currency": "INR"
             }
           }
         }
@@ -3381,7 +2901,8 @@
           "id": "fixed_deposit_3",
           "note": "Thu 10 Dec · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Term Deposit 2 yr (7.6%) · Post Office"
+          "title": "Term Deposit 2 yr (7.6%) · Post Office",
+          "under": "2026"
         },
         {
           "fig": {
@@ -3395,7 +2916,8 @@
             "amount": "1152483",
             "currency": "INR"
           },
-          "title": "Fixed-rate saver · Nationwide"
+          "title": "Fixed-rate saver · Nationwide",
+          "under": "2026"
         },
         {
           "fig": {
@@ -3406,7 +2928,8 @@
           "id": "fixed_deposit_2",
           "note": "Tue 25 May · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "TD 5 yr · Post Office"
+          "title": "TD 5 yr · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -3417,7 +2940,8 @@
           "id": "fixed_deposit_4",
           "note": "Tue 25 May · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Term Deposit 5 yr (7.35%) · Post Office"
+          "title": "Term Deposit 5 yr (7.35%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -3428,7 +2952,8 @@
           "id": "fixed_deposit_5",
           "note": "Tue 25 May · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Term Deposit 5 yr (7.75%) · Post Office"
+          "title": "Term Deposit 5 yr (7.75%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -3439,7 +2964,8 @@
           "id": "fixed_deposit_6",
           "note": "Tue 25 May · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Term Deposit 5 yr (6.7%) · Post Office"
+          "title": "Term Deposit 5 yr (6.7%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -3450,7 +2976,8 @@
           "id": "fixed_deposit_7",
           "note": "Tue 25 May · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Term Deposit 5 yr (7.4%) · Post Office"
+          "title": "Term Deposit 5 yr (7.4%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -3461,7 +2988,8 @@
           "id": "fixed_deposit_8",
           "note": "Tue 25 May · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Term Deposit 5 yr (7.25%) · Post Office"
+          "title": "Term Deposit 5 yr (7.25%) · Post Office",
+          "under": "2027"
         },
         {
           "fig": {
@@ -3472,7 +3000,8 @@
           "id": "fixed_deposit_11",
           "note": "Tue 24 Aug · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Fixed Deposit @7.25% · BOI"
+          "title": "Fixed Deposit @7.25% · BOI",
+          "under": "2027"
         },
         {
           "fig": {
@@ -3483,7 +3012,8 @@
           "id": "fixed_deposit_13",
           "note": "Tue 24 Aug · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Fixed Deposit @7.3% · BOI"
+          "title": "Fixed Deposit @7.3% · BOI",
+          "under": "2027"
         },
         {
           "fig": {
@@ -3494,7 +3024,8 @@
           "id": "fixed_deposit_16",
           "note": "Tue 24 Aug · Mani · MyPaisa asks then",
           "subText": "at maturity",
-          "title": "Fixed Deposit @6.75% for 1 year · BOI"
+          "title": "Fixed Deposit @6.75% for 1 year · BOI",
+          "under": "2027"
         },
         {
           "fig": {
@@ -3505,7 +3036,8 @@
           "id": "fixed_deposit_20",
           "note": "Fri 3 Mar 2028 · Mani · outcome still to be asked",
           "subText": "at maturity",
-          "title": "Fixed Deposit 2.5yrs @7.6% · SBI"
+          "title": "Fixed Deposit 2.5yrs @7.6% · SBI",
+          "under": "2028"
         },
         {
           "fig": {
@@ -3516,7 +3048,8 @@
           "id": "fixed_deposit_12",
           "note": "Fri 24 Mar 2028 · Mani · outcome still to be asked",
           "subText": "at maturity",
-          "title": "Fixed Deposit @6.95% · BOI"
+          "title": "Fixed Deposit @6.95% · BOI",
+          "under": "2028"
         },
         {
           "fig": {
@@ -3527,7 +3060,8 @@
           "id": "fixed_deposit_17",
           "note": "Sun 9 Apr 2028 · Mani · outcome still to be asked",
           "subText": "at maturity",
-          "title": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI"
+          "title": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI",
+          "under": "2028"
         },
         {
           "fig": {
@@ -3538,7 +3072,8 @@
           "id": "fixed_deposit_19",
           "note": "Thu 31 Aug 2028 · Mani · outcome still to be asked",
           "subText": "at maturity",
-          "title": "Fixed Deposit 4yrs @7.75% · SBI"
+          "title": "Fixed Deposit 4yrs @7.75% · SBI",
+          "under": "2028"
         },
         {
           "fig": {
@@ -3549,7 +3084,8 @@
           "id": "fixed_deposit_18",
           "note": "Fri 22 Dec 2028 · Mani · outcome still to be asked",
           "subText": "at maturity",
-          "title": "Fixed Deposit 5yrs @7.65% · SBI"
+          "title": "Fixed Deposit 5yrs @7.65% · SBI",
+          "under": "2028"
         },
         {
           "fig": {
@@ -3560,7 +3096,8 @@
           "id": "sbi_fd",
           "note": "Sat 10 Mar 2029 · Akash · outcome still to be asked",
           "subText": "at maturity",
-          "title": "Fixed deposit · SBI"
+          "title": "Fixed deposit · SBI",
+          "under": "2029"
         },
         {
           "fig": {
@@ -3571,7 +3108,8 @@
           "id": "mis_1",
           "note": "Tue 2 Apr 2030 · Mani · outcome still to be asked",
           "subText": "at maturity",
-          "title": "MIS 5 yrs · Post Office"
+          "title": "MIS 5 yrs · Post Office",
+          "under": "2030"
         },
         {
           "fig": {
@@ -3582,7 +3120,8 @@
           "id": "mis_2",
           "note": "Tue 2 Apr 2030 · Mani · outcome still to be asked",
           "subText": "at maturity",
-          "title": "MIS 5 yrs · Post Office"
+          "title": "MIS 5 yrs · Post Office",
+          "under": "2030"
         },
         {
           "fig": {
@@ -3593,7 +3132,8 @@
           "id": "mis_3",
           "note": "Tue 2 Apr 2030 · Mani · outcome still to be asked",
           "subText": "at maturity",
-          "title": "MIS 5 yrs · Post Office"
+          "title": "MIS 5 yrs · Post Office",
+          "under": "2030"
         },
         {
           "fig": {
@@ -3604,7 +3144,8 @@
           "id": "lic",
           "note": "Fri 28 Mar 2031 · Mashu · premium ₹42,000 a year",
           "subText": "sum assured",
-          "title": "LIC Jeevan Anand"
+          "title": "LIC Jeevan Anand",
+          "under": "2031"
         },
         {
           "fig": {
@@ -3615,7 +3156,8 @@
           "id": "ppf",
           "note": "Mon 31 Mar 2031 · Akash · 7.1%",
           "subText": "today",
-          "title": "PPF · SBI"
+          "title": "PPF · SBI",
+          "under": "2031"
         },
         {
           "fig": {
@@ -3626,7 +3168,8 @@
           "id": "endowment_5",
           "note": "Wed 7 Dec 2033 · Akash · premium ₹27,000 a year",
           "subText": "sum assured",
-          "title": "LIC New Endowment Plan"
+          "title": "LIC New Endowment Plan",
+          "under": "2033"
         },
         {
           "fig": {
@@ -3637,7 +3180,8 @@
           "id": "endowment_1",
           "note": "Sat 29 Apr 2034 · Akash · premium ₹45,000 a year",
           "subText": "sum assured",
-          "title": "LIC Jeevan Labh"
+          "title": "LIC Jeevan Labh",
+          "under": "2034"
         },
         {
           "fig": {
@@ -3648,7 +3192,8 @@
           "id": "ulip_1",
           "note": "Mon 8 Oct 2035 · Akash · outcome still to be asked",
           "subText": "at maturity",
-          "title": "HDFC Life Combo Sanchay (ULIP)"
+          "title": "HDFC Life Combo Sanchay (ULIP)",
+          "under": "2035"
         },
         {
           "fig": {
@@ -3659,7 +3204,8 @@
           "id": "endowment_2",
           "note": "Wed 13 Mar 2041 · Akash · premium ₹18,000 a year",
           "subText": "sum assured",
-          "title": "LIC Jeevan Anand"
+          "title": "LIC Jeevan Anand",
+          "under": "2041"
         },
         {
           "fig": {
@@ -3670,7 +3216,8 @@
           "id": "endowment_3",
           "note": "Mon 9 Sep 2041 · Akash · premium ₹49,000 a year",
           "subText": "sum assured",
-          "title": "LIC New Money Back Policy"
+          "title": "LIC New Money Back Policy",
+          "under": "2041"
         },
         {
           "fig": {
@@ -3681,7 +3228,8 @@
           "id": "endowment_4",
           "note": "Fri 22 Dec 2045 · Akash · premium ₹57,500 a year",
           "subText": "sum assured",
-          "title": "LIC Jeevan Anand, second policy"
+          "title": "LIC Jeevan Anand, second policy",
+          "under": "2045"
         }
       ]
     },

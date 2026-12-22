@@ -73,8 +73,8 @@ def test_ma148_d2_a_deposits_files_newest_first_with_their_notes() -> None:
     assert section.aside == "2 files"
     assert section.empty is None
     assert section.rows == (
-        FileRow(id=newer.document_id, name="slip.png", note="Photo · the deposit slip"),
-        FileRow(id=older.document_id, name="slip.png", note="Photo · Sun 20 Dec 2026 · 1.2 MB"),
+        FileRow(id=newer.document_id, name="slip.png", note="Photo · the deposit slip", under="December 2026"),
+        FileRow(id=older.document_id, name="slip.png", note="Photo · Sun 20 Dec 2026 · 1.2 MB", under="December 2026"),
     )
 
 

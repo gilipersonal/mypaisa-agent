@@ -70,8 +70,8 @@ def test_the_loans_are_largest_first_with_what_each_repays_and_when_it_ends(v5: 
         "owed",
     )
     assert loans.rest is not None
-    assert loans.rest.narrow is not None
-    assert loans.rest.narrow.label == "The other 4 loans"
+    assert loans.rest.label == "The other 6 loans"
+    assert [r.rest_if.label if r.rest_if else None for r in loans.rows] == [None] * 3 + ["The other 5 loans"] * 6
     assert loans.all is not None
     assert loans.all.href == "/debts/kind/loans"
     by_id = {r.id: r for r in loans.rows}

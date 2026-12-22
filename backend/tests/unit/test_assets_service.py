@@ -292,7 +292,7 @@ def gbp(amount: str, pre: str | None = None) -> Fig:
 
 MINUS = "\u2212"  # the working's sign for money in
 EDIT = RecordEdit(record_id="fund", field="value", kind="amount", label="Value", current="4175", note="Saved.")
-REST = d.RowRest(wide=d.GroupRest(label="The other 21 funds", total=gbp("49909")), narrow=None)
+REST = d.GroupRest(label="The other 21 funds", total=gbp("49909"))
 MARK = d.XirrMark(method="default", text="XIRR 6% · Default", tone="pause")
 
 
@@ -585,7 +585,7 @@ def test_ma217_ac1_the_page_is_camel_case_with_amounts_as_text_and_ratios_as_num
     group = body["groups"][0]
     assert group["shareText"] == "25%"
     assert group["share"] == 0.25
-    assert group["rest"] == {"wide": {"label": "The other 21 funds", "total": {"amount": "49909", "currency": "GBP"}}}
+    assert group["rest"] == {"label": "The other 21 funds", "total": {"amount": "49909", "currency": "GBP"}}
     row = group["rows"][0]
     assert row["restIf"] == group["rest"]
     assert row["xirr"] == {"method": "default", "text": "XIRR 6% · Default", "tone": "pause"}
@@ -682,7 +682,6 @@ WEB_TYPES = {
     "XirrMethods",
     "MethodRow",
     "GroupRest",
-    "RowRest",
     "ListRow",
     "ListGroup",
     "KindNoun",

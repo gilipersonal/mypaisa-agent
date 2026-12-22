@@ -1,24 +1,20 @@
 <script lang="ts">
 	// By kind (MA-381, board Web v5 · Lists 1a, 1 and 3): the page opens on its kinds, never its rows. Each kind is one
 	// line, its count, its total, its share in words and as a bar, and one plain line of what needs a look first; with
-	// amounts hidden the shares and bars stay. One kind open at a time, in the page's own flow: its eight largest (five
-	// under 600 px), an order that only reorders them, then one line for the rest and "Show all", its page of its own;
-	// with a record chosen past them, the line its row's document says is left (MA-217 S14). Nothing here scrolls on its
-	// own. Keys: the arrows move between the kinds and the records, Escape goes back to the
-	// summary.
+	// amounts hidden the shares and bars stay. One kind open at a time, in the page's own flow: its first rows, then the
+	// rest over the page (MA-465, KindRows.svelte). Nothing here scrolls on its own. Keys: the arrows move between the
+	// kinds and the records, Escape goes back to the summary.
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	import { firstRows, shownCount } from '#lib/components/lists/paging.ts';
-	import RestLine from '#lib/components/lists/RestLine.svelte';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { ListGroup } from '#lib/wealth/records.ts';
-	import { KEY_STOPS, stepTo } from './keys.ts';
-	import { ORDER_TITLE, groupOf, inOrder, ordersFor, restOf, type RowOrder } from './kinds.ts';
+	import { KEY_STOPS, bringIn, stepTo } from './keys.ts';
+	import KindRows from './KindRows.svelte';
+	import { groupOf } from './kinds.ts';
 	import Money from './Money.svelte';
 	import OverviewRow from './OverviewRow.svelte';
-	import RecordRow from './RecordRow.svelte';
 	import Words from './Words.svelte';
 
 	let {
@@ -27,7 +23,7 @@
 		overview = false,
 		base,
 		label,
-		narrow,
+		asked,
 		view,
 		of = 'of all'
 	}: {
@@ -37,10 +33,10 @@
 		overview?: boolean;
 		base: '/assets' | '/debts';
 		label: string;
-		/** Under 600 px: five rows before the rest. */
-		narrow: boolean;
-		/** The kind open and its order, kept for the visit. */
-		view: { open: string | undefined; order: RowOrder; toggle: (kind: string) => void };
+		/** The kind the page's address names: it opens. */
+		asked?: string | undefined;
+		/** The kind open, kept for the visit. */
+		view: { open: string | undefined; toggle: (kind: string) => void };
 		/** After a share: "of all". */
 		of?: string;
 	} = $props();
@@ -62,11 +58,17 @@
 		});
 	});
 
-	/** The open kind's rows: its first ones, largest first, then put in the order chosen; and the chosen record. */
-	function rowsOf(g: ListGroup) {
-		const first = g.rows.slice(0, shownCount(narrow));
-		return firstRows([...inOrder(first, view.order), ...g.rows.slice(first.length)], first.length, chosen);
-	}
+	let named: string | undefined;
+	$effect(() => {
+		const g = groups.find((x) => x.id === asked);
+		if (asked === named || (asked !== undefined && !g)) return;
+		named = asked;
+		if (!g) return;
+		untrack(() => {
+			if (view.open !== g.id) view.toggle(g.id);
+		});
+		if (!g.all) bringIn(() => pane?.querySelector(`[data-kind="${g.id}"]`));
+	});
 
 	function onkeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape') {
@@ -80,18 +82,6 @@
 		if (to === undefined) return;
 		event.preventDefault();
 		stops[to]?.focus();
-	}
-
-	function onSegKey(event: KeyboardEvent, orders: readonly RowOrder[]) {
-		const at = orders.indexOf(view.order);
-		const to =
-			event.key === 'ArrowRight' ? at + 1 : event.key === 'ArrowLeft' ? at - 1 : event.key === 'Home' ? 0 : undefined;
-		if (to === undefined) return;
-		event.preventDefault();
-		event.stopPropagation();
-		const next = orders[(to + orders.length) % orders.length];
-		if (next) view.order = next;
-		(event.currentTarget as HTMLElement).querySelector<HTMLElement>(`[data-order="${next ?? ''}"]`)?.focus();
 	}
 </script>
 
@@ -111,6 +101,7 @@
 						class="l5-kth"
 						aria-expanded={open}
 						aria-controls={open ? `kb-${g.id}` : undefined}
+						data-kind={g.id}
 						data-testid={TestIDs.listKind}
 						onclick={() => {
 							view.toggle(g.id);
@@ -135,54 +126,9 @@
 				{/if}
 			</div>
 			{#if open}
-				{@const orders = ordersFor(g.rows.slice(0, shownCount(narrow)))}
-				{@const rest = restOf(g, narrow, chosen)}
 				<div class="l5-kbody" id="kb-{g.id}">
-					{#if orders.includes('soonest')}
-						<div class="l5-ktools">
-							<div
-								class="mp-seg"
-								role="radiogroup"
-								aria-label="Order of the {String(shownCount(narrow))} largest"
-								tabindex="-1"
-								onkeydown={(e) => {
-									onSegKey(e, ['largest', 'soonest']);
-								}}
-							>
-								{#each ['largest', 'soonest'] as const as o (o)}
-									<button
-										type="button"
-										class="mp-seg-i"
-										class:on={view.order === o}
-										role="radio"
-										aria-checked={view.order === o}
-										tabindex={view.order === o ? 0 : -1}
-										data-order={o}
-										onclick={() => {
-											view.order = o;
-										}}
-									>
-										{ORDER_TITLE[o]}
-									</button>
-								{/each}
-							</div>
-						</div>
-					{/if}
 					{#if g.overview}<OverviewRow row={g.overview} on={overview} />{/if}
-					{#each rowsOf(g) as r, i (r.id)}
-						<RecordRow row={r} {base} {chosen} style="--i: {String(Math.min(i, 7))}" />
-					{/each}
-					{#if rest && g.all}
-						<RestLine
-							text={rest.label}
-							href={resolve(`${base}/kind/[kind]`, { kind: g.id })}
-							label={g.all.label}
-							testid={TestIDs.listShowAll}
-							rest={TestIDs.listRest}
-						>
-							{#snippet figure()}<Money fig={rest.total} />{/snippet}
-						</RestLine>
-					{/if}
+					<KindRows group={g} {base} {chosen} asked={asked === g.id} />
 				</div>
 			{/if}
 		{/each}

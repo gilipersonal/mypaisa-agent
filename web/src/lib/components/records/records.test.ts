@@ -74,18 +74,12 @@ describe('the record charts', () => {
 	});
 });
 
-describe('the Assets filters, kept for the visit', () => {
-	it('MA-381 AC2: one kind open at a time, a kind page’s Country set and cleared, kept for the visit', () => {
-		assetsView.set({ country: 'IN' });
-		expect([assetsView.filters.country, assetsView.filtered]).toEqual(['IN', true]);
-		assetsView.clear();
-		expect(assetsView.filtered).toBe(false);
+describe('the kind opened, kept for the visit', () => {
+	it('MA-381 AC2: one kind open at a time, at each door', () => {
 		assetsView.toggle('investments');
-		assetsView.order = 'soonest';
-		expect([assetsView.open, assetsView.order]).toEqual(['investments', 'soonest']);
-		// Opening another kind closes the one open, and its order starts again at Largest first.
+		expect(assetsView.open).toBe('investments');
 		assetsView.toggle('deposits');
-		expect([assetsView.open, assetsView.order]).toEqual(['deposits', 'largest']);
+		expect(assetsView.open).toBe('deposits');
 		assetsView.toggle('deposits');
 		expect(assetsView.open).toBeUndefined();
 		debtsView.toggle('loans');

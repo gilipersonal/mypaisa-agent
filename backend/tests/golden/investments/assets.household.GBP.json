@@ -33,12 +33,10 @@
         "note": "the curve and every account"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 1 investment",
-          "total": {
-            "amount": "2000",
-            "currency": "GBP"
-          }
+        "label": "The other 3 investments",
+        "total": {
+          "amount": "13440",
+          "currency": "GBP"
         }
       },
       "rows": [
@@ -104,6 +102,13 @@
           "lead": "GE",
           "name": "General investment account",
           "note": "Akash · UK",
+          "restIf": {
+            "label": "The other 2 investments",
+            "total": {
+              "amount": "6320",
+              "currency": "GBP"
+            }
+          },
           "xirr": {
             "method": "xirr",
             "text": "XIRR −5.4% · From pay-ins",
@@ -124,6 +129,13 @@
           "lead": "FU",
           "name": "Fund folio",
           "note": "Mashu · India",
+          "restIf": {
+            "label": "The other 2 investments",
+            "total": {
+              "amount": "9120",
+              "currency": "GBP"
+            }
+          },
           "xirr": {
             "method": "xirr",
             "text": "XIRR 12.6% · From pay-ins",
@@ -144,6 +156,13 @@
           "lead": "DE",
           "name": "Demat account",
           "note": "Mani · India",
+          "restIf": {
+            "label": "The other 2 investments",
+            "total": {
+              "amount": "11440",
+              "currency": "GBP"
+            }
+          },
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",

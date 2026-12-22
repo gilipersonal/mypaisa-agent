@@ -1322,6 +1322,10 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "under": {
+            "title": "Under",
+            "type": "string"
           }
         },
         "required": [
@@ -1367,7 +1371,7 @@
             "$ref": "#/components/schemas/KindNoun"
           },
           "rest": {
-            "$ref": "#/components/schemas/RowRest",
+            "$ref": "#/components/schemas/GroupRest",
             "title": "Rest"
           },
           "rows": {
@@ -1441,6 +1445,10 @@
           },
           "repaid": {
             "$ref": "#/components/schemas/Repaid"
+          },
+          "restIf": {
+            "$ref": "#/components/schemas/GroupRest",
+            "title": "Restif"
           }
         },
         "required": [
@@ -1901,6 +1909,10 @@
           },
           "note": {
             "title": "Note",
+            "type": "string"
+          },
+          "under": {
+            "title": "Under",
             "type": "string"
           }
         },
@@ -2850,6 +2862,10 @@
             },
             "title": "Title",
             "type": "array"
+          },
+          "under": {
+            "title": "Under",
+            "type": "string"
           }
         },
         "required": [
@@ -3067,7 +3083,7 @@
             "title": "Overview"
           },
           "rest": {
-            "$ref": "#/components/schemas/RowRest",
+            "$ref": "#/components/schemas/GroupRest",
             "title": "Rest"
           },
           "rows": {
@@ -3168,7 +3184,7 @@
             "type": "string"
           },
           "restIf": {
-            "$ref": "#/components/schemas/RowRest",
+            "$ref": "#/components/schemas/GroupRest",
             "title": "Restif"
           },
           "when": {
@@ -4743,20 +4759,6 @@
           "href"
         ],
         "title": "RingPart",
-        "type": "object"
-      },
-      "RowRest": {
-        "properties": {
-          "narrow": {
-            "$ref": "#/components/schemas/GroupRest",
-            "title": "Narrow"
-          },
-          "wide": {
-            "$ref": "#/components/schemas/GroupRest",
-            "title": "Wide"
-          }
-        },
-        "title": "RowRest",
         "type": "object"
       },
       "RowSource": {

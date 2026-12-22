@@ -62,6 +62,7 @@ from mypaisa_agent.wealth.curve import (
     words,
 )
 from mypaisa_agent.wealth.deposits import months_from
+from mypaisa_agent.wealth.folds import first_rows
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, in_head
 from mypaisa_agent.wealth.history import history_of_rows
 from mypaisa_agent.wealth.ledger import Entry, entries
@@ -77,8 +78,6 @@ from mypaisa_agent.wealth.xirr_words import FROM_WORDS, xirr_chip
 INVESTED: Final = "invested"
 INSIDE: Final = "inside"
 RUN_FROM: Final = 3  # equal payments in this many months running are one row
-RUNS_SENT: Final = 8
-FIRST_BALANCES: Final = 6
 NO_GAIN: Final = "0.0%"
 MINUS: Final = "\u2212"  # the board's minus sign
 
@@ -557,7 +556,8 @@ def _payments(v: View) -> LedgerPayments | None:
             else:
                 titles[e.seq] = "Opening payment" if e.seq == first else "Payment"
     single = {e.seq: _payment_row(v, e, titles[e.seq]) for e in moves}
-    short = [single[r[0].seq] if len(r) == 1 else _run_row(v, r) for r in reversed(runs)][:RUNS_SENT]
+    folded = [single[r[0].seq] if len(r) == 1 else _run_row(v, r) for r in reversed(runs)]
+    short = folded[: first_rows(len(folded))]
     n = len(moves)
     return LedgerPayments(
         label=f"Payments · {n}", runs=tuple(short), history=_history(v, titles) if len(short) < n else None
@@ -616,6 +616,7 @@ def _balance_row(v: View, e: Entry) -> LedgerRow:
         gain=gain_fig(dot.gain, None, v.ccy) if known else None,
         edits=_edits(v, e, "Balance", BALANCE_NOTE if newest else OLD_BALANCE_NOTE),
         source=v.source(e),
+        under=str(e.day.year),
     )
 
 
@@ -629,9 +630,9 @@ def _ledger(v: View) -> LedgerSection:
         payments=_payments(v),
         balances=LedgerBalances(
             label=f"Balances · {n}",
-            first=FIRST_BALANCES,
+            first=first_rows(n),
             rows=rows,
-            more=f"Show all {n} balances" if n > FIRST_BALANCES else None,
+            more=f"Show all {n} balances" if n > first_rows(n) else None,
         ),
     )
 

@@ -834,7 +834,7 @@
     {
       "aside": "newest first",
       "balances": {
-        "first": 6,
+        "first": 3,
         "label": "Balances · 3",
         "rows": [
           {
@@ -887,7 +887,8 @@
               {
                 "text": "Mon 30 Nov 2026"
               }
-            ]
+            ],
+            "under": "2026"
           },
           {
             "edits": {
@@ -939,7 +940,8 @@
               {
                 "text": "Tue 30 Jun 2026"
               }
-            ]
+            ],
+            "under": "2026"
           },
           {
             "edits": {
@@ -991,7 +993,8 @@
               {
                 "text": "Tue 31 Mar 2026"
               }
-            ]
+            ],
+            "under": "2026"
           }
         ]
       },

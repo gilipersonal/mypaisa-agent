@@ -24,19 +24,10 @@
         "one": "deposit"
       },
       "rest": {
-        "narrow": {
-          "label": "The other 6 deposits",
-          "total": {
-            "amount": "14748",
-            "currency": "GBP"
-          }
-        },
-        "wide": {
-          "label": "The other 3 deposits",
-          "total": {
-            "amount": "2923",
-            "currency": "GBP"
-          }
+        "label": "The other 8 deposits",
+        "total": {
+          "amount": "25476",
+          "currency": "GBP"
         }
       },
       "rows": [
@@ -111,6 +102,13 @@
           "name": "MIS 5 yrs · Post Office",
           "note": "Mani · India · matures Apr 2030",
           "period": "later",
+          "restIf": {
+            "label": "The other 7 deposits",
+            "total": {
+              "amount": "19794",
+              "currency": "GBP"
+            }
+          },
           "when": "2030-04-02"
         },
         {
@@ -128,6 +126,13 @@
           "name": "MIS 5 yrs · Post Office",
           "note": "Mani · India · matures Apr 2030",
           "period": "later",
+          "restIf": {
+            "label": "The other 7 deposits",
+            "total": {
+              "amount": "20430",
+              "currency": "GBP"
+            }
+          },
           "when": "2030-04-02"
         },
         {
@@ -146,12 +151,10 @@
           "note": "Akash · India · matures Mar 2029",
           "period": "later",
           "restIf": {
-            "narrow": {
-              "label": "The other 5 deposits",
-              "total": {
-                "amount": "10047",
-                "currency": "GBP"
-              }
+            "label": "The other 7 deposits",
+            "total": {
+              "amount": "20775",
+              "currency": "GBP"
             }
           },
           "when": "2029-03-10"
@@ -172,12 +175,10 @@
           "note": "Mani · India · matures Dec 2028",
           "period": "y2028",
           "restIf": {
-            "narrow": {
-              "label": "The other 5 deposits",
-              "total": {
-                "amount": "10709",
-                "currency": "GBP"
-              }
+            "label": "The other 7 deposits",
+            "total": {
+              "amount": "21437",
+              "currency": "GBP"
             }
           },
           "when": "2028-12-22"
@@ -198,12 +199,10 @@
           "note": "Mashu · India · matures Mar 2031",
           "period": "later",
           "restIf": {
-            "narrow": {
-              "label": "The other 5 deposits",
-              "total": {
-                "amount": "11662",
-                "currency": "GBP"
-              }
+            "label": "The other 7 deposits",
+            "total": {
+              "amount": "22390",
+              "currency": "GBP"
             }
           },
           "when": "2031-03-28"
@@ -224,19 +223,10 @@
           "note": "Mani · India · matures Mar 2028",
           "period": "y2028",
           "restIf": {
-            "narrow": {
-              "label": "The other 5 deposits",
-              "total": {
-                "amount": "13105",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 2 deposits",
-              "total": {
-                "amount": "1280",
-                "currency": "GBP"
-              }
+            "label": "The other 7 deposits",
+            "total": {
+              "amount": "23833",
+              "currency": "GBP"
             }
           },
           "when": "2028-03-03"
@@ -257,19 +247,10 @@
           "note": "Mani · India · matures Mar 2028",
           "period": "y2028",
           "restIf": {
-            "narrow": {
-              "label": "The other 5 deposits",
-              "total": {
-                "amount": "14094",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 2 deposits",
-              "total": {
-                "amount": "2269",
-                "currency": "GBP"
-              }
+            "label": "The other 7 deposits",
+            "total": {
+              "amount": "24822",
+              "currency": "GBP"
             }
           },
           "when": "2028-03-24"
@@ -290,19 +271,10 @@
           "note": "Mani · India · matures Aug 2028",
           "period": "y2028",
           "restIf": {
-            "narrow": {
-              "label": "The other 5 deposits",
-              "total": {
-                "amount": "14122",
-                "currency": "GBP"
-              }
-            },
-            "wide": {
-              "label": "The other 2 deposits",
-              "total": {
-                "amount": "2296",
-                "currency": "GBP"
-              }
+            "label": "The other 7 deposits",
+            "total": {
+              "amount": "24850",
+              "currency": "GBP"
             }
           },
           "when": "2028-08-31"
@@ -484,7 +456,8 @@
             "amount": "1983",
             "currency": "GBP"
           },
-          "title": "Fixed Deposit 2.5yrs @7.6% · SBI"
+          "title": "Fixed Deposit 2.5yrs @7.6% · SBI",
+          "under": "2028"
         },
         {
           "fig": {
@@ -498,7 +471,8 @@
             "amount": "700",
             "currency": "GBP"
           },
-          "title": "Fixed Deposit @6.95% · BOI"
+          "title": "Fixed Deposit @6.95% · BOI",
+          "under": "2028"
         },
         {
           "fig": {
@@ -512,7 +486,8 @@
             "amount": "11545",
             "currency": "GBP"
           },
-          "title": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI"
+          "title": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI",
+          "under": "2028"
         },
         {
           "fig": {
@@ -526,7 +501,8 @@
             "amount": "851",
             "currency": "GBP"
           },
-          "title": "Fixed Deposit 4yrs @7.75% · SBI"
+          "title": "Fixed Deposit 4yrs @7.75% · SBI",
+          "under": "2028"
         },
         {
           "fig": {
@@ -540,7 +516,8 @@
             "amount": "5899",
             "currency": "GBP"
           },
-          "title": "Fixed Deposit 5yrs @7.65% · SBI"
+          "title": "Fixed Deposit 5yrs @7.65% · SBI",
+          "under": "2028"
         },
         {
           "fig": {
@@ -554,7 +531,8 @@
             "amount": "5605",
             "currency": "GBP"
           },
-          "title": "Fixed deposit · SBI"
+          "title": "Fixed deposit · SBI",
+          "under": "2029"
         },
         {
           "fig": {
@@ -568,7 +546,8 @@
             "amount": "7488",
             "currency": "GBP"
           },
-          "title": "MIS 5 yrs · Post Office"
+          "title": "MIS 5 yrs · Post Office",
+          "under": "2030"
         },
         {
           "fig": {
@@ -582,7 +561,8 @@
             "amount": "5682",
             "currency": "GBP"
           },
-          "title": "MIS 5 yrs · Post Office"
+          "title": "MIS 5 yrs · Post Office",
+          "under": "2030"
         },
         {
           "fig": {
@@ -596,7 +576,8 @@
             "amount": "5046",
             "currency": "GBP"
           },
-          "title": "MIS 5 yrs · Post Office"
+          "title": "MIS 5 yrs · Post Office",
+          "under": "2030"
         },
         {
           "fig": {
@@ -607,7 +588,8 @@
           "id": "lic",
           "note": "Fri 28 Mar 2031 · Mashu · premium ₹42,000 a year",
           "subText": "sum assured",
-          "title": "LIC Jeevan Anand"
+          "title": "LIC Jeevan Anand",
+          "under": "2031"
         },
         {
           "fig": {
@@ -618,7 +600,8 @@
           "id": "ppf",
           "note": "Mon 31 Mar 2031 · Akash · 7.1%",
           "subText": "today",
-          "title": "PPF · SBI"
+          "title": "PPF · SBI",
+          "under": "2031"
         }
       ]
     }

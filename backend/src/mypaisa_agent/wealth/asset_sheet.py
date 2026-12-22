@@ -118,6 +118,7 @@ from mypaisa_agent.wealth.words import (
     day_parts,
     grouped_units,
     list_words,
+    month_of,
     ordinal,
     plural,
     rate_pct_text,
@@ -305,6 +306,7 @@ def files_section(what: str, s: Sheet) -> FilesSection:
                 label=sources.label(f.document_id),
                 gave=sources.gave(f.document_id),
                 marks=sources.marks(f.document_id),
+                under=month_of(f.sent_on.isoformat()),
             )
             for f in newest
         ),
