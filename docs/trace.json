@@ -2096,7 +2096,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "Each environment hosts the web app at dashboard(-dev).mypaisapp.com on S3 and CloudFront, with the iOS app's association file and the invite page",
-      "status": "To Do",
+      "status": "Done",
       "labels": [],
       "arch": [
         "8.4",
@@ -2141,7 +2141,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "The api checks the session cookie, the member's status and session epoch on every call and on the stream",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [],
       "arch": [
         "4.5",
@@ -4150,7 +4150,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "The iOS app reaches each environment through api(-dev).mypaisapp.com, and the web app through /v1/* on its dashboard host",
-      "status": "To Do",
+      "status": "Done",
       "labels": [],
       "arch": [
         "17.1",
@@ -6083,7 +6083,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "In a browser a member signs in to the web app with Google or a passkey, and the session lives in an HttpOnly cookie",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -8928,7 +8928,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "Main's CI fails and nothing can be released to dev: the release refuses the PDF viewer's .mjs file",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "bug"
       ],
@@ -12110,7 +12110,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "The api and stream Lambdas run FastAPI with Pydantic v2, request-id and trace correlation middleware, OpenTelemetry route spans, and generated OpenAPI TypeScript types shared by both doors",
-      "status": "To Do",
+      "status": "Done",
       "labels": [],
       "arch": [
         "3",
@@ -12176,7 +12176,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "A phase-progressive smoke runner checks every deployment in dev and prod, protects prod from synthetic writes, verifies the X-Ray trace in dev, and rolls back prod on failure",
-      "status": "To Do",
+      "status": "Done",
       "labels": [],
       "arch": [
         "9.3",
@@ -15437,7 +15437,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "CI's Review tooling job runs in about 2 to 3 minutes: MA-194's ledger reuses the Web job's build, and a PR runs only the ledgers it touches",
-      "status": "In Review",
+      "status": "Done",
       "labels": [
         "ci"
       ],
@@ -15480,7 +15480,7 @@
       "epic": "MA-189",
       "phase": 5,
       "summary": "An investment account shows its balance against what was put in, as a curve, with its XIRR, dated payments and gain or loss",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -15860,8 +15860,10 @@
         "backend/CLAUDE.md",
         "backend/openapi.json",
         "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/api/schemas/debts.py",
         "backend/src/mypaisa_agent/domain/asset_sheet.py",
         "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/domain/debts.py",
         "backend/src/mypaisa_agent/domain/sources.py",
         "backend/src/mypaisa_agent/registry/documents.py",
         "backend/src/mypaisa_agent/registry/keys.py",
@@ -15877,9 +15879,14 @@
         "backend/src/mypaisa_agent/services/records.py",
         "backend/src/mypaisa_agent/wealth/accounts.py",
         "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/assets.py",
         "backend/src/mypaisa_agent/wealth/debt_sheet.py",
+        "backend/src/mypaisa_agent/wealth/debts.py",
+        "backend/src/mypaisa_agent/wealth/folds.py",
         "backend/src/mypaisa_agent/wealth/history.py",
+        "backend/src/mypaisa_agent/wealth/investments.py",
         "backend/src/mypaisa_agent/wealth/sources.py",
+        "backend/src/mypaisa_agent/wealth/words.py",
         "backend/src/mypaisa_agent/wealth/xirr_steps.py",
         "backend/src/mypaisa_agent/wealth/xirr_words.py",
         "backend/tests/fakes.py",
@@ -15887,14 +15894,25 @@
         "backend/tests/local/test_stack_files.py",
         "backend/tests/unit/**",
         "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/CLAUDE.md",
         "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/chat/PortfolioCard.svelte",
+        "web/src/lib/components/home/cards/MovedCard.svelte",
+        "web/src/lib/components/home/cards/cards.css",
+        "web/src/lib/components/lists/**",
         "web/src/lib/components/records/**",
+        "web/src/lib/components/wealth/CardParts.svelte",
+        "web/src/lib/components/wealth/CardPartsCase.svelte",
+        "web/src/lib/components/wealth/WealthCardView.svelte",
         "web/src/lib/stub/**",
         "web/src/lib/styles/history.css",
         "web/src/lib/styles/records.css",
         "web/src/lib/styles/viewer.css",
         "web/src/lib/test-ids.ts",
-        "web/src/lib/wealth/records.ts"
+        "web/src/lib/wealth/curve.ts",
+        "web/src/lib/wealth/records.ts",
+        "web/src/routes/assets/+layout.svelte",
+        "web/src/routes/debts/+layout.svelte"
       ],
       "notes": "Arun, 22 Dec 2026: \"there is kind of a lineage, data lineage\". Picked 1a: One list, 22 Dec 2026, in one round with MA-464 (docs/design/reviews/MA-463/decision.md). Related: MA-148, MA-37, MA-455, MA-462. Drawn: iPad: the list with the file beside it. Drawn: A file opened from Files, with the figures it gave. Built in the browser on 22 Dec 2026; the app waits for its phase. Design: docs/backend/files-design.md \u00a712. Tying a figure to its file as the chat reads it is MA-37."
     },
@@ -16204,7 +16222,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Dev's database is seeded with the made-up household, once its table exists and on Arun's word",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [],
       "arch": [
         "17.1"
@@ -16225,7 +16243,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Dev holds the owner's real household in place of the made-up one, loaded from his figures file",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [],
       "arch": [
         "17.1"
@@ -16355,7 +16373,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "The chat sheet dims and blurs the page behind it, as the sign-out sheet does",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -16399,7 +16417,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "Signing in with Google shows it is working with real motion, and a hard refresh opens behind a better motion splash",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -16516,7 +16534,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "When the Google hand-off is put back without leaving, keyboard focus lands on the page body instead of the Google button",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "bug"
       ],
@@ -16538,7 +16556,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "The curtain boards MA-435 superseded say so on their own canvases, and board A's sign-in caption and its phone frame's travel scale match the motion",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "bug",
         "design"
@@ -16574,7 +16592,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "Every design round's Artifact is listed in artifacts.json and every pick is on the Decisions page, with a check that holds both",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [],
       "arch": [],
       "ui": false,
@@ -16588,7 +16606,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "CI's Review tooling job finishes well inside its limits: MA-194's web gate check no longer runs past 1020 s on main",
-      "status": "In Review",
+      "status": "Done",
       "labels": [
         "bug",
         "ci"
@@ -16612,7 +16630,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "Every review ledger check reports its time, and CI refuses a check that runs past its budget",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "ci"
       ],
@@ -16675,7 +16693,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A flat being built shows its valuation, with a Being built chip and its expected handover, instead of what is paid so far",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -16738,7 +16756,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "An asset's sheet draws a collapsed chart for one valuation, leaves a flat being built without its events, and overlaps a chart's labels",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "bug"
       ],
@@ -16768,7 +16786,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Assets and Debts lead with interactive charts: tap a part to see its value, and the debts chart answers a tap",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -16883,7 +16901,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Debts and one loan's sheet are served by the backend from the household's records, as Assets is",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [],
       "arch": [
         "8.3"
@@ -16927,7 +16945,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "The owner's local stack runs live: the api reloads from the checkout as code changes, so each change shows on the laptop at once",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "dev-experience"
       ],
@@ -17281,7 +17299,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "Each member of a seeded database is linked to their own Google account by a single-use claim link the owner makes",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -17359,7 +17377,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "On the laptop, sign-in has a stub mode for tests only and a Cognito mode for people, and the stub can never reach the owner's database, a build or AWS",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "design"
       ],
@@ -17420,7 +17438,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "Google sign-in looks as the picked board draws it: MyPaisa's own button, which goes to Google's sign-in page and back",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "bug",
         "design"
@@ -17478,12 +17496,31 @@
       "notes": "Filed 14 Dec 2026 on the first real sign-ins after MA-185 merged: the picked boards draw Google's way in as a MyPaisa button, the twin of the passkey button, but the build used Google Identity Services' own iframe button, which cannot be restyled (40 px, Google's colours, square corners, sometimes \"Sign in as <name>\" on two lines). Arun: \"Does not look good, something is off with UX of google sign in\". Placed by the taxonomy's path table (the web's sign-in) under MA-10. Arun chose (14 Dec 2026, \"Our button, redirect\"): MyPaisa draws its own button as the board does, and pressing it goes to Google's sign-in page (OpenID Connect, response_type=id_token, the api's nonce, a state held in the tab, login_hint on a claim) and back to /auth/google, which hands the ID token to the page in memory; the api is unchanged and the CSP names no Google host. The boards are unchanged: they already draw this button. Started without plan-sync's start check, on Arun's \"No, just build\" (14 Dec 2026)."
     },
     {
+      "key": "MA-427",
+      "type": "Story",
+      "epic": "MA-10",
+      "phase": 1,
+      "summary": "On the laptop, the agent's model and tool spans also reach a local Langfuse beside Jaeger, so a run's prompts, replies, tools and cost can be read and compared",
+      "status": "To Do",
+      "labels": [
+        "observability"
+      ],
+      "arch": [
+        "9.4",
+        "17.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "notes": "Arun, 15 Dec 2026: \"LangFuse on local only for now beside other tools\". Nothing goes to Langfuse Cloud or AWS; it never runs beside the owner's own database. Related: MA-233, MA-387. Estimate 0 until planned."
+    },
+    {
       "key": "MA-428",
       "type": "Bug",
       "epic": "MA-10",
       "phase": 1,
       "summary": "Dev's release stops at API Gateway's account logging role: AWS refuses a role without its managed push-to-CloudWatch policy",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "bug"
       ],
@@ -17505,7 +17542,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "A claim for a member who is missing sometimes reads as a used claim: the identity link's refusal names the wrong cause on DynamoDB Local",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "bug"
       ],
@@ -17542,7 +17579,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "The laptop's HTTPS web host starts on macOS: Vite listens on an unprivileged port and a pf rule forwards 443 to it",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "bug"
       ],
@@ -18035,7 +18072,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "Dev's release can remove a function's alarms: the composite alarm drops them before they are deleted",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "bug"
       ],
@@ -18059,7 +18096,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "The probe's leftover errors alarm is removed from dev, one release after the composite dropped it",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [],
       "arch": [
         "9.6"
@@ -18077,7 +18114,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "Integration tests fail at random because DynamoDB Local's TTL sweeper deletes items their fixed clock wrote with past deadlines",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "bug"
       ],

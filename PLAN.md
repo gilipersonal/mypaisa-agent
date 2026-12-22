@@ -1452,6 +1452,9 @@ arrives from phase 2.
   in You whether the household sees their detail, and the choice decides what
   others read; drawn first at both doors (no board yet). Open: whether a
   joint record needs every owner to share.
+- **A local Langfuse beside Jaeger (MA-427, `ARCHITECTURE.md` §9.4, §17.1):** on the
+  laptop only, a run's model and tool spans also reach Langfuse, behind its own
+  compose profile; dev and prod keep CloudWatch (Arun, 15 Dec 2026).
 
 **Tests:** the spike's written report (MA-195); the FastAPI route schemas,
 `x-mypaisa-trace-id` and `x-request-id` correlation headers, OpenTelemetry
