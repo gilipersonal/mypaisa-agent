@@ -1927,6 +1927,11 @@ button.mchip:focus-visible {
 	display: none;
 }
 /* on the sheet the time in goes under the date, and the list's head and total scroll with it */
+/* the total holds at the pop-up's own edge, so no row shows beneath it */
+.xw-pop .xt tfoot td {
+	bottom: -18px;
+	padding-bottom: 18px;
+}
 .xw-sheet .xt :is(thead th, tfoot td) {
 	position: static;
 }
@@ -2360,6 +2365,64 @@ button.mchip.chip-s::after {
 }
 .adp .iv-pane > .iv-yr:first-child {
 	padding-top: 0;
+}
+
+/* where a figure came from (MA-463): a picture and its number, typed in, or an estimate */
+.hsrc {
+	justify-self: end;
+	white-space: nowrap;
+}
+.hsrc-t {
+	color: var(--mp-ink-2);
+	font-size: 13px;
+}
+.hsrc-b {
+	display: inline-flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 6px;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--mp-accent);
+	font: 600 14px/20px var(--mp-font);
+	cursor: pointer;
+}
+.hth {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 26px;
+	height: 32px;
+	border-radius: 6px;
+	background: var(--mp-surface-2);
+	box-shadow: inset 0 0 0 1px var(--mp-line);
+	color: var(--mp-accent);
+}
+.hth .lc {
+	width: 16px;
+	height: 16px;
+}
+/* in a line of words: the picture is smaller and the target reaches past it */
+.hsrc-b.small {
+	position: relative;
+	min-width: 0;
+	min-height: 0;
+	margin-left: 6px;
+	gap: 4px;
+	font-size: 13px;
+	vertical-align: -6px;
+}
+.hsrc-b.small::after {
+	content: '';
+	position: absolute;
+	inset: -10px -6px;
+}
+.hsrc-b.small .hth {
+	width: 20px;
+	height: 24px;
 }
 
 /* what is inside it */

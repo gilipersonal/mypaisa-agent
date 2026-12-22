@@ -448,7 +448,7 @@ def test_ma459_a_tax_year_starts_on_6_april_and_in_india_on_the_1st() -> None:
 # ---------- the payments and balances ----------
 
 
-def test_ma459_43_payments_read_as_four_rows_and_open_by_tax_year(board: Accounts) -> None:
+def test_ma459_43_payments_read_as_four_rows_and_open_by_year(board: Accounts) -> None:
     ledger = section(sheet_of(board, "isa"), LedgerSection)
     held = ledger.payments
     assert held is not None
@@ -458,16 +458,20 @@ def test_ma459_43_payments_read_as_four_rows_and_open_by_tax_year(board: Account
         ("500 GBP a month, 23 times", "Tue 1 Aug 2023 to Mon 2 Jun 2025", "+11500 GBP", True),
         ("Opening payment", "Mon 3 Jul 2023", "+3500 GBP", False),
     ]
-    assert (held.label, held.more) == ("Payments · 43", "Show all 43 by date")
-    assert [(y.label, plain(y.said), len(y.rows)) for y in held.years] == [
-        ("Tax year 2026-27", "4000 GBP in", 8),
-        ("Tax year 2025-26", "6000 GBP in, 1500 GBP out", 13),
-        ("Tax year 2024-25", "6000 GBP in", 12),
-        ("Tax year 2023-24", "8000 GBP in", 10),
+    every = held.history
+    assert every is not None
+    assert (held.label, every.open, every.title) == ("Payments · 43", "Show all 43 payments", "Every payment")
+    assert plain(every.sub) == "43 payments: 24000 GBP in, 1500 GBP out"
+    assert [(y.label, plain(y.said), len(y.rows)) for y in every.years] == [
+        ("2026", "6000 GBP in", 12),
+        ("2025", "6000 GBP in, 1500 GBP out", 13),
+        ("2024", "6000 GBP in", 12),
+        ("2023", "6000 GBP in", 6),
     ]
-    rows = [r for y in held.years for r in y.rows]
-    assert plain(rows[0].title) == "Monthly payment"
+    rows = [r for y in every.years for r in y.rows]
+    assert (rows[0].what, rows[0].day, rows[0].on) == ("Monthly payment", "Tue 1 Dec", "Tue 1 Dec 2026")
     assert all(r.edits is not None for r in rows)
+    assert plain(every.foot) == "No file is linked to these yet"
     kept = ledger.balances
     assert (kept.label, kept.first, len(kept.rows), kept.more) == ("Balances · 16", 6, 16, "Show all 16 balances")
     assert (plain(kept.rows[0].title), plain(kept.rows[0].note)) == ("Mon 21 Dec 2026", "22500 GBP in by then")
@@ -499,7 +503,8 @@ def test_ma459_the_short_list_is_eight_rows_at_most_and_the_newest() -> None:
     held = section(sheet_of(one(account("2026-11-30:1500", flows)), "x"), LedgerSection).payments
     assert held is not None
     assert [plain(r.note) for r in held.runs][::7] == ["Fri 5 Dec 2025", "Mon 5 May 2025"]
-    assert (len(held.runs), held.more, sum(len(y.rows) for y in held.years)) == (8, "Show all 12 by date", 12)
+    assert held.history is not None
+    assert (len(held.runs), sum(len(y.rows) for y in held.history.years)) == (8, 12)
 
 
 # ---------- what is inside ----------

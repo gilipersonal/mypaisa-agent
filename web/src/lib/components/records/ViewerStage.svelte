@@ -6,6 +6,8 @@
 	// photo, for this opening only (`viewer.drawn`). Open: the photo fit
 	// to the stage, zoomed with the toolbar, + − and 0, pinch and double-tap, and dragged to look around; or the PDF's
 	// pages one under another (PdfPages.svelte).
+	// Opened for one figure (MA-463), the line it was read from is lit; beside a record's history (`fill`) the photo is
+	// as wide as the stage and scrolls, brought to that line.
 	import { tick } from 'svelte';
 	import Eye from '@lucide/svelte/icons/eye';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
@@ -19,11 +21,14 @@
 	let {
 		viewer,
 		hidden,
+		fill = false,
 		onsize
 	}: {
 		viewer: FileViewerState;
 		/** Hide amounts is on. */
 		hidden: boolean;
+		/** The photo fills the stage's width and scrolls, with no zoom of its own. */
+		fill?: boolean;
 		/** The photo's own size, once it has loaded: "3024 × 4032". */
 		onsize?: (size: string) => void;
 	} = $props();
@@ -39,6 +44,14 @@
 	const drawn = $derived(viewer.drawn(hidden));
 	const failed = $derived(viewer.phase === 'failed' ? refusalParts(viewer.refusal ?? '') : undefined);
 	const link = $derived(viewer.link);
+	const lit = $derived(viewer.file?.lit);
+	/** The photo's width over its height, once it has loaded: the lit line is placed on the photo, not on the stage. */
+	let ratio = $state<number | undefined>();
+
+	$effect(() => {
+		if (!fill || !stage || !picture || ratio === undefined || !lit) return;
+		stage.scrollTop = lit.top * picture.offsetHeight - stage.clientHeight / 3;
+	});
 
 	// Try again takes the focus when the file could not be opened, as the board rings it.
 	$effect(() => {
@@ -65,7 +78,7 @@
 	};
 
 	function down(event: PointerEvent) {
-		if (!photo || !stage) return;
+		if (!photo || !stage || fill) return;
 		pointers = [
 			...pointers.filter((p) => p.id !== event.pointerId),
 			{ id: event.pointerId, x: event.clientX, y: event.clientY }
@@ -167,6 +180,7 @@
 	{:else if drawn}
 		<div
 			class="fo-stage fo-img"
+			class:fo-fill={fill}
 			class:fo-zoomed={viewer.zoom !== ZOOM_FIT}
 			bind:this={stage}
 			tabindex="-1"
@@ -177,19 +191,26 @@
 			onpointerup={up}
 			onpointercancel={up}
 		>
-			<div class="fo-zoom" style:--z={viewer.zoom}>
+			<div class="fo-zoom" style:--z={fill ? 1 : viewer.zoom} style:--r={ratio}>
 				<img
 					bind:this={picture}
 					src={link.url}
 					alt={link.caption ? `${link.name}: ${link.caption}` : link.name}
 					draggable="false"
 					onload={() => {
-						if (picture) onsize?.(`${String(picture.naturalWidth)} × ${String(picture.naturalHeight)}`);
+						if (!picture) return;
+						ratio = picture.naturalWidth / picture.naturalHeight;
+						onsize?.(`${String(picture.naturalWidth)} × ${String(picture.naturalHeight)}`);
 					}}
 					onerror={() => {
 						viewer.drawFailed();
 					}}
 				/>
+				{#if lit && ratio !== undefined}
+					<span class="fo-frame" aria-hidden="true">
+						<span class="fo-lit" style:top="{lit.top * 100}%" style:height="{lit.height * 100}%"></span>
+					</span>
+				{/if}
 			</div>
 		</div>
 	{/if}

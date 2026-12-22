@@ -44,6 +44,9 @@ from mypaisa_agent.domain.asset_sheet import (
     EventsSection,
     FileRow,
     FilesSection,
+    History,
+    HistoryFrom,
+    HistoryRow,
     LegendItem,
     LineChart,
     MaturitySection,
@@ -55,7 +58,7 @@ from mypaisa_agent.domain.asset_sheet import (
     StatsSection,
     StripYear,
 )
-from mypaisa_agent.domain.assets import AssetFigures, DatedChip, DatedRow, RecChip, Stat
+from mypaisa_agent.domain.assets import AssetFigures, Bit, DatedChip, DatedRow, RecChip, Stat
 from mypaisa_agent.domain.documents import DocumentKind, DocumentLink
 from mypaisa_agent.domain.home import Holding, HouseholdFigures, Reader
 from mypaisa_agent.domain.kinds import Liquidity, Side
@@ -63,7 +66,16 @@ from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.domain.overview import Fig, RecordEdit
 from mypaisa_agent.domain.records import Owner, RecordStatus
-from mypaisa_agent.wealth.accounts import View, account_sections, balance_edit, day_text, over_line, read_account
+from mypaisa_agent.domain.sources import SourceLink
+from mypaisa_agent.wealth.accounts import (
+    View,
+    account_sections,
+    balance_edit,
+    day_text,
+    in_and_out,
+    over_line,
+    read_account,
+)
 from mypaisa_agent.wealth.assets import (
     admin_name,
     being_built_line,
@@ -77,12 +89,13 @@ from mypaisa_agent.wealth.assets import (
 from mypaisa_agent.wealth.charts import Axis, days_between, dot, points, x_ticks, y_ticks
 from mypaisa_agent.wealth.deposits import add_months, day_in, deposit_value, months_from, quarters
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS, rate_pair
+from mypaisa_agent.wealth.history import history_of_rows
 from mypaisa_agent.wealth.home import money as fig
 from mypaisa_agent.wealth.key_details import before_files, key_details
 from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.parts import alt_of, beside_fig, paise_fig
 from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, BEING_BUILT, LINKED_BY_ID, LONG_SUB, kind_word, shown_name
-from mypaisa_agent.wealth.returns import A_VALUATION, YEAR_DAYS, Growth, Valuation, growth_of
+from mypaisa_agent.wealth.returns import A_VALUATION, MONEY_IN, YEAR_DAYS, Growth, Valuation, counted_flows, growth_of
 from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, js_round, ratio, sum_of
 from mypaisa_agent.wealth.rows import (
     LINE_TERMINATORS,
@@ -95,6 +108,7 @@ from mypaisa_agent.wealth.rows import (
     text_attr,
     value_edit,
 )
+from mypaisa_agent.wealth.sources import Sources, read_sources
 from mypaisa_agent.wealth.totals import amount_of, member_name
 from mypaisa_agent.wealth.words import (
     CENTS,
@@ -185,10 +199,17 @@ class Sheet(NamedTuple):
     head: Currency
     growth: Growth
     files: tuple[DocumentLink, ...] = ()
+    links: tuple[SourceLink, ...] = ()
 
     @property
     def h(self) -> HouseholdFigures:
         return self.a.figures
+
+    @property
+    def sources(self) -> Sources:
+        """Where the record's figures came from, as this reader may see it (MA-463)."""
+        history = self.a.history.get(self.holding.record.record_id, ())
+        return read_sources(self.holding, history, self.files, self.links)
 
     @property
     def admin(self) -> bool:
@@ -266,15 +287,27 @@ def file_note(link: DocumentLink) -> str:
     return f"{what} \u00b7 {day_label(link.sent_on.isoformat(), with_year=True)} \u00b7 {size_words(link.size)}"
 
 
-def files_section(what: str, files: Sequence[DocumentLink]) -> FilesSection:
-    """A record's kept files, newest first, "1 file" or "<n> files"; with none, exactly `no_files(what)`."""
-    if not files:
+def files_section(what: str, s: Sheet) -> FilesSection:
+    """A record's kept files, newest first, "1 file" or "<n> files", each with what it gave (MA-463); with none, exactly
+    `no_files(what)`."""
+    if not s.files:
         return no_files(what)
-    newest = sorted(files, key=lambda f: (f.sent_at, f.document_id), reverse=True)
+    sources = s.sources
+    newest = sorted(s.files, key=lambda f: (f.sent_at, f.document_id), reverse=True)
     return FilesSection(
         kind="files",
         aside=plural(len(newest), "file"),
-        rows=tuple(FileRow(id=f.document_id, name=f.original_name, note=file_note(f)) for f in newest),
+        rows=tuple(
+            FileRow(
+                id=f.document_id,
+                name=f.original_name,
+                note=file_note(f),
+                label=sources.label(f.document_id),
+                gave=sources.gave(f.document_id),
+                marks=sources.marks(f.document_id),
+            )
+            for f in newest
+        ),
     )
 
 
@@ -553,9 +586,9 @@ def fund_sections(s: Sheet) -> Built:
                 title="Events",
                 aside=f"{n} SIPs so far",
                 rows=tuple(events),
-                link=f"All {n} in Activity" if n else None,
+                history=fund_history(s) if n else None,
             ),
-            files_section("A statement", s.files),  # S6: the invented file goes
+            files_section("A statement", s),  # S6: the invented file goes
         ]
     )
     on = ordinal(sip_day)
@@ -570,6 +603,37 @@ def fund_sections(s: Sheet) -> Built:
             ),
         ),
         sections=tuple(sections),
+    )
+
+
+def fund_history(s: Sheet) -> History | None:
+    """Every SIP and withdrawal on record, newest first, with its mark (MA-464)."""
+    ccy, sources = s.ccy, s.sources
+    moves = sorted(
+        counted_flows(s.holding, s.a.history.get(s.holding.record.record_id, ())),
+        key=lambda e: (e.day, e.seq),
+        reverse=True,
+    )
+    by_id = {f"event.{e.seq}": e for e in moves}
+    sips = all(e.type in MONEY_IN for e in moves)
+    n = plural(len(moves), "SIP" if sips else "payment")
+    return history_of_rows(
+        [
+            HistoryRow(
+                id=f"event.{e.seq}",
+                day=day_label(iso(e.day)),
+                on=day_label(iso(e.day), with_year=True),
+                what="SIP" if e.type in MONEY_IN else "Taken out",
+                fig=paise_fig(e.amount, ccy, "+" if e.type in MONEY_IN else MINUS),
+                source=sources.of(e),
+            )
+            for e in moves
+        ],
+        open_label=f"Show all {n}",
+        title="Every SIP" if sips else "Every payment",
+        sub=(Bit(text=f"{n}: "), *in_and_out(moves, ccy)),
+        said=lambda rows: in_and_out([by_id[r.id] for r in rows], ccy),
+        foot=sources.foot(moves),
     )
 
 
@@ -771,7 +835,7 @@ def deposit_sections(s: Sheet) -> Built:
                 rows=tuple(events),
                 foot=f"Next interest: {day_label(next_q.day, with_year=True)}." if next_q is not None else None,
             ),
-            files_section("A deposit receipt", s.files),  # decision 1 (MA-148): a deposit's files, as every sheet's
+            files_section("A deposit receipt", s),  # decision 1 (MA-148): a deposit's files, as every sheet's
         ),
     )
 
@@ -890,6 +954,39 @@ def mis_owners(s: Sheet, principal: Decimal, each: Decimal) -> StatsSection:
         aside=aside_text,
         cols=3 if len(stats) >= THREE_ACROSS else 2,
         stats=tuple(stats),
+    )
+
+
+def payout_history(s: Sheet, paid: Sequence[str], each: Decimal, rate: str) -> History | None:
+    """Every payout so far, newest first, and the terms they were worked out from, with the file that gave them: no
+    payout is read one by one (MA-464)."""
+    ccy, n = s.ccy, plural(len(paid), "payout")
+    principal = money_attr(s.holding, "principal") or s.value
+    opened = text_attr(s.holding, "opened") or s.today
+    source = s.sources.of_terms()
+
+    def came_to(rows: Sequence[HistoryRow]) -> tuple[Bit, ...]:
+        return (Bit(fig=paise_fig(WIDE.multiply(each, Decimal(len(rows))), ccy)), Bit(text=" in"))
+
+    return history_of_rows(
+        [
+            HistoryRow(
+                id=d, day=day_label(d), on=day_label(d, with_year=True), what="Payout", fig=paise_fig(each, ccy, "+")
+            )
+            for d in reversed(paid)
+        ],
+        open_label=f"Show all {n}",
+        title="Every payout",
+        sub=(Bit(text=f"{n}: "), Bit(fig=paise_fig(WIDE.multiply(each, Decimal(len(paid))), ccy)), Bit(text=" so far")),
+        said=came_to,
+        worked=HistoryFrom(
+            title=f"Worked out from the deposit\u2019s {'terms' if source is None else 'slip'}",
+            text=(
+                Bit(fig=paise_fig(principal, ccy), strong=True),
+                Bit(text=f" at {rate}, opened {day_label(opened, with_year=True)}"),
+            ),
+            source=source,
+        ),
     )
 
 
@@ -1065,7 +1162,7 @@ def mis_sections(s: Sheet) -> Built:
         title="Events",
         aside=plural(paid + 1, "event"),
         rows=tuple(rows),
-        link=f"All {plural(paid, 'payout')} in Activity" if paid else None,
+        history=payout_history(s, days[:paid], each, f"{rate_text} a year"),
         foot=f"Next payout: {day_label(nxt, with_year=True)}." if nxt is not None else None,
     )
 
@@ -1102,7 +1199,7 @@ def mis_sections(s: Sheet) -> Built:
             maturity,
             mis_owners(s, principal, each),
             events,
-            files_section("A deposit receipt", s.files),  # MA-148's Files, on the MIS board's place (MA-450)
+            files_section("A deposit receipt", s),  # MA-148's Files, on the MIS board's place (MA-450)
         ),
     )
 
@@ -1388,7 +1485,7 @@ def building_sections(s: Sheet) -> Built:
             single(),
             StatsSection(kind="stats", title="The flat", aside="as recorded", cols=3, stats=tuple(stats)),
             EventsSection(kind="events", title="Events", aside=plural(len(events), "event"), rows=tuple(events)),
-            files_section("A demand letter", s.files),
+            files_section("A demand letter", s),
         ),
     )
 
@@ -1473,7 +1570,7 @@ def holding_sections(s: Sheet) -> Built:
                     ),
                 ),
             ),
-            files_section("A statement", s.files),
+            files_section("A statement", s),
         ),
     )
 
@@ -1605,7 +1702,7 @@ def pension_sections(s: Sheet) -> Built:
                 aside="1 event" if len(rows) == 1 else f"{len(rows)} on record",
                 rows=tuple(rows),
             ),
-            files_section("A pension statement", s.files),
+            files_section("A pension statement", s),
         ),
     )
 
@@ -1642,7 +1739,7 @@ def cash_sections(s: Sheet) -> Built:
                     ),
                 ),
             ),
-            files_section("A statement", s.files),
+            files_section("A statement", s),
         ),
     )
 
@@ -1723,7 +1820,7 @@ def other_sections(s: Sheet) -> Built:
                 ),
             )
         )
-    sections.append(files_section("A statement", s.files))
+    sections.append(files_section("A statement", s))
     return Built(chips=(liquid_chip(s.holding),), sections=tuple(sections))
 
 
@@ -1735,7 +1832,7 @@ def account_sheet(s: Sheet) -> Built:
     to every investment."""
     record_id = s.holding.record.record_id
     account = read_account(s.holding, s.a.history.get(record_id, ()), s.growth)
-    v = View(s.a, s.reader, account, s.head)
+    v = View(s.a, s.reader, account, s.head, s.sources)
     other = alt_of(s.head) if s.ccy == s.head else s.head  # the board always sets a second currency beside the balance
     return Built(
         chips=(),
@@ -1744,7 +1841,7 @@ def account_sheet(s: Sheet) -> Built:
         value_edit=balance_edit(v),
         over=over_line(owner_names(s.h, s.holding.record.owners), s.holding),
         back=SheetBack(href="/assets/investments", label="All investments"),
-        sections=(*account_sections(v), files_section("A statement", s.files)),
+        sections=(*account_sections(v), files_section("A statement", s)),
     )
 
 
@@ -1811,13 +1908,19 @@ def asset_of(a: AssetFigures, record_id: str) -> Holding | None:
     return None
 
 
-def compose_asset(
-    a: AssetFigures, reader: Reader, record_id: str, currency: Currency, files: Sequence[DocumentLink] = ()
+def compose_asset(  # noqa: PLR0913, PLR0917 - the sheet, who reads it, its files and what they gave
+    a: AssetFigures,
+    reader: Reader,
+    record_id: str,
+    currency: Currency,
+    files: Sequence[DocumentLink] = (),
+    links: Sequence[SourceLink] = (),
 ) -> AssetSheet:
     """The sheet of the asset `record_id`, in its own currency with `currency` beside it; the `missing` sheet when no
     open, matured, closed or sold asset has that id. `files` are the record's kept files the reader may open (MA-148):
-    the service chooses them; a file of another record is a fault."""
-    if any(f.record_id != record_id for f in files):
+    the service chooses them; `links` say which figures each
+    of its files gave (MA-463); a file or a link of another record is a fault."""
+    if any(f.record_id != record_id for f in (*files, *links)):
         msg = "a sheet lists only its own record's files"
         raise ValueError(msg)
     admin = reader.member.writes
@@ -1826,7 +1929,7 @@ def compose_asset(
         return missing_sheet(record_id, currency, admin)
     h = a.figures
     growth = growth_of(holding, a.history.get(record_id, ()), a.settings)
-    s = Sheet(a, reader, holding, currency, growth, tuple(files))
+    s = Sheet(a, reader, holding, currency, growth, tuple(files), tuple(links))
     record = holding.record
     built = BUILDERS[builder_of(holding)](s)
     name = shown_name(record_id, name_of(holding))
@@ -1864,7 +1967,7 @@ def compose_asset(
         line=line,
         secret=secret,
         chips=built.chips,
-        xirr=None if record.kind in ACCOUNT_KINDS else xirr_chip(a, reader, holding, growth),
+        xirr=None if record.kind in ACCOUNT_KINDS else xirr_chip(a, reader, holding, growth, s.sources),
         sections=before_files(built.sections, key_details(holding, admin, s.files)),
         admin=admin,
         lock=None if admin else lock_line(h),

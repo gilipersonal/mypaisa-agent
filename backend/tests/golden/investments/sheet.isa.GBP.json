@@ -2748,8 +2748,1453 @@
       },
       "kind": "ledger",
       "payments": {
+        "history": {
+          "foot": [
+            {
+              "text": "No file is linked to these yet"
+            }
+          ],
+          "open": "Show all 43 payments",
+          "sub": [
+            {
+              "text": "43 payments: "
+            },
+            {
+              "fig": {
+                "amount": "24000",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " in"
+            },
+            {
+              "text": ", "
+            },
+            {
+              "fig": {
+                "amount": "1500",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " out"
+            }
+          ],
+          "title": "Every payment",
+          "years": [
+            {
+              "label": "2026",
+              "rows": [
+                {
+                  "day": "Tue 1 Dec",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.59.amount",
+                      "kind": "amount",
+                      "label": "Payment of Tue 1 Dec 2026",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2026-12-01",
+                      "field": "event.59.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.59",
+                  "on": "Tue 1 Dec 2026",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Mon 2 Nov",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.58.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 2 Nov 2026",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2026-11-02",
+                      "field": "event.58.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.58",
+                  "on": "Mon 2 Nov 2026",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Thu 1 Oct",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.57.amount",
+                      "kind": "amount",
+                      "label": "Payment of Thu 1 Oct 2026",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2026-10-01",
+                      "field": "event.57.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.57",
+                  "on": "Thu 1 Oct 2026",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Tue 1 Sep",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.56.amount",
+                      "kind": "amount",
+                      "label": "Payment of Tue 1 Sep 2026",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2026-09-01",
+                      "field": "event.56.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.56",
+                  "on": "Tue 1 Sep 2026",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Mon 3 Aug",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.55.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 3 Aug 2026",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2026-08-03",
+                      "field": "event.55.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.55",
+                  "on": "Mon 3 Aug 2026",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Wed 1 Jul",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.54.amount",
+                      "kind": "amount",
+                      "label": "Payment of Wed 1 Jul 2026",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2026-07-01",
+                      "field": "event.54.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.54",
+                  "on": "Wed 1 Jul 2026",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Mon 1 Jun",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.53.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 1 Jun 2026",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2026-06-01",
+                      "field": "event.53.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.53",
+                  "on": "Mon 1 Jun 2026",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Fri 1 May",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.52.amount",
+                      "kind": "amount",
+                      "label": "Payment of Fri 1 May 2026",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2026-05-01",
+                      "field": "event.52.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.52",
+                  "on": "Fri 1 May 2026",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Wed 1 Apr",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.51.amount",
+                      "kind": "amount",
+                      "label": "Payment of Wed 1 Apr 2026",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2026-04-01",
+                      "field": "event.51.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.51",
+                  "on": "Wed 1 Apr 2026",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Mon 2 Mar",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.50.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 2 Mar 2026",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2026-03-02",
+                      "field": "event.50.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.50",
+                  "on": "Mon 2 Mar 2026",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Mon 2 Feb",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.49.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 2 Feb 2026",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2026-02-02",
+                      "field": "event.49.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.49",
+                  "on": "Mon 2 Feb 2026",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Fri 2 Jan",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.48.amount",
+                      "kind": "amount",
+                      "label": "Payment of Fri 2 Jan 2026",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2026-01-02",
+                      "field": "event.48.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.48",
+                  "on": "Fri 2 Jan 2026",
+                  "what": "Monthly payment"
+                }
+              ],
+              "said": [
+                {
+                  "fig": {
+                    "amount": "6000",
+                    "currency": "GBP"
+                  }
+                },
+                {
+                  "text": " in"
+                }
+              ]
+            },
+            {
+              "label": "2025",
+              "rows": [
+                {
+                  "day": "Mon 1 Dec",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.47.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 1 Dec 2025",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2025-12-01",
+                      "field": "event.47.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.47",
+                  "on": "Mon 1 Dec 2025",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Mon 3 Nov",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.46.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 3 Nov 2025",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2025-11-03",
+                      "field": "event.46.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.46",
+                  "on": "Mon 3 Nov 2025",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Wed 1 Oct",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.45.amount",
+                      "kind": "amount",
+                      "label": "Payment of Wed 1 Oct 2025",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2025-10-01",
+                      "field": "event.45.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.45",
+                  "on": "Wed 1 Oct 2025",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Mon 1 Sep",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.44.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 1 Sep 2025",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2025-09-01",
+                      "field": "event.44.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.44",
+                  "on": "Mon 1 Sep 2025",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Fri 1 Aug",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.43.amount",
+                      "kind": "amount",
+                      "label": "Payment of Fri 1 Aug 2025",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2025-08-01",
+                      "field": "event.43.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.43",
+                  "on": "Fri 1 Aug 2025",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Tue 1 Jul",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.42.amount",
+                      "kind": "amount",
+                      "label": "Payment of Tue 1 Jul 2025",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2025-07-01",
+                      "field": "event.42.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.42",
+                  "on": "Tue 1 Jul 2025",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Tue 17 Jun",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "1500",
+                      "field": "event.41.amount",
+                      "kind": "amount",
+                      "label": "Withdrawal of Tue 17 Jun 2025",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2025-06-17",
+                      "field": "event.41.day",
+                      "kind": "date",
+                      "label": "Date of the withdrawal",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "1500",
+                    "currency": "GBP",
+                    "pre": "−"
+                  },
+                  "id": "event.41",
+                  "on": "Tue 17 Jun 2025",
+                  "what": "Taken out"
+                },
+                {
+                  "day": "Mon 2 Jun",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.40.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 2 Jun 2025",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2025-06-02",
+                      "field": "event.40.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.40",
+                  "on": "Mon 2 Jun 2025",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Thu 1 May",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.39.amount",
+                      "kind": "amount",
+                      "label": "Payment of Thu 1 May 2025",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2025-05-01",
+                      "field": "event.39.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.39",
+                  "on": "Thu 1 May 2025",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Tue 1 Apr",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.38.amount",
+                      "kind": "amount",
+                      "label": "Payment of Tue 1 Apr 2025",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2025-04-01",
+                      "field": "event.38.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.38",
+                  "on": "Tue 1 Apr 2025",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Mon 3 Mar",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.37.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 3 Mar 2025",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2025-03-03",
+                      "field": "event.37.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.37",
+                  "on": "Mon 3 Mar 2025",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Mon 3 Feb",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.36.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 3 Feb 2025",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2025-02-03",
+                      "field": "event.36.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.36",
+                  "on": "Mon 3 Feb 2025",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Thu 2 Jan",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.35.amount",
+                      "kind": "amount",
+                      "label": "Payment of Thu 2 Jan 2025",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2025-01-02",
+                      "field": "event.35.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.35",
+                  "on": "Thu 2 Jan 2025",
+                  "what": "Monthly payment"
+                }
+              ],
+              "said": [
+                {
+                  "fig": {
+                    "amount": "6000",
+                    "currency": "GBP"
+                  }
+                },
+                {
+                  "text": " in"
+                },
+                {
+                  "text": ", "
+                },
+                {
+                  "fig": {
+                    "amount": "1500",
+                    "currency": "GBP"
+                  }
+                },
+                {
+                  "text": " out"
+                }
+              ]
+            },
+            {
+              "label": "2024",
+              "rows": [
+                {
+                  "day": "Mon 2 Dec",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.34.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 2 Dec 2024",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2024-12-02",
+                      "field": "event.34.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.34",
+                  "on": "Mon 2 Dec 2024",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Fri 1 Nov",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.33.amount",
+                      "kind": "amount",
+                      "label": "Payment of Fri 1 Nov 2024",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2024-11-01",
+                      "field": "event.33.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.33",
+                  "on": "Fri 1 Nov 2024",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Tue 1 Oct",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.32.amount",
+                      "kind": "amount",
+                      "label": "Payment of Tue 1 Oct 2024",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2024-10-01",
+                      "field": "event.32.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.32",
+                  "on": "Tue 1 Oct 2024",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Mon 2 Sep",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.31.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 2 Sep 2024",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2024-09-02",
+                      "field": "event.31.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.31",
+                  "on": "Mon 2 Sep 2024",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Thu 1 Aug",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.30.amount",
+                      "kind": "amount",
+                      "label": "Payment of Thu 1 Aug 2024",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2024-08-01",
+                      "field": "event.30.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.30",
+                  "on": "Thu 1 Aug 2024",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Mon 1 Jul",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.29.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 1 Jul 2024",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2024-07-01",
+                      "field": "event.29.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.29",
+                  "on": "Mon 1 Jul 2024",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Mon 3 Jun",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.28.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 3 Jun 2024",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2024-06-03",
+                      "field": "event.28.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.28",
+                  "on": "Mon 3 Jun 2024",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Wed 1 May",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.27.amount",
+                      "kind": "amount",
+                      "label": "Payment of Wed 1 May 2024",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2024-05-01",
+                      "field": "event.27.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.27",
+                  "on": "Wed 1 May 2024",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Mon 1 Apr",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.26.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 1 Apr 2024",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2024-04-01",
+                      "field": "event.26.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.26",
+                  "on": "Mon 1 Apr 2024",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Fri 1 Mar",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.25.amount",
+                      "kind": "amount",
+                      "label": "Payment of Fri 1 Mar 2024",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2024-03-01",
+                      "field": "event.25.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.25",
+                  "on": "Fri 1 Mar 2024",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Thu 1 Feb",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.24.amount",
+                      "kind": "amount",
+                      "label": "Payment of Thu 1 Feb 2024",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2024-02-01",
+                      "field": "event.24.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.24",
+                  "on": "Thu 1 Feb 2024",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Tue 2 Jan",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.23.amount",
+                      "kind": "amount",
+                      "label": "Payment of Tue 2 Jan 2024",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2024-01-02",
+                      "field": "event.23.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.23",
+                  "on": "Tue 2 Jan 2024",
+                  "what": "Monthly payment"
+                }
+              ],
+              "said": [
+                {
+                  "fig": {
+                    "amount": "6000",
+                    "currency": "GBP"
+                  }
+                },
+                {
+                  "text": " in"
+                }
+              ]
+            },
+            {
+              "label": "2023",
+              "rows": [
+                {
+                  "day": "Fri 1 Dec",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.22.amount",
+                      "kind": "amount",
+                      "label": "Payment of Fri 1 Dec 2023",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2023-12-01",
+                      "field": "event.22.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.22",
+                  "on": "Fri 1 Dec 2023",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Wed 1 Nov",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.21.amount",
+                      "kind": "amount",
+                      "label": "Payment of Wed 1 Nov 2023",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2023-11-01",
+                      "field": "event.21.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.21",
+                  "on": "Wed 1 Nov 2023",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Mon 2 Oct",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.20.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 2 Oct 2023",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2023-10-02",
+                      "field": "event.20.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.20",
+                  "on": "Mon 2 Oct 2023",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Fri 1 Sep",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.19.amount",
+                      "kind": "amount",
+                      "label": "Payment of Fri 1 Sep 2023",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2023-09-01",
+                      "field": "event.19.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.19",
+                  "on": "Fri 1 Sep 2023",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Tue 1 Aug",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "500",
+                      "field": "event.18.amount",
+                      "kind": "amount",
+                      "label": "Payment of Tue 1 Aug 2023",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2023-08-01",
+                      "field": "event.18.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.18",
+                  "on": "Tue 1 Aug 2023",
+                  "what": "Monthly payment"
+                },
+                {
+                  "day": "Mon 3 Jul",
+                  "edits": {
+                    "amount": {
+                      "currency": "GBP",
+                      "current": "3500",
+                      "field": "event.17.amount",
+                      "kind": "amount",
+                      "label": "Payment of Mon 3 Jul 2023",
+                      "lead": "£",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    },
+                    "day": {
+                      "current": "2023-07-03",
+                      "field": "event.17.day",
+                      "kind": "date",
+                      "label": "Date of the payment",
+                      "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
+                      "recordId": "isa"
+                    }
+                  },
+                  "fig": {
+                    "amount": "3500",
+                    "currency": "GBP",
+                    "pre": "+"
+                  },
+                  "id": "event.17",
+                  "on": "Mon 3 Jul 2023",
+                  "what": "Opening payment"
+                }
+              ],
+              "said": [
+                {
+                  "fig": {
+                    "amount": "6000",
+                    "currency": "GBP"
+                  }
+                },
+                {
+                  "text": " in"
+                }
+              ]
+            }
+          ]
+        },
         "label": "Payments · 43",
-        "more": "Show all 43 by date",
         "runs": [
           {
             "fig": {
@@ -2872,1718 +4317,6 @@
             "title": [
               {
                 "text": "Opening payment"
-              }
-            ]
-          }
-        ],
-        "years": [
-          {
-            "label": "Tax year 2026-27",
-            "rows": [
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.59.amount",
-                    "kind": "amount",
-                    "label": "Payment of Tue 1 Dec 2026",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2026-12-01",
-                    "field": "event.59.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.59",
-                "note": [
-                  {
-                    "text": "Tue 1 Dec 2026"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.58.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 2 Nov 2026",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2026-11-02",
-                    "field": "event.58.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.58",
-                "note": [
-                  {
-                    "text": "Mon 2 Nov 2026"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.57.amount",
-                    "kind": "amount",
-                    "label": "Payment of Thu 1 Oct 2026",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2026-10-01",
-                    "field": "event.57.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.57",
-                "note": [
-                  {
-                    "text": "Thu 1 Oct 2026"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.56.amount",
-                    "kind": "amount",
-                    "label": "Payment of Tue 1 Sep 2026",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2026-09-01",
-                    "field": "event.56.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.56",
-                "note": [
-                  {
-                    "text": "Tue 1 Sep 2026"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.55.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 3 Aug 2026",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2026-08-03",
-                    "field": "event.55.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.55",
-                "note": [
-                  {
-                    "text": "Mon 3 Aug 2026"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.54.amount",
-                    "kind": "amount",
-                    "label": "Payment of Wed 1 Jul 2026",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2026-07-01",
-                    "field": "event.54.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.54",
-                "note": [
-                  {
-                    "text": "Wed 1 Jul 2026"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.53.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 1 Jun 2026",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2026-06-01",
-                    "field": "event.53.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.53",
-                "note": [
-                  {
-                    "text": "Mon 1 Jun 2026"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.52.amount",
-                    "kind": "amount",
-                    "label": "Payment of Fri 1 May 2026",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2026-05-01",
-                    "field": "event.52.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.52",
-                "note": [
-                  {
-                    "text": "Fri 1 May 2026"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              }
-            ],
-            "said": [
-              {
-                "fig": {
-                  "amount": "4000",
-                  "currency": "GBP"
-                }
-              },
-              {
-                "text": " in"
-              }
-            ]
-          },
-          {
-            "label": "Tax year 2025-26",
-            "rows": [
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.51.amount",
-                    "kind": "amount",
-                    "label": "Payment of Wed 1 Apr 2026",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2026-04-01",
-                    "field": "event.51.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.51",
-                "note": [
-                  {
-                    "text": "Wed 1 Apr 2026"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.50.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 2 Mar 2026",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2026-03-02",
-                    "field": "event.50.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.50",
-                "note": [
-                  {
-                    "text": "Mon 2 Mar 2026"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.49.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 2 Feb 2026",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2026-02-02",
-                    "field": "event.49.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.49",
-                "note": [
-                  {
-                    "text": "Mon 2 Feb 2026"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.48.amount",
-                    "kind": "amount",
-                    "label": "Payment of Fri 2 Jan 2026",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2026-01-02",
-                    "field": "event.48.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.48",
-                "note": [
-                  {
-                    "text": "Fri 2 Jan 2026"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.47.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 1 Dec 2025",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2025-12-01",
-                    "field": "event.47.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.47",
-                "note": [
-                  {
-                    "text": "Mon 1 Dec 2025"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.46.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 3 Nov 2025",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2025-11-03",
-                    "field": "event.46.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.46",
-                "note": [
-                  {
-                    "text": "Mon 3 Nov 2025"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.45.amount",
-                    "kind": "amount",
-                    "label": "Payment of Wed 1 Oct 2025",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2025-10-01",
-                    "field": "event.45.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.45",
-                "note": [
-                  {
-                    "text": "Wed 1 Oct 2025"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.44.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 1 Sep 2025",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2025-09-01",
-                    "field": "event.44.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.44",
-                "note": [
-                  {
-                    "text": "Mon 1 Sep 2025"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.43.amount",
-                    "kind": "amount",
-                    "label": "Payment of Fri 1 Aug 2025",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2025-08-01",
-                    "field": "event.43.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.43",
-                "note": [
-                  {
-                    "text": "Fri 1 Aug 2025"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.42.amount",
-                    "kind": "amount",
-                    "label": "Payment of Tue 1 Jul 2025",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2025-07-01",
-                    "field": "event.42.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.42",
-                "note": [
-                  {
-                    "text": "Tue 1 Jul 2025"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "1500",
-                    "field": "event.41.amount",
-                    "kind": "amount",
-                    "label": "Withdrawal of Tue 17 Jun 2025",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2025-06-17",
-                    "field": "event.41.day",
-                    "kind": "date",
-                    "label": "Date of the withdrawal",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "1500",
-                  "currency": "GBP",
-                  "pre": "−"
-                },
-                "id": "event.41",
-                "note": [
-                  {
-                    "text": "Tue 17 Jun 2025"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Taken out"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.40.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 2 Jun 2025",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2025-06-02",
-                    "field": "event.40.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.40",
-                "note": [
-                  {
-                    "text": "Mon 2 Jun 2025"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.39.amount",
-                    "kind": "amount",
-                    "label": "Payment of Thu 1 May 2025",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2025-05-01",
-                    "field": "event.39.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.39",
-                "note": [
-                  {
-                    "text": "Thu 1 May 2025"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              }
-            ],
-            "said": [
-              {
-                "fig": {
-                  "amount": "6000",
-                  "currency": "GBP"
-                }
-              },
-              {
-                "text": " in"
-              },
-              {
-                "text": ", "
-              },
-              {
-                "fig": {
-                  "amount": "1500",
-                  "currency": "GBP"
-                }
-              },
-              {
-                "text": " out"
-              }
-            ]
-          },
-          {
-            "label": "Tax year 2024-25",
-            "rows": [
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.38.amount",
-                    "kind": "amount",
-                    "label": "Payment of Tue 1 Apr 2025",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2025-04-01",
-                    "field": "event.38.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.38",
-                "note": [
-                  {
-                    "text": "Tue 1 Apr 2025"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.37.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 3 Mar 2025",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2025-03-03",
-                    "field": "event.37.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.37",
-                "note": [
-                  {
-                    "text": "Mon 3 Mar 2025"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.36.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 3 Feb 2025",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2025-02-03",
-                    "field": "event.36.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.36",
-                "note": [
-                  {
-                    "text": "Mon 3 Feb 2025"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.35.amount",
-                    "kind": "amount",
-                    "label": "Payment of Thu 2 Jan 2025",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2025-01-02",
-                    "field": "event.35.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.35",
-                "note": [
-                  {
-                    "text": "Thu 2 Jan 2025"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.34.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 2 Dec 2024",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2024-12-02",
-                    "field": "event.34.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.34",
-                "note": [
-                  {
-                    "text": "Mon 2 Dec 2024"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.33.amount",
-                    "kind": "amount",
-                    "label": "Payment of Fri 1 Nov 2024",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2024-11-01",
-                    "field": "event.33.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.33",
-                "note": [
-                  {
-                    "text": "Fri 1 Nov 2024"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.32.amount",
-                    "kind": "amount",
-                    "label": "Payment of Tue 1 Oct 2024",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2024-10-01",
-                    "field": "event.32.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.32",
-                "note": [
-                  {
-                    "text": "Tue 1 Oct 2024"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.31.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 2 Sep 2024",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2024-09-02",
-                    "field": "event.31.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.31",
-                "note": [
-                  {
-                    "text": "Mon 2 Sep 2024"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.30.amount",
-                    "kind": "amount",
-                    "label": "Payment of Thu 1 Aug 2024",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2024-08-01",
-                    "field": "event.30.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.30",
-                "note": [
-                  {
-                    "text": "Thu 1 Aug 2024"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.29.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 1 Jul 2024",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2024-07-01",
-                    "field": "event.29.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.29",
-                "note": [
-                  {
-                    "text": "Mon 1 Jul 2024"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.28.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 3 Jun 2024",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2024-06-03",
-                    "field": "event.28.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.28",
-                "note": [
-                  {
-                    "text": "Mon 3 Jun 2024"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.27.amount",
-                    "kind": "amount",
-                    "label": "Payment of Wed 1 May 2024",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2024-05-01",
-                    "field": "event.27.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.27",
-                "note": [
-                  {
-                    "text": "Wed 1 May 2024"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              }
-            ],
-            "said": [
-              {
-                "fig": {
-                  "amount": "6000",
-                  "currency": "GBP"
-                }
-              },
-              {
-                "text": " in"
-              }
-            ]
-          },
-          {
-            "label": "Tax year 2023-24",
-            "rows": [
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.26.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 1 Apr 2024",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2024-04-01",
-                    "field": "event.26.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.26",
-                "note": [
-                  {
-                    "text": "Mon 1 Apr 2024"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.25.amount",
-                    "kind": "amount",
-                    "label": "Payment of Fri 1 Mar 2024",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2024-03-01",
-                    "field": "event.25.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.25",
-                "note": [
-                  {
-                    "text": "Fri 1 Mar 2024"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.24.amount",
-                    "kind": "amount",
-                    "label": "Payment of Thu 1 Feb 2024",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2024-02-01",
-                    "field": "event.24.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.24",
-                "note": [
-                  {
-                    "text": "Thu 1 Feb 2024"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.23.amount",
-                    "kind": "amount",
-                    "label": "Payment of Tue 2 Jan 2024",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2024-01-02",
-                    "field": "event.23.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.23",
-                "note": [
-                  {
-                    "text": "Tue 2 Jan 2024"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.22.amount",
-                    "kind": "amount",
-                    "label": "Payment of Fri 1 Dec 2023",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2023-12-01",
-                    "field": "event.22.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.22",
-                "note": [
-                  {
-                    "text": "Fri 1 Dec 2023"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.21.amount",
-                    "kind": "amount",
-                    "label": "Payment of Wed 1 Nov 2023",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2023-11-01",
-                    "field": "event.21.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.21",
-                "note": [
-                  {
-                    "text": "Wed 1 Nov 2023"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.20.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 2 Oct 2023",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2023-10-02",
-                    "field": "event.20.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.20",
-                "note": [
-                  {
-                    "text": "Mon 2 Oct 2023"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.19.amount",
-                    "kind": "amount",
-                    "label": "Payment of Fri 1 Sep 2023",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2023-09-01",
-                    "field": "event.19.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.19",
-                "note": [
-                  {
-                    "text": "Fri 1 Sep 2023"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "500",
-                    "field": "event.18.amount",
-                    "kind": "amount",
-                    "label": "Payment of Tue 1 Aug 2023",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2023-08-01",
-                    "field": "event.18.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.18",
-                "note": [
-                  {
-                    "text": "Tue 1 Aug 2023"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Monthly payment"
-                  }
-                ]
-              },
-              {
-                "edits": {
-                  "amount": {
-                    "currency": "GBP",
-                    "current": "3500",
-                    "field": "event.17.amount",
-                    "kind": "amount",
-                    "label": "Payment of Mon 3 Jul 2023",
-                    "lead": "£",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  },
-                  "day": {
-                    "current": "2023-07-03",
-                    "field": "event.17.day",
-                    "kind": "date",
-                    "label": "Date of the payment",
-                    "note": "Save writes a correction with its audit row. The balance stays as recorded; the gain and the return follow the payment.",
-                    "recordId": "isa"
-                  }
-                },
-                "fig": {
-                  "amount": "3500",
-                  "currency": "GBP",
-                  "pre": "+"
-                },
-                "id": "event.17",
-                "note": [
-                  {
-                    "text": "Mon 3 Jul 2023"
-                  }
-                ],
-                "title": [
-                  {
-                    "text": "Opening payment"
-                  }
-                ]
-              }
-            ],
-            "said": [
-              {
-                "fig": {
-                  "amount": "8000",
-                  "currency": "GBP"
-                }
-              },
-              {
-                "text": " in"
               }
             ]
           }

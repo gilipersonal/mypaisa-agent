@@ -158,8 +158,295 @@
     {
       "aside": "21 events",
       "foot": "Next payout: Sat 2 Jan 2027.",
+      "history": {
+        "foot": [],
+        "open": "Show all 20 payouts",
+        "sub": [
+          {
+            "text": "20 payouts: "
+          },
+          {
+            "fig": {
+              "amount": "70425",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " so far"
+          }
+        ],
+        "title": "Every payout",
+        "worked": {
+          "text": [
+            {
+              "fig": {
+                "amount": "626000",
+                "currency": "INR"
+              },
+              "strong": true
+            },
+            {
+              "text": " at 6.75% a year, opened Wed 2 Apr 2025"
+            }
+          ],
+          "title": "Worked out from the deposit’s terms"
+        },
+        "years": [
+          {
+            "label": "2026",
+            "rows": [
+              {
+                "day": "Wed 2 Dec",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2026-12-02",
+                "on": "Wed 2 Dec 2026",
+                "what": "Payout"
+              },
+              {
+                "day": "Mon 2 Nov",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2026-11-02",
+                "on": "Mon 2 Nov 2026",
+                "what": "Payout"
+              },
+              {
+                "day": "Fri 2 Oct",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2026-10-02",
+                "on": "Fri 2 Oct 2026",
+                "what": "Payout"
+              },
+              {
+                "day": "Wed 2 Sep",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2026-09-02",
+                "on": "Wed 2 Sep 2026",
+                "what": "Payout"
+              },
+              {
+                "day": "Sun 2 Aug",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2026-08-02",
+                "on": "Sun 2 Aug 2026",
+                "what": "Payout"
+              },
+              {
+                "day": "Thu 2 Jul",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2026-07-02",
+                "on": "Thu 2 Jul 2026",
+                "what": "Payout"
+              },
+              {
+                "day": "Tue 2 Jun",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2026-06-02",
+                "on": "Tue 2 Jun 2026",
+                "what": "Payout"
+              },
+              {
+                "day": "Sat 2 May",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2026-05-02",
+                "on": "Sat 2 May 2026",
+                "what": "Payout"
+              },
+              {
+                "day": "Thu 2 Apr",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2026-04-02",
+                "on": "Thu 2 Apr 2026",
+                "what": "Payout"
+              },
+              {
+                "day": "Mon 2 Mar",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2026-03-02",
+                "on": "Mon 2 Mar 2026",
+                "what": "Payout"
+              },
+              {
+                "day": "Mon 2 Feb",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2026-02-02",
+                "on": "Mon 2 Feb 2026",
+                "what": "Payout"
+              },
+              {
+                "day": "Fri 2 Jan",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2026-01-02",
+                "on": "Fri 2 Jan 2026",
+                "what": "Payout"
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "42255",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in"
+              }
+            ]
+          },
+          {
+            "label": "2025",
+            "rows": [
+              {
+                "day": "Tue 2 Dec",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2025-12-02",
+                "on": "Tue 2 Dec 2025",
+                "what": "Payout"
+              },
+              {
+                "day": "Sun 2 Nov",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2025-11-02",
+                "on": "Sun 2 Nov 2025",
+                "what": "Payout"
+              },
+              {
+                "day": "Thu 2 Oct",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2025-10-02",
+                "on": "Thu 2 Oct 2025",
+                "what": "Payout"
+              },
+              {
+                "day": "Tue 2 Sep",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2025-09-02",
+                "on": "Tue 2 Sep 2025",
+                "what": "Payout"
+              },
+              {
+                "day": "Sat 2 Aug",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2025-08-02",
+                "on": "Sat 2 Aug 2025",
+                "what": "Payout"
+              },
+              {
+                "day": "Wed 2 Jul",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2025-07-02",
+                "on": "Wed 2 Jul 2025",
+                "what": "Payout"
+              },
+              {
+                "day": "Mon 2 Jun",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2025-06-02",
+                "on": "Mon 2 Jun 2025",
+                "what": "Payout"
+              },
+              {
+                "day": "Fri 2 May",
+                "fig": {
+                  "amount": "3521.25",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "2025-05-02",
+                "on": "Fri 2 May 2025",
+                "what": "Payout"
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "28170",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in"
+              }
+            ]
+          }
+        ]
+      },
       "kind": "events",
-      "link": "All 20 payouts in Activity",
       "rows": [
         {
           "fig": {

@@ -94,6 +94,16 @@ class WorkingStep(Wire):
     tries: list[WorkingTry] | SkipJsonSchema[None] = None
 
 
+class RowSource(Wire):
+    """MA-463: where a figure came from; `file` the kept file it opens and `n` its number, omitted when the reader may
+    not open it; `changed` when it was corrected since."""
+
+    kind: Literal["file", "typed", "estimate"]
+    file: str | SkipJsonSchema[None] = None
+    n: int | SkipJsonSchema[None] = None
+    changed: Literal[True] | SkipJsonSchema[None] = None
+
+
 class WorkingPayment(Wire):
     day: str
     what: str | SkipJsonSchema[None] = None
@@ -101,6 +111,7 @@ class WorkingPayment(Wire):
     span: str
     paid: Fig
     worth: Fig
+    source: RowSource | SkipJsonSchema[None] = None
 
 
 class WorkingTotal(Wire):
@@ -486,21 +497,76 @@ class CalloutSection(Wire):
     text: str
 
 
+class LedgerEdits(Wire):
+    """An admin's two pencils on one payment or balance: `event.<seq>.amount` and `event.<seq>.day`."""
+
+    amount: RecordEdit
+    day: RecordEdit
+
+
+class HistoryRow(Wire):
+    id: str
+    day: str
+    on: str
+    what: str
+    fig: Fig
+    source: RowSource | SkipJsonSchema[None] = None
+    edits: LedgerEdits | SkipJsonSchema[None] = None
+
+
+class HistoryYear(Wire):
+    label: str
+    said: list[Bit]
+    rows: list[HistoryRow]
+
+
+class HistoryFrom(Wire):
+    title: str
+    text: list[Bit]
+    source: RowSource | SkipJsonSchema[None] = None
+
+
+class History(Wire):
+    """MA-464: a record's whole history, newest first, opened over the page by the button that says `open`."""
+
+    open: str
+    title: str
+    sub: list[Bit]
+    years: list[HistoryYear]
+    worked: HistoryFrom | SkipJsonSchema[None] = None
+    foot: list[Bit]
+
+
 class EventsSection(Wire):
     kind: Literal["events"]
     title: str
     aside: str
     rows: list[DatedRow]
-    link: str | SkipJsonSchema[None] = None
+    history: History | SkipJsonSchema[None] = None
     foot: str | SkipJsonSchema[None] = None
 
 
+class GaveMark(Wire):
+    """MA-463: one figure a file gave, and where it is read on the photo, parts of its height."""
+
+    id: str
+    label: str
+    fig: Fig | SkipJsonSchema[None] = None
+    text: str | SkipJsonSchema[None] = None
+    top: float | SkipJsonSchema[None] = None
+    height: float | SkipJsonSchema[None] = None
+
+
 class FileRow(Wire):
-    """A kept file (MA-148): `id` is its document's, which Open sends; omitted on a row with none."""
+    """A kept file (MA-148): `id` is its document's, which Open sends; omitted on a row with none. `label`, `gave` and
+    `marks` are what it gave the record (MA-463), omitted when it gave nothing on record."""
 
     id: str | SkipJsonSchema[None] = None
     name: str
     note: str
+    label: str | SkipJsonSchema[None] = None
+    gave: list[Bit] | SkipJsonSchema[None] = None
+    marks: list[GaveMark] | SkipJsonSchema[None] = None
 
 
 class FilesSection(Wire):
@@ -674,13 +740,6 @@ class ReturnsSection(Wire):
     foot: list[list[Bit]] | SkipJsonSchema[None] = None
 
 
-class LedgerEdits(Wire):
-    """An admin's two pencils on one payment or balance: `event.<seq>.amount` and `event.<seq>.day`."""
-
-    amount: RecordEdit
-    day: RecordEdit
-
-
 class LedgerRow(Wire):
     id: str
     title: list[Bit]
@@ -689,19 +748,13 @@ class LedgerRow(Wire):
     alt: Fig | SkipJsonSchema[None] = None
     gain: GainFig | SkipJsonSchema[None] = None
     edits: LedgerEdits | SkipJsonSchema[None] = None
-
-
-class LedgerYear(Wire):
-    label: str
-    said: list[Bit]
-    rows: list[LedgerRow]
+    source: RowSource | SkipJsonSchema[None] = None
 
 
 class LedgerPayments(Wire):
     label: str
     runs: list[LedgerRow]
-    more: str | SkipJsonSchema[None] = None
-    years: list[LedgerYear]
+    history: History | SkipJsonSchema[None] = None
 
 
 class LedgerBalances(Wire):
@@ -863,6 +916,10 @@ def _working_step(x: d.WorkingStep) -> WorkingStep:
     )
 
 
+def _source_or_none(x: d.RowSource | None) -> RowSource | None:
+    return None if x is None else RowSource(kind=x.kind, file=x.file, n=x.n, changed=True if x.changed else None)
+
+
 def _working_payments(p: d.WorkingPayments) -> WorkingPayments:
     return WorkingPayments(
         label=p.label,
@@ -875,6 +932,7 @@ def _working_payments(p: d.WorkingPayments) -> WorkingPayments:
                 span=r.span,
                 paid=fig_out(r.paid),
                 worth=fig_out(r.worth),
+                source=_source_or_none(r.source),
             )
             for r in p.rows
         ],
@@ -1177,6 +1235,60 @@ def key_detail_out(r: s.KeyDetail) -> KeyDetail:
     )
 
 
+def _edits_or_none(x: s.LedgerEdits | None) -> LedgerEdits | None:
+    return None if x is None else LedgerEdits(amount=edit_out(x.amount), day=edit_out(x.day))
+
+
+def _history_row(r: s.HistoryRow) -> HistoryRow:
+    return HistoryRow(
+        id=r.id,
+        day=r.day,
+        on=r.on,
+        what=r.what,
+        fig=fig_out(r.fig),
+        source=_source_or_none(r.source),
+        edits=_edits_or_none(r.edits),
+    )
+
+
+def history_out(x: s.History) -> History:
+    w = x.worked
+    return History(
+        open=x.open,
+        title=x.title,
+        sub=bits_out(x.sub),
+        years=[
+            HistoryYear(label=y.label, said=bits_out(y.said), rows=[_history_row(r) for r in y.rows]) for y in x.years
+        ],
+        worked=None
+        if w is None
+        else HistoryFrom(title=w.title, text=bits_out(w.text), source=_source_or_none(w.source)),
+        foot=bits_out(x.foot),
+    )
+
+
+def file_row_out(f: s.FileRow) -> FileRow:
+    return FileRow(
+        id=f.id,
+        name=f.name,
+        note=f.note,
+        label=f.label,
+        gave=bits_out(f.gave) if f.gave else None,
+        marks=[
+            GaveMark(
+                id=m.id,
+                label=m.label,
+                fig=_fig_or_none(m.fig),
+                text=m.text,
+                top=None if m.top is None else float(m.top),
+                height=None if m.height is None else float(m.height),
+            )
+            for m in f.marks
+        ]
+        or None,
+    )
+
+
 def shared_section_out(x: SharedIn) -> SharedSection:  # noqa: PLR0911 - one return per section kind
     """The section kinds an asset's sheet and a debt's share (`api/schemas/debts.py`)."""
     match x:
@@ -1202,7 +1314,7 @@ def shared_section_out(x: SharedIn) -> SharedSection:  # noqa: PLR0911 - one ret
                 title=x.title,
                 aside=x.aside,
                 rows=[dated_out(r) for r in x.rows],
-                link=x.link,
+                history=None if x.history is None else history_out(x.history),
                 foot=x.foot,
             )
         case s.KeyDetailsSection():
@@ -1217,7 +1329,7 @@ def shared_section_out(x: SharedIn) -> SharedSection:  # noqa: PLR0911 - one ret
             return FilesSection(
                 kind=x.kind,
                 aside=x.aside,
-                rows=[FileRow(id=f.id, name=f.name, note=f.note) for f in x.rows],
+                rows=[file_row_out(f) for f in x.rows],
                 empty=x.empty,
             )
 
@@ -1300,7 +1412,8 @@ def _ledger_row(r: s.LedgerRow) -> LedgerRow:
         fig=fig_out(r.fig),
         alt=_fig_or_none(r.alt),
         gain=_gain_or_none(r.gain),
-        edits=None if r.edits is None else LedgerEdits(amount=edit_out(r.edits.amount), day=edit_out(r.edits.day)),
+        edits=_edits_or_none(r.edits),
+        source=_source_or_none(r.source),
     )
 
 
@@ -1315,11 +1428,7 @@ def _ledger(x: s.LedgerSection) -> LedgerSection:
         else LedgerPayments(
             label=paid.label,
             runs=[_ledger_row(r) for r in paid.runs],
-            more=paid.more,
-            years=[
-                LedgerYear(label=y.label, said=bits_out(y.said), rows=[_ledger_row(r) for r in y.rows])
-                for y in paid.years
-            ],
+            history=None if paid.history is None else history_out(paid.history),
         ),
         balances=LedgerBalances(
             label=held.label, first=held.first, rows=[_ledger_row(r) for r in held.rows], more=held.more

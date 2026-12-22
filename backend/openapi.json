@@ -1791,13 +1791,12 @@
             "title": "Foot",
             "type": "string"
           },
+          "history": {
+            "$ref": "#/components/schemas/History"
+          },
           "kind": {
             "const": "events",
             "title": "Kind",
-            "type": "string"
-          },
-          "link": {
-            "title": "Link",
             "type": "string"
           },
           "rows": {
@@ -1872,11 +1871,29 @@
         "type": "object"
       },
       "FileRow": {
-        "description": "A kept file (MA-148): `id` is its document's, which Open sends; omitted on a row with none.",
+        "description": "A kept file (MA-148): `id` is its document's, which Open sends; omitted on a row with none. `label`, `gave` and\n`marks` are what it gave the record (MA-463), omitted when it gave nothing on record.",
         "properties": {
+          "gave": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Gave",
+            "type": "array"
+          },
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "marks": {
+            "items": {
+              "$ref": "#/components/schemas/GaveMark"
+            },
+            "title": "Marks",
+            "type": "array"
           },
           "name": {
             "title": "Name",
@@ -2030,6 +2047,40 @@
         "title": "GainFig",
         "type": "object"
       },
+      "GaveMark": {
+        "description": "MA-463: one figure a file gave, and where it is read on the photo, parts of its height.",
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "height": {
+            "title": "Height",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "top": {
+            "title": "Top",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "GaveMark",
+        "type": "object"
+      },
       "GoogleIn": {
         "additionalProperties": false,
         "properties": {
@@ -2149,6 +2200,147 @@
           "rate"
         ],
         "title": "Hero",
+        "type": "object"
+      },
+      "History": {
+        "description": "MA-464: a record's whole history, newest first, opened over the page by the button that says `open`.",
+        "properties": {
+          "foot": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Foot",
+            "type": "array"
+          },
+          "open": {
+            "title": "Open",
+            "type": "string"
+          },
+          "sub": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Sub",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "worked": {
+            "$ref": "#/components/schemas/HistoryFrom",
+            "title": "Worked"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryYear"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "open",
+          "title",
+          "sub",
+          "years",
+          "foot"
+        ],
+        "title": "History",
+        "type": "object"
+      },
+      "HistoryFrom": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/RowSource",
+            "title": "Source"
+          },
+          "text": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Text",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "text"
+        ],
+        "title": "HistoryFrom",
+        "type": "object"
+      },
+      "HistoryRow": {
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "edits": {
+            "$ref": "#/components/schemas/LedgerEdits",
+            "title": "Edits"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "on": {
+            "title": "On",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RowSource",
+            "title": "Source"
+          },
+          "what": {
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "day",
+          "on",
+          "what",
+          "fig"
+        ],
+        "title": "HistoryRow",
+        "type": "object"
+      },
+      "HistoryYear": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "said": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Said",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "said",
+          "rows"
+        ],
+        "title": "HistoryYear",
         "type": "object"
       },
       "InsidePart": {
@@ -2598,12 +2790,11 @@
       },
       "LedgerPayments": {
         "properties": {
+          "history": {
+            "$ref": "#/components/schemas/History"
+          },
           "label": {
             "title": "Label",
-            "type": "string"
-          },
-          "more": {
-            "title": "More",
             "type": "string"
           },
           "runs": {
@@ -2612,19 +2803,11 @@
             },
             "title": "Runs",
             "type": "array"
-          },
-          "years": {
-            "items": {
-              "$ref": "#/components/schemas/LedgerYear"
-            },
-            "title": "Years",
-            "type": "array"
           }
         },
         "required": [
           "label",
-          "runs",
-          "years"
+          "runs"
         ],
         "title": "LedgerPayments",
         "type": "object"
@@ -2656,6 +2839,10 @@
             },
             "title": "Note",
             "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RowSource",
+            "title": "Source"
           },
           "title": {
             "items": {
@@ -2704,35 +2891,6 @@
           "balances"
         ],
         "title": "LedgerSection",
-        "type": "object"
-      },
-      "LedgerYear": {
-        "properties": {
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "rows": {
-            "items": {
-              "$ref": "#/components/schemas/LedgerRow"
-            },
-            "title": "Rows",
-            "type": "array"
-          },
-          "said": {
-            "items": {
-              "$ref": "#/components/schemas/Bit"
-            },
-            "title": "Said",
-            "type": "array"
-          }
-        },
-        "required": [
-          "label",
-          "said",
-          "rows"
-        ],
-        "title": "LedgerYear",
         "type": "object"
       },
       "LegendItem": {
@@ -4601,6 +4759,38 @@
         "title": "RowRest",
         "type": "object"
       },
+      "RowSource": {
+        "description": "MA-463: where a figure came from; `file` the kept file it opens and `n` its number, omitted when the reader may\nnot open it; `changed` when it was corrected since.",
+        "properties": {
+          "changed": {
+            "const": true,
+            "title": "Changed",
+            "type": "boolean"
+          },
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "file",
+              "typed",
+              "estimate"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "RowSource",
+        "type": "object"
+      },
       "RowsPart": {
         "properties": {
           "items": {
@@ -5590,6 +5780,10 @@
           },
           "paid": {
             "$ref": "#/components/schemas/Fig"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RowSource",
+            "title": "Source"
           },
           "span": {
             "title": "Span",

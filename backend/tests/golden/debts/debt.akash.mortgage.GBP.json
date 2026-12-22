@@ -1627,6 +1627,808 @@
     },
     {
       "aside": "66 payments made",
+      "history": {
+        "foot": [],
+        "open": "Show all 66 payments",
+        "sub": [
+          {
+            "text": "66 payments: "
+          },
+          {
+            "fig": {
+              "amount": "101096",
+              "currency": "GBP"
+            }
+          },
+          {
+            "text": " paid"
+          }
+        ],
+        "title": "Every payment",
+        "worked": {
+          "text": [
+            {
+              "fig": {
+                "amount": "265000",
+                "currency": "GBP"
+              },
+              "strong": true
+            },
+            {
+              "text": " at 4.39% over 25 years"
+            }
+          ],
+          "title": "Worked out from the loan’s terms"
+        },
+        "years": [
+          {
+            "label": "2026",
+            "rows": [
+              {
+                "day": "Tue 1 Dec",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2026-12-01.payment",
+                "on": "Tue 1 Dec 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Sun 1 Nov",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2026-11-01.payment",
+                "on": "Sun 1 Nov 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Thu 1 Oct",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2026-10-01.payment",
+                "on": "Thu 1 Oct 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Tue 1 Sep",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2026-09-01.payment",
+                "on": "Tue 1 Sep 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Sat 1 Aug",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2026-08-01.payment",
+                "on": "Sat 1 Aug 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Wed 1 Jul",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2026-07-01.payment",
+                "on": "Wed 1 Jul 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Mon 1 Jun",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2026-06-01.payment",
+                "on": "Mon 1 Jun 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Fri 1 May",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2026-05-01.payment",
+                "on": "Fri 1 May 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Wed 1 Apr",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2026-04-01.payment",
+                "on": "Wed 1 Apr 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Sun 1 Mar",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2026-03-01.payment",
+                "on": "Sun 1 Mar 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Sun 1 Feb",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2026-02-01.payment",
+                "on": "Sun 1 Feb 2026",
+                "what": "Payment"
+              },
+              {
+                "day": "Thu 1 Jan",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2026-01-01.payment",
+                "on": "Thu 1 Jan 2026",
+                "what": "Payment"
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "17472",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " paid"
+              }
+            ]
+          },
+          {
+            "label": "2025",
+            "rows": [
+              {
+                "day": "Mon 1 Dec",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2025-12-01.payment",
+                "on": "Mon 1 Dec 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Sat 1 Nov",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2025-11-01.payment",
+                "on": "Sat 1 Nov 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Wed 1 Oct",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2025-10-01.payment",
+                "on": "Wed 1 Oct 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Mon 1 Sep",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2025-09-01.payment",
+                "on": "Mon 1 Sep 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Fri 1 Aug",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2025-08-01.payment",
+                "on": "Fri 1 Aug 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Tue 1 Jul",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2025-07-01.payment",
+                "on": "Tue 1 Jul 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Sun 1 Jun",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2025-06-01.payment",
+                "on": "Sun 1 Jun 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Thu 1 May",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2025-05-01.payment",
+                "on": "Thu 1 May 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Tue 1 Apr",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2025-04-01.payment",
+                "on": "Tue 1 Apr 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Sat 1 Mar",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2025-03-01.payment",
+                "on": "Sat 1 Mar 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Sat 1 Feb",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2025-02-01.payment",
+                "on": "Sat 1 Feb 2025",
+                "what": "Payment"
+              },
+              {
+                "day": "Wed 1 Jan",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2025-01-01.payment",
+                "on": "Wed 1 Jan 2025",
+                "what": "Payment"
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "17472",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " paid"
+              }
+            ]
+          },
+          {
+            "label": "2024",
+            "rows": [
+              {
+                "day": "Sun 1 Dec",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2024-12-01.payment",
+                "on": "Sun 1 Dec 2024",
+                "what": "Payment"
+              },
+              {
+                "day": "Fri 1 Nov",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2024-11-01.payment",
+                "on": "Fri 1 Nov 2024",
+                "what": "Payment"
+              },
+              {
+                "day": "Tue 1 Oct",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2024-10-01.payment",
+                "on": "Tue 1 Oct 2024",
+                "what": "Payment"
+              },
+              {
+                "day": "Sun 1 Sep",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2024-09-01.payment",
+                "on": "Sun 1 Sep 2024",
+                "what": "Payment"
+              },
+              {
+                "day": "Thu 1 Aug",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2024-08-01.payment",
+                "on": "Thu 1 Aug 2024",
+                "what": "Payment"
+              },
+              {
+                "day": "Mon 1 Jul",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2024-07-01.payment",
+                "on": "Mon 1 Jul 2024",
+                "what": "Payment"
+              },
+              {
+                "day": "Sat 1 Jun",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2024-06-01.payment",
+                "on": "Sat 1 Jun 2024",
+                "what": "Payment"
+              },
+              {
+                "day": "Wed 1 May",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2024-05-01.payment",
+                "on": "Wed 1 May 2024",
+                "what": "Payment"
+              },
+              {
+                "day": "Mon 1 Apr",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2024-04-01.payment",
+                "on": "Mon 1 Apr 2024",
+                "what": "Payment"
+              },
+              {
+                "day": "Fri 1 Mar",
+                "fig": {
+                  "amount": "5000",
+                  "currency": "GBP"
+                },
+                "id": "2024-03-01.overpaid",
+                "on": "Fri 1 Mar 2024",
+                "what": "Overpaid"
+              },
+              {
+                "day": "Fri 1 Mar",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2024-03-01.payment",
+                "on": "Fri 1 Mar 2024",
+                "what": "Payment"
+              },
+              {
+                "day": "Thu 1 Feb",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2024-02-01.payment",
+                "on": "Thu 1 Feb 2024",
+                "what": "Payment"
+              },
+              {
+                "day": "Mon 1 Jan",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2024-01-01.payment",
+                "on": "Mon 1 Jan 2024",
+                "what": "Payment"
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "22472",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " paid"
+              }
+            ]
+          },
+          {
+            "label": "2023",
+            "rows": [
+              {
+                "day": "Fri 1 Dec",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2023-12-01.payment",
+                "on": "Fri 1 Dec 2023",
+                "what": "Payment"
+              },
+              {
+                "day": "Wed 1 Nov",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2023-11-01.payment",
+                "on": "Wed 1 Nov 2023",
+                "what": "Payment"
+              },
+              {
+                "day": "Sun 1 Oct",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2023-10-01.payment",
+                "on": "Sun 1 Oct 2023",
+                "what": "Payment"
+              },
+              {
+                "day": "Fri 1 Sep",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2023-09-01.payment",
+                "on": "Fri 1 Sep 2023",
+                "what": "Payment"
+              },
+              {
+                "day": "Tue 1 Aug",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2023-08-01.payment",
+                "on": "Tue 1 Aug 2023",
+                "what": "Payment"
+              },
+              {
+                "day": "Sat 1 Jul",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2023-07-01.payment",
+                "on": "Sat 1 Jul 2023",
+                "what": "Payment"
+              },
+              {
+                "day": "Thu 1 Jun",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2023-06-01.payment",
+                "on": "Thu 1 Jun 2023",
+                "what": "Payment"
+              },
+              {
+                "day": "Mon 1 May",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2023-05-01.payment",
+                "on": "Mon 1 May 2023",
+                "what": "Payment"
+              },
+              {
+                "day": "Sat 1 Apr",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2023-04-01.payment",
+                "on": "Sat 1 Apr 2023",
+                "what": "Payment"
+              },
+              {
+                "day": "Wed 1 Mar",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2023-03-01.payment",
+                "on": "Wed 1 Mar 2023",
+                "what": "Payment"
+              },
+              {
+                "day": "Wed 1 Feb",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2023-02-01.payment",
+                "on": "Wed 1 Feb 2023",
+                "what": "Payment"
+              },
+              {
+                "day": "Sun 1 Jan",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2023-01-01.payment",
+                "on": "Sun 1 Jan 2023",
+                "what": "Payment"
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "17472",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " paid"
+              }
+            ]
+          },
+          {
+            "label": "2022",
+            "rows": [
+              {
+                "day": "Thu 1 Dec",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2022-12-01.payment",
+                "on": "Thu 1 Dec 2022",
+                "what": "Payment"
+              },
+              {
+                "day": "Tue 1 Nov",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2022-11-01.payment",
+                "on": "Tue 1 Nov 2022",
+                "what": "Payment"
+              },
+              {
+                "day": "Sat 1 Oct",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2022-10-01.payment",
+                "on": "Sat 1 Oct 2022",
+                "what": "Payment"
+              },
+              {
+                "day": "Thu 1 Sep",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2022-09-01.payment",
+                "on": "Thu 1 Sep 2022",
+                "what": "Payment"
+              },
+              {
+                "day": "Mon 1 Aug",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2022-08-01.payment",
+                "on": "Mon 1 Aug 2022",
+                "what": "Payment"
+              },
+              {
+                "day": "Fri 1 Jul",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2022-07-01.payment",
+                "on": "Fri 1 Jul 2022",
+                "what": "Payment"
+              },
+              {
+                "day": "Wed 1 Jun",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2022-06-01.payment",
+                "on": "Wed 1 Jun 2022",
+                "what": "Payment"
+              },
+              {
+                "day": "Sun 1 May",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2022-05-01.payment",
+                "on": "Sun 1 May 2022",
+                "what": "Payment"
+              },
+              {
+                "day": "Fri 1 Apr",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2022-04-01.payment",
+                "on": "Fri 1 Apr 2022",
+                "what": "Payment"
+              },
+              {
+                "day": "Tue 1 Mar",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2022-03-01.payment",
+                "on": "Tue 1 Mar 2022",
+                "what": "Payment"
+              },
+              {
+                "day": "Tue 1 Feb",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2022-02-01.payment",
+                "on": "Tue 1 Feb 2022",
+                "what": "Payment"
+              },
+              {
+                "day": "Sat 1 Jan",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2022-01-01.payment",
+                "on": "Sat 1 Jan 2022",
+                "what": "Payment"
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "17472",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " paid"
+              }
+            ]
+          },
+          {
+            "label": "2021",
+            "rows": [
+              {
+                "day": "Wed 1 Dec",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2021-12-01.payment",
+                "on": "Wed 1 Dec 2021",
+                "what": "Payment"
+              },
+              {
+                "day": "Mon 1 Nov",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2021-11-01.payment",
+                "on": "Mon 1 Nov 2021",
+                "what": "Payment"
+              },
+              {
+                "day": "Fri 1 Oct",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2021-10-01.payment",
+                "on": "Fri 1 Oct 2021",
+                "what": "Payment"
+              },
+              {
+                "day": "Wed 1 Sep",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2021-09-01.payment",
+                "on": "Wed 1 Sep 2021",
+                "what": "Payment"
+              },
+              {
+                "day": "Sun 1 Aug",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2021-08-01.payment",
+                "on": "Sun 1 Aug 2021",
+                "what": "Payment"
+              },
+              {
+                "day": "Thu 1 Jul",
+                "fig": {
+                  "amount": "1456",
+                  "currency": "GBP"
+                },
+                "id": "2021-07-01.payment",
+                "on": "Thu 1 Jul 2021",
+                "what": "Payment"
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "8736",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " paid"
+              }
+            ]
+          }
+        ]
+      },
       "kind": "events",
       "rows": [
         {

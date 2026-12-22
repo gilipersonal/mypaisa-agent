@@ -85,6 +85,15 @@ prints the file's name or content, not even in a refusal.
 `keep --owner` keeps a file on the owner's own database: his alone, from his own interactive terminal, refused inside
 Claude Code and its agents, and only while his database is up.
 
+```bash
+scripts/local/stack.sh link <record-id> <sources.json>
+```
+
+`link` (MA-463) says which of the record's payments, balances and details its kept files gave, so each figure on the page
+opens its file. The JSON is a list, one entry a figure (`docs/backend/files-design.md` §12). Every entry is matched to
+the record before anything is written, a second run writes nothing, and it prints ids and counts alone. `link --owner` is
+his alone, as `keep --owner` is.
+
 **Emptying:** `reset` empties household-v5's database and its files together. `reset --owner` empties the owner's
 database alone and keeps his files (his decision 5, 21 Dec 2026); only `reset --owner --files`, his alone from his own
 interactive terminal, empties his files too. `--files` without `--owner` is refused: plain `reset` already empties

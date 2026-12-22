@@ -462,7 +462,30 @@ def full_sheet() -> s.AssetSheet:
             title="Events",
             aside="3",
             rows=(d.DatedRow(id="e1", icon="repeat", title="SIP", note="went through", fig=gbp("5000")),),
-            link="See all",
+            history=s.History(
+                open="Show all 2 SIPs",
+                title="Every SIP",
+                sub=(d.Bit(text="2 SIPs"),),
+                years=(
+                    s.HistoryYear(
+                        label="2026",
+                        said=(d.Bit(fig=gbp("5000")),),
+                        rows=(
+                            s.HistoryRow(
+                                id="event.2",
+                                day="Thu 10 Sep",
+                                on="Thu 10 Sep 2026",
+                                what="SIP",
+                                fig=gbp("5000"),
+                                source=d.RowSource(kind="file", file="doc", n=1, changed=True),
+                                edits=s.LedgerEdits(amount=EDIT, day=EDIT),
+                            ),
+                        ),
+                    ),
+                ),
+                worked=s.HistoryFrom(title="Worked out", text=(d.Bit(text="terms"),), source=d.RowSource(kind="file")),
+                foot=(d.Bit(text="1 typed in"),),
+            ),
             foot="Oldest first",
         ),
         s.FilesSection(kind="files", aside="0 files", rows=(s.FileRow(name="a.pdf", note="Nov"),), empty="None yet"),

@@ -124,6 +124,16 @@ class WorkingStep(DomainModel):
     tries: tuple[WorkingTry, ...] | None = None
 
 
+class RowSource(DomainModel):
+    """Where a payment or a balance came from (MA-463): `file` the kept file it opens and `n` its number among those
+    that gave something, neither when the reader may not open it; `changed` when it was corrected since."""
+
+    kind: Literal["file", "typed", "estimate"]
+    file: str | None = None
+    n: int | None = None
+    changed: bool = False
+
+
 class WorkingPayment(DomainModel):
     """A payment as the working lists it: its day, how long it was in ("3 yr 6 mo"), and what it comes to at the rate.
     `what` says it when it is not a plain payment in ("taken out"), or whose account it is in."""
@@ -134,6 +144,7 @@ class WorkingPayment(DomainModel):
     span: str
     paid: Fig
     worth: Fig
+    source: RowSource | None = None
 
 
 class WorkingTotal(DomainModel):

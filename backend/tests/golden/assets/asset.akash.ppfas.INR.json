@@ -486,8 +486,602 @@
     },
     {
       "aside": "46 SIPs so far",
+      "history": {
+        "foot": [
+          {
+            "text": "No file is linked to these yet"
+          }
+        ],
+        "open": "Show all 46 SIPs",
+        "sub": [
+          {
+            "text": "46 SIPs: "
+          },
+          {
+            "fig": {
+              "amount": "460000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in"
+          }
+        ],
+        "title": "Every SIP",
+        "years": [
+          {
+            "label": "2026",
+            "rows": [
+              {
+                "day": "Sat 10 Oct",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.47",
+                "on": "Sat 10 Oct 2026",
+                "what": "SIP"
+              },
+              {
+                "day": "Thu 10 Sep",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.46",
+                "on": "Thu 10 Sep 2026",
+                "what": "SIP"
+              },
+              {
+                "day": "Mon 10 Aug",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.45",
+                "on": "Mon 10 Aug 2026",
+                "what": "SIP"
+              },
+              {
+                "day": "Fri 10 Jul",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.44",
+                "on": "Fri 10 Jul 2026",
+                "what": "SIP"
+              },
+              {
+                "day": "Wed 10 Jun",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.43",
+                "on": "Wed 10 Jun 2026",
+                "what": "SIP"
+              },
+              {
+                "day": "Sun 10 May",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.42",
+                "on": "Sun 10 May 2026",
+                "what": "SIP"
+              },
+              {
+                "day": "Fri 10 Apr",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.41",
+                "on": "Fri 10 Apr 2026",
+                "what": "SIP"
+              },
+              {
+                "day": "Tue 10 Mar",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.40",
+                "on": "Tue 10 Mar 2026",
+                "what": "SIP"
+              },
+              {
+                "day": "Tue 10 Feb",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.39",
+                "on": "Tue 10 Feb 2026",
+                "what": "SIP"
+              },
+              {
+                "day": "Sat 10 Jan",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.38",
+                "on": "Sat 10 Jan 2026",
+                "what": "SIP"
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "100000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in"
+              }
+            ]
+          },
+          {
+            "label": "2025",
+            "rows": [
+              {
+                "day": "Wed 10 Dec",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.37",
+                "on": "Wed 10 Dec 2025",
+                "what": "SIP"
+              },
+              {
+                "day": "Mon 10 Nov",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.36",
+                "on": "Mon 10 Nov 2025",
+                "what": "SIP"
+              },
+              {
+                "day": "Fri 10 Oct",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.35",
+                "on": "Fri 10 Oct 2025",
+                "what": "SIP"
+              },
+              {
+                "day": "Wed 10 Sep",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.34",
+                "on": "Wed 10 Sep 2025",
+                "what": "SIP"
+              },
+              {
+                "day": "Sun 10 Aug",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.33",
+                "on": "Sun 10 Aug 2025",
+                "what": "SIP"
+              },
+              {
+                "day": "Thu 10 Jul",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.32",
+                "on": "Thu 10 Jul 2025",
+                "what": "SIP"
+              },
+              {
+                "day": "Tue 10 Jun",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.31",
+                "on": "Tue 10 Jun 2025",
+                "what": "SIP"
+              },
+              {
+                "day": "Sat 10 May",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.30",
+                "on": "Sat 10 May 2025",
+                "what": "SIP"
+              },
+              {
+                "day": "Thu 10 Apr",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.29",
+                "on": "Thu 10 Apr 2025",
+                "what": "SIP"
+              },
+              {
+                "day": "Mon 10 Mar",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.28",
+                "on": "Mon 10 Mar 2025",
+                "what": "SIP"
+              },
+              {
+                "day": "Mon 10 Feb",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.27",
+                "on": "Mon 10 Feb 2025",
+                "what": "SIP"
+              },
+              {
+                "day": "Fri 10 Jan",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.26",
+                "on": "Fri 10 Jan 2025",
+                "what": "SIP"
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "120000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in"
+              }
+            ]
+          },
+          {
+            "label": "2024",
+            "rows": [
+              {
+                "day": "Tue 10 Dec",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.25",
+                "on": "Tue 10 Dec 2024",
+                "what": "SIP"
+              },
+              {
+                "day": "Sun 10 Nov",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.24",
+                "on": "Sun 10 Nov 2024",
+                "what": "SIP"
+              },
+              {
+                "day": "Thu 10 Oct",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.23",
+                "on": "Thu 10 Oct 2024",
+                "what": "SIP"
+              },
+              {
+                "day": "Tue 10 Sep",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.22",
+                "on": "Tue 10 Sep 2024",
+                "what": "SIP"
+              },
+              {
+                "day": "Sat 10 Aug",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.21",
+                "on": "Sat 10 Aug 2024",
+                "what": "SIP"
+              },
+              {
+                "day": "Wed 10 Jul",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.20",
+                "on": "Wed 10 Jul 2024",
+                "what": "SIP"
+              },
+              {
+                "day": "Mon 10 Jun",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.19",
+                "on": "Mon 10 Jun 2024",
+                "what": "SIP"
+              },
+              {
+                "day": "Fri 10 May",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.18",
+                "on": "Fri 10 May 2024",
+                "what": "SIP"
+              },
+              {
+                "day": "Wed 10 Apr",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.17",
+                "on": "Wed 10 Apr 2024",
+                "what": "SIP"
+              },
+              {
+                "day": "Sun 10 Mar",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.16",
+                "on": "Sun 10 Mar 2024",
+                "what": "SIP"
+              },
+              {
+                "day": "Sat 10 Feb",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.15",
+                "on": "Sat 10 Feb 2024",
+                "what": "SIP"
+              },
+              {
+                "day": "Wed 10 Jan",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.14",
+                "on": "Wed 10 Jan 2024",
+                "what": "SIP"
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "120000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in"
+              }
+            ]
+          },
+          {
+            "label": "2023",
+            "rows": [
+              {
+                "day": "Sun 10 Dec",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.13",
+                "on": "Sun 10 Dec 2023",
+                "what": "SIP"
+              },
+              {
+                "day": "Fri 10 Nov",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.12",
+                "on": "Fri 10 Nov 2023",
+                "what": "SIP"
+              },
+              {
+                "day": "Tue 10 Oct",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.11",
+                "on": "Tue 10 Oct 2023",
+                "what": "SIP"
+              },
+              {
+                "day": "Sun 10 Sep",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.10",
+                "on": "Sun 10 Sep 2023",
+                "what": "SIP"
+              },
+              {
+                "day": "Thu 10 Aug",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.9",
+                "on": "Thu 10 Aug 2023",
+                "what": "SIP"
+              },
+              {
+                "day": "Mon 10 Jul",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.8",
+                "on": "Mon 10 Jul 2023",
+                "what": "SIP"
+              },
+              {
+                "day": "Sat 10 Jun",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.7",
+                "on": "Sat 10 Jun 2023",
+                "what": "SIP"
+              },
+              {
+                "day": "Wed 10 May",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.6",
+                "on": "Wed 10 May 2023",
+                "what": "SIP"
+              },
+              {
+                "day": "Mon 10 Apr",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.5",
+                "on": "Mon 10 Apr 2023",
+                "what": "SIP"
+              },
+              {
+                "day": "Fri 10 Mar",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.4",
+                "on": "Fri 10 Mar 2023",
+                "what": "SIP"
+              },
+              {
+                "day": "Fri 10 Feb",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.3",
+                "on": "Fri 10 Feb 2023",
+                "what": "SIP"
+              },
+              {
+                "day": "Tue 10 Jan",
+                "fig": {
+                  "amount": "10000",
+                  "currency": "INR",
+                  "pre": "+"
+                },
+                "id": "event.2",
+                "on": "Tue 10 Jan 2023",
+                "what": "SIP"
+              }
+            ],
+            "said": [
+              {
+                "fig": {
+                  "amount": "120000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " in"
+              }
+            ]
+          }
+        ]
+      },
       "kind": "events",
-      "link": "All 46 in Activity",
       "rows": [
         {
           "chip": {

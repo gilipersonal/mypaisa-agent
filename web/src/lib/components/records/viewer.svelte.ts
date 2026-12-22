@@ -6,6 +6,7 @@
  * opening only, and nothing of it is on the page until then: no <img>, no PDF canvas (`drawn`). Download asks the api again with `from: "download"`, so it is an opening of its own. Close, Escape and a
  * click on the dim close it, and the focus goes back to the Open that was pressed. */
 import type { OpenLink } from '#lib/api/documents.ts';
+import type { Bit } from '#lib/wealth/curve.ts';
 import type { Focusable } from '#lib/components/shell/sheet.svelte.ts';
 import { askOpen, type AskOpen } from './open-file.ts';
 
@@ -16,6 +17,12 @@ export interface ViewerFile {
 	note: string;
 	/** The record's name, for With. */
 	record: string;
+	/** MA-463: its place among the files that gave the record something, "Picture 3 of 5". */
+	label?: string;
+	/** MA-463: what the file gave, in a sentence. */
+	gave?: readonly Bit[];
+	/** MA-463: the line of the photo a figure was read from, parts of its height. */
+	lit?: { top: number; height: number };
 }
 
 export type ViewerPhase = 'closed' | 'opening' | 'open' | 'failed';
@@ -146,7 +153,10 @@ export class FileViewerState {
 	/** Open on a row: the viewer shows at once and the api is asked once, so one press is one logged opening. A press
 	 * on the same file while it is already open does nothing. */
 	open(file: ViewerFile, opener?: Focusable | null): void {
-		if (this.isOpen && this.file?.id === file.id) return;
+		if (this.isOpen && this.file?.id === file.id) {
+			this.file = file; // the same file for another of its figures: only the line lit moves
+			return;
+		}
 		if (!this.isOpen) this.#opener = opener ?? undefined;
 		this.file = file;
 		this.#clear();

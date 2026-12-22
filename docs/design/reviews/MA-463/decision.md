@@ -32,7 +32,8 @@ Host page: `options.html`. Boards: `build_boards.py`, from MA-462's and MA-450's
 | 1b: the file scrolls with you | Desktop, 390 dark | Light |
 | 1c: the trail | Desktop, 390 dark | Light |
 
-**Not drawn yet:** iPad, a debt's instalments, and a file opened from Files with what it gave. They follow the pick.
+Drawn after the pick: iPad (`ios-v1/iPad v4 · History and files.dc.html`), a loan's instalments, and a file opened from
+Files with what it gave (both among 1a's other states in the browser file).
 
 ## What the build would touch
 

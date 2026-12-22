@@ -81,7 +81,6 @@ const run = (id: string, times: number, note: string, total: string): LedgerRow 
 });
 const TAKEN = single(26, 'Taken out', 'Tue 17 Jun 2025', '2025-06-17', gbp('1500', '−'));
 const OPENING = single(2, 'Opening payment', 'Mon 3 Jul 2023', '2023-07-03', gbp('3500', '+'));
-const MONTHLY = single(50, 'Monthly payment', 'Tue 1 Dec 2026', '2026-12-01', gbp('500', '+'));
 const balance = (seq: number, day: string, iso: string, value: string, gain: string, up = true): LedgerRow => ({
 	id: `b${String(seq)}`,
 	title: [{ text: day }],
@@ -102,12 +101,21 @@ const LEDGER: LedgerSection = {
 			run('r2', 23, 'Tue 1 Aug 2023 to Mon 2 Jun 2025', '11500'),
 			OPENING
 		],
-		more: 'Show all 43 by date',
-		years: [
-			{ label: 'Tax year 2026-27', said: [{ fig: gbp('4000') }, { text: ' in' }], rows: [MONTHLY] },
-			{ label: 'Tax year 2025-26', said: [{ fig: gbp('1500') }, { text: ' out' }], rows: [TAKEN] },
-			{ label: 'Tax year 2023-24', said: [{ fig: gbp('8000') }, { text: ' in' }], rows: [OPENING] }
-		]
+		history: {
+			open: 'Show all 43 payments',
+			title: 'Every payment',
+			sub: [{ text: '43 payments: ' }, { fig: gbp('24000') }, { text: ' in' }],
+			years: [
+				{
+					label: '2023',
+					said: [{ fig: gbp('8000') }, { text: ' in' }],
+					rows: [
+						{ id: 'event.2', day: 'Mon 3 Jul', on: 'Mon 3 Jul 2023', what: 'Opening payment', fig: gbp('3500', '+') }
+					]
+				}
+			],
+			foot: []
+		}
 	},
 	balances: {
 		label: 'Balances · 8',
@@ -278,24 +286,21 @@ const SHEET: RecordSheet = {
 };
 
 describe('MA-459: payments and balances by date', () => {
-	it('MA-459 AC12: 43 payments open as four rows, and all of them by tax year on request', () => {
+	it('MA-459 AC12: 43 payments open as four rows, and a button opens all of them over the page', () => {
 		const h = html({ kind: 'ledger', section: LEDGER });
 		expect(count(h, '<li')).toBe(4);
 		expect(words(h)).toContain('£500 a month, 18 times Tue 1 Jul 2025 to Tue 1 Dec 2026 +£9,000');
-		expect(words(h)).toContain('Show all 43 by date');
+		expect(words(h)).toContain('Show all 43 payments');
+		expect(h.split('<button').find((b) => b.includes(TestIDs.historyOpen))).toContain('aria-haspopup="dialog"');
+		expect(h).not.toContain('/activity');
 		expect(h).toMatch(/aria-pressed="true"[^>]*data-tab="payments"/);
-		const all = text({ kind: 'ledger', section: LEDGER, all: true });
-		for (const year of LEDGER.payments?.years ?? []) expect(all).toContain(year.label);
-		expect(all).toContain('Tax year 2026-27 £4,000 in');
-		expect(all).toContain('Show fewer');
-		expect(all).not.toContain('a month, 18 times');
 	});
 
 	it('MA-459 AC12: neither tab passes eight rows before the reader asks, whatever is sent', () => {
 		const many = Array.from({ length: 12 }, (_, i) => ({ ...OPENING, id: `x${String(i)}` }));
 		const s: LedgerSection = {
 			...LEDGER,
-			payments: { label: 'Payments · 12', runs: many, years: [] },
+			payments: { label: 'Payments · 12', runs: many },
 			balances: { ...LEDGER.balances, first: 12, rows: many }
 		};
 		expect(firstOf(s, 'payments')).toHaveLength(8);

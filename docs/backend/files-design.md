@@ -139,3 +139,34 @@ the bucket's host, so the web app's CSP names the three hosts in `img-src` and `
 (`http://127.0.0.1:7070`, `https://mypaisa-dev-documents.s3.amazonaws.com`,
 `https://mypaisa-prod-documents.s3.amazonaws.com`: one build serves every place), and each documents bucket carries a
 CORS rule for GET and HEAD from its own web app's origin (`scripts/local/aws.py`, `infra/modules/mypaisa/s3.tf`).
+
+## 12. Which figures a file gave (MA-463)
+
+Arun, 22 Dec 2026: "I need a way for you to tag that calculation or the amount with the screenshot that I have shared.
+So there is kind of a lineage, data lineage." Picked: 1a, one list with the file beside it
+(`docs/design/reviews/MA-463/decision.md`).
+
+**What is stored.** A `SourceLink` (`domain/sources.py`) at `GAVE#<record_id>#<source_id>`: the record, the kept file,
+when, and what it gave. Each figure is named as a correction names it: `event.<seq>` for a payment or a balance, a
+field's name for a detail. On a photo it may say where the figure is read (`top` and `height`, parts of the picture's
+height), so the picture opens with that line lit. It holds no amount and no words from the file. The record's events
+stay as they were written. A link is written once and never changed; a second link of the same file adds to the first.
+
+**How it is written.** `DocumentService.link_source`: the file must be kept with the record, and every figure must stand
+on it, or nothing is written. One transaction, four items, one audit row (`document`, `link`, with the names of what it
+gave). The link's id is worked out from what it says, so the same link again writes nothing.
+
+**How it is read.** `wealth/sources.py` gives each row its source: a picture (numbered as the list meets them), typed in,
+or an estimate. "Typed in" is said only once some file is tied to the record. A file the reader may not open is "in a
+file", with no id and no number. A figure corrected after its file was tied says so. `wealth/history.py` composes the
+list; the XIRR's steps carry the same marks (MA-462), and Files says what each file gave.
+
+**The command, until the chat does it (MA-37).** `stack.sh link [--owner] <record-id> <sources.json>`, or
+`scripts/seed.sh link local|dev`, with keep's guards: the owner's households are his own hand's alone. The JSON is a
+list, one entry a figure: `document_id`, then `day`, `amount` and `what` (`in`, `out`, `balance`), or `field`; and
+optionally `top` and `height`. Every entry is matched to exactly one figure on record before anything is written; one
+that matches none, or could be more than one, refuses the run. Two alike on one day are matched only by a file that
+shows both. A second run writes nothing. It prints ids and counts, never a day, an amount or a file's name.
+
+**Left out.** Tying a figure to its file as the chat reads it (MA-37), a file's figures on the Audit screen's Files view
+(MA-149), and links across records, such as one statement for two loans (link each record's own).

@@ -42,7 +42,7 @@
 		{editor}
 		{after}
 		tab={c.tab}
-		all={{ payments: c.all === true, balances: c.all === true }}
+		all={c.all === true}
 	/>
 {:else if c.kind === 'returns'}
 	<Returns section={c.section} uid="s" editing={c.editing} onEdit={() => undefined} {editor} {after} />

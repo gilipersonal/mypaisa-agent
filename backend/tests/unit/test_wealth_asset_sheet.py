@@ -313,7 +313,10 @@ def test_ma217_ac9_the_fund_grows_its_own_dated_flows_at_their_xirr() -> None:
 
     events = events_of(s)
     assert events.aside == "46 SIPs so far"
-    assert events.link == "All 46 in Activity"
+    every = events.history
+    assert every is not None
+    assert (every.open, every.title, sum(len(y.rows) for y in every.years)) == ("Show all 46 SIPs", "Every SIP", 46)
+    assert [y.label for y in every.years] == ["2026", "2025", "2024", "2023"]
     assert [(e.id, e.title, e.note) for e in events.rows] == [
         ("next", "Next: Thu 10 Dec", "MyPaisa asks an admin whether it went through"),
         ("sip-1", "SIP · Sat 10 Oct 2026", "went through, Akash said so"),
@@ -339,7 +342,7 @@ def test_ma217_ac2_a_fund_with_no_dated_flow_is_one_value_on_record() -> None:
     assert stat(stats_of(s), "paid").note == "as recorded"
     events = events_of(s)
     assert [e.id for e in events.rows] == ["next"]
-    assert events.link is None
+    assert events.history is None
     assert events.aside == "0 SIPs so far"
     assert s.xirr is not None
     assert s.xirr.method == "default"
@@ -1049,7 +1052,7 @@ def test_ma450_ac3_a_payout_is_paid_on_its_own_day_not_the_day_before() -> None:
         "the first on Fri 2 May 2025",
     )
     e = events_of(none)
-    assert ([r.id for r in e.rows], e.aside, e.link) == (["opened"], "1 event", None)
+    assert ([r.id for r in e.rows], e.aside, e.history) == (["opened"], "1 event", None)
 
 
 def test_ma450_ac4_past_maturity_every_payout_is_paid_and_the_principal_came_back() -> None:
@@ -1144,7 +1147,15 @@ def test_ma450_ac6_events_name_the_last_three_payouts_the_first_and_the_opening(
         ("opened", "flag", "Opened · Wed 2 Apr 2025", "for 5 years at 7.3%"),
     ]
     assert all(r.fig == Fig(amount=Decimal("5018.75"), currency="INR", pre="+") for r in e.rows[:4])
-    assert (e.aside, e.link, e.foot) == ("21 events", "All 20 payouts in Activity", "Next payout: Sat 2 Jan 2027.")
+    assert (e.aside, e.foot) == ("21 events", "Next payout: Sat 2 Jan 2027.")
+    every = e.history
+    assert every is not None
+    assert (every.open, every.title) == ("Show all 20 payouts", "Every payout")
+    assert [(y.label, len(y.rows)) for y in every.years] == [("2026", 12), ("2025", 8)]
+    assert every.years[0].said[0].fig == Fig(amount=Decimal(60225), currency="INR")
+    assert every.worked is not None
+    assert (every.worked.title, every.worked.source) == ("Worked out from the deposit\u2019s terms", None)
+    assert every.worked.text[1].text == " at 7.3% a year, opened Wed 2 Apr 2025"
     three = events_of(mis(on_day(read()[1], date(2025, 7, 2))))
     assert [r.id for r in three.rows] == ["2025-07-02", "2025-06-02", "2025-05-02", "opened"]
 

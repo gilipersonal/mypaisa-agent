@@ -1120,13 +1120,12 @@ export interface components {
             aside: string;
             /** Foot */
             foot?: string;
+            history?: components["schemas"]["History"];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
             kind: "events";
-            /** Link */
-            link?: string;
             /** Rows */
             rows: components["schemas"]["DatedRow"][];
             /** Title */
@@ -1155,11 +1154,18 @@ export interface components {
         };
         /**
          * FileRow
-         * @description A kept file (MA-148): `id` is its document's, which Open sends; omitted on a row with none.
+         * @description A kept file (MA-148): `id` is its document's, which Open sends; omitted on a row with none. `label`, `gave` and
+         *     `marks` are what it gave the record (MA-463), omitted when it gave nothing on record.
          */
         FileRow: {
+            /** Gave */
+            gave?: components["schemas"]["Bit"][];
             /** Id */
             id?: string;
+            /** Label */
+            label?: string;
+            /** Marks */
+            marks?: components["schemas"]["GaveMark"][];
             /** Name */
             name: string;
             /** Note */
@@ -1223,6 +1229,23 @@ export interface components {
              */
             word: "Gain" | "Loss";
         };
+        /**
+         * GaveMark
+         * @description MA-463: one figure a file gave, and where it is read on the photo, parts of its height.
+         */
+        GaveMark: {
+            fig?: components["schemas"]["Fig"];
+            /** Height */
+            height?: number;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Text */
+            text?: string;
+            /** Top */
+            top?: number;
+        };
         /** GoogleIn */
         GoogleIn: {
             /** Claim */
@@ -1268,6 +1291,58 @@ export interface components {
             over: string;
             /** Rate */
             rate: string;
+        };
+        /**
+         * History
+         * @description MA-464: a record's whole history, newest first, opened over the page by the button that says `open`.
+         */
+        History: {
+            /** Foot */
+            foot: components["schemas"]["Bit"][];
+            /** Open */
+            open: string;
+            /** Sub */
+            sub: components["schemas"]["Bit"][];
+            /** Title */
+            title: string;
+            /** Worked */
+            worked?: components["schemas"]["HistoryFrom"];
+            /** Years */
+            years: components["schemas"]["HistoryYear"][];
+        };
+        /** HistoryFrom */
+        HistoryFrom: {
+            /** Source */
+            source?: components["schemas"]["RowSource"];
+            /** Text */
+            text: components["schemas"]["Bit"][];
+            /** Title */
+            title: string;
+        };
+        /** HistoryRow */
+        HistoryRow: {
+            /** Day */
+            day: string;
+            /** Edits */
+            edits?: components["schemas"]["LedgerEdits"];
+            fig: components["schemas"]["Fig"];
+            /** Id */
+            id: string;
+            /** On */
+            on: string;
+            /** Source */
+            source?: components["schemas"]["RowSource"];
+            /** What */
+            what: string;
+        };
+        /** HistoryYear */
+        HistoryYear: {
+            /** Label */
+            label: string;
+            /** Rows */
+            rows: components["schemas"]["HistoryRow"][];
+            /** Said */
+            said: components["schemas"]["Bit"][];
         };
         /** InsidePart */
         InsidePart: {
@@ -1453,14 +1528,11 @@ export interface components {
         };
         /** LedgerPayments */
         LedgerPayments: {
+            history?: components["schemas"]["History"];
             /** Label */
             label: string;
-            /** More */
-            more?: string;
             /** Runs */
             runs: components["schemas"]["LedgerRow"][];
-            /** Years */
-            years: components["schemas"]["LedgerYear"][];
         };
         /** LedgerRow */
         LedgerRow: {
@@ -1475,6 +1547,8 @@ export interface components {
             id: string;
             /** Note */
             note: components["schemas"]["Bit"][];
+            /** Source */
+            source?: components["schemas"]["RowSource"];
             /** Title */
             title: components["schemas"]["Bit"][];
         };
@@ -1492,15 +1566,6 @@ export interface components {
             payments?: components["schemas"]["LedgerPayments"];
             /** Title */
             title: string;
-        };
-        /** LedgerYear */
-        LedgerYear: {
-            /** Label */
-            label: string;
-            /** Rows */
-            rows: components["schemas"]["LedgerRow"][];
-            /** Said */
-            said: components["schemas"]["Bit"][];
         };
         /** LegendItem */
         LegendItem: {
@@ -2284,6 +2349,27 @@ export interface components {
             /** Wide */
             wide?: components["schemas"]["GroupRest"];
         };
+        /**
+         * RowSource
+         * @description MA-463: where a figure came from; `file` the kept file it opens and `n` its number, omitted when the reader may
+         *     not open it; `changed` when it was corrected since.
+         */
+        RowSource: {
+            /**
+             * Changed
+             * @constant
+             */
+            changed?: true;
+            /** File */
+            file?: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "file" | "typed" | "estimate";
+            /** N */
+            n?: number;
+        };
         /** RowsPart */
         RowsPart: {
             /** Items */
@@ -2665,6 +2751,8 @@ export interface components {
              */
             estimate?: true;
             paid: components["schemas"]["Fig"];
+            /** Source */
+            source?: components["schemas"]["RowSource"];
             /** Span */
             span: string;
             /** What */

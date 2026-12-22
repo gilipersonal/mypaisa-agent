@@ -749,7 +749,10 @@ anything reads it, whatever happens next, with a `Document` row and an audit
 row of its own; every change made from it carries its `document_id`
 (MA-148; built for a file kept with a record, `docs/backend/files-design.md`:
 the bytes first, then the `Document`, its link to the record and the audit
-row in one transaction; the chat's upload is MA-37's). Nothing is deleted after reading: the bucket has no expiry rule,
+row in one transaction; the chat's upload is MA-37's). Which figures of a record
+a kept file gave is a link of its own, written once with an audit row, holding names
+and a place on the photo and never an amount (built, MA-463, `domain/sources.py`,
+`docs/backend/files-design.md` §12). Nothing is deleted after reading: the bucket has no expiry rule,
 and prod's is versioned and protected from destruction. On the Audit screen a
 row made from a file shows its kind, name and size, a thumbnail for an
 image, and Open; a Files view lists every file with the changes it fed
@@ -2229,6 +2232,18 @@ figure its kind marks editable in place; every other member views (§4.10):
   a flat being built wait for a story that stores them (MA-408), and the
   sheets' chart scales are household-v5's until MA-409 works them out from
   the figures. iOS reads them from the api when its phase starts.
+- **A record's history, and the file behind each figure** (built in the browser,
+  MA-463 and MA-464; Arun picked 1a, one list, 22 Dec 2026,
+  `docs/design/reviews/MA-463/decision.md`): every payout, payment or instalment
+  opens over the page it is on, a pop-up from 600 px and a sheet from the bottom
+  below, as one list that scrolls, with a jump to each year. No record links to
+  Activity, which stays the log (§9). A row names the picture it was read from
+  and opens it beside the list with its line lit (over the list under 900 px), or
+  says Typed in or Estimate; payouts worked out from a record's terms say so once,
+  above the list. The XIRR's steps carry the same marks, and Files says what each
+  file gave. Hide amounts covers the pictures too (`wealth/history.py`,
+  `wealth/sources.py`, `web/src/lib/components/records/History.svelte`,
+  `HistoryList.svelte`, `SourceMark.svelte`).
 - **An investment account and all investments** (built in the browser, MA-459; Arun picked
   1a, the curve leads, 21 Dec 2026: "A: the curve first"): the account's sheet
   opens with its curve, the balance against the money in, a dot at each

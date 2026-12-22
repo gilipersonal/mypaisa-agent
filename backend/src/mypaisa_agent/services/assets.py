@@ -128,6 +128,11 @@ class AssetsService:
         """One asset's sheet in `currency`: any open record's, or a matured, closed or sold one's; the `missing` sheet
         for an id with no record, or a deleted one (AC2). Its Files section lists the kept files the reader may open."""
         reader, figures = await self._reader.read(principal)
-        files = () if self._documents is None else await self._documents.of_record(principal.portfolio_id, record_id)
+        if self._documents is None:
+            return compose_asset(figures, reader, record_id, currency)
+        files, links = await asyncio.gather(
+            self._documents.of_record(principal.portfolio_id, record_id),
+            self._documents.sources_of(principal.portfolio_id, record_id),
+        )
         mine = tuple(f for f in files if can_open(reader.member, f.sent_by))
-        return compose_asset(figures, reader, record_id, currency, mine)
+        return compose_asset(figures, reader, record_id, currency, mine, links)

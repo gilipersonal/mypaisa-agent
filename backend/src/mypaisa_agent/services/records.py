@@ -55,7 +55,9 @@ only when an audit row is edited. A removed row leaves the next one following no
 **The kept files** (MA-148, docs/backend/files-design.md §3). A file's rows are written here too, each through the unit
 of work with its audit row (`entity: document`, the document's id): keeping it (`create`, its `DOC#` item and its first
 `DOCOF#` link, the row holding the document's fields and the record), keeping it with another record (`link`), and
-opening it (`open`, `via: sheet`, the row holding when its link expires). The bytes are put before any of these, by
+opening it (`open`, `via: sheet`, the row holding when its link expires); and tying it to
+figures already on record (MA-463, `link`: its `GAVE#` item, the row naming the record and the figures, never an
+amount). The bytes are put before any of these, by
 `services/documents.py`; no row ever holds the bytes or a link. The system keeps a file as `migration` for a member
 of its household (the seed's `keep`, MA-148); a member keeps only a file they sent, as the chat will (MA-37), and a
 viewer none. Only a member opens a file, and only one `domain/access.py`'s `can_open` lets them."""
@@ -95,6 +97,7 @@ from mypaisa_agent.domain.money import Currency, Money
 from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.domain.rates import CURRENCY_ORDER, DayRates
 from mypaisa_agent.domain.records import Event, EventDraft, EventSource, Owner, Record, RecordDraft, RecordState
+from mypaisa_agent.domain.sources import SourceLink
 from mypaisa_agent.domain.system import SystemActor, Writer
 from mypaisa_agent.repositories.identity import IdentityUnitOfWork
 from mypaisa_agent.repositories.records import (
@@ -920,6 +923,28 @@ class RecordWriteService:
         )
         await self._uow.link_document(who.portfolio_id, link=link, audit=audit, change=change)
         return link
+
+    async def link_source(self, who: Writer, document: Document, source: SourceLink) -> None:
+        """Which of a record's figures a kept file gave (MA-463): one audit row (`link`), naming them. The same link
+        again is a `ConflictError` from the unit of work; `services/documents.py` checks what it names first."""
+        author = await self._kept_with(who, document, source.record_id)
+        gave = ",".join(g.what for g in source.gave)
+        audit = AuditEvent(
+            actor=author.actor,
+            via=document.via,
+            action=AuditAction.LINK,
+            entity=AuditEntity.DOCUMENT,
+            entity_id=document.document_id,
+            after={"record_id": source.record_id, "gave": gave},
+            document_id=document.document_id,
+        )
+        change = Change(
+            idempotency_key=f"gave:{source.source_id}",
+            request_hash=request_hash("link_source", source.record_id, document.document_id, source.source_id),
+            at=source.linked_at,
+            result={"source_id": source.source_id},
+        )
+        await self._uow.link_source(who.portfolio_id, source=source, audit=audit, change=change)
 
     async def record_opening(self, who: Principal, document: Document, *, via: OpenVia, expires_at: datetime) -> None:
         """A member opening a file: its audit row (`open`), holding when the link expires, written before any link is

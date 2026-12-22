@@ -108,7 +108,13 @@ def ports_over(store: FakeStore, files: FakeFiles | None = None) -> KeepPorts:
         writes=writes,
         clock=NOW,
     )
-    return KeepPorts(service=service, household=FakeSettings(store), members=FakeMembers(store))
+    return KeepPorts(
+        service=service,
+        household=FakeSettings(store),
+        members=FakeMembers(store),
+        records=FakeRecords(store),
+        documents=FakeDocuments(store),
+    )
 
 
 def kept(store: FakeStore, *, member_id: str | None = None, hand: bool = False, content: bytes = PNG) -> str:

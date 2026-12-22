@@ -175,4 +175,12 @@ public enum TestIDs {
   public static let investmentsAll = "mp.investments.all"
   public static let investmentsView = "mp.investments.view"
   public static let investmentsAccount = "mp.investments.account"
+  // MA-463 and MA-464 A record's whole history over the page, and the file behind each figure
+  public static let history = "mp.history"
+  public static let historyOpen = "mp.history.open"
+  public static let historyClose = "mp.history.close"
+  public static let historyYear = "mp.history.year"
+  public static let historyBack = "mp.history.back"
+  public static let historyFull = "mp.history.full"
+  public static let sourceOpen = "mp.source.open"
 }

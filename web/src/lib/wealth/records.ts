@@ -96,6 +96,48 @@ export interface WorkingStep {
 	tries?: WorkingTry[];
 }
 
+/** MA-463: where a figure came from: the kept file that gave it (`file` and its number `n`, absent when the reader may
+ * not open it), typed in, or an estimate; `changed` when it was corrected after the file was tied to it. */
+export interface RowSource {
+	kind: 'file' | 'typed' | 'estimate';
+	file?: string;
+	n?: number;
+	changed?: true;
+}
+
+/** MA-464: one payment of a record's whole history: `day` as the list writes it under its year, `on` with the year. */
+export interface HistoryRow {
+	id: string;
+	day: string;
+	on: string;
+	what: string;
+	fig: Fig;
+	source?: RowSource;
+	/** An admin's two pencils. */
+	edits?: { amount: RecordEdit; day: RecordEdit };
+}
+
+/** MA-464: a record's whole history, newest first, opened over the page by the button that says `open`. `worked` is what
+ * the rows were worked out from when none was read one by one (a deposit's payouts, a loan's payments). */
+export interface History {
+	open: string;
+	title: string;
+	sub: Bit[];
+	years: { label: string; said: Bit[]; rows: HistoryRow[] }[];
+	worked?: { title: string; text: Bit[]; source?: RowSource };
+	foot: Bit[];
+}
+
+/** MA-463: one figure a file gave, and where it is read on the photo, parts of its height. `id` is its history row's. */
+export interface GaveMark {
+	id: string;
+	label: string;
+	fig?: Fig;
+	text?: string;
+	top?: number;
+	height?: number;
+}
+
 /** MA-462: a payment, how long it was in ("3 yr 6 mo") and what it comes to at the rate. */
 export interface WorkingPayment {
 	day: string;
@@ -105,6 +147,7 @@ export interface WorkingPayment {
 	span: string;
 	paid: Fig;
 	worth: Fig;
+	source?: RowSource;
 }
 
 export interface WorkingPayments {
@@ -584,7 +627,7 @@ export type SheetSection =
 			rows: { id: string; icon: string; title: string; note: string; saves: string }[];
 			note: string;
 	  }
-	| { kind: 'events'; title: string; aside: string; rows: DatedRow[]; link?: string; foot?: string }
+	| { kind: 'events'; title: string; aside: string; rows: DatedRow[]; history?: History; foot?: string }
 	| { kind: 'files'; aside: string; rows: FileRow[]; empty?: string }
 	/** MA-450, an MIS: the payout beside its rate, each cell drawn large with its note as its unit, the sentence that
 	 * joins them and the payout in the head's money. */
@@ -657,16 +700,11 @@ export interface LedgerSection {
 	kind: 'ledger';
 	title: string;
 	aside: string;
-	/** `runs`: equal monthly payments folded into one row each, eight rows at most; `years`: every payment by tax year. */
-	payments?: { label: string; runs: LedgerRow[]; more?: string; years: LedgerYear[] };
+	/** `runs`: equal monthly payments folded into one row each, eight rows at most; `history`: every payment, absent when
+	 * the short list is all of them. */
+	payments?: { label: string; runs: LedgerRow[]; history?: History };
 	/** The newest `first` show until the reader asks for them all. */
 	balances: { label: string; first: number; rows: LedgerRow[]; more?: string };
-}
-
-export interface LedgerYear {
-	label: string;
-	said: Bit[];
-	rows: LedgerRow[];
 }
 
 /** One payment, balance or run of payments. A payment's day is its note, a balance's its title. */
@@ -679,6 +717,7 @@ export interface LedgerRow {
 	gain?: GainFig;
 	/** An admin's, on a single row only: its amount and its date, each corrected in the one editor. */
 	edits?: { amount: RecordEdit; day: RecordEdit };
+	source?: RowSource;
 }
 
 export interface InsideSection {
@@ -770,6 +809,11 @@ export interface FileRow {
 	id?: string | null;
 	name: string;
 	note: string;
+	/** MA-463: its place among the files that gave the record something ("Picture 3 of 5"), what it gave in a sentence,
+	 * and each figure; absent when nothing says it gave any. */
+	label?: string;
+	gave?: Bit[];
+	marks?: GaveMark[];
 }
 
 /** MA-450: a year under an MIS's strip of payouts, and how many of its steps fall in it. */

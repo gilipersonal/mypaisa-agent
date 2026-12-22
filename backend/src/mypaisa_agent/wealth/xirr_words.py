@@ -8,7 +8,7 @@ the default says which part of the sum is missing; a pension keeps its two valua
 A default rate is written as the household set it ("6%"); a measured one to one place ("10.7%", S13). A rate is the
 record's own: its flows and valuations are in its own currency, and so are the working's amounts."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from decimal import Decimal
 
 from mypaisa_agent.domain.assets import (
@@ -28,14 +28,13 @@ from mypaisa_agent.domain.home import Holding, Reader
 from mypaisa_agent.domain.kinds import EventType, GrowthMethod
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
-from mypaisa_agent.domain.records import Event
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS
-from mypaisa_agent.wealth.ledger import Entry
 from mypaisa_agent.wealth.own_owe import ring_class
 from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, KIND_NOUNS, kind_word, shown_name
-from mypaisa_agent.wealth.returns import MONEY_IN, NOTE, Growth, Valuation, counted_flows, year_text, years_between
+from mypaisa_agent.wealth.returns import MONEY_IN, Growth, Valuation, counted_flows, year_text, years_between
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round
 from mypaisa_agent.wealth.rows import money_attr, name_of, name_of_member
+from mypaisa_agent.wealth.sources import Sources, is_estimate
 from mypaisa_agent.wealth.words import day_label, fixed_pct, list_words, one_place_pct, plural, rate_pct_text
 from mypaisa_agent.wealth.xirr_steps import Paid, Solved, paid_fig, steps_working
 
@@ -160,30 +159,32 @@ def _offer(reader: Reader, holding: Holding, pay_ins: bool) -> tuple[XirrOffer |
     return XirrOffer(label=label, note=note, ask=f"Send an earlier statement for {name}"), None
 
 
-def _is_estimate(paid: Entry, events: Mapping[int, Event]) -> bool:
-    """A payment recorded as an estimate (its note opens with the word) and not corrected since: a correction is what
-    turns it into the real one."""
-    note = events[paid.seq].payload.get(NOTE)
-    return paid.set_by == paid.seq and isinstance(note, str) and note.lower().startswith("estimate")
-
-
-def payments_of(a: AssetFigures, holding: Holding) -> list[Paid]:
-    """The record's payments that count, in day order, each as the working lists it (MA-462)."""
+def payments_of(a: AssetFigures, holding: Holding, sources: Sources | None = None) -> list[Paid]:
+    """The record's payments that count, in day order, each as the working lists it (MA-462), with where it came from
+    when the sheet knows (MA-463)."""
     history = a.history.get(holding.record.record_id, ())
     by_seq = {e.seq: e for e in history}
     said = {EventType.WITHDRAWAL: "taken out", EventType.SELL: "sold"}
     return sorted(
         (
-            Paid(e.day, e.amount if e.type in MONEY_IN else -e.amount, said.get(e.type), _is_estimate(e, by_seq))
+            Paid(
+                e.day,
+                e.amount if e.type in MONEY_IN else -e.amount,
+                said.get(e.type),
+                is_estimate(e, by_seq),
+                None if sources is None else sources.of(e),
+            )
             for e in counted_flows(holding, history)
         ),
         key=lambda p: p.day,
     )
 
 
-def _payments_working(a: AssetFigures, reader: Reader, holding: Holding, g: Growth) -> XirrWorking:
+def _payments_working(
+    a: AssetFigures, reader: Reader, holding: Holding, g: Growth, sources: Sources | None
+) -> XirrWorking:
     """A measured XIRR over the record's payments, in steps (`wealth/xirr_steps.py`)."""
-    paid, closing = payments_of(a, holding), g.flows[-1]
+    paid, closing = payments_of(a, holding, sources), g.flows[-1]
     if g.solve is None or g.solve.rate is None or len(paid) != len(g.flows) - 1:
         msg = "the working's payments are the record's own, and its rate is solved over them"
         raise ValueError(msg)
@@ -296,7 +297,7 @@ def _pension_default_working(reader: Reader, holding: Holding, g: Growth) -> Xir
     )
 
 
-def _working(a: AssetFigures, reader: Reader, holding: Holding, g: Growth) -> XirrWorking:
+def _working(a: AssetFigures, reader: Reader, holding: Holding, g: Growth, sources: Sources | None) -> XirrWorking:
     currency = holding.record.ccy
     if _unsolved(g):
         offer, lock = _offer(reader, holding, pay_ins=g.method == "xirr")
@@ -308,7 +309,7 @@ def _working(a: AssetFigures, reader: Reader, holding: Holding, g: Growth) -> Xi
             lock=lock,
         )
     if g.method == "xirr":
-        return _payments_working(a, reader, holding, g)
+        return _payments_working(a, reader, holding, g, sources)
     if g.method == "valuation_xirr":
         return XirrWorking(
             title=f"XIRR {rate_shown(g)} a year, from valuations",
@@ -323,12 +324,16 @@ def _working(a: AssetFigures, reader: Reader, holding: Holding, g: Growth) -> Xi
     return _assumed_working(reader, holding, g)
 
 
-def xirr_chip(a: AssetFigures, reader: Reader, holding: Holding, g: Growth) -> XirrChip | None:
+def xirr_chip(
+    a: AssetFigures, reader: Reader, holding: Holding, g: Growth, sources: Sources | None = None
+) -> XirrChip | None:
     """The record's method chip, the button that opens its working; none for a kind that takes no XIRR."""
     mark = xirr_mark(g)
     if mark is None:
         return None
-    return XirrChip(method=mark.method, text=mark.text, tone=mark.tone, working=_working(a, reader, holding, g))
+    return XirrChip(
+        method=mark.method, text=mark.text, tone=mark.tone, working=_working(a, reader, holding, g, sources)
+    )
 
 
 # ---------- the counts ----------

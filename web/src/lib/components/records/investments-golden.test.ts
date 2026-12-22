@@ -108,11 +108,7 @@ const ledgers = (): { name: string; ledger: LedgerSection }[] =>
 	SHEETS.flatMap((c) =>
 		sheetOf(c.file).sections.flatMap((x) => (x.kind === 'ledger' ? [{ name: c.file, ledger: x }] : []))
 	);
-const allRows = (l: LedgerSection): LedgerRow[] => [
-	...(l.payments?.runs ?? []),
-	...(l.payments?.years ?? []).flatMap((y) => y.rows),
-	...l.balances.rows
-];
+const allRows = (l: LedgerSection): LedgerRow[] => [...(l.payments?.runs ?? []), ...l.balances.rows];
 const caseOf = (file: string): Case => {
 	const found = CASES.find((c) => c.file === file);
 	if (!found) throw new Error(`no golden ${file}`);
@@ -200,11 +196,14 @@ describe('MA-459: the backend’s investment documents', () => {
 				const first = clean(render(AccountCases, { props: { c } }).body);
 				const shown = count(first, 'class="iv-pr');
 				expect(shown).toBeLessThanOrEqual(FIRST_ROWS);
-				const part = tab === 'payments' ? ledger.payments : ledger.balances;
-				const every = tab === 'payments' ? (ledger.payments?.years ?? []).flatMap((y) => y.rows) : ledger.balances.rows;
-				if (part && shown < every.length) {
-					expect(part.more).toBeTruthy();
-					expect(first).toContain(part.more);
+				const more = tab === 'payments' ? ledger.payments?.history?.open : ledger.balances.more;
+				const every =
+					tab === 'payments'
+						? (ledger.payments?.history?.years ?? []).flatMap((y) => y.rows).length
+						: ledger.balances.rows.length;
+				if (shown < every) {
+					expect(more).toBeTruthy();
+					expect(first).toContain(more);
 				}
 			}
 		}

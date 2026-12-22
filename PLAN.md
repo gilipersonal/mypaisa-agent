@@ -1844,7 +1844,7 @@ maths arrives.
 - **The file behind every figure (MA-463, `ARCHITECTURE.md` §4.6, §8.3):** each
   payment, balance and detail names the kept file it was read from and opens
   it, a file lists the figures it gave, and a calculation leads to both; a
-  figure with no file says why (Arun, 22 Dec 2026: "data lineage"). Picked
+  figure with no file says why (Arun, 22 Dec 2026: "data lineage"). Built in the browser. Picked
   1a, one list with the file beside it, in one round with MA-464.
 - **A record's history in place (MA-464, `ARCHITECTURE.md` §8.3):** every
   payout, payment or instalment opens over the page it is on, as one

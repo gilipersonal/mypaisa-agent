@@ -1,12 +1,14 @@
 <script lang="ts">
 	// About this photo, or this file (MA-148, board Web v4 · A file opened, A): beside the stage from 600 px, under it
-	// on a phone. Sent by, Kept, Type, Size and With in a list (a one-line summary on a phone), the five minutes in plain
+	// on a phone. What it gave the record (MA-463), once it is not covered. Sent by, Kept, Type, Size and With in a list (a one-line summary on a phone), the five minutes in plain
 	// words, then Download and Close. Download waits while the file is opening, could not be opened or is covered: it
 	// stays a button that takes the focus (never disabled) and says so. Each press asks the api again, a logged opening.
 	import Clock from '@lucide/svelte/icons/clock';
+	import Check from '@lucide/svelte/icons/check';
 	import CircleX from '@lucide/svelte/icons/circle-x';
 	import Download from '@lucide/svelte/icons/download';
 	import { TestIDs } from '#lib/test-ids.ts';
+	import Bits from './Bits.svelte';
 	import { clockLabel, keptLabel, sizeLabel, typeLabel } from './file-facts.ts';
 	import type { FileViewerState } from './viewer.svelte.ts';
 
@@ -78,6 +80,9 @@
 		<p class="mp-foot mp-ink2 pp fo-meta">
 			Sent by {link.sentBy} · kept {keptLabel(link.sentAt, false)} · {type} · {sizeLabel(link.size)}
 		</p>
+	{/if}
+	{#if viewer.file?.gave && !covered}
+		<p class="fo-gave"><Check class="lc" aria-hidden="true" /><span><Bits bits={viewer.file.gave} /></span></p>
 	{/if}
 	<div class="fo-note">
 		<Clock class="lc" aria-hidden="true" />

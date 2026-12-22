@@ -3,6 +3,7 @@
 	// steps that reach it with the rates tried on either side, and each payment with how long it was in and what it comes
 	// to, down to a total that is the balance. Every word and figure is the document's; with amounts hidden each amount
 	// hides, a miss reads "too low" or "too high", and the rates, the days and the times stay.
+	// A payment read from a file carries its mark (MA-463).
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
@@ -10,6 +11,7 @@
 	import type { XirrWorking } from '#lib/wealth/records.ts';
 	import Bits from './Bits.svelte';
 	import Money from './Money.svelte';
+	import SourceMark from './SourceMark.svelte';
 
 	let { working }: { working: XirrWorking } = $props();
 	const privacy = usePrivacy();
@@ -65,6 +67,7 @@
 					<tr>
 						<td>
 							<span class="nowrap">{r.day}</span>
+							{#if r.source?.kind === 'file'}<SourceMark source={r.source} day={r.day} small />{/if}
 							{#if r.estimate}<span class="mp-chip chip-s mp-pause xest">Estimate</span>{/if}
 							{#if r.what}<span class="xs">{r.what}</span>{/if}
 							<span class="xs tm">in for {r.span}</span>

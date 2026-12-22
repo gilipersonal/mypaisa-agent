@@ -106,19 +106,25 @@ def by_year(hide=False, lit=None):
 
 
 # ---------- 1a: one list, the file beside it ----------
+def in_out(s):
+    """What a picture's payments came to, as the build words it: the money in, then the money out."""
+    ins, outs = sum(a for _, a in s if a > 0), -sum(a for _, a in s if a < 0)
+    return " and ".join(([f"£{ins:,.0f} in"] if ins else []) + ([f"£{outs:,.0f} out"] if outs else []))
+
+
 def pane(i, lit, hide=False):
     s = SHOTS[i]
     body = f'<div class="cover">{PIC}<p><b>Amounts are hidden</b></p><p>Turn Hide amounts off to see this picture.</p></div>' if hide else shot(i, lit)
-    total = MASK if hide else f"£{sum(a for _, a in s):,.0f}"
-    return (f'<div class="fp" data-h-pane="{i}"{"" if lit else HID}><div class="fp-h"><button type="button" class="iconbtn fp-b" data-h-back="1" aria-label="Back to every payment">{BACK}</button><div><h3 class="mp-sub mp-w6">Screenshot {i + 1} of 5</h3><p class="mp-foot mp-ink2">Sent {SENT}</p></div><button type="button" class="iconbtn" aria-label="Open the screenshot full size">{FULL}</button></div>'
-            f'{body}<p class="gave">{CHECK}<span><b>Gave {len(s)} payments,</b> {total} together: {short(s[-1][0])} {s[-1][0].year} to {full(s[0][0])}.</span></p></div>')
+    total = MASK if hide else in_out(s)
+    return (f'<div class="fp" data-h-pane="{i}"{"" if lit else HID}><div class="fp-h"><button type="button" class="iconbtn fp-b" data-h-back="1" aria-label="Back to every payment">{BACK}</button><div><h3 class="mp-sub mp-w6">Picture {i + 1} of 5</h3><p class="mp-foot mp-ink2">Sent {SENT}</p></div><button type="button" class="iconbtn" aria-label="Open the screenshot full size">{FULL}</button></div>'
+            f'{body}<p class="gave">{CHECK}<span><b>Gave {len(s)} payments,</b> {total}: {short(s[-1][0])} {s[-1][0].year} to {full(s[0][0])}.</span></p></div>')
 
 
 def list_a(lit=None, hide=False):
     i = FILE[lit] if lit else None
     panes = "".join(pane(k, lit if k == i else None, hide) for k in range(5))
     return (f'<div class="ha-w{" open" if lit else ""}" data-h-list="1"{f" data-h-now={chr(34)}{i}{chr(34)}" if lit else ""}><div class="hl">{top("Every payment", SUB if not hide else "43 payments", jump([2026, 2025, 2024, 2023]))}<div class="hs" tabindex="0" role="region" aria-label="Every payment">{by_year(hide, lit)}</div>'
-            f'<p class="hf mp-foot">41 from 5 screenshots · 1 typed in · 1 estimate, with no file</p></div><div class="fps">{panes}</div></div>')
+            f'<p class="hf mp-foot">41 from 5 pictures · 1 typed in · 1 estimate, with no file</p></div><div class="fps">{panes}</div></div>')
 
 
 def payouts(opened=False):
@@ -198,6 +204,9 @@ CSS = """
 .hx .tk{font:600 13px/18px var(--mp-font);color:var(--mp-ink-2)}
 .tb{text-align:left;align-items:flex-start;display:flex;flex-direction:column;gap:3px;padding:14px;border-radius:16px;background:var(--mp-surface-2);font-size:14px;line-height:19px}.tb b{font-size:17px;line-height:23px}.tb.big b{font-size:26px;line-height:32px}.tb.on{box-shadow:inset 0 0 0 2px var(--mp-accent)}.hx .tb .mp-link{min-height:44px;color:var(--mp-accent);font-weight:600}
 .tf{display:flex;flex-direction:column;gap:8px}.hx .tn{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;box-sizing:border-box;padding:8px 12px;border-radius:14px;background:var(--mp-surface-2)}.tn>span:nth-child(2){display:flex;flex-direction:column}.tn .th{background:var(--xbg)}.hx .tn.no{background:none;box-shadow:inset 0 0 0 1px var(--mp-line)}.tn.no .mp-ink2{font-size:14px}
+.hx .from.no{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin:0 24px 14px;padding:10px 12px;border-radius:14px;background:var(--mp-surface-2)}.hx .from.no>span:nth-child(2){display:flex;flex-direction:column}
+.hm.pad{top:24px;bottom:auto;height:760px}.hm.pad:has(.ha-w.open){width:min(960px,calc(100% - 48px))}.hm.pad .ha-w.open .hl{flex:1 1 0}
+.hx .fv{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100%}.fv-p{background:var(--mp-surface-2);display:grid;place-items:center;padding:24px;overflow:auto}.fv-p .shot{width:360px}.fv-a{padding:16px 20px;display:flex;flex-direction:column;gap:16px;border-left:1px solid var(--mp-line)}.fv-h{display:flex;justify-content:space-between;align-items:center}.gave.bx{padding:12px;border-radius:14px;background:var(--mp-surface-2)}.hx .fv dl{margin:0;display:flex;flex-direction:column;gap:12px}.hx .fv dd{margin:0}
 /* on a phone it is a sheet from the bottom, and the file slides over the list */
 .xsheet.hx{padding:8px 0 0;display:flex;flex-direction:column;overflow:hidden;--xbg:var(--mp-bg)}.dev .xsheet.hx{padding-top:10px}
 .xsheet.hx>.ha-w,.xsheet.hx>.hb,.xsheet.hx>.tr{flex:1;min-height:0;height:auto}
@@ -293,6 +302,33 @@ def mis_iphone(name, body):
     return over(cut(mis_i, "f-iphone-light").replace(" fb-tall", "", 1), name, body, "xsheet full", "Every payout", 1)
 
 
+def ipad(name, body):
+    f = B["ipad"](name, "")
+    i = f.index('<div class="xpop xw ipad"')
+    return over(f[:i] + f[div_end(f, i):], name, body, "hm pad", "Every payment", 1)
+
+
+def emis():
+    """A loan's instalments: worked out from its terms, so no row has a file of its own."""
+    days = [date(2025 + m // 12, m % 12 + 1, 5) for m in range(0, 23)][::-1]
+    secs = []
+    for y, g in groupby(days, lambda d: d.year):
+        g = list(g)
+        lis = "".join(f'<li class="hr p"><span class="hd">{short(d)}</span><span class="hw">EMI</span><span class="ha"><span class="nowrap">₹39,390</span></span></li>' for d in g)
+        secs.append(f'<section data-h-sec="{y}"><h3 class="yh"><span>{y}</span><span class="mp-ink2">{"₹4,33,290" if len(g) == 11 else "₹4,72,680"} paid</span></h3><ul>{lis}</ul></section>')
+    strip = f'<div class="from no"><span class="th" aria-hidden="true">{PIC}</span><span><b>Worked out from the loan’s terms</b><span class="mp-ink2">₹40,00,000 at 8.5% over 15 years</span></span></div>'
+    return (f'<div class="ha-w" data-h-list="1"><div class="hl">{top("Every EMI", "136 EMIs: ₹53,57,040", jump([2026, 2025, 2024, 2023, 2022]))}{strip}<div class="hs" tabindex="0" role="region" aria-label="Every EMI">{"".join(secs)}</div></div></div>')
+
+
+def opened(i=2):
+    """The viewer (MA-148's A) opened from Files: the whole picture, and what it gave the record."""
+    s = SHOTS[i]
+    fact = lambda k, v: f'<div><dt class="mp-foot mp-ink2">{k}</dt><dd>{v}</dd></div>'
+    return (f'<div class="fv"><div class="fv-p">{shot(i)}</div><div class="fv-a"><div class="fv-h"><h2 class="mp-hl">About this photo</h2><button type="button" class="iconbtn rnd" aria-label="Close">{X}</button></div>'
+            f'<div class="gave bx">{CHECK}<span><b>Gave {len(s)} payments,</b> {in_out(s)}: {full(s[-1][0])} to {full(s[0][0])}</span></div>'
+            f'<dl>{fact("Sent by", "Akash")}{fact("Kept", SENT)}{fact("With", "Stocks and Shares ISA")}</dl></div></div>')
+
+
 def xirr_marks():
     """The XIRR pop-up MA-462 built, with the same mark on each payment."""
     s = steps(ISA, opened=True)
@@ -318,9 +354,9 @@ def opt(k, cols, notes=""):
 
 
 def intro(kind):
-    links = "".join(f'<a href="#{k}">{k}</a>' for k in NAMES) + ('<a href="#states">1a’s states</a>' if kind == "Web" else "")
+    links = "".join(f'<a href="#{k}">{k}</a>' for k in (NAMES if kind != "iPad" else ["1a"])) + ('<a href="#states">1a’s states</a>' if kind == "Web" else "")
     return (f'<section class="dv-turn" id="t0" data-screen-label="{kind} v4 · History and files: intro"><div class="dv-thd"><a class="dv-tid" href="#t0">MA-463, MA-464</a><span class="dv-tname">A record’s history in place, and the file behind each figure</span></div>'
-            f'<p class="dv-intro">Arun, Tue 22 Dec 2026: <b>“{ASK[0]}”</b> And: <b>“{ASK[1]}”</b></p><div class="plan"><a class="plan-k" href="#">MA-463</a><span>ARCHITECTURE.md §4.6, §8.3, §8.4</span><span class="plan-s">Planned: waiting for Arun’s pick.</span><span>Every name, account, figure and picture is made up. Scroll the lists, tap a mark, close and open again.</span></div><div class="dv-idx">{links}</div></section>')
+            f'<p class="dv-intro">Arun, Tue 22 Dec 2026: <b>“{ASK[0]}”</b> And: <b>“{ASK[1]}”</b></p><div class="plan"><a class="plan-k" href="#">MA-463</a><span>ARCHITECTURE.md §4.6, §8.3, §8.4</span><span class="plan-s">Picked: 1a, One list (Arun, 22 Dec 2026).</span><span>Every name, account, figure and picture is made up. Scroll the lists, tap a mark, close and open again.</span></div><div class="dv-idx">{links}</div></section>')
 
 
 END = "\n    </x-dc>\n  </body>\n</html>\n"
@@ -349,6 +385,8 @@ web = [intro("Web"),
        '<section class="dv-turn" id="states"><div class="dv-opt"><div class="dv-olabel"><span class="dv-oid">1a</span><span class="dv-oname">1a’s other states</span></div><div class="dv-row states">'
        + col("f-xirr", f"{L} 1a, inside the XIRR pop-up · Light", B["state"]("t-light", f"{L} 1a, inside the XIRR pop-up · Light", xirr_marks()))
        + col("f-hide", f"{L} 1a, Hide amounts · Dark", hst("t-dark", f"{L} 1a, Hide amounts · Dark", list_a(LIT, True), "hst-w"))
+       + col("f-emis", f"{L} 1a, a loan’s instalments · Light", hst("t-light", f"{L} 1a, a loan’s instalments · Light", emis()))
+       + col("f-opened", f"{L} 1a, a file opened from Files · Light", hst("t-light", f"{L} 1a, a file opened from Files · Light", opened(), "hst-w"))
        + '</div><div class="bnotes"><p><b>A calculation</b> such as an XIRR leads to its payments, each with the same mark, so it can be followed down to the pictures.</p><p><b>Worked out:</b> payouts that come from a deposit’s terms name the slip the terms were read from.</p><p><b>No file:</b> a typed figure and an estimate say so.</p><p><b>Hide amounts</b> covers the amounts and the picture.</p></div></div></section>']
 (DESIGN / "app-v1" / "Web v4 · History and files.dc.html").write_text(shell(B["web"], "Web v4 · History and files") + "".join(web) + END)
 P = "iPhone · History and files"
@@ -359,3 +397,8 @@ ios = [intro("iPhone"),
        opt("1b", [col("f-1b", f"{P} 1b · Light", iphone(f"{P} 1b · Light", scrolled()))]),
        opt("1c", [col("f-1c", f"{P} 1c · Light", iphone(f"{P} 1c · Light", trail()))])]
 (DESIGN / "ios-v1" / "iPhone v4 · History and files.dc.html").write_text(shell(B["ios"], "iPhone v4 · History and files") + "".join(ios) + END)
+Q = "iPad · History and files"
+pad = [intro("iPad"),
+       opt("1a", [col("f-1a", f"{Q} 1a · Light", ipad(f"{Q} 1a · Light", list_a())),
+                  col("f-1a-file", f"{Q} 1a, the file · Light", ipad(f"{Q} 1a, the file · Light", list_a(LIT)))])]
+(DESIGN / "ios-v1" / "iPad v4 · History and files.dc.html").write_text(shell(B["pad"], "iPad v4 · History and files") + "".join(pad) + END)

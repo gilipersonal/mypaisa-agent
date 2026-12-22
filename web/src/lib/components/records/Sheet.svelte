@@ -45,24 +45,26 @@
 	import type { KeyDetail, RecordEdit, RecordSheet, Stat } from '#lib/wealth/records.ts';
 	import BalanceCurve from './BalanceCurve.svelte';
 	import Bars from './Bars.svelte';
+	import Bits from './Bits.svelte';
 	import DatedRows from './DatedRows.svelte';
 	import FileViewer from './FileViewer.svelte';
+	import History from './History.svelte';
 	import Inside from './Inside.svelte';
 	import KeyDetails from './KeyDetails.svelte';
+	import { fromRow, provideKeptFiles, type KeptFiles } from './kept-files.ts';
 	import { browserCopy, CopyState } from './key-details.svelte.ts';
 	import Ledger from './Ledger.svelte';
 	import LineChart from './LineChart.svelte';
 	import Money from './Money.svelte';
 	import { fileKey, opensFile, saveLink } from './open-file.ts';
 	import PayoutStrip from './PayoutStrip.svelte';
-	import { ACTIVITY, AUDIT } from './places.ts';
 	import RecChip from './RecChip.svelte';
 	import RecIcon from './RecIcon.svelte';
 	import Returns from './Returns.svelte';
 	import WentIn from './WentIn.svelte';
 	import Words from './Words.svelte';
 	import XirrChip from './XirrChip.svelte';
-	import { FileViewerState } from './viewer.svelte.ts';
+	import { FileViewerState, type ViewerFile, type ViewerParts } from './viewer.svelte.ts';
 
 	let { sheet, back }: { sheet: RecordSheet; back: { href: '/assets' | '/debts'; label: string } } = $props();
 
@@ -162,13 +164,24 @@
 
 	/** The viewer over the page (MA-148, the pick A): Open shows it at once and asks the api once, a logged opening;
 	 * Download asks again with `from: "download"` and follows the attachment it answers through a hidden link. */
-	const viewer = new FileViewerState({
+	const parts: ViewerParts = {
 		ask: (documentId, from) => openDocument(appSession().api, documentId, from),
 		save: (url, name) => {
 			saveLink(url, name, document);
 		},
 		now: () => new Date()
+	};
+	const viewer = new FileViewerState(parts);
+	/** What every mark on the sheet opens (MA-463). */
+	const files = $derived<KeptFiles>({
+		record: sheet.title,
+		rows: sheet.sections.flatMap((x) => (x.kind === 'files' ? x.rows : [])),
+		parts,
+		open: (file: ViewerFile, opener: HTMLElement) => {
+			viewer.open(file, opener);
+		}
 	});
+	provideKeptFiles(() => files);
 
 	/** Copy beside the account number (MA-452): "Copied" for a moment; its timer goes with the sheet. */
 	const copier = new CopyState(browserCopy());
@@ -178,9 +191,14 @@
 
 	/** Read from opens its kept file in the viewer, named as the Files section names it (MA-452). */
 	function openFrom(documentId: string, row: KeyDetail, trigger: HTMLElement) {
-		const file = sheet.sections.flatMap((x) => (x.kind === 'files' ? x.rows : [])).find((f) => f.id === documentId);
+		const file = files.rows.find((f) => f.id === documentId);
 		viewer.open(
-			{ id: documentId, name: file?.name ?? row.value, note: file?.note ?? '', record: sheet.title },
+			(file && fromRow(files, file, row.edit?.field)) ?? {
+				id: documentId,
+				name: row.value,
+				note: '',
+				record: sheet.title
+			},
 			trigger
 		);
 	}
@@ -471,15 +489,7 @@
 					<span class="mp-foot mp-ink2">{s.aside}</span>
 				</div>
 				<DatedRows rows={s.rows} />
-				{#if s.link}
-					<a
-						class="mp-sub mp-w6 self-start underline"
-						style:color="var(--mp-accent)"
-						href={resolve(s.link === 'Open in Audit' ? AUDIT : ACTIVITY)}
-					>
-						{s.link}
-					</a>
-				{/if}
+				{#if s.history}<History history={s.history} uid="{uid}-h{i}" />{/if}
 				{#if s.foot}<p class="ftn mp-foot mp-ink2 pp">
 						<RecIcon name="calendar-clock" small /><span>{s.foot}</span>
 					</p>{/if}
@@ -594,12 +604,13 @@
 				{#if s.rows.length > 0}
 					{#each s.rows as f (fileKey(f))}
 						{#if opensFile(f)}
-							{@const id = f.id}
+							{@const file = fromRow(files, f)}
 							<div class="filerow">
 								<span class="mp-icontile tl"><FileText class="lc lc-s" aria-hidden="true" /></span>
 								<div class="rt">
 									<span class="mp-foot mp-w6">{f.name}</span>
 									<span class="mp-foot mp-ink2">{f.note}</span>
+									{#if f.gave}<span class="mp-foot"><Bits bits={f.gave} /></span>{/if}
 								</div>
 								<button
 									type="button"
@@ -607,7 +618,7 @@
 									data-testid={TestIDs.sheetFileOpen}
 									aria-haspopup="dialog"
 									onclick={(e) => {
-										viewer.open({ id, name: f.name, note: f.note, record: sheet.title }, e.currentTarget);
+										if (file) viewer.open(file, e.currentTarget);
 									}}
 								>
 									Open<span class="sr-only"> {f.name}</span>

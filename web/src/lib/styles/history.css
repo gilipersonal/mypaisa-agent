@@ -1,0 +1,351 @@
+/* MA-463 and MA-464 (the pick 1a; board Web v4 · History and files): a record's whole history opened over the page, and
+   the file each figure came from. The board's sizes, on the DS v1 tokens: a dialog from 600 px, 560 px wide and 960 with
+   a file beside the list; a sheet from the bottom under it. */
+.hm {
+	position: fixed;
+	z-index: 50;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	flex-direction: column;
+	height: 88dvh;
+	box-sizing: border-box;
+	overflow: hidden;
+	border-radius: 28px 28px 0 0;
+	--hbg: var(--mp-raised);
+	background: var(--hbg);
+	color: var(--mp-ink);
+	box-shadow:
+		0 0 0 1px var(--mp-raised-line),
+		var(--mp-shadow-raised);
+	outline: none;
+}
+.hgrab {
+	flex: none;
+	padding: 8px 0 6px;
+	touch-action: none;
+}
+.hgrab .mp-grabber {
+	margin: 0 auto;
+}
+.hx {
+	--hpad: 20px;
+	position: relative;
+	display: flex;
+	flex: 1;
+	min-height: 0;
+	font: 15px/21px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+}
+.hl {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+.hh {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: start;
+	gap: 4px 12px;
+	padding: 4px 10px 10px var(--hpad);
+}
+.hh h2 {
+	font-weight: 700;
+	font-size: 20px;
+	line-height: 26px;
+}
+.hyrs {
+	grid-column: 1 / -1;
+	display: flex;
+	gap: 6px;
+	overflow-x: auto;
+	scrollbar-width: none;
+	padding: 4px 3px;
+	margin: 0 -3px;
+}
+.hyrs button {
+	position: relative;
+	flex: none;
+	min-height: 36px;
+	padding: 0 13px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--mp-surface-2);
+	color: inherit;
+	font: 600 14px/20px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+	cursor: pointer;
+}
+.hyrs button::after {
+	content: '';
+	position: absolute;
+	inset: -4px -3px;
+}
+.hyrs button[aria-pressed='true'] {
+	background: var(--mp-ink);
+	color: var(--hbg);
+}
+/* the list: it scrolls under its year's heading and fades at its foot, so it reads as going on */
+.hs {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	border-top: 1px solid var(--mp-line);
+	padding-bottom: 28px;
+	-webkit-mask: linear-gradient(#000 calc(100% - 36px), transparent);
+	mask: linear-gradient(#000 calc(100% - 36px), transparent);
+}
+.hs ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.hs:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: -3px;
+}
+.hy {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0 12px;
+	margin: 0;
+	padding: 9px var(--hpad);
+	background: var(--hbg);
+	font: 650 14px/20px var(--mp-font);
+	box-shadow: 0 1px 0 var(--mp-line);
+}
+.hy .mp-ink2 {
+	font-weight: 400;
+}
+.hr {
+	position: relative;
+	display: grid;
+	/* on a phone the day stands over what it was, so a pencil beside each figure still has room */
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-content: center;
+	align-items: center;
+	gap: 0 8px;
+	min-height: 56px;
+	padding: 0 var(--hpad);
+}
+.hr.marked {
+	grid-template-columns: minmax(0, 1fr) auto 62px;
+}
+.hr > :is(.ha, .hsrc) {
+	grid-row: 1 / span 2;
+}
+.hr > .hw {
+	grid-column: 1;
+	grid-row: 2;
+}
+.hr.ed.ed {
+	grid-template-columns: minmax(0, 1fr);
+	padding-block: 8px;
+}
+.hr + .hr::before {
+	content: '';
+	position: absolute;
+	inset: 0 var(--hpad) auto;
+	height: 1px;
+	background: var(--mp-line);
+}
+.hd .cx-fig {
+	margin-left: -8px;
+}
+.hw {
+	color: var(--mp-ink-2);
+	font-size: 13px;
+	line-height: 18px;
+}
+.ha {
+	text-align: right;
+	font-weight: 600;
+}
+.hafter {
+	grid-column: 1 / -1;
+	grid-row: 3;
+}
+.hafter:empty {
+	display: none;
+}
+.hr.of {
+	background: var(--mp-surface-2);
+}
+.hr.on {
+	box-shadow: inset 4px 0 0 var(--mp-accent);
+}
+.hf {
+	margin: 0;
+	padding: 10px var(--hpad) max(20px, env(safe-area-inset-bottom));
+	border-top: 1px solid var(--mp-line);
+}
+/* what the rows were worked out from */
+.hfrom {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0 var(--hpad) 12px;
+	padding: 10px 12px;
+	border: 0;
+	border-radius: 14px;
+	background: var(--mp-surface-2);
+	color: inherit;
+	font: inherit;
+	text-align: left;
+}
+button.hfrom {
+	cursor: pointer;
+}
+.hfrom-t {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+}
+.hfrom .mp-ink2 {
+	font-size: 14px;
+	line-height: 19px;
+}
+.hfrom .hth {
+	background: var(--hbg);
+}
+/* the file, over the list where there is no room beside it */
+.hp {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 0 16px max(20px, env(safe-area-inset-bottom));
+	background: var(--hbg);
+	box-sizing: border-box;
+}
+.hp-h {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 8px;
+}
+.hp-t {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.hp .fo-stage {
+	order: 0;
+	flex: 1;
+	height: auto;
+	min-height: 0;
+}
+.hp .fo-stage.fo-pdf {
+	padding: 12px;
+}
+.hgave {
+	display: flex;
+	gap: 6px;
+	margin: 0;
+	font-size: 14px;
+	line-height: 20px;
+}
+.hgave .lc {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin-top: 2px;
+	color: var(--mp-up);
+}
+@media (min-width: 600px) {
+	.hm {
+		inset: 36px 0;
+		width: min(560px, calc(100vw - 48px));
+		height: auto;
+		max-height: 900px;
+		margin: auto;
+		border-radius: 24px;
+		--hbg: var(--mp-surface);
+	}
+	.hgrab {
+		display: none;
+	}
+	.hx {
+		--hpad: 24px;
+	}
+	.hh {
+		padding: 16px 14px 12px var(--hpad);
+	}
+	.hh-t {
+		padding-top: 4px;
+	}
+	.hyrs {
+		flex-wrap: wrap;
+	}
+	.hr {
+		grid-template-columns: 96px minmax(0, 1fr) auto;
+		gap: 0 12px;
+		min-height: 48px;
+	}
+	.hr > :is(.hd, .hw, .ha, .hsrc) {
+		grid-column: auto;
+		grid-row: 1;
+	}
+	.hw {
+		font: inherit;
+	}
+	.hr.marked {
+		grid-template-columns: 96px minmax(0, 1fr) auto 78px;
+	}
+	.hf {
+		padding-bottom: 16px;
+	}
+	.hp {
+		padding: 14px 20px 20px;
+	}
+}
+@media (min-width: 900px) {
+	.hm.wide {
+		width: min(960px, calc(100vw - 48px));
+	}
+	.hx.open .hl {
+		flex: 0 0 min(520px, 55%);
+		border-right: 1px solid var(--mp-line);
+	}
+	.hp {
+		position: static;
+		flex: 1;
+		min-width: 0;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.hs {
+		scroll-behavior: smooth;
+	}
+	.hm {
+		transition: width 0.32s var(--mo-snappy);
+	}
+	.hm[data-state='open'] {
+		animation: mo-sheet var(--mo-slow) var(--mo-sheet) both;
+	}
+	.hp {
+		animation: hp-in 0.28s var(--mo-snappy) both;
+	}
+	@keyframes hp-in {
+		from {
+			opacity: 0;
+			transform: translateX(16px);
+		}
+	}
+	@media (min-width: 600px) {
+		.hm[data-state='open'] {
+			animation: mo-menu var(--mo-base) var(--mo-snappy) both;
+		}
+	}
+}

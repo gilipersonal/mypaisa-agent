@@ -7,6 +7,8 @@ import { formatMoney } from '#lib/formatting/money.ts';
 import { auditLine } from '#lib/wealth/edit.ts';
 import type { DisplayCurrency } from '#lib/wealth/overview.ts';
 import type {
+	History,
+	HistoryRow,
 	BarYear,
 	ChartPart,
 	DatedRow,
@@ -29,6 +31,7 @@ import type {
 } from '#lib/wealth/records.ts';
 import { dot, points, xTicks, yTicks, type Axis } from './charts.ts';
 import { dayLabel, dayParts } from './dates.ts';
+import { historyOf, historyRow } from './history.ts';
 import { linkedIds, type StubDebt, type StubHousehold, type StubRecordCorrection } from './household.ts';
 import { addMonths, monthsFrom, paymentFor, repays, schedule, type Payment } from './loans.ts';
 import {
@@ -1257,6 +1260,40 @@ function undatedSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, a
 	};
 }
 
+/** Every payment made, newest first, an overpayment on its own day (MA-464), worked out from the loan's terms. */
+function loanHistory(d: StubDebt, l: ReturnType<typeof loanOf>, terms: string): { history?: History } {
+	const word = d.ccy === 'INR' ? 'EMI' : 'Payment';
+	const lumps = new Map((d.overpaid ?? []).map((o) => [o[0].slice(0, 7), o]));
+	const paid: [day: string, what: string, amount: number][] = [];
+	for (const p of l.asPaid) {
+		const lump = lumps.get(p.month);
+		if (lump) paid.push([lump[0], 'Overpaid', lump[1]]);
+		paid.push([endDay(d, p.month), word, p.interest + p.principal - (lump?.[1] ?? 0)]);
+	}
+	if (paid.length === 0) return {};
+	paid.sort((a, b) => (a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : 0));
+	const n = count(l.asPaid.length, word === 'EMI' ? 'EMI' : 'payment');
+	const cameTo = (rows: readonly HistoryRow[]) => [
+		{ fig: fig(sum(rows.map((r) => Number(r.fig.amount))), d.ccy) },
+		{ text: ' paid' }
+	];
+	const rows = paid.map(([day, what, amount]) =>
+		historyRow(`${day}.${what.toLowerCase()}`, day, what, fig(amount, d.ccy))
+	);
+	return {
+		history: historyOf(rows, cameTo, {
+			open: `Show all ${n}`,
+			title: `Every ${word === 'EMI' ? 'EMI' : 'payment'}`,
+			sub: [{ text: `${n}: ` }, ...cameTo(rows)],
+			worked: {
+				title: 'Worked out from the loan’s terms',
+				text: [{ fig: fig(d.principal ?? 0, d.ccy), strong: true }, { text: ` at ${terms}` }]
+			},
+			foot: []
+		})
+	};
+}
+
 function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admin: boolean) {
 	if (d.first_payment === undefined || d.principal === undefined) return undatedSections(h, d, head, admin);
 	const l = loanOf(h, d);
@@ -1473,7 +1510,8 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 		kind: 'events',
 		title: 'Events',
 		aside: inr ? `${String(made)} EMIs paid` : `${count(made, 'payment')} made`,
-		rows: events
+		rows: events,
+		...loanHistory(d, l, `${rate(d.rate ?? 0)} over ${count(years, 'year')}`)
 	});
 	sections.push(
 		inr

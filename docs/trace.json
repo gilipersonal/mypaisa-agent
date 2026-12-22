@@ -15833,14 +15833,70 @@
           "project": "ios",
           "file": "iPhone v4 \u00b7 History and files.dc.html",
           "board": "iPhone \u00b7 History and files 1a, a deposit\u2019s payouts \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPad v4 \u00b7 History and files.dc.html",
+          "board": "iPad \u00b7 History and files 1a \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPad v4 \u00b7 History and files.dc.html",
+          "board": "iPad \u00b7 History and files 1a, the file \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a, a loan\u2019s instalments \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a, a file opened from Files \u00b7 Light"
         }
       ],
-      "undrawn": [
-        "iPad: the list with the file beside it",
-        "A file opened from Files, with the figures it gave"
+      "undrawn": [],
+      "code": [
+        "backend/CLAUDE.md",
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/domain/sources.py",
+        "backend/src/mypaisa_agent/registry/documents.py",
+        "backend/src/mypaisa_agent/registry/keys.py",
+        "backend/src/mypaisa_agent/registry/uow.py",
+        "backend/src/mypaisa_agent/repositories/documents.py",
+        "backend/src/mypaisa_agent/repositories/records.py",
+        "backend/src/mypaisa_agent/seed/cli.py",
+        "backend/src/mypaisa_agent/seed/keep.py",
+        "backend/src/mypaisa_agent/seed/link.py",
+        "backend/src/mypaisa_agent/seed/wiring.py",
+        "backend/src/mypaisa_agent/services/assets.py",
+        "backend/src/mypaisa_agent/services/documents.py",
+        "backend/src/mypaisa_agent/services/records.py",
+        "backend/src/mypaisa_agent/wealth/accounts.py",
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/debt_sheet.py",
+        "backend/src/mypaisa_agent/wealth/history.py",
+        "backend/src/mypaisa_agent/wealth/sources.py",
+        "backend/src/mypaisa_agent/wealth/xirr_steps.py",
+        "backend/src/mypaisa_agent/wealth/xirr_words.py",
+        "backend/tests/fakes.py",
+        "backend/tests/golden/**",
+        "backend/tests/local/test_stack_files.py",
+        "backend/tests/unit/**",
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/records/**",
+        "web/src/lib/stub/**",
+        "web/src/lib/styles/history.css",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/styles/viewer.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/records.ts"
       ],
-      "code": [],
-      "notes": "Arun, 22 Dec 2026: \"there is kind of a lineage, data lineage\". Picked 1a: One list, 22 Dec 2026, in one round with MA-464 (docs/design/reviews/MA-463/decision.md). Related: MA-148, MA-37, MA-455, MA-462."
+      "notes": "Arun, 22 Dec 2026: \"there is kind of a lineage, data lineage\". Picked 1a: One list, 22 Dec 2026, in one round with MA-464 (docs/design/reviews/MA-463/decision.md). Related: MA-148, MA-37, MA-455, MA-462. Drawn: iPad: the list with the file beside it. Drawn: A file opened from Files, with the figures it gave. Built in the browser on 22 Dec 2026; the app waits for its phase. Design: docs/backend/files-design.md \u00a712. Tying a figure to its file as the chat reads it is MA-37."
     },
     {
       "key": "MA-465",
@@ -15994,14 +16050,46 @@
           "project": "ios",
           "file": "iPhone v4 \u00b7 History and files.dc.html",
           "board": "iPhone \u00b7 History and files 1a, a deposit\u2019s payouts \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPad v4 \u00b7 History and files.dc.html",
+          "board": "iPad \u00b7 History and files 1a \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPad v4 \u00b7 History and files.dc.html",
+          "board": "iPad \u00b7 History and files 1a, the file \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a, a loan\u2019s instalments \u00b7 Light"
         }
       ],
-      "undrawn": [
-        "iPad: the list over the page",
-        "Debts: a loan's instalments in the list"
+      "undrawn": [],
+      "code": [
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/services/assets.py",
+        "backend/src/mypaisa_agent/wealth/accounts.py",
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/debt_sheet.py",
+        "backend/src/mypaisa_agent/wealth/history.py",
+        "backend/tests/golden/**",
+        "backend/tests/unit/**",
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/records/**",
+        "web/src/lib/stub/**",
+        "web/src/lib/styles/history.css",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/records.ts"
       ],
-      "code": [],
-      "notes": "Arun, 22 Dec 2026: \"These are not activities per se, as in login log or activities.\" Picked 1a: One list, 22 Dec 2026, in one round with MA-463 (docs/design/reviews/MA-463/decision.md). Activity stays the log (MA-196)."
+      "notes": "Arun, 22 Dec 2026: \"These are not activities per se, as in login log or activities.\" Picked 1a: One list, 22 Dec 2026, in one round with MA-463 (docs/design/reviews/MA-463/decision.md). Activity stays the log (MA-196). Drawn: iPad: the list over the page. Drawn: Debts: a loan's instalments in the list. Built in the browser on 22 Dec 2026; the app waits for its phase."
     },
     {
       "key": "MA-383",

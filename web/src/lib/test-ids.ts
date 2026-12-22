@@ -178,7 +178,15 @@ export const TestIDs = {
 	ledgerMore: 'mp.ledger.more',
 	investmentsAll: 'mp.investments.all',
 	investmentsView: 'mp.investments.view',
-	investmentsAccount: 'mp.investments.account'
+	investmentsAccount: 'mp.investments.account',
+	// MA-463 and MA-464 A record's whole history over the page, and the file behind each figure
+	history: 'mp.history',
+	historyOpen: 'mp.history.open',
+	historyClose: 'mp.history.close',
+	historyYear: 'mp.history.year',
+	historyBack: 'mp.history.back',
+	historyFull: 'mp.history.full',
+	sourceOpen: 'mp.source.open'
 } as const;
 
 export type TestID = (typeof TestIDs)[keyof typeof TestIDs];

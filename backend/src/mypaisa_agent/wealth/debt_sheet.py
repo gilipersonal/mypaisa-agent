@@ -12,6 +12,7 @@ record's, or none) is the `missing` sheet, never "Illustrative figures" (MA-217 
 household-v5 record id are ported as they are (D3). Every sheet but the missing one has its key details just above
 Files (MA-452, `wealth/key_details.py`): a debt keeps no files yet, so its Read from is Not applicable. Pure."""
 
+from collections.abc import Sequence
 from decimal import Decimal
 from typing import NamedTuple
 
@@ -20,12 +21,15 @@ from mypaisa_agent.domain.asset_sheet import (
     EventsSection,
     FileRow,
     FilesSection,
+    History,
+    HistoryFrom,
+    HistoryRow,
     LegendItem,
     LineChart,
     SingleSection,
     StatsSection,
 )
-from mypaisa_agent.domain.assets import AssetFigures, DatedChip, DatedRow, RecChip, Stat
+from mypaisa_agent.domain.assets import AssetFigures, Bit, DatedChip, DatedRow, RecChip, Stat
 from mypaisa_agent.domain.debt_sheet import BarsSection, BarYear, DebtSection, DebtSheet, WhatIf, WhatIfsSection
 from mypaisa_agent.domain.home import Holding, Reader
 from mypaisa_agent.domain.kinds import Side
@@ -59,6 +63,7 @@ from mypaisa_agent.wealth.debts import (
     rate_text,
 )
 from mypaisa_agent.wealth.deposits import add_months
+from mypaisa_agent.wealth.history import history_of_rows
 from mypaisa_agent.wealth.key_details import before_files, key_details
 from mypaisa_agent.wealth.loans import Payment, payment_for, repays, schedule
 from mypaisa_agent.wealth.money_text import format_money
@@ -509,6 +514,48 @@ def undated_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901 - the stub's 
 # ---------- a loan with its terms ----------
 
 
+def loan_history(d: Debt, loan: Loan, terms: str) -> History | None:
+    """Every payment made, newest first, an overpayment on its own day, and the terms they were worked out from: no
+    payment of a loan is read one by one (MA-464)."""
+    word = "EMI" if d.ccy == "INR" else "Payment"
+    lumps = {day[:7]: (day, amount) for day, amount in d.overpaid}
+    paid: list[tuple[str, str, Decimal]] = []
+    for p in loan.as_paid:
+        whole = WIDE.add(p.interest, p.principal)
+        lump = lumps.get(p.month)
+        if lump is not None:
+            whole = WIDE.subtract(whole, lump[1])
+            paid.append((lump[0], "Overpaid", lump[1]))
+        paid.append((end_day(d, p.month), word, whole))
+    paid.sort(key=lambda x: x[0], reverse=True)
+    n = plural(len(loan.as_paid), "EMI" if word == "EMI" else "payment")
+
+    def came_to(rows: Sequence[HistoryRow]) -> tuple[Bit, ...]:
+        return (Bit(fig=fig(sum_of([r.fig.amount for r in rows]), d.ccy)), Bit(text=" paid"))
+
+    rows = [
+        HistoryRow(
+            id=f"{day}.{what.lower()}",
+            day=day_label(day),
+            on=day_label(day, with_year=True),
+            what=what,
+            fig=fig(amount, d.ccy),
+        )
+        for day, what, amount in paid
+    ]
+    return history_of_rows(
+        rows,
+        open_label=f"Show all {n}",
+        title=f"Every {'EMI' if word == 'EMI' else 'payment'}",
+        sub=(Bit(text=f"{n}: "), *came_to(rows)),
+        said=came_to,
+        worked=HistoryFrom(
+            title=f"Worked out from the loan{APOSTROPHE}s terms",
+            text=(Bit(fig=fig(d.principal or ZERO, d.ccy), strong=True), Bit(text=f" at {terms}")),
+        ),
+    )
+
+
 def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR0915 - the stub's own  # noqa: PLR0915 - the stub's own
     """A loan with its principal and first payment on record (`loanSections`): its balance against its plan, its
     terms, and for a rupee loan its years and its what-ifs; its events and files."""
@@ -743,6 +790,7 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
             title="Events",
             aside=f"{made} EMIs paid" if inr else f"{plural(made, 'payment')} made",
             rows=tuple(events),
+            history=loan_history(d, loan, f"{rate_text(rate)} over {plural(years, 'year')}"),
         )
     )
     if inr:

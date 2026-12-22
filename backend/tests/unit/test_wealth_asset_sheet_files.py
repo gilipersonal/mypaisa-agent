@@ -12,7 +12,7 @@ import pytest
 from mypaisa_agent.domain.asset_sheet import FileRow, FilesSection
 from mypaisa_agent.domain.documents import Document, DocumentKind, DocumentLink, Mime, document_id_for
 from mypaisa_agent.domain.records import EventSource
-from mypaisa_agent.wealth.asset_sheet import compose_asset, file_note, files_section, no_files, size_words
+from mypaisa_agent.wealth.asset_sheet import compose_asset, file_note, no_files, size_words
 from tests.unit.test_wealth_asset_sheet import read
 
 DEPOSIT = "sbi_fd"
@@ -64,10 +64,6 @@ def test_ma148_d1_a_deposits_sheet_ends_with_its_empty_files_section() -> None:
     sections = compose_asset(a, reader, DEPOSIT, "GBP").sections
     assert sections[-1] == EMPTY_DEPOSIT
     assert no_files("A deposit receipt") == EMPTY_DEPOSIT
-
-
-def test_ma148_with_no_files_every_section_is_as_it_was() -> None:
-    assert files_section("A statement", ()) == no_files("A statement")
 
 
 def test_ma148_d2_a_deposits_files_newest_first_with_their_notes() -> None:

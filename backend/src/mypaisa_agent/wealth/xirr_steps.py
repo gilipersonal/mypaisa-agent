@@ -24,6 +24,7 @@ from typing import Final, NamedTuple
 
 from mypaisa_agent.domain.assets import (
     Bit,
+    RowSource,
     WorkingPayment,
     WorkingPayments,
     WorkingStep,
@@ -62,6 +63,7 @@ class Paid(NamedTuple):
     amount: Decimal
     what: str | None = None
     estimate: bool = False
+    source: RowSource | None = None
 
 
 class Solved(NamedTuple):
@@ -257,6 +259,7 @@ def _payments(s: Solved) -> tuple[WorkingPayments, str]:
             span=span_words(s.years(p)),
             paid=paid_fig(p.amount, s.ccy),
             worth=paid_fig(s.grown(p, s.rate), s.ccy),
+            source=p.source,
         )
         for p in s.payments
     )

@@ -272,12 +272,15 @@ def connect_keep(
         clock=now,
         ids=RandomIds(),
     )
+    documents = DynamoDocuments(table)
     service = DocumentService(
-        documents=DynamoDocuments(table),
+        documents=documents,
         files=S3FileStore(files, target.bucket),
         members=members,
         records=records,
         writes=writes,
         clock=now,
     )
-    return KeepPorts(service=service, household=DynamoHousehold(table), members=members)
+    return KeepPorts(
+        service=service, household=DynamoHousehold(table), members=members, records=records, documents=documents
+    )
