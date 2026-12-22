@@ -1,0 +1,298 @@
+{
+	"title": "How it got here",
+	"steps": [
+		{
+			"way": "in",
+			"label": "Put in",
+			"name": "Put in",
+			"note": [
+				{
+					"text": "on Wed 2 Apr 2025"
+				}
+			],
+			"fig": {
+				"amount": "825000",
+				"currency": "INR"
+			},
+			"rows": [
+				{
+					"id": "principal",
+					"title": "Opened with",
+					"note": "on Wed 2 Apr 2025",
+					"way": "in",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					}
+				}
+			]
+		},
+		{
+			"way": "out",
+			"label": "Paid out",
+			"name": "Paid out",
+			"note": [
+				{
+					"text": "20 payouts"
+				}
+			],
+			"fig": {
+				"amount": "100375",
+				"currency": "INR"
+			},
+			"rows": [
+				{
+					"id": "payout.2026-12-02",
+					"title": "Payout",
+					"note": "Wed 2 Dec 2026",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2026-11-02",
+					"title": "Payout",
+					"note": "Mon 2 Nov 2026",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2026-10-02",
+					"title": "Payout",
+					"note": "Fri 2 Oct 2026",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2026-09-02",
+					"title": "Payout",
+					"note": "Wed 2 Sep 2026",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2026-08-02",
+					"title": "Payout",
+					"note": "Sun 2 Aug 2026",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2026-07-02",
+					"title": "Payout",
+					"note": "Thu 2 Jul 2026",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2026-06-02",
+					"title": "Payout",
+					"note": "Tue 2 Jun 2026",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2026-05-02",
+					"title": "Payout",
+					"note": "Sat 2 May 2026",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2026-04-02",
+					"title": "Payout",
+					"note": "Thu 2 Apr 2026",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2026-03-02",
+					"title": "Payout",
+					"note": "Mon 2 Mar 2026",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2026-02-02",
+					"title": "Payout",
+					"note": "Mon 2 Feb 2026",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2026-01-02",
+					"title": "Payout",
+					"note": "Fri 2 Jan 2026",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2025-12-02",
+					"title": "Payout",
+					"note": "Tue 2 Dec 2025",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2025-11-02",
+					"title": "Payout",
+					"note": "Sun 2 Nov 2025",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2025-10-02",
+					"title": "Payout",
+					"note": "Thu 2 Oct 2025",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2025-09-02",
+					"title": "Payout",
+					"note": "Tue 2 Sep 2025",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2025-08-02",
+					"title": "Payout",
+					"note": "Sat 2 Aug 2025",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2025-07-02",
+					"title": "Payout",
+					"note": "Wed 2 Jul 2025",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2025-06-02",
+					"title": "Payout",
+					"note": "Mon 2 Jun 2025",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "payout.2025-05-02",
+					"title": "Payout",
+					"note": "Fri 2 May 2025",
+					"way": "out",
+					"fig": {
+						"amount": "5018.75",
+						"currency": "INR"
+					}
+				}
+			]
+		},
+		{
+			"way": "up",
+			"label": "Interest",
+			"name": "Interest",
+			"note": [
+				{
+					"text": "12.2% of what went in"
+				}
+			],
+			"fig": {
+				"amount": "100375",
+				"currency": "INR"
+			},
+			"rows": [
+				{
+					"id": "change",
+					"title": "Interest so far",
+					"note": "all of it paid out, so the deposit stays as it was",
+					"way": "up",
+					"fig": {
+						"amount": "100375",
+						"currency": "INR"
+					}
+				}
+			]
+		},
+		{
+			"way": "now",
+			"label": "Now",
+			"name": "Now",
+			"note": [
+				{
+					"text": "what is left after all of it"
+				}
+			],
+			"fig": {
+				"amount": "825000",
+				"currency": "INR"
+			},
+			"rows": [
+				{
+					"id": "now",
+					"title": "Value",
+					"note": "on Wed 2 Dec 2026",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					}
+				}
+			]
+		}
+	]
+}

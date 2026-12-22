@@ -79,4 +79,17 @@ is solved by the app's own code.
 
 ## The pick
 
-Waiting for Arun.
+**1c, the money trail.** Arun, 22 Dec 2026: "I'll go with 1C actually." 1a had been recommended; 1a and 1b stay in the
+repo as drawn and are not built.
+
+What the build does beyond the boards, or differently:
+
+- "What it is made of" and "Whose and where" stay on the page, under the list on a wide screen and after the trail on a
+  phone, so nothing the page said before is lost.
+- The steps of a picture are tabs: one is read at a time, by pointing, tapping or the arrow keys, and what is behind it is
+  listed under it.
+- Money the records cannot explain is its own grey step, "Not known", never counted as a rise.
+- A record with one figure and nothing behind it says what would fill it in; an admin's button opens the chat, and any
+  other member reads who can.
+- Hide amounts covers every amount, the What if's included, and leaves the shape and the percentages, as the boards drew.
+- The kinds' own colours in "What it is made of" stay as they were (MA-217).

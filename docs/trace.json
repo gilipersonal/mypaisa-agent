@@ -16071,52 +16071,22 @@
         "8.4"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 Visual assets 1a.dc.html",
-          "board": "Browser \u00b7 Visual assets 1a \u00b7 Desktop"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 Visual assets 1a.dc.html",
-          "board": "Browser \u00b7 Visual assets 1a \u00b7 Phone 390 \u00b7 Dark"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 Visual assets 1a.dc.html",
-          "board": "Browser \u00b7 Visual assets 1a \u00b7 One asset open \u00b7 Desktop"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 Visual assets 1a.dc.html",
-          "board": "Browser \u00b7 Visual assets 1a \u00b7 An investment account \u00b7 Desktop"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 Visual assets 1a.dc.html",
-          "board": "Browser \u00b7 Visual assets 1a \u00b7 A property \u00b7 Desktop"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 Visual assets 1b.dc.html",
-          "board": "Browser \u00b7 Visual assets 1b \u00b7 Desktop"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 Visual assets 1b.dc.html",
-          "board": "Browser \u00b7 Visual assets 1b \u00b7 Phone 390 \u00b7 Dark"
-        },
-        {
-          "project": "app",
-          "file": "Web v5 \u00b7 Visual assets 1b.dc.html",
-          "board": "Browser \u00b7 Visual assets 1b \u00b7 A row opened in place \u00b7 Desktop"
-        },
         {
           "project": "app",
           "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
           "board": "Browser \u00b7 Visual assets 1c \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 Phone 390"
         },
         {
           "project": "app",
@@ -16127,11 +16097,139 @@
           "project": "app",
           "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
           "board": "Browser \u00b7 Visual assets 1c \u00b7 One asset open \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 One asset open \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A deposit that matures \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A deposit that matures \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A deposit that matures \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A deposit that matures \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A priced holding \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A priced holding \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A priced holding \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A priced holding \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A property \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A property \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A property \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 A property \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 An investment account \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 An investment account \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 An investment account \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 An investment account \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 The fallback: one balance only \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 The fallback: one balance only \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 The fallback: one balance only \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Visual assets 1c.dc.html",
+          "board": "Browser \u00b7 Visual assets 1c \u00b7 The fallback: one balance only \u00b7 Phone 390 \u00b7 Dark"
         }
       ],
       "undrawn": [],
-      "code": [],
-      "notes": "Arun, 22 Dec 2026: \"Make this assets page, extremely illustrative and interactive for all different assets that I'm going to add\". Three options wait for his pick: a map, a timeline or a money trail (docs/design/reviews/MA-469/decision.md); nothing is built. Related: MA-468, MA-217."
+      "code": [
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/assets.py",
+        "backend/src/mypaisa_agent/wealth/deposits.py",
+        "backend/src/mypaisa_agent/wealth/returns.py",
+        "backend/src/mypaisa_agent/wealth/trail.py",
+        "backend/src/mypaisa_agent/wealth/trail_sheet.py",
+        "backend/tests/api/test_records_route.py",
+        "backend/tests/golden/**",
+        "backend/tests/unit/test_wealth_asset_sheet.py",
+        "backend/tests/unit/test_wealth_trail.py",
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/records/**",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/styles/trail.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/records.ts",
+        "web/src/lib/wealth/trail.ts"
+      ],
+      "notes": "Arun, 22 Dec 2026: \"Make this assets page, extremely illustrative and interactive for all different assets that I'm going to add\". Picked 1c, the money trail, 22 Dec 2026: \"I'll go with 1C actually.\" (docs/design/reviews/MA-469/decision.md). Built in the browser on 22 Dec 2026, read from the database; the app waits for its phase. Related: MA-468, MA-217."
     },
     {
       "key": "MA-466",

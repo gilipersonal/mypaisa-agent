@@ -1,0 +1,382 @@
+{
+	"title": "What is on record",
+	"gap": {
+		"fig": {
+			"amount": "512",
+			"currency": "GBP"
+		},
+		"day": "Wed 2 Dec 2026",
+		"text": "Only one figure is on record, so nothing here says whether it rose or fell.",
+		"asks": [
+			{
+				"title": "Say what was put in, and when",
+				"note": "Then it shows its gain or its loss.",
+				"ask": "Add what was put into NASDAQ 100 ETF, and when"
+			}
+		]
+	},
+	"whatIf": {
+		"label": "If the price were",
+		"at": 10,
+		"real": true,
+		"stops": [
+			{
+				"say": {
+					"fig": {
+						"amount": "513.70",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "256",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "565.07",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "282",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "616.44",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "307",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "667.81",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "333",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "719.18",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "358",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "770.55",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "384",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "821.92",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "410",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "873.29",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "435",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "924.66",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "461",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "976.03",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "486",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "1027.40",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "512",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "1078.77",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "538",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "1130.14",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "563",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "1181.51",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "589",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "1232.88",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "614",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "1284.25",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "640",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "1335.62",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "666",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "1386.99",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "691",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "1438.36",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "717",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "1489.73",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "742",
+							"currency": "GBP"
+						}
+					}
+				]
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "1541.10",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "768",
+							"currency": "GBP"
+						}
+					}
+				]
+			}
+		]
+	}
+}

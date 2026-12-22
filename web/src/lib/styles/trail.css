@@ -1,0 +1,407 @@
+/* The money trail (MA-469, option 1c; board Web v5 · Visual assets 1c): the bars, the reading over them, a step's rows,
+   the what-if and what is missing. Sizes are the board's; every colour is a token. The figure's own grey stands for what
+   is there now, a lighter one for what has no gain on record: neither is a rise or a fall. */
+.moneytrail,
+.minipic,
+.kb,
+.trl-gap {
+	--trl-fig: var(--mp-ink);
+	--trl-rest: color-mix(in srgb, var(--mp-ink-3) 72%, var(--mp-surface));
+	--trl-loan: color-mix(in srgb, var(--mp-ink-3) 60%, var(--mp-surface));
+	--trl-fall: repeating-linear-gradient(
+		135deg,
+		var(--mp-down) 0 3px,
+		color-mix(in srgb, var(--mp-down) 22%, transparent) 3px 7px
+	);
+}
+.way-up {
+	--way: var(--mp-up);
+}
+.way-down {
+	--way: var(--mp-down);
+}
+.wm .trl-tri {
+	fill: currentColor;
+}
+.wm .trl-turn {
+	transform: rotate(180deg);
+}
+.moneytrail {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+}
+.trl-read {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 60px;
+	box-sizing: border-box;
+	padding: 10px 12px;
+	border-radius: 12px;
+	background: var(--mp-surface-2);
+}
+.trl-t {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	overflow-wrap: anywhere;
+}
+.trl-f {
+	font: 800 19px/22px var(--mp-font-round);
+	letter-spacing: -0.01em;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	white-space: nowrap;
+}
+.trl-pic {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	border-radius: 8px;
+}
+.trl-pic.trl-wide {
+	flex-direction: row;
+	background: linear-gradient(var(--mp-ink-3), var(--mp-ink-3)) 0 216px / 100% 1px no-repeat;
+}
+/* A what-if: a faint stripe behind the picture, so it is never taken for the record */
+.trl-pic.trl-if {
+	background: repeating-linear-gradient(
+		135deg,
+		transparent 0 10px,
+		color-mix(in srgb, var(--mp-ink-3) 14%, transparent) 10px 12px
+	);
+}
+.trl-step {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-content: center;
+	gap: 5px 12px;
+	min-height: 52px;
+	border-radius: 8px;
+	color: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.trl-wide .trl-step {
+	display: block;
+	flex: none;
+	height: 100%;
+}
+.trl-step:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 1px;
+}
+.trl-n {
+	display: inline-flex;
+	align-items: center;
+	font: 600 13px/18px var(--mp-font);
+	color: var(--mp-ink);
+	white-space: nowrap;
+}
+.trl-n .wm.wm-s {
+	margin: 0 6px 0 0;
+}
+.trl-a {
+	font: 650 13px/18px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.trl-wide .trl-n,
+.trl-wide .trl-a {
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+}
+.trl-wide .trl-n {
+	top: 224px;
+}
+.trl-k {
+	grid-column: 1 / -1;
+	position: relative;
+	display: block;
+	height: 14px;
+	border-radius: 5px;
+	background: var(--mp-surface-2);
+}
+.trl-b {
+	position: absolute;
+	border-radius: 4px;
+}
+.trl-k .trl-b {
+	top: 0;
+	height: 14px;
+}
+.trl-j {
+	position: absolute;
+	border-top: 1.5px solid var(--mp-ink-3);
+}
+.b-in {
+	background: var(--mp-chart-2);
+}
+.b-out {
+	background: var(--mp-chart-4);
+}
+.b-fee {
+	background: var(--mp-chart-5);
+}
+.b-up {
+	background: var(--mp-up);
+}
+.b-down {
+	background: var(--trl-fall);
+	box-shadow: inset 0 0 0 1.5px var(--mp-down);
+}
+.b-rest {
+	background: var(--trl-rest);
+}
+.b-now {
+	background: var(--trl-fig);
+}
+.trl-step.on .trl-b {
+	outline: 2px solid var(--mp-ink);
+	outline-offset: 2px;
+	z-index: 1;
+}
+.trl-step:not(.on):hover .trl-b {
+	outline: 2px solid var(--mp-ink-3);
+	outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.trl-wide .trl-b {
+		transform-origin: 50% 100%;
+		animation: mo-bary 0.52s var(--mo-smooth) both;
+		animation-delay: calc(var(--i, 0) * 50ms);
+	}
+	.trl-k .trl-b {
+		transform-origin: 0 50%;
+		animation: mo-barx 0.52s var(--mo-smooth) both;
+		animation-delay: calc(var(--i, 0) * 50ms);
+	}
+}
+.trl-behind {
+	min-width: 0;
+}
+.trl-h {
+	margin: 4px 0;
+	font: 600 13px/18px var(--mp-font);
+	color: var(--mp-ink-2);
+}
+.adp .trl-rows .rr {
+	padding-left: 0;
+	padding-right: 0;
+}
+.adp .trl-rows .rr + .rr::before {
+	left: 0;
+}
+/* The page beside its picture: the kinds, then the picture with the room it needs */
+.adp .l5-ovw.trl-page {
+	grid-template-columns: minmax(340px, 1fr) minmax(0, 1.35fr);
+}
+@container page (max-width: 699px) {
+	.adp .l5-ovw.trl-page {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+.trl-all {
+	margin: -12px -8px -12px 0;
+}
+.trl-row,
+.trl-ask {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-height: 56px;
+	box-sizing: border-box;
+	padding: 6px 0;
+	text-align: left;
+	color: inherit;
+}
+.trl-row + .trl-row,
+.trl-ask + .trl-ask {
+	border-top: 1px solid var(--mp-line);
+}
+.trl-ask > .lc {
+	flex: none;
+	color: var(--mp-ink-2);
+}
+.trl-ask:hover {
+	background: color-mix(in srgb, var(--mp-surface-2) 60%, transparent);
+}
+.trl-ask:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+	border-radius: 8px;
+}
+.trl-v {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	flex: none;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+/* What if */
+.trl-wi {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 12px 14px;
+	border: 1.5px dashed var(--mp-ink-3);
+	border-radius: 14px;
+}
+.wi-h {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 10px;
+	min-height: 44px;
+}
+.wi-c {
+	padding: 3px 8px;
+	border-radius: 999px;
+	background: var(--mp-surface-2);
+	font: 700 12px/16px var(--mp-font);
+}
+.wi-r {
+	margin: 0 -8px 0 auto;
+}
+.trl-wi input {
+	width: 100%;
+	height: 44px;
+	margin: 0;
+	accent-color: var(--mp-ink);
+	border-radius: 8px;
+	cursor: pointer;
+}
+.wi-o {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 28px;
+}
+.wi-o > span {
+	display: flex;
+	flex-direction: column;
+}
+.wi-o b {
+	font: 800 19px/24px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+/* One figure on record: what is missing stands either side of it, dashed */
+.trl-gap {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 128px));
+	justify-content: space-around;
+	align-items: end;
+	gap: 14px;
+	height: 212px;
+}
+.tg {
+	display: grid;
+	grid-template-rows: minmax(0, 1fr) auto;
+	gap: 6px;
+	height: 78%;
+	text-align: center;
+}
+.tg > b {
+	display: grid;
+	place-items: center;
+	border: 2px dashed var(--trl-rest);
+	border-radius: 8px;
+	font: 800 26px/30px var(--mp-font-round);
+	color: var(--mp-ink-2);
+}
+.tg.g-in > b {
+	border-color: var(--mp-chart-2);
+}
+.tg.g-now {
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	height: 100%;
+}
+.tg.g-now > b {
+	display: block;
+	border: 0;
+	font: 650 15px/20px var(--mp-font);
+	color: var(--mp-ink);
+	white-space: nowrap;
+}
+.tg.g-now > i {
+	border-radius: 6px;
+	background: var(--trl-fig);
+}
+.tg > small {
+	font: 400 12px/16px var(--mp-font);
+	color: var(--mp-ink-2);
+}
+/* A record's small picture */
+.minipic {
+	display: block;
+	flex: none;
+	width: 40px;
+	height: 40px;
+}
+.m-fig {
+	fill: var(--trl-fig);
+}
+.m-loan {
+	fill: var(--trl-loan);
+}
+.m-soft {
+	fill: var(--mp-track);
+}
+.m-in {
+	fill: var(--mp-chart-2);
+}
+.m-up {
+	fill: var(--mp-up);
+}
+.m-down {
+	fill: var(--mp-down);
+}
+.m-next {
+	opacity: 0.36;
+}
+.m-line {
+	fill: none;
+	stroke: var(--trl-fig);
+	stroke-width: 2.5;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+.m-hole {
+	fill: var(--mp-surface);
+}
+.m-gap {
+	fill: none;
+	stroke: var(--trl-rest);
+	stroke-width: 2;
+	stroke-dasharray: 4 3;
+}
+/* A kind's line in the list, with its bar */
+.adp .l5-kth.kbar {
+	grid-template-columns: minmax(0, 1fr) auto 22px;
+	min-height: 68px;
+	padding: 10px 18px 10px 20px;
+}
+.kb {
+	display: flex;
+	gap: 2px;
+	height: 10px;
+	margin-top: 5px;
+}
+.kb i {
+	display: block;
+	height: 10px;
+	border-radius: 3px;
+}
+.adp .l5-kbody .trl-pct,
+.trl-pct {
+	font: 600 13px/18px var(--mp-font);
+	white-space: nowrap;
+}

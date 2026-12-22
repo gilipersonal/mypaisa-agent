@@ -2274,6 +2274,24 @@ figure its kind marks editable in place; every other member views (§4.10):
   (`--mp-up`, `--mp-down`, `--mp-hero-down`); what is owed is neither. Colour is
   never the only sign. The XIRR's pop-up stands on a raised surface with an edge and
   a shadow, as the drop-downs do (MA-467, `.xw-pop` in `records.css`).
+- **The money trail** (built in the browser, MA-469; Arun picked 1c, 22 Dec 2026: "I'll
+  go with 1C actually.", `docs/design/reviews/MA-469/decision.md`): one picture for
+  everything owned, for one kind and for one record: put in, withdrawn, fees, rose,
+  fell, now, each bar starting where the last one ended, in MA-468's colours. Side by
+  side where there is room, a row each on a phone. A reader points, taps or uses the
+  arrow keys to read one step, and what is behind it is listed under it, the records on
+  the page and the dated rows on a record, by MA-465's rule for long lists. Each kind in
+  the list has the same picture as a thin bar, and each record a small picture of what
+  it is and the percentage it rose or fell by. The api composes every step and holds
+  that they add up to the figure shown (`wealth/trail.py`, `wealth/trail_sheet.py`);
+  money the records cannot explain is a step of its own, "Not known", never a rise. A
+  record with one figure says what would fill it in, and only an admin has the button
+  that opens the chat. What if, where a record has a figure to change, shows the
+  picture at another value from stops the api worked out: it is marked, saves nothing
+  and has a way back. Hide amounts covers every amount and leaves the shape
+  (`web/src/lib/components/records/Trail*.svelte`, `SheetTrail.svelte`,
+  `WhatIfBox.svelte`, `MiniPic.svelte`; its documents are held by
+  `backend/tests/golden/test_trail_golden.py`).
 - **An investment account and all investments** (built in the browser, MA-459; Arun picked
   1a, the curve leads, 21 Dec 2026: "A: the curve first"): the account's sheet
   opens with its curve, the balance against the money in, a dot at each

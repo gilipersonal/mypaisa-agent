@@ -63,6 +63,7 @@
 	import RecChip from './RecChip.svelte';
 	import RecIcon from './RecIcon.svelte';
 	import Returns from './Returns.svelte';
+	import SheetTrail from './SheetTrail.svelte';
 	import SourceMark from './SourceMark.svelte';
 	import WentIn from './WentIn.svelte';
 	import Words from './Words.svelte';
@@ -408,11 +409,15 @@
 		{@render acts('low')}
 	</section>
 
+	{#if sheet.trail}<SheetTrail trail={sheet.trail} id="{uid}-trail" />{/if}
+
 	{#each sheet.sections as s, i (i)}
 		{#if s.kind === 'chart'}
 			<section class="sec" aria-label="The value over time">
 				<LineChart chart={s.chart} large />
 			</section>
+		{:else if s.kind === 'single' && sheet.trail}
+			<!-- MA-469: the trail says it, with what would fill it in -->
 		{:else if s.kind === 'single'}
 			<section class="sec">
 				<div class="note4">

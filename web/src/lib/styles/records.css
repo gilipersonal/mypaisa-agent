@@ -400,8 +400,19 @@
 .adp .kvg.c4 > div:nth-last-child(-n + 4) {
 	padding-bottom: 0;
 }
-.adp .kvg.c2 > div:last-child:nth-child(odd) {
+/* the last figure takes the room left in its row, so no empty cell shows the lines' colour */
+.adp .kvg.c2 > div:last-child:nth-child(odd),
+.adp .kvg.c3 > div:last-child:nth-child(3n + 1),
+.adp .kvg.c4 > div:last-child:nth-child(4n + 1),
+.adp .split2 > div:last-child:nth-child(odd) {
 	grid-column: 1 / -1;
+}
+.adp .kvg.c3 > div:last-child:nth-child(3n + 2),
+.adp .kvg.c4 > div:last-child:nth-child(4n + 3) {
+	grid-column: span 2;
+}
+.adp .kvg.c4 > div:last-child:nth-child(4n + 2) {
+	grid-column: span 3;
 }
 .adp .kvv {
 	display: flex;
@@ -1142,6 +1153,9 @@
 	.adp .kvg:is(.c3, .c4) > div:last-child,
 	.adp .kvg:is(.c3, .c4) > div:nth-last-child(2):nth-child(odd) {
 		padding-bottom: 0;
+	}
+	.adp .kvg:is(.c3, .c4) > div:last-child:nth-child(even) {
+		grid-column: auto;
 	}
 	.adp .kvg:is(.c3, .c4) > div:last-child:nth-child(odd) {
 		grid-column: 1 / -1;

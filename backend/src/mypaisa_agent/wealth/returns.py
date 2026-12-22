@@ -231,7 +231,7 @@ def _flows_of(holding: Holding, events: Sequence[Event]) -> tuple[Flow, ...]:
     return tuple(flows)
 
 
-def _dated_valuations(holding: Holding, events: Sequence[Event]) -> tuple[Valuation, ...]:
+def dated_valuations(holding: Holding, events: Sequence[Event]) -> tuple[Valuation, ...]:
     """The record's dated figures, oldest first: an opening with a figure (an empty opening is none), a valuation or a
     balance checkpoint; one dated the same day as another replaces it, as the fold lets the later one stand; a
     correction of the figure replaces the amount of the valuation it corrects, the one in force. The newest's note is
@@ -287,7 +287,7 @@ def growth_of(holding: Holding, events: Sequence[Event], settings: HouseholdSett
                 return _measured("xirr", flows, (), None)
             return Growth("default", settings.default_growth_pct, (), (), None, None)
         case GrowthMethod.VALUATION_XIRR:
-            valuations = _dated_valuations(holding, events)
+            valuations = dated_valuations(holding, events)
             undated = _undated(holding)
             if len(valuations) >= 2:  # noqa: PLR2004 - the first and the newest
                 first, newest = valuations[0], valuations[-1]

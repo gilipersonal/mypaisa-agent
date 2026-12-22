@@ -190,7 +190,10 @@ export const TestIDs = {
 	historyYear: 'mp.history.year',
 	historyBack: 'mp.history.back',
 	historyFull: 'mp.history.full',
-	sourceOpen: 'mp.source.open'
+	sourceOpen: 'mp.source.open',
+	trailStep: 'mp.trail.step',
+	trailReading: 'mp.trail.reading',
+	trailWhatIf: 'mp.trail.whatIf'
 } as const;
 
 export type TestID = (typeof TestIDs)[keyof typeof TestIDs];

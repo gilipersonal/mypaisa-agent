@@ -12,7 +12,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from mypaisa_agent.domain.assets import Bit, DatedRow, PaymentWay, RecChip, RowSource, Stat, XirrChip
+from mypaisa_agent.domain.assets import Bit, DatedRow, PaymentWay, RecChip, RowSource, SheetTrail, Stat, XirrChip
 from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.overview import Fig, RecordEdit
 
@@ -482,7 +482,8 @@ class AssetSheet(DomainModel):
     """One asset's sheet. `missing` is set for an id with no record, or a deleted one; `value_edit` when the reader
     corrects the value in place, and `value_source` the file it was read from (MA-466); `xirr` the method chip with its
     working, for a record that takes an XIRR; `lock` the line a member who is not an admin reads in place of the pencil;
-    `ask` and `update` what the chat opens with; `back` where an investment account's way back goes (MA-459)."""
+    `ask` and `update` what the chat opens with; `back` where an investment account's way back goes (MA-459);
+    `trail` how its money got to what it is now (MA-469), absent on a record that is closed."""
 
     id: str
     kind: Literal["asset"] = "asset"
@@ -501,6 +502,7 @@ class AssetSheet(DomainModel):
     chips: tuple[RecChip, ...]
     xirr: XirrChip | None = None
     sections: tuple[SheetSection, ...]
+    trail: SheetTrail | None = None
     admin: bool
     lock: str | None = None
     ask: str

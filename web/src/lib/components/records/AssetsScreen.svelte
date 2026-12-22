@@ -14,6 +14,8 @@
 	// owner, each part tapped open in its panel (`PartsChart`); it shows while the summary carries it.
 	// MA-459 (Investments 1a): every investment together, at /assets/investments, takes a record's place beside the list;
 	// an account's way back goes there.
+	// MA-469 (option 1c, picked 22 Dec 2026): first after what we own, the money trail of everything owned, or of the kind
+	// open in the list, with the records behind the step picked. What it is made of moved under it.
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
@@ -48,6 +50,7 @@
 	import PartsChart from './PartsChart.svelte';
 	import { partsOf } from './parts.ts';
 	import PartsShape from './PartsShape.svelte';
+	import TrailCard from './TrailCard.svelte';
 	import Words from './Words.svelte';
 	import Msg from './Msg.svelte';
 	import { AUDIT } from './places.ts';
@@ -121,6 +124,9 @@
 	/** Where the phone's crumb goes: an investment account's to every investment, any other's to Assets. */
 	const crumb = $derived(record.data?.back ?? { href: '/assets' as const, label: 'Assets' });
 	const parts = $derived(data ? partsOf(data.summary) : undefined);
+	/** The kind open in the list, when it has a money trail of its own. */
+	const openKind = $derived(data?.few ? undefined : data?.groups.find((g) => g.id === assetsView.open && g.trail));
+	const trail = $derived(openKind?.trail ?? data?.trail);
 </script>
 
 {#snippet empty(admin: boolean, adminName: string)}
@@ -215,6 +221,54 @@
 		/>
 	{:else if !data}
 		<PartsShape title="What it is made of" />
+	{/if}
+{/snippet}
+
+{#snippet trailCard()}
+	{#if trail && data}
+		{#key openKind?.id}
+			<TrailCard
+				{trail}
+				rows={openKind?.rows ?? data.groups.flatMap((g) => g.rows)}
+				onAll={openKind
+					? () => {
+							assetsView.toggle(openKind.id);
+						}
+					: undefined}
+			/>
+		{/key}
+	{:else if !data}
+		<RowsShape n={4} title="How it got here" />
+	{/if}
+{/snippet}
+
+{#snippet whoseCard()}
+	{#if data?.summary.whose}
+		{@const whose = data.summary.whose}
+		<section class="mp-card cpad" aria-labelledby="ad-whose">
+			<div class="ctl">
+				<h2 id="ad-whose" class="mp-hl m-0">{whose.title}</h2>
+				<span class="mp-foot mp-ink2">
+					in {data.currency === 'INR'
+						? 'rupees'
+						: data.currency === 'USD'
+							? 'dollars'
+							: data.currency === 'EUR'
+								? 'euros'
+								: 'pounds'}
+				</span>
+			</div>
+			<div class="split2">
+				{#each [...whose.members, ...whose.places] as m (m.label)}
+					<div>
+						<span class="mp-foot mp-ink2">{m.label}</span>
+						<span class="mp-hl nowrap"><Money fig={m.fig} /></span>
+						<span class="mp-foot mp-ink2"><Words text={m.note} /></span>
+					</div>
+				{/each}
+			</div>
+			{#if whose.foot}<p class="mp-foot mp-ink2 pp">{whose.foot}</p>{/if}
+		</section>
 	{/if}
 {/snippet}
 
@@ -399,11 +453,12 @@
 		<div class="rp" class:mp-reveal={read}>{@render pane()}</div>
 	{:else if solo}
 		<div class="l5-colm" class:mp-reveal={reveal}>
-			{@render partsCard()}
 			{#if data}<SummaryHero hero={data.summary.hero} />{:else}<SummaryShape />{/if}
 			{@render stale()}
+			{@render trailCard()}
 			{#if data}{@render needsLook()}{:else}<RowsShape n={3} title="Needs a look" />{/if}
 			{@render groupsPane()}
+			{@render partsCard()}
 		</div>
 		{#if !data}<p class="sr-only" aria-live="polite">Reading the records…</p>{/if}
 	{:else if open}
@@ -412,14 +467,18 @@
 			<div class="rp" class:mp-reveal={read}>{@render pane()}</div>
 		</div>
 	{:else}
-		<div class="contents" class:mp-reveal={reveal}>{@render partsCard()}</div>
-		<div class="l5-ovw">
-			<div class="l5-colm" class:mp-reveal={reveal}>{@render groupsPane()}</div>
+		<div class="l5-ovw" class:trl-page={trail !== undefined}>
+			<div class="l5-colm" class:mp-reveal={reveal}>
+				{@render groupsPane()}
+				{@render partsCard()}
+				{@render whoseCard()}
+			</div>
 			<div class="l5-cols rp" class:mp-reveal={reveal}>
 				{#if data}
 					{@const s = data.summary}
 					{@render stale()}
 					<SummaryHero hero={s.hero} />
+					{@render trailCard()}
 					{#if data.few}
 						<div class="note4" role="note">
 							<Layers class="lc" aria-hidden="true" />
@@ -441,34 +500,9 @@
 							<p class="mp-foot mp-ink2 pp">{s.maturing.foot}</p>
 						</section>
 					{/if}
-					{#if s.whose}
-						<section class="mp-card cpad" aria-labelledby="ad-whose">
-							<div class="ctl">
-								<h2 id="ad-whose" class="mp-hl m-0">{s.whose.title}</h2>
-								<span class="mp-foot mp-ink2">
-									in {data.currency === 'INR'
-										? 'rupees'
-										: data.currency === 'USD'
-											? 'dollars'
-											: data.currency === 'EUR'
-												? 'euros'
-												: 'pounds'}
-								</span>
-							</div>
-							<div class="split2">
-								{#each [...s.whose.members, ...s.whose.places] as m (m.label)}
-									<div>
-										<span class="mp-foot mp-ink2">{m.label}</span>
-										<span class="mp-hl nowrap"><Money fig={m.fig} /></span>
-										<span class="mp-foot mp-ink2"><Words text={m.note} /></span>
-									</div>
-								{/each}
-							</div>
-							{#if s.whose.foot}<p class="mp-foot mp-ink2 pp">{s.whose.foot}</p>{/if}
-						</section>
-					{/if}
 				{:else}
 					<SummaryShape />
+					{@render trailCard()}
 					<RowsShape n={3} title="Needs a look" />
 					<RowsShape n={4} title="Maturing next" />
 					<p class="sr-only" aria-live="polite">Reading the records…</p>

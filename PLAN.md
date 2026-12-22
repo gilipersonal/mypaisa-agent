@@ -1865,10 +1865,11 @@ maths arrives.
   green and a fall or a loss is red, on every screen (Arun, 22 Dec 2026).
   Built in the browser.
 - **A visual, interactive Assets page (MA-469, `ARCHITECTURE.md` §8.3):**
-  every kind of asset has its own picture of itself, and a reader taps to see
-  more (Arun, 22 Dec 2026: "Make this assets page, extremely illustrative and
-  interactive for all different assets"); three options are drawn and wait
-  for his pick.
+  one picture for every kind of asset, all of them together and each record,
+  shows how the money got to today: put in, withdrawn, fees, rose, fell, now
+  (Arun, 22 Dec 2026: "Make this assets page, extremely illustrative and
+  interactive for all different assets"). Picked 1c, the money trail. Built in
+  the browser.
 - **Long lists stay short (MA-465, `ARCHITECTURE.md` §8.3):** a list of more
   than five rows shows its first three and "Show all", which opens MA-464's
   pop-up, a sheet from the bottom on a phone, its rows arriving a dozen at a

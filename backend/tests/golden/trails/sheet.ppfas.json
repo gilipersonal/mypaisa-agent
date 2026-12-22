@@ -1,0 +1,1232 @@
+{
+	"title": "How it got here",
+	"steps": [
+		{
+			"way": "in",
+			"label": "Put in",
+			"name": "Put in",
+			"note": [
+				{
+					"text": "46 payments"
+				}
+			],
+			"fig": {
+				"amount": "460000",
+				"currency": "INR"
+			},
+			"rows": [
+				{
+					"id": "event.47",
+					"title": "Payment",
+					"note": "Sat 10 Oct 2026",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.46",
+					"title": "Payment",
+					"note": "Thu 10 Sep 2026",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.45",
+					"title": "Payment",
+					"note": "Mon 10 Aug 2026",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.44",
+					"title": "Payment",
+					"note": "Fri 10 Jul 2026",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.43",
+					"title": "Payment",
+					"note": "Wed 10 Jun 2026",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.42",
+					"title": "Payment",
+					"note": "Sun 10 May 2026",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.41",
+					"title": "Payment",
+					"note": "Fri 10 Apr 2026",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.40",
+					"title": "Payment",
+					"note": "Tue 10 Mar 2026",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.39",
+					"title": "Payment",
+					"note": "Tue 10 Feb 2026",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.38",
+					"title": "Payment",
+					"note": "Sat 10 Jan 2026",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.37",
+					"title": "Payment",
+					"note": "Wed 10 Dec 2025",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.36",
+					"title": "Payment",
+					"note": "Mon 10 Nov 2025",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.35",
+					"title": "Payment",
+					"note": "Fri 10 Oct 2025",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.34",
+					"title": "Payment",
+					"note": "Wed 10 Sep 2025",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.33",
+					"title": "Payment",
+					"note": "Sun 10 Aug 2025",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.32",
+					"title": "Payment",
+					"note": "Thu 10 Jul 2025",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.31",
+					"title": "Payment",
+					"note": "Tue 10 Jun 2025",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.30",
+					"title": "Payment",
+					"note": "Sat 10 May 2025",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.29",
+					"title": "Payment",
+					"note": "Thu 10 Apr 2025",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.28",
+					"title": "Payment",
+					"note": "Mon 10 Mar 2025",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.27",
+					"title": "Payment",
+					"note": "Mon 10 Feb 2025",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.26",
+					"title": "Payment",
+					"note": "Fri 10 Jan 2025",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.25",
+					"title": "Payment",
+					"note": "Tue 10 Dec 2024",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.24",
+					"title": "Payment",
+					"note": "Sun 10 Nov 2024",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.23",
+					"title": "Payment",
+					"note": "Thu 10 Oct 2024",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.22",
+					"title": "Payment",
+					"note": "Tue 10 Sep 2024",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.21",
+					"title": "Payment",
+					"note": "Sat 10 Aug 2024",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.20",
+					"title": "Payment",
+					"note": "Wed 10 Jul 2024",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.19",
+					"title": "Payment",
+					"note": "Mon 10 Jun 2024",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.18",
+					"title": "Payment",
+					"note": "Fri 10 May 2024",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.17",
+					"title": "Payment",
+					"note": "Wed 10 Apr 2024",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.16",
+					"title": "Payment",
+					"note": "Sun 10 Mar 2024",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.15",
+					"title": "Payment",
+					"note": "Sat 10 Feb 2024",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.14",
+					"title": "Payment",
+					"note": "Wed 10 Jan 2024",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.13",
+					"title": "Payment",
+					"note": "Sun 10 Dec 2023",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.12",
+					"title": "Payment",
+					"note": "Fri 10 Nov 2023",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.11",
+					"title": "Payment",
+					"note": "Tue 10 Oct 2023",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.10",
+					"title": "Payment",
+					"note": "Sun 10 Sep 2023",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.9",
+					"title": "Payment",
+					"note": "Thu 10 Aug 2023",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.8",
+					"title": "Payment",
+					"note": "Mon 10 Jul 2023",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.7",
+					"title": "Payment",
+					"note": "Sat 10 Jun 2023",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.6",
+					"title": "Payment",
+					"note": "Wed 10 May 2023",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.5",
+					"title": "Payment",
+					"note": "Mon 10 Apr 2023",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.4",
+					"title": "Payment",
+					"note": "Fri 10 Mar 2023",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.3",
+					"title": "Payment",
+					"note": "Fri 10 Feb 2023",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				},
+				{
+					"id": "event.2",
+					"title": "Payment",
+					"note": "Tue 10 Jan 2023",
+					"way": "in",
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					}
+				}
+			]
+		},
+		{
+			"way": "up",
+			"label": "Rose",
+			"name": "Rose",
+			"note": [
+				{
+					"text": "22.2% of what went in"
+				}
+			],
+			"fig": {
+				"amount": "101995",
+				"currency": "INR"
+			},
+			"rows": [
+				{
+					"id": "change",
+					"title": "The price now, against what was paid",
+					"note": "the price moves each day",
+					"way": "up",
+					"fig": {
+						"amount": "101995",
+						"currency": "INR"
+					}
+				}
+			]
+		},
+		{
+			"way": "now",
+			"label": "Now",
+			"name": "Now",
+			"note": [
+				{
+					"text": "what is left after all of it"
+				}
+			],
+			"fig": {
+				"amount": "561995",
+				"currency": "INR"
+			},
+			"rows": [
+				{
+					"id": "now",
+					"title": "Value",
+					"note": "on Fri 23 Oct 2026",
+					"fig": {
+						"amount": "561995",
+						"currency": "INR"
+					}
+				}
+			]
+		}
+	],
+	"whatIf": {
+		"label": "If the price were",
+		"at": 10,
+		"real": true,
+		"stops": [
+			{
+				"say": {
+					"fig": {
+						"amount": "43.65",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "280997",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Loss",
+						"fig": {
+							"amount": "179003",
+							"currency": "INR"
+						},
+						"up": false
+					}
+				],
+				"down": {
+					"amount": "179003",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "280997",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "48.02",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "309129",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Loss",
+						"fig": {
+							"amount": "150871",
+							"currency": "INR"
+						},
+						"up": false
+					}
+				],
+				"down": {
+					"amount": "150871",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "309129",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "52.38",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "337197",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Loss",
+						"fig": {
+							"amount": "122803",
+							"currency": "INR"
+						},
+						"up": false
+					}
+				],
+				"down": {
+					"amount": "122803",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "337197",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "56.75",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "365329",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Loss",
+						"fig": {
+							"amount": "94671",
+							"currency": "INR"
+						},
+						"up": false
+					}
+				],
+				"down": {
+					"amount": "94671",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "365329",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "61.11",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "393396",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Loss",
+						"fig": {
+							"amount": "66604",
+							"currency": "INR"
+						},
+						"up": false
+					}
+				],
+				"down": {
+					"amount": "66604",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "393396",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "65.48",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "421528",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Loss",
+						"fig": {
+							"amount": "38472",
+							"currency": "INR"
+						},
+						"up": false
+					}
+				],
+				"down": {
+					"amount": "38472",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "421528",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "69.84",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "449596",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Loss",
+						"fig": {
+							"amount": "10404",
+							"currency": "INR"
+						},
+						"up": false
+					}
+				],
+				"down": {
+					"amount": "10404",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "449596",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "74.21",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "477728",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "17728",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "17728",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "477728",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "78.57",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "505795",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "45795",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "45795",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "505795",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "82.94",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "533927",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "73927",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "73927",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "533927",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "87.30",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "561995",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "101995",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "101995",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "561995",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "91.67",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "590127",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "130127",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "130127",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "590127",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "96.03",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "618194",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "158194",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "158194",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "618194",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "100.40",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "646326",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "186326",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "186326",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "646326",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "104.76",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "674394",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "214394",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "214394",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "674394",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "109.13",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "702526",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "242526",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "242526",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "702526",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "113.49",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "730593",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "270593",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "270593",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "730593",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "117.86",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "758725",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "298725",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "298725",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "758725",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "122.22",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "786793",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "326793",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "326793",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "786793",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "126.59",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "814925",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "354925",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "354925",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "814925",
+					"currency": "INR"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "130.95",
+						"currency": "INR"
+					}
+				},
+				"outs": [
+					{
+						"label": "Worth",
+						"fig": {
+							"amount": "842992",
+							"currency": "INR"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "382992",
+							"currency": "INR"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "382992",
+					"currency": "INR"
+				},
+				"now": {
+					"amount": "842992",
+					"currency": "INR"
+				}
+			}
+		]
+	}
+}

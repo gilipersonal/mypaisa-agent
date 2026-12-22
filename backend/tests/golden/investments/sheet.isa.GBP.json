@@ -4674,6 +4674,1161 @@
   ],
   "sub": "UK",
   "title": "Stocks and Shares ISA",
+  "trail": {
+    "steps": [
+      {
+        "fig": {
+          "amount": "24000",
+          "currency": "GBP"
+        },
+        "label": "Put in",
+        "name": "Put in",
+        "note": [
+          {
+            "text": "42 payments"
+          }
+        ],
+        "rows": [
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.59",
+            "note": "Tue 1 Dec 2026",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.58",
+            "note": "Mon 2 Nov 2026",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.57",
+            "note": "Thu 1 Oct 2026",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.56",
+            "note": "Tue 1 Sep 2026",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.55",
+            "note": "Mon 3 Aug 2026",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.54",
+            "note": "Wed 1 Jul 2026",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.53",
+            "note": "Mon 1 Jun 2026",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.52",
+            "note": "Fri 1 May 2026",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.51",
+            "note": "Wed 1 Apr 2026",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.50",
+            "note": "Mon 2 Mar 2026",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.49",
+            "note": "Mon 2 Feb 2026",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.48",
+            "note": "Fri 2 Jan 2026",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.47",
+            "note": "Mon 1 Dec 2025",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.46",
+            "note": "Mon 3 Nov 2025",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.45",
+            "note": "Wed 1 Oct 2025",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.44",
+            "note": "Mon 1 Sep 2025",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.43",
+            "note": "Fri 1 Aug 2025",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.42",
+            "note": "Tue 1 Jul 2025",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.40",
+            "note": "Mon 2 Jun 2025",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.39",
+            "note": "Thu 1 May 2025",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.38",
+            "note": "Tue 1 Apr 2025",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.37",
+            "note": "Mon 3 Mar 2025",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.36",
+            "note": "Mon 3 Feb 2025",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.35",
+            "note": "Thu 2 Jan 2025",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.34",
+            "note": "Mon 2 Dec 2024",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.33",
+            "note": "Fri 1 Nov 2024",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.32",
+            "note": "Tue 1 Oct 2024",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.31",
+            "note": "Mon 2 Sep 2024",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.30",
+            "note": "Thu 1 Aug 2024",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.29",
+            "note": "Mon 1 Jul 2024",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.28",
+            "note": "Mon 3 Jun 2024",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.27",
+            "note": "Wed 1 May 2024",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.26",
+            "note": "Mon 1 Apr 2024",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.25",
+            "note": "Fri 1 Mar 2024",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.24",
+            "note": "Thu 1 Feb 2024",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.23",
+            "note": "Tue 2 Jan 2024",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.22",
+            "note": "Fri 1 Dec 2023",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.21",
+            "note": "Wed 1 Nov 2023",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.20",
+            "note": "Mon 2 Oct 2023",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.19",
+            "note": "Fri 1 Sep 2023",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "500",
+              "currency": "GBP"
+            },
+            "id": "event.18",
+            "note": "Tue 1 Aug 2023",
+            "title": "Payment",
+            "way": "in"
+          },
+          {
+            "fig": {
+              "amount": "3500",
+              "currency": "GBP"
+            },
+            "id": "event.17",
+            "note": "Mon 3 Jul 2023",
+            "title": "Payment",
+            "way": "in"
+          }
+        ],
+        "way": "in"
+      },
+      {
+        "fig": {
+          "amount": "1500",
+          "currency": "GBP"
+        },
+        "label": "Withdrawn",
+        "name": "Withdrawn to you",
+        "note": [
+          {
+            "text": "once"
+          }
+        ],
+        "rows": [
+          {
+            "fig": {
+              "amount": "1500",
+              "currency": "GBP"
+            },
+            "id": "event.41",
+            "note": "Tue 17 Jun 2025",
+            "title": "Withdrawal",
+            "way": "out"
+          }
+        ],
+        "way": "out"
+      },
+      {
+        "fig": {
+          "amount": "4560",
+          "currency": "GBP"
+        },
+        "label": "Rose",
+        "name": "Rose",
+        "note": [
+          {
+            "text": "19.0% of what went in"
+          }
+        ],
+        "rows": [
+          {
+            "fig": {
+              "amount": "4560",
+              "currency": "GBP"
+            },
+            "id": "change",
+            "note": "less what went in",
+            "title": "What is there now, and what left",
+            "way": "up"
+          }
+        ],
+        "way": "up"
+      },
+      {
+        "fig": {
+          "amount": "27060",
+          "currency": "GBP"
+        },
+        "label": "Now",
+        "name": "Now",
+        "note": [
+          {
+            "text": "what is left after all of it"
+          }
+        ],
+        "rows": [
+          {
+            "fig": {
+              "amount": "27060",
+              "currency": "GBP"
+            },
+            "id": "now",
+            "note": "on Mon 21 Dec 2026",
+            "title": "Balance"
+          }
+        ],
+        "way": "now"
+      }
+    ],
+    "title": "How it got here",
+    "whatIf": {
+      "at": 10,
+      "label": "If the balance were",
+      "real": true,
+      "stops": [
+        {
+          "down": {
+            "amount": "3600",
+            "currency": "GBP"
+          },
+          "now": {
+            "amount": "18900",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "3600",
+                "currency": "GBP"
+              },
+              "label": "Loss",
+              "up": false
+            },
+            {
+              "label": "Of what went in",
+              "text": "15.0%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "18900",
+              "currency": "GBP"
+            }
+          }
+        },
+        {
+          "down": {
+            "amount": "2700",
+            "currency": "GBP"
+          },
+          "now": {
+            "amount": "19800",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "2700",
+                "currency": "GBP"
+              },
+              "label": "Loss",
+              "up": false
+            },
+            {
+              "label": "Of what went in",
+              "text": "11.3%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "19800",
+              "currency": "GBP"
+            }
+          }
+        },
+        {
+          "down": {
+            "amount": "1900",
+            "currency": "GBP"
+          },
+          "now": {
+            "amount": "20600",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "1900",
+                "currency": "GBP"
+              },
+              "label": "Loss",
+              "up": false
+            },
+            {
+              "label": "Of what went in",
+              "text": "7.9%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "20600",
+              "currency": "GBP"
+            }
+          }
+        },
+        {
+          "down": {
+            "amount": "1100",
+            "currency": "GBP"
+          },
+          "now": {
+            "amount": "21400",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "1100",
+                "currency": "GBP"
+              },
+              "label": "Loss",
+              "up": false
+            },
+            {
+              "label": "Of what went in",
+              "text": "4.6%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "21400",
+              "currency": "GBP"
+            }
+          }
+        },
+        {
+          "down": {
+            "amount": "300",
+            "currency": "GBP"
+          },
+          "now": {
+            "amount": "22200",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "300",
+                "currency": "GBP"
+              },
+              "label": "Loss",
+              "up": false
+            },
+            {
+              "label": "Of what went in",
+              "text": "1.3%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "22200",
+              "currency": "GBP"
+            }
+          }
+        },
+        {
+          "now": {
+            "amount": "23000",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "500",
+                "currency": "GBP"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "2.1%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "23000",
+              "currency": "GBP"
+            }
+          },
+          "up": {
+            "amount": "500",
+            "currency": "GBP"
+          }
+        },
+        {
+          "now": {
+            "amount": "23800",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "1300",
+                "currency": "GBP"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "5.4%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "23800",
+              "currency": "GBP"
+            }
+          },
+          "up": {
+            "amount": "1300",
+            "currency": "GBP"
+          }
+        },
+        {
+          "now": {
+            "amount": "24600",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "2100",
+                "currency": "GBP"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "8.8%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "24600",
+              "currency": "GBP"
+            }
+          },
+          "up": {
+            "amount": "2100",
+            "currency": "GBP"
+          }
+        },
+        {
+          "now": {
+            "amount": "25400",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "2900",
+                "currency": "GBP"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "12.1%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "25400",
+              "currency": "GBP"
+            }
+          },
+          "up": {
+            "amount": "2900",
+            "currency": "GBP"
+          }
+        },
+        {
+          "now": {
+            "amount": "26200",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "3700",
+                "currency": "GBP"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "15.4%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "26200",
+              "currency": "GBP"
+            }
+          },
+          "up": {
+            "amount": "3700",
+            "currency": "GBP"
+          }
+        },
+        {
+          "now": {
+            "amount": "27060",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "4560",
+                "currency": "GBP"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "19.0%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "27060",
+              "currency": "GBP"
+            }
+          },
+          "up": {
+            "amount": "4560",
+            "currency": "GBP"
+          }
+        },
+        {
+          "now": {
+            "amount": "27900",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "5400",
+                "currency": "GBP"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "22.5%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "27900",
+              "currency": "GBP"
+            }
+          },
+          "up": {
+            "amount": "5400",
+            "currency": "GBP"
+          }
+        },
+        {
+          "now": {
+            "amount": "28700",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "6200",
+                "currency": "GBP"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "25.8%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "28700",
+              "currency": "GBP"
+            }
+          },
+          "up": {
+            "amount": "6200",
+            "currency": "GBP"
+          }
+        },
+        {
+          "now": {
+            "amount": "29500",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "7000",
+                "currency": "GBP"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "29.2%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "29500",
+              "currency": "GBP"
+            }
+          },
+          "up": {
+            "amount": "7000",
+            "currency": "GBP"
+          }
+        },
+        {
+          "now": {
+            "amount": "30300",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "7800",
+                "currency": "GBP"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "32.5%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "30300",
+              "currency": "GBP"
+            }
+          },
+          "up": {
+            "amount": "7800",
+            "currency": "GBP"
+          }
+        },
+        {
+          "now": {
+            "amount": "31100",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "8600",
+                "currency": "GBP"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "35.8%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "31100",
+              "currency": "GBP"
+            }
+          },
+          "up": {
+            "amount": "8600",
+            "currency": "GBP"
+          }
+        },
+        {
+          "now": {
+            "amount": "31900",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "9400",
+                "currency": "GBP"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "39.2%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "31900",
+              "currency": "GBP"
+            }
+          },
+          "up": {
+            "amount": "9400",
+            "currency": "GBP"
+          }
+        },
+        {
+          "now": {
+            "amount": "32700",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "10200",
+                "currency": "GBP"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "42.5%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "32700",
+              "currency": "GBP"
+            }
+          },
+          "up": {
+            "amount": "10200",
+            "currency": "GBP"
+          }
+        },
+        {
+          "now": {
+            "amount": "33600",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "11100",
+                "currency": "GBP"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "46.3%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "33600",
+              "currency": "GBP"
+            }
+          },
+          "up": {
+            "amount": "11100",
+            "currency": "GBP"
+          }
+        },
+        {
+          "now": {
+            "amount": "34400",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "11900",
+                "currency": "GBP"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "49.6%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "34400",
+              "currency": "GBP"
+            }
+          },
+          "up": {
+            "amount": "11900",
+            "currency": "GBP"
+          }
+        },
+        {
+          "now": {
+            "amount": "35200",
+            "currency": "GBP"
+          },
+          "outs": [
+            {
+              "fig": {
+                "amount": "12700",
+                "currency": "GBP"
+              },
+              "label": "Gain",
+              "up": true
+            },
+            {
+              "label": "Of what went in",
+              "text": "52.9%"
+            }
+          ],
+          "say": {
+            "fig": {
+              "amount": "35200",
+              "currency": "GBP"
+            }
+          },
+          "up": {
+            "amount": "12700",
+            "currency": "GBP"
+          }
+        }
+      ]
+    }
+  },
   "update": "Update Stocks and Shares ISA",
   "value": {
     "amount": "27060",

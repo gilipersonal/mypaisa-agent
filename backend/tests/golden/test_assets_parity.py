@@ -85,8 +85,25 @@ def ask(client: TestClient, case: Case) -> Json:
     return cast("Json", response.json())
 
 
+# The money trail (MA-469) is the api's alone: the stub has none, and `test_trail_golden.py` holds it.
+TRAIL = {"page": ("trail",), "group": ("trail", "bar"), "row": ("gain", "pic", "moved")}
+
+
+def without_trail(api: Json) -> Json:
+    doc = copy.deepcopy(cast("dict[str, object]", api))
+    for key in TRAIL["page"]:
+        doc.pop(key, None)
+    for group in cast("list[dict[str, object]]", doc.get("groups", [])):
+        for key in TRAIL["group"]:
+            group.pop(key, None)
+        for row in cast("list[dict[str, object]]", group["rows"]):
+            for key in TRAIL["row"]:
+                row.pop(key, None)
+    return doc
+
+
 def assert_same(case: Case, api: Json) -> None:
-    found = differences(api, golden(str(case["file"])))
+    found = differences(without_trail(api), golden(str(case["file"])))
     assert not found, f"{case['file']} differs from the stub in {len(found)} places:\n" + "\n".join(found)
 
 

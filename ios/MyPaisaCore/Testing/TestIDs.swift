@@ -187,4 +187,7 @@ public enum TestIDs {
   public static let historyBack = "mp.history.back"
   public static let historyFull = "mp.history.full"
   public static let sourceOpen = "mp.source.open"
+  public static let trailStep = "mp.trail.step"
+  public static let trailReading = "mp.trail.reading"
+  public static let trailWhatIf = "mp.trail.whatIf"
 }

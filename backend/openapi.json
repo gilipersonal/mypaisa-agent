@@ -188,6 +188,9 @@
           },
           "summary": {
             "$ref": "#/components/schemas/AssetsSummary"
+          },
+          "trail": {
+            "$ref": "#/components/schemas/Trail"
           }
         },
         "required": [
@@ -2055,6 +2058,29 @@
         "title": "GainFig",
         "type": "object"
       },
+      "GapAsk": {
+        "properties": {
+          "ask": {
+            "title": "Ask",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "note",
+          "ask"
+        ],
+        "title": "GapAsk",
+        "type": "object"
+      },
       "GaveMark": {
         "description": "MA-463: one figure a file gave, and where it is read on the photo, parts of its height.",
         "properties": {
@@ -2757,6 +2783,42 @@
         "title": "KindTo",
         "type": "object"
       },
+      "KindTrail": {
+        "properties": {
+          "down": {
+            "title": "Down",
+            "type": "number"
+          },
+          "fell": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Fell"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "number"
+          },
+          "rest": {
+            "title": "Rest",
+            "type": "number"
+          },
+          "rose": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Rose"
+          },
+          "up": {
+            "title": "Up",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kept",
+          "up",
+          "down",
+          "rest"
+        ],
+        "title": "KindTrail",
+        "type": "object"
+      },
       "LedgerBalances": {
         "properties": {
           "first": {
@@ -3064,6 +3126,10 @@
             "$ref": "#/components/schemas/ShowAll",
             "title": "All"
           },
+          "bar": {
+            "$ref": "#/components/schemas/KindTrail",
+            "title": "Bar"
+          },
           "count": {
             "title": "Count",
             "type": "integer"
@@ -3114,6 +3180,9 @@
           },
           "total": {
             "$ref": "#/components/schemas/Fig"
+          },
+          "trail": {
+            "$ref": "#/components/schemas/Trail"
           }
         },
         "required": [
@@ -3167,6 +3236,10 @@
           "fig": {
             "$ref": "#/components/schemas/Fig"
           },
+          "gain": {
+            "$ref": "#/components/schemas/RowGain",
+            "title": "Gain"
+          },
           "href": {
             "title": "Href",
             "type": "string"
@@ -3179,6 +3252,13 @@
             "title": "Lead",
             "type": "string"
           },
+          "moved": {
+            "items": {
+              "$ref": "#/components/schemas/TrailPart"
+            },
+            "title": "Moved",
+            "type": "array"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -3190,6 +3270,10 @@
           "period": {
             "title": "Period",
             "type": "string"
+          },
+          "pic": {
+            "$ref": "#/components/schemas/RowPic",
+            "title": "Pic"
           },
           "restIf": {
             "$ref": "#/components/schemas/GroupRest",
@@ -4494,6 +4578,10 @@
             "title": "Title",
             "type": "string"
           },
+          "trail": {
+            "$ref": "#/components/schemas/SheetTrail",
+            "title": "Trail"
+          },
           "update": {
             "title": "Update",
             "type": "string"
@@ -4779,6 +4867,68 @@
           "href"
         ],
         "title": "RingPart",
+        "type": "object"
+      },
+      "RowGain": {
+        "properties": {
+          "pct": {
+            "title": "Pct",
+            "type": "string"
+          },
+          "up": {
+            "title": "Up",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "up",
+          "pct"
+        ],
+        "title": "RowGain",
+        "type": "object"
+      },
+      "RowPic": {
+        "properties": {
+          "base": {
+            "title": "Base",
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "house",
+              "floors",
+              "steps",
+              "months",
+              "block",
+              "account",
+              "pension",
+              "policy",
+              "cash",
+              "one"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "up": {
+            "title": "Up",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "RowPic",
         "type": "object"
       },
       "RowSource": {
@@ -5129,6 +5279,34 @@
             "$ref": "#/components/schemas/InsideSection"
           }
         ]
+      },
+      "SheetTrail": {
+        "properties": {
+          "gap": {
+            "$ref": "#/components/schemas/TrailGap",
+            "title": "Gap"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TrailStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "whatIf": {
+            "$ref": "#/components/schemas/TrailWhatIf",
+            "title": "Whatif"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "SheetTrail",
+        "type": "object"
       },
       "ShowAll": {
         "properties": {
@@ -5501,6 +5679,209 @@
         "title": "TextPart",
         "type": "object"
       },
+      "Trail": {
+        "properties": {
+          "aside": {
+            "title": "Aside",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TrailStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Title",
+            "type": "array"
+          }
+        },
+        "required": [
+          "title",
+          "steps"
+        ],
+        "title": "Trail",
+        "type": "object"
+      },
+      "TrailGap": {
+        "properties": {
+          "asks": {
+            "items": {
+              "$ref": "#/components/schemas/GapAsk"
+            },
+            "title": "Asks",
+            "type": "array"
+          },
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "lock": {
+            "title": "Lock",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fig",
+          "day",
+          "text",
+          "asks"
+        ],
+        "title": "TrailGap",
+        "type": "object"
+      },
+      "TrailPart": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "way": {
+            "$ref": "#/components/schemas/TrailWay"
+          }
+        },
+        "required": [
+          "way",
+          "fig"
+        ],
+        "title": "TrailPart",
+        "type": "object"
+      },
+      "TrailRow": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RowSource",
+            "title": "Source"
+          },
+          "sub": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Sub"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "way": {
+            "$ref": "#/components/schemas/TrailWay",
+            "title": "Way"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "note",
+          "fig"
+        ],
+        "title": "TrailRow",
+        "type": "object"
+      },
+      "TrailStep": {
+        "description": "A step of the trail; the steps before `now` add up to it, `out`, `fee` and `down` taken away.",
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Note",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/TrailRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "way": {
+            "$ref": "#/components/schemas/TrailWay"
+          }
+        },
+        "required": [
+          "way",
+          "label",
+          "name",
+          "note",
+          "fig",
+          "rows"
+        ],
+        "title": "TrailStep",
+        "type": "object"
+      },
+      "TrailWay": {
+        "enum": [
+          "in",
+          "out",
+          "fee",
+          "up",
+          "down",
+          "rest",
+          "now"
+        ],
+        "type": "string"
+      },
+      "TrailWhatIf": {
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "real": {
+            "title": "Real",
+            "type": "boolean"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/WhatIfStop"
+            },
+            "title": "Stops",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "at",
+          "real",
+          "stops"
+        ],
+        "title": "TrailWhatIf",
+        "type": "object"
+      },
       "UserEntity": {
         "additionalProperties": false,
         "properties": {
@@ -5725,6 +6106,62 @@
           "saves"
         ],
         "title": "WhatIf",
+        "type": "object"
+      },
+      "WhatIfOut": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "up": {
+            "title": "Up",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "WhatIfOut",
+        "type": "object"
+      },
+      "WhatIfStop": {
+        "properties": {
+          "down": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Down"
+          },
+          "now": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Now"
+          },
+          "outs": {
+            "items": {
+              "$ref": "#/components/schemas/WhatIfOut"
+            },
+            "title": "Outs",
+            "type": "array"
+          },
+          "say": {
+            "$ref": "#/components/schemas/Bit"
+          },
+          "up": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Up"
+          }
+        },
+        "required": [
+          "say",
+          "outs"
+        ],
+        "title": "WhatIfStop",
         "type": "object"
       },
       "WhatIfsSection": {

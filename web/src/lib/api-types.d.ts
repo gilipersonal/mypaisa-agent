@@ -457,6 +457,7 @@ export interface components {
             /** Periods */
             periods?: components["schemas"]["KindPeriod"][];
             summary: components["schemas"]["AssetsSummary"];
+            trail?: components["schemas"]["Trail"];
         };
         /** AssetsSummary */
         AssetsSummary: {
@@ -1231,6 +1232,15 @@ export interface components {
              */
             word: "Gain" | "Loss";
         };
+        /** GapAsk */
+        GapAsk: {
+            /** Ask */
+            ask: string;
+            /** Note */
+            note: string;
+            /** Title */
+            title: string;
+        };
         /**
          * GaveMark
          * @description MA-463: one figure a file gave, and where it is read on the photo, parts of its height.
@@ -1513,6 +1523,21 @@ export interface components {
             /** Kind */
             kind: string;
         };
+        /** KindTrail */
+        KindTrail: {
+            /** Down */
+            down: number;
+            /** Fell */
+            fell?: components["schemas"]["Fig"];
+            /** Kept */
+            kept: number;
+            /** Rest */
+            rest: number;
+            /** Rose */
+            rose?: components["schemas"]["Fig"];
+            /** Up */
+            up: number;
+        };
         /** LedgerBalances */
         LedgerBalances: {
             /** First */
@@ -1635,6 +1660,8 @@ export interface components {
         ListGroup: {
             /** All */
             all?: components["schemas"]["ShowAll"];
+            /** Bar */
+            bar?: components["schemas"]["KindTrail"];
             /** Count */
             count: number;
             id: components["schemas"]["KindId"];
@@ -1657,6 +1684,7 @@ export interface components {
             shareText: string;
             tone: components["schemas"]["GroupTone"];
             total: components["schemas"]["Fig"];
+            trail?: components["schemas"]["Trail"];
         };
         /** ListPart */
         ListPart: {
@@ -1675,18 +1703,24 @@ export interface components {
             /** Chip */
             chip?: components["schemas"]["RecChip"];
             fig: components["schemas"]["Fig"];
+            /** Gain */
+            gain?: components["schemas"]["RowGain"];
             /** Href */
             href: string;
             /** Id */
             id: string;
             /** Lead */
             lead: string;
+            /** Moved */
+            moved?: components["schemas"]["TrailPart"][];
             /** Name */
             name: string;
             /** Note */
             note: string;
             /** Period */
             period?: string;
+            /** Pic */
+            pic?: components["schemas"]["RowPic"];
             /** Restif */
             restIf?: components["schemas"]["GroupRest"];
             /** When */
@@ -2243,6 +2277,8 @@ export interface components {
             sub: string;
             /** Title */
             title: string;
+            /** Trail */
+            trail?: components["schemas"]["SheetTrail"];
             /** Update */
             update: string;
             value: components["schemas"]["Fig"];
@@ -2355,6 +2391,29 @@ export interface components {
              * @enum {string}
              */
             tone: "c1" | "c2" | "c3" | "c4" | "c5" | "owed";
+        };
+        /** RowGain */
+        RowGain: {
+            /** Pct */
+            pct: string;
+            /** Up */
+            up: boolean;
+        };
+        /** RowPic */
+        RowPic: {
+            /** Base */
+            base?: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "house" | "floors" | "steps" | "months" | "block" | "account" | "pension" | "policy" | "cash" | "one";
+            /** Points */
+            points?: number[];
+            /** Share */
+            share?: number;
+            /** Up */
+            up?: boolean;
         };
         /**
          * RowSource
@@ -2473,6 +2532,17 @@ export interface components {
             label: string;
         };
         SheetSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["EventsSection"] | components["schemas"]["KeyDetailsSection"] | components["schemas"]["FilesSection"] | components["schemas"]["PayoutSection"] | components["schemas"]["PayoutsSection"] | components["schemas"]["MaturitySection"] | components["schemas"]["CurveSection"] | components["schemas"]["WentInSection"] | components["schemas"]["ReturnsSection"] | components["schemas"]["LedgerSection"] | components["schemas"]["InsideSection"];
+        /** SheetTrail */
+        SheetTrail: {
+            /** Gap */
+            gap?: components["schemas"]["TrailGap"];
+            /** Steps */
+            steps?: components["schemas"]["TrailStep"][];
+            /** Title */
+            title: string;
+            /** Whatif */
+            whatIf?: components["schemas"]["TrailWhatIf"];
+        };
         /** ShowAll */
         ShowAll: {
             /** Href */
@@ -2639,6 +2709,77 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** Trail */
+        Trail: {
+            /** Aside */
+            aside?: string;
+            /** Steps */
+            steps: components["schemas"]["TrailStep"][];
+            /** Title */
+            title: components["schemas"]["Bit"][];
+        };
+        /** TrailGap */
+        TrailGap: {
+            /** Asks */
+            asks: components["schemas"]["GapAsk"][];
+            /** Day */
+            day: string;
+            fig: components["schemas"]["Fig"];
+            /** Lock */
+            lock?: string;
+            /** Text */
+            text: string;
+        };
+        /** TrailPart */
+        TrailPart: {
+            fig: components["schemas"]["Fig"];
+            way: components["schemas"]["TrailWay"];
+        };
+        /** TrailRow */
+        TrailRow: {
+            fig: components["schemas"]["Fig"];
+            /** Id */
+            id: string;
+            /** Note */
+            note: string;
+            /** Source */
+            source?: components["schemas"]["RowSource"];
+            /** Sub */
+            sub?: components["schemas"]["Fig"];
+            /** Title */
+            title: string;
+            /** Way */
+            way?: components["schemas"]["TrailWay"];
+        };
+        /**
+         * TrailStep
+         * @description A step of the trail; the steps before `now` add up to it, `out`, `fee` and `down` taken away.
+         */
+        TrailStep: {
+            fig: components["schemas"]["Fig"];
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: components["schemas"]["Bit"][];
+            /** Rows */
+            rows: components["schemas"]["TrailRow"][];
+            way: components["schemas"]["TrailWay"];
+        };
+        /** @enum {string} */
+        TrailWay: "in" | "out" | "fee" | "up" | "down" | "rest" | "now";
+        /** TrailWhatIf */
+        TrailWhatIf: {
+            /** At */
+            at: number;
+            /** Label */
+            label: string;
+            /** Real */
+            real: boolean;
+            /** Stops */
+            stops: components["schemas"]["WhatIfStop"][];
+        };
         /** UserEntity */
         UserEntity: {
             /** Displayname */
@@ -2724,6 +2865,28 @@ export interface components {
             saves: string;
             /** Title */
             title: string;
+        };
+        /** WhatIfOut */
+        WhatIfOut: {
+            fig?: components["schemas"]["Fig"];
+            /** Label */
+            label: string;
+            /** Text */
+            text?: string;
+            /** Up */
+            up?: boolean;
+        };
+        /** WhatIfStop */
+        WhatIfStop: {
+            /** Down */
+            down?: components["schemas"]["Fig"];
+            /** Now */
+            now?: components["schemas"]["Fig"];
+            /** Outs */
+            outs: components["schemas"]["WhatIfOut"][];
+            say: components["schemas"]["Bit"];
+            /** Up */
+            up?: components["schemas"]["Fig"];
         };
         /** WhatIfsSection */
         WhatIfsSection: {

@@ -1,0 +1,795 @@
+{
+	"title": "How it got here",
+	"steps": [
+		{
+			"way": "in",
+			"label": "Bought for",
+			"name": "Bought for",
+			"note": [
+				{
+					"text": "on Fri 18 Jun 2021"
+				}
+			],
+			"fig": {
+				"amount": "330000",
+				"currency": "GBP"
+			},
+			"rows": [
+				{
+					"id": "bought_for",
+					"title": "Bought",
+					"note": "on Fri 18 Jun 2021",
+					"way": "in",
+					"fig": {
+						"amount": "330000",
+						"currency": "GBP"
+					}
+				}
+			]
+		},
+		{
+			"way": "up",
+			"label": "Rose",
+			"name": "Rose",
+			"note": [
+				{
+					"text": "25.8% of what went in"
+				}
+			],
+			"fig": {
+				"amount": "85000",
+				"currency": "GBP"
+			},
+			"rows": [
+				{
+					"id": "valued.2026-04-30",
+					"title": "Valuation",
+					"note": "valued on Thu 30 Apr 2026",
+					"way": "up",
+					"fig": {
+						"amount": "85000",
+						"currency": "GBP"
+					},
+					"sub": {
+						"amount": "415000",
+						"currency": "GBP"
+					}
+				}
+			]
+		},
+		{
+			"way": "now",
+			"label": "Now",
+			"name": "Now",
+			"note": [
+				{
+					"text": "what is left after all of it"
+				}
+			],
+			"fig": {
+				"amount": "415000",
+				"currency": "GBP"
+			},
+			"rows": [
+				{
+					"id": "loan",
+					"title": "Mortgage · Nationwide",
+					"note": "the loan on it, the lender’s part",
+					"fig": {
+						"amount": "223080",
+						"currency": "GBP"
+					}
+				},
+				{
+					"id": "equity",
+					"title": "Equity",
+					"note": "the value less the loan",
+					"fig": {
+						"amount": "191920",
+						"currency": "GBP"
+					}
+				}
+			]
+		}
+	],
+	"whatIf": {
+		"label": "If it were valued at",
+		"at": 10,
+		"real": true,
+		"stops": [
+			{
+				"say": {
+					"fig": {
+						"amount": "311000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "87920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Loss",
+						"fig": {
+							"amount": "19000",
+							"currency": "GBP"
+						},
+						"up": false
+					}
+				],
+				"down": {
+					"amount": "19000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "311000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "322000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "98920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Loss",
+						"fig": {
+							"amount": "8000",
+							"currency": "GBP"
+						},
+						"up": false
+					}
+				],
+				"down": {
+					"amount": "8000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "322000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "332000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "108920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "2000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "2000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "332000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "342000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "118920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "12000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "12000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "342000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "353000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "129920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "23000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "23000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "353000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "363000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "139920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "33000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "33000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "363000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "374000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "150920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "44000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "44000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "374000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "384000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "160920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "54000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "54000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "384000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "394000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "170920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "64000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "64000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "394000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "405000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "181920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "75000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "75000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "405000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "415000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "191920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "85000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "85000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "415000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "425000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "201920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "95000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "95000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "425000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "436000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "212920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "106000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "106000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "436000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "446000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "222920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "116000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "116000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "446000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "457000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "233920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "127000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "127000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "457000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "467000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "243920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "137000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "137000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "467000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "477000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "253920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "147000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "147000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "477000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "488000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "264920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "158000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "158000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "488000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "498000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "274920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "168000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "168000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "498000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "508000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "284920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "178000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "178000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "508000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"say": {
+					"fig": {
+						"amount": "519000",
+						"currency": "GBP"
+					}
+				},
+				"outs": [
+					{
+						"label": "Equity",
+						"fig": {
+							"amount": "295920",
+							"currency": "GBP"
+						}
+					},
+					{
+						"label": "Gain",
+						"fig": {
+							"amount": "189000",
+							"currency": "GBP"
+						},
+						"up": true
+					}
+				],
+				"up": {
+					"amount": "189000",
+					"currency": "GBP"
+				},
+				"now": {
+					"amount": "519000",
+					"currency": "GBP"
+				}
+			}
+		]
+	}
+}

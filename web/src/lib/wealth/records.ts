@@ -5,6 +5,7 @@
 import type { Bit, CurveSection, GainFig, PaymentWay } from './curve.ts';
 import type { DisplayCurrency, Fig } from './overview.ts';
 import type { Saved } from './projection.ts';
+import type { KindTrail, RowGain, RowPic, SheetTrail, Trail, TrailPart } from './trail.ts';
 
 /** Home's five kinds, in Home's order (MA-359); a debt is a loan or a card. */
 export type KindId = 'property' | 'pensions' | 'investments' | 'deposits' | 'cash';
@@ -53,6 +54,10 @@ export interface ListRow {
 	xirr?: XirrMark;
 	/** MA-217: the rest line its group leaves when this row, past the first ones, is chosen and shown after them. */
 	restIf?: GroupRest;
+	/** MA-469: what it rose or fell by, its small picture, and its part of each step of the page's money trail. */
+	gain?: RowGain;
+	pic?: RowPic;
+	moved?: TrailPart[];
 }
 
 /** MA-217 (2c): how an XIRR came. */
@@ -378,6 +383,9 @@ export interface ListGroup {
 	all?: { label: string; href: string };
 	/** MA-459: "All investments", above the group's rows: the curve and every account, once an account is held. */
 	overview?: GroupOverview;
+	/** MA-469: its bar in the list, and its own money trail when a record in it says what went in. */
+	bar?: KindTrail;
+	trail?: Trail;
 }
 
 /** The row that opens every record of a kind together. */
@@ -508,6 +516,8 @@ export interface AssetsPage {
 	few?: { title: string; text: string };
 	/** MA-381: while the Kind filter is set and the kind's records have dates, the periods they mature in. */
 	periods?: KindPeriod[];
+	/** MA-469: how everything shown got to what it is. */
+	trail?: Trail;
 }
 
 /** A row of By member on Debts. */
@@ -904,6 +914,8 @@ export interface RecordSheet {
 	/** MA-217 (2c): the method chip, the button that opens how its XIRR is worked out. */
 	xirr?: XirrChip;
 	saved?: SavedNote;
+	/** MA-469: an asset's money trail, first after its head. */
+	trail?: SheetTrail;
 	sections: SheetSection[];
 	admin: boolean;
 	/** For a member who is not an admin: who corrects a figure (MA-201), "Only an admin corrects a figure; <the admin> is one.
