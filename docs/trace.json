@@ -15772,6 +15772,207 @@
       "notes": "Filed 22 Dec 2026 on Arun's words: \"When I click on a pop-up or some info icon, a pop-up should come up and it should show the calculations both for Android app or mobile app or for desktop app.\" Replaces the first version built in MA-217 (2c), which folds many payments into one line. Arun picked 1a, 22 Dec 2026: \"1a: In steps\"; 1b and 1c stay on the boards as the record. Drawn: iPad: the pop-up beside the account. Drawn: All investments: the pop-up for a return over several accounts. Built in the browser; the app's when its asset screens are built. Android is the web app at phone width. Related: MA-410, MA-459."
     },
     {
+      "key": "MA-463",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Every figure shows the file it came from, and every file shows the figures it gave",
+      "status": "To Do",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "4.6",
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "planned",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a, a deposit\u2019s payouts \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a, the file \u00b7 Phone 390 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1b \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1b \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1c \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1c \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a, inside the XIRR pop-up \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a, Hide amounts \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 History and files.dc.html",
+          "board": "iPhone \u00b7 History and files 1a \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 History and files.dc.html",
+          "board": "iPhone \u00b7 History and files 1a, the file \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 History and files.dc.html",
+          "board": "iPhone \u00b7 History and files 1a, a deposit\u2019s payouts \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 History and files.dc.html",
+          "board": "iPhone \u00b7 History and files 1b \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 History and files.dc.html",
+          "board": "iPhone \u00b7 History and files 1c \u00b7 Light"
+        }
+      ],
+      "undrawn": [
+        "iPad: the list with the file beside it",
+        "A file opened from Files, with the figures it gave"
+      ],
+      "code": [],
+      "notes": "Arun, 22 Dec 2026: \"there is kind of a lineage, data lineage\". Three options drawn in one round with MA-464, 1a recommended; waiting for his pick (docs/design/reviews/MA-463/decision.md). Related: MA-148, MA-37, MA-455, MA-462."
+    },
+    {
+      "key": "MA-464",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A record's full history opens where you are, in a scrolling pop-up, never on the Activity page",
+      "status": "To Do",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "planned",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a, a deposit\u2019s payouts \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a, the file \u00b7 Phone 390 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1b \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1b \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1c \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1c \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a, inside the XIRR pop-up \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 History and files.dc.html",
+          "board": "Browser \u00b7 History and files 1a, Hide amounts \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 History and files.dc.html",
+          "board": "iPhone \u00b7 History and files 1a \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 History and files.dc.html",
+          "board": "iPhone \u00b7 History and files 1a, the file \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 History and files.dc.html",
+          "board": "iPhone \u00b7 History and files 1a, a deposit\u2019s payouts \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 History and files.dc.html",
+          "board": "iPhone \u00b7 History and files 1b \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v4 \u00b7 History and files.dc.html",
+          "board": "iPhone \u00b7 History and files 1c \u00b7 Light"
+        }
+      ],
+      "undrawn": [
+        "iPad: the list over the page",
+        "Debts: a loan's instalments in the list"
+      ],
+      "code": [],
+      "notes": "Arun, 22 Dec 2026: \"These are not activities per se, as in login log or activities.\" Drawn in one round with MA-463, 1a recommended; waiting for his pick (docs/design/reviews/MA-463/decision.md). Activity stays the log (MA-196)."
+    },
+    {
       "key": "MA-383",
       "type": "Bug",
       "epic": "MA-187",
