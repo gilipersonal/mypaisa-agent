@@ -15446,7 +15446,7 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Arun, 2 Dec 2026, options 2 and 3 of the Review tooling question (\"lets do this\"): MA-194's ledger reuses the Web job's install and build, a PR runs only the ledgers whose watched paths it changes, and --every still runs on main and nightly. Follows MA-370. CI only, no screen; estimate 0, moving no date. Traced 8 Dec 2026 on MA-36's branch. Built 19 Dec 2026 (Arun: \"Start MA-377 now\"): review_regress.py --every --changed <base> reads each ledger's review/MA-<n>/watch.json; on a PR, CI runs a ledger in full when it has no watch.json, when its own files, the runner, plan_sync.py, ci.yml or any watch.json change, or when a watched path changes; otherwise it skips only its entries marked slow, saying how many, and a slow entry's records half is held by a quick entry; a ledger with no watch file, or whose own files changed, runs all; a change to the runner, plan_sync.py, ci.yml or a watch.json runs everything; git failing runs everything. Nine ledgers have watch files (MA-194, MA-435, MA-27, MA-270, MA-110, MA-387, MA-35, MA-37, MA-372). Review tooling needs the Web job and reuses its build through the Actions cache (MP_WEB_BUILD); check.sh refusals then proves the clean harness by requiring the planted copy to fail on its plants alone. Everything still runs on main and nightly (review-nightly.yml, 03:23 UTC). Left after the merge: filing or reopening a Jira Bug on a failed main or nightly run goes to MA-442, which holds Arun's question about a Jira credential in CI. The 3-minute target is not yet measured: this PR changes the runner, so its own run executes every ledger (a hand-run on the branch, 50493299142, took Review tooling 8 min 37 s); it is read from the first web PR after the merge and recorded on MA-377, and a time over about 3 minutes is filed as its own Bug, linked here.",
+      "notes": "Arun, 2 Dec 2026, options 2 and 3 of the Review tooling question (\"lets do this\"): MA-194's ledger reuses the Web job's install and build, a PR runs only the ledgers whose watched paths it changes, and --every still runs on main and nightly. Follows MA-370. CI only, no screen; estimate 0, moving no date. Traced 8 Dec 2026 on MA-36's branch. Built 19 Dec 2026 (Arun: \"Start MA-377 now\"): review_regress.py --every --changed <base> reads each ledger's review/MA-<n>/watch.json; on a PR, CI runs a ledger in full when it has no watch.json, when its own files, the runner, plan_sync.py, ci.yml or any watch.json change, or when a watched path changes; otherwise it skips only its entries marked slow, saying how many, and a slow entry's records half is held by a quick entry; a ledger with no watch file, or whose own files changed, runs all; a change to the runner, plan_sync.py, ci.yml or a watch.json runs everything; git failing runs everything. Nine ledgers have watch files (MA-194, MA-435, MA-27, MA-270, MA-110, MA-387, MA-35, MA-37, MA-372). Review tooling needs the Web job and reuses its build through the Actions cache (MP_WEB_BUILD); check.sh refusals then proves the clean harness by requiring the planted copy to fail on its plants alone. Everything still runs on main and nightly (review-nightly.yml, 03:23 UTC). Left after the merge: filing or reopening a Jira Bug on a failed main or nightly run goes to MA-442, which holds Arun's question about a Jira credential in CI. The 3-minute target is not yet measured: this PR changes the runner, so its own run executes every ledger (a hand-run on the branch, 50493299142, took Review tooling 8 min 37 s); it is read from the first web PR after the merge and recorded on MA-377, and a time over about 3 minutes is filed as its own Bug, linked here. Superseded in part by MA-472 (Arun, 23 Dec 2026: \"Nightly only\"): the ledgers no longer run on a pull request or on main; the nightly run, the slow marks, the watch files and --changed, for a branch on the laptop, stay.",
       "code": [
         "scripts/review_regress.py",
         ".github/workflows/ci.yml",
@@ -16252,7 +16252,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A pension has its own page: how it grew over the years, what was paid in, and everything its app or statement says",
-      "status": "In Review",
+      "status": "Done",
       "labels": [
         "backend",
         "design",
@@ -17162,11 +17162,38 @@
       "notes": "Filed 23 Dec 2026: the nightly run on main (51308658574) failed only on time, check.sh refusals at 909.0 s against its 900 s budget (MA-441), after 507, 843 and 889 s on the nights before; every check in it passed. The nightly now runs the whole clean web gate as its own step, alone, and sets MP_WEB_BUILD to the build it leaves, as CI's Review tooling job does with the Web job's (MA-377): no check is dropped and no budget or timeout changes. The clean gate runs in the checkout rather than in a copy; the copy is still held sound by only_planted, as in CI. Placed under MA-9 by the taxonomy's path table, beside MA-440. CI only, no screen; estimate 0, moving no date."
     },
     {
+      "key": "MA-472",
+      "type": "Task",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "The review ledgers run every night only, not on pull requests or main",
+      "status": "In Review",
+      "labels": [
+        "ci"
+      ],
+      "arch": [
+        "17.4"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/review-nightly.yml",
+        "scripts/review_regress.py",
+        "review/MA-194/check.sh",
+        "review/MA-27/checks.py",
+        "review/MA-435/checks.py",
+        "review/*/fixed.json",
+        "web/scripts/curtain-check.js"
+      ],
+      "notes": "Arun, 23 Dec 2026: \"The reviewing tool is doing too much. It's taking a lot of time. Can we just turn it off? What are we losing with it?\", then \"Nightly only\". CI's Review tooling job took about 10 minutes on a typical run and up to 18, after a wait for the Web job; of its last 98 runs (15 to 23 Dec 2026) 12 failed, 10 where a faster check also failed, one on its own time limit and one on its own test harness, so it was never alone in finding a real fault. The job and the build it read from the Actions cache leave ci.yml; review-nightly.yml still runs every ledger in full, the runner's own cases and every state file, with 45 minutes rather than 30. What is given up: a fix that breaks again is found the next morning, not before the merge, and may be on dev by then; prod waits for Arun's approval. Supersedes MA-377's runs on a pull request and on main, and closes MA-443. Estimate 0, moving no date."
+    },
+    {
       "key": "MA-442",
       "type": "Task",
       "epic": "MA-9",
       "phase": 0,
-      "summary": "A failed review ledger run on main or the nightly run files or reopens a Jira Bug",
+      "summary": "A failed nightly review run files or reopens a Jira Bug",
       "status": "To Do",
       "labels": [
         "ci"
@@ -17177,9 +17204,9 @@
       "ui": false,
       "design": "none",
       "code": [],
-      "notes": "Filed 19 Dec 2026 from MA-377's review (R1-b1): MA-377's acceptance says a failed main or nightly ledger run files or reopens a Bug; CI holds no Jira credential, so today the run fails visibly and GitHub notifies Arun. Estimate 0 until Arun settles its open question, as MA-421 and MA-422.",
+      "notes": "Filed 19 Dec 2026 from MA-377's review (R1-b1): MA-377's acceptance says a failed main or nightly ledger run files or reopens a Bug; CI holds no Jira credential, so today the run fails visibly and GitHub notifies Arun. Estimate 0 until Arun settles its open question, as MA-421 and MA-422. Since MA-472 (Arun, 23 Dec 2026: \"Nightly only\") the ledgers run in the nightly run alone, so this covers that run and no longer main's.",
       "open": [
-        "A Jira credential in CI: should CI hold a Jira API token scoped to project MA so a failed main or nightly ledger run files or reopens a Bug, or keep GitHub's failure notice, or open a GitHub issue that /plan-sync turns into a Bug?"
+        "A Jira credential in CI: should CI hold a Jira API token scoped to project MA so a failed nightly ledger run files or reopens a Bug, or keep GitHub's failure notice, or open a GitHub issue that /plan-sync turns into a Bug?"
       ]
     },
     {
@@ -17188,7 +17215,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "CI's Review tooling takes about 6 minutes on a PR even when every slow review check is skipped",
-      "status": "To Do",
+      "status": "In Review",
       "labels": [
         "bug",
         "ci"
@@ -17198,8 +17225,10 @@
       ],
       "ui": false,
       "design": "none",
-      "code": [],
-      "notes": "Filed 19 Dec 2026 from MA-377's first measured PR (#243, Review tooling 5 min 45 s with 45 slow checks skipped). MA-441's per-check times show where the time goes. Estimate 0 until planned."
+      "code": [
+        ".github/workflows/ci.yml"
+      ],
+      "notes": "Filed 19 Dec 2026 from MA-377's first measured PR (#243, Review tooling 5 min 45 s with 45 slow checks skipped). MA-441's per-check times show where the time goes. Estimate 0 until planned. Closed by MA-472 (Arun, 23 Dec 2026: \"Nightly only\"): no pull request runs the job any more, so its time there is moot."
     },
     {
       "key": "MA-444",

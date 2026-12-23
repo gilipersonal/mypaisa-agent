@@ -864,8 +864,7 @@ Claude's:
   2026, MA-362); `scripts/web_gates.sh` (lockfile, api types, svelte-check, eslint, prettier, vitest, the build with its CSP, pnpm audit) runs in CI's Web job on every PR.
   Depends on MA-194.
 - **One CI workflow, its jobs in parallel (MA-305):** CI runs Plan sync,
-  Plan-sync selftest, Review tooling (every state file, and every ledger but the
-  slow checks a PR cannot affect, MA-377), Confluence
+  Plan-sync selftest, Confluence
   receipts and Workflow lint side by side, as mypaisaa-prediction does
   (Arun, 2 Nov 2026); a superseded run is cancelled, actions are pinned to
   commit SHAs, and a description edit no longer reruns the checks. jira-key
@@ -975,9 +974,8 @@ Claude's:
   could be cancelled; the limit became 20 minutes on 1 Dec 2026.
 - **The Review tooling job in about 3 minutes (MA-377):** MA-194's ledger
   reuses the Web job's build instead of making its own, and on a PR a ledger
-  skips its slow checks unless its watched paths change; every check still
-  runs on each push to `main` and nightly, and the job says, ledger by ledger,
-  what it ran and how many slow checks it skipped.
+  skips its slow checks unless its watched paths change. Superseded by MA-472:
+  the job left pull requests and `main`, and every check runs nightly.
 - **The stub's prices and histories on household-v5 (MA-384):** only four
   holdings of 32 have a price and a day's move, 27 show no buy history, and
   UJAAS is valued at nothing; found bringing MA-36 onto household-v5.
@@ -1026,9 +1024,9 @@ Claude's:
 - **Each ledger check's time on show (MA-441):** the review runner prints each
   check's time and the slowest five, and each check has a recorded budget well
   under its timeout, and CI refuses a check that runs past it, so a slow check
-  is caught the day it lands; skipping ledgers on a PR stays with MA-377.
-- **A failed ledger run files a Bug (MA-442):** a failed review ledger run on
-  `main` or the nightly run files or reopens a Jira Bug, once Arun settles
+  is caught by the next nightly run (MA-472).
+- **A failed ledger run files a Bug (MA-442):** a failed nightly review run
+  files or reopens a Jira Bug, once Arun settles
   whether CI holds a Jira credential.
 - **The local stack runs live (MA-448):** `stack.sh up --owner --live` reloads the api from the
   checkout as code changes, so each change shows on the laptop at once (Arun, 20 Dec 2026).
@@ -1036,11 +1034,17 @@ Claude's:
   credentials expire keeps serving members already signed in, and `stack.sh auth` restarts it live.
 - **Review tooling still about 6 minutes (MA-443, bug):** CI's Review tooling
   job takes about 6 minutes on a pull request even when every slow review check
-  is skipped, and MA-441's per-check times show where that time goes.
+  is skipped, and MA-441's per-check times show where that time goes. Closed by
+  MA-472, which takes the job off pull requests.
 - **The nightly review run inside its limits (MA-470, bug):** the nightly runs
   the whole clean web gate as its own step and hands its build to the ledgers,
-  as CI does, so MA-194's check no longer runs past its budget; no check is
+  as CI did, so MA-194's check no longer runs past its budget; no check is
   dropped and no budget raised.
+- **The review ledgers run nightly only (MA-472):** the check that re-tests
+  every fault past reviews found leaves pull requests and `main`, where each
+  waited 10 to 18 minutes for it, and runs in full every night (Arun, 23 Dec
+  2026: "Nightly only"). A fix that breaks again is found the next morning;
+  prod still waits for Arun's approval.
 - **The laptop's stores locked to the laptop (MA-453, bug):** the file store
   and DynamoDB Local stop answering a public key and any Host, so neither a
   page through DNS rebinding nor another local process reaches the owner's

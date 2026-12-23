@@ -4,7 +4,7 @@
     python3 review/MA-435/checks.py supersession   # r1-b3: MA-390's and MA-432's rows and decisions name what MA-435 supersedes
     python3 review/MA-435/checks.py fragment       # r1-c2: no record still says the Google return page clears the fragment first
     python3 review/MA-435/checks.py settled        # o1: Arun's settling of R1-b1 and R1-b2 is in every record
-    python3 review/MA-435/checks.py ci             # r2-a1: CI's Review tooling installs Chromium before the ledger
+    python3 review/MA-435/checks.py ci             # r2-a1: the nightly run installs Chromium before the ledger
     python3 review/MA-435/checks.py threat         # r2-c1: the hand-off row says 15 s and the Stop wait
     python3 review/MA-435/checks.py round2         # o2: MA-437 retired, the slow press settled
 """
@@ -118,11 +118,12 @@ def settled() -> list[str]:
 
 
 def ci() -> list[str]:
-    """R2-a1: CI's Review tooling job installs the web app's Playwright Chromium before the ledger runs (lesson 69)."""
-    lines = (ROOT / ".github/workflows/ci.yml").read_text().splitlines()
-    start = next((i for i, l in enumerate(lines) if l.strip() == "name: Review tooling"), None)
+    """R2-a1: the job that runs the ledgers, the nightly's since MA-472, installs the web app's Playwright Chromium
+    before they run (lesson 69)."""
+    lines = (ROOT / ".github/workflows/review-nightly.yml").read_text().splitlines()
+    start = next((i for i, l in enumerate(lines) if l.strip() == "name: Every ledger"), None)
     if start is None:
-        return ["ci.yml has no Review tooling job"]
+        return ["review-nightly.yml has no Every ledger job"]
     end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("  ") and not lines[i].startswith("   ")
                 and lines[i].rstrip().endswith(":")), len(lines))
     job = lines[start:end]
@@ -130,9 +131,9 @@ def ci() -> list[str]:
     install = next((i for i, l in commands if "playwright install" in l and "chromium" in l and "--dir web" in l), None)
     ledger = next((i for i, l in commands if l.startswith("python3 scripts/review_regress.py --every")), None)
     if install is None:
-        return ["the Review tooling job installs no web Playwright Chromium"]
+        return ["the nightly run installs no web Playwright Chromium"]
     if ledger is None or install > ledger:
-        return ["the Review tooling job installs Chromium after the ledger runs, or runs no ledger"]
+        return ["the nightly run installs Chromium after the ledger runs, or runs no ledger"]
     return []
 
 

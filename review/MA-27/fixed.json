@@ -199,7 +199,8 @@
   "check": {
    "type": "cmd",
    "run": "python3 review/MA-27/checks.py ci_ddb && python3 review/MA-27/checks.py bites ci_ddb"
-  }
+  },
+  "amended": "MA-472, 23 Dec 2026: the ledgers run only in review-nightly.yml now (Arun, 23 Dec 2026, MA-472: \"Nightly only\"), so the check reads that job's service against the Backend job's; its three plants moved with it"
  },
  {
   "id": "r3-a2",

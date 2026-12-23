@@ -42,12 +42,10 @@ As `ship-autopilot.md` "Review first" says, and `/autoship` step 3 does:
   command passed but `manual` checks remain: one fresh verifier sub-agent,
   blind to the making, looks at those items and reports each held or broken,
   before any lane starts. `--every` runs every story's ledger as one pool.
-  On a PR, CI runs a ledger in full when it has no `watch.json`, when its own
-  files, `scripts/review_regress.py`, `scripts/plan_sync.py`,
-  `.github/workflows/ci.yml` or any `watch.json` change, or when a watched
-  path changes; otherwise it skips only the ledger's `slow` entries. Main and
-  `review-nightly.yml` run everything, and the lead runs the story's own
-  ledger in full before a round (MA-377).
+  On GitHub the ledgers run in `review-nightly.yml` alone, every one in full,
+  every night; no pull request and no push to `main` runs them (Arun, 23 Dec
+  2026, MA-472: "Nightly only"). The lead runs the story's own ledger in full
+  before a round (MA-377).
 - **Lanes:** (a) scripts and checks; (b) the trace against Jira; (c) the spec
   docs (`ARCHITECTURE.md`, `PLAN.md`, `TECH_STACK.md`, `README.md`, the
   explainer pages); (d) the rules and skills; (f) the code (`web/`, `ios/`,
@@ -417,7 +415,7 @@ number, so a reference to it holds wherever it now sits.
     Python's 28-digit context, and a range check is tested at each edge the store refuses (MA-27 round 2: 38-digit
     shares hashed as their rounding; 1E+126 passed the check and failed the table).
 
-69. **A ledger check is proved where it runs:** a check that needs a service (DynamoDB Local) runs in a CI job that starts it, or CI fails it on every PR (MA-27 round 3: four checks failed in Review tooling for want of DynamoDB Local).
+69. **A ledger check is proved where it runs:** a check that needs a service (DynamoDB Local) runs in a job that starts it, the nightly's since MA-472, or it fails there every time (MA-27 round 3: four checks failed for want of DynamoDB Local).
 
 70. **A value a cloud API keys by a path is written in the API's own escaped form, and the check that holds it refuses a
     form it cannot read:** API Gateway names a nested resource in a method setting as `~1v1~1auth~1{proxy+}/ANY`,
