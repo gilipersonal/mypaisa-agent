@@ -1,0 +1,543 @@
+{
+	"id": "sipp_asha",
+	"kind": "asset",
+	"over": "Mashu’s pension · UK",
+	"title": "SIPP · Vanguard",
+	"sub": "Opens at 57 · on Wed 30 Sep 2026",
+	"value": {
+		"amount": "31250",
+		"currency": "GBP"
+	},
+	"valueNote": "on Wed 30 Sep 2026",
+	"valueEdit": {
+		"recordId": "sipp_asha",
+		"field": "value",
+		"kind": "amount",
+		"label": "Value of SIPP · Vanguard",
+		"current": "31250",
+		"lead": "£",
+		"currency": "GBP",
+		"note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+		"sub": "Valued Wed 30 Sep 2026"
+	},
+	"chips": [
+		{
+			"tone": "neutral",
+			"icon": "lock",
+			"text": "Opens at 57"
+		}
+	],
+	"sections": [
+		{
+			"kind": "one_value",
+			"title": "How it grew",
+			"head": "One value so far",
+			"text": "so there is no line yet",
+			"note": "Send a picture of the provider’s own graph, or an older statement. The line, what was paid in and the growth are drawn from it.",
+			"ask": "Send a picture of the graph for SIPP · Vanguard"
+		},
+		{
+			"kind": "details",
+			"title": "Pension details",
+			"aside": "tap a detail to correct it",
+			"rows": [
+				{
+					"id": "type",
+					"label": "Type",
+					"value": "SIPP"
+				},
+				{
+					"id": "whose",
+					"label": "Belongs to",
+					"value": "Mashu"
+				},
+				{
+					"id": "unlocks_at",
+					"label": "Opens at",
+					"value": "57"
+				}
+			]
+		},
+		{
+			"kind": "files",
+			"title": "Where the figures came from",
+			"aside": "none yet",
+			"rows": [],
+			"empty": "No files yet. A pension statement sent in the chat is kept with this record, and opens from here."
+		}
+	],
+	"trail": {
+		"title": "Try another figure",
+		"whatIf": {
+			"label": "If it grew each year by",
+			"at": 10,
+			"real": false,
+			"stops": [
+				{
+					"say": {
+						"text": "0%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "31250",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "0.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "32848",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "1598",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "1%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "34519",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "3269",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "1.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "36267",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "5017",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "2%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "38094",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "6844",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "2.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "40003",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "8753",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "3%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "41997",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "10747",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "3.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "44081",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "12831",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "4%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "46258",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "15008",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "4.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "48530",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "17280",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "50903",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "19653",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "5.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "53380",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "22130",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "6%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "55964",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "24714",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "6.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "58661",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "27411",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "7%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "61473",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "30223",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "7.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "64407",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "33157",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "8%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "67466",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "36216",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "8.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "70656",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "39406",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "9%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "73980",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "42730",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "9.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "77445",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "46195",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "10%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "81054",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "49804",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				}
+			]
+		}
+	},
+	"admin": true,
+	"ask": "Ask about SIPP · Vanguard",
+	"update": "Update SIPP · Vanguard"
+}

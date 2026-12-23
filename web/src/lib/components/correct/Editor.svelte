@@ -119,8 +119,8 @@
 		<div class="cx-hid">
 			<EyeOff class="lc lc-s" aria-hidden="true" />
 			<span class="mp-sub pp">
-				{edit.kind === 'account'
-					? 'The account number is hidden while amounts are hidden.'
+				{edit.kind === 'account' || edit.kind === 'written'
+					? 'This number is hidden while amounts are hidden.'
 					: 'The value is hidden, like every amount on the page.'} Show it here to correct it: only this figure and its before
 				→ after show, and they hide again when you Save or Cancel.
 			</span>
@@ -155,7 +155,7 @@
 				type="text"
 				inputmode={edit.kind === 'account'
 					? 'numeric'
-					: edit.kind === 'date' || edit.kind === 'month' || edit.kind === 'text'
+					: edit.kind === 'date' || edit.kind === 'month' || edit.kind === 'text' || edit.kind === 'written'
 						? 'text'
 						: 'decimal'}
 				autocomplete="off"

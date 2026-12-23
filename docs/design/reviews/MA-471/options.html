@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A pension’s own page</title>
+<meta name="claude:search" content="A design round for a personal finance web app: three ways to draw a pension and how it grew over the years, with what was paid in told apart from growth. The boards are interactive. Every name and figure is made up.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one reading column; the request, then each option (recommended first) with what it is best at,
+   what it gives up, and its boards in a frame switched by tabs. Warm ledger tokens (MyPaisa DS v1), as MA-452's host. */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7;
+  --accent: #FFAF9B; --on-accent: #1A0B06; --hero: #1A2944; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6;
+  --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 36px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.top .k { font: 600 13px/18px var(--mono); color: var(--hero-ink2); }
+.top h1 { margin: 0; font: 800 34px/40px var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 78ch; color: var(--hero-ink2); }
+.top q { color: var(--hero-ink); }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav a { color: var(--hero-ink); background: rgba(255,255,255,.12); border-radius: 999px; padding: 10px 14px; text-decoration: none; font: 600 14px/20px var(--ui); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+section { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.ihead { display: flex; gap: 14px; align-items: flex-start; }
+.ikey { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--hero); color: var(--hero-ink); display: grid; place-items: center; font: 800 20px/1 var(--round); }
+.ihead > div { min-width: 0; }
+h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wrap: balance; }
+.rec { font: 700 12px/16px var(--ui); padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); vertical-align: 3px; margin-left: 6px; }
+.rec.not { background: var(--fill); color: var(--ink2); }
+.lead { margin: 4px 0 0; color: var(--ink2); max-width: 82ch; }
+.lead b { color: var(--ink); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.card { background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.card p { margin: 0; font-size: 15px; line-height: 21px; }
+.card .h { font: 600 13px/18px var(--ui); color: var(--ink2); margin-bottom: 4px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 600 15px/20px var(--ui); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.frame { border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); background: var(--fill); }
+/* a desktop board is 1440 wide, so its frame runs wider than the text */
+.frame { width: min(1540px, 100vw - 32px); margin-inline: calc(50% - min(770px, 50vw - 16px)); }
+.frame iframe { display: block; border: 0; transform-origin: 0 0; }
+.open { margin: 0; font-size: 14px; color: var(--ink2); }
+.open a { color: var(--accent); }
+.now { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.now figure { margin: 0; background: var(--surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; min-width: 0; }
+.now img { display: block; width: 100%; height: auto; max-width: 100%; }
+.now figcaption { padding: 10px 14px; font-size: 14px; color: var(--ink2); }
+.rule { background: var(--surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); padding: 14px 16px; max-width: 86ch; }
+.rule p { margin: 0; }
+#options { display: flex; flex-direction: column; gap: 40px; }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; }
+@media (max-width: 640px) { .two, .now { grid-template-columns: minmax(0, 1fr); } .top h1 { font-size: 28px; line-height: 34px; } }
+</style>
+<div class="wrap">
+  <header class="top">
+    <span class="k">MA-471 &middot; you picked 1a &middot; Wed 23 Dec 2026</span>
+    <h1>A pension with its own page</h1>
+    <p>Your words: <q>The UX needs to be really good. The graphs that you show for the pension increasing over the years and all, that needs to be properly done.</q></p>
+    <p>Three ways to draw how a pension grew. The graphs work: drag along them, tap the buttons, move the sliders. Every name and figure is made up.</p>
+    <nav class="nav" aria-label="Sections"><a href="#opt-1a">1a, recommended</a><a href="#opt-1b">1b</a><a href="#opt-1c">1c</a></nav>
+  </header>
+
+  <div id="options"></div>
+
+  <div class="rule"><p><b>The same in all three.</b> The value, its date, the pension number, the provider, the type, whose it is and the age it opens. No scheme, opening date, maturity or nominee, and never an empty line. If a statement names the employer, the funds, the charges or what it may pay later, those lines appear. The value and the pension number each open the picture they came from.</p></div>
+
+  <div class="rule"><p><b>Money paid in is never called growth.</b> The picture you sent gives two changes over 5 years: the value, and the investments. The difference between them is what was paid in. The yearly rate is worked out from that and marked as an estimate.</p></div>
+
+  <p class="foot">Boards: <code>docs/design/app-v1/</code>, drawn for the browser at desktop and phone width. The iPhone app follows in its own phase.</p>
+</div>
+<script>
+(function () {
+  var A = "app-v1/Web v5 \u00b7 A pension 1a.dc.html", B = "app-v1/Web v5 \u00b7 A pension 1b.dc.html", C = "app-v1/Web v5 \u00b7 A pension 1c.dc.html";
+  var OPTIONS = [
+    { k: "1a", tag: "Recommended", picked: true, name: "How it grew",
+      lead: "One graph leads the page. The black line is what the pension was worth; the colours under it are what was there at the start, what was paid in, and what investing added or lost. Drag to read any month.",
+      best: "How it grew, and how much of that was your own money. The 3M, 1Y, 3Y and 5Y buttons match the ones in a provider\u2019s app, so you can check one against the other.",
+      cost: "It says nothing about the years ahead. The page keeps today\u2019s \u201cTry another figure\u201d for that.",
+      boards: [["The page", A, "f-1a-desktop", 1540], ["Phone, dark", A, "f-1a-phone-dark", 490], ["Phone, light", A, "f-1a-phone", 490], ["Reading a past month", A, "f-1a-read", 1540], ["Only a value", A, "f-1a-one", 490], ["Pays an income", A, "f-1a-income", 490], ["NPS, India", A, "f-1a-nps", 490], ["Hide amounts", A, "f-1a-hide", 490]] },
+    { k: "1b", tag: "Option", name: "The road to 57",
+      lead: "The five years so far, then a dotted line on to the age the pension opens, with a band around it and two sliders to try.",
+      best: "What the pension is for, and what paying in more could do.",
+      cost: "The past is squeezed into a quarter of the graph, and the rest is a sum, not a record. It needs your year of birth, which the app does not have.",
+      boards: [["The page", B, "f-1b-desktop", 1540], ["Phone, dark", B, "f-1b-phone-dark", 490]] },
+    { k: "1c", tag: "Option", name: "Year by year",
+      lead: "One block for each year, starting where the last one ended: what was paid in, then what it grew by, or red stripes for a loss.",
+      best: "Comparing one year with another, and matching a paper statement.",
+      cost: "It hides the ups and downs inside a year, and it needs what was paid in for every year. A provider\u2019s app gives that for 3 months, 1, 3 and 5 years, so some years would be joined into one block.",
+      boards: [["The page", C, "f-1c-desktop", 1540], ["Phone, dark", C, "f-1c-phone-dark", 490]] }
+  ];
+  var enc = function (s) { return s.split("/").map(encodeURIComponent).join("/"); };
+  // published, the page sits at the root of docs/design; shown from the repo, it sits in reviews/MA-471
+  var base = /\/reviews\/MA-471\/options\.html$/.test(location.pathname) ? "../../" : "";
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  OPTIONS.forEach(function (o) {
+    var root = document.getElementById("options");
+    var sec = el("section"); sec.id = "opt-" + o.k; sec.setAttribute("aria-labelledby", "h-" + o.k);
+    var head = el("div", "ihead"), key = el("span", "ikey", o.k), hd = el("div"), h2 = el("h2", null, o.name);
+    h2.id = "h-" + o.k;
+    h2.appendChild(el("span", o.picked ? "rec" : "rec not", o.tag));
+    hd.appendChild(h2); hd.appendChild(el("p", "lead", o.lead));
+    head.appendChild(key); head.appendChild(hd); sec.appendChild(head);
+    var two = el("div", "two");
+    [["Best at", o.best], ["Gives up", o.cost]].forEach(function (c) { var d = el("div", "card"); d.appendChild(el("div", "h", c[0])); d.appendChild(el("p", null, c[1])); two.appendChild(d); });
+    sec.appendChild(two);
+    var tabs = el("div", "tabs"); tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Boards of " + o.name);
+    var frame = el("div", "frame"), ifr = document.createElement("iframe");
+    ifr.loading = "lazy"; ifr.title = o.name + " boards"; frame.appendChild(ifr);
+    var open = el("p", "open");
+    // a board keeps its own width and is scaled down to the frame, so the pop-up on its right is never cut off
+    var now;
+    function size() {
+      if (!now) return;
+      var W = frame.clientWidth, k = Math.min(1, W / now[3]), tall = now[3] < 600 ? 920 : 1120;
+      ifr.style.width = (W / k) + "px"; ifr.style.height = tall + "px"; ifr.style.transform = "scale(" + k + ")"; frame.style.height = (tall * k) + "px";
+    }
+    addEventListener("resize", size);
+    function show(b, btn) {
+      now = b; size();
+      ifr.src = base + enc(b[1]) + "#" + b[2];
+      open.textContent = "";
+      var a = el("a", null, "Open " + b[1].split("/").pop() + " on its own");
+      a.href = base + enc(b[1]) + "#" + b[2]; a.target = "_blank"; a.rel = "noopener";
+      open.appendChild(a);
+      Array.prototype.forEach.call(tabs.children, function (t) { t.setAttribute("aria-selected", t === btn ? "true" : "false"); });
+    }
+    o.boards.forEach(function (b) {
+      var t = el("button", null, b[0]); t.type = "button"; t.setAttribute("role", "tab");
+      t.addEventListener("click", function () { show(b, t); });
+      tabs.appendChild(t);
+    });
+    sec.appendChild(tabs); sec.appendChild(frame); sec.appendChild(open);
+    root.appendChild(sec);
+    var first = innerWidth < 700 ? 1 : 0;  // on a phone, the phone's board first
+    show(o.boards[first], tabs.children[first]);
+  });
+  var h = (location.hash || "").slice(1);
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>

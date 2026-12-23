@@ -29,7 +29,9 @@ from mypaisa_agent.domain.records import Event
 AMOUNT = "amount"
 TARGET = "target"
 NOTE: Final = "note"
+SINCE: Final = "since"
 FEE_WORDS: Final = frozenset({"fee", "fees"})  # the word a fee's note opens with
+READ_OFF: Final = ["read", "off"]  # the words the note of a value read off a graph opens with (MA-471)
 # The events that add a balance: a correction of the figure changes one, and adds none.
 BALANCES = FIGURES - {EventType.CORRECTION}
 
@@ -37,7 +39,8 @@ BALANCES = FIGURES - {EventType.CORRECTION}
 class Entry(NamedTuple):
     """A payment or a balance as it stands: the `seq` and type of the event that added it, its day and its amount in
     the record's own currency, and `set_by`, the last event that set either. `is_fee` says a withdrawal was a fee: it is
-    money withdrawn like any other, and is named for what it was (MA-468)."""
+    money withdrawn like any other, and is named for what it was (MA-468). `since` is on a pension's payment known only
+    as a total between two days (MA-471): the first of them, `day` the last."""
 
     seq: int
     type: EventType
@@ -45,6 +48,7 @@ class Entry(NamedTuple):
     amount: Decimal
     set_by: int
     is_fee: bool = False
+    since: date | None = None
 
     @property
     def is_balance(self) -> bool:
@@ -65,14 +69,27 @@ def amount_of(event: Event) -> Decimal:
     return money.amount
 
 
-def _first_word(note: str) -> str:
-    return next(iter(note.lower().split()), "").rstrip(":,.;")
+def _opening_words(note: str, n: int) -> list[str]:
+    return [word.rstrip(":,.;") for word in note.lower().split()[:n]]
 
 
 def is_fee(event: Event) -> bool:
     """A withdrawal whose note opens with "Fee" or "Fees": what the account took for itself."""
     note = event.payload.get(NOTE)
-    return event.type is EventType.WITHDRAWAL and isinstance(note, str) and _first_word(note) in FEE_WORDS
+    return (
+        event.type is EventType.WITHDRAWAL and isinstance(note, str) and "".join(_opening_words(note, 1)) in FEE_WORDS
+    )
+
+
+def is_read_off(note: object) -> bool:
+    """Whether a value's note opens "Read off": it was read off a graph's line, not written as a figure (MA-471)."""
+    return isinstance(note, str) and _opening_words(note, len(READ_OFF)) == READ_OFF
+
+
+def since_of(event: Event) -> date | None:
+    """The first of the two days a payment was made between, when it is known only as a total (MA-471)."""
+    since = event.payload.get(SINCE)
+    return date.fromisoformat(since) if isinstance(since, str) else None
 
 
 def target_of(event: Event) -> int:
@@ -99,7 +116,13 @@ def entries(events: Sequence[Event]) -> tuple[Entry, ...]:
             _amend(standing, event)
         elif event.type in TRANSACTIONS:
             standing[event.seq] = Entry(
-                event.seq, event.type, event.effective_date, amount_of(event), event.seq, is_fee(event)
+                event.seq,
+                event.type,
+                event.effective_date,
+                amount_of(event),
+                event.seq,
+                is_fee(event),
+                since_of(event),
             )
         elif (figure := event.figure) is None:
             continue
@@ -134,12 +157,16 @@ def _amend(standing: dict[int, Entry], event: Event) -> None:
 
 def check_amendment(standing: Sequence[Entry], target: int, day: date) -> Entry:
     """The entry that an amendment of event `target`, dated `day`, corrects, as it stands; or a `KindViolation`: the
-    target is no payment or balance that stands, or a balance would move onto a day that already has one."""
+    target is no payment or balance that stands, a balance would move onto a day that already has one, or a payment made
+    between two days (MA-471) would end on or before the first of them."""
     entry = next((e for e in standing if e.seq == target), None)
     if entry is None:
         msg = "an amendment names a payment or a balance that stands"
         raise KindViolation(msg)
     if entry.is_balance and any(e.is_balance and not e.is_empty and e.seq != target and e.day == day for e in standing):
         msg = "another balance is already on that day"
+        raise KindViolation(msg)
+    if entry.since is not None and day <= entry.since:
+        msg = "a payment made between two days ends after the first of them"
         raise KindViolation(msg)
     return entry

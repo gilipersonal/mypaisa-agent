@@ -356,6 +356,25 @@ describe('MA-452 AC4: an admin corrects a detail in place', () => {
 		expect(inFours(' 12345 ')).toBe('1234 5');
 	});
 
+	it('MA-471 AC1: a number with letters on record is typed as it is written; one of digits still takes digits alone', () => {
+		const rows = MIS.map((r) =>
+			r.edit?.field === 'account_number'
+				? { ...r, value: 'NG 4410 2277', edit: { ...r.edit, current: 'NG 4410 2277' } }
+				: r
+		);
+		const m = html({ on: false, rows, editing: 'account_number' });
+		expect(m).toMatch(/<input[^>]*value="NG 4410 2277"[^>]*inputmode="text"/);
+		expect(html({ on: true, rows, editing: 'account_number' })).not.toContain('2277');
+		const f = fromRecord(editOf(rows[0]), 'Northgate workplace pension');
+		expect(f).toMatchObject({ kind: 'written', before: 'NG 4410 2277' });
+		expect(figureText(f, 'NG 4410 2278')).toBe('NG 4410 2278');
+		for (const n of ['NG 4410 2278', 'HB-77120-4', 'D/12345678-9', '556677'])
+			expect(parseFigure('written', ` ${n} `)).toBe(n);
+		for (const n of ['NG441', 'NORTHGATE', 'NG-/4410', 'NG4410-', 'NÉ 4410', `NG${'0'.repeat(33)}`])
+			expect(parseFigure('written', n)).toBeUndefined();
+		expect(figureProblem('written', 'NG441')).toContain('as it is written');
+	});
+
 	it('MA-452 AC4: words are trimmed and kept to 200 characters; a Not applicable row opens empty with Before Not applicable', () => {
 		expect(parseFigure('text', '  Post   Office  ')).toBe('Post Office');
 		expect(parseFigure('text', '   ')).toBeUndefined();

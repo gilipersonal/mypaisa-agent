@@ -32,7 +32,7 @@ from mypaisa_agent.domain.assets import Bit
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.domain.overview import Fig
-from mypaisa_agent.wealth.deposits import add_months, day_in
+from mypaisa_agent.wealth.deposits import add_months, months_before
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL
 from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, js_round
@@ -147,7 +147,8 @@ def amount(n: Decimal, ccy: Currency, pre: str | None = None) -> Bit:
 # ---------- the scale ----------
 
 
-def _place(n: Decimal) -> Decimal:
+def place(n: Decimal) -> Decimal:
+    """A place on a graph, 0 to 1, finer than a pixel on any screen."""
     held = n.quantize(PLACES, rounding=ROUND_HALF_EVEN, context=WIDE)
     return held.copy_abs() if held.is_zero() else held
 
@@ -183,7 +184,7 @@ def _ys(low: Decimal, high: Decimal, ccy: Currency) -> tuple[ChartTick, ...]:
     out: list[ChartTick] = []
     while at <= high:
         up = WIDE.divide(WIDE.subtract(at, low), WIDE.subtract(high, low))
-        out.append(ChartTick(label=scale_text(at, ccy), at=_place(up), amount=True))
+        out.append(ChartTick(label=scale_text(at, ccy), at=place(up), amount=True))
         at = WIDE.add(at, step)
     return tuple(out)
 
@@ -201,10 +202,6 @@ def tax_start(day: date, india: bool) -> date:  # noqa: FBT001 - where the money
 def tax_label(start: date) -> str:
     """ "Tax year 2026-27"."""
     return f"Tax year {start.year}-{(start.year + 1) % 100:02d}"
-
-
-def _months_back(day: date, n: int) -> date:
-    return date.fromisoformat(day_in(add_months(day.isoformat(), -n), day.day))
 
 
 def _xs(range_id: RangeId, start: date, today: date, india: bool) -> tuple[ChartTick, ...]:  # noqa: FBT001 - as above
@@ -234,7 +231,7 @@ def _xs(range_id: RangeId, start: date, today: date, india: bool) -> tuple[Chart
             first, marks = tax if range_id == "tax" else f"{month} {start.year}", quarters
     return (
         ChartTick(label=first, at=ZERO),
-        *(ChartTick(label=text, at=_place(at(d))) for d, text in marks if NEAR_START < at(d) < NEAR_END),
+        *(ChartTick(label=text, at=place(at(d))) for d, text in marks if NEAR_START < at(d) < NEAR_END),
         ChartTick(label="Today", at=ONE),
     )
 
@@ -303,8 +300,8 @@ def _range(c: Curve, range_id: RangeId, label: str, opens: date, scale: Decimal)
         label=label,
         start=start.isoformat(),
         end=end,
-        low=_place(WIDE.divide(low, scale)),
-        high=_place(WIDE.divide(high, scale)),
+        low=place(WIDE.divide(low, scale)),
+        high=place(WIDE.divide(high, scale)),
         xs=_xs(range_id, start, c.today, c.india),
         ys=_ys(low, high, c.ccy),
         said=_said(c, base, shown[-1]),
@@ -320,8 +317,8 @@ def _all(c: Curve, scale: Decimal) -> CurveRange:
         label="All",
         start=first.isoformat(),
         end=c.today.isoformat(),
-        low=_place(WIDE.divide(lowest, scale)),
-        high=_place(WIDE.divide(high, scale)),
+        low=place(WIDE.divide(lowest, scale)),
+        high=place(WIDE.divide(high, scale)),
         xs=_xs("all", first, c.today, c.india),
         ys=_ys(lowest, high, c.ccy),
     )
@@ -340,8 +337,8 @@ def _point(dot: Dot, ccy: Currency, scale: Decimal) -> CurvePoint:
         balance=whole(dot.balance, ccy),
         money_in=whole(dot.net, ccy) if known else None,
         gain=gain_fig(dot.gain, dot.paid, ccy) if known else None,
-        y=_place(WIDE.divide(dot.balance, scale)),
-        in_y=_place(WIDE.divide(dot.net, scale)) if known else None,
+        y=place(WIDE.divide(dot.balance, scale)),
+        in_y=place(WIDE.divide(dot.net, scale)) if known else None,
     )
 
 
@@ -366,10 +363,10 @@ def curve_section(c: Curve, told: Told) -> CurveSection:
         kind="curve",
         title=told.title,
         points=tuple(_point(d, c.ccy, scale) for d in c.dots),
-        steps=tuple(CurveStep(day=day.isoformat(), y=_place(WIDE.divide(net, scale))) for day, net in c.steps),
+        steps=tuple(CurveStep(day=day.isoformat(), y=place(WIDE.divide(net, scale))) for day, net in c.steps),
         marks=tuple(c.marks),
         ranges=(
-            *(_range(c, i, label, _months_back(c.today, n), scale) for i, label, n in RANGE_MONTHS),
+            *(_range(c, i, label, months_before(c.today, n), scale) for i, label, n in RANGE_MONTHS),
             _range(c, "tax", "Tax year", tax_start(c.today, c.india), scale),
             _all(c, scale),
         ),

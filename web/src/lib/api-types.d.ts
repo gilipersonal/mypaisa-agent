@@ -1174,7 +1174,10 @@ export interface components {
             /** Under */
             under?: string;
         };
-        /** FilesSection */
+        /**
+         * FilesSection
+         * @description `title` is present when the heading is not "Files" (a pension's, MA-471).
+         */
         FilesSection: {
             /** Aside */
             aside: string;
@@ -1187,6 +1190,8 @@ export interface components {
             kind: "files";
             /** Rows */
             rows: components["schemas"]["FileRow"][];
+            /** Title */
+            title?: string;
         };
         /** FilterMenu */
         FilterMenu: {
@@ -1264,6 +1269,94 @@ export interface components {
             claim?: string | null;
             /** Id Token */
             id_token: string;
+        };
+        /** GrewPart */
+        GrewPart: {
+            fig: components["schemas"]["Fig"];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "base" | "paid" | "grew";
+            /** Label */
+            label: string;
+            /** Share */
+            share: number;
+            /** Up */
+            up?: boolean;
+        };
+        /**
+         * GrewPoint
+         * @description `paidY` and `parts` are omitted when what was paid in is not known for the day.
+         */
+        GrewPoint: {
+            /** Day */
+            day: string;
+            fig: components["schemas"]["Fig"];
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
+            /** Paidy */
+            paidY?: number;
+            /** Parts */
+            parts?: components["schemas"]["GrewPart"][];
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /**
+         * GrewRange
+         * @description `off` is present when it cannot be drawn; the words and lists are then empty and the rest omitted.
+         */
+        GrewRange: {
+            /** Basey */
+            baseY?: number;
+            /** Change */
+            change?: components["schemas"]["Fig"];
+            /** Foot */
+            foot: components["schemas"]["Bit"][];
+            id: components["schemas"]["GrewRangeId"];
+            /** Label */
+            label: string;
+            /** Off */
+            off?: string;
+            /** Over */
+            over: string;
+            /** Points */
+            points: components["schemas"]["GrewPoint"][];
+            /** Said */
+            said: components["schemas"]["Bit"][];
+            /**
+             * Word
+             * @enum {string}
+             */
+            word?: "more" | "less";
+            /** Xs */
+            xs: components["schemas"]["ChartTick"][];
+            /** Ys */
+            ys: components["schemas"]["ChartTick"][];
+        };
+        /** @enum {string} */
+        GrewRangeId: "3m" | "1y" | "3y" | "5y" | "all";
+        /**
+         * GrewSection
+         * @description How a pension's value grew: what was there, what was paid in, and what investing added or lost.
+         */
+        GrewSection: {
+            /** Aria */
+            aria: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "grew";
+            /** Ranges */
+            ranges: components["schemas"]["GrewRange"][];
+            start: components["schemas"]["GrewRangeId"];
+            /** Title */
+            title: string;
         };
         /**
          * GroupOverview
@@ -1358,6 +1451,23 @@ export interface components {
             /** Said */
             said: components["schemas"]["Bit"][];
         };
+        /** IncomeSection */
+        IncomeSection: {
+            /** Begins */
+            begins: string;
+            fig: components["schemas"]["Fig"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "income";
+            /** Note */
+            note: string;
+            /** Now */
+            now: string;
+            /** Title */
+            title: string;
+        };
         /** InsidePart */
         InsidePart: {
             fig?: components["schemas"]["Fig"];
@@ -1436,7 +1546,8 @@ export interface components {
         /**
          * KeyDetail
          * @description MA-452: one key detail. `blank` is present, and true, only when the record has none ("Not applicable");
-         *     `private` only for the account number, which masking hides; `documentId` the kept file Read from opens.
+         *     `private` only for the account number, which masking hides; `documentId` the kept file Read from opens; `fig` the
+         *     detail when it is an amount, with `value` then "" (MA-471).
          */
         KeyDetail: {
             /**
@@ -1448,6 +1559,7 @@ export interface components {
             documentId?: string;
             /** Edit */
             edit?: components["schemas"]["RecordEdit"];
+            fig?: components["schemas"]["Fig"];
             /** Id */
             id: string;
             /** Label */
@@ -1867,6 +1979,24 @@ export interface components {
         NonceOut: {
             /** Nonce */
             nonce: string;
+        };
+        /** OneValueSection */
+        OneValueSection: {
+            /** Ask */
+            ask?: string;
+            /** Head */
+            head: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "one_value";
+            /** Note */
+            note: string;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
         };
         /**
          * OpenIn
@@ -2392,10 +2522,14 @@ export interface components {
              */
             tone: "c1" | "c2" | "c3" | "c4" | "c5" | "owed";
         };
-        /** RowGain */
+        /**
+         * RowGain
+         * @description `pct` of what went in, or a pension's amount, `fig` (MA-471): one of them.
+         */
         RowGain: {
+            fig?: components["schemas"]["Fig"];
             /** Pct */
-            pct: string;
+            pct?: string;
             /** Up */
             up: boolean;
         };
@@ -2407,7 +2541,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "house" | "floors" | "steps" | "months" | "block" | "account" | "pension" | "policy" | "cash" | "one";
+            kind: "house" | "floors" | "steps" | "months" | "block" | "account" | "pension" | "income" | "policy" | "cash" | "one";
             /** Points */
             points?: number[];
             /** Share */
@@ -2531,7 +2665,7 @@ export interface components {
             /** Label */
             label: string;
         };
-        SheetSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["EventsSection"] | components["schemas"]["KeyDetailsSection"] | components["schemas"]["FilesSection"] | components["schemas"]["PayoutSection"] | components["schemas"]["PayoutsSection"] | components["schemas"]["MaturitySection"] | components["schemas"]["CurveSection"] | components["schemas"]["WentInSection"] | components["schemas"]["ReturnsSection"] | components["schemas"]["LedgerSection"] | components["schemas"]["InsideSection"];
+        SheetSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["EventsSection"] | components["schemas"]["KeyDetailsSection"] | components["schemas"]["FilesSection"] | components["schemas"]["PayoutSection"] | components["schemas"]["PayoutsSection"] | components["schemas"]["MaturitySection"] | components["schemas"]["CurveSection"] | components["schemas"]["WentInSection"] | components["schemas"]["ReturnsSection"] | components["schemas"]["LedgerSection"] | components["schemas"]["InsideSection"] | components["schemas"]["GrewSection"] | components["schemas"]["OneValueSection"] | components["schemas"]["IncomeSection"];
         /** SheetTrail */
         SheetTrail: {
             /** Gap */

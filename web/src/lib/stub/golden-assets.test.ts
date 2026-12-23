@@ -2,7 +2,7 @@
 // (`backend/tests/golden/assets/`). Asked as household-v5's admin (Akash, who has every tab): the page for the household
 // and each member's tab in all four currencies, the filter set in GBP and INR, every asset's sheet in GBP and INR (and
 // ten in USD and EUR), the missing sheet and the empty household; and, as Mashu, a member who opens Akash's records
-// (Q2). `MP_WRITE_GOLDEN=1` writes them; without it each file is compared with what the stub makes now, so a stale
+// (Q2). A pension's sheet is the api's alone (MA-471), held by `backend/tests/golden/pensions/`. `MP_WRITE_GOLDEN=1` writes them; without it each file is compared with what the stub makes now, so a stale
 // golden fails here and in the web gate. Every person and figure in household-v5 is made up.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -40,16 +40,16 @@ const EVERY_CURRENCY = [
 	'home',
 	'property_under_construction_1',
 	'nasdaq',
-	'workplace_pension_1',
-	'nps_1',
 	'savings_account_1',
 	'mutual_fund_1',
 	'lic'
 ] as const;
 const MISSING_ID = 'no_such_record';
 /** Every asset id in household-v5, open and matured, read from the figure set itself rather than from the stub. */
-const V5_ASSETS = (v5json as { assets: { id: string; ccy: string }[] }).assets;
-const ASSET_IDS: readonly string[] = V5_ASSETS.map((a) => a.id);
+const V5_ASSETS = (v5json as { assets: { id: string; ccy: string; unlocks_at?: number }[] }).assets;
+/** The pensions' pages are the api's own (MA-471; backend/tests/golden/pensions/): the stub draws none. */
+const PENSION_IDS: readonly string[] = V5_ASSETS.filter((a) => a.unlocks_at !== undefined).map((a) => a.id);
+const ASSET_IDS: readonly string[] = V5_ASSETS.map((a) => a.id).filter((id) => !PENSION_IDS.includes(id));
 const OWN_CURRENCY = new Map(V5_ASSETS.map((a) => [a.id, a.ccy]));
 
 interface Case {
@@ -108,7 +108,6 @@ const CASES: Case[] = [
 	...FILTER_CURRENCIES.flatMap((currency) => FILTERS.map((f) => page(ADMIN, 'household', currency, f))),
 	page(MEMBER, 'household', 'GBP'),
 	sheet(MEMBER, 'mutual_fund_1', 'GBP'),
-	sheet(MEMBER, 'workplace_pension_1', 'GBP'),
 	{
 		file: 'assets.empty.json',
 		doc: 'assets',
@@ -230,7 +229,15 @@ describe('MA-217 AC7: the golden Assets documents are the stub’s own', () => {
 				has({ doc: 'assets', asker: ADMIN, view, currency, filters: null, empty: false });
 		for (const currency of FILTER_CURRENCIES)
 			for (const filters of FILTERS) has({ doc: 'assets', asker: ADMIN, view: 'household', currency, filters });
-		expect(ASSET_IDS).toHaveLength(93);
+		expect([...PENSION_IDS].sort()).toEqual([
+			'nps_1',
+			'pension_arun',
+			'sipp_asha',
+			'workplace_pension_1',
+			'workplace_pension_2'
+		]);
+		expect(index.filter((c) => c.id !== null && PENSION_IDS.includes(c.id))).toEqual([]);
+		expect(ASSET_IDS).toHaveLength(88);
 		for (const id of ASSET_IDS)
 			for (const currency of FILTER_CURRENCIES) has({ doc: 'asset', asker: ADMIN, id, currency });
 		for (const id of EVERY_CURRENCY) {
@@ -240,9 +247,8 @@ describe('MA-217 AC7: the golden Assets documents are the stub’s own', () => {
 		has({ file: 'asset.missing.json', doc: 'asset', id: MISSING_ID });
 		has({ file: 'assets.mashu.household.GBP.json', asker: MEMBER });
 		has({ file: 'asset.mashu.mutual_fund_1.GBP.json', asker: MEMBER, id: 'mutual_fund_1' });
-		has({ file: 'asset.mashu.workplace_pension_1.GBP.json', asker: MEMBER, id: 'workplace_pension_1' });
 		expect(index.filter((c) => c.empty).map((c) => c.file)).toEqual(['assets.empty.json']);
-		expect(index).toHaveLength(16 + 26 + 3 + 1 + 93 * 2 + 10 * 2 + 1);
+		expect(index).toHaveLength(16 + 26 + 2 + 1 + 88 * 2 + 8 * 2 + 1);
 	});
 
 	it('MA-217 AC7: the stub emits nothing the api does not (no stale, fold, more or repaid on household-v5)', () => {
@@ -286,25 +292,27 @@ describe('MA-217 AC7: the golden Assets documents are the stub’s own', () => {
 		expect(figures(missing).every((f) => f.amount === '0')).toBe(true);
 	});
 
-	it('MA-217 AC3: XIRR is worked out from the records: pay-ins, two valuations, or the default', () => {
+	it('MA-217 AC3: XIRR is worked out from the records: pay-ins or the default, and a pension’s only on its row', () => {
 		const xirr = (id: string) => golden(`asset.${ADMIN}.${id}.GBP.json`).xirr as Xirr | undefined;
 		// Parag Parikh's dated SIPs solve; the figure set's own rate (0.1069) is a cross-check at one decimal (S11).
 		expect(xirr('ppfas')?.method).toBe('xirr');
 		expect(xirr('ppfas')?.text).toContain('10.7%');
-		// two dated valuations of a pension solve to 18.8% from valuations
-		expect(xirr('workplace_pension_1')?.method).toBe('valuation_xirr');
-		expect(xirr('workplace_pension_1')?.text).toContain('18.8%');
+		// two dated valuations of a pension, with nothing paid in on record, give no rate (MA-471); one takes the default
+		const rows = (
+			golden('assets.akash.household.GBP.json').groups as { rows: { id: string; xirr?: Xirr }[] }[]
+		).flatMap((g) => g.rows);
+		const mark = (id: string) => rows.find((r) => r.id === id)?.xirr;
+		expect(mark('workplace_pension_1')).toEqual({
+			method: 'valuation_xirr',
+			text: 'XIRR · Not worked out',
+			tone: 'pause'
+		});
+		for (const id of ['workplace_pension_2', 'nps_1', 'pension_arun', 'sipp_asha'])
+			expect(mark(id)?.text, id).toBe('XIRR 6% · Default');
 		// a fund with no dated flow, and the PPF (the owner: keep the 6% default), take the household's default
 		for (const id of ['mutual_fund_1', 'ppf']) {
 			expect(xirr(id)?.method, id).toBe('default');
 			expect(xirr(id)?.text, id).toBe('XIRR 6% · Default');
-		}
-		// a pension with one dated valuation takes the default, in decision.md's words (S16)
-		for (const id of ['workplace_pension_2', 'nps_1']) {
-			expect(xirr(id)?.method, id).toBe('default');
-			expect(JSON.stringify(xirr(id)?.working), id).toContain(
-				'No second dated valuation is on record, so this uses the household’s default growth of 6% a year. Send an earlier statement with its date and the real XIRR replaces it.'
-			);
 		}
 		// cash takes no XIRR
 		expect(xirr('savings_account_1')).toBeUndefined();
@@ -320,11 +328,9 @@ describe('MA-217 AC7: the golden Assets documents are the stub’s own', () => {
 	});
 
 	it('MA-217 AC6 (Q2): a member opens another member’s record, and the household list shows every open record', () => {
-		for (const id of ['mutual_fund_1', 'workplace_pension_1']) {
-			const doc = golden(`asset.${MEMBER}.${id}.GBP.json`);
-			expect(doc.missing, id).toBeUndefined();
-			expect(doc.admin, id).toBe(false);
-		}
+		const doc = golden(`asset.${MEMBER}.mutual_fund_1.GBP.json`);
+		expect(doc.missing).toBeUndefined();
+		expect(doc.admin).toBe(false);
 		const rowIds = (file: string) =>
 			(golden(file).groups as { rows: { id: string }[] }[]).flatMap((g) => g.rows.map((r) => r.id));
 		const members = golden('assets.mashu.household.GBP.json');

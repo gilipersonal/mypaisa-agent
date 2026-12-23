@@ -53,7 +53,7 @@
       "count": 4,
       "id": "pensions",
       "label": "Pensions · 4",
-      "line": "1 from valuations · 3 at the default",
+      "line": "3 at the default · 1 not worked out",
       "name": "Pensions",
       "noun": {
         "many": "pensions",
@@ -73,7 +73,7 @@
           "id": "pension_arun",
           "lead": "AV",
           "name": "Workplace pension · Aviva",
-          "note": "Akash · unlocks at 57",
+          "note": "Akash · opens at 57",
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -93,11 +93,11 @@
           "id": "workplace_pension_1",
           "lead": "WO",
           "name": "Workplace pension · Aviva",
-          "note": "Akash · unlocks at 57",
+          "note": "Akash · opens at 57",
           "xirr": {
             "method": "valuation_xirr",
-            "text": "XIRR 18.8% · From valuations",
-            "tone": "neutral"
+            "text": "XIRR · Not worked out",
+            "tone": "pause"
           }
         },
         {
@@ -113,7 +113,7 @@
           "id": "sipp_asha",
           "lead": "VG",
           "name": "SIPP · Vanguard",
-          "note": "Mashu · unlocks at 57",
+          "note": "Mashu · opens at 57",
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -133,7 +133,7 @@
           "id": "workplace_pension_2",
           "lead": "WO",
           "name": "Workplace pension",
-          "note": "Mashu · unlocks at 57",
+          "note": "Mashu · opens at 57",
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",

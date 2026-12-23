@@ -244,8 +244,10 @@ def test_ma217_ac2_an_id_with_no_asset_is_the_missing_sheet() -> None:
 
 def test_ma217_ac4_only_a_record_that_takes_an_xirr_wears_the_chip() -> None:
     wears = {i for i in asset_ids() if sheet(i).xirr is not None}
-    for i in ("ppfas", "workplace_pension_1", "nps_1", "sipp_asha", "nasdaq", "mutual_fund_1", "ppf"):
+    for i in ("ppfas", "workplace_pension_1", "nasdaq", "mutual_fund_1", "ppf"):
         assert i in wears
+    for i in ("nps_1", "sipp_asha"):
+        assert i not in wears  # MA-471: a pension with one value shows no yearly growth, not the default's
     for i in ("home", "property_under_construction_1", "sbi_fd", "lic", "savings_account_1", "fixed_deposit_1"):
         assert i not in wears  # Q4 a: a property's CAGR and a deposit's terms carry only their method
 
@@ -718,90 +720,6 @@ def test_ma444_a_joint_loan_on_a_flat_being_built_says_joint() -> None:
     )
     stats = stats_of(compose_asset(joint, reader, FLAT, "INR"), "The flat")
     assert stat(stats, "loan").note == "SBI, joint · drawn of ₹71,40,000 sanctioned"
-
-
-# ---------- a pension ----------
-
-
-def test_ma217_ac3_a_pension_joins_its_two_dated_valuations_at_their_xirr() -> None:
-    s = sheet("workplace_pension_1")
-    assert s.sub == "Locked until 57 · valued Wed 2 Sep"
-    chart = chart_of(s).chart
-    assert [t.label for t in chart.ys] == ["£40k", "£60k"]
-    assert [t.label for t in chart.xs] == ["Jan 2025", "2026", "Sep 2026"]
-    assert [d.amount for d in chart.dots] == [
-        Fig(amount=Decimal(48_440), currency="GBP"),
-        Fig(amount=Decimal(64_396), currency="GBP"),
-    ]
-    assert [x.text for x in chart.legend] == ["The two dated valuations, joined at 18.8% a year"]
-    assert chart.aria == "The two dated valuations from Mon 6 Jan 2025 to Wed 2 Sep 2026, joined at 18.8% a year"
-    assert len(chart.value) == 21  # the first, each month between, the newest
-    assert stat(stats_of(s, "The pension"), "valued").note == "the newer of 2 dated valuations"
-    assert stats_of(s, "The pension").note == "A pension counts as locked until the age it unlocks."
-    events = events_of(s)
-    assert events.aside == "3 on record"
-    # The seed's empty opening on 6 Jan 2025 is not a valuation: only the figures are listed (Q1 b).
-    assert [(e.id, e.title, e.note, e.fig) for e in events.rows] == [
-        (
-            "valued-2026-09-02",
-            "Valuation · Wed 2 Sep 2026",
-            "the newest statement",
-            Fig(amount=Decimal(64_396), currency="GBP"),
-        ),
-        (
-            "valued-2025-01-06",
-            "Valuation · Mon 6 Jan 2025",
-            "an earlier statement",
-            Fig(amount=Decimal(48_440), currency="GBP"),
-        ),
-        (
-            "undated",
-            "A figure with no date",
-            "a figure from an old sheet; XIRR leaves it out",
-            Fig(amount=Decimal(38_752), currency="GBP"),
-        ),
-    ]
-    assert all(e.sub is not None for e in events_of(sheet("workplace_pension_1", "INR")).rows)
-
-
-def test_ma217_ac3_a_pension_with_one_valuation_is_one_value() -> None:
-    s = sheet("nps_1")
-    assert isinstance(s.sections[0], SingleSection)
-    assert stat(stats_of(s, "The pension"), "valued").note == "the one valuation on record"
-    events = events_of(s)
-    assert events.aside == "1 event"
-    (row,) = events.rows
-    assert (row.title, row.note) == ("Valuation · Thu 8 Oct 2026", "the value on record")
-    assert row.sub == Fig(amount=Decimal(4381), currency="GBP")
-    assert s.xirr is not None
-    assert s.xirr.method == "default"
-    sipp = sheet("sipp_asha")  # a pension that grows from pay-ins: its figure is its one valuation
-    (only,) = events_of(sipp).rows
-    assert only.title == "Valuation · Wed 30 Sep 2026"
-
-
-def test_ma217_ac3_three_dated_valuations_join_the_first_and_the_newest() -> None:
-    reader, a = read()
-    history = a.history["workplace_pension_1"]
-    between = event("workplace_pension_1", len(history) + 1, EventType.VALUATION, date(2025, 9, 1), value=gbp("55000"))
-    s = compose_asset(with_history(a, "workplace_pension_1", (*history, between)), reader, "workplace_pension_1", "GBP")
-    assert stat(stats_of(s, "The pension"), "valued").note == "the newest of 3 dated valuations"
-    chart = chart_of(s).chart
-    assert len(chart.dots) == 3
-    assert chart.legend[0].text.startswith("The three dated valuations, joined at ")
-    assert events_of(s).aside == "4 on record"
-
-
-def test_ma217_ac3_valuations_with_no_xirr_are_joined_as_they_are() -> None:
-    reader, a = read()
-    opening = event("workplace_pension_1", 1, EventType.OPENING, date(2026, 8, 1), value=gbp("100"))
-    newest = event("workplace_pension_1", 2, EventType.VALUATION, date(2026, 9, 2), value=gbp("64396"))
-    s = compose_asset(with_history(a, "workplace_pension_1", (opening, newest)), reader, "workplace_pension_1", "GBP")
-    chart = chart_of(s).chart
-    assert len(chart.value) == 2
-    assert chart.legend[0].text == "The two dated valuations"
-    assert s.xirr is not None
-    assert s.xirr.text == "XIRR · Not worked out"
 
 
 # ---------- a priced holding, cash and the rest ----------

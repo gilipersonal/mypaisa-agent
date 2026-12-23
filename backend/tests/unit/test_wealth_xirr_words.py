@@ -1,8 +1,8 @@
 """MA-217 AC3 and AC4: each XIRR's words (picked option 2c; contract §6.4; Arun's answers of 11 Dec 2026): the method
 chip a row wears, the record's chip with its working, the kind lines' counts and the summary card. The board's words on
-household-v5 are asserted exactly: Parag Parikh's working from its 47 dated flows, Akash's pension from its two dated
-valuations with its undated figure left out, Mutual funds · Akash and NPS · Mashu at the default, and the card's 36 and
-51. The parity gate (`tests/golden/`) holds every chip equal to the stub's."""
+household-v5 are asserted exactly: Parag Parikh's working from its 47 dated flows, Mutual funds · Akash at the default,
+and the card's 36 and 51. A pension's are `test_wealth_pension_sheet.py`'s (MA-471). The parity gate (`tests/golden/`)
+holds every chip equal to the stub's."""
 
 from datetime import date
 from decimal import Decimal
@@ -10,12 +10,12 @@ from decimal import Decimal
 import pytest
 
 from mypaisa_agent.domain.access import tabs
-from mypaisa_agent.domain.assets import AssetFigures, MethodRow, WorkingRow, XirrChip, XirrMark, XirrOffer
+from mypaisa_agent.domain.assets import AssetFigures, MethodRow, XirrChip, XirrMark, XirrOffer
 from mypaisa_agent.domain.home import Holding, Reader
 from mypaisa_agent.domain.kinds import EventType
 from mypaisa_agent.domain.money import Money
 from mypaisa_agent.domain.overview import Fig
-from mypaisa_agent.wealth.returns import Growth, Solve, growth_of
+from mypaisa_agent.wealth.returns import Growth, growth_of
 from mypaisa_agent.wealth.xirr_words import method_parts, methods_card, payments_of, rate_shown, xirr_chip, xirr_mark
 from tests.unit.test_wealth_returns import event, growth, holding_of, v5_assets
 
@@ -83,7 +83,7 @@ def fund(
 def test_ma217_ac4_each_method_wears_its_chip_in_the_list() -> None:
     assert xirr_mark(growth("ppfas")) == XirrMark(method="xirr", text="XIRR 10.7% · From pay-ins", tone="neutral")
     assert xirr_mark(growth("workplace_pension_1")) == XirrMark(
-        method="valuation_xirr", text="XIRR 18.8% · From valuations", tone="neutral"
+        method="valuation_xirr", text="XIRR · Not worked out", tone="pause"
     )
     assert xirr_mark(growth("mutual_fund_1")) == XirrMark(method="default", text="XIRR 6% · Default", tone="pause")
     assert xirr_mark(growth("ppf")) == XirrMark(method="default", text="XIRR 6% · Default", tone="pause")
@@ -185,37 +185,6 @@ def test_ma217_ac4_a_working_whose_flows_disagree_with_the_records_is_refused() 
         xirr_chip(wrong, AKASH, h, g)
 
 
-# ---------- the working: from valuations ----------
-
-
-def test_ma217_ac4_akashs_pension_working_is_the_boards() -> None:
-    chip = chip_of("workplace_pension_1", MASHU)  # a measured XIRR shows the same to every member
-    w = chip.working
-    assert w.title == "XIRR 18.8% a year, from valuations"
-    assert w.intro == (
-        "Each dated valuation, the first as money in and the newest as money out. The engine finds the yearly rate "
-        "that makes them meet."
-    )
-    assert w.heads == ("Date and valuation", "Amount", "Years")
-    assert w.rows == (
-        WorkingRow(label="Mon 6 Jan 2025 · an earlier statement", fig=gbp(48440, "\u2212"), years="0.00"),
-        WorkingRow(label="Wed 2 Sep 2026 · the newest statement", fig=gbp(64396, "+"), years="1.65"),
-        WorkingRow(label="No date · a figure from an old sheet", fig=gbp(38752), years="left out"),
-    )
-    assert w.solve == (
-        "solve  Σ flow ÷ (1 + r)^years = 0",
-        "newton 8% → 17.515% → 18.771% → 18.789%",
-        "check  at r = 18.789% the 2 valuations net to £0",
-        "shown  18.8% a year",
-    )
-    assert w.note == (
-        "Whatever was paid in between the two valuations counts as growth here, so this is the pension\u2019s growth "
-        "with "
-        "its contributions in it. Years count 365.25 days; Claude only puts it into words."
-    )
-    assert (w.offer, w.lock) == (None, None)
-
-
 # ---------- the working: the default ----------
 
 
@@ -262,36 +231,6 @@ def test_ma217_ac4_a_member_who_is_not_an_admin_gets_the_lock_line() -> None:
     assert (w.offer, w.lock) == (None, PAYMENTS_LOCK)
 
 
-def test_ma217_s16_a_pension_with_one_valuation_has_its_own_words_and_offer() -> None:
-    w = chip_of("nps_1").working
-    assert w.title == "XIRR 6% a year, the default"
-    assert w.intro == (
-        "No second dated valuation is on record, so this uses the household\u2019s default growth of 6% a year. Send "
-        "an "
-        "earlier statement with its date and the real XIRR replaces it."
-    )
-    assert w.solve == (
-        "rule   2 or more dated valuations → XIRR",
-        "found  1, Thu 8 Oct 2026",
-        "shown  6% a year, the default",
-    )
-    assert w.offer == XirrOffer(
-        label="Send MyPaisa an earlier statement",
-        note="Opens the chat: an earlier statement with its date. It comes back as a card to confirm.",
-        ask="Send an earlier statement for NPS · Mashu",
-    )
-    assert chip_of("nps_1", MASHU).working.lock == LOCK
-
-
-def test_ma217_s16_a_pension_with_no_dated_valuation_found_none() -> None:
-    a = v5_assets()
-    h = holding_of("nps_1")
-    g = growth("nps_1")._replace(valuations=())
-    chip = xirr_chip(a, AKASH, h, g)
-    assert chip is not None
-    assert chip.working.solve[1] == "found  none"
-
-
 def test_ma217_ac3_the_default_follows_the_households_setting() -> None:
     a = v5_assets()
     g = growth("mutual_fund_1")._replace(rate_pct=Decimal(7))
@@ -332,17 +271,6 @@ def test_ma217_q4c_flows_that_all_go_one_way_say_so() -> None:
     assert chip.working.intro == "The flows on record all go one way, so no XIRR can be worked out."
 
 
-def test_ma217_q4c_a_pension_not_worked_out_asks_for_an_earlier_statement() -> None:
-    a = v5_assets()
-    h = holding_of("workplace_pension_1")
-    g = growth("workplace_pension_1")._replace(rate_pct=None, solve=Solve(None, (), "no_root"))
-    chip = xirr_chip(a, AKASH, h, g)
-    assert chip is not None
-    assert chip.text == "XIRR · Not worked out"
-    assert chip.working.offer is not None
-    assert chip.working.offer.label == "Send MyPaisa an earlier statement"
-
-
 # ---------- the counts ----------
 
 
@@ -354,7 +282,7 @@ def test_ma217_ac4_the_kind_lines_count_each_method() -> None:
     pensions = [
         growths[r] for r in ("pension_arun", "workplace_pension_1", "sipp_asha", "workplace_pension_2", "nps_1")
     ]
-    assert method_parts(pensions) == ["1 from valuations", "4 at the default"]
+    assert method_parts(pensions) == ["4 at the default", "1 not worked out"]
     assert method_parts([growths["ppfas"], growths["mutual_fund_1"], growths["share_1"]]) == [
         "1 from pay-ins",
         "2 at the default",
@@ -388,7 +316,7 @@ def test_ma217_ac4_the_summary_card_counts_household_v5_as_the_board_does() -> N
             method="valuation_xirr",
             label="From valuations",
             count="1 record",
-            note="Akash\u2019s Workplace pension · Aviva: XIRR over 2 dated valuations",
+            note="Akash\u2019s Workplace pension · Aviva: what was paid in is not on record, so no XIRR",
         ),
         MethodRow(
             method="default",
@@ -414,7 +342,7 @@ def test_ma217_q4d_a_method_more_than_one_record_takes_reads_for_each() -> None:
     assert card is not None
     assert [r.note for r in card.rows] == [
         "XIRR over each one\u2019s dated flows",
-        "XIRR over each one\u2019s dated valuations",
+        "XIRR over each one\u2019s values and what was paid in",
     ]
     assert [r.count for r in card.rows] == ["2 records", "2 records"]
     assert (card.aside, card.foot) == ("4 records take one", None)
@@ -424,7 +352,7 @@ def test_ma217_ac4_a_name_shown_once_needs_no_owner() -> None:
     by_id = {h.record.record_id: (h, g) for h, g in shown_v5()}
     card = methods_card(v5_assets(), "household", [by_id["workplace_pension_1"], by_id["home"]])
     assert card is not None
-    assert card.rows[0].note == "Workplace pension · Aviva: XIRR over 2 dated valuations"
+    assert card.rows[0].note == "Workplace pension · Aviva: what was paid in is not on record, so no XIRR"
     assert card.aside == "1 record takes one"
     assert card.foot is not None
     assert card.foot.endswith("cash not at all: 1 record takes no XIRR.")

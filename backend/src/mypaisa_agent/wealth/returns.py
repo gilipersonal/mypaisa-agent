@@ -16,8 +16,14 @@ never a float. No rate is written in code: the default is the household's settin
 
 **Which method, by the kind's growth** (§6.2's table): `xirr_or_default` solves its transaction events (a contribution
 or buy put in, a withdrawal or sell taken out) with its value on its day as the closing flow, or else takes the default;
-`valuation_xirr` solves its first and newest dated valuations, or with fewer than two takes the default; the kinds that
-take no XIRR (`fixed_maturity`, `valuation_cagr`, `none`) carry only their method (Q4 a)."""
+the kinds that take no XIRR (`fixed_maturity`, `valuation_cagr`, `none`) carry only their method (Q4 a).
+
+**A pension of any kind** (MA-471, `wealth/pension.py`), and any `valuation_xirr` kind, with two dated values or more
+takes `valuation_xirr`, solved over the stretch for which what was paid in is on record, the payments in it among the
+flows. Where that is not on record (`paid_unknown`), or only as a total over too long a stretch (`paid_too_broad`), it
+has no rate: money paid in would be counted as growth. Nor has it one over under about a year (`paid_too_short`): a few
+months' growth would mislead as a year's. With one value it takes the default, and one that pays an income
+holds no pot to grow (`none`)."""
 
 from collections.abc import Sequence
 from datetime import date
@@ -28,10 +34,12 @@ from mypaisa_agent.domain.assets import PaymentWay, ShownMethod
 from mypaisa_agent.domain.home import Holding
 from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.kinds import EventType, GrowthMethod
-from mypaisa_agent.domain.money import Money
 from mypaisa_agent.domain.records import Event
-from mypaisa_agent.wealth.ledger import NOTE, Entry, amount_of, entries, is_fee
+from mypaisa_agent.wealth.ledger import Entry, amount_of, entries, is_fee
+from mypaisa_agent.wealth.pension import TWO_VALUES, Rated, Untold, read_pension
 from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO
+from mypaisa_agent.wealth.rows import is_pension, pays_income
+from mypaisa_agent.wealth.valuations import Valuation, dated_valuations, undated_valuation
 
 YEAR_DAYS = Decimal("365.25")
 NEWTON_FROM = Decimal("0.08")
@@ -47,15 +55,8 @@ YEAR_PLACES = Decimal("0.01")
 # The events that move money in or out of a record, and which way (in is money put in, a negative flow).
 MONEY_IN = frozenset({EventType.CONTRIBUTION, EventType.BUY})
 MONEY_OUT = frozenset({EventType.WITHDRAWAL, EventType.SELL})
-# The events whose figure is a dated valuation: an opening with a figure, a valuation, a balance checkpoint.
-DATED_FIGURES = frozenset({EventType.OPENING, EventType.VALUATION, EventType.BALANCE_CHECKPOINT})
-A_VALUATION = "a valuation"  # a valuation's note when neither the event nor the record names it
-NO_DATE = "a figure with no date"  # the undated figure's note when the record names none
-VALUE_NOTE = "value_note"
-UNDATED_VALUE = "undated_value"
-UNDATED_NOTE = "undated_note"
 
-type Reason = Literal["one_sided", "no_root"]
+type Reason = Literal["one_sided", "no_root"] | Untold
 # The kinds that take no XIRR carry only their method (Q4 a).
 NO_XIRR: dict[GrowthMethod, ShownMethod] = {
     GrowthMethod.FIXED_MATURITY: "fixed_maturity",
@@ -78,14 +79,6 @@ class Solve(NamedTuple):
     rate: Decimal | None
     steps: tuple[Decimal, ...]
     reason: Reason | None
-
-
-class Valuation(NamedTuple):
-    """One of a valuation kind's figures: its day (None for the one undated earlier value, Q1 b), amount and note."""
-
-    day: date | None
-    amount: Decimal
-    note: str | None
 
 
 class Growth(NamedTuple):
@@ -217,10 +210,6 @@ def flow_of(entry: Entry) -> Flow:
     return Flow(entry.day, entry.amount, "out")
 
 
-def _text(value: object) -> str | None:
-    return value if isinstance(value, str) and value else None
-
-
 def _flows_of(holding: Holding, events: Sequence[Event]) -> tuple[Flow, ...]:
     """Each pay-in or pay-out that counts, then the value on its day: empty when there is no pay-in or pay-out."""
     moved = counted_flows(holding, events)
@@ -231,44 +220,6 @@ def _flows_of(holding: Holding, events: Sequence[Event]) -> tuple[Flow, ...]:
     return tuple(flows)
 
 
-def dated_valuations(holding: Holding, events: Sequence[Event]) -> tuple[Valuation, ...]:
-    """The record's dated figures, oldest first: an opening with a figure (an empty opening is none), a valuation or a
-    balance checkpoint; one dated the same day as another replaces it, as the fold lets the later one stand; a
-    correction of the figure replaces the amount of the valuation it corrects, the one in force. The newest's note is
-    the record's `value_note`, else its own; any other's, its own; with neither, "a valuation"."""
-    held: list[tuple[date, int, Decimal, str | None]] = []
-    for event in sorted(events, key=lambda e: e.seq):
-        figure = event.figure
-        if figure is None:
-            continue
-        if event.type is EventType.CORRECTION:
-            if held:
-                day, seq, _, note = max(held, key=lambda v: (v[0], v[1]))
-                held = [v for v in held if (v[0], v[1]) != (day, seq)]
-                held.append((day, seq, figure.amount, note))
-            continue
-        if event.type not in DATED_FIGURES or (event.type is EventType.OPENING and figure.amount.is_zero()):
-            continue
-        held = [v for v in held if v[0] != event.effective_date]
-        held.append((event.effective_date, event.seq, figure.amount, _text(event.payload.get(NOTE))))
-    held.sort(key=lambda v: (v[0], v[1]))
-    newest_note = _text(holding.state.attrs.get(VALUE_NOTE))
-    out: list[Valuation] = []
-    for i, (day, _, amount, note) in enumerate(held):
-        newest = i == len(held) - 1
-        said = (newest_note or note) if newest else note
-        out.append(Valuation(day, amount, said or A_VALUATION))
-    return tuple(out)
-
-
-def _undated(holding: Holding) -> Valuation | None:
-    """A valuation kind's one undated earlier value (Q1 b), when the record holds one."""
-    value = holding.state.attrs.get(UNDATED_VALUE)
-    if not isinstance(value, Money):
-        return None
-    return Valuation(None, value.amount, _text(holding.state.attrs.get(UNDATED_NOTE)) or NO_DATE)
-
-
 def _measured(
     method: ShownMethod, flows: tuple[Flow, ...], valuations: tuple[Valuation, ...], undated: Valuation | None
 ) -> Growth:
@@ -277,9 +228,31 @@ def _measured(
     return Growth(method, rate, flows, valuations, undated, solve)
 
 
+def _valued_growth(holding: Holding, events: Sequence[Event], settings: HouseholdSettings) -> Growth:
+    """The yearly growth of a record known by its values, a pension's, with what was paid in counted as paid in
+    (MA-471)."""
+    if pays_income(holding):
+        return Growth("none", None, (), (), None, None)
+    valuations, undated = dated_valuations(holding, events), undated_valuation(holding)
+    pension = read_pension(holding, events)
+    if len(pension.values) < TWO_VALUES:
+        return Growth("default", settings.default_growth_pct, (), valuations, undated, None)
+    rated = pension.rated()
+    if not isinstance(rated, Rated):
+        return Growth("valuation_xirr", None, (), valuations, undated, Solve(None, (), rated))
+    flows = (
+        Flow(rated.first.day, -rated.first.amount, "in"),
+        *(Flow(p.day, -p.amount, "in" if p.amount > 0 else "out") for p in rated.payments),
+        Flow(rated.newest.day, rated.newest.amount, "value"),
+    )
+    return _measured("valuation_xirr", flows, valuations, undated)
+
+
 def growth_of(holding: Holding, events: Sequence[Event], settings: HouseholdSettings) -> Growth:
     """How the record grows, by its kind's growth method (§6.2): its XIRR and what was solved, the household's default,
     or only the method of a kind that takes no XIRR. `events` are the record's own, in the order recorded."""
+    if is_pension(holding):
+        return _valued_growth(holding, events, settings)
     match holding.spec.growth:
         case GrowthMethod.XIRR_OR_DEFAULT:
             flows = _flows_of(holding, events)
@@ -287,15 +260,6 @@ def growth_of(holding: Holding, events: Sequence[Event], settings: HouseholdSett
                 return _measured("xirr", flows, (), None)
             return Growth("default", settings.default_growth_pct, (), (), None, None)
         case GrowthMethod.VALUATION_XIRR:
-            valuations = dated_valuations(holding, events)
-            undated = _undated(holding)
-            if len(valuations) >= 2:  # noqa: PLR2004 - the first and the newest
-                first, newest = valuations[0], valuations[-1]
-                if first.day is None or newest.day is None:  # dated by construction; a guard for the type
-                    msg = "a dated valuation has its day"
-                    raise ValueError(msg)
-                flows = (Flow(first.day, -first.amount, "in"), Flow(newest.day, newest.amount, "value"))
-                return _measured("valuation_xirr", flows, valuations, undated)
-            return Growth("default", settings.default_growth_pct, (), valuations, undated, None)
+            return _valued_growth(holding, events, settings)
         case GrowthMethod.FIXED_MATURITY | GrowthMethod.VALUATION_CAGR | GrowthMethod.NONE:
             return Growth(NO_XIRR[holding.spec.growth], None, (), (), None, None)

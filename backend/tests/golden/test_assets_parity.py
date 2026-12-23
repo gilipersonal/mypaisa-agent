@@ -1,5 +1,5 @@
 """MA-217 AC7, the parity gate for Assets: on household-v5, the Assets page for every view and currency and the filter
-set, and every asset's sheet, from the api equal the stub's. The stub writes the golden files
+set, and every asset's sheet but a pension's (MA-471), from the api equal the stub's. The stub writes the golden files
 (`web/src/lib/stub/golden-assets.test.ts`, `MP_WRITE_GOLDEN=1`); the api here reads household-v5 as the seed writes it
 into the fakes, asked as each case's asker (Akash, the household's admin, or Mashu, a member, Q2). A failure names each
 JSON path where the two differ, with both values."""
@@ -28,8 +28,6 @@ EVERY_CURRENCY = (
     "home",
     "property_under_construction_1",
     "nasdaq",
-    "workplace_pension_1",
-    "nps_1",
     "savings_account_1",
     "mutual_fund_1",
     "lic",
@@ -47,8 +45,9 @@ FILTERS = (
 MEMBER_CASES = (
     "assets.mashu.household.GBP.json",
     "asset.mashu.mutual_fund_1.GBP.json",
-    "asset.mashu.workplace_pension_1.GBP.json",
 )
+# A pension's own page is the api's alone (MA-471): `test_pensions_golden.py` holds these five sheets.
+PENSIONS = ("workplace_pension_1", "workplace_pension_2", "nps_1", "pension_arun", "sipp_asha")
 
 type Case = dict[str, object]
 
@@ -154,10 +153,11 @@ def test_ma217_ac7_the_golden_set_is_whole() -> None:
     sheets = {(c["asker"], c["id"], c["currency"]) for c in listed if c["doc"] == "asset"}
     asset_ids = [str(cast("dict[str, object]", a)["id"]) for a in cast("list[object]", v5()["assets"])]
     assert len(asset_ids) == 93, "household-v5 holds 93 assets, open and matured"
-    want_sheets = [("akash", i, c) for i in asset_ids for c in SHEET_CURRENCIES]
+    want_sheets = [("akash", i, c) for i in asset_ids if i not in PENSIONS for c in SHEET_CURRENCIES]
     want_sheets += [("akash", i, c) for i in EVERY_CURRENCY for c in CURRENCIES]
     lacking_sheets = [w for w in want_sheets if w not in sheets]
     assert not lacking_sheets, f"cases.json lacks the sheets {lacking_sheets}"
+    assert not {i for _, i, _ in sheets} & set(PENSIONS), "the stub draws no pension's page"
     files = {str(c["file"]) for c in listed}
     for file in (*MEMBER_CASES, "asset.missing.json", "assets.empty.json"):
         assert file in files, f"cases.json lacks {file}"
@@ -167,9 +167,9 @@ def test_ma217_ac7_the_golden_set_is_whole() -> None:
 
 
 def test_ma217_ac7_the_member_cases_are_asked_as_the_member() -> None:
-    """Q2: Mashu's page and Akash's two records opened by Mashu are compared as Mashu asks, never as Akash."""
+    """Q2: Mashu's page and Akash's record opened by Mashu are compared as Mashu asks, never as Akash."""
     by_file = {str(c["file"]): c for c in cases()}
-    assert [by_file[f]["asker"] for f in MEMBER_CASES] == ["mashu", "mashu", "mashu"]
+    assert [by_file[f]["asker"] for f in MEMBER_CASES] == ["mashu", "mashu"]
     assert {c["asker"] for c in cases()} == {"akash", "mashu"}
 
 

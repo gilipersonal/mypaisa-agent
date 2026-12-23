@@ -1,5 +1,6 @@
 """A record's key details (MA-452, board Web v4 · Key details): the section just above Files on every asset's and every
-debt's sheet, its rows always present and always in one order, each "Not applicable" where the record has none.
+debt's sheet, its rows always present and always in one order, each "Not applicable" where the record has none. A
+pension's page lists its own instead, and only those it has (MA-471, `wealth/pension_sheet.py`).
 
 **The rows**, from the record's own fields (kinds' newest versions, `seed/kinds.json`):
 
@@ -38,11 +39,15 @@ ACCOUNT_NOTE = (
     "record changes."
 )
 DATE_NOTE = "Save writes a correction with its audit row. Anything worked out from the date follows it."
-SHOWN_IN_FULL = "The account number shows in full to everyone who can open this record; Hide amounts hides it."
 NOTHING_READ = "No document was read for these details."
 BOUGHT_NOTE = "the day it was bought"
 OPENS_NOTE = "opens the kept file"
 MONTH_LENGTH = len("2026-12")
+
+
+def shown_in_full(number: str) -> str:
+    """The foot of a section that holds a private number, `number` what it is called there."""
+    return f"The {number} shows in full to everyone who can open this record; Hide amounts hides it."
 
 
 def grouped(number: str) -> str:
@@ -182,7 +187,7 @@ def key_details(holding: Holding, admin: bool, files: Sequence[DocumentLink] = (
         rows.append(text_row(holding, admin, "nominee", "Nominee"))
     rows.append(read_from_row(source))
     foot = [
-        *([SHOWN_IN_FULL] if text_attr(holding, "account_number") is not None else []),
+        *([shown_in_full("account number")] if text_attr(holding, "account_number") is not None else []),
         *([NOTHING_READ] if source is None else []),
     ]
     return KeyDetailsSection(

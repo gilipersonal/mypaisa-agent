@@ -1,0 +1,6428 @@
+{
+	"id": "grew",
+	"kind": "asset",
+	"over": "Akash’s pension · UK",
+	"title": "Northgate workplace pension",
+	"sub": "Opens at 57 · on Wed 23 Dec 2026",
+	"value": {
+		"amount": "21056",
+		"currency": "GBP"
+	},
+	"valueNote": "on Wed 23 Dec 2026",
+	"valueEdit": {
+		"recordId": "grew",
+		"field": "value",
+		"kind": "amount",
+		"label": "Value of Northgate workplace pension",
+		"current": "21056",
+		"lead": "£",
+		"currency": "GBP",
+		"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+	},
+	"valueSource": {
+		"kind": "file",
+		"file": "99ee3c6b21d0c2b020594ae914e0238e",
+		"n": 1,
+		"mark": "event.1"
+	},
+	"chips": [
+		{
+			"tone": "neutral",
+			"icon": "lock",
+			"text": "Opens at 57"
+		}
+	],
+	"xirr": {
+		"method": "valuation_xirr",
+		"text": "Grew about 7.4% a year · Estimate",
+		"tone": "pause",
+		"working": {
+			"title": "XIRR: how 7.4% a year is worked out",
+			"lead": [
+				{
+					"text": "Put the same payments, on the same days, into an account paying "
+				},
+				{
+					"text": "7.4% a year",
+					"strong": true
+				},
+				{
+					"text": " and you would have "
+				},
+				{
+					"fig": {
+						"amount": "21056",
+						"currency": "GBP"
+					},
+					"strong": true
+				},
+				{
+					"text": " today. That is what this one holds."
+				}
+			],
+			"steps": [
+				{
+					"title": "The formula",
+					"text": [
+						{
+							"text": "Each payment grows by the rate for every year it was in."
+						}
+					],
+					"formula": {
+						"worth": "Worth today"
+					}
+				},
+				{
+					"title": "Worked out on one payment",
+					"text": [],
+					"examples": [
+						{
+							"name": "First",
+							"way": "in",
+							"label": "Its value",
+							"paid": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"on": "Thu 23 Dec 2021",
+							"years": "5",
+							"counted": "1,826 days ÷ 365.25",
+							"sign": "+",
+							"rate": "0.0739",
+							"growth": "1.428",
+							"worth": {
+								"amount": "4627",
+								"currency": "GBP"
+							},
+							"kept": "70.0%",
+							"change": {
+								"amount": "1387",
+								"currency": "GBP"
+							},
+							"up": true
+						},
+						{
+							"name": "Newest",
+							"way": "in",
+							"label": "Payment",
+							"paid": {
+								"amount": "780",
+								"currency": "GBP"
+							},
+							"on": "Sat 7 Nov 2026",
+							"years": "0.13",
+							"counted": "46 days ÷ 365.25",
+							"sign": "+",
+							"rate": "0.0739",
+							"growth": "1.009",
+							"worth": {
+								"amount": "787",
+								"currency": "GBP"
+							},
+							"kept": "99.1%",
+							"change": {
+								"amount": "7",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"title": "The same for all 5, added up",
+					"text": [
+						{
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"strong": true
+						},
+						{
+							"text": " there at the start. "
+						},
+						{
+							"fig": {
+								"amount": "13800",
+								"currency": "GBP"
+							},
+							"strong": true
+						},
+						{
+							"text": " in, over 4 payments. "
+						},
+						{
+							"text": "Nothing came out."
+						},
+						{
+							"text": " The XIRR is the one rate at which they come to today’s balance. The engine tries rates until they do."
+						}
+					],
+					"tries": [
+						{
+							"rate": "0%",
+							"fig": {
+								"amount": "17040",
+								"currency": "GBP"
+							},
+							"bar": "75.1%",
+							"note": {
+								"fig": {
+									"amount": "4016",
+									"currency": "GBP",
+									"post": " short"
+								}
+							},
+							"hidden": "too low"
+						},
+						{
+							"rate": "7.4%",
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							},
+							"bar": "92.8%",
+							"note": {
+								"text": "matches"
+							},
+							"hidden": "matches",
+							"fits": true
+						},
+						{
+							"rate": "10%",
+							"fig": {
+								"amount": "22680",
+								"currency": "GBP"
+							},
+							"bar": "100.0%",
+							"note": {
+								"fig": {
+									"amount": "1624",
+									"currency": "GBP",
+									"post": " over"
+								}
+							},
+							"hidden": "too high"
+						}
+					]
+				},
+				{
+					"title": "Why it is not the plain gain",
+					"text": [
+						{
+							"text": "23.6% is the whole gain so far. The average pound "
+						},
+						{
+							"text": "has been in for "
+						},
+						{
+							"text": "2 yr 11 mo",
+							"strong": true
+						},
+						{
+							"text": ", so one year’s share of it is smaller."
+						}
+					]
+				}
+			],
+			"payments": {
+				"label": "Check it: all 5 payments",
+				"heads": [
+					"Date",
+					"Paid",
+					"Time in",
+					"Worth today"
+				],
+				"rows": [
+					{
+						"day": "Thu 23 Dec 2021",
+						"way": "in",
+						"what": "Its value on that day",
+						"span": "5 yr",
+						"paid": {
+							"amount": "3240",
+							"currency": "GBP"
+						},
+						"worth": {
+							"amount": "4626.50",
+							"currency": "GBP"
+						},
+						"source": {
+							"kind": "file",
+							"file": "99ee3c6b21d0c2b020594ae914e0238e",
+							"n": 1
+						}
+					},
+					{
+						"day": "Fri 23 Dec 2022",
+						"way": "in",
+						"what": "Paid in between Thu 23 Dec 2021 and Sat 23 Dec 2023, counted on the middle day",
+						"span": "4 yr",
+						"paid": {
+							"amount": "4980",
+							"currency": "GBP"
+						},
+						"worth": {
+							"amount": "6622.35",
+							"currency": "GBP"
+						},
+						"source": {
+							"kind": "file",
+							"file": "99ee3c6b21d0c2b020594ae914e0238e",
+							"n": 1
+						}
+					},
+					{
+						"day": "Sun 22 Dec 2024",
+						"way": "in",
+						"what": "Paid in between Sat 23 Dec 2023 and Tue 23 Dec 2025, counted on the middle day",
+						"span": "2 yr",
+						"paid": {
+							"amount": "5700",
+							"currency": "GBP"
+						},
+						"worth": {
+							"amount": "6573.68",
+							"currency": "GBP"
+						},
+						"source": {
+							"kind": "file",
+							"file": "99ee3c6b21d0c2b020594ae914e0238e",
+							"n": 1
+						}
+					},
+					{
+						"day": "Sat 9 May 2026",
+						"way": "in",
+						"what": "Paid in between Tue 23 Dec 2025 and Wed 23 Sep 2026, counted on the middle day",
+						"span": "7 mo",
+						"paid": {
+							"amount": "2340",
+							"currency": "GBP"
+						},
+						"worth": {
+							"amount": "2446.43",
+							"currency": "GBP"
+						},
+						"source": {
+							"kind": "file",
+							"file": "99ee3c6b21d0c2b020594ae914e0238e",
+							"n": 1
+						}
+					},
+					{
+						"day": "Sat 7 Nov 2026",
+						"way": "in",
+						"what": "Paid in between Wed 23 Sep 2026 and Wed 23 Dec 2026, counted on the middle day",
+						"span": "2 mo",
+						"paid": {
+							"amount": "780",
+							"currency": "GBP"
+						},
+						"worth": {
+							"amount": "787.03",
+							"currency": "GBP"
+						},
+						"source": {
+							"kind": "file",
+							"file": "99ee3c6b21d0c2b020594ae914e0238e",
+							"n": 1
+						}
+					}
+				],
+				"total": {
+					"label": "Together",
+					"paid": {
+						"amount": "17040",
+						"currency": "GBP"
+					},
+					"worth": {
+						"amount": "21056",
+						"currency": "GBP"
+					}
+				}
+			},
+			"rows": [],
+			"solve": [],
+			"note": "Worked out by MyPaisa’s engine, not by the AI. A year is 365.25 days. Each line is rounded to the penny, so adding them by hand can differ by a few pence."
+		}
+	},
+	"sections": [
+		{
+			"kind": "grew",
+			"title": "How it grew",
+			"start": "5y",
+			"ranges": [
+				{
+					"id": "3m",
+					"label": "3M",
+					"over": "In 3 months",
+					"change": {
+						"amount": "1025",
+						"currency": "GBP"
+					},
+					"word": "more",
+					"said": [
+						{
+							"fig": {
+								"amount": "20031",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " then, "
+						},
+						{
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " now"
+						}
+					],
+					"baseY": 0.2655,
+					"xs": [
+						{
+							"label": "Sep 23",
+							"at": 0.0
+						},
+						{
+							"label": "Oct 23",
+							"at": 0.32967
+						},
+						{
+							"label": "Nov 23",
+							"at": 0.67033
+						},
+						{
+							"label": "Dec 23",
+							"at": 1.0
+						}
+					],
+					"ys": [
+						{
+							"label": "£19.5k",
+							"at": 0.0,
+							"amount": true
+						},
+						{
+							"label": "£20k",
+							"at": 0.25,
+							"amount": true
+						},
+						{
+							"label": "£20.5k",
+							"at": 0.5,
+							"amount": true
+						},
+						{
+							"label": "£21k",
+							"at": 0.75,
+							"amount": true
+						},
+						{
+							"label": "£21.5k",
+							"at": 1.0,
+							"amount": true
+						}
+					],
+					"foot": [
+						{
+							"text": "Drag along the graph to read any month."
+						},
+						{
+							"text": " This view starts at "
+						},
+						{
+							"fig": {
+								"amount": "19500",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ", not zero."
+						}
+					],
+					"points": [
+						{
+							"day": "2026-09-23",
+							"label": "Wed 23 Sep 2026",
+							"x": 0.0,
+							"y": 0.2655,
+							"fig": {
+								"amount": "20031",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.2655,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 months ago",
+									"fig": {
+										"amount": "20031",
+										"currency": "GBP"
+									},
+									"share": 1.0
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "0",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "0",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								}
+							]
+						},
+						{
+							"day": "2026-10-23",
+							"label": "Fri 23 Oct 2026",
+							"x": 0.32967,
+							"y": 0.4355,
+							"fig": {
+								"amount": "20371",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.394071,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 months ago",
+									"fig": {
+										"amount": "20031",
+										"currency": "GBP"
+									},
+									"share": 0.98331
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "257",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.012616
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "83",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.004074
+								}
+							]
+						},
+						{
+							"day": "2026-11-23",
+							"label": "Mon 23 Nov 2026",
+							"x": 0.67033,
+							"y": 0.6185,
+							"fig": {
+								"amount": "20737",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.526929,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 months ago",
+									"fig": {
+										"amount": "20031",
+										"currency": "GBP"
+									},
+									"share": 0.965955
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "523",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.025221
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "183",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.008824
+								}
+							]
+						},
+						{
+							"day": "2026-12-23",
+							"label": "Wed 23 Dec 2026",
+							"x": 1.0,
+							"y": 0.778,
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.6555,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 months ago",
+									"fig": {
+										"amount": "20031",
+										"currency": "GBP"
+									},
+									"share": 0.95132
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "780",
+										"currency": "GBP"
+									},
+									"share": 0.037044
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "245",
+										"currency": "GBP",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.011636
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "1y",
+					"label": "1Y",
+					"over": "In 1 year",
+					"change": {
+						"amount": "5213",
+						"currency": "GBP"
+					},
+					"word": "more",
+					"said": [
+						{
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " then, "
+						},
+						{
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " now"
+						}
+					],
+					"baseY": 0.230375,
+					"xs": [
+						{
+							"label": "Dec",
+							"at": 0.0
+						},
+						{
+							"label": "Mar 2026",
+							"at": 0.246575
+						},
+						{
+							"label": "Jun",
+							"at": 0.49863
+						},
+						{
+							"label": "Sep",
+							"at": 0.750685
+						},
+						{
+							"label": "Dec",
+							"at": 1.0
+						}
+					],
+					"ys": [
+						{
+							"label": "£14k",
+							"at": 0.0,
+							"amount": true
+						},
+						{
+							"label": "£16k",
+							"at": 0.25,
+							"amount": true
+						},
+						{
+							"label": "£18k",
+							"at": 0.5,
+							"amount": true
+						},
+						{
+							"label": "£20k",
+							"at": 0.75,
+							"amount": true
+						},
+						{
+							"label": "£22k",
+							"at": 1.0,
+							"amount": true
+						}
+					],
+					"foot": [
+						{
+							"text": "Drag along the graph to read any month."
+						},
+						{
+							"text": " This view starts at "
+						},
+						{
+							"fig": {
+								"amount": "14000",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ", not zero."
+						}
+					],
+					"points": [
+						{
+							"day": "2025-12-23",
+							"label": "Tue 23 Dec 2025",
+							"x": 0.0,
+							"y": 0.230375,
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.230375,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "15843",
+										"currency": "GBP"
+									},
+									"share": 1.0
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "0",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "0",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								}
+							]
+						},
+						{
+							"day": "2026-01-23",
+							"label": "Fri 23 Jan 2026",
+							"x": 0.084932,
+							"y": 0.2935,
+							"fig": {
+								"amount": "16348",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.263468,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "15843",
+										"currency": "GBP"
+									},
+									"share": 0.969109
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "265",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.01621
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "240",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.014681
+								}
+							]
+						},
+						{
+							"day": "2026-02-23",
+							"label": "Mon 23 Feb 2026",
+							"x": 0.169863,
+							"y": 0.346625,
+							"fig": {
+								"amount": "16773",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.296561,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "15843",
+										"currency": "GBP"
+									},
+									"share": 0.944554
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "529",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.031539
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "401",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.023907
+								}
+							]
+						},
+						{
+							"day": "2026-03-23",
+							"label": "Mon 23 Mar 2026",
+							"x": 0.246575,
+							"y": 0.41775,
+							"fig": {
+								"amount": "17342",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.326452,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "15843",
+										"currency": "GBP"
+									},
+									"share": 0.913562
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "769",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.044343
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "730",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.042095
+								}
+							]
+						},
+						{
+							"day": "2026-04-23",
+							"label": "Thu 23 Apr 2026",
+							"x": 0.331507,
+							"y": 0.45625,
+							"fig": {
+								"amount": "17650",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.359545,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "15843",
+										"currency": "GBP"
+									},
+									"share": 0.89762
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "1033",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.058527
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "774",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.043853
+								}
+							]
+						},
+						{
+							"day": "2026-05-23",
+							"label": "Sat 23 May 2026",
+							"x": 0.413699,
+							"y": 0.50275,
+							"fig": {
+								"amount": "18022",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.39157,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "15843",
+										"currency": "GBP"
+									},
+									"share": 0.879092
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "1290",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.071579
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "889",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.049329
+								}
+							]
+						},
+						{
+							"day": "2026-06-23",
+							"label": "Tue 23 Jun 2026",
+							"x": 0.49863,
+							"y": 0.55875,
+							"fig": {
+								"amount": "18470",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.424663,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "15843",
+										"currency": "GBP"
+									},
+									"share": 0.857769
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "1554",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.084136
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1073",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.058095
+								}
+							]
+						},
+						{
+							"day": "2026-07-23",
+							"label": "Thu 23 Jul 2026",
+							"x": 0.580822,
+							"y": 0.620875,
+							"fig": {
+								"amount": "18967",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.456689,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "15843",
+										"currency": "GBP"
+									},
+									"share": 0.835293
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "1811",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.095482
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1313",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.069225
+								}
+							]
+						},
+						{
+							"day": "2026-08-23",
+							"label": "Sun 23 Aug 2026",
+							"x": 0.665753,
+							"y": 0.693375,
+							"fig": {
+								"amount": "19547",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.489782,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "15843",
+										"currency": "GBP"
+									},
+									"share": 0.810508
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2075",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.106154
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1629",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.083338
+								}
+							]
+						},
+						{
+							"day": "2026-09-23",
+							"label": "Wed 23 Sep 2026",
+							"x": 0.750685,
+							"y": 0.753875,
+							"fig": {
+								"amount": "20031",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.522875,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "15843",
+										"currency": "GBP"
+									},
+									"share": 0.790924
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2340",
+										"currency": "GBP"
+									},
+									"share": 0.116819
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1848",
+										"currency": "GBP",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.092257
+								}
+							]
+						},
+						{
+							"day": "2026-10-23",
+							"label": "Fri 23 Oct 2026",
+							"x": 0.832877,
+							"y": 0.796375,
+							"fig": {
+								"amount": "20371",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.555018,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "15843",
+										"currency": "GBP"
+									},
+									"share": 0.777723
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2597",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.127485
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1931",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.094792
+								}
+							]
+						},
+						{
+							"day": "2026-11-23",
+							"label": "Mon 23 Nov 2026",
+							"x": 0.917808,
+							"y": 0.842125,
+							"fig": {
+								"amount": "20737",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.588232,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "15843",
+										"currency": "GBP"
+									},
+									"share": 0.763997
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2863",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.138062
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "2031",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.097941
+								}
+							]
+						},
+						{
+							"day": "2026-12-23",
+							"label": "Wed 23 Dec 2026",
+							"x": 1.0,
+							"y": 0.882,
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.620375,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "15843",
+										"currency": "GBP"
+									},
+									"share": 0.752422
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "3120",
+										"currency": "GBP"
+									},
+									"share": 0.148176
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "2093",
+										"currency": "GBP",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.099402
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "3y",
+					"label": "3Y",
+					"over": "In 3 years",
+					"change": {
+						"amount": "13187",
+						"currency": "GBP"
+					},
+					"word": "more",
+					"said": [
+						{
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " then, "
+						},
+						{
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " now"
+						}
+					],
+					"baseY": 0.31476,
+					"xs": [
+						{
+							"label": "2024",
+							"at": 0.008212
+						},
+						{
+							"label": "2025",
+							"at": 0.342153
+						},
+						{
+							"label": "2026",
+							"at": 0.675182
+						}
+					],
+					"ys": [
+						{
+							"label": "£0",
+							"at": 0.0,
+							"amount": true
+						},
+						{
+							"label": "£5k",
+							"at": 0.2,
+							"amount": true
+						},
+						{
+							"label": "£10k",
+							"at": 0.4,
+							"amount": true
+						},
+						{
+							"label": "£15k",
+							"at": 0.6,
+							"amount": true
+						},
+						{
+							"label": "£20k",
+							"at": 0.8,
+							"amount": true
+						},
+						{
+							"label": "£25k",
+							"at": 1.0,
+							"amount": true
+						}
+					],
+					"foot": [
+						{
+							"text": "Drag along the graph to read any month."
+						}
+					],
+					"points": [
+						{
+							"day": "2023-12-23",
+							"label": "Sat 23 Dec 2023",
+							"x": 0.0,
+							"y": 0.31476,
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.31476,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 1.0
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "0",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "0",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								}
+							]
+						},
+						{
+							"day": "2024-01-23",
+							"label": "Tue 23 Jan 2024",
+							"x": 0.028285,
+							"y": 0.32904,
+							"fig": {
+								"amount": "8226",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.324429,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.956601
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "242",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.029419
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "115",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.01398
+								}
+							]
+						},
+						{
+							"day": "2024-02-23",
+							"label": "Fri 23 Feb 2024",
+							"x": 0.056569,
+							"y": 0.3434,
+							"fig": {
+								"amount": "8585",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.334098,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.916599
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "483",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.056261
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "233",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.02714
+								}
+							]
+						},
+						{
+							"day": "2024-03-23",
+							"label": "Sat 23 Mar 2024",
+							"x": 0.083029,
+							"y": 0.3588,
+							"fig": {
+								"amount": "8970",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.343143,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.877258
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "710",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.079153
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "391",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.043589
+								}
+							]
+						},
+						{
+							"day": "2024-04-23",
+							"label": "Tue 23 Apr 2024",
+							"x": 0.111314,
+							"y": 0.37464,
+							"fig": {
+								"amount": "9366",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.352812,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.840167
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "951",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.101537
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "546",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.058296
+								}
+							]
+						},
+						{
+							"day": "2024-05-23",
+							"label": "Thu 23 May 2024",
+							"x": 0.138686,
+							"y": 0.38788,
+							"fig": {
+								"amount": "9697",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.362169,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.811488
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "1185",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.122203
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "643",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.066309
+								}
+							]
+						},
+						{
+							"day": "2024-06-23",
+							"label": "Sun 23 Jun 2024",
+							"x": 0.166971,
+							"y": 0.40316,
+							"fig": {
+								"amount": "10079",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.371838,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.780732
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "1427",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.141582
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "783",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.077686
+								}
+							]
+						},
+						{
+							"day": "2024-07-23",
+							"label": "Tue 23 Jul 2024",
+							"x": 0.194343,
+							"y": 0.4152,
+							"fig": {
+								"amount": "10380",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.381195,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.758092
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "1661",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.160019
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "850",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.081889
+								}
+							]
+						},
+						{
+							"day": "2024-08-23",
+							"label": "Fri 23 Aug 2024",
+							"x": 0.222628,
+							"y": 0.42596,
+							"fig": {
+								"amount": "10649",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.390864,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.738943
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "1903",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.178702
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "877",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.082355
+								}
+							]
+						},
+						{
+							"day": "2024-09-23",
+							"label": "Mon 23 Sep 2024",
+							"x": 0.250912,
+							"y": 0.43768,
+							"fig": {
+								"amount": "10942",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.400533,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.719156
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2144",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.195942
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "929",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.084902
+								}
+							]
+						},
+						{
+							"day": "2024-10-23",
+							"label": "Wed 23 Oct 2024",
+							"x": 0.278285,
+							"y": 0.4488,
+							"fig": {
+								"amount": "11220",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.40989,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.701337
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2378",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.211943
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "973",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.08672
+								}
+							]
+						},
+						{
+							"day": "2024-11-23",
+							"label": "Sat 23 Nov 2024",
+							"x": 0.306569,
+							"y": 0.45996,
+							"fig": {
+								"amount": "11499",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.419559,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.68432
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2620",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.227846
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1010",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.087834
+								}
+							]
+						},
+						{
+							"day": "2024-12-23",
+							"label": "Mon 23 Dec 2024",
+							"x": 0.333942,
+							"y": 0.472,
+							"fig": {
+								"amount": "11800",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.428916,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.666864
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2854",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.241864
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1077",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.091272
+								}
+							]
+						},
+						{
+							"day": "2025-01-23",
+							"label": "Thu 23 Jan 2025",
+							"x": 0.362226,
+							"y": 0.48848,
+							"fig": {
+								"amount": "12212",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.438585,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.644366
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "3096",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.253521
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1247",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.102113
+								}
+							]
+						},
+						{
+							"day": "2025-02-23",
+							"label": "Sun 23 Feb 2025",
+							"x": 0.390511,
+							"y": 0.50372,
+							"fig": {
+								"amount": "12593",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.448254,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.624871
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "3337",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.264988
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1387",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.110141
+								}
+							]
+						},
+						{
+							"day": "2025-03-23",
+							"label": "Sun 23 Mar 2025",
+							"x": 0.416058,
+							"y": 0.51844,
+							"fig": {
+								"amount": "12961",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.456987,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.607129
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "3556",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.274362
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1536",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.118509
+								}
+							]
+						},
+						{
+							"day": "2025-04-23",
+							"label": "Wed 23 Apr 2025",
+							"x": 0.444343,
+							"y": 0.51684,
+							"fig": {
+								"amount": "12921",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.466656,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.609009
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "3797",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.293863
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1255",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.097128
+								}
+							]
+						},
+						{
+							"day": "2025-05-23",
+							"label": "Fri 23 May 2025",
+							"x": 0.471715,
+							"y": 0.51448,
+							"fig": {
+								"amount": "12862",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.476013,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.611802
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "4031",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.313404
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "962",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.074794
+								}
+							]
+						},
+						{
+							"day": "2025-06-23",
+							"label": "Mon 23 Jun 2025",
+							"x": 0.5,
+							"y": 0.5112,
+							"fig": {
+								"amount": "12780",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.485682,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.615728
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "4273",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.334351
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "638",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.049921
+								}
+							]
+						},
+						{
+							"day": "2025-07-23",
+							"label": "Wed 23 Jul 2025",
+							"x": 0.527372,
+							"y": 0.53168,
+							"fig": {
+								"amount": "13292",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.495039,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.59201
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "4507",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.339076
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "916",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.068914
+								}
+							]
+						},
+						{
+							"day": "2025-08-23",
+							"label": "Sat 23 Aug 2025",
+							"x": 0.555657,
+							"y": 0.55196,
+							"fig": {
+								"amount": "13799",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.504708,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.570259
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "4749",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.344155
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1181",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.085586
+								}
+							]
+						},
+						{
+							"day": "2025-09-23",
+							"label": "Tue 23 Sep 2025",
+							"x": 0.583942,
+							"y": 0.56964,
+							"fig": {
+								"amount": "14241",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.514377,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.55256
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "4990",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.350397
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1382",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.097043
+								}
+							]
+						},
+						{
+							"day": "2025-10-23",
+							"label": "Thu 23 Oct 2025",
+							"x": 0.611314,
+							"y": 0.59,
+							"fig": {
+								"amount": "14750",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.523734,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.533492
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "5224",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.354169
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1657",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.112339
+								}
+							]
+						},
+						{
+							"day": "2025-11-23",
+							"label": "Sun 23 Nov 2025",
+							"x": 0.639599,
+							"y": 0.6104,
+							"fig": {
+								"amount": "15260",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.533403,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.515662
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "5466",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.358191
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1925",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.126147
+								}
+							]
+						},
+						{
+							"day": "2025-12-23",
+							"label": "Tue 23 Dec 2025",
+							"x": 0.666971,
+							"y": 0.63372,
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.54276,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.496686
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "5700",
+										"currency": "GBP"
+									},
+									"share": 0.35978
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "2274",
+										"currency": "GBP",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.143534
+								}
+							]
+						},
+						{
+							"day": "2026-01-23",
+							"label": "Fri 23 Jan 2026",
+							"x": 0.695255,
+							"y": 0.65392,
+							"fig": {
+								"amount": "16348",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.55335,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.481343
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "5965",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.364876
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "2514",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.153781
+								}
+							]
+						},
+						{
+							"day": "2026-02-23",
+							"label": "Mon 23 Feb 2026",
+							"x": 0.72354,
+							"y": 0.67092,
+							"fig": {
+								"amount": "16773",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.56394,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.469147
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "6229",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.371371
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "2675",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.159482
+								}
+							]
+						},
+						{
+							"day": "2026-03-23",
+							"label": "Mon 23 Mar 2026",
+							"x": 0.749088,
+							"y": 0.69368,
+							"fig": {
+								"amount": "17342",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.573505,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.453754
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "6469",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.373025
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "3004",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.173221
+								}
+							]
+						},
+						{
+							"day": "2026-04-23",
+							"label": "Thu 23 Apr 2026",
+							"x": 0.777372,
+							"y": 0.706,
+							"fig": {
+								"amount": "17650",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.584094,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.445836
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "6733",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.381473
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "3048",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.172691
+								}
+							]
+						},
+						{
+							"day": "2026-05-23",
+							"label": "Sat 23 May 2026",
+							"x": 0.804745,
+							"y": 0.72088,
+							"fig": {
+								"amount": "18022",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.594342,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.436633
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "6990",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.387859
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "3163",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.175508
+								}
+							]
+						},
+						{
+							"day": "2026-06-23",
+							"label": "Tue 23 Jun 2026",
+							"x": 0.833029,
+							"y": 0.7388,
+							"fig": {
+								"amount": "18470",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.604932,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.426042
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "7254",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.392745
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "3347",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.181213
+								}
+							]
+						},
+						{
+							"day": "2026-07-23",
+							"label": "Thu 23 Jul 2026",
+							"x": 0.860401,
+							"y": 0.75868,
+							"fig": {
+								"amount": "18967",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.61518,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.414878
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "7511",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.396004
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "3587",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.189118
+								}
+							]
+						},
+						{
+							"day": "2026-08-23",
+							"label": "Sun 23 Aug 2026",
+							"x": 0.888686,
+							"y": 0.78188,
+							"fig": {
+								"amount": "19547",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.62577,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.402568
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "7775",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.397759
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "3903",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.199673
+								}
+							]
+						},
+						{
+							"day": "2026-09-23",
+							"label": "Wed 23 Sep 2026",
+							"x": 0.916971,
+							"y": 0.80124,
+							"fig": {
+								"amount": "20031",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.63636,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.392841
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "8040",
+										"currency": "GBP"
+									},
+									"share": 0.401378
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "4122",
+										"currency": "GBP",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.205781
+								}
+							]
+						},
+						{
+							"day": "2026-10-23",
+							"label": "Fri 23 Oct 2026",
+							"x": 0.944343,
+							"y": 0.81484,
+							"fig": {
+								"amount": "20371",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.646646,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.386284
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "8297",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.407295
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "4205",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.206421
+								}
+							]
+						},
+						{
+							"day": "2026-11-23",
+							"label": "Mon 23 Nov 2026",
+							"x": 0.972628,
+							"y": 0.82948,
+							"fig": {
+								"amount": "20737",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.657274,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.379467
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "8563",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.412933
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "4305",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.2076
+								}
+							]
+						},
+						{
+							"day": "2026-12-23",
+							"label": "Wed 23 Dec 2026",
+							"x": 1.0,
+							"y": 0.84224,
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.66756,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "7869",
+										"currency": "GBP"
+									},
+									"share": 0.373718
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "8820",
+										"currency": "GBP"
+									},
+									"share": 0.418883
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "4367",
+										"currency": "GBP",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.207399
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "5y",
+					"label": "5Y",
+					"over": "In 5 years",
+					"change": {
+						"amount": "17816",
+						"currency": "GBP"
+					},
+					"word": "more",
+					"said": [
+						{
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " then, "
+						},
+						{
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " now"
+						}
+					],
+					"baseY": 0.1296,
+					"xs": [
+						{
+							"label": "2022",
+							"at": 0.004929
+						},
+						{
+							"label": "2023",
+							"at": 0.204819
+						},
+						{
+							"label": "2024",
+							"at": 0.40471
+						},
+						{
+							"label": "2025",
+							"at": 0.605148
+						},
+						{
+							"label": "2026",
+							"at": 0.805038
+						}
+					],
+					"ys": [
+						{
+							"label": "£0",
+							"at": 0.0,
+							"amount": true
+						},
+						{
+							"label": "£5k",
+							"at": 0.2,
+							"amount": true
+						},
+						{
+							"label": "£10k",
+							"at": 0.4,
+							"amount": true
+						},
+						{
+							"label": "£15k",
+							"at": 0.6,
+							"amount": true
+						},
+						{
+							"label": "£20k",
+							"at": 0.8,
+							"amount": true
+						},
+						{
+							"label": "£25k",
+							"at": 1.0,
+							"amount": true
+						}
+					],
+					"foot": [
+						{
+							"text": "Drag along the graph to read any month."
+						}
+					],
+					"points": [
+						{
+							"day": "2021-12-23",
+							"label": "Thu 23 Dec 2021",
+							"x": 0.0,
+							"y": 0.1296,
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.1296,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 1.0
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "0",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "0",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								}
+							]
+						},
+						{
+							"day": "2022-01-23",
+							"label": "Sun 23 Jan 2022",
+							"x": 0.016977,
+							"y": 0.13792,
+							"fig": {
+								"amount": "3448",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.138059,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.938858
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "211",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.060272
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "3",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.00087
+								}
+							]
+						},
+						{
+							"day": "2022-02-23",
+							"label": "Wed 23 Feb 2022",
+							"x": 0.033954,
+							"y": 0.146,
+							"fig": {
+								"amount": "3650",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.146518,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.884521
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "423",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.11193
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "13",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.003549
+								}
+							]
+						},
+						{
+							"day": "2022-03-23",
+							"label": "Wed 23 Mar 2022",
+							"x": 0.049288,
+							"y": 0.15496,
+							"fig": {
+								"amount": "3874",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.154159,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.836345
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "614",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.158493
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "20",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.005162
+								}
+							]
+						},
+						{
+							"day": "2022-04-23",
+							"label": "Sat 23 Apr 2022",
+							"x": 0.066265,
+							"y": 0.15864,
+							"fig": {
+								"amount": "3966",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.162618,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.797048
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "825",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.178598
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "99",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.024354
+								}
+							]
+						},
+						{
+							"day": "2022-05-23",
+							"label": "Mon 23 May 2022",
+							"x": 0.082694,
+							"y": 0.16312,
+							"fig": {
+								"amount": "4078",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.170804,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.758782
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "1030",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.196253
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "192",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.044965
+								}
+							]
+						},
+						{
+							"day": "2022-06-23",
+							"label": "Thu 23 Jun 2022",
+							"x": 0.099671,
+							"y": 0.16716,
+							"fig": {
+								"amount": "4179",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.179264,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.722892
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "1242",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.209505
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "303",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.067603
+								}
+							]
+						},
+						{
+							"day": "2022-07-23",
+							"label": "Sat 23 Jul 2022",
+							"x": 0.116101,
+							"y": 0.17012,
+							"fig": {
+								"amount": "4253",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.18745,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.691421
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "1446",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.216176
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "433",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.092403
+								}
+							]
+						},
+						{
+							"day": "2022-08-23",
+							"label": "Tue 23 Aug 2022",
+							"x": 0.133078,
+							"y": 0.17396,
+							"fig": {
+								"amount": "4349",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.195909,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.661494
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "1658",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.226419
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "549",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.112087
+								}
+							]
+						},
+						{
+							"day": "2022-09-23",
+							"label": "Fri 23 Sep 2022",
+							"x": 0.150055,
+							"y": 0.17672,
+							"fig": {
+								"amount": "4418",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.204368,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.634175
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "1869",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.230573
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "691",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.135252
+								}
+							]
+						},
+						{
+							"day": "2022-10-23",
+							"label": "Sun 23 Oct 2022",
+							"x": 0.166484,
+							"y": 0.18328,
+							"fig": {
+								"amount": "4582",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.212555,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.60971
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2074",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.25254
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "732",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.13775
+								}
+							]
+						},
+						{
+							"day": "2022-11-23",
+							"label": "Wed 23 Nov 2022",
+							"x": 0.183461,
+							"y": 0.18896,
+							"fig": {
+								"amount": "4724",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.221014,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.586425
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2285",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.268597
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "801",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.144978
+								}
+							]
+						},
+						{
+							"day": "2022-12-23",
+							"label": "Fri 23 Dec 2022",
+							"x": 0.19989,
+							"y": 0.19464,
+							"fig": {
+								"amount": "4866",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.2292,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.565445
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2490",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.28377
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "864",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.150785
+								}
+							]
+						},
+						{
+							"day": "2023-01-23",
+							"label": "Mon 23 Jan 2023",
+							"x": 0.216867,
+							"y": 0.20528,
+							"fig": {
+								"amount": "5132",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.237659,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.545363
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2701",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.318465
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "809",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.136172
+								}
+							]
+						},
+						{
+							"day": "2023-02-23",
+							"label": "Thu 23 Feb 2023",
+							"x": 0.233844,
+							"y": 0.21704,
+							"fig": {
+								"amount": "5426",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.246118,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.526572
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2913",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.355274
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "727",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.118154
+								}
+							]
+						},
+						{
+							"day": "2023-03-23",
+							"label": "Thu 23 Mar 2023",
+							"x": 0.249179,
+							"y": 0.22712,
+							"fig": {
+								"amount": "5678",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.253759,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.510719
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "3104",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.3843
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "666",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.104981
+								}
+							]
+						},
+						{
+							"day": "2023-04-23",
+							"label": "Sun 23 Apr 2023",
+							"x": 0.266156,
+							"y": 0.23692,
+							"fig": {
+								"amount": "5923",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.262218,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.494279
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "3315",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.409306
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "632",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.096415
+								}
+							]
+						},
+						{
+							"day": "2023-05-23",
+							"label": "Tue 23 May 2023",
+							"x": 0.282585,
+							"y": 0.24792,
+							"fig": {
+								"amount": "6198",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.270404,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.47929
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "3520",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.437574
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "562",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.083136
+								}
+							]
+						},
+						{
+							"day": "2023-06-23",
+							"label": "Fri 23 Jun 2023",
+							"x": 0.299562,
+							"y": 0.26,
+							"fig": {
+								"amount": "6500",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.278864,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.464716
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "3732",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.467585
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "472",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.067699
+								}
+							]
+						},
+						{
+							"day": "2023-07-23",
+							"label": "Sun 23 Jul 2023",
+							"x": 0.315991,
+							"y": 0.27048,
+							"fig": {
+								"amount": "6762",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.28705,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.451505
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "3936",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.490803
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "414",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.057692
+								}
+							]
+						},
+						{
+							"day": "2023-08-23",
+							"label": "Wed 23 Aug 2023",
+							"x": 0.332968,
+							"y": 0.28048,
+							"fig": {
+								"amount": "7012",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.295509,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.438549
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "4148",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.510558
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "376",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.050893
+								}
+							]
+						},
+						{
+							"day": "2023-09-23",
+							"label": "Sat 23 Sep 2023",
+							"x": 0.349945,
+							"y": 0.29244,
+							"fig": {
+								"amount": "7311",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.303968,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.426372
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "4359",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.535728
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "288",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.0379
+								}
+							]
+						},
+						{
+							"day": "2023-10-23",
+							"label": "Mon 23 Oct 2023",
+							"x": 0.366375,
+							"y": 0.29868,
+							"fig": {
+								"amount": "7467",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.312155,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.415172
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "4564",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.541645
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "337",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.043183
+								}
+							]
+						},
+						{
+							"day": "2023-11-23",
+							"label": "Thu 23 Nov 2023",
+							"x": 0.383352,
+							"y": 0.30776,
+							"fig": {
+								"amount": "7694",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.320614,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.404242
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "4775",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.555708
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "321",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.04005
+								}
+							]
+						},
+						{
+							"day": "2023-12-23",
+							"label": "Sat 23 Dec 2023",
+							"x": 0.399781,
+							"y": 0.31476,
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.3288,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.394161
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "4980",
+										"currency": "GBP"
+									},
+									"share": 0.563139
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "351",
+										"currency": "GBP",
+										"pre": "▼ "
+									},
+									"up": false,
+									"share": 0.0427
+								}
+							]
+						},
+						{
+							"day": "2024-01-23",
+							"label": "Tue 23 Jan 2024",
+							"x": 0.416758,
+							"y": 0.32904,
+							"fig": {
+								"amount": "8226",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.338469,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.382888
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "5222",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.589222
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "236",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.02789
+								}
+							]
+						},
+						{
+							"day": "2024-02-23",
+							"label": "Fri 23 Feb 2024",
+							"x": 0.433735,
+							"y": 0.3434,
+							"fig": {
+								"amount": "8585",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.348138,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.372285
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "5463",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.614156
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "118",
+										"currency": "GBP",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.013559
+								}
+							]
+						},
+						{
+							"day": "2024-03-23",
+							"label": "Sat 23 Mar 2024",
+							"x": 0.449617,
+							"y": 0.3588,
+							"fig": {
+								"amount": "8970",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.357183,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.361204
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "5690",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.634337
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "40",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.004459
+								}
+							]
+						},
+						{
+							"day": "2024-04-23",
+							"label": "Tue 23 Apr 2024",
+							"x": 0.466594,
+							"y": 0.37464,
+							"fig": {
+								"amount": "9366",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.366852,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.345932
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "5931",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.633248
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "195",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.02082
+								}
+							]
+						},
+						{
+							"day": "2024-05-23",
+							"label": "Thu 23 May 2024",
+							"x": 0.483023,
+							"y": 0.38788,
+							"fig": {
+								"amount": "9697",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.376209,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.334124
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "6165",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.635764
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "292",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.030112
+								}
+							]
+						},
+						{
+							"day": "2024-06-23",
+							"label": "Sun 23 Jun 2024",
+							"x": 0.5,
+							"y": 0.40316,
+							"fig": {
+								"amount": "10079",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.385878,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.32146
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "6407",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.635678
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "432",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.042862
+								}
+							]
+						},
+						{
+							"day": "2024-07-23",
+							"label": "Tue 23 Jul 2024",
+							"x": 0.516429,
+							"y": 0.4152,
+							"fig": {
+								"amount": "10380",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.395235,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.312139
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "6641",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.639788
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "499",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.048073
+								}
+							]
+						},
+						{
+							"day": "2024-08-23",
+							"label": "Fri 23 Aug 2024",
+							"x": 0.533406,
+							"y": 0.42596,
+							"fig": {
+								"amount": "10649",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.404904,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.304254
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "6883",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.646352
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "526",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.049394
+								}
+							]
+						},
+						{
+							"day": "2024-09-23",
+							"label": "Mon 23 Sep 2024",
+							"x": 0.550383,
+							"y": 0.43768,
+							"fig": {
+								"amount": "10942",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.414573,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.296107
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "7124",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.651069
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "578",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.052824
+								}
+							]
+						},
+						{
+							"day": "2024-10-23",
+							"label": "Wed 23 Oct 2024",
+							"x": 0.566813,
+							"y": 0.4488,
+							"fig": {
+								"amount": "11220",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.42393,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.28877
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "7358",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.655793
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "622",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.055437
+								}
+							]
+						},
+						{
+							"day": "2024-11-23",
+							"label": "Sat 23 Nov 2024",
+							"x": 0.58379,
+							"y": 0.45996,
+							"fig": {
+								"amount": "11499",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.433599,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.281764
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "7600",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.660927
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "659",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.057309
+								}
+							]
+						},
+						{
+							"day": "2024-12-23",
+							"label": "Mon 23 Dec 2024",
+							"x": 0.600219,
+							"y": 0.472,
+							"fig": {
+								"amount": "11800",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.442956,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.274576
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "7834",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.663898
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "726",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.061526
+								}
+							]
+						},
+						{
+							"day": "2025-01-23",
+							"label": "Thu 23 Jan 2025",
+							"x": 0.617196,
+							"y": 0.48848,
+							"fig": {
+								"amount": "12212",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.452625,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.265313
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "8076",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.661317
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "896",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.07337
+								}
+							]
+						},
+						{
+							"day": "2025-02-23",
+							"label": "Sun 23 Feb 2025",
+							"x": 0.634173,
+							"y": 0.50372,
+							"fig": {
+								"amount": "12593",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.462294,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.257286
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "8317",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.660446
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1036",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.082268
+								}
+							]
+						},
+						{
+							"day": "2025-03-23",
+							"label": "Sun 23 Mar 2025",
+							"x": 0.649507,
+							"y": 0.51844,
+							"fig": {
+								"amount": "12961",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.471027,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.249981
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "8536",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.658591
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1185",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.091428
+								}
+							]
+						},
+						{
+							"day": "2025-04-23",
+							"label": "Wed 23 Apr 2025",
+							"x": 0.666484,
+							"y": 0.51684,
+							"fig": {
+								"amount": "12921",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.480696,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.250755
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "8777",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.679282
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "904",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.069963
+								}
+							]
+						},
+						{
+							"day": "2025-05-23",
+							"label": "Fri 23 May 2025",
+							"x": 0.682913,
+							"y": 0.51448,
+							"fig": {
+								"amount": "12862",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.490053,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.251905
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "9011",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.700591
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "611",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.047504
+								}
+							]
+						},
+						{
+							"day": "2025-06-23",
+							"label": "Mon 23 Jun 2025",
+							"x": 0.69989,
+							"y": 0.5112,
+							"fig": {
+								"amount": "12780",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.499722,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.253521
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "9253",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.724022
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "287",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.022457
+								}
+							]
+						},
+						{
+							"day": "2025-07-23",
+							"label": "Wed 23 Jul 2025",
+							"x": 0.71632,
+							"y": 0.53168,
+							"fig": {
+								"amount": "13292",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.509079,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.243756
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "9487",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.713738
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "565",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.042506
+								}
+							]
+						},
+						{
+							"day": "2025-08-23",
+							"label": "Sat 23 Aug 2025",
+							"x": 0.733297,
+							"y": 0.55196,
+							"fig": {
+								"amount": "13799",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.518748,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.2348
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "9729",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.705051
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "830",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.060149
+								}
+							]
+						},
+						{
+							"day": "2025-09-23",
+							"label": "Tue 23 Sep 2025",
+							"x": 0.750274,
+							"y": 0.56964,
+							"fig": {
+								"amount": "14241",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.528417,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.227512
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "9970",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.700091
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1031",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.072397
+								}
+							]
+						},
+						{
+							"day": "2025-10-23",
+							"label": "Thu 23 Oct 2025",
+							"x": 0.766703,
+							"y": 0.59,
+							"fig": {
+								"amount": "14750",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.537774,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.219661
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "10204",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.691797
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1306",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.088542
+								}
+							]
+						},
+						{
+							"day": "2025-11-23",
+							"label": "Sun 23 Nov 2025",
+							"x": 0.78368,
+							"y": 0.6104,
+							"fig": {
+								"amount": "15260",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.547443,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.21232
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "10446",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.684535
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1574",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.103145
+								}
+							]
+						},
+						{
+							"day": "2025-12-23",
+							"label": "Tue 23 Dec 2025",
+							"x": 0.80011,
+							"y": 0.63372,
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.5568,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.204507
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "10680",
+										"currency": "GBP"
+									},
+									"share": 0.674115
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1923",
+										"currency": "GBP",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.121378
+								}
+							]
+						},
+						{
+							"day": "2026-01-23",
+							"label": "Fri 23 Jan 2026",
+							"x": 0.817087,
+							"y": 0.65392,
+							"fig": {
+								"amount": "16348",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.56739,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.198189
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "10945",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.669501
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "2163",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.13231
+								}
+							]
+						},
+						{
+							"day": "2026-02-23",
+							"label": "Mon 23 Feb 2026",
+							"x": 0.834064,
+							"y": 0.67092,
+							"fig": {
+								"amount": "16773",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.57798,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.193168
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "11209",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.668276
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "2324",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.138556
+								}
+							]
+						},
+						{
+							"day": "2026-03-23",
+							"label": "Mon 23 Mar 2026",
+							"x": 0.849398,
+							"y": 0.69368,
+							"fig": {
+								"amount": "17342",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.587545,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.18683
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "11449",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.660189
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "2653",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.152981
+								}
+							]
+						},
+						{
+							"day": "2026-04-23",
+							"label": "Thu 23 Apr 2026",
+							"x": 0.866375,
+							"y": 0.706,
+							"fig": {
+								"amount": "17650",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.598134,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.183569
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "11713",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.663626
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "2697",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.152805
+								}
+							]
+						},
+						{
+							"day": "2026-05-23",
+							"label": "Sat 23 May 2026",
+							"x": 0.882804,
+							"y": 0.72088,
+							"fig": {
+								"amount": "18022",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.608382,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.17978
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "11970",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.664188
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "2812",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.156032
+								}
+							]
+						},
+						{
+							"day": "2026-06-23",
+							"label": "Tue 23 Jun 2026",
+							"x": 0.899781,
+							"y": 0.7388,
+							"fig": {
+								"amount": "18470",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.618972,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.17542
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "12234",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.662371
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "2996",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.162209
+								}
+							]
+						},
+						{
+							"day": "2026-07-23",
+							"label": "Thu 23 Jul 2026",
+							"x": 0.91621,
+							"y": 0.75868,
+							"fig": {
+								"amount": "18967",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.62922,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.170823
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "12491",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.658565
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "3236",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.170612
+								}
+							]
+						},
+						{
+							"day": "2026-08-23",
+							"label": "Sun 23 Aug 2026",
+							"x": 0.933187,
+							"y": 0.78188,
+							"fig": {
+								"amount": "19547",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.63981,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.165754
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "12755",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.65253
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "3552",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.181716
+								}
+							]
+						},
+						{
+							"day": "2026-09-23",
+							"label": "Wed 23 Sep 2026",
+							"x": 0.950164,
+							"y": 0.80124,
+							"fig": {
+								"amount": "20031",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.6504,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.161749
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "13020",
+										"currency": "GBP"
+									},
+									"share": 0.649993
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "3771",
+										"currency": "GBP",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.188258
+								}
+							]
+						},
+						{
+							"day": "2026-10-23",
+							"label": "Fri 23 Oct 2026",
+							"x": 0.966594,
+							"y": 0.81484,
+							"fig": {
+								"amount": "20371",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.660686,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.15905
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "13277",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.65176
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "3854",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.18919
+								}
+							]
+						},
+						{
+							"day": "2026-11-23",
+							"label": "Mon 23 Nov 2026",
+							"x": 0.983571,
+							"y": 0.82948,
+							"fig": {
+								"amount": "20737",
+								"currency": "GBP"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.671314,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.156242
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "13543",
+										"currency": "GBP",
+										"pre": "≈ "
+									},
+									"share": 0.653084
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "3954",
+										"currency": "GBP",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.190674
+								}
+							]
+						},
+						{
+							"day": "2026-12-23",
+							"label": "Wed 23 Dec 2026",
+							"x": 1.0,
+							"y": 0.84224,
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.6816,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "3240",
+										"currency": "GBP"
+									},
+									"share": 0.153875
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "13800",
+										"currency": "GBP"
+									},
+									"share": 0.655395
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "4016",
+										"currency": "GBP",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.19073
+								}
+							]
+						}
+					]
+				}
+			],
+			"aria": "What the pension was worth from Thu 23 Dec 2021 to Wed 23 Dec 2026, 61 values on record"
+		},
+		{
+			"kind": "details",
+			"title": "Pension details",
+			"aside": "tap a detail to correct it",
+			"rows": [
+				{
+					"id": "account_number",
+					"label": "Pension number",
+					"value": "NG 4410 2278",
+					"private": true,
+					"edit": {
+						"recordId": "grew",
+						"field": "account_number",
+						"kind": "text",
+						"label": "Pension number",
+						"current": "NG 4410 2278",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					},
+					"source": {
+						"kind": "file",
+						"file": "99ee3c6b21d0c2b020594ae914e0238e",
+						"n": 1,
+						"mark": "account_number"
+					}
+				},
+				{
+					"id": "held_with",
+					"label": "Provider",
+					"value": "Northgate",
+					"edit": {
+						"recordId": "grew",
+						"field": "held_with",
+						"kind": "text",
+						"label": "Provider",
+						"current": "Northgate",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "type",
+					"label": "Type",
+					"value": "Workplace"
+				},
+				{
+					"id": "whose",
+					"label": "Belongs to",
+					"value": "Akash"
+				},
+				{
+					"id": "unlocks_at",
+					"label": "Opens at",
+					"value": "57"
+				},
+				{
+					"id": "employer",
+					"label": "Employer",
+					"value": "Willow Bakery",
+					"edit": {
+						"recordId": "grew",
+						"field": "employer",
+						"kind": "text",
+						"label": "Employer",
+						"current": "Willow Bakery",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "fund",
+					"label": "Invested in",
+					"value": "Global Growth Fund",
+					"edit": {
+						"recordId": "grew",
+						"field": "fund",
+						"kind": "text",
+						"label": "Invested in",
+						"current": "Global Growth Fund",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "charge_pct",
+					"label": "Charges",
+					"value": "0.35% a year"
+				},
+				{
+					"id": "projected_income",
+					"label": "May pay later",
+					"value": "",
+					"fig": {
+						"amount": "5200",
+						"currency": "GBP",
+						"post": " a year"
+					},
+					"note": "from 57, the provider’s estimate"
+				}
+			],
+			"foot": "The pension number shows in full to everyone who can open this record; Hide amounts hides it."
+		},
+		{
+			"kind": "files",
+			"title": "Where the figures came from",
+			"aside": "1 file",
+			"rows": [
+				{
+					"id": "99ee3c6b21d0c2b020594ae914e0238e",
+					"name": "The graph in the app.png",
+					"note": "Photo · The graph in the app",
+					"label": "Picture",
+					"gave": [
+						{
+							"text": "Gave the value, the pension number, what was paid in, and the graph, read off its line."
+						}
+					],
+					"marks": [
+						{
+							"id": "event.1",
+							"label": "The value, 23 Dec 2026",
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							},
+							"top": 0.14,
+							"height": 0.05
+						},
+						{
+							"id": "event.65",
+							"label": "Paid in, 23 Sep 2026 to 23 Dec 2026",
+							"fig": {
+								"amount": "780",
+								"currency": "GBP",
+								"pre": "+"
+							},
+							"top": 0.77,
+							"height": 0.03
+						},
+						{
+							"id": "event.64",
+							"label": "Paid in, 23 Dec 2025 to 23 Sep 2026",
+							"fig": {
+								"amount": "2340",
+								"currency": "GBP",
+								"pre": "+"
+							},
+							"top": 0.74,
+							"height": 0.03
+						},
+						{
+							"id": "event.63",
+							"label": "Paid in, 23 Dec 2023 to 23 Dec 2025",
+							"fig": {
+								"amount": "5700",
+								"currency": "GBP",
+								"pre": "+"
+							},
+							"top": 0.71,
+							"height": 0.03
+						},
+						{
+							"id": "event.62",
+							"label": "Paid in, 23 Dec 2021 to 23 Dec 2023",
+							"fig": {
+								"amount": "4980",
+								"currency": "GBP",
+								"pre": "+"
+							},
+							"top": 0.68,
+							"height": 0.03
+						},
+						{
+							"id": "graph",
+							"label": "The graph",
+							"text": "60 values read off its line",
+							"top": 0.32,
+							"height": 0.3
+						},
+						{
+							"id": "account_number",
+							"label": "Pension number",
+							"top": 0.08,
+							"height": 0.03
+						}
+					],
+					"under": "December 2026"
+				}
+			]
+		}
+	],
+	"trail": {
+		"title": "Try another figure",
+		"whatIf": {
+			"label": "If it grew each year by",
+			"at": 10,
+			"real": false,
+			"stops": [
+				{
+					"say": {
+						"text": "0%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "0.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "22133",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "1077",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "1%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "23259",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "2203",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "1.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "24436",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "3380",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "2%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "25667",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "4611",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "2.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "26953",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "5897",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "3%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "28298",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "7242",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "3.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "29702",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "8646",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "4%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "31168",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "10112",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "4.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "32699",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "11643",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "34298",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "13242",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "5.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "35967",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "14911",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "6%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "37708",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "16652",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "6.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "39525",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "18469",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "7%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "41420",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "20364",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "7.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "43397",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "22341",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "8%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "45458",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "24402",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "8.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "47607",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "26551",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "9%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "49847",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "28791",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "9.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "52182",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "31126",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "10%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "54614",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "33558",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				}
+			]
+		}
+	},
+	"admin": true,
+	"ask": "Ask about Northgate workplace pension",
+	"update": "Update Northgate workplace pension"
+}

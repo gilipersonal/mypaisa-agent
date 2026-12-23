@@ -56,7 +56,8 @@ AMOUNT_DIGITS: Final = 12  # before the point, as the editor takes
 RATE_DIGITS: Final = 3
 PLACES: Final = 2
 ISO_LENGTH: Final = len("2026-12-05")
-ACCOUNT_DIGITS: Final = range(6, 35)
+ACCOUNT_LENGTHS: Final = range(6, 35)
+IN_NUMBERS: Final = frozenset(" -/")  # what a number with letters is broken up with: "NG 4410 2278", "HB-77120-4"
 # What one line of words never holds: a control character, a line or a paragraph separator, half a character.
 NOT_WORDS: Final = (("\x00", "\x1f"), ("\x7f", "\x9f"), ("\u2028", "\u2029"), ("\ud800", "\udfff"))
 
@@ -189,7 +190,7 @@ def _held_back(spec: KindSpec, state: RecordState, name: str) -> None:
 def value_for(figure: Figure, typed: str, state: RecordState, today: date) -> AttrValue:
     """What `typed` says the figure is, in its stored shape, or a `KindViolation` saying what it has to be: money above
     0 and a rate from 0 to 100, each with two places at most; a day on the calendar; words, trimmed; an account
-    number's digits."""
+    number's digits, or its digits and letters."""
     match figure.type:
         case FieldType.MONEY:
             return _amount(typed, state.value.currency)
@@ -198,7 +199,7 @@ def value_for(figure: Figure, typed: str, state: RecordState, today: date) -> At
         case FieldType.DATE:
             return _day(figure, typed, state, today).isoformat()
         case _:
-            return _account_number(typed) if figure.name == ACCOUNT_NUMBER else _words(typed)
+            return _account_number(typed, figure.stands) if figure.name == ACCOUNT_NUMBER else _words(typed)
 
 
 def _number(typed: str, most: int) -> bool:
@@ -256,11 +257,21 @@ def _words(typed: str) -> str:
     return text
 
 
-def _account_number(typed: str) -> str:
-    if len(typed) not in ACCOUNT_DIGITS or not _digits(typed, len(typed)):
-        msg = "An account number is 6 to 34 digits."
-        raise KindViolation(msg)
-    return typed
+def _account_number(typed: str, held: AttrValue | None) -> str:
+    """An account's, a policy's or a pension's number: 6 to 34 digits; or, where the one on record has letters in it, 6
+    to 34 characters as it is written (MA-471). Letters are no typing slip there alone: "O" for "0" is one elsewhere."""
+    lettered = isinstance(held, str) and any(c.isalpha() for c in held)
+    if len(typed) in ACCOUNT_LENGTHS and (_digits(typed, len(typed)) or (lettered and _is_written(typed))):
+        return typed
+    msg = f"An account number is 6 to 34 digits{' or letters' if lettered else ''}."
+    raise KindViolation(msg)
+
+
+def _is_written(typed: str) -> bool:
+    """Whether it is a number as a provider writes one: letters and digits, with a digit among them, and one space,
+    hyphen or slash at most between any two."""
+    parts = "".join(" " if c in IN_NUMBERS else c for c in typed).split(" ")
+    return all(p.isascii() and p.isalnum() for p in parts) and any(c.isdigit() for c in typed)
 
 
 # ---------- the event ----------

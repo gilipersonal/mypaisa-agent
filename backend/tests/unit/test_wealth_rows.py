@@ -76,7 +76,7 @@ def test_ma388_ac2_an_assets_note() -> None:
     assert asset_note(H, holding("pune")) == "valued 15 Jan · overdue"
     assert asset_note(H, holding("savings_account_12")) == "joint"
     assert asset_note(H, holding("share_2")) == "Demat · HDFC Securities"
-    assert asset_note(H, holding("pension_arun")) == "Akash · unlocks at 57"
+    assert asset_note(H, holding("pension_arun")) == "Akash · opens at 57"
     assert asset_note(H, holding("share_1")) == "Akash · ISA"
     assert asset_note(H, holding("cash_2")) == "Akash"
     assert asset_note(H, with_attrs(holding("home"), valuation_due=None)) == "valued 30 Apr"

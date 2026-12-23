@@ -96,14 +96,16 @@ export interface TrailPart {
 	fig: Fig;
 }
 
-/** What a record rose or fell by, of what went in: "12.4%". */
+/** What a record rose or fell by: of what went in ("12.4%"), or, for a pension, the amount (MA-471); one of the two. */
 export interface RowGain {
 	up: boolean;
-	pct: string;
+	pct?: string;
+	fig?: Fig;
 }
 
+/** `income` is a pension that pays an income and holds no pot (MA-471). */
 export type PicKind =
-	'house' | 'floors' | 'steps' | 'months' | 'block' | 'account' | 'pension' | 'policy' | 'cash' | 'one';
+	'house' | 'floors' | 'steps' | 'months' | 'block' | 'account' | 'pension' | 'income' | 'policy' | 'cash' | 'one';
 
 /** A record's small picture: each length is a part of the whole, 0 to 1. `share` is a home's loan, a flat's loan drawn,
  * how far a deposit is through its term, the payouts made, or the shorter of a price paid and a price now. */
@@ -111,7 +113,7 @@ export interface RowPic {
 	kind: PicKind;
 	share?: number;
 	up?: boolean;
-	/** An account's balances, against its largest. */
+	/** An account's balances, or a pension's values (MA-471), against the largest. */
 	points?: number[];
 	/** What an account's owner has in it now, on the same scale. */
 	base?: number;

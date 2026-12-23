@@ -21,6 +21,7 @@
 	import SourceMark from './SourceMark.svelte';
 	import {
 		copies,
+		copyLabel,
 		detailsAside,
 		detailsFoot,
 		hiddenRow,
@@ -122,11 +123,7 @@
 									type="button"
 									class="kd-copy"
 									class:done={copy.phase === 'copied'}
-									aria-label={copy.phase === 'copied'
-										? `${r.label} copied`
-										: copy.phase === 'failed'
-											? `${r.label} not copied; copy it again`
-											: `Copy the ${r.label.toLowerCase()}`}
+									aria-label={copyLabel(copy.phase, r.label)}
 									data-testid={TestIDs.keyDetailCopy}
 									onclick={() => void copy.copy(r.value)}
 								>

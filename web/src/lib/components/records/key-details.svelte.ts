@@ -12,6 +12,8 @@ export const SHOWN_IN_FULL =
 /** The same line while Hide amounts is on (the board's Privacy on). */
 export const HIDDEN_FOOT =
 	'Amounts are hidden, and the account number with them. The other details stay: none of them is money.';
+/** The same on a pension whose details hold an amount (what it may pay later, a lump sum; MA-471): it is hidden too. */
+export const HIDDEN_FOOT_MONEY = 'Amounts are hidden, and the account number with them. The other details stay.';
 /** Under a hidden account number. */
 export const HIDDEN_NOTE = 'hidden while amounts are hidden';
 /** How long Copy reads "Copied". */
@@ -65,11 +67,27 @@ export function detailsFoot(
 	if (foot === undefined || foot === '') return undefined;
 	const speaks = foot.includes(SHOWN_IN_FULL);
 	const hides = privacy && rows.some((r) => r.private === true);
-	const text = speaks && hides ? foot.replace(SHOWN_IN_FULL, HIDDEN_FOOT) : foot;
+	const hidden = rows.some((r) => r.fig !== undefined) ? HIDDEN_FOOT_MONEY : HIDDEN_FOOT;
+	const text = speaks && hides ? foot.replace(SHOWN_IN_FULL, hidden) : foot;
 	return { text, icon: speaks ? 'eye' : 'info' };
 }
 
 export type CopyPhase = 'idle' | 'copied' | 'failed';
+
+/** Copy's own name, by what it last did. */
+export function copyLabel(phase: CopyPhase, label: string): string {
+	if (phase === 'copied') return `${label} copied`;
+	if (phase === 'failed') return `${label} not copied; copy it again`;
+	// "Copy the PRAN": a name in capitals keeps them
+	return `Copy the ${/^[A-Z]{2}/.test(label) ? label : lowerFirst(label)}`;
+}
+
+/** What a screen reader hears once Copy answers. */
+export function copySaid(phase: CopyPhase, label: string): string {
+	if (phase === 'copied') return `${label} copied`;
+	if (phase === 'failed') return `The ${/^[A-Z]{2}/.test(label) ? label : lowerFirst(label)} was not copied`;
+	return '';
+}
 
 export interface CopyParts {
 	/** Puts the text on the clipboard; rejects when the browser refuses. */
@@ -108,9 +126,7 @@ export class CopyState {
 
 	/** What a screen reader hears once Copy answers. */
 	get said(): string {
-		if (this.phase === 'copied') return 'Account number copied';
-		if (this.phase === 'failed') return 'The account number was not copied';
-		return '';
+		return copySaid(this.phase, 'Account number');
 	}
 
 	dispose(): void {

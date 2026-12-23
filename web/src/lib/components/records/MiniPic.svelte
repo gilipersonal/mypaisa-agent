@@ -1,8 +1,9 @@
 <script lang="ts">
 	// A record's small picture in a list (MA-469, option 1c): a home with its loan as the part from the ground up, a flat
 	// being built by the floors its loan has paid for, a deposit's steps to its last day, a tile for each part of the
-	// payouts made, a price paid against the price now, an account's balances over what went in, a pension's arch, a
-	// policy's umbrella, a level of cash; a dashed box holds a record with one figure. It says nothing the row's words do
+	// payouts made, a price paid against the price now, an account's balances over what went in, a pension's own values or,
+	// with one, its arch, a pension's income stepping up from nothing (MA-471), a policy's umbrella, a level of cash; a
+	// dashed box holds a record with one figure. It says nothing the row's words do
 	// not, so a screen reader skips it.
 	import type { RowPic } from '#lib/wealth/trail.ts';
 
@@ -16,6 +17,13 @@
 		const step = points.length > 1 ? 40 / (points.length - 1) : 0;
 		return points.map((p, i) => `${(4 + step * i).toFixed(1)} ${(44 - 36 * p).toFixed(1)}`);
 	});
+	/** A pension's values, two or more, its newest one's dot inside the box (MA-471). */
+	const values = $derived.by(() => {
+		const points = pic.points ?? [];
+		const step = 38 / Math.max(points.length - 1, 1);
+		return points.map((p, i) => ({ x: 4 + step * i, y: 42 - 34 * p }));
+	});
+	const newest = $derived(values.at(-1));
 	const base = $derived(44 - 36 * Math.min(pic.base ?? 0, 1));
 </script>
 
@@ -52,6 +60,12 @@
 		<path class={pic.up === false ? 'm-down' : 'm-up'} d="M4 44L{curve.join('L')}V44Z" />
 		<path class="m-in" d="M4 44V{Math.max(base, 8)}L44 {base}V44Z" />
 		<path class="m-line" d="M{curve.join('L')}" />
+	{:else if pic.kind === 'pension' && newest && values.length > 1}
+		<path class="m-line" d="M{values.map((v) => `${v.x.toFixed(1)} ${v.y.toFixed(1)}`).join('L')}" />
+		<circle class="m-fig" cx={newest.x} cy={newest.y} r="4" />
+	{:else if pic.kind === 'income'}
+		<path class="m-line m-wait" d="M4 34H22" />
+		<path class="m-line" d="M26 14H44" />
 	{:else if pic.kind === 'pension'}
 		<path class="m-fig" d="M7 45V21a17 17 0 0 1 34 0V45Z" />
 		<path class="m-hole" d="M24 19a4.5 4.5 0 0 1 2.4 8.3L28 36H20l1.6-8.7A4.5 4.5 0 0 1 24 19Z" />

@@ -171,9 +171,11 @@ class FileRow(DomainModel):
 
 
 class FilesSection(DomainModel):
-    """A record's kept files, newest first (MA-148); with none, `rows` is `()` and `empty` says so."""
+    """A record's kept files, newest first (MA-148); with none, `rows` is `()` and `empty` says so. `title` is its
+    heading when it is not "Files" (a pension's, MA-471)."""
 
     kind: Literal["files"]
+    title: str | None = None
     aside: str
     rows: tuple[FileRow, ...]
     empty: str | None = None
@@ -237,11 +239,12 @@ class KeyDetail(DomainModel):
     """One key detail: its `label`, its `value` as shown ("Not applicable" with `blank` set, when the record has none),
     the quieter line under it (`note`); `private` when masking must hide the value (the account number);
     `document_id` the kept file it opens (Read from); `edit` the field an admin corrects in place; `source` the kept
-    file it was read from (MA-466)."""
+    file it was read from (MA-466). An amount is `fig`, with `value` then "" (MA-471), so masking covers it."""
 
     id: str
     label: str
     value: str
+    fig: Fig | None = None
     note: str | None = None
     blank: bool = False
     private: bool = False
@@ -448,6 +451,87 @@ class InsideSection(DomainModel):
     foot: tuple[Bit, ...] | None = None
 
 
+# ---------- a pension (MA-471, docs/backend/pension-design.md §3, board Web v5 · A pension 1a) ----------
+
+GrewRangeId = Literal["3m", "1y", "3y", "5y", "all"]
+
+
+class GrewPart(DomainModel):
+    """What a pension's value is made of: what was there at the start, what was paid in since (less what was taken out),
+    and what investing added or lost, `fig` its size with "▲ " or "▼ " before it. `share` is its part of the bar; the
+    three add up to 1, a loss the striped rest."""
+
+    kind: Literal["base", "paid", "grew"]
+    label: str
+    fig: Fig
+    up: bool | None = None
+    share: Decimal
+
+
+class GrewPoint(DomainModel):
+    """One value on record: `x` across the range by days, `y` up its own scale. `paid_y`, the height of what was there
+    and what was paid in, and its three `parts` are there only when that is known for the day."""
+
+    day: str
+    label: str
+    x: Decimal
+    y: Decimal
+    fig: Fig
+    note: str
+    paid_y: Decimal | None = None
+    parts: tuple[GrewPart, ...] = ()
+
+
+class GrewRange(DomainModel):
+    """A stretch ending on the newest value: `off` why it cannot be drawn, the rest then empty; `change` its size and
+    `word` which way; `base_y` the height of what was there at the start, absent when what was paid in is not told."""
+
+    id: GrewRangeId
+    label: str
+    off: str | None = None
+    over: str = ""
+    change: Fig | None = None
+    word: Literal["more", "less"] | None = None
+    said: tuple[Bit, ...] = ()
+    base_y: Decimal | None = None
+    xs: tuple[ChartTick, ...] = ()
+    ys: tuple[ChartTick, ...] = ()
+    foot: tuple[Bit, ...] = ()
+    points: tuple[GrewPoint, ...] = ()
+
+
+class GrewSection(DomainModel):
+    """How a pension's value grew, `start` the range it opens on; `aria` holds no amount."""
+
+    kind: Literal["grew"]
+    title: str
+    start: GrewRangeId
+    ranges: tuple[GrewRange, ...]
+    aria: str
+
+
+class OneValueSection(DomainModel):
+    """One value on record, so no line yet; `ask` what an admin's button opens the chat with."""
+
+    kind: Literal["one_value"]
+    title: str
+    head: str
+    text: str
+    note: str
+    ask: str | None = None
+
+
+class IncomeSection(DomainModel):
+    """A pension that pays an income instead of holding a pot: nothing until `begins`, then `fig` a month."""
+
+    kind: Literal["income"]
+    title: str
+    fig: Fig
+    now: str
+    begins: str
+    note: str
+
+
 type SheetSection = Annotated[
     ChartSection
     | SingleSection
@@ -463,7 +547,10 @@ type SheetSection = Annotated[
     | WentInSection
     | ReturnsSection
     | LedgerSection
-    | InsideSection,
+    | InsideSection
+    | GrewSection
+    | OneValueSection
+    | IncomeSection,
     Field(discriminator="kind"),
 ]
 

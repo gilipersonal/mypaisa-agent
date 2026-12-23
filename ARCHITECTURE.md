@@ -2274,6 +2274,22 @@ figure its kind marks editable in place; every other member views (§4.10):
   (`--mp-up`, `--mp-down`, `--mp-hero-down`); what is owed is neither. Colour is
   never the only sign. The XIRR's pop-up stands on a raised surface with an edge and
   a shadow, as the drop-downs do (MA-467, `.xw-pop` in `records.css`).
+- **A pension's own page** (built in the browser, MA-471; Arun picked 1a, How it grew, 23 Dec
+  2026, `docs/design/reviews/MA-471/decision.md`; the rules in full:
+  `docs/backend/pension-design.md`): a graph of its value over 3 months, 1, 3 and 5 years,
+  filled with what was there at the start, what was paid in and what investing added or
+  lost, the three always adding up to the value; read at any value on record by pointer or
+  arrow keys, one read off a picture saying so. Money paid in is never growth: it counts
+  only for the stretch it is on record for, a payment may say the two days it was made
+  between (`since`), payments listed one by one count from the first of them, and a total
+  over more than about two years is never spread along the graph. The yearly rate is an
+  estimate worked out over the same stretch, about a year of it at least, and where that
+  cannot be done the page says why. A pension lists its own details alone (number, provider,
+  type, whose, the age it opens, and employer, fund, charges or later income when a
+  statement gives them), never a scheme, opening date, maturity or nominee, and no empty
+  row. With one value it says how to get a line; one that pays an income has no pot, is
+  listed with the pensions and adds nothing to what is owned (`wealth/pension.py`,
+  `wealth/pension_sheet.py`, `GrewCurve.svelte`; its documents are held by `backend/tests/golden/pensions/`).
 - **The money trail** (built in the browser, MA-469; Arun picked 1c, 22 Dec 2026: "I'll
   go with 1C actually.", `docs/design/reviews/MA-469/decision.md`): one picture for
   investments and deposits together, for either kind and for one record of them (Arun,

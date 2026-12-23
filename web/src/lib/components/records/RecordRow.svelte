@@ -3,7 +3,7 @@
 	// its chip and how its XIRR came (2c: a mark, never a button, as the row is one link, S18), and its figure in its own
 	// currency with the head's beside it; a link to its own address, marked while it is the one open beside the list.
 	// MA-469 (option 1c): an asset has its small picture in the letters' place, and what it rose or fell by under its
-	// figure. Under a step of the money trail it shows its part of that step alone.
+	// figure, in per cent or, for a pension, the amount (MA-471). Under a step of the money trail it shows its part of that step alone.
 	import { resolve } from '$app/paths';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { ListRow } from '#lib/wealth/records.ts';
@@ -31,6 +31,9 @@
 		/** Its part of the step it is listed under (MA-469). */
 		part?: TrailPart;
 	} = $props();
+
+	/** A pension's income has its "a year" on the line under it (MA-471). */
+	const fig = $derived(row.pic?.kind === 'income' ? { amount: row.fig.amount, currency: row.fig.currency } : row.fig);
 </script>
 
 <a
@@ -74,10 +77,14 @@
 				{preOf(part.way)}<Money fig={part.fig} />
 			</span>
 		{:else}
-			<span class="mp-sub mp-w6 nowrap"><Money fig={row.fig} /></span>
+			<span class="mp-sub mp-w6 nowrap"><Money {fig} /></span>
+			{#if row.pic?.kind === 'income'}<span class="mp-foot mp-ink2">{row.fig.post?.trim()}</span>{/if}
 			{#if row.alt}<span class="mp-foot mp-ink2 nowrap"><Money fig={row.alt} /></span>{/if}
 			{#if row.gain}
-				<span class="trl-pct {row.gain.up ? 'mp-up' : 'mp-dq'}">{row.gain.up ? '▲' : '▼'} {row.gain.pct}</span>
+				<span class="trl-pct {row.gain.up ? 'mp-up' : 'mp-dq'}">
+					{row.gain.up ? '▲' : '▼'}
+					{#if row.gain.fig}<Money fig={row.gain.fig} />{:else}{row.gain.pct}{/if}
+				</span>
 			{/if}
 		{/if}
 	</div>

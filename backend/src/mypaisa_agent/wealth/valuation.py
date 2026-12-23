@@ -8,6 +8,8 @@ in, so this library stays pure), nor before the record's opening date (`check_da
 before the opening too. A backdated kind (MA-459) is the one exception: its payments, its balances and their
 amendments may be dated before the opening, and nothing else may (`floor_of`, which both the service and the fold ask).
 
+- **A payment between two days** (MA-471): a backdated pension's contribution or withdrawal may carry `since`, a day
+  before its own: the money went in between the two, and no one day is known. No other kind's may (`takes_since`).
 - **The figure, dated:** an opening, a balance checkpoint or a valuation sets the figure when its effective date is on
   or after the figure's current date (`as_of`); on the same day, the one recorded last wins. One dated earlier is kept
   in the history and moves nothing.
@@ -41,6 +43,7 @@ from mypaisa_agent.domain.kinds import (
     TRANSACTIONS,
     AttrValue,
     EventType,
+    FieldSpec,
     FieldType,
     KindSpec,
     KindViolation,
@@ -49,7 +52,7 @@ from mypaisa_agent.domain.kinds import (
 )
 from mypaisa_agent.domain.money import Currency, Money
 from mypaisa_agent.domain.records import Event, RecordState, RecordStatus
-from mypaisa_agent.wealth.ledger import AMOUNT, TARGET, entries, newest_balance, target_of
+from mypaisa_agent.wealth.ledger import AMOUNT, SINCE, TARGET, entries, newest_balance, target_of
 
 PRINCIPAL = "principal"
 RATE = "rate"
@@ -66,6 +69,9 @@ HANDLED: Mapping[ValuationMethod, frozenset[EventType]] = {
 }
 # What a backdated kind may date before its record's opening (MA-459): its payments, its balances and their amendments.
 BACKDATED_EVENTS = TRANSACTIONS | {EventType.VALUATION, EventType.BALANCE_CHECKPOINT, EventType.AMENDMENT}
+# What a pension may say was paid between two days, no one of them known (MA-471).
+PENSIONS = "pensions"
+SPREAD_EVENTS = frozenset({EventType.CONTRIBUTION, EventType.WITHDRAWAL})
 # The fields a method reads, with their types: a kind of that method declares each, required.
 NEEDS: Mapping[ValuationMethod, Mapping[str, FieldType]] = {
     ValuationMethod.LAST_FIGURE: {},
@@ -172,10 +178,17 @@ def check_date(day: date, *, today: date, opened_on: date | None = None) -> None
         raise KindViolation(msg)
 
 
-def check_event(
-    spec: KindSpec, state: RecordState, event_type: EventType, payload: Mapping[str, object], ccy: Currency
+def check_event(  # noqa: PLR0913 - the event and the record it is appended to
+    spec: KindSpec,
+    state: RecordState,
+    event_type: EventType,
+    payload: Mapping[str, object],
+    ccy: Currency,
+    *,
+    day: date,
 ) -> dict[str, AttrValue]:
-    """The payload of an event appended to a record in `state`, typed against its kind, or a `KindViolation`."""
+    """The payload of an event dated `day` appended to a record in `state`, typed against its kind, or a
+    `KindViolation`."""
     if not spec.accepts(event_type):
         msg = f"a {spec.kind} does not take {event_type}"
         raise KindViolation(msg)
@@ -185,7 +198,26 @@ def check_event(
     if state.status is not RecordStatus.OPEN and event_type not in CORRECTIONS:
         msg = f"the record is {state.status}: only a correction is taken"
         raise KindViolation(msg)
+    if SINCE in payload and takes_since(spec, event_type):
+        rest = {k: v for k, v in payload.items() if k != SINCE}
+        return _payload(spec, event_type, rest, ccy) | {SINCE: _since(payload[SINCE], day, ccy)}
     return _payload(spec, event_type, payload, ccy)
+
+
+def takes_since(spec: KindSpec, event_type: EventType) -> bool:
+    """Whether an event of this type may say it was paid between two days (MA-471): a contribution to, or a withdrawal
+    from, a pension that is backdated. An investment account's payments each have their one day, as its curve and its
+    XIRR read them."""
+    return spec.backdated and spec.grouping.class_name == PENSIONS and event_type in SPREAD_EVENTS
+
+
+def _since(value: object, day: date, ccy: Currency) -> AttrValue:
+    """The first of the two days a payment dated `day` was made between, as its ISO text: a day before the last."""
+    since = FieldSpec(name=SINCE, type=FieldType.DATE).coerce(value, ccy)
+    if str(since) >= day.isoformat():
+        msg = "since is a day before the payment's own"
+        raise KindViolation(msg)
+    return since
 
 
 def _payload(

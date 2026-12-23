@@ -47,6 +47,8 @@ FILLED: dict[str, object] = {
 }
 SHOWN_IN_FULL = "The account number shows in full to everyone who can open this record; Hide amounts hides it."
 NOTHING_READ = "No document was read for these details."
+# A pension lists its own details, only those it has (MA-471, `tests/unit/test_wealth_pension_sheet.py`).
+PENSIONS = ("workplace_pension_1", "workplace_pension_2", "nps_1", "pension_arun", "sipp_asha")
 DEBT_IDS = ("hdfc", "mortgage", "car", "card", "bnpl_1", "home_loan_1", "personal_loan_1")
 
 
@@ -98,10 +100,10 @@ def at_version(a: AssetFigures, record_id: str, version: int) -> AssetFigures:
 
 
 @pytest.mark.parametrize("member_id", ["akash", "mashu"])
-def test_ma452_every_assets_sheet_has_eight_rows_in_order_just_above_files(member_id: str) -> None:
+def test_ma452_every_assets_sheet_but_a_pensions_has_eight_rows_in_order_just_above_files(member_id: str) -> None:
     _, a = read(member_id)
-    ids = asset_ids()
-    assert len(ids) == 93
+    ids = [i for i in asset_ids() if i not in PENSIONS]
+    assert len(ids) == 88
     for record_id in ids:
         s = asset(a, record_id, member_id)
         kinds = [x.kind for x in s.sections]
@@ -130,6 +132,9 @@ def test_ma452_household_v5_holds_no_account_number_so_every_one_reads_not_appli
     """household-v5 is public: scripts/privacy_gate.py refuses a long run of digits in it, so no sheet shows one."""
     _, a = read()
     for record_id in asset_ids():
+        if record_id in PENSIONS:
+            assert "account_number" not in [r.id for r in details_of(asset(a, record_id)).rows], record_id
+            continue
         number = row(details_of(asset(a, record_id)), "account_number")
         assert (number.value, number.blank, number.private) == (NA, True, False), record_id
 

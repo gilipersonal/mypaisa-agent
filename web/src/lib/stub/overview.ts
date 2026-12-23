@@ -629,7 +629,7 @@ function assetNote(h: StubHousehold, a: StubAsset): string {
 		return `valued ${shortDay(a.valued)}${overdue ? ' · overdue' : ''}`;
 	}
 	const who = ownerNames(h, a.owners);
-	if (a.unlocks_at !== undefined) return `${who} · unlocks at ${String(a.unlocks_at)}`;
+	if (a.unlocks_at !== undefined) return `${who} · opens at ${String(a.unlocks_at)}`;
 	return a.account ? `${who} · ${a.account}` : who;
 }
 

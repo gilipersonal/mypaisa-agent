@@ -16247,6 +16247,113 @@
       "notes": "Arun, 22 Dec 2026: \"Make this assets page, extremely illustrative and interactive for all different assets that I'm going to add\". Picked 1c, the money trail, 22 Dec 2026: \"I'll go with 1C actually.\" (docs/design/reviews/MA-469/decision.md). Investments and deposits only, his words the same day: \"property won't have it. Cash also won't have it.\"; pensions have none either. So 1c's four property boards are not cited. Built in the browser on 22 Dec 2026, read from the database; the app waits for its phase. Related: MA-468, MA-217."
     },
     {
+      "key": "MA-471",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A pension has its own page: how it grew over the years, what was paid in, and everything its app or statement says",
+      "status": "In Review",
+      "labels": [
+        "backend",
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Reading a past month \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Reading a past month \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Only a value \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Pays an income \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Pays an income \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 NPS, India \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Hide amounts \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Paid in known as a total \u00b7 Phone 390"
+        }
+      ],
+      "undrawn": [],
+      "code": [
+        "backend/CLAUDE.md",
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/seed/kinds.json",
+        "backend/src/mypaisa_agent/services/records.py",
+        "backend/src/mypaisa_agent/wealth/**",
+        "backend/tests/api/test_assets_routes.py",
+        "backend/tests/api/test_records_route.py",
+        "backend/tests/golden/**",
+        "backend/tests/integration/test_seed.py",
+        "backend/tests/pensions.py",
+        "backend/tests/unit/**",
+        "web/CLAUDE.md",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/correct/Editor.svelte",
+        "web/src/lib/components/records/**",
+        "web/src/lib/stub/**",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/styles/trail.css",
+        "web/src/lib/wealth/**"
+      ],
+      "notes": "Arun, 23 Dec 2026: \"The UX needs to be really good. The graphs that you show for the pension increasing over the years and all, that needs to be properly done.\" Picked 1a, How it grew, 23 Dec 2026: \"1a: How it grew\" (docs/design/reviews/MA-471/decision.md); 1b the road to 57 and 1c year by year stay in the folder as the round's record. Built in the browser, 23 Dec 2026, to docs/backend/pension-design.md: money paid in is never growth, a total over about two years is never spread along the graph, and there is no yearly rate where one cannot be worked out. Related: MA-469, MA-463."
+    },
+    {
       "key": "MA-466",
       "type": "Bug",
       "epic": "MA-187",
@@ -17035,7 +17142,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "The nightly review run finishes inside its limits: MA-194's web gate check ran 9 seconds past its 900 s budget",
-      "status": "In Review",
+      "status": "Done",
       "labels": [
         "bug",
         "ci"

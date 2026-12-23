@@ -1,7 +1,8 @@
 """How a record reads in a row (MA-388, home-slice-design §6.2): whose it is, how a joint one is shared, the quiet note
 under it and the figure an admin corrects in place, as the stub writes them (`web/src/lib/stub/overview.ts`
 `ownerNames`, `jointLine`, `sharedAs`, `assetNote`; `asset-sheet.ts` `valueEditOf`). Home's largest assets use them,
-and MA-217's Assets will.
+and MA-217's Assets do. What a pension is, and when it opens or pays from, is said here for its row and its page alike
+(MA-471).
 
 A record's fields are read from its view's attributes (`state.attrs`), each in its stored shape: text, a date as ISO
 text, money in the record's own currency, a number as a `Decimal` (a rate is a percentage)."""
@@ -20,6 +21,7 @@ from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL
 from mypaisa_agent.wealth.record_words import BEING_BUILT
 from mypaisa_agent.wealth.rounding import WIDE, js_round
 from mypaisa_agent.wealth.totals import amount_of, member_name
+from mypaisa_agent.wealth.valuation import PENSIONS
 from mypaisa_agent.wealth.words import day_label, short_day
 
 # The classes whose value an admin corrects in place: a home, a pension, cash. A priced holding's value follows its
@@ -49,6 +51,25 @@ def number_attr(holding: Holding, name: str) -> Decimal | None:
 def flag_attr(holding: Holding, name: str) -> bool:
     """The record's true-or-false field `name`; False when it has none."""
     return holding.state.attrs.get(name) is True
+
+
+def is_pension(holding: Holding) -> bool:
+    return holding.spec.grouping.class_name == PENSIONS
+
+
+def pays_income(holding: Holding) -> bool:
+    """Whether the pension pays an income instead of holding a pot: it says how much a year, and is worth nothing now.
+    One with a pot is drawn by its pot, so no money a total counts is missing from its page."""
+    paid = money_attr(holding, "income_year")
+    return is_pension(holding) and paid is not None and paid > 0 and amount_of(holding).is_zero()
+
+
+def opens_text(holding: Holding) -> str | None:
+    """When a pension opens, "opens at 57", or when its income starts, "from 65"; None for a record that has no age."""
+    age = number_attr(holding, "unlocks_at")
+    if age is None:
+        return None
+    return f"{'from' if pays_income(holding) else 'opens at'} {decimal_text(age)}"
 
 
 def name_of(holding: Holding) -> str:
@@ -88,7 +109,7 @@ def shared_as(h: HouseholdFigures, owners: Sequence[Owner]) -> str:
 
 def asset_note(h: HouseholdFigures, holding: Holding) -> str:
     """The quiet line under a largest asset: a joint record's valuation day ("valued 30 Apr · overdue") or account;
-    else whose it is, with when a pension unlocks or the account it is held in."""
+    else whose it is, with when a pension opens or the account it is held in."""
     owners = holding.record.owners
     if len(owners) > 1:
         valued = text_attr(holding, "valued")
@@ -99,9 +120,9 @@ def asset_note(h: HouseholdFigures, holding: Holding) -> str:
         overdue = due is not None and due < h.today.isoformat()
         return f"valued {short_day(valued)}{' · overdue' if overdue else ''}"
     who = owner_names(h, owners)
-    unlocks = number_attr(holding, "unlocks_at")
-    if unlocks is not None:
-        return f"{who} · unlocks at {decimal_text(unlocks)}"
+    opens = opens_text(holding)
+    if opens is not None:
+        return f"{who} · {opens}"
     account = text_attr(holding, "account")
     return f"{who} · {account}" if account else who
 

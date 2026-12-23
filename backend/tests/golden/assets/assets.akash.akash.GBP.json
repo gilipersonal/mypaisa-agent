@@ -114,7 +114,7 @@
       "count": 2,
       "id": "pensions",
       "label": "Pensions · 2",
-      "line": "1 from valuations · 1 at the default",
+      "line": "1 at the default · 1 not worked out",
       "name": "Pensions",
       "noun": {
         "many": "pensions",
@@ -130,7 +130,7 @@
           "id": "pension_arun",
           "lead": "AV",
           "name": "Workplace pension · Aviva",
-          "note": "unlocks at 57",
+          "note": "opens at 57",
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -146,11 +146,11 @@
           "id": "workplace_pension_1",
           "lead": "WO",
           "name": "Workplace pension · Aviva",
-          "note": "unlocks at 57",
+          "note": "opens at 57",
           "xirr": {
             "method": "valuation_xirr",
-            "text": "XIRR 18.8% · From valuations",
-            "tone": "neutral"
+            "text": "XIRR · Not worked out",
+            "tone": "pause"
           }
         }
       ],
@@ -1562,7 +1562,7 @@
                         "currency": "GBP"
                       },
                       "label": "Workplace pension · Aviva",
-                      "note": "unlocks at 57",
+                      "note": "opens at 57",
                       "to": {
                         "record": "pension_arun"
                       }
@@ -1573,7 +1573,7 @@
                         "currency": "GBP"
                       },
                       "label": "Workplace pension · Aviva",
-                      "note": "unlocks at 57",
+                      "note": "opens at 57",
                       "to": {
                         "record": "workplace_pension_1"
                       }
@@ -2039,7 +2039,7 @@
           "count": "1 record",
           "label": "From valuations",
           "method": "valuation_xirr",
-          "note": "Akash’s Workplace pension · Aviva: XIRR over 2 dated valuations"
+          "note": "Akash’s Workplace pension · Aviva: what was paid in is not on record, so no XIRR"
         },
         {
           "count": "29 records",

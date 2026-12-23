@@ -57,8 +57,8 @@
         "scripts/boards_page/viewer.html"
       ],
       "note": "index.html is built by scripts/boards_page/build.py from the three board folders; see its docstring for the publish. Retired by MA-296 on 30 Oct 2026 and kept in sync again since MA-324.",
-      "sources_sha256": "401b79681f3edc972fb350b1a7bf4e7c2e6e00e868c7209fbb8a70bd19669f74",
-      "version": "1797965080-6672",
+      "sources_sha256": "13905d94490a663499abce5264667ce200cc0aeec70239c56575eb349c619598",
+      "version": "1798040706-12cd",
       "published_at": "2026-12-23"
     },
     {
@@ -308,6 +308,12 @@
       "url": "https://claude.ai/artifact/DxZjTmFYmE2QxVdrB2YycT",
       "status": "record",
       "note": "MA-469's three-option round, 22 Dec 2026; a dated record. Its page is docs/design/reviews/MA-469/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-469/. Version 1797959081-86d2."
+    },
+    {
+      "name": "MA-471 design review",
+      "url": "https://claude.ai/artifact/KoYExNiEye71ArQE8Fu1jg",
+      "status": "record",
+      "note": "MA-471's three-option round, 23 Dec 2026; a dated record. Its page is docs/design/reviews/MA-471/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-471/. Updated with his pick, 1a. Version 1798040710-b36d."
     }
   ]
 }

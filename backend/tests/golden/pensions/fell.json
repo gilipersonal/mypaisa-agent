@@ -1,0 +1,1844 @@
+{
+	"id": "fell",
+	"kind": "asset",
+	"over": "Mashu’s pension · UK",
+	"title": "Fern SIPP",
+	"sub": "Opens at 57 · on Sat 24 Oct 2026",
+	"value": {
+		"amount": "8900",
+		"currency": "GBP"
+	},
+	"valueNote": "on Sat 24 Oct 2026",
+	"valueEdit": {
+		"recordId": "fell",
+		"field": "value",
+		"kind": "amount",
+		"label": "Value of Fern SIPP",
+		"current": "8900",
+		"lead": "£",
+		"currency": "GBP",
+		"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+	},
+	"chips": [
+		{
+			"tone": "neutral",
+			"icon": "lock",
+			"text": "Opens at 57"
+		}
+	],
+	"xirr": {
+		"method": "valuation_xirr",
+		"text": "Fell about 10.5% a year · Estimate",
+		"tone": "pause",
+		"working": {
+			"title": "XIRR: how −10.5% a year is worked out",
+			"lead": [
+				{
+					"text": "Put the same payments, on the same days, into an account losing "
+				},
+				{
+					"text": "10.5% a year",
+					"strong": true
+				},
+				{
+					"text": " and you would have "
+				},
+				{
+					"fig": {
+						"amount": "8900",
+						"currency": "GBP"
+					},
+					"strong": true
+				},
+				{
+					"text": " on Sat 24 Oct 2026. That is what this one holds."
+				}
+			],
+			"steps": [
+				{
+					"title": "The formula",
+					"text": [
+						{
+							"text": "Each payment grows by the rate for every year it was in."
+						}
+					],
+					"formula": {
+						"worth": "Worth then",
+						"down": true
+					}
+				},
+				{
+					"title": "Worked out on one payment",
+					"text": [],
+					"examples": [
+						{
+							"name": "First",
+							"way": "in",
+							"label": "Its value",
+							"paid": {
+								"amount": "9180",
+								"currency": "GBP"
+							},
+							"on": "Fri 24 Jan 2025",
+							"years": "1.747",
+							"counted": "638 days ÷ 365.25",
+							"sign": "−",
+							"rate": "0.1054",
+							"growth": "0.8232",
+							"worth": {
+								"amount": "7557",
+								"currency": "GBP"
+							},
+							"kept": "82.3%",
+							"change": {
+								"amount": "1623",
+								"currency": "GBP"
+							}
+						},
+						{
+							"name": "Withdrawn",
+							"way": "out",
+							"label": "Withdrawn",
+							"paid": {
+								"amount": "450",
+								"currency": "GBP"
+							},
+							"on": "Mon 2 Mar 2026",
+							"years": "0.646",
+							"counted": "236 days ÷ 365.25",
+							"sign": "−",
+							"rate": "0.1054",
+							"growth": "0.931",
+							"worth": {
+								"amount": "419",
+								"currency": "GBP"
+							},
+							"kept": "93.1%",
+							"change": {
+								"amount": "31",
+								"currency": "GBP"
+							},
+							"note": "Money withdrawn grows the same way, then comes off the total."
+						}
+					]
+				},
+				{
+					"title": "The same for all 4, added up",
+					"text": [
+						{
+							"fig": {
+								"amount": "9180",
+								"currency": "GBP"
+							},
+							"strong": true
+						},
+						{
+							"text": " there at the start. "
+						},
+						{
+							"fig": {
+								"amount": "2000",
+								"currency": "GBP"
+							},
+							"strong": true
+						},
+						{
+							"text": " in, over 2 payments. "
+						},
+						{
+							"fig": {
+								"amount": "450",
+								"currency": "GBP"
+							},
+							"strong": true
+						},
+						{
+							"text": " withdrawn, once"
+						},
+						{
+							"text": "."
+						},
+						{
+							"text": " The XIRR is the one rate at which they come to the balance. The engine tries rates until they do."
+						}
+					],
+					"tries": [
+						{
+							"rate": "−15%",
+							"fig": {
+								"amount": "8168",
+								"currency": "GBP"
+							},
+							"bar": "83.0%",
+							"note": {
+								"fig": {
+									"amount": "732",
+									"currency": "GBP",
+									"post": " short"
+								}
+							},
+							"hidden": "too low"
+						},
+						{
+							"rate": "−10.5%",
+							"fig": {
+								"amount": "8900",
+								"currency": "GBP"
+							},
+							"bar": "90.4%",
+							"note": {
+								"text": "matches"
+							},
+							"hidden": "matches",
+							"fits": true
+						},
+						{
+							"rate": "−5%",
+							"fig": {
+								"amount": "9844",
+								"currency": "GBP"
+							},
+							"bar": "100.0%",
+							"note": {
+								"fig": {
+									"amount": "944",
+									"currency": "GBP",
+									"post": " over"
+								}
+							},
+							"hidden": "too high"
+						}
+					]
+				},
+				{
+					"title": "Why it is not the plain loss",
+					"text": [
+						{
+							"text": "16.4% is the whole loss so far. The average pound "
+						},
+						{
+							"text": "had been in for "
+						},
+						{
+							"text": "1 yr 7 mo",
+							"strong": true
+						},
+						{
+							"text": ", so one year’s share of it is smaller."
+						}
+					]
+				}
+			],
+			"payments": {
+				"label": "Check it: all 4 payments",
+				"heads": [
+					"Date",
+					"Paid",
+					"Time in",
+					"Worth then"
+				],
+				"rows": [
+					{
+						"day": "Fri 24 Jan 2025",
+						"way": "in",
+						"what": "Its value on that day",
+						"span": "1 yr 9 mo",
+						"paid": {
+							"amount": "9180",
+							"currency": "GBP"
+						},
+						"worth": {
+							"amount": "7557.38",
+							"currency": "GBP"
+						}
+					},
+					{
+						"day": "Mon 2 Jun 2025",
+						"way": "in",
+						"span": "1 yr 5 mo",
+						"paid": {
+							"amount": "1000",
+							"currency": "GBP"
+						},
+						"worth": {
+							"amount": "856.26",
+							"currency": "GBP"
+						}
+					},
+					{
+						"day": "Mon 1 Dec 2025",
+						"way": "in",
+						"span": "11 mo",
+						"paid": {
+							"amount": "1000",
+							"currency": "GBP"
+						},
+						"worth": {
+							"amount": "905.12",
+							"currency": "GBP"
+						}
+					},
+					{
+						"day": "Mon 2 Mar 2026",
+						"way": "out",
+						"what": "withdrawn",
+						"span": "8 mo",
+						"paid": {
+							"amount": "450",
+							"currency": "GBP",
+							"pre": "−"
+						},
+						"worth": {
+							"amount": "418.76",
+							"currency": "GBP",
+							"pre": "−"
+						}
+					}
+				],
+				"total": {
+					"label": "Together",
+					"paid": {
+						"amount": "10730",
+						"currency": "GBP"
+					},
+					"worth": {
+						"amount": "8900",
+						"currency": "GBP"
+					}
+				}
+			},
+			"rows": [],
+			"solve": [],
+			"note": "Worked out by MyPaisa’s engine, not by the AI. A year is 365.25 days."
+		}
+	},
+	"sections": [
+		{
+			"kind": "grew",
+			"title": "How it grew",
+			"start": "all",
+			"ranges": [
+				{
+					"id": "3m",
+					"label": "3M",
+					"over": "In 3 months",
+					"change": {
+						"amount": "150",
+						"currency": "GBP"
+					},
+					"word": "less",
+					"said": [
+						{
+							"fig": {
+								"amount": "9050",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " then, "
+						},
+						{
+							"fig": {
+								"amount": "8900",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " on Sat 24 Oct 2026"
+						}
+					],
+					"baseY": 0.625,
+					"xs": [
+						{
+							"label": "Jul 24",
+							"at": 0.0
+						},
+						{
+							"label": "Aug 24",
+							"at": 0.336957
+						},
+						{
+							"label": "Sep 24",
+							"at": 0.673913
+						},
+						{
+							"label": "Oct 24",
+							"at": 1.0
+						}
+					],
+					"ys": [
+						{
+							"label": "£8.8k",
+							"at": 0.0,
+							"amount": true
+						},
+						{
+							"label": "£8.9k",
+							"at": 0.25,
+							"amount": true
+						},
+						{
+							"label": "£9k",
+							"at": 0.5,
+							"amount": true
+						},
+						{
+							"label": "£9.1k",
+							"at": 0.75,
+							"amount": true
+						},
+						{
+							"label": "£9.2k",
+							"at": 1.0,
+							"amount": true
+						}
+					],
+					"foot": [
+						{
+							"text": "Drag along the graph to read each value on record."
+						},
+						{
+							"text": " This view starts at "
+						},
+						{
+							"fig": {
+								"amount": "8800",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ", not zero."
+						}
+					],
+					"points": [
+						{
+							"day": "2026-07-24",
+							"label": "Fri 24 Jul 2026",
+							"x": 0.0,
+							"y": 0.625,
+							"fig": {
+								"amount": "9050",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.625,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 months ago",
+									"fig": {
+										"amount": "9050",
+										"currency": "GBP"
+									},
+									"share": 1.0
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "0",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "0",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								}
+							]
+						},
+						{
+							"day": "2026-10-24",
+							"label": "Sat 24 Oct 2026",
+							"x": 1.0,
+							"y": 0.25,
+							"fig": {
+								"amount": "8900",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.625,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 months ago",
+									"fig": {
+										"amount": "9050",
+										"currency": "GBP"
+									},
+									"share": 0.983425
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "0",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "150",
+										"currency": "GBP",
+										"pre": "▼ "
+									},
+									"up": false,
+									"share": 0.016575
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "1y",
+					"label": "1Y",
+					"over": "In 1 year",
+					"change": {
+						"amount": "510",
+						"currency": "GBP"
+					},
+					"word": "less",
+					"said": [
+						{
+							"fig": {
+								"amount": "9410",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " then, "
+						},
+						{
+							"fig": {
+								"amount": "8900",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " on Sat 24 Oct 2026"
+						}
+					],
+					"baseY": 0.47,
+					"xs": [
+						{
+							"label": "Oct",
+							"at": 0.0
+						},
+						{
+							"label": "Jan 2026",
+							"at": 0.252055
+						},
+						{
+							"label": "Apr",
+							"at": 0.49863
+						},
+						{
+							"label": "Jul",
+							"at": 0.747945
+						},
+						{
+							"label": "Oct",
+							"at": 1.0
+						}
+					],
+					"ys": [
+						{
+							"label": "£8k",
+							"at": 0.0,
+							"amount": true
+						},
+						{
+							"label": "£9k",
+							"at": 0.333333,
+							"amount": true
+						},
+						{
+							"label": "£10k",
+							"at": 0.666667,
+							"amount": true
+						},
+						{
+							"label": "£11k",
+							"at": 1.0,
+							"amount": true
+						}
+					],
+					"foot": [
+						{
+							"text": "Drag along the graph to read each value on record."
+						},
+						{
+							"text": " This view starts at "
+						},
+						{
+							"fig": {
+								"amount": "8000",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ", not zero."
+						}
+					],
+					"points": [
+						{
+							"day": "2025-10-24",
+							"label": "Fri 24 Oct 2025",
+							"x": 0.0,
+							"y": 0.47,
+							"fig": {
+								"amount": "9410",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.47,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "9410",
+										"currency": "GBP"
+									},
+									"share": 1.0
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "0",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "0",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								}
+							]
+						},
+						{
+							"day": "2026-01-24",
+							"label": "Sat 24 Jan 2026",
+							"x": 0.252055,
+							"y": 0.66,
+							"fig": {
+								"amount": "9980",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.803333,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "9410",
+										"currency": "GBP"
+									},
+									"share": 0.903939
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "1000",
+										"currency": "GBP"
+									},
+									"share": 0.054755
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "430",
+										"currency": "GBP",
+										"pre": "▼ "
+									},
+									"up": false,
+									"share": 0.041306
+								}
+							]
+						},
+						{
+							"day": "2026-04-24",
+							"label": "Fri 24 Apr 2026",
+							"x": 0.49863,
+							"y": 0.44,
+							"fig": {
+								"amount": "9320",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.653333,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "9410",
+										"currency": "GBP"
+									},
+									"share": 0.935743
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "550",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "640",
+										"currency": "GBP",
+										"pre": "▼ "
+									},
+									"up": false,
+									"share": 0.064257
+								}
+							]
+						},
+						{
+							"day": "2026-07-24",
+							"label": "Fri 24 Jul 2026",
+							"x": 0.747945,
+							"y": 0.35,
+							"fig": {
+								"amount": "9050",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.653333,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "9410",
+										"currency": "GBP"
+									},
+									"share": 0.908635
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "550",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "910",
+										"currency": "GBP",
+										"pre": "▼ "
+									},
+									"up": false,
+									"share": 0.091365
+								}
+							]
+						},
+						{
+							"day": "2026-10-24",
+							"label": "Sat 24 Oct 2026",
+							"x": 1.0,
+							"y": 0.3,
+							"fig": {
+								"amount": "8900",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.653333,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "9410",
+										"currency": "GBP"
+									},
+									"share": 0.893574
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "550",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "1060",
+										"currency": "GBP",
+										"pre": "▼ "
+									},
+									"up": false,
+									"share": 0.106426
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "3y",
+					"label": "3Y",
+					"off": "the first value on record is Thu 24 Oct 2024",
+					"over": "",
+					"said": [],
+					"xs": [],
+					"ys": [],
+					"foot": [],
+					"points": []
+				},
+				{
+					"id": "5y",
+					"label": "5Y",
+					"off": "the first value on record is Thu 24 Oct 2024",
+					"over": "",
+					"said": [],
+					"xs": [],
+					"ys": [],
+					"foot": [],
+					"points": []
+				},
+				{
+					"id": "all",
+					"label": "All",
+					"over": "Since Thu 24 Oct 2024",
+					"change": {
+						"amount": "900",
+						"currency": "GBP"
+					},
+					"word": "more",
+					"said": [
+						{
+							"fig": {
+								"amount": "8000",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " then, "
+						},
+						{
+							"fig": {
+								"amount": "8900",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " on Sat 24 Oct 2026"
+						}
+					],
+					"baseY": 0.333333,
+					"xs": [
+						{
+							"label": "2025",
+							"at": 0.094521
+						},
+						{
+							"label": "2026",
+							"at": 0.594521
+						}
+					],
+					"ys": [
+						{
+							"label": "£6k",
+							"at": 0.0,
+							"amount": true
+						},
+						{
+							"label": "£8k",
+							"at": 0.333333,
+							"amount": true
+						},
+						{
+							"label": "£10k",
+							"at": 0.666667,
+							"amount": true
+						},
+						{
+							"label": "£12k",
+							"at": 1.0,
+							"amount": true
+						}
+					],
+					"foot": [
+						{
+							"text": "Drag along the graph to read each value on record."
+						},
+						{
+							"text": " This view starts at "
+						},
+						{
+							"fig": {
+								"amount": "6000",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ", not zero."
+						}
+					],
+					"points": [
+						{
+							"day": "2024-10-24",
+							"label": "Thu 24 Oct 2024",
+							"x": 0.0,
+							"y": 0.333333,
+							"fig": {
+								"amount": "8000",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.333333,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There on Thu 24 Oct 2024",
+									"fig": {
+										"amount": "8000",
+										"currency": "GBP"
+									},
+									"share": 1.0
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "0",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "0",
+										"currency": "GBP"
+									},
+									"share": 0.0
+								}
+							]
+						},
+						{
+							"day": "2025-01-24",
+							"label": "Fri 24 Jan 2025",
+							"x": 0.126027,
+							"y": 0.53,
+							"fig": {
+								"amount": "9180",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.5,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There on Thu 24 Oct 2024",
+									"fig": {
+										"amount": "8000",
+										"currency": "GBP"
+									},
+									"share": 0.87146
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "1000",
+										"currency": "GBP"
+									},
+									"share": 0.108932
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "180",
+										"currency": "GBP",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.019608
+								}
+							]
+						},
+						{
+							"day": "2025-04-24",
+							"label": "Thu 24 Apr 2025",
+							"x": 0.249315,
+							"y": 0.456667,
+							"fig": {
+								"amount": "8740",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.5,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There on Thu 24 Oct 2024",
+									"fig": {
+										"amount": "8000",
+										"currency": "GBP"
+									},
+									"share": 0.888889
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "1000",
+										"currency": "GBP"
+									},
+									"share": 0.082222
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "260",
+										"currency": "GBP",
+										"pre": "▼ "
+									},
+									"up": false,
+									"share": 0.028889
+								}
+							]
+						},
+						{
+							"day": "2025-07-24",
+							"label": "Thu 24 Jul 2025",
+							"x": 0.373973,
+							"y": 0.61,
+							"fig": {
+								"amount": "9660",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.666667,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There on Thu 24 Oct 2024",
+									"fig": {
+										"amount": "8000",
+										"currency": "GBP"
+									},
+									"share": 0.8
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2000",
+										"currency": "GBP"
+									},
+									"share": 0.166
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "340",
+										"currency": "GBP",
+										"pre": "▼ "
+									},
+									"up": false,
+									"share": 0.034
+								}
+							]
+						},
+						{
+							"day": "2025-10-24",
+							"label": "Fri 24 Oct 2025",
+							"x": 0.5,
+							"y": 0.568333,
+							"fig": {
+								"amount": "9410",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.666667,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There on Thu 24 Oct 2024",
+									"fig": {
+										"amount": "8000",
+										"currency": "GBP"
+									},
+									"share": 0.8
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2000",
+										"currency": "GBP"
+									},
+									"share": 0.141
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "590",
+										"currency": "GBP",
+										"pre": "▼ "
+									},
+									"up": false,
+									"share": 0.059
+								}
+							]
+						},
+						{
+							"day": "2026-01-24",
+							"label": "Sat 24 Jan 2026",
+							"x": 0.626027,
+							"y": 0.663333,
+							"fig": {
+								"amount": "9980",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.833333,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There on Thu 24 Oct 2024",
+									"fig": {
+										"amount": "8000",
+										"currency": "GBP"
+									},
+									"share": 0.727273
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "3000",
+										"currency": "GBP"
+									},
+									"share": 0.18
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "1020",
+										"currency": "GBP",
+										"pre": "▼ "
+									},
+									"up": false,
+									"share": 0.092727
+								}
+							]
+						},
+						{
+							"day": "2026-04-24",
+							"label": "Fri 24 Apr 2026",
+							"x": 0.749315,
+							"y": 0.553333,
+							"fig": {
+								"amount": "9320",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.758333,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There on Thu 24 Oct 2024",
+									"fig": {
+										"amount": "8000",
+										"currency": "GBP"
+									},
+									"share": 0.758294
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2550",
+										"currency": "GBP"
+									},
+									"share": 0.125118
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "1230",
+										"currency": "GBP",
+										"pre": "▼ "
+									},
+									"up": false,
+									"share": 0.116588
+								}
+							]
+						},
+						{
+							"day": "2026-07-24",
+							"label": "Fri 24 Jul 2026",
+							"x": 0.873973,
+							"y": 0.508333,
+							"fig": {
+								"amount": "9050",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.758333,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There on Thu 24 Oct 2024",
+									"fig": {
+										"amount": "8000",
+										"currency": "GBP"
+									},
+									"share": 0.758294
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2550",
+										"currency": "GBP"
+									},
+									"share": 0.099526
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "1500",
+										"currency": "GBP",
+										"pre": "▼ "
+									},
+									"up": false,
+									"share": 0.14218
+								}
+							]
+						},
+						{
+							"day": "2026-10-24",
+							"label": "Sat 24 Oct 2026",
+							"x": 1.0,
+							"y": 0.483333,
+							"fig": {
+								"amount": "8900",
+								"currency": "GBP"
+							},
+							"note": "that day",
+							"paidY": 0.758333,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There on Thu 24 Oct 2024",
+									"fig": {
+										"amount": "8000",
+										"currency": "GBP"
+									},
+									"share": 0.758294
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "2550",
+										"currency": "GBP"
+									},
+									"share": 0.085308
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "1650",
+										"currency": "GBP",
+										"pre": "▼ "
+									},
+									"up": false,
+									"share": 0.156398
+								}
+							]
+						}
+					]
+				}
+			],
+			"aria": "What the pension was worth from Thu 24 Oct 2024 to Sat 24 Oct 2026, 9 values on record"
+		},
+		{
+			"kind": "details",
+			"title": "Pension details",
+			"aside": "tap a detail to correct it",
+			"rows": [
+				{
+					"id": "account_number",
+					"label": "Pension number",
+					"value": "9000 1234 5678",
+					"private": true,
+					"edit": {
+						"recordId": "fell",
+						"field": "account_number",
+						"kind": "text",
+						"label": "Pension number",
+						"current": "9000 1234 5678",
+						"note": "Digits only; the spaces are put in for reading. Save writes a correction with its audit row; nothing else on the record changes."
+					}
+				},
+				{
+					"id": "held_with",
+					"label": "Provider",
+					"value": "Fern",
+					"edit": {
+						"recordId": "fell",
+						"field": "held_with",
+						"kind": "text",
+						"label": "Provider",
+						"current": "Fern",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "type",
+					"label": "Type",
+					"value": "SIPP"
+				},
+				{
+					"id": "whose",
+					"label": "Belongs to",
+					"value": "Mashu"
+				},
+				{
+					"id": "unlocks_at",
+					"label": "Opens at",
+					"value": "57"
+				},
+				{
+					"id": "fund",
+					"label": "Invested in",
+					"value": "Small Companies Fund",
+					"edit": {
+						"recordId": "fell",
+						"field": "fund",
+						"kind": "text",
+						"label": "Invested in",
+						"current": "Small Companies Fund",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				}
+			],
+			"foot": "The pension number shows in full to everyone who can open this record; Hide amounts hides it."
+		},
+		{
+			"kind": "files",
+			"title": "Where the figures came from",
+			"aside": "none yet",
+			"rows": [],
+			"empty": "No files yet. A pension statement sent in the chat is kept with this record, and opens from here."
+		}
+	],
+	"trail": {
+		"title": "Try another figure",
+		"whatIf": {
+			"label": "If it grew each year by",
+			"at": 10,
+			"real": false,
+			"stops": [
+				{
+					"say": {
+						"text": "0%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "8900",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							}
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "0.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "9355",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "455",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "1%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "9831",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "931",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "1.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "10329",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "1429",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "2%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "10849",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "1949",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "2.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "11393",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "2493",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "3%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "11961",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "3061",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "3.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "12554",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "3654",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "4%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "13174",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "4274",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "4.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "13821",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "4921",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "14497",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "5597",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "5.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "15202",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "6302",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "6%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "15939",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "7039",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "6.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "16707",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "7807",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "7%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "17508",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "8608",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "7.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "18343",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "9443",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "8%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "19214",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "10314",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "8.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "20123",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "11223",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "9%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "21070",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "12170",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "9.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "22056",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "13156",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "10%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "23084",
+								"currency": "GBP"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "14184",
+								"currency": "GBP"
+							},
+							"up": true
+						}
+					]
+				}
+			]
+		}
+	},
+	"admin": true,
+	"ask": "Ask about Fern SIPP",
+	"update": "Update Fern SIPP"
+}

@@ -131,14 +131,14 @@ def test_ma459_only_a_last_figure_kind_is_backdated_and_only_a_backdated_kind_ta
         check_kind(FIXED_DEPOSIT.model_copy(update={"events": (*FIXED_DEPOSIT.events, EventType.AMENDMENT)}))
 
 
-def test_ma459_every_other_kind_refuses_an_amendment() -> None:
+def test_ma459_every_kind_that_is_not_backdated_refuses_an_amendment() -> None:
     sent = {"target": 1, "amount": gbp("5")}
     for spec in load_catalogue():
-        if spec.kind == ACCOUNT.kind:
+        if spec.backdated:  # an investment account, and a pension's newest version (MA-471)
             continue
         state = apply(spec, None, event(1, EventType.OPENING, {"name": "x", "value": gbp("1")}, OPENED))
         with pytest.raises(KindViolation, match="does not take amendment"):
-            check_event(spec, state, EventType.AMENDMENT, sent, "GBP")
+            check_event(spec, state, EventType.AMENDMENT, sent, "GBP", day=OPENED)
 
 
 def test_ma459_a_later_version_keeps_the_past_open_and_keeps_taking_an_amendment() -> None:
@@ -291,7 +291,7 @@ def test_ma459_an_amendment_that_does_not_say_which_and_how_much_is_refused(
     payload: dict[str, object], why: str
 ) -> None:
     with pytest.raises(KindViolation, match=why) as refused:
-        check_event(ACCOUNT, built([opened()]), EventType.AMENDMENT, payload, "GBP")
+        check_event(ACCOUNT, built([opened()]), EventType.AMENDMENT, payload, "GBP", day=OPENED)
     assert "£" not in str(refused.value)
 
 
@@ -299,12 +299,12 @@ def test_ma459_a_closed_record_takes_an_amendment_as_it_takes_a_correction() -> 
     closed = built([opened(), event(2, EventType.CLOSURE, {"status": "closed"}, OPENED)])
     assert closed.status is RecordStatus.CLOSED
     sent = {"target": 1, "amount": gbp("5")}
-    assert check_event(ACCOUNT, closed, EventType.AMENDMENT, sent, "GBP") == {
+    assert check_event(ACCOUNT, closed, EventType.AMENDMENT, sent, "GBP", day=OPENED) == {
         "target": Decimal(1),
         "amount": gbp("5"),
     }
     with pytest.raises(KindViolation, match="only a correction"):
-        check_event(ACCOUNT, closed, EventType.CONTRIBUTION, {"amount": gbp("5")}, "GBP")
+        check_event(ACCOUNT, closed, EventType.CONTRIBUTION, {"amount": gbp("5")}, "GBP", day=OPENED)
 
 
 def test_ma459_whatever_is_recorded_the_view_is_the_rebuild_and_the_newest_balance() -> None:

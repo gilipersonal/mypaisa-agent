@@ -1,0 +1,6267 @@
+{
+	"id": "nps",
+	"kind": "asset",
+	"over": "Mashu’s pension · India",
+	"title": "NPS",
+	"sub": "Opens at 60 · on Wed 23 Dec 2026",
+	"value": {
+		"amount": "835512",
+		"currency": "INR"
+	},
+	"alt": {
+		"amount": "7596",
+		"currency": "GBP"
+	},
+	"valueNote": "on Wed 23 Dec 2026",
+	"valueEdit": {
+		"recordId": "nps",
+		"field": "value",
+		"kind": "amount",
+		"label": "Value of NPS",
+		"current": "835512",
+		"lead": "₹",
+		"currency": "INR",
+		"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+	},
+	"chips": [
+		{
+			"tone": "neutral",
+			"icon": "lock",
+			"text": "Opens at 60"
+		}
+	],
+	"xirr": {
+		"method": "valuation_xirr",
+		"text": "Grew about 8.7% a year · Estimate",
+		"tone": "pause",
+		"working": {
+			"title": "XIRR: how 8.7% a year is worked out",
+			"lead": [
+				{
+					"text": "Put the same payments, on the same days, into an account paying "
+				},
+				{
+					"text": "8.7% a year",
+					"strong": true
+				},
+				{
+					"text": " and you would have "
+				},
+				{
+					"fig": {
+						"amount": "835512",
+						"currency": "INR"
+					},
+					"strong": true
+				},
+				{
+					"text": " today. That is what this one holds."
+				}
+			],
+			"steps": [
+				{
+					"title": "The formula",
+					"text": [
+						{
+							"text": "Each payment grows by the rate for every year it was in."
+						}
+					],
+					"formula": {
+						"worth": "Worth today"
+					}
+				},
+				{
+					"title": "Worked out on one payment",
+					"text": [],
+					"examples": [
+						{
+							"name": "First",
+							"way": "in",
+							"label": "Its value",
+							"paid": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"on": "Thu 23 Dec 2021",
+							"years": "4.999316",
+							"counted": "1,826 days ÷ 365.25",
+							"sign": "+",
+							"rate": "0.08650315",
+							"growth": "1.514015",
+							"worth": {
+								"amount": "320971",
+								"currency": "INR"
+							},
+							"kept": "66.0%",
+							"change": {
+								"amount": "108971",
+								"currency": "INR"
+							},
+							"up": true
+						},
+						{
+							"name": "Newest",
+							"way": "in",
+							"label": "Payment",
+							"paid": {
+								"amount": "24000",
+								"currency": "INR"
+							},
+							"on": "Sat 7 Nov 2026",
+							"years": "0.126",
+							"counted": "46 days ÷ 365.25",
+							"sign": "+",
+							"rate": "0.0865",
+							"growth": "1.0105",
+							"worth": {
+								"amount": "24252",
+								"currency": "INR"
+							},
+							"kept": "99.0%",
+							"change": {
+								"amount": "252",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"title": "The same for all 5, added up",
+					"text": [
+						{
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"strong": true
+						},
+						{
+							"text": " there at the start. "
+						},
+						{
+							"fig": {
+								"amount": "420000",
+								"currency": "INR"
+							},
+							"strong": true
+						},
+						{
+							"text": " in, over 4 payments. "
+						},
+						{
+							"text": "Nothing came out."
+						},
+						{
+							"text": " The XIRR is the one rate at which they come to today’s balance. The engine tries rates until they do."
+						}
+					],
+					"tries": [
+						{
+							"rate": "5%",
+							"fig": {
+								"amount": "743111",
+								"currency": "INR"
+							},
+							"bar": "72.7%",
+							"note": {
+								"fig": {
+									"amount": "92401",
+									"currency": "INR",
+									"post": " short"
+								}
+							},
+							"hidden": "too low"
+						},
+						{
+							"rate": "8.7%",
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							},
+							"bar": "81.8%",
+							"note": {
+								"text": "matches"
+							},
+							"hidden": "matches",
+							"fits": true
+						},
+						{
+							"rate": "15%",
+							"fig": {
+								"amount": "1021867",
+								"currency": "INR"
+							},
+							"bar": "100.0%",
+							"note": {
+								"fig": {
+									"amount": "186355",
+									"currency": "INR",
+									"post": " over"
+								}
+							},
+							"hidden": "too high"
+						}
+					]
+				},
+				{
+					"title": "Why it is not the plain gain",
+					"text": [
+						{
+							"text": "32.2% is the whole gain so far. The average rupee "
+						},
+						{
+							"text": "has been in for "
+						},
+						{
+							"text": "3 yr 3 mo",
+							"strong": true
+						},
+						{
+							"text": ", so one year’s share of it is smaller."
+						}
+					]
+				}
+			],
+			"payments": {
+				"label": "Check it: all 5 payments",
+				"heads": [
+					"Date",
+					"Paid",
+					"Time in",
+					"Worth today"
+				],
+				"rows": [
+					{
+						"day": "Thu 23 Dec 2021",
+						"way": "in",
+						"what": "Its value on that day",
+						"span": "5 yr",
+						"paid": {
+							"amount": "212000",
+							"currency": "INR"
+						},
+						"worth": {
+							"amount": "320971.26",
+							"currency": "INR"
+						}
+					},
+					{
+						"day": "Fri 23 Dec 2022",
+						"way": "in",
+						"what": "Paid in between Thu 23 Dec 2021 and Sat 23 Dec 2023, counted on the middle day",
+						"span": "4 yr",
+						"paid": {
+							"amount": "150000",
+							"currency": "INR"
+						},
+						"worth": {
+							"amount": "209033.18",
+							"currency": "INR"
+						}
+					},
+					{
+						"day": "Sun 22 Dec 2024",
+						"way": "in",
+						"what": "Paid in between Sat 23 Dec 2023 and Tue 23 Dec 2025, counted on the middle day",
+						"span": "2 yr",
+						"paid": {
+							"amount": "174000",
+							"currency": "INR"
+						},
+						"worth": {
+							"amount": "205428.43",
+							"currency": "INR"
+						}
+					},
+					{
+						"day": "Sat 9 May 2026",
+						"way": "in",
+						"what": "Paid in between Tue 23 Dec 2025 and Wed 23 Sep 2026, counted on the middle day",
+						"span": "7 mo",
+						"paid": {
+							"amount": "72000",
+							"currency": "INR"
+						},
+						"worth": {
+							"amount": "75827.04",
+							"currency": "INR"
+						}
+					},
+					{
+						"day": "Sat 7 Nov 2026",
+						"way": "in",
+						"what": "Paid in between Wed 23 Sep 2026 and Wed 23 Dec 2026, counted on the middle day",
+						"span": "2 mo",
+						"paid": {
+							"amount": "24000",
+							"currency": "INR"
+						},
+						"worth": {
+							"amount": "24252.08",
+							"currency": "INR"
+						}
+					}
+				],
+				"total": {
+					"label": "Together",
+					"paid": {
+						"amount": "632000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "835512",
+						"currency": "INR"
+					}
+				}
+			},
+			"rows": [],
+			"solve": [],
+			"note": "Worked out by MyPaisa’s engine, not by the AI. A year is 365.25 days. Each line is rounded to the paisa, so adding them by hand can differ by a few paise."
+		}
+	},
+	"sections": [
+		{
+			"kind": "grew",
+			"title": "How it grew",
+			"start": "5y",
+			"ranges": [
+				{
+					"id": "3m",
+					"label": "3M",
+					"over": "In 3 months",
+					"change": {
+						"amount": "33865",
+						"currency": "INR"
+					},
+					"word": "more",
+					"said": [
+						{
+							"fig": {
+								"amount": "801647",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " then, "
+						},
+						{
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " now"
+						}
+					],
+					"baseY": 0.355293,
+					"xs": [
+						{
+							"label": "Sep 23",
+							"at": 0.0
+						},
+						{
+							"label": "Oct 23",
+							"at": 0.32967
+						},
+						{
+							"label": "Nov 23",
+							"at": 0.67033
+						},
+						{
+							"label": "Dec 23",
+							"at": 1.0
+						}
+					],
+					"ys": [
+						{
+							"label": "₹7.75L",
+							"at": 0.0,
+							"amount": true
+						},
+						{
+							"label": "₹8L",
+							"at": 0.333333,
+							"amount": true
+						},
+						{
+							"label": "₹8.25L",
+							"at": 0.666667,
+							"amount": true
+						},
+						{
+							"label": "₹8.5L",
+							"at": 1.0,
+							"amount": true
+						}
+					],
+					"foot": [
+						{
+							"text": "Drag along the graph to read any month."
+						},
+						{
+							"text": " This view starts at "
+						},
+						{
+							"fig": {
+								"amount": "775000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ", not zero."
+						}
+					],
+					"points": [
+						{
+							"day": "2026-09-23",
+							"label": "Wed 23 Sep 2026",
+							"x": 0.0,
+							"y": 0.355293,
+							"fig": {
+								"amount": "801647",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.355293,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 months ago",
+									"fig": {
+										"amount": "801647",
+										"currency": "INR"
+									},
+									"share": 1.0
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "0",
+										"currency": "INR"
+									},
+									"share": 0.0
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "0",
+										"currency": "INR"
+									},
+									"share": 0.0
+								}
+							]
+						},
+						{
+							"day": "2026-10-23",
+							"label": "Fri 23 Oct 2026",
+							"x": 0.32967,
+							"y": 0.512853,
+							"fig": {
+								"amount": "813464",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.460788,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 months ago",
+									"fig": {
+										"amount": "801647",
+										"currency": "INR"
+									},
+									"share": 0.985473
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "7912",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.009726
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "3905",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.004801
+								}
+							]
+						},
+						{
+							"day": "2026-11-23",
+							"label": "Mon 23 Nov 2026",
+							"x": 0.67033,
+							"y": 0.687333,
+							"fig": {
+								"amount": "826550",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.569799,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 months ago",
+									"fig": {
+										"amount": "801647",
+										"currency": "INR"
+									},
+									"share": 0.969871
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "16088",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.019464
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "8815",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.010665
+								}
+							]
+						},
+						{
+							"day": "2026-12-23",
+							"label": "Wed 23 Dec 2026",
+							"x": 1.0,
+							"y": 0.806827,
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							},
+							"note": "that day",
+							"paidY": 0.675293,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 months ago",
+									"fig": {
+										"amount": "801647",
+										"currency": "INR"
+									},
+									"share": 0.959468
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "24000",
+										"currency": "INR"
+									},
+									"share": 0.028725
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "9865",
+										"currency": "INR",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.011807
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "1y",
+					"label": "1Y",
+					"over": "In 1 year",
+					"change": {
+						"amount": "190271",
+						"currency": "INR"
+					},
+					"word": "more",
+					"said": [
+						{
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " then, "
+						},
+						{
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " now"
+						}
+					],
+					"baseY": 0.363102,
+					"xs": [
+						{
+							"label": "Dec",
+							"at": 0.0
+						},
+						{
+							"label": "Mar 2026",
+							"at": 0.246575
+						},
+						{
+							"label": "Jun",
+							"at": 0.49863
+						},
+						{
+							"label": "Sep",
+							"at": 0.750685
+						},
+						{
+							"label": "Dec",
+							"at": 1.0
+						}
+					],
+					"ys": [
+						{
+							"label": "₹5L",
+							"at": 0.0,
+							"amount": true
+						},
+						{
+							"label": "₹6L",
+							"at": 0.25,
+							"amount": true
+						},
+						{
+							"label": "₹7L",
+							"at": 0.5,
+							"amount": true
+						},
+						{
+							"label": "₹8L",
+							"at": 0.75,
+							"amount": true
+						},
+						{
+							"label": "₹9L",
+							"at": 1.0,
+							"amount": true
+						}
+					],
+					"foot": [
+						{
+							"text": "Drag along the graph to read any month."
+						},
+						{
+							"text": " This view starts at "
+						},
+						{
+							"fig": {
+								"amount": "500000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ", not zero."
+						}
+					],
+					"points": [
+						{
+							"day": "2025-12-23",
+							"label": "Tue 23 Dec 2025",
+							"x": 0.0,
+							"y": 0.363102,
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.363102,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "645241",
+										"currency": "INR"
+									},
+									"share": 1.0
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "0",
+										"currency": "INR"
+									},
+									"share": 0.0
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "0",
+										"currency": "INR"
+									},
+									"share": 0.0
+								}
+							]
+						},
+						{
+							"day": "2026-01-23",
+							"label": "Fri 23 Jan 2026",
+							"x": 0.084932,
+							"y": 0.41157,
+							"fig": {
+								"amount": "664628",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.383467,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "645241",
+										"currency": "INR"
+									},
+									"share": 0.97083
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "8146",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.012256
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "11241",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.016914
+								}
+							]
+						},
+						{
+							"day": "2026-02-23",
+							"label": "Mon 23 Feb 2026",
+							"x": 0.169863,
+							"y": 0.459052,
+							"fig": {
+								"amount": "683621",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.403832,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "645241",
+										"currency": "INR"
+									},
+									"share": 0.943858
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "16292",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.023832
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "22088",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.03231
+								}
+							]
+						},
+						{
+							"day": "2026-03-23",
+							"label": "Mon 23 Mar 2026",
+							"x": 0.246575,
+							"y": 0.492848,
+							"fig": {
+								"amount": "697139",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.422227,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "645241",
+										"currency": "INR"
+									},
+									"share": 0.925556
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "23650",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.033924
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "28248",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.04052
+								}
+							]
+						},
+						{
+							"day": "2026-04-23",
+							"label": "Thu 23 Apr 2026",
+							"x": 0.331507,
+							"y": 0.522195,
+							"fig": {
+								"amount": "708878",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.442592,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "645241",
+										"currency": "INR"
+									},
+									"share": 0.910229
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "31796",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.044854
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "31841",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.044917
+								}
+							]
+						},
+						{
+							"day": "2026-05-23",
+							"label": "Sat 23 May 2026",
+							"x": 0.413699,
+							"y": 0.564118,
+							"fig": {
+								"amount": "725647",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.4623,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "645241",
+										"currency": "INR"
+									},
+									"share": 0.889194
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "39679",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.054681
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "40727",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.056125
+								}
+							]
+						},
+						{
+							"day": "2026-06-23",
+							"label": "Tue 23 Jun 2026",
+							"x": 0.49863,
+							"y": 0.59857,
+							"fig": {
+								"amount": "739428",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.482665,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "645241",
+										"currency": "INR"
+									},
+									"share": 0.872622
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "47825",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.064678
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "46362",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.0627
+								}
+							]
+						},
+						{
+							"day": "2026-07-23",
+							"label": "Thu 23 Jul 2026",
+							"x": 0.580822,
+							"y": 0.658812,
+							"fig": {
+								"amount": "763525",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.502373,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "645241",
+										"currency": "INR"
+									},
+									"share": 0.845082
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "55708",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.072962
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "62576",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.081956
+								}
+							]
+						},
+						{
+							"day": "2026-08-23",
+							"label": "Sun 23 Aug 2026",
+							"x": 0.665753,
+							"y": 0.709242,
+							"fig": {
+								"amount": "783697",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.522738,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "645241",
+										"currency": "INR"
+									},
+									"share": 0.82333
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "63854",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.081478
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "74602",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.095192
+								}
+							]
+						},
+						{
+							"day": "2026-09-23",
+							"label": "Wed 23 Sep 2026",
+							"x": 0.750685,
+							"y": 0.754118,
+							"fig": {
+								"amount": "801647",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.543102,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "645241",
+										"currency": "INR"
+									},
+									"share": 0.804894
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "72000",
+										"currency": "INR"
+									},
+									"share": 0.089815
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "84406",
+										"currency": "INR",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.105291
+								}
+							]
+						},
+						{
+							"day": "2026-10-23",
+							"label": "Fri 23 Oct 2026",
+							"x": 0.832877,
+							"y": 0.78366,
+							"fig": {
+								"amount": "813464",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.562883,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "645241",
+										"currency": "INR"
+									},
+									"share": 0.793202
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "79912",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.098237
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "88311",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.108561
+								}
+							]
+						},
+						{
+							"day": "2026-11-23",
+							"label": "Mon 23 Nov 2026",
+							"x": 0.917808,
+							"y": 0.816375,
+							"fig": {
+								"amount": "826550",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.583322,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "645241",
+										"currency": "INR"
+									},
+									"share": 0.780644
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "88088",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.106573
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "93221",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.112783
+								}
+							]
+						},
+						{
+							"day": "2026-12-23",
+							"label": "Wed 23 Dec 2026",
+							"x": 1.0,
+							"y": 0.83878,
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							},
+							"note": "that day",
+							"paidY": 0.603102,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 1 year ago",
+									"fig": {
+										"amount": "645241",
+										"currency": "INR"
+									},
+									"share": 0.77227
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "96000",
+										"currency": "INR"
+									},
+									"share": 0.1149
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "94271",
+										"currency": "INR",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.11283
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "3y",
+					"label": "3Y",
+					"over": "In 3 years",
+					"change": {
+						"amount": "478847",
+						"currency": "INR"
+					},
+					"word": "more",
+					"said": [
+						{
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " then, "
+						},
+						{
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " now"
+						}
+					],
+					"baseY": 0.356665,
+					"xs": [
+						{
+							"label": "2024",
+							"at": 0.008212
+						},
+						{
+							"label": "2025",
+							"at": 0.342153
+						},
+						{
+							"label": "2026",
+							"at": 0.675182
+						}
+					],
+					"ys": [
+						{
+							"label": "₹0",
+							"at": 0.0,
+							"amount": true
+						},
+						{
+							"label": "₹2L",
+							"at": 0.2,
+							"amount": true
+						},
+						{
+							"label": "₹4L",
+							"at": 0.4,
+							"amount": true
+						},
+						{
+							"label": "₹6L",
+							"at": 0.6,
+							"amount": true
+						},
+						{
+							"label": "₹8L",
+							"at": 0.8,
+							"amount": true
+						},
+						{
+							"label": "₹10L",
+							"at": 1.0,
+							"amount": true
+						}
+					],
+					"foot": [
+						{
+							"text": "Drag along the graph to read any month."
+						}
+					],
+					"points": [
+						{
+							"day": "2023-12-23",
+							"label": "Sat 23 Dec 2023",
+							"x": 0.0,
+							"y": 0.356665,
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.356665,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 1.0
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "0",
+										"currency": "INR"
+									},
+									"share": 0.0
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "0",
+										"currency": "INR"
+									},
+									"share": 0.0
+								}
+							]
+						},
+						{
+							"day": "2024-01-23",
+							"label": "Tue 23 Jan 2024",
+							"x": 0.028285,
+							"y": 0.369682,
+							"fig": {
+								"amount": "369682",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.364044,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.964789
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "7379",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.01996
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "5638",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.015251
+								}
+							]
+						},
+						{
+							"day": "2024-02-23",
+							"label": "Fri 23 Feb 2024",
+							"x": 0.056569,
+							"y": 0.383109,
+							"fig": {
+								"amount": "383109",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.371423,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.930975
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "14758",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.038522
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "11686",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.030503
+								}
+							]
+						},
+						{
+							"day": "2024-03-23",
+							"label": "Sat 23 Mar 2024",
+							"x": 0.083029,
+							"y": 0.395958,
+							"fig": {
+								"amount": "395958",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.378326,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.900765
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "21661",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.054705
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "17632",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.04453
+								}
+							]
+						},
+						{
+							"day": "2024-04-23",
+							"label": "Tue 23 Apr 2024",
+							"x": 0.111314,
+							"y": 0.408702,
+							"fig": {
+								"amount": "408702",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.385705,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.872677
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "29040",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.071054
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "22997",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.056269
+								}
+							]
+						},
+						{
+							"day": "2024-05-23",
+							"label": "Thu 23 May 2024",
+							"x": 0.138686,
+							"y": 0.421535,
+							"fig": {
+								"amount": "421535",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.392846,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.84611
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "36181",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.085832
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "28689",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.068058
+								}
+							]
+						},
+						{
+							"day": "2024-06-23",
+							"label": "Sun 23 Jun 2024",
+							"x": 0.166971,
+							"y": 0.436245,
+							"fig": {
+								"amount": "436245",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.400225,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.81758
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "43560",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.099852
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "36020",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.082568
+								}
+							]
+						},
+						{
+							"day": "2024-07-23",
+							"label": "Tue 23 Jul 2024",
+							"x": 0.194343,
+							"y": 0.44615,
+							"fig": {
+								"amount": "446150",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.407365,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.799428
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "50700",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.113639
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "38785",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.086933
+								}
+							]
+						},
+						{
+							"day": "2024-08-23",
+							"label": "Fri 23 Aug 2024",
+							"x": 0.222628,
+							"y": 0.456661,
+							"fig": {
+								"amount": "456661",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.414744,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.781028
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "58079",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.127182
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "41917",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.09179
+								}
+							]
+						},
+						{
+							"day": "2024-09-23",
+							"label": "Mon 23 Sep 2024",
+							"x": 0.250912,
+							"y": 0.466613,
+							"fig": {
+								"amount": "466613",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.422123,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.76437
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "65458",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.140283
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "44490",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.095347
+								}
+							]
+						},
+						{
+							"day": "2024-10-23",
+							"label": "Wed 23 Oct 2024",
+							"x": 0.278285,
+							"y": 0.479208,
+							"fig": {
+								"amount": "479208",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.429264,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.74428
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "72599",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.151498
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "49944",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.104222
+								}
+							]
+						},
+						{
+							"day": "2024-11-23",
+							"label": "Sat 23 Nov 2024",
+							"x": 0.306569,
+							"y": 0.490971,
+							"fig": {
+								"amount": "490971",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.436643,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.726448
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "79978",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.162898
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "54328",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.110654
+								}
+							]
+						},
+						{
+							"day": "2024-12-23",
+							"label": "Mon 23 Dec 2024",
+							"x": 0.333942,
+							"y": 0.501972,
+							"fig": {
+								"amount": "501972",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.443784,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.710528
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "87119",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.173554
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "58188",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.115918
+								}
+							]
+						},
+						{
+							"day": "2025-01-23",
+							"label": "Thu 23 Jan 2025",
+							"x": 0.362226,
+							"y": 0.518228,
+							"fig": {
+								"amount": "518228",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.451163,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.68824
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "94498",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.182348
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "67065",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.129412
+								}
+							]
+						},
+						{
+							"day": "2025-02-23",
+							"label": "Sun 23 Feb 2025",
+							"x": 0.390511,
+							"y": 0.534757,
+							"fig": {
+								"amount": "534757",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.458542,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.666966
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "101877",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.190511
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "76215",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.142523
+								}
+							]
+						},
+						{
+							"day": "2025-03-23",
+							"label": "Sun 23 Mar 2025",
+							"x": 0.416058,
+							"y": 0.550743,
+							"fig": {
+								"amount": "550743",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.465207,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.647607
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "108542",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.197083
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "85536",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.15531
+								}
+							]
+						},
+						{
+							"day": "2025-04-23",
+							"label": "Wed 23 Apr 2025",
+							"x": 0.444343,
+							"y": 0.548905,
+							"fig": {
+								"amount": "548905",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.472586,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.649775
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "115921",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.211186
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "76319",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.139039
+								}
+							]
+						},
+						{
+							"day": "2025-05-23",
+							"label": "Fri 23 May 2025",
+							"x": 0.471715,
+							"y": 0.544944,
+							"fig": {
+								"amount": "544944",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.479727,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.654498
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "123062",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.225825
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "65217",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.119677
+								}
+							]
+						},
+						{
+							"day": "2025-06-23",
+							"label": "Mon 23 Jun 2025",
+							"x": 0.5,
+							"y": 0.540598,
+							"fig": {
+								"amount": "540598",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.487105,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.65976
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "130440",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.241288
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "53493",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.098952
+								}
+							]
+						},
+						{
+							"day": "2025-07-23",
+							"label": "Wed 23 Jul 2025",
+							"x": 0.527372,
+							"y": 0.556292,
+							"fig": {
+								"amount": "556292",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.494246,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.641147
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "137581",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.247318
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "62046",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.111535
+								}
+							]
+						},
+						{
+							"day": "2025-08-23",
+							"label": "Sat 23 Aug 2025",
+							"x": 0.555657,
+							"y": 0.571007,
+							"fig": {
+								"amount": "571007",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.501625,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.624625
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "144960",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.253867
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "69382",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.121508
+								}
+							]
+						},
+						{
+							"day": "2025-09-23",
+							"label": "Tue 23 Sep 2025",
+							"x": 0.583942,
+							"y": 0.589887,
+							"fig": {
+								"amount": "589887",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.509004,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.604633
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "152339",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.258251
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "80883",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.137116
+								}
+							]
+						},
+						{
+							"day": "2025-10-23",
+							"label": "Thu 23 Oct 2025",
+							"x": 0.611314,
+							"y": 0.607162,
+							"fig": {
+								"amount": "607162",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.516145,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.58743
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "159480",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.262665
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "91017",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.149905
+								}
+							]
+						},
+						{
+							"day": "2025-11-23",
+							"label": "Sun 23 Nov 2025",
+							"x": 0.639599,
+							"y": 0.627432,
+							"fig": {
+								"amount": "627432",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.523524,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.568452
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "166859",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.26594
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "103908",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.165608
+								}
+							]
+						},
+						{
+							"day": "2025-12-23",
+							"label": "Tue 23 Dec 2025",
+							"x": 0.666971,
+							"y": 0.645241,
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.530665,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.552762
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "174000",
+										"currency": "INR"
+									},
+									"share": 0.269667
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "114576",
+										"currency": "INR",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.177571
+								}
+							]
+						},
+						{
+							"day": "2026-01-23",
+							"label": "Fri 23 Jan 2026",
+							"x": 0.695255,
+							"y": 0.664628,
+							"fig": {
+								"amount": "664628",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.538811,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.536639
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "182146",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.274057
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "125817",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.189304
+								}
+							]
+						},
+						{
+							"day": "2026-02-23",
+							"label": "Mon 23 Feb 2026",
+							"x": 0.72354,
+							"y": 0.683621,
+							"fig": {
+								"amount": "683621",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.546957,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.521729
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "190292",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.278359
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "136664",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.199912
+								}
+							]
+						},
+						{
+							"day": "2026-03-23",
+							"label": "Mon 23 Mar 2026",
+							"x": 0.749088,
+							"y": 0.697139,
+							"fig": {
+								"amount": "697139",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.554315,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.511612
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "197650",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.283516
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "142824",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.204872
+								}
+							]
+						},
+						{
+							"day": "2026-04-23",
+							"label": "Thu 23 Apr 2026",
+							"x": 0.777372,
+							"y": 0.708878,
+							"fig": {
+								"amount": "708878",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.562461,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.50314
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "205796",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.290312
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "146417",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.206548
+								}
+							]
+						},
+						{
+							"day": "2026-05-23",
+							"label": "Sat 23 May 2026",
+							"x": 0.804745,
+							"y": 0.725647,
+							"fig": {
+								"amount": "725647",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.570344,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.491513
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "213679",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.294467
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "155303",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.21402
+								}
+							]
+						},
+						{
+							"day": "2026-06-23",
+							"label": "Tue 23 Jun 2026",
+							"x": 0.833029,
+							"y": 0.739428,
+							"fig": {
+								"amount": "739428",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.57849,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.482353
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "221825",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.299995
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "160938",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.217652
+								}
+							]
+						},
+						{
+							"day": "2026-07-23",
+							"label": "Thu 23 Jul 2026",
+							"x": 0.860401,
+							"y": 0.763525,
+							"fig": {
+								"amount": "763525",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.586373,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.467129
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "229708",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.300852
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "177152",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.232019
+								}
+							]
+						},
+						{
+							"day": "2026-08-23",
+							"label": "Sun 23 Aug 2026",
+							"x": 0.888686,
+							"y": 0.783697,
+							"fig": {
+								"amount": "783697",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.594519,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.455106
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "237854",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.303503
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "189178",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.241391
+								}
+							]
+						},
+						{
+							"day": "2026-09-23",
+							"label": "Wed 23 Sep 2026",
+							"x": 0.916971,
+							"y": 0.801647,
+							"fig": {
+								"amount": "801647",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.602665,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.444915
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "246000",
+										"currency": "INR"
+									},
+									"share": 0.306868
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "198982",
+										"currency": "INR",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.248217
+								}
+							]
+						},
+						{
+							"day": "2026-10-23",
+							"label": "Fri 23 Oct 2026",
+							"x": 0.944343,
+							"y": 0.813464,
+							"fig": {
+								"amount": "813464",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.610577,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.438452
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "253912",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.312137
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "202887",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.249411
+								}
+							]
+						},
+						{
+							"day": "2026-11-23",
+							"label": "Mon 23 Nov 2026",
+							"x": 0.972628,
+							"y": 0.82655,
+							"fig": {
+								"amount": "826550",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.618753,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.43151
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "262088",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.317087
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "207797",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.251403
+								}
+							]
+						},
+						{
+							"day": "2026-12-23",
+							"label": "Wed 23 Dec 2026",
+							"x": 1.0,
+							"y": 0.835512,
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							},
+							"note": "that day",
+							"paidY": 0.626665,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 3 years ago",
+									"fig": {
+										"amount": "356665",
+										"currency": "INR"
+									},
+									"share": 0.426882
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "270000",
+										"currency": "INR"
+									},
+									"share": 0.323155
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "208847",
+										"currency": "INR",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.249963
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "5y",
+					"label": "5Y",
+					"over": "In 5 years",
+					"change": {
+						"amount": "623512",
+						"currency": "INR"
+					},
+					"word": "more",
+					"said": [
+						{
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " then, "
+						},
+						{
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " now"
+						}
+					],
+					"baseY": 0.212,
+					"xs": [
+						{
+							"label": "2022",
+							"at": 0.004929
+						},
+						{
+							"label": "2023",
+							"at": 0.204819
+						},
+						{
+							"label": "2024",
+							"at": 0.40471
+						},
+						{
+							"label": "2025",
+							"at": 0.605148
+						},
+						{
+							"label": "2026",
+							"at": 0.805038
+						}
+					],
+					"ys": [
+						{
+							"label": "₹0",
+							"at": 0.0,
+							"amount": true
+						},
+						{
+							"label": "₹2L",
+							"at": 0.2,
+							"amount": true
+						},
+						{
+							"label": "₹4L",
+							"at": 0.4,
+							"amount": true
+						},
+						{
+							"label": "₹6L",
+							"at": 0.6,
+							"amount": true
+						},
+						{
+							"label": "₹8L",
+							"at": 0.8,
+							"amount": true
+						},
+						{
+							"label": "₹10L",
+							"at": 1.0,
+							"amount": true
+						}
+					],
+					"foot": [
+						{
+							"text": "Drag along the graph to read any month."
+						}
+					],
+					"points": [
+						{
+							"day": "2021-12-23",
+							"label": "Thu 23 Dec 2021",
+							"x": 0.0,
+							"y": 0.212,
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.212,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 1.0
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "0",
+										"currency": "INR"
+									},
+									"share": 0.0
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "0",
+										"currency": "INR"
+									},
+									"share": 0.0
+								}
+							]
+						},
+						{
+							"day": "2022-01-23",
+							"label": "Sun 23 Jan 2022",
+							"x": 0.016977,
+							"y": 0.219143,
+							"fig": {
+								"amount": "219143",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.21837,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.967405
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "6370",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.029068
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "773",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.003527
+								}
+							]
+						},
+						{
+							"day": "2022-02-23",
+							"label": "Wed 23 Feb 2022",
+							"x": 0.033954,
+							"y": 0.226559,
+							"fig": {
+								"amount": "226559",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.22474,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.935739
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "12740",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.056233
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "1819",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.008028
+								}
+							]
+						},
+						{
+							"day": "2022-03-23",
+							"label": "Wed 23 Mar 2022",
+							"x": 0.049288,
+							"y": 0.23485,
+							"fig": {
+								"amount": "234850",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.230493,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.902704
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "18493",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.078744
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "4357",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.018552
+								}
+							]
+						},
+						{
+							"day": "2022-04-23",
+							"label": "Sat 23 Apr 2022",
+							"x": 0.066265,
+							"y": 0.236369,
+							"fig": {
+								"amount": "236369",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.236863,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.895032
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "24863",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.102882
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "494",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.002086
+								}
+							]
+						},
+						{
+							"day": "2022-05-23",
+							"label": "Mon 23 May 2022",
+							"x": 0.082694,
+							"y": 0.23796,
+							"fig": {
+								"amount": "237960",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.243027,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.872331
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "31027",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.106819
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "5067",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.02085
+								}
+							]
+						},
+						{
+							"day": "2022-06-23",
+							"label": "Thu 23 Jun 2022",
+							"x": 0.099671,
+							"y": 0.23971,
+							"fig": {
+								"amount": "239710",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.249397,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.85005
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "37397",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.111108
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "9687",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.038842
+								}
+							]
+						},
+						{
+							"day": "2022-07-23",
+							"label": "Sat 23 Jul 2022",
+							"x": 0.116101,
+							"y": 0.240032,
+							"fig": {
+								"amount": "240032",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.255562,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.829544
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "43562",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.109688
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "15530",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.060768
+								}
+							]
+						},
+						{
+							"day": "2022-08-23",
+							"label": "Tue 23 Aug 2022",
+							"x": 0.133078,
+							"y": 0.241132,
+							"fig": {
+								"amount": "241132",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.261932,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.80937
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "49932",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.11122
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "20800",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.07941
+								}
+							]
+						},
+						{
+							"day": "2022-09-23",
+							"label": "Fri 23 Sep 2022",
+							"x": 0.150055,
+							"y": 0.242494,
+							"fig": {
+								"amount": "242494",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.268301,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.790157
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "56301",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.113656
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "25807",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.096187
+								}
+							]
+						},
+						{
+							"day": "2022-10-23",
+							"label": "Sun 23 Oct 2022",
+							"x": 0.166484,
+							"y": 0.248008,
+							"fig": {
+								"amount": "248008",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.274466,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.772409
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "62466",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.131193
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "26458",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.096398
+								}
+							]
+						},
+						{
+							"day": "2022-11-23",
+							"label": "Wed 23 Nov 2022",
+							"x": 0.183461,
+							"y": 0.251778,
+							"fig": {
+								"amount": "251778",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.280836,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.754889
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "68836",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.141641
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "29058",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.10347
+								}
+							]
+						},
+						{
+							"day": "2022-12-23",
+							"label": "Fri 23 Dec 2022",
+							"x": 0.19989,
+							"y": 0.256041,
+							"fig": {
+								"amount": "256041",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.287,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.738676
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "75000",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.153453
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "30959",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.107871
+								}
+							]
+						},
+						{
+							"day": "2023-01-23",
+							"label": "Mon 23 Jan 2023",
+							"x": 0.216867,
+							"y": 0.264531,
+							"fig": {
+								"amount": "264531",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.29337,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.722637
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "81370",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.179061
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "28839",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.098302
+								}
+							]
+						},
+						{
+							"day": "2023-02-23",
+							"label": "Thu 23 Feb 2023",
+							"x": 0.233844,
+							"y": 0.27499,
+							"fig": {
+								"amount": "274990",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.29974,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.70728
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "87740",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.210149
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "24750",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.082571
+								}
+							]
+						},
+						{
+							"day": "2023-03-23",
+							"label": "Thu 23 Mar 2023",
+							"x": 0.249179,
+							"y": 0.285285,
+							"fig": {
+								"amount": "285285",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.305493,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.69396
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "93493",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.239891
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "20208",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.066149
+								}
+							]
+						},
+						{
+							"day": "2023-04-23",
+							"label": "Sun 23 Apr 2023",
+							"x": 0.266156,
+							"y": 0.293178,
+							"fig": {
+								"amount": "293178",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.311863,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.679786
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "99863",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.2603
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "18685",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.059914
+								}
+							]
+						},
+						{
+							"day": "2023-05-23",
+							"label": "Tue 23 May 2023",
+							"x": 0.282585,
+							"y": 0.303868,
+							"fig": {
+								"amount": "303868",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.318027,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.66661
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "106027",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.288869
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "14159",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.044521
+								}
+							]
+						},
+						{
+							"day": "2023-06-23",
+							"label": "Fri 23 Jun 2023",
+							"x": 0.299562,
+							"y": 0.314656,
+							"fig": {
+								"amount": "314656",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.324397,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.65352
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "112397",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.316452
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "9741",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.030028
+								}
+							]
+						},
+						{
+							"day": "2023-07-23",
+							"label": "Sun 23 Jul 2023",
+							"x": 0.315991,
+							"y": 0.323959,
+							"fig": {
+								"amount": "323959",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.330562,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.641332
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "118562",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.338693
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "6603",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.019975
+								}
+							]
+						},
+						{
+							"day": "2023-08-23",
+							"label": "Wed 23 Aug 2023",
+							"x": 0.332968,
+							"y": 0.33322,
+							"fig": {
+								"amount": "333220",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.336932,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.629207
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "124932",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.359776
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "3712",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.011017
+								}
+							]
+						},
+						{
+							"day": "2023-09-23",
+							"label": "Sat 23 Sep 2023",
+							"x": 0.349945,
+							"y": 0.341033,
+							"fig": {
+								"amount": "341033",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.343301,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.617534
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "131301",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.37586
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "2268",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.006606
+								}
+							]
+						},
+						{
+							"day": "2023-10-23",
+							"label": "Mon 23 Oct 2023",
+							"x": 0.366375,
+							"y": 0.345629,
+							"fig": {
+								"amount": "345629",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.349466,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.60664
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "137466",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.382381
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "3837",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.010979
+								}
+							]
+						},
+						{
+							"day": "2023-11-23",
+							"label": "Thu 23 Nov 2023",
+							"x": 0.383352,
+							"y": 0.351974,
+							"fig": {
+								"amount": "351974",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.355836,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.59578
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "143836",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.393367
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "3862",
+										"currency": "INR",
+										"pre": "≈ ▼ "
+									},
+									"up": false,
+									"share": 0.010853
+								}
+							]
+						},
+						{
+							"day": "2023-12-23",
+							"label": "Sat 23 Dec 2023",
+							"x": 0.399781,
+							"y": 0.356665,
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.362,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.585635
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "150000",
+										"currency": "INR"
+									},
+									"share": 0.399627
+								},
+								{
+									"kind": "grew",
+									"label": "Lost by investing",
+									"fig": {
+										"amount": "5335",
+										"currency": "INR",
+										"pre": "▼ "
+									},
+									"up": false,
+									"share": 0.014738
+								}
+							]
+						},
+						{
+							"day": "2024-01-23",
+							"label": "Tue 23 Jan 2024",
+							"x": 0.416758,
+							"y": 0.369682,
+							"fig": {
+								"amount": "369682",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.369379,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.573466
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "157379",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.425715
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "303",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.000819
+								}
+							]
+						},
+						{
+							"day": "2024-02-23",
+							"label": "Fri 23 Feb 2024",
+							"x": 0.433735,
+							"y": 0.383109,
+							"fig": {
+								"amount": "383109",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.376758,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.553367
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "164758",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.430055
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "6351",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.016578
+								}
+							]
+						},
+						{
+							"day": "2024-03-23",
+							"label": "Sat 23 Mar 2024",
+							"x": 0.449617,
+							"y": 0.395958,
+							"fig": {
+								"amount": "395958",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.383661,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.53541
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "171661",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.433533
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "12297",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.031057
+								}
+							]
+						},
+						{
+							"day": "2024-04-23",
+							"label": "Tue 23 Apr 2024",
+							"x": 0.466594,
+							"y": 0.408702,
+							"fig": {
+								"amount": "408702",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.39104,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.518715
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "179040",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.43807
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "17662",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.043215
+								}
+							]
+						},
+						{
+							"day": "2024-05-23",
+							"label": "Thu 23 May 2024",
+							"x": 0.483023,
+							"y": 0.421535,
+							"fig": {
+								"amount": "421535",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.398181,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.502924
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "186181",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.441674
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "23354",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.055402
+								}
+							]
+						},
+						{
+							"day": "2024-06-23",
+							"label": "Sun 23 Jun 2024",
+							"x": 0.5,
+							"y": 0.436245,
+							"fig": {
+								"amount": "436245",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.40556,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.485965
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "193560",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.443696
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "30685",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.070339
+								}
+							]
+						},
+						{
+							"day": "2024-07-23",
+							"label": "Tue 23 Jul 2024",
+							"x": 0.516429,
+							"y": 0.44615,
+							"fig": {
+								"amount": "446150",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.4127,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.475177
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "200700",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.449849
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "33450",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.074974
+								}
+							]
+						},
+						{
+							"day": "2024-08-23",
+							"label": "Fri 23 Aug 2024",
+							"x": 0.533406,
+							"y": 0.456661,
+							"fig": {
+								"amount": "456661",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.420079,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.464239
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "208079",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.455653
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "36582",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.080108
+								}
+							]
+						},
+						{
+							"day": "2024-09-23",
+							"label": "Mon 23 Sep 2024",
+							"x": 0.550383,
+							"y": 0.466613,
+							"fig": {
+								"amount": "466613",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.427458,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.454338
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "215458",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.461749
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "39155",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.083913
+								}
+							]
+						},
+						{
+							"day": "2024-10-23",
+							"label": "Wed 23 Oct 2024",
+							"x": 0.566813,
+							"y": 0.479208,
+							"fig": {
+								"amount": "479208",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.434599,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.442397
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "222599",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.464514
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "44609",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.093089
+								}
+							]
+						},
+						{
+							"day": "2024-11-23",
+							"label": "Sat 23 Nov 2024",
+							"x": 0.58379,
+							"y": 0.490971,
+							"fig": {
+								"amount": "490971",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.441978,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.431797
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "229978",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.468415
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "48993",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.099788
+								}
+							]
+						},
+						{
+							"day": "2024-12-23",
+							"label": "Mon 23 Dec 2024",
+							"x": 0.600219,
+							"y": 0.501972,
+							"fig": {
+								"amount": "501972",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.449119,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.422334
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "237119",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.472375
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "52853",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.105291
+								}
+							]
+						},
+						{
+							"day": "2025-01-23",
+							"label": "Thu 23 Jan 2025",
+							"x": 0.617196,
+							"y": 0.518228,
+							"fig": {
+								"amount": "518228",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.456498,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.409086
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "244498",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.471796
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "61730",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.119118
+								}
+							]
+						},
+						{
+							"day": "2025-02-23",
+							"label": "Sun 23 Feb 2025",
+							"x": 0.634173,
+							"y": 0.534757,
+							"fig": {
+								"amount": "534757",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.463877,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.396442
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "251877",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.471012
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "70880",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.132546
+								}
+							]
+						},
+						{
+							"day": "2025-03-23",
+							"label": "Sun 23 Mar 2025",
+							"x": 0.649507,
+							"y": 0.550743,
+							"fig": {
+								"amount": "550743",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.470542,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.384935
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "258542",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.469442
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "80201",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.145623
+								}
+							]
+						},
+						{
+							"day": "2025-04-23",
+							"label": "Wed 23 Apr 2025",
+							"x": 0.666484,
+							"y": 0.548905,
+							"fig": {
+								"amount": "548905",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.477921,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.386223
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "265921",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.484457
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "70984",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.12932
+								}
+							]
+						},
+						{
+							"day": "2025-05-23",
+							"label": "Fri 23 May 2025",
+							"x": 0.682913,
+							"y": 0.544944,
+							"fig": {
+								"amount": "544944",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.485062,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.389031
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "273062",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.501083
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "59882",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.109886
+								}
+							]
+						},
+						{
+							"day": "2025-06-23",
+							"label": "Mon 23 Jun 2025",
+							"x": 0.69989,
+							"y": 0.540598,
+							"fig": {
+								"amount": "540598",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.49244,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.392158
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "280440",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.518759
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "48158",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.089083
+								}
+							]
+						},
+						{
+							"day": "2025-07-23",
+							"label": "Wed 23 Jul 2025",
+							"x": 0.71632,
+							"y": 0.556292,
+							"fig": {
+								"amount": "556292",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.499581,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.381095
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "287581",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.516961
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "56711",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.101944
+								}
+							]
+						},
+						{
+							"day": "2025-08-23",
+							"label": "Sat 23 Aug 2025",
+							"x": 0.733297,
+							"y": 0.571007,
+							"fig": {
+								"amount": "571007",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.50696,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.371274
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "294960",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.516561
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "64047",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.112165
+								}
+							]
+						},
+						{
+							"day": "2025-09-23",
+							"label": "Tue 23 Sep 2025",
+							"x": 0.750274,
+							"y": 0.589887,
+							"fig": {
+								"amount": "589887",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.514339,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.359391
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "302339",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.512537
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "75548",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.128072
+								}
+							]
+						},
+						{
+							"day": "2025-10-23",
+							"label": "Thu 23 Oct 2025",
+							"x": 0.766703,
+							"y": 0.607162,
+							"fig": {
+								"amount": "607162",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.52148,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.349165
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "309480",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.509716
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "85682",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.141119
+								}
+							]
+						},
+						{
+							"day": "2025-11-23",
+							"label": "Sun 23 Nov 2025",
+							"x": 0.78368,
+							"y": 0.627432,
+							"fig": {
+								"amount": "627432",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.528859,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.337885
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "316859",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.505009
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "98573",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.157106
+								}
+							]
+						},
+						{
+							"day": "2025-12-23",
+							"label": "Tue 23 Dec 2025",
+							"x": 0.80011,
+							"y": 0.645241,
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.536,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.328559
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "324000",
+										"currency": "INR"
+									},
+									"share": 0.502138
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "109241",
+										"currency": "INR",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.169303
+								}
+							]
+						},
+						{
+							"day": "2026-01-23",
+							"label": "Fri 23 Jan 2026",
+							"x": 0.817087,
+							"y": 0.664628,
+							"fig": {
+								"amount": "664628",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.544146,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.318975
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "332146",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.499747
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "120482",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.181278
+								}
+							]
+						},
+						{
+							"day": "2026-02-23",
+							"label": "Mon 23 Feb 2026",
+							"x": 0.834064,
+							"y": 0.683621,
+							"fig": {
+								"amount": "683621",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.552292,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.310113
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "340292",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.497779
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "131329",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.192108
+								}
+							]
+						},
+						{
+							"day": "2026-03-23",
+							"label": "Mon 23 Mar 2026",
+							"x": 0.849398,
+							"y": 0.697139,
+							"fig": {
+								"amount": "697139",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.55965,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.3041
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "347650",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.498681
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "137489",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.197219
+								}
+							]
+						},
+						{
+							"day": "2026-04-23",
+							"label": "Thu 23 Apr 2026",
+							"x": 0.866375,
+							"y": 0.708878,
+							"fig": {
+								"amount": "708878",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.567796,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.299064
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "355796",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.501914
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "141082",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.199022
+								}
+							]
+						},
+						{
+							"day": "2026-05-23",
+							"label": "Sat 23 May 2026",
+							"x": 0.882804,
+							"y": 0.725647,
+							"fig": {
+								"amount": "725647",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.575679,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.292153
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "363679",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.501179
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "149968",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.206668
+								}
+							]
+						},
+						{
+							"day": "2026-06-23",
+							"label": "Tue 23 Jun 2026",
+							"x": 0.899781,
+							"y": 0.739428,
+							"fig": {
+								"amount": "739428",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.583825,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.286708
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "371825",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.502855
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "155603",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.210437
+								}
+							]
+						},
+						{
+							"day": "2026-07-23",
+							"label": "Thu 23 Jul 2026",
+							"x": 0.91621,
+							"y": 0.763525,
+							"fig": {
+								"amount": "763525",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.591708,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.27766
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "379708",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.497309
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "171817",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.225031
+								}
+							]
+						},
+						{
+							"day": "2026-08-23",
+							"label": "Sun 23 Aug 2026",
+							"x": 0.933187,
+							"y": 0.783697,
+							"fig": {
+								"amount": "783697",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.599854,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.270513
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "387854",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.494903
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "183843",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.234584
+								}
+							]
+						},
+						{
+							"day": "2026-09-23",
+							"label": "Wed 23 Sep 2026",
+							"x": 0.950164,
+							"y": 0.801647,
+							"fig": {
+								"amount": "801647",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.608,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.264456
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "396000",
+										"currency": "INR"
+									},
+									"share": 0.493983
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "193647",
+										"currency": "INR",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.241561
+								}
+							]
+						},
+						{
+							"day": "2026-10-23",
+							"label": "Fri 23 Oct 2026",
+							"x": 0.966594,
+							"y": 0.813464,
+							"fig": {
+								"amount": "813464",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.615912,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.260614
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "403912",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.496533
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "197552",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.242853
+								}
+							]
+						},
+						{
+							"day": "2026-11-23",
+							"label": "Mon 23 Nov 2026",
+							"x": 0.983571,
+							"y": 0.82655,
+							"fig": {
+								"amount": "826550",
+								"currency": "INR"
+							},
+							"note": "that day, read off the picture",
+							"paidY": 0.624088,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.256488
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "412088",
+										"currency": "INR",
+										"pre": "≈ "
+									},
+									"share": 0.498564
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "202462",
+										"currency": "INR",
+										"pre": "≈ ▲ "
+									},
+									"up": true,
+									"share": 0.244948
+								}
+							]
+						},
+						{
+							"day": "2026-12-23",
+							"label": "Wed 23 Dec 2026",
+							"x": 1.0,
+							"y": 0.835512,
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							},
+							"note": "that day",
+							"paidY": 0.632,
+							"parts": [
+								{
+									"kind": "base",
+									"label": "There 5 years ago",
+									"fig": {
+										"amount": "212000",
+										"currency": "INR"
+									},
+									"share": 0.253737
+								},
+								{
+									"kind": "paid",
+									"label": "Paid in since",
+									"fig": {
+										"amount": "420000",
+										"currency": "INR"
+									},
+									"share": 0.502686
+								},
+								{
+									"kind": "grew",
+									"label": "Grown by investing",
+									"fig": {
+										"amount": "203512",
+										"currency": "INR",
+										"pre": "▲ "
+									},
+									"up": true,
+									"share": 0.243577
+								}
+							]
+						}
+					]
+				}
+			],
+			"aria": "What the pension was worth from Thu 23 Dec 2021 to Wed 23 Dec 2026, 61 values on record"
+		},
+		{
+			"kind": "details",
+			"title": "Pension details",
+			"aside": "tap a detail to correct it",
+			"rows": [
+				{
+					"id": "account_number",
+					"label": "PRAN",
+					"value": "1100 2200 3300",
+					"private": true,
+					"edit": {
+						"recordId": "nps",
+						"field": "account_number",
+						"kind": "text",
+						"label": "PRAN",
+						"current": "110022003300",
+						"note": "Digits only; the spaces are put in for reading. Save writes a correction with its audit row; nothing else on the record changes."
+					}
+				},
+				{
+					"id": "held_with",
+					"label": "Provider",
+					"value": "Lotus Pension Fund",
+					"edit": {
+						"recordId": "nps",
+						"field": "held_with",
+						"kind": "text",
+						"label": "Provider",
+						"current": "Lotus Pension Fund",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "type",
+					"label": "Type",
+					"value": "NPS"
+				},
+				{
+					"id": "whose",
+					"label": "Belongs to",
+					"value": "Mashu"
+				},
+				{
+					"id": "unlocks_at",
+					"label": "Opens at",
+					"value": "60"
+				}
+			],
+			"foot": "The PRAN shows in full to everyone who can open this record; Hide amounts hides it."
+		},
+		{
+			"kind": "files",
+			"title": "Where the figures came from",
+			"aside": "none yet",
+			"rows": [],
+			"empty": "No files yet. A pension statement sent in the chat is kept with this record, and opens from here."
+		}
+	],
+	"trail": {
+		"title": "Try another figure",
+		"whatIf": {
+			"label": "If it grew each year by",
+			"at": 10,
+			"real": false,
+			"stops": [
+				{
+					"say": {
+						"text": "0%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							}
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "0.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "878240",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "42728",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "1%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "922925",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "87413",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "1.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "969646",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "134134",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "2%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1018484",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "182972",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "2.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1069526",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "234014",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "3%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1122858",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "287346",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "3.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1178572",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "343060",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "4%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1236762",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "401250",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "4.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1297525",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "462013",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1360961",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "525449",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "5.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1427175",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "591663",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "6%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1496275",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "660763",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "6.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1568371",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "732859",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "7%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1643579",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "808067",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "7.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1722017",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "886505",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "8%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1803808",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "968296",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "8.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1889079",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "1053567",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "9%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1977961",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "1142449",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "9.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "2070589",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "1235077",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "10%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "2167103",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "1331591",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				}
+			]
+		}
+	},
+	"admin": true,
+	"ask": "Ask about NPS",
+	"update": "Update NPS"
+}

@@ -383,7 +383,7 @@ class RecordWriteService:
         stood: Entry | None = None
         try:
             check_date(draft.effective_date, today=self._today(), opened_on=floor_of(spec, draft.type, state))
-            payload = check_event(spec, state, draft.type, draft.payload, record.ccy)
+            payload = check_event(spec, state, draft.type, draft.payload, record.ccy, day=draft.effective_date)
             if draft.type is EventType.AMENDMENT:
                 history = await self._history(pid, record_id, expected_version)
                 target = int(cast("Decimal", payload[TARGET]))  # a whole number, checked above

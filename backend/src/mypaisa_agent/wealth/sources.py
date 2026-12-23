@@ -46,6 +46,7 @@ FIELD_WORDS: Final = {
     "sum_assured": "sum assured",
     "premium_year": "premium",
 }
+RATES: Final = frozenset({"rate", "charge_pct"})
 
 
 class Given(NamedTuple):
@@ -134,7 +135,8 @@ class Sources(NamedTuple):
 
     # ---------- what a file gave ----------
 
-    def _entries_of(self, document_id: str) -> list[Entry]:
+    def entries_of(self, document_id: str) -> list[Entry]:
+        """The payments and balances the file gave, newest first."""
         gave = [e for e in self.standing if self._gave(event_name(e.seq), document_id)]
         return sorted(gave, key=lambda e: (e.day, e.seq), reverse=True)
 
@@ -142,7 +144,8 @@ class Sources(NamedTuple):
         given = self.given.get(what)
         return given is not None and given.document_id == document_id
 
-    def _fields_of(self, document_id: str) -> list[str]:
+    def fields_of(self, document_id: str) -> list[str]:
+        """The details the file gave, by their fields' names."""
         return [f for f in self.given if not f.startswith("event.") and self._gave(f, document_id)]
 
     def label(self, document_id: str) -> str | None:
@@ -157,7 +160,7 @@ class Sources(NamedTuple):
     def gave(self, document_id: str) -> tuple[Bit, ...]:
         """What the file gave the record, in a sentence; () when nothing says it gave anything."""
         ccy = self.holding.record.ccy
-        found = self._entries_of(document_id)
+        found = self.entries_of(document_id)
         paid = [e for e in found if not e.is_balance]
         out: list[Bit] = []
         if paid:
@@ -167,7 +170,7 @@ class Sources(NamedTuple):
             first, last = _day(paid[-1].day), _day(paid[0].day)
             out.append(Bit(text=f": {last}" if first == last else f": {first} to {last}"))
         balances = [e for e in found if e.is_balance]
-        fields = [FIELD_WORDS.get(f, f.replace("_", " ")) for f in self._fields_of(document_id)]
+        fields = [FIELD_WORDS.get(f, f.replace("_", " ")) for f in self.fields_of(document_id)]
         also = [f"the {w}" for w in fields]
         if balances:
             days = [_day(e.day) for e in balances]
@@ -189,11 +192,11 @@ class Sources(NamedTuple):
                 top=self.given[event_name(e.seq)].place.top,
                 height=self.given[event_name(e.seq)].place.height,
             )
-            for e in self._entries_of(document_id)
+            for e in self.entries_of(document_id)
         ]
-        for field in self._fields_of(document_id):
+        for field in self.fields_of(document_id):
             word = FIELD_WORDS.get(field, field.replace("_", " "))
-            fig, text = _said(field, self.holding.state.attrs.get(field))
+            fig, text = said_of(field, self.holding.state.attrs.get(field))
             place = self.given[field].place
             label = word[:1].upper() + word[1:]
             out.append(GaveMark(id=field, label=label, fig=fig, text=text, top=place.top, height=place.height))
@@ -204,13 +207,13 @@ def _day(day: date) -> str:
     return day_label(day.isoformat(), with_year=True)
 
 
-def _said(field: str, value: object) -> tuple[Fig | None, str | None]:
+def said_of(field: str, value: object) -> tuple[Fig | None, str | None]:
     """A detail as the sheet writes it: money as a figure, a rate as a percentage, a date as a day."""
     match value:
         case Money():
             return paise_fig(value.amount, value.currency), None
         case Decimal():
-            return None, rate_pct_text(value) if field == "rate" else f"{value:f}"
+            return None, rate_pct_text(value) if field in RATES else f"{value:f}"
         case date():
             return None, _day(value)
         case str() if field in {"opened", "maturity_date", "bought_on"}:

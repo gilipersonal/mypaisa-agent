@@ -561,6 +561,31 @@
 	gap: 10px;
 	min-height: 56px;
 }
+/* a pension's files (MA-471, board Web v5 · A pension 1a): the picture its figures were read off */
+.adp .filerow.shown {
+	gap: 14px;
+}
+.adp .filerow.shown .mp-w6 {
+	font-size: 15px;
+	line-height: 20px;
+}
+.adp .filerow.shown .rt > :last-child {
+	color: var(--mp-ink-2);
+}
+.filepic {
+	flex: none;
+	width: 44px;
+	height: 72px;
+	border-radius: 7px;
+	background: var(--mp-hero);
+	box-shadow: inset 0 0 0 1px var(--mp-line);
+}
+.filepic path {
+	fill: none;
+	stroke: var(--mp-hero-up);
+	stroke-width: 2.5;
+	stroke-linecap: round;
+}
 .adp .ftn,
 .xw .ftn {
 	display: flex;

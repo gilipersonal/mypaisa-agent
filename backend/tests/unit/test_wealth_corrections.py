@@ -77,8 +77,8 @@ def text_figure(name: str = "held_with") -> Figure:
 # ---------- which figure ----------
 
 
-@pytest.mark.parametrize("kind", ["property", "workplace_pension", "sipp", "nps", "cash", "savings_account"])
-def test_ma459_value_is_corrected_on_a_home_a_pension_and_cash_on_the_figure_s_own_day(kind: str) -> None:
+@pytest.mark.parametrize("kind", ["property", "cash", "savings_account"])
+def test_ma459_value_is_corrected_on_a_home_and_cash_on_the_figure_s_own_day(kind: str) -> None:
     figure = figure_of(SPECS[kind], state_of(), "value")
     assert figure == Figure(FieldType.MONEY, "value", gbp("2050"), AS_OF)
     draft = draft_of(figure, gbp("2100"), "GBP")
@@ -104,6 +104,15 @@ def test_ma459_value_on_an_account_amends_the_balance_in_force_on_its_own_day() 
     figure = figure_of(ACCOUNT, ACCOUNT_STATE, "value", LEDGER)
     assert (figure.stands, figure.day) == (gbp("1700.50"), AS_OF)
     draft = draft_of(figure, gbp("1712.37"), "GBP")
+    assert (draft.type, draft.effective_date) == (EventType.AMENDMENT, AS_OF)
+    assert draft.payload == {"target": 3, "amount": gbp("1712.37")}
+
+
+@pytest.mark.parametrize("kind", ["workplace_pension", "sipp", "nps"])
+def test_ma471_ac1_value_on_a_pension_amends_its_newest_value_on_its_own_day(kind: str) -> None:
+    """A pension lists its values by date, as an account does its balances: the pencil on the value corrects the newest
+    of them, and leaves the older ones as they are."""
+    draft = draft_of(figure_of(SPECS[kind], ACCOUNT_STATE, "value", LEDGER), gbp("1712.37"), "GBP")
     assert (draft.type, draft.effective_date) == (EventType.AMENDMENT, AS_OF)
     assert draft.payload == {"target": 3, "amount": gbp("1712.37")}
 
@@ -389,4 +398,15 @@ def test_ma459_an_account_number_is_6_to_34_digits_and_nothing_else() -> None:
         assert value_for(figure, typed, state_of(), TODAY) == typed
     for typed in ("55667", "0" * 35, "5566 7700", "GB29NWBK", "\u0661" * 8, "556677\n", ""):
         with pytest.raises(KindViolation, match="6 to 34 digits"):
+            value_for(figure, typed, state_of(), TODAY)
+
+
+def test_ma471_ac1_a_number_with_letters_on_record_is_corrected_as_it_is_written() -> None:
+    """MA-459 takes digits alone, so that a letter typed for a digit is caught; a pension's number has letters in it."""
+    figure = text_figure("account_number")._replace(stands="NG 4410 2277")
+    for typed in ("NG 4410 2278", "HB-77120-4", "D/12345678-9", "GB29NWBK", "556677"):
+        assert value_for(figure, typed, state_of(), TODAY) == typed
+    refused = ("NG441", "NORTHGATE", "NG  4410", " NG4410", "NG4410 ", "NG4410\n", "NG-/4410", "NG4410<b>")
+    for typed in (*refused, "N\u00c9 4410", "NG" + "0" * 33, "------", ""):
+        with pytest.raises(KindViolation, match="digits or letters"):
             value_for(figure, typed, state_of(), TODAY)

@@ -17,8 +17,8 @@ cash; a record with units a holding; anything else the record's figures. A recor
   "In <money>", else two; a record's "XIRR Not yet" goes (S5);
 - a fund's flows are the record's own pay-ins, never made from its SIP and what was invested; the fund's line names the
   close of the record's figure day (S15); the SIP's day is an ordinal (S19); its invented file goes (S6);
-- a pension is drawn as 2c draws it: its dated valuations joined at their XIRR, "Last valued" counting them, its Events
-  newest first with the undated figure XIRR leaves out (Q1 b, Q4 b);
+- a pension is its own page since MA-471 (`wealth/pension_sheet.py`), which the stub has none of: how it grew with what
+  was paid in told apart, its own details in place of the eight key ones, and what each file gave;
 - a flat being built shows no payment stages until a story seeds the schedule (Q1 c), and since MA-444 (option A)
   its figure is its valuation, never what is paid so far;
 - no prices are behind (S10), and no sheet here says "after the correction" or "Added today", which are the stub's
@@ -28,7 +28,8 @@ cash; a record with units a holding; anything else the record's figures. A recor
   docs/backend/files-design.md §3), and with none is the stub's "none yet" as before; a fixed deposit's sheet ends
   with one too (decision 1).
 
-Every sheet but the missing one has its key details just above Files (MA-452, `wealth/key_details.py`).
+Every sheet but the missing one and a pension's has its key details just above Files (MA-452,
+`wealth/key_details.py`).
 
 Words that name who did something are ported as they are (Q1 d), and so are the hard-coded chart scales (S20). Pure."""
 
@@ -60,7 +61,7 @@ from mypaisa_agent.domain.asset_sheet import (
     StatsSection,
     StripYear,
 )
-from mypaisa_agent.domain.assets import AssetFigures, Bit, DatedChip, DatedRow, RecChip, Stat
+from mypaisa_agent.domain.assets import AssetFigures, Bit, DatedChip, DatedRow, RecChip, RowSource, Stat
 from mypaisa_agent.domain.documents import DocumentKind, DocumentLink
 from mypaisa_agent.domain.home import Holding, HouseholdFigures, Reader
 from mypaisa_agent.domain.kinds import Liquidity, Side
@@ -96,13 +97,23 @@ from mypaisa_agent.wealth.home import money as fig
 from mypaisa_agent.wealth.key_details import before_files, key_details
 from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.parts import alt_of, beside_fig, paise_fig
+from mypaisa_agent.wealth.pension import TWO_VALUES, read_pension, yearly_income
+from mypaisa_agent.wealth.pension_sheet import (
+    FILES_TITLE,
+    age_of,
+    details_section,
+    grew_section,
+    income_section,
+    one_value_section,
+    value_source,
+)
+from mypaisa_agent.wealth.pension_sheet import gave as pension_gave
+from mypaisa_agent.wealth.pension_sheet import marks as pension_marks
 from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, BEING_BUILT, LONG_SUB, kind_word, shown_name
 from mypaisa_agent.wealth.returns import (
-    A_VALUATION,
     MONEY_IN,
     YEAR_DAYS,
     Growth,
-    Valuation,
     counted_flows,
     growth_of,
     way_of,
@@ -116,6 +127,7 @@ from mypaisa_agent.wealth.rows import (
     name_of_member,
     number_attr,
     owner_names,
+    pays_income,
     text_attr,
     value_edit,
 )
@@ -137,12 +149,11 @@ from mypaisa_agent.wealth.words import (
     rate_pct_text,
     short_day,
 )
-from mypaisa_agent.wealth.xirr_words import rate_shown, xirr_chip
+from mypaisa_agent.wealth.xirr_words import xirr_chip
 
 # The board writes a curly apostrophe (U+2019) in its words; it is spelt as its escape here.
 SAVE_NOTE = "Save writes a correction with its audit row. Nothing else on the record changes."
 ONE_VALUE = "A line needs two. The chart starts with the next valuation or balance."
-PENSION_NOTE = "A pension counts as locked until the age it unlocks."
 NOT_FOUND = "Not found"
 CASH_KINDS = frozenset({"cash", "savings_account", "current_account"})
 # The kinds whose units are units, not shares (the stub's HOLDINGS word: BlackRock's fund is "units").
@@ -161,13 +172,6 @@ PROPERTY_LOW = Decimal("0.82")
 PROPERTY_HIGH = Decimal("1.06")
 PROPERTY_STEP_INR = Decimal(2_500_000)
 PROPERTY_STEP = Decimal(100_000)
-# A pension's scale (2c): from 0.6 of its lowest valuation to 1.18 of its highest, a line every 1, 2 or 5 of a power of
-# ten; its points between the valuations fall monthly on the first valuation's day of the month, held to the 28th.
-PENSION_LOW = Decimal("0.6")
-PENSION_HIGH = Decimal("1.18")
-NICE_STEPS = (Decimal(5), Decimal(2), ONE)
-TEN = Decimal(10)
-LAST_SAFE_DAY = 28
 GRID_SHOWN = 2  # a property's scale shows its top two lines
 FUND_YEARS = 3  # the fund's axis marks the three years after its first
 TWO_VALUATIONS = 2
@@ -202,6 +206,9 @@ class Built(NamedTuple):
     over: str | None = None  # the line over the title, when it is not the kind, the country and whose it is
     alt: Fig | None = None  # the figure beside the head's, when it is not the head's currency beside the record's own
     back: SheetBack | None = None  # where the way back goes, when it is not the page's list
+    # the head's figure when it is not a value: a year's income, with nothing beside it and no pencil (MA-471)
+    alone: Fig | None = None
+    value_source: RowSource | None = None  # the file the head's figure was read from, when the builder knows it
 
 
 class Sheet(NamedTuple):
@@ -1569,135 +1576,48 @@ def holding_sections(s: Sheet) -> Built:
     )
 
 
-def scale_step(low: Decimal, high: Decimal) -> Decimal:
-    """A scale's step: 1, 2 or 5 of a power of ten, no more than half the span (`valuationsChart`)."""
-    half = WIDE.divide(WIDE.subtract(high, low), Decimal(2))
-    mag = ONE
-    while WIDE.multiply(mag, TEN) <= half:
-        mag = WIDE.multiply(mag, TEN)
-    k = next((k for k in NICE_STEPS if WIDE.multiply(k, mag) <= half), ONE)
-    return WIDE.multiply(k, mag)
-
-
-def valuations_chart(s: Sheet, dated: Sequence[Valuation]) -> LineChart:
-    """The line through a pension's dated valuations (2c): the first grown each month at the XIRR they solve to, up to
-    the newest, a dot at each valuation; without a rate, the valuations joined as they are."""
-    ccy, g = s.ccy, s.growth
-    start, end = iso(dated[0].day or s.h.today), iso(dated[-1].day or s.h.today)
-    amounts = [v.amount for v in dated]
-    axis = Axis(
-        date.fromisoformat(start),
-        date.fromisoformat(end),
-        WIDE.multiply(min(amounts), PENSION_LOW),
-        WIDE.multiply(max(amounts), PENSION_HIGH),
-    )
-    solved = g.solve.rate if g.method == "valuation_xirr" and g.solve is not None else None
-    if solved is None:
-        series = [(iso(v.day or s.h.today), v.amount) for v in dated]
-    else:
-        dom = min(int(start[8:10]), LAST_SAFE_DAY)
-        between = [f"{add_months(start, m)}-{dom:02d}" for m in range(1, months_from(start, end))]
-        series = [
-            (start, dated[0].amount),
-            *[(t, grown(dated[0].amount, solved, start, t)) for t in between],
-            (end, dated[-1].amount),
-        ]
-    step = scale_step(axis.low, axis.high)
-    ticks: list[Decimal] = []
-    v = WIDE.multiply(WIDE.divide(axis.low, step).to_integral_value(rounding=ROUND_CEILING), step)
-    while v <= axis.high:
-        ticks.append(v)
-        v = WIDE.add(v, step)
-    years = [f"{y}-01-01" for y in range(int(start[:4]) + 1, int(end[:4]) + 1)]
-    word = count_word(len(dated))
-    joined = "" if solved is None else f", joined at {rate_shown(g)} a year"
-    return LineChart(
-        kind="line",
-        value=points(axis, series),
-        ys=y_ticks(axis, ticks, ccy),
-        xs=x_ticks(
-            axis,
-            [(start, month_year(start)), *[(y, y[:4]) for y in years if start < y < end], (end, month_year(end))],
-        ),
-        dots=tuple(dot(axis, iso(v.day or s.h.today), v.amount, fig(v.amount, ccy)) for v in dated),
-        legend=(LegendItem(key="line", text=f"The {word} dated valuations{joined}"),),
-        aria=(
-            f"The {word} dated valuations from {day_label(start, with_year=True)} to "
-            f"{day_label(end, with_year=True)}{joined}"
-        ),
-    )
-
-
 def pension_sections(s: Sheet) -> Built:
-    """A pension (2c): its dated valuations, the line joining the first and the newest at their XIRR when there are two
-    or more (Q4 b: those between show in Events only), and a figure with no date listed and left out (Q1 b). A pension
-    that grows from pay-ins (a SIPP) has its figure as its one valuation."""
-    ccy, head, rates = s.ccy, s.head, s.h.rates
-    valued = text_attr(s.holding, "valued") or s.today
-    unlocks = decimal_text(number_attr(s.holding, "unlocks_at") or ZERO)
-    g = s.growth
-    dated = [v for v in g.valuations if v.day is not None] or [
-        Valuation(s.holding.state.as_of, s.value, text_attr(s.holding, "value_note") or A_VALUATION)
-    ]
-    n = len(dated)
-    rows = [
-        DatedRow(
-            id=f"valued-{iso(v.day or s.h.today)}",
-            icon="calendar-check",
-            title=f"Valuation · {day_label(iso(v.day or s.h.today), with_year=True)}",
-            note="the value on record" if n == 1 else (v.note or A_VALUATION),
-            fig=fig(v.amount, ccy),
-            sub=beside_fig(v.amount, ccy, head, rates),
-        )
-        for v in reversed(dated)
-    ]
-    if g.undated is not None:
-        rows.append(
-            DatedRow(
-                id="undated",
-                icon="file-question-mark",
-                title="A figure with no date",
-                note=f"{g.undated.note}; XIRR leaves it out",
-                fig=fig(g.undated.amount, ccy),
-                sub=beside_fig(g.undated.amount, ccy, head, rates),
-            )
-        )
-    if n == 1:
-        last_note = "the one valuation on record"
-    elif n == TWO_VALUATIONS:
-        last_note = "the newer of 2 dated valuations"
-    else:
-        last_note = f"the newest of {n} dated valuations"
-    first_section: SheetSection = (
-        ChartSection(kind="chart", chart=valuations_chart(s, dated)) if n >= TWO_VALUATIONS else single()
+    """A pension (MA-471, `wealth/pension_sheet.py`): how it grew, or its one value, or the income it will pay; then
+    its own details and the files its figures came from."""
+    history = s.a.history.get(s.holding.record.record_id, ())
+    p, sources, admin = read_pension(s.holding, history), s.sources, s.admin
+    country = COUNTRY_SHORT.get(s.holding.record.country, s.holding.record.country)
+    over = f"{owner_names(s.h, s.holding.record.owners)}\u2019s pension \u00b7 {country}"
+    files = files_section("A pension statement", s)
+    files = files.model_copy(
+        update={
+            "title": FILES_TITLE,
+            "rows": tuple(
+                row.model_copy(update={"gave": pension_gave(sources, row.id), "marks": pension_marks(sources, row.id)})
+                for row in files.rows
+                if row.id is not None
+            ),
+        }
     )
+    details, age = details_section(s.h, s.holding, admin=admin), age_of(s.holding)
+    if pays_income(s.holding):
+        return Built(
+            chips=(RecChip(tone="neutral", text="Pays an income, not a pot"),),
+            sections=(income_section(s.holding), details, files),
+            alone=yearly_income(s.holding),
+            value_source=sources.of_field("income_year"),
+            value_note=f"from {age}, for life",
+            sub=f"Pays an income from {age}",
+            over=over,
+        )
+    newest = p.values[-1].day if p.values else s.holding.state.as_of
+    grew = len(p.values) >= TWO_VALUES
     return Built(
-        chips=(liquid_chip(s.holding),),
-        value_note=f"valued {day_label(valued)}",
-        sub=f"Locked until {unlocks} · valued {day_label(valued)}",
+        chips=(RecChip(tone="neutral", icon="lock", text=f"Opens at {age}"),),
         sections=(
-            first_section,
-            StatsSection(
-                kind="stats",
-                title="The pension",
-                aside=aside(s.admin, "the value"),
-                cols=3,
-                stats=(
-                    Stat(id="unlocks", label="Unlocks", text=f"At {unlocks}", note="at the age the scheme sets"),
-                    Stat(id="valued", label="Last valued", text=day_label(valued), note=last_note),
-                    Stat(id="whose", label="Whose", text=whose_split(s.a, s.holding.record.owners), note="all of it"),
-                ),
-                note=PENSION_NOTE,
-                note_icon="info",
-            ),
-            EventsSection(
-                kind="events",
-                title="Events",
-                aside="1 event" if len(rows) == 1 else f"{len(rows)} on record",
-                rows=tuple(rows),
-            ),
-            files_section("A pension statement", s),
+            grew_section(p, s.ccy, s.h.today, s.growth.undated) if grew else one_value_section(s.holding, admin=admin),
+            details,
+            files,
         ),
+        value_source=value_source(sources),
+        value_note=f"on {day_text(newest)}",
+        sub=f"Opens at {age} \u00b7 on {day_text(newest)}",
+        over=over,
     )
 
 
@@ -1975,7 +1895,9 @@ def compose_asset(  # noqa: PLR0913, PLR0917 - the sheet, who reads it, its file
         )
     )
     line, secret = built.line, built.secret
-    sources = s.sources
+    sources, sections = s.sources, built.sections
+    if not any(isinstance(x, KeyDetailsSection) for x in sections):  # a pension lists its own
+        sections = before_files(sections, key_details(holding, admin, s.files))
     is_principal = money_attr(holding, "principal") == value  # a deposit's head is what was put in, until it grows
     units = number_attr(holding, "units_held")
     nav = number_attr(holding, "nav")
@@ -1991,16 +1913,16 @@ def compose_asset(  # noqa: PLR0913, PLR0917 - the sheet, who reads it, its file
         over=built.over or f"{kind_word(record.kind)} · {country} · {whose_split(a, record.owners)}",
         title=name,
         sub=sub,
-        value=fig(value, record.ccy),
-        alt=built.alt if built.alt is not None else beside_fig(value, record.ccy, currency, h.rates),
+        value=built.alone or fig(value, record.ccy),
+        alt=None if built.alone else built.alt or beside_fig(value, record.ccy, currency, h.rates),
         value_note=built.value_note,
-        value_edit=built.value_edit if built.value_edit is not None else value_edit(reader, holding, SAVE_NOTE),
-        value_source=sources.of_field("principal") if is_principal else None,
+        value_edit=None if built.alone else built.value_edit or value_edit(reader, holding, SAVE_NOTE),
+        value_source=built.value_source or (sources.of_field("principal") if is_principal else None),
         line=line,
         secret=secret,
         chips=built.chips,
         xirr=None if record.kind in ACCOUNT_KINDS else xirr_chip(a, reader, holding, growth, sources),
-        sections=with_sources(before_files(built.sections, key_details(holding, admin, s.files)), sources),
+        sections=with_sources(sections, sources),
         trail=sheet_trail(Read(h, holding, a.history.get(record_id, ()), growth, sources, admin))
         if any(x.record.record_id == record_id for x in h.holdings)
         else None,

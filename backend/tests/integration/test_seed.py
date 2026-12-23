@@ -43,7 +43,7 @@ if TYPE_CHECKING:
 ENDPOINT = os.environ.get("MYPAISA_TEST_DYNAMODB_ENDPOINT", f"http://{config.HOST}:8000")
 PK = keys.portfolio_pk(PORTFOLIO)
 SINCE = date(2023, 1, 1)
-WRITES = 1 + 1 + 77 + 3 + 180  # one audit row a write: settings, rates (MA-388), kinds, members, and every event
+WRITES = 1 + 1 + 80 + 3 + 180  # one audit row a write: settings, rates (MA-388), kinds, members, and every event
 
 
 @dataclass
@@ -133,14 +133,15 @@ def test_the_seed_writes_household_v5_through_the_write_service(seeded: Seeded) 
     code, out, err = seeded.first
     assert code == 0, err
     assert out.splitlines()[0] == (
-        f"seed local {seeded.table}: household 1 written, 0 found; rates 1 written, 0 found; kinds 77 written, "
+        f"seed local {seeded.table}: household 1 written, 0 found; rates 1 written, 0 found; kinds 80 written, "
         "0 found; members 3 written, 0 found; records 103 written, 0 found; events 180 written, 0 found; "
         "103 records verified"
     )
     items = seeded.items()
     counted = by_prefix(items)
-    # 26 kinds at version 1, the 20 asset kinds at 2 (MA-388), 4 at 3 (MA-217), and all 26 once more (MA-452)
-    assert counted[keys.KIND] == 77
+    # 26 kinds at version 1, the 20 asset kinds at 2 (MA-388), 4 at 3 (MA-217), all 26 once more (MA-452) and the three
+    # pensions again (MA-471)
+    assert counted[keys.KIND] == 80
     assert counted[keys.MEMBER] == 3
     assert counted[keys.HOUSEHOLD] == 1
     assert counted[keys.FX] == 1
@@ -159,7 +160,7 @@ def test_the_seed_writes_household_v5_through_the_write_service(seeded: Seeded) 
     assert {(r["actor"], r["via"]) for r in rows} == {("system:migration", "migration")}
     assert Counter(cast("str", r["entity"]) for r in rows) == {
         "record": 180,
-        "kind": 77,
+        "kind": 80,
         "member": 3,
         "household": 1,
         "rates": 1,
@@ -178,7 +179,7 @@ def test_a_second_run_writes_nothing(seeded: Seeded) -> None:
     assert code == 0, err
     assert out.splitlines()[0] == (
         f"seed local {seeded.table}: household 0 written, 1 found; rates 0 written, 1 found; kinds 0 written, "
-        "77 found; members 0 written, 3 found; records 0 written, 103 found; events 0 written, 180 found; "
+        "80 found; members 0 written, 3 found; records 0 written, 103 found; events 0 written, 180 found; "
         "103 records verified"
     )
     after = seeded.items()

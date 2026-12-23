@@ -1,0 +1,547 @@
+{
+	"id": "nps_1",
+	"kind": "asset",
+	"over": "Mashu’s pension · India",
+	"title": "NPS · Mashu",
+	"sub": "Opens at 60 · on Thu 8 Oct 2026",
+	"value": {
+		"amount": "482679",
+		"currency": "INR"
+	},
+	"alt": {
+		"amount": "4381",
+		"currency": "GBP"
+	},
+	"valueNote": "on Thu 8 Oct 2026",
+	"valueEdit": {
+		"recordId": "nps_1",
+		"field": "value",
+		"kind": "amount",
+		"label": "Value of NPS · Mashu",
+		"current": "482679",
+		"lead": "₹",
+		"currency": "INR",
+		"note": "Save writes a correction with its audit row. Nothing else on the record changes.",
+		"sub": "Valued Thu 8 Oct 2026"
+	},
+	"chips": [
+		{
+			"tone": "neutral",
+			"icon": "lock",
+			"text": "Opens at 60"
+		}
+	],
+	"sections": [
+		{
+			"kind": "one_value",
+			"title": "How it grew",
+			"head": "One value so far",
+			"text": "so there is no line yet",
+			"note": "Send a picture of the provider’s own graph, or an older statement. The line, what was paid in and the growth are drawn from it.",
+			"ask": "Send a picture of the graph for NPS · Mashu"
+		},
+		{
+			"kind": "details",
+			"title": "Pension details",
+			"aside": "tap a detail to correct it",
+			"rows": [
+				{
+					"id": "type",
+					"label": "Type",
+					"value": "NPS"
+				},
+				{
+					"id": "whose",
+					"label": "Belongs to",
+					"value": "Mashu"
+				},
+				{
+					"id": "unlocks_at",
+					"label": "Opens at",
+					"value": "60"
+				}
+			]
+		},
+		{
+			"kind": "files",
+			"title": "Where the figures came from",
+			"aside": "none yet",
+			"rows": [],
+			"empty": "No files yet. A pension statement sent in the chat is kept with this record, and opens from here."
+		}
+	],
+	"trail": {
+		"title": "Try another figure",
+		"whatIf": {
+			"label": "If it grew each year by",
+			"at": 10,
+			"real": false,
+			"stops": [
+				{
+					"say": {
+						"text": "0%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "482679",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							}
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "0.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "507363",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "24684",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "1%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "533178",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "50499",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "1.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "560169",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "77490",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "2%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "588383",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "105704",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "2.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "617870",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "135191",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "3%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "648680",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "166001",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "3.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "680866",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "198187",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "4%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "714483",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "231804",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "4.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "749586",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "266907",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "786233",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "303554",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "5.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "824485",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "341806",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "6%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "864405",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "381726",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "6.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "906055",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "423376",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "7%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "949503",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "466824",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "7.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "994817",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "512138",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "8%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1042068",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "559389",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "8.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1091329",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "608650",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "9%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1142677",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "659998",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "9.5%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1196188",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "713509",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				},
+				{
+					"say": {
+						"text": "10%"
+					},
+					"outs": [
+						{
+							"label": "In 10 years",
+							"fig": {
+								"amount": "1251945",
+								"currency": "INR"
+							}
+						},
+						{
+							"label": "Of it, growth",
+							"fig": {
+								"amount": "769266",
+								"currency": "INR"
+							},
+							"up": true
+						}
+					]
+				}
+			]
+		}
+	},
+	"admin": true,
+	"ask": "Ask about NPS · Mashu",
+	"update": "Update NPS · Mashu"
+}

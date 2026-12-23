@@ -102,7 +102,7 @@ def test_ma217_ac1_household_v5_lists_its_kinds_as_the_board_does() -> None:
     assert (doc.empty, doc.admin, doc.admin_name, doc.currency) == (False, True, "Akash", "GBP")
     assert [(g.label, g.total.amount, g.share_text, g.line) for g in doc.groups] == [
         ("Property · 5", 654913, "55.6%", "Flat, Pune\u2019s valuation is overdue · 4 in India"),
-        ("Pensions · 5", 202962, "17.2%", "1 from valuations · 4 at the default"),
+        ("Pensions · 5", 202962, "17.2%", "4 at the default · 1 not worked out"),
         ("Investments · 30", 176058, "14.9%", "1 from pay-ins · 29 at the default"),
         ("Deposits · 30", 122886, "10.4%", "2 mature this month · 9 in 2027"),
         ("Cash · 17", 21708, "1.8%", "Ready today · 13 in India"),
@@ -113,11 +113,11 @@ def test_ma217_ac1_household_v5_lists_its_kinds_as_the_board_does() -> None:
 def test_ma217_ac4_every_record_that_takes_an_xirr_wears_its_chip_in_the_list() -> None:
     pensions = group(page(), "pensions")
     assert [(r.lead, r.name, r.note, r.xirr.text if r.xirr else None) for r in pensions.rows] == [
-        ("AV", "Workplace pension · Aviva", "Akash · unlocks at 57", "XIRR 6% · Default"),
-        ("WO", "Workplace pension · Aviva", "Akash · unlocks at 57", "XIRR 18.8% · From valuations"),
-        ("VG", "SIPP · Vanguard", "Mashu · unlocks at 57", "XIRR 6% · Default"),
-        ("WO", "Workplace pension", "Mashu · unlocks at 57", "XIRR 6% · Default"),
-        ("NP", "NPS · Mashu", "Mashu · India · unlocks at 60", "XIRR 6% · Default"),
+        ("AV", "Workplace pension · Aviva", "Akash · opens at 57", "XIRR 6% · Default"),
+        ("WO", "Workplace pension · Aviva", "Akash · opens at 57", "XIRR · Not worked out"),
+        ("VG", "SIPP · Vanguard", "Mashu · opens at 57", "XIRR 6% · Default"),
+        ("WO", "Workplace pension", "Mashu · opens at 57", "XIRR 6% · Default"),
+        ("NP", "NPS · Mashu", "Mashu · India · opens at 60", "XIRR 6% · Default"),
     ]
     assert pensions.rows[-1].fig == Fig(amount=Decimal(482679), currency="INR")
     assert pensions.rows[-1].alt == gbp(4381)
