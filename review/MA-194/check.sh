@@ -45,8 +45,8 @@ copy() {
 
 # MP_WEB_BUILD (MA-377): CI's Review tooling job sets it to the Web job's own build of the same commit (the
 # web-gate-build artifact), so a check that needs only a built app reads a throwaway copy of it rather than install and
-# build the app again. Unset (the laptop, review-nightly.yml), every check builds as before. Set to a folder that holds
-# no built app, a check that would read it fails.
+# build the app again. review-nightly.yml sets it to its own clean gate's build (MA-470). Unset (the laptop), every
+# check builds as before. Set to a folder that holds no built app, a check that would read it fails.
 # take_build DIR: a throwaway copy of MP_WEB_BUILD at DIR/web/build.
 take_build() {
   [[ -f "$MP_WEB_BUILD/index.html" ]] || { echo "MP_WEB_BUILD ($MP_WEB_BUILD) holds no built app: no index.html" >&2; return 1; }

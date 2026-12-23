@@ -3,10 +3,12 @@ name: Review ledgers, nightly
 # Every story's review ledger, every night (MA-377). On a pull request CI's
 # Review tooling job skips a ledger's slow entries unless its watched paths
 # change (review/MA-<n>/watch.json), and MA-194's checks there read the Web job's
-# build; on a push to main it runs every ledger. Here every ledger runs the
-# laptop's way, with no MP_WEB_BUILD: MA-194's checks build the web app
-# themselves and its refusals case runs the whole clean gate, so nothing a PR
-# skipped goes unchecked for more than a day.
+# build; on a push to main it runs every ledger. Here the whole clean web gate
+# runs as its own step, alone, and MA-194's checks then read the build it leaves
+# (MP_WEB_BUILD), as they do in CI. Until MA-470 its refusals case ran the clean
+# gate itself, in a copy beside three other checks, and grew with the web tests
+# past its 900 s budget (507 to 909 s over four nights). Nothing a PR skipped
+# goes unchecked for more than a day.
 #
 # A failure fails this run, and GitHub tells the owner. Filing or reopening a
 # Jira Bug from it is not automated: CI holds no Jira credential.
@@ -63,10 +65,14 @@ jobs:
         run: |
           corepack pnpm@12.16.1 --dir web install --frozen-lockfile
           corepack pnpm@12.16.1 --dir web exec playwright install --with-deps chromium
+      - name: The whole clean web gate, whose build the ledgers read
+        run: scripts/web_gates.sh --offline
       - name: The regression runner's own cases
         run: python3 scripts/review_regress.py --selftest
       # Exit 3 means every check passed and only checks a person makes remain.
       - name: Every fixed finding still holds
+        env:
+          MP_WEB_BUILD: ${{ github.workspace }}/web/build
         run: |
           set +e
           python3 scripts/review_regress.py --every --jobs 4 --summary "$GITHUB_STEP_SUMMARY"
