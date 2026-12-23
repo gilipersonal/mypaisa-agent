@@ -17183,6 +17183,7 @@
         "review/MA-194/check.sh",
         "review/MA-27/checks.py",
         "review/MA-435/checks.py",
+        "backend/tests/local/test_pins.py",
         "review/*/fixed.json",
         "web/scripts/curtain-check.js"
       ],
