@@ -1,7 +1,8 @@
 """MA-217 AC3: a record's growth (home-slice-design §12; contract §6.1, §6.2): XIRR exactly as the stub solves it
 (`web/src/lib/stub/loans.ts` `xirr`), in exact Decimal, with the board's two solves on household-v5 (Parag Parikh Flexi
-Cap 10.7% over 47 dated flows; Akash's Workplace pension · Aviva 18.8% over its two dated valuations, 604 days or 1.65
-years apart), the reasons no rate is worked out, and the method each kind's growth gives a record.
+Cap 10.7% over 47 dated flows; two valuations 604 days or 1.65 years apart, 18.8%), the reasons no rate is worked out,
+and the method each kind's growth gives a record. What a pension's payments do to its rate is
+`test_wealth_pension.py`'s (MA-471).
 
 `v5_assets` builds household-v5 as Assets reads it, from the seed's own plan: each record's events folded through its
 kind exactly as the write service folds them, so a record's figure, its day and its history are what the seed writes.
@@ -24,7 +25,7 @@ from mypaisa_agent.wealth.returns import (
     LOW,
     Flow,
     Growth,
-    Valuation,
+    Solve,
     counted_flows,
     flow_events,
     growth_of,
@@ -34,6 +35,7 @@ from mypaisa_agent.wealth.returns import (
 )
 from mypaisa_agent.wealth.rounding import WIDE
 from mypaisa_agent.wealth.valuation import apply, check_event, opening_payload
+from mypaisa_agent.wealth.valuations import Valuation
 from mypaisa_agent.wealth.words import fixed_pct, places_pct
 from tests.accounts import Accounts, only
 from tests.seedkit import plan_of
@@ -44,7 +46,7 @@ SYSTEM = "system:migration"
 
 def event(holding: Holding, seq: int, kind: EventType, day: date, payload: dict[str, object]) -> Event:
     """An event of `holding`'s, its payload typed against its kind as the write service types it."""
-    typed = check_event(holding.spec, holding.state, kind, payload, holding.record.ccy)
+    typed = check_event(holding.spec, holding.state, kind, payload, holding.record.ccy, day=day)
     return Event(
         record_id=holding.record.record_id,
         seq=seq,
@@ -158,30 +160,23 @@ def test_ma217_ac3_parag_parikh_solves_as_the_board_draws_it() -> None:
     assert fixed_pct(Decimal("0.1069") * 100, 1) == fixed_pct(g.rate_pct, 1)
 
 
-def test_ma217_ac3_a_pension_solves_over_its_first_and_newest_dated_valuations() -> None:
+def test_ma471_ac5_two_values_with_nothing_said_of_what_was_paid_in_give_no_rate() -> None:
+    """MA-471 AC5: 18.8% a year is what the two values alone solve to, and part of it may be money paid in: with
+    nothing on record of that, there is no rate, whatever the values say."""
     g = growth("workplace_pension_1")
-    assert g.method == "valuation_xirr"
-    assert g.flows == (
-        Flow(date(2025, 1, 6), Decimal(-48440), "in"),
-        Flow(date(2026, 9, 2), Decimal(64396), "value"),
-    )
-    assert (g.flows[1].day - g.flows[0].day).days == 604
-    assert year_text(years_between(g.flows[0].day, g.flows[1].day)) == "1.65"
-    assert g.solve is not None
-    assert steps_text(g.solve.steps) == ["8%", "17.515%", "18.771%", "18.789%"]
-    assert g.rate_pct is not None
-    assert fixed_pct(g.rate_pct, 1) == "18.8%"
+    assert (g.method, g.rate_pct, g.flows, g.solve) == ("valuation_xirr", None, (), Solve(None, (), "paid_unknown"))
     assert [v.day for v in g.valuations] == [date(2025, 1, 6), date(2026, 9, 2)]
     assert [v.note for v in g.valuations] == ["an earlier statement", "the newest statement"]
     assert g.undated == Valuation(None, Decimal(38752), "a figure from an old sheet")
 
 
 def test_ma217_ac3_the_rate_is_exact_at_the_root() -> None:
-    g = growth("workplace_pension_1")
-    assert g.solve is not None
-    assert g.solve.rate is not None
+    solve = xirr([Flow(date(2025, 1, 6), Decimal(-48440), "in"), Flow(date(2026, 9, 2), Decimal(64396), "value")])
+    assert year_text(years_between(date(2025, 1, 6), date(2026, 9, 2))) == "1.65"
+    assert steps_text(solve.steps) == ["8%", "17.515%", "18.771%", "18.789%"]
+    assert solve.rate is not None
     # (64,396 / 48,440)^(365.25 / 604) - 1, to 20 places.
-    assert g.solve.rate.quantize(Decimal("1E-20")) == Decimal("0.18789026889018374155")
+    assert solve.rate.quantize(Decimal("1E-20")) == Decimal("0.18789026889018374155")
 
 
 def test_ma217_ac3_flows_that_all_go_one_way_have_no_rate() -> None:
@@ -326,16 +321,13 @@ def gbp(n: int) -> Money:
     return Money(amount=Decimal(n), currency="GBP")
 
 
-def test_ma217_ac3_three_dated_valuations_solve_the_first_and_the_newest() -> None:
+def test_ma217_ac3_every_dated_valuation_is_read_with_its_note() -> None:
     g = pension_with(
         (EventType.VALUATION, date(2025, 9, 1), {"value": gbp(55000), "note": "a mid-year statement"}),
         (EventType.VALUATION, date(2026, 9, 2), {"value": gbp(64396)}),
     )
     assert [v.amount for v in g.valuations] == [Decimal(48440), Decimal(55000), Decimal(64396)]
     assert g.valuations[1].note == "a mid-year statement"
-    assert [f.amount for f in g.flows] == [Decimal(-48440), Decimal(64396)]
-    assert g.rate_pct is not None
-    assert fixed_pct(g.rate_pct, 1) == "18.8%"
 
 
 def test_ma217_ac3_a_correction_replaces_the_valuation_in_force() -> None:
@@ -344,7 +336,6 @@ def test_ma217_ac3_a_correction_replaces_the_valuation_in_force() -> None:
         (EventType.CORRECTION, date(2026, 9, 3), {"field": "value", "value": gbp(65000)}),
     )
     assert [v.amount for v in g.valuations] == [Decimal(48440), Decimal(65000)]
-    assert g.flows[-1] == Flow(date(2026, 9, 2), Decimal(65000), "value")
 
 
 def test_ma217_ac3_a_valuation_on_a_valued_day_replaces_that_days() -> None:
@@ -355,10 +346,10 @@ def test_ma217_ac3_a_valuation_on_a_valued_day_replaces_that_days() -> None:
     assert [v.amount for v in g.valuations] == [Decimal(48440), Decimal(64396)]
 
 
-def test_ma217_ac3_the_undated_figure_is_kept_apart_and_left_out_of_the_solve() -> None:
+def test_ma217_ac3_the_undated_figure_is_kept_apart_from_the_dated_ones() -> None:
     g = pension_with((EventType.VALUATION, date(2026, 9, 2), {"value": gbp(64396)}), undated=True)
     assert g.undated == Valuation(None, Decimal(38752), "a figure from an old sheet")
-    assert len(g.flows) == 2
+    assert len(g.valuations) == 2
     assert g.valuations[0].note == "an earlier statement"  # the seed writes the figure set's `what` (Q1 b)
 
 

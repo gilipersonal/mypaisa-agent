@@ -42,7 +42,7 @@ def made_up(a: AssetFigures, record_id: str) -> Iterator[tuple[str, str, str, st
         if not isinstance(edit, RecordEdit):
             continue
         try:
-            figure = figure_of(holding.spec, holding.state, edit.field)
+            figure = figure_of(holding.spec, holding.state, edit.field, a.history.get(record_id, ()))
             held = current_text(figure.type, figure.stands)
         except FigureFollows:  # held back, so never compared by the route; its pencil still says what is on record
             name = ALIASES.get(edit.field, edit.field)

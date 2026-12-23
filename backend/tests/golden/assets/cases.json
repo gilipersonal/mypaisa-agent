@@ -544,16 +544,6 @@
     "view": null
   },
   {
-    "asker": "mashu",
-    "currency": "GBP",
-    "doc": "asset",
-    "empty": false,
-    "file": "asset.mashu.workplace_pension_1.GBP.json",
-    "filters": null,
-    "id": "workplace_pension_1",
-    "view": null
-  },
-  {
     "asker": "akash",
     "currency": "GBP",
     "doc": "assets",
@@ -1368,46 +1358,6 @@
     "currency": "GBP",
     "doc": "asset",
     "empty": false,
-    "file": "asset.akash.workplace_pension_1.GBP.json",
-    "filters": null,
-    "id": "workplace_pension_1",
-    "view": null
-  },
-  {
-    "asker": "akash",
-    "currency": "INR",
-    "doc": "asset",
-    "empty": false,
-    "file": "asset.akash.workplace_pension_1.INR.json",
-    "filters": null,
-    "id": "workplace_pension_1",
-    "view": null
-  },
-  {
-    "asker": "akash",
-    "currency": "GBP",
-    "doc": "asset",
-    "empty": false,
-    "file": "asset.akash.workplace_pension_2.GBP.json",
-    "filters": null,
-    "id": "workplace_pension_2",
-    "view": null
-  },
-  {
-    "asker": "akash",
-    "currency": "INR",
-    "doc": "asset",
-    "empty": false,
-    "file": "asset.akash.workplace_pension_2.INR.json",
-    "filters": null,
-    "id": "workplace_pension_2",
-    "view": null
-  },
-  {
-    "asker": "akash",
-    "currency": "GBP",
-    "doc": "asset",
-    "empty": false,
     "file": "asset.akash.share_1.GBP.json",
     "filters": null,
     "id": "share_1",
@@ -1481,26 +1431,6 @@
     "file": "asset.akash.cash_2.INR.json",
     "filters": null,
     "id": "cash_2",
-    "view": null
-  },
-  {
-    "asker": "akash",
-    "currency": "GBP",
-    "doc": "asset",
-    "empty": false,
-    "file": "asset.akash.nps_1.GBP.json",
-    "filters": null,
-    "id": "nps_1",
-    "view": null
-  },
-  {
-    "asker": "akash",
-    "currency": "INR",
-    "doc": "asset",
-    "empty": false,
-    "file": "asset.akash.nps_1.INR.json",
-    "filters": null,
-    "id": "nps_1",
     "view": null
   },
   {
@@ -2248,46 +2178,6 @@
     "currency": "GBP",
     "doc": "asset",
     "empty": false,
-    "file": "asset.akash.pension_arun.GBP.json",
-    "filters": null,
-    "id": "pension_arun",
-    "view": null
-  },
-  {
-    "asker": "akash",
-    "currency": "INR",
-    "doc": "asset",
-    "empty": false,
-    "file": "asset.akash.pension_arun.INR.json",
-    "filters": null,
-    "id": "pension_arun",
-    "view": null
-  },
-  {
-    "asker": "akash",
-    "currency": "GBP",
-    "doc": "asset",
-    "empty": false,
-    "file": "asset.akash.sipp_asha.GBP.json",
-    "filters": null,
-    "id": "sipp_asha",
-    "view": null
-  },
-  {
-    "asker": "akash",
-    "currency": "INR",
-    "doc": "asset",
-    "empty": false,
-    "file": "asset.akash.sipp_asha.INR.json",
-    "filters": null,
-    "id": "sipp_asha",
-    "view": null
-  },
-  {
-    "asker": "akash",
-    "currency": "GBP",
-    "doc": "asset",
-    "empty": false,
     "file": "asset.akash.pune.GBP.json",
     "filters": null,
     "id": "pune",
@@ -2521,46 +2411,6 @@
     "file": "asset.akash.nasdaq.EUR.json",
     "filters": null,
     "id": "nasdaq",
-    "view": null
-  },
-  {
-    "asker": "akash",
-    "currency": "USD",
-    "doc": "asset",
-    "empty": false,
-    "file": "asset.akash.workplace_pension_1.USD.json",
-    "filters": null,
-    "id": "workplace_pension_1",
-    "view": null
-  },
-  {
-    "asker": "akash",
-    "currency": "EUR",
-    "doc": "asset",
-    "empty": false,
-    "file": "asset.akash.workplace_pension_1.EUR.json",
-    "filters": null,
-    "id": "workplace_pension_1",
-    "view": null
-  },
-  {
-    "asker": "akash",
-    "currency": "USD",
-    "doc": "asset",
-    "empty": false,
-    "file": "asset.akash.nps_1.USD.json",
-    "filters": null,
-    "id": "nps_1",
-    "view": null
-  },
-  {
-    "asker": "akash",
-    "currency": "EUR",
-    "doc": "asset",
-    "empty": false,
-    "file": "asset.akash.nps_1.EUR.json",
-    "filters": null,
-    "id": "nps_1",
     "view": null
   },
   {

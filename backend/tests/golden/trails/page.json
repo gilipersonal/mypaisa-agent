@@ -182,7 +182,11 @@
 				{
 					"id": "workplace_pension_1",
 					"pic": {
-						"kind": "pension"
+						"kind": "pension",
+						"points": [
+							0.7522,
+							1.0
+						]
 					}
 				},
 				{

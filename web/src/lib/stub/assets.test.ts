@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatMoney } from '#lib/formatting/money.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
-import { buildAssets, growthOf, kindLine, methodsCard, ordinal } from './assets.ts';
+import { buildAssets, growthOf, kindLine, methodsCard, ordinal, xirrChip } from './assets.ts';
 import { FIRST_ROWS, WHOLE_ROWS } from './folds.ts';
 import { dayLabel, shortDay } from './dates.ts';
 import { SCENES } from './figures-v5.ts';
@@ -324,7 +324,7 @@ describe('2c on the Assets page: every XIRR wears its method, on household-v5 as
 		expect(amount(p.summary.hero.total)).toBe('GBP 1178527');
 		expect(p.groups.map((g) => [g.label, g.line, amount(g.total), g.shareText])).toEqual([
 			['Property · 5', 'Flat, Pune’s valuation is overdue · 4 in India', 'GBP 654913', '55.6%'],
-			['Pensions · 5', '1 from valuations · 4 at the default', 'GBP 202962', '17.2%'],
+			['Pensions · 5', '4 at the default · 1 not worked out', 'GBP 202962', '17.2%'],
 			['Investments · 30', '1 from pay-ins · 29 at the default', 'GBP 176058', '14.9%'],
 			['Deposits · 30', '2 mature this month · 9 in 2027', 'GBP 122886', '10.4%'],
 			['Cash · 17', 'Ready today · 13 in India', 'GBP 21708', '1.8%']
@@ -334,7 +334,7 @@ describe('2c on the Assets page: every XIRR wears its method, on household-v5 as
 		}
 	});
 
-	it('MA-217 AC4: each pension’s row wears its method: one from its two dated valuations, four at the default', () => {
+	it('MA-217 AC4: each pension’s row wears its method: one with two dated valuations and nothing paid in on record has no rate (MA-471), four at the default', () => {
 		const p = buildAssets(v5(), HOUSEHOLD, 'GBP');
 		expect(
 			groupOf(p, 'pensions')?.rows.map((r) => [
@@ -346,18 +346,11 @@ describe('2c on the Assets page: every XIRR wears its method, on household-v5 as
 				amount(r.alt)
 			])
 		).toEqual([
-			['Workplace pension · Aviva', 'Akash · unlocks at 57', 'XIRR 6% · Default', 'pause', 'GBP 86400', undefined],
-			[
-				'Workplace pension · Aviva',
-				'Akash · unlocks at 57',
-				'XIRR 18.8% · From valuations',
-				'neutral',
-				'GBP 64396',
-				undefined
-			],
-			['SIPP · Vanguard', 'Mashu · unlocks at 57', 'XIRR 6% · Default', 'pause', 'GBP 31250', undefined],
-			['Workplace pension', 'Mashu · unlocks at 57', 'XIRR 6% · Default', 'pause', 'GBP 16535', undefined],
-			['NPS · Mashu', 'Mashu · India · unlocks at 60', 'XIRR 6% · Default', 'pause', 'INR 482679', 'GBP 4381']
+			['Workplace pension · Aviva', 'Akash · opens at 57', 'XIRR 6% · Default', 'pause', 'GBP 86400', undefined],
+			['Workplace pension · Aviva', 'Akash · opens at 57', 'XIRR · Not worked out', 'pause', 'GBP 64396', undefined],
+			['SIPP · Vanguard', 'Mashu · opens at 57', 'XIRR 6% · Default', 'pause', 'GBP 31250', undefined],
+			['Workplace pension', 'Mashu · opens at 57', 'XIRR 6% · Default', 'pause', 'GBP 16535', undefined],
+			['NPS · Mashu', 'Mashu · India · opens at 60', 'XIRR 6% · Default', 'pause', 'INR 482679', 'GBP 4381']
 		]);
 		// Only a record that takes an XIRR wears one: no property or cash row, and of the deposits only the PPF.
 		for (const id of ['property', 'cash']) expect(groupOf(p, id)?.rows.some((r) => r.xirr)).toBe(false);
@@ -415,7 +408,7 @@ describe('2c on the Assets page: every XIRR wears its method, on household-v5 as
 					method: 'valuation_xirr',
 					label: 'From valuations',
 					count: '1 record',
-					note: 'Akash’s Workplace pension · Aviva: XIRR over 2 dated valuations'
+					note: 'Akash’s Workplace pension · Aviva: what was paid in is not on record, so no XIRR'
 				},
 				{
 					method: 'default',
@@ -461,7 +454,7 @@ describe('2c on the Assets page: every XIRR wears its method, on household-v5 as
 		const card = buildAssets(h, HOUSEHOLD, 'GBP').summary.methods;
 		expect(card?.rows.map((r) => [r.count, r.note])).toEqual([
 			['2 records', 'XIRR over each one’s dated flows'],
-			['2 records', 'XIRR over each one’s dated valuations'],
+			['2 records', 'XIRR over each one’s values and what was paid in'],
 			[
 				'34 records',
 				'7% a year: 29 investments, the PPF and the SIPP with no dated pay-ins, and 3 pensions with one valuation'
@@ -480,6 +473,25 @@ describe('2c on the Assets page: every XIRR wears its method, on household-v5 as
 				{ method: 'default', label: 'Default', count: '1 record', note: '6% a year: a pension with one valuation' }
 			]
 		});
+	});
+
+	it('MA-471 AC5: a pension with two dated valuations and nothing paid in on record has no rate, and says why', () => {
+		const h = v5();
+		const a = h.assets.find((x) => x.id === 'workplace_pension_1');
+		if (!a) throw new Error('household-v5 has no workplace_pension_1');
+		const g = growthOf(h, a);
+		expect([g.method, g.rate, g.valuations.length, g.solve]).toEqual([
+			'valuation_xirr',
+			undefined,
+			2,
+			{ rate: null, steps: [], reason: 'paid_unknown' }
+		]);
+		const chip = xirrChip(h, a, g);
+		expect([chip?.text, chip?.tone]).toEqual(['XIRR · Not worked out', 'pause']);
+		expect(chip?.working.intro).toBe(
+			'What was paid in is not on record. Without it, money paid in would look like growth, so no rate is shown.'
+		);
+		expect(chip?.working.offer?.label).toBe('Send MyPaisa an earlier statement');
 	});
 
 	it('MA-217 AC9: Needs a look no longer lists a record with no buy history; the card counts it (S5)', () => {

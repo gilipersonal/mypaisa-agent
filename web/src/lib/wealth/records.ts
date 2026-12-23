@@ -4,6 +4,7 @@
  * plain strings, hidden at the door by the amount they hold. Types only: no framework, no Intl. */
 import type { Bit, CurveSection, GainFig, PaymentWay } from './curve.ts';
 import type { DisplayCurrency, Fig } from './overview.ts';
+import type { GrewSection, IncomeSection, OneValueSection } from './pension.ts';
 import type { Saved } from './projection.ts';
 import type { KindTrail, RowGain, RowPic, SheetTrail, Trail, TrailPart } from './trail.ts';
 
@@ -680,7 +681,8 @@ export type SheetSection =
 			note: string;
 	  }
 	| { kind: 'events'; title: string; aside: string; rows: DatedRow[]; history?: History; foot?: string }
-	| { kind: 'files'; aside: string; rows: FileRow[]; empty?: string }
+	/** `title` when it is not "Files": a pension's "Where the figures came from" (MA-471). */
+	| { kind: 'files'; title?: string; aside: string; rows: FileRow[]; empty?: string }
 	/** MA-450, an MIS: the payout beside its rate, each cell drawn large with its note as its unit, the sentence that
 	 * joins them and the payout in the head's money. */
 	| { kind: 'payout'; title: string; aside: string; stats: Stat[]; text: string; foot?: string }
@@ -710,7 +712,11 @@ export type SheetSection =
 	| WentInSection
 	| ReturnsSection
 	| LedgerSection
-	| InsideSection;
+	| InsideSection
+	/** MA-471, a pension: how it grew over the years, one value with no line yet, or the income it will pay. */
+	| GrewSection
+	| OneValueSection
+	| IncomeSection;
 
 /* ---------- MA-459: an investment account (board Web v4 · Investment account, 1a) ---------- */
 
@@ -851,6 +857,8 @@ export interface KeyDetail {
 	id: string;
 	label: string;
 	value: string;
+	/** MA-471: the detail when it is an amount ("May pay later", "Lump sum"); `value` is then empty. */
+	fig?: Fig;
 	note?: string;
 	blank?: true;
 	private?: true;

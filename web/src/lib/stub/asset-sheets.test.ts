@@ -160,7 +160,7 @@ describe('every asset’s sheet', () => {
 		expect(buildAssetSheet(h, 'balanced', 'GBP', true).chips.map((c) => c.text)).toEqual(['Liquid']);
 	});
 
-	it('MA-217 AC2: the Pune flat, its loan, and a valuation overdue; the SIPP; the pot and the NRE account', () => {
+	it('MA-217 AC2: the Pune flat, its loan, and a valuation overdue; the pot and the NRE account', () => {
 		const h = new StubHousehold();
 		const pune = assetOf('pune');
 		const hdfc = V5.debts.find((d) => d.id === 'hdfc');
@@ -174,11 +174,6 @@ describe('every asset’s sheet', () => {
 			['Last valued', dayLabel(pune.valued ?? ''), `overdue since ${dayLabel(pune.valuation_due ?? '')}`]
 		]);
 		expect(s.valueEdit?.lead).toBe('₹');
-		expect(stats(buildAssetSheet(h, 'sipp_asha', 'GBP'))?.[0]).toEqual([
-			'Unlocks',
-			'At 57',
-			'at the age the scheme sets'
-		]);
 		const pot = buildAssetSheet(h, 'pot', 'GBP');
 		expect(stats(pot)).toEqual([
 			['Access', 'A pot', 'liquid now'],
@@ -245,7 +240,6 @@ describe('what a correction leaves on the sheet', () => {
 			`Audit · Workplace pension · Aviva · value ${money(pension.value, 'GBP')} → £90,000 · ${ADMIN.name} · ${day} 09:52 · in place`,
 			`Net worth is now ${money(net, 'GBP')}, the engine’s figure.`
 		]);
-		expect(section(s, 'stats')?.aside).toBe('after the correction');
 		correctRecord(h, { recordId: 'monzo_savings', field: 'value', value: '5500', seen: '5000' }, at);
 		expect(section(buildAssetSheet(h, 'monzo_savings', 'GBP'), 'stats')?.aside).toBe('after the correction');
 		const pune = assetOf('pune');

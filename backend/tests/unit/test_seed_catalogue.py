@@ -20,7 +20,7 @@ from mypaisa_agent.domain.kinds import (
 )
 from mypaisa_agent.seed.catalogue import CatalogueError, load_catalogue, newest, parse_catalogue
 from mypaisa_agent.seed.plan import ASSET_KEYS, DEBT_KEYS
-from mypaisa_agent.wealth.valuation import check_kind
+from mypaisa_agent.wealth.valuation import check_kind, check_upgrade
 from tests.seedkit import Json, plan_of, schema_lists, v5
 
 # The web stub's `kindOf` (web/src/lib/stub/home-charts.ts, MA-383), ported: the class a record's asset sits in.
@@ -58,6 +58,16 @@ KEY_DETAILS = ("account_number", "held_with", "scheme", "holders", "nominee", "d
 KEY_DAYS = frozenset({"maturity_date", "bought_on", "ends"})
 # The kinds that grow by their valuations, which keep one undated earlier value at version 3 (MA-217, Arun's Q1 b).
 VALUED = frozenset({"workplace_pension", "nps", "property", "property_under_construction"})
+# MA-471: the pensions, whose newest version is backdated and holds what a provider's app or statement says.
+PENSIONS = frozenset({"workplace_pension", "nps", "sipp"})
+PENSION_FIELDS = (
+    FieldSpec(name="employer", type=FieldType.TEXT, editable=True),
+    FieldSpec(name="fund", type=FieldType.TEXT, editable=True),
+    FieldSpec(name="charge_pct", type=FieldType.RATE),
+    FieldSpec(name="projected_income", type=FieldType.MONEY),
+    FieldSpec(name="income_year", type=FieldType.MONEY),
+    FieldSpec(name="lump_sum", type=FieldType.MONEY),
+)
 
 
 def kind_of(asset: Json) -> str:
@@ -83,11 +93,26 @@ def catalogue(everything: tuple[KindSpec, ...]) -> tuple[KindSpec, ...]:
     return tuple(s for s in everything if s.kind != ACCOUNT)
 
 
-def test_the_catalogue_is_exactly_household_v5s_26_kinds(catalogue: tuple[KindSpec, ...]) -> None:
+@pytest.fixture(scope="module")
+def before(catalogue: tuple[KindSpec, ...]) -> tuple[KindSpec, ...]:
+    """The kinds as MA-459 left them: every version but the pensions' newest (MA-471)."""
+    return tuple(s for s in catalogue if not s.backdated)
+
+
+def test_the_catalogue_is_exactly_household_v5s_26_kinds(
+    catalogue: tuple[KindSpec, ...], before: tuple[KindSpec, ...]
+) -> None:
     """MA-110 AC3: the kinds are data, exactly household-v5's: 26 kinds, each at version 1, each asset kind at
-    version 2 as well (MA-388), the four valuation kinds at version 3 (MA-217), and every kind one version more with
-    its key details (MA-452): an asset kind at 3, a valuation kind at 4, a debt kind at 2."""
+    version 2 as well (MA-388), the four valuation kinds at version 3 (MA-217), every kind one version more with
+    its key details (MA-452): an asset kind at 3, a valuation kind at 4, a debt kind at 2; and the three pensions one
+    more (MA-471)."""
+    assert {(s.kind, s.version) for s in catalogue} - {(s.kind, s.version) for s in before} == {
+        ("workplace_pension", 5),
+        ("nps", 5),
+        ("sipp", 4),
+    }
     asset_kinds, debt_kinds, _, _ = schema_lists()
+    catalogue = before
     assert len({s.kind for s in catalogue}) == 26
     assert {s.kind for s in catalogue if s.side is Side.ASSET} == set(asset_kinds)
     assert {s.kind for s in catalogue if s.side is Side.DEBT} == set(debt_kinds)
@@ -133,36 +158,54 @@ def test_ma217_each_valuation_kinds_version_3_is_version_2_with_its_one_undated_
     assert {s.kind for s in catalogue if s.growth in valued} == VALUED
 
 
-def test_ma452_each_kinds_newest_version_adds_its_key_details_and_corrects_the_days_they_show(
-    catalogue: tuple[KindSpec, ...],
+def test_ma471_ac1_a_pensions_newest_version_is_the_one_before_with_what_its_provider_says(
+    catalogue: tuple[KindSpec, ...], before: tuple[KindSpec, ...]
 ) -> None:
-    """MA-452: every kind's newest version is the one before it with the key details' text fields after its own, each
-    corrected in place, `details_from` included (the system sets it; Read from has no pencil), a debt's without
-    `nominee` (Arun: "Leave Nominee off debts"); and the days the section shows (a maturity, a purchase, a loan's
-    end day) corrected in place too. A BNPL's end is a month, which no correction in place takes yet, so it stays as
-    it was."""
-    by_version = {(s.kind, s.version): s for s in catalogue}
-    for spec in newest(catalogue).values():
+    """MA-471 AC1: a new version, never an edit to one already there: every field of the one before, then the six a
+    provider's app or statement gives; its values and payments may be dated before the record was opened, and one
+    entered wrong is put right by an amendment."""
+    last, now = newest(before), newest(catalogue)
+    assert {k for k in now if now[k] != last[k]} == PENSIONS
+    for kind in PENSIONS:
+        was, spec = last[kind], now[kind]
+        assert spec.fields == (*was.fields, *PENSION_FIELDS), kind
+        assert spec.backdated, kind
+        assert set(spec.events) == {*was.events, EventType.AMENDMENT}, kind
+        same = {"version": was.version, "fields": was.fields, "backdated": False, "events": was.events}
+        assert spec.model_copy(update=same) == was, kind
+        check_upgrade(was, spec)
+
+
+def test_ma452_each_kinds_key_details_version_adds_them_and_corrects_the_days_they_show(
+    before: tuple[KindSpec, ...],
+) -> None:
+    """MA-452: every kind's newest version but a pension's (MA-471) is the one before it with the key details' text
+    fields after its own, each corrected in place, `details_from` included (the system sets it; Read from has no
+    pencil), a debt's without `nominee` (Arun: "Leave Nominee off debts"); and the days the section shows (a maturity,
+    a purchase, a loan's end day) corrected in place too. A BNPL's end is a month, which no correction in place takes
+    yet, so it stays as it was."""
+    by_version = {(s.kind, s.version): s for s in before}
+    for spec in newest(before).values():
         was = by_version[(spec.kind, spec.version - 1)]
         names = KEY_DETAILS if spec.side is Side.ASSET else tuple(n for n in KEY_DETAILS if n != "nominee")
         added = spec.fields[len(was.fields) :]
         assert added == tuple(FieldSpec(name=n, type=FieldType.TEXT, editable=True) for n in names), spec.kind
-        for before, after in zip(was.fields, spec.fields, strict=False):
+        for first, after in zip(was.fields, spec.fields, strict=False):
             days = after.name in KEY_DAYS and after.type is FieldType.DATE
-            assert after == before.model_copy(update={"editable": True} if days else {}), (spec.kind, after.name)
+            assert after == first.model_copy(update={"editable": True} if days else {}), (spec.kind, after.name)
         assert all(was.field(n) is None for n in KEY_DETAILS), spec.kind
         assert spec.model_copy(update={"version": was.version, "fields": was.fields}) == was, spec.kind
-    bnpl = newest(catalogue)["bnpl"].field("ends")
+    bnpl = newest(before)["bnpl"].field("ends")
     assert bnpl is not None
     assert not bnpl.editable
 
 
 def test_ma459_the_investment_account_is_one_new_kind_and_every_other_is_as_it_was(
-    everything: tuple[KindSpec, ...], catalogue: tuple[KindSpec, ...]
+    everything: tuple[KindSpec, ...], catalogue: tuple[KindSpec, ...], before: tuple[KindSpec, ...]
 ) -> None:
     """MA-459 (investments-design §1.1, §10): one kind more, at version 1, an asset in Investments that takes its past
-    payments and balances and their amendments. It is the only backdated kind and the only one that takes an
-    amendment, and no other kind's spec says a word of either."""
+    payments and balances and their amendments. It and a pension's newest version (MA-471) alone are backdated and take
+    an amendment: no other spec says a word of either."""
     (account,) = [s for s in everything if s.kind == ACCOUNT]
     assert (account.version, account.side, account.valuation, account.growth, account.backdated) == (
         1,
@@ -199,9 +242,8 @@ def test_ma459_the_investment_account_is_one_new_kind_and_every_other_is_as_it_w
         ("valued", FieldType.DATE, False),
         *((name, FieldType.TEXT, True) for name in KEY_DETAILS),
     ]
-    for spec in catalogue:
-        assert not spec.backdated, spec.kind
-        assert not spec.accepts(EventType.AMENDMENT), spec.kind
+    assert {s.kind for s in catalogue if s.accepts(EventType.AMENDMENT)} == PENSIONS
+    for spec in before:
         assert "backdated" not in spec.model_dump(mode="json"), spec.kind  # so its write request's hash is unchanged
     assert account.model_dump(mode="json")["backdated"] is True
 
@@ -234,9 +276,9 @@ def test_each_kinds_class_is_the_stubs_kind_of_for_every_v5_record(catalogue: tu
 
 
 def test_the_editable_fields_are_exactly_what_the_stub_corrects_in_place(
-    catalogue: tuple[KindSpec, ...], everything: tuple[KindSpec, ...]
+    before: tuple[KindSpec, ...], everything: tuple[KindSpec, ...]
 ) -> None:
-    editable = {f.name for s in catalogue for f in s.fields if f.editable}
+    editable = {f.name for s in before for f in s.fields if f.editable}
     assert editable == CORRECTED_IN_PLACE
     account = {f.name for s in everything if s.kind == ACCOUNT for f in s.fields if f.editable}
     assert account - CORRECTED_IN_PLACE == ACCOUNT_CORRECTED

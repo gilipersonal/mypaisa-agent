@@ -34,7 +34,7 @@ from mypaisa_agent.wealth.curve import gain_pct, whole, words
 from mypaisa_agent.wealth.deposits import deposit_value, quarters
 from mypaisa_agent.wealth.parts import paise_fig
 from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, BEING_BUILT, shown_name
-from mypaisa_agent.wealth.returns import Growth, counted_flows, dated_valuations, way_of
+from mypaisa_agent.wealth.returns import Growth, counted_flows, way_of
 from mypaisa_agent.wealth.rounding import WIDE, js_round
 from mypaisa_agent.wealth.rows import money_attr, name_of, number_attr, text_attr
 from mypaisa_agent.wealth.sources import Sources
@@ -51,6 +51,7 @@ from mypaisa_agent.wealth.trail import (
     read_moved,
     takes_money,
 )
+from mypaisa_agent.wealth.valuations import dated_valuations
 from mypaisa_agent.wealth.words import day_label, fixed_pct, plural, rate_pct_text
 
 TITLE: Final = "How it got here"

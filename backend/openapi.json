@@ -1923,6 +1923,7 @@
         "type": "object"
       },
       "FilesSection": {
+        "description": "`title` is present when the heading is not \"Files\" (a pension's, MA-471).",
         "properties": {
           "aside": {
             "title": "Aside",
@@ -1943,6 +1944,10 @@
             },
             "title": "Rows",
             "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
           }
         },
         "required": [
@@ -2142,6 +2147,221 @@
           "id_token"
         ],
         "title": "GoogleIn",
+        "type": "object"
+      },
+      "GrewPart": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "kind": {
+            "enum": [
+              "base",
+              "paid",
+              "grew"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "up": {
+            "title": "Up",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "fig",
+          "share"
+        ],
+        "title": "GrewPart",
+        "type": "object"
+      },
+      "GrewPoint": {
+        "description": "`paidY` and `parts` are omitted when what was paid in is not known for the day.",
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "paidY": {
+            "title": "Paidy",
+            "type": "number"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/GrewPart"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "day",
+          "label",
+          "x",
+          "y",
+          "fig",
+          "note"
+        ],
+        "title": "GrewPoint",
+        "type": "object"
+      },
+      "GrewRange": {
+        "description": "`off` is present when it cannot be drawn; the words and lists are then empty and the rest omitted.",
+        "properties": {
+          "baseY": {
+            "title": "Basey",
+            "type": "number"
+          },
+          "change": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Change"
+          },
+          "foot": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Foot",
+            "type": "array"
+          },
+          "id": {
+            "$ref": "#/components/schemas/GrewRangeId"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "off": {
+            "title": "Off",
+            "type": "string"
+          },
+          "over": {
+            "title": "Over",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/GrewPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "said": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Said",
+            "type": "array"
+          },
+          "word": {
+            "enum": [
+              "more",
+              "less"
+            ],
+            "title": "Word",
+            "type": "string"
+          },
+          "xs": {
+            "items": {
+              "$ref": "#/components/schemas/ChartTick"
+            },
+            "title": "Xs",
+            "type": "array"
+          },
+          "ys": {
+            "items": {
+              "$ref": "#/components/schemas/ChartTick"
+            },
+            "title": "Ys",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "over",
+          "said",
+          "xs",
+          "ys",
+          "foot",
+          "points"
+        ],
+        "title": "GrewRange",
+        "type": "object"
+      },
+      "GrewRangeId": {
+        "enum": [
+          "3m",
+          "1y",
+          "3y",
+          "5y",
+          "all"
+        ],
+        "type": "string"
+      },
+      "GrewSection": {
+        "description": "How a pension's value grew: what was there, what was paid in, and what investing added or lost.",
+        "properties": {
+          "aria": {
+            "title": "Aria",
+            "type": "string"
+          },
+          "kind": {
+            "const": "grew",
+            "title": "Kind",
+            "type": "string"
+          },
+          "ranges": {
+            "items": {
+              "$ref": "#/components/schemas/GrewRange"
+            },
+            "title": "Ranges",
+            "type": "array"
+          },
+          "start": {
+            "$ref": "#/components/schemas/GrewRangeId"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "start",
+          "ranges",
+          "aria"
+        ],
+        "title": "GrewSection",
         "type": "object"
       },
       "GroupOverview": {
@@ -2381,6 +2601,44 @@
         "title": "HistoryYear",
         "type": "object"
       },
+      "IncomeSection": {
+        "properties": {
+          "begins": {
+            "title": "Begins",
+            "type": "string"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "kind": {
+            "const": "income",
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "now": {
+            "title": "Now",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "fig",
+          "now",
+          "begins",
+          "note"
+        ],
+        "title": "IncomeSection",
+        "type": "object"
+      },
       "InsidePart": {
         "properties": {
           "fig": {
@@ -2584,7 +2842,7 @@
         "type": "object"
       },
       "KeyDetail": {
-        "description": "MA-452: one key detail. `blank` is present, and true, only when the record has none (\"Not applicable\");\n`private` only for the account number, which masking hides; `documentId` the kept file Read from opens.",
+        "description": "MA-452: one key detail. `blank` is present, and true, only when the record has none (\"Not applicable\");\n`private` only for the account number, which masking hides; `documentId` the kept file Read from opens; `fig` the\ndetail when it is an amount, with `value` then \"\" (MA-471).",
         "properties": {
           "blank": {
             "const": true,
@@ -2598,6 +2856,9 @@
           "edit": {
             "$ref": "#/components/schemas/RecordEdit",
             "title": "Edit"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
           },
           "id": {
             "title": "Id",
@@ -3638,6 +3899,44 @@
           "nonce"
         ],
         "title": "NonceOut",
+        "type": "object"
+      },
+      "OneValueSection": {
+        "properties": {
+          "ask": {
+            "title": "Ask",
+            "type": "string"
+          },
+          "head": {
+            "title": "Head",
+            "type": "string"
+          },
+          "kind": {
+            "const": "one_value",
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "head",
+          "text",
+          "note"
+        ],
+        "title": "OneValueSection",
         "type": "object"
       },
       "OpenIn": {
@@ -4870,7 +5169,11 @@
         "type": "object"
       },
       "RowGain": {
+        "description": "`pct` of what went in, or a pension's amount, `fig` (MA-471): one of them.",
         "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
           "pct": {
             "title": "Pct",
             "type": "string"
@@ -4881,8 +5184,7 @@
           }
         },
         "required": [
-          "up",
-          "pct"
+          "up"
         ],
         "title": "RowGain",
         "type": "object"
@@ -4902,6 +5204,7 @@
               "block",
               "account",
               "pension",
+              "income",
               "policy",
               "cash",
               "one"
@@ -5220,9 +5523,12 @@
             "details": "#/components/schemas/KeyDetailsSection",
             "events": "#/components/schemas/EventsSection",
             "files": "#/components/schemas/FilesSection",
+            "grew": "#/components/schemas/GrewSection",
+            "income": "#/components/schemas/IncomeSection",
             "inside": "#/components/schemas/InsideSection",
             "ledger": "#/components/schemas/LedgerSection",
             "maturity": "#/components/schemas/MaturitySection",
+            "one_value": "#/components/schemas/OneValueSection",
             "payout": "#/components/schemas/PayoutSection",
             "payouts": "#/components/schemas/PayoutsSection",
             "returns": "#/components/schemas/ReturnsSection",
@@ -5277,6 +5583,15 @@
           },
           {
             "$ref": "#/components/schemas/InsideSection"
+          },
+          {
+            "$ref": "#/components/schemas/GrewSection"
+          },
+          {
+            "$ref": "#/components/schemas/OneValueSection"
+          },
+          {
+            "$ref": "#/components/schemas/IncomeSection"
           }
         ]
       },

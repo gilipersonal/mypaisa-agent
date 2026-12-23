@@ -264,12 +264,17 @@ class TrailPart(Wire):
 
 
 class RowGain(Wire):
+    """`pct` of what went in, or a pension's amount, `fig` (MA-471): one of them."""
+
     up: bool
-    pct: str
+    pct: str | SkipJsonSchema[None] = None
+    fig: Fig | SkipJsonSchema[None] = None
 
 
 class RowPic(Wire):
-    kind: Literal["house", "floors", "steps", "months", "block", "account", "pension", "policy", "cash", "one"]
+    kind: Literal[
+        "house", "floors", "steps", "months", "block", "account", "pension", "income", "policy", "cash", "one"
+    ]
     share: float | SkipJsonSchema[None] = None
     up: bool | SkipJsonSchema[None] = None
     points: list[float] | SkipJsonSchema[None] = None
@@ -710,7 +715,10 @@ class FileRow(Wire):
 
 
 class FilesSection(Wire):
+    """`title` is present when the heading is not "Files" (a pension's, MA-471)."""
+
     kind: Literal["files"]
+    title: str | SkipJsonSchema[None] = None
     aside: str
     rows: list[FileRow]
     empty: str | SkipJsonSchema[None] = None
@@ -718,11 +726,13 @@ class FilesSection(Wire):
 
 class KeyDetail(Wire):
     """MA-452: one key detail. `blank` is present, and true, only when the record has none ("Not applicable");
-    `private` only for the account number, which masking hides; `documentId` the kept file Read from opens."""
+    `private` only for the account number, which masking hides; `documentId` the kept file Read from opens; `fig` the
+    detail when it is an amount, with `value` then "" (MA-471)."""
 
     id: str
     label: str
     value: str
+    fig: Fig | SkipJsonSchema[None] = None
     note: str | SkipJsonSchema[None] = None
     blank: Literal[True] | SkipJsonSchema[None] = None
     private: Literal[True] | SkipJsonSchema[None] = None
@@ -932,6 +942,77 @@ class InsideSection(Wire):
     foot: list[Bit] | SkipJsonSchema[None] = None
 
 
+# ---------- a pension (MA-471) ----------
+
+type GrewRangeId = Literal["3m", "1y", "3y", "5y", "all"]
+
+
+class GrewPart(Wire):
+    kind: Literal["base", "paid", "grew"]
+    label: str
+    fig: Fig
+    up: bool | SkipJsonSchema[None] = None
+    share: float
+
+
+class GrewPoint(Wire):
+    """`paidY` and `parts` are omitted when what was paid in is not known for the day."""
+
+    day: str
+    label: str
+    x: float
+    y: float
+    fig: Fig
+    note: str
+    paid_y: float | SkipJsonSchema[None] = None
+    parts: list[GrewPart] | SkipJsonSchema[None] = None
+
+
+class GrewRange(Wire):
+    """`off` is present when it cannot be drawn; the words and lists are then empty and the rest omitted."""
+
+    id: GrewRangeId
+    label: str
+    off: str | SkipJsonSchema[None] = None
+    over: str
+    change: Fig | SkipJsonSchema[None] = None
+    word: Literal["more", "less"] | SkipJsonSchema[None] = None
+    said: list[Bit]
+    base_y: float | SkipJsonSchema[None] = None
+    xs: list[ChartTick]
+    ys: list[ChartTick]
+    foot: list[Bit]
+    points: list[GrewPoint]
+
+
+class GrewSection(Wire):
+    """How a pension's value grew: what was there, what was paid in, and what investing added or lost."""
+
+    kind: Literal["grew"]
+    title: str
+    start: GrewRangeId
+    ranges: list[GrewRange]
+    aria: str
+
+
+class OneValueSection(Wire):
+    kind: Literal["one_value"]
+    title: str
+    head: str
+    text: str
+    note: str
+    ask: str | SkipJsonSchema[None] = None
+
+
+class IncomeSection(Wire):
+    kind: Literal["income"]
+    title: str
+    fig: Fig
+    now: str
+    begins: str
+    note: str
+
+
 type SheetSection = Annotated[
     ChartSection
     | SingleSection
@@ -947,7 +1028,10 @@ type SheetSection = Annotated[
     | WentInSection
     | ReturnsSection
     | LedgerSection
-    | InsideSection,
+    | InsideSection
+    | GrewSection
+    | OneValueSection
+    | IncomeSection,
     Field(discriminator="kind"),
 ]
 
@@ -1242,7 +1326,7 @@ def _list_row(r: d.ListRow) -> ListRow:
         when=r.when,
         period=r.period,
         rest_if=_rest(r.rest_if),
-        gain=None if r.gain is None else RowGain(up=r.gain.up, pct=r.gain.pct),
+        gain=None if r.gain is None else RowGain(up=r.gain.up, pct=r.gain.pct, fig=_fig_or_none(r.gain.fig)),
         pic=_pic(r.pic),
         moved=None if r.moved is None else [TrailPart(way=x.way, fig=fig_out(x.fig)) for x in r.moved],
     )
@@ -1491,6 +1575,7 @@ def key_detail_out(r: s.KeyDetail) -> KeyDetail:
         id=r.id,
         label=r.label,
         value=r.value,
+        fig=_fig_or_none(r.fig),
         note=r.note,
         blank=_true_or_none(r.blank),
         private=_true_or_none(r.private),
@@ -1595,6 +1680,7 @@ def shared_section_out(x: SharedIn) -> SharedSection:  # noqa: PLR0911 - one ret
         case s.FilesSection():
             return FilesSection(
                 kind=x.kind,
+                title=x.title,
                 aside=x.aside,
                 rows=[file_row_out(f) for f in x.rows],
                 empty=x.empty,
@@ -1751,8 +1837,59 @@ def account_section_out(x: AccountIn) -> AccountSection:
             return _inside(x)
 
 
+def _grew_point(p: s.GrewPoint) -> GrewPoint:
+    return GrewPoint(
+        day=p.day,
+        label=p.label,
+        x=float(p.x),
+        y=float(p.y),
+        fig=fig_out(p.fig),
+        note=p.note,
+        paid_y=None if p.paid_y is None else float(p.paid_y),
+        parts=[GrewPart(kind=t.kind, label=t.label, fig=fig_out(t.fig), up=t.up, share=float(t.share)) for t in p.parts]
+        or None,
+    )
+
+
+def _grew_range(r: s.GrewRange) -> GrewRange:
+    return GrewRange(
+        id=r.id,
+        label=r.label,
+        off=r.off,
+        over=r.over,
+        change=_fig_or_none(r.change),
+        word=r.word,
+        said=bits_out(r.said),
+        base_y=None if r.base_y is None else float(r.base_y),
+        xs=[_tick(t) for t in r.xs],
+        ys=[_tick(t) for t in r.ys],
+        foot=bits_out(r.foot),
+        points=[_grew_point(p) for p in r.points],
+    )
+
+
+type PensionSection = GrewSection | OneValueSection | IncomeSection
+type PensionIn = s.GrewSection | s.OneValueSection | s.IncomeSection
+
+
+def pension_section_out(x: PensionIn) -> PensionSection:
+    """A pension's own sections (MA-471)."""
+    match x:
+        case s.GrewSection():
+            return GrewSection(
+                kind=x.kind, title=x.title, start=x.start, ranges=[_grew_range(r) for r in x.ranges], aria=x.aria
+            )
+        case s.OneValueSection():
+            return OneValueSection(kind=x.kind, title=x.title, head=x.head, text=x.text, note=x.note, ask=x.ask)
+        case s.IncomeSection():
+            return IncomeSection(
+                kind=x.kind, title=x.title, fig=fig_out(x.fig), now=x.now, begins=x.begins, note=x.note
+            )
+
+
 def section_out(x: s.SheetSection) -> SheetSection:
-    """An asset's sheet's section: the shared kinds, an MIS's own (MA-450) and an investment account's (MA-459)."""
+    """An asset's sheet's section: the shared kinds, an MIS's own (MA-450), an investment account's (MA-459) and a
+    pension's (MA-471)."""
     match x:
         case s.PayoutSection():
             return PayoutSection(
@@ -1782,6 +1919,8 @@ def section_out(x: s.SheetSection) -> SheetSection:
             return MaturitySection(kind=x.kind, title=x.title, aside=x.aside, head=x.head, text=x.text)
         case s.CurveSection() | s.WentInSection() | s.ReturnsSection() | s.LedgerSection() | s.InsideSection():
             return account_section_out(x)
+        case s.GrewSection() | s.OneValueSection() | s.IncomeSection():
+            return pension_section_out(x)
         case _:
             return shared_section_out(x)
 

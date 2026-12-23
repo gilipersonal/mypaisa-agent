@@ -109,8 +109,8 @@ export function depositValue(principal: number, rate: number, opened: string, ma
 }
 
 /** Why an XIRR has no rate (MA-217 Q4 c): the flows all go one way, or no yearly rate between −99% and 1,000% makes them
- * meet. */
-export type NoRate = 'one_sided' | 'no_root';
+ * meet, or, for a pension, what was paid in is not on record (MA-471). */
+export type NoRate = 'one_sided' | 'no_root' | 'paid_unknown';
 
 /** What solving dated flows gives: the rate, or none with its reason, and every step taken, as the working shows. */
 export interface Solve {

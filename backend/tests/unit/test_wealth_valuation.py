@@ -76,13 +76,15 @@ def test_a_last_figure_kind_takes_a_maturity_only_when_it_carries_a_maturity_dat
     check_kind(deposit)
     matured_on = DAY0 + timedelta(days=30)
     opened = opened_savings("2050.00")
-    assert check_event(deposit, apply(deposit, None, opened), EventType.MATURITY, {}, "GBP") == {}
+    assert (
+        check_event(deposit, apply(deposit, None, opened), EventType.MATURITY, {}, "GBP", day=date(2026, 12, 2)) == {}
+    )
     valued = event(2, EventType.VALUATION, {"value": gbp("2100.00")}, matured_on)
     state = fold(deposit, [opened, valued, event(3, EventType.MATURITY, {}, matured_on)])
     assert state.status is RecordStatus.MATURED
     assert (state.value, state.as_of, state.figure_seq) == (gbp("2100.00"), matured_on, 2)
     with pytest.raises(KindViolation, match="only a correction"):
-        check_event(deposit, state, EventType.VALUATION, {"value": gbp("1.00")}, "GBP")
+        check_event(deposit, state, EventType.VALUATION, {"value": gbp("1.00")}, "GBP", day=date(2026, 12, 2))
 
 
 def test_a_fixed_maturity_kind_declares_its_principal_rate_and_maturity_date() -> None:
@@ -148,9 +150,9 @@ def savings() -> RecordState:
 
 def test_an_event_the_kind_does_not_take_is_refused(savings: RecordState) -> None:
     with pytest.raises(KindViolation, match="does not take maturity"):
-        check_event(SAVINGS, savings, EventType.MATURITY, {}, "GBP")
+        check_event(SAVINGS, savings, EventType.MATURITY, {}, "GBP", day=date(2026, 12, 2))
     with pytest.raises(KindViolation, match="opens once"):
-        check_event(SAVINGS, savings, EventType.OPENING, {"value": gbp("1")}, "GBP")
+        check_event(SAVINGS, savings, EventType.OPENING, {"value": gbp("1")}, "GBP", day=date(2026, 12, 2))
 
 
 @pytest.mark.parametrize(
@@ -179,35 +181,48 @@ def test_a_payload_that_does_not_fit_is_refused(
     savings: RecordState, event_type: EventType, payload: dict[str, object], says: str
 ) -> None:
     with pytest.raises(KindViolation, match=says):
-        check_event(SAVINGS, savings, event_type, payload, "GBP")
+        check_event(SAVINGS, savings, event_type, payload, "GBP", day=date(2026, 12, 2))
 
 
 def test_payloads_that_fit_come_back_in_their_stored_shapes(savings: RecordState) -> None:
-    assert check_event(SAVINGS, savings, EventType.CORRECTION, {"field": "rate", "value": 5}, "GBP") == {
+    assert check_event(
+        SAVINGS, savings, EventType.CORRECTION, {"field": "rate", "value": 5}, "GBP", day=date(2026, 12, 2)
+    ) == {
         "field": "rate",
         "value": Decimal(5),
     }
-    assert check_event(SAVINGS, savings, EventType.CORRECTION, {"field": "value", "value": gbp("9")}, "GBP") == {
+    assert check_event(
+        SAVINGS, savings, EventType.CORRECTION, {"field": "value", "value": gbp("9")}, "GBP", day=date(2026, 12, 2)
+    ) == {
         "field": "value",
         "value": gbp("9"),
     }
     assert check_event(
-        SAVINGS, savings, EventType.BUY, {"amount": gbp("10"), "units": 3, "note": "monthly"}, "GBP"
+        SAVINGS,
+        savings,
+        EventType.BUY,
+        {"amount": gbp("10"), "units": 3, "note": "monthly"},
+        "GBP",
+        day=date(2026, 12, 2),
     ) == {"amount": gbp("10"), "units": Decimal(3), "note": "monthly"}
-    assert check_event(SAVINGS, savings, EventType.RATE_CHANGE, {"rate": Decimal("4.5")}, "GBP") == {
-        "rate": Decimal("4.5")
+    assert check_event(
+        SAVINGS, savings, EventType.RATE_CHANGE, {"rate": Decimal("4.5")}, "GBP", day=date(2026, 12, 2)
+    ) == {"rate": Decimal("4.5")}
+    assert check_event(SAVINGS, savings, EventType.CLOSURE, {"status": "sold"}, "GBP", day=date(2026, 12, 2)) == {
+        "status": "sold"
     }
-    assert check_event(SAVINGS, savings, EventType.CLOSURE, {"status": "sold"}, "GBP") == {"status": "sold"}
     deposit = apply(FIXED_DEPOSIT, None, opened_deposit())
-    assert check_event(FIXED_DEPOSIT, deposit, EventType.MATURITY, {}, "INR") == {}
+    assert check_event(FIXED_DEPOSIT, deposit, EventType.MATURITY, {}, "INR", day=date(2026, 12, 2)) == {}
 
 
 def test_ma217_a_valuation_says_what_it_was_and_the_fold_reads_only_its_figure(savings: RecordState) -> None:
     """MA-217 (Arun's Q1 b): a valuation takes an optional note, text of at most 500 characters, stored as sent; the
     fold leaves the state as the same valuation with no note leaves it."""
     noted: dict[str, object] = {"value": gbp("2100.00"), "note": "n" * 500}
-    assert check_event(SAVINGS, savings, EventType.VALUATION, noted, "GBP") == noted
-    assert check_event(SAVINGS, savings, EventType.VALUATION, {"value": gbp("1")}, "GBP") == {"value": gbp("1")}
+    assert check_event(SAVINGS, savings, EventType.VALUATION, noted, "GBP", day=date(2026, 12, 2)) == noted
+    assert check_event(SAVINGS, savings, EventType.VALUATION, {"value": gbp("1")}, "GBP", day=date(2026, 12, 2)) == {
+        "value": gbp("1")
+    }
     with_note = fold(SAVINGS, [opened_savings(), event(2, EventType.VALUATION, noted)])
     without = fold(SAVINGS, [opened_savings(), event(2, EventType.VALUATION, {"value": gbp("2100.00")})])
     assert with_note == without
@@ -217,14 +232,16 @@ def test_ma217_a_valuation_says_what_it_was_and_the_fold_reads_only_its_figure(s
 def test_a_rate_change_on_a_kind_written_without_a_rate_is_refused(savings: RecordState) -> None:
     spec = SAVINGS.model_copy(update={"fields": SAVINGS.fields[:1]})  # what check_kind now refuses
     with pytest.raises(KindViolation, match="has no rate"):
-        check_event(spec, savings, EventType.RATE_CHANGE, {"rate": Decimal(1)}, "GBP")
+        check_event(spec, savings, EventType.RATE_CHANGE, {"rate": Decimal(1)}, "GBP", day=date(2026, 12, 2))
 
 
 def test_a_closed_record_takes_only_a_correction(savings: RecordState) -> None:
     closed = savings.model_copy(update={"status": RecordStatus.CLOSED})
     with pytest.raises(KindViolation, match="only a correction"):
-        check_event(SAVINGS, closed, EventType.VALUATION, {"value": gbp("1")}, "GBP")
-    assert check_event(SAVINGS, closed, EventType.CORRECTION, {"field": "institution", "value": "Chase"}, "GBP")
+        check_event(SAVINGS, closed, EventType.VALUATION, {"value": gbp("1")}, "GBP", day=date(2026, 12, 2))
+    assert check_event(
+        SAVINGS, closed, EventType.CORRECTION, {"field": "institution", "value": "Chase"}, "GBP", day=date(2026, 12, 2)
+    )
 
 
 # ---------- the fold: last_figure ----------
@@ -409,4 +426,11 @@ def test_a_correction_of_a_field_always_applies_and_dates_it_at_the_later_of_the
 
 def test_units_the_table_cannot_store_are_refused(savings: RecordState) -> None:
     with pytest.raises(KindViolation, match="38 significant digits"):
-        check_event(SAVINGS, savings, EventType.BUY, {"amount": gbp("1"), "units": Decimal("1." + "1" * 38)}, "GBP")
+        check_event(
+            SAVINGS,
+            savings,
+            EventType.BUY,
+            {"amount": gbp("1"), "units": Decimal("1." + "1" * 38)},
+            "GBP",
+            day=date(2026, 12, 2),
+        )

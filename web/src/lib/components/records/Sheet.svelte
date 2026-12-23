@@ -14,7 +14,8 @@
 	// An investment account (MA-459, board Investments 1a) leads with its curve, then its returns, every payment and
 	// balance by date, each amount and date corrected in the same editor, and what is inside it; its way back goes to
 	// every investment. Each Save carries its own request id, kept while the same Save is tried again, so it is written
-	// once; once kept, the row says who and when from the api's answer.
+	// once; once kept, the row says who and when from the api's answer. A pension (MA-471, board Web v5 · A pension 1a)
+	// leads with how it grew, or its one value, or the income it will pay, and sets its own details two across.
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
 	import { tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
@@ -50,6 +51,7 @@
 	import Bits from './Bits.svelte';
 	import DatedRows from './DatedRows.svelte';
 	import FileViewer from './FileViewer.svelte';
+	import GrewCurve from './GrewCurve.svelte';
 	import History from './History.svelte';
 	import Inside from './Inside.svelte';
 	import KeyDetails from './KeyDetails.svelte';
@@ -59,7 +61,10 @@
 	import LineChart from './LineChart.svelte';
 	import Money from './Money.svelte';
 	import { fileKey, opensFile, saveLink } from './open-file.ts';
+	import OneValue from './OneValue.svelte';
 	import PayoutStrip from './PayoutStrip.svelte';
+	import PaysIncome from './PaysIncome.svelte';
+	import PensionDetails from './PensionDetails.svelte';
 	import RecChip from './RecChip.svelte';
 	import RecIcon from './RecIcon.svelte';
 	import Returns from './Returns.svelte';
@@ -68,7 +73,7 @@
 	import WentIn from './WentIn.svelte';
 	import Words from './Words.svelte';
 	import XirrChip from './XirrChip.svelte';
-	import { FileViewerState, type ViewerFile, type ViewerParts } from './viewer.svelte.ts';
+	import { FileViewerState, isPhoto, type ViewerFile, type ViewerParts } from './viewer.svelte.ts';
 
 	let { sheet, back }: { sheet: RecordSheet; back: { href: '/assets' | '/debts'; label: string } } = $props();
 
@@ -91,6 +96,10 @@
 	}));
 	/** Whether it has a money trail: a home, a pension or cash has only its what-if, at the end (MA-469). */
 	const drawn = $derived(sheet.trail?.steps !== undefined || sheet.trail?.gap !== undefined);
+	/** A pension's own page (MA-471), by the section it leads with. */
+	const pension = $derived(
+		sheet.sections.some((s) => s.kind === 'grew' || s.kind === 'one_value' || s.kind === 'income')
+	);
 	const refused = $derived(correct.error ? refusalWords(correct.error, correct.variables.field) : undefined);
 	const saveId = new SaveId();
 	/** The figure saved last on this sheet and its line, from the service's answer (MA-459). */
@@ -303,8 +312,15 @@
 	{#each rows as f (fileKey(f))}
 		{#if opensFile(f)}
 			{@const file = fromRow(files, f)}
-			<div class="filerow">
-				<span class="mp-icontile tl"><FileText class="lc lc-s" aria-hidden="true" /></span>
+			<div class="filerow" class:shown={pension}>
+				{#if pension && isPhoto(f.name)}
+					<!-- the board's picture of an app's graph (MA-471): the file itself opens beside it -->
+					<svg class="filepic" viewBox="0 0 44 72" aria-hidden="true">
+						<path d="M4 66C12 62 15 58 19 52S28 48 32 42 38 40 41 39" />
+					</svg>
+				{:else}
+					<span class="mp-icontile tl"><FileText class="lc lc-s" aria-hidden="true" /></span>
+				{/if}
 				<div class="rt">
 					<span class="mp-foot mp-w6">{f.name}</span>
 					<span class="mp-foot mp-ink2">{f.note}</span>
@@ -602,29 +618,51 @@
 			</section>
 		{:else if s.kind === 'details'}
 			{@const fields = detailFields(s.rows)}
-			<KeyDetails
-				{uid}
-				index={i}
-				title={s.title}
-				aside={s.aside}
-				rows={s.rows}
-				foot={s.foot}
-				{editing}
-				copy={copier}
-				onEdit={open}
-				onOpenFile={openFrom}
-				editor={inPlace}
-			>
-				{#snippet after()}
-					{@render rowsKeep(fields)}
-					{#if sheet.saved?.at === 'section' && sheet.saved.section === i && !fields.some((f) => f === editing)}<SavedLine
-							saved={sheet.saved}
-							head={headOf(fields)}
-						/>{/if}
-				{/snippet}
-			</KeyDetails>
+			{#snippet afterRows()}
+				{@render rowsKeep(fields)}
+				{#if sheet.saved?.at === 'section' && sheet.saved.section === i && !fields.some((f) => f === editing)}<SavedLine
+						saved={sheet.saved}
+						head={headOf(fields)}
+					/>{/if}
+			{/snippet}
+			{#if pension}
+				<PensionDetails
+					{uid}
+					index={i}
+					title={s.title}
+					aside={s.aside}
+					rows={s.rows}
+					foot={s.foot}
+					{editing}
+					copy={copier}
+					onEdit={open}
+					editor={inPlace}
+					after={afterRows}
+				/>
+			{:else}
+				<KeyDetails
+					{uid}
+					index={i}
+					title={s.title}
+					aside={s.aside}
+					rows={s.rows}
+					foot={s.foot}
+					{editing}
+					copy={copier}
+					onEdit={open}
+					onOpenFile={openFrom}
+					editor={inPlace}
+					after={afterRows}
+				/>
+			{/if}
 		{:else if s.kind === 'curve'}
 			<section class="sec"><BalanceCurve section={s} /></section>
+		{:else if s.kind === 'grew'}
+			<section class="sec"><GrewCurve section={s} id="{uid}-s{i}" /></section>
+		{:else if s.kind === 'one_value'}
+			<OneValue section={s} id="{uid}-s{i}" />
+		{:else if s.kind === 'income'}
+			<PaysIncome section={s} id="{uid}-s{i}" />
 		{:else if s.kind === 'went_in'}
 			<WentIn section={s} id="{uid}-s{i}" />
 		{:else if s.kind === 'returns'}
@@ -645,14 +683,14 @@
 		{:else}
 			<section class="sec" aria-labelledby="{uid}-s{i}">
 				<div class="ctl">
-					<h3 id="{uid}-s{i}" class="mp-hl m-0">Files</h3>
+					<h3 id="{uid}-s{i}" class="mp-hl m-0">{s.title ?? 'Files'}</h3>
 					<span class="mp-foot mp-ink2">{s.aside}</span>
 				</div>
 				{#if s.rows.length > 0}
 					{@const few = keptCount(s.rows.length)}
 					{@render fileRows(s.rows.slice(0, few))}
 					{#if s.rows.length > few}
-						<ShowAll title="Files" noun="files" groups={headed(s.rows, (f) => f.under)} rows={fileRows} />
+						<ShowAll title={s.title ?? 'Files'} noun="files" groups={headed(s.rows, (f) => f.under)} rows={fileRows} />
 					{/if}
 					<p class="ftn mp-foot mp-ink2 pp">
 						<Lock class="lc" aria-hidden="true" /><span>

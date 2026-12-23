@@ -32,12 +32,15 @@ from tests.fakes import CountingIds, FakeHousehold, FakeStore, TickingClock
 from tests.golden.seeded import asking, container, seeded, with_viewer
 from tests.golden.test_investments_golden import LISTED, Case
 from tests.household import gbp, txn, valuation
+from tests.pensions import BOARD, board
+from tests.pensions import NOW as PENSIONS_NOW
 from tests.seedkit import PORTFOLIO
 
 ORIGIN = "http://localhost:5173"
 GOLDEN = Path(__file__).resolve().parents[1] / "golden"
 V5_DOCUMENTS = ("home", "assets", "debts")  # the golden documents composed from household-v5
 INVESTMENTS = "investments"  # and those composed from the made-up accounts of `tests/accounts.py`
+PENSIONS = "pensions"  # MA-471: the made-up pensions of `tests/pensions.py`, and household-v5's own as `v5.<id>`
 TRAILS = "trails"  # MA-469: parts of the Assets page and of sheets, which carry no pencil
 CURRENCY_THEN_DIGIT = re.compile(r"[£₹$€]\s?[0-9]")
 type Response = Any  # starlette's TestClient answers httpx2's Response, which this project does not import
@@ -177,7 +180,7 @@ def test_ma459_every_pencil_in_every_golden_document_saves_or_is_held_back_and_s
 
 def test_ma459_no_golden_folder_is_left_unread() -> None:
     folders = {p.name for p in GOLDEN.iterdir() if p.is_dir() and not p.name.startswith("__")}
-    assert folders == {*V5_DOCUMENTS, INVESTMENTS, TRAILS}
+    assert folders == {*V5_DOCUMENTS, INVESTMENTS, PENSIONS, TRAILS}
 
 
 @pytest.mark.parametrize("case", [c for c in LISTED if pencils_of(GOLDEN / INVESTMENTS / c.file)], ids=lambda c: c.file)
@@ -194,6 +197,25 @@ def test_ma459_every_pencil_in_every_investment_golden_saves(case: Case) -> None
             wrong.append(f"{p.record_id} {p.field}: {r.status_code} {r.text}")
         elif store.of(PORTFOLIO).states[p.record_id] != fold(ACCOUNT, store.of(PORTFOLIO).events[p.record_id]):
             wrong.append(f"{p.record_id} {p.field}: the view is not the fold of its events")
+    assert wrong == []
+
+
+def test_ma471_ac3_every_pencil_in_every_pension_golden_saves(world: World) -> None:
+    """The value, the number, the provider, the employer and the fund: none is held back."""
+    held = board()
+    pencils = golden_pencils(PENSIONS)
+    assert {p.field for p in pencils} == {"value", "account_number", "held_with", "employer", "fund"}
+    wrong: list[str] = []
+    for app, mine in (
+        (world.app, {p for p in pencils if p.record_id not in BOARD}),
+        (app_on(held.store, TickingClock(PENSIONS_NOW)), {p for p in pencils if p.record_id in BOARD}),
+    ):
+        assert mine
+        with asking(app, "akash") as client:
+            for p in sorted(mine):
+                r = patch(client, p.record_id, body(p.field, another(p), p.current))
+                if r.status_code != 200 or r.json()["changed"] is not True:
+                    wrong.append(f"{p.record_id} {p.field}: {r.status_code} {r.text}")
     assert wrong == []
 
 
@@ -447,10 +469,12 @@ def test_ma459_an_entry_s_refusals_through_the_route_write_nothing(
     assert world.size() == before
 
 
-def test_ma459_no_record_of_another_kind_takes_an_entry_s_correction(world: World) -> None:
+def test_ma459_no_record_of_a_kind_with_no_past_takes_an_entry_s_correction(world: World) -> None:
+    """All but a pension's: since MA-471 its newest version lists its values and payments, as an account does."""
     before = world.size()
+    pensions = {"workplace_pension", "sipp", "nps"}
     with asking(world.app, "akash") as client:
-        for record_id in sorted(world.household.records):
+        for record_id in sorted(k for k, r in world.household.records.items() if r.kind not in pensions):
             for part, value in (("amount", "5"), ("day", "2026-06-01")):
                 r = patch(client, record_id, body(f"event.1.{part}", value, "4"))
                 assert code(r) == (400, "not_correctable"), record_id

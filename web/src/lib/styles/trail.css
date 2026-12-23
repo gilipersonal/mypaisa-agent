@@ -374,6 +374,11 @@
 	stroke-linejoin: round;
 	stroke-linecap: round;
 }
+/* a pension's income before it begins (MA-471) */
+.m-wait {
+	stroke: var(--trl-rest);
+	stroke-dasharray: 1 6;
+}
 .m-hole {
 	fill: var(--mp-surface);
 }

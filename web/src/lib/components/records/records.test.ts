@@ -421,7 +421,7 @@ describe('MA-217 AC4: the chip on the record is the button; in the list it is a 
 			href: '/assets/workplace_pension_1',
 			lead: 'WO',
 			name: 'Workplace pension · Aviva',
-			note: 'Akash · unlocks at 57',
+			note: 'Akash · opens at 57',
 			fig: gbp('64396'),
 			chip: { tone: 'hold', text: 'Locked' },
 			xirr: { method: 'valuation_xirr', text: 'XIRR 18.8% · From valuations', tone: 'neutral' }

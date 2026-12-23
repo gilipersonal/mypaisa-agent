@@ -115,6 +115,14 @@ export function parseAccountNumber(typed: string): string | undefined {
 	return /^\d{6,34}$/.test(t) ? t : undefined;
 }
 
+/** A number that has letters on record, a pension's or a policy's, as it is written (MA-471): "NG 4410 2278",
+ * "HB-77120-4". 6 to 34 characters, a digit among them, one space, hyphen or slash at most between any two. */
+export function parseWrittenNumber(typed: string): string | undefined {
+	const t = typed.trim().replace(/\s+/g, ' ');
+	if (t.length < 6 || t.length > 34 || !/\d/.test(t)) return undefined;
+	return /^[A-Za-z0-9]+(?:[ /-][A-Za-z0-9]+)*$/.test(t) ? t : undefined;
+}
+
 export function parseRecordValue(kind: RecordEdit['kind'], typed: string): string | undefined {
 	if (kind === 'text') return parseText(typed);
 	if (kind === 'rate') return parseRate(typed);

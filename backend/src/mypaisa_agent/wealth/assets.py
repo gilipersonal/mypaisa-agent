@@ -83,16 +83,27 @@ from mypaisa_agent.wealth.parts import (
     view_link,
 )
 from mypaisa_agent.wealth.parts import Split as PartSplit
+from mypaisa_agent.wealth.pension import yearly_income
 from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, BEING_BUILT, KIND_NOUNS, record_lead_of, shown_name
 from mypaisa_agent.wealth.returns import Growth, growth_of
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round, largest_remainder, ratio, sum_of
-from mypaisa_agent.wealth.rows import money_attr, name_of, name_of_member, number_attr, text_attr
+from mypaisa_agent.wealth.rows import (
+    is_pension,
+    money_attr,
+    name_of,
+    name_of_member,
+    number_attr,
+    opens_text,
+    pays_income,
+    text_attr,
+)
 from mypaisa_agent.wealth.shares import weight
 from mypaisa_agent.wealth.totals import RUPEE, amount_of, assets_of, member_name
 from mypaisa_agent.wealth.trail import (
     TAKES_MONEY,
     Counted,
     Moved,
+    amount_gain,
     counted,
     kind_bars,
     page_trail,
@@ -505,7 +516,7 @@ def account_note(a: AssetFigures, reader: Reader, holding: Holding, view: str) -
 
 def note_of(a: AssetFigures, reader: Reader, holding: Holding, view: str) -> str:
     """The line under a record's name (`noteOf`, without its XIRR: the chip says it, S5): whose, where, the account,
-    and when it matures or unlocks. A flat being built says so, and when it is handed over, in their place (MA-444);
+    and when it matures or opens. A flat being built says so, and when it is handed over, in their place (MA-444);
     an investment account always says whose it is and where, "Akash · UK" (MA-459)."""
     record = holding.record
     if record.kind in BEING_BUILT:
@@ -523,9 +534,9 @@ def note_of(a: AssetFigures, reader: Reader, holding: Holding, view: str) -> str
     account = text_attr(holding, "account")
     if kind_of(holding) == "investments" and record.country == UK and account:
         parts.append(account)
-    unlocks = unlocks_at(holding)
-    if unlocks is not None:
-        parts.append(f"unlocks at {decimal_text(unlocks)}")
+    opens = opens_text(holding)
+    if opens is not None:
+        parts.append(opens)
     day = matures(holding)
     if day:
         today = a.figures.today.isoformat()
@@ -575,6 +586,7 @@ def row_of(p: Page, x: Held) -> ListRow:
     today = a.figures.today.isoformat()
     day = matures(h)
     period = period_of(day, today).id if day else (NO_DAY[0] if kind_of(h) == "deposits" else None)
+    income = pays_income(h)  # a year of it stands where the value would, with nothing beside it
     return ListRow(
         id=h.record.record_id,
         href=f"/assets/{h.record.record_id}",
@@ -583,11 +595,11 @@ def row_of(p: Page, x: Held) -> ListRow:
         note=note_of(a, reader, h, view),
         chip=_chip(h, today),
         xirr=xirr_mark(x.growth),
-        fig=fig(x.value, h.record.ccy),
-        alt=beside_fig(x.value, h.record.ccy, head, rates),
+        fig=yearly_income(h, x.weight) if income else fig(x.value, h.record.ccy),
+        alt=None if income else beside_fig(x.value, h.record.ccy, head, rates),
         when=day or None,
         period=period,
-        gain=row_gain(x.moved),
+        gain=amount_gain(x.moved, h.record.ccy, x.weight) if is_pension(h) else row_gain(x.moved),
         pic=row_pic(a.figures, h, a.history.get(h.record.record_id, ()), x.growth, x.moved),
         moved=parts_of(counted_in(p, x), head) if takes_money(h) else None,
     )

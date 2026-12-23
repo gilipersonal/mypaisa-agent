@@ -78,8 +78,10 @@ job. In order:
    `src/lib/stub/golden-home.test.ts`), which the backend's parity test holds the api to: a change to Home's stub that
    moves one fails until the files are written again with
    `MP_WRITE_GOLDEN=1 corepack pnpm@12.16.1 --dir web exec vitest run src/lib/stub/golden-home.test.ts`;
-   it holds Assets and every asset's sheet the same way, against `backend/tests/golden/assets/` (MA-217,
-   `src/lib/stub/golden-assets.test.ts`, written again with `MP_WRITE_GOLDEN=1` on that file), and Debts and every
+   it holds Assets and every asset's sheet but a pension's the same way, against `backend/tests/golden/assets/` (MA-217,
+   `src/lib/stub/golden-assets.test.ts`, written again with `MP_WRITE_GOLDEN=1` on that file; a pension's own page is the
+   api's alone, so the backend writes `backend/tests/golden/pensions/` and `components/records/pension-golden.test.ts`
+   draws those files, MA-471), and Debts and every
    debt's sheet against `backend/tests/golden/debts/` (MA-447, `src/lib/stub/golden-debts.test.ts`, the same way);
 7. the build, which must emit the CSP and the service worker, and carry no stub sign-in: the gate fails on
    `/v1/auth/local`, `auth/local`, `mp_local_session`, `StubSession` or `mp.session` in the build, counting with `grep -c` after it

@@ -1,0 +1,145 @@
+{
+	"id": "income",
+	"kind": "asset",
+	"over": "Mashu’s pension · UK",
+	"title": "Riverside Council pension",
+	"sub": "Pays an income from 65",
+	"value": {
+		"amount": "6480",
+		"currency": "GBP",
+		"post": " a year"
+	},
+	"valueNote": "from 65, for life",
+	"valueSource": {
+		"kind": "file",
+		"file": "9b2914f5d684ec3ac75f06fc5d85e58c",
+		"n": 1,
+		"mark": "income_year"
+	},
+	"chips": [
+		{
+			"tone": "neutral",
+			"text": "Pays an income, not a pot"
+		}
+	],
+	"sections": [
+		{
+			"kind": "income",
+			"title": "What it will pay",
+			"fig": {
+				"amount": "540",
+				"currency": "GBP",
+				"post": " a month"
+			},
+			"now": "Now",
+			"begins": "From 65",
+			"note": "There is no pot, so there is no growth graph and it is not added to what we own. It is listed with the pensions, and counts as income later."
+		},
+		{
+			"kind": "details",
+			"title": "Pension details",
+			"aside": "tap a detail to correct it",
+			"rows": [
+				{
+					"id": "account_number",
+					"label": "Member number",
+					"value": "RC 208 114",
+					"private": true,
+					"edit": {
+						"recordId": "income",
+						"field": "account_number",
+						"kind": "text",
+						"label": "Member number",
+						"current": "RC 208 114",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "held_with",
+					"label": "Provider",
+					"value": "Riverside Council",
+					"edit": {
+						"recordId": "income",
+						"field": "held_with",
+						"kind": "text",
+						"label": "Provider",
+						"current": "Riverside Council",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "type",
+					"label": "Type",
+					"value": "Final salary"
+				},
+				{
+					"id": "whose",
+					"label": "Belongs to",
+					"value": "Mashu"
+				},
+				{
+					"id": "unlocks_at",
+					"label": "Pays from",
+					"value": "65"
+				},
+				{
+					"id": "lump_sum",
+					"label": "Lump sum",
+					"value": "",
+					"fig": {
+						"amount": "19440",
+						"currency": "GBP"
+					},
+					"note": "at 65, if taken",
+					"source": {
+						"kind": "file",
+						"file": "9b2914f5d684ec3ac75f06fc5d85e58c",
+						"n": 1,
+						"mark": "lump_sum"
+					}
+				}
+			],
+			"foot": "The member number shows in full to everyone who can open this record; Hide amounts hides it."
+		},
+		{
+			"kind": "files",
+			"title": "Where the figures came from",
+			"aside": "1 file",
+			"rows": [
+				{
+					"id": "9b2914f5d684ec3ac75f06fc5d85e58c",
+					"name": "A benefit statement.png",
+					"note": "Photo · A benefit statement",
+					"label": "Picture",
+					"gave": [
+						{
+							"text": "Gave what it pays a year and the lump sum."
+						}
+					],
+					"marks": [
+						{
+							"id": "income_year",
+							"label": "What it pays a year",
+							"fig": {
+								"amount": "6480",
+								"currency": "GBP"
+							}
+						},
+						{
+							"id": "lump_sum",
+							"label": "Lump sum",
+							"fig": {
+								"amount": "19440",
+								"currency": "GBP"
+							}
+						}
+					],
+					"under": "December 2026"
+				}
+			]
+		}
+	],
+	"admin": true,
+	"ask": "Ask about Riverside Council pension",
+	"update": "Update Riverside Council pension"
+}

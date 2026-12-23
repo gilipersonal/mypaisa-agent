@@ -1,7 +1,7 @@
 /** One asset's sheet from the stub household (MA-217; board Web v4 · Assets and debts 1a, One asset, A deposit,
  * Correcting a value and The other records, with round 2's pick 2c): its value and the line it draws, its figures with
  * the ones an admin may correct, the method chip on its XIRR that opens the working (`xirrChip`), its events and its
- * files. Every figure is the figure set's or worked out from it here, as the engine would (`loans.ts`, `./exact.ts`);
+ * files. A pension's own page (MA-471) is the api's alone: here it is any other record's. Every figure is the figure set's or worked out from it here, as the engine would (`loans.ts`, `./exact.ts`);
  * the words are the board's. It is the reference the api's goldens are written from; the api's record read replaces
  * it. */
 import { ratePair } from '#lib/formatting/fx.ts';
@@ -33,14 +33,12 @@ import {
 	numberWord,
 	ordinal,
 	POSSESSION_MONTH,
-	rateShown,
 	shareNoun,
 	valueOf,
 	weekdayOf,
 	whoseSplit,
 	xirrChip,
-	type Growth,
-	type Valuation
+	type Growth
 } from './assets.ts';
 import { daysBetween, dot, points, xTicks, yTicks, type Axis } from './charts.ts';
 import { dayLabel, dayParts, shortDay } from './dates.ts';
@@ -125,8 +123,7 @@ function noFiles(what: string): SheetSection {
 function liquidChip(a: StubAsset): RecChip {
 	if (a.liquidity === 'liquid') return { tone: 'liquid', icon: 'droplet', text: 'Liquid' };
 	if (a.liquidity === 'matured') return { tone: 'liquid', icon: 'droplet', text: 'Matured' };
-	if (a.unlocks_at !== undefined)
-		return { tone: 'neutral', icon: 'lock', text: `Locked until ${String(a.unlocks_at)}` };
+	if (a.unlocks_at !== undefined) return { tone: 'neutral', icon: 'lock', text: `Opens at ${String(a.unlocks_at)}` };
 	if (a.matures) return { tone: 'neutral', icon: 'lock', text: `Locked until ${dayLabel(a.matures, true)}` };
 	return { tone: 'neutral', icon: 'lock', text: 'Locked' };
 }
@@ -1260,143 +1257,6 @@ function holdingSections(h: StubHousehold, a: StubAsset, admin: boolean, behind:
 	};
 }
 
-/** A pension (2c): its dated valuations, the line joining the first and the newest at their XIRR when there are two or
- * more (Q4 b: those between show in Events only), and a figure with no date listed and left out (Q1 b). */
-function pensionSections(h: StubHousehold, a: StubAsset, head: DisplayCurrency, admin: boolean, g: Growth) {
-	const owner = a.owners[0]?.[0] ?? '';
-	const member = h.members.find((m) => m.id === owner) as { born?: number; name: string } | undefined;
-	const year = member?.born !== undefined && a.unlocks_at !== undefined ? member.born + a.unlocks_at : undefined;
-	const valued = a.valued ?? h.today;
-	const dated: Valuation[] =
-		g.valuations.length > 0
-			? g.valuations
-			: [{ day: figureDay(h, a), amount: a.value, note: a.value_note ?? 'a valuation' }];
-	const n = dated.length;
-	const sections: SheetSection[] = [n >= 2 ? { kind: 'chart', chart: valuationsChart(a, g, dated) } : single()];
-	const beside = (v: number) => besideFig(v, a.ccy, head, h.rates);
-	const rows: DatedRow[] = [...dated].reverse().map((v) => {
-		const sub = beside(v.amount);
-		return {
-			id: `valued-${v.day}`,
-			icon: 'calendar-check',
-			title: `Valuation · ${dayLabel(v.day, true)}`,
-			note: n === 1 ? 'the value on record' : v.note,
-			fig: fig(v.amount, a.ccy),
-			...(sub ? { sub } : {})
-		};
-	});
-	if (g.undated) {
-		const sub = beside(g.undated.amount);
-		rows.push({
-			id: 'undated',
-			icon: 'file-question-mark',
-			title: 'A figure with no date',
-			note: `${g.undated.note}; XIRR leaves it out`,
-			fig: fig(g.undated.amount, a.ccy),
-			...(sub ? { sub } : {})
-		});
-	}
-	sections.push(
-		{
-			kind: 'stats',
-			title: 'The pension',
-			aside: aside(admin, last(h, a.id) !== undefined, 'the value'),
-			cols: 3,
-			stats: [
-				{
-					id: 'unlocks',
-					label: 'Unlocks',
-					text: `At ${String(a.unlocks_at ?? '')}`,
-					note: year
-						? `in ${String(year)}, when ${member?.name ?? ''} is ${String(a.unlocks_at)}`
-						: 'at the age the scheme sets'
-				},
-				{
-					id: 'valued',
-					label: 'Last valued',
-					text: dayLabel(valued),
-					note:
-						n === 1
-							? 'the one valuation on record'
-							: n === 2
-								? 'the newer of 2 dated valuations'
-								: `the newest of ${String(n)} dated valuations`
-				},
-				{ id: 'whose', label: 'Whose', text: whoseWords(h, a.owners), note: 'all of it' }
-			],
-			note: 'A pension counts as locked until the age it unlocks.',
-			noteIcon: 'info'
-		},
-		{
-			kind: 'events',
-			title: 'Events',
-			aside: rows.length === 1 ? '1 event' : `${String(rows.length)} on record`,
-			rows
-		},
-		noFiles('A pension statement')
-	);
-	return {
-		chips: [liquidChip(a)],
-		valueNote: `valued ${dayLabel(valued)}`,
-		sub: `Locked until ${String(a.unlocks_at ?? '')} · valued ${dayLabel(valued)}`,
-		sections
-	};
-}
-
-/** The line through a pension's dated valuations (2c): the first grown each month at the XIRR they solve to, up to the
- * newest, a dot at each valuation; without a rate, the valuations joined as they are. */
-function valuationsChart(a: StubAsset, g: Growth, dated: readonly Valuation[]): LineChart {
-	const first = dated[0] ?? { day: '', amount: 0, note: '' };
-	const newest = dated.at(-1) ?? first;
-	const amounts = dated.map((v) => v.amount);
-	const axis: Axis = {
-		from: first.day,
-		to: newest.day,
-		min: Math.min(...amounts) * 0.6,
-		max: Math.max(...amounts) * 1.18
-	};
-	const r = g.method === 'valuation_xirr' ? g.rate : undefined;
-	const series: [string, number][] = [];
-	if (r === undefined) for (const v of dated) series.push([v.day, v.amount]);
-	else {
-		const months = monthsFrom(first.day, newest.day);
-		const dom = String(Math.min(Number(first.day.slice(8, 10)), 28)).padStart(2, '0');
-		series.push([first.day, first.amount]);
-		for (let m = 1; m < months; m++) {
-			const t = `${addMonths(first.day.slice(0, 7), m)}-${dom}`;
-			series.push([t, first.amount * Math.pow(1 + r, daysBetween(first.day, t) / 365.25)]);
-		}
-		series.push([newest.day, newest.amount]);
-	}
-	// The scale's step: 1, 2 or 5 of a power of ten, about half the span; its lines inside the axis.
-	const half = (axis.max - axis.min) / 2;
-	let mag = 1;
-	while (mag * 10 <= half) mag *= 10;
-	const step = ([5, 2, 1].find((k) => k * mag <= half) ?? 1) * mag;
-	const ticks: number[] = [];
-	for (let v = Math.ceil(axis.min / step) * step; v <= axis.max; v += step) ticks.push(v);
-	const years: (readonly [string, string])[] = [];
-	for (let y = Number(first.day.slice(0, 4)) + 1; y <= Number(newest.day.slice(0, 4)); y++) {
-		const jan = `${String(y)}-01-01`;
-		if (jan > first.day && jan < newest.day) years.push([jan, String(y)]);
-	}
-	const word = numberWord(dated.length);
-	const joined = r === undefined ? '' : `, joined at ${rateShown(g)} a year`;
-	return {
-		kind: 'line',
-		value: points(axis, series),
-		ys: yTicks(axis, ticks, a.ccy),
-		xs: xTicks(axis, [
-			[first.day, `${dayParts(first.day).month} ${first.day.slice(0, 4)}`],
-			...years,
-			[newest.day, `${dayParts(newest.day).month} ${newest.day.slice(0, 4)}`]
-		]),
-		dots: dated.map((v) => dot(axis, v.day, v.amount, fig(v.amount, a.ccy))),
-		legend: [{ key: 'line', text: `The ${word} dated valuations${joined}` }],
-		aria: `The ${word} dated valuations from ${dayLabel(first.day, true)} to ${dayLabel(newest.day, true)}${joined}`
-	};
-}
-
 function cashSections(h: StubHousehold, a: StubAsset, admin: boolean) {
 	const added = h.addedAt(a.id);
 	const stats: Stat[] = [
@@ -1584,7 +1444,6 @@ export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurre
 	else if (a.kind === 'mis') built = misSections(h, a, head, admin);
 	else if (a.kind === 'property') built = propertySections(h, a, admin);
 	else if (a.kind === 'property_under_construction') built = buildingSections(h, a);
-	else if (a.unlocks_at !== undefined) built = pensionSections(h, a, head, admin, g);
 	else if (['cash', 'savings_account', 'current_account'].includes(a.kind)) built = cashSections(h, a, admin);
 	else if (HOLDINGS[a.id] || a.units !== undefined) built = holdingSections(h, a, admin, behind);
 	else built = otherSections(h, a, head);

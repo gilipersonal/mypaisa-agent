@@ -424,16 +424,7 @@ describe('one asset’s sheet', () => {
 		expect(stats[0]?.note).toBe(`${loan.name.split(' · ')[1]?.replace(/ \(.+\)$/, '') ?? ''}, ${ADMIN.name}’s`);
 	});
 
-	it('MA-217 AC2: a pension and an account added today have one value, said where the line will be', () => {
-		const pension = assetOf('pension_arun');
-		const p = buildAssetSheet(boards(), 'pension_arun', 'GBP');
-		expect([p.valueNote, p.sub, p.sections[0]?.kind]).toEqual([
-			`valued ${dayLabel(pension.valued ?? '')}`,
-			`Locked until 57 · valued ${dayLabel(pension.valued ?? '')}`,
-			'single'
-		]);
-		// No member's birth year is on record, so the age is the scheme's.
-		expect(section(p, 'stats')?.stats[0]).toMatchObject({ text: 'At 57', note: 'at the age the scheme sets' });
+	it('MA-217 AC2: an account added today says so, and a record that is not there is a missing sheet', () => {
 		const m = buildAssetSheet(boards(), 'monzo_savings', 'GBP');
 		expect([m.over, m.valueNote, m.chips.map((c) => c.text)]).toEqual([
 			`Savings account · UK · ${ADMIN.name}’s`,
@@ -443,21 +434,6 @@ describe('one asset’s sheet', () => {
 		const missing = buildAssetSheet(boards(), 'nowhere', 'GBP');
 		// Q3: the missing sheet says no "Illustrative figures" either.
 		expect([missing.missing, missing.title, missing.sub, missing.xirr]).toEqual([true, 'Not found', '', undefined]);
-	});
-
-	it('MA-380 AC2: a pension says the year it unlocks when its holder’s birth year is on record', () => {
-		// household-v5 holds no birth year; a household's own file may.
-		const pension = assetOf('pension_arun');
-		const owner = pension.owners[0]?.[0] ?? '';
-		const born = 1980;
-		const set = figuresWith((raw) => {
-			raw.members = raw.members.map((m) => (m.id === owner ? { ...m, born } : m));
-		});
-		const p = buildAssetSheet(new StubHousehold({ figures: set }), pension.id, 'GBP');
-		expect(section(p, 'stats')?.stats[0]).toMatchObject({
-			text: `At ${String(pension.unlocks_at)}`,
-			note: `in ${String(born + (pension.unlocks_at ?? 0))}, when ${nameOf(owner)} is ${String(pension.unlocks_at)}`
-		});
 	});
 
 	it('MA-213 AC1: a rupee fund’s sheet in dollars or euros says its value in the head’s currency', () => {
@@ -588,9 +564,6 @@ describe('a correction in place', () => {
 	});
 });
 
-/** A row of the working as the popover shows it: its label, its amount with its sign, and its years. */
-const workingRows = (s: RecordSheet) =>
-	s.xirr?.working.rows.map((r) => [r.label, r.fig ? `${r.fig.pre ?? ''}${amount(r.fig) ?? ''}` : r.text, r.years]);
 const PAY_INS =
 	'Opens the chat: a statement, screenshots, or the payments with their dates. Each comes back as a card to confirm.';
 const STATEMENT = 'Opens the chat: an earlier statement with its date. It comes back as a card to confirm.';
@@ -663,73 +636,6 @@ describe('2c on one asset: the method chip and the working it opens', () => {
 		expect([nps.xirr?.working.offer, nps.xirr?.working.lock]).toEqual([undefined, XIRR_LOCK]);
 	});
 
-	it('MA-217 AC3: Akash’s Workplace pension · Aviva, XIRR over its two dated valuations, the board’s 18.8%', () => {
-		const s = buildAssetSheet(boards(), 'workplace_pension_1', 'GBP');
-		expect([s.over, s.valueNote, s.chips.map((c) => c.text)]).toEqual([
-			`Workplace pension · UK · ${ADMIN.name}’s`,
-			'valued Wed 2 Sep',
-			['Locked until 57']
-		]);
-		expect([s.xirr?.method, s.xirr?.text, s.xirr?.tone]).toEqual([
-			'valuation_xirr',
-			'XIRR 18.8% · From valuations',
-			'neutral'
-		]);
-		const w = s.xirr?.working;
-		expect([w?.title, w?.intro, w?.heads]).toEqual([
-			'XIRR 18.8% a year, from valuations',
-			'Each dated valuation, the first as money in and the newest as money out. The engine finds the yearly rate that makes them meet.',
-			['Date and valuation', 'Amount', 'Years']
-		]);
-		expect(workingRows(s)).toEqual([
-			['Mon 6 Jan 2025 · an earlier statement', '−GBP 48440', '0.00'],
-			['Wed 2 Sep 2026 · the newest statement', '+GBP 64396', '1.65'],
-			['No date · a figure from an old sheet', 'GBP 38752', 'left out']
-		]);
-		expect(w?.solve).toEqual([
-			'solve  Σ flow ÷ (1 + r)^years = 0',
-			'newton 8% → 17.515% → 18.771% → 18.789%',
-			'check  at r = 18.789% the 2 valuations net to £0',
-			'shown  18.8% a year'
-		]);
-		expect(w?.note).toBe(
-			'Whatever was paid in between the two valuations counts as growth here, so this is the pension’s growth with its contributions in it. Years count 365.25 days; Claude only puts it into words.'
-		);
-		expect([w?.offer, w?.lock]).toEqual([undefined, undefined]);
-		// The chart joins the two valuations at the rate, a dot at each, on the board's scale.
-		const chart = section(s, 'chart')?.chart;
-		expect(chart?.legend).toEqual([{ key: 'line', text: 'The two dated valuations, joined at 18.8% a year' }]);
-		expect(chart?.ys.map((t) => t.label)).toEqual(['£40k', '£60k']);
-		expect(chart?.xs.map((t) => t.label)).toEqual(['Jan 2025', '2026', 'Sep 2026']);
-		expect(chart?.dots.map((d) => [d.x, amount(d.amount)])).toEqual([
-			[0, 'GBP 48440'],
-			[1, 'GBP 64396']
-		]);
-		const [startAt, endAt] = [chart?.value[0], chart?.value.at(-1)];
-		expect([startAt?.[1], endAt?.[1]]).toEqual([chart?.dots[0]?.y, chart?.dots[1]?.y]);
-		expect(chart?.aria).toBe('The two dated valuations from Mon 6 Jan 2025 to Wed 2 Sep 2026, joined at 18.8% a year');
-		const stats = section(s, 'stats');
-		expect(stats?.stats.map((x) => [x.label, x.text, x.note])).toEqual([
-			['Unlocks', 'At 57', 'at the age the scheme sets'],
-			['Last valued', 'Wed 2 Sep', 'the newer of 2 dated valuations'],
-			['Whose', `${ADMIN.name}’s`, 'all of it']
-		]);
-		expect(stats?.note).toBe('A pension counts as locked until the age it unlocks.');
-		const events = section(s, 'events');
-		expect([events?.aside, events?.rows.map((r) => [r.title, r.note, amount(r.fig)])]).toEqual([
-			'3 on record',
-			[
-				['Valuation · Wed 2 Sep 2026', 'the newest statement', 'GBP 64396'],
-				['Valuation · Mon 6 Jan 2025', 'an earlier statement', 'GBP 48440'],
-				['A figure with no date', 'a figure from an old sheet; XIRR leaves it out', 'GBP 38752']
-			]
-		]);
-		// In rupees each valuation has its rupees beside it.
-		expect(amount(section(buildAssetSheet(boards(), 'workplace_pension_1', 'INR'), 'events')?.rows[0]?.sub)).toBe(
-			`INR ${String(Math.round(64396 * SCENES.clock.gbp_inr))}`
-		);
-	});
-
 	it('MA-217 AC3: NPS · Mashu with one dated valuation is at the default, in the pension’s words (S16, the addendum)', () => {
 		const s = buildAssetSheet(boards(), 'nps_1', 'GBP');
 		expect(s.xirr).toEqual({
@@ -753,13 +659,6 @@ describe('2c on one asset: the method chip and the working it opens', () => {
 				}
 			}
 		});
-		expect(s.sections[0]?.kind).toBe('single');
-		expect(section(s, 'stats')?.stats[1]).toMatchObject({ text: 'Thu 8 Oct', note: 'the one valuation on record' });
-		const events = section(s, 'events');
-		expect([events?.aside, events?.rows.map((r) => [r.title, r.note, amount(r.fig), amount(r.sub)])]).toEqual([
-			'1 event',
-			[['Valuation · Thu 8 Oct 2026', 'the value on record', 'INR 482679', 'GBP 4381']]
-		]);
 		// No pension says "no return is shown" any more (§12).
 		for (const id of ['nps_1', 'pension_arun', 'sipp_asha', 'workplace_pension_2', 'workplace_pension_1'])
 			expect(JSON.stringify(buildAssetSheet(boards(), id, 'GBP'))).not.toContain('no return is shown');
@@ -780,36 +679,6 @@ describe('2c on one asset: the method chip and the working it opens', () => {
 		// No sheet says "XIRR Not yet" any more.
 		const h = boards();
 		for (const a of h.assets) expect(JSON.stringify(buildAssetSheet(h, a.id, 'GBP'))).not.toContain('Not yet');
-	});
-
-	it('MA-217 AC3: three dated valuations: the first and the newest are solved, the one between shows in Events (Q4 b)', () => {
-		const set = figuresWith((raw) => {
-			const wp = raw.assets.find((a) => a.id === 'workplace_pension_1');
-			if (wp)
-				wp.earlier_values = [
-					...(wp.earlier_values ?? []),
-					{ what: 'a mid-year statement', value: 55000, as_of: '2025-09-30' }
-				];
-		});
-		const s = buildAssetSheet(new StubHousehold({ figures: set }), 'workplace_pension_1', 'GBP');
-		expect(workingRows(s)?.map((r) => r[0])).toEqual([
-			'Mon 6 Jan 2025 · an earlier statement',
-			'Wed 2 Sep 2026 · the newest statement',
-			'No date · a figure from an old sheet'
-		]);
-		expect(s.xirr?.text).toBe('XIRR 18.8% · From valuations');
-		expect(section(s, 'stats')?.stats[1]?.note).toBe('the newest of 3 dated valuations');
-		expect(section(s, 'events')?.rows.map((r) => r.title)).toEqual([
-			'Valuation · Wed 2 Sep 2026',
-			'Valuation · Tue 30 Sep 2025',
-			'Valuation · Mon 6 Jan 2025',
-			'A figure with no date'
-		]);
-		const chart = section(s, 'chart')?.chart;
-		expect([chart?.legend[0]?.text, chart?.dots.length]).toEqual([
-			'The three dated valuations, joined at 18.8% a year',
-			3
-		]);
 	});
 
 	it('MA-217 AC3: an XIRR the records cannot give: its chip and working say why, with the default’s offer (Q4 c)', () => {

@@ -1879,7 +1879,8 @@ maths arrives.
   its value over the years with what was paid in told apart from growth, its
   own details and none of a deposit's, and the picture each figure came from;
   a pension of another shape shows what it has (Arun, 23 Dec 2026). Picked
-  1a, How it grew.
+  1a, How it grew, and built in the browser the same day; the iOS app's comes
+  with its own screens.
 - **Long lists stay short (MA-465, `ARCHITECTURE.md` §8.3):** a list of more
   than five rows shows its first three and "Show all", which opens MA-464's
   pop-up, a sheet from the bottom on a phone, its rows arriving a dozen at a

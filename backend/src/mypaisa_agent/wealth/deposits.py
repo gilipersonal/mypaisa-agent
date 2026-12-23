@@ -9,7 +9,7 @@ One fix, never mimicked: the stub writes a quarter's day as the opening day of t
 opened on 31 Mar would credit on "31 Jun", a day not on the calendar. Here the day is held to the month's last day
 (30 Jun), so every day can be written."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 from typing import NamedTuple
 
@@ -46,6 +46,11 @@ def day_in(month: str, day: int) -> str:
     """The `day`th of `month` ("YYYY-MM", or a day in it), held to the month's last day: June's 31st is its 30th."""
     last = day_of(add_months(month, 1)) - timedelta(days=1)
     return f"{month[:7]}-{min(day, last.day):02d}"
+
+
+def months_before(day: date, n: int) -> date:
+    """The same day `n` months before, held to that month's last: a 29 February's is the 28th in a year with none."""
+    return day_of(day_in(add_months(day.isoformat(), -n), day.day))
 
 
 def quarters(principal: Decimal, rate: Decimal, opened: str, matures: str) -> tuple[Quarter, ...]:

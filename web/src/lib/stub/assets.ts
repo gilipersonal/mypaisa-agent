@@ -2,12 +2,13 @@
  * list of what is owned in Home's five kinds, largest first, with its three filters, and the summary beside it: what we
  * own, by kind, how each XIRR is worked out, what matures next, and whose and where. Every XIRR wears its method chip
  * (From pay-ins, From valuations or Default), worked out here from the records as the backend works it out
- * (`wealth/returns.py`): the record's dated flows, or a pension's dated valuations, solved by `xirr()`, else the
- * household's default rate; never the figure set's own `growth.rate` (MA-217 S11). Every figure is worked out exactly
+ * (`wealth/returns.py`): the record's dated flows, solved by `xirr()`; none for a pension with two or more dated
+ * valuations, whose paid-in money no record here holds (MA-471); else the household's default rate; never the figure
+ * set's own `growth.rate` (MA-217 S11). Every figure is worked out exactly
  * (`./exact.ts`, MA-217 AC5), each split rounded so it adds up to the total shown, which is Home's ring total. This is
  * the reference the api's goldens are written from; the api's assets read replaces it, and the page does not change. */
 import { convert, ratePair } from '#lib/formatting/fx.ts';
-import { currencySymbol, formatMoney } from '#lib/formatting/money.ts';
+import { formatMoney } from '#lib/formatting/money.ts';
 import type { DisplayCurrency, Fig } from '#lib/wealth/overview.ts';
 import {
 	NO_FILTERS,
@@ -31,7 +32,6 @@ import {
 	type RecChip,
 	type Split,
 	type Stat,
-	type WorkingRow,
 	type XirrChip,
 	type XirrMark,
 	type XirrMethods,
@@ -243,8 +243,8 @@ export function figureDay(h: StubHousehold, a: StubAsset): string {
 }
 
 /** How a record grows and how its XIRR comes, from its records as the seed stores them (§6.2's table): its dated flows
- * with its value on its day as the last; a valuation kind's dated valuations, the first as money in and the newest as
- * money out (Q4 b); else the household's default rate. */
+ * with its value on its day as the last; a valuation kind with two or more dated valuations and nothing paid in on record,
+ * no rate (MA-471); else the household's default rate. */
 export function growthOf(h: StubHousehold, a: StubAsset): Growth {
 	const policy = h.figures.growth_policy;
 	const takes = classOf(policy, a.kind);
@@ -274,16 +274,10 @@ export function growthOf(h: StubHousehold, a: StubAsset): Growth {
 			.map(({ v }) => v);
 		const loose = earlier.find((v) => v.as_of === null);
 		const undated = loose ? { amount: loose.value, note: loose.what ?? 'a figure with no date' } : undefined;
-		const first = valuations[0];
-		const newest = valuations.at(-1);
-		if (valuations.length < 2 || !first || !newest)
-			return { ...none, method: 'default', rate: policy?.default_rate, valuations, undated };
-		const flows: Flow[] = [
-			{ day: first.day, amount: -first.amount, what: 'in', units: false },
-			{ day: newest.day, amount: newest.amount, what: 'value', units: false }
-		];
-		const solve = xirr(flows);
-		return { ...none, method: 'valuation_xirr', rate: solve.rate ?? undefined, flows, valuations, undated, solve };
+		if (valuations.length < 2) return { ...none, method: 'default', rate: policy?.default_rate, valuations, undated };
+		// MA-471: money paid in between two values would look like growth, and no record here says what was, so no rate.
+		const solve: Solve = { rate: null, steps: [], reason: 'paid_unknown' };
+		return { ...none, method: 'valuation_xirr', rate: undefined, valuations, undated, solve };
 	}
 	return { ...none, method: takes ?? 'none', rate: undefined };
 }
@@ -331,10 +325,6 @@ export function numberWord(n: number): string {
 /** What only an admin may do with an XIRR, said to a member who is not one. */
 export const XIRR_LOCK = 'Only an admin adds pay-ins or valuations; ask one in the chat.';
 export const PAYMENTS_LOCK = 'Only an admin adds payments. Ask one of them in the chat.';
-/** S17: the footnote under a pension's XIRR over its valuations (the owner: "Show it, with a footnote"). */
-const VALUATIONS_NOTE =
-	'Whatever was paid in between the two valuations counts as growth here, so this is the pension’s growth with its contributions in it. Years count 365.25 days; Claude only puts it into words.';
-
 /** The offer under a default, or an XIRR not worked out, for an admin: it opens the chat on the record. */
 function offerOf(g: Growth, name: string): NonNullable<XirrWorking['offer']> {
 	return g.takes === 'valuation_xirr'
@@ -349,17 +339,6 @@ function offerOf(g: Growth, name: string): NonNullable<XirrWorking['offer']> {
 				ask: `Give the past payments for ${name}`
 			};
 }
-
-/** Each Newton step to three places, a repeat of the one before left out: "8% → 10.501% → 10.686% → 10.687%". */
-function stepsText(steps: readonly number[]): string[] {
-	return steps
-		.map((s) => `${String(Number((s * 100).toFixed(3)))}%`)
-		.filter((s, i, all) => i === 0 || s !== all[i - 1]);
-}
-
-/** Years from the first flow, to two places. */
-const yearsFrom = (first: string, day: string) =>
-	((Date.parse(day) - Date.parse(first)) / (365.25 * 86_400_000)).toFixed(2);
 
 /** The working of an XIRR from dated flows, in steps with every payment (MA-462, `xirr-steps.ts`). */
 function paymentsWorking(h: StubHousehold, a: StubAsset, g: Growth, rate: number): XirrWorking {
@@ -379,46 +358,6 @@ function paymentsWorking(h: StubHousehold, a: StubAsset, g: Growth, rate: number
 		ccy: a.ccy,
 		today: h.today
 	});
-}
-
-/** The working of a pension's XIRR over its dated valuations (§6.4, From valuations): the first as money in, the
- * newest as money out, and a figure with no date listed and left out. */
-function valuationsWorking(a: StubAsset, g: Growth): XirrWorking {
-	const shown = rateShown(g);
-	const first = g.valuations[0];
-	const newest = g.valuations.at(-1);
-	const rows: WorkingRow[] = [];
-	if (first && newest) {
-		rows.push(
-			{
-				label: `${dayLabel(first.day, true)} · ${first.note}`,
-				fig: fig(first.amount, a.ccy, '−'),
-				years: yearsFrom(first.day, first.day)
-			},
-			{
-				label: `${dayLabel(newest.day, true)} · ${newest.note}`,
-				fig: fig(newest.amount, a.ccy, '+'),
-				years: yearsFrom(first.day, newest.day)
-			}
-		);
-	}
-	if (g.undated)
-		rows.push({ label: `No date · ${g.undated.note}`, fig: fig(g.undated.amount, a.ccy), years: 'left out' });
-	const steps = stepsText(g.solve?.steps ?? []);
-	return {
-		title: `XIRR ${shown} a year, from valuations`,
-		intro:
-			'Each dated valuation, the first as money in and the newest as money out. The engine finds the yearly rate that makes them meet.',
-		heads: ['Date and valuation', 'Amount', 'Years'],
-		rows,
-		solve: [
-			'solve  Σ flow ÷ (1 + r)^years = 0',
-			`newton ${steps.join(' → ')}`,
-			`check  at r = ${steps.at(-1) ?? ''} the ${String(g.flows.length)} valuations net to ${currencySymbol(a.ccy)}0`,
-			`shown  ${shown} a year`
-		],
-		note: VALUATIONS_NOTE
-	};
 }
 
 /** The working of a pension's default (§6.4; decision.md's words, S16 and the addendum). */
@@ -444,7 +383,9 @@ function unsolvedWorking(g: Growth): XirrWorking {
 		intro:
 			g.solve?.reason === 'one_sided'
 				? 'The flows on record all go one way, so no XIRR can be worked out.'
-				: 'The dated flows on record do not meet at one yearly rate between −99% and 1,000%, so no XIRR is shown.',
+				: g.solve?.reason === 'paid_unknown'
+					? 'What was paid in is not on record. Without it, money paid in would look like growth, so no rate is shown.'
+					: 'The dated flows on record do not meet at one yearly rate between −99% and 1,000%, so no XIRR is shown.',
 		rows: [],
 		solve: []
 	};
@@ -462,11 +403,9 @@ export function xirrChip(h: StubHousehold, a: StubAsset, g: Growth): XirrChip | 
 			? unsolvedWorking(g)
 			: g.method === 'xirr'
 				? paymentsWorking(h, a, g, g.rate)
-				: g.method === 'valuation_xirr'
-					? valuationsWorking(a, g)
-					: g.takes === 'valuation_xirr'
-						? pensionDefaultWorking(g)
-						: assumedWorking(a, rateShown(g), figureDay(h, a));
+				: g.takes === 'valuation_xirr'
+					? pensionDefaultWorking(g)
+					: assumedWorking(a, rateShown(g), figureDay(h, a));
 	if (asks) {
 		if (isAdmin(h)) working.offer = offerOf(g, name);
 		else working.lock = g.takes === 'valuation_xirr' ? XIRR_LOCK : PAYMENTS_LOCK;
@@ -525,8 +464,8 @@ export function methodsCard(
 			count: count(valued.length, 'record'),
 			note:
 				valued.length === 1
-					? `${who(oneValued.a)}: XIRR over ${String(oneValued.growth.flows.length)} dated valuations`
-					: 'XIRR over each one’s dated valuations'
+					? `${who(oneValued.a)}: what was paid in is not on record, so no XIRR`
+					: 'XIRR over each one’s values and what was paid in'
 		});
 	}
 	const defaults = by('default');
@@ -785,7 +724,7 @@ export function noteOf(h: StubHousehold, a: StubAsset, view: View, withXirr = tr
 	else if (joint) parts.push(viewShare(h, view, a.owners));
 	if (a.country === 'IN' || a.kind === 'property') parts.push(COUNTRY_WORD[a.country]);
 	if (kindOf(a) === 'investments' && a.country === 'UK' && a.account) parts.push(a.account);
-	if (a.unlocks_at !== undefined) parts.push(`unlocks at ${String(a.unlocks_at)}`);
+	if (a.unlocks_at !== undefined) parts.push(`opens at ${String(a.unlocks_at)}`);
 	const xirr = withXirr ? xirrOf(a) : undefined;
 	if (xirr !== undefined) parts.push(`XIRR ${(xirr * 100).toFixed(1)}%`);
 	if (a.matures) {

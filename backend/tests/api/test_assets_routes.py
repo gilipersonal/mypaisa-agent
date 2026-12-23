@@ -166,7 +166,7 @@ def test_ma217_ac1_assets_answer_every_view_currency_and_filter(akash: TestClien
 
 def test_ma217_ac1_the_rows_wear_the_method_their_sheet_does(akash: TestClient) -> None:
     rows = {str(r["id"]): r for r in rows_of(get(akash, PAGE))}
-    for record_id in ("ppfas", "mutual_fund_1", "workplace_pension_1", "nps_1"):
+    for record_id in ("ppfas", "mutual_fund_1", "ppf"):
         mark = cast("Doc", rows[record_id]["xirr"])
         chip = xirr_of(get(akash, sheet_path(record_id)))
         assert (mark["method"], mark["text"], mark["tone"]) == (chip["method"], chip["text"], chip["tone"]), record_id
@@ -339,16 +339,12 @@ def test_ma217_ac3_xirr_comes_from_the_records(akash: TestClient, fresh: World) 
     ppfas = xirr_of(get(akash, sheet_path("ppfas")))
     assert ppfas["method"] == "xirr"
     assert "10.7%" in str(ppfas["text"])
-    # two dated valuations give 18.8% from valuations
+    # two dated valuations with nothing said of what was paid in between give no rate (MA-471)
     pension = xirr_of(get(akash, sheet_path("workplace_pension_1")))
-    assert pension["method"] == "valuation_xirr"
-    assert "18.8%" in str(pension["text"])
-    # one dated valuation is the default, in the pension's words
+    assert (pension["method"], pension["text"]) == ("valuation_xirr", "Yearly growth not worked out")
+    # one dated valuation says nothing of a yearly growth
     for record_id in ("workplace_pension_2", "nps_1"):
-        sheet = get(akash, sheet_path(record_id))
-        assert xirr_of(sheet)["method"] == "default", record_id
-        assert xirr_of(sheet)["text"] == "XIRR 6% · Default", record_id
-        assert working_of(sheet)["intro"] == PENSION_DEFAULT, record_id
+        assert "xirr" not in get(akash, sheet_path(record_id)), record_id
 
     store, clock = fresh
     drop_events(store, "ppfas", lambda e: not flows(e))  # the same fund, with no dated flow
@@ -357,8 +353,7 @@ def test_ma217_ac3_xirr_comes_from_the_records(akash: TestClient, fresh: World) 
         without = xirr_of(get(client, sheet_path("ppfas")))
         assert (without["method"], without["text"]) == ("default", "XIRR 6% · Default")
         one = get(client, sheet_path("workplace_pension_1"))
-        assert xirr_of(one)["method"] == "default"
-        assert working_of(one)["intro"] == PENSION_DEFAULT
+        assert "xirr" not in one
         # the default is the household's, never code's: at 7% it reads 7%
         settings = store.of(PORTFOLIO).settings
         assert settings is not None
@@ -367,26 +362,6 @@ def test_ma217_ac3_xirr_comes_from_the_records(akash: TestClient, fresh: World) 
             assert xirr_of(get(client, sheet_path(record_id)))["text"] == "XIRR 7% · Default", record_id
         row = {r["id"]: r for r in rows_of(get(client, PAGE))}["mutual_fund_1"]
         assert cast("Doc", row["xirr"])["text"] == "XIRR 7% · Default"
-
-
-def test_ma217_ac3_three_dated_valuations_take_the_first_and_the_newest(fresh: World) -> None:
-    """Q4 (b): a valuation between the two leaves the rate as it was; it shows in Events, and "Last valued" counts 3."""
-    store, clock = fresh
-    events = store.of(PORTFOLIO).events["workplace_pension_1"]
-    newest = events[-1]
-    between = newest.model_copy(
-        update={
-            "seq": newest.seq + 1,
-            "effective_date": date(2025, 10, 1),
-            "payload": {"value": Money(amount=Decimal("51000.00"), currency="GBP")},
-        }
-    )
-    events.append(between)
-    with asking(app_for(store, clock), "akash") as client:
-        sheet = get(client, sheet_path("workplace_pension_1"))
-        assert xirr_of(sheet)["method"] == "valuation_xirr"
-        assert "18.8%" in str(xirr_of(sheet)["text"])
-        assert "the newest of 3 dated valuations" in json.dumps(sheet, ensure_ascii=False)
 
 
 def test_ma217_ac3_flows_with_no_rate_are_not_worked_out(fresh: World) -> None:

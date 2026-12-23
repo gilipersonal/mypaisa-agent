@@ -111,7 +111,7 @@
           "id": "sipp_asha",
           "lead": "VG",
           "name": "SIPP · Vanguard",
-          "note": "unlocks at 57",
+          "note": "opens at 57",
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -131,7 +131,7 @@
           "id": "workplace_pension_2",
           "lead": "WO",
           "name": "Workplace pension",
-          "note": "unlocks at 57",
+          "note": "opens at 57",
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -147,7 +147,7 @@
           "id": "nps_1",
           "lead": "NP",
           "name": "NPS · Mashu",
-          "note": "India · unlocks at 60",
+          "note": "India · opens at 60",
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -800,7 +800,7 @@
                         "currency": "GBP"
                       },
                       "label": "SIPP · Vanguard",
-                      "note": "unlocks at 57",
+                      "note": "opens at 57",
                       "to": {
                         "record": "sipp_asha"
                       }
@@ -815,7 +815,7 @@
                         "currency": "GBP"
                       },
                       "label": "Workplace pension",
-                      "note": "unlocks at 57",
+                      "note": "opens at 57",
                       "to": {
                         "record": "workplace_pension_2"
                       }
@@ -826,7 +826,7 @@
                         "currency": "INR"
                       },
                       "label": "NPS · Mashu",
-                      "note": "India · unlocks at 60",
+                      "note": "India · opens at 60",
                       "to": {
                         "record": "nps_1"
                       }

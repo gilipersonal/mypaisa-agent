@@ -9,7 +9,9 @@ The api works out every figure, every place on the graph and every sentence with
 ## 1. What a pension keeps
 
 New versions in `seed/kinds.json`: `workplace_pension` 5, `nps` 5, `sipp` 4. Each keeps every field of the version
-before it, is `"backdated": true` (its values and payments may be dated before the record was opened), and adds:
+before it, is `"backdated": true` (its values and payments may be dated before the record was opened), takes an `amendment` (one
+value or payment entered wrong is put right, as an investment account's is; a payment with `since` never moves to end on
+or before it), and adds:
 
 | Field | Type | On the page |
 | --- | --- | --- |
@@ -33,9 +35,10 @@ before it, is `"backdated": true` (its values and payments may be dated before t
 `read_pension(holding, events)` reads the dated values (`dated_valuations`, as today) and the payments.
 
 - **The told window** is the stretch for which what was paid in is on record: the latest run of payments with `since`
-  that join up, a gap of up to 31 days between two counting as joined. A payment with no `since` says that the record
-  lists its payments one by one, so the window is then from the first value to the newest. With no payment, there is
-  no window.
+  that join up, a gap of up to 31 days between two counting as joined. Payments that each have their one day are a list
+  that starts with the first of them, so the window is then from the first such payment to the newest value, and says
+  nothing of the time before: one payment recorded last month never makes five years of pay-ins look like growth. With
+  no payment, there is no window.
 - **Paid in by a day** adds each payment made by it; one with `since` is spread evenly by days between its two days.
 - **Known days** are the ends of the payments with `since`, and every day when payments are listed one by one. On any
   other day a paid-in figure is an estimate and its `Fig.pre` is `"≈ "`; the growth beside it too (`"≈ "` after its
@@ -49,6 +52,8 @@ before it, is `"backdated": true` (its values and payments may be dated before t
 - **The yearly rate** is the XIRR over the window: the first value in it as money in, each payment on its day (one with
   `since` on the middle day of its stretch, `since + (day - since) // 2`), the newest value as money out. It is always
   an estimate. **With a stretch too long to spread in the window there is no rate:** `Solve(None, (), "paid_too_broad")`.
+  **Under about a year (334 days, a year less the 31) there is no rate either:** `Solve(None, (), "paid_too_short")`. A
+  few months' growth, turned into a year's, would mislead.
 - `growth_of` (`wealth/returns.py`): a pension (`grouping.class_name == "pensions"`) with two or more dated values takes
   this rate as `valuation_xirr`. **With no told window it has no rate**: `Solve(None, (), "paid_unknown")`, a new
   `Reason`. With one value it keeps today's default. This holds for the SIPP too.
@@ -169,7 +174,11 @@ nominee, holders or Read from row:
 | `lump_sum` | "Lump sum" | a figure, note "at 65, if taken" |
 
 `KeyDetail` gains `fig: Fig | None` for the two amounts (`value` is then ""), so no amount sits in a string. Pencils are
-as today, on the text fields the kind corrects in place. `aside` and the account number's foot are as today.
+as today, on the text fields the kind corrects in place. A
+number with letters on record is typed as it is written ("NG 4410 2278"); one of digits still takes digits alone, so a
+letter typed for a digit is caught. `aside` is as today. The foot says the number by its own label:
+"The pension number shows in full to everyone who can open this record; Hide amounts hides it." (or "The PRAN", "The
+member number").
 
 **Files.** What a file gave a pension reads as the board does: "Gave the value, the pension number, what was paid in,
 and the graph, read off its line." Values read off a graph are one mark, id `graph`, label "The graph", text "60 values
@@ -186,11 +195,13 @@ read off its line", never sixty; a payment with `since` is "what was paid in", i
   earlier statement.
 - A stretch too long to spread: the same chip; its working says "What was paid in is on record only as a total over 5
   years. Without knowing roughly when, a yearly rate would be a guess, so no rate is shown.", with the same offer.
+- Under a year on record: the same chip; its working says "What was paid in is on record for only 3 months. A yearly rate
+  from so short a time would mislead, so no rate is shown.", with the same offer.
 - One value, or an income: no chip on the sheet.
 - On the Assets page a row keeps its mark (`xirr_mark`): "XIRR 7.4% · From valuations", "XIRR · Not worked out", "XIRR 6%
   · Default". `methods_card`'s row for valuations says, for one record with no rate: "<whose><name>: what was paid in is
-  not on record, so no XIRR", or "<whose><name>: when money was paid in is not on record, so no XIRR" for a stretch too
-  long to spread; for one with a rate: "<whose><name>: XIRR over its values and what was paid in"; for
+  not on record, so no XIRR", or "<whose><name>: when money was paid in is not on record, so no XIRR" (a stretch too
+  long to spread), or "<whose><name>: what was paid in is on record for under a year, so no XIRR"; for one with a rate: "<whose><name>: XIRR over its values and what was paid in"; for
   several: "XIRR over each one's values and what was paid in".
 
 ## 5. The Assets page's row

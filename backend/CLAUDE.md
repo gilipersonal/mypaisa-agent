@@ -64,7 +64,8 @@ backend/src/mypaisa_agent/
                   correction in place may name, how it stands and what it may become (corrections.py); since MA-463
                   the file each figure came from (sources.py) and a record's whole history as one list (history.py);
                   since MA-465 how a long list is shortened (folds.py: five rows whole, else three and the rest);
-                  pure, and imports only domain
+                  since MA-471 a record's dated values (valuations.py), what of a pension was paid in and what it grew
+                  (pension.py) and a pension's own page (pension_sheet.py); pure, and imports only domain
   domain/         entities and value objects as frozen Pydantic models; pure, no I/O; what an investment account holds
                   inside it, as one field (inside.py), and every investment together (investments.py) are MA-459's; which
                   figures a kept file gave (sources.py) is MA-463's
@@ -152,6 +153,11 @@ backend/src/mypaisa_agent/
 - **A kind may be backdated** (`KindSpec.backdated`, MA-459): only then may its payments, its balances and their
   amendments be dated before the record's opening (`wealth/valuation.py`, `floor_of`). A payment never moves a recorded
   balance, and an amendment is folded only with every event before it.
+- **Money paid into a pension is never growth** (MA-471, `docs/backend/pension-design.md`): growth and a yearly rate are
+  worked out only over a stretch whose payments are on record (`wealth/pension.py`), and anything else says it is not. A
+  payment known only as a total between two days carries `since`, the first of them; only a backdated pension's
+  contribution or withdrawal takes one, and one over 762 days is never spread. A value read off a graph has a note that
+  opens "Read off".
 - **No amount in a string of a new document** (MA-459): a sentence that needs one is made of `Bit`s, and units are a
   `Secret`, so `services/masking.py` masks both with the figures.
 - **Money is `Decimal`,** never `float`, from the record to the reply (§4.8). Every number in an audit row, its

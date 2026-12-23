@@ -238,7 +238,9 @@ class XirrChip(XirrMark):
 # What a step of the trail did to the money: put in, withdrawn to the member, a fee (withdrawn too), a rise, a fall,
 # what is held with no word of what went in, and what is there now.
 TrailWay = Literal["in", "out", "fee", "up", "down", "rest", "now"]
-PicKind = Literal["house", "floors", "steps", "months", "block", "account", "pension", "policy", "cash", "one"]
+PicKind = Literal[
+    "house", "floors", "steps", "months", "block", "account", "pension", "income", "policy", "cash", "one"
+]
 
 
 class TrailRow(DomainModel):
@@ -340,14 +342,25 @@ class TrailPart(DomainModel):
 
 
 class RowGain(DomainModel):
+    """What a record rose or fell by: of what went in (`pct`, "12.4%"), or a pension's amount (`fig`, MA-471), its size
+    alone: exactly one of them."""
+
     up: bool
-    pct: str
+    pct: str | None = None
+    fig: Fig | None = None
+
+    @model_validator(mode="after")
+    def _one(self) -> RowGain:
+        if (self.pct is None) == (self.fig is None):
+            msg = "a row's gain is a part of what went in or an amount"
+            raise ValueError(msg)
+        return self
 
 
 class RowPic(DomainModel):
     """A record's small picture: what it is (`kind`), and only what is on record of it. `share` is the loan on a house,
     the floors drawn, the term gone, the payouts made, or the part of a block that was put in; `points` an account's
-    balances, 0 to 1 of its highest, and `base` the money still in, on the same scale."""
+    balances or a pension's values (MA-471), 0 to 1 of the highest, and `base` the money still in, on the same scale."""
 
     kind: PicKind
     share: Decimal | None = None

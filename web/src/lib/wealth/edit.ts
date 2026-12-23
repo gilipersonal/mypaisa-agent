@@ -19,13 +19,15 @@ import {
 	parseMoney,
 	parseShares,
 	parseText,
+	parseWrittenNumber,
 	sameMoney
 } from './record-correct.ts';
 import type { Kept, RecordEdit } from './records.ts';
 
 /** `money` is a record's amount, up to two places (MA-459); `amount` is a whole one (the Projection, Plans and Budget).
- * `text` and `account` are MA-452's key details: words, and an account number's digits, set in fours for reading. */
-export type FigureKind = 'amount' | 'money' | 'rate' | 'date' | 'shares' | 'month' | 'text' | 'account';
+ * `text` and `account` are MA-452's key details: words, and an account number's digits, set in fours for reading;
+ * `written` is a number with letters in it, a pension's, kept as it is written (MA-471). */
+export type FigureKind = 'amount' | 'money' | 'rate' | 'date' | 'shares' | 'month' | 'text' | 'account' | 'written';
 
 /** A figure an admin may correct where it stands. */
 export interface FigureEdit {
@@ -58,6 +60,7 @@ export function parseFigure(kind: FigureKind, typed: string): string | undefined
 	if (kind === 'month') return parseMonth(typed);
 	if (kind === 'text') return parseText(typed);
 	if (kind === 'account') return parseAccountNumber(typed);
+	if (kind === 'written') return parseWrittenNumber(typed);
 	if (kind === 'money') return parseMoney(typed);
 	return parseAmount(typed);
 }
@@ -71,6 +74,7 @@ export function figureProblem(kind: FigureKind, typed: string): string | undefin
 	if (kind === 'month') return 'Type a month and its year: Jul 2040';
 	if (kind === 'text') return 'Type up to 200 characters';
 	if (kind === 'account') return 'Type the account number’s digits, 6 to 34 of them: 5566 7700 1234';
+	if (kind === 'written') return 'Type the number as it is written, 6 to 34 letters and digits: NG 4410 2278';
 	if (kind === 'money') return MONEY_PROBLEM;
 	return 'Type a whole amount above nothing: 35,000';
 }
@@ -135,7 +139,7 @@ export function typedStart(edit: FigureEdit, hidden: boolean): string {
 /** Whether the editor must first offer "Show this figure": Hide amounts is on and the figure is money, or an account
  * number, which Hide amounts hides with them (MA-452). */
 export function startsHidden(edit: Pick<FigureEdit, 'kind' | 'currency'>, privacy: boolean): boolean {
-	return privacy && (isMoney(edit) || edit.kind === 'account');
+	return privacy && (isMoney(edit) || edit.kind === 'account' || edit.kind === 'written');
 }
 
 const lowerFirst = (s: string) => `${s.charAt(0).toLowerCase()}${s.slice(1)}`;
@@ -148,8 +152,15 @@ export function fromRecord(e: RecordEdit, record: string, sub?: string): FigureE
 	// MA-452: an account number is typed as its digits; a key detail the record has none of opens empty, and Before
 	// reads "Not applicable", as its row does.
 	// MA-459: a record's amounts carry their pence.
+	// MA-471: a number with letters on record, a pension's, is typed as it is written.
 	const kind: FigureKind =
-		e.kind === 'amount' ? 'money' : e.kind === 'text' && e.field === 'account_number' ? 'account' : e.kind;
+		e.kind === 'amount'
+			? 'money'
+			: e.kind === 'text' && e.field === 'account_number'
+				? /[A-Za-z]/.test(e.current)
+					? 'written'
+					: 'account'
+				: e.kind;
 	const none = e.current === '' && (kind === 'text' || kind === 'account' || kind === 'date');
 	return {
 		kind,

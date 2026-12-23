@@ -4,7 +4,8 @@ fees, plus what rose, less what fell, is what is there now.
 
 **Investments and deposits only** (Arun, 22 Dec 2026: "the put in put out is only there for investments. and
 deposits property won't have it. Cash also won't have it."): `takes_money`. A pension is neither,
-so it has none. What a home rose or fell by since its price still shows, in its row and in its kind's bar.
+so it has none. What a home rose or fell by since its price still shows, in its row and in its kind's bar; a pension's
+row shows what it grew by as an amount, never as a part of what went in (MA-471, `wealth/pension.py`).
 
 **Only what the record holds.** What went in is, for an investment account, its dated payments or the total it gives
 (`wealth/accounts.py`); for any other record, the total or the principal it gives, else the dated payments its XIRR
@@ -35,11 +36,13 @@ from mypaisa_agent.wealth.accounts import read_account
 from mypaisa_agent.wealth.curve import amount, gain_pct, whole, words
 from mypaisa_agent.wealth.deposits import payout_days
 from mypaisa_agent.wealth.own_owe import ring_class
+from mypaisa_agent.wealth.pension import read_pension
 from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, BEING_BUILT, LINKED_BY_ID
-from mypaisa_agent.wealth.returns import Growth, counted_flows, dated_valuations, way_of
+from mypaisa_agent.wealth.returns import Growth, counted_flows, way_of
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, clamp_share, js_round, sum_of
-from mypaisa_agent.wealth.rows import money_attr, number_attr, text_attr
+from mypaisa_agent.wealth.rows import is_pension, money_attr, number_attr, pays_income, text_attr
 from mypaisa_agent.wealth.totals import amount_of
+from mypaisa_agent.wealth.valuations import dated_valuations
 from mypaisa_agent.wealth.words import CENTS, day_of
 
 HUNDRED: Final = Decimal(100)
@@ -166,7 +169,10 @@ def home_path(holding: Holding, events: Sequence[Event]) -> tuple[Decimal, ...] 
 
 
 def read_moved(holding: Holding, events: Sequence[Event], growth: Growth, today: str) -> Moved | None:
-    """What the record's money did, or None when it does not say what went in."""
+    """What the record's money did, or None when it does not say what went in. A pension's is over the widest stretch
+    whose payments are on record (`wealth/pension.py`, MA-471), what was there at its start counted as put in."""
+    if is_pension(holding):
+        return _pension_moved(holding, events)
     value = shown_value(amount_of(holding))
     if holding.record.kind in ACCOUNT_KINDS:
         account = read_account(holding, events, growth)
@@ -187,6 +193,20 @@ def read_moved(holding: Holding, events: Sequence[Event], growth: Growth, today:
         put = by["in"]
     pays_out = payouts is not None or holding.record.kind == MIS  # and does not say what went in, or since when
     return None if put is None or pays_out else _net(put, by["out"], by["fee"], value)
+
+
+def _pension_moved(holding: Holding, events: Sequence[Event]) -> Moved | None:
+    grown = read_pension(holding, events).grown()
+    if grown is None:
+        return None
+    base, paid = js_round(grown.base), js_round(grown.paid)
+    return _net(WIDE.add(base, max(paid, ZERO)), max(-paid, ZERO), ZERO, js_round(grown.value))
+
+
+def amount_gain(m: Moved | None, ccy: Currency, part: Decimal) -> RowGain | None:
+    """What a pension grew by, an amount at the view's `part` of it: "▲ £4,016"; None as `row_gain`'s (MA-471)."""
+    gain = ZERO if m is None else js_round(WIDE.multiply(m.gain, part))
+    return None if gain.is_zero() else RowGain(up=gain > 0, fig=Fig(amount=gain.copy_abs(), currency=ccy))
 
 
 def row_gain(m: Moved | None) -> RowGain | None:
@@ -234,7 +254,7 @@ def row_pic(h: HouseholdFigures, holding: Holding, events: Sequence[Event], grow
     if (payouts := payouts_of(holding, today)) is not None and payouts.total:
         return RowPic(kind="months", share=clamp_share(Decimal(len(payouts.paid)), Decimal(payouts.total)))
     if number_attr(holding, "unlocks_at") is not None:
-        return RowPic(kind="pension")
+        return _pension_pic(holding, events)
     if kind in CASH:
         return RowPic(kind="cash")
     if kind in POLICIES:
@@ -248,12 +268,28 @@ def row_pic(h: HouseholdFigures, holding: Holding, events: Sequence[Event], grow
     return RowPic(kind="one")
 
 
+def _thinned(amounts: Sequence[Decimal]) -> Sequence[Decimal]:
+    """Amounts, oldest first, as many as a small line needs, the newest always among them."""
+    step = -(-len(amounts) // POINTS_SHOWN)
+    return amounts[::-1][::step][::-1]
+
+
+def _pension_pic(holding: Holding, events: Sequence[Event]) -> RowPic:
+    """A pension's values as a small line, or its arch with only one; one that pays an income has a step (MA-471)."""
+    if pays_income(holding):
+        return RowPic(kind="income")
+    shown = _thinned([v.amount for v in read_pension(holding, events).values])
+    top = max(shown, default=ZERO)
+    if len(shown) < TWO_BALANCES or top <= 0:
+        return RowPic(kind="pension")
+    return RowPic(kind="pension", points=tuple(clamp_share(n, top) for n in shown))
+
+
 def _account_pic(holding: Holding, events: Sequence[Event], growth: Growth, m: Moved | None) -> RowPic:
     balances = [b.amount for b in read_account(holding, events, growth).balances]
     if len(balances) < TWO_BALANCES:
         return RowPic(kind="one") if m is None else RowPic(kind="block", share=_kept_of(m), up=m.gain >= 0)
-    step = -(-len(balances) // POINTS_SHOWN)
-    shown = balances[::-1][::step][::-1]  # the newest always among them
+    shown = _thinned(balances)
     top = max(shown)
     if top <= 0:
         return RowPic(kind="one")

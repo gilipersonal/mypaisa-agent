@@ -1,0 +1,315 @@
+// MA-471: every document in `backend/tests/golden/pensions/`, which the backend writes from made-up pensions and holds
+// its api to (docs/backend/pension-design.md, section 6), drawn through the api's own typed source as the Assets page
+// draws it. The web works out no figure of a pension's, so one the app cannot draw, or cannot hide, fails here.
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { QueryClient } from '@tanstack/svelte-query';
+import { render } from 'svelte/server';
+import { describe, expect, it } from 'vitest';
+import { createApiClient } from '#lib/api/client.ts';
+import { assetQuery, assetsQuery } from '#lib/api/queries.ts';
+import { ApiWealthSource, sheetSeam } from '#lib/api/wealth-api.ts';
+import type { components } from '#lib/api-types.d.ts';
+import { CompositeWealthSource } from '#lib/api/wealth-composite.ts';
+import type { WealthSource } from '#lib/api/wealth.ts';
+import PageAskCase from '#lib/components/header/PageAskCase.svelte';
+import { StubHousehold } from '#lib/stub/household.ts';
+import { StubWealthSource } from '#lib/stub/source.ts';
+import { TestIDs } from '#lib/test-ids.ts';
+import type { GrewRange, GrewSection } from '#lib/wealth/pension.ts';
+import { NO_FILTERS, type ListRow, type RecordSheet } from '#lib/wealth/records.ts';
+import { figText } from './parts.ts';
+import { datesOf, layersOf } from './grew.ts';
+import GrewCases from './GrewCases.svelte';
+
+type Wire = components['schemas'];
+const GOLDEN = fileURLToPath(new URL('../../../../../backend/tests/golden/', import.meta.url));
+const read = (file: string): unknown => JSON.parse(readFileSync(`${GOLDEN}${file}`, 'utf8'));
+const NAMES = readdirSync(`${GOLDEN}pensions`)
+	.filter((f) => f.endsWith('.json') && f !== 'rows.json' && f !== 'cases.json')
+	.map((f) => f.slice(0, -5));
+const sheet = (name: string): RecordSheet => sheetSeam(read(`pensions/${name}.json`) as Wire['RecordSheet']);
+
+function stripAll(s: string, pattern: RegExp): string {
+	let out = s;
+	for (let before = ''; before !== out;) {
+		before = out;
+		out = out.replace(pattern, '');
+	}
+	return out;
+}
+const clean = (h: string) => stripAll(h, /<!--[^>]*-->/g);
+const words = (h: string) =>
+	clean(h)
+		.replace(/<[^>]+>/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim();
+/** Amounts in what is read or heard. */
+const leaks = (h: string): string[] =>
+	[...stripAll(h, /£1 = [₹$€][\d.,]+/g).matchAll(/.{0,40}[£₹$€]\s?\d.{0,10}/g)].map((m) => m[0]);
+
+/** One sheet as the app draws it: the api's source answered from the golden files, the list beside it; its article. */
+async function article(name: string, hidden = false, file = `pensions/${name}.json`): Promise<string> {
+	const body = read(file) as { id: string };
+	const list = read('assets/assets.akash.household.GBP.json');
+	const answer = (input: Request) =>
+		Promise.resolve(
+			new Response(JSON.stringify(new URL(input.url).pathname === '/v1/assets' ? list : body), {
+				headers: { 'content-type': 'application/json' }
+			})
+		);
+	const api = new ApiWealthSource(createApiClient('http://api.test', answer as typeof fetch));
+	const source: WealthSource = new CompositeWealthSource(api, new StubWealthSource(new StubHousehold()));
+	const client = new QueryClient();
+	await client.query(assetsQuery(source, 'household', 'GBP', NO_FILTERS));
+	await client.query(assetQuery(source, body.id, 'GBP'));
+	const props = { page: 'assets' as const, id: body.id, source, client, hidden };
+	const h = clean(render(PageAskCase, { props }).body);
+	return /<article class="rec"[\s\S]*<\/article>/.exec(h)?.[0] ?? '';
+}
+
+const grewOf = (s: RecordSheet): GrewSection | undefined =>
+	s.sections.flatMap((x) => (x.kind === 'grew' ? [x] : []))[0];
+const drawn = (g: GrewSection): GrewRange[] => g.ranges.filter((r) => r.off === undefined);
+const graph = (props: Record<string, unknown>) => clean(render(GrewCases, { props }).body);
+const graphs = NAMES.flatMap((name) => {
+	const g = grewOf(sheet(name));
+	return g ? [{ name, g }] : [];
+});
+const titles = (s: RecordSheet) => s.sections.flatMap((x) => ('title' in x && x.title ? [x.title] : []));
+
+describe('MA-471: every pension the backend writes, drawn', () => {
+	it('MA-471 AC4: every shape in the contract is here, household-v5’s five among them', () => {
+		expect(NAMES).toEqual(
+			expect.arrayContaining([
+				...['grew', 'line', 'five_only', 'fell', 'one', 'income', 'nps', 'reader'],
+				...['workplace_pension_1', 'workplace_pension_2', 'nps_1', 'pension_arun', 'sipp_asha'].map((id) => `v5.${id}`)
+			])
+		);
+	});
+
+	it.each(NAMES)('MA-471 AC3: %s says its value, its own details and nothing a deposit has', async (name) => {
+		const s = sheet(name);
+		const h = await article(name);
+		const said = words(h);
+		expect(said).not.toMatch(/undefined|NaN|\[object|Infinity/);
+		expect(said).not.toMatch(/Not applicable|Scheme|Nominee|Matures|Opened/);
+		expect(said).toContain(s.title);
+		expect(titles(s)).toContain('Pension details');
+		for (const t of titles(s)) expect(said).toContain(t);
+		const details = s.sections.find((x) => x.kind === 'details');
+		if (details?.kind !== 'details') throw new Error('no details');
+		for (const r of details.rows) {
+			expect(r.blank, r.id).toBeUndefined();
+			expect(said).toContain(`${r.label} ${r.fig ? figText(r.fig, false) : r.value}`);
+		}
+		expect(h.split('class="facts').length - 1).toBe(1);
+		expect(h).not.toContain('class="kd-r');
+	});
+
+	it.each(NAMES)('MA-471 AC1: %s leaves no amount anywhere with amounts hidden', async (name) => {
+		const h = await article(name, true);
+		expect(leaks(h)).toEqual([]);
+		const number = sheet(name)
+			.sections.flatMap((x) => (x.kind === 'details' ? x.rows : []))
+			.find((r) => r.private);
+		if (number) expect(h).not.toContain(number.value);
+		expect(h).not.toContain(TestIDs.keyDetailCopy);
+	});
+
+	it.each(graphs)('MA-471 AC2: $name draws each of its ranges, and strikes the rest with why', ({ g }) => {
+		const start = drawn(g).find((r) => r.id === g.start);
+		expect(start).toBeDefined();
+		for (const r of drawn(g)) {
+			const h = graph({ section: g, range: r.id });
+			expect(words(h)).toContain(r.over);
+			for (const b of r.foot) if (b.text) expect(words(h)).toContain(b.text.trim());
+			if (r.change) expect(words(h)).toContain(figText(r.change, false));
+			expect(h).not.toMatch(/NaN|Infinity|undefined/);
+			const told = r.points.some((p, i) => p.paidY !== undefined && r.points[i + 1]?.paidY !== undefined);
+			expect(h.includes('class="a-paid'), r.id).toBe(told);
+			expect(layersOf(r).told.length > 0, r.id).toBe(told);
+			expect(h.includes('grw-made'), r.id).toBe((r.points.at(-1)?.parts ?? []).length > 0);
+		}
+		for (const r of g.ranges.filter((x) => x.off !== undefined))
+			expect(graph({ section: g })).toContain(`aria-label="${r.label}: ${r.off ?? ''}"`);
+	});
+
+	it.each(graphs)(
+		'MA-471 AC2: $name gives every date its own place, though a year starts and ends in one month',
+		({ g }) => {
+			// The page keys its dates by place: two alike would stop it in the browser, which no server render shows.
+			for (const r of drawn(g))
+				for (const width of [220, 300, 600, 900]) {
+					const at = datesOf(r.xs, width).map((d) => d.x);
+					expect(new Set(at).size, `${r.id} at ${String(width)}`).toBe(at.length);
+				}
+			const source = readFileSync(fileURLToPath(new URL('./GrewCurve.svelte', import.meta.url)), 'utf8');
+			expect(source).toMatch(/\{#each datesOf\([^}]*\) as d \(d\.x\)\}/);
+		}
+	);
+
+	it.each(graphs)('MA-471 AC2: $name reads any value on record, with its day, its note and its parts', ({ g }) => {
+		for (const r of drawn(g))
+			for (const i of [0, Math.floor(r.points.length / 2), r.points.length - 1]) {
+				const p = r.points[i];
+				if (!p) throw new Error('no point');
+				const said = words(graph({ section: g, range: r.id, reading: i }));
+				expect(said).toContain(`${p.label} ${figText(p.fig, false)} ${p.note}`);
+				const parts = (p.parts ?? []).length > 0 ? p.parts : r.points.at(-1)?.parts;
+				for (const part of parts ?? []) expect(said).toContain(`${part.label} ${figText(part.fig, false)}`);
+				expect(leaks(graph({ section: g, range: r.id, reading: i, on: true }))).toEqual([]);
+			}
+	});
+
+	it.each(graphs)('MA-471 AC5: $name’s three parts add up to its value on every day they are known', ({ g }) => {
+		for (const r of drawn(g))
+			for (const p of r.points) {
+				const [base, paid, grew] = p.parts ?? [];
+				if (!base || !paid || !grew) {
+					expect([p.paidY, p.parts?.length ?? 0]).toEqual([undefined, 0]);
+					continue;
+				}
+				const sign = grew.up === false ? -1 : 1;
+				const out = paid.fig.pre?.includes('−') || paid.label.startsWith('Taken out') ? -1 : 1;
+				expect(Number(base.fig.amount) + out * Number(paid.fig.amount) + sign * Number(grew.fig.amount), p.day).toBe(
+					Number(p.fig.amount)
+				);
+				expect((p.parts ?? []).reduce((n, x) => n + x.share, 0)).toBeCloseTo(1, 2);
+			}
+	});
+});
+
+describe('MA-471: each shape', () => {
+	const need = (name: string): GrewSection => {
+		const g = grewOf(sheet(name));
+		if (!g) throw new Error(`${name} has no graph`);
+		return g;
+	};
+
+	it('MA-471 AC2: the board’s pension: three parts, and a value read off the picture says so', async () => {
+		const said = words(await article('grew'));
+		for (const w of ['How it grew', 'Paid in since', 'Grown by investing', 'Estimate']) expect(said).toContain(w);
+		const five = drawn(need('grew')).find((r) => r.id === '5y');
+		expect(five?.points.slice(0, -1).every((p) => p.note.includes('read off the picture'))).toBe(true);
+		expect(five?.points.at(-1)?.note).toBe('that day');
+	});
+
+	it('MA-471 AC5: nothing paid in on record: the line alone, and why growth is not split out', async () => {
+		const h = await article('line');
+		expect(h).not.toMatch(/a-paid|grw-made/);
+		expect(words(h)).toContain('growth is not split out');
+		expect(words(h)).toContain('Yearly growth not worked out');
+	});
+
+	it('MA-471 AC5: paid in known only as a total over five years: the line alone, its three sums under it, no rate', async () => {
+		const h = await article('five_only');
+		expect(h).not.toContain('a-paid');
+		expect(h).toContain('grw-made');
+		expect(words(h)).toContain('so the graph does not show when');
+		expect(words(h)).toContain('Yearly growth not worked out');
+		const five = drawn(need('five_only')).find((r) => r.id === '5y');
+		const known = (five?.points ?? []).map((p) => p.paidY !== undefined);
+		expect(known).toEqual(known.map((_, i) => i === 0 || i === known.length - 1));
+		const made = (h2: string) => /class="grw-made[\s\S]*?<\/b>[\s\S]*?<\/b>[\s\S]*?<\/b>/.exec(h2)?.[0];
+		const section = need('five_only');
+		expect(made(graph({ section, reading: 4 }))).toBe(made(graph({ section })));
+	});
+
+	it('MA-471 AC5: a pension worth less than what went in says lost, and is striped', async () => {
+		const h = await article('fell');
+		expect(words(h)).toContain('Lost by investing ▼ ');
+		expect(h).toMatch(/class="a-down[^"]*" d="M[^"]+" fill="url/);
+	});
+
+	it('MA-471 AC4: one value has no line, and an admin is asked for a picture', async () => {
+		const h = await article('one');
+		expect(h).not.toContain(TestIDs.curveScrub);
+		expect(words(h)).toContain('One value so far');
+		expect(words(h)).toContain('Send a picture');
+	});
+
+	it('MA-471 AC4: an income says what it pays and from when, with no graph and no yearly rate', async () => {
+		const h = await article('income');
+		expect(h).not.toContain(TestIDs.curveScrub);
+		expect(h).not.toContain(TestIDs.xirrChip);
+		for (const w of ['What it will pay', 'Now', 'a month', 'a year', 'Pays an income, not a pot'])
+			expect(words(h)).toContain(w);
+	});
+
+	it('MA-471 AC3: an NPS is in rupees, with its PRAN', async () => {
+		const said = words(await article('nps'));
+		expect(said).toContain('PRAN');
+		expect(said).toMatch(/₹\d/);
+	});
+
+	it('MA-471 AC6: the value and each detail read from a kept file show its picture', async () => {
+		const s = sheet('grew');
+		expect(s.valueSource?.kind).toBe('file');
+		const h = await article('grew');
+		const marks = s.sections.flatMap((x) => (x.kind === 'details' ? x.rows.filter((r) => r.source) : []));
+		expect(h.split(`data-testid="${TestIDs.sourceOpen}"`).length - 1).toBeGreaterThanOrEqual(1 + marks.length);
+		expect(words(h)).toContain('Where the figures came from');
+	});
+
+	it('MA-471 AC1: a member who does not write sees the figures, with no pencil, no Update and no offer', async () => {
+		const h = await article('reader');
+		expect(sheet('reader').admin).toBe(false);
+		expect(h).toContain('grw-made');
+		expect(h).not.toContain(TestIDs.keyDetailEdit);
+		expect(h).not.toContain('Correct ');
+		expect(words(h)).not.toMatch(/Update|Send a picture/);
+	});
+});
+
+describe('MA-471: every other record', () => {
+	it.each(['sbi_fd', 'cash_1', 'ppfas', 'ppf'])('MA-471 AC4: %s keeps its key details and its Files', async (id) => {
+		const h = await article(id, false, `assets/asset.akash.${id}.GBP.json`);
+		expect(h).toContain('class="kd-r');
+		expect(h).not.toMatch(/class="facts|class="grw|filepic|filerow[^"]*shown/);
+		expect(words(h)).toContain(' Files ');
+		expect(words(h)).not.toContain('Where the figures came from');
+	});
+});
+
+describe('MA-471: the pensions’ rows on the Assets page', () => {
+	const doc = read('pensions/rows.json') as Wire['ListGroup'] | { groups: Wire['ListGroup'][] };
+	const rows: ListRow[] = 'groups' in doc ? doc.groups.flatMap((g) => g.rows) : doc.rows;
+	const row = (r: ListRow, on = false) => graph({ row: r, on });
+
+	it('MA-471 AC2: two values or more are a small line, one is the arch, an income steps up from a dashed line', () => {
+		expect(new Set(rows.map((r) => r.pic?.kind))).toEqual(new Set(['pension', 'income']));
+		for (const r of rows) {
+			const h = row(r);
+			if (r.pic?.kind === 'income') expect(h).toContain('m-wait');
+			else expect(h.includes('m-hole'), r.id).toBe((r.pic?.points ?? []).length < 2);
+			expect(h).not.toMatch(/NaN|undefined/);
+			expect(leaks(row(r, true))).toEqual([]);
+		}
+	});
+
+	it('MA-471 AC5: what it gained is an amount with its arrow, and an income’s is a year', () => {
+		const gained = rows.filter((r) => r.gain?.fig);
+		expect(gained.length).toBeGreaterThan(0);
+		for (const r of gained) {
+			if (!r.gain?.fig) continue;
+			expect(words(row(r))).toContain(`${r.gain.up ? '▲' : '▼'} ${figText(r.gain.fig, false)}`);
+		}
+		const income = rows.find((r) => r.pic?.kind === 'income');
+		expect(income && words(row(income))).toMatch(/£[\d,]+ a year$/);
+	});
+
+	it('MA-471 AC4: every other kind’s row keeps its per cent', () => {
+		const other: ListRow = {
+			id: 'x',
+			href: '/assets/x',
+			lead: 'XX',
+			name: 'A flat',
+			note: 'Joint',
+			fig: { amount: '100', currency: 'GBP', post: ' a unit' },
+			pic: { kind: 'house', share: 0.4 },
+			gain: { up: true, pct: '12.4%' }
+		};
+		expect(words(row(other))).toBe('A flat Joint £100 a unit ▲ 12.4%');
+	});
+});

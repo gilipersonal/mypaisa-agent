@@ -65,13 +65,15 @@ HUNDREDS: Final = Decimal(100)  # from here an example comes to the whole pound,
 MORE_PLACES: Final = 14  # how many digits the rate (from four) and the years (from two) may gain between them
 GROWTH_PLACES: Final = range(3, 13)
 NAMED: Final[dict[PaymentWay, str]] = {"in": "Payment", "out": "Withdrawn", "fee": "Fee, withdrawn"}
+ITS_VALUE: Final = "Its value"
 COMES_OFF: Final = "Money withdrawn grows the same way, then comes off the total."
 FOOT: Final = f"Worked out by MyPaisa{APOSTROPHE}s engine, not by the AI. A year is 365.25 days."
 
 
 class Paid(NamedTuple):
     """A payment that counts: in above nothing, out below it. `what` says it when it is not a plain payment in, and
-    `kind` which it was, when it was more than its sign says: a fee."""
+    `kind` which it was, when it was more than its sign says: a fee. `is_value` when it is what a pension was worth at
+    the start, counted as money in and never said to have been paid in (MA-471)."""
 
     day: date
     amount: Decimal
@@ -79,6 +81,7 @@ class Paid(NamedTuple):
     estimate: bool = False
     source: RowSource | None = None
     kind: PaymentWay | None = None
+    is_value: bool = False
 
     @property
     def way(self) -> PaymentWay:
@@ -203,12 +206,17 @@ def _estimates(s: Solved) -> tuple[Bit, ...] | None:
 
 
 def _went_in(s: Solved) -> list[Bit]:
-    ins = sum(1 for p in s.payments if p.amount > 0)
-    outs = len(s.payments) - ins
-    text = [
-        Bit(fig=paid_fig(s.put_in, s.ccy), strong=True),
-        _say(" in, in one payment. " if ins == 1 else f" in, over {ins} payments. "),
-    ]
+    there = sum_of([p.amount for p in s.payments if p.is_value])
+    ins = sum(1 for p in s.payments if p.amount > 0 and not p.is_value)
+    outs = sum(1 for p in s.payments if p.amount < 0)
+    text: list[Bit] = []
+    if there > 0:
+        text = [Bit(fig=paid_fig(there, s.ccy), strong=True), _say(" there at the start. ")]
+    if ins > 0 or not text:
+        text += [
+            Bit(fig=paid_fig(WIDE.subtract(s.put_in, there), s.ccy), strong=True),
+            _say(" in, in one payment. " if ins == 1 else f" in, over {ins} payments. "),
+        ]
     if outs == 0:
         text.append(_say("Nothing came out."))
     else:
@@ -271,7 +279,7 @@ def _example(s: Solved, name: str, p: Paid) -> WorkingExample:
     return WorkingExample(
         name=name,
         way=p.way,
-        label=NAMED[p.way],
+        label=ITS_VALUE if p.is_value else NAMED[p.way],
         paid=paid_fig(paid, s.ccy),
         on=day_label(p.day.isoformat(), with_year=True),
         whose=p.what if s.accounts > 1 else None,

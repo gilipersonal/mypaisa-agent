@@ -208,8 +208,7 @@ describe('assets shaped unlike the figure set’s', () => {
 		expect(section(buildAssetSheet(h, 'done', 'GBP'), 'events')?.foot).toBeUndefined();
 	});
 
-	it('MA-217 AC2: a pension whose holder’s birth year is not on record, and holdings held jointly, with no account, at a NAV', () => {
-		const pension = { ...asset('sipp_asha'), id: 'p2', owners: [['nobody', 100]] as const };
+	it('MA-217 AC2: holdings held jointly, with no account, at a NAV', () => {
 		const held: StubAsset = without(
 			{
 				...asset('balanced'),
@@ -224,8 +223,7 @@ describe('assets shaped unlike the figure set’s', () => {
 			'account',
 			'price'
 		);
-		const h = new Shapes([pension, held], []);
-		expect(stats(buildAssetSheet(h, 'p2', 'GBP'))?.[0]).toEqual(['Unlocks', 'At 57', 'at the age the scheme sets']);
+		const h = new Shapes([held], []);
 		const u = buildAssetSheet(h, 'units', 'GBP');
 		expect(stats(u)?.map((x) => x[2])).toEqual([
 			'in the account',

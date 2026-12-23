@@ -16327,8 +16327,31 @@
         }
       ],
       "undrawn": [],
-      "code": [],
-      "notes": "Arun, 23 Dec 2026: \"The UX needs to be really good. The graphs that you show for the pension increasing over the years and all, that needs to be properly done.\" Picked 1a, How it grew, 23 Dec 2026: \"1a: How it grew\" (docs/design/reviews/MA-471/decision.md); 1b the road to 57 and 1c year by year stay in the folder as the round's record. Related: MA-469, MA-463."
+      "code": [
+        "backend/CLAUDE.md",
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/seed/kinds.json",
+        "backend/src/mypaisa_agent/services/records.py",
+        "backend/src/mypaisa_agent/wealth/**",
+        "backend/tests/api/test_assets_routes.py",
+        "backend/tests/api/test_records_route.py",
+        "backend/tests/golden/**",
+        "backend/tests/integration/test_seed.py",
+        "backend/tests/pensions.py",
+        "backend/tests/unit/**",
+        "web/CLAUDE.md",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/correct/Editor.svelte",
+        "web/src/lib/components/records/**",
+        "web/src/lib/stub/**",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/styles/trail.css",
+        "web/src/lib/wealth/**"
+      ],
+      "notes": "Arun, 23 Dec 2026: \"The UX needs to be really good. The graphs that you show for the pension increasing over the years and all, that needs to be properly done.\" Picked 1a, How it grew, 23 Dec 2026: \"1a: How it grew\" (docs/design/reviews/MA-471/decision.md); 1b the road to 57 and 1c year by year stay in the folder as the round's record. Built in the browser, 23 Dec 2026, to docs/backend/pension-design.md: money paid in is never growth, a total over about two years is never spread along the graph, and there is no yearly rate where one cannot be worked out. Related: MA-469, MA-463."
     },
     {
       "key": "MA-466",
