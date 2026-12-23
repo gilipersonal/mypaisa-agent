@@ -15922,7 +15922,7 @@
       "epic": "MA-189",
       "phase": 5,
       "summary": "The XIRR pop-up shows its formula with a worked example, and stands clear of the page behind it",
-      "status": "In Review",
+      "status": "Done",
       "labels": [
         "design",
         "backend",
@@ -16020,7 +16020,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Investments, withdrawals and fees each have a name and a colour, a rise is green and a fall is red",
-      "status": "In Review",
+      "status": "Done",
       "labels": [
         "design",
         "backend",
@@ -16095,7 +16095,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "The Assets page is visual and interactive for every kind of asset",
-      "status": "In Review",
+      "status": "Done",
       "labels": [
         "design",
         "backend",
@@ -16252,7 +16252,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A deposit's amount, rate and dates do not show the slip they came from",
-      "status": "In Review",
+      "status": "Done",
       "labels": [
         "backend",
         "bug",
@@ -17028,6 +17028,31 @@
         "review/*/fixed.json"
       ],
       "notes": "Filed 19 Dec 2026 from MA-440, on Arun's ask about Review tooling's time (\"Can we just like maybe optimize it?\"): one check took 17 of the job's 18 minutes and nothing showed it growing inside its timeout. Each check gets a recorded budget, well under its timeout, set from measured CI times, and CI refuses a check that runs past it, under its own \"over budget\" label, distinct from a timeout; any entry whose budget is raised is put to Arun. On CI, MA-194's check.sh refusals took between 6 min 5 s and 13 min 42 s across PR #238's three runs (50475115199, 50471629169, 50473020022), so the budget is not set from one run. Skipping ledgers on PRs stays with MA-377 (Arun's pick, 2 Dec 2026). Estimate 0.5. Started 19 Dec 2026: review_regress.py prints each check's time and the slowest five (also to CI's job summary), and a command past its budget (300 s by default, or its check's own, under its timeout) fails as over budget; the budgets raised past the default are put to Arun. Settled: the raised budgets (900 s for check.sh refusals; 450 s for plan_sync.py check and selftest and MA-303's three checks), Arun, 19 Dec 2026: \"Accept and merge\"."
+    },
+    {
+      "key": "MA-470",
+      "type": "Bug",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "The nightly review run finishes inside its limits: MA-194's web gate check ran 9 seconds past its 900 s budget",
+      "status": "In Review",
+      "labels": [
+        "bug",
+        "ci"
+      ],
+      "arch": [
+        "17.4"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [
+        ".github/workflows/review-nightly.yml",
+        ".github/workflows/ci.yml",
+        "review/MA-194/check.sh",
+        "review/MA-194/fixed.json",
+        "review/MA-435/fixed.json"
+      ],
+      "notes": "Filed 23 Dec 2026: the nightly run on main (51308658574) failed only on time, check.sh refusals at 909.0 s against its 900 s budget (MA-441), after 507, 843 and 889 s on the nights before; every check in it passed. The nightly now runs the whole clean web gate as its own step, alone, and sets MP_WEB_BUILD to the build it leaves, as CI's Review tooling job does with the Web job's (MA-377): no check is dropped and no budget or timeout changes. The clean gate runs in the checkout rather than in a copy; the copy is still held sound by only_planted, as in CI. Placed under MA-9 by the taxonomy's path table, beside MA-440. CI only, no screen; estimate 0, moving no date."
     },
     {
       "key": "MA-442",
