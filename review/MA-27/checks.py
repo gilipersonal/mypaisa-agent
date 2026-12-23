@@ -673,17 +673,17 @@ def _runs(block: str) -> str:
 
 
 def ci_ddb() -> bool:
-    """R3-a1: CI's Review tooling job, which runs every ledger (MA-27's run the integration tests), starts the same
-    DynamoDB Local as the Backend job: the same image digest, on port 8000; and one of its steps runs every ledger,
-    read from its `run:` commands, never a comment (R4-a11)."""
-    wf = (ROOT / ".github/workflows/ci.yml").read_text()
-    backend, tooling = _ddb(_job(wf, "backend")), _ddb(_job(wf, "review-tooling"))
-    print("backend:", backend, "review-tooling:", tooling)
-    ok = "@sha256:" in backend[0] and backend[1] and tooling == backend
+    """R3-a1: the job that runs every ledger (MA-27's run the integration tests), the nightly's since MA-472, starts
+    the same DynamoDB Local as CI's Backend job: the same image digest, on port 8000; and one of its steps runs every
+    ledger, read from its `run:` commands, never a comment (R4-a11)."""
+    ledgers = _job((ROOT / ".github/workflows/review-nightly.yml").read_text(), "every-ledger")
+    backend, nightly = _ddb(_job((ROOT / ".github/workflows/ci.yml").read_text(), "backend")), _ddb(ledgers)
+    print("backend:", backend, "every-ledger:", nightly)
+    ok = "@sha256:" in backend[0] and backend[1] and nightly == backend
     if not ok:
-        print("Review tooling does not start the Backend job's DynamoDB Local (the same digest, port 8000)")
-    if not re.search(r"review_regress\.py\s+--every\b", _runs(_job(wf, "review-tooling"))):
-        print("Review tooling no longer runs every ledger")
+        print("the nightly run does not start the Backend job's DynamoDB Local (the same digest, port 8000)")
+    if not re.search(r"review_regress\.py\s+--every\b", _runs(ledgers)):
+        print("the nightly run no longer runs every ledger")
         ok = False
     return ok
 
@@ -771,7 +771,7 @@ class PlantError(Exception):
 
 COPIED = ("docs/trace.json", "ARCHITECTURE.md", "PLAN.md", "docs/security/threat-model.md",
           "docs/security/standards-map.md", "docs/backend/home-slice-design.md", "backend/CLAUDE.md", "CLAUDE.md",
-          ".github/workflows/ci.yml")
+          ".github/workflows/ci.yml", ".github/workflows/review-nightly.yml")
 
 
 def _must(text: str, old: str, new: str) -> str:
@@ -1140,13 +1140,13 @@ def _cases() -> list[Case]:
     # ci_ddb: r3-a1, R4-a11
     ci = "r3-a1 r4-a1 r4-a11"
     add("--every only in a comment", "ci_ddb", ci,
-        _resub(".github/workflows/ci.yml", r"python3 scripts/review_regress\.py --every[^\n]*",
+        _resub(".github/workflows/review-nightly.yml", r"python3 scripts/review_regress\.py --every[^\n]*",
                "python3 scripts/review_regress.py MA-1  # review_regress.py --every"), "no longer runs every ledger")
     add("another DynamoDB Local digest", "ci_ddb", ci,
-        _resub(".github/workflows/ci.yml", r"(?s)(  review-tooling:.*?image: amazon/dynamodb-local@sha256:)\w{4}",
+        _resub(".github/workflows/review-nightly.yml", r"(?s)(  every-ledger:.*?image: amazon/dynamodb-local@sha256:)\w{4}",
                r"\g<1>0000"), "does not start the Backend job's")
-    add("another port", "ci_ddb", ci, _resub(".github/workflows/ci.yml",
-                                             r'(?s)(  review-tooling:.*?- )"8000:8000"', r'\g<1>"8001:8000"'),
+    add("another port", "ci_ddb", ci, _resub(".github/workflows/review-nightly.yml",
+                                             r'(?s)(  every-ledger:.*?- )"8000:8000"', r'\g<1>"8001:8000"'),
         "does not start the Backend job's")
     return c
 

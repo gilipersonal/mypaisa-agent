@@ -43,9 +43,8 @@ copy() {
   echo "$dir"
 }
 
-# MP_WEB_BUILD (MA-377): CI's Review tooling job sets it to the Web job's own build of the same commit (the
-# web-gate-build artifact), so a check that needs only a built app reads a throwaway copy of it rather than install and
-# build the app again. review-nightly.yml sets it to its own clean gate's build (MA-470). Unset (the laptop), every
+# MP_WEB_BUILD (MA-377): review-nightly.yml sets it to its own clean gate's build (MA-470), so a check that needs only a
+# built app reads a throwaway copy of it rather than install and build the app again. Unset (the laptop), every
 # check builds as before. Set to a folder that holds no built app, a check that would read it fails.
 # take_build DIR: a throwaway copy of MP_WEB_BUILD at DIR/web/build.
 take_build() {
@@ -69,7 +68,7 @@ refuses() {
 # Vitest reports failed is one of csp.test.ts's, failing on unsafe-inline, or curtain.test.ts's one manifest test,
 # failing on the missing manifest; each plant failed at least one; Vitest's own counts of failed tests and files agree
 # with what was read, and it reported no unhandled error. A harness that broke anything else in the copy fails here, so
-# the clean gate run CI leaves out (refusals, with MP_WEB_BUILD set) is not needed to show the copy is sound. Vitest
+# the clean gate run the nightly leaves out (refusals, with MP_WEB_BUILD set) is not needed to show the copy is sound. Vitest
 # colours its output on CI, so its colour codes are stripped first.
 only_planted() {
   python3 -I -c 'import re, sys

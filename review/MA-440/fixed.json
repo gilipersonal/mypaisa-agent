@@ -92,8 +92,9 @@
   "fix": "Each record gives the range across the three runs and the worst headroom (27%).",
   "check": {
    "type": "cmd",
-   "run": "python3 -c \"import json,sys; d={i['key']:i for i in json.load(open('docs/trace.json'))['items']}; y=' '.join(open('.github/workflows/ci.yml').read().replace('#',' ').split()); sys.exit(0 if '14 min 32 s' in d['MA-440']['notes'] and '13 min 42 s' in d['MA-441']['notes'] and '14 min 32 s' in y else 1)\""
-  }
+   "run": "python3 -c \"import json,sys; d={i['key']:i for i in json.load(open('docs/trace.json'))['items']}; sys.exit(0 if '14 min 32 s' in d['MA-440']['notes'] and '13 min 42 s' in d['MA-441']['notes'] else 1)\""
+  },
+  "amended": "MA-472, 23 Dec 2026: ci.yml's half went with the Review tooling job and its comment (Arun, 23 Dec 2026, MA-472: \"Nightly only\"); the two notes stay held (lesson 45)"
  },
  {
   "id": "r2-c2-pr",

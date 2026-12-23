@@ -14,8 +14,8 @@
 //
 // Prints a line per check, then PASS or FAIL; exits 0 on PASS, 1 on a failed check, 2 when it cannot run, and never
 // runs longer than 60 s. It starts no server, reads no network and installs nothing: the page is set from the file's
-// text, in Chromium. It tries the web app's own Playwright first, @playwright/test from web/node_modules (what CI's
-// Review tooling job installs, with its Chromium); if that or its browser is missing, the laptop's fallback, the repo
+// text, in Chromium. It tries the web app's own Playwright first, @playwright/test from web/node_modules (what the
+// nightly review run installs, with its Chromium); if that or its browser is missing, the laptop's fallback, the repo
 // tooling's scripts/node_modules/playwright-core. If neither launches it fails closed (exit 2), naming both and the
 // command that installs the first one's browser.
 import { existsSync, readFileSync } from 'node:fs';

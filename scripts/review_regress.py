@@ -5,7 +5,7 @@
     python3 scripts/review_regress.py MA-240 --jobs 4            the checks in 4 worker threads, printed in ledger order
     python3 scripts/review_regress.py MA-240 --only r2-23,r2-37  only these entries (an id the ledger lacks is an error)
     python3 scripts/review_regress.py --every --jobs 4           every review/*/fixed.json as one pool, one total
-    python3 scripts/review_regress.py --every --changed HEAD^1   a PR: unwatched ledgers skip their slow entries
+    python3 scripts/review_regress.py --every --changed origin/main   a branch: unwatched ledgers skip their slow entries
     python3 scripts/review_regress.py --every --changed origin/main --plan   print that selection, run nothing
     python3 scripts/review_regress.py --every --jobs 4 --summary "$GITHUB_STEP_SUMMARY"   also the slowest five, as markdown
     python3 scripts/review_regress.py --state MA-161             validate review/MA-161/state.json
@@ -75,7 +75,7 @@ and fixtures its slow entries run, read or copy. Globs match as `plan_sync.py pr
 (`plan_sync.claims`: a path covers itself and what is under it, `*` and `?` stay in one folder, `**` spans folders).
 One that is not a list of non-empty strings, names a path outside the repo, or matches no tracked file (`git ls-files`;
 if git cannot say, every watch.json is refused) is a malformed ledger, exit 2 before anything runs.
-`--every --changed <ref>` (CI passes HEAD^1 on a pull request: its merge commit's first parent, the base) runs a ledger
+`--every --changed <ref>` (a branch's own change, on the laptop; no workflow passes it since MA-472) runs a ledger
 in full when it has no watch.json, a file under its own review/<key>/ changed, or a watched glob matches a changed
 file; otherwise it runs all but its live slow entries, which are skipped and counted. A change to this script, to
 scripts/plan_sync.py (the matcher and the change reader), to .github/workflows/ci.yml or to any watch.json runs every
@@ -84,7 +84,7 @@ committed, uncommitted and untracked, a rename as its old path and its new one. 
 exist), every ledger runs in full and the run says why: it fails closed. Before anything runs it prints one line per
 ledger, `<key>: run all (<why>)` or `<key>: run all but <n> slow checks (no watched path changed; ...)`, and a total;
 each story's summary and the run's total count the skipped entries. `--plan` prints that selection and runs nothing
-(exit 0, or 2 on a malformed ledger). Plain `--every` (main and the nightly run) runs every entry of every ledger.
+(exit 0, or 2 on a malformed ledger). Plain `--every` (the nightly run) runs every entry of every ledger.
 `REVIEW_REGRESS_GIT` points `--changed` and the tracked-file check at another checkout (the selftest's repository).
 
 `REVIEW_REGRESS_DIR` points the runner at another review folder (the selftest's temporary ledgers); commands still
