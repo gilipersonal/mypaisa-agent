@@ -75,3 +75,4 @@
 .mix{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden}.mix i{display:block}.mixk{display:flex;flex-wrap:wrap;gap:4px 16px;font:400 13px/18px var(--mp-font)}.mixk span{display:inline-flex;align-items:center;gap:6px}.mixk i{width:10px;height:10px;border-radius:3px}
 .dv-lead b{color:inherit}
 @media (prefers-reduced-motion:reduce){.draw .wipe,.draw.rest .cdot{animation:none}.sm-b i{transition:none}}
+.gs.lone .a-base, .gs.lone .a-paid, .gs.lone .a-up, .gs.lone .a-down, .gs.lone .l-base, .gs.lone .l-paid, .gs.lone .cpt { display: none; }

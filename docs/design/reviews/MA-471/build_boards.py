@@ -140,6 +140,7 @@ def files():
 
 
 CAP = "Drag along the graph to read any month."
+CAP5 = "Drag along the graph to read each value on record. What was paid in is on record only as a total over 5 years, so the graph does not show when."
 
 
 def pic(kind, cap="", **kw):
@@ -149,6 +150,11 @@ def pic(kind, cap="", **kw):
 
 def sheet(kind, first="", **kw):
     return f'<div class="pz-card">{head()}{first}<div class="pz-sec">{pic(kind, CAP if kind == "grew" else "", **kw)}</div>{details()}{files()}</div>'
+
+
+def total_only():
+    chip = f'<div class="cs"><span>{LOCK}Opens at 57</span><button type="button" class="est" title="Why there is no rate">{INFO}Yearly growth not worked out</button></div></div>'
+    return head(False).replace(f'<div class="cs"><span>{LOCK}Opens at 57</span></div></div>', chip) + f'<div class="pz-sec">{pic("grew", CAP5, p="total")}</div>' + details()
 
 
 def page(kind, w, **kw):
@@ -193,12 +199,15 @@ NPS = (
 
 
 # ---------- the canvases ----------
+PICK = {"1a": "Picked by Arun, 23 Dec 2026", "1b": "Not picked: Arun picked 1a", "1c": "Not picked: Arun picked 1a"}
+
+
 def intro(opt, title, say, links):
     idx = "".join(f'<a href="#{a}">{t}</a>' for a, t in links)
     return (
         f'<section class="dv-turn" id="t0" data-screen-label="Web v5 · A pension {opt}: intro"><div class="dv-thd"><a class="dv-tid" href="#t0">MA-471</a><span class="dv-tname">{title}</span></div>'
         f'<p class="dv-intro">{ASK}: <b>“The UX needs to be really good. The graphs that you show for the pension increasing over the years and all, that needs to be properly done.”</b> {say}</p>'
-        '<div class="plan"><a class="plan-k" href="#">MA-471</a><span class="plan-s">Waiting for Arun’s pick</span>'
+        f'<div class="plan"><a class="plan-k" href="#">MA-471</a><span class="plan-s">{PICK[opt]}</span>'
         "<span>Grey is what was there at the start, blue is paid in, green is growth, red stripes are a loss. The black line is what the pension was worth.</span>"
         "<span>Money paid in is never called growth. What was paid in is known only on the days the provider gives it; between them it is drawn straight.</span>"
         "<span>A pension lists its own details and nothing else: no scheme, opening date, maturity or nominee.</span>"
@@ -227,7 +236,7 @@ def board_1a():
         option("1a", "How it grew: one graph, and what it is made of (recommended)",
                "The black line is the pension’s worth. Under it the picture is filled with what was there at the start, what was paid in and what investing added or lost, and the same three figures always add up below. Drag to read any month; 3M, 1Y, 3Y and 5Y match the buttons in the provider’s app. <b>Best at:</b> how it grew, and how much of that was your own money. <b>Gives up:</b> it says nothing about later; that stays in the page’s existing “Try another figure”.",
                four("1a", "grew") + row(board("1a", "grew", "-read", "Reading a past month", 1440, "light", at=10), board("1a", "grew", "-read-phone", "Reading a past month", 390, "dark", at=10))),
-        sect("shapes", "Other shapes of pension", "The same page keeps the parts a pension has and leaves out the rest.", row(small("f-1a-one", "Only a value", "light", ONLY), small("f-1a-income", "Pays an income", "light", SALARY), small("f-1a-nps", "NPS, India", "light", NPS), small("f-1a-income-dark", "Pays an income", "dark", SALARY))),
+        sect("shapes", "Other shapes of pension", "The same page keeps the parts a pension has and leaves out the rest. When a provider gives what was paid in only as one total over 5 years, the total is shown and the graph is left as a line, because nobody can say when the money went in.", row(small("f-1a-total", "Paid in known as a total", "light", total_only()), small("f-1a-one", "Only a value", "light", ONLY), small("f-1a-income", "Pays an income", "light", SALARY), small("f-1a-nps", "NPS, India", "light", NPS), small("f-1a-income-dark", "Pays an income", "dark", SALARY))),
         sect("states", "Hide amounts", "Every amount is covered; the shape stays.", row(board("1a", "grew", "-hide", "Hide amounts", 390, "light", hide=True))),
     ])
 

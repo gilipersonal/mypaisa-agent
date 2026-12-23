@@ -92,7 +92,7 @@
         for (var k = k0; k <= k1; k++) { a1 = Math.max(a1, tp(k)); b1 = Math.min(b1, bt(k)); }
         return b1 - a1 >= 19 ? '<span class="bn" style="right:' + (pad + 14) + 'px;top:' + ((a1 + b1) / 2).toFixed(1) + 'px">' + w + '</span>' : '';
       };
-      t += name('At the start', 70, function (k) { return Math.max(L.base[k], L.val[k]); }, function () { return L.floor; }) + name('Paid in', 42, function (k) { return Math.max(L.paid[k], L.val[k]); }, function (k) { return L.base[k]; }) + name('Growth', 44, function (k) { return L.val[k]; }, function (k) { return L.paid[k]; });
+      if (!p.known5) t += name('At the start', 70, function (k) { return Math.max(L.base[k], L.val[k]); }, function () { return L.floor; }) + name('Paid in', 42, function (k) { return Math.max(L.paid[k], L.val[k]); }, function (k) { return L.base[k]; }) + name('Growth', 44, function (k) { return L.val[k]; }, function (k) { return L.paid[k]; });
       host.parentNode.querySelector('.cutn').innerHTML = L.cut ? ' This view starts at ' + ms(L.ticks[0], p.ccy) + ', not zero.' : '';
       q('.grid').innerHTML = s; q('.axis').innerHTML = t;
     }
@@ -108,13 +108,15 @@
       })(t0);
     }
     function read(i, rest) {
-      i = Math.max(st.a, Math.min(LAST, i)); st.i = i;
+      i = Math.max(st.a, Math.min(LAST, i)); if (p.known5) i = Math.round(i / p.known5) * p.known5; st.i = i;
       var L = now, x = G * (i - st.a) / (LAST - st.a), pr = parts(p, st.a, i), y = L.y(p.v[i]), yq = L.y(pr.base + pr.paid);
       gs.classList.toggle('rest', !!rest); q('.cur').style.cssText = 'left:' + x + 'px;top:' + top + 'px;height:' + (H - top - foot) + 'px'; q('.cdot').style.cssText = 'left:' + x + 'px;top:' + y + 'px'; q('.cpt').style.cssText = 'left:' + x + 'px;top:' + yq + 'px';
       gs.setAttribute('aria-valuenow', i); gs.setAttribute('aria-valuetext', day(D.days[i]) + ': worth ' + txt(p.v[i], p.ccy) + ', paid in ' + txt(pr.paid, p.ccy) + ', ' + (pr.grew < 0 ? 'fell ' : 'grew ') + txt(pr.grew, p.ccy));
+      if (p.known5) gs.setAttribute('aria-valuetext', day(D.days[i]) + ': worth ' + txt(p.v[i], p.ccy));
       onread(pr, i, rest);
     }
     function at(ev) { var r = gs.getBoundingClientRect(), k = r.width / gs.offsetWidth; return Math.round(st.a + (LAST - st.a) * Math.max(0, Math.min(1, (ev.clientX - r.left) / k / G))); }
+    if (p.known5) gs.classList.add('lone');
     gs.addEventListener('pointermove', function (ev) { read(at(ev)); });
     gs.addEventListener('pointerdown', function (ev) { read(at(ev)); });
     gs.addEventListener('pointerleave', function () { read(LAST, true); });
@@ -135,7 +137,7 @@
     var G = graph(q('.gh'), p, st, function (pr, i, rest) {
       q('.rd-d').textContent = rest ? 'In ' + SPAN[st.r] : day(D.days[i]);
       q('.rd-v').innerHTML = rest ? '<b>' + m(pr.v - pr.base, c) + ' ' + (pr.v < pr.base ? 'less' : 'more') + '</b><small>' + m(pr.base, c) + ' then, ' + m(pr.v, c) + ' now</small>' : '<b>' + m(pr.v, c) + '</b><small>that day, read off the picture</small>';
-      q('.su').innerHTML = sum(pr, c, 'There ' + SPAN[st.r] + ' ago');
+      if (!p.known5) q('.su').innerHTML = sum(pr, c, 'There ' + SPAN[st.r] + ' ago'); else if (rest) q('.su').innerHTML = st.r === '5Y' ? sum(pr, c, 'There 5 years ago') : '';
     });
     el.addEventListener('click', function (ev) { var b = ev.target.closest('[data-r]'); if (!b) return; st.r = b.getAttribute('data-r'); el.querySelectorAll('[data-r]').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); G.set(RANGES[st.r], true); });
     if (el.hasAttribute('data-at')) G.read(+el.getAttribute('data-at'));

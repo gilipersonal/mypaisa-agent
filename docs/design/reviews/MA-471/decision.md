@@ -59,4 +59,8 @@ pension is on record yet.
 
 ## The pick
 
-Waiting for Arun.
+**1a, How it grew.** Arun, 23 Dec 2026: "1a: How it grew". Only 1a is built.
+
+**Added while building, 23 Dec 2026:** the board "Paid in known as a total". A provider may give what was paid in only as
+one total over 5 years. Spreading that evenly along the graph would show early payments as growth, so the graph is a line
+alone, the three sums stay under it, and the page gives no yearly rate and says why.

@@ -60,6 +60,7 @@ DATA = {
     "days": months(61),
     "known": KNOWN,
     "north": {"v": NV, "p": NP, "rate": yearly(NV, NP), "ccy": "GBP", "from": "Northgate"},
+    "total": {"v": NV, "p": NP, "rate": 0, "ccy": "GBP", "from": "Northgate", "known5": 4},
     "nps": {"v": IV, "p": IP, "rate": yearly(IV, IP), "ccy": "INR", "from": "NPS"},
 }
 
