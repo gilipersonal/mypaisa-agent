@@ -16252,7 +16252,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A pension has its own page: how it grew over the years, what was paid in, and everything its app or statement says",
-      "status": "In Progress",
+      "status": "In Review",
       "labels": [
         "backend",
         "design",
@@ -17142,7 +17142,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "The nightly review run finishes inside its limits: MA-194's web gate check ran 9 seconds past its 900 s budget",
-      "status": "In Review",
+      "status": "Done",
       "labels": [
         "bug",
         "ci"

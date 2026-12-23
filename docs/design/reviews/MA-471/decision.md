@@ -33,7 +33,7 @@ pensions with deposits and investments."
 
 ## The options
 
-Artifact: https://claude.ai/artifact/KoYExNiEye71ArQE8Fu1jg (private, created 23 Dec 2026, version 1798034004-eb6e).
+Artifact: https://claude.ai/artifact/KoYExNiEye71ArQE8Fu1jg (private, created 23 Dec 2026; updated with the pick, version 1798040710-b36d).
 Host page: `options.html` in this folder.
 
 | Option | The idea | Best at | Gives up |
