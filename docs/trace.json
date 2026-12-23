@@ -16354,6 +16354,105 @@
       "notes": "Arun, 23 Dec 2026: \"The UX needs to be really good. The graphs that you show for the pension increasing over the years and all, that needs to be properly done.\" Picked 1a, How it grew, 23 Dec 2026: \"1a: How it grew\" (docs/design/reviews/MA-471/decision.md); 1b the road to 57 and 1c year by year stay in the folder as the round's record. Built in the browser, 23 Dec 2026, to docs/backend/pension-design.md: money paid in is never growth, a total over about two years is never spread along the graph, and there is no yearly rate where one cannot be worked out. Related: MA-469, MA-463."
     },
     {
+      "key": "MA-473",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "An open asset fills the whole page, with no list beside it",
+      "status": "In Progress",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "planned",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open asset 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 A pension \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open asset 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 A pension \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open asset 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 An investment account \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open asset 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 An investment account \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open asset 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 A pension \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open asset 1b.dc.html",
+          "board": "Browser \u00b7 An open asset 1b \u00b7 A pension \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open asset 1b.dc.html",
+          "board": "Browser \u00b7 An open asset 1b \u00b7 A pension \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open asset 1b.dc.html",
+          "board": "Browser \u00b7 An open asset 1b \u00b7 An investment account \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open asset 1b.dc.html",
+          "board": "Browser \u00b7 An open asset 1b \u00b7 An investment account \u00b7 Desktop \u00b7 Dark"
+        }
+      ],
+      "undrawn": [
+        "A loan, a deposit, every investment together, a run on Activity, a change on Audit and a file on Files in the picked arrangement",
+        "An open asset in a window about 1,024 px wide"
+      ],
+      "code": [],
+      "notes": "Arun, 23 Dec 2026, marking the list beside an open asset: \"I want to see all the details in the I mean holding the entire tab with\"; then \"Not only assets, even for dates and all other screens. The detail screen needs to hold the full screen, and then I can come back\" (dates read as Debts). So every detail beside a list goes full width: an asset, every investment together, a loan, a run, a change and a file. It supersedes only the part of MA-217, MA-214, MA-381, MA-459 and MA-184 that sets a chosen record beside its list; the lists and what is inside each page stay. Two options drawn, waiting for his pick (docs/design/reviews/MA-473/decision.md). Started without the plan-sync start check."
+    },
+    {
+      "key": "MA-474",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A pension keeps its start date, its last pay-in and what its provider forecasts, with the forecast's own age",
+      "status": "To Do",
+      "labels": [
+        "design"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "planned",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Pays an income \u00b7 Phone 390"
+        }
+      ],
+      "undrawn": [
+        "The start date, the forecast and the last pay-in as rows of Pension details"
+      ],
+      "code": [],
+      "notes": "Filed 23 Dec 2026, when a second UK workplace pension came with facts the record has no place for (Arun on MA-471: \"If something deviates, then adjust accordingly\"). The rows follow the details pattern picked in MA-471; projected_income is worded with the age the pension opens, so a forecast for another age is left off until this lands."
+    },
+    {
       "key": "MA-466",
       "type": "Bug",
       "epic": "MA-187",

@@ -1,0 +1,25 @@
+/* ---------- MA-473: an open asset fills the page ---------- */
+.fw{display:flex;flex-direction:column;min-width:0}
+.fw .rec,.fw .pz-card{width:100%}
+.fw-back{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-10px 0 -4px;align-self:flex-start;color:var(--mp-accent)!important;font:600 15px/20px var(--mp-font);text-decoration:none}.fw-back .lc{width:18px;height:18px}
+/* 1a: what it did at the left, what it is at the right */
+.fw-a{display:grid;grid-template-columns:minmax(0,1fr) 364px;border-top:1px solid var(--mp-line)}
+.fw-a>div{min-width:0}.fw-a>div+div{border-left:1px solid var(--mp-line)}
+.fw-a .sec+.sec,.fw-a .pz-sec+.pz-sec{border-top:1px solid var(--mp-line)}
+.fw-a>div:last-child .kvg.c4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fw .rec>.sec:first-child .ttl,.fw .ph h1{font-size:26px;line-height:32px}
+.fw .ph-v b{font-size:40px;line-height:46px}
+.w390 .fw .ph h1{font-size:22px;line-height:28px}.w390 .fw .ph-v b{font-size:34px;line-height:40px}
+/* 1b: one column, each part from edge to edge */
+.fw-b .fc{grid-template-columns:repeat(5,minmax(0,1fr))}.fw-b .fc .wide{grid-column:auto}
+.fw-b .pn,.fw-b .mp-foot{max-width:92ch}
+/* the pension's what-if, as the page has it today */
+.wi{display:flex;flex-direction:column;gap:10px}.wi-t{display:flex;justify-content:space-between;gap:12px;font:400 15px/20px var(--mp-font)}.wi-t b{font-weight:650}
+.wi-s{position:relative;height:6px;border-radius:3px;background:var(--mp-track);margin:14px 10px}.wi-s i{position:absolute;left:0;top:0;bottom:0;width:50%;border-radius:3px;background:var(--mp-ink)}.wi-s u{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:var(--mp-surface);box-shadow:0 0 0 1px var(--mp-line),0 2px 6px rgba(0,0,0,.18)}
+.wi-o{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}.wi-o small{display:block;font:400 13px/18px var(--mp-font);color:var(--mp-ink-2)}.wi-o b{font:700 20px/26px var(--mp-font);font-variant-numeric:tabular-nums}
+/* 1a's right side is as narrow as a phone: a label sits above its value, and four figures go two across */
+.fw-a>div:last-child .kd-r{grid-template-columns:minmax(0,1fr) auto;gap:0 8px;min-height:48px;padding:6px 0}
+.fw-a>div:last-child .kd-l{grid-column:1;font-size:13px;line-height:18px}.fw-a>div:last-child .kd-v{grid-column:1;grid-row:2}
+.fw-a>div:last-child .kd-a,.fw-a>div:last-child .kd-go{grid-column:2;grid-row:1/3;align-self:center}
+.fw-a>div:last-child .kvg.c4>div{padding:12px 14px}.fw-a>div:last-child .kvg.c4>div:nth-child(2n+1){padding-left:0}
+.fw-a>div:last-child .kvg.c4>div:nth-child(-n+2){padding-top:0}.fw-a>div:last-child .kvg.c4>div:nth-last-child(-n+2){padding-bottom:0}
