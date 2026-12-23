@@ -1037,6 +1037,10 @@ Claude's:
 - **Review tooling still about 6 minutes (MA-443, bug):** CI's Review tooling
   job takes about 6 minutes on a pull request even when every slow review check
   is skipped, and MA-441's per-check times show where that time goes.
+- **The nightly review run inside its limits (MA-470, bug):** the nightly runs
+  the whole clean web gate as its own step and hands its build to the ledgers,
+  as CI does, so MA-194's check no longer runs past its budget; no check is
+  dropped and no budget raised.
 - **The laptop's stores locked to the laptop (MA-453, bug):** the file store
   and DynamoDB Local stop answering a public key and any Host, so neither a
   page through DNS rebinding nor another local process reaches the owner's

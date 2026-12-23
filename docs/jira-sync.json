@@ -4,7 +4,18 @@
  "last_sync": "2026-12-22T18:38:34+00:00",
  "pending": [],
  "missing": [],
- "query": null,
+ "query": {
+  "jql": "project = MA AND (updated >= \"2026-12-21\" OR key in (MA-466, MA-467, MA-468, MA-469, MA-470)) ORDER BY key ASC",
+  "kind": "incremental",
+  "keys": [
+   "MA-466",
+   "MA-467",
+   "MA-468",
+   "MA-469",
+   "MA-470"
+  ],
+  "at": "2026-12-23T13:02:26+00:00"
+ },
  "issues": {
   "MA-1": {
    "jira": "d34b43cedd9c",
@@ -1867,20 +1878,24 @@
    "repo": "b29cfb463158"
   },
   "MA-466": {
-   "jira": "e2c8f00284c2",
-   "repo": "bc630d5b1fe0"
+   "jira": "eaa5b298ccb3",
+   "repo": "a259769a5fee"
   },
   "MA-467": {
-   "jira": "050a9826f781",
-   "repo": "4211e5f3ab2c"
+   "jira": "3d092ae5ca4f",
+   "repo": "efe9db04e128"
   },
   "MA-468": {
-   "jira": "fde46f9a5e0b",
-   "repo": "0adb6ea4c444"
+   "jira": "bff894f259a7",
+   "repo": "3dcfa784a937"
   },
   "MA-469": {
-   "jira": "c3313ebf78ef",
-   "repo": "b5dabe8126c3"
+   "jira": "de2f95e151f2",
+   "repo": "88a39ff087ac"
+  },
+  "MA-470": {
+   "jira": "b57e83411638",
+   "repo": "085ba4aef88c"
   }
  }
 }

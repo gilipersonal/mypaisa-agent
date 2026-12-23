@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 193,
-   "sha256": "6490bd5384f0a52c7b6ab0a82663f2bf9df6498b25fce540a733d3332a959fc0",
-   "source_sha256": "6490bd5384f0a52c7b6ab0a82663f2bf9df6498b25fce540a733d3332a959fc0",
+   "version": 194,
+   "sha256": "a323c469e51c3f4e964f826a80c9238768545858a3a9592b7fb5f6f27ed25267",
+   "source_sha256": "a323c469e51c3f4e964f826a80c9238768545858a3a9592b7fb5f6f27ed25267",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -31,9 +31,9 @@
   "phases": {
    "id": "197133",
    "title": "The phases, one page each",
-   "version": 134,
-   "sha256": "d21c4e48f45c828224812e38a9be1cdd4559b54eb1915eb2bf55edd91b22f2bf",
-   "source_sha256": "d21c4e48f45c828224812e38a9be1cdd4559b54eb1915eb2bf55edd91b22f2bf",
+   "version": 135,
+   "sha256": "13e2df3c4309b62303f2c28a53249fcf4e97a83d7a35b3f389d503b6cf9d2136",
+   "source_sha256": "13e2df3c4309b62303f2c28a53249fcf4e97a83d7a35b3f389d503b6cf9d2136",
    "readback_sha256": "9a94f8c63c74a9d58b06fa05dd970e9ab3dc47d5e5aaf7c01d3f3a61f3782bd5",
    "readback_source_sha256": "29e841252aba905f4440c7069075f323be014cb9415327820611f3d3dcb832ad",
    "readback_ok": true,
@@ -86,9 +86,9 @@
   "phase-00": {
    "id": "294942",
    "title": "Phase 0 · Foundations at every door",
-   "version": 183,
-   "sha256": "5de6da8dbb33c0ba310f0e3203b4593af0bffeb1d5f42875987b2ec16c65a318",
-   "source_sha256": "5de6da8dbb33c0ba310f0e3203b4593af0bffeb1d5f42875987b2ec16c65a318",
+   "version": 184,
+   "sha256": "175c31ea2cb526854209922dd9b02642e2cad3451a083bcdad01586923152013",
+   "source_sha256": "175c31ea2cb526854209922dd9b02642e2cad3451a083bcdad01586923152013",
    "readback_sha256": "01b582c84cc2a29f4065688f14b8388c7305c4dd4746f29bfe3528f6a1ae09b9",
    "readback_source_sha256": "5de6da8dbb33c0ba310f0e3203b4593af0bffeb1d5f42875987b2ec16c65a318",
    "readback_ok": true,
@@ -108,9 +108,9 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 95,
-   "sha256": "77fbab40f1b15cb1d0a8d4267a58b2812ef8cf003f3c2d46f12099ffc5231edb",
-   "source_sha256": "77fbab40f1b15cb1d0a8d4267a58b2812ef8cf003f3c2d46f12099ffc5231edb",
+   "version": 96,
+   "sha256": "dd338ca15aa1dd06d14cae24d7a25f5b395c895cf47b72ce560995bf63377acb",
+   "source_sha256": "dd338ca15aa1dd06d14cae24d7a25f5b395c895cf47b72ce560995bf63377acb",
    "readback_sha256": "840af791eb4cc5be431bd43b3c3b115d3d108c06235af09a16eeb375249e2db9",
    "readback_source_sha256": "ae940afbf4bab54255362c29375d95683a9610ce6e3a939b7171f8010c40cf95",
    "readback_ok": true,
@@ -141,9 +141,9 @@
   "phase-05": {
    "id": "327979",
    "title": "Phase 5 · Investments, priced",
-   "version": 58,
-   "sha256": "3cbc0a008b9c8f8815444b106dbcdbfa88581e424141c8da7e9b0755d599e6b1",
-   "source_sha256": "3cbc0a008b9c8f8815444b106dbcdbfa88581e424141c8da7e9b0755d599e6b1",
+   "version": 59,
+   "sha256": "3b9d12bf851b505f969c1d713b1f29855ba70362fefe4914ee02106210ec54a6",
+   "source_sha256": "3b9d12bf851b505f969c1d713b1f29855ba70362fefe4914ee02106210ec54a6",
    "readback_sha256": "93397fcb8e850483818490519b9bde73f43c71a9350fc743d81ea9182eb283c0",
    "readback_source_sha256": "f7a930b6b750779731a142e00e659e39faaa5725be093f3b06912ea461107906",
    "readback_ok": true,
@@ -473,9 +473,9 @@
   "rec-a-registry": {
    "id": "1442042",
    "title": "🗂️ §4 · The holdings registry and the data model",
-   "version": 53,
-   "sha256": "cf923f2fb9bdfd3669b813b6825bf132ac82c8df895ee3e47252ccdb21baea6c",
-   "source_sha256": "cf923f2fb9bdfd3669b813b6825bf132ac82c8df895ee3e47252ccdb21baea6c",
+   "version": 54,
+   "sha256": "662f1763f2b0b703f9b9d645667f1efd3f2419ecd5386aa8963e6be36eaca48e",
+   "source_sha256": "662f1763f2b0b703f9b9d645667f1efd3f2419ecd5386aa8963e6be36eaca48e",
    "readback_sha256": "12fefba76232e167014ec0e31850151870f6f5559f8b701f41b8ea851645ba73",
    "readback_source_sha256": "d3f0ca2716a27f047a144744e114c49b067df2c6dcad9570f807863350d1e58d",
    "readback_ok": true,
@@ -517,9 +517,9 @@
   "rec-a-wealth": {
    "id": "1409199",
    "title": "🧮 §6 · The wealth maths",
-   "version": 26,
-   "sha256": "0327dc31f8ca4572a9d4f8a5dd2643abc0d61751b76f6b92be7d1dc60c1677e0",
-   "source_sha256": "0327dc31f8ca4572a9d4f8a5dd2643abc0d61751b76f6b92be7d1dc60c1677e0",
+   "version": 27,
+   "sha256": "3b1d50cb353fc6b7bdded7eb28546fd0d790dde54371bfd852a80dba811fbfe2",
+   "source_sha256": "3b1d50cb353fc6b7bdded7eb28546fd0d790dde54371bfd852a80dba811fbfe2",
    "readback_sha256": "d8ec08cd3537b376996838760c78a11940831c613a0e7fb5a8378941c3454416",
    "readback_source_sha256": "a93d3a40646cc4e94a73d77813c3b642bef262333c979fbdf8b7661ece6ac9bb",
    "readback_ok": true,
@@ -539,9 +539,9 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 124,
-   "sha256": "8ffc3609b8fa30ebcab5cf7df312032db4218edf34869681ea3f44d38822ea94",
-   "source_sha256": "8ffc3609b8fa30ebcab5cf7df312032db4218edf34869681ea3f44d38822ea94",
+   "version": 125,
+   "sha256": "168d5bb04947579f7f69b73c7243c22a56ccaae38517be61c5c16a61e44e5b12",
+   "source_sha256": "168d5bb04947579f7f69b73c7243c22a56ccaae38517be61c5c16a61e44e5b12",
    "readback_sha256": "b18294f7b6bf755356ae1c3061ca8d3943eeba9d9837f8abb940095bb7ca670a",
    "readback_source_sha256": "8761cceccce95346b1d3304ade59093aa0565d16b2fb1c188914935c193a6781",
    "readback_ok": true,
@@ -605,9 +605,9 @@
   "rec-a-delivery": {
    "id": "1540302",
    "title": "🚀 §17 · Environments, domains and delivery",
-   "version": 99,
-   "sha256": "bbb4473e311c2f0d12aec72db23db79d18d3c873ab89b5783e7f3a0a34672b23",
-   "source_sha256": "bbb4473e311c2f0d12aec72db23db79d18d3c873ab89b5783e7f3a0a34672b23",
+   "version": 100,
+   "sha256": "efd9ec68714321bc9fb940d9106a6dbfac71ffd221ac7fce595a9014fb191c85",
+   "source_sha256": "efd9ec68714321bc9fb940d9106a6dbfac71ffd221ac7fce595a9014fb191c85",
    "readback_sha256": "fa322900bba49b2d83ee5a4bc3be9522c1cb633ef6851152c3c589680e6ec673",
    "readback_source_sha256": "bbb4473e311c2f0d12aec72db23db79d18d3c873ab89b5783e7f3a0a34672b23",
    "readback_ok": true,
@@ -3106,7 +3106,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "5b4a112f45f13634fb91b9ba192b39010050c19181ecc3bd0c641aacaa55ef25"
+   "sha256": "5497806adbd476726107a5b6c4c59c570ae5dd7c76e2a0eecad3f0a5f7f443d5"
   }
  }
 }
