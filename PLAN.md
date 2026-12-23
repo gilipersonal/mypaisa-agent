@@ -1875,6 +1875,11 @@ maths arrives.
   (Arun, 22 Dec 2026: "Make this assets page, extremely illustrative and
   interactive for all different assets"). Picked 1c, the money trail. Built in
   the browser.
+- **A pension has its own page (MA-471, `ARCHITECTURE.md` §8.3):** a graph of
+  its value over the years with what was paid in told apart from growth, its
+  own details and none of a deposit's, and the picture each figure came from;
+  a pension of another shape shows what it has (Arun, 23 Dec 2026). Three
+  options drawn; waiting for the pick.
 - **Long lists stay short (MA-465, `ARCHITECTURE.md` §8.3):** a list of more
   than five rows shows its first three and "Show all", which opens MA-464's
   pop-up, a sheet from the bottom on a phone, its rows arriving a dozen at a
@@ -2874,20 +2879,20 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 83.75 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 127.25 (and 0.5 of yours) | 102 | Fri 12 Feb 2027 | Fri 9 Jul 2027 |
-| 2 The first record: one dynamic structure, one write path | 102.5 | 82 | Mon 12 Jul 2027 | Wed 3 Nov 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Thu 4 Nov 2027 | Wed 24 Nov 2027 |
-| 4 Debts and check-ins | 19 | 16 | Thu 25 Nov 2027 | Thu 16 Dec 2027 |
-| 5 Investments, priced | 35.5 | 29 | Fri 17 Dec 2027 | Fri 4 Feb 2028 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Mon 7 Feb 2028 | Fri 18 Feb 2028 |
-| 7 Projection | 36.5 | 30 | Mon 21 Feb 2028 | Fri 31 Mar 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Mon 3 Apr 2028 | Tue 9 May 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Wed 10 May 2028 | Mon 12 Jun 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Tue 13 Jun 2028 | Wed 28 Jun 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Thu 29 Jun 2028 | Mon 10 Jul 2028 |
+| 2 The first record: one dynamic structure, one write path | 106.5 | 86 | Mon 12 Jul 2027 | Tue 9 Nov 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Wed 10 Nov 2027 | Tue 30 Nov 2027 |
+| 4 Debts and check-ins | 19 | 16 | Wed 1 Dec 2027 | Wed 22 Dec 2027 |
+| 5 Investments, priced | 35.5 | 29 | Thu 23 Dec 2027 | Thu 10 Feb 2028 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Fri 11 Feb 2028 | Thu 24 Feb 2028 |
+| 7 Projection | 36.5 | 30 | Fri 25 Feb 2028 | Thu 6 Apr 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Fri 7 Apr 2028 | Mon 15 May 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Tue 16 May 2028 | Fri 16 Jun 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Mon 19 Jun 2028 | Tue 4 Jul 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Wed 5 Jul 2028 | Fri 14 Jul 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Tue 11 Jul 2028 | Tue 1 Aug 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Wed 2 Aug 2028 | Mon 14 Aug 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Tue 15 Aug 2028 | Thu 24 Aug 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Mon 17 Jul 2028 | Mon 7 Aug 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Tue 8 Aug 2028 | Fri 18 Aug 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Mon 21 Aug 2028 | Thu 31 Aug 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

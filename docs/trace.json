@@ -16247,6 +16247,85 @@
       "notes": "Arun, 22 Dec 2026: \"Make this assets page, extremely illustrative and interactive for all different assets that I'm going to add\". Picked 1c, the money trail, 22 Dec 2026: \"I'll go with 1C actually.\" (docs/design/reviews/MA-469/decision.md). Investments and deposits only, his words the same day: \"property won't have it. Cash also won't have it.\"; pensions have none either. So 1c's four property boards are not cited. Built in the browser on 22 Dec 2026, read from the database; the app waits for its phase. Related: MA-468, MA-217."
     },
     {
+      "key": "MA-471",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A pension has its own page: how it grew over the years, what was paid in, and everything its app or statement says",
+      "status": "In Progress",
+      "labels": [
+        "backend",
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "planned",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Reading a past month \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Reading a past month \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Only a value \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Pays an income \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Pays an income \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 NPS, India \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension 1a.dc.html",
+          "board": "Browser \u00b7 A pension 1a \u00b7 Hide amounts \u00b7 Phone 390"
+        }
+      ],
+      "undrawn": [],
+      "code": [],
+      "notes": "Arun, 23 Dec 2026: \"The UX needs to be really good. The graphs that you show for the pension increasing over the years and all, that needs to be properly done.\" Three options drawn on 23 Dec 2026 (docs/design/reviews/MA-471/decision.md): 1a how it grew, 1b the road to 57, 1c year by year. The boards cited are 1a's, the recommended one, until Arun picks; no code before that. Related: MA-469, MA-463."
+    },
+    {
       "key": "MA-466",
       "type": "Bug",
       "epic": "MA-187",
