@@ -9,7 +9,7 @@ cannot be reached:
 - `event.<seq>.amount` and `event.<seq>.day`: one payment or balance as it stands (`wealth/ledger.py`), only on a kind
   that takes an amendment.
 - a field the record's own version of its kind marks `editable`, of a type a correction is typed as. `bought` is
-  `bought_for`. `details_from` and `inside` are never taken.
+  `bought_for`. `details_from`, `inside` and `forecast_age` are never taken.
 
 **Held back** (`FigureFollows`): the pencils whose value has to follow and that nothing works out again yet, so saving
 one would leave the record at odds with itself. A holding's units; an MIS's principal; a compounding deposit's
@@ -37,12 +37,13 @@ from mypaisa_agent.wealth.rows import EDITABLE_CLASSES
 from mypaisa_agent.wealth.words import CENTS, day_of
 
 ALIASES: Final[Mapping[str, str]] = {"bought": "bought_for", "units": "units_held"}
-# A file's id is set by the reading of that file, and the parts inside an account by a statement: never by hand.
-NEVER: Final = frozenset({"details_from", "inside"})
+# A file's id is set by the reading of that file, the parts inside an account by a statement, and the age a forecast is
+# for with that forecast (MA-474): never by hand.
+NEVER: Final = frozenset({"details_from", "inside", "forecast_age"})
 ACCOUNT_NUMBER: Final = "account_number"
 OPENED: Final = "opened"
 MATURES: Final = "maturity_date"
-NOT_AHEAD: Final = frozenset({OPENED, "bought_on"})  # what has happened, so not after today
+NOT_AHEAD: Final = frozenset({OPENED, "bought_on", "started"})  # what has happened, so not after today
 TYPED: Final = frozenset({FieldType.MONEY, FieldType.RATE, FieldType.DATE, FieldType.TEXT})
 MAX_WORDS: Final = 200
 MAX_RATE: Final = Decimal(100)

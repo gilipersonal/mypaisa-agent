@@ -82,7 +82,7 @@ def intro(opt):
     return (
         f'<section class="dv-turn" id="t0" data-screen-label="Web v5 · A pension forecast {opt}: intro"><div class="dv-thd"><a class="dv-tid" href="#t0">MA-474</a><span class="dv-tname">A pension forecast {opt}</span></div>'
         "<p class=\"dv-intro\">Arun, 23 Dec 2026: <b>“If something deviates, then adjust accordingly.”</b> A UK workplace pension's app can give a start date, a last pay-in with no day, and a forecast at an age that is not the age the pension opens.</p>"
-        '<div class="plan"><a class="plan-k" href="#">MA-474</a><span class="plan-s">Waiting for the pick</span>'
+        '<div class="plan"><a class="plan-k" href="#">MA-474</a><span class="plan-s">' + ("Picked by Arun, 24 Dec 2026" if opt == "1a" else "Not picked: Arun picked 1a") + '</span>'
         "<span>A fact shows only when it is on record. A pension without them looks as it does today.</span>"
         "<span>The forecast is the provider’s, never MyPaisa’s. It names its own age, and is never added to a total, the graph or a rate.</span>"
         "<span>A last pay-in with no day is shown, and never counted as money paid in.</span>"

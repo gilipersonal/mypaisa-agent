@@ -107,6 +107,11 @@ def plural(n: int, one: str, many: str | None = None) -> str:
     return f"{n} {one if n == 1 else (many if many is not None else f'{one}s')}"
 
 
+def possessive(name: str) -> str:
+    """Whose a thing is: "Northgate\u2019s", and "Fern Partners\u2019" for a name that ends in s."""
+    return f"{name}\u2019" if name.endswith("s") else f"{name}\u2019s"
+
+
 def number_word(n: int) -> str:
     """A small count in words, "no" to "six"; digits beyond."""
     return NUMBER_WORDS[n] if 0 <= n < len(NUMBER_WORDS) else str(n)

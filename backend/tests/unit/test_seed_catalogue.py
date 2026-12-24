@@ -68,6 +68,14 @@ PENSION_FIELDS = (
     FieldSpec(name="income_year", type=FieldType.MONEY),
     FieldSpec(name="lump_sum", type=FieldType.MONEY),
 )
+# MA-474: what a provider also gives, each corrected in place, so a pension already on record can be told them.
+FORECAST_FIELDS = (
+    FieldSpec(name="started", type=FieldType.DATE, editable=True),
+    FieldSpec(name="last_paid", type=FieldType.MONEY, editable=True),
+    FieldSpec(name="forecast_age", type=FieldType.INT, editable=True),
+    FieldSpec(name="forecast_pot", type=FieldType.MONEY, editable=True),
+    FieldSpec(name="forecast_income", type=FieldType.MONEY, editable=True),
+)
 
 
 def kind_of(asset: Json) -> str:
@@ -95,7 +103,7 @@ def catalogue(everything: tuple[KindSpec, ...]) -> tuple[KindSpec, ...]:
 
 @pytest.fixture(scope="module")
 def before(catalogue: tuple[KindSpec, ...]) -> tuple[KindSpec, ...]:
-    """The kinds as MA-459 left them: every version but the pensions' newest (MA-471)."""
+    """The kinds as MA-459 left them: every version but the pensions' two newest (MA-471, MA-474)."""
     return tuple(s for s in catalogue if not s.backdated)
 
 
@@ -104,12 +112,15 @@ def test_the_catalogue_is_exactly_household_v5s_26_kinds(
 ) -> None:
     """MA-110 AC3: the kinds are data, exactly household-v5's: 26 kinds, each at version 1, each asset kind at
     version 2 as well (MA-388), the four valuation kinds at version 3 (MA-217), every kind one version more with
-    its key details (MA-452): an asset kind at 3, a valuation kind at 4, a debt kind at 2; and the three pensions one
-    more (MA-471)."""
+    its key details (MA-452): an asset kind at 3, a valuation kind at 4, a debt kind at 2; and the three pensions two
+    more (MA-471, MA-474)."""
     assert {(s.kind, s.version) for s in catalogue} - {(s.kind, s.version) for s in before} == {
         ("workplace_pension", 5),
         ("nps", 5),
         ("sipp", 4),
+        ("workplace_pension", 6),
+        ("nps", 6),
+        ("sipp", 5),
     }
     asset_kinds, debt_kinds, _, _ = schema_lists()
     catalogue = before
@@ -158,14 +169,15 @@ def test_ma217_each_valuation_kinds_version_3_is_version_2_with_its_one_undated_
     assert {s.kind for s in catalogue if s.growth in valued} == VALUED
 
 
-def test_ma471_ac1_a_pensions_newest_version_is_the_one_before_with_what_its_provider_says(
+def test_ma471_ac1_a_pensions_next_version_is_the_one_before_with_what_its_provider_says(
     catalogue: tuple[KindSpec, ...], before: tuple[KindSpec, ...]
 ) -> None:
     """MA-471 AC1: a new version, never an edit to one already there: every field of the one before, then the six a
     provider's app or statement gives; its values and payments may be dated before the record was opened, and one
     entered wrong is put right by an amendment."""
-    last, now = newest(before), newest(catalogue)
-    assert {k for k in now if now[k] != last[k]} == PENSIONS
+    last = newest(before)
+    now = {s.kind: s for s in catalogue if s.backdated and s.version == last[s.kind].version + 1}
+    assert set(now) == PENSIONS
     for kind in PENSIONS:
         was, spec = last[kind], now[kind]
         assert spec.fields == (*was.fields, *PENSION_FIELDS), kind
@@ -173,6 +185,22 @@ def test_ma471_ac1_a_pensions_newest_version_is_the_one_before_with_what_its_pro
         assert set(spec.events) == {*was.events, EventType.AMENDMENT}, kind
         same = {"version": was.version, "fields": was.fields, "backdated": False, "events": was.events}
         assert spec.model_copy(update=same) == was, kind
+        check_upgrade(was, spec)
+
+
+def test_ma474_ac1_a_pensions_newest_version_adds_its_start_its_last_pay_in_and_its_forecast(
+    catalogue: tuple[KindSpec, ...],
+) -> None:
+    """MA-474: a new version again, with every field, event and rule of the one before; the system moves a pension
+    already on record to it, and it keeps all it holds."""
+    by_version = {(s.kind, s.version): s for s in catalogue}
+    now = newest(catalogue)
+    assert {k for k, s in now.items() if s.field("started") is not None} == PENSIONS
+    for kind in PENSIONS:
+        spec = now[kind]
+        was = by_version[kind, spec.version - 1]
+        assert spec.fields == (*was.fields, *FORECAST_FIELDS), kind
+        assert spec.model_copy(update={"version": was.version, "fields": was.fields}) == was, kind
         check_upgrade(was, spec)
 
 

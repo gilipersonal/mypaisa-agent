@@ -216,7 +216,7 @@ def said_of(field: str, value: object) -> tuple[Fig | None, str | None]:
             return None, rate_pct_text(value) if field in RATES else f"{value:f}"
         case date():
             return None, _day(value)
-        case str() if field in {"opened", "maturity_date", "bought_on"}:
+        case str() if field in {"opened", "maturity_date", "bought_on", "started"}:
             return None, day_label(value, with_year=True)
         case _:
             return None, None if value is None else str(value)

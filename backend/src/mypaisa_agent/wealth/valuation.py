@@ -58,6 +58,10 @@ PRINCIPAL = "principal"
 RATE = "rate"
 MATURITY_DATE = "maturity_date"
 NOTE = "note"
+# What a pension's provider says of it that `check_facts` holds together (MA-474).
+STARTED = "started"
+FORECAST_AGE = "forecast_age"
+FORECASTS = ("forecast_pot", "forecast_income")
 
 # The events each method handles; a kind accepts a subset of its method's. A last_figure kind that carries a maturity
 # date takes a maturity as well (`handled`, MA-110).
@@ -175,6 +179,18 @@ def check_date(day: date, *, today: date, opened_on: date | None = None) -> None
         raise KindViolation(msg)
     if opened_on is not None and day < opened_on:
         msg = "an event is dated on or after its record's opening"
+        raise KindViolation(msg)
+
+
+def check_facts(attrs: Mapping[str, AttrValue], *, today: date) -> None:
+    """What a record says of itself, held together (MA-474): a day it `started` is today or earlier, and a provider's
+    forecast is never on record without the age it is for, which the page says beside it. A `KindViolation`."""
+    started = attrs.get(STARTED)
+    if isinstance(started, str) and started > today.isoformat():
+        msg = "a start date is today or earlier, never in the future"
+        raise KindViolation(msg)
+    if FORECAST_AGE not in attrs and any(name in attrs for name in FORECASTS):
+        msg = "a forecast names the age it is for"
         raise KindViolation(msg)
 
 

@@ -7,12 +7,13 @@ import dataclasses
 import json
 import re
 from collections.abc import Iterator
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import cast
 
 import pytest
 
+from mypaisa_agent.core.errors import DoesNotFitKindError
 from mypaisa_agent.domain.asset_sheet import (
     AssetSheet,
     FilesSection,
@@ -34,7 +35,22 @@ from mypaisa_agent.wealth.assets import compose_assets
 from mypaisa_agent.wealth.key_details import READER_ASIDE
 from mypaisa_agent.wealth.pension_sheet import scale_of
 from tests.accounts import Accounts, money
-from tests.pensions import BOARD, FELL, GREW, INCOME, LINE, NOW, NPS, ONE, Pot, board, paid_in, pensions, valued
+from tests.pensions import (
+    BOARD,
+    FELL,
+    FORECAST,
+    GREW,
+    INCOME,
+    LINE,
+    NOW,
+    NPS,
+    ONE,
+    Pot,
+    board,
+    paid_in,
+    pensions,
+    valued,
+)
 from tests.seedkit import PORTFOLIO
 
 
@@ -574,3 +590,137 @@ def test_ma471_ac1_a_pension_already_on_record_moves_to_the_kinds_newest_version
     s = sheet(held)
     assert rows(s)["employer"].value == "Willow Bakery"
     assert [x.fig.amount for x in ranges(s)["1y"].points[-1].parts] == [800, 150, 50]
+
+
+# ---------- what its provider forecasts (MA-474) ----------
+
+TOLD = ("started", "last_paid", "forecast_pot", "forecast_income")
+
+
+def corrected(field: str, value: object) -> EventDraft:
+    return EventDraft(
+        type=EventType.CORRECTION,
+        effective_date=date(2026, 12, 23),
+        payload={"field": field, "value": cast("str", value)},
+    )
+
+
+def test_ma474_ac1_its_start_its_last_pay_in_and_its_forecast_are_rows_of_its_details() -> None:
+    shown = rows(one(FORECAST))
+    assert list(shown) == ["account_number", "held_with", "type", "whose", "unlocks_at", *TOLD]
+    assert [(r.label, r.value, r.fig, r.note) for r in (shown[i] for i in TOLD)] == [
+        ("Started", "16 May 2016", None, None),
+        ("Last pay-in", "", Fig(amount=Decimal(1035), currency="GBP"), "No day given, so not counted in paid in"),
+        ("Forecast pot", "", Fig(amount=Decimal(61250), currency="GBP"), "At 67, Northgate\u2019s estimate"),
+        (
+            "Forecast income",
+            "",
+            Fig(amount=Decimal(3940), currency="GBP", post=" a year"),
+            "From 67, Northgate\u2019s estimate",
+        ),
+    ]
+    assert shown["unlocks_at"].value == "57"  # the age it opens is its own, never the forecast's
+
+
+def test_ma474_ac1_each_row_is_there_only_when_on_record() -> None:
+    assert not {*TOLD, "forecast_age"} & set(rows(one(GREW)))
+    for left_out in TOLD:
+        attrs = {k: v for k, v in FORECAST.attrs.items() if k != left_out}
+        assert [i for i in rows(one(dataclasses.replace(FORECAST, attrs=attrs))) if i in TOLD] == [
+            i for i in TOLD if i != left_out
+        ]
+
+
+@pytest.mark.parametrize(
+    ("provider", "whose"),
+    [
+        ("Northgate", "Northgate\u2019s"),
+        ("Fern Partners", "Fern Partners\u2019"),
+        (None, "the provider\u2019s"),
+    ],
+)
+def test_ma474_ac2_a_forecast_says_whose_estimate_it_is(provider: str | None, whose: str) -> None:
+    attrs = {k: v for k, v in FORECAST.attrs.items() if k != "held_with"}
+    named = attrs if provider is None else {**attrs, "held_with": provider}
+    shown = rows(one(dataclasses.replace(FORECAST, attrs=named)))
+    assert shown["forecast_pot"].note == f"At 67, {whose} estimate"
+    assert shown["forecast_income"].note == f"From 67, {whose} estimate"
+
+
+def test_ma474_ac2_nothing_forecast_or_undated_is_in_a_total_the_graph_or_the_rate() -> None:
+    """The same pension with and without them: everything but its details, and what a file gave, is the same."""
+    bare = dataclasses.replace(
+        FORECAST, attrs={k: v for k, v in FORECAST.attrs.items() if k not in {*TOLD, "forecast_age"}}
+    )
+    told, plain = pensions({"p": FORECAST}), pensions({"p": bare})
+    with_them, without = sheet(told), sheet(plain)
+    assert section(with_them, GrewSection) == section(without, GrewSection)
+    assert (with_them.value, with_them.chips, with_them.trail) == (without.value, without.chips, without.trail)
+    assert row_of(told, "p") == row_of(plain, "p")
+
+    def whole_page(held: Accounts) -> str:
+        reader, a = held.read()
+        return compose_assets(a, reader, "household", "GBP", AssetFilters()).model_dump_json()
+
+    assert whole_page(told) == whole_page(plain)
+
+
+def test_ma474_ac3_a_masked_document_holds_none_of_the_three_amounts() -> None:
+    masked = mask_document(one(FORECAST))
+    shown = rows(masked)
+    assert [r.fig.amount for r in (shown[i] for i in TOLD) if r.fig is not None] == [0, 0, 0]
+    assert shown["account_number"].value == HIDDEN
+    assert shown["started"].value == "16 May 2016"
+    said = "".join(f"{r.value}{r.note or ''}" for r in shown.values())  # a height on the graph may hold any digits
+    for amount in ("1,035", "1035", "61,250", "61250", "3,940", "3940"):
+        assert amount not in said
+
+
+def test_ma474_ac1_a_file_says_it_gave_the_forecast_once_and_marks_each_figure() -> None:
+    (row,) = section(sheet(board("forecast"), "forecast"), FilesSection).rows
+    assert text_of(row.gave) == (
+        "Gave the value, the pension number, the start date, the forecast at 67, what was paid in, and the graph, "
+        "read off its line."
+    )
+    marks = {m.id: (m.label, m.text, m.fig) for m in row.marks}
+    assert marks["started"] == ("Start date", "Mon 16 May 2016", None)
+    assert marks["forecast_age"] == ("Forecast age", "67", None)
+    assert marks["forecast_pot"] == ("Forecast pot", None, Fig(amount=Decimal(61250), currency="GBP"))
+    assert marks["forecast_income"] == ("Forecast income", None, Fig(amount=Decimal(3940), currency="GBP"))
+
+
+def test_ma474_ac4_a_pension_already_on_record_keeps_every_field_and_takes_the_new_ones() -> None:
+    held = pensions({"p": dataclasses.replace(GREW, version=5)})
+    household = held.store.of(PORTFOLIO)
+    before, attrs = sheet(held), dict(household.states["p"].attrs)
+    done = asyncio.run(
+        held.writes.upgrade_kind(SystemActor(portfolio_id=PORTFOLIO), "p", 6, household.records["p"].version, "up:p")
+    )
+    assert (done.record.kind_version, dict(done.state.attrs)) == (6, attrs)
+    assert sheet(held) == before
+    held.add("p", corrected("started", "2016-05-16"), corrected("last_paid", money("1035")))
+    held.add("p", corrected("forecast_age", 67), corrected("forecast_pot", money("61250")))
+    after = rows(sheet(held))
+    assert list(after) == [*rows(before), "started", "last_paid", "forecast_pot"]
+    assert {i: after[i] for i in rows(before)} == rows(before)
+
+
+def test_ma474_ac2_a_forecast_with_no_age_is_refused() -> None:
+    for field in ("forecast_pot", "forecast_income"):
+        with pytest.raises(DoesNotFitKindError, match="a forecast names the age it is for"):
+            pensions({"p": Pot(values="2026-12-23:1000", attrs={field: money("5000")})})
+        held = pensions({"p": Pot(values="2026-12-23:1000")})
+        with pytest.raises(DoesNotFitKindError, match="a forecast names the age it is for"):
+            held.add("p", corrected(field, money("5000")))
+        assert field not in held.store.of(PORTFOLIO).states["p"].attrs
+
+
+def test_ma474_ac1_a_start_date_is_today_or_earlier() -> None:
+    today = NOW.date()
+    assert rows(one(Pot(values="2026-12-23:1000", attrs={"started": today.isoformat()})))["started"].value
+    ahead = (today + timedelta(days=1)).isoformat()
+    with pytest.raises(DoesNotFitKindError, match="today or earlier"):
+        pensions({"p": Pot(values="2026-12-23:1000", attrs={"started": ahead})})
+    held = pensions({"p": Pot(values="2026-12-23:1000")})
+    with pytest.raises(DoesNotFitKindError, match="today or earlier"):
+        held.add("p", corrected("started", ahead))

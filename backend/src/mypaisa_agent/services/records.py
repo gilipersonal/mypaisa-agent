@@ -113,6 +113,7 @@ from mypaisa_agent.wealth.valuation import (
     apply,
     check_date,
     check_event,
+    check_facts,
     check_kind,
     check_upgrade,
     floor_of,
@@ -313,6 +314,7 @@ class RecordWriteService:
         try:
             check_date(draft.opening.effective_date, today=self._today())
             payload = opening_payload(spec, draft.attrs, draft.opening.value, draft.ccy)
+            check_facts(payload, today=self._today())
         except KindViolation as e:
             raise DoesNotFitKindError(str(e)) from e
 
@@ -384,6 +386,8 @@ class RecordWriteService:
         try:
             check_date(draft.effective_date, today=self._today(), opened_on=floor_of(spec, draft.type, state))
             payload = check_event(spec, state, draft.type, draft.payload, record.ccy, day=draft.effective_date)
+            if draft.type is EventType.CORRECTION:
+                check_facts(state.attrs | {str(payload["field"]): payload[FIGURE]}, today=self._today())
             if draft.type is EventType.AMENDMENT:
                 history = await self._history(pid, record_id, expected_version)
                 target = int(cast("Decimal", payload[TARGET]))  # a whole number, checked above

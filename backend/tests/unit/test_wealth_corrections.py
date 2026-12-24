@@ -344,7 +344,7 @@ def day_figure(name: str) -> Figure:
     return Figure(FieldType.DATE, name, None, OPENED)
 
 
-@pytest.mark.parametrize("name", ["opened", "bought_on"])
+@pytest.mark.parametrize("name", ["opened", "bought_on", "started"])
 def test_ma459_what_has_happened_is_dated_today_or_earlier(name: str) -> None:
     assert value_for(day_figure(name), TODAY.isoformat(), state_of(), TODAY) == TODAY.isoformat()
     with pytest.raises(KindViolation, match="never in the future"):

@@ -20,7 +20,7 @@ pensions will have a similar structure in UK. If something deviates, then adjust
 
 ## The options
 
-Artifact: https://claude.ai/artifact/3eG3cJXUm6wA8QaTfWqbcF (private, created 24 Dec 2026, version 1798117100-1b59).
+Artifact: https://claude.ai/artifact/3eG3cJXUm6wA8QaTfWqbcF (private, 24 Dec 2026, version 1798118025-cf4c, updated with the pick).
 Host page: `options.html` in this folder. Boards: `build_boards.py` writes both from MA-473's picked "Two sides".
 
 | Option | The idea | Best at | Gives up |
@@ -37,11 +37,14 @@ field it has and adding:
 
 | Field | Type | Rule |
 | --- | --- | --- |
-| `started` | date | not after today |
+| `started` | date | not after today: the write service refuses one that is |
 | `last_paid` | money | only for a pay-in with no day; never read by `read_pension` |
-| `forecast_age` | int | required before either forecast |
+| `forecast_age` | int | required before either forecast: the write service refuses one without it |
 | `forecast_pot` | money | shown "At 67, the provider's estimate" |
 | `forecast_income` | money | shown "From 67, the provider's estimate", " a year" |
+
+Each is marked `editable`, so a pension already on record can be told them by a correction with its audit row. The page
+puts no pencil on them, as it puts none on the charges.
 
 `projected_income` stays for a forecast at the age the pension opens, so a pension on record keeps its row.
 Then `wealth/pension_sheet.py` (`details_section`, and what a file gave), `docs/backend/pension-design.md` §1 and §3, and
@@ -50,4 +53,4 @@ and a component.
 
 ## The pick
 
-Waiting for Arun.
+**1a, Rows in Pension details.** Arun, 24 Dec 2026: "1a: Rows". Only 1a is built.

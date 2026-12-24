@@ -66,7 +66,16 @@ from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, clamp_share, js_round
 from mypaisa_agent.wealth.rows import money_attr, name_of, number_attr, owner_names, pays_income, text_attr
 from mypaisa_agent.wealth.sources import DETAILS_FROM, MINUS, Sources, said_of
 from mypaisa_agent.wealth.valuations import Valuation
-from mypaisa_agent.wealth.words import MONTHS, capital, list_words, plural, rate_pct_text, short_day
+from mypaisa_agent.wealth.words import (
+    MONTHS,
+    capital,
+    day_of,
+    list_words,
+    plural,
+    possessive,
+    rate_pct_text,
+    short_day,
+)
 
 GREW_TITLE: Final = "How it grew"
 DETAILS_TITLE: Final = "Pension details"
@@ -122,7 +131,16 @@ FIELD_PHRASES: Final = {
     "lump_sum": "the lump sum",
     "invested": "the total paid in",
     "undated_value": "a figure with no date",
+    "started": "the start date",
+    "last_paid": "the last pay-in",
 }
+# A provider's forecast (MA-474): one thing a file gives, however many of its three figures it gave, each with its mark.
+FORECAST_LABELS: Final = {
+    "forecast_age": "Forecast age",
+    "forecast_pot": "Forecast pot",
+    "forecast_income": "Forecast income",
+}
+NO_DAY: Final = "No day given, so not counted in paid in"
 GRAPH_MARK: Final = "graph"
 GRAPH_GAVE: Final = "the graph, read off its line"
 
@@ -389,6 +407,11 @@ def age_of(holding: Holding) -> str:
     return decimal_text(number_attr(holding, "unlocks_at") or ZERO)
 
 
+def _forecast_age(holding: Holding) -> str:
+    """The age a provider's forecast is for, which the write service holds beside every forecast on record."""
+    return decimal_text(number_attr(holding, "forecast_age") or ZERO)
+
+
 def income_section(holding: Holding) -> IncomeSection:
     month = WIDE.divide(money_attr(holding, "income_year") or ZERO, Decimal(TWELVE))
     return IncomeSection(
@@ -433,9 +456,13 @@ def _number_row(holding: Holding, *, admin: bool) -> KeyDetail | None:
 
 def details_section(h: HouseholdFigures, holding: Holding, *, admin: bool) -> KeyDetailsSection:
     """What the pension says of itself, and nothing it does not: no scheme, opening date, maturity or nominee, and no
-    empty row."""
+    empty row. A provider's forecast (MA-474) names its own age, never the one the pension opens at, and whose estimate
+    it is; it and a last pay-in with no day are read here alone, so neither reaches a total, the graph or a rate."""
     income, ccy, age = pays_income(holding), holding.record.ccy, age_of(holding)
     kind = holding.record.kind
+    started = text_attr(holding, "started")
+    forecast_age = _forecast_age(holding)
+    whose = possessive(text_attr(holding, "held_with") or "the provider")
 
     def text_row(field: str, label: str) -> KeyDetail | None:
         value = text_attr(holding, field)
@@ -469,6 +496,10 @@ def details_section(h: HouseholdFigures, holding: Holding, *, admin: bool) -> Ke
         else KeyDetail(id="charge_pct", label="Charges", value=f"{rate_pct_text(charge)} a year"),
         money_row("projected_income", "May pay later", f"from {age}, the provider\u2019s estimate", " a year"),
         money_row("lump_sum", "Lump sum", f"at {age}, if taken"),
+        None if started is None else KeyDetail(id="started", label="Started", value=_short(day_of(started))),
+        money_row("last_paid", "Last pay-in", NO_DAY),
+        money_row("forecast_pot", "Forecast pot", f"At {forecast_age}, {whose} estimate"),
+        money_row("forecast_income", "Forecast income", f"From {forecast_age}, {whose} estimate", " a year"),
     )
     shown = tuple(r for r in rows if r is not None)
     return KeyDetailsSection(
@@ -517,6 +548,8 @@ def _when(e: Entry) -> str:
 def _phrase(holding: Holding, field: str) -> str:
     if field == "account_number":
         return f"the {_number_named(holding)}"
+    if field in FORECAST_LABELS:
+        return f"the forecast at {_forecast_age(holding)}"
     return FIELD_PHRASES.get(field, f"the {field.replace('_', ' ')}")
 
 
@@ -530,7 +563,7 @@ def gave(sources: Sources, document_id: str) -> tuple[Bit, ...]:
         said.append("the value" if x.values[0] == newest else f"the value on {day_text(x.values[0].day)}")
     elif x.values:
         said.append(f"{len(x.values)} values")
-    said += [_phrase(sources.holding, f) for f in x.fields]
+    said += dict.fromkeys(_phrase(sources.holding, f) for f in x.fields)  # a forecast's figures are said once
     if any(e.type in MONEY_IN for e in x.payments):
         said.append("what was paid in")
     if any(e.type not in MONEY_IN for e in x.payments):
@@ -560,8 +593,8 @@ def marks(sources: Sources, document_id: str) -> tuple[GaveMark, ...]:
         if field == "account_number":  # the number itself is private, and a mark's words are not
             return mark(field, number_label(sources.holding))
         fig, text = said_of(field, sources.holding.state.attrs.get(field))
-        phrase = _phrase(sources.holding, field)
-        return mark(field, capital(phrase.removeprefix("the ")), fig, text)
+        label = FORECAST_LABELS.get(field) or capital(_phrase(sources.holding, field).removeprefix("the "))
+        return mark(field, label, fig, text)
 
     out = [mark(event_name(e.seq), f"The value, {_short(e.day)}", paise_fig(e.amount, ccy)) for e in x.values]
     out += [payment(e) for e in x.payments]

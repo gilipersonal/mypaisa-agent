@@ -22,6 +22,27 @@ or before it), and adds:
 | `income_year` | money | the pension pays an income instead of holding a pot: what it pays a year |
 | `lump_sum` | money | Lump sum, "at 65, if taken" |
 
+**What its provider forecasts (MA-474;** Arun picked 1a, rows in Pension details, 24 Dec 2026,
+`docs/design/reviews/MA-474/decision.md`**).** One version more, `workplace_pension` 6, `nps` 6, `sipp` 5, each the one
+before it with five fields:
+
+| Field | Type | On the page |
+| --- | --- | --- |
+| `started` | date | Started, "16 May 2016" |
+| `last_paid` | money | Last pay-in: one the provider names with no day |
+| `forecast_age` | int | the age both forecasts are for, never the one the pension opens at |
+| `forecast_pot` | money | Forecast pot |
+| `forecast_income` | money | Forecast income, " a year" |
+
+- **Each is read by the details alone.** None is in a total, the graph, what was paid in or the yearly rate. A pay-in
+  with a day is a `contribution`, as before; `last_paid` is only for one without.
+- **The write service holds them together** (`wealth/valuation.py` `check_facts`): a forecast with no `forecast_age` is
+  refused, and so is a `started` after today, when a record is registered and when one is corrected.
+- **A pension already on record** is moved to the new version by the system (`upgrade_kind`), keeps all it has, and is
+  then told these by a `correction` each, with its audit row; so each is marked `editable`. The page has no pencil on
+  them, as it has none on the charges, and `forecast_age` is never taken from the correction route: it comes with its
+  forecast.
+
 - **A value on a day** is a `valuation` event. One read off a graph has a note that opens "Read off" (as a fee's note
   opens "Fee", MA-468): `is_read_off(note)` in `wealth/ledger.py`.
 - **What was paid in** is a `contribution` event, and what was taken out a `withdrawal`. Either may carry `since`, an
@@ -172,8 +193,12 @@ nominee, holders or Read from row:
 | `charge_pct` | "Charges" | "0.35% a year" |
 | `projected_income` | "May pay later" | a figure, " a year", note "from 57, the provider's estimate" |
 | `lump_sum` | "Lump sum" | a figure, note "at 65, if taken" |
+| `started` | "Started" | "16 May 2016" |
+| `last_paid` | "Last pay-in" | a figure, note "No day given, so not counted in paid in" |
+| `forecast_pot` | "Forecast pot" | a figure, note "At 67, Northgate's estimate"; with no provider, "the provider's estimate" |
+| `forecast_income` | "Forecast income" | a figure, " a year", note "From 67, Northgate's estimate" |
 
-`KeyDetail` gains `fig: Fig | None` for the two amounts (`value` is then ""), so no amount sits in a string. Pencils are
+`KeyDetail` gains `fig: Fig | None` for the amounts (`value` is then ""), so no amount sits in a string. Pencils are
 as today, on the text fields the kind corrects in place. A
 number with letters on record is typed as it is written ("NG 4410 2278"); one of digits still takes digits alone, so a
 letter typed for a digit is caught. `aside` is as today. The foot says the number by its own label:
@@ -183,7 +208,8 @@ member number").
 **Files.** What a file gave a pension reads as the board does: "Gave the value, the pension number, what was paid in,
 and the graph, read off its line." Values read off a graph are one mark, id `graph`, label "The graph", text "60 values
 read off its line", never sixty; a payment with `since` is "what was paid in", its mark's label "Paid in, 23 Dec 2021 to
-23 Dec 2026". Other records' words do not change.
+23 Dec 2026". A forecast is said once, "the forecast at 67", however many of its figures the file gave, and each has its
+own mark ("Forecast pot"). Other records' words do not change.
 
 ## 4. The growth chip
 
@@ -243,3 +269,8 @@ Every test's title starts `MA-471 AC<k>:`, by the story's acceptance lines:
 from growth, a point read off a picture says so; 3. its own details, no scheme, opening date, maturity or nominee, no
 empty row; 4. another shape shows what it has and leaves out the rest; 5. money paid in is never growth, and a return
 that cannot be worked out says so; 6. the value and every figure read from a kept file shows its picture.
+
+MA-474's start `MA-474 AC<k>:`, by its own: 1. the start date, the last pay-in, the forecast pot and the forecast income
+are rows of the details, each only when on record; 2. the forecast names its own age and whose estimate it is, and none of
+it is in a total, the graph or the yearly rate; 3. Hide amounts covers the three amounts; 4. a pension already on record
+keeps every field.

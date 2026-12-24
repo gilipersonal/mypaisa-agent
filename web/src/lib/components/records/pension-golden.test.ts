@@ -82,7 +82,7 @@ describe('MA-471: every pension the backend writes, drawn', () => {
 	it('MA-471 AC4: every shape in the contract is here, household-v5’s five among them', () => {
 		expect(NAMES).toEqual(
 			expect.arrayContaining([
-				...['grew', 'line', 'five_only', 'fell', 'one', 'income', 'nps', 'reader'],
+				...['grew', 'line', 'five_only', 'fell', 'one', 'income', 'nps', 'forecast', 'reader'],
 				...['workplace_pension_1', 'workplace_pension_2', 'nps_1', 'pension_arun', 'sipp_asha'].map((id) => `v5.${id}`)
 			])
 		);
@@ -105,6 +105,26 @@ describe('MA-471: every pension the backend writes, drawn', () => {
 		}
 		expect(h.split('class="facts').length - 1).toBe(1);
 		expect(h).not.toContain('class="kd-r');
+	});
+
+	it('MA-474 AC1: a start date, a last pay-in and a forecast are rows, the forecast with its own age', async () => {
+		const said = words(await article('forecast'));
+		// the 1 after a figure is its picture's mark: one file gave it
+		for (const row of [
+			'Opens at 57',
+			'Started 16 May 2016 1',
+			'Last pay-in £1,035 No day given, so not counted in paid in',
+			'Forecast pot £61,250 1 At 67, Northgate’s estimate',
+			'Forecast income £3,940 a year 1 From 67, Northgate’s estimate'
+		]) {
+			expect(said).toContain(row);
+		}
+	});
+
+	it('MA-474 AC3: Hide amounts covers the last pay-in and the forecast, and leaves the day and the ages', async () => {
+		const said = words(await article('forecast', true));
+		for (const amount of ['1,035', '61,250', '3,940']) expect(said).not.toContain(amount);
+		for (const kept of ['Started 16 May 2016', 'At 67, Northgate’s estimate']) expect(said).toContain(kept);
 	});
 
 	it.each(NAMES)('MA-471 AC1: %s leaves no amount anywhere with amounts hidden', async (name) => {
