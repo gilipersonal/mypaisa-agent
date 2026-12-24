@@ -1891,6 +1891,9 @@ maths arrives.
   as it was left (Arun, 23 Dec 2026). Picked 1a, Two sides: what it did at the
   left, what it is at the right. Built in the browser the same day; the iOS
   app's comes with its own screens.
+- **The head's pills fit the page (MA-475, bug):** Hide amounts is cut off at
+  the right in a window about 1,024 to 1,150 px wide; the Ask button's name
+  gives way first.
 - **A pension keeps what its provider forecasts (MA-474, `ARCHITECTURE.md`
   §8.3):** its start date, its last pay-in, and the pot and income its provider
   forecasts, each with the age the forecast is for; none of it is counted in a
@@ -2894,7 +2897,7 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 83.75 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 127.25 (and 0.5 of yours) | 102 | Fri 12 Feb 2027 | Fri 9 Jul 2027 |
-| 2 The first record: one dynamic structure, one write path | 108.5 | 87 | Mon 12 Jul 2027 | Wed 10 Nov 2027 |
+| 2 The first record: one dynamic structure, one write path | 108.75 | 87 | Mon 12 Jul 2027 | Wed 10 Nov 2027 |
 | 3 Deposits, policies and four currencies | 18 | 15 | Thu 11 Nov 2027 | Wed 1 Dec 2027 |
 | 4 Debts and check-ins | 19 | 16 | Thu 2 Dec 2027 | Thu 23 Dec 2027 |
 | 5 Investments, priced | 35.5 | 29 | Tue 4 Jan 2028 | Fri 11 Feb 2028 |

@@ -16521,6 +16521,24 @@
       "notes": "Filed 23 Dec 2026, when a second UK workplace pension came with facts the record has no place for (Arun on MA-471: \"If something deviates, then adjust accordingly\"). The rows follow the details pattern picked in MA-471; projected_income is worded with the age the pension opens, so a forecast for another age is left off until this lands."
     },
     {
+      "key": "MA-475",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Hide amounts is cut off at the right of a page's head in a window about 1,024 to 1,150 px wide",
+      "status": "To Do",
+      "labels": [
+        "bug"
+      ],
+      "arch": [
+        "8.4"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [],
+      "notes": "Found while checking MA-473, 24 Dec 2026, on made-up data; that story does not touch the head. A bug with one obvious fix (the Ask button's name gives way first, as it does under 600 px), so no design round. Related: MA-80, MA-358, MA-473."
+    },
+    {
       "key": "MA-466",
       "type": "Bug",
       "epic": "MA-187",
