@@ -11,7 +11,6 @@
 	import { KEY_STOPS, bringIn, stepTo } from './keys.ts';
 	import KindRows from './KindRows.svelte';
 	import Money from './Money.svelte';
-	import OverviewRow from './OverviewRow.svelte';
 
 	let {
 		groups,
@@ -64,7 +63,6 @@
 			<h3 class="mp-over mp-ink2 m-0">{g.label}</h3>
 			<span class="mp-foot mp-w6 mp-ink2"><Money fig={g.total} /></span>
 		</div>
-		{#if g.overview}<OverviewRow row={g.overview} />{/if}
 		<KindRows group={g} {base} asked={asked === g.id} />
 	{/each}
 	{@render foot?.()}

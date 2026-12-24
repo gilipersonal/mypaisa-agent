@@ -1,5 +1,5 @@
 """The curve of recorded balances against the money put in (MA-459, docs/backend/investments-design.md §3), for one
-account or for several together: the points, the steps, and the five ranges with their scales and what each did.
+account: the points, the steps, and the five ranges with their scales and what each did.
 
 - A point is a balance someone recorded, never one worked out between two. A `Dot` carries what the caller read: the
   balance, and what had been paid in and taken out by that balance's day.
@@ -83,9 +83,7 @@ class Dot(NamedTuple):
 
 
 class Curve(NamedTuple):
-    """What a curve is drawn from: its dots and steps in day order, its marks, and whether an account joins it after
-    its first day (`joined`, the last day one does), when a range that spans the joining says nothing of what was paid
-    in."""
+    """What a curve is drawn from: its dots and steps in day order, and its marks."""
 
     dots: Sequence[Dot]
     steps: Sequence[tuple[date, Decimal]]
@@ -93,11 +91,10 @@ class Curve(NamedTuple):
     ccy: Currency
     today: date
     india: bool
-    joined: date | None = None
 
 
 class Told(NamedTuple):
-    """The curve's words, which differ between one account and several."""
+    """The curve's words."""
 
     title: str
     foot: str
@@ -241,9 +238,8 @@ def _xs(range_id: RangeId, start: date, today: date, india: bool) -> tuple[Chart
 
 def _said(c: Curve, base: Dot, last: Dot) -> tuple[Bit, ...] | None:
     """What a range did, from the balance it starts on to the newest: "From £20,310 on Sun 5 Apr 2026: £4,000 paid in,
-    and the investments gained ▲ £2,750." None where no payment is on record, or where an account joins the curve on
-    the way: its earlier payments were not paid in then."""
-    if not c.steps or (c.joined is not None and c.joined > base.day):
+    and the investments gained ▲ £2,750." None where no payment is on record."""
+    if not c.steps:
         return None
     paid, taken = WIDE.subtract(last.paid, base.paid), WIDE.subtract(last.taken, base.taken)
     did = WIDE.subtract(last.gain, base.gain)

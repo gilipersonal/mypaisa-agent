@@ -12,8 +12,7 @@
 	// are corrected in place there. Every sheet ends with its key details just above Files (MA-452, board Web v4 · Key
 	// details: KeyDetails.svelte), each row corrected in place in the one editor, Read from opening its kept file here.
 	// An investment account (MA-459, board Investments 1a) leads with its curve, then its returns, every payment and
-	// balance by date, each amount and date corrected in the same editor, and what is inside it; its way back goes to
-	// every investment. Each Save carries its own request id, kept while the same Save is tried again, so it is written
+	// balance by date, each amount and date corrected in the same editor, and what is inside it. Each Save carries its own request id, kept while the same Save is tried again, so it is written
 	// once; once kept, the row says who and when from the api's answer. A pension (MA-471, board Web v5 · A pension 1a)
 	// leads with how it grew, or its one value, or the income it will pay, and sets its own details two across.
 	// From 900 px of page its parts stand on two sides under its head (MA-473, board Web v5 · An open asset 1a): what it
@@ -104,8 +103,6 @@
 	const privacy = usePrivacy();
 	const queries = useQueryClient();
 	const uid = $props.id();
-	/** The way back the api names (an account's, to every investment), or the page's own. */
-	const way = $derived(sheet.back ?? back);
 	/** The figure being corrected: one at a time on the sheet. */
 	let editing = $state<string | undefined>();
 
@@ -657,7 +654,7 @@
 
 <article class="rec" aria-labelledby="{uid}-t">
 	<section class="sec">
-		<a class="backl" href={resolve(way.href)}><ChevronLeft class="lc" aria-hidden="true" />{way.label}</a>
+		<a class="backl" href={resolve(back.href)}><ChevronLeft class="lc" aria-hidden="true" />{back.label}</a>
 		<div class="rech">
 			<div class="flex min-w-0 flex-col gap-0.5">
 				<span class="mp-over mp-ink2">{sheet.over}</span>

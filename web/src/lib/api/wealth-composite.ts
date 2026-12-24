@@ -1,6 +1,6 @@
 /** Home, Assets and Debts on the api, with the stub beside them for every page whose backend is not built (MA-388, H1;
  * MA-217, AC8; MA-185; MA-447): the api answers the overview, What we own and owe, the rates, Assets and one asset's
- * sheet, every investment together (MA-459), and Debts and one debt's sheet, for the member its session names. Home's five cards the api does not compose
+ * sheet, and Debts and one debt's sheet, for the member its session names. Home's five cards the api does not compose
  * yet are hidden until their backend lands, and the page closes up around them (OQ-6, the owner, 13 Dec 2026: "Accept
  * all"; Web v4 · Home charts, block 7); Assets hides nothing (the owner, 14 Dec 2026: "Nothing to hide"), and Debts are
  * shown to everyone, viewers included (the owner, 20 Dec 2026). A correction in place
@@ -14,15 +14,7 @@ import type { CardRow, DisplayCurrency, InvestedOwed, Overview, OwnOwe, WealthCa
 import type { PlanChange, Plans } from '../wealth/plans.ts';
 import type { Portfolio } from '../wealth/portfolio.ts';
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '../wealth/projection.ts';
-import type {
-	AssetFilters,
-	AssetsPage,
-	DebtsPage,
-	InvestmentsPage,
-	Kept,
-	RecordCorrection,
-	RecordSheet
-} from '../wealth/records.ts';
+import type { AssetFilters, AssetsPage, DebtsPage, Kept, RecordCorrection, RecordSheet } from '../wealth/records.ts';
 import type { ApiReads } from './wealth-api.ts';
 import type { WealthSource } from './wealth.ts';
 
@@ -138,11 +130,6 @@ export class CompositeWealthSource implements WealthSource {
 	/** The api's (MA-217), as Assets is. */
 	asset(id: string, currency: DisplayCurrency): Promise<RecordSheet> {
 		return this.api.asset(id, currency);
-	}
-
-	/** The api's (MA-459), as Assets is. */
-	investments(view: string, currency: DisplayCurrency): Promise<InvestmentsPage> {
-		return this.api.investments(view, currency);
 	}
 
 	/** The api's (MA-447): Debts are shown to every member, viewers included (the owner, 20 Dec 2026). */

@@ -34,18 +34,6 @@ describe('MA-473 AC2: a page opens at its top, and one gone back to where it was
 		expect(p.arrive(at('/debts'), at('/debts/car'), true)).toEqual({ top: 220 });
 	});
 
-	it('MA-473 AC2: an account opened from every investment goes back there, then to the list', () => {
-		const p = new Places();
-		p.leave(at('/assets'), { top: 900 });
-		p.arrive(at('/assets'), at('/assets/investments'), false);
-		p.leave(at('/assets/investments'), { top: 500 });
-		p.arrive(at('/assets/investments'), at('/assets/isa'), false);
-		p.leave(at('/assets/isa'), { top: 80 });
-		expect(p.arrive(at('/assets/isa'), at('/assets/investments'), false)?.top).toBe(500);
-		p.leave(at('/assets/investments'), { top: 510 });
-		expect(p.arrive(at('/assets/investments'), at('/assets'), false)?.top).toBe(900);
-	});
-
 	it('MA-473 AC2: nothing moves while the screen stays: a filter, a kind’s list or a file opened over it', () => {
 		const p = new Places();
 		expect(p.arrive(at('/audit'), at('/audit?who=arun'), false)).toBeUndefined();

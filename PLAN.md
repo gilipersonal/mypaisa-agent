@@ -1886,8 +1886,8 @@ maths arrives.
   1a, How it grew, and built in the browser the same day; the iOS app's comes
   with its own screens.
 - **A detail page fills the screen (MA-473, `ARCHITECTURE.md` §8.3):** opening
-  an asset, every investment together, a loan, a run, a change or a file gives
-  it the whole page, with no list beside it; the way back returns to the list
+  an asset, a loan, a run, a change or a file gives it the whole page, with no
+  list beside it; the way back returns to the list
   as it was left (Arun, 23 Dec 2026). Picked 1a, Two sides: what it did at the
   left, what it is at the right. Built in the browser the same day; the iOS
   app's comes with its own screens.
@@ -1901,10 +1901,17 @@ maths arrives.
   total, the graph or a rate. Picked 1a, rows in Pension details (Arun, 24 Dec
   2026), and built in the browser the same day; the iOS app's comes with its
   own screens.
+- **An investment opens from Assets (MA-476, `ARCHITECTURE.md` §8.3, §8.4):**
+  Investments has no page of its own; an investment account opens straight from
+  Assets on its own page, like a deposit, a flat or cash, and goes back to
+  Assets. The page of all investments went, with its combined XIRR and
+  combined curve; each account keeps its own, no figure changed, and the old
+  address opens the Investments on Assets (Arun, 24 Dec 2026: "I don't need a
+  investment separate investment detailing"). Built in the browser the same day.
 - **Long lists stay short (MA-465, `ARCHITECTURE.md` §8.3):** a list of more
   than five rows shows its first three and "Show all", which opens MA-464's
   pop-up, a sheet from the bottom on a phone, its rows arriving a dozen at a
-  time as the reader scrolls; on Home, Assets, Debts, Investments and a
+  time as the reader scrolls; on Home, Assets, Debts and a
   record's sheet (Arun, 22 Dec 2026). Picked 1a, first three rows; it takes
   the place of MA-381's page of one kind. Built in the browser.
 
@@ -2130,8 +2137,7 @@ the dated ledger. Prices exist only to value what the household holds.
   6% a year with its working, and a pension its XIRR over its dated
   valuations, the default with fewer than two (Arun, 11 Dec 2026: "6% shown,
   agent offers"; "XIRR from its valuations"), both built in phase 2 by
-  MA-217. An investment account's XIRR and the combined return were
-  built in MA-459. Split from MA-94.
+  MA-217. An investment account's XIRR was built in MA-459. Split from MA-94.
 - **No history, no invented return (MA-215):** a holding with no dated pay-in
   or pay-out shows the household's default 6% a year, labelled as the
   default with its working, and the agent offers to take past transactions
@@ -2152,12 +2158,10 @@ the dated ledger. Prices exist only to value what the household holds.
   §4.8, §4.10, §6, §8.3):** an account known by its balance (a Stocks and
   Shares ISA, a general investment account, a demat account, a fund folio)
   shows its balance against what was put in, as a curve with a dot at each
-  balance on record, with its XIRR, dated payments and gain or loss; a page
-  for every investment together, single holdings included, with a combined
-  return that counts every account, the undated ones at the household's
-  default 6% (Arun, 21 Dec 2026: "A: the curve first"; "All, using 6% for
-  the rest"). It also brings the way to save a correction in place on any
-  record, a payment's amount and day included (`PATCH /v1/records/{id}`:
+  balance on record, with its XIRR, dated payments and gain or loss
+  (Arun, 21 Dec 2026: "A: the curve first"). Its page for every investment
+  together, with a combined return, went on 24 Dec 2026 (MA-476). It also
+  brings the way to save a correction in place on any record, a payment's amount and day included (`PATCH /v1/records/{id}`:
   "All of those"). The pencils that cannot save yet (a holding's units,
   MA-460; an MIS's principal and a compounding deposit's terms, MA-94) stay
   and say why. Adding a
@@ -2900,20 +2904,20 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 83.75 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 127.25 (and 0.5 of yours) | 102 | Fri 12 Feb 2027 | Fri 9 Jul 2027 |
-| 2 The first record: one dynamic structure, one write path | 108.75 | 87 | Mon 12 Jul 2027 | Wed 10 Nov 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Thu 11 Nov 2027 | Wed 1 Dec 2027 |
-| 4 Debts and check-ins | 19 | 16 | Thu 2 Dec 2027 | Thu 23 Dec 2027 |
-| 5 Investments, priced | 35.5 | 29 | Tue 4 Jan 2028 | Fri 11 Feb 2028 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Mon 14 Feb 2028 | Fri 25 Feb 2028 |
-| 7 Projection | 36.5 | 30 | Mon 28 Feb 2028 | Fri 7 Apr 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Mon 10 Apr 2028 | Tue 16 May 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Wed 17 May 2028 | Mon 19 Jun 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Tue 20 Jun 2028 | Wed 5 Jul 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Thu 6 Jul 2028 | Mon 17 Jul 2028 |
+| 2 The first record: one dynamic structure, one write path | 109.75 | 88 | Mon 12 Jul 2027 | Thu 11 Nov 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Fri 12 Nov 2027 | Thu 2 Dec 2027 |
+| 4 Debts and check-ins | 19 | 16 | Fri 3 Dec 2027 | Tue 4 Jan 2028 |
+| 5 Investments, priced | 35.5 | 29 | Wed 5 Jan 2028 | Mon 14 Feb 2028 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Tue 15 Feb 2028 | Mon 28 Feb 2028 |
+| 7 Projection | 36.5 | 30 | Tue 29 Feb 2028 | Mon 10 Apr 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Tue 11 Apr 2028 | Wed 17 May 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Thu 18 May 2028 | Tue 20 Jun 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Wed 21 Jun 2028 | Thu 6 Jul 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Fri 7 Jul 2028 | Tue 18 Jul 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Tue 18 Jul 2028 | Tue 8 Aug 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Wed 9 Aug 2028 | Mon 21 Aug 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Tue 22 Aug 2028 | Fri 1 Sep 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Wed 19 Jul 2028 | Wed 9 Aug 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Thu 10 Aug 2028 | Tue 22 Aug 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Wed 23 Aug 2028 | Mon 4 Sep 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

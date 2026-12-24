@@ -5,10 +5,6 @@
     "currency": "GBP"
   },
   "ask": "Ask about Fund folio",
-  "back": {
-    "href": "/assets/investments",
-    "label": "All investments"
-  },
   "chips": [],
   "id": "folio",
   "kind": "asset",

@@ -94,16 +94,6 @@ class XirrOffer(DomainModel):
     ask: str
 
 
-class XirrPart(DomainModel):
-    """One of the two parts a return over several accounts is made of (MA-459): "Solved: 7.18%", the balance it stands
-    for, that balance's share of the whole ("82.0%"), and whose accounts they are."""
-
-    label: str
-    fig: Fig
-    share_text: str
-    note: str
-
-
 class WorkingTry(DomainModel):
     """A rate the engine might have tried (MA-462): what the payments come to at it, how long its bar is against the
     longest ("82.4%"), and how far that is from the balance ("£2,209 short"), or "matches". `hidden` stands in the
@@ -127,17 +117,16 @@ class WorkingFormula(DomainModel):
 
 class WorkingExample(DomainModel):
     """One payment put through the formula, line by line (MA-467). Each line follows from the ones above it on a
-    calculator, as they are written. `name` is its button ("First", "Withdrawn", "Fee", "Newest"); `whose` its account,
-    when there are several; `years` the time it was in and `counted` the days it was counted from; `sign` and `rate`
-    the formula's own; `growth` what one unit came to; `kept` the part of the bar the payment is ("73.3%"), and
-    `change` what the rate added or took, absent when it moved by less than is shown."""
+    calculator, as they are written. `name` is its button ("First", "Withdrawn", "Fee", "Newest"); `years` the time it
+    was in and `counted` the days it was counted from; `sign` and `rate` the formula's own; `growth` what one unit came
+    to; `kept` the part of the bar the payment is ("73.3%"), and `change` what the rate added or took, absent when it
+    moved by less than is shown."""
 
     name: str
     way: PaymentWay
     label: str
     paid: Fig
     on: str
-    whose: str | None = None
     years: str
     counted: str
     sign: Literal["+", "\u2212"]
@@ -178,7 +167,7 @@ class RowSource(DomainModel):
 
 class WorkingPayment(DomainModel):
     """A payment as the working lists it: its day, how long it was in ("3 yr 6 mo"), and what it comes to at the rate.
-    `what` says it when it is not a plain payment in ("withdrawn"), or whose account it is in; `way` its colour."""
+    `what` says it when it is not a plain payment in ("withdrawn"); `way` its colour."""
 
     day: str
     way: PaymentWay
@@ -209,8 +198,7 @@ class XirrWorking(DomainModel):
     """What the chip's popover (a sheet on a phone) shows, every word the backend's. A return from payments, and the
     default in its place, opens with `lead` and its `steps`, then `payments` (MA-462); a pension's, and one not worked
     out, with `intro`, its `heads` and `rows` and the engine's `solve`. An admin gets `offer`, a member who is not an
-    admin `lock`. `parts` and `sum` are a return's over several accounts (MA-459): what was solved, what was assumed,
-    and the sum that joins them."""
+    admin `lock`."""
 
     title: str
     intro: str | None = None
@@ -220,8 +208,6 @@ class XirrWorking(DomainModel):
     heads: tuple[str, str, str] | None = None
     rows: tuple[WorkingRow, ...] = ()
     solve: tuple[str, ...] = ()
-    parts: tuple[XirrPart, ...] | None = None
-    sum: tuple[Bit, ...] | None = None
     note: str | None = None
     offer: XirrOffer | None = None
     lock: str | None = None
@@ -422,18 +408,9 @@ class ShowAll(DomainModel):
     href: str
 
 
-class GroupOverview(DomainModel):
-    """The row above a kind's own that opens every record of it together: "All investments" (MA-459)."""
-
-    label: str
-    note: str
-    href: Literal["/assets/investments"]
-
-
 class ListGroup(DomainModel):
     """A kind's rows. `share` is the kind's part of what the view owns, 0 to 1, and `share_text` it in words; `line`
-    the kind line ("1 from pay-ins · 29 at the default"); `rest` the line for the rows below the fold; `overview` the
-    row that opens every investment together, once an investment account is held (MA-459)."""
+    the kind line ("1 from pay-ins · 29 at the default"); `rest` the line for the rows below the fold."""
 
     id: KindId
     label: str
@@ -448,7 +425,6 @@ class ListGroup(DomainModel):
     line: str
     rest: GroupRest | None = None
     all: ShowAll | None = None
-    overview: GroupOverview | None = None
     bar: KindTrail | None = None
     trail: Trail | None = None
 

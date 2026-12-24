@@ -1,11 +1,11 @@
-// MA-459 (board Web v4 · Investment account, the pick 1a): an investment account's sections and every investment
-// together, drawn from the shapes the api sends. The accounts and figures are the board's, made up; the titles' AC
+// MA-459 (board Web v4 · Investment account, the pick 1a): an investment account's sections, and the account opened
+// from Assets like any other record (MA-476), drawn from the shapes the api sends. The accounts and figures are the board's, made up; the titles' AC
 // numbers are the tests' in docs/backend/investments-design.md, sections 4 and 10.
+import { isRedirect } from '@sveltejs/kit';
 import { QueryClient } from '@tanstack/svelte-query';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
-import { assetQuery, assetsQuery, investmentsQuery } from '#lib/api/queries.ts';
-import { ApiError } from '#lib/api/client.ts';
+import { assetQuery, assetsQuery } from '#lib/api/queries.ts';
 import type { WealthSource } from '#lib/api/wealth.ts';
 import PageAskCase from '#lib/components/header/PageAskCase.svelte';
 import { MASK } from '#lib/privacy/mask.ts';
@@ -16,10 +16,7 @@ import type { CurveSection } from '#lib/wealth/curve.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
 import {
 	NO_FILTERS,
-	type AccountRow,
-	type AssetsPage,
 	type InsideSection,
-	type InvestmentsPage,
 	type LedgerRow,
 	type LedgerSection,
 	type RecordEdit,
@@ -28,9 +25,11 @@ import {
 	type XirrChip,
 	type XirrWorking
 } from '#lib/wealth/records.ts';
+import { load } from '../../../routes/assets/investments/+page.ts';
 import type { AccountCase } from './account-cases.ts';
 import AccountCases from './AccountCases.svelte';
-import { fieldsOf, firstAccounts, firstOf, notKnown, pencilNames, tabOf, unitsText, wordsOf } from './accounts.ts';
+import { fieldsOf, firstOf, notKnown, pencilNames, tabOf, unitsText, wordsOf } from './accounts.ts';
+import { assetsView } from './filters.svelte.ts';
 
 /** Removes every match until none is left, so nothing a removal joins back together survives (CodeQL). */
 function stripAll(s: string, pattern: RegExp): string {
@@ -55,7 +54,6 @@ const AMOUNT = /[£₹$€]\s?\d/;
 const leaks = (h: string) => AMOUNT.test(stripAll(h, /£1 = [₹$€][\d.,]+/g));
 
 const gbp = (amount: string, pre?: string): Fig => ({ amount, currency: 'GBP', ...(pre ? { pre } : {}) });
-const inr = (amount: string, pre?: string): Fig => ({ amount, currency: 'INR', ...(pre ? { pre } : {}) });
 
 const edit = (seq: number, what: 'amount' | 'day', current: string): RecordEdit => ({
 	recordId: 'isa',
@@ -135,34 +133,11 @@ const LEDGER: LedgerSection = {
 };
 
 const WORKING: XirrWorking = {
-	title: 'XIRR 7.0% a year, part of it assumed',
-	intro: 'All 6 accounts count, in two parts. Each part weighs as much as its balance today, in pounds.',
+	title: 'XIRR 6% a year is the household’s default',
+	lead: [{ text: 'Put in ' }, { fig: gbp('9000') }, { text: ', on no day on record, so no rate can be solved.' }],
 	rows: [],
 	solve: [],
-	parts: [
-		{
-			label: 'Solved: 7.18%',
-			fig: gbp('48500'),
-			shareText: '82.0%',
-			note: '4 accounts with dated payments, solved together over 92 flows'
-		},
-		{
-			label: 'Assumed: 6.00%',
-			fig: gbp('10640'),
-			shareText: '18.0%',
-			note: '2 accounts with no dated payments, at the household’s default'
-		}
-	],
-	sum: [
-		{ text: '(' },
-		{ fig: gbp('48500') },
-		{ text: ' × 7.18% + ' },
-		{ fig: gbp('10640') },
-		{ text: ' × 6.00%) ÷ ' },
-		{ fig: gbp('59140') },
-		{ text: ' = 6.97%' }
-	],
-	note: 'The assumed part is not a measured return.'
+	note: 'It is not a measured return.'
 };
 const chip = (textOf: string, tone: XirrChip['tone']): XirrChip => ({
 	method: tone === 'pause' ? 'default' : 'xirr',
@@ -201,58 +176,6 @@ const INSIDE: InsideSection = {
 	foot: [{ text: 'As the statement of ' }, { fig: gbp('27060') }]
 };
 
-const row = (id: string, over: Partial<AccountRow> = {}): AccountRow => ({
-	id,
-	href: `/assets/${id}`,
-	name: 'Stocks and Shares ISA',
-	sub: 'Harbour Invest · UK',
-	putIn: gbp('24000'),
-	gain: { word: 'Gain', fig: gbp('4560', '▲ '), pct: '19.0%', up: true },
-	xirr: { method: 'xirr', text: 'XIRR 9.4%', tone: 'neutral' },
-	fig: gbp('27060'),
-	when: 'today',
-	...over
-});
-const DEMAT = row('demat_mani', {
-	name: 'Demat account',
-	sub: 'Tulsi Securities · India',
-	xirr: { method: 'default', text: '6% · Default', tone: 'pause' },
-	fig: inr('220000'),
-	alt: gbp('2000'),
-	when: 'on Wed 30 Sep 2026'
-});
-delete DEMAT.putIn;
-delete DEMAT.gain;
-const PAGE: InvestmentsPage = {
-	empty: false,
-	admin: true,
-	over: '3 accounts · Akash, Mashu and Mani · UK and India',
-	title: 'Investments',
-	total: gbp('37700'),
-	alt: inr('4147000'),
-	altNote: '£1 = ₹110 today',
-	currency: 'GBP',
-	ask: 'Ask about Investments',
-	update: 'Update Investments',
-	sections: [{ kind: 'single', title: 'One balance on record', text: 'A curve needs at least two balances.' }, RETURNS],
-	aside: 'each in its own currency',
-	groups: [
-		{ label: 'Akash', total: gbp('27060'), rows: [row('isa')] },
-		{
-			label: 'Mashu',
-			total: gbp('8640'),
-			rows: [
-				row('isa_m', {
-					sub: 'Elm Invest · UK',
-					gain: { word: 'Loss', fig: gbp('360', '▼ '), pct: '−4.0%', up: false },
-					when: 'on Fri 18 Dec 2026'
-				})
-			]
-		},
-		{ label: 'Mani', total: gbp('2000'), rows: [DEMAT] }
-	]
-};
-
 const CURVE: CurveSection = {
 	kind: 'curve',
 	title: 'Balance against money in',
@@ -272,7 +195,6 @@ const CURVE: CurveSection = {
 const SHEET: RecordSheet = {
 	id: 'isa',
 	kind: 'asset',
-	back: { href: '/assets/investments', label: 'All investments' },
 	over: 'Akash · UK · Harbour Invest',
 	title: 'Stocks and Shares ISA',
 	sub: 'Akash · UK',
@@ -443,55 +365,11 @@ describe('MA-459: returns, what went in, and what is inside', () => {
 		});
 		expect(none).toBe('Inside Not on record.');
 	});
-
-	it('MA-459 AC10: a return over several accounts shows its two parts and the sum that joins them, and no solve', () => {
-		const h = html({ kind: 'working', working: WORKING });
-		expect(words(h)).toContain('Solved: 7.18% £48,500 · 82.0%');
-		expect(words(h)).toContain('(£48,500 × 7.18% + £10,640 × 6.00%) ÷ £59,140 = 6.97%');
-		expect(h).not.toContain('<pre');
-	});
 });
 
-describe('MA-459: every investment together', () => {
-	it('MA-459 AC11: the total, then each account under whose it is, in its own currency, a link to its own page', () => {
-		const h = html({ kind: 'page', page: PAGE });
-		const t = words(h);
-		expect(t).toContain('£37,700 ₹41,47,000 · £1 = ₹110 today');
-		for (const g of PAGE.groups) expect(t).toContain(g.label);
-		expect(count(h, `data-testid="${TestIDs.investmentsAccount}"`)).toBe(3);
-		expect(h).toContain('href="/assets/isa_m"');
-		expect(t).toContain('Loss, XIRR ▼ £360 −4.0%');
-		expect(t).toContain('Put in Not on record Gain, XIRR Not known 6% · Default ₹2,20,000 £2,000 on Wed 30 Sep 2026');
-		expect(count(h, '>today<')).toBe(1);
-	});
-
-	it('MA-459 AC11, MA-465 AC1: past five accounts three show, every owner among them', () => {
-		const group = (label: string, n: number) => ({
-			label,
-			total: gbp('1'),
-			rows: Array.from({ length: n }, (_, i) => row(`${label}${String(i)}`))
-		});
-		const groups = [group('A', 20), group('B', 1), group('C', 3)];
-		expect(firstAccounts(groups).map((r) => r.length)).toEqual([1, 1, 1]);
-		expect(firstAccounts([group('A', 20), group('B', 1)])[0]?.map((r) => r.id)).toEqual(['A0', 'A1']);
-		expect(firstAccounts([group('A', 4), group('B', 1)]).map((r) => r.length)).toEqual([4, 1]);
-		// Four owners: one account each, so none of them is left out.
-		expect(firstAccounts(['A', 'B', 'C', 'D'].map((x) => group(x, 3))).map((r) => r.length)).toEqual([1, 1, 1, 1]);
-		expect(firstAccounts([])).toEqual([]);
-		const page = { ...PAGE, groups };
-		expect(count(html({ kind: 'page', page }), TestIDs.investmentsAccount)).toBe(3);
-		expect(text({ kind: 'page', page })).toContain('Show all 24 accounts');
-	});
-
-	it('MA-459 AC11: with none on record it says how to begin, and only an admin is sent to the chat', () => {
-		const page = { ...PAGE, empty: true, emptyText: 'No investment account yet.', groups: [], sections: [], over: '' };
-		expect(text({ kind: 'page', page })).toBe('All assets Investments No investment account yet. Open the chat');
-		expect(text({ kind: 'page', page: { ...page, admin: false } })).not.toContain('Open the chat');
-	});
-
+describe('MA-459: what an account never offers', () => {
 	it('MA-459 AC11: nothing here adds an account, buys or sells', () => {
-		const all = [html({ kind: 'page', page: PAGE }), html({ kind: 'ledger', section: whole(LEDGER) })].join('');
-		expect(words(all)).not.toMatch(/\b(add|buy|sell|trade|top up)\b/i);
+		expect(text({ kind: 'ledger', section: whole(LEDGER) })).not.toMatch(/\b(add|buy|sell|trade|top up)\b/i);
 	});
 });
 
@@ -502,8 +380,7 @@ describe('MA-459 AC16: Hide amounts', () => {
 		{ kind: 'ledger', section: whole(LEDGER), tab: 'balances' },
 		{ kind: 'returns', section: RETURNS },
 		{ kind: 'inside', section: INSIDE },
-		{ kind: 'working', working: WORKING },
-		{ kind: 'page', page: PAGE }
+		{ kind: 'working', working: WORKING }
 	];
 	it.each(cases)('MA-459 AC16: no digit follows a currency sign in what is read or heard ($kind)', (c) => {
 		expect(leaks(html(c, false))).toBe(true);
@@ -521,90 +398,48 @@ describe('MA-459 AC16: Hide amounts', () => {
 	});
 });
 
-/** The Assets page with an Investments group that carries the way to every investment. */
-async function assets(overview: boolean): Promise<AssetsPage> {
-	const page = await new StubWealthSource(new StubHousehold()).assets('household', 'GBP', NO_FILTERS);
-	const groups = page.groups.map((g) =>
-		g.id === 'investments' && overview
-			? {
-					...g,
-					overview: {
-						label: 'All investments',
-						note: 'the curve and every account',
-						href: '/assets/investments' as const
-					}
-				}
-			: g
-	);
-	return { ...page, groups };
-}
-
-describe('MA-459: the page of every investment', () => {
-	const source = (page: AssetsPage, answer: () => Promise<InvestmentsPage>): WealthSource =>
-		new Proxy(new StubWealthSource(new StubHousehold()), {
-			get(target, name, receiver) {
-				if (name === 'assets') return () => Promise.resolve(page);
-				if (name === 'asset') return () => Promise.resolve(SHEET);
-				if (name === 'investments') return answer;
-				return Reflect.get(target, name, receiver) as unknown;
-			}
-		});
-	const drawn = async (
-		props: { id?: string; investments?: boolean; few?: boolean },
-		answer?: () => Promise<InvestmentsPage>
-	) => {
-		const page = await assets(true);
-		const few = { ...page, few: { title: 'Few', text: 'All of them' } };
-		const from = source(props.few ? few : page, answer ?? (() => Promise.resolve(PAGE)));
-		const client = new QueryClient({ defaultOptions: { queries: { retry: false, retryOnMount: false } } });
-		await client.query(assetsQuery(from, 'household', 'GBP', NO_FILTERS));
-		if (props.id) await client.query(assetQuery(from, props.id, 'GBP'));
-		if (props.investments && answer !== WAIT)
-			await client.query(investmentsQuery(from, 'household', 'GBP')).catch(() => undefined);
-		const { few: _few, ...rest } = props;
-		return clean(render(PageAskCase, { props: { page: 'assets', source: from, client, ...rest } }).body);
-	};
-	const WAIT = () => new Promise<InvestmentsPage>(() => undefined);
-
-	it('MA-459 AC11, MA-473 AC1: it has the page to itself, with no list beside it, and its own Ask', async () => {
-		const h = await drawn({ investments: true, few: true });
-		expect(h).toContain(`data-testid="${TestIDs.investmentsView}"`);
-		expect(h).not.toContain(TestIDs.investmentsAll);
-		expect(h).not.toContain('l5-ovw');
-		expect(words(h)).toContain('Ask about Investments');
+describe('MA-476: an investment opens from Assets as any other record does', () => {
+	const source: WealthSource = new Proxy(new StubWealthSource(new StubHousehold()), {
+		get(target, name, receiver) {
+			if (name === 'asset') return () => Promise.resolve(SHEET);
+			if (name === 'assets') return target.assets.bind(target);
+			return Reflect.get(target, name, receiver) as unknown;
+		}
 	});
-
-	it('MA-459 AC11: without an investment account the list has no such row', async () => {
-		const page = await assets(false);
+	const drawn = async (id?: string) => {
 		const client = new QueryClient();
-		client.setQueryData(['wealth', 'assets', 'household', 'GBP', 'all', 'all', 'any'], page);
-		const h = render(PageAskCase, { props: { page: 'assets', source: source(page, WAIT), client } }).body;
-		expect(h).not.toContain(TestIDs.investmentsAll);
+		await client.query(assetsQuery(source, 'household', 'GBP', NO_FILTERS));
+		if (id) await client.query(assetQuery(source, id, 'GBP'));
+		return clean(render(PageAskCase, { props: { page: 'assets', source, client, ...(id ? { id } : {}) } }).body);
+	};
+
+	it('MA-476 AC1: with the Investments open, its rows are its investments, and none opens them all together', async () => {
+		assetsView.open = 'investments';
+		const h = await drawn();
+		assetsView.open = undefined;
+		expect(h).toContain('id="kb-investments"');
+		expect(words(h)).not.toContain('All investments');
+		expect(h).not.toContain('/assets/investments');
 	});
 
-	it('MA-459 AC16: while it is read its name stands and its figures are shapes; unread, it says so and tries again', async () => {
-		const reading = await drawn({ investments: true }, WAIT);
-		expect(words(reading)).toContain('Reading the investments…');
-		expect(reading).toContain('aria-busy="true"');
-		const failed = await drawn({ investments: true }, () => Promise.reject(new Error('down')));
-		expect(words(failed)).toContain('The investments could not be read');
-		expect(words(failed)).toContain('Try again');
-	});
-
-	it('MA-459 AC15: a viewer’s refusal is said in the page’s place', async () => {
-		const no = new ApiError(403, 'not_for_viewers', 'Assets are not shown to a viewer yet.');
-		const h = await drawn({ investments: true }, () => Promise.reject(no));
-		expect(words(h)).toContain('Assets are not shown to a viewer yet.');
-		expect(h).not.toContain(TestIDs.investmentsAll);
-	});
-
-	it('MA-459 AC16: an account’s sheet leads with its curve, and its way back is every investment', async () => {
-		const h = await drawn({ id: 'isa' });
-		expect(h).toMatch(/class="backl" href="\/assets\/investments"/);
+	it('MA-459 AC16, MA-476 AC2: an account’s sheet leads with its curve, and its way back is All assets', async () => {
+		const h = await drawn('isa');
+		expect(h).toMatch(/class="backl" href="\/assets"/);
+		expect(words(h)).toContain('All assets');
 		const at = [TestIDs.curveScrub, 'aria-label="Returns"', TestIDs.ledgerTab, 'Inside this account'].map((x) =>
 			h.indexOf(x)
 		);
 		expect(at.every((x) => x > 0)).toBe(true);
 		expect([...at].sort((a, b) => a - b)).toEqual(at);
+	});
+
+	it('MA-476 AC3: the address it had opens Assets with the Investments open', () => {
+		let sent: unknown;
+		try {
+			load();
+		} catch (e) {
+			sent = e;
+		}
+		expect(isRedirect(sent) && sent.location).toBe('/assets/kind/investments');
 	});
 });

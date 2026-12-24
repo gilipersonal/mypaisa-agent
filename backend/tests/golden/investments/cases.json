@@ -2,78 +2,6 @@
   {
     "asker": "akash",
     "currency": "GBP",
-    "file": "page.household.GBP.json",
-    "path": "/v1/investments",
-    "shows": "Every account together, as the board draws it",
-    "view": "household"
-  },
-  {
-    "asker": "akash",
-    "currency": "INR",
-    "file": "page.household.INR.json",
-    "path": "/v1/investments",
-    "shows": "The same in rupees",
-    "view": "household"
-  },
-  {
-    "asker": "akash",
-    "currency": "USD",
-    "file": "page.household.USD.json",
-    "path": "/v1/investments",
-    "shows": "The same in dollars",
-    "view": "household"
-  },
-  {
-    "asker": "akash",
-    "currency": "EUR",
-    "file": "page.household.EUR.json",
-    "path": "/v1/investments",
-    "shows": "The same in euros",
-    "view": "household"
-  },
-  {
-    "asker": "akash",
-    "currency": "GBP",
-    "file": "page.mashu.GBP.json",
-    "path": "/v1/investments",
-    "shows": "One member's accounts: one solved, one at the default",
-    "view": "mashu"
-  },
-  {
-    "asker": "akash",
-    "currency": "GBP",
-    "file": "page.mani.GBP.json",
-    "path": "/v1/investments",
-    "shows": "One account with one balance: no curve, nothing known, the default",
-    "view": "mani"
-  },
-  {
-    "asker": "mashu",
-    "currency": "GBP",
-    "file": "page.reader.GBP.json",
-    "path": "/v1/investments",
-    "shows": "Every account, for a member who is not an admin",
-    "view": "household"
-  },
-  {
-    "asker": "akash",
-    "currency": "GBP",
-    "file": "page.empty.GBP.json",
-    "path": "/v1/investments",
-    "shows": "No investment on record",
-    "view": "household"
-  },
-  {
-    "asker": "akash",
-    "currency": "GBP",
-    "file": "page.disagreeing.GBP.json",
-    "path": "/v1/investments",
-    "shows": "One account, all of it solved, a payment left out",
-    "view": "household"
-  },
-  {
-    "asker": "akash",
-    "currency": "GBP",
     "file": "sheet.isa.GBP.json",
     "path": "/v1/assets/isa",
     "shows": "The full sheet: 16 balances, 43 payments in four rows, one taken out",
@@ -140,7 +68,7 @@
     "currency": "GBP",
     "file": "assets.household.GBP.json",
     "path": "/v1/assets",
-    "shows": "The Assets page with accounts: All investments above the list, and the kind's line",
+    "shows": "The Assets page with accounts: each opens its own sheet, and the kind's line",
     "view": "household"
   }
 ]

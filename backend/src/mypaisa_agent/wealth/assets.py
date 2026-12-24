@@ -30,7 +30,6 @@ from mypaisa_agent.domain.assets import (
     Few,
     FilterMenu,
     FilterOption,
-    GroupOverview,
     GroupTone,
     KindBar,
     KindId,
@@ -239,7 +238,6 @@ CHART_NOUN: Mapping[KindId, KindNoun] = {
 }
 # MA-459: once an account is held the Investments are neither all funds nor all shares.
 WITH_ACCOUNTS = KindNoun(one="investment", many="investments")
-OVERVIEW = GroupOverview(label="All investments", note="the curve and every account", href="/assets/investments")
 LARGEST = 3  # a kind's panel lists its three largest records
 OWNER_LINE = "their own, and their share of each joint record"
 
@@ -705,7 +703,6 @@ def _group(  # noqa: PLR0913, PLR0917 - a kind, its records, its total and its t
         all=ShowAll(label=f"Show all {len(items)} {noun.many}", href=f"/assets/kind/{kind.id}")
         if rest is not None
         else None,
-        overview=OVERVIEW if any(is_account(x.holding) for x in items) else None,
         bar=drawn.bar,
         trail=page_trail(kind.label.lower(), drawn.ways, kind_total, p.head, abroad=abroad(p, items))
         if drawn.ways is not None

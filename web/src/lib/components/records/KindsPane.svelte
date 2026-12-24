@@ -15,7 +15,6 @@
 	import { KEY_STOPS, bringIn, stepTo } from './keys.ts';
 	import KindRows from './KindRows.svelte';
 	import Money from './Money.svelte';
-	import OverviewRow from './OverviewRow.svelte';
 	import ShortMoney from './ShortMoney.svelte';
 	import Words from './Words.svelte';
 	import '#lib/styles/trail.css';
@@ -129,7 +128,6 @@
 			</div>
 			{#if open}
 				<div class="l5-kbody" id="kb-{g.id}">
-					{#if g.overview}<OverviewRow row={g.overview} />{/if}
 					<KindRows group={g} {base} asked={asked === g.id} />
 				</div>
 			{/if}
