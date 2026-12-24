@@ -1,9 +1,8 @@
-import { keptCount } from '#lib/components/lists/paging.ts';
 import { MASK } from '#lib/privacy/mask.ts';
-import type { AccountGroup, AccountRow, LedgerRow, LedgerSection } from '#lib/wealth/records.ts';
+import type { LedgerRow, LedgerSection } from '#lib/wealth/records.ts';
 import type { Bit } from '#lib/wealth/curve.ts';
 
-/** An investment account's payments, balances and parts, and the list of every account (MA-459; board Web v4 ·
+/** An investment account's payments, balances and parts (MA-459; board Web v4 ·
  * Investment account, 1a): which rows show before the reader asks, and what a pencil is called. Every figure is the
  * api's; nothing here adds one up. */
 
@@ -38,24 +37,6 @@ export function pencilNames(row: LedgerRow, tab: LedgerTab): { amount: string; d
 
 export function fieldsOf(row: LedgerRow): string[] {
 	return row.edits ? [row.edits.amount.field, row.edits.day.field] : [];
-}
-
-/** The accounts shown on the page: every one of five or fewer, else three (MA-465), or one for each owner when there
- * are more owners than that. Each owner's group gives a row in turn, so nobody's accounts are left out because another
- * holds many; the groups and their rows keep their order. */
-export function firstAccounts(groups: readonly AccountGroup[]): AccountRow[][] {
-	const count = Math.max(keptCount(groups.reduce((n, g) => n + g.rows.length, 0)), groups.length);
-	const take = groups.map(() => 0);
-	const longest = Math.max(0, ...groups.map((g) => g.rows.length));
-	let left = count;
-	for (let i = 0; i < longest; i++) {
-		groups.forEach((g, k) => {
-			if (left === 0 || g.rows.length <= i) return;
-			take[k] = i + 1;
-			left--;
-		});
-	}
-	return groups.map((g, k) => g.rows.slice(0, take[k]));
 }
 
 /** Words that stand for something not on record or not known: drawn quietly, never as a figure. */

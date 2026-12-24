@@ -69,13 +69,6 @@ class Bit(Wire):
     strong: Literal[True] | SkipJsonSchema[None] = None
 
 
-class XirrPart(Wire):
-    label: str
-    fig: Fig
-    share_text: str
-    note: str
-
-
 class WorkingTry(Wire):
     """MA-462: a rate beside the one that fits, and by how much it misses the balance."""
 
@@ -102,7 +95,6 @@ class WorkingExample(Wire):
     label: str
     paid: Fig
     on: str
-    whose: str | SkipJsonSchema[None] = None
     years: str
     counted: str
     sign: Literal["+", "\u2212"]
@@ -169,8 +161,6 @@ class XirrWorking(Wire):
     heads: tuple[str, str, str] | SkipJsonSchema[None] = None
     rows: list[WorkingRow]
     solve: list[str]
-    parts: list[XirrPart] | SkipJsonSchema[None] = None
-    sum: list[Bit] | SkipJsonSchema[None] = None
     note: str | SkipJsonSchema[None] = None
     offer: XirrOffer | SkipJsonSchema[None] = None
     lock: str | SkipJsonSchema[None] = None
@@ -323,14 +313,6 @@ class ShowAll(Wire):
     href: str
 
 
-class GroupOverview(Wire):
-    """MA-459: the row that opens every investment together."""
-
-    label: str
-    note: str
-    href: Literal["/assets/investments"]
-
-
 class ListGroup(Wire):
     id: KindId
     label: str
@@ -345,7 +327,6 @@ class ListGroup(Wire):
     line: str
     rest: GroupRest | SkipJsonSchema[None] = None
     all: ShowAll | SkipJsonSchema[None] = None
-    overview: GroupOverview | SkipJsonSchema[None] = None
     bar: KindTrail | SkipJsonSchema[None] = None
     trail: Trail | SkipJsonSchema[None] = None
 
@@ -1036,20 +1017,13 @@ type SheetSection = Annotated[
 ]
 
 
-class SheetBack(Wire):
-    href: Literal["/assets/investments"]
-    label: str
-
-
 class RecordSheet(Wire):
-    """One asset's sheet (GET /v1/assets/{record_id}). `back` is present only on an investment account's (MA-459);
-    `missing` is present, and true, only for an id with no record,
-    or a deleted one."""
+    """One asset's sheet (GET /v1/assets/{record_id}). `missing` is present, and true, only for an id
+    with no record, or a deleted one."""
 
     id: str
     kind: Literal["asset"]
     missing: Literal[True] | SkipJsonSchema[None] = None
-    back: SheetBack | SkipJsonSchema[None] = None
     over: str
     title: str
     sub: str
@@ -1130,7 +1104,6 @@ def _working_example(x: d.WorkingExample) -> WorkingExample:
         label=x.label,
         paid=fig_out(x.paid),
         on=x.on,
-        whose=x.whose,
         years=x.years,
         counted=x.counted,
         sign=x.sign,
@@ -1294,10 +1267,6 @@ def working_out(w: d.XirrWorking) -> XirrWorking:
         heads=w.heads,
         rows=[_working_row(r) for r in w.rows],
         solve=list(w.solve),
-        parts=None
-        if w.parts is None
-        else [XirrPart(label=p.label, fig=fig_out(p.fig), share_text=p.share_text, note=p.note) for p in w.parts],
-        sum=_bits_or_none(w.sum),
         note=w.note,
         offer=None if w.offer is None else XirrOffer(label=w.offer.label, note=w.offer.note, ask=w.offer.ask),
         lock=w.lock,
@@ -1347,9 +1316,6 @@ def _group(g: d.ListGroup) -> ListGroup:
         line=g.line,
         rest=_rest(g.rest),
         all=None if g.all is None else ShowAll(label=g.all.label, href=g.all.href),
-        overview=None
-        if g.overview is None
-        else GroupOverview(label=g.overview.label, note=g.overview.note, href=g.overview.href),
         bar=_kind_trail(g.bar),
         trail=trail_out(g.trail),
     )
@@ -1930,7 +1896,6 @@ def record_sheet_out(doc: s.AssetSheet) -> RecordSheet:
         id=doc.id,
         kind=doc.kind,
         missing=_true_or_none(doc.missing),
-        back=None if doc.back is None else SheetBack(href=doc.back.href, label=doc.back.label),
         over=doc.over,
         title=doc.title,
         sub=doc.sub,

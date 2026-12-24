@@ -1,6 +1,6 @@
 // MA-459: every document in `backend/tests/golden/investments/`, which the backend writes from the picked board's
-// made-up accounts and its parity test holds the api to, drawn through the api's own typed source: every investment
-// together, each account's sheet and the list with its way to them all. There is no second implementation of the
+// made-up accounts and its parity test holds the api to, drawn through the api's own typed source: each account's
+// sheet, and the list that opens it. There is no second implementation of the
 // figures here: a document the app cannot draw, or a figure it cannot hide, fails.
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -8,8 +8,8 @@ import { QueryClient } from '@tanstack/svelte-query';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import { createApiClient } from '#lib/api/client.ts';
-import { assetQuery, assetsQuery, investmentsQuery } from '#lib/api/queries.ts';
-import { ApiWealthSource, assetsSeam, investmentsSeam, sheetSeam } from '#lib/api/wealth-api.ts';
+import { assetQuery, assetsQuery } from '#lib/api/queries.ts';
+import { ApiWealthSource, assetsSeam, sheetSeam } from '#lib/api/wealth-api.ts';
 import { CompositeWealthSource } from '#lib/api/wealth-composite.ts';
 import type { WealthSource } from '#lib/api/wealth.ts';
 import type { components } from '#lib/api-types.d.ts';
@@ -22,7 +22,6 @@ import type { DisplayCurrency, Fig } from '#lib/wealth/overview.ts';
 import {
 	NO_FILTERS,
 	type AssetsPage,
-	type InvestmentsPage,
 	type LedgerRow,
 	type LedgerSection,
 	type RecordEdit,
@@ -47,12 +46,9 @@ interface Case {
 const read = (file: string): unknown => JSON.parse(readFileSync(`${DIR}${file}`, 'utf8'));
 const CASES = read('cases.json') as Case[];
 /* Each file through the api's own schema type into the door's, with no cast between the two. */
-const pageOf = (file: string): InvestmentsPage =>
-	investmentsSeam(read(file) as components['schemas']['InvestmentsPage']);
 const sheetOf = (file: string): RecordSheet => sheetSeam(read(file) as components['schemas']['RecordSheet']);
 const LIST: AssetsPage = assetsSeam(read('assets.household.GBP.json') as components['schemas']['AssetsPage']);
 
-const PAGES = CASES.filter((c) => c.file.startsWith('page.'));
 const SHEETS = CASES.filter((c) => c.file.startsWith('sheet.'));
 
 /** Removes every match until none is left, so nothing a removal joins back together survives (CodeQL). */
@@ -87,24 +83,18 @@ async function screen(c: Case, hidden = false): Promise<string> {
 	const source: WealthSource = new CompositeWealthSource(api, new StubWealthSource(new StubHousehold()));
 	const client = new QueryClient();
 	await client.query(assetsQuery(source, 'household', 'GBP', NO_FILTERS));
-	const id = /^\/v1\/assets\/(.+)$/.exec(c.path)?.[1];
+	const id = /^\/v1\/assets\/(.+)$/.exec(c.path)?.[1] ?? '';
 	// The head's pills are the household in pounds; each document stands in their place, whatever it was asked in.
-	if (id) {
-		client.setQueryData(assetQuery(source, id, 'GBP').queryKey, await source.asset(id, c.currency));
-	} else {
-		const page = await source.investments(c.view ?? 'household', c.currency);
-		client.setQueryData(investmentsQuery(source, 'household', 'GBP').queryKey, page);
-	}
+	client.setQueryData(assetQuery(source, id, 'GBP').queryKey, await source.asset(id, c.currency));
 	expect(asked).toEqual(['/v1/assets', c.path]);
-	const props = { page: 'assets' as const, source, client, hidden, ...(id ? { id } : { investments: true }) };
+	const props = { page: 'assets' as const, source, client, hidden, id };
 	return clean(render(PageAskCase, { props }).body);
 }
 
 const curves = (): { name: string; curve: CurveSection }[] =>
-	[
-		...PAGES.map((c) => ({ name: c.file, sections: pageOf(c.file).sections })),
-		...SHEETS.map((c) => ({ name: c.file, sections: sheetOf(c.file).sections }))
-	].flatMap(({ name, sections }) => sections.flatMap((x) => (x.kind === 'curve' ? [{ name, curve: x }] : [])));
+	SHEETS.flatMap((c) =>
+		sheetOf(c.file).sections.flatMap((x) => (x.kind === 'curve' ? [{ name: c.file, curve: x }] : []))
+	);
 const ledgers = (): { name: string; ledger: LedgerSection }[] =>
 	SHEETS.flatMap((c) =>
 		sheetOf(c.file).sections.flatMap((x) => (x.kind === 'ledger' ? [{ name: c.file, ledger: x }] : []))
@@ -118,12 +108,11 @@ const caseOf = (file: string): Case => {
 
 /** The XIRR's working in each document that shows one: closed on the page, so drawn here on its own. */
 const workings = () =>
-	[...PAGES.map((c) => pageOf(c.file)), ...SHEETS.map((c) => sheetOf(c.file))].flatMap((d, i) => {
-		const file = [...PAGES, ...SHEETS][i]?.file ?? '';
-		return d.sections.flatMap((x) =>
+	SHEETS.flatMap(({ file }) =>
+		sheetOf(file).sections.flatMap((x) =>
 			x.kind === 'returns' ? x.cells.flatMap((c) => (c.chip ? [{ file, working: c.chip.working }] : [])) : []
-		);
-	});
+		)
+	);
 const drawWorking = (working: XirrWorking, on: boolean) =>
 	clean(render(AccountCases, { props: { c: { kind: 'working', working }, on } }).body);
 const pennies = (f: Fig) => Math.round(Number(f.amount) * 100) * (f.pre === '−' ? -1 : 1);
@@ -154,19 +143,19 @@ describe('MA-459: the backend’s investment documents', () => {
 	it('MA-459 AC16: every file is a case and every case a file, so none goes undrawn', () => {
 		const files = readdirSync(DIR).filter((f) => f !== 'cases.json');
 		expect(CASES.map((c) => c.file).sort()).toEqual(files.sort());
-		expect(PAGES.length + SHEETS.length + 1).toBe(files.length);
-		expect([curves().length > 8, ledgers().length > 4]).toEqual([true, true]);
+		expect(SHEETS.length + 1).toBe(files.length);
+		expect([curves().length > 4, ledgers().length > 4]).toEqual([true, true]);
 	});
 
-	it.each([...PAGES, ...SHEETS])('MA-459 AC16: $file is drawn: $shows', async (c) => {
+	it.each(SHEETS)('MA-459 AC16: $file is drawn: $shows', async (c) => {
 		const h = await screen(c);
 		const t = words(h);
-		const doc = c.file.startsWith('page.') ? pageOf(c.file) : sheetOf(c.file);
+		const doc = sheetOf(c.file);
 		expect(t).toContain(doc.title);
 		expect(t).not.toMatch(/undefined|NaN|\[object|Infinity/);
-		// the page of every investment with none on record has no amount to show, and no list beside it that has (MA-473)
-		if (c.file.startsWith('page.empty')) expect(leaks(h)).toEqual([]);
-		else expect(leaks(h).length).toBeGreaterThan(0);
+		expect(leaks(h).length).toBeGreaterThan(0);
+		// the way back is the page's own list, as every other record's is (MA-476)
+		expect(h).toMatch(/class="backl" href="\/assets"/);
 		// a reader who is not an admin has no pencil, no Update and no way to send
 		if (!doc.admin) {
 			expect(h).not.toContain(TestIDs.correctFigure);
@@ -176,12 +165,9 @@ describe('MA-459: the backend’s investment documents', () => {
 		}
 	});
 
-	it.each([...PAGES, ...SHEETS])(
-		'MA-459 AC16: $file with amounts hidden leaves no digit after a currency sign',
-		async (c) => {
-			expect(leaks(await screen(c, true))).toEqual([]);
-		}
-	);
+	it.each(SHEETS)('MA-459 AC16: $file with amounts hidden leaves no digit after a currency sign', async (c) => {
+		expect(leaks(await screen(c, true))).toEqual([]);
+	});
 
 	it.each(ledgers())('MA-459 AC16: $name opened in full, with amounts hidden, leaves none either', ({ ledger }) => {
 		for (const tab of ['payments', 'balances'] as const) {
@@ -216,8 +202,7 @@ describe('MA-459: the backend’s investment documents', () => {
 	it('MA-459 AC7: a loss carries ▼ and the word wherever it shows, and a gain ▲: never colour alone', () => {
 		const gains = [
 			...curves().flatMap(({ curve }) => curve.points.map((p) => p.gain)),
-			...ledgers().flatMap(({ ledger }) => ledger.balances.rows.map((r) => r.gain)),
-			...PAGES.flatMap((c) => pageOf(c.file).groups.flatMap((g) => g.rows.map((r) => r.gain)))
+			...ledgers().flatMap(({ ledger }) => ledger.balances.rows.map((r) => r.gain))
 		].filter((g) => g !== undefined);
 		expect(gains.filter((g) => g.word === 'Loss').length).toBeGreaterThan(5);
 		for (const g of gains) {
@@ -253,19 +238,6 @@ describe('MA-459: the backend’s investment documents', () => {
 			for (const range of curve.ranges.filter((r) => r.off !== undefined)) expect(range.off).toMatch(/balance/);
 		}
 	);
-
-	it('MA-459 AC11: the page of every account says how many are at the default, and what its curve rests on', async () => {
-		const h = await screen(caseOf('page.household.GBP.json'));
-		const t = words(h);
-		expect(t).toContain('2 of 6 default');
-		expect(t).toContain('a year, part assumed: 4 solved, 2 at the default 6%');
-		expect(t).toContain('Drawn from the balances on record of 4 accounts');
-		expect(t).toContain('The other 2 accounts are not in it.');
-		expect(h).toMatch(/aria-label="[^"]*4 accounts together[^"]*on 29 days/);
-		expect(h).toMatch(/aria-valuemax="29"/);
-		// MA-473: it has the page to itself, so the row that opens it is on the list alone
-		expect(h).not.toContain(TestIDs.investmentsAll);
-	});
 
 	it('MA-459 AC21: each pencil opens on the figure as the api holds it, its pence with it', () => {
 		const edits: RecordEdit[] = ledgers()

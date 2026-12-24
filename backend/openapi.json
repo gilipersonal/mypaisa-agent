@@ -1,84 +1,6 @@
 {
   "components": {
     "schemas": {
-      "AccountGroup": {
-        "properties": {
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "rows": {
-            "items": {
-              "$ref": "#/components/schemas/AccountRow"
-            },
-            "title": "Rows",
-            "type": "array"
-          },
-          "total": {
-            "$ref": "#/components/schemas/Fig"
-          }
-        },
-        "required": [
-          "label",
-          "total",
-          "rows"
-        ],
-        "title": "AccountGroup",
-        "type": "object"
-      },
-      "AccountRow": {
-        "properties": {
-          "alt": {
-            "$ref": "#/components/schemas/Fig",
-            "title": "Alt"
-          },
-          "fig": {
-            "$ref": "#/components/schemas/Fig"
-          },
-          "gain": {
-            "$ref": "#/components/schemas/GainFig",
-            "title": "Gain"
-          },
-          "href": {
-            "title": "Href",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "putIn": {
-            "$ref": "#/components/schemas/Fig",
-            "title": "Putin"
-          },
-          "sub": {
-            "title": "Sub",
-            "type": "string"
-          },
-          "when": {
-            "title": "When",
-            "type": "string"
-          },
-          "xirr": {
-            "$ref": "#/components/schemas/XirrMark"
-          }
-        },
-        "required": [
-          "id",
-          "href",
-          "name",
-          "sub",
-          "xirr",
-          "fig",
-          "when"
-        ],
-        "title": "AccountRow",
-        "type": "object"
-      },
       "AssetFilters": {
         "properties": {
           "country": {
@@ -2364,31 +2286,6 @@
         "title": "GrewSection",
         "type": "object"
       },
-      "GroupOverview": {
-        "description": "MA-459: the row that opens every investment together.",
-        "properties": {
-          "href": {
-            "const": "/assets/investments",
-            "title": "Href",
-            "type": "string"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "note": {
-            "title": "Note",
-            "type": "string"
-          }
-        },
-        "required": [
-          "label",
-          "note",
-          "href"
-        ],
-        "title": "GroupOverview",
-        "type": "object"
-      },
       "GroupRest": {
         "properties": {
           "label": {
@@ -2708,115 +2605,6 @@
         ],
         "title": "InsideSection",
         "type": "object"
-      },
-      "InvestmentsPage": {
-        "description": "Every investment together (GET /v1/investments).",
-        "properties": {
-          "admin": {
-            "title": "Admin",
-            "type": "boolean"
-          },
-          "alt": {
-            "$ref": "#/components/schemas/Fig"
-          },
-          "altNote": {
-            "title": "Altnote",
-            "type": "string"
-          },
-          "aside": {
-            "title": "Aside",
-            "type": "string"
-          },
-          "ask": {
-            "title": "Ask",
-            "type": "string"
-          },
-          "currency": {
-            "enum": [
-              "GBP",
-              "INR",
-              "USD",
-              "EUR"
-            ],
-            "title": "Currency",
-            "type": "string"
-          },
-          "empty": {
-            "title": "Empty",
-            "type": "boolean"
-          },
-          "emptyText": {
-            "title": "Emptytext",
-            "type": "string"
-          },
-          "groups": {
-            "items": {
-              "$ref": "#/components/schemas/AccountGroup"
-            },
-            "title": "Groups",
-            "type": "array"
-          },
-          "over": {
-            "title": "Over",
-            "type": "string"
-          },
-          "sections": {
-            "items": {
-              "$ref": "#/components/schemas/InvestmentsSection"
-            },
-            "title": "Sections",
-            "type": "array"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "total": {
-            "$ref": "#/components/schemas/Fig"
-          },
-          "update": {
-            "title": "Update",
-            "type": "string"
-          }
-        },
-        "required": [
-          "empty",
-          "admin",
-          "over",
-          "title",
-          "total",
-          "alt",
-          "altNote",
-          "currency",
-          "ask",
-          "update",
-          "sections",
-          "aside",
-          "groups"
-        ],
-        "title": "InvestmentsPage",
-        "type": "object"
-      },
-      "InvestmentsSection": {
-        "discriminator": {
-          "mapping": {
-            "curve": "#/components/schemas/CurveSection",
-            "returns": "#/components/schemas/ReturnsSection",
-            "single": "#/components/schemas/SingleSection"
-          },
-          "propertyName": "kind"
-        },
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/CurveSection"
-          },
-          {
-            "$ref": "#/components/schemas/SingleSection"
-          },
-          {
-            "$ref": "#/components/schemas/ReturnsSection"
-          }
-        ]
       },
       "JointLoan": {
         "properties": {
@@ -3412,10 +3200,6 @@
           },
           "noun": {
             "$ref": "#/components/schemas/KindNoun"
-          },
-          "overview": {
-            "$ref": "#/components/schemas/GroupOverview",
-            "title": "Overview"
           },
           "rest": {
             "$ref": "#/components/schemas/GroupRest",
@@ -4807,7 +4591,7 @@
         "type": "object"
       },
       "RecordSheet": {
-        "description": "One asset's sheet (GET /v1/assets/{record_id}). `back` is present only on an investment account's (MA-459);\n`missing` is present, and true, only for an id with no record,\nor a deleted one.",
+        "description": "One asset's sheet (GET /v1/assets/{record_id}). `missing` is present, and true, only for an id\nwith no record, or a deleted one.",
         "properties": {
           "admin": {
             "title": "Admin",
@@ -4820,10 +4604,6 @@
           "ask": {
             "title": "Ask",
             "type": "string"
-          },
-          "back": {
-            "$ref": "#/components/schemas/SheetBack",
-            "title": "Back"
           },
           "chips": {
             "items": {
@@ -5493,25 +5273,6 @@
           "axis"
         ],
         "title": "RunoffPart",
-        "type": "object"
-      },
-      "SheetBack": {
-        "properties": {
-          "href": {
-            "const": "/assets/investments",
-            "title": "Href",
-            "type": "string"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          }
-        },
-        "required": [
-          "href",
-          "label"
-        ],
-        "title": "SheetBack",
         "type": "object"
       },
       "SheetSection": {
@@ -6607,10 +6368,6 @@
           "way": {
             "$ref": "#/components/schemas/PaymentWay"
           },
-          "whose": {
-            "title": "Whose",
-            "type": "string"
-          },
           "worth": {
             "$ref": "#/components/schemas/Fig"
           },
@@ -7000,33 +6757,6 @@
         "title": "XirrOffer",
         "type": "object"
       },
-      "XirrPart": {
-        "properties": {
-          "fig": {
-            "$ref": "#/components/schemas/Fig"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "note": {
-            "title": "Note",
-            "type": "string"
-          },
-          "shareText": {
-            "title": "Sharetext",
-            "type": "string"
-          }
-        },
-        "required": [
-          "label",
-          "fig",
-          "shareText",
-          "note"
-        ],
-        "title": "XirrPart",
-        "type": "object"
-      },
       "XirrWorking": {
         "properties": {
           "heads": {
@@ -7069,13 +6799,6 @@
             "$ref": "#/components/schemas/XirrOffer",
             "title": "Offer"
           },
-          "parts": {
-            "items": {
-              "$ref": "#/components/schemas/XirrPart"
-            },
-            "title": "Parts",
-            "type": "array"
-          },
           "payments": {
             "$ref": "#/components/schemas/WorkingPayments",
             "title": "Payments"
@@ -7099,13 +6822,6 @@
               "$ref": "#/components/schemas/WorkingStep"
             },
             "title": "Steps",
-            "type": "array"
-          },
-          "sum": {
-            "items": {
-              "$ref": "#/components/schemas/Bit"
-            },
-            "title": "Sum",
             "type": "array"
           },
           "title": {
@@ -8044,79 +7760,6 @@
         "summary": "Every dependency the app needs answers",
         "tags": [
           "health"
-        ]
-      }
-    },
-    "/v1/investments": {
-      "get": {
-        "operationId": "investments_v1_investments_get",
-        "parameters": [
-          {
-            "description": "`household`, or a member's id for their tab",
-            "in": "query",
-            "name": "view",
-            "required": false,
-            "schema": {
-              "default": "household",
-              "description": "`household`, or a member's id for their tab",
-              "pattern": "^[!\"$-~]{1,128}$",
-              "title": "View",
-              "type": "string"
-            }
-          },
-          {
-            "description": "The currency every figure is shown in",
-            "in": "query",
-            "name": "currency",
-            "required": false,
-            "schema": {
-              "default": "GBP",
-              "description": "The currency every figure is shown in",
-              "enum": [
-                "GBP",
-                "INR",
-                "USD",
-                "EUR"
-              ],
-              "title": "Currency",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InvestmentsPage"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "401": {
-            "description": "No member is signed in (unauthenticated)"
-          },
-          "403": {
-            "description": "The member is not one of the household's (not_a_member), or is a viewer (not_for_viewers)"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          },
-          "503": {
-            "description": "No rates are stored (no_rates), no settings are (no_settings), or a record cannot be read (record_unreadable)"
-          }
-        },
-        "summary": "Every investment together: the curve of the balances on record, the combined return and each account",
-        "tags": [
-          "investments"
         ]
       }
     },

@@ -1352,22 +1352,18 @@ phase 3), and extends it:
   to no rate, and the parity gate (§12.1) holds the solve equal to the
   stub's. Matching a spreadsheet's XIRR on fixture ledgers, and the old
   tracker's cases, is MA-212's.
-  Built (MA-459; `wealth/accounts.py`, `wealth/investments.py`;
-  `backend/tests/unit/test_wealth_accounts.py`, `test_wealth_investments.py`):
+  Built (MA-459; `wealth/accounts.py`;
+  `backend/tests/unit/test_wealth_accounts.py`):
   an investment account's XIRR, over its dated payments as
   corrected, in day order whatever order they were recorded in, up to its last
   balance's day; a payment after that day is listed, named and left out of the
   figures. Put in is the sum of the dated contributions, else the total given
   (`invested`), else not known; the gain is the balance plus what was taken
-  out, less what was put in, and its percent is over what was put in. The
-  **combined return** of all investments counts every account (Arun, 21 Dec
-  2026: "All, using 6% for the rest"): the XIRR of the accounts with dated
-  payments, solved over their payments together, and the household's default
-  for the others, weighted by today's balances; the chip says how many are at
-  the default. If the dated ones cannot be solved it says so and why, and is
-  never replaced by the default. The combined curve takes each account's last
-  recorded balance by each day ("Last known balance"), all at today's rate
-  ("Today's rate"). A member's and the household's XIRR stay MA-212's.
+  out, less what was put in, and its percent is over what was put in. No
+  return and no curve is worked out over several accounts: the combined
+  return and the combined curve MA-459 built went with the page that showed
+  them (MA-476, 24 Dec 2026), and each account keeps its own. A member's and
+  the household's XIRR stay MA-212's.
 - **CAGR** beside it (phase 5): the compound yearly growth between two dated
   values, (end ÷ start)^(1 ÷ years) − 1, for a unit price, an asset's value,
   a member's or the household's net worth. XIRR is the return on the money
@@ -2252,8 +2248,8 @@ figure its kind marks editable in place; every other member views (§4.10):
   `wealth/sources.py`, `web/src/lib/components/records/History.svelte`,
   `HistoryList.svelte`, `SourceMark.svelte`).
 - **Long lists** (built in the browser, MA-465; Arun picked 1a, first three rows,
-  22 Dec 2026, `docs/design/reviews/MA-465/decision.md`): on Home, Assets, Debts,
-  Investments and a record's sheet, a list of five rows or fewer stays whole; a
+  22 Dec 2026, `docs/design/reviews/MA-465/decision.md`): on Home, Assets, Debts
+  and a record's sheet, a list of five rows or fewer stays whole; a
   longer one shows its first three and "Show all 14 files", which opens every row
   in the same pop-up, a sheet from the bottom below 600 px. Rows arrive a dozen
   at a time as the reader scrolls and the foot counts them, with no page numbers;
@@ -2275,9 +2271,8 @@ figure its kind marks editable in place; every other member views (§4.10):
   never the only sign. The XIRR's pop-up stands on a raised surface with an edge and
   a shadow, as the drop-downs do (MA-467, `.xw-pop` in `records.css`).
 - **A detail page fills the screen** (built in the browser, MA-473; Arun picked 1a, Two
-  sides, 23 Dec 2026, `docs/design/reviews/MA-473/decision.md`): an asset, every
-  investment together, a loan, a run, a change and a file each have the page to
-  themselves at every width, never beside their list. From 900 px of page a detail has
+  sides, 23 Dec 2026, `docs/design/reviews/MA-473/decision.md`): an asset, a loan,
+  a run, a change and a file each have the page to themselves at every width, never beside their list. From 900 px of page a detail has
   two sides under its head: at the left what it did (its graph or money trail, its
   payments, payouts and events), at the right what it is (its figures, returns, details
   and files); one with nothing to draw yet has its figures at the left too. Under 900 px,
@@ -2326,19 +2321,25 @@ figure its kind marks editable in place; every other member views (§4.10):
   (`web/src/lib/components/records/Trail*.svelte`, `SheetTrail.svelte`,
   `WhatIfBox.svelte`, `MiniPic.svelte`; its documents are held by
   `backend/tests/golden/test_trail_golden.py`).
-- **An investment account and all investments** (built in the browser, MA-459; Arun picked
+- **An investment account** (built in the browser, MA-459; Arun picked
   1a, the curve leads, 21 Dec 2026: "A: the curve first"): the account's sheet
   opens with its curve, the balance against the money in, a dot at each
   balance on record and never an invented one, with a reading and 1M, 6M, 1Y,
   Tax year and All; then put in, withdrawn, gain or loss, XIRR and the first
   and last payment; the payments and balances by date; the holdings inside;
   Key details; and Files. With one balance and a known total put in it shows
-  the two amounts, and with one balance alone it says so. The page of all
-  investments, `/assets/investments`, draws the same chart for every account
-  together, then the accounts by owner, the funds and shares tracked one by
-  one included ("Yes, include them"). An admin corrects a payment's or a
-  balance's amount and date in place (§4.10); nothing on it adds, buys or
-  sells. The backend composes both (`GET /v1/investments` for the page), and
+  the two amounts, and with one balance alone it says so. It opens straight
+  from Assets, on a page of its own (`/assets/<id>`), as a deposit, a flat or
+  cash does, and its way back is Assets (MA-476; Arun, 24 Dec 2026: "I see the
+  investments assets under assets, and then I should really go into the
+  details like other things like deposits, property, cash, etc.",
+  `docs/design/reviews/MA-476/decision.md`). The page of all investments that
+  MA-459 built went, with its combined XIRR and combined curve; its old
+  address, `/assets/investments`, opens Assets with the list of Investments
+  over it (`/assets/kind/investments`). The Investments' total, what they
+  gained and their money trail stay on Assets. An admin corrects a payment's
+  or a balance's amount and date in place (§4.10); nothing on it adds, buys or
+  sells. The backend composes the sheet (`GET /v1/assets/{record_id}`), and
   its documents are held by `backend/tests/golden/test_investments_golden.py`.
   iOS waits for Arun's word. The
   boards are `Web v4 · Investment account`, `iPhone v4 · Investment account`
@@ -2510,10 +2511,12 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   MA-184, MA-185; the whole-wealth screens drawn by MA-193), in Warm
   ledger, with the motion of §8.1. Two columns at laptop width; the adaptive
   shell of MyPaisa DS v1 below it.
-- **Investments and saving a correction** (built, MA-459): the page of all
-  investments is `/assets/investments`, which has the page to itself as a
-  record does (MA-473), and an investment account's sheet draws its curve from the points, steps and
-  ranges the api sends; the page works out no money (§8.3). A single payment
+- **An investment account and saving a correction** (built, MA-459): an
+  investment account opens from Assets at `/assets/<id>`, as every asset does,
+  and Investments has no page of its own (MA-476: `/assets/investments`
+  redirects, 307, to `/assets/kind/investments`). Its sheet draws its curve
+  from the points, steps and ranges the api sends; the page works out no money
+  (§8.3). A single payment
   or balance row carries two pencils, its amount and its date, each opening
   the one editor; a folded run carries none. Every Save on a record goes to
   `PATCH /v1/records/{id}` (§4.10) with one request id, sent again if that
@@ -3446,13 +3449,13 @@ screen shows come in its document, so both doors show the same text and a wordin
 golden test holds the backend's Home equal to the web stub's, figure for figure and word for word, on household-v5 in every view and currency, until the stub retires (MA-388: the stub writes the files in `backend/tests/golden/home/` from `web/src/lib/stub/golden-home.test.ts`, which the web gate runs against them, and `backend/tests/golden/test_home_parity.py` compares the api's documents with them). Assets is held the same way (MA-217): the stub writes `backend/tests/golden/assets/` from `web/src/lib/stub/golden-assets.test.ts`, every view and currency, the filters and every one of household-v5's assets' sheets, and `backend/tests/golden/test_assets_parity.py` compares the api's documents with them; where the stub's float maths split from exact Decimal, the stub was made exact (`web/src/lib/stub/exact.ts`), never the backend made to match it. An agent's tools (MA-271) call the
 same services through the same container, so a figure has one code path whether a screen or the chat states it.
 
-Built (MA-459, `docs/backend/investments-design.md`): two routes. `GET /v1/investments` (query `view` and
-`currency`) answers the page of all investments (`api/routers/investments.py`, through `InvestmentsService` in `services/investments.py` and `AssetsReader`, with Assets'
-own 401, 403 and 503 answers, so a viewer is refused), a route of its own because its curve would weigh down every
-Assets load. `PATCH /v1/records/{record_id}` saves a correction in place (`api/routers/records.py`, through
+Built (MA-459, `docs/backend/investments-design.md`): one route stands of the two it brought.
+`PATCH /v1/records/{record_id}` saves a correction in place (`api/routers/records.py`, through
 `CorrectionService` in `services/corrections.py` and the one write service), the first route that writes a household's
-records (§4.10). `wealth/` gained `ledger.py`, `accounts.py`, `curve.py`, `investments.py` and `corrections.py`, and `domain/`
-gained `inside.py` and `investments.py`. The investment sheets have no second implementation in the web stub: the
+records (§4.10). The other, `GET /v1/investments`, went with the page of all investments it answered (MA-476, 24 Dec
+2026), and its router, schema, service, domain and wealth modules with it; an investment account is read as any asset is,
+by `GET /v1/assets/{record_id}`. `wealth/` gained `ledger.py`, `accounts.py`, `curve.py` and `corrections.py`, and `domain/`
+gained `inside.py`. The investment sheets have no second implementation in the web stub: the
 backend writes `backend/tests/golden/investments/` from the board's made-up accounts and the web tests render those
 files, so household-v5 and its goldens are unchanged.
 

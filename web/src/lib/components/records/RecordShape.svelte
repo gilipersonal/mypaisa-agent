@@ -15,7 +15,7 @@
 		name,
 		wide = false
 	}: {
-		back: { href: '/assets' | '/debts' | '/assets/investments'; label: string };
+		back: { href: '/assets' | '/debts'; label: string };
 		/** The record's name, from the list row that opened it; unknown on a link opened cold. */
 		name?: string | undefined;
 		/** The page has room for two sides. */

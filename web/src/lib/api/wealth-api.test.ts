@@ -8,6 +8,7 @@ import { ApiError, createApiClient } from './client.ts';
 import { assetQuery, assetsQuery, debtQuery, debtsQuery, memberKeys, membersQuery, overviewQuery } from './queries.ts';
 import { ApiWealthSource, refusedForGood, signedInMember, viewerRefusal } from './wealth-api.ts';
 import { heldOverview } from './wealth-composite.ts';
+import { NO_FILTERS } from '#lib/wealth/records.ts';
 
 const json = (status: number, body: unknown, type = 'application/json') =>
 	new Response(JSON.stringify(body), { status, headers: { 'content-type': type } });
@@ -279,22 +280,6 @@ describe('ApiWealthSource on investments and a correction in place', () => {
 		return { api: new ApiWealthSource(createApiClient('http://api.test', fetchImpl as typeof fetch)), asked };
 	}
 
-	it('MA-459 AC11: reads every investment for the view and the currency, and passes the body on unchanged', async () => {
-		const body = { empty: false, title: 'Investments', groups: [], beyond: 'kept as it came' };
-		const { fetchImpl, urls } = answering(json(200, body));
-		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl));
-		await expect(api.investments('mashu', 'INR')).resolves.toStrictEqual(body);
-		expect(urls).toEqual(['http://api.test/v1/investments?view=mashu&currency=INR']);
-	});
-
-	it('MA-459 AC15: a viewer is refused every investment, as Assets is', async () => {
-		const problem = { type: 'x#not_for_viewers', detail: 'Assets are not shown to a viewer yet.' };
-		const { fetchImpl } = answering(json(403, problem, 'application/problem+json'));
-		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl));
-		const err = await api.investments(HOUSEHOLD, 'GBP').catch((e: unknown) => e);
-		expect(viewerRefusal(err)).toBe('Assets are not shown to a viewer yet.');
-	});
-
 	it('MA-459 AC23: a correction is sent once, as four fields with this Save’s own id, and answers who and when', async () => {
 		const answer = { version: 47, changed: true, by: 'Akash', day: 'Mon 21 Dec', time: '09:52' };
 		const { api, asked } = keeping(json(200, { recordId: 'isa', ...answer }));
@@ -330,7 +315,7 @@ describe('ApiWealthSource on investments and a correction in place', () => {
 		const { api, asked } = keeping(json(200, {}), json(200, { recordId: 'isa', version: 1 }), json(200, {}));
 		await api.overview(HOUSEHOLD, 'GBP');
 		await api.correctRecord(correction);
-		await api.investments(HOUSEHOLD, 'GBP');
+		await api.assets(HOUSEHOLD, 'GBP', NO_FILTERS);
 		/** Every option a request carries as words, by its name, but what differs between any two calls. */
 		const own = new Set(['url', 'method', 'duplex']);
 		const names = Object.getOwnPropertyNames(Request.prototype).filter((n) => !own.has(n));

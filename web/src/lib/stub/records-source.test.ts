@@ -1,13 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-	assetQuery,
-	assetsQuery,
-	correctRecordMutation,
-	debtQuery,
-	debtsQuery,
-	investmentsQuery,
-	wealthKeys
-} from '#lib/api/queries.ts';
+import { assetQuery, assetsQuery, correctRecordMutation, debtQuery, debtsQuery, wealthKeys } from '#lib/api/queries.ts';
 import { NO_FILTERS } from '#lib/wealth/records.ts';
 import { clock } from './assets.ts';
 import { dayLabel } from './dates.ts';
@@ -15,7 +7,7 @@ import { SCENES } from './figures-v5.ts';
 import { StubHousehold } from './household.ts';
 import { V5, nonAdmins } from './oracle.ts';
 import { HOLDINGS } from './record-parts.ts';
-import { INVESTMENTS_ON_API, StubWealthSource } from './source.ts';
+import { StubWealthSource } from './source.ts';
 
 const at = () => new Date(SCENES.correction.at);
 const counted = new Set(V5.totals.counted_ids);
@@ -75,13 +67,6 @@ describe('Assets and Debts through the wealth source', () => {
 		await expect(
 			source.correctRecord({ recordId: 'card', field: 'rate', value: '1', seen: '0', id: 'r4' })
 		).rejects.toThrow('cannot be corrected here');
-	});
-
-	it('MA-459 AC16: every investment together is the api’s alone, so the stub refuses it', async () => {
-		const source = new StubWealthSource(new StubHousehold(), at);
-		const query = investmentsQuery(source, 'mashu', 'INR');
-		expect(query.queryKey).toEqual(['wealth', 'investments', 'mashu', 'INR']);
-		await expect(query.queryFn()).rejects.toThrow(INVESTMENTS_ON_API);
 	});
 
 	it('MA-217: the review switches read slowly, fail, or put three prices a close behind', async () => {

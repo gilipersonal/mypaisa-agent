@@ -41,11 +41,6 @@
         "many": "investments",
         "one": "investment"
       },
-      "overview": {
-        "href": "/assets/investments",
-        "label": "All investments",
-        "note": "the curve and every account"
-      },
       "rest": {
         "label": "The other 3 investments",
         "total": {

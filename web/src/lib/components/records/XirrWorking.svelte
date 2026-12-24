@@ -2,13 +2,11 @@
 	// How one XIRR is worked out. A return from payments, and the default in its place, reads in steps and then payment by
 	// payment (MA-462, option 1a: `XirrSteps`). A pension's shows its intro, its dated valuations with their years and the
 	// engine's solve (MA-217, 2c; board Web v4 · Assets and debts 1a, t4, 24 to 28). Then the footnote, and an admin's
-	// offer (it opens the chat, never a form) or, for a member who is not one, who adds what is missing. A return over several accounts (MA-459) shows its two parts instead, solved and assumed, and the sum that
-	// joins them. Every word and figure is the document's; with amounts hidden each amount hides and the rates stay.
+	// offer (it opens the chat, never a form) or, for a member who is not one, who adds what is missing. Every word and figure is the document's; with amounts hidden each amount hides and the rates stay.
 	import type { Snippet } from 'svelte';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { XirrWorking } from '#lib/wealth/records.ts';
-	import Bits from './Bits.svelte';
 	import Money from './Money.svelte';
 	import RecIcon from './RecIcon.svelte';
 	import Words from './Words.svelte';
@@ -55,20 +53,6 @@
 				</div>
 			{/each}
 		</div>
-	{/if}
-	{#if working.parts}
-		<div class="iv-mix">
-			{#each working.parts as p (p.label)}
-				<div>
-					<span class="mp-sub mp-w6">{p.label}</span>
-					<span class="mp-sub mp-w6 nowrap"><Money fig={p.fig} /> · {p.shareText}</span>
-					<span class="mp-foot mp-ink2"><Words text={p.note} /></span>
-				</div>
-			{/each}
-		</div>
-	{/if}
-	{#if working.sum}
-		<p class="code4 xw-code iv-sumc" role="note" aria-label="The sum"><Bits bits={working.sum} /></p>
 	{/if}
 	{#if working.solve.length > 0}<pre
 			class="code4 xw-code"

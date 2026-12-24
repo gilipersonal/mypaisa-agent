@@ -9,7 +9,6 @@ import FileCardCase from '#lib/components/audit/FileCardCase.svelte';
 import RowDetailCase from '#lib/components/audit/RowDetailCase.svelte';
 import RunDetailCase from '#lib/components/audit/RunDetailCase.svelte';
 import PageAskCase from '#lib/components/header/PageAskCase.svelte';
-import InvestmentsShape from '#lib/components/records/InvestmentsShape.svelte';
 import RecordShape from '#lib/components/records/RecordShape.svelte';
 import { StubAuditSource } from '#lib/stub/audit.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
@@ -84,7 +83,6 @@ describe('MA-473 AC5: a change, a run and a file have the page to themselves', (
 	it('MA-473 AC1: what stands while a detail is read has the same two sides', () => {
 		for (const wide of [true, false]) {
 			expect(render(DetailSkeleton, { props: { wide } }).body.includes(SIDES)).toBe(wide);
-			expect(render(InvestmentsShape, { props: { wide } }).body.includes(SIDES)).toBe(wide);
 			const shape = render(RecordShape, { props: { back: { href: '/assets', label: 'All assets' }, wide } });
 			expect(shape.body.includes(SIDES)).toBe(wide);
 		}

@@ -13,8 +13,7 @@
 	// illustrative (MA-217 Q3). In api mode a viewer is refused Assets until MA-396 (S2), and the page says so in place.
 	// MA-446 (option A): above the kinds and the summary, What it is made of: one bar of the whole, split by kind or by
 	// owner, each part tapped open in its panel (`PartsChart`); it shows while the summary carries it.
-	// MA-459 (Investments 1a): every investment together, at /assets/investments, takes the page as a record does; an
-	// account's way back goes there.
+	// An investment opens from the list straight to its own page, as any record does; there is no page of them all (MA-476).
 	// MA-469 (option 1c, picked 22 Dec 2026): first after what we own, the money trail of the investments and deposits,
 	// or of the one open in the list, with the records behind the step picked. What it is made of moved under it.
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
@@ -26,11 +25,11 @@
 	import Layers from '@lucide/svelte/icons/layers';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
-	import { assetQuery, assetsQuery, investmentsQuery, overviewQuery } from '#lib/api/queries.ts';
+	import { assetQuery, assetsQuery, overviewQuery } from '#lib/api/queries.ts';
 	import { viewerRefusal } from '#lib/api/wealth-api.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { afterReveal } from '#lib/components/home/count.ts';
-	import { INVESTMENTS_ASK, PAGE_ASKS, assetAsk } from '#lib/components/header/ask.ts';
+	import { PAGE_ASKS, assetAsk } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
 	import ShowAll from '#lib/components/lists/ShowAll.svelte';
@@ -42,8 +41,6 @@
 	import type { Overview } from '#lib/wealth/overview.ts';
 	import { NO_FILTERS, type LookRow } from '#lib/wealth/records.ts';
 	import DatedList from './DatedList.svelte';
-	import InvestmentsPane from './InvestmentsPane.svelte';
-	import InvestmentsShape from './InvestmentsShape.svelte';
 	import { assetsView } from './filters.svelte.ts';
 	import KindsPane from './KindsPane.svelte';
 	import KindsShape from './KindsShape.svelte';
@@ -66,14 +63,11 @@
 
 	let {
 		id,
-		kind,
-		investments = false
+		kind
 	}: {
 		id?: string | undefined;
 		/** The kind the address names, whose list opens over the page. */
 		kind?: string | undefined;
-		/** Every investment together is open, in a record's place. */
-		investments?: boolean;
 	} = $props();
 
 	const source = useWealth();
@@ -92,11 +86,6 @@
 	const record = createQuery(() => ({
 		...assetQuery(source, id ?? '', choice.currency),
 		enabled: id !== undefined
-	}));
-	const every = createQuery(() => ({
-		...investmentsQuery(source, choice.view, choice.currency),
-		enabled: investments,
-		placeholderData: keepPreviousData
 	}));
 	const people = createQuery(() => ({
 		...overviewQuery(source, choice.view, choice.currency),
@@ -120,19 +109,15 @@
 	const reveal = $derived(data !== undefined && !settled);
 	const look = $derived<LookRow[]>(data?.summary.look ?? []);
 	/** A viewer's refusal (403 `not_for_viewers`, MA-217 S2), said in the page's place: trying again changes nothing. */
-	const refused = $derived(
-		viewerRefusal(page.error) ?? viewerRefusal(record.error) ?? (investments ? viewerRefusal(every.error) : undefined)
-	);
-	/** A record, or every investment, is open: it has the page to itself. */
-	const open = $derived(id !== undefined || investments);
+	const refused = $derived(viewerRefusal(page.error) ?? viewerRefusal(record.error));
+	/** A record is open: it has the page to itself. */
+	const open = $derived(id !== undefined);
 	/** The list has been drawn: it stays, hidden, while a record is open. */
 	let listed = $state(false);
 	$effect(() => {
 		if (!open) listed = true;
 	});
-	const read = $derived(investments ? every.data !== undefined : record.data !== undefined);
-	/** Where the phone's crumb goes: an investment account's to every investment, any other's to Assets. */
-	const crumb = $derived(record.data?.back ?? { href: '/assets' as const, label: 'Assets' });
+	const read = $derived(record.data !== undefined);
 	const parts = $derived(data ? partsOf(data.summary) : undefined);
 	/** The kind open in the list, when it has a money trail of its own. */
 	const openKind = $derived(data?.few ? undefined : data?.groups.find((g) => g.id === assetsView.open && g.trail));
@@ -358,34 +343,6 @@
 	{/if}
 {/snippet}
 
-{#snippet investmentsPane()}
-	{#if every.data}
-		<InvestmentsPane page={every.data} wide={width.wide} />
-	{:else if every.isError}
-		<Msg
-			icon="refresh-cw"
-			bad
-			alert
-			title="The investments could not be read"
-			text="Nothing is lost: the records are as they were. Try again in a moment."
-		>
-			<div class="flex flex-wrap gap-2">
-				<button type="button" class="mp-btn mp-btn-tinted min-h-11" onclick={() => every.refetch()}>
-					<RefreshCw class="lc lc-s" aria-hidden="true" />Try again
-				</button>
-				<a class="mp-btn mp-btn-plain" href={resolve('/assets')}>All assets</a>
-			</div>
-		</Msg>
-	{:else}
-		<InvestmentsShape wide={width.wide} />
-		<p class="sr-only" aria-live="polite">Reading the investments…</p>
-	{/if}
-{/snippet}
-
-{#snippet pane()}
-	{#if investments}{@render investmentsPane()}{:else}{@render recordPane()}{/if}
-{/snippet}
-
 <!-- what we own, by kind, beside its summary; one column on a phone -->
 {#snippet list()}
 	{#if solo}
@@ -447,16 +404,8 @@
 <div class="mp-pagepad adp">
 	<header class="mp-pagehead">
 		<div class="hd-t">
-			{#if solo && investments}
+			{#if solo && id}
 				<a class="crumb" href={resolve('/assets')}><ChevronLeft class="lc" aria-hidden="true" />Assets</a>
-				<h1 id="page-title" class="mp-large ttl">Investments</h1>
-				{#if every.data === undefined && !every.isError}
-					<p class="mp-foot mp-ink2 pp">Reading the investments</p>
-				{/if}
-			{:else if solo && id}
-				<a class="crumb" href={resolve(crumb.href)}>
-					<ChevronLeft class="lc" aria-hidden="true" />{crumb.label}
-				</a>
 				<h1 id="page-title" class="mp-large ttl">
 					{record.data?.missing ? 'Not found' : (record.data?.title ?? chosenRow?.name ?? 'Assets')}
 				</h1>
@@ -473,11 +422,7 @@
 		<HeaderControls
 			views={people.data?.views}
 			rate={people.data?.rate}
-			ask={investments
-				? INVESTMENTS_ASK
-				: id && record.data && !record.data.missing
-					? assetAsk(record.data.title)
-					: PAGE_ASKS.assets}
+			ask={id && record.data && !record.data.missing ? assetAsk(record.data.title) : PAGE_ASKS.assets}
 		/>
 	</header>
 	<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
@@ -507,12 +452,10 @@
 				</button>
 			</Msg>
 		</div>
-	{:else if data?.empty && !investments}
-		{@render empty(data.admin, data.adminName)}
 	{:else if data?.empty}
-		<div class="rp" class:mp-reveal={read}>{@render pane()}</div>
+		{@render empty(data.admin, data.adminName)}
 	{:else}
-		{#if open}<div class="rp" class:mp-reveal={read}>{@render pane()}</div>{/if}
+		{#if open}<div class="rp" class:mp-reveal={read}>{@render recordPane()}</div>{/if}
 		{#if !open || listed}<div class="contents" hidden={open}>{@render list()}</div>{/if}
 	{/if}
 </div>

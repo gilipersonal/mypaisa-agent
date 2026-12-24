@@ -100,8 +100,6 @@ def test_ma459_the_isa_is_solved_over_44_flows_at_9_4_and_gained_4560(board: Acc
     assert (said(doc.value), said(doc.alt), doc.value_note) == ("27060 GBP", "2976600 INR", "on Mon 21 Dec 2026")
     assert (doc.over, doc.title) == ("Akash · UK · Harbour Invest", "Stocks and Shares ISA")
     assert (doc.chips, doc.xirr) == ((), None)
-    assert doc.back is not None
-    assert (doc.back.href, doc.back.label) == ("/assets/investments", "All investments")
     put, out, gain, xirr = (cell(doc, i) for i in ("put_in", "taken_out", "gain", "xirr"))
     assert (said(put.fig), plain(put.note), put.edit) == ("24000 GBP", "42 payments", None)
     assert (said(out.fig), plain(out.note)) == ("1500 GBP", "once, on Tue 17 Jun 2025")

@@ -26,15 +26,13 @@ backend/src/mypaisa_agent/
   api/            controllers: FastAPI routers (routers/), request and response bodies (schemas/),
                   dependency wiring (deps.py), service errors as RFC 9457 problems (problems.py), the app factory,
                   the composition root (container.py, MA-388), every cookie's name (cookies.py), the Origin and
-                  JSON check on every write (origin.py, MA-75); since MA-459 every investment together
-                  (routers/investments.py, schemas/investments.py) and the first write over the records, one figure
+                  JSON check on every write (origin.py, MA-75); since MA-459 the first write over the records, one figure
                   corrected in place (routers/records.py, schemas/records.py); and the correlation middleware that puts
                   x-request-id and x-mypaisa-trace-id on every response, 2xx to 5xx (middleware.py, MA-266)
   services/       use cases: take repositories by constructor, return domain objects, raise core.errors; Home's reads
                   (home.py, MA-388) and Assets' (assets.py, MA-217); the session check (sessions.py, MA-75) and
-                  sign-in (auth.py, MA-185); keeping and opening a file (documents.py, MA-148); every investment
-                  together (investments.py, MA-459); and correcting one figure in place (corrections.py, MA-459),
-                  which writes through the one write service (records.py)
+                  sign-in (auth.py, MA-185); keeping and opening a file (documents.py, MA-148); and
+                  correcting one figure in place (corrections.py, MA-459), which writes through the one write service (records.py)
   repositories/   ports: Protocols the services read and write through; adapters implement them
                   (the DynamoDB single-table registry, MA-270; S3; SSM); sign-in's ports (identity.py, MA-185), which
                   the gateways and the registry implement; the kept files' (documents.py, MA-148: the table's
@@ -60,14 +58,14 @@ backend/src/mypaisa_agent/
                   money_text.py) and the composers of Assets and one asset's sheet (assets.py, asset_sheet.py,
                   charts.py, deposits.py); since MA-459 a record's payments and balances as they stand, amended ones as
                   corrected (ledger.py, which the fold and the returns read), an investment account's figures and its
-                  sheet (accounts.py), its curve (curve.py), every investment together (investments.py), and what a
+                  sheet (accounts.py), its curve (curve.py), and what a
                   correction in place may name, how it stands and what it may become (corrections.py); since MA-463
                   the file each figure came from (sources.py) and a record's whole history as one list (history.py);
                   since MA-465 how a long list is shortened (folds.py: five rows whole, else three and the rest);
                   since MA-471 a record's dated values (valuations.py), what of a pension was paid in and what it grew
                   (pension.py) and a pension's own page (pension_sheet.py); pure, and imports only domain
   domain/         entities and value objects as frozen Pydantic models; pure, no I/O; what an investment account holds
-                  inside it, as one field (inside.py), and every investment together (investments.py) are MA-459's; which
+                  inside it, as one field (inside.py), is MA-459's; which
                   figures a kept file gave (sources.py) is MA-463's
   core/           settings (pydantic-settings, MYPAISA_*) and the error classes every layer raises
   seed/           the seed (MA-110): household-v5, or the owner's own figures on his laptop and, since MA-431, on
