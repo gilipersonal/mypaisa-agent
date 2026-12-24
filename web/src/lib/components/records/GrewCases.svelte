@@ -30,4 +30,4 @@
 </script>
 
 {#if section}<GrewCurve {section} id="g" {width} {range} {reading} {asked} />{/if}
-{#if row}<RecordRow {row} base="/assets" chosen={undefined} />{/if}
+{#if row}<RecordRow {row} base="/assets" />{/if}

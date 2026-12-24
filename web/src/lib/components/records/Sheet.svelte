@@ -16,6 +16,8 @@
 	// every investment. Each Save carries its own request id, kept while the same Save is tried again, so it is written
 	// once; once kept, the row says who and when from the api's answer. A pension (MA-471, board Web v5 · A pension 1a)
 	// leads with how it grew, or its one value, or the income it will pay, and sets its own details two across.
+	// From 900 px of page its parts stand on two sides under its head (MA-473, board Web v5 · An open asset 1a): what it
+	// did at the left, what it is at the right (sides.ts); under that they are one column, in the api's order.
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
 	import { tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
@@ -41,11 +43,20 @@
 	import { moved } from '#lib/components/loading/moved.ts';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
+	import TwoSides from '#lib/components/shell/TwoSides.svelte';
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import type { Decimal } from '#lib/formatting/money.ts';
 	import { refusalWords } from '#lib/wealth/correct-outbox.ts';
 	import { changeOf, fromRecord, keptLine, type KeptLine } from '#lib/wealth/edit.ts';
-	import type { FileRow, KeyDetail, RecordEdit, RecordSheet, RowSource, Stat } from '#lib/wealth/records.ts';
+	import type {
+		FileRow,
+		KeyDetail,
+		RecordEdit,
+		RecordSheet,
+		RowSource,
+		SheetSection,
+		Stat
+	} from '#lib/wealth/records.ts';
 	import BalanceCurve from './BalanceCurve.svelte';
 	import Bars from './Bars.svelte';
 	import Bits from './Bits.svelte';
@@ -69,13 +80,23 @@
 	import RecIcon from './RecIcon.svelte';
 	import Returns from './Returns.svelte';
 	import SheetTrail from './SheetTrail.svelte';
+	import { inOneColumn, onTwoSides, type Part } from './sides.ts';
 	import SourceMark from './SourceMark.svelte';
 	import WentIn from './WentIn.svelte';
 	import Words from './Words.svelte';
 	import XirrChip from './XirrChip.svelte';
 	import { FileViewerState, isPhoto, type ViewerFile, type ViewerParts } from './viewer.svelte.ts';
 
-	let { sheet, back }: { sheet: RecordSheet; back: { href: '/assets' | '/debts'; label: string } } = $props();
+	let {
+		sheet,
+		back,
+		wide = false
+	}: {
+		sheet: RecordSheet;
+		back: { href: '/assets' | '/debts'; label: string };
+		/** The page has room for two sides. */
+		wide?: boolean;
+	} = $props();
 
 	const source = useWealth();
 	const shell = useShell();
@@ -94,12 +115,12 @@
 		// shows the new figure as Before.
 		onSettled: () => queries.invalidateQueries({ queryKey: wealthKeys.all })
 	}));
-	/** Whether it has a money trail: a home, a pension or cash has only its what-if, at the end (MA-469). */
-	const drawn = $derived(sheet.trail?.steps !== undefined || sheet.trail?.gap !== undefined);
 	/** A pension's own page (MA-471), by the section it leads with. */
 	const pension = $derived(
 		sheet.sections.some((s) => s.kind === 'grew' || s.kind === 'one_value' || s.kind === 'income')
 	);
+	const column = $derived(wide ? [] : inOneColumn(sheet));
+	const sides = $derived(wide ? onTwoSides(sheet) : { left: [], right: [] });
 	const refused = $derived(correct.error ? refusalWords(correct.error, correct.variables.field) : undefined);
 	const saveId = new SaveId();
 	/** The figure saved last on this sheet and its line, from the service's answer (MA-459). */
@@ -359,6 +380,281 @@
 	{/each}
 {/snippet}
 
+{#snippet section(s: SheetSection, i: number)}
+	{#if s.kind === 'chart'}
+		<section class="sec" aria-label="The value over time">
+			<LineChart chart={s.chart} large />
+		</section>
+	{:else if s.kind === 'single'}
+		<section class="sec">
+			<div class="note4">
+				<RecIcon name="chart-line" />
+				<div class="nb">
+					<span class="mp-sub mp-w6">{s.title}</span>
+					<span class="mp-foot mp-ink2">{s.text}</span>
+				</div>
+			</div>
+		</section>
+	{:else if s.kind === 'stats'}
+		{@const edit = editIn(s.stats)}
+		<section class="sec" aria-labelledby={s.title ? `${uid}-s${String(i)}` : undefined}>
+			{#if s.title}
+				<div class="ctl">
+					<h3 id="{uid}-s{i}" class="mp-hl m-0">{s.title}</h3>
+					{#if s.aside}<span class="mp-foot mp-ink2">{s.aside}</span>{/if}
+				</div>
+			{/if}
+			<div class="kvg c{s.cols}">
+				{#each s.stats as st (st.id)}
+					<div>
+						<span class="mp-foot mp-ink2">{st.label}</span>
+						<span class="mp-hl kvv" class:mp-up={st.up}>
+							{@render pencil(st)}
+						</span>
+						<span class="mp-foot mp-ink2">
+							{#if st.edit && editing === st.edit.field}being corrected{:else}<Words text={st.note} />{/if}
+						</span>
+					</div>
+				{/each}
+			</div>
+			{#if edit}
+				<Editor
+					edit={fromRecord(edit, sheet.title, s.stats.find((st) => st.edit === edit)?.note)}
+					error={refused}
+					busy={correct.isPending}
+					onSave={(v: string) => void save(edit, v)}
+					onCancel={cancel}
+				/>
+			{/if}
+			{@render rowsKeep(statFields(s.stats))}
+			{#if sheet.saved?.at === 'section' && sheet.saved.section === i && !edit}<SavedLine
+					saved={sheet.saved}
+					head={headOf(statFields(s.stats))}
+				/>{/if}
+			{#if s.note}
+				<p class="ftn mp-foot mp-ink2 pp"><RecIcon name={s.noteIcon ?? 'info'} small /><span>{s.note}</span></p>
+			{/if}
+		</section>
+	{:else if s.kind === 'callout'}
+		<section class="sec">
+			{#if s.tone === 'ask'}
+				<h3 class="mp-hl m-0">When it matures</h3>
+				<div class="ask4">
+					<span class="mp-icontile"><RecIcon name="circle-question-mark" small /></span>
+					<div class="flex flex-col gap-1">
+						<span class="mp-hl">{s.title}</span>
+						<p class="mp-sub pp">{s.text}</p>
+					</div>
+				</div>
+			{:else}
+				<div class="note4 warn" role="note">
+					<RecIcon name="clock" />
+					<div class="nb">
+						<span class="mp-sub mp-w6 nt">{s.title}</span>
+						<span class="mp-foot">{s.text}</span>
+					</div>
+				</div>
+			{/if}
+		</section>
+	{:else if s.kind === 'bars'}
+		<section class="sec" aria-labelledby="{uid}-s{i}">
+			<div class="ctl">
+				<h3 id="{uid}-s{i}" class="mp-hl m-0">{s.title}</h3>
+				<span class="mp-foot mp-ink2">{s.aside}</span>
+			</div>
+			<Bars years={s.years} label="{s.title}, {s.years[0]?.label ?? ''} to {s.years.at(-1)?.label ?? ''}" />
+			<div class="kvg c2">
+				{#each s.stats as st (st.id)}
+					<div>
+						<span class="mp-foot mp-ink2">{st.label}</span>
+						<span class="mp-hl">{@render statValue(st)}</span>
+						<span class="mp-foot mp-ink2">{st.note}</span>
+					</div>
+				{/each}
+			</div>
+			<p class="ftn mp-foot mp-ink2 pp"><RecIcon name="info" small /><span>{s.note}</span></p>
+		</section>
+	{:else if s.kind === 'whatifs'}
+		<section class="sec" aria-labelledby="{uid}-s{i}">
+			<div class="ctl">
+				<h3 id="{uid}-s{i}" class="mp-hl m-0">{s.title}</h3>
+				<span class="mp-foot mp-ink2">{s.aside}</span>
+			</div>
+			<ul class="m-0 flex list-none flex-col p-0">
+				{#each s.rows as r (r.id)}
+					<li class="li4">
+						<span class="mp-icontile tl"><RecIcon name={r.icon} small /></span>
+						<div class="rt">
+							<span class="mp-sub"><Words text={r.title} /></span>
+							<span class="mp-foot mp-ink2"><Words text={r.note} /></span>
+							<span class="mp-foot mp-w6 mp-up"><Words text={r.saves} /></span>
+						</div>
+					</li>
+				{/each}
+			</ul>
+			<p class="ftn mp-foot mp-ink2 pp"><FlaskConical class="lc" aria-hidden="true" /><span>{s.note}</span></p>
+		</section>
+	{:else if s.kind === 'events'}
+		<section class="sec" aria-labelledby="{uid}-s{i}">
+			<div class="ctl">
+				<h3 id="{uid}-s{i}" class="mp-hl m-0">{s.title}</h3>
+				<span class="mp-foot mp-ink2">{s.aside}</span>
+			</div>
+			<DatedRows rows={s.rows} />
+			{#if s.history}<History history={s.history} uid="{uid}-h{i}" />{/if}
+			{#if s.foot}<p class="ftn mp-foot mp-ink2 pp">
+					<RecIcon name="calendar-clock" small /><span>{s.foot}</span>
+				</p>{/if}
+		</section>
+	{:else if s.kind === 'payout'}
+		<section class="sec" aria-labelledby="{uid}-s{i}">
+			{@render sectionHead(s.title, s.aside, i)}
+			<div class="mi-pay">
+				{#each s.stats as st, k (st.id)}
+					{#if k > 0}<span class="mi-sep" aria-hidden="true"></span>{/if}
+					<div class="mi-cell">
+						<span class="mp-foot mp-ink2">{st.label}</span>
+						<span class="mi-big">
+							<span class={st.fig ? 'mi-fig' : 'mi-rate'}>{@render pencil(st)}</span>
+							<span class="mi-unit">
+								{#if st.edit && editing === st.edit.field}being corrected{:else}{st.note}{/if}
+							</span>
+						</span>
+					</div>
+				{/each}
+			</div>
+			{@render editorIn(s.stats, i)}
+			<p class="mp-sub pp mi-words"><Words text={s.text} /></p>
+			{#if s.foot}<span class="mp-foot mp-ink2"><Words text={s.foot} /></span>{/if}
+		</section>
+	{:else if s.kind === 'payouts'}
+		<section class="sec" aria-labelledby="{uid}-s{i}">
+			{@render sectionHead(s.title, s.aside, i)}
+			<div class="mi-two">
+				<div class="mi-cell">
+					<span class="mp-hl mi-n">{s.paid}</span>
+					<span class="mp-sub"><Money fig={s.soFar} /></span>
+				</div>
+				<div class="mi-cell mi-r">
+					<span class="mp-hl mi-n">{s.toCome}</span>
+					<span class="mp-sub"><Money fig={s.ahead} /></span>
+				</div>
+			</div>
+			<PayoutStrip steps={s.steps} done={s.done} years={s.years} aria={s.aria} />
+			<div class="kvg c{s.stats.length}">
+				{#each s.stats as st (st.id)}
+					<div>
+						<span class="mp-foot mp-ink2">{st.label}</span>
+						<span class="mp-hl kvv">{@render pencil(st)}</span>
+						<span class="mp-foot mp-ink2">
+							{#if st.edit && editing === st.edit.field}being corrected{:else}<Words text={st.note} />{/if}
+						</span>
+					</div>
+				{/each}
+			</div>
+			{@render editorIn(s.stats, i)}
+		</section>
+	{:else if s.kind === 'maturity'}
+		<section class="sec" aria-labelledby="{uid}-s{i}">
+			{@render sectionHead(s.title, s.aside, i)}
+			<div class="mi-back">
+				<span class="mp-icontile mi-tile"><Undo2 class="lc lc-s" aria-hidden="true" /></span>
+				<div class="nb">
+					<span class="mp-hl"><Words text={s.head} /></span>
+					<span class="mp-foot mp-ink2"><Words text={s.text} /></span>
+				</div>
+			</div>
+		</section>
+	{:else if s.kind === 'details'}
+		{@const fields = detailFields(s.rows)}
+		{#snippet afterRows()}
+			{@render rowsKeep(fields)}
+			{#if sheet.saved?.at === 'section' && sheet.saved.section === i && !fields.some((f) => f === editing)}<SavedLine
+					saved={sheet.saved}
+					head={headOf(fields)}
+				/>{/if}
+		{/snippet}
+		{#if pension}
+			<PensionDetails
+				{uid}
+				index={i}
+				title={s.title}
+				aside={s.aside}
+				rows={s.rows}
+				foot={s.foot}
+				{editing}
+				copy={copier}
+				onEdit={open}
+				editor={inPlace}
+				after={afterRows}
+			/>
+		{:else}
+			<KeyDetails
+				{uid}
+				index={i}
+				title={s.title}
+				aside={s.aside}
+				rows={s.rows}
+				foot={s.foot}
+				{editing}
+				copy={copier}
+				onEdit={open}
+				onOpenFile={openFrom}
+				editor={inPlace}
+				after={afterRows}
+			/>
+		{/if}
+	{:else if s.kind === 'curve'}
+		<section class="sec"><BalanceCurve section={s} /></section>
+	{:else if s.kind === 'grew'}
+		<section class="sec"><GrewCurve section={s} id="{uid}-s{i}" /></section>
+	{:else if s.kind === 'one_value'}
+		<OneValue section={s} id="{uid}-s{i}" />
+	{:else if s.kind === 'income'}
+		<PaysIncome section={s} id="{uid}-s{i}" />
+	{:else if s.kind === 'went_in'}
+		<WentIn section={s} id="{uid}-s{i}" />
+	{:else if s.kind === 'returns'}
+		<Returns section={s} {uid} {editing} onEdit={open} editor={inPlace} after={rowsKeep} />
+	{:else if s.kind === 'ledger'}
+		<Ledger section={s} {uid} index={i} {editing} kept={kept?.field} onEdit={open} editor={inPlace} after={rowsKeep} />
+	{:else if s.kind === 'inside'}
+		<Inside section={s} id="{uid}-s{i}" />
+	{:else}
+		<section class="sec" aria-labelledby="{uid}-s{i}">
+			<div class="ctl">
+				<h3 id="{uid}-s{i}" class="mp-hl m-0">{s.title ?? 'Files'}</h3>
+				<span class="mp-foot mp-ink2">{s.aside}</span>
+			</div>
+			{#if s.rows.length > 0}
+				{@const few = keptCount(s.rows.length)}
+				{@render fileRows(s.rows.slice(0, few))}
+				{#if s.rows.length > few}
+					<ShowAll title={s.title ?? 'Files'} noun="files" groups={headed(s.rows, (f) => f.under)} rows={fileRows} />
+				{/if}
+				<p class="ftn mp-foot mp-ink2 pp">
+					<Lock class="lc" aria-hidden="true" /><span>
+						A file opens with a link that works for five minutes, and the opening is logged.
+					</span>
+				</p>
+			{:else}
+				<p class="mp-foot mp-ink2 pp">{s.empty}</p>
+			{/if}
+		</section>
+	{/if}
+{/snippet}
+
+{#snippet drawn(some: readonly Part[])}
+	{#each some as p (p)}
+		{#if p === 'trail'}
+			{#if sheet.trail}<SheetTrail trail={sheet.trail} id="{uid}-trail" />{/if}
+		{:else}
+			{@const s = sheet.sections[p]}
+			{#if s}{@render section(s, p)}{/if}
+		{/if}
+	{/each}
+{/snippet}
+
 <article class="rec" aria-labelledby="{uid}-t">
 	<section class="sec">
 		<a class="backl" href={resolve(way.href)}><ChevronLeft class="lc" aria-hidden="true" />{way.label}</a>
@@ -427,284 +723,14 @@
 		{@render acts('low')}
 	</section>
 
-	{#if sheet.trail && drawn}<SheetTrail trail={sheet.trail} id="{uid}-trail" />{/if}
-
-	{#each sheet.sections as s, i (i)}
-		{#if s.kind === 'chart'}
-			<section class="sec" aria-label="The value over time">
-				<LineChart chart={s.chart} large />
-			</section>
-		{:else if s.kind === 'single' && drawn}
-			<!-- MA-469: the trail says it, with what would fill it in -->
-		{:else if s.kind === 'single'}
-			<section class="sec">
-				<div class="note4">
-					<RecIcon name="chart-line" />
-					<div class="nb">
-						<span class="mp-sub mp-w6">{s.title}</span>
-						<span class="mp-foot mp-ink2">{s.text}</span>
-					</div>
-				</div>
-			</section>
-		{:else if s.kind === 'stats'}
-			{@const edit = editIn(s.stats)}
-			<section class="sec" aria-labelledby={s.title ? `${uid}-s${String(i)}` : undefined}>
-				{#if s.title}
-					<div class="ctl">
-						<h3 id="{uid}-s{i}" class="mp-hl m-0">{s.title}</h3>
-						{#if s.aside}<span class="mp-foot mp-ink2">{s.aside}</span>{/if}
-					</div>
-				{/if}
-				<div class="kvg c{s.cols}">
-					{#each s.stats as st (st.id)}
-						<div>
-							<span class="mp-foot mp-ink2">{st.label}</span>
-							<span class="mp-hl kvv" class:mp-up={st.up}>
-								{@render pencil(st)}
-							</span>
-							<span class="mp-foot mp-ink2">
-								{#if st.edit && editing === st.edit.field}being corrected{:else}<Words text={st.note} />{/if}
-							</span>
-						</div>
-					{/each}
-				</div>
-				{#if edit}
-					<Editor
-						edit={fromRecord(edit, sheet.title, s.stats.find((st) => st.edit === edit)?.note)}
-						error={refused}
-						busy={correct.isPending}
-						onSave={(v: string) => void save(edit, v)}
-						onCancel={cancel}
-					/>
-				{/if}
-				{@render rowsKeep(statFields(s.stats))}
-				{#if sheet.saved?.at === 'section' && sheet.saved.section === i && !edit}<SavedLine
-						saved={sheet.saved}
-						head={headOf(statFields(s.stats))}
-					/>{/if}
-				{#if s.note}
-					<p class="ftn mp-foot mp-ink2 pp"><RecIcon name={s.noteIcon ?? 'info'} small /><span>{s.note}</span></p>
-				{/if}
-			</section>
-		{:else if s.kind === 'callout'}
-			<section class="sec">
-				{#if s.tone === 'ask'}
-					<h3 class="mp-hl m-0">When it matures</h3>
-					<div class="ask4">
-						<span class="mp-icontile"><RecIcon name="circle-question-mark" small /></span>
-						<div class="flex flex-col gap-1">
-							<span class="mp-hl">{s.title}</span>
-							<p class="mp-sub pp">{s.text}</p>
-						</div>
-					</div>
-				{:else}
-					<div class="note4 warn" role="note">
-						<RecIcon name="clock" />
-						<div class="nb">
-							<span class="mp-sub mp-w6 nt">{s.title}</span>
-							<span class="mp-foot">{s.text}</span>
-						</div>
-					</div>
-				{/if}
-			</section>
-		{:else if s.kind === 'bars'}
-			<section class="sec" aria-labelledby="{uid}-s{i}">
-				<div class="ctl">
-					<h3 id="{uid}-s{i}" class="mp-hl m-0">{s.title}</h3>
-					<span class="mp-foot mp-ink2">{s.aside}</span>
-				</div>
-				<Bars years={s.years} label="{s.title}, {s.years[0]?.label ?? ''} to {s.years.at(-1)?.label ?? ''}" />
-				<div class="kvg c2">
-					{#each s.stats as st (st.id)}
-						<div>
-							<span class="mp-foot mp-ink2">{st.label}</span>
-							<span class="mp-hl">{@render statValue(st)}</span>
-							<span class="mp-foot mp-ink2">{st.note}</span>
-						</div>
-					{/each}
-				</div>
-				<p class="ftn mp-foot mp-ink2 pp"><RecIcon name="info" small /><span>{s.note}</span></p>
-			</section>
-		{:else if s.kind === 'whatifs'}
-			<section class="sec" aria-labelledby="{uid}-s{i}">
-				<div class="ctl">
-					<h3 id="{uid}-s{i}" class="mp-hl m-0">{s.title}</h3>
-					<span class="mp-foot mp-ink2">{s.aside}</span>
-				</div>
-				<ul class="m-0 flex list-none flex-col p-0">
-					{#each s.rows as r (r.id)}
-						<li class="li4">
-							<span class="mp-icontile tl"><RecIcon name={r.icon} small /></span>
-							<div class="rt">
-								<span class="mp-sub"><Words text={r.title} /></span>
-								<span class="mp-foot mp-ink2"><Words text={r.note} /></span>
-								<span class="mp-foot mp-w6 mp-up"><Words text={r.saves} /></span>
-							</div>
-						</li>
-					{/each}
-				</ul>
-				<p class="ftn mp-foot mp-ink2 pp"><FlaskConical class="lc" aria-hidden="true" /><span>{s.note}</span></p>
-			</section>
-		{:else if s.kind === 'events'}
-			<section class="sec" aria-labelledby="{uid}-s{i}">
-				<div class="ctl">
-					<h3 id="{uid}-s{i}" class="mp-hl m-0">{s.title}</h3>
-					<span class="mp-foot mp-ink2">{s.aside}</span>
-				</div>
-				<DatedRows rows={s.rows} />
-				{#if s.history}<History history={s.history} uid="{uid}-h{i}" />{/if}
-				{#if s.foot}<p class="ftn mp-foot mp-ink2 pp">
-						<RecIcon name="calendar-clock" small /><span>{s.foot}</span>
-					</p>{/if}
-			</section>
-		{:else if s.kind === 'payout'}
-			<section class="sec" aria-labelledby="{uid}-s{i}">
-				{@render sectionHead(s.title, s.aside, i)}
-				<div class="mi-pay">
-					{#each s.stats as st, k (st.id)}
-						{#if k > 0}<span class="mi-sep" aria-hidden="true"></span>{/if}
-						<div class="mi-cell">
-							<span class="mp-foot mp-ink2">{st.label}</span>
-							<span class="mi-big">
-								<span class={st.fig ? 'mi-fig' : 'mi-rate'}>{@render pencil(st)}</span>
-								<span class="mi-unit">
-									{#if st.edit && editing === st.edit.field}being corrected{:else}{st.note}{/if}
-								</span>
-							</span>
-						</div>
-					{/each}
-				</div>
-				{@render editorIn(s.stats, i)}
-				<p class="mp-sub pp mi-words"><Words text={s.text} /></p>
-				{#if s.foot}<span class="mp-foot mp-ink2"><Words text={s.foot} /></span>{/if}
-			</section>
-		{:else if s.kind === 'payouts'}
-			<section class="sec" aria-labelledby="{uid}-s{i}">
-				{@render sectionHead(s.title, s.aside, i)}
-				<div class="mi-two">
-					<div class="mi-cell">
-						<span class="mp-hl mi-n">{s.paid}</span>
-						<span class="mp-sub"><Money fig={s.soFar} /></span>
-					</div>
-					<div class="mi-cell mi-r">
-						<span class="mp-hl mi-n">{s.toCome}</span>
-						<span class="mp-sub"><Money fig={s.ahead} /></span>
-					</div>
-				</div>
-				<PayoutStrip steps={s.steps} done={s.done} years={s.years} aria={s.aria} />
-				<div class="kvg c{s.stats.length}">
-					{#each s.stats as st (st.id)}
-						<div>
-							<span class="mp-foot mp-ink2">{st.label}</span>
-							<span class="mp-hl kvv">{@render pencil(st)}</span>
-							<span class="mp-foot mp-ink2">
-								{#if st.edit && editing === st.edit.field}being corrected{:else}<Words text={st.note} />{/if}
-							</span>
-						</div>
-					{/each}
-				</div>
-				{@render editorIn(s.stats, i)}
-			</section>
-		{:else if s.kind === 'maturity'}
-			<section class="sec" aria-labelledby="{uid}-s{i}">
-				{@render sectionHead(s.title, s.aside, i)}
-				<div class="mi-back">
-					<span class="mp-icontile mi-tile"><Undo2 class="lc lc-s" aria-hidden="true" /></span>
-					<div class="nb">
-						<span class="mp-hl"><Words text={s.head} /></span>
-						<span class="mp-foot mp-ink2"><Words text={s.text} /></span>
-					</div>
-				</div>
-			</section>
-		{:else if s.kind === 'details'}
-			{@const fields = detailFields(s.rows)}
-			{#snippet afterRows()}
-				{@render rowsKeep(fields)}
-				{#if sheet.saved?.at === 'section' && sheet.saved.section === i && !fields.some((f) => f === editing)}<SavedLine
-						saved={sheet.saved}
-						head={headOf(fields)}
-					/>{/if}
-			{/snippet}
-			{#if pension}
-				<PensionDetails
-					{uid}
-					index={i}
-					title={s.title}
-					aside={s.aside}
-					rows={s.rows}
-					foot={s.foot}
-					{editing}
-					copy={copier}
-					onEdit={open}
-					editor={inPlace}
-					after={afterRows}
-				/>
-			{:else}
-				<KeyDetails
-					{uid}
-					index={i}
-					title={s.title}
-					aside={s.aside}
-					rows={s.rows}
-					foot={s.foot}
-					{editing}
-					copy={copier}
-					onEdit={open}
-					onOpenFile={openFrom}
-					editor={inPlace}
-					after={afterRows}
-				/>
-			{/if}
-		{:else if s.kind === 'curve'}
-			<section class="sec"><BalanceCurve section={s} /></section>
-		{:else if s.kind === 'grew'}
-			<section class="sec"><GrewCurve section={s} id="{uid}-s{i}" /></section>
-		{:else if s.kind === 'one_value'}
-			<OneValue section={s} id="{uid}-s{i}" />
-		{:else if s.kind === 'income'}
-			<PaysIncome section={s} id="{uid}-s{i}" />
-		{:else if s.kind === 'went_in'}
-			<WentIn section={s} id="{uid}-s{i}" />
-		{:else if s.kind === 'returns'}
-			<Returns section={s} {uid} {editing} onEdit={open} editor={inPlace} after={rowsKeep} />
-		{:else if s.kind === 'ledger'}
-			<Ledger
-				section={s}
-				{uid}
-				index={i}
-				{editing}
-				kept={kept?.field}
-				onEdit={open}
-				editor={inPlace}
-				after={rowsKeep}
-			/>
-		{:else if s.kind === 'inside'}
-			<Inside section={s} id="{uid}-s{i}" />
-		{:else}
-			<section class="sec" aria-labelledby="{uid}-s{i}">
-				<div class="ctl">
-					<h3 id="{uid}-s{i}" class="mp-hl m-0">{s.title ?? 'Files'}</h3>
-					<span class="mp-foot mp-ink2">{s.aside}</span>
-				</div>
-				{#if s.rows.length > 0}
-					{@const few = keptCount(s.rows.length)}
-					{@render fileRows(s.rows.slice(0, few))}
-					{#if s.rows.length > few}
-						<ShowAll title={s.title ?? 'Files'} noun="files" groups={headed(s.rows, (f) => f.under)} rows={fileRows} />
-					{/if}
-					<p class="ftn mp-foot mp-ink2 pp">
-						<Lock class="lc" aria-hidden="true" /><span>
-							A file opens with a link that works for five minutes, and the opening is logged.
-						</span>
-					</p>
-				{:else}
-					<p class="mp-foot mp-ink2 pp">{s.empty}</p>
-				{/if}
-			</section>
-		{/if}
-	{/each}
-
-	{#if sheet.trail && !drawn}<SheetTrail trail={sheet.trail} id="{uid}-trail" />{/if}
+	{#if wide}
+		<TwoSides>
+			{#snippet left()}{@render drawn(sides.left)}{/snippet}
+			{#snippet right()}{@render drawn(sides.right)}{/snippet}
+		</TwoSides>
+	{:else}
+		{@render drawn(column)}
+	{/if}
 </article>
 
 <FileViewer {viewer} hidden={privacy.on} />

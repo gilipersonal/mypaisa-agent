@@ -162,6 +162,8 @@ Artifact (opened here from a local server, at 1440 and at 400).
 
 Pick: **1a, the split view**. Arun, Tue 1 Dec 2026, asked to take the recommended options, all recommended: "All recommended, ship". The questions this round left open keep the answers it drew, unless Arun says otherwise.
 
+**Replaced in part on 23 Dec 2026 (MA-473, 1a):** a chosen run, change or file has the whole page, with no list beside it. The rest of this pick stands (`docs/design/reviews/MA-473/decision.md`).
+
 ## Carried into app-v1
 
 Tue 1 Dec 2026, after the pick. Option 1a is the web spec in a new file,

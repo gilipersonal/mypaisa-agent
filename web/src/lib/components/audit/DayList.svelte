@@ -2,10 +2,9 @@
 	// A list in time as days (MA-381, option a; Web v5 · Lists 1a board 6), for Audit's changes and Files. A day is a
 	// card. Today is open; each day before it is one line saying how many entries and by whom, and opens in the page on
 	// request. A statement's rows are one run, opened on request. An opened day shows eight lines (five on a phone), then
-	// the rest as one line and "Show all". Nothing scrolls inside a box of its own: the page scrolls, and the chosen row's
-	// story stands beside the list in the page's flow. A day holding the chosen row opens with it, and so does its run.
-	// Every line is a button in the Tab order; the up and down arrows move between them, Home and End go to the first and
-	// last, and beside the detail an arrow onto a row chooses it. Return on the chosen row does what `onEnter` says.
+	// the rest as one line and "Show all". Nothing scrolls inside a box of its own: the page scrolls.
+	// A row opens as a page of its own (MA-473), and the days stay as they were opened for the way back. Every line is a
+	// button in the Tab order; the up and down arrows move between them, Home and End go to the first and last.
 	import type { Snippet } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
@@ -14,7 +13,7 @@
 	import type { DayGroup } from '#lib/api/audit.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import MoreLine from './MoreLine.svelte';
-	import { capped, isOpen, moreWords, piecesOf, type Piece } from './fold.ts';
+	import { capped, isOpen, moreWords, piecesOf } from './fold.ts';
 	import { nextIndex } from './view.ts';
 
 	let {
@@ -23,15 +22,12 @@
 		unit,
 		idOf,
 		runOf = () => undefined,
-		chosen,
-		split,
 		cap,
 		line,
 		runLine,
 		rowClass = '',
 		row,
-		onChoose,
-		onEnter
+		onChoose
 	}: {
 		days: readonly DayGroup<T>[];
 		/** "Changes", "Files". */
@@ -40,9 +36,6 @@
 		unit: string;
 		idOf: (item: T) => K;
 		runOf?: (item: T) => { id: string; title: string } | undefined;
-		/** The row beside the list, when the page is wide enough for both. */
-		chosen: K | null;
-		split: boolean;
 		/** How many lines an opened day shows before "Show all". */
 		cap: number;
 		/** A day's one line: who wrote it and what it holds. */
@@ -52,7 +45,6 @@
 		rowClass?: string;
 		row: Snippet<[T]>;
 		onChoose: (id: K) => void;
-		onEnter: (id: K) => void;
 	} = $props();
 
 	/** The member's own choices: a day opened or folded, a day shown whole, a run opened or folded. */
@@ -63,48 +55,26 @@
 	let box: HTMLElement | undefined = $state();
 	const uid = $props.id();
 
-	const keys = $derived(new Map(days.flatMap((d) => d.items.map((i) => [String(idOf(i)), idOf(i)] as const))));
-	const holds = (items: readonly T[]) => chosen !== null && items.some((i) => idOf(i) === chosen);
-	const pieceHolds = (p: Piece<T>) => holds(p.kind === 'row' ? [p.item] : p.items);
-
-	// The chosen row is brought into view when the page opens on it, or a link chooses it.
-	$effect(() => {
-		if (chosen === null || !split) return;
-		box?.querySelector<HTMLElement>(`[data-id="${String(chosen)}"]`)?.scrollIntoView({ block: 'nearest' });
-	});
-
 	function onkeydown(event: KeyboardEvent) {
 		const lines = [...(box?.querySelectorAll<HTMLElement>('[data-nav]') ?? [])];
 		const at = lines.indexOf(document.activeElement as HTMLElement);
 		const to = nextIndex(event.key, at < 0 ? 0 : at, lines.length);
 		if (to === null) return;
 		event.preventDefault();
-		const next = lines[to];
-		next?.focus();
-		const id = next?.dataset.id === undefined ? undefined : keys.get(next.dataset.id);
-		if (split && id !== undefined) onChoose(id);
+		lines[to]?.focus();
 	}
 </script>
 
 {#snippet rowButton(item: T, inRun: boolean)}
 	{@const id = idOf(item)}
-	{@const on = split && id === chosen}
 	<button
 		type="button"
 		class="au-arow {rowClass}"
-		class:on
 		class:au-inrun={inRun}
-		aria-current={on ? 'true' : undefined}
 		data-nav
 		data-id={String(id)}
 		onclick={() => {
 			onChoose(id);
-		}}
-		onkeydown={(e: KeyboardEvent) => {
-			if (e.key === 'Enter' && on) {
-				e.preventDefault();
-				onEnter(id);
-			}
 		}}
 	>
 		{@render row(item)}
@@ -114,10 +84,9 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions (the arrows move between its buttons) -->
 <div bind:this={box} class="au-days mp-reveal" role="group" aria-label={label} {onkeydown}>
 	{#each days as day, d (day.label)}
-		{@const open = isOpen(opened.get(day.label), day.today === true, holds(day.items))}
+		{@const open = isOpen(opened.get(day.label), day.today === true, false)}
 		{@const pieces = piecesOf(day.items, runOf)}
-		{@const beyond = pieces.findIndex(pieceHolds) >= cap}
-		{@const all = whole.get(day.label) ?? beyond}
+		{@const all = whole.get(day.label) ?? false}
 		{@const part = capped(pieces, cap, all)}
 		<section class="mp-card au-lcard au-day" class:open>
 			<h2 class="au-dhw">
@@ -148,7 +117,7 @@
 						{#if p.kind === 'row'}
 							{@render rowButton(p.item, false)}
 						{:else}
-							{@const runOpen = runs.get(p.id) ?? holds(p.items)}
+							{@const runOpen = runs.get(p.id) ?? false}
 							<button
 								type="button"
 								class="au-arow au-run"

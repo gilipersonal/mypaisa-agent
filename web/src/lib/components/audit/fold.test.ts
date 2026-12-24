@@ -52,7 +52,7 @@ describe('MA-381 AC5: Audit, Activity and Files open today, earlier days one lin
 		expect(files.every((d) => d.today === false)).toBe(true);
 	});
 
-	it('opens a day when it is today or holds the chosen row, until the member opens or folds it', () => {
+	it('opens a day when it is today or holds a row to be seen at once, until the member opens or folds it', () => {
 		expect(isOpen(undefined, true, false)).toBe(true);
 		expect(isOpen(undefined, false, false)).toBe(false);
 		expect(isOpen(undefined, false, true)).toBe(true);

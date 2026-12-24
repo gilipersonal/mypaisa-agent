@@ -57,9 +57,9 @@
         "scripts/boards_page/viewer.html"
       ],
       "note": "index.html is built by scripts/boards_page/build.py from the three board folders; see its docstring for the publish. Retired by MA-296 on 30 Oct 2026 and kept in sync again since MA-324.",
-      "sources_sha256": "13905d94490a663499abce5264667ce200cc0aeec70239c56575eb349c619598",
-      "version": "1798040706-12cd",
-      "published_at": "2026-12-23"
+      "sources_sha256": "4d12d9140476c877cc0a1998dd122ea388318728d9a4ad062579bddb7af72b63",
+      "version": "1798116023-3d7b",
+      "published_at": "2026-12-24"
     },
     {
       "name": "MyPaisa Agent Journey",
@@ -314,6 +314,12 @@
       "url": "https://claude.ai/artifact/KoYExNiEye71ArQE8Fu1jg",
       "status": "record",
       "note": "MA-471's three-option round, 23 Dec 2026; a dated record. Its page is docs/design/reviews/MA-471/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-471/. Updated with his pick, 1a. Version 1798040710-b36d."
+    },
+    {
+      "name": "MA-473 design review",
+      "url": "https://claude.ai/artifact/VEPKBYypNf9BZG3jJiDvMr",
+      "status": "record",
+      "note": "MA-473's two-option round, 23 Dec 2026; a dated record. He picked 1a. Its page is docs/design/reviews/MA-473/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-473/. Version 1798048292-14f0."
     }
   ]
 }

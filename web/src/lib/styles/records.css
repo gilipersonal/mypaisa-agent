@@ -25,19 +25,6 @@
 	overflow-wrap: anywhere;
 }
 
-/* two panes from 700 px of page: the list is 36% of the page, never under 300 px or over 400 px */
-.adp .two {
-	display: grid;
-	grid-template-columns: minmax(300px, min(400px, 36%)) minmax(0, 1fr);
-	gap: 24px;
-	align-items: start;
-}
-@container page (max-width: 699px) {
-	.adp .two {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 16px;
-	}
-}
 .adp .lcol {
 	display: flex;
 	flex-direction: column;
@@ -2276,6 +2263,16 @@ button.mchip:focus-visible {
 	padding: 4px 0 0 4px;
 	white-space: nowrap;
 	font-variant-numeric: tabular-nums;
+}
+/* a last year of a few steps: its label before its tick, where the strip has room for both; a phone keeps it after */
+@container rec (min-width: 420px) {
+	.adp .mi-yrs > span.end {
+		justify-self: start;
+		transform: translateX(-100%);
+		padding: 4px 4px 0 0;
+		border-left: 0;
+		border-right: 1px solid var(--mp-ink-2);
+	}
 }
 .adp .mi-k {
 	display: inline-block;

@@ -27,13 +27,12 @@
 {:else if c.kind === 'kinds'}
 	<KindsPane
 		groups={c.groups}
-		chosen={undefined}
 		base="/assets"
 		label="The records, by kind"
 		view={{ open: c.open, toggle: () => undefined }}
 	/>
 {:else if c.kind === 'row'}
-	<RecordRow row={c.row} base="/assets" chosen={undefined} {...c.part ? { part: c.part } : {}} />
+	<RecordRow row={c.row} base="/assets" {...c.part ? { part: c.part } : {}} />
 {:else}
 	<MiniPic pic={c.pic} />
 {/if}

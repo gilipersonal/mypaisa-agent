@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The chosen file (MA-184, 1a, Browser · Files, a file chosen): its first page, who sent it, when and where it was
 	// kept, what it fed, and every opening, each its own row. Open asks for a five-minute link and shows the file in the
-	// viewer over the page. MA-37 (cdraw): a member's file kept and not read says so, and offers an admin, and only an
+	// viewer over the page. From 900 px of page its first page stands at the left, its story at the right (MA-473). MA-37 (cdraw): a member's file kept and not read says so, and offers an admin, and only an
 	// admin, Read it into a card, which opens the chat with a card from it.
 	import BookOpenText from '@lucide/svelte/icons/book-open-text';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -10,18 +10,24 @@
 	import { resolve } from '$app/paths';
 	import type { FileDetail } from '#lib/api/audit.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
+	import TwoSides from '#lib/components/shell/TwoSides.svelte';
 	import { maskAmounts } from '#lib/privacy/mask.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
+	import BackLink from './BackLink.svelte';
 	import FileTile from './FileTile.svelte';
 
 	let {
 		file,
-		solo = false,
+		wide = false,
+		back,
 		onOpen,
 		onRead
 	}: {
 		file: FileDetail;
-		solo?: boolean;
+		/** The page has room for two sides: the card then names what it shows, with the way back over it. Without, the
+		 * page's own head does. */
+		wide?: boolean;
+		back?: { href: string; label: string } | undefined;
 		onOpen: (file: string, opener: HTMLElement) => void;
 		/** MA-37: Read it into a card, an admin's act. */
 		onRead?: (file: string) => void;
@@ -29,27 +35,7 @@
 	const privacy = usePrivacy();
 </script>
 
-<aside class="mp-card au-insp" class:solo aria-label="The chosen file">
-	<section>
-		<div class="au-shd au-fhd">
-			{#if !solo}<h2 class="mp-t3 au-ttl au-fnmw">{file.name}</h2>{:else}<span class="au-ftile au-solo-ft">
-					<FileTile tile={file.tile} picture={file.picture} /><span class="au-fbody">
-						<span class="mp-foot mp-ink2">{file.facts}</span><span class="mp-foot mp-ink2">{file.sent}</span>
-					</span>
-				</span>{/if}
-			<button
-				type="button"
-				class="mp-btn mp-btn-tinted mp-btn-small"
-				aria-haspopup="dialog"
-				onclick={(e: MouseEvent) => {
-					onOpen(file.id, e.currentTarget as HTMLElement);
-				}}
-			>
-				<Eye class="lc" aria-hidden="true" />Open<span class="sr-only"> {file.name}</span>
-			</button>
-		</div>
-		{#if !solo}<p class="mp-foot mp-ink2 pp au-about">{file.facts}</p>{/if}
-	</section>
+{#snippet firstPage()}
 	{#if file.pages[0]}
 		<section class="au-pvw" aria-hidden="true">
 			<img class="au-pvimg" class:pic={file.picture} src={file.pages[0]} alt="" />
@@ -65,6 +51,9 @@
 			</div>
 		</section>
 	{/if}
+{/snippet}
+
+{#snippet story()}
 	<section>
 		<div class="au-kvs">
 			{#each file.facts2 as f (f.label)}
@@ -125,4 +114,39 @@
 			</span>
 		</p>
 	</section>
-</aside>
+{/snippet}
+
+<article class="mp-card au-insp" aria-label="The chosen file">
+	<section>
+		{#if wide && back}
+			<BackLink to={back} />
+		{/if}
+		<div class="au-shd au-fhd">
+			{#if wide}<h2 class="mp-t3 au-ttl au-fnmw">{file.name}</h2>{:else}<span class="au-ftile au-solo-ft">
+					<FileTile tile={file.tile} picture={file.picture} /><span class="au-fbody">
+						<span class="mp-foot mp-ink2">{file.facts}</span><span class="mp-foot mp-ink2">{file.sent}</span>
+					</span>
+				</span>{/if}
+			<button
+				type="button"
+				class="mp-btn mp-btn-tinted mp-btn-small"
+				aria-haspopup="dialog"
+				onclick={(e: MouseEvent) => {
+					onOpen(file.id, e.currentTarget as HTMLElement);
+				}}
+			>
+				<Eye class="lc" aria-hidden="true" />Open<span class="sr-only"> {file.name}</span>
+			</button>
+		</div>
+		{#if wide}<p class="mp-foot mp-ink2 pp au-about">{file.facts}</p>{/if}
+	</section>
+	{#if wide}
+		<TwoSides>
+			{#snippet left()}{@render firstPage()}{/snippet}
+			{#snippet right()}{@render story()}{/snippet}
+		</TwoSides>
+	{:else}
+		{@render firstPage()}
+		{@render story()}
+	{/if}
+</article>

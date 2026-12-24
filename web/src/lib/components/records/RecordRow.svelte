@@ -1,7 +1,7 @@
 <script lang="ts">
 	// One record in a list (MA-217, MA-214, MA-381): its two letters, its name and the line under it, a loan's progress,
 	// its chip and how its XIRR came (2c: a mark, never a button, as the row is one link, S18), and its figure in its own
-	// currency with the head's beside it; a link to its own address, marked while it is the one open beside the list.
+	// currency with the head's beside it; a link to its own address.
 	// MA-469 (option 1c): an asset has its small picture in the letters' place, and what it rose or fell by under its
 	// figure, in per cent or, for a pension, the amount (MA-471). Under a step of the money trail it shows its part of that step alone.
 	import { resolve } from '$app/paths';
@@ -20,13 +20,11 @@
 	let {
 		row,
 		base,
-		chosen,
 		style,
 		part
 	}: {
 		row: ListRow;
 		base: '/assets' | '/debts';
-		chosen: string | undefined;
 		style?: string | undefined;
 		/** Its part of the step it is listed under (MA-469). */
 		part?: TrailPart;
@@ -36,14 +34,7 @@
 	const fig = $derived(row.pic?.kind === 'income' ? { amount: row.fig.amount, currency: row.fig.currency } : row.fig);
 </script>
 
-<a
-	class="rr"
-	class:on={row.id === chosen}
-	href={resolve(`${base}/[id]`, { id: row.id })}
-	aria-current={row.id === chosen ? 'page' : undefined}
-	title={row.name}
-	{style}
->
+<a class="rr" href={resolve(`${base}/[id]`, { id: row.id })} title={row.name} {style}>
 	{#if row.pic}<MiniPic pic={row.pic} />{:else}
 		<span class="mp-row-lead mp-neutral" aria-hidden="true">{row.lead}</span>
 	{/if}

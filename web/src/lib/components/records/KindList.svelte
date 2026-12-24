@@ -34,13 +34,11 @@
 	let {
 		group,
 		base,
-		chosen,
 		onClose,
 		onFollow
 	}: {
 		group: ListGroup;
 		base: '/assets' | '/debts';
-		chosen: string | undefined;
 		onClose: () => void;
 		onFollow: () => void;
 	} = $props();
@@ -184,6 +182,6 @@
 		{/if}
 	{/snippet}
 	{#snippet rows(some: readonly ListRow[])}
-		{#each some as r (r.id)}<RecordRow row={r} {base} {chosen} />{/each}
+		{#each some as r (r.id)}<RecordRow row={r} {base} />{/each}
 	{/snippet}
 </LongList>

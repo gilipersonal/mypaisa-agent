@@ -342,5 +342,16 @@ describe('MA-450: the strip of payouts', () => {
 		expect(html).toContain('grid-column: 9 / span 12');
 		expect(html).toContain('grid-column: 21 / span 40');
 		expect(html).toMatch(/Paid<\/span>[\s\S]*To come/);
+		expect(html).not.toContain('class="end"');
+	});
+
+	it('MA-473 AC3: a last year of a few steps has its label before its tick, so it never crosses to the other side', () => {
+		const years = [
+			{ label: '2029', span: 59 },
+			{ label: '2030', span: 1 }
+		];
+		const html = render(PayoutStrip, { props: { steps: 60, done: 20, years, aria: 'x' } }).body;
+		expect(html.match(/class="end"/g)).toHaveLength(1);
+		expect(html).toMatch(/class="end"[^>]*>2030</);
 	});
 });

@@ -164,7 +164,9 @@ describe('MA-459: the backend’s investment documents', () => {
 		const doc = c.file.startsWith('page.') ? pageOf(c.file) : sheetOf(c.file);
 		expect(t).toContain(doc.title);
 		expect(t).not.toMatch(/undefined|NaN|\[object|Infinity/);
-		expect(leaks(h).length).toBeGreaterThan(0);
+		// the page of every investment with none on record has no amount to show, and no list beside it that has (MA-473)
+		if (c.file.startsWith('page.empty')) expect(leaks(h)).toEqual([]);
+		else expect(leaks(h).length).toBeGreaterThan(0);
 		// a reader who is not an admin has no pencil, no Update and no way to send
 		if (!doc.admin) {
 			expect(h).not.toContain(TestIDs.correctFigure);
@@ -261,7 +263,8 @@ describe('MA-459: the backend’s investment documents', () => {
 		expect(t).toContain('The other 2 accounts are not in it.');
 		expect(h).toMatch(/aria-label="[^"]*4 accounts together[^"]*on 29 days/);
 		expect(h).toMatch(/aria-valuemax="29"/);
-		expect(h).toMatch(new RegExp(`aria-current="page"[^>]*data-testid="${TestIDs.investmentsAll}"`));
+		// MA-473: it has the page to itself, so the row that opens it is on the list alone
+		expect(h).not.toContain(TestIDs.investmentsAll);
 	});
 
 	it('MA-459 AC21: each pencil opens on the figure as the api holds it, its pence with it', () => {

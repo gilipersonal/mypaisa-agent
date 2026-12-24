@@ -172,6 +172,7 @@ public enum TestIDs {
   public static let ledgerMore = "mp.ledger.more"
   public static let investmentsAll = "mp.investments.all"
   public static let investmentsView = "mp.investments.view"
+  public static let detailSides = "mp.detail.sides"
   public static let investmentsAccount = "mp.investments.account"
   // MA-465 A long list over the page
   public static let longList = "mp.long.list"

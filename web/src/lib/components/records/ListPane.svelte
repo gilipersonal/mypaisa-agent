@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The records under their kinds (MA-217, MA-214; MA-381 board Web v5 · Lists 1a, 7 The smallest household): with 12
 	// records or fewer no kind folds away: each kind's head with its count and total, then its rows, each a link to its
-	// own address with the chosen one marked; a kind past five shows three and opens the rest over the page (MA-465,
+	// own address; a kind past five shows three and opens the rest over the page (MA-465,
 	// KindRows.svelte). A card in the page's own flow: it never
 	// scrolls on its own. Keys: the arrows move between records, Enter opens one, Escape goes back to the summary.
 	import type { Snippet } from 'svelte';
@@ -15,8 +15,6 @@
 
 	let {
 		groups,
-		chosen,
-		overview = false,
 		base,
 		label,
 		asked,
@@ -24,9 +22,6 @@
 		foot
 	}: {
 		groups: readonly ListGroup[];
-		chosen: string | undefined;
-		/** Every investment together is the page open beside the list (MA-459). */
-		overview?: boolean;
 		base: '/assets' | '/debts';
 		label: string;
 		/** The kind the page's address names. */
@@ -69,8 +64,8 @@
 			<h3 class="mp-over mp-ink2 m-0">{g.label}</h3>
 			<span class="mp-foot mp-w6 mp-ink2"><Money fig={g.total} /></span>
 		</div>
-		{#if g.overview}<OverviewRow row={g.overview} on={overview} />{/if}
-		<KindRows group={g} {base} {chosen} asked={asked === g.id} />
+		{#if g.overview}<OverviewRow row={g.overview} />{/if}
+		<KindRows group={g} {base} asked={asked === g.id} />
 	{/each}
 	{@render foot?.()}
 </nav>

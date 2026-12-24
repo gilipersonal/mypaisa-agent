@@ -57,6 +57,10 @@ web/
   first three and `lists/ShowAll.svelte`, which opens them all over the page, a dozen more as the reader scrolls. No
   page numbers, and no scroll box in a card. A figure's pencil is in one place at a time: the page's rows have none
   while the list is open.
+- **A detail page** (MA-473): an open record, run, change or file has the page to itself, never beside its list, which
+  stays mounted and `hidden` so it comes back as it was left. From 900 px of page (`shell/page-width.svelte.ts`) it has
+  two sides (`shell/TwoSides.svelte`; a record's parts are placed by `records/sides.ts`). The page scrolls in `#main`,
+  which the router never moves: `shell/places.ts` keeps each page's place, so nothing else sets its scroll.
 - **The page shell:** pages sit inside the shell in `components/shell/`; the design system's adaptive shell
   (`.mp-app`, `.mp-shell`, `.mp-cols`) arrives with the first real screens (MA-199, MA-183 to MA-185).
 

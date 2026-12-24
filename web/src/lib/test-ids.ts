@@ -176,6 +176,8 @@ export const TestIDs = {
 	ledgerMore: 'mp.ledger.more',
 	investmentsAll: 'mp.investments.all',
 	investmentsView: 'mp.investments.view',
+	// MA-473: a detail page's two sides, from 900 px of page
+	detailSides: 'mp.detail.sides',
 	investmentsAccount: 'mp.investments.account',
 	// MA-465 A long list over the page
 	longList: 'mp.long.list',

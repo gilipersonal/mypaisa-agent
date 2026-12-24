@@ -1,19 +1,34 @@
 <script lang="ts">
 	// One run (MA-184, 1a; MA-196): its trigger, its steps with each tool's time, its model calls with tokens and cost,
 	// what it proposed, the lines it read, and what it changed, which opens its row in Audit. A run that failed says
-	// what went wrong in plain words, then its error class, and links to the try that finished.
+	// what went wrong in plain words, then its error class, and links to the try that finished. Its steps and its
+	// card stand on the wide side from 900 px of page, its summary, calls and changes at the right (MA-473).
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import CircleX from '@lucide/svelte/icons/circle-x';
 	import { resolve } from '$app/paths';
 	import type { RunDetail, RunStep } from '#lib/api/audit.ts';
+	import TwoSides from '#lib/components/shell/TwoSides.svelte';
+	import BackLink from './BackLink.svelte';
 	import Fig from './Fig.svelte';
 	import Outcome from './Outcome.svelte';
 	import Said from './Said.svelte';
 
-	let { run, solo = false }: { run: RunDetail; solo?: boolean } = $props();
+	let {
+		run,
+		wide = false,
+		back
+	}: {
+		run: RunDetail;
+		/** The page has room for two sides: the card then names what it shows, with the way back over it. Without, the
+		 * page's own head does. */
+		wide?: boolean;
+		back?: { href: string; label: string } | undefined;
+	} = $props();
 	let all = $state(false);
+	/** It has steps, a card or a failure to tell; a run with none has its summary on the wide side. */
+	const told = $derived([run.error, run.steps, run.next, run.proposed, run.lines].some((x) => x !== undefined));
 	const lines = $derived(run.lines ? (all ? run.lines.items : run.lines.items.slice(0, 5)) : []);
 	const rest = $derived(run.lines ? run.lines.items.length - 5 : 0);
 </script>
@@ -36,16 +51,7 @@
 	</div>
 {/snippet}
 
-<aside class="mp-card au-insp" class:solo aria-label="The chosen run">
-	{#if !solo}
-		<section>
-			<div class="au-shd">
-				<h2 class="mp-t3 au-ttl">{run.heading}</h2>
-				<Outcome out={run.out} />
-			</div>
-			<p class="mp-foot mp-ink2 pp au-about">{run.about}</p>
-		</section>
-	{/if}
+{#snippet summary()}
 	<section>
 		<div class="au-kvs">
 			{#each run.summary as k (k.label)}
@@ -53,6 +59,9 @@
 			{/each}
 		</div>
 	</section>
+{/snippet}
+
+{#snippet story()}
 	{#if run.error}
 		<section>
 			<div class="au-errbox" role="note">
@@ -85,6 +94,9 @@
 			{@render steps(run.next.items)}
 		</section>
 	{/if}
+{/snippet}
+
+{#snippet calls()}
 	{#if run.calls}
 		<section>
 			<div class="au-shd">
@@ -103,6 +115,9 @@
 			</div>
 		</section>
 	{/if}
+{/snippet}
+
+{#snippet proposal()}
 	{#if run.proposed !== undefined || run.lines !== undefined}
 		<section>
 			{#if run.proposed}
@@ -151,6 +166,9 @@
 			{/if}
 		</section>
 	{/if}
+{/snippet}
+
+{#snippet changed()}
 	<section>
 		<div class="au-shd">
 			<span class="mp-sub mp-w6">What it changed</span>
@@ -166,4 +184,40 @@
 			<span class="mp-foot mp-ink2">{run.changed.none}</span>
 		{/each}
 	</section>
-</aside>
+{/snippet}
+
+<article class="mp-card au-insp" aria-label="The chosen run">
+	{#if wide}
+		<section>
+			{#if back}
+				<BackLink to={back} />
+			{/if}
+			<div class="au-shd">
+				<h2 class="mp-t3 au-ttl">{run.heading}</h2>
+				<Outcome out={run.out} />
+			</div>
+			<p class="mp-foot mp-ink2 pp au-about">{run.about}</p>
+		</section>
+		<TwoSides>
+			{#snippet left()}
+				{#if told}
+					{@render story()}
+					{@render proposal()}
+				{:else}
+					{@render summary()}
+				{/if}
+			{/snippet}
+			{#snippet right()}
+				{#if told}{@render summary()}{/if}
+				{@render calls()}
+				{@render changed()}
+			{/snippet}
+		</TwoSides>
+	{:else}
+		{@render summary()}
+		{@render story()}
+		{@render calls()}
+		{@render proposal()}
+		{@render changed()}
+	{/if}
+</article>

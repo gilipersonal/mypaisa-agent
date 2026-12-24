@@ -14,7 +14,6 @@
 	import type { ListGroup } from '#lib/wealth/records.ts';
 	import { KEY_STOPS, bringIn, stepTo } from './keys.ts';
 	import KindRows from './KindRows.svelte';
-	import { groupOf } from './kinds.ts';
 	import Money from './Money.svelte';
 	import OverviewRow from './OverviewRow.svelte';
 	import ShortMoney from './ShortMoney.svelte';
@@ -23,8 +22,6 @@
 
 	let {
 		groups,
-		chosen,
-		overview = false,
 		base,
 		label,
 		asked,
@@ -32,9 +29,6 @@
 		of = 'of all'
 	}: {
 		groups: readonly ListGroup[];
-		chosen: string | undefined;
-		/** Every investment together is the page open beside the list (MA-459): its kind opens, as a record's does. */
-		overview?: boolean;
 		base: '/assets' | '/debts';
 		label: string;
 		/** The kind the page's address names: it opens. */
@@ -46,21 +40,6 @@
 	} = $props();
 
 	let pane: HTMLElement | undefined = $state();
-
-	// A record opened from elsewhere (Needs a look, a link) opens its kind once, so it is marked in the list beside it;
-	// closing that kind afterwards keeps it closed.
-	let seen: string | undefined;
-	/** No record's id, so opening every investment together and then a record each count as an opening. */
-	const OVERVIEW = 'every/investment';
-	$effect(() => {
-		const holder = overview ? groups.find((g) => g.overview)?.id : groupOf(groups, chosen);
-		const now = overview ? OVERVIEW : chosen;
-		if (now === seen || holder === undefined) return;
-		seen = now;
-		untrack(() => {
-			if (view.open !== holder) view.toggle(holder);
-		});
-	});
 
 	let named: string | undefined;
 	$effect(() => {
@@ -150,8 +129,8 @@
 			</div>
 			{#if open}
 				<div class="l5-kbody" id="kb-{g.id}">
-					{#if g.overview}<OverviewRow row={g.overview} on={overview} />{/if}
-					<KindRows group={g} {base} {chosen} asked={asked === g.id} />
+					{#if g.overview}<OverviewRow row={g.overview} />{/if}
+					<KindRows group={g} {base} asked={asked === g.id} />
 				</div>
 			{/if}
 		{/each}

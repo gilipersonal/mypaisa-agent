@@ -160,6 +160,8 @@ keyboard order; the published Artifact, which the lead publishes.
 
 Pick: **1a, the list, and the record beside it, for Assets and for Debts alike**. Arun, Tue 1 Dec 2026, asked to take the recommended options, all recommended: "All recommended, ship". The questions this round left open keep the answers it drew, unless Arun says otherwise.
 
+**Replaced in part on 23 Dec 2026 (MA-473, 1a):** an open record or loan has the whole page, with no list beside it. The rest of this pick stands (`docs/design/reviews/MA-473/decision.md`).
+
 ## Carried into app-v1
 
 Tue 1 Dec 2026. The pick is carried into the web app's board set as a new file, `docs/design/app-v1/Web v4 · Assets
