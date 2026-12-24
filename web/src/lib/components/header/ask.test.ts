@@ -120,6 +120,26 @@ describe('MA-80 AC1: every page but the Admin center has an Ask in its head, wit
 	});
 });
 
+describe('MA-475 AC2: a pill that gives way still says its whole name', () => {
+	it('the longest record name is whole in its Ask, for a screen reader, whatever the width shows of it', async () => {
+		const s = source();
+		const client = new QueryClient();
+		const longest = [...new StubHousehold().assets].sort((a, b) => nameOf(b).length - nameOf(a).length)[0];
+		if (!longest) throw new Error('the household has no asset');
+		await client.query(assetQuery(s, longest.id, 'GBP'));
+		const html = plain(render(PageAskCase, { props: { page: 'assets', id: longest.id, source: s, client } }).body);
+		expect(nameOf(longest).length).toBeGreaterThan(30);
+		expect(asks(html)).toEqual([`Ask about ${nameOf(longest)}`]);
+	});
+
+	it('the appearance and the eye are named by a label, so each reads the same as an icon alone', () => {
+		const pills = [...plain(page('assets')).matchAll(/<button[^>]*class="vpill (?:look|tog)"[^>]*>/g)].map((m) => m[0]);
+		expect(pills).toHaveLength(2);
+		expect(pills[0]).toMatch(/aria-label="Appearance: [^"]+"/);
+		expect(pills[1]).toContain('aria-label="Hide amounts"');
+	});
+});
+
 describe('MA-80 AC4: a starting question never holds an amount, so Hide amounts leaves it as it is', () => {
 	const h = new StubHousehold();
 	const every = [

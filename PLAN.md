@@ -1891,9 +1891,10 @@ maths arrives.
   as it was left (Arun, 23 Dec 2026). Picked 1a, Two sides: what it did at the
   left, what it is at the right. Built in the browser the same day; the iOS
   app's comes with its own screens.
-- **The head's pills fit the page (MA-475, bug):** Hide amounts is cut off at
-  the right in a window about 1,024 to 1,150 px wide; the Ask button's name
-  gives way first.
+- **The head's pills fit the page (MA-475, bug):** Hide amounts was cut off at
+  the right on every page in a window of 600 to about 1,200 px. The Ask
+  button's name gives way first, down to the word Ask; from 600 to 759 px of
+  page the appearance and Hide amounts are icons, as on a phone.
 - **A pension keeps what its provider forecasts (MA-474, `ARCHITECTURE.md`
   §8.3):** its start date, its last pay-in, and the pot and income its provider
   forecasts, each with the age the forecast is for; none of it is counted in a
