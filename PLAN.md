@@ -1898,7 +1898,9 @@ maths arrives.
 - **A pension keeps what its provider forecasts (MA-474, `ARCHITECTURE.md`
   §8.3):** its start date, its last pay-in, and the pot and income its provider
   forecasts, each with the age the forecast is for; none of it is counted in a
-  total, the graph or a rate.
+  total, the graph or a rate. Picked 1a, rows in Pension details (Arun, 24 Dec
+  2026), and built in the browser the same day; the iOS app's comes with its
+  own screens.
 - **Long lists stay short (MA-465, `ARCHITECTURE.md` §8.3):** a list of more
   than five rows shows its first three and "Show all", which opens MA-464's
   pop-up, a sheet from the bottom on a phone, its rows arriving a dozen at a

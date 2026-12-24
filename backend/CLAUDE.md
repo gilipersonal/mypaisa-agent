@@ -157,7 +157,8 @@ backend/src/mypaisa_agent/
   worked out only over a stretch whose payments are on record (`wealth/pension.py`), and anything else says it is not. A
   payment known only as a total between two days carries `since`, the first of them; only a backdated pension's
   contribution or withdrawal takes one, and one over 762 days is never spread. A value read off a graph has a note that
-  opens "Read off".
+  opens "Read off". What its provider forecasts, and a last pay-in with no day (MA-474), are read by the pension's
+  details alone, and the write service refuses a forecast with no age (`wealth/valuation.py`, `check_facts`).
 - **No amount in a string of a new document** (MA-459): a sentence that needs one is made of `Bit`s, and units are a
   `Secret`, so `services/masking.py` masks both with the figures.
 - **Money is `Decimal`,** never `float`, from the record to the reply (§4.8). Every number in an audit row, its

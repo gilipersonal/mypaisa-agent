@@ -152,6 +152,20 @@ GREW = Pot(
     },
 )
 LINE = dataclasses.replace(GREW, paid="")
+# MA-474's board: a provider that also gives a start date, a last pay-in with no day, and a forecast for another age.
+FORECAST = dataclasses.replace(
+    GREW,
+    attrs={
+        "name": "Northgate workplace pension",
+        "account_number": "NG 4410 2278",
+        "held_with": "Northgate",
+        "started": "2016-05-16",
+        "last_paid": money("1035"),
+        "forecast_age": 67,
+        "forecast_pot": money("61250"),
+        "forecast_income": money("3940"),
+    },
+)
 FIVE_ONLY = Pot(
     values=(
         "2021-12-23:3240 2022-05-12:8900 2022-09-30:9150 2023-02-17:9480 2023-07-08:9900 2023-11-25:10120 "
@@ -217,6 +231,7 @@ BOARD: dict[str, Pot] = {
     "one": ONE,
     "income": INCOME,
     "nps": NPS,
+    "forecast": FORECAST,
 }
 
 
@@ -277,6 +292,14 @@ def board(*ids: str) -> Accounts:
     if not ids or "grew" in ids:
         number = Gave(what="account_number", top=Decimal("0.08"), height=Decimal("0.03"))
         keep(held, "grew", "The graph in the app", [the_value(held, "grew"), number, *on_the_graph(held, "grew")])
+    if not ids or "forecast" in ids:
+        gave = [Gave(what=f) for f in ("account_number", "started", "forecast_age", "forecast_pot", "forecast_income")]
+        keep(
+            held,
+            "forecast",
+            "The forecast in the app",
+            [the_value(held, "forecast"), *gave, *on_the_graph(held, "forecast")],
+        )
     if not ids or "one" in ids:
         keep(held, "one", "A yearly statement", [the_value(held, "one"), Gave(what="held_with")])
     if not ids or "income" in ids:

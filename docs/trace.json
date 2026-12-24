@@ -16497,8 +16497,9 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A pension keeps its start date, its last pay-in and what its provider forecasts, with the forecast's own age",
-      "status": "To Do",
+      "status": "In Review",
       "labels": [
+        "backend",
         "design"
       ],
       "arch": [
@@ -16506,19 +16507,47 @@
         "8.4"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
           "project": "app",
-          "file": "Web v5 \u00b7 A pension 1a.dc.html",
-          "board": "Browser \u00b7 A pension 1a \u00b7 Pays an income \u00b7 Phone 390"
+          "file": "Web v5 \u00b7 A pension forecast 1a.dc.html",
+          "board": "Browser \u00b7 A pension forecast 1a \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension forecast 1a.dc.html",
+          "board": "Browser \u00b7 A pension forecast 1a \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension forecast 1a.dc.html",
+          "board": "Browser \u00b7 A pension forecast 1a \u00b7 Phone 390"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension forecast 1a.dc.html",
+          "board": "Browser \u00b7 A pension forecast 1a \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 A pension forecast 1a.dc.html",
+          "board": "Browser \u00b7 A pension forecast 1a \u00b7 Hide amounts \u00b7 Phone 390"
         }
       ],
-      "undrawn": [
-        "The start date, the forecast and the last pay-in as rows of Pension details"
+      "undrawn": [],
+      "code": [
+        "backend/CLAUDE.md",
+        "backend/src/mypaisa_agent/seed/kinds.json",
+        "backend/src/mypaisa_agent/services/records.py",
+        "backend/src/mypaisa_agent/wealth/**",
+        "backend/tests/golden/**",
+        "backend/tests/integration/test_seed.py",
+        "backend/tests/pensions.py",
+        "backend/tests/unit/**",
+        "web/src/lib/components/records/pension-golden.test.ts"
       ],
-      "code": [],
-      "notes": "Filed 23 Dec 2026, when a second UK workplace pension came with facts the record has no place for (Arun on MA-471: \"If something deviates, then adjust accordingly\"). The rows follow the details pattern picked in MA-471; projected_income is worded with the age the pension opens, so a forecast for another age is left off until this lands."
+      "notes": "Filed 23 Dec 2026, when a second UK workplace pension came with facts the record has no place for (Arun on MA-471: \"If something deviates, then adjust accordingly\"). The rows follow the details pattern picked in MA-471; projected_income is worded with the age the pension opens, so a forecast for another age was left off until this landed. Arun picked 1a, rows in Pension details, 24 Dec 2026 (docs/design/reviews/MA-474/decision.md). Drawn: The start date, the forecast and the last pay-in as rows of Pension details. The api composes the rows, so the web app needed no change; the iOS app's comes with its own screens."
     },
     {
       "key": "MA-475",
@@ -16526,7 +16555,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Hide amounts is cut off at the right of a page's head in a window about 1,024 to 1,150 px wide",
-      "status": "In Review",
+      "status": "Done",
       "labels": [
         "bug"
       ],

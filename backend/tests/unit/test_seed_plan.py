@@ -60,7 +60,7 @@ def test_the_plan_for_household_v5_counts_what_the_seed_writes(plan: SeedPlan) -
     assert plan.counts() == {
         "household": 1,
         "rates": 1,
-        "kinds": 80,
+        "kinds": 83,
         "members": 3,
         "records": 103,
         "events": 180,
@@ -91,9 +91,9 @@ def test_each_record_keeps_its_id_owners_country_and_currency(plan: SeedPlan) ->
         assert draft.ccy == item["ccy"]
         assert draft.kind == item["kind"]
         # each kind's newest: with its key details (MA-452), asset kinds at version 3 (2 since MA-388), the four
-        # valuation kinds at version 4 (3 since MA-217), debts at version 2; a pension at one more (MA-471)
+        # valuation kinds at version 4 (3 since MA-217), debts at version 2; a pension at two more (MA-471, MA-474)
         version = 4 if draft.kind in VALUATION_KINDS else 3 if made.record_id in asset_ids else 2
-        version += draft.kind in PENSION_KINDS
+        version += 2 if draft.kind in PENSION_KINDS else 0
         assert draft.kind_version == version, made.record_id
     assert {r.draft.country for r in plan.records} == {"GB", "IN"}, "UK is stored as ISO's GB (Arun's answer A4)"
 

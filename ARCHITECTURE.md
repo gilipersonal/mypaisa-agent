@@ -2300,7 +2300,10 @@ figure its kind marks editable in place; every other member views (§4.10):
   cannot be done the page says why. A pension lists its own details alone (number, provider,
   type, whose, the age it opens, and employer, fund, charges or later income when a
   statement gives them), never a scheme, opening date, maturity or nominee, and no empty
-  row. With one value it says how to get a line; one that pays an income has no pot, is
+  row. Where its provider also gives a start date, a last pay-in with no day or a forecast,
+  each is a row there (MA-474; Arun picked 1a, Rows in Pension details, 24 Dec 2026,
+  `docs/design/reviews/MA-474/decision.md`): the forecast names the age it is for and whose
+  estimate it is, and none of them is in a total, the graph or the yearly rate. With one value it says how to get a line; one that pays an income has no pot, is
   listed with the pensions and adds nothing to what is owned (`wealth/pension.py`,
   `wealth/pension_sheet.py`, `GrewCurve.svelte`; its documents are held by `backend/tests/golden/pensions/`).
 - **The money trail** (built in the browser, MA-469; Arun picked 1c, 22 Dec 2026: "I'll
