@@ -16569,7 +16569,7 @@
       "type": "Story",
       "epic": "MA-187",
       "phase": 2,
-      "summary": "Investments has no page of its own: an investment opens from Assets, like a deposit or a flat",
+      "summary": "An investment opens straight from the Assets list, with no All investments page",
       "status": "In Progress",
       "labels": [
         "backend",
