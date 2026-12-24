@@ -162,7 +162,7 @@
 		rows={lookRows}
 		heading="Appearance"
 		label={appearanceLabel(appearance.value)}
-		pillClass={compact ? 'vpill sm io' : 'vpill'}
+		pillClass={compact ? 'vpill sm io' : 'vpill look'}
 		align="end"
 		narrow
 		{compact}

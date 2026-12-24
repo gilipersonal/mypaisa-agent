@@ -60,6 +60,17 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
+/* from 600 px, on a line of its own that is still too short for the pills, what gives way (MA-475): the Ask's name
+   first, never the word Ask, and a long member's name is held to the room the others leave (the Ask at its least, the
+   hairlines, the currency, the appearance and the eye: 560 px, and the page's own 64), so Household is always whole and
+   Hide amounts ends inside the page at every width. The name a screen reader hears is whole */
+.vbar:not(.vrow) > .vpill.askp {
+	flex: 0 1 auto;
+	min-width: 96px;
+}
+.vbar:not(.vrow) > .vpill.who {
+	max-width: min(220px, 100cqw - 624px);
+}
 /* from 600 px, with the Ask in the bar, the title gives way first: its lines wrap so the bar keeps the title's line, as
    the board draws "Ask about Parag Parikh Flexi Cap" beside Assets at 1440; when even then they do not fit, the bar
    takes the next line, as before (the Projection's title keeps its own 18em) */
@@ -154,6 +165,25 @@
 	flex: 0 1 auto;
 	min-width: 0;
 	max-width: none;
+}
+/* a page of 600 to 759 px, one column: the appearance and the eye are icons, as they are under 600 (MA-475) */
+@container page (max-width: 759px) {
+	.vbar:not(.vrow) > .vpill.who {
+		max-width: min(220px, 100cqw - 432px);
+	}
+	.vbar:not(.vrow) > .vpill.look > span,
+	.vbar:not(.vrow) > .vpill.tog > span {
+		display: none;
+	}
+	.vbar:not(.vrow) > .vpill.look {
+		padding: 0 8px 0 12px;
+		gap: 2px;
+	}
+	.vbar:not(.vrow) > .vpill.tog {
+		width: 44px;
+		padding: 0;
+		justify-content: center;
+	}
 }
 /* not drawn: a pointer on a closed pill fills it, as the pointer's row in a menu is filled */
 @media (hover: hover) {
