@@ -1,15 +1,15 @@
 <script lang="ts">
 	// Debts (MA-214; board Web v4 · Assets and debts 1a, item b, picked 1 Dec 2026; MA-381, Web v5 · Lists 1a): laid out
 	// as Assets is. The loans and the card at the left, each with how much is repaid and when it ends, and what is coming
-	// up under them; beside them what we owe, how it runs off to the day the last loan ends, by member, and the card;
-	// until a loan is chosen, then that loan on one sheet beside them. With 12 debts or fewer they are listed under their
+	// up under them; beside them what we owe, how it runs off to the day the last loan ends, by member, and the card.
+	// A chosen loan takes the whole page (MA-473, 1a), as an asset does, and the list waits as it was left. With 12 debts or fewer they are listed under their
 	// kinds; from 13 the page opens on its kinds as Assets does; a list past five shows three and opens over the page
-	// (MA-465), a kind's at `/debts/kind/<kind>` too. Nothing scrolls inside a card. Under 700 px of page, two
-	// pages. Nothing is created or deleted here. While it is read it shows its own cards' shapes, a loan its name at
+	// (MA-465), a kind's at `/debts/kind/<kind>` too. Nothing scrolls inside a card. Nothing is created or deleted here. While it is read it shows its own cards' shapes, a loan its name at
 	// once, then each column reveals in one cascade (MA-390 1c). MA-446 (option A): above the loans and the summary,
 	// What we owe, part by part: one bar of the whole, split by loan or by member, each part tapped open in its panel
 	// (`PartsChart`), while the summary carries it; the run-off on the hero reads any month.
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
+	import { onMount } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
@@ -22,6 +22,7 @@
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
 	import { useShell } from '#lib/components/shell/actions.ts';
+	import { PageWidth } from '#lib/components/shell/page-width.svelte.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import type { Overview } from '#lib/wealth/overview.ts';
 	import DatedList from './DatedList.svelte';
@@ -55,6 +56,8 @@
 	const choice = useHeaderChoice();
 	const shell = useShell();
 	const narrow = new MediaQuery('(max-width: 699px)', false);
+	const width = new PageWidth();
+	onMount(() => width.follow(document.getElementById('main')));
 
 	const page = createQuery(() => ({
 		...debtsQuery(source, choice.view, choice.currency),
@@ -74,8 +77,14 @@
 	const chosenRow = $derived(id ? data?.groups.flatMap((g) => g.rows).find((r) => r.id === id) : undefined);
 	const solo = $derived(narrow.current);
 
-	// The page's cascade plays once, as its figures first land; a part drawn again later (the list beside a record
-	// just opened) stands where it is, and a record reveals on its own (MA-390 1c).
+	/** The list has been drawn: it stays, hidden, while a loan is open. */
+	let listed = $state(false);
+	$effect(() => {
+		if (id === undefined) listed = true;
+	});
+
+	// The page's cascade plays once, as its figures first land; the list come back to stands where it is, and a loan
+	// reveals on its own (MA-390 1c).
 	let settled = $state(false);
 	$effect(() => {
 		if (data === undefined || settled) return;
@@ -99,6 +108,140 @@
 	{:else if !data}
 		<PartsShape title="What we owe, part by part" />
 	{/if}
+{/snippet}
+
+{#snippet recordPane()}
+	{#if record.data?.missing}
+		<Msg
+			icon="file-question-mark"
+			title="No record at this address"
+			text="The link may be mistyped, or the record was deleted in the chat. A deleted record leaves every list and total; its events, audit rows and files are kept, and an admin can restore it in the chat."
+		>
+			<div class="flex flex-wrap gap-2">
+				<a class="mp-btn mp-btn-tinted min-h-11" href={resolve('/debts')}>All debts</a>
+				<a class="mp-btn mp-btn-plain" href={resolve(AUDIT)}>Open Audit</a>
+			</div>
+		</Msg>
+	{:else if record.data}
+		<Sheet sheet={record.data} back={{ href: '/debts', label: 'All debts' }} wide={width.wide} />
+	{:else if record.isError}
+		<Msg
+			icon="refresh-cw"
+			bad
+			alert
+			title="This record could not be read"
+			text="Nothing is lost: the record is as it was. Try again in a moment."
+		>
+			<div class="flex flex-wrap gap-2">
+				<button type="button" class="mp-btn mp-btn-tinted min-h-11" onclick={() => record.refetch()}>
+					<RefreshCw class="lc lc-s" aria-hidden="true" />Try again
+				</button>
+				<a class="mp-btn mp-btn-plain" href={resolve('/debts')}>All debts</a>
+			</div>
+		</Msg>
+	{:else}
+		<RecordShape back={{ href: '/debts', label: 'All debts' }} name={chosenRow?.name} wide={width.wide} />
+		<p class="sr-only" aria-live="polite">Reading the record…</p>
+	{/if}
+{/snippet}
+
+<!-- what we owe, loan by loan, beside its summary; one column on a phone -->
+{#snippet list()}
+	{#if !solo}<div class="contents" class:mp-reveal={reveal}>{@render partsCard()}</div>{/if}
+	<div class="l5-ovw">
+		<div class="lcol" class:mp-reveal={reveal}>
+			{#if solo}{@render partsCard()}{/if}
+			{#if solo && data}
+				<SummaryHero hero={data.summary.hero} />
+			{:else if solo}
+				<SummaryShape chart />
+			{/if}
+			{#if data}
+				{#if data.few}
+					<ListPane groups={data.groups} base="/debts" label="The debts" asked={kind} />
+				{:else}
+					<KindsPane
+						groups={data.groups}
+						base="/debts"
+						label="The debts, by kind"
+						asked={kind}
+						view={debtsView}
+						of="of what we owe"
+					/>
+				{/if}
+				{#if data.comingUp.length > 0}
+					<section class="mp-card cpad" aria-labelledby="ad-coming">
+						<div class="ctl">
+							<h2 id="ad-coming" class="mp-hl m-0">Coming up</h2>
+							<span class="mp-foot mp-ink2">payments and check-ins</span>
+						</div>
+						<DatedList rows={data.comingUp} title="Coming up" noun="payments and check-ins" />
+					</section>
+				{/if}
+			{:else}
+				<div class="lp" aria-hidden="true"><RowsShape n={4} /></div>
+				<RowsShape n={3} title="Coming up" lead={false} />
+				{#if solo}<p class="sr-only" aria-live="polite">Reading the debts…</p>{/if}
+			{/if}
+		</div>
+		{#if !solo}
+			<div class="rp" class:mp-reveal={reveal}>
+				{#if data}
+					{@const s = data.summary}
+					<SummaryHero hero={s.hero} chart={s.runoff} />
+					{#if s.byMember}
+						<section class="mp-card cpad" aria-labelledby="ad-member">
+							<div class="ctl">
+								<h2 id="ad-member" class="mp-hl m-0">By member</h2>
+								<span class="mp-foot mp-ink2">the joint mortgage counts half to each</span>
+							</div>
+							<div class="owe-t" role="table" aria-labelledby="ad-member">
+								<div role="row" class="contents">
+									<span role="columnheader" class="h l">Member</span>
+									<span role="columnheader" class="h">Owes</span>
+									<span role="columnheader" class="h">A month</span>
+									<span role="columnheader" class="h">Interest left</span>
+								</div>
+								{#each s.byMember.rows as r (r.label)}
+									<div role="row" class="contents">
+										<span role="cell" class="l" class:t={r.total}>{r.label}</span>
+										<span role="cell" class:t={r.total}><Money fig={r.owes} /></span>
+										<span role="cell" class:t={r.total}><Money fig={r.month} /></span>
+										<span role="cell" class:t={r.total}><Money fig={r.interest} /></span>
+									</div>
+								{/each}
+							</div>
+							<p class="ftn mp-foot mp-ink2 pp"><RecIcon name="info" small /><span>{s.byMember.note}</span></p>
+						</section>
+					{/if}
+					{#if s.joint}
+						<section class="mp-card cpad" aria-labelledby="ad-joint">
+							<div class="ctl">
+								<h2 id="ad-joint" class="mp-hl m-0">{s.joint.title}</h2>
+								<span class="mp-foot mp-ink2">{s.joint.aside}</span>
+							</div>
+							<p class="mp-sub pp"><Words text={s.joint.text} /></p>
+						</section>
+					{/if}
+					{#if s.card}
+						<section class="mp-card cpad" aria-labelledby="ad-card">
+							<div class="ctl">
+								<h2 id="ad-card" class="mp-hl m-0">{s.card.title}</h2>
+								<span class="mp-foot mp-ink2">{s.card.aside}</span>
+							</div>
+							<p class="mp-sub pp"><b>{s.card.lead}</b> <Words text={s.card.text} /></p>
+							<DatedList rows={s.card.rows} title={s.card.title} noun="lines" />
+							<p class="ftn mp-foot mp-ink2 pp"><RecIcon name="info" small /><span>{s.card.foot}</span></p>
+						</section>
+					{/if}
+				{:else}
+					<SummaryShape chart />
+					<RowsShape n={3} title="By member" lead={false} />
+					<p class="sr-only" aria-live="polite">Reading the debts…</p>
+				{/if}
+			</div>
+		{/if}
+	</div>
 {/snippet}
 
 <div class="mp-pagepad adp">
@@ -128,7 +271,7 @@
 	<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
 	<PauseBanner />
 
-	{#if !data && page.isError}
+	{#if id === undefined && !data && page.isError}
 		<div class="solo">
 			<Msg
 				icon="refresh-cw"
@@ -168,137 +311,7 @@
 			</div>
 		</div>
 	{:else}
-		{#if !solo && !id}<div class="contents" class:mp-reveal={reveal}>{@render partsCard()}</div>{/if}
-		<div class={solo || id ? 'two' : 'l5-ovw'}>
-			{#if !(solo && id)}
-				<div class="lcol" class:mp-reveal={reveal}>
-					{#if solo}{@render partsCard()}{/if}
-					{#if solo && data}
-						<SummaryHero hero={data.summary.hero} />
-					{:else if solo}
-						<SummaryShape chart />
-					{/if}
-					{#if data}
-						{#if data.few}
-							<ListPane groups={data.groups} chosen={id} base="/debts" label="The debts" asked={kind} />
-						{:else}
-							<KindsPane
-								groups={data.groups}
-								chosen={id}
-								base="/debts"
-								label="The debts, by kind"
-								asked={kind}
-								view={debtsView}
-								of="of what we owe"
-							/>
-						{/if}
-						{#if data.comingUp.length > 0}
-							<section class="mp-card cpad" aria-labelledby="ad-coming">
-								<div class="ctl">
-									<h2 id="ad-coming" class="mp-hl m-0">Coming up</h2>
-									<span class="mp-foot mp-ink2">payments and check-ins</span>
-								</div>
-								<DatedList rows={data.comingUp} title="Coming up" noun="payments and check-ins" />
-							</section>
-						{/if}
-					{:else}
-						<div class="lp" aria-hidden="true"><RowsShape n={4} /></div>
-						<RowsShape n={3} title="Coming up" lead={false} />
-						{#if solo}<p class="sr-only" aria-live="polite">Reading the debts…</p>{/if}
-					{/if}
-				</div>
-			{/if}
-
-			{#if id !== undefined || !solo}
-				<div class="rp" class:mp-reveal={id ? record.data !== undefined : reveal}>
-					{#if id}
-						{#if record.data?.missing}
-							<Msg
-								icon="file-question-mark"
-								title="No record at this address"
-								text="The link may be mistyped, or the record was deleted in the chat. A deleted record leaves every list and total; its events, audit rows and files are kept, and an admin can restore it in the chat."
-							>
-								<div class="flex flex-wrap gap-2">
-									<a class="mp-btn mp-btn-tinted min-h-11" href={resolve('/debts')}>All debts</a>
-									<a class="mp-btn mp-btn-plain" href={resolve(AUDIT)}>Open Audit</a>
-								</div>
-							</Msg>
-						{:else if record.data}
-							<Sheet sheet={record.data} back={{ href: '/debts', label: 'All debts' }} />
-						{:else if record.isError}
-							<Msg
-								icon="refresh-cw"
-								bad
-								alert
-								title="This record could not be read"
-								text="Nothing is lost: the record is as it was, and the list beside it is up to date. Try again in a moment."
-							>
-								<div class="flex flex-wrap gap-2">
-									<button type="button" class="mp-btn mp-btn-tinted min-h-11" onclick={() => record.refetch()}>
-										<RefreshCw class="lc lc-s" aria-hidden="true" />Try again
-									</button>
-									<a class="mp-btn mp-btn-plain" href={resolve('/debts')}>All debts</a>
-								</div>
-							</Msg>
-						{:else}
-							<RecordShape back={{ href: '/debts', label: 'All debts' }} name={chosenRow?.name} />
-							<p class="sr-only" aria-live="polite">Reading the record…</p>
-						{/if}
-					{:else if data}
-						{@const s = data.summary}
-						<SummaryHero hero={s.hero} chart={s.runoff} />
-						{#if s.byMember}
-							<section class="mp-card cpad" aria-labelledby="ad-member">
-								<div class="ctl">
-									<h2 id="ad-member" class="mp-hl m-0">By member</h2>
-									<span class="mp-foot mp-ink2">the joint mortgage counts half to each</span>
-								</div>
-								<div class="owe-t" role="table" aria-labelledby="ad-member">
-									<div role="row" class="contents">
-										<span role="columnheader" class="h l">Member</span>
-										<span role="columnheader" class="h">Owes</span>
-										<span role="columnheader" class="h">A month</span>
-										<span role="columnheader" class="h">Interest left</span>
-									</div>
-									{#each s.byMember.rows as r (r.label)}
-										<div role="row" class="contents">
-											<span role="cell" class="l" class:t={r.total}>{r.label}</span>
-											<span role="cell" class:t={r.total}><Money fig={r.owes} /></span>
-											<span role="cell" class:t={r.total}><Money fig={r.month} /></span>
-											<span role="cell" class:t={r.total}><Money fig={r.interest} /></span>
-										</div>
-									{/each}
-								</div>
-								<p class="ftn mp-foot mp-ink2 pp"><RecIcon name="info" small /><span>{s.byMember.note}</span></p>
-							</section>
-						{/if}
-						{#if s.joint}
-							<section class="mp-card cpad" aria-labelledby="ad-joint">
-								<div class="ctl">
-									<h2 id="ad-joint" class="mp-hl m-0">{s.joint.title}</h2>
-									<span class="mp-foot mp-ink2">{s.joint.aside}</span>
-								</div>
-								<p class="mp-sub pp"><Words text={s.joint.text} /></p>
-							</section>
-						{/if}
-						{#if s.card}
-							<section class="mp-card cpad" aria-labelledby="ad-card">
-								<div class="ctl">
-									<h2 id="ad-card" class="mp-hl m-0">{s.card.title}</h2>
-									<span class="mp-foot mp-ink2">{s.card.aside}</span>
-								</div>
-								<p class="mp-sub pp"><b>{s.card.lead}</b> <Words text={s.card.text} /></p>
-								<DatedList rows={s.card.rows} title={s.card.title} noun="lines" />
-								<p class="ftn mp-foot mp-ink2 pp"><RecIcon name="info" small /><span>{s.card.foot}</span></p>
-							</section>
-						{/if}
-					{:else}
-						<SummaryShape chart />
-						<RowsShape n={3} title="By member" lead={false} />
-						<p class="sr-only" aria-live="polite">Reading the debts…</p>
-					{/if}
-				</div>
-			{/if}
-		</div>
+		{#if id !== undefined}<div class="rp" class:mp-reveal={record.data !== undefined}>{@render recordPane()}</div>{/if}
+		{#if id === undefined || listed}<div class="contents" hidden={id !== undefined}>{@render list()}</div>{/if}
 	{/if}
 </div>

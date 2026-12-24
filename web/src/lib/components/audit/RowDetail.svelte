@@ -1,7 +1,8 @@
 <script lang="ts">
 	// One row's whole story (MA-184, 1a): what it was before and after, who, when and through what, the chain, the run
 	// that made it and the file behind it, with Open. Audit only reads: no Save, no Add, no delete on any row, for an
-	// admin or a member. Beside the list it names its row; as its own page the head above it does.
+	// admin or a member. It has the page to itself (MA-473): on two sides, with the way back over
+	// its name, from 900 px of page; under that the page's head names it.
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Clock from '@lucide/svelte/icons/clock';
 	import Eye from '@lucide/svelte/icons/eye';
@@ -11,6 +12,8 @@
 	import Trash from '@lucide/svelte/icons/trash';
 	import { resolve } from '$app/paths';
 	import type { RowDetail } from '#lib/api/audit.ts';
+	import TwoSides from '#lib/components/shell/TwoSides.svelte';
+	import BackLink from './BackLink.svelte';
 	import FileTile from './FileTile.svelte';
 	import Said from './Said.svelte';
 	import { shellIfAny } from '#lib/components/shell/actions.ts';
@@ -18,28 +21,22 @@
 
 	let {
 		detail,
-		solo = false,
+		wide = false,
+		back,
 		onOpen
 	}: {
 		detail: RowDetail;
-		/** As its own page: the head above names the row, so the card does not again. */
-		solo?: boolean;
+		/** The page has room for two sides: the card then names what it shows, with the way back over it. Without, the
+		 * page's own head does. */
+		wide?: boolean;
+		back?: { href: string; label: string } | undefined;
 		onOpen: (file: string, opener: HTMLElement) => void;
 	} = $props();
 	// MA-309: Audit only reads; an admin's restore is drafted in the chat, still a card, Confirm and the second check
 	const shell = shellIfAny();
 </script>
 
-<aside class="mp-card au-insp" class:solo aria-label="The chosen change">
-	{#if !solo}
-		<section>
-			<div class="au-shd">
-				<h2 class="mp-t3 au-ttl">{detail.heading}</h2>
-				<span class="mp-foot mp-ink2 nowrap">Row #{detail.id}</span>
-			</div>
-			<p class="mp-foot mp-ink2 pp au-about">{detail.about}</p>
-		</section>
-	{/if}
+{#snippet changed()}
 	{#if detail.deleted}
 		<section><p class="au-fnote pp"><Trash class="lc" aria-hidden="true" /><span>{detail.deleted}</span></p></section>
 	{/if}
@@ -65,6 +62,9 @@
 			{#if detail.note}<p class="mp-foot mp-ink2 pp"><Said words={detail.note} /></p>{/if}
 		</section>
 	{/if}
+{/snippet}
+
+{#snippet facts()}
 	<section>
 		<div class="au-kvs">
 			{#each detail.facts as f (f.label)}
@@ -92,6 +92,9 @@
 			<span class="mp-foot mp-ink2 pp">{detail.run.gone}</span>
 		{/if}
 	</section>
+{/snippet}
+
+{#snippet file()}
 	<section>
 		{#if detail.file}
 			{@const file = detail.file}
@@ -123,6 +126,9 @@
 			<p class="au-fnote pp"><Paperclip class="lc" aria-hidden="true" /><span>{detail.noFile}</span></p>
 		{/if}
 	</section>
+{/snippet}
+
+{#snippet restore()}
 	{#if detail.restore && shell}
 		{@const words = detail.restore}
 		<section>
@@ -141,4 +147,32 @@
 			</p>
 		</section>
 	{/if}
-</aside>
+{/snippet}
+
+<article class="mp-card au-insp" aria-label="The chosen change">
+	{#if wide}
+		<section>
+			{#if back}
+				<BackLink to={back} />
+			{/if}
+			<div class="au-shd">
+				<h2 class="mp-t3 au-ttl">{detail.heading}</h2>
+				<span class="mp-foot mp-ink2 nowrap">Row #{detail.id}</span>
+			</div>
+			<p class="mp-foot mp-ink2 pp au-about">{detail.about}</p>
+		</section>
+		<TwoSides>
+			{#snippet left()}
+				{@render changed()}
+				{@render file()}
+				{@render restore()}
+			{/snippet}
+			{#snippet right()}{@render facts()}{/snippet}
+		</TwoSides>
+	{:else}
+		{@render changed()}
+		{@render facts()}
+		{@render file()}
+		{@render restore()}
+	{/if}
+</article>

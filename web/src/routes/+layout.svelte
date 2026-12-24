@@ -10,6 +10,7 @@
 	import AppShell from '#lib/components/shell/AppShell.svelte';
 	import { applyAppearance, readAppearance, systemDark } from '#lib/components/shell/appearance.ts';
 	import { CAP_MS, curtain, settled } from '#lib/components/shell/curtain.ts';
+	import { Places } from '#lib/components/shell/places.ts';
 	import { routing } from '#lib/components/shell/route.svelte.ts';
 
 	let { children }: { children: Snippet } = $props();
@@ -57,6 +58,43 @@
 		void settled(queryClient, CAP_MS).then(() => {
 			routing.moving = false;
 		});
+	});
+
+	// The page scrolls inside the shell's #main, which the router leaves alone: a page opens at its top, and one gone back
+	// to (the browser's Back, or a page's own way back) where it was left, the focus on what opened the page left
+	// (MA-473). A page still short because its figures are being read is put there once they are in. While its cards
+	// arrive the browser would take their movement for a change above the reader and drift by it, so its scroll anchoring
+	// waits until they are in place.
+	const places = new Places<WeakRef<HTMLElement>>();
+	onNavigate((nav) => {
+		const main = document.getElementById('main');
+		if (!nav.from || !main) return;
+		const on = document.activeElement;
+		const opener = on instanceof HTMLElement && main.contains(on) ? new WeakRef(on) : undefined;
+		places.leave(nav.from.url, { top: main.scrollTop, opener });
+	});
+	const ARRIVED_MS = 900;
+	let arrival = 0;
+	afterNavigate((nav) => {
+		const main = document.getElementById('main');
+		if (!nav.to || !main) return;
+		const place = places.arrive(nav.from?.url, nav.to.url, nav.type === 'popstate');
+		if (!place) return;
+		const mine = ++arrival;
+		main.style.overflowAnchor = 'none';
+		const anchorAgain = () =>
+			setTimeout(() => {
+				if (mine === arrival) main.style.overflowAnchor = '';
+			}, ARRIVED_MS);
+		main.scrollTop = place.top;
+		place.opener?.deref()?.focus({ preventScroll: true });
+		const at = main.scrollTop;
+		if (at >= place.top - 1) anchorAgain();
+		else
+			void settled(queryClient, CAP_MS).then(() => {
+				if (mine === arrival && main.scrollTop === at) main.scrollTop = place.top;
+				anchorAgain();
+			});
 	});
 
 	// Between two pages of the app, the old page holds (a View Transition keeps it on screen) for up to HOLD_MS while the

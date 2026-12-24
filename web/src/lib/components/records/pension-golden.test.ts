@@ -48,7 +48,7 @@ const words = (h: string) =>
 const leaks = (h: string): string[] =>
 	[...stripAll(h, /£1 = [₹$€][\d.,]+/g).matchAll(/.{0,40}[£₹$€]\s?\d.{0,10}/g)].map((m) => m[0]);
 
-/** One sheet as the app draws it: the api's source answered from the golden files, the list beside it; its article. */
+/** One sheet as the app draws it: the api's source answered from the golden files; its article. */
 async function article(name: string, hidden = false, file = `pensions/${name}.json`): Promise<string> {
 	const body = read(file) as { id: string };
 	const list = read('assets/assets.akash.household.GBP.json');

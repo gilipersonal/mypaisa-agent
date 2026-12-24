@@ -30,7 +30,7 @@
 	{@const kept = keptCount(all.length)}
 	{#snippet list(some: readonly (typeof all)[number][])}
 		{#each some as x (x.row.id)}
-			<RecordRow row={x.row} base="/assets" chosen={undefined} part={{ way: step.way, fig: x.fig }} />
+			<RecordRow row={x.row} base="/assets" part={{ way: step.way, fig: x.fig }} />
 		{/each}
 	{/snippet}
 	{#if all.length > 0}

@@ -92,10 +92,10 @@ export function namesLine(names: readonly string[]): string {
 	return more.length ? `${first} and ${String(more.length)} more` : first;
 }
 
-/** Whether a group is open: the member's own choice once made; until then, open when it is today's or holds the row
- * chosen beside it. */
-export function isOpen(chosen: boolean | undefined, today: boolean, holdsChosen: boolean): boolean {
-	return chosen ?? (today || holdsChosen);
+/** Whether a group is open: the member's own choice once made; until then, open when it is today's or holds a row to be
+ * seen at once, as the security log's new lines are. */
+export function isOpen(chosen: boolean | undefined, today: boolean, holds: boolean): boolean {
+	return chosen ?? (today || holds);
 }
 
 /** The groups of a list, in the order their first item comes: a plan's start year, an alert's day. */

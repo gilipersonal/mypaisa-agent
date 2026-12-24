@@ -1,6 +1,6 @@
 <script lang="ts">
-	// Every investment together (MA-459; board Investments 1a, all accounts), beside the list at desktop and alone on a
-	// phone: the total, the balances against the money put in, the combined return with how much of it is assumed, and
+	// Every investment together (MA-459; board Investments 1a, all accounts), over the whole page (MA-473), its curve and
+	// accounts at the left and its returns at the right when there is room: the total, the balances against the money put in, the combined return with how much of it is assumed, and
 	// each account under whose it is, in its own currency, a link to its own page. Past five accounts, three show, every owner
 	// among them, and the rest open over the page under whose they are (MA-465). Update opens the chat; nothing here adds an account, buys or sells. With none on record it
 	// says how to begin.
@@ -12,8 +12,9 @@
 	import ShowAll from '#lib/components/lists/ShowAll.svelte';
 	import type { LongGroup } from '#lib/components/lists/paging.ts';
 	import { useShell } from '#lib/components/shell/actions.ts';
+	import TwoSides from '#lib/components/shell/TwoSides.svelte';
 	import { TestIDs } from '#lib/test-ids.ts';
-	import type { AccountRow, InvestmentsPage } from '#lib/wealth/records.ts';
+	import type { AccountRow, InvestmentsPage, InvestmentsSection } from '#lib/wealth/records.ts';
 	import { firstAccounts } from './accounts.ts';
 	import BalanceCurve from './BalanceCurve.svelte';
 	import Gain from './Gain.svelte';
@@ -23,11 +24,20 @@
 	import Returns from './Returns.svelte';
 	import Words from './Words.svelte';
 
-	let { page }: { page: InvestmentsPage } = $props();
+	let {
+		page,
+		wide = false
+	}: {
+		page: InvestmentsPage;
+		/** The page has room for two sides. */
+		wide?: boolean;
+	} = $props();
 
 	const shell = useShell();
 	const uid = $props.id();
 	const count = $derived(page.groups.reduce((n, g) => n + g.rows.length, 0));
+	const returns = $derived(page.sections.filter((s) => s.kind === 'returns'));
+	const others = $derived(page.sections.filter((s) => s.kind !== 'returns'));
 	const shown = $derived(firstAccounts(page.groups));
 	const kept = $derived(shown.reduce((n, rows) => n + rows.length, 0));
 </script>
@@ -87,6 +97,53 @@
 	{#if owner}<Money fig={owner.total} />{/if}
 {/snippet}
 
+{#snippet sections(some: readonly InvestmentsSection[])}
+	{#each some as s, i (i)}
+		{#if s.kind === 'curve'}
+			<section class="sec"><BalanceCurve section={s} /></section>
+		{:else if s.kind === 'returns'}
+			<Returns section={s} {uid} />
+		{:else}
+			<section class="sec">
+				<div class="note4">
+					<RecIcon name="chart-line" />
+					<div class="nb">
+						<span class="mp-sub mp-w6">{s.title}</span>
+						<span class="mp-foot mp-ink2">{s.text}</span>
+					</div>
+				</div>
+			</section>
+		{/if}
+	{/each}
+{/snippet}
+
+{#snippet everyAccount()}
+	<section class="sec" aria-labelledby="{uid}-a">
+		<div class="ctl">
+			<h3 id="{uid}-a" class="mp-hl m-0">The accounts</h3>
+			<span class="mp-foot mp-ink2">{page.aside}</span>
+		</div>
+		<div class="iv-tbl">
+			{#each page.groups as g, k (g.label)}
+				<h4 class="iv-gh">
+					<span class="mp-sub mp-w6">{g.label}</span>
+					<span class="mp-sub mp-w6 nowrap"><Money fig={g.total} /></span>
+				</h4>
+				{@render accounts(shown[k] ?? [])}
+			{/each}
+		</div>
+		{#if count > kept}
+			<ShowAll
+				title="The accounts"
+				noun="accounts"
+				groups={page.groups.map((g) => ({ id: g.label, label: g.label, rows: g.rows }))}
+				rows={accounts}
+				said={ownerTotal}
+			/>
+		{/if}
+	</section>
+{/snippet}
+
 <article class="rec" aria-labelledby="{uid}-t" data-testid={TestIDs.investmentsView}>
 	<section class="sec">
 		<a class="backl" href={resolve('/assets')}><ChevronLeft class="lc" aria-hidden="true" />All assets</a>
@@ -123,46 +180,17 @@
 	</section>
 
 	{#if !page.empty}
-		{#each page.sections as s, i (i)}
-			{#if s.kind === 'curve'}
-				<section class="sec"><BalanceCurve section={s} /></section>
-			{:else if s.kind === 'returns'}
-				<Returns section={s} {uid} />
-			{:else}
-				<section class="sec">
-					<div class="note4">
-						<RecIcon name="chart-line" />
-						<div class="nb">
-							<span class="mp-sub mp-w6">{s.title}</span>
-							<span class="mp-foot mp-ink2">{s.text}</span>
-						</div>
-					</div>
-				</section>
-			{/if}
-		{/each}
-		<section class="sec" aria-labelledby="{uid}-a">
-			<div class="ctl">
-				<h3 id="{uid}-a" class="mp-hl m-0">The accounts</h3>
-				<span class="mp-foot mp-ink2">{page.aside}</span>
-			</div>
-			<div class="iv-tbl">
-				{#each page.groups as g, k (g.label)}
-					<h4 class="iv-gh">
-						<span class="mp-sub mp-w6">{g.label}</span>
-						<span class="mp-sub mp-w6 nowrap"><Money fig={g.total} /></span>
-					</h4>
-					{@render accounts(shown[k] ?? [])}
-				{/each}
-			</div>
-			{#if count > kept}
-				<ShowAll
-					title="The accounts"
-					noun="accounts"
-					groups={page.groups.map((g) => ({ id: g.label, label: g.label, rows: g.rows }))}
-					rows={accounts}
-					said={ownerTotal}
-				/>
-			{/if}
-		</section>
+		{#if wide && returns.length > 0}
+			<TwoSides>
+				{#snippet left()}
+					{@render sections(others)}
+					{@render everyAccount()}
+				{/snippet}
+				{#snippet right()}{@render sections(returns)}{/snippet}
+			</TwoSides>
+		{:else}
+			{@render sections(page.sections)}
+			{@render everyAccount()}
+		{/if}
 	{/if}
 </article>

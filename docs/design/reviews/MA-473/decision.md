@@ -30,7 +30,7 @@ Host page: `options.html` in this folder. Boards: `build_boards.py` writes both 
 
 | Option | The idea | Best at | Gives up |
 | --- | --- | --- | --- |
-| **1a, recommended: Two sides** | The value across the top; the graph and the payments on the wide left side; the details, returns and files on the right | Seeing everything at once, with little scrolling | The graph gets about two thirds of the page. Under about 1,000 px of window the sides become one column |
+| **1a, recommended: Two sides** | The value across the top; the graph and the payments on the wide left side; the details, returns and files on the right | Seeing everything at once, with little scrolling | The graph gets about two thirds of the page. Under 900 px of page (a window of 1,148 px beside the sidebar) the sides become one column |
 | 1b: One column | Every part from edge to edge, one after another | The graph, which gets the whole width | More scrolling (an account about half as long again), and rows whose label and figure sit far apart |
 
 ## What the build would touch
@@ -41,10 +41,36 @@ Host page: `options.html` in this folder. Boards: `build_boards.py` writes both 
   when narrow.
 - No backend change.
 
-## Still to draw after the pick
-
-A loan, a deposit, every investment together, a run and a change in the picked arrangement, and a window about 1,024 px wide.
-
 ## The pick
 
-Waiting for Arun.
+**1a, Two sides.** Arun, 23 Dec 2026: "1a: Two sides". Only 1a is built.
+
+**Drawn after the pick, 23 Dec 2026** (`build_boards.py`, `build_rest.py`): every investment together and the 1,024 px
+window in "Web v5 · An open asset 1a"; a loan and a deposit in "Web v5 · An open loan or deposit 1a"; a run, a change and a
+file in "Web v5 · An open run, change or file 1a".
+
+| Page | Wide left side | Right side |
+| --- | --- | --- |
+| An asset, a loan | its graph or money trail, its payments, payouts and events, what if | its figures, returns and what is inside it, at maturity, its details, its files |
+| Every investment | the curve, the accounts | the returns |
+| A run | its steps, what it proposed, the lines it read | its summary, the model calls, what it changed |
+| A change | before and after, the file behind it | who, when and through what, the run |
+| A file | its first page | who sent it, what it fed, its openings |
+
+**Settled while building, 23 Dec 2026:**
+
+- **A record with nothing to draw yet** (most cash, shares and short deposits: one value and no graph) has its own figures on
+  the wide side too, with its details and files at the right. Without this the wide side held one or two lines beside a
+  tall column.
+- **Two sides from 900 px of page,** the width at which Activity already had two columns. Under that, and on every phone, the
+  parts follow each other in the order they did before.
+- **Coming back:** the list stays as it was left, out of sight, so the same kind, day or "Show all" step is there. The
+  page's place is kept for the link at the top and for the browser's Back and Forward, and the focus returns to the row. A
+  page opened new starts at its top.
+- **Activity** keeps its runs beside the day's spend when no run is open. **Audit and Files** open on their list alone; before,
+  the newest row was opened beside it unasked.
+- **The payout strip's last year** has its label before its tick when it has only a few steps, so it does not run over the
+  line between the sides.
+
+It replaces only the part of these picks that put a chosen record beside its list: MA-217 and MA-214 (1a), MA-381, MA-459, and
+MA-184 (1a, the split view). The lists, and what is inside each page, stay as picked.

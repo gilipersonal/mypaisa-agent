@@ -1888,8 +1888,9 @@ maths arrives.
 - **A detail page fills the screen (MA-473, `ARCHITECTURE.md` §8.3):** opening
   an asset, every investment together, a loan, a run, a change or a file gives
   it the whole page, with no list beside it; the way back returns to the list
-  as it was left (Arun, 23 Dec 2026). Two arrangements drawn, waiting for his
-  pick.
+  as it was left (Arun, 23 Dec 2026). Picked 1a, Two sides: what it did at the
+  left, what it is at the right. Built in the browser the same day; the iOS
+  app's comes with its own screens.
 - **A pension keeps what its provider forecasts (MA-474, `ARCHITECTURE.md`
   §8.3):** its start date, its last pay-in, and the pot and income its provider
   forecasts, each with the age the forecast is for; none of it is counted in a

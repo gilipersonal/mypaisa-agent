@@ -5956,7 +5956,7 @@
           "board": "Browser \u00b7 Admin \u00b7 Type the hard limit, $200, phone \u00b7 Light"
         }
       ],
-      "notes": "Audit and Activity's browser boards were picked on MA-71 and MA-79; the Admin center's are planned. The web app stays (MA-161). Drawn: the web Admin center's second check offering Sign in with Apple, a passkey or Google again (Admin center 2 says only \"your passkey on this Mac, or a fresh Google sign-in\"), and its actions' messages going to the app's chat and push, not \"a Telegram message\" (Admin center 2 and 3; MA-161). Drawn: the browser boards (Browser, Audit and files) redrawn, with Browser 2's Audit and Activity, to the iOS boards' household, figures and audit ledger, so the web app shows the same figures and the same rows and runs as the app (lesson 13; MA-161). Drawn: the web Admin center boards (Admin center 2 and 3) redrawn to the iOS boards' spend and cycle, $18 of the $160 ceiling and renewing Tue 3 Nov, where they show $41.20 and 1 Nov (lesson 13; MA-161). Drawn: The web page at a phone's width (below 600, the page alone as the web app shows it): Admin center 2, Browser 2 draw it at desktop width only, and the frames break there (MA-240's gate allows them until this is drawn). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-184/decision.md (Audit, Files and Activity 1a, the split view; the Admin center 1a, three pages under one head).",
+      "notes": "Audit and Activity's browser boards were picked on MA-71 and MA-79; the Admin center's are planned. The web app stays (MA-161). Drawn: the web Admin center's second check offering Sign in with Apple, a passkey or Google again (Admin center 2 says only \"your passkey on this Mac, or a fresh Google sign-in\"), and its actions' messages going to the app's chat and push, not \"a Telegram message\" (Admin center 2 and 3; MA-161). Drawn: the browser boards (Browser, Audit and files) redrawn, with Browser 2's Audit and Activity, to the iOS boards' household, figures and audit ledger, so the web app shows the same figures and the same rows and runs as the app (lesson 13; MA-161). Drawn: the web Admin center boards (Admin center 2 and 3) redrawn to the iOS boards' spend and cycle, $18 of the $160 ceiling and renewing Tue 3 Nov, where they show $41.20 and 1 Nov (lesson 13; MA-161). Drawn: The web page at a phone's width (below 600, the page alone as the web app shows it): Admin center 2, Browser 2 draw it at desktop width only, and the frames break there (MA-240's gate allows them until this is drawn). Drawn: its screens drawn once in the consolidated v4 design, on the whole-wealth household and in the picked shell 1a, at every door it needs, in place of its first-generation boards (MA-279). Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-184/decision.md (Audit, Files and Activity 1a, the split view; the Admin center 1a, three pages under one head). A chosen run, change or file has the whole page since MA-473 (1a, 23 Dec 2026), no longer beside the list.",
       "undrawn": [],
       "code": [
         "web/src/lib/api/admin.test.ts",
@@ -8750,7 +8750,7 @@
           "board": "Browser \u00b7 Update opens the chat \u00b7 Light"
         }
       ],
-      "notes": "Starts from boards drawn for MA-95 before MA-186; the rest is drawn on MA-193. Drawn: Debts and one loan on iPhone, iPad and at phone width (MA-186), except the iPad, on MA-193. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). It supersedes Wealth.dc.html's Browser \u00b7 Debts, Wealth.dc.html's Browser \u00b7 A loan. Drawn: Debts and one loan on iPad (MA-193 drew iPhone and 390), on iPad v4 \u00b7 Budget, assets and debts.dc.html (MA-227). Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-217/decision.md.",
+      "notes": "Starts from boards drawn for MA-95 before MA-186; the rest is drawn on MA-193. Drawn: Debts and one loan on iPhone, iPad and at phone width (MA-186), except the iPad, on MA-193. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). It supersedes Wealth.dc.html's Browser \u00b7 Debts, Wealth.dc.html's Browser \u00b7 A loan. Drawn: Debts and one loan on iPad (MA-193 drew iPhone and 390), on iPad v4 \u00b7 Budget, assets and debts.dc.html (MA-227). Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-217/decision.md. An open loan has the whole page since MA-473 (1a, 23 Dec 2026), no longer beside the list.",
       "code": [
         "web/src/lib/stub/debt-sheets.test.ts",
         "web/src/lib/stub/debts.test.ts",
@@ -9854,7 +9854,7 @@
           "board": "Browser \u00b7 An XIRR not worked out, phone \u00b7 Dark"
         }
       ],
-      "notes": "Starts from boards drawn for MA-95 before MA-186; the rest is drawn on MA-193. Drawn: Assets and one asset on iPhone, iPad and at phone width, with XIRR's working (MA-186), except the iPad, on MA-193. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). It supersedes Wealth.dc.html's Browser \u00b7 Assets, Wealth.dc.html's Browser \u00b7 An asset. Drawn: Assets and one asset on iPad (MA-193 drew iPhone and 390), on iPad v4 \u00b7 Budget, assets and debts.dc.html (MA-227). Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-217/decision.md. Moved from phase 5 to phase 2 (Arun, 11 Dec 2026: \"focus on completing the Home and Assets with actual names and data\"): served by the backend from the seeded records after MA-110 and MA-388; XIRR from each holding's dated pay-ins and pay-outs, or the household's default 6% a year where none is on record, with the working saying which (Arun: \"I need the UI to calculate 6% default XIRR if no pay-in/pay-outs are defined. On UI show a provision somehow to show an info how XIRR is calculated and defaulted to 6% if nothing is present.\"); the default state is drawn on its board first; daily market prices stay in phase 5 (MA-42); docs/backend/home-slice-design.md section 12. Drawn: XIRR's default state: the working when no dated pay-in or pay-out is on record, the household's default 6% a year, and a pension's working over its dated valuations (home-slice-design \u00a712) Picked on options round 2 (Arun, Fri 11 Dec 2026, docs/design/reviews/MA-217/round-2/decision.md): \"2c: Method chip on every XIRR\", carried into Web v4 \u00b7 Assets and debts 1a.dc.html (part t4, groups 23 to 28). Settled: pension rate. Arun, 11 Dec 2026: \"Show it, with a footnote\": a pension's XIRR over its dated valuations is shown with a footnote that it counts contributions paid in between as growth. Settled: pension default words. Arun, 11 Dec 2026: \"Say 'an earlier valuation'\": \"No second dated valuation is on record, so this uses the household's default growth of 6% a year. Send an earlier statement with its date and the real XIRR replaces it.\" Arun's answers on the build contract, 11 Dec 2026: \"Take every recommendation\" (the four priced holdings carry units and price; a valuation keeps its statement note and a pension or property its one undated figure, kinds version 3; payment stages wait for MA-408; event words ported, MA-407; chart scales ported, MA-409; deposits' and property's workings MA-410; three or more valuations meet first and newest; an XIRR that cannot be solved shows \"XIRR \u00b7 Not worked out\", drawn first); \"Yes, as on Home\" (any member opens any open record's sheet); \"Never show, Assets and Debts\" (no \"Illustrative figures\" on Assets or Debts at either door, boards first); the PPF \"Keep 6% default, as the rules say\". A viewer is refused on Assets (403 not_for_viewers) until MA-396 masks words as well as figures.",
+      "notes": "Starts from boards drawn for MA-95 before MA-186; the rest is drawn on MA-193. Drawn: Assets and one asset on iPhone, iPad and at phone width, with XIRR's working (MA-186), except the iPad, on MA-193. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). It supersedes Wealth.dc.html's Browser \u00b7 Assets, Wealth.dc.html's Browser \u00b7 An asset. Drawn: Assets and one asset on iPad (MA-193 drew iPhone and 390), on iPad v4 \u00b7 Budget, assets and debts.dc.html (MA-227). Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-217/decision.md. Moved from phase 5 to phase 2 (Arun, 11 Dec 2026: \"focus on completing the Home and Assets with actual names and data\"): served by the backend from the seeded records after MA-110 and MA-388; XIRR from each holding's dated pay-ins and pay-outs, or the household's default 6% a year where none is on record, with the working saying which (Arun: \"I need the UI to calculate 6% default XIRR if no pay-in/pay-outs are defined. On UI show a provision somehow to show an info how XIRR is calculated and defaulted to 6% if nothing is present.\"); the default state is drawn on its board first; daily market prices stay in phase 5 (MA-42); docs/backend/home-slice-design.md section 12. Drawn: XIRR's default state: the working when no dated pay-in or pay-out is on record, the household's default 6% a year, and a pension's working over its dated valuations (home-slice-design \u00a712) Picked on options round 2 (Arun, Fri 11 Dec 2026, docs/design/reviews/MA-217/round-2/decision.md): \"2c: Method chip on every XIRR\", carried into Web v4 \u00b7 Assets and debts 1a.dc.html (part t4, groups 23 to 28). Settled: pension rate. Arun, 11 Dec 2026: \"Show it, with a footnote\": a pension's XIRR over its dated valuations is shown with a footnote that it counts contributions paid in between as growth. Settled: pension default words. Arun, 11 Dec 2026: \"Say 'an earlier valuation'\": \"No second dated valuation is on record, so this uses the household's default growth of 6% a year. Send an earlier statement with its date and the real XIRR replaces it.\" Arun's answers on the build contract, 11 Dec 2026: \"Take every recommendation\" (the four priced holdings carry units and price; a valuation keeps its statement note and a pension or property its one undated figure, kinds version 3; payment stages wait for MA-408; event words ported, MA-407; chart scales ported, MA-409; deposits' and property's workings MA-410; three or more valuations meet first and newest; an XIRR that cannot be solved shows \"XIRR \u00b7 Not worked out\", drawn first); \"Yes, as on Home\" (any member opens any open record's sheet); \"Never show, Assets and Debts\" (no \"Illustrative figures\" on Assets or Debts at either door, boards first); the PPF \"Keep 6% default, as the rules say\". A viewer is refused on Assets (403 not_for_viewers) until MA-396 masks words as well as figures. An open record has the whole page since MA-473 (1a, 23 Dec 2026), no longer beside the list.",
       "code": [
         "backend/CLAUDE.md",
         "backend/openapi.json",
@@ -15649,7 +15649,7 @@
         "web/src/lib/stub/records-source.test.ts",
         "ios/MyPaisaCore/Testing/TestIDs.swift"
       ],
-      "notes": "Filed 21 Dec 2026 from Arun's ask for his investments to be shown apart from deposits, with a curve, an XIRR and every payment by date. Picked: 1a, the curve leads (Arun, 21 Dec 2026, \"A: the curve first\"; docs/design/reviews/MA-459/decision.md), with its states and its iPad board. The contract is docs/backend/investments-design.md, accepted by Arun the same day (\"Build it\"). Settled: How are your Indian shares kept: one entry for each demat account, with its shares listed inside (\"One entry per demat\"). Settled: Should the group's return count only accounts with dated payments: no, every account counts, the undated ones at the household's default 6% (\"All, using 6% for the rest\"); the chip says how many are at the default. Settled: Which exchange rate should the group's past balances use: today's (\"Today's rate\"). Settled: how the combined curve adds balances that fall on different days: each account's last recorded balance by that day, and the page says so (\"Last known balance\"). Settled: \"All investments\" includes the funds and shares tracked one by one (\"Yes, include them\"). Settled: the pencils on payments: in this story, with a way to save them (\"No, include them now\"). Settled: the route is the general one: balances, property and pension values, key details, and loan rates and dates save too, not payments alone (\"All of those\"). Settled: the pencils that cannot save yet: \"Keep them, say why\". The pencils that cannot save yet (a holding's units, MA-460; an MIS's principal and a compounding deposit's terms, MA-94) stay and say why. Settled: the move of his own record: the lead runs it once the build is in (\"Build it\"). Built 21 Dec 2026: the kind investment_account, the amendment event, PATCH /v1/records/{id} (services/corrections.py; backend/tests/api/test_records_route.py) and GET /v1/investments (services/investments.py; backend/tests/api/test_investments_route.py), and both pages in the browser; how the build differs from the contract is its section 11, As built. Left out: adding a payment, and reading a list or a statement of them, in the chat; removing a payment (MA-309); Budget and Projection corrections (MA-374 stays open for them); the full audit model (MA-28); who sees what (MA-74). Not drawn: the foldable and the iPad in portrait. The fund sheet that exists today still draws a worked-out line; whether it follows this story's rule was not put to Arun and is its own small story. iOS screens wait for Arun's word; ios/ gains only the test ids.",
+      "notes": "Filed 21 Dec 2026 from Arun's ask for his investments to be shown apart from deposits, with a curve, an XIRR and every payment by date. Picked: 1a, the curve leads (Arun, 21 Dec 2026, \"A: the curve first\"; docs/design/reviews/MA-459/decision.md), with its states and its iPad board. The contract is docs/backend/investments-design.md, accepted by Arun the same day (\"Build it\"). Settled: How are your Indian shares kept: one entry for each demat account, with its shares listed inside (\"One entry per demat\"). Settled: Should the group's return count only accounts with dated payments: no, every account counts, the undated ones at the household's default 6% (\"All, using 6% for the rest\"); the chip says how many are at the default. Settled: Which exchange rate should the group's past balances use: today's (\"Today's rate\"). Settled: how the combined curve adds balances that fall on different days: each account's last recorded balance by that day, and the page says so (\"Last known balance\"). Settled: \"All investments\" includes the funds and shares tracked one by one (\"Yes, include them\"). Settled: the pencils on payments: in this story, with a way to save them (\"No, include them now\"). Settled: the route is the general one: balances, property and pension values, key details, and loan rates and dates save too, not payments alone (\"All of those\"). Settled: the pencils that cannot save yet: \"Keep them, say why\". The pencils that cannot save yet (a holding's units, MA-460; an MIS's principal and a compounding deposit's terms, MA-94) stay and say why. Settled: the move of his own record: the lead runs it once the build is in (\"Build it\"). Built 21 Dec 2026: the kind investment_account, the amendment event, PATCH /v1/records/{id} (services/corrections.py; backend/tests/api/test_records_route.py) and GET /v1/investments (services/investments.py; backend/tests/api/test_investments_route.py), and both pages in the browser; how the build differs from the contract is its section 11, As built. Left out: adding a payment, and reading a list or a statement of them, in the chat; removing a payment (MA-309); Budget and Projection corrections (MA-374 stays open for them); the full audit model (MA-28); who sees what (MA-74). Not drawn: the foldable and the iPad in portrait. The fund sheet that exists today still draws a worked-out line; whether it follows this story's rule was not put to Arun and is its own small story. iOS screens wait for Arun's word; ios/ gains only the test ids. Every investment together has the whole page since MA-473 (1a, 23 Dec 2026), no longer beside the list.",
       "open": []
     },
     {
@@ -16361,14 +16361,15 @@
       "summary": "An open asset fills the whole page, with no list beside it",
       "status": "In Progress",
       "labels": [
-        "design"
+        "design",
+        "frontend"
       ],
       "arch": [
         "8.3",
         "8.4"
       ],
       "ui": true,
-      "design": "planned",
+      "design": "picked",
       "boards": [
         {
           "project": "app",
@@ -16393,35 +16394,102 @@
         {
           "project": "app",
           "file": "Web v5 \u00b7 An open asset 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 Every investment \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open asset 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 Every investment \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open asset 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 A pension \u00b7 Window 1024"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open asset 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 A pension \u00b7 Window 1024 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open asset 1a.dc.html",
           "board": "Browser \u00b7 An open asset 1a \u00b7 A pension \u00b7 Phone 390"
         },
         {
           "project": "app",
-          "file": "Web v5 \u00b7 An open asset 1b.dc.html",
-          "board": "Browser \u00b7 An open asset 1b \u00b7 A pension \u00b7 Desktop"
+          "file": "Web v5 \u00b7 An open loan or deposit 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 A loan \u00b7 Desktop"
         },
         {
           "project": "app",
-          "file": "Web v5 \u00b7 An open asset 1b.dc.html",
-          "board": "Browser \u00b7 An open asset 1b \u00b7 A pension \u00b7 Desktop \u00b7 Dark"
+          "file": "Web v5 \u00b7 An open loan or deposit 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 A loan \u00b7 Desktop \u00b7 Dark"
         },
         {
           "project": "app",
-          "file": "Web v5 \u00b7 An open asset 1b.dc.html",
-          "board": "Browser \u00b7 An open asset 1b \u00b7 An investment account \u00b7 Desktop"
+          "file": "Web v5 \u00b7 An open loan or deposit 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 A deposit \u00b7 Desktop"
         },
         {
           "project": "app",
-          "file": "Web v5 \u00b7 An open asset 1b.dc.html",
-          "board": "Browser \u00b7 An open asset 1b \u00b7 An investment account \u00b7 Desktop \u00b7 Dark"
+          "file": "Web v5 \u00b7 An open loan or deposit 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 A deposit \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open run, change or file 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 A run \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open run, change or file 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 A run \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open run, change or file 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 A change \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open run, change or file 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 A change \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open run, change or file 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 A file \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open run, change or file 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 A file \u00b7 Desktop \u00b7 Dark"
         }
       ],
-      "undrawn": [
-        "A loan, a deposit, every investment together, a run on Activity, a change on Audit and a file on Files in the picked arrangement",
-        "An open asset in a window about 1,024 px wide"
+      "undrawn": [],
+      "code": [
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/CLAUDE.md",
+        "web/src/lib/components/audit/**",
+        "web/src/lib/components/lists/paging.ts",
+        "web/src/lib/components/lists/paging.test.ts",
+        "web/src/lib/components/records/**",
+        "web/src/lib/components/shell/TwoSides.svelte",
+        "web/src/lib/components/shell/detail-pages.test.ts",
+        "web/src/lib/components/shell/page-width.svelte.ts",
+        "web/src/lib/components/shell/page-width.svelte.test.ts",
+        "web/src/lib/components/shell/places.ts",
+        "web/src/lib/components/shell/places.test.ts",
+        "web/src/lib/stub/mis-sheet.test.ts",
+        "web/src/lib/styles/audit.css",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/routes/+layout.svelte",
+        "web/src/routes/assets/+layout.svelte",
+        "web/src/routes/debts/+layout.svelte"
       ],
-      "code": [],
-      "notes": "Arun, 23 Dec 2026, marking the list beside an open asset: \"I want to see all the details in the I mean holding the entire tab with\"; then \"Not only assets, even for dates and all other screens. The detail screen needs to hold the full screen, and then I can come back\" (dates read as Debts). So every detail beside a list goes full width: an asset, every investment together, a loan, a run, a change and a file. It supersedes only the part of MA-217, MA-214, MA-381, MA-459 and MA-184 that sets a chosen record beside its list; the lists and what is inside each page stay. Two options drawn, waiting for his pick (docs/design/reviews/MA-473/decision.md). Started without the plan-sync start check."
+      "notes": "Arun, 23 Dec 2026, marking the list beside an open asset: \"I want to see all the details in the I mean holding the entire tab with\"; then \"Not only assets, even for dates and all other screens. The detail screen needs to hold the full screen, and then I can come back\" (dates read as Debts). So every detail beside a list goes full width: an asset, every investment together, a loan, a run, a change and a file. It supersedes only the part of MA-217, MA-214, MA-381, MA-459 and MA-184 that sets a chosen record beside its list; the lists and what is inside each page stay. Picked 1a, Two sides, 23 Dec 2026: \"1a: Two sides\" (docs/design/reviews/MA-473/decision.md); 1b, one column, stays in the folder as the round's record. Drawn: A loan, a deposit, every investment together, a run on Activity, a change on Audit and a file on Files in the picked arrangement. Drawn: An open asset in a window about 1,024 px wide. Built in the browser, 23 Dec 2026; no backend change. Started without the plan-sync start check."
     },
     {
       "key": "MA-474",

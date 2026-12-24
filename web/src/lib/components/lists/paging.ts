@@ -73,14 +73,6 @@ export function shownCount(narrow: boolean): number {
 	return narrow ? SHOW_NARROW : SHOW_WIDE;
 }
 
-/** An opened group's rows as shown: its first `count`, and the chosen row too when it sits past them, so the record
- * open beside the list is always marked in it. */
-export function firstRows<T extends { id: string }>(rows: readonly T[], count: number, chosen?: string): T[] {
-	const first = rows.slice(0, count);
-	const pick = chosen === undefined ? undefined : rows.slice(count).find((r) => r.id === chosen);
-	return pick ? [...first, pick] : first;
-}
-
 /** The words of a search, lower case, with no empty ones. */
 export function searchWords(query: string): string[] {
 	return query

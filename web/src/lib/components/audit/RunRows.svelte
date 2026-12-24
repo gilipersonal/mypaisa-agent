@@ -3,7 +3,7 @@
 	// model, tokens, cost and tools. Another member's words never show, only the cost and the tools of their run. Today
 	// is the one day Activity holds, and it is open: eight runs (five on a phone), then the rest as one line and "Show
 	// all", added in the page's own flow. Every run is a button in the Tab order; the arrows move between them, and
-	// beside the detail an arrow onto a run chooses it.
+	// a run opens as a page of its own (MA-473).
 	import type { RunItem, Words } from '#lib/api/audit.ts';
 	import Fig from './Fig.svelte';
 	import MoreLine from './MoreLine.svelte';
@@ -17,34 +17,21 @@
 		runs,
 		head,
 		title = 'Today’s runs',
-		chosen,
-		split,
 		cap,
 		onChoose
 	}: {
 		runs: readonly RunItem[];
 		head: Words;
 		title?: string;
-		chosen: string | null;
-		split: boolean;
 		/** How many runs show before "Show all". */
 		cap: number;
 		onChoose: (id: string) => void;
 	} = $props();
 
 	let box: HTMLElement | undefined = $state();
-	let asked = $state<boolean | undefined>();
-	const order = $derived(runs.map((r) => r.id));
-	// A run chosen past the first few shows them all, so the chosen one is in view beside its story.
-	const all = $derived(asked ?? (chosen !== null && order.indexOf(chosen) >= cap));
+	let all = $state(false);
 	const part = $derived(capped(runs, cap, all));
 	const total = $derived(counted(runs.length, 'run'));
-
-	// The chosen row is brought into view when the page opens on it, or a link chooses it.
-	$effect(() => {
-		if (chosen === null || !split) return;
-		box?.querySelector<HTMLElement>(`[data-run="${chosen}"]`)?.scrollIntoView({ block: 'nearest' });
-	});
 
 	function onkeydown(event: KeyboardEvent) {
 		const lines = [...(box?.querySelectorAll<HTMLElement>('[data-run]') ?? [])];
@@ -52,10 +39,7 @@
 		const to = nextIndex(event.key, at < 0 ? 0 : at, lines.length);
 		if (to === null) return;
 		event.preventDefault();
-		const next = lines[to];
-		next?.focus();
-		const id = next?.dataset.run;
-		if (split && id !== undefined) onChoose(id);
+		lines[to]?.focus();
 	}
 </script>
 
@@ -67,12 +51,9 @@
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions (the arrows move between its buttons) -->
 	<div bind:this={box} class="au-dbody mp-reveal" role="group" aria-label={title} {onkeydown}>
 		{#each part.shown as r (r.id)}
-			{@const on = split && r.id === chosen}
 			<button
 				type="button"
 				class="au-rrun"
-				class:on
-				aria-current={on ? 'true' : undefined}
 				data-run={r.id}
 				onclick={() => {
 					onChoose(r.id);
@@ -100,7 +81,7 @@
 				expanded={all}
 				of={title}
 				onToggle={() => {
-					asked = !all;
+					all = !all;
 				}}
 			/>
 		{/if}

@@ -6,7 +6,6 @@ import type { ListGroup, ListRow } from '#lib/wealth/records.ts';
 import { KEY_STOPS, stepTo } from './keys.ts';
 import {
 	ORDER_TITLE,
-	groupOf,
 	inOrder,
 	isAssetKind,
 	isDebtKind,
@@ -14,7 +13,6 @@ import {
 	kindName,
 	kindNoun,
 	ordersFor,
-	restOf,
 	rowText
 } from './kinds.ts';
 import { pieces } from './mask.ts';
@@ -43,30 +41,6 @@ const deposits: ListGroup = {
 	rows: [row('sbi', 'SBI', '2027-02-09'), row('hdfc', 'HDFC', '2026-12-18'), row('cash', 'Axis')]
 };
 
-describe('MA-217 S14, MA-465: the rest line with a record chosen past the first rows', () => {
-	const rest = (label: string, amount: string) => ({ label, total: gbp(amount) });
-	// Ten investments: three show, and the ninth carries what its kind leaves once it is shown after them.
-	const rows = Array.from({ length: 10 }, (_, i) => row(`r${String(i)}`, `R${String(i)}`));
-	const ninth = { ...(rows[8] ?? row('r8', 'R8')), restIf: rest('The other 6 investments', '460') };
-	const group: ListGroup = {
-		...deposits,
-		id: 'investments',
-		rows: [...rows.slice(0, 8), ninth, ...rows.slice(9)],
-		rest: rest('The other 7 investments', '500')
-	};
-
-	it('MA-217 AC9: the group’s own line while nothing, or one of the first three, is chosen', () => {
-		expect(restOf(group, undefined)).toEqual(rest('The other 7 investments', '500'));
-		expect(restOf(group, 'r2')).toEqual(rest('The other 7 investments', '500'));
-		expect(restOf(group, 'nowhere')).toEqual(rest('The other 7 investments', '500'));
-	});
-
-	it('MA-217 AC9: the chosen row’s own line when it sits past them', () => {
-		expect(restOf(group, 'r8')).toEqual(rest('The other 6 investments', '460'));
-		expect(restOf(deposits, 'cash')).toBeUndefined();
-	});
-});
-
 describe('a kind’s orders and words', () => {
 	it('MA-381 AC2: an order only reorders: largest first as given, matures soonest with the undated last, by name', () => {
 		expect(ordersFor(deposits.rows)).toEqual(['largest', 'soonest', 'name']);
@@ -94,11 +68,6 @@ describe('a kind’s orders and words', () => {
 			false,
 			true,
 			false
-		]);
-		expect([groupOf([deposits], 'hdfc'), groupOf([deposits], 'nowhere'), groupOf([deposits], undefined)]).toEqual([
-			'deposits',
-			undefined,
-			undefined
 		]);
 	});
 

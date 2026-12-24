@@ -1,8 +1,7 @@
 <script lang="ts">
 	// Audit's list (MA-184, 1a; MA-381, option a): every row, newest first, in days. Today is open and every day before
 	// it is one line saying how many rows and by whom; the rows one statement wrote fold as one run. A file opened is a
-	// row too, in lighter type, so the changes lead. Beside its detail the chosen row is filled; as the page, a click or
-	// Return pushes the row as its own page. Return on the chosen row whose change has a file opens it.
+	// row too, in lighter type, so the changes lead. A click or Return opens the row as a page of its own (MA-473).
 	import Trash from '@lucide/svelte/icons/trash';
 	import type { DayGroup, RowItem } from '#lib/api/audit.ts';
 	import BeforeAfter from './BeforeAfter.svelte';
@@ -13,22 +12,13 @@
 
 	let {
 		days,
-		chosen,
-		split,
 		cap,
-		onChoose,
-		onEnter
+		onChoose
 	}: {
 		days: readonly DayGroup<RowItem>[];
-		/** The row beside the list, when the page is wide enough for both. */
-		chosen: number | null;
-		split: boolean;
 		/** How many lines an opened day shows before "Show all". */
 		cap: number;
-		/** Beside the detail: choose the row. As the page: push the row as its own page. */
 		onChoose: (id: number) => void;
-		/** Return on a chosen row: open its file, when it has one. */
-		onEnter: (id: number) => void;
 	} = $props();
 
 	/** A folded run's second line: "Akash 2 · from a file · one run". */
@@ -71,12 +61,9 @@
 	unit="row"
 	idOf={(r: RowItem) => r.id}
 	runOf={(r: RowItem) => r.run}
-	{chosen}
-	{split}
 	{cap}
 	line={changesLine}
 	{runLine}
 	{row}
 	{onChoose}
-	{onEnter}
 />

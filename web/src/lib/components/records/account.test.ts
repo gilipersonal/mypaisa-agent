@@ -539,7 +539,7 @@ async function assets(overview: boolean): Promise<AssetsPage> {
 	return { ...page, groups };
 }
 
-describe('MA-459: the page beside the list', () => {
+describe('MA-459: the page of every investment', () => {
 	const source = (page: AssetsPage, answer: () => Promise<InvestmentsPage>): WealthSource =>
 		new Proxy(new StubWealthSource(new StubHousehold()), {
 			get(target, name, receiver) {
@@ -566,11 +566,11 @@ describe('MA-459: the page beside the list', () => {
 	};
 	const WAIT = () => new Promise<InvestmentsPage>(() => undefined);
 
-	it('MA-459 AC11: it sits beside the list, marked there, with its own Ask', async () => {
+	it('MA-459 AC11, MA-473 AC1: it has the page to itself, with no list beside it, and its own Ask', async () => {
 		const h = await drawn({ investments: true, few: true });
 		expect(h).toContain(`data-testid="${TestIDs.investmentsView}"`);
-		expect(h).toMatch(new RegExp(`aria-current="page"[^>]*data-testid="${TestIDs.investmentsAll}"`));
-		expect(words(h)).toContain('All investments the curve and every account');
+		expect(h).not.toContain(TestIDs.investmentsAll);
+		expect(h).not.toContain('l5-ovw');
 		expect(words(h)).toContain('Ask about Investments');
 	});
 

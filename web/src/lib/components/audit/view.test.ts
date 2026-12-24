@@ -5,7 +5,6 @@ import {
 	isoDay,
 	maskOf,
 	nextIndex,
-	pageWidthOf,
 	placeQuery,
 	rangeText,
 	readPlace,
@@ -97,7 +96,7 @@ describe('MA-184 AC6: figures stay in the currency they were recorded in, and Hi
 	});
 });
 
-describe('MA-184 AC1: the list’s keys and the split', () => {
+describe('MA-184 AC1: the list’s keys and the words for how a row came', () => {
 	it('moves the choice with the arrows, Home and End, and nothing else', () => {
 		expect(nextIndex('ArrowDown', 0, 3)).toBe(1);
 		expect(nextIndex('ArrowDown', 2, 3)).toBe(2);
@@ -107,13 +106,6 @@ describe('MA-184 AC1: the list’s keys and the split', () => {
 		expect(nextIndex('End', 0, 3)).toBe(2);
 		expect(nextIndex('a', 0, 3)).toBeNull();
 		expect(nextIndex('ArrowDown', 0, 0)).toBeNull();
-	});
-
-	it('takes the sidebar off the window from 1024 px: 1148 is the narrowest split, a page of 900', () => {
-		expect(pageWidthOf(1148)).toBe(900);
-		expect(pageWidthOf(1147)).toBe(899);
-		expect(pageWidthOf(1023)).toBe(1023);
-		expect(pageWidthOf(390)).toBe(390);
 	});
 
 	it('names every way a row comes to be, in a chip and in words', () => {

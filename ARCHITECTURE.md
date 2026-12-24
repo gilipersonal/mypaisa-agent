@@ -2274,6 +2274,19 @@ figure its kind marks editable in place; every other member views (§4.10):
   (`--mp-up`, `--mp-down`, `--mp-hero-down`); what is owed is neither. Colour is
   never the only sign. The XIRR's pop-up stands on a raised surface with an edge and
   a shadow, as the drop-downs do (MA-467, `.xw-pop` in `records.css`).
+- **A detail page fills the screen** (built in the browser, MA-473; Arun picked 1a, Two
+  sides, 23 Dec 2026, `docs/design/reviews/MA-473/decision.md`): an asset, every
+  investment together, a loan, a run, a change and a file each have the page to
+  themselves at every width, never beside their list. From 900 px of page a detail has
+  two sides under its head: at the left what it did (its graph or money trail, its
+  payments, payouts and events), at the right what it is (its figures, returns, details
+  and files); one with nothing to draw yet has its figures at the left too. Under 900 px,
+  and on every phone, the parts are one column in the order the api sends. The way back
+  and the browser's Back find the list as it was left: the same kind or day open, at the
+  same place, the focus on the row that was followed; a page opened new starts at its top
+  (`components/records/sides.ts`, `components/shell/TwoSides.svelte`, `places.ts` and
+  `page-width.svelte.ts`). Activity keeps its runs beside the day's spend while no run
+  is open.
 - **A pension's own page** (built in the browser, MA-471; Arun picked 1a, How it grew, 23 Dec
   2026, `docs/design/reviews/MA-471/decision.md`; the rules in full:
   `docs/backend/pension-design.md`): a graph of its value over 3 months, 1, 3 and 5 years,
@@ -2495,8 +2508,8 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   ledger, with the motion of §8.1. Two columns at laptop width; the adaptive
   shell of MyPaisa DS v1 below it.
 - **Investments and saving a correction** (built, MA-459): the page of all
-  investments is `/assets/investments`, beside the list as a kind's page is,
-  and an investment account's sheet draws its curve from the points, steps and
+  investments is `/assets/investments`, which has the page to itself as a
+  record does (MA-473), and an investment account's sheet draws its curve from the points, steps and
   ranges the api sends; the page works out no money (§8.3). A single payment
   or balance row carries two pencils, its amount and its date, each opening
   the one editor; a folded run carries none. Every Save on a record goes to

@@ -10,6 +10,9 @@
 	const cells = $derived(Array.from({ length: steps }, (_, k) => k < done));
 	/** Each year's first column on the strip's grid, from the spans before it. */
 	const starts = $derived(years.map((_, k) => 1 + years.slice(0, k).reduce((n, y) => n + y.span, 0)));
+	/** The last year when its few steps leave no room after its tick: its label stands before the tick, or it would run
+	 * over the line between a page's two sides (MA-473). */
+	const tight = $derived((years.at(-1)?.span ?? steps) * 10 < steps ? years.length - 1 : -1);
 </script>
 
 <div class="mi-strip" role="img" aria-label={aria} style:--mi-n={steps}>
@@ -17,7 +20,7 @@
 </div>
 <div class="mi-yrs" aria-hidden="true" style:--mi-n={steps}>
 	{#each years as y, k (y.label)}
-		<span style:grid-column="{starts[k]} / span {y.span}">{y.label}</span>
+		<span class:end={k === tight} style:grid-column="{starts[k]} / span {y.span}">{y.label}</span>
 	{/each}
 </div>
 <div class="lgd4 mp-ink2">

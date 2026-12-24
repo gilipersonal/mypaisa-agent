@@ -4,19 +4,21 @@
 	// needs a look and what matures next. A kind opens in the page's own flow: five rows or fewer whole, else its three
 	// largest, one line for the rest and "Show all", which opens them over the page (MA-465); nothing scrolls inside a
 	// card. `/assets/kind/<kind>` is this page with that kind's list open. With 12 records or fewer no kind folds away. A
-	// chosen record opens beside the kinds from 700 px of page, its
-	// own page under it; each has its own address, so Back works. Every figure is read through the wealth source's
-	// queries, in the view and currency the head's pills set. Nothing is created or deleted here: that is the chat's.
+	// chosen record takes the whole page at every width (MA-473, 1a, picked 23 Dec 2026: "The detail screen needs to
+	// hold the full screen, and then I can come back"), on two sides from 900 px; each has its own address, so Back works.
+	// The list stays as it was left, out of sight, so coming back finds the same kind, step and place. Every figure is
+	// read through the wealth source's queries, in the view and currency the head's pills set. Nothing is created or deleted here: that is the chat's.
 	// While it is read it shows its own cards' shapes, a record its name at once, then each column reveals in one
 	// cascade (MA-390 1c). The summary counts how each XIRR is worked out (MA-217, 2c). It never says its figures are
 	// illustrative (MA-217 Q3). In api mode a viewer is refused Assets until MA-396 (S2), and the page says so in place.
 	// MA-446 (option A): above the kinds and the summary, What it is made of: one bar of the whole, split by kind or by
 	// owner, each part tapped open in its panel (`PartsChart`); it shows while the summary carries it.
-	// MA-459 (Investments 1a): every investment together, at /assets/investments, takes a record's place beside the list;
-	// an account's way back goes there.
+	// MA-459 (Investments 1a): every investment together, at /assets/investments, takes the page as a record does; an
+	// account's way back goes there.
 	// MA-469 (option 1c, picked 22 Dec 2026): first after what we own, the money trail of the investments and deposits,
 	// or of the one open in the list, with the records behind the step picked. What it is made of moved under it.
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
+	import { onMount } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
@@ -34,6 +36,7 @@
 	import ShowAll from '#lib/components/lists/ShowAll.svelte';
 	import { keptCount } from '#lib/components/lists/paging.ts';
 	import { useShell } from '#lib/components/shell/actions.ts';
+	import { PageWidth } from '#lib/components/shell/page-width.svelte.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { Overview } from '#lib/wealth/overview.ts';
@@ -76,9 +79,11 @@
 	const source = useWealth();
 	const choice = useHeaderChoice();
 	const shell = useShell();
-	/** Under 700 px of page the record is a page of its own. The page is the window under 1024 px, and is never under
-	 * 700 px beside the sidebar. */
+	/** Under 700 px of page the record's name is the page's own title. The page is the window under 1024 px, and is never
+	 * under 700 px beside the sidebar. */
 	const narrow = new MediaQuery('(max-width: 699px)', false);
+	const width = new PageWidth();
+	onMount(() => width.follow(document.getElementById('main')));
 
 	const page = createQuery(() => ({
 		...assetsQuery(source, choice.view, choice.currency, NO_FILTERS),
@@ -103,8 +108,8 @@
 	const chosenRow = $derived(id ? data?.groups.flatMap((g) => g.rows).find((r) => r.id === id) : undefined);
 	const solo = $derived(narrow.current);
 
-	// The page's cascade plays once, as its figures first land; a part drawn again later (the list beside a record
-	// just opened) stands where it is, and a record reveals on its own (MA-390 1c).
+	// The page's cascade plays once, as its figures first land; the list come back to stands where it is, and a record
+	// reveals on its own (MA-390 1c).
 	let settled = $state(false);
 	$effect(() => {
 		if (data === undefined || settled) return;
@@ -118,8 +123,13 @@
 	const refused = $derived(
 		viewerRefusal(page.error) ?? viewerRefusal(record.error) ?? (investments ? viewerRefusal(every.error) : undefined)
 	);
-	/** A record, or every investment, is open beside the list, or alone on a phone. */
+	/** A record, or every investment, is open: it has the page to itself. */
 	const open = $derived(id !== undefined || investments);
+	/** The list has been drawn: it stays, hidden, while a record is open. */
+	let listed = $state(false);
+	$effect(() => {
+		if (!open) listed = true;
+	});
 	const read = $derived(investments ? every.data !== undefined : record.data !== undefined);
 	/** Where the phone's crumb goes: an investment account's to every investment, any other's to Assets. */
 	const crumb = $derived(record.data?.back ?? { href: '/assets' as const, label: 'Assets' });
@@ -194,17 +204,9 @@
 
 {#snippet groupsPane()}
 	{#if data?.few}
-		<ListPane groups={data.groups} chosen={id} overview={investments} base="/assets" label="The records" asked={kind} />
+		<ListPane groups={data.groups} base="/assets" label="The records" asked={kind} />
 	{:else if data}
-		<KindsPane
-			groups={data.groups}
-			chosen={id}
-			overview={investments}
-			base="/assets"
-			label="The records, by kind"
-			asked={kind}
-			view={assetsView}
-		/>
+		<KindsPane groups={data.groups} base="/assets" label="The records, by kind" asked={kind} view={assetsView} />
 	{:else}
 		<KindsShape />
 	{/if}
@@ -333,7 +335,7 @@
 		</Msg>
 	{:else if record.data}
 		{#key record.data.id}
-			<Sheet sheet={record.data} back={{ href: '/assets', label: 'All assets' }} />
+			<Sheet sheet={record.data} back={{ href: '/assets', label: 'All assets' }} wide={width.wide} />
 		{/key}
 	{:else if record.isError}
 		<Msg
@@ -341,7 +343,7 @@
 			bad
 			alert
 			title="This record could not be read"
-			text="Nothing is lost: the record is as it was, and the list beside it is up to date. Try again in a moment."
+			text="Nothing is lost: the record is as it was. Try again in a moment."
 		>
 			<div class="flex flex-wrap gap-2">
 				<button type="button" class="mp-btn mp-btn-tinted min-h-11" onclick={() => record.refetch()}>
@@ -351,14 +353,14 @@
 			</div>
 		</Msg>
 	{:else}
-		<RecordShape back={{ href: '/assets', label: 'All assets' }} name={chosenRow?.name} />
+		<RecordShape back={{ href: '/assets', label: 'All assets' }} name={chosenRow?.name} wide={width.wide} />
 		<p class="sr-only" aria-live="polite">Reading the record…</p>
 	{/if}
 {/snippet}
 
 {#snippet investmentsPane()}
 	{#if every.data}
-		<InvestmentsPane page={every.data} />
+		<InvestmentsPane page={every.data} wide={width.wide} />
 	{:else if every.isError}
 		<Msg
 			icon="refresh-cw"
@@ -375,13 +377,71 @@
 			</div>
 		</Msg>
 	{:else}
-		<InvestmentsShape />
+		<InvestmentsShape wide={width.wide} />
 		<p class="sr-only" aria-live="polite">Reading the investments…</p>
 	{/if}
 {/snippet}
 
 {#snippet pane()}
 	{#if investments}{@render investmentsPane()}{:else}{@render recordPane()}{/if}
+{/snippet}
+
+<!-- what we own, by kind, beside its summary; one column on a phone -->
+{#snippet list()}
+	{#if solo}
+		<div class="l5-colm" class:mp-reveal={reveal}>
+			{#if data}<SummaryHero hero={data.summary.hero} />{:else}<SummaryShape />{/if}
+			{@render stale()}
+			{@render trailCard()}
+			{#if data}{@render needsLook()}{:else}<RowsShape n={3} title="Needs a look" />{/if}
+			{@render groupsPane()}
+			{@render partsCard()}
+		</div>
+		{#if !data}<p class="sr-only" aria-live="polite">Reading the records…</p>{/if}
+	{:else}
+		<div class="l5-ovw" class:trl-page={trail !== undefined}>
+			<div class="l5-colm" class:mp-reveal={reveal}>
+				{@render groupsPane()}
+				{@render partsCard()}
+				{@render whoseCard()}
+			</div>
+			<div class="l5-cols rp" class:mp-reveal={reveal}>
+				{#if data}
+					{@const s = data.summary}
+					{@render stale()}
+					<SummaryHero hero={s.hero} />
+					{@render trailCard()}
+					{#if data.few}
+						<div class="note4" role="note">
+							<Layers class="lc" aria-hidden="true" />
+							<div class="nb">
+								<span class="mp-sub mp-w6">{data.few.title}</span>
+								<span class="mp-foot mp-ink2">{data.few.text}</span>
+							</div>
+						</div>
+					{/if}
+					{@render needsLook()}
+					{#if s.methods}<MethodsCard methods={s.methods} />{/if}
+					{#if s.maturing.rows.length > 0}
+						<section class="mp-card cpad" aria-labelledby="ad-maturing">
+							<div class="ctl">
+								<h2 id="ad-maturing" class="mp-hl m-0">Maturing next</h2>
+								<span class="mp-foot mp-ink2">from the records</span>
+							</div>
+							<DatedList rows={s.maturing.rows} title="Maturing next" noun="records" />
+							<p class="mp-foot mp-ink2 pp">{s.maturing.foot}</p>
+						</section>
+					{/if}
+				{:else}
+					<SummaryShape />
+					{@render trailCard()}
+					<RowsShape n={3} title="Needs a look" />
+					<RowsShape n={4} title="Maturing next" />
+					<p class="sr-only" aria-live="polite">Reading the records…</p>
+				{/if}
+			</div>
+		</div>
+	{/if}
 {/snippet}
 
 <div class="mp-pagepad adp">
@@ -433,7 +493,7 @@
 				<a class="mp-btn mp-btn-tinted min-h-11" href={resolve('/')}>Home</a>
 			</Msg>
 		</div>
-	{:else if !data && page.isError}
+	{:else if !open && !data && page.isError}
 		<div class="solo">
 			<Msg
 				icon="refresh-cw"
@@ -449,65 +509,10 @@
 		</div>
 	{:else if data?.empty && !investments}
 		{@render empty(data.admin, data.adminName)}
-	{:else if open && (solo || data?.empty)}
+	{:else if data?.empty}
 		<div class="rp" class:mp-reveal={read}>{@render pane()}</div>
-	{:else if solo}
-		<div class="l5-colm" class:mp-reveal={reveal}>
-			{#if data}<SummaryHero hero={data.summary.hero} />{:else}<SummaryShape />{/if}
-			{@render stale()}
-			{@render trailCard()}
-			{#if data}{@render needsLook()}{:else}<RowsShape n={3} title="Needs a look" />{/if}
-			{@render groupsPane()}
-			{@render partsCard()}
-		</div>
-		{#if !data}<p class="sr-only" aria-live="polite">Reading the records…</p>{/if}
-	{:else if open}
-		<div class="two">
-			<div class="lcol" class:mp-reveal={reveal}>{@render groupsPane()}</div>
-			<div class="rp" class:mp-reveal={read}>{@render pane()}</div>
-		</div>
 	{:else}
-		<div class="l5-ovw" class:trl-page={trail !== undefined}>
-			<div class="l5-colm" class:mp-reveal={reveal}>
-				{@render groupsPane()}
-				{@render partsCard()}
-				{@render whoseCard()}
-			</div>
-			<div class="l5-cols rp" class:mp-reveal={reveal}>
-				{#if data}
-					{@const s = data.summary}
-					{@render stale()}
-					<SummaryHero hero={s.hero} />
-					{@render trailCard()}
-					{#if data.few}
-						<div class="note4" role="note">
-							<Layers class="lc" aria-hidden="true" />
-							<div class="nb">
-								<span class="mp-sub mp-w6">{data.few.title}</span>
-								<span class="mp-foot mp-ink2">{data.few.text}</span>
-							</div>
-						</div>
-					{/if}
-					{@render needsLook()}
-					{#if s.methods}<MethodsCard methods={s.methods} />{/if}
-					{#if s.maturing.rows.length > 0}
-						<section class="mp-card cpad" aria-labelledby="ad-maturing">
-							<div class="ctl">
-								<h2 id="ad-maturing" class="mp-hl m-0">Maturing next</h2>
-								<span class="mp-foot mp-ink2">from the records</span>
-							</div>
-							<DatedList rows={s.maturing.rows} title="Maturing next" noun="records" />
-							<p class="mp-foot mp-ink2 pp">{s.maturing.foot}</p>
-						</section>
-					{/if}
-				{:else}
-					<SummaryShape />
-					{@render trailCard()}
-					<RowsShape n={3} title="Needs a look" />
-					<RowsShape n={4} title="Maturing next" />
-					<p class="sr-only" aria-live="polite">Reading the records…</p>
-				{/if}
-			</div>
-		</div>
+		{#if open}<div class="rp" class:mp-reveal={read}>{@render pane()}</div>{/if}
+		{#if !open || listed}<div class="contents" hidden={open}>{@render list()}</div>{/if}
 	{/if}
 </div>

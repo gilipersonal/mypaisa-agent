@@ -43,6 +43,8 @@ def pension(opt):
         return f'<div class="fw"><div class="pz-card">{HEAD}<div class="fw-a"><div>{graph()}{WHATIF}</div><div>{details()}{files()}</div></div></div></div>'
     if opt == "1b":
         return f'<div class="fw fw-b"><div class="pz-card">{HEAD}{graph()}{details()}{files()}{WHATIF}</div></div>'
+    if opt == "narrow":  # under 900 px of page the two sides are one column, in the order they always had
+        return f'<div class="fw"><div class="pz-card">{HEAD}{graph()}{details()}{files()}{WHATIF}</div></div>'
     return f'<div class="fw"><div class="pz-card">{head()}{graph()}{details()}{files()}{WHATIF}</div></div>'  # a phone, as today
 
 
@@ -53,11 +55,20 @@ def invest(opt):
     return f'<div class="fw fw-b">{art}{top}{curve}{returns}{paid}{inside}{keys}{kept}</article></div>'
 
 
+def everything():
+    """Every investment together, from the same picked file: the curve and the accounts left, the returns right."""
+    i = SRC.index('<article class="rec', SRC.index('data-screen-label="Browser · Investments 1a, all accounts · Desktop"'))
+    parts = re.split(r'(?=<div class="sec">)', SRC[i : SRC.index("</article>", i)])
+    assert len(parts) == 5, len(parts)
+    art, top, curve, returns, accounts = parts
+    return f'<div class="fw">{art}{top}<div class="fw-a"><div>{curve}{accounts}</div><div>{returns}</div></div></article></div>'
+
+
 def board(opt, what, theme="light", w=1440):
-    word = {"pension": "A pension", "invest": "An investment account"}[what]
-    name = f"Browser · An open asset {opt} · {word} · " + ("Desktop" if w > 700 else "Phone 390") + (" · Dark" if theme == "dark" else "")
-    body = pension(opt if w > 700 else "phone") if what == "pension" else invest(opt)
-    fid = f"f-{opt}-{what}" + ("" if w > 700 else "-phone") + ("-dark" if theme == "dark" else "")
+    word = {"pension": "A pension", "invest": "An investment account", "every": "Every investment"}[what]
+    name = f"Browser · An open asset {opt} · {word} · " + {1440: "Desktop", 1024: "Window 1024", 390: "Phone 390"}[w] + (" · Dark" if theme == "dark" else "")
+    body = pension(opt if w > 1100 else "narrow" if w > 700 else "phone") if what == "pension" else everything() if what == "every" else invest(opt)
+    fid = f"f-{opt}-{what}" + {1440: "", 1024: "-1024", 390: "-phone"}[w] + ("-dark" if theme == "dark" else "")
     return col(fid, name, frame(name, w, theme, body).replace('style="height:', 'style="min-height:', 0))
 
 
@@ -69,7 +80,7 @@ def intro(opt, title, say, links):
     return (
         f'<section class="dv-turn" id="t0" data-screen-label="Web v5 · An open asset {opt}: intro"><div class="dv-thd"><a class="dv-tid" href="#t0">MA-473</a><span class="dv-tname">{title}</span></div>'
         f'<p class="dv-intro">Arun, 23 Dec 2026: <b>“{ASK}”</b>. {say}</p>'
-        '<div class="plan"><a class="plan-k" href="#">MA-473</a><span class="plan-s">Planned: waiting for Arun’s pick</span>'
+        f'<div class="plan"><a class="plan-k" href="#">MA-473</a><span class="plan-s">{'Picked 23 Dec 2026' if opt == '1a' else 'Not picked: 1a was, on 23 Dec 2026'}</span>'
         "<span>A list is on its own page only. Opening something in it leaves the list behind; the way back at the top, and the browser’s Back, return to it with the same part open and at the same place.</span>"
         "<span>Every part of an asset’s page is as it was picked before. Only where it sits changes.</span>"
         "<span>Every detail screen does this: an asset, every investment together, a loan on Debts, a run on Activity, a change on Audit and a file on Files. A phone already does, and does not change.</span>"
@@ -78,14 +89,15 @@ def intro(opt, title, say, links):
 
 
 def links(opt):
-    return [(opt, "A pension"), (f"f-{opt}-invest", "An investment account"), (f"f-{opt}-pension-dark", "Dark")]
+    more = [("every", "Every investment"), ("narrow", "A smaller window"), ("phone", "A phone")] if opt == "1a" else []
+    return [(opt, "A pension"), (f"f-{opt}-invest", "An investment account"), (f"f-{opt}-pension-dark", "Dark"), *more]
 
 
 def body_of(opt):
     if opt == "1a":
         title, lead = "Two sides: what it did, and what it is (recommended)", (
             "The value runs across the top. Under it, the graph and the payments take the wide left side; the details, the returns and the files stay on the right, where they can be read while the graph is dragged. "
-            "<b>Best at:</b> seeing everything at once, with little scrolling. <b>Gives up:</b> the graph is about two thirds of the page wide, not all of it. Under about 1,000 px of window the two sides become one column."
+            "<b>Best at:</b> seeing everything at once, with little scrolling. <b>Gives up:</b> the graph is about two thirds of the page wide, not all of it. Under 900 px of page (a window of about 1,150 px beside the sidebar) the two sides become one column."
         )
     else:
         title, lead = "One column: every part from edge to edge", (
@@ -95,6 +107,8 @@ def body_of(opt):
     boards = row(board(opt, "pension"), board(opt, "pension", "dark")) + row(board(opt, "invest"), board(opt, "invest", "dark"))
     out = intro(opt, f"An open asset {opt}", "This is one of two ways to use the space.", links(opt)) + option(opt, title, lead, boards).replace('dv-keys">MA-471', 'dv-keys">MA-473')
     if opt == "1a":
+        out += sect("every", "Every investment together", "The accounts keep their columns under the curve; what they returned together stands at the right.", row(board("1a", "every"), board("1a", "every", "dark")))
+        out += sect("narrow", "A smaller window", "Under 900 px of page (a window of 1024 px has 776 beside the sidebar) the two sides become one column.", row(board("1a", "pension", w=1024), board("1a", "pension", "dark", w=1024)))
         out += sect("phone", "A phone does not change", "It already gives an open asset the whole screen.", row(board("1a", "pension", w=390)))
     return out
 

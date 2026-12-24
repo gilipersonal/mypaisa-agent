@@ -1,22 +1,9 @@
 /** What Audit, Files and Activity keep in the address (MA-184, 1a): the view, the filters and the chosen row, file or
- * run. The same address holds at every width: a row's own page at 1024 is the chosen row at 1440, so a link, Back and a
- * resize all keep the row. Plain functions, tested without a page. */
+ * run. A chosen one is a page of its own at every width (MA-473), so a link, Back and a resize all keep it. Plain functions, tested without a page. */
 import type { AuditFilters, DateRange, How, Money } from '#lib/api/audit.ts';
 import { currencySymbol, formatMoney } from '#lib/formatting/money.ts';
 import { MASK } from '#lib/privacy/mask.ts';
 import { dayLabel } from '#lib/stub/dates.ts';
-
-/** The list and its detail stand side by side while the page is 900 px wide or more; under it the list is the page and
- * the chosen row is pushed as its own page. */
-export const SPLIT_FROM = 900;
-/** The sidebar's width, from a window of 1024 px; the page is the window less it. */
-export const SIDEBAR = 248;
-export const SIDEBAR_FROM = 1024;
-
-/** The page's width before it can be measured: the window, less the sidebar from 1024 px. */
-export function pageWidthOf(windowWidth: number): number {
-	return windowWidth >= SIDEBAR_FROM ? windowWidth - SIDEBAR : windowWidth;
-}
 
 export type AuditTab = 'changes' | 'files';
 

@@ -6,7 +6,6 @@ import {
 	SHOW_NARROW,
 	SHOW_WIDE,
 	WHOLE_ROWS,
-	firstRows,
 	footOf,
 	headed,
 	keptCount,
@@ -18,21 +17,10 @@ import {
 	upTo
 } from './paging.ts';
 
-const rows = Array.from({ length: 34 }, (_, i) => ({
-	id: `r${String(i + 1)}`,
-	name: `Fixed deposit ${String(i + 1)}`
-}));
-
 describe('the list rule: groups first, then their first rows', () => {
-	it('MA-381 AC2: Budget shows 8 rows, 5 under 600 px; the record open beside a list is always among its rows', () => {
+	it('MA-381 AC2: Budget shows 8 rows, 5 under 600 px', () => {
 		expect([SHOW_WIDE, SHOW_NARROW, NARROW_UNDER]).toEqual([8, 5, 600]);
 		expect([shownCount(false), shownCount(true)]).toEqual([8, 5]);
-		expect(firstRows(rows, 8).map((r) => r.id)).toEqual(['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8']);
-		expect(firstRows(rows, 5, 'r20').map((r) => r.id)).toEqual(['r1', 'r2', 'r3', 'r4', 'r5', 'r20']);
-		// A chosen row already among the first is not shown twice; one that is not in the group adds nothing.
-		expect(firstRows(rows, 5, 'r2')).toHaveLength(5);
-		expect(firstRows(rows, 5, 'nowhere')).toHaveLength(5);
-		expect(firstRows(rows.slice(0, 3), 8)).toHaveLength(3);
 	});
 
 	it('MA-381 AC3: a search keeps the rows holding every word, in any case; an empty one keeps them all', () => {
