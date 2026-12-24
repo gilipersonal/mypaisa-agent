@@ -16555,7 +16555,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Hide amounts is cut off at the right of a page's head in a window about 1,024 to 1,150 px wide",
-      "status": "In Review",
+      "status": "Done",
       "labels": [
         "bug"
       ],
