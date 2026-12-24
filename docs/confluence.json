@@ -3025,9 +3025,9 @@
   },
   "phase-02-web-2.jpg": {
    "page": "phase-02",
-   "media": "ce3482c9-412f-4b29-8574-6504da720e4c",
+   "media": "1b37d097-4d1a-4b4a-bb4d-c4b702acd1a8",
    "collection": "contentId-197173",
-   "source": "39059c98e26072ccc060fd7e4e1f6ef4c10762c9b146427d705697b12756020a"
+   "source": "4734b8cc5c05a4fe58d9e46d4a5ffd49b6b84afb1a40524c4b400a9e78e194e4"
   },
   "screens-assets-web-v4-xirr-working.jpg": {
    "page": "screens-assets",
@@ -3124,6 +3124,12 @@
    "media": "c4d47578-48d4-4988-a03f-6ce7cd757e2f",
    "collection": "contentId-328059",
    "source": "27fa8a962d7061965ead125dceac1d6898a8098f080c1969c40d663d3273e647"
+  },
+  "screens-assets-web-v5-a-pension-forecast-1a.jpg": {
+   "page": "screens-assets",
+   "media": "3e822cb7-b47f-4931-8418-6af0d16fb16f",
+   "collection": "contentId-66185",
+   "source": "7e9343807bcb2faa3ed71abed46928c1fd2a7ce2c57b43b0b7351e5e136a4a68"
   }
  },
  "databases": {
