@@ -1,6 +1,6 @@
 /** Home, Assets and Debts on the api, with the stub beside them for every page whose backend is not built (MA-388, H1;
  * MA-217, AC8; MA-185; MA-447): the api answers the overview, What we own and owe, the rates, Assets and one asset's
- * sheet, every investment together (MA-459), and Debts and one debt's sheet, for the member its session names. Home's five cards the api does not compose
+ * sheet, and Debts and one debt's sheet, for the member its session names. Home's five cards the api does not compose
  * yet are hidden until their backend lands, and the page closes up around them (OQ-6, the owner, 13 Dec 2026: "Accept
  * all"; Web v4 · Home charts, block 7); Assets hides nothing (the owner, 14 Dec 2026: "Nothing to hide"), and Debts are
  * shown to everyone, viewers included (the owner, 20 Dec 2026). A correction in place

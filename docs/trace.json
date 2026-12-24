@@ -15579,14 +15579,12 @@
       "code": [
         "backend/src/mypaisa_agent/api/app.py",
         "backend/src/mypaisa_agent/api/deps.py",
-        "backend/src/mypaisa_agent/api/routers/investments.py",
         "backend/src/mypaisa_agent/api/routers/records.py",
         "backend/src/mypaisa_agent/api/schemas/**",
         "backend/src/mypaisa_agent/core/errors.py",
         "backend/src/mypaisa_agent/domain/asset_sheet.py",
         "backend/src/mypaisa_agent/domain/assets.py",
         "backend/src/mypaisa_agent/domain/inside.py",
-        "backend/src/mypaisa_agent/domain/investments.py",
         "backend/src/mypaisa_agent/domain/kinds.py",
         "backend/src/mypaisa_agent/domain/overview.py",
         "backend/src/mypaisa_agent/domain/records.py",
@@ -15600,7 +15598,6 @@
         "backend/src/mypaisa_agent/wealth/asset_sheet.py",
         "backend/src/mypaisa_agent/wealth/assets.py",
         "backend/src/mypaisa_agent/wealth/corrections.py",
-        "backend/src/mypaisa_agent/wealth/investments.py",
         "backend/src/mypaisa_agent/wealth/key_details.py",
         "backend/src/mypaisa_agent/wealth/ledger.py",
         "backend/src/mypaisa_agent/wealth/own_owe.py",
@@ -15629,7 +15626,6 @@
         "web/CLAUDE.md",
         "backend/CLAUDE.md",
         "backend/src/mypaisa_agent/api/container.py",
-        "backend/src/mypaisa_agent/services/investments.py",
         "backend/src/mypaisa_agent/wealth/curve.py",
         "backend/src/mypaisa_agent/wealth/debt_sheet.py",
         "backend/src/mypaisa_agent/wealth/debts.py",
@@ -15649,7 +15645,7 @@
         "web/src/lib/stub/records-source.test.ts",
         "ios/MyPaisaCore/Testing/TestIDs.swift"
       ],
-      "notes": "Filed 21 Dec 2026 from Arun's ask for his investments to be shown apart from deposits, with a curve, an XIRR and every payment by date. Picked: 1a, the curve leads (Arun, 21 Dec 2026, \"A: the curve first\"; docs/design/reviews/MA-459/decision.md), with its states and its iPad board. The contract is docs/backend/investments-design.md, accepted by Arun the same day (\"Build it\"). Settled: How are your Indian shares kept: one entry for each demat account, with its shares listed inside (\"One entry per demat\"). Settled: Should the group's return count only accounts with dated payments: no, every account counts, the undated ones at the household's default 6% (\"All, using 6% for the rest\"); the chip says how many are at the default. Settled: Which exchange rate should the group's past balances use: today's (\"Today's rate\"). Settled: how the combined curve adds balances that fall on different days: each account's last recorded balance by that day, and the page says so (\"Last known balance\"). Settled: \"All investments\" includes the funds and shares tracked one by one (\"Yes, include them\"). Settled: the pencils on payments: in this story, with a way to save them (\"No, include them now\"). Settled: the route is the general one: balances, property and pension values, key details, and loan rates and dates save too, not payments alone (\"All of those\"). Settled: the pencils that cannot save yet: \"Keep them, say why\". The pencils that cannot save yet (a holding's units, MA-460; an MIS's principal and a compounding deposit's terms, MA-94) stay and say why. Settled: the move of his own record: the lead runs it once the build is in (\"Build it\"). Built 21 Dec 2026: the kind investment_account, the amendment event, PATCH /v1/records/{id} (services/corrections.py; backend/tests/api/test_records_route.py) and GET /v1/investments (services/investments.py; backend/tests/api/test_investments_route.py), and both pages in the browser; how the build differs from the contract is its section 11, As built. Left out: adding a payment, and reading a list or a statement of them, in the chat; removing a payment (MA-309); Budget and Projection corrections (MA-374 stays open for them); the full audit model (MA-28); who sees what (MA-74). Not drawn: the foldable and the iPad in portrait. The fund sheet that exists today still draws a worked-out line; whether it follows this story's rule was not put to Arun and is its own small story. iOS screens wait for Arun's word; ios/ gains only the test ids. Every investment together has the whole page since MA-473 (1a, 23 Dec 2026), no longer beside the list.",
+      "notes": "Filed 21 Dec 2026 from Arun's ask for his investments to be shown apart from deposits, with a curve, an XIRR and every payment by date. Picked: 1a, the curve leads (Arun, 21 Dec 2026, \"A: the curve first\"; docs/design/reviews/MA-459/decision.md), with its states and its iPad board. The contract is docs/backend/investments-design.md, accepted by Arun the same day (\"Build it\"). Settled: How are your Indian shares kept: one entry for each demat account, with its shares listed inside (\"One entry per demat\"). Settled: Should the group's return count only accounts with dated payments: no, every account counts, the undated ones at the household's default 6% (\"All, using 6% for the rest\"); the chip says how many are at the default. Settled: Which exchange rate should the group's past balances use: today's (\"Today's rate\"). Settled: how the combined curve adds balances that fall on different days: each account's last recorded balance by that day, and the page says so (\"Last known balance\"). Settled: \"All investments\" includes the funds and shares tracked one by one (\"Yes, include them\"). Settled: the pencils on payments: in this story, with a way to save them (\"No, include them now\"). Settled: the route is the general one: balances, property and pension values, key details, and loan rates and dates save too, not payments alone (\"All of those\"). Settled: the pencils that cannot save yet: \"Keep them, say why\". The pencils that cannot save yet (a holding's units, MA-460; an MIS's principal and a compounding deposit's terms, MA-94) stay and say why. Settled: the move of his own record: the lead runs it once the build is in (\"Build it\"). Built 21 Dec 2026: the kind investment_account, the amendment event, PATCH /v1/records/{id} (services/corrections.py; backend/tests/api/test_records_route.py) and GET /v1/investments (services/investments.py; backend/tests/api/test_investments_route.py), and both pages in the browser; how the build differs from the contract is its section 11, As built. Left out: adding a payment, and reading a list or a statement of them, in the chat; removing a payment (MA-309); Budget and Projection corrections (MA-374 stays open for them); the full audit model (MA-28); who sees what (MA-74). Not drawn: the foldable and the iPad in portrait. The fund sheet that exists today still draws a worked-out line; whether it follows this story's rule was not put to Arun and is its own small story. iOS screens wait for Arun's word; ios/ gains only the test ids. Every investment together has the whole page since MA-473 (1a, 23 Dec 2026), no longer beside the list. Superseded in part, 24 Dec 2026 (MA-476): the page of all investments, GET /v1/investments, the combined return and the combined curve went; the account's own page, the kind and PATCH /v1/records/{id} stay.",
       "open": []
     },
     {
@@ -15755,7 +15751,6 @@
         "backend/src/mypaisa_agent/api/schemas/assets.py",
         "backend/src/mypaisa_agent/domain/assets.py",
         "backend/src/mypaisa_agent/wealth/accounts.py",
-        "backend/src/mypaisa_agent/wealth/investments.py",
         "backend/src/mypaisa_agent/wealth/xirr_steps.py",
         "backend/src/mypaisa_agent/wealth/xirr_words.py",
         "backend/openapi.json",
@@ -15769,7 +15764,7 @@
         "web/src/lib/wealth/**",
         "ios/MyPaisaCore/Testing/TestIDs.swift"
       ],
-      "notes": "Filed 22 Dec 2026 on Arun's words: \"When I click on a pop-up or some info icon, a pop-up should come up and it should show the calculations both for Android app or mobile app or for desktop app.\" Replaces the first version built in MA-217 (2c), which folds many payments into one line. Arun picked 1a, 22 Dec 2026: \"1a: In steps\"; 1b and 1c stay on the boards as the record. Drawn: iPad: the pop-up beside the account. Drawn: All investments: the pop-up for a return over several accounts. Built in the browser; the app's when its asset screens are built. Android is the web app at phone width. Related: MA-410, MA-459."
+      "notes": "Filed 22 Dec 2026 on Arun's words: \"When I click on a pop-up or some info icon, a pop-up should come up and it should show the calculations both for Android app or mobile app or for desktop app.\" Replaces the first version built in MA-217 (2c), which folds many payments into one line. Arun picked 1a, 22 Dec 2026: \"1a: In steps\"; 1b and 1c stay on the boards as the record. Drawn: iPad: the pop-up beside the account. Drawn: All investments: the pop-up for a return over several accounts. Built in the browser; the app's when its asset screens are built. Android is the web app at phone width. Related: MA-410, MA-459. Superseded in part, 24 Dec 2026 (MA-476): the pop-up for a return over several accounts went with the page of all investments; an account's own pop-up stays."
     },
     {
       "key": "MA-463",
@@ -15884,7 +15879,6 @@
         "backend/src/mypaisa_agent/wealth/debts.py",
         "backend/src/mypaisa_agent/wealth/folds.py",
         "backend/src/mypaisa_agent/wealth/history.py",
-        "backend/src/mypaisa_agent/wealth/investments.py",
         "backend/src/mypaisa_agent/wealth/sources.py",
         "backend/src/mypaisa_agent/wealth/words.py",
         "backend/src/mypaisa_agent/wealth/xirr_steps.py",
@@ -15973,7 +15967,6 @@
         "backend/src/mypaisa_agent/wealth/assets.py",
         "backend/src/mypaisa_agent/wealth/curve.py",
         "backend/src/mypaisa_agent/wealth/deposits.py",
-        "backend/src/mypaisa_agent/wealth/investments.py",
         "backend/src/mypaisa_agent/wealth/ledger.py",
         "backend/src/mypaisa_agent/wealth/returns.py",
         "backend/src/mypaisa_agent/wealth/sources.py",
@@ -16063,7 +16056,6 @@
         "backend/src/mypaisa_agent/wealth/accounts.py",
         "backend/src/mypaisa_agent/wealth/asset_sheet.py",
         "backend/src/mypaisa_agent/wealth/curve.py",
-        "backend/src/mypaisa_agent/wealth/investments.py",
         "backend/src/mypaisa_agent/wealth/ledger.py",
         "backend/src/mypaisa_agent/wealth/returns.py",
         "backend/src/mypaisa_agent/wealth/sources.py",
@@ -16489,7 +16481,7 @@
         "web/src/routes/assets/+layout.svelte",
         "web/src/routes/debts/+layout.svelte"
       ],
-      "notes": "Arun, 23 Dec 2026, marking the list beside an open asset: \"I want to see all the details in the I mean holding the entire tab with\"; then \"Not only assets, even for dates and all other screens. The detail screen needs to hold the full screen, and then I can come back\" (dates read as Debts). So every detail beside a list goes full width: an asset, every investment together, a loan, a run, a change and a file. It supersedes only the part of MA-217, MA-214, MA-381, MA-459 and MA-184 that sets a chosen record beside its list; the lists and what is inside each page stay. Picked 1a, Two sides, 23 Dec 2026: \"1a: Two sides\" (docs/design/reviews/MA-473/decision.md); 1b, one column, stays in the folder as the round's record. Drawn: A loan, a deposit, every investment together, a run on Activity, a change on Audit and a file on Files in the picked arrangement. Drawn: An open asset in a window about 1,024 px wide. Built in the browser, 23 Dec 2026; no backend change. Started without the plan-sync start check."
+      "notes": "Arun, 23 Dec 2026, marking the list beside an open asset: \"I want to see all the details in the I mean holding the entire tab with\"; then \"Not only assets, even for dates and all other screens. The detail screen needs to hold the full screen, and then I can come back\" (dates read as Debts). So every detail beside a list goes full width: an asset, every investment together, a loan, a run, a change and a file. It supersedes only the part of MA-217, MA-214, MA-381, MA-459 and MA-184 that sets a chosen record beside its list; the lists and what is inside each page stay. Picked 1a, Two sides, 23 Dec 2026: \"1a: Two sides\" (docs/design/reviews/MA-473/decision.md); 1b, one column, stays in the folder as the round's record. Drawn: A loan, a deposit, every investment together, a run on Activity, a change on Audit and a file on Files in the picked arrangement. Drawn: An open asset in a window about 1,024 px wide. Built in the browser, 23 Dec 2026; no backend change. Started without the plan-sync start check. Superseded in part, 24 Dec 2026 (MA-476): the page of every investment together went; every other detail keeps the whole page."
     },
     {
       "key": "MA-474",
@@ -16497,7 +16489,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A pension keeps its start date, its last pay-in and what its provider forecasts, with the forecast's own age",
-      "status": "In Review",
+      "status": "Done",
       "labels": [
         "backend",
         "design"
@@ -16571,6 +16563,73 @@
         "web/src/lib/components/header/header.css"
       ],
       "notes": "Found while checking MA-473, 24 Dec 2026, on made-up data; that story does not touch the head. Measured again when it was fixed, it was wider than filed: every page measured, from 600 px of page to a window of about 1,200 px. A bug with one obvious fix, so no design round: the Ask's name gives way first and never loses the word Ask, a long member's name is held to the room left, and from 600 to 759 px the appearance and the eye are icons, as they are under 600. Nothing moves on a phone or from 1,280 px up. Related: MA-80, MA-358, MA-473."
+    },
+    {
+      "key": "MA-476",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Investments has no page of its own: an investment opens from Assets, like a deposit or a flat",
+      "status": "In Progress",
+      "labels": [
+        "backend",
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "6",
+        "8.3",
+        "8.4",
+        "12.1"
+      ],
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open asset 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 An investment account \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 An open asset 1a.dc.html",
+          "board": "Browser \u00b7 An open asset 1a \u00b7 An investment account \u00b7 Desktop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Investment account.dc.html",
+          "board": "Browser \u00b7 Investments 1a \u00b7 Desktop"
+        },
+        {
+          "project": "app",
+          "file": "Web v4 \u00b7 Investment account.dc.html",
+          "board": "Browser \u00b7 Investments 1a \u00b7 Phone 390 \u00b7 Dark"
+        }
+      ],
+      "undrawn": [],
+      "code": [
+        "backend/CLAUDE.md",
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/**",
+        "backend/src/mypaisa_agent/domain/**",
+        "backend/src/mypaisa_agent/services/**",
+        "backend/src/mypaisa_agent/wealth/**",
+        "backend/tests/api/**",
+        "backend/tests/golden/**",
+        "backend/tests/unit/**",
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/api/**",
+        "web/src/lib/components/header/**",
+        "web/src/lib/components/records/**",
+        "web/src/lib/components/shell/**",
+        "web/src/lib/stub/**",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/**",
+        "web/src/routes/assets/**"
+      ],
+      "notes": "Arun, 24 Dec 2026: \"For investments, I see there is an all investments tab. When I click on the investment details, I don't think we need that details. I see the investments assets under assets, and then I should really go into the details like other things like deposits, property, cash, etc. I don't need a investment separate investment detailing.\" His words are the pick, with no options round (docs/design/reviews/MA-476/decision.md): an account keeps the page picked in MA-459 and MA-473. What went: the page of all investments with its combined XIRR and combined curve, and GET /v1/investments. What stays: each account's own page, at /assets/<id>, its way back Assets, and the Investments' total on Assets; no figure changed. /assets/investments redirects (307) to /assets/kind/investments. Built in the browser, 24 Dec 2026. The code globs are wide because pr-files also asks who claims a deleted file. Related: MA-459, MA-462, MA-473."
     },
     {
       "key": "MA-466",

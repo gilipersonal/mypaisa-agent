@@ -1,5 +1,5 @@
 /** The wealth reads on the api: Home's three (MA-388, H1), the overview, What we own and owe and the day's rates;
- * Assets with one asset's sheet (MA-217) and every investment together (MA-459); and Debts with one debt's sheet
+ * Assets with one asset's sheet (MA-217); and Debts with one debt's sheet
  * (MA-447); and the one write, a correction in place to a record (MA-459). Each body is the backend's document as it came, typed from `api-types.d.ts`
  * (generated from backend/openapi.json), and passed on unchanged: the door works out no figure. A refusal (4xx, 5xx) is
  * an `ApiError`, which the query client does not retry when it is a 4xx the api meant (a viewer's 403
@@ -29,8 +29,6 @@ type WireAssets = components['schemas']['AssetsPage'];
 type WireSheet = components['schemas']['RecordSheet'];
 export const assetsSeam = (page: WireAssets): AssetsPage => page;
 export const sheetSeam = (sheet: WireSheet): RecordSheet => sheet;
-
-/** Every investment together (MA-459), held to the door's type the same way. */
 
 /** The two Debts documents (MA-447), held to the door's types the same way: the Debts page, and one debt's sheet, which
  * the door draws as a `RecordSheet` of kind `debt`. */

@@ -5,6 +5,16 @@ as it stood at `c86deb3a`. Status: accepted by Arun, 21 Dec 2026
 ("Build it"), with his answers in section 8; built 21 Dec 2026, with the differences in section 11. Every figure here is the board's,
 made up.
 
+**Superseded in part, 24 Dec 2026 (MA-476, `docs/design/reviews/MA-476/decision.md`).** Investments has no page of its own.
+- **What went:** the page of all investments (`/assets/investments`), its route `GET /v1/investments` with its router,
+  schema, service, domain and wealth modules, the combined return and its working in parts, the combined curve, the "All
+  investments" row on Assets, and an account's way back to that page.
+- **What stays:** the kind, an account's own sheet with its curve, returns, XIRR and payments, the correction route, and
+  on Assets the Investments' total and the line "6 accounts · ▲ 11.5%". An account opens from Assets at `/assets/<id>`
+  and goes back to Assets.
+- The parts below that describe what went are marked "Went with MA-476" and kept as the record. Section 5's lanes and
+  section 10's changes to them are how it was built on 21 Dec 2026, left as they were.
+
 Backend paths are under `backend/src/mypaisa_agent/`.
 
 ## 1. Decisions
@@ -47,9 +57,9 @@ Backend paths are under `backend/src/mypaisa_agent/`.
 - Put in is the sum of counted contributions if there are any, else `invested`, else unknown. Taken out is the counted withdrawals.
 - When both exist and differ, the returns section always says so in its foot: "The total given, £9,000, is £6,000 more than the dated payments, which are what counts here."
 
-**5. A new route, `GET /v1/investments?view=&currency=`.** The curve would weigh down every Assets load. It uses `AssetsReader`, the same 401/403/503 answers, and an unknown view is the household's.
+**5. A new route, `GET /v1/investments?view=&currency=`.** Went with MA-476. The curve would weigh down every Assets load. It uses `AssetsReader`, the same 401/403/503 answers, and an unknown view is the household's.
 
-**6. The combined return** is in section 3.
+**6. The combined return** is in section 3. Went with MA-476.
 
 **7. Moving an existing record** is in section 6: no product code.
 
@@ -85,7 +95,7 @@ ledger   { kind; title; aside; payments?: {label; runs: LedgerRow[]; more?; year
 LedgerRow { id; title: Bit[]; note: Bit[]; fig: Fig; alt?: Fig; gain?: GainFig }
 inside   { kind; title; aside?; rows: {name; fig?; units?; share?: number; shareText?}[]; empty?; foot?: Bit[] }
 
-// additions, absent everywhere else
+// additions, absent everywhere else; all of these, and InvestmentsPage and AccountRow below, went with MA-476
 RecordSheet.back?   { href:'/assets/investments'; label:'All investments' }
 ListGroup.overview? { label:'All investments'; note:'the curve and every account'; href }
 XirrWorking.parts?  { label; fig; shareText; note }[]     XirrWorking.sum?  Bit[]
@@ -107,6 +117,8 @@ AccountRow { id; href; name; sub; putIn?: Fig; gain?: GainFig; xirr: XirrMark; f
      {"fig":{"amount":"2750","currency":"GBP","pre":"▲ "}},{"text":"."}]}],
  "legend":[],"foot":"Drawn from the 16 balances on record, a dot at each. …","aria":"…"}
 ```
+
+Went with MA-476, the page of all investments:
 
 ```json
 {"empty":false,"admin":true,"over":"6 accounts · Akash, Mashu and Mani · UK and India","title":"Investments",
@@ -155,12 +167,12 @@ All in `WIDE`, rounded once where shown.
 
 **Payment runs:** three or more equal contributions in consecutive calendar months with no other movement between are one row. At most eight rows are sent in `runs`; `years` holds every movement.
 
-**Combined curve**
+**Combined curve** (went with MA-476)
 - It draws accounts with two or more balances and at least one dated contribution.
 - There is a dot on each day any of them has a balance. The dot adds each account's last recorded balance by then, and that account's money in up to its own balance day. The dot's gain is therefore exactly the sum of gains on record.
 - An account joins at its first balance. Steps move on the dots; there are no payment marks. Everything is at today's rate.
 
-**Combined return**
+**Combined return** (went with MA-476)
 ```
 D = accounts with ≥1 counted contribution; R = the rest; w = the view's share
 flows  = every counted payment in D × w, at today's rate, by day; plus each account's balance at its own as_of,
@@ -184,7 +196,7 @@ r      = (r_D × V_D + default × V_R) ÷ (V_D + V_R)      V = today's balances 
 - **Put in, taken out and gain** sum only the accounts where put in is known. The others are named in the foot as in the total but not in the gain.
 - **Below what went in at the default,** the note is "assumed, not earned: this account is below what went in".
 
-**The group** counts every open record in the Investments class, so its total equals the list's. `overview` and the line "6 accounts · ▲ 11.5%" show only once an `investment_account` is held, so today's goldens stay still.
+**The group** on Assets counts every open record in the Investments class. `overview` (went with MA-476) and the line "6 accounts · ▲ 11.5%" show only once an `investment_account` is held, so today's goldens stay still.
 
 ## 4. Tests
 
@@ -199,7 +211,7 @@ Titles start `MA-459 AC<k>:`; number them to the Jira story.
 7. GIA: ▼ £880, −11.0%, XIRR −5.4%, "Loss".
 8. Undated £9,000 against £8,640: ▼ £360, −4.0%, 6.0% Default, "assumed, not earned".
 9. `invested` differing from the dated payments shows the foot, and the dated ones count.
-10. Pooled 7.18% over 92 flows; combined 7.0%; the same in GBP, INR, USD and EUR; each edge case above.
+10. (Went with MA-476.) Pooled 7.18% over 92 flows; combined 7.0%; the same in GBP, INR, USD and EUR; each edge case above.
 11. Group: £52,600, £1,500, £6,040, 11.5%. Today's dot: £48,500, £42,100, £6,400, 14.7%.
 12. Runs: 43 movements make four rows; never more than eight.
 13. `inside`: refusals, a round trip, parts that do and do not add up, and its day.
@@ -243,12 +255,14 @@ Dev waits for MA-456.
 **Where the build differs from the picked board** (change the board first):
 - Two pencils on a payment or balance row, its amount and its date, where the board draws one.
 - The curve cannot fail alone, because it comes with the record.
-- The group's dots and foot words change, and it has no payment marks.
+- (Went with MA-476.) The group's dots and foot words change, and it has no payment marks.
 - List letters follow today's rule ("ST", not "SI").
 - The single-account working kept its built words ("pay-in", "value at the close") until MA-462 told it in steps with every
   payment, behind an info icon beside the XIRR (`docs/design/reviews/MA-462/decision.md`).
 
 ## 8. Arun's answers (21 Dec 2026)
+
+The first two were about the page of all investments, and went with it (MA-476, 24 Dec 2026).
 
 - Settled: how the combined curve adds balances that fall on different days. Each account's last recorded balance by that
   day, and the page says so ("Last known balance").
@@ -471,7 +485,7 @@ Where this section and an earlier one differ, this one holds.
 - This kind has no "Matures or ends" pencil.
 - A rupee loan in its last month composes with no what-ifs.
 
-**A file this contract did not name:** `wealth/curve.py`, the curve for one account or several.
+**A file this contract did not name:** `wealth/curve.py`, an account's curve (for several together too, until MA-476).
 
 **Left, each with its story:** a holding's units (MA-460); an MIS's principal and a compounding deposit's terms (MA-94);
 removing a payment (MA-309); adding one (the chat); Budget's and the Projection's double send (MA-374); who sees what
