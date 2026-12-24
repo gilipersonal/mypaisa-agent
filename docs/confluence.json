@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 197,
-   "sha256": "1230d449f89244223f88d867194fd4a5d452e1e2e0790f9a6a43b103473f237f",
-   "source_sha256": "1230d449f89244223f88d867194fd4a5d452e1e2e0790f9a6a43b103473f237f",
+   "version": 198,
+   "sha256": "9b889e17cc83d1e6965a7a03298a447fb4cbde484a99d20475c78b335e96c483",
+   "source_sha256": "9b889e17cc83d1e6965a7a03298a447fb4cbde484a99d20475c78b335e96c483",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -108,9 +108,9 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 101,
-   "sha256": "6a5673c4ddf3e9cda1db91e593f76be3f923d4f56837915c705b1c5b9e405aad",
-   "source_sha256": "6a5673c4ddf3e9cda1db91e593f76be3f923d4f56837915c705b1c5b9e405aad",
+   "version": 102,
+   "sha256": "120e1db80b15a53f451b7b0e6ad72bb58b2f584bf234073bd6bcf8ff511153b9",
+   "source_sha256": "120e1db80b15a53f451b7b0e6ad72bb58b2f584bf234073bd6bcf8ff511153b9",
    "readback_sha256": "840af791eb4cc5be431bd43b3c3b115d3d108c06235af09a16eeb375249e2db9",
    "readback_source_sha256": "ae940afbf4bab54255362c29375d95683a9610ce6e3a939b7171f8010c40cf95",
    "readback_ok": true,
@@ -539,9 +539,9 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 128,
-   "sha256": "2ce5c6e34a6aace16de72968ff26096d4b81d01d08b3dd2efda0c9fb9e186b14",
-   "source_sha256": "2ce5c6e34a6aace16de72968ff26096d4b81d01d08b3dd2efda0c9fb9e186b14",
+   "version": 129,
+   "sha256": "3ff6dbf02af471aea7b882e1f66dcb6d640298cfb8dcb1fdbc22fd4c05445ac4",
+   "source_sha256": "3ff6dbf02af471aea7b882e1f66dcb6d640298cfb8dcb1fdbc22fd4c05445ac4",
    "readback_sha256": "b18294f7b6bf755356ae1c3061ca8d3943eeba9d9837f8abb940095bb7ca670a",
    "readback_source_sha256": "8761cceccce95346b1d3304ade59093aa0565d16b2fb1c188914935c193a6781",
    "readback_ok": true,
@@ -3136,7 +3136,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "e104226dc357977f953c982deaad929131f4ca298edb402ac2f07100e6d232a7"
+   "sha256": "11eae4d519e9fcc023cd9e9f191f466530b396d883245f154861d6e62a4c2b35"
   }
  }
 }
