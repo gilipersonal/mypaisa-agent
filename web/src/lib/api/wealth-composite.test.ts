@@ -245,17 +245,13 @@ describe('CompositeWealthSource', () => {
 		expect(stub.calls).toEqual([]);
 	});
 
-	it('MA-459 AC27: a correction in place and every investment together are the api’s; the stub is never asked', async () => {
+	it('MA-459 AC27: a correction in place is the api’s; the stub is never asked', async () => {
 		const api = recording();
 		const stub = recording();
 		const c: WealthSource = new CompositeWealthSource(api.source, stub.source);
 		const correction = { recordId: 'home', field: 'value', value: '1', seen: '2', id: 'r1' };
 		await expect(c.correctRecord(correction)).resolves.toBe('correctRecord');
-		await expect(c.investments('mashu', 'INR')).resolves.toBe('investments');
-		expect(api.calls).toEqual([
-			['correctRecord', [correction]],
-			['investments', ['mashu', 'INR']]
-		]);
+		expect(api.calls).toEqual([['correctRecord', [correction]]]);
 		expect(stub.calls).toEqual([]);
 	});
 });

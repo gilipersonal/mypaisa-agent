@@ -5,10 +5,6 @@
     "currency": "INR"
   },
   "ask": "Ask about Stocks and Shares ISA",
-  "back": {
-    "href": "/assets/investments",
-    "label": "All investments"
-  },
   "chips": [],
   "id": "isa_m",
   "kind": "asset",

@@ -98,7 +98,6 @@ class Solved(NamedTuple):
     ccy: Currency
     today: date
     writes: bool  # whether who reads it may correct a payment
-    accounts: int = 1  # how many accounts the payments and the balance are of
 
     @property
     def put_in(self) -> Decimal:
@@ -184,7 +183,7 @@ def _lead(s: Solved) -> tuple[Bit, ...]:
         _strong(f"{rate_words(s.rate)} a year"),
         _say(" and you would have "),
         Bit(fig=Fig(amount=js_round(s.balance), currency=s.ccy), strong=True),
-        _say(f" {_when(s)}. That is what {'this one holds' if s.accounts == 1 else 'these accounts hold'}."),
+        _say(f" {_when(s)}. That is what this one holds."),
     )
 
 
@@ -194,8 +193,7 @@ def _estimates(s: Solved) -> tuple[Bit, ...] | None:
         return None
     one = len(held) == 1
     who = "Correct" if s.writes else "An admin can correct"
-    where = "the page" if s.accounts == 1 else f"the account{APOSTROPHE}s page"
-    fix = f"{who} {'it' if one else 'them'} on {where}"
+    fix = f"{who} {'it' if one else 'them'} on the page"
     if one:
         day = day_label(held[0].day.isoformat(), with_year=True)
         return (
@@ -282,7 +280,6 @@ def _example(s: Solved, name: str, p: Paid) -> WorkingExample:
         label=ITS_VALUE if p.is_value else NAMED[p.way],
         paid=paid_fig(paid, s.ccy),
         on=day_label(p.day.isoformat(), with_year=True),
-        whose=p.what if s.accounts > 1 else None,
         years=_plain(lines.years),
         counted=f"{days:,} day{'' if days == 1 else 's'} \u00f7 365.25",
         sign=MINUS if lines.rate < 0 else "+",

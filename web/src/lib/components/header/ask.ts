@@ -34,12 +34,6 @@ export function assetAsk(name: string): PageAsk {
 	return { about: name, question: `How is ${name} doing?` };
 }
 
-/** Every investment together, on Assets (MA-459). */
-export const INVESTMENTS_ASK: PageAsk = {
-	about: 'Investments',
-	question: 'How are our investments doing?'
-};
-
 /** One loan or card open on Debts: "How much is left on Home loan · HDFC, and when does it end?" */
 export function debtAsk(name: string): PageAsk {
 	return { about: name, question: `How much is left on ${name}, and when does it end?` };

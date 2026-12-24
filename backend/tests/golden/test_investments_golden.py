@@ -1,6 +1,6 @@
 """MA-459 (investments-design §1.8): the investment goldens, `tests/golden/investments/*.json`, one document a file as
-the api answers it for the picked board's six made-up accounts (`tests/accounts.py`), and for two households made to
-show what the board does not: one with nothing on record, and one account whose records disagree.
+the api answers it for the picked board's six made-up accounts (`tests/accounts.py`), and for a household made
+to show what the board does not: one account whose records disagree. Every account together went with its page (MA-476).
 
 The backend writes them and the web's tests render the same files, so no second implementation of these pages exists
 to drift. To write them again after a change made on purpose:
@@ -33,10 +33,6 @@ def six() -> Accounts:
     return Accounts()
 
 
-def nothing() -> Accounts:
-    return Accounts({})
-
-
 def disagreeing() -> Accounts:
     """One account whose records do not agree: a total given that differs from the dated payments, a payment made after
     the last balance, one amended to its pence, and parts read on another day that do not add up, two by units."""
@@ -66,26 +62,12 @@ class Case(NamedTuple):
     view: str | None = None
 
 
-def page(name: str, shows: str, **more: object) -> Case:
-    case = Case(f"page.{name}.json", shows, "/v1/investments", view="household")
-    return case._replace(**more)
-
-
 def sheet(record_id: str, shows: str, **more: object) -> Case:
     case = Case(f"sheet.{record_id}.GBP.json", shows, f"/v1/assets/{record_id}")
     return case._replace(**more)
 
 
 LISTED = (
-    page("household.GBP", "Every account together, as the board draws it"),
-    page("household.INR", "The same in rupees", currency="INR"),
-    page("household.USD", "The same in dollars", currency="USD"),
-    page("household.EUR", "The same in euros", currency="EUR"),
-    page("mashu.GBP", "One member's accounts: one solved, one at the default", view="mashu"),
-    page("mani.GBP", "One account with one balance: no curve, nothing known, the default", view="mani"),
-    page("reader.GBP", "Every account, for a member who is not an admin", asker="mashu"),
-    page("empty.GBP", "No investment on record", household=nothing),
-    page("disagreeing.GBP", "One account, all of it solved, a payment left out", household=disagreeing),
     sheet("isa", "The full sheet: 16 balances, 43 payments in four rows, one taken out"),
     sheet("gia", "A loss: a negative XIRR, a struck range"),
     sheet("demat", "A rupee account beside pounds"),
@@ -100,7 +82,7 @@ LISTED = (
     ),
     Case(
         "assets.household.GBP.json",
-        "The Assets page with accounts: All investments above the list, and the kind's line",
+        "The Assets page with accounts: each opens its own sheet, and the kind's line",
         "/v1/assets",
         view="household",
     ),

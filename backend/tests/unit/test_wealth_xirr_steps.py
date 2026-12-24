@@ -337,15 +337,6 @@ def test_ma467_ac6_one_payment_one_example_and_a_fee_only_when_nothing_else_was_
     assert [(e.name, said(e.paid)) for e in both] == [("First", "1000"), ("Withdrawn", "100")]
 
 
-def test_ma467_ac6_over_several_accounts_an_example_says_whose_it_is() -> None:
-    held = [Paid(date(2025, 1, 6), Decimal(1000), "Mashu\u2019s ISA")]
-    s = Solved(held, TODAY, Decimal(1100), Decimal("0.05"), "GBP", TODAY, writes=True)
-    assert [e.whose for x in (s, s._replace(accounts=2)) for e in examples(steps_working(x))] == [
-        None,
-        "Mashu\u2019s ISA",
-    ]
-
-
 def test_ma467_ac6_a_payment_that_has_not_moved_yet_claims_no_growth() -> None:
     e = examples(steps_working(ISA._replace(payments=(Paid(TODAY, Decimal(500)),))))[0]
     assert (e.years, e.counted, e.growth, said(e.worth), e.change, e.up, e.kept) == (

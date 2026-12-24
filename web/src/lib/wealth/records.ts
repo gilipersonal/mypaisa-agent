@@ -186,7 +186,7 @@ export interface WorkingPayment {
 	day: string;
 	/** Its colour and its mark. */
 	way: PaymentWay;
-	/** "withdrawn", "fee, withdrawn", or whose account it is in. */
+	/** "withdrawn", or "fee, withdrawn". */
 	what?: string;
 	estimate?: boolean;
 	span: string;
@@ -218,22 +218,11 @@ export interface XirrWorking {
 	heads?: readonly [string, string, string];
 	rows: WorkingRow[];
 	solve: string[];
-	/** MA-459: the two parts a return over several accounts is made of, solved and assumed, and the sum that joins them. */
-	parts?: XirrPart[];
-	sum?: Bit[];
 	note?: string;
 	/** An admin's: opens the chat on the record with `ask`. */
 	offer?: { label: string; note: string; ask: string };
 	/** A member who is not an admin: "Only an admin adds pay-ins or valuations; ask one in the chat." */
 	lock?: string;
-}
-
-/** MA-459: "Solved: 7.18%", the balance it stands for, that balance's share of the whole, and whose it is. */
-export interface XirrPart {
-	label: string;
-	fig: Fig;
-	shareText: string;
-	note: string;
 }
 
 /** The method chip on the record: the button that opens its working. */
@@ -382,18 +371,9 @@ export interface ListGroup {
 	rest?: GroupRest;
 	/** "Show all 34 deposits", which opens them over the page; `href` is the kind's address, the page with it open. */
 	all?: { label: string; href: string };
-	/** MA-459: "All investments", above the group's rows: the curve and every account, once an account is held. */
-	overview?: GroupOverview;
 	/** MA-469: its bar in the list, and its own money trail when a record in it says what went in. */
 	bar?: KindTrail;
 	trail?: Trail;
-}
-
-/** The row that opens every record of a kind together. */
-export interface GroupOverview {
-	label: string;
-	note: string;
-	href: '/assets/investments';
 }
 
 /** One choice of a filter's menu, with how many records it holds. */
@@ -802,54 +782,6 @@ export interface InsidePart {
 	shareText?: string;
 }
 
-/** Every investment together (`GET /v1/investments`), at `/assets/investments`. */
-export interface InvestmentsPage {
-	/** No investment is on record in this view: `emptyText` says how to begin. */
-	empty: boolean;
-	emptyText?: string;
-	admin: boolean;
-	/** "6 accounts · Akash, Mashu and Mani · UK and India". */
-	over: string;
-	title: string;
-	total: Fig;
-	alt: Fig;
-	/** "£1 = ₹110 today". */
-	altNote: string;
-	currency: DisplayCurrency;
-	/** What Ask and Update say in the chat. */
-	ask: string;
-	update: string;
-	sections: InvestmentsSection[];
-	/** Beside "The accounts": "each in its own currency". */
-	aside: string;
-	groups: AccountGroup[];
-}
-
-export type InvestmentsSection = Extract<SheetSection, { kind: 'curve' | 'single' | 'returns' }>;
-
-/** The accounts of one owner, or of the same owners together. */
-export interface AccountGroup {
-	label: string;
-	total: Fig;
-	rows: AccountRow[];
-}
-
-export interface AccountRow {
-	id: string;
-	href: string;
-	name: string;
-	/** "Harbour Invest · UK". */
-	sub: string;
-	/** Absent while nothing says what went in. */
-	putIn?: Fig;
-	gain?: GainFig;
-	xirr: XirrMark;
-	fig: Fig;
-	alt?: Fig;
-	/** The balance's day: "today", "on Fri 18 Dec 2026". */
-	when: string;
-}
-
 /** MA-452 (board Web v4 · Key details): one key detail, always present in its place. `blank` when the record has none
  * ("Not applicable", drawn in secondary ink); `private` for an account number on record, which Hide amounts hides with
  * its Copy and pencil; `documentId` the kept file Read from opens; `edit` the field an admin corrects in place. */
@@ -902,8 +834,6 @@ export interface RecordSheet {
 	kind: 'asset' | 'debt';
 	/** No record at this address: a mistyped link, or a record deleted in the chat. */
 	missing?: boolean;
-	/** MA-459: where the way back goes when it is not the page's own list: every investment together. */
-	back?: { href: '/assets/investments'; label: string };
 	over: string;
 	title: string;
 	/** Under the title on the phone, where the title is the page's: "Direct Growth · MF folio · CAMS". */

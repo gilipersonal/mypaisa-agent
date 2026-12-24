@@ -558,24 +558,16 @@ type SheetSection = Annotated[
 # ---------- the sheet ----------
 
 
-class SheetBack(DomainModel):
-    """Where a sheet's way back goes when it is not the page's own list: every investment together (MA-459)."""
-
-    href: Literal["/assets/investments"]
-    label: str
-
-
 class AssetSheet(DomainModel):
     """One asset's sheet. `missing` is set for an id with no record, or a deleted one; `value_edit` when the reader
     corrects the value in place, and `value_source` the file it was read from (MA-466); `xirr` the method chip with its
     working, for a record that takes an XIRR; `lock` the line a member who is not an admin reads in place of the pencil;
-    `ask` and `update` what the chat opens with; `back` where an investment account's way back goes (MA-459);
+    `ask` and `update` what the chat opens with;
     `trail` how its money got to what it is now (MA-469), absent on a record that is closed."""
 
     id: str
     kind: Literal["asset"] = "asset"
     missing: bool = False
-    back: SheetBack | None = None
     over: str
     title: str
     sub: str

@@ -55,7 +55,6 @@ from mypaisa_agent.domain.asset_sheet import (
     MaturitySection,
     PayoutSection,
     PayoutsSection,
-    SheetBack,
     SheetSection,
     SingleSection,
     StatsSection,
@@ -205,7 +204,6 @@ class Built(NamedTuple):
     value_edit: RecordEdit | None = None  # the head's pencil, when it corrects a field other than the value
     over: str | None = None  # the line over the title, when it is not the kind, the country and whose it is
     alt: Fig | None = None  # the figure beside the head's, when it is not the head's currency beside the record's own
-    back: SheetBack | None = None  # where the way back goes, when it is not the page's list
     # the head's figure when it is not a value: a year's income, with nothing beside it and no pencil (MA-471)
     alone: Fig | None = None
     value_source: RowSource | None = None  # the file the head's figure was read from, when the builder knows it
@@ -1743,8 +1741,7 @@ def other_sections(s: Sheet) -> Built:
 
 
 def account_sheet(s: Sheet) -> Built:
-    """An investment account (MA-459): no chips, its XIRR in its returns, its balance's day at the head and its way back
-    to every investment."""
+    """An investment account (MA-459): no chips, its XIRR in its returns, and its balance's day at the head."""
     record_id = s.holding.record.record_id
     account = read_account(s.holding, s.a.history.get(record_id, ()), s.growth)
     v = View(s.a, s.reader, account, s.head, s.sources)
@@ -1755,7 +1752,6 @@ def account_sheet(s: Sheet) -> Built:
         value_note=f"on {day_text(account.as_of)}",
         value_edit=balance_edit(v),
         over=over_line(owner_names(s.h, s.holding.record.owners), s.holding),
-        back=SheetBack(href="/assets/investments", label="All investments"),
         sections=(*account_sections(v), files_section("A statement", s)),
     )
 
@@ -1909,7 +1905,6 @@ def compose_asset(  # noqa: PLR0913, PLR0917 - the sheet, who reads it, its file
             line = f"{grouped_units(units)} units \u00d7 {nav_text}, the NAV at the {close} close."
     return AssetSheet(
         id=record_id,
-        back=built.back,
         over=built.over or f"{kind_word(record.kind)} · {country} · {whose_split(a, record.owners)}",
         title=name,
         sub=sub,

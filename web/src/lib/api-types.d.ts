@@ -276,23 +276,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/investments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Every investment together: the curve of the balances on record, the combined return and each account */
-        get: operations["investments_v1_investments_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/members": {
         parameters: {
             query?: never;
@@ -382,35 +365,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** AccountGroup */
-        AccountGroup: {
-            /** Label */
-            label: string;
-            /** Rows */
-            rows: components["schemas"]["AccountRow"][];
-            total: components["schemas"]["Fig"];
-        };
-        /** AccountRow */
-        AccountRow: {
-            /** Alt */
-            alt?: components["schemas"]["Fig"];
-            fig: components["schemas"]["Fig"];
-            /** Gain */
-            gain?: components["schemas"]["GainFig"];
-            /** Href */
-            href: string;
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** Putin */
-            putIn?: components["schemas"]["Fig"];
-            /** Sub */
-            sub: string;
-            /** When */
-            when: string;
-            xirr: components["schemas"]["XirrMark"];
-        };
         /** AssetFilters */
         AssetFilters: {
             /**
@@ -1358,21 +1312,6 @@ export interface components {
             /** Title */
             title: string;
         };
-        /**
-         * GroupOverview
-         * @description MA-459: the row that opens every investment together.
-         */
-        GroupOverview: {
-            /**
-             * Href
-             * @constant
-             */
-            href: "/assets/investments";
-            /** Label */
-            label: string;
-            /** Note */
-            note: string;
-        };
         /** GroupRest */
         GroupRest: {
             /** Label */
@@ -1498,42 +1437,6 @@ export interface components {
             /** Title */
             title: string;
         };
-        /**
-         * InvestmentsPage
-         * @description Every investment together (GET /v1/investments).
-         */
-        InvestmentsPage: {
-            /** Admin */
-            admin: boolean;
-            alt: components["schemas"]["Fig"];
-            /** Altnote */
-            altNote: string;
-            /** Aside */
-            aside: string;
-            /** Ask */
-            ask: string;
-            /**
-             * Currency
-             * @enum {string}
-             */
-            currency: "GBP" | "INR" | "USD" | "EUR";
-            /** Empty */
-            empty: boolean;
-            /** Emptytext */
-            emptyText?: string;
-            /** Groups */
-            groups: components["schemas"]["AccountGroup"][];
-            /** Over */
-            over: string;
-            /** Sections */
-            sections: components["schemas"]["InvestmentsSection"][];
-            /** Title */
-            title: string;
-            total: components["schemas"]["Fig"];
-            /** Update */
-            update: string;
-        };
-        InvestmentsSection: components["schemas"]["CurveSection"] | components["schemas"]["SingleSection"] | components["schemas"]["ReturnsSection"];
         /** JointLoan */
         JointLoan: {
             /** Aside */
@@ -1784,8 +1687,6 @@ export interface components {
             /** Name */
             name: string;
             noun: components["schemas"]["KindNoun"];
-            /** Overview */
-            overview?: components["schemas"]["GroupOverview"];
             /** Rest */
             rest?: components["schemas"]["GroupRest"];
             /** Rows */
@@ -2366,9 +2267,8 @@ export interface components {
         };
         /**
          * RecordSheet
-         * @description One asset's sheet (GET /v1/assets/{record_id}). `back` is present only on an investment account's (MA-459);
-         *     `missing` is present, and true, only for an id with no record,
-         *     or a deleted one.
+         * @description One asset's sheet (GET /v1/assets/{record_id}). `missing` is present, and true, only for an id
+         *     with no record, or a deleted one.
          */
         RecordSheet: {
             /** Admin */
@@ -2377,8 +2277,6 @@ export interface components {
             alt?: components["schemas"]["Fig"];
             /** Ask */
             ask: string;
-            /** Back */
-            back?: components["schemas"]["SheetBack"];
             /** Chips */
             chips: components["schemas"]["RecChip"][];
             /** Id */
@@ -2654,16 +2552,6 @@ export interface components {
              * @enum {string}
              */
             kind: "runoff";
-        };
-        /** SheetBack */
-        SheetBack: {
-            /**
-             * Href
-             * @constant
-             */
-            href: "/assets/investments";
-            /** Label */
-            label: string;
         };
         SheetSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["EventsSection"] | components["schemas"]["KeyDetailsSection"] | components["schemas"]["FilesSection"] | components["schemas"]["PayoutSection"] | components["schemas"]["PayoutsSection"] | components["schemas"]["MaturitySection"] | components["schemas"]["CurveSection"] | components["schemas"]["WentInSection"] | components["schemas"]["ReturnsSection"] | components["schemas"]["LedgerSection"] | components["schemas"]["InsideSection"] | components["schemas"]["GrewSection"] | components["schemas"]["OneValueSection"] | components["schemas"]["IncomeSection"];
         /** SheetTrail */
@@ -3084,8 +2972,6 @@ export interface components {
              */
             up?: true;
             way: components["schemas"]["PaymentWay"];
-            /** Whose */
-            whose?: string;
             worth: components["schemas"]["Fig"];
             /** Years */
             years: string;
@@ -3243,16 +3129,6 @@ export interface components {
             /** Note */
             note: string;
         };
-        /** XirrPart */
-        XirrPart: {
-            fig: components["schemas"]["Fig"];
-            /** Label */
-            label: string;
-            /** Note */
-            note: string;
-            /** Sharetext */
-            shareText: string;
-        };
         /** XirrWorking */
         XirrWorking: {
             /** Heads */
@@ -3271,8 +3147,6 @@ export interface components {
             note?: string;
             /** Offer */
             offer?: components["schemas"]["XirrOffer"];
-            /** Parts */
-            parts?: components["schemas"]["XirrPart"][];
             /** Payments */
             payments?: components["schemas"]["WorkingPayments"];
             /** Rows */
@@ -3281,8 +3155,6 @@ export interface components {
             solve: string[];
             /** Steps */
             steps?: components["schemas"]["WorkingStep"][];
-            /** Sum */
-            sum?: components["schemas"]["Bit"][];
             /** Title */
             title: string;
         };
@@ -4174,61 +4046,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReadinessOut"];
                 };
-            };
-        };
-    };
-    investments_v1_investments_get: {
-        parameters: {
-            query?: {
-                /** @description `household`, or a member's id for their tab */
-                view?: string;
-                /** @description The currency every figure is shown in */
-                currency?: "GBP" | "INR" | "USD" | "EUR";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvestmentsPage"];
-                };
-            };
-            /** @description No member is signed in (unauthenticated) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The member is not one of the household's (not_a_member), or is a viewer (not_for_viewers) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description No rates are stored (no_rates), no settings are (no_settings), or a record cannot be read (record_unreadable) */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

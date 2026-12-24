@@ -9,15 +9,7 @@
 import type { components } from '../api-types.d.ts';
 import type { Rates } from '../formatting/fx.ts';
 import type { DisplayCurrency, Overview, OwnOwe } from '../wealth/overview.ts';
-import type {
-	AssetFilters,
-	AssetsPage,
-	DebtsPage,
-	InvestmentsPage,
-	Kept,
-	RecordCorrection,
-	RecordSheet
-} from '../wealth/records.ts';
+import type { AssetFilters, AssetsPage, DebtsPage, Kept, RecordCorrection, RecordSheet } from '../wealth/records.ts';
 import { ApiError, toApiError, type ApiClient } from './client.ts';
 import type { WealthSource } from './wealth.ts';
 
@@ -39,8 +31,6 @@ export const assetsSeam = (page: WireAssets): AssetsPage => page;
 export const sheetSeam = (sheet: WireSheet): RecordSheet => sheet;
 
 /** Every investment together (MA-459), held to the door's type the same way. */
-type WireInvestments = components['schemas']['InvestmentsPage'];
-export const investmentsSeam = (page: WireInvestments): InvestmentsPage => page;
 
 /** The two Debts documents (MA-447), held to the door's types the same way: the Debts page, and one debt's sheet, which
  * the door draws as a `RecordSheet` of kind `debt`. */
@@ -61,7 +51,7 @@ export function signedInMember(answer: Members | undefined): MemberName | undefi
 /** What the api answers today: its reads, and a correction in place. */
 export type ApiReads = Pick<
 	WealthSource,
-	'overview' | 'ownOwe' | 'rates' | 'assets' | 'asset' | 'investments' | 'debts' | 'debt' | 'correctRecord'
+	'overview' | 'ownOwe' | 'rates' | 'assets' | 'asset' | 'debts' | 'debt' | 'correctRecord'
 >;
 
 /** Whether the api refused a correction for good: a 4xx that is not "sign in again". Anything else (no answer, a 5xx, a
@@ -114,15 +104,6 @@ export class ApiWealthSource implements ApiReads {
 		});
 		if (data === undefined) throw toApiError(response.status, error);
 		return sheetSeam(data as WireSheet);
-	}
-
-	/** Every investment together, for a view and a currency (MA-459). */
-	async investments(view: string, currency: DisplayCurrency): Promise<InvestmentsPage> {
-		const { data, error, response } = await this.client.GET('/v1/investments', {
-			params: { query: { view, currency } }
-		});
-		if (data === undefined) throw toApiError(response.status, error);
-		return investmentsSeam(data as WireInvestments);
 	}
 
 	/** A correction in place to a figure of a record (MA-459), sent with the value the screen showed and this Save's own

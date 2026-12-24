@@ -1,6 +1,6 @@
 <script lang="ts">
-	// For the tests only (MA-459): a section of an investment account, every investment together, or the working of a
-	// return over several, inside the shell's privacy and actions, so a test can render it and read what a member sees
+	// For the tests only (MA-459): a section of an investment account, or the working of its
+	// return, inside the shell's privacy and actions, so a test can render it and read what a member sees
 	// and hears. `keeps` stands in the place of the lines a corrected row keeps, and the editor is the app's own.
 	import Editor from '#lib/components/correct/Editor.svelte';
 	import { provideShell } from '#lib/components/shell/actions.ts';
@@ -9,7 +9,6 @@
 	import type { RecordEdit } from '#lib/wealth/records.ts';
 	import type { AccountCase } from './account-cases.ts';
 	import Inside from './Inside.svelte';
-	import InvestmentsPane from './InvestmentsPane.svelte';
 	import Ledger from './Ledger.svelte';
 	import Returns from './Returns.svelte';
 	import WentIn from './WentIn.svelte';
@@ -49,8 +48,6 @@
 	<Inside section={c.section} id="s-s3" />
 {:else if c.kind === 'went_in'}
 	<WentIn section={c.section} id="s-s1" />
-{:else if c.kind === 'working'}
-	<XirrWorking working={c.working} onOffer={() => undefined} />
 {:else}
-	<InvestmentsPane page={c.page} />
+	<XirrWorking working={c.working} onOffer={() => undefined} />
 {/if}

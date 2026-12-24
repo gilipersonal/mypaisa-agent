@@ -168,17 +168,14 @@ export const TestIDs = {
 	keyDetailCopy: 'mp.details.copy',
 	keyDetailEdit: 'mp.details.edit',
 	keyDetailReadFrom: 'mp.details.readFrom',
-	// MA-459 An investment account's curve, its payments and balances, and every investment together
+	// MA-459 An investment account's curve, and its payments and balances
 	curveScrub: 'mp.curve.scrub',
 	curveReading: 'mp.curve.reading',
 	curveRange: 'mp.curve.range',
 	ledgerTab: 'mp.ledger.tab',
 	ledgerMore: 'mp.ledger.more',
-	investmentsAll: 'mp.investments.all',
-	investmentsView: 'mp.investments.view',
 	// MA-473: a detail page's two sides, from 900 px of page
 	detailSides: 'mp.detail.sides',
-	investmentsAccount: 'mp.investments.account',
 	// MA-465 A long list over the page
 	longList: 'mp.long.list',
 	longListOpen: 'mp.long.open',

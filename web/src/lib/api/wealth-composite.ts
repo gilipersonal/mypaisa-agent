@@ -14,15 +14,7 @@ import type { CardRow, DisplayCurrency, InvestedOwed, Overview, OwnOwe, WealthCa
 import type { PlanChange, Plans } from '../wealth/plans.ts';
 import type { Portfolio } from '../wealth/portfolio.ts';
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '../wealth/projection.ts';
-import type {
-	AssetFilters,
-	AssetsPage,
-	DebtsPage,
-	InvestmentsPage,
-	Kept,
-	RecordCorrection,
-	RecordSheet
-} from '../wealth/records.ts';
+import type { AssetFilters, AssetsPage, DebtsPage, Kept, RecordCorrection, RecordSheet } from '../wealth/records.ts';
 import type { ApiReads } from './wealth-api.ts';
 import type { WealthSource } from './wealth.ts';
 
@@ -138,11 +130,6 @@ export class CompositeWealthSource implements WealthSource {
 	/** The api's (MA-217), as Assets is. */
 	asset(id: string, currency: DisplayCurrency): Promise<RecordSheet> {
 		return this.api.asset(id, currency);
-	}
-
-	/** The api's (MA-459), as Assets is. */
-	investments(view: string, currency: DisplayCurrency): Promise<InvestmentsPage> {
-		return this.api.investments(view, currency);
 	}
 
 	/** The api's (MA-447): Debts are shown to every member, viewers included (the owner, 20 Dec 2026). */
