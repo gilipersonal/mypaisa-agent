@@ -25,9 +25,9 @@ const source = () =>
 /** Every word a page says, sorted, so two layouts of the same page compare whatever their order. */
 const words = (html: string) =>
 	html
-		.replace(/<!--[^>]*-->/g, '')
-		.replace(/<[^>]+>/g, ' ')
-		.split(/\s+/)
+		.split(/<!--[^>]*-->/)
+		.join('')
+		.split(/<[^>]+>|\s+/)
 		.filter(Boolean)
 		.sort();
 /** What a wide card adds is its way back and its name; nothing the narrow one says is missing from it. */
