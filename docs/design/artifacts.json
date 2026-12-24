@@ -320,6 +320,12 @@
       "url": "https://claude.ai/artifact/VEPKBYypNf9BZG3jJiDvMr",
       "status": "record",
       "note": "MA-473's two-option round, 23 Dec 2026; a dated record. He picked 1a. Its page is docs/design/reviews/MA-473/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-473/. Version 1798048292-14f0."
+    },
+    {
+      "name": "MA-474 design review",
+      "url": "https://claude.ai/artifact/3eG3cJXUm6wA8QaTfWqbcF",
+      "status": "record",
+      "note": "MA-474's two-option round, 24 Dec 2026; a dated record. Waiting for his pick. Its page is docs/design/reviews/MA-474/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-474/. Version 1798117100-1b59."
     }
   ]
 }

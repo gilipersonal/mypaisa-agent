@@ -132,7 +132,8 @@
   }
   function hero(el, p, cap) {
     var st = { a: 0, r: '5Y', i: LAST }, c = p.ccy;
-    el.innerHTML = '<div class="hg"><div class="hg-t"><h2 class="mp-hl ttl">How it grew</h2><div class="mp-seg rng" role="group" aria-label="How far back">' + Object.keys(RANGES).map(function (r) { return '<button type="button" class="mp-seg-i' + (r === '5Y' ? ' on' : '') + '" aria-pressed="' + (r === '5Y') + '" data-r="' + r + '">' + r + '</button>'; }).join('') + '</div></div><div class="rd" aria-live="off"><span class="rd-d"></span><span class="rd-v"></span></div><div class="gh"></div><div class="su"></div>' + '<p class="pn">' + (cap || '') + '<span class="cutn"></span></p>' + '</div>';
+    el.innerHTML = '<div class="hg"><div class="hg-t"><h2 class="mp-hl ttl">How it grew</h2><div class="mp-seg rng" role="group" aria-label="How far back">' + Object.keys(RANGES).map(function (r) { return '<button type="button" class="mp-seg-i' + (r === '5Y' ? ' on' : '') + '" aria-pressed="' + (r === '5Y') + '" data-r="' + r + '">' + r + '</button>'; }).join('') + '</div></div><div class="rd" aria-live="off"><span class="rd-d"></span><span class="rd-v"></span></div><div class="gh"></div><div class="su"></div>' + '<p class="pn"><span class="cutn"></span></p>' + '</div>';
+    el.querySelector('.pn').prepend(cap || '');
     var q = function (x) { return el.querySelector(x); };
     var G = graph(q('.gh'), p, st, function (pr, i, rest) {
       q('.rd-d').textContent = rest ? 'In ' + SPAN[st.r] : day(D.days[i]);

@@ -1,0 +1,7 @@
+/* ---------- MA-474: what a pension's provider forecasts ---------- */
+.fc dd small{flex:1 1 100%;font:400 13px/18px var(--mp-font);color:var(--mp-ink-2);text-wrap:pretty}
+.fcst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:0}
+.fcst dt{font:400 13px/18px var(--mp-font);color:var(--mp-ink-2)}
+.fcst dd{margin:2px 0 0;font:700 20px/26px var(--mp-font);font-variant-numeric:tabular-nums}
+.fcst dd small{font:400 13px/18px var(--mp-font);color:var(--mp-ink-2)}
+.fch{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
