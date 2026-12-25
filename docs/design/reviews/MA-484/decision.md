@@ -32,15 +32,17 @@ Shown to Arun on 25 Dec 2026 as a private Claude Artifact, https://claude.ai/art
 | **1a Turn the leaf over** (recommended) | Press one payout and only that one opens, right where it stands. Its leaf turns to show 84 days, a line runs from the day it opened to the day it pays, and what you put in plus what it earned adds up to what lands. | Answering in place. You never lose the list or your spot on the page. | The card grows while one is open, and on a laptop the card beside it has empty space. |
 | **1b Step forward** | Press one payout and its little leaf grows into a big calendar page that holds only that payout. On a phone it is a sheet from the bottom, on a laptop a pop-up. Flick or press the arrows and the page turns to the next one. | One payout, told in full, with the next one a flick away. | It covers part of the page, so you see one payout at a time. |
 | **1c Watch it land** | Press one payout and its money, and only its money, travels to Ready to spend. The figure rolls up, and the sum is written out in words. Press another to add it, press again to take it back. | Answering “what will I have to spend if these come in?”. | It says what the money does, not how the deposit earned it. A press picks, so opening the deposit moves to the small arrow. |
-| **2a Follow the money** (recommended) | Press any part of a bar and it lifts out, travels, and splits into the records inside it. Close it and they gather back. The same gesture on all three pages. | Showing what every total is made of. | Nothing moves until you press something. |
+| **2a Follow the money** (recommended) | Press a part of any bar and it lifts, travels to what explains it, and settles there. Property splits into your homes, a loan steps out of the debt it belongs to. Press again and the pieces gather back. The same gesture on all three pages. | Showing what every total is made of. | It says nothing about time, and Home gains one small bar for the loans. |
 | **2b Slide through time** | One slider on all three pages. Slide it and the page follows month by month: loans empty and turn to Clear, payouts turn to Paid, deposits move into Liquid now. The arrows jump to the next thing that happens. | Showing what is coming, and when. It is the most to play with. | The slider takes room at the bottom of the screen. On a phone it rests as one button until you open it. |
-| **2c It answers your finger** | Run a finger or the mouse along any bar and the part under it swells and names itself, while its row answers in step. Hold a row and it lifts to show a small preview; let go and it folds back. | Making every figure feel alive under your finger, with nothing new on the page. | Holding is a hidden gesture: nobody finds it until they are told. |
+| **2c It answers your finger** | Run a finger or the mouse along any bar and the part under it swells and names itself, while its row answers in step. Hold a row and it lifts to show a small preview; let go and it folds back. | Making every figure feel alive under your finger, with nothing new on the page. | Holding is a hidden gesture, so each page gains a short line that says so. |
 
 ## What the build would need
 
 - **1a and 1b:** Home sends each payout's amount put in, what it earns, its rate and the day it opened, all masked by Hide amounts. The
   designs read them from `kit/payouts.json`, which is made up. 1c needs nothing new: it adds up what Home already sends.
-- **2a and 2c:** what the pages already hold.
+- **2a:** Assets' Kind to Owner needs each kind's split by owner; while its pieces move they are approximate, at rest they are exact.
+  Its new loans bar on Home and its record pieces go when amounts are hidden, because a length gives an amount away.
+- **2c:** nothing new.
 - **2b:** Home and Debts already hold their months. Assets already holds each deposit's day and its amount today.
 - **All six:** Hide amounts is drawn on none of them yet; the picked ones get it, with the rest of their states, before the build.
 

@@ -20,6 +20,8 @@
 		/* what scrolls: the page's main column in a browser, the iPhone's own scroller in the device */
 		scroller: inside ? inside.querySelector('.scroll') : document.querySelector('#main')
 	});
+	/* ios.css holds a board's screen still; here a finger or a wheel moves it, as on the phone */
+	if (K.device === 'iphone' && K.scroller) { K.scroller.style.overflowY = 'auto'; K.scroller.style.scrollbarWidth = 'none'; }
 	K.$ = function (s, at) { return (at || document).querySelector(s); };
 	K.$$ = function (s, at) { return Array.prototype.slice.call((at || document).querySelectorAll(s)); };
 	K.reduced = function () { return location.hash.indexOf('calm') > 0 || matchMedia('(prefers-reduced-motion: reduce)').matches; };

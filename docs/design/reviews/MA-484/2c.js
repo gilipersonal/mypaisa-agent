@@ -3,7 +3,8 @@
 (function () {
 	'use strict';
 	var K = window.K, $ = K.$, $$ = K.$$, D = K.data, P = D.page, body = document.body;
-	if (K.reduced()) document.documentElement.classList.add('fx-calm');
+	function quiet() { document.documentElement.classList.toggle('fx-calm', K.reduced()); }
+	quiet(); addEventListener('hashchange', quiet);
 
 	/* the kit's iPhone frame does not scroll by itself; a finger must still be able to scroll the page */
 	if (K.device === 'iphone' && K.scroller) { K.scroller.style.overflowY = 'auto'; K.scroller.style.scrollbarWidth = 'none'; }
