@@ -118,9 +118,11 @@
 						<span class="mp-sub mp-w6">{it.label}</span>
 						<span class="mp-sub mp-w6 nowrap"><Amount fig={it.fig} /></span>
 					</div>
-					<div class="mp-track mbar" role="img" aria-label={hideAmounts(it.aria, privacy.on)}>
-						<span class="tone-{it.tone}" style:width={pc(it.share)}></span>
-					</div>
+					{#if it.share !== undefined}
+						<div class="mp-track mbar" role="img" aria-label={hideAmounts(it.aria, privacy.on)}>
+							<span class="tone-{it.tone}" style:width={pc(it.share)}></span>
+						</div>
+					{/if}
 					<div class="mp-foot mp-ink2">
 						{it.note}
 						{#if it.noteFig}<Amount fig={it.noteFig} />{/if}

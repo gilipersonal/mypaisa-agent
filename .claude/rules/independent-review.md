@@ -425,6 +425,8 @@ number, so a reference to it holds wherever it now sits.
 71. **A share that sets a hidden amount against one the reader may see gives the hidden amount away:** the test of a
     masked document divides every number the reader is sent by what else they may read; looking for amounts alone passes
     (MA-477 round 1: a viewer's Home said what part of what is owned is owed, and Debts tells a viewer what is owed).
+    A share sent whole does it alone, since its simplest fraction is its two figures; the test of a masked document is
+    that tripling what is hidden moves nothing the reader is sent (MA-479).
 
 ## The lessons from the design-board era
 

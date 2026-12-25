@@ -289,6 +289,9 @@ backend's own regression set.
   the api's. The web gate's no-stub check replaces the guard (auth-design §6.6, planted test 4).
 - Home never says its figures are illustrative, at either door: neither the api's document nor the stub's has that
   line (Arun, 11 Dec 2026: "Never show the words").
+- A viewer's copy sets nothing owned against anything owed, and sends every share that stays to four places (MA-479):
+  By country and By member say their records with no share of net worth, and the ring's two halves are each a whole of
+  its own ("Outer ring: what is owned, by kind. Inner ring: what is owed, by loan."), with no "36% of what we own".
 - A document the api masked for a viewer is drawn in privacy mode whatever the switch says
   (`web/src/lib/components/shell/privacy.svelte.ts`).
 - The stub gives every member every tab; in api mode the api's views win. Aligning the stub's tabs for a member who

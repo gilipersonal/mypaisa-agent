@@ -10,9 +10,10 @@ from typing import cast
 from pydantic import BaseModel
 
 from mypaisa_agent.domain.asset_sheet import AssetSheet, KeyDetail
-from mypaisa_agent.domain.overview import Fig, Overview, OwnOwe, RecordRow
+from mypaisa_agent.domain.overview import Fig, Meter, Overview, OwnOwe, RecordRow, TextPart
 from mypaisa_agent.services.masking import mask_document, mask_overview, mask_own_owe
 from mypaisa_agent.wealth.asset_sheet import compose_asset
+from mypaisa_agent.wealth.own_owe import apart
 from tests.home_docs import bare_overview, full_overview, full_own_owe
 from tests.unit.test_wealth_asset_sheet import changed, read
 
@@ -62,8 +63,20 @@ def test_ma388_ac4_a_masked_overview_has_no_edit() -> None:
 
 
 def test_ma388_ac4_the_words_shares_and_layout_stay_as_composed() -> None:
+    """All but a bar's share of net worth, which is what is owned less what is owed (MA-479)."""
+
+    def but_the_bars(doc: Overview) -> list[tuple[str, object]]:
+        bars = [path for path, node in walk(doc) if isinstance(node, Meter)]
+        assert bars
+        own = {f"{bar}.{name}" for bar in bars for name in ("share", "note", "aria")}
+        return [(path, node) for path, node in without_amounts_or_edits(doc) if path not in own]
+
     doc = full_overview()
-    assert without_amounts_or_edits(mask_overview(doc)) == without_amounts_or_edits(doc)
+    masked = mask_overview(doc)
+    assert but_the_bars(masked) == but_the_bars(doc)
+    before, after = (next(node for _, node in walk(d) if isinstance(node, Meter)) for d in (doc, masked))
+    assert (before.share, before.note, before.aria) == (Decimal("0.71"), "71% · 7 records", "United Kingdom, 71%")
+    assert (after.share, after.note, after.aria) == (None, "7 records", "United Kingdom")
 
 
 def test_ma388_ac4_masking_leaves_the_composed_document_as_it_was() -> None:
@@ -90,9 +103,22 @@ def test_ma388_ac4_what_we_own_and_owe_is_masked_the_same_way() -> None:
     assert len(before) == 6  # own, owe, a kind's fig and alt, a loan's fig, a paid row's fig
     assert before.keys() == after.keys()
     assert all(f.amount == 0 for f in after.values())
-    assert masked.owe_share == doc.owe_share
     assert masked.kinds[0].share_text == "74.1%"
-    assert without_amounts_or_edits(masked) == without_amounts_or_edits(doc)
+    assert (doc.owe_share, doc.owe_share_text) == (Decimal("0.05"), "5%")
+    assert (masked.owe_share, masked.owe_share_text) == (None, None)  # MA-479: neither set against the other
+    assert without_amounts_or_edits(masked) == without_amounts_or_edits(apart(doc))
+
+
+def test_ma479_a_share_is_sent_to_four_places_and_a_viewers_words_take_the_place_of_the_rest() -> None:
+    share = Decimal(752400) / Decimal(1178527)
+    doc = full_own_owe()
+    ring = doc.kinds[0].model_copy(update={"share": share, "arc": share})
+    assert mask_own_owe(doc.model_copy(update={"kinds": (ring,)})).kinds[0].share == Decimal("0.6384")
+    said = TextPart(kind="text", text="Home; Mortgage; Flat", to_viewer="Home; Flat; Mortgage")
+    assert mask_document(said).text == "Home; Flat; Mortgage"
+    assert (
+        mask_document(TextPart(kind="text", text="Each loan frees its payment.")).text == "Each loan frees its payment."
+    )
 
 
 def test_the_walk_reads_every_part_of_the_sample() -> None:

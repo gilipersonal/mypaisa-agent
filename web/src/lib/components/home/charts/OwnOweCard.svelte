@@ -204,7 +204,7 @@
 							<span class="mp-foot mp-ink2 hc-cname">{active.label}</span>
 							<span class="mp-num-l hc-cnum">{active.shareText}</span>
 							<span class="mp-foot mp-w6 mp-num"><Amount fig={active.alt ?? active.fig} /></span>
-						{:else if narrow && tab === 'owe' && !data.nothingOwed}
+						{:else if narrow && tab === 'owe' && !data.nothingOwed && data.oweShareText}
 							<span class="mp-foot mp-ink2 hc-cname">{data.oweLabel}</span>
 							<span class="mp-num-l hc-cnum">{data.oweShareText}</span>
 							<span class="mp-foot mp-ink2">{data.ofOwn}</span>

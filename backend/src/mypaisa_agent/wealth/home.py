@@ -182,12 +182,14 @@ def by_country(h: HouseholdFigures, view: str, t: Totals, d: Totals, c: Currency
         return f"{plural(assets, 'asset')}, {'1 loan' if debts == 1 else plural(debts, 'debt')}"
 
     inr = c == RUPEE
+    uk_rest, india_rest = f"{count(UK)}, held in pounds", f"{count(INDIA)}, held in rupees{'' if inr else ':'}"
     uk = Meter(
         label=COUNTRY_LONG[UK],
         fig=money(d.uk, c),
         share=clamp_share(t.uk, t.net),
         tone="meter",
-        note=f"{percent_text(t.uk, t.net)} · {count(UK)}, held in pounds",
+        note=f"{percent_text(t.uk, t.net)} · {uk_rest}",
+        rest=uk_rest,
         aria=f"{COUNTRY_LONG[UK]} {percent_text(t.uk, t.net)}",
     )
     india = Meter(
@@ -195,7 +197,8 @@ def by_country(h: HouseholdFigures, view: str, t: Totals, d: Totals, c: Currency
         fig=money(d.ind, c),
         share=clamp_share(t.ind, t.net),
         tone="meter",
-        note=f"{percent_text(t.ind, t.net)} · {count(INDIA)}, held in rupees{'' if inr else ':'}",
+        note=f"{percent_text(t.ind, t.net)} · {india_rest}",
+        rest=india_rest,
         note_fig=None if inr else money(t.ind_inr, RUPEE),
         aria=f"{COUNTRY_LONG[INDIA]} {percent_text(t.ind, t.net)}",
     )
@@ -207,11 +210,17 @@ def by_country(h: HouseholdFigures, view: str, t: Totals, d: Totals, c: Currency
     )
 
 
-def joint_words(h: HouseholdFigures) -> str:
+def joint_words(h: HouseholdFigures, *, apart: bool = False) -> str:
     """The joint records, the largest first, as By member names them (MA-380): built from the records and their
-    owners, so a third member's share is named as the others are."""
-    joint = [x for x in [*assets_of(h), *debts_of(h)] if len(x.record.owners) > 1]
-    ranked = sorted(joint, key=lambda x: gbp_of(x, h.rates), reverse=True)  # stable: ties keep their order
+    owners, so a third member's share is named as the others are. `apart` ranks what is owned and then what is owed, so
+    the order says of no asset that it is worth more than a loan (MA-479)."""
+
+    def ranked_of(held: Sequence[Holding]) -> list[Holding]:
+        joint = [x for x in held if len(x.record.owners) > 1]
+        return sorted(joint, key=lambda x: gbp_of(x, h.rates), reverse=True)  # stable: ties keep their order
+
+    owned, owed = assets_of(h), debts_of(h)
+    ranked = [*ranked_of(owned), *ranked_of(owed)] if apart else ranked_of([*owned, *owed])
     if not ranked:
         return "No joint records: each is one member\u2019s."
     named = [f"{name_of(x)}, {shared_as(h, x.record.owners)}" for x in ranked[:JOINT_NAMED]]
@@ -228,6 +237,7 @@ def by_member(h: HouseholdFigures, t: Totals, d: Totals, c: Currency) -> WealthC
             share=clamp_share(m.net, t.net),
             tone="meter",
             note=f"{percent_text(m.net, t.net)} · {SHARE_LINE}",
+            rest=SHARE_LINE,
             aria=f"{m.name} {percent_text(m.net, t.net)}",
         )
         for m, shown in zip(t.members, d.members, strict=True)
@@ -236,7 +246,10 @@ def by_member(h: HouseholdFigures, t: Totals, d: Totals, c: Currency) -> WealthC
         id="by-member",
         title="By member",
         aside="joint records by share",
-        parts=(MetersPart(kind="meters", items=meters), TextPart(kind="text", text=joint_words(h))),
+        parts=(
+            MetersPart(kind="meters", items=meters),
+            TextPart(kind="text", text=joint_words(h), to_viewer=joint_words(h, apart=True)),
+        ),
     )
 
 

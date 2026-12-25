@@ -22,8 +22,8 @@ export interface Fig {
 export interface Meter {
 	label: string;
 	fig: Fig;
-	/** How much of the track is filled, 0 to 1. */
-	share: number;
+	/** How much of the track is filled, 0 to 1. Absent in a viewer's copy, whose bar is not drawn (MA-479). */
+	share?: number;
 	tone: 'meter' | 'owed';
 	note: string;
 	noteFig?: Fig;
@@ -197,7 +197,8 @@ export interface RingPart {
 	/** Of what is owned (a kind) or of what is owed (a loan), 0 to 1, and as the row writes it: "74.1%", "under 0.1%". */
 	share: number;
 	shareText: string;
-	/** Where its segment starts and how much of the ring it takes, 0 to 1, both rings on one scale. */
+	/** Where its segment starts and how much of the ring it takes, 0 to 1, both rings on one scale; in a viewer's copy
+	 * each ring is on its own (MA-479). */
 	from: number;
 	arc: number;
 	tone: RingTone;
@@ -225,9 +226,9 @@ export interface OwnOwe {
 	ofOwn: string;
 	own: Fig;
 	owe: Fig;
-	/** What is owed against what is owned, 0 to 1, and in words: "36%". */
-	oweShare: number;
-	oweShareText: string;
+	/** What is owed against what is owned, 0 to 1, and in words: "36%". Absent in a viewer's copy (MA-479). */
+	oweShare?: number;
+	oweShareText?: string;
 	kinds: RingPart[];
 	loans: RingPart[];
 	paid: PaidRow[];
