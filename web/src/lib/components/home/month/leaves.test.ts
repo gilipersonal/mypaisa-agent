@@ -84,14 +84,15 @@ describe('MA-481 AC1: a day is one leaf', () => {
 });
 
 describe('MA-481 AC2: what a leaf says', () => {
-	it('MA-481 AC2: paid by the month shown, or how soon, and the month it goes to', () => {
+	it('MA-483 AC1: paid by the month shown, or how soon, and what it opens', () => {
 		const d = day('2027-03-12', 78, { day: '12 Mar 2027', wait: 'in 11 weeks', atMonth: 3 });
-		const at = { next: false, by: 'Mar 2027', to: 'Mar 2027' };
-		expect(leafSaid(d, { ...at, paid: true })).toBe('12 Mar 2027, paid by Mar 2027. See the page in Mar 2027');
+		const at = { next: false, by: 'Mar 2027' };
+		expect(leafSaid(d, { ...at, paid: true })).toBe('12 Mar 2027, paid by Mar 2027. About this payout');
 		expect(leafSaid(d, { ...at, paid: false, next: true })).toBe(
-			'12 Mar 2027, the next to pay out, in 11 weeks. See the page in Mar 2027'
+			'12 Mar 2027, the next to pay out, in 11 weeks. About this payout'
 		);
-		expect(leafSaid(d, { ...at, paid: false, to: undefined })).toBe('12 Mar 2027, in 11 weeks');
+		const two = first(daysOf([payout('a', '2027-03-12', 78), payout('b', '2027-03-12', 78)]));
+		expect(leafSaid(two, { ...at, paid: false })).toBe('2027-03-12, in a while. About the 2 payouts');
 		expect([isDayPaid(d, 0), isDayPaid(d, 2), isDayPaid(d, 3)]).toEqual([false, false, true]);
 	});
 

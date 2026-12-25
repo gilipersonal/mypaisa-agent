@@ -45,7 +45,8 @@
 				"href": "/debts/family_loan",
 				"stays": "Stays as it is",
 				"ends": "No end date on record",
-				"left": [{"fig": {"amount": "73730", "currency": "GBP"}, "share": 1.0}]
+				"left": [{"fig": {"amount": "73730", "currency": "GBP"}, "share": 1.0}],
+				"part": 0.9914
 			},
 			{
 				"id": "card",
@@ -54,7 +55,8 @@
 				"href": "/debts/card",
 				"stays": "Stays as it is",
 				"ends": "No end date on record",
-				"left": [{"fig": {"amount": "640", "currency": "GBP"}, "share": 1.0}]
+				"left": [{"fig": {"amount": "640", "currency": "GBP"}, "share": 1.0}],
+				"part": 0.0086
 			}
 		],
 		"payouts": {
@@ -71,7 +73,8 @@
 					"days": 19,
 					"wait": "in 3 weeks",
 					"place": "Fixed-rate saver",
-					"share": 0.1807
+					"share": 0.1807,
+					"story": {"says": "What was put in is not on record."}
 				},
 				{
 					"id": "bank_fd_2",
@@ -85,7 +88,8 @@
 					"days": 68,
 					"wait": "in 10 weeks",
 					"place": "Bank fixed deposit 2",
-					"share": 0.1705
+					"share": 0.1705,
+					"story": {"says": "What was put in is not on record."}
 				},
 				{
 					"id": "post_office_1",
@@ -99,7 +103,8 @@
 					"days": 152,
 					"wait": "in 5 months",
 					"place": "Post Office term deposit",
-					"share": 0.2142
+					"share": 0.2142,
+					"story": {"says": "What was put in is not on record."}
 				},
 				{
 					"id": "bank_fd_3",
@@ -113,7 +118,8 @@
 					"days": 268,
 					"wait": "in 9 months",
 					"place": "Bank fixed deposit 3",
-					"share": 0.2444
+					"share": 0.2444,
+					"story": {"says": "What was put in is not on record."}
 				},
 				{
 					"id": "bank_fd_4",
@@ -127,7 +133,8 @@
 					"days": 397,
 					"wait": "in 13 months",
 					"place": "Bank fixed deposit 4",
-					"share": 0.1903
+					"share": 0.1903,
+					"story": {"says": "What was put in is not on record."}
 				}
 			],
 			"total": {"amount": "57900", "currency": "GBP"},

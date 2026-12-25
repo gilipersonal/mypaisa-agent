@@ -1,0 +1,148 @@
+/* Home's bars and ring as pieces that go to what explains them and come back (MA-484, the pick 2a "Follow the money";
+   docs/design/reviews/MA-484/2a.css). A piece out leaves its outline behind. */
+
+/* what is owed, in one piece per loan */
+.hm-owe {
+	display: block;
+	width: 100%;
+	min-height: 44px;
+	flex: none;
+	padding: 12px 0;
+	margin: -4px 0 2px;
+	border-radius: 8px;
+	cursor: pointer;
+}
+.hm-owe:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+.hm-owe > span {
+	display: flex;
+	height: 14px;
+	gap: 2px;
+}
+.hm-owe i {
+	min-width: 3px;
+	flex: var(--part) 1 0;
+	overflow: hidden;
+	border-radius: 4px;
+	background: var(--mp-track);
+}
+.hm-owe u {
+	display: block;
+	height: 100%;
+	border-radius: 4px;
+	background: var(--mp-down-quiet);
+	transition: transform 300ms var(--mp-ease);
+}
+.hm-owe.hm-direct u {
+	transition: none;
+}
+.hm-owe i.hm-hollow {
+	background: none;
+	box-shadow: inset 0 0 0 1.5px var(--mp-ink-2);
+}
+.hm-owe i.hm-hollow u {
+	visibility: hidden;
+}
+
+/* the pieces where they rest once they are out, each over its loan's own bar, and as long */
+.hm-go {
+	position: relative;
+	z-index: 3;
+	height: 10px;
+	align-self: center;
+	border-radius: 5px;
+	background: var(--mp-down-quiet);
+	pointer-events: none;
+	visibility: hidden;
+}
+.hm-go.thin {
+	height: 4px;
+}
+.hm-go.stays {
+	background: repeating-linear-gradient(-55deg, var(--mp-down-quiet) 0 2px, transparent 2px 7px);
+}
+.hm-go.stays.thin {
+	border-radius: 0;
+	background: repeating-linear-gradient(90deg, var(--mp-down-quiet) 0 7px, transparent 7px 12px);
+}
+.hm-away .hm-go {
+	visibility: visible;
+}
+.hm-away .hm-bar i {
+	visibility: hidden;
+}
+/* what came from the navy panel keeps its colour until it goes back */
+.hm-owing .hm-go {
+	background: var(--mp-chart-line);
+}
+.hm-owing .hm-go.stays {
+	background: repeating-linear-gradient(-55deg, var(--mp-chart-line) 0 2px, transparent 2px 7px);
+}
+.hm-owing .hm-go.stays.thin {
+	background: repeating-linear-gradient(90deg, var(--mp-chart-line) 0 7px, transparent 7px 12px);
+}
+
+/* the headline's bar: ours and owed, each on its own layer, so either can lift */
+.hm-panel .hm-half {
+	min-height: 44px;
+	padding: 0 2px;
+	margin: -12px 0 -4px;
+	border-radius: 8px;
+}
+.hm-panel .hm-half[aria-pressed='true'] {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 5px;
+}
+.hm-panel .hm-two {
+	position: relative;
+	overflow: visible;
+	background: none;
+}
+.hm-two > span {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-radius: 6px;
+}
+.hm-panel .hm-two .hm-owed-i {
+	border: 0;
+	background: var(--mp-coral);
+}
+.hm-two > .hm-raised {
+	transform: translateY(-5px);
+}
+.hm-two > .hm-hollow {
+	inset: 0 0 0 auto;
+	margin-left: 2px;
+	box-shadow: inset 0 0 0 1.5px var(--mp-hero-ink-2);
+}
+
+/* the ring: the kind picked stands out of it */
+.hm-own .hm-arc.hm-raised {
+	transform: translate(var(--x), var(--y));
+}
+.hm-own .hm-sw {
+	position: relative;
+	z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.hm-two > span {
+		transition: transform 260ms var(--mo-snappy);
+	}
+	.hm-own .hm-arc {
+		transition:
+			transform 280ms var(--mo-snappy),
+			stroke-dasharray 300ms var(--mp-ease),
+			stroke-dashoffset 300ms var(--mp-ease),
+			opacity 200ms;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.hm-owe u {
+		transition: none;
+	}
+}

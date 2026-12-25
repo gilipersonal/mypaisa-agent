@@ -14,6 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tests.golden.jsondiff import Json, differences
+from tests.golden.pieces import without_pieces
 from tests.golden.seeded import app_for, asking, seeded
 from tests.seedkit import v5
 
@@ -89,7 +90,7 @@ TRAIL = {"page": ("trail",), "group": ("trail", "bar"), "row": ("gain", "pic", "
 
 
 def without_trail(api: Json) -> Json:
-    doc = copy.deepcopy(cast("dict[str, object]", api))
+    doc = cast("dict[str, object]", without_pieces(api))
     for key in TRAIL["page"]:
         doc.pop(key, None)
     for group in cast("list[dict[str, object]]", doc.get("groups", [])):

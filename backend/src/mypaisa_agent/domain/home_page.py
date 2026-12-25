@@ -77,7 +77,8 @@ class LoanLeft(DomainModel):
 
 class HomeLoan(DomainModel):
     """A loan or a card with a balance. `left` runs from today to the month before it is paid off, `at_month`; one that
-    stays as it is has no `at_month` and a `left` for every month."""
+    stays as it is has no `at_month` and a `left` for every month. `part` is its part of what is owed today, 0 to 1,
+    left out of a viewer's copy (MA-484)."""
 
     id: str
     name: str
@@ -89,6 +90,20 @@ class HomeLoan(DomainModel):
     end_label: str | None = None
     at_month: int | None = None
     left: tuple[LoanLeft, ...]
+    part: Decimal | None = None
+
+
+class PayoutStory(DomainModel):
+    """How what was put in became the payout (MA-483): `put` and `earned` add up to its `gets`; `rate` a year, "6.6%";
+    `opened` the day it opened, and `gone` how far through its time it is, 0 to 1. What the record does not hold is left
+    out, and `says` then tells why there is no sum."""
+
+    rate: str | None = None
+    put: Fig | None = None
+    earned: Fig | None = None
+    opened: str | None = None
+    gone: Decimal | None = None
+    says: str | None = None
 
 
 class Payout(DomainModel):
@@ -113,12 +128,25 @@ class Payout(DomainModel):
     what: str | None = None
     digits: str | None = None
     share: Decimal | None = None
+    story: PayoutStory | None = None
+
+
+class PaidTogether(DomainModel):
+    """The payouts of one day added up (MA-483): what they pay and how that came to be, for a day whose every payout is
+    a sum of what was put in and what it earned. Its rate and its time are there when they all have the same."""
+
+    on: str
+    gets: Fig
+    story: PayoutStory
 
 
 class Payouts(DomainModel):
+    """The soonest to pay out, and `together` the days that two or more of them share."""
+
     items: tuple[Payout, ...]
     total: Fig
     more: int
+    together: tuple[PaidTogether, ...] = ()
 
 
 class Slice(DomainModel):

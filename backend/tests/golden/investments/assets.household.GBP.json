@@ -43,6 +43,7 @@
       },
       "rest": {
         "label": "The other 3 investments",
+        "part": 0.2273,
         "total": {
           "amount": "13440",
           "currency": "GBP"
@@ -86,6 +87,7 @@
           ],
           "name": "Stocks and Shares ISA",
           "note": "Akash · UK",
+          "part": 0.4576,
           "pic": {
             "base": 0.8315,
             "kind": "account",
@@ -149,6 +151,7 @@
           ],
           "name": "Demat account",
           "note": "Akash · India",
+          "part": 0.1691,
           "pic": {
             "base": 0.8,
             "kind": "account",
@@ -206,6 +209,7 @@
           ],
           "name": "Stocks and Shares ISA",
           "note": "Mashu · UK",
+          "part": 0.1461,
           "pic": {
             "kind": "block",
             "share": 0.96,
@@ -247,6 +251,7 @@
           ],
           "name": "General investment account",
           "note": "Akash · UK",
+          "part": 0.1204,
           "pic": {
             "base": 1.0,
             "kind": "account",
@@ -268,6 +273,7 @@
           },
           "restIf": {
             "label": "The other 2 investments",
+            "part": 0.1069,
             "total": {
               "amount": "6320",
               "currency": "GBP"
@@ -313,6 +319,7 @@
           ],
           "name": "Fund folio",
           "note": "Mashu · India",
+          "part": 0.073,
           "pic": {
             "base": 0.8333,
             "kind": "account",
@@ -334,6 +341,7 @@
           },
           "restIf": {
             "label": "The other 2 investments",
+            "part": 0.1542,
             "total": {
               "amount": "9120",
               "currency": "GBP"
@@ -368,11 +376,13 @@
           ],
           "name": "Demat account",
           "note": "Mani · India",
+          "part": 0.0338,
           "pic": {
             "kind": "one"
           },
           "restIf": {
             "label": "The other 2 investments",
+            "part": 0.1934,
             "total": {
               "amount": "11440",
               "currency": "GBP"
@@ -620,6 +630,23 @@
       }
     ],
     "chart": {
+      "cross": [
+        {
+          "a": "investments",
+          "b": "akash",
+          "share": 0.747041
+        },
+        {
+          "a": "investments",
+          "b": "mashu",
+          "share": 0.219141
+        },
+        {
+          "a": "investments",
+          "b": "mani",
+          "share": 0.033818
+        }
+      ],
       "of": "of what we own",
       "switches": [
         {

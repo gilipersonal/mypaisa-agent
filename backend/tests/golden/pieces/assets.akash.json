@@ -1,0 +1,85 @@
+{
+	"cross": null,
+	"groups": [
+		{
+			"id": "property",
+			"rows": {
+				"home": 0.6371,
+				"pune": 0.1533,
+				"property_2": 0.0995,
+				"property_1": 0.0785,
+				"property_under_construction_1": 0.0317
+			},
+			"rest": null
+		},
+		{
+			"id": "pensions",
+			"rows": {
+				"pension_arun": 0.573,
+				"workplace_pension_1": 0.427
+			},
+			"rest": null
+		},
+		{
+			"id": "investments",
+			"rows": {
+				"share_1": 0.2327,
+				"balanced": 0.1439,
+				"share_14": 0.1001,
+				"share_18": 0.0672,
+				"share_11": 0.0587,
+				"share_5": 0.0476,
+				"share_7": 0.0451,
+				"mutual_fund_1": 0.0363,
+				"share_17": 0.0316,
+				"share_3": 0.0316,
+				"share_22": 0.0312,
+				"share_4": 0.0262,
+				"share_20": 0.0231,
+				"share_2": 0.0211,
+				"share_10": 0.0196,
+				"share_8": 0.0177,
+				"share_19": 0.016,
+				"share_9": 0.0141,
+				"share_6": 0.012,
+				"infosys": 0.0101,
+				"share_15": 0.0082,
+				"robotics": 0.0019,
+				"share_16": 0.0013,
+				"share_21": 0.0012,
+				"silver": 0.0012,
+				"share_13": 0.0001,
+				"share_12": 0.0
+			},
+			"rest": 0.5232
+		},
+		{
+			"id": "deposits",
+			"rows": {
+				"ppf": 0.1353,
+				"endowment_4": 0.1343,
+				"endowment_2": 0.1261,
+				"endowment_1": 0.1196,
+				"endowment_3": 0.1046,
+				"sbi_fd": 0.103,
+				"endowment_5": 0.0885,
+				"ulip_1": 0.0744,
+				"fixed_deposit_21": 0.0692,
+				"rent_deposit_1": 0.0449
+			},
+			"rest": 0.6043
+		},
+		{
+			"id": "cash",
+			"rows": {
+				"cash_2": 0.6834,
+				"nre": 0.1698,
+				"savings_account_13": 0.0902,
+				"savings_account_11": 0.0254,
+				"savings_account_12": 0.0233,
+				"pot": 0.0079
+			},
+			"rest": 0.0566
+		}
+	]
+}

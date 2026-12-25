@@ -19529,6 +19529,7 @@
       "summary": "Tapping a payout on Home answers for that payout, not for every payout of its month",
       "status": "In Progress",
       "labels": [
+        "backend",
         "design",
         "frontend"
       ],
@@ -19537,10 +19538,158 @@
         "8.4"
       ],
       "ui": true,
-      "design": "todo",
-      "boards": [],
-      "code": [],
-      "notes": "Filed 25 Dec 2026 from Arun's words on MA-481's card: \"when I click on them, it shows all the payouts at once. Not that sensible and contextual. Better it and give me some designs.\" Its design round draws the boards (docs/design/reviews/MA-484/, shared with MA-484). Related: MA-481, MA-484. Arun picked 1a, Turn the leaf over, on 25 Dec 2026; its boards go into app-v1 and ios-v1 next, and the row is picked once they are there."
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "Browser \u00b7 A payout opened 1a \u00b7 Laptop 1440, one payout \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "Browser \u00b7 A payout opened 1a \u00b7 Phone 390, one payout \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "Browser \u00b7 A payout opened 1a \u00b7 Laptop 1440, one payout \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "Browser \u00b7 A payout opened 1a \u00b7 Phone 390, one payout \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "A payout opened 1a \u00b7 Laptop, two together \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "A payout opened 1a \u00b7 Phone 390, two together \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "A payout opened 1a \u00b7 Laptop, two together \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "A payout opened 1a \u00b7 Phone 390, two together \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "A payout opened 1a \u00b7 Amounts hidden \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "A payout opened 1a \u00b7 Put in and rate not on record \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "A payout opened 1a \u00b7 A policy \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "A payout opened 1a \u00b7 One payout only \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "A payout opened 1a \u00b7 A long name \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "A payout opened 1a \u00b7 One that was due \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "A payout opened 1a \u00b7 Phone 320, one payout \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "iPhone \u00b7 A payout opened 1a \u00b7 One payout \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "iPhone \u00b7 A payout opened 1a \u00b7 One payout \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "iPhone \u00b7 A payout opened 1a \u00b7 Two together \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "iPhone \u00b7 A payout opened 1a \u00b7 Two together \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "iPhone \u00b7 A payout opened 1a \u00b7 Amounts hidden \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "iPhone \u00b7 A payout opened 1a \u00b7 Put in and rate not on record \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "iPhone \u00b7 A payout opened 1a \u00b7 A policy \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "iPhone \u00b7 A payout opened 1a \u00b7 One payout only \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "iPhone \u00b7 A payout opened 1a \u00b7 A long name \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 A payout opened 1a.dc.html",
+          "board": "iPhone \u00b7 A payout opened 1a \u00b7 One that was due \u00b7 Light"
+        }
+      ],
+      "code": [
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/home_page.py",
+        "backend/src/mypaisa_agent/domain/home_page.py",
+        "backend/src/mypaisa_agent/services/masking.py",
+        "backend/src/mypaisa_agent/wealth/home_page.py",
+        "backend/tests/api/test_home_page.py",
+        "backend/tests/golden/home-page/**",
+        "backend/tests/unit/test_home_page_service.py",
+        "backend/tests/unit/test_wealth_home_page.py",
+        "web/e2e/pages/home.ts",
+        "web/e2e/specs/home/pick-a-month.spec.ts",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/home/month/DayLeaf.svelte",
+        "web/src/lib/components/home/month/PayoutCase.svelte",
+        "web/src/lib/components/home/month/PayoutStory.svelte",
+        "web/src/lib/components/home/month/PayoutsCard.svelte",
+        "web/src/lib/components/home/month/cards.test.ts",
+        "web/src/lib/components/home/month/home-golden.test.ts",
+        "web/src/lib/components/home/month/leaves*.ts",
+        "web/src/lib/styles/payout-story.css",
+        "web/src/lib/wealth/home.ts"
+      ],
+      "notes": "Filed 25 Dec 2026 from Arun's words on MA-481's card: \"when I click on them, it shows all the payouts at once. Not that sensible and contextual. Better it and give me some designs.\" Its design round draws the boards (docs/design/reviews/MA-484/, shared with MA-484). Related: MA-481, MA-484. Picked 1a, Turn the leaf over (Arun, 25 Dec 2026: \"1a: Turn the leaf over\"; docs/design/reviews/MA-484/decision.md). Built in the browser: GET /v1/home sends each payout's story (its rate, what was put in, what it earns by its day, the day it opened and how much of its time has gone, or why there is no sum) and, for a day two payouts share, one sum of them; a viewer's copy has no amount in either. The iPhone's boards are drawn and wait until he says."
     },
     {
       "key": "MA-484",
@@ -19550,6 +19699,7 @@
       "summary": "Home, Assets and Debts answer a touch with motion that shows what changed",
       "status": "In Progress",
       "labels": [
+        "backend",
         "design",
         "frontend"
       ],
@@ -19558,10 +19708,414 @@
         "8.4"
       ],
       "ui": true,
-      "design": "todo",
-      "boards": [],
-      "code": [],
-      "notes": "Filed 25 Dec 2026 from Arun's words: \"for home page, assets and debts page. I want some more motion graphics interactiveness on them ... At the same time, maintain the UI UX experience\", and \"keep in mind both iOS, mobile and desktop screens in mind and visibility on mobile apps in low screen brightness like we did before\". Its design round draws the boards (docs/design/reviews/MA-484/). Related: MA-477, MA-481, MA-483. Arun picked 2a, Follow the money, on 25 Dec 2026; its boards go into app-v1 and ios-v1 next, and the row is picked once they are there."
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "1 \u00b7 Laptop 1440 \u00b7 Assets, Property open, each record with its piece \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "1 \u00b7 Laptop 1440 \u00b7 Assets, Property open, each record with its piece \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "2 \u00b7 Phone 390 \u00b7 Assets, Property open, each record with its piece \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "2 \u00b7 Phone 390 \u00b7 Assets, Property open, each record with its piece \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "3 \u00b7 Laptop 1440 \u00b7 Assets, Investments lifted \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "3 \u00b7 Laptop 1440 \u00b7 Assets, Investments lifted \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "4 \u00b7 Phone 390 \u00b7 Assets, Investments lifted \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "4 \u00b7 Phone 390 \u00b7 Assets, Investments lifted \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "5 \u00b7 Laptop 1440 \u00b7 Assets, half way from Kind to Owner \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "5 \u00b7 Laptop 1440 \u00b7 Assets, half way from Kind to Owner \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "6 \u00b7 Phone 390 \u00b7 Assets, half way from Kind to Owner \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "6 \u00b7 Phone 390 \u00b7 Assets, half way from Kind to Owner \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "7 \u00b7 Laptop 1440 \u00b7 Debts, a loan lifted \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "7 \u00b7 Laptop 1440 \u00b7 Debts, a loan lifted \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "8 \u00b7 Phone 390 \u00b7 Debts, a loan lifted \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "8 \u00b7 Phone 390 \u00b7 Debts, a loan lifted \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "9 \u00b7 Laptop 1440 \u00b7 Debts, by member \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "9 \u00b7 Laptop 1440 \u00b7 Debts, by member \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "10 \u00b7 Phone 390 \u00b7 Debts, by member \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "10 \u00b7 Phone 390 \u00b7 Debts, by member \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "11 \u00b7 Laptop 1440 \u00b7 Home, 27% owed sent to the five loans \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "11 \u00b7 Laptop 1440 \u00b7 Home, 27% owed sent to the five loans \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "12 \u00b7 Phone 390 \u00b7 Home, what is owed sent to the five loans \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "12 \u00b7 Phone 390 \u00b7 Home, what is owed sent to the five loans \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "13 \u00b7 Laptop 1440 \u00b7 Home, the small loans bar at rest \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "13 \u00b7 Laptop 1440 \u00b7 Home, the small loans bar at rest \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "14 \u00b7 Phone 390 \u00b7 Home, the small loans bar at rest \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "14 \u00b7 Phone 390 \u00b7 Home, the small loans bar at rest \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "15 \u00b7 Laptop 1440 \u00b7 Home, the small loans bar sent out \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "15 \u00b7 Laptop 1440 \u00b7 Home, the small loans bar sent out \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "16 \u00b7 Phone 390 \u00b7 Home, the small loans bar sent out \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "16 \u00b7 Phone 390 \u00b7 Home, the small loans bar sent out \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "17 \u00b7 Laptop 1440 \u00b7 Home, one part of the ring lifted \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "17 \u00b7 Laptop 1440 \u00b7 Home, one part of the ring lifted \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "18 \u00b7 Phone 390 \u00b7 Home, one part of the ring lifted \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "18 \u00b7 Phone 390 \u00b7 Home, one part of the ring lifted \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "19 \u00b7 Assets, amounts hidden, no pieces \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "20 \u00b7 Home, amounts hidden, no loans bar \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "21 \u00b7 Home, one loan only \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "22 \u00b7 Debts, a long name lifted \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "23 \u00b7 Assets, a long name with its piece \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "24 \u00b7 Reduce Motion, in words"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "1 \u00b7 iPhone \u00b7 Assets, Property open, each record with its piece \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "1 \u00b7 iPhone \u00b7 Assets, Property open, each record with its piece \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "2 \u00b7 iPhone \u00b7 Assets, Investments lifted \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "2 \u00b7 iPhone \u00b7 Assets, Investments lifted \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "3 \u00b7 iPhone \u00b7 Assets, half way from Kind to Owner \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "3 \u00b7 iPhone \u00b7 Assets, half way from Kind to Owner \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "4 \u00b7 iPhone \u00b7 Debts, a loan lifted \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "4 \u00b7 iPhone \u00b7 Debts, a loan lifted \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "5 \u00b7 iPhone \u00b7 Debts, by member \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "5 \u00b7 iPhone \u00b7 Debts, by member \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "6 \u00b7 iPhone \u00b7 Home, what is owed sent to the five loans \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "6 \u00b7 iPhone \u00b7 Home, what is owed sent to the five loans \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "7 \u00b7 iPhone \u00b7 Home, the small loans bar at rest \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "7 \u00b7 iPhone \u00b7 Home, the small loans bar at rest \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "8 \u00b7 iPhone \u00b7 Home, the small loans bar sent out \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "8 \u00b7 iPhone \u00b7 Home, the small loans bar sent out \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "9 \u00b7 iPhone \u00b7 Home, one part of the ring lifted \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "9 \u00b7 iPhone \u00b7 Home, one part of the ring lifted \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "10 \u00b7 Assets, amounts hidden, no pieces \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "11 \u00b7 Home, amounts hidden, no loans bar \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "12 \u00b7 Home, one loan only \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "13 \u00b7 Debts, a long name lifted \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "14 \u00b7 Assets, a long name with its piece \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Follow the money 2a.dc.html",
+          "board": "15 \u00b7 Reduce Motion, in words"
+        }
+      ],
+      "code": [
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/api/schemas/debts.py",
+        "backend/src/mypaisa_agent/api/schemas/home_page.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/domain/debts.py",
+        "backend/src/mypaisa_agent/domain/home_page.py",
+        "backend/src/mypaisa_agent/services/home_page.py",
+        "backend/src/mypaisa_agent/services/masking.py",
+        "backend/src/mypaisa_agent/wealth/assets.py",
+        "backend/src/mypaisa_agent/wealth/debts.py",
+        "backend/src/mypaisa_agent/wealth/folds.py",
+        "backend/src/mypaisa_agent/wealth/home_page.py",
+        "backend/src/mypaisa_agent/wealth/parts.py",
+        "backend/tests/api/test_home_page.py",
+        "backend/tests/api/test_records_route.py",
+        "backend/tests/golden/home-page/**",
+        "backend/tests/golden/investments/assets.household.GBP.json",
+        "backend/tests/golden/pensions/rows.json",
+        "backend/tests/golden/pieces.py",
+        "backend/tests/golden/pieces/**",
+        "backend/tests/golden/test_assets_parity.py",
+        "backend/tests/golden/test_debts_parity.py",
+        "backend/tests/golden/test_pieces_golden.py",
+        "backend/tests/unit/test_debts_service.py",
+        "backend/tests/unit/test_home_page_service.py",
+        "backend/tests/unit/test_masking.py",
+        "backend/tests/unit/test_wealth_folds.py",
+        "backend/tests/unit/test_wealth_home_page.py",
+        "backend/tests/unit/test_wealth_parts.py",
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/e2e/pages/home.ts",
+        "web/e2e/specs/home/pick-a-month.spec.ts",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/home/month/DayLeaf.svelte",
+        "web/src/lib/components/home/month/Headline.svelte",
+        "web/src/lib/components/home/month/HomeCase.svelte",
+        "web/src/lib/components/home/month/LoansCard.svelte",
+        "web/src/lib/components/home/month/OwnCard.svelte",
+        "web/src/lib/components/home/month/Panel.svelte",
+        "web/src/lib/components/home/month/PayoutCase.svelte",
+        "web/src/lib/components/home/month/PayoutStory.svelte",
+        "web/src/lib/components/home/month/PayoutsCard.svelte",
+        "web/src/lib/components/home/month/cards-out.svelte.test.ts",
+        "web/src/lib/components/home/month/cards-out.svelte.ts",
+        "web/src/lib/components/home/month/cards.test.ts",
+        "web/src/lib/components/home/month/cards.ts",
+        "web/src/lib/components/home/month/home-golden.test.ts",
+        "web/src/lib/components/home/month/leaves*.ts",
+        "web/src/lib/components/home/month/panel.ts",
+        "web/src/lib/components/motion/travel.test.ts",
+        "web/src/lib/components/motion/travel.ts",
+        "web/src/lib/components/records/KindPiece.svelte",
+        "web/src/lib/components/records/KindRows.svelte",
+        "web/src/lib/components/records/KindsPane.svelte",
+        "web/src/lib/components/records/PartBar.svelte",
+        "web/src/lib/components/records/PartsChart.svelte",
+        "web/src/lib/components/records/kind-pieces.test.ts",
+        "web/src/lib/components/records/kind-pieces.ts",
+        "web/src/lib/components/records/kinds-show.svelte.effect.test.ts",
+        "web/src/lib/components/records/kinds-show.svelte.ts",
+        "web/src/lib/components/records/part-lift.svelte.test.ts",
+        "web/src/lib/components/records/part-lift.svelte.ts",
+        "web/src/lib/components/records/parts.test.ts",
+        "web/src/lib/components/records/parts.ts",
+        "web/src/lib/styles/home-cards.css",
+        "web/src/lib/styles/home-pieces.css",
+        "web/src/lib/styles/kind-pieces.css",
+        "web/src/lib/styles/payout-story.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/home.ts",
+        "web/src/lib/wealth/records.ts"
+      ],
+      "notes": "Filed 25 Dec 2026 from Arun's words: \"for home page, assets and debts page. I want some more motion graphics interactiveness on them ... At the same time, maintain the UI UX experience\", and \"keep in mind both iOS, mobile and desktop screens in mind and visibility on mobile apps in low screen brightness like we did before\". Its design round draws the boards (docs/design/reviews/MA-484/). Related: MA-477, MA-481, MA-483. Picked 2a, Follow the money (Arun, 25 Dec 2026: \"2a: Follow the money\"; docs/design/reviews/MA-484/decision.md). Built in the browser: Home, Assets and Debts send each record's part of its kind or of what is owed, and the bar's split both ways (cross); a masked copy has neither, because a length gives an amount away. A chosen part no longer fades the others (MA-446's bar, MA-477's ring): faded, they fell under the limit at 25% brightness, and the picked board keeps them at full colour. The iPhone's boards are drawn and wait until he says."
     }
   ],
   "others": [

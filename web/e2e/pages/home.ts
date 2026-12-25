@@ -69,6 +69,16 @@ export class HomePage {
 		return this.payouts.nth(payout).locator('xpath=ancestor::li[1]').getByTestId(TestIDs.homeDate);
 	}
 
+	/** A payout's row, which opens it where it stands (MA-483). */
+	rowOf(payout: number): Locator {
+		return this.payouts.nth(payout).getByRole('button').first();
+	}
+
+	/** What a pressed payout, or a pressed leaf, has opened: one at a time on the whole card. */
+	get story(): Locator {
+		return this.page.getByRole('group', { name: /^About / });
+	}
+
 	/** Chooses in the header's menu: whose view, or the page's currency. */
 	async choose(menu: TestID, id: string): Promise<void> {
 		await this.page.getByTestId(menu).click();

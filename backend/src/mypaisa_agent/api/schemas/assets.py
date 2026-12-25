@@ -283,6 +283,7 @@ class KindTrail(Wire):
 class GroupRest(Wire):
     label: str
     total: Fig
+    part: float | SkipJsonSchema[None] = None
 
 
 class ListRow(Wire):
@@ -301,6 +302,7 @@ class ListRow(Wire):
     gain: RowGain | SkipJsonSchema[None] = None
     pic: RowPic | SkipJsonSchema[None] = None
     moved: list[TrailPart] | SkipJsonSchema[None] = None
+    part: float | SkipJsonSchema[None] = None
 
 
 class KindNoun(Wire):
@@ -476,11 +478,18 @@ class PartSwitch(Wire):
     parts: list[ChartPart]
 
 
+class PartCross(Wire):
+    a: str
+    b: str
+    share: float
+
+
 class PartsChart(Wire):
     title: str
     of: str
     switches: list[PartSwitch]
     foot: str | SkipJsonSchema[None] = None
+    cross: list[PartCross] | SkipJsonSchema[None] = None
 
 
 class LookRow(Wire):
@@ -1277,8 +1286,13 @@ def xirr_chip_out(c: d.XirrChip) -> XirrChip:
     return XirrChip(method=c.method, text=c.text, tone=c.tone, working=working_out(c.working))
 
 
-def _rest(r: d.GroupRest | None) -> GroupRest | None:
-    return None if r is None else GroupRest(label=r.label, total=fig_out(r.total))
+def part_out(part: Decimal | None) -> float | None:
+    """A record's part of its kind, to four places, as every share a bar is drawn from (MA-484)."""
+    return None if part is None else round(float(part), 4)
+
+
+def rest_out(r: d.GroupRest | None) -> GroupRest | None:
+    return None if r is None else GroupRest(label=r.label, total=fig_out(r.total), part=part_out(r.part))
 
 
 def _list_row(r: d.ListRow) -> ListRow:
@@ -1294,10 +1308,11 @@ def _list_row(r: d.ListRow) -> ListRow:
         alt=_fig_or_none(r.alt),
         when=r.when,
         period=r.period,
-        rest_if=_rest(r.rest_if),
+        rest_if=rest_out(r.rest_if),
         gain=None if r.gain is None else RowGain(up=r.gain.up, pct=r.gain.pct, fig=_fig_or_none(r.gain.fig)),
         pic=_pic(r.pic),
         moved=None if r.moved is None else [TrailPart(way=x.way, fig=fig_out(x.fig)) for x in r.moved],
+        part=part_out(r.part),
     )
 
 
@@ -1314,7 +1329,7 @@ def _group(g: d.ListGroup) -> ListGroup:
         share=float(g.share),
         share_text=g.share_text,
         line=g.line,
-        rest=_rest(g.rest),
+        rest=rest_out(g.rest),
         all=None if g.all is None else ShowAll(label=g.all.label, href=g.all.href),
         bar=_kind_trail(g.bar),
         trail=trail_out(g.trail),
@@ -1421,6 +1436,7 @@ def chart_parts_out(c: d.PartsChart | None) -> PartsChart | None:
             for w in c.switches
         ],
         foot=c.foot,
+        cross=None if c.cross is None else [PartCross(a=x.a, b=x.b, share=round(float(x.share), 6)) for x in c.cross],
     )
 
 

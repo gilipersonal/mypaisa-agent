@@ -1364,6 +1364,10 @@
             "title": "Note",
             "type": "string"
           },
+          "part": {
+            "title": "Part",
+            "type": "number"
+          },
           "repaid": {
             "$ref": "#/components/schemas/Repaid"
           },
@@ -2292,6 +2296,10 @@
             "title": "Label",
             "type": "string"
           },
+          "part": {
+            "title": "Part",
+            "type": "number"
+          },
           "total": {
             "$ref": "#/components/schemas/Fig"
           }
@@ -2694,6 +2702,10 @@
             "title": "Name",
             "type": "string"
           },
+          "part": {
+            "title": "Part",
+            "type": "number"
+          },
           "payment": {
             "$ref": "#/components/schemas/Fig",
             "title": "Payment"
@@ -2931,6 +2943,27 @@
         "title": "HomeOwnedRow",
         "type": "object"
       },
+      "HomePaidTogether": {
+        "properties": {
+          "gets": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "on": {
+            "title": "On",
+            "type": "string"
+          },
+          "story": {
+            "$ref": "#/components/schemas/HomePayoutStory"
+          }
+        },
+        "required": [
+          "on",
+          "gets",
+          "story"
+        ],
+        "title": "HomePaidTogether",
+        "type": "object"
+      },
       "HomePayout": {
         "properties": {
           "atMonth": {
@@ -2983,6 +3016,10 @@
           "soFar": {
             "$ref": "#/components/schemas/Fig"
           },
+          "story": {
+            "$ref": "#/components/schemas/HomePayoutStory",
+            "title": "Story"
+          },
           "wait": {
             "title": "Wait",
             "type": "string"
@@ -3012,6 +3049,36 @@
         "title": "HomePayout",
         "type": "object"
       },
+      "HomePayoutStory": {
+        "properties": {
+          "earned": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Earned"
+          },
+          "gone": {
+            "title": "Gone",
+            "type": "number"
+          },
+          "opened": {
+            "title": "Opened",
+            "type": "string"
+          },
+          "put": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Put"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          },
+          "says": {
+            "title": "Says",
+            "type": "string"
+          }
+        },
+        "title": "HomePayoutStory",
+        "type": "object"
+      },
       "HomePayouts": {
         "properties": {
           "items": {
@@ -3024,6 +3091,13 @@
           "more": {
             "title": "More",
             "type": "integer"
+          },
+          "together": {
+            "items": {
+              "$ref": "#/components/schemas/HomePaidTogether"
+            },
+            "title": "Together",
+            "type": "array"
           },
           "total": {
             "$ref": "#/components/schemas/Fig"
@@ -4048,6 +4122,10 @@
             "title": "Note",
             "type": "string"
           },
+          "part": {
+            "title": "Part",
+            "type": "number"
+          },
           "period": {
             "title": "Period",
             "type": "string"
@@ -4830,6 +4908,29 @@
           }
         ]
       },
+      "PartCross": {
+        "properties": {
+          "a": {
+            "title": "A",
+            "type": "string"
+          },
+          "b": {
+            "title": "B",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "share"
+        ],
+        "title": "PartCross",
+        "type": "object"
+      },
       "PartLine": {
         "properties": {
           "alt": {
@@ -4936,6 +5037,13 @@
       },
       "PartsChart": {
         "properties": {
+          "cross": {
+            "items": {
+              "$ref": "#/components/schemas/PartCross"
+            },
+            "title": "Cross",
+            "type": "array"
+          },
           "foot": {
             "title": "Foot",
             "type": "string"

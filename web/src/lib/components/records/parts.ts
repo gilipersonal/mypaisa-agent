@@ -102,3 +102,71 @@ export function runoffSaid(m: RunoffMonth, hidden: boolean): string {
 		.filter((s) => s !== '')
 		.join('. ');
 }
+
+/* ---------- MA-484 (2a, Follow the money): the pieces a part of the bar is made of, in either split ---------- */
+
+/** Where a piece sits in one split: the part it is in, and where it starts and how long it is in that part, 0 to 1. */
+export interface PieceSpot {
+	part: string;
+	at: number;
+	long: number;
+}
+
+/** What one part of the first split and one of the second share: it wears the first one's colour in both. */
+export interface PartPiece {
+	id: string;
+	tone: ChartPart['tone'];
+	spots: readonly [first: PieceSpot, second: PieceSpot];
+}
+
+/** Every piece of the bar, in the first split's order. The pieces of a part stand in the other split's order and fill it
+ * exactly. A piece of a part the bar does
+ * not draw has nowhere to be. None at all when the api sends no `cross`, or a part has no piece: the switch then just
+ * changes. */
+export function piecesOf({ switches, cross = [] }: Pick<PartsChart, 'switches' | 'cross'>): PartPiece[] {
+	const [first, second] = switches;
+	if (!first || !second || switches.length !== 2) return [];
+	const shares = new Map<string, Map<string, number>>(first.parts.map((p) => [p.id, new Map<string, number>()]));
+	const known = new Set(second.parts.map((p) => p.id));
+	for (const { a, b, share } of cross) {
+		const row = shares.get(a);
+		if (row && known.has(b) && share > 0) row.set(b, (row.get(b) ?? 0) + share);
+	}
+	const shared = (a: string, b: string) => shares.get(a)?.get(b) ?? 0;
+	const [as, bs] = [first.parts.map((p) => p.id), second.parts.map((p) => p.id)];
+	/** The spots of one part, by the part of the other split each is in. */
+	const spots = (part: string, others: readonly string[], of: (other: string) => number) => {
+		const whole = others.reduce((sum, other) => sum + of(other), 0);
+		let from = 0;
+		return new Map(
+			others.map((other) => {
+				const spot: PieceSpot = { part, at: whole > 0 ? from / whole : 0, long: whole > 0 ? of(other) / whole : 0 };
+				from += of(other);
+				return [other, spot];
+			})
+		);
+	};
+	const inFirst = new Map(as.map((a) => [a, spots(a, bs, (b) => shared(a, b))]));
+	const inSecond = new Map(bs.map((b) => [b, spots(b, as, (a) => shared(a, b))]));
+	const pieces = first.parts.flatMap(({ id: a, tone }) =>
+		bs.flatMap((b): PartPiece[] => {
+			const [one, two] = [inFirst.get(a)?.get(b), inSecond.get(b)?.get(a)];
+			return one && two && shared(a, b) > 0 ? [{ id: `${a}|${b}`, tone, spots: [one, two] }] : [];
+		})
+	);
+	const covered = (side: 0 | 1, ids: string[]) => ids.every((id) => pieces.some((p) => p.spots[side].part === id));
+	return covered(0, as) && covered(1, bs) ? pieces : [];
+}
+
+/** Where the lifted part's name starts under the bar: centred on its part, and never past either end of the bar. */
+export const sayAt = (part: { x0: number; x1: number }, width: number, room: number): number =>
+	Math.max(0, Math.min(room - width, (part.x0 + part.x1 - width) / 2));
+
+/** The part of the bar nearest a press: a sliver is hard to hit, and there is a gap between two parts. */
+export function nearest(parts: readonly { id: string; left: number; right: number }[], x: number): string | undefined {
+	const off = (p: { left: number; right: number }) => Math.max(p.left - x, x - p.right, 0);
+	return parts.reduce<(typeof parts)[number] | undefined>(
+		(best, p) => (best && off(best) <= off(p) ? best : p),
+		undefined
+	)?.id;
+}

@@ -9,7 +9,7 @@ from itertools import pairwise
 import pytest
 
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, HouseholdFigures, Reader
-from mypaisa_agent.domain.home_page import Bar, Home, HomeLoan, HomeMonths, Line, Payouts, Pick, Slice
+from mypaisa_agent.domain.home_page import Bar, Home, HomeLoan, HomeMonths, Line, Payouts, PayoutStory, Pick, Slice
 from mypaisa_agent.domain.kinds import DraftValue
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.rates import CURRENCY_ORDER
@@ -915,3 +915,154 @@ def test_ma477_ac4_a_part_with_nothing_is_given_no_rupee() -> None:
 
 def test_ma477_ac4_a_split_of_nothing_is_nothing() -> None:
     assert [(c.fig, c.share, c.pct) for c in cuts([Decimal(0), Decimal(0)], Decimal(0))] == [(0, 0, "0%")] * 2
+
+
+# ---------- how a payout came to be (MA-483), and a loan's part of what is owed (MA-484) ----------
+
+
+def saver(  # noqa: PLR0913 - a deposit's own terms
+    put: int | None = 9000,
+    gets: int | None = 9600,
+    *,
+    kind: str = "fixed_deposit",
+    opened: str | None = "2026-06-24",
+    rate: str | None = "6.60",
+    matures: str = "2027-06-24",
+    whose: str = "akash",
+    ccy: Currency = "GBP",
+) -> Item:
+    sums = {k: v for k, v in (("principal", put), ("at_maturity", gets)) if v is not None}
+    attrs: dict[str, DraftValue] = {"maturity_date": matures}
+    if opened is not None:
+        attrs["opened"] = opened
+    if rate is not None:
+        attrs["rate"] = Decimal(rate)
+    return Item("Saver", kind, 9300, whose, ccy, sums, attrs)
+
+
+def story_of(held: Item, view: str = "household", currency: Currency = "GBP") -> PayoutStory:
+    (paid,) = payouts_of(page(household({"saver": held}), view, currency)).items
+    assert paid.story is not None
+    return paid.story
+
+
+def amounts(story: PayoutStory) -> tuple[Decimal | None, Decimal | None]:
+    return story.put and story.put.amount, story.earned and story.earned.amount
+
+
+def test_ma483_ac2_a_deposits_story_is_what_was_put_in_and_what_it_earned() -> None:
+    story = story_of(saver())
+    assert (story.rate, amounts(story), story.opened) == ("6.6%", (9000, 600), "24 Jun 2026")
+    assert story.says is None
+    assert story.gone is not None
+    assert round(story.gone * 365) == 183  # 24 Jun to 24 Dec, of a year
+
+
+@pytest.mark.parametrize("currency", ["GBP", "INR", "USD", "EUR"])
+@pytest.mark.parametrize("view", ["household", "akash", "mashu"])
+def test_ma483_ac2_what_was_put_in_and_earned_add_up_to_what_is_shown(view: str, currency: Currency) -> None:
+    held = household({"joint": saver(9001, 9604, whose=homes.BOTH, ccy="INR")})
+    (paid,) = payouts_of(page(held, view, currency)).items
+    assert paid.story is not None
+    put, earned = amounts(paid.story)
+    assert put is not None
+    assert earned is not None
+    assert put + earned == paid.gets.amount
+
+
+@pytest.mark.parametrize(
+    ("held", "says"),
+    [
+        (saver(None), "What was put in is not on record."),
+        (saver(9000, None), "What it pays on its day is not on record."),
+        (
+            saver(kind="mis", gets=9000, ccy="INR"),
+            "Its interest is paid out as it goes, and this is what comes back at the end.",
+        ),
+        (saver(kind="ppf", ccy="INR"), "Paid into as it goes, so no one sum became this."),
+        (saver(kind="endowment", rate=None), "A policy, paid for by its premiums, so no one sum became this."),
+    ],
+    ids=["no-principal", "worth-today", "mis", "ppf", "policy"],
+)
+def test_ma483_ac3_a_payout_that_is_no_one_sum_says_why_and_shows_none(held: Item, says: str) -> None:
+    story = story_of(held)
+    assert story.says == says
+    assert amounts(story) == (None, None)
+    assert story.opened == "24 Jun 2026"  # its time is on record all the same
+
+
+def test_ma483_ac3_one_that_pays_back_less_shows_what_was_put_in_and_no_gain() -> None:
+    story = story_of(saver(9600, 9000))
+    assert (amounts(story), story.says) == ((9600, None), "It pays back less than was put in.")
+
+
+def test_ma483_ac3_what_is_not_on_record_is_left_out() -> None:
+    story = story_of(saver(opened=None, rate=None))
+    assert (story.opened, story.gone, story.rate) == (None, None, None)
+    assert amounts(story) == (9000, 600)
+    assert story_of(saver(rate="0")).rate is None
+
+
+@pytest.mark.parametrize(
+    ("opened", "matures", "gone"),
+    [("2025-12-12", "2026-12-12", 1), ("2027-01-01", "2027-06-24", 0)],
+    ids=["gone-by", "not-yet-opened"],
+)
+def test_ma483_ac3_todays_place_never_leaves_the_line(opened: str, matures: str, gone: int) -> None:
+    assert story_of(saver(opened=opened, matures=matures)).gone == gone
+
+
+def test_ma483_ac3_a_day_opened_after_it_pays_draws_no_line() -> None:
+    story = story_of(saver(opened="2027-07-01"))
+    assert (story.opened, story.gone) == (None, None)
+
+
+@everywhere
+def test_ma484_ac1_the_loans_parts_are_what_is_owed_today(named: str, view: str, currency: Currency) -> None:
+    loans = page(HOUSEHOLDS[named], view, currency).loans
+    parts = [x.part for x in loans]
+    assert None not in parts
+    owed = sum(x.left[0].fig.amount for x in loans)
+    if owed:
+        assert abs(sum(p for p in parts if p is not None) - 1) < Decimal("0.000001")
+        for x in loans:
+            assert x.part is not None
+            assert abs(x.part * owed - x.left[0].fig.amount) <= 1
+
+
+def shared_day(second: Item, view: str = "household", currency: Currency = "GBP") -> Payouts:
+    return payouts_of(page(household({"one": saver(9000, 9600), "two": second}), view, currency))
+
+
+def test_ma483_ac1_the_payouts_of_one_day_are_added_up() -> None:
+    (both,) = shared_day(saver(2000, 2130)).together
+    assert (both.on, both.gets.amount, amounts(both.story)) == ("2027-06-24", 11730, (11000, 730))
+    assert (both.story.rate, both.story.opened) == ("6.6%", "24 Jun 2026")
+    assert both.story.gone is not None
+
+
+def test_ma483_ac1_a_shared_day_says_a_rate_and_a_time_only_when_they_all_have_it() -> None:
+    (both,) = shared_day(saver(2000, 2130, rate="7", opened="2026-01-02")).together
+    assert (both.story.rate, both.story.opened, both.story.gone) == (None, None, None)
+    assert amounts(both.story) == (11000, 730)
+
+
+@pytest.mark.parametrize(
+    "second",
+    [saver(None), saver(9000, None), saver(9600, 9000), saver(matures="2027-06-25")],
+    ids=["no-principal", "worth-today", "pays-back-less", "another-day"],
+)
+def test_ma483_ac3_a_day_that_is_no_one_sum_is_not_added_up(second: Item) -> None:
+    assert shared_day(second).together == ()
+
+
+@everywhere
+def test_ma483_ac1_a_shared_days_sum_is_the_sum_of_what_is_shown(named: str, view: str, currency: Currency) -> None:
+    p = page(HOUSEHOLDS[named], view, currency).payouts
+    for t in p.together if p else ():
+        same = [x for x in payouts_of(page(HOUSEHOLDS[named], view, currency)).items if x.on == t.on]
+        put, earned = amounts(t.story)
+        assert len(same) > 1
+        assert put is not None
+        assert earned is not None
+        assert t.gets.amount == sum(x.gets.amount for x in same) == put + earned

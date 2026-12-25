@@ -6,18 +6,26 @@
 	// kinds and the records, Escape goes back to the summary.
 	// MA-469 (option 1c): on Assets a kind's line is its count, its bar of what went in, what it rose and fell by and what
 	// has no gain on record, all kinds on one scale, and its total with the rise and the fall under it.
+	// MA-484 (2a, Follow the money): a pressed kind's bar goes off in pieces, each to the record it stands for, and they go
+	// home when it closes; everything below slides (`KindsShow`). Escape closes an open kind first.
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import { keptCount } from '#lib/components/lists/paging.ts';
+	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { ListGroup } from '#lib/wealth/records.ts';
 	import { KEY_STOPS, bringIn, stepTo } from './keys.ts';
+	import { piecesOf } from './kind-pieces.ts';
 	import KindRows from './KindRows.svelte';
+	import { kindName } from './kinds.ts';
+	import { KindsShow } from './kinds-show.svelte.ts';
 	import Money from './Money.svelte';
 	import ShortMoney from './ShortMoney.svelte';
 	import Words from './Words.svelte';
 	import '#lib/styles/trail.css';
+	import '#lib/styles/kind-pieces.css';
 
 	let {
 		groups,
@@ -38,7 +46,27 @@
 		of?: string;
 	} = $props();
 
+	const privacy = usePrivacy();
+	const show = new KindsShow();
+	$effect(() => () => {
+		show.rest();
+	});
+
 	let pane: HTMLElement | undefined = $state();
+	let said = $state('');
+
+	function press(g: ListGroup) {
+		const was = groups.find((x) => x.id === view.open);
+		const opening = was?.id === g.id ? undefined : g.id;
+		show.press(pane, {
+			opening,
+			closing: was?.id,
+			turn: () => {
+				view.toggle(g.id);
+			}
+		});
+		said = `${kindName(g)} ${opening ? 'opened into its records' : 'closed'}`;
+	}
 
 	let named: string | undefined;
 	$effect(() => {
@@ -55,7 +83,11 @@
 	function onkeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape') {
 			event.preventDefault();
-			void goto(resolve(base));
+			const g = groups.find((x) => x.id === view.open);
+			if (g) {
+				pane?.querySelector<HTMLElement>(`[data-kind="${g.id}"]`)?.focus({ preventScroll: true });
+				press(g);
+			} else void goto(resolve(base));
 			return;
 		}
 		const stops = [...(pane?.querySelectorAll<HTMLElement>(KEY_STOPS) ?? [])];
@@ -76,7 +108,9 @@
 	<nav aria-label={label} bind:this={pane} {onkeydown}>
 		{#each groups as g (g.id)}
 			{@const open = view.open === g.id}
-			<div class="l5-kt" class:open>
+			{@const gone = !open && show.leaving === g.id}
+			{@const pieces = open || gone ? piecesOf(g, keptCount(g.rows.length), privacy.on) : undefined}
+			<div class="l5-kt" class:open class:kp-out={pieces !== undefined}>
 				<h3 class="m-0">
 					<button
 						type="button"
@@ -87,7 +121,7 @@
 						data-kind={g.id}
 						data-testid={TestIDs.listKind}
 						onclick={() => {
-							view.toggle(g.id);
+							press(g);
 						}}
 					>
 						{#if g.bar}
@@ -126,11 +160,12 @@
 					</span>
 				{/if}
 			</div>
-			{#if open}
-				<div class="l5-kbody" id="kb-{g.id}">
-					<KindRows group={g} {base} asked={asked === g.id} />
+			{#if open || gone}
+				<div class="l5-kbody" class:kp-on={pieces !== undefined} class:kp-gone={gone} id="kb-{g.id}" inert={gone}>
+					<KindRows group={g} {base} asked={asked === g.id} {pieces} />
 				</div>
 			{/if}
 		{/each}
 	</nav>
+	<p class="sr-only" role="status">{said}</p>
 </section>

@@ -42,6 +42,7 @@ from mypaisa_agent.domain.assets import (
     LookRow,
     Maturing,
     NoMatch,
+    PartCross,
     PartLine,
     PartList,
     PartsChart,
@@ -74,6 +75,7 @@ from mypaisa_agent.wealth.parts import (
     Whole,
     alt_of,
     beside_fig,
+    cross,
     figure_lines,
     of_words,
     split,
@@ -684,7 +686,10 @@ def _group(  # noqa: PLR0913, PLR0917 - a kind, its records, its total and its t
     items = sorted(unsorted, key=lambda x: x.gbp, reverse=True)  # stable: ties keep their order
     noun = KIND_NOUN[kind.id]
     fold = Fold([x.shown for x in items], noun, kind_total, p.head)
-    rows = [row_of(p, x).model_copy(update={"rest_if": fold.rest_if(i)}) for i, x in enumerate(items)]
+    rows = [
+        row_of(p, x).model_copy(update={"rest_if": fold.rest_if(i), "part": part})
+        for i, (x, part) in enumerate(zip(items, fold.parts, strict=True))
+    ]
     rest = fold.rest()
     share = ratio(sum_of([x.gbp for x in items]), all_gbp)
     return ListGroup(
@@ -1270,10 +1275,13 @@ def assets_chart(
     by_kind = [_kind_part(p, k, items, s, of) for (k, items), s in zip(kinds, splits, strict=True)]
     switches = [switch("kind", "Kind", total=whole.head, head=head, whole=own, by="kind", parts=by_kind)]
     owners = [m for m in a.figures.members if m.role is not Role.VIEWER]
+    both: tuple[PartCross, ...] | None = None
     if view == HOUSEHOLD_VIEW and len(owners) > 1:
         by_owner = _owner_parts(p, every, whole)
         switches.append(switch("owner", "Owner", total=whole.head, head=head, whole=own, by="owner", parts=by_owner))
-    return PartsChart(title="What it is made of", of=of, switches=tuple(switches))
+        ids = [part.id for part in by_owner]
+        both = cross([(k.id, x.holding.record.owners, x.gbp) for k, items in kinds for x in items], ids)
+    return PartsChart(title="What it is made of", of=of, switches=tuple(switches), cross=both)
 
 
 def member_total(a: AssetFigures, view: str, head: Currency, growths: Mapping[str, Growth]) -> Decimal:

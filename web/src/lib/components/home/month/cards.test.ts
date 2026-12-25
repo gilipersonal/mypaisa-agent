@@ -170,13 +170,11 @@ describe('MA-477: what pays out', () => {
 		expect(said({ ...board, payouts: policy })).toContain(`sum assured · ${nth(0).whose}`);
 	});
 
-	it('MA-477 AC3: a day with no month on the line is a leaf with nothing to press', () => {
+	it('MA-483 AC1: a day with no month on the line still opens', () => {
 		const items = pay.items.map((p) => ({ ...p, atMonth: undefined })) as unknown as Payouts['items'];
 		const html = card(draw({ ...board, payouts: { ...pay, items } }), 'pay');
-		expect(html).not.toContain('<button');
-		expect(html).not.toContain('mp.home.date');
-		expect(count(html, 'class="hm-leaf" role="img"')).toBe(items.length);
-		expect(html).toContain(`aria-label="${nth(0).day}, the next to pay out, ${nth(0).wait}"`);
+		expect(count(html, 'mp.home.date')).toBe(items.length);
+		expect(html).toContain(`aria-label="${nth(0).day}, the next to pay out, ${nth(0).wait}. About this payout"`);
 	});
 });
 
@@ -214,7 +212,7 @@ describe('MA-481: what pays out, as calendar leaves', () => {
 		const drawn = days(on(shared));
 		expect(drawn).toHaveLength(pay.items.length);
 		const first = need(drawn[0]);
-		expect([count(first, 'mp.home.payout'), count(first, 'mp.home.date'), count(first, 'mp.home.record')]).toEqual([
+		expect([count(first, 'mp.home.payout'), count(first, 'mp.home.date'), count(first, 'class="hm-row"')]).toEqual([
 			2, 1, 2
 		]);
 		expect(count(text(first), `1 yr deposit · ${nth(0).whose}`)).toBe(1);
@@ -241,7 +239,7 @@ describe('MA-481: what pays out, as calendar leaves', () => {
 		const paid = days(html).filter((d) => /^hm-day[^"]* hm-paid/.test(d));
 		expect(paid).toHaveLength(3);
 		const month = need(board.months[at]).label;
-		for (const d of paid) expect(d).toContain(`, paid by ${month}. See the page in `);
+		for (const d of paid) expect(d).toContain(`, paid by ${month}. About this payout`);
 		expect(count(text(html), 'paid out')).toBe(3);
 		expect(text(html)).toContain(`${money(nth(2).soFar)} 3 paid Next is ${nth(3).day}`);
 		expect(count(html, '<u class="in"')).toBe(3);
@@ -260,24 +258,21 @@ describe('MA-481: what pays out, as calendar leaves', () => {
 	it('MA-481 AC2: a day gone by was due, and is said so once', () => {
 		const late = { ...nth(0), day: 'Was due 12 Dec 2026', on: '2026-12-12', days: -12, wait: 'was due' };
 		const html = on({ ...pay, items: [late, ...pay.items.slice(1)] });
-		expect(html).toContain('aria-label="Was due 12 Dec 2026, the next to pay out. See');
+		expect(html).toContain('aria-label="Was due 12 Dec 2026, the next to pay out. About this payout');
 		const later = { ...late, atMonth: 5 };
 		expect(text(on({ ...pay, items: [later] }, { month: 2 }))).toContain('The first was due 12 Dec 2026');
 	});
 
-	it('MA-481 AC3: a leaf is a button to its month, pressed while that is kept, and a row a link to its record', () => {
-		const at = need(nth(1).atMonth);
-		const label = need(board.months[at]).label;
-		const [now, kept] = [on(pay), on(pay, { month: at })];
+	it('MA-483 AC1: a leaf and a row are each a button that opens the payout, and both are closed at first', () => {
+		const now = on(pay);
 		expect(now).toContain(
-			`aria-label="${nth(1).day}, ${nth(1).wait}. See the page in ${label}" aria-pressed="false" data-testid="mp.home.date"`
+			`aria-label="${nth(1).day}, ${nth(1).wait}. About this payout" aria-expanded="false" data-testid="mp.home.date"`
 		);
-		expect(kept).toContain(`See the page in ${label}" aria-pressed="true"`);
-		expect(count(kept, 'aria-pressed="true"')).toBe(1);
-		for (const p of pay.items) {
-			const row = new RegExp(`<a class="hm-row[^>]* href="${p.href}" title="${p.name}" data-testid="mp.home.record"`);
-			expect(now).toMatch(row);
-		}
+		expect(now).not.toMatch(/aria-pressed|mp\.home\.record/);
+		for (const p of pay.items)
+			expect(now).toMatch(
+				new RegExp(`<button type="button" class="hm-row[^>]* title="${p.name}" aria-expanded="false"`)
+			);
 	});
 
 	it('MA-481 AC5: bigger money is in bigger type and has more of the strip; a few pounds is quiet', () => {
@@ -408,12 +403,14 @@ describe('MA-477: every document and every way to look at it', () => {
 			}
 	});
 
-	it('MA-477 AC8: every loan, payout and row is named by a link to its record, long names whole in its title', () => {
+	it('MA-477 AC8: every loan and row is named by a link to its record, a payout by a button, long names whole in its title', () => {
 		const page = golden('long-names');
 		const html = draw(page);
 		const rows = page.picks[0]?.largest.rows ?? [];
-		for (const r of [...page.loans.slice(0, 3), ...(page.payouts?.items ?? []), ...rows]) {
-			expect(html).toContain(`href="${r.href}"`);
+		const pays = page.payouts?.items ?? [];
+		for (const r of [...page.loans.slice(0, 3), ...pays, ...rows]) {
+			// a payout's link is in what it opens (MA-483, leaves-story.test.ts)
+			if (!pays.some((p) => p.id === r.id)) expect(html).toContain(`href="${r.href}"`);
 			expect(html).toContain(`title="${r.name.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"`);
 		}
 	});

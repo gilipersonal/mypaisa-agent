@@ -2320,7 +2320,8 @@
 					{"fig": {"amount": "1470", "currency": "GBP"}, "share": 0.0132},
 					{"fig": {"amount": "748", "currency": "GBP"}, "share": 0.0067},
 					{"fig": {"amount": "22", "currency": "GBP"}, "share": 0.0002}
-				]
+				],
+				"part": 0.5577
 			},
 			{
 				"id": "home_loan_1",
@@ -2369,7 +2370,8 @@
 					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
 					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
 					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0}
-				]
+				],
+				"part": 0.1174
 			},
 			{
 				"id": "home_loan_2",
@@ -2418,7 +2420,8 @@
 					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
 					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
 					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0}
-				]
+				],
+				"part": 0.1049
 			},
 			{
 				"id": "car_loan_1",
@@ -2473,7 +2476,8 @@
 					{"fig": {"amount": "808", "currency": "GBP"}, "share": 0.0535},
 					{"fig": {"amount": "450", "currency": "GBP"}, "share": 0.0298},
 					{"fig": {"amount": "93", "currency": "GBP"}, "share": 0.0061}
-				]
+				],
+				"part": 0.0755
 			},
 			{
 				"id": "hdfc",
@@ -2528,7 +2532,8 @@
 					{"fig": {"amount": "1058", "currency": "GBP"}, "share": 0.0785},
 					{"fig": {"amount": "708", "currency": "GBP"}, "share": 0.0525},
 					{"fig": {"amount": "355", "currency": "GBP"}, "share": 0.0263}
-				]
+				],
+				"part": 0.0674
 			},
 			{
 				"id": "car",
@@ -2566,7 +2571,8 @@
 					{"fig": {"amount": "1028", "currency": "GBP"}, "share": 0.1189},
 					{"fig": {"amount": "687", "currency": "GBP"}, "share": 0.0795},
 					{"fig": {"amount": "344", "currency": "GBP"}, "share": 0.0399}
-				]
+				],
+				"part": 0.0432
 			},
 			{
 				"id": "personal_loan_2",
@@ -2587,7 +2593,8 @@
 					{"fig": {"amount": "6769", "currency": "GBP"}, "share": 1.0},
 					{"fig": {"amount": "6769", "currency": "GBP"}, "share": 1.0},
 					{"fig": {"amount": "6769", "currency": "GBP"}, "share": 1.0}
-				]
+				],
+				"part": 0.0338
 			}
 		],
 		"payouts": {
@@ -2606,7 +2613,8 @@
 					"wait": "in 2 years",
 					"place": "SBI",
 					"what": "Fixed deposit",
-					"share": 0.1205
+					"share": 0.1205,
+					"story": {"rate": "7.1%", "put": {"amount": "4538", "currency": "GBP"}, "earned": {"amount": "1067", "currency": "GBP"}, "opened": "10 Mar 2026", "gone": 0.2436}
 				},
 				{
 					"id": "ppf",
@@ -2623,7 +2631,8 @@
 					"wait": "in 4 years",
 					"place": "SBI",
 					"what": "PPF",
-					"share": 0.1326
+					"share": 0.1326,
+					"story": {"rate": "7.1%", "says": "What it pays on its day is not on record."}
 				},
 				{
 					"id": "endowment_5",
@@ -2638,7 +2647,8 @@
 					"days": 2562,
 					"wait": "in 7 years",
 					"place": "LIC New Endowment Plan",
-					"share": 0.388
+					"share": 0.388,
+					"story": {"says": "A policy, paid for by its premiums, so no one sum became this."}
 				},
 				{
 					"id": "endowment_1",
@@ -2653,7 +2663,8 @@
 					"days": 2705,
 					"wait": "in 7 years",
 					"place": "LIC Jeevan Labh",
-					"share": 0.2273
+					"share": 0.2273,
+					"story": {"says": "A policy, paid for by its premiums, so no one sum became this."}
 				},
 				{
 					"id": "ulip_1",
@@ -2668,7 +2679,8 @@
 					"days": 3232,
 					"wait": "in 9 years",
 					"place": "HDFC Life Combo Sanchay (ULIP)",
-					"share": 0.1317
+					"share": 0.1317,
+					"story": {"says": "A policy, paid for by its premiums, so no one sum became this."}
 				}
 			],
 			"total": {"amount": "46529", "currency": "GBP"},

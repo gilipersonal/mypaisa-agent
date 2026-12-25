@@ -1,0 +1,188 @@
+{
+	"cross": [
+		{
+			"a": "property",
+			"b": "akash",
+			"share": 0.276378
+		},
+		{
+			"a": "property",
+			"b": "mashu",
+			"share": 0.248875
+		},
+		{
+			"a": "property",
+			"b": "mani",
+			"share": 0.030452
+		},
+		{
+			"a": "pensions",
+			"b": "akash",
+			"share": 0.127953
+		},
+		{
+			"a": "pensions",
+			"b": "mashu",
+			"share": 0.044264
+		},
+		{
+			"a": "investments",
+			"b": "akash",
+			"share": 0.135135
+		},
+		{
+			"a": "investments",
+			"b": "mashu",
+			"share": 0.014253
+		},
+		{
+			"a": "deposits",
+			"b": "akash",
+			"share": 0.038712
+		},
+		{
+			"a": "deposits",
+			"b": "mashu",
+			"share": 0.011104
+		},
+		{
+			"a": "deposits",
+			"b": "mani",
+			"share": 0.054455
+		},
+		{
+			"a": "cash",
+			"b": "akash",
+			"share": 0.009749
+		},
+		{
+			"a": "cash",
+			"b": "mashu",
+			"share": 0.003369
+		},
+		{
+			"a": "cash",
+			"b": "mani",
+			"share": 0.005302
+		}
+	],
+	"groups": [
+		{
+			"id": "property",
+			"rows": {
+				"home": 0.6337,
+				"pune": 0.1524,
+				"property_1": 0.1171,
+				"property_2": 0.0495,
+				"property_under_construction_1": 0.0473
+			},
+			"rest": null
+		},
+		{
+			"id": "pensions",
+			"rows": {
+				"pension_arun": 0.4257,
+				"workplace_pension_1": 0.3173,
+				"sipp_asha": 0.154,
+				"workplace_pension_2": 0.0815,
+				"nps_1": 0.0216
+			},
+			"rest": null
+		},
+		{
+			"id": "investments",
+			"rows": {
+				"share_1": 0.2105,
+				"balanced": 0.1302,
+				"share_14": 0.0906,
+				"share_11": 0.0623,
+				"share_18": 0.0608,
+				"share_7": 0.051,
+				"share_5": 0.043,
+				"share_17": 0.039,
+				"mutual_fund_1": 0.0328,
+				"ppfas": 0.029,
+				"share_3": 0.0285,
+				"share_22": 0.0282,
+				"share_2": 0.0257,
+				"share_4": 0.0237,
+				"share_20": 0.0209,
+				"mutual_fund_2": 0.0199,
+				"share_10": 0.0178,
+				"share_9": 0.0175,
+				"share_8": 0.016,
+				"share_19": 0.0145,
+				"share_6": 0.0133,
+				"infosys": 0.0092,
+				"share_15": 0.0074,
+				"nasdaq": 0.0029,
+				"robotics": 0.0017,
+				"share_16": 0.0012,
+				"share_21": 0.0011,
+				"silver": 0.0011,
+				"share_13": 0.0001,
+				"share_12": 0.0
+			},
+			"rest": 0.5687
+		},
+		{
+			"id": "deposits",
+			"rows": {
+				"fixed_deposit_17": 0.0939,
+				"saver": 0.0814,
+				"mis_1": 0.0609,
+				"ppf": 0.0502,
+				"endowment_4": 0.0499,
+				"endowment_2": 0.0468,
+				"mis_2": 0.0462,
+				"endowment_1": 0.0444,
+				"mis_3": 0.0411,
+				"endowment_3": 0.0388,
+				"sbi_fd": 0.0383,
+				"fixed_deposit_5": 0.0349,
+				"endowment_5": 0.0329,
+				"fixed_deposit_18": 0.0329,
+				"fixed_deposit_3": 0.0312,
+				"ulip_1": 0.0276,
+				"fixed_deposit_4": 0.0274,
+				"fixed_deposit_2": 0.0262,
+				"fixed_deposit_21": 0.0257,
+				"lic": 0.0251,
+				"fixed_deposit_16": 0.0244,
+				"fixed_deposit_6": 0.0219,
+				"fixed_deposit_7": 0.0213,
+				"fixed_deposit_8": 0.0193,
+				"rent_deposit_1": 0.0167,
+				"fixed_deposit_20": 0.0134,
+				"fixed_deposit_11": 0.012,
+				"fixed_deposit_12": 0.0053,
+				"fixed_deposit_19": 0.0051,
+				"fixed_deposit_13": 0.0049
+			},
+			"rest": 0.7637
+		},
+		{
+			"id": "cash",
+			"rows": {
+				"cash_2": 0.3617,
+				"cash_1": 0.1664,
+				"nre": 0.0899,
+				"savings_account_5": 0.0603,
+				"savings_account_4": 0.0581,
+				"savings_account_13": 0.0477,
+				"savings_account_6": 0.0362,
+				"savings_account_8": 0.0296,
+				"savings_account_3": 0.0291,
+				"savings_account_9": 0.0249,
+				"savings_account_12": 0.0247,
+				"savings_account_1": 0.0156,
+				"savings_account_2": 0.0148,
+				"savings_account_7": 0.0147,
+				"savings_account_11": 0.0134,
+				"pot": 0.0083,
+				"savings_account_10": 0.0045
+			},
+			"rest": 0.382
+		}
+	]
+}

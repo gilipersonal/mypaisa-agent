@@ -46,3 +46,17 @@ def test_ma465_ac1_a_total_rounded_below_its_rows_leaves_nought_never_less() -> 
 
 def test_ma465_ac4_a_long_lists_heading_is_the_month_in_full() -> None:
     assert [month_of("2026-12-31"), month_of("2027-01-01")] == ["December 2026", "January 2027"]
+
+
+def test_ma484_ac2_each_row_and_the_rest_have_their_part_of_the_kind() -> None:
+    six = fold("60", "50", "40", "30", "10", "10", total="200")
+    assert six.parts == tuple(Decimal(p) for p in ("0.3", "0.25", "0.2", "0.15", "0.05", "0.05"))
+    rest, chosen = six.rest(), six.rest_if(3)
+    assert rest is not None
+    assert chosen is not None
+    assert (rest.part, chosen.part) == (Decimal("0.25"), Decimal("0.1"))
+
+
+def test_ma484_ac2_an_overdrawn_row_has_no_part_and_nothing_has_no_parts() -> None:
+    assert fold("75", "25", "-40", total="60").parts == (Decimal("0.75"), Decimal("0.25"), 0)
+    assert fold("0", "0", total="0").parts == (0, 0)

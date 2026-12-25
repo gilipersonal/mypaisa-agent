@@ -1,0 +1,282 @@
+/* A payout opened where it stands (MA-483, the pick 1a "Turn the leaf over"; docs/design/reviews/MA-484/1a.css): over
+   home-cards.css, whose names it goes on with. What is here is where things rest; leaves-open.svelte.ts moves them there. */
+.hm-pay {
+	--leaf: 64px;
+	--leaf-gap: 10px;
+}
+@container hmp (max-width: 300px) {
+	.hm-day {
+		--leaf: 56px;
+		--leaf-gap: 8px;
+	}
+}
+.hm-pay button.hm-row {
+	width: 100%;
+	cursor: pointer;
+	font: inherit;
+	text-align: left;
+}
+.hm-pay button.hm-row:active {
+	background: var(--mp-surface-2);
+}
+.hm-day,
+.hm-cell {
+	position: relative;
+}
+
+/* the opened day: a ring round it, and its leaf at full size */
+.hm-pay .hm-day.hm-opened {
+	max-height: none;
+	flex-grow: 0;
+	align-items: start;
+	padding: 12px 0 10px;
+	border-top-color: transparent;
+	margin-block: 4px;
+	isolation: isolate;
+}
+.hm-day.hm-opened + .hm-day {
+	border-top-color: transparent;
+}
+.hm-day.hm-opened::before {
+	position: absolute;
+	z-index: -1;
+	inset: 0 -9px;
+	border: 2px solid var(--mp-ink-2);
+	border-radius: 16px;
+	background: var(--mp-surface); /* over the story folding away above it */
+	content: '';
+	pointer-events: none;
+}
+.hm-opened .hm-leaf {
+	margin-top: 4px;
+}
+.hm-opened .hm-pad {
+	transform: none;
+}
+.hm-opened .hm-leaf::before {
+	transform: translate(-4px, -7px);
+}
+.hm-opened .hm-leaf::after {
+	transform: translate(4px, -7px);
+}
+.hm-picked:first-child .hm-row {
+	min-height: 72px;
+}
+.hm-picked .hm-place {
+	font-weight: 700;
+}
+.hm-pay .hm-picked .hm-gets {
+	color: var(--mp-ink);
+	font-size: max(var(--fs), 22px);
+}
+
+/* the leaf's other side: the days left */
+.hm-pad:has(.hm-other) .hm-sheet:not(.hm-done) {
+	backface-visibility: hidden;
+}
+.hm-other {
+	transform: rotateY(180deg);
+}
+.hm-pay .hm-other em {
+	background: var(--mp-accent);
+	color: var(--mp-on-accent);
+	font-size: 13.5px;
+}
+.hm-pay .hm-other.hm-long b {
+	font-size: 20px;
+}
+.hm-pay .hm-opened.hm-turned .hm-leaf .hm-face {
+	transform: rotateY(-180deg);
+}
+.hm-opened .hm-other {
+	transform: none;
+}
+
+/* the story, as wide as the card */
+.hm-story {
+	padding: 10px 0 2px;
+	margin-left: calc(-1 * (var(--leaf) + var(--leaf-gap)));
+}
+.hm-folding {
+	position: absolute;
+	right: 0;
+	left: 0;
+	pointer-events: none;
+}
+.hm-what,
+.hm-which {
+	color: var(--mp-ink-2);
+	font: 400 14px/19px var(--mp-font);
+	overflow-wrap: anywhere;
+	text-wrap: pretty;
+}
+.hm-which {
+	margin-top: 10px;
+	color: var(--mp-ink);
+	font-weight: 600;
+}
+.hm-terms {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 0;
+	margin-top: 8px;
+	color: var(--mp-ink-2);
+	font: 400 13px/18px var(--mp-font);
+}
+.hm-term {
+	display: flex;
+	flex: 1 0 auto;
+	align-items: flex-start;
+}
+.hm-term:first-child {
+	flex-grow: 0;
+}
+.hm-term > :last-child {
+	margin-left: auto;
+}
+.hm-term:first-child > :last-child {
+	margin-left: 0;
+}
+.hm-term:last-child:not(:first-child) {
+	text-align: right;
+}
+.hm-sign {
+	min-width: 26px;
+	flex: 1;
+	color: var(--mp-ink-2);
+	font: 700 19px/26px var(--mp-font-round);
+	text-align: center;
+}
+.hm-term b {
+	display: block;
+	color: var(--mp-ink);
+	font: 700 19px/26px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.015em;
+	white-space: nowrap;
+}
+.hm-terms:not(.hm-less) .hm-term:last-child b {
+	font-size: 24px;
+	font-weight: 800;
+}
+.hm-less {
+	margin-top: 2px;
+}
+.hm-less :is(b, .hm-sign) {
+	font-size: 17px;
+	line-height: 23px;
+}
+
+/* its time: today along the line from the day it opened to the day it pays */
+.hm-time {
+	position: relative;
+	margin-top: 12px;
+}
+.hm-span {
+	height: 10px;
+	overflow: hidden;
+	border-radius: 5px;
+	background: var(--mp-band);
+}
+.hm-went {
+	display: block;
+	height: 100%;
+	background: var(--mp-chart-line);
+	transform: scaleX(var(--gone));
+	transform-origin: 0 50%;
+}
+.hm-today {
+	position: relative;
+	height: 26px;
+	pointer-events: none;
+	transform: translateX(calc(var(--gone) * 100%));
+}
+.hm-today b {
+	position: absolute;
+	top: 0;
+	left: 0;
+	color: var(--mp-ink);
+	font: 700 13px/18px var(--mp-font);
+	/* over its mark, and inside the card at either end of the line */
+	transform: translateX(calc(var(--gone) * -100%));
+	white-space: nowrap;
+}
+.hm-today i {
+	position: absolute;
+	z-index: 1;
+	top: 20px;
+	left: -2px;
+	width: 4px;
+	height: 20px;
+	border-radius: 2px;
+	background: var(--mp-ink);
+	box-shadow: 0 0 0 2px var(--mp-surface);
+}
+.hm-dates {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 8px;
+	color: var(--mp-ink-2);
+	font: 400 13px/18px var(--mp-font);
+}
+.hm-dates b {
+	display: block;
+	color: var(--mp-ink);
+	font-weight: 600;
+}
+.hm-dates span:last-child {
+	text-align: right;
+}
+
+.hm-acts {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0 12px;
+	border-top: 1px solid var(--mp-line);
+	margin-top: 8px;
+}
+.hm-act {
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+	gap: 2px;
+	border-radius: 8px;
+	color: var(--mp-accent);
+	cursor: pointer;
+	font: 600 15px/20px var(--mp-font);
+	text-align: left;
+}
+.hm-act .lc {
+	width: 18px;
+	height: 18px;
+}
+.hm-act:active {
+	opacity: 0.72;
+}
+@media (hover: hover) {
+	.hm-act:hover {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+}
+/* of a day's several, the ones after the opened one stay a step apart from it */
+.hm-picked:has(+ .hm-cell) .hm-acts {
+	border-bottom: 1px solid var(--mp-line);
+	margin-bottom: 8px;
+}
+
+/* the loans beside it stay as tall as the two cards are at rest, so their rows never stretch as this card grows */
+@container hmc (min-width: 1000px) {
+	.hm-grid:has(.hm-opened) .hm-loans {
+		min-height: var(--hm-rest, 0);
+		align-self: start;
+	}
+}
+
+/* The page is a column, and the panel hides what overflows it, so it alone would give up height as this card grows: for
+   the one layout read in the middle of a press, Chrome lets it, and the page would be scrolled to the wrong place. */
+.hm-panel {
+	flex-shrink: 0;
+}

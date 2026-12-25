@@ -24,7 +24,8 @@
 			},
 			"pic": {
 				"kind": "pension"
-			}
+			},
+			"part": 0.3237
 		},
 		{
 			"id": "grew",
@@ -73,7 +74,8 @@
 					0.9513,
 					1.0
 				]
-			}
+			},
+			"part": 0.1414
 		},
 		{
 			"id": "line",
@@ -115,7 +117,8 @@
 					0.9513,
 					1.0
 				]
-			}
+			},
+			"part": 0.1414
 		},
 		{
 			"id": "five_only",
@@ -137,7 +140,8 @@
 				"total": {
 					"amount": "37552",
 					"currency": "GBP"
-				}
+				},
+				"part": 0.2522
 			},
 			"gain": {
 				"up": true,
@@ -164,7 +168,8 @@
 					0.8539,
 					1.0
 				]
-			}
+			},
+			"part": 0.1414
 		},
 		{
 			"id": "forecast",
@@ -186,7 +191,8 @@
 				"total": {
 					"amount": "37552",
 					"currency": "GBP"
-				}
+				},
+				"part": 0.2522
 			},
 			"gain": {
 				"up": true,
@@ -220,7 +226,8 @@
 					0.9513,
 					1.0
 				]
-			}
+			},
+			"part": 0.1414
 		},
 		{
 			"id": "fell",
@@ -242,7 +249,8 @@
 				"total": {
 					"amount": "49708",
 					"currency": "GBP"
-				}
+				},
+				"part": 0.3338
 			},
 			"gain": {
 				"up": false,
@@ -264,7 +272,8 @@
 					0.9068,
 					0.8918
 				]
-			}
+			},
+			"part": 0.0598
 		},
 		{
 			"id": "nps",
@@ -290,7 +299,8 @@
 				"total": {
 					"amount": "51012",
 					"currency": "GBP"
-				}
+				},
+				"part": 0.3425
 			},
 			"gain": {
 				"up": true,
@@ -324,7 +334,8 @@
 					0.9595,
 					1.0
 				]
-			}
+			},
+			"part": 0.051
 		},
 		{
 			"id": "income",
@@ -342,11 +353,13 @@
 				"total": {
 					"amount": "58608",
 					"currency": "GBP"
-				}
+				},
+				"part": 0.3936
 			},
 			"pic": {
 				"kind": "income"
-			}
+			},
+			"part": 0.0
 		}
 	],
 	"name": "Pensions",
@@ -363,7 +376,8 @@
 		"total": {
 			"amount": "58608",
 			"currency": "GBP"
-		}
+		},
+		"part": 0.3936
 	},
 	"all": {
 		"label": "Show all 8 pensions",

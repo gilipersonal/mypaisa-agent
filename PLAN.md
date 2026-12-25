@@ -1948,14 +1948,21 @@ proved before the maths arrives.
   §12.1, bug):** a loan whose payment has changed shows the new one on its own
   page, as Debts and the falling line already do.
 - **A tapped payout answers for itself (MA-483, `ARCHITECTURE.md` §8.3, §8.4):**
-  pressing a payout on Home says what that one is, whose, how much, how soon
-  and what it changes, instead of taking the page to its month and marking
-  every payout of that month as paid (Arun, 25 Dec 2026).
+  pressing a payout on Home opens only that one, in place, instead of taking the
+  page to its month and marking every payout of that month as paid (Arun, 25 Dec
+  2026). Picked 1a, Turn the leaf over (Arun, the same day: "1a: Turn the leaf
+  over"): its leaf turns to the days left, what was put in and what it earned
+  add up to what it pays, a line of time has today on it, and its record and its
+  month are a press away. Built in the browser; the iPhone follows the same
+  boards when Arun says.
 - **The pages answer a touch with motion (MA-484, `ARCHITECTURE.md` §8.3,
   §8.4):** Home, Assets and Debts show where money sits, comes from and goes
   as they are touched, on a laptop, a phone and the iPhone, legible at 25%
   brightness while they move, with the layout, words and figures as they are
-  (Arun, 25 Dec 2026).
+  (Arun, 25 Dec 2026). Picked 2a, Follow the money (Arun, the same day: "2a:
+  Follow the money"): a piece lifts out of its bar, travels to what explains it
+  and settles, and gathers back. Built in the browser; the iPhone follows the
+  same boards when Arun says.
 - **Long lists stay short (MA-465, `ARCHITECTURE.md` §8.3):** a list of more
   than five rows shows its first three and "Show all", which opens MA-464's
   pop-up, a sheet from the bottom on a phone, its rows arriving a dozen at a

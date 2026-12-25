@@ -1,0 +1,25 @@
+{
+	"cross": null,
+	"groups": [
+		{
+			"id": "loans",
+			"rows": {
+				"mortgage": 0.5577,
+				"home_loan_1": 0.1174,
+				"home_loan_2": 0.1049,
+				"car_loan_1": 0.0755,
+				"hdfc": 0.0674,
+				"car": 0.0432,
+				"personal_loan_2": 0.0338
+			},
+			"rest": 0.22
+		},
+		{
+			"id": "cards",
+			"rows": {
+				"card": 0.0
+			},
+			"rest": null
+		}
+	]
+}

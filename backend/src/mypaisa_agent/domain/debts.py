@@ -29,7 +29,7 @@ class Repaid(DomainModel):
 
 class DebtRow(DomainModel):
     """`lead` is the two letters that stand for the record until it has an icon (MA-241); `alt` the balance in the
-    head's currency, when it is not the record's."""
+    head's currency, when it is not the record's; `part` its part of its kind's total, 0 to 1 (MA-484)."""
 
     id: str
     href: str
@@ -40,6 +40,7 @@ class DebtRow(DomainModel):
     alt: Fig | None = None
     repaid: Repaid | None = None
     rest_if: GroupRest | None = None
+    part: Decimal | None = None
 
 
 class DebtGroup(DomainModel):

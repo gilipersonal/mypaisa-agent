@@ -870,7 +870,8 @@
 					"on": "2027-01-12",
 					"days": 19,
 					"wait": "in 3 weeks",
-					"place": "Fixed-rate saver"
+					"place": "Fixed-rate saver",
+					"story": {"says": "What was put in is not on record."}
 				},
 				{
 					"id": "bank_fd_2",
@@ -884,7 +885,8 @@
 					"on": "2027-03-02",
 					"days": 68,
 					"wait": "in 10 weeks",
-					"place": "Bank fixed deposit 2"
+					"place": "Bank fixed deposit 2",
+					"story": {"says": "What was put in is not on record."}
 				},
 				{
 					"id": "post_office_1",
@@ -898,7 +900,8 @@
 					"on": "2027-05-25",
 					"days": 152,
 					"wait": "in 5 months",
-					"place": "Post Office term deposit"
+					"place": "Post Office term deposit",
+					"story": {"says": "What was put in is not on record."}
 				},
 				{
 					"id": "bank_fd_3",
@@ -912,7 +915,8 @@
 					"on": "2027-09-18",
 					"days": 268,
 					"wait": "in 9 months",
-					"place": "Bank fixed deposit 3"
+					"place": "Bank fixed deposit 3",
+					"story": {"says": "What was put in is not on record."}
 				},
 				{
 					"id": "bank_fd_4",
@@ -926,7 +930,8 @@
 					"on": "2028-01-25",
 					"days": 397,
 					"wait": "in 13 months",
-					"place": "Bank fixed deposit 4"
+					"place": "Bank fixed deposit 4",
+					"story": {"says": "What was put in is not on record."}
 				}
 			],
 			"total": {"amount": "0", "currency": "GBP"},

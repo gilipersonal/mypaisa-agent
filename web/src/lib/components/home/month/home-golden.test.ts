@@ -213,7 +213,8 @@ describe('MA-477: every Home the backend writes, drawn', () => {
 		// past five loans the page keeps its first three, and the rest open over it (MA-465)
 		const kept = page.loans.slice(0, keptCount(page.loans.length));
 		for (const loan of kept) expect(links, loan.name).toContain(loan.href);
-		for (const p of page.payouts?.items ?? []) expect(links, p.name).toContain(p.href);
+		// a payout's link is in what it opens (MA-483)
+		for (const p of page.payouts?.items ?? []) expect(real(p.href), p.name).toBe(true);
 		for (const row of page.picks.flatMap((p) => p.largest.rows.slice(0, 5)))
 			expect(links, row.name).toContain(row.href);
 		if (!name.startsWith('v5.')) return;

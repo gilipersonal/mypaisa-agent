@@ -14,14 +14,16 @@ from collections.abc import Sequence
 from decimal import ROUND_HALF_UP, Decimal
 from typing import NamedTuple
 
-from mypaisa_agent.domain.assets import ChartPart, PartLine, PartSwitch, PartTone, SwitchId, ViewTo
+from mypaisa_agent.domain.assets import ChartPart, PartCross, PartLine, PartSwitch, PartTone, SwitchId, ViewTo
 from mypaisa_agent.domain.home import Reader
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.rates import POUND, DayRates
+from mypaisa_agent.domain.records import Owner
 from mypaisa_agent.wealth.fx import in_head
 from mypaisa_agent.wealth.money_text import format_money
-from mypaisa_agent.wealth.rounding import WIDE, js_round, largest_remainder, ratio, sum_of
+from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round, largest_remainder, ratio, sum_of
+from mypaisa_agent.wealth.shares import weight
 from mypaisa_agent.wealth.totals import RUPEE
 from mypaisa_agent.wealth.words import CENTS
 
@@ -76,6 +78,19 @@ def split(parts: Sequence[Amounts], whole: Whole, all_gbp: Decimal | None = None
     alts = largest_remainder([p.alt for p in parts], whole.alt)
     of = sum_of([p.gbp for p in parts]) if all_gbp is None else all_gbp
     return [Split(h, a, ratio(p.gbp, of)) for p, h, a in zip(parts, heads, alts, strict=True)]
+
+
+def cross(held: Sequence[tuple[str, Sequence[Owner], Decimal]], members: Sequence[str]) -> tuple[PartCross, ...]:
+    """The whole split both ways at once (MA-484): each record by the part it is in, who owns it and its pounds, added
+    up for every part and member that have something in common. So a member's shares add up to their own part's, and a
+    part's to its own."""
+    all_gbp = sum_of([gbp for _, _, gbp in held])
+    both: dict[tuple[str, str], Decimal] = {}
+    for part, owners, gbp in held:
+        for member in members:
+            theirs = WIDE.multiply(gbp, weight(owners, member))
+            both[part, member] = WIDE.add(both.get((part, member), ZERO), theirs)
+    return tuple(PartCross(a=a, b=b, share=ratio(gbp, all_gbp)) for (a, b), gbp in both.items() if gbp > 0)
 
 
 def figure_lines(

@@ -53,6 +53,14 @@ Arun, 25 Dec 2026, on the two questions asked with the page: **"1a: Turn the lea
 
 ## Where the round stands
 
-Picked; not built. Next: the picked boards into `app-v1/` and `ios-v1/` with the states still to draw (Hide amounts, a payout with
-nothing on record for what was put in or its rate, one payout only, a long name), then the trace to `picked`, then the build in the
-browser. The iPhone app waits for Arun's word.
+Picked, drawn and built in the browser (25 Dec 2026). The boards, with every other state, are `A payout opened 1a` and `Follow the
+money 2a` in `app-v1/` (Web v6) and `ios-v1/` (iPhone v6), made by `../MA-483/open_a.py` and `boards/build.cjs`. The iPhone app waits
+for Arun's word.
+
+Settled while building, and to be shown to Arun:
+
+- a leaf shared by two payouts that are alike has one sum, added up by the api; two that are not alike get a line each;
+- a policy, a deposit that pays its interest out as it goes, and one with no amount on record say so in words, with no sum;
+- "See Home in" is left out when Home already shows that month;
+- a part that is lifted opens on a second press when it has somewhere to go, as it did before (MA-446), and goes back when it has not;
+- the parts not pressed keep their full colour: faded, they measured about 1.5 to 1 at 25% brightness, under the 1.8 limit.

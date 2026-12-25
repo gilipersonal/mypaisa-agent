@@ -370,16 +370,19 @@ class KindTrail(DomainModel):
 
 
 class GroupRest(DomainModel):
-    """The line under a kind's first rows for the rows below the fold: "The other 21 funds", with their total."""
+    """The line under a kind's first rows for the rows below the fold: "The other 21 funds", with their total and their
+    part of the kind's, 0 to 1 (MA-484)."""
 
     label: str
     total: Fig
+    part: Decimal | None = None
 
 
 class ListRow(DomainModel):
     """`lead` is the two letters that stand for the record until it has an icon (MA-241); `alt` the value in the other
     currency; `rest_if`, on a row past the first rows, the rest line its kind leaves when the row is chosen and shown
-    above the fold: the door works out no figure (MA-217 S14)."""
+    above the fold: the door works out no figure (MA-217 S14). `part` is its part of its kind's total, 0 to 1
+    (MA-484)."""
 
     id: str
     href: str
@@ -396,6 +399,7 @@ class ListRow(DomainModel):
     gain: RowGain | None = None
     pic: RowPic | None = None
     moved: tuple[TrailPart, ...] | None = None
+    part: Decimal | None = None
 
 
 class KindNoun(DomainModel):
@@ -597,14 +601,24 @@ class PartSwitch(DomainModel):
     parts: tuple[ChartPart, ...]
 
 
+class PartCross(DomainModel):
+    """What two parts have in common (MA-484): `a` a part of the first switch, `b` one of the second, and `share` the
+    two together of the whole, 0 to 1."""
+
+    a: str
+    b: str
+    share: Decimal
+
+
 class PartsChart(DomainModel):
     """The card at the top of Assets and Debts: a bar of the whole, split by a switch; `of` is what a share is of, "of
-    what we own"; `foot` the line under it."""
+    what we own"; `foot` the line under it; `cross` the whole split both ways at once, for a bar with two switches."""
 
     title: str
     of: str
     switches: tuple[PartSwitch, ...]
     foot: str | None = None
+    cross: tuple[PartCross, ...] | None = None
 
 
 class LookRow(DomainModel):

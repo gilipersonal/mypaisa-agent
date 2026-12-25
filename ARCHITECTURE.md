@@ -2217,13 +2217,21 @@ figure its kind marks editable in place; every other member views (§4.10):
   maturity and what is still to come. Beside it stand what is owed and net worth, over a
   line of what is owed each month, today to the last loan's end, which agrees with Debts;
   a loan with no end date on record is a flat part, named, never drawn as falling.
-  Picking a month, by a slide, a click, an arrow, a key, a loan's end or a payout's date,
-  moves owed, net worth, what is left on each loan and what has paid out by then; total
+  Picking a month, by a slide, a click, an arrow, a key, a loan's end or an opened payout's
+  "See Home in", moves owed, net worth, what is left on each loan and what has paid out by then; total
   wealth is kept at today's value, nothing owned is grown, and Back to today returns.
   Under it are what is left on each loan, the five payouts that come soonest (Calendar
   leaves, MA-481; Arun, 25 Dec 2026: "1a: Calendar leaves"): a tear-off page for each day
   money arrives, which flips to its day as Home opens and tears off to a tick once the
-  month shown has seen it paid, while its money rises into the total; then what we
+  month shown has seen it paid, while its money rises into the total. Pressing a payout
+  opens only that one, where it stands (MA-483; Arun, 25 Dec 2026: "1a: Turn the leaf
+  over", `docs/design/reviews/MA-484/decision.md`): its leaf turns to the days left, and
+  under it are what was put in and what it earns by its day, which add up to what it pays,
+  a line from the day it opened to the day it pays with today on it, the way to its record
+  and the way to its month. A leaf two payouts share opens both, with one sum the api adds
+  up, or a line for each when they are not alike. What the record does not
+  hold is said, never worked out: no sum is shown for a policy, for a deposit that pays its
+  interest out as it goes, or where what was put in is not on record. Then what we
   own by kind, whose it is by member and country, and the largest. A tap on a kind, a
   member or a country shows only that part in the last three. The double ring, By
   country, By member, Liquid and locked, the run-off, Maturing next and Largest assets
@@ -2239,6 +2247,21 @@ figure its kind marks editable in place; every other member views (§4.10):
   `web/src/lib/components/home/month/`). Home on the iPhone and iPad follows the same
   boards then: the iOS app keeps the Home above as its plan, not built yet, until
   Arun says.
+- **Follow the money** (built in the browser, MA-484; Arun, 25 Dec 2026: "2a: Follow the
+  money", `docs/design/reviews/MA-484/decision.md`): one gesture on Home, Assets and Debts
+  shows where a figure comes from. A piece lifts out of its bar, travels to what explains
+  it and settles, and pressing again, or Escape, gathers it back. A kind's bar goes to its
+  records, each with a piece as long as its part; a part of the big bar lifts and its
+  colour goes to its row; Kind and Owner, or Loan and Member, regroup the same pieces; on
+  Home what is owed goes from one bar to each loan's, and a kind lifts out of the ring. A
+  piece always already sits where it rests, so the page is true at every moment, and the
+  parts not pressed keep their full colour, so they read at 25% brightness
+  (`web/src/lib/components/motion/travel.ts`); only transforms, opacity and clip paths
+  move, nothing loops, and under Reduce Motion it all lands at once. A length gives an
+  amount away, so with Hide amounts on, and in a masked copy, there are no pieces: the api
+  sends a viewer no record's part of its kind, no loan's part of what is owed on Home and
+  no split both ways (`services/masking.py`). The lengths are the api's shares (`part`,
+  `cross`). The iPhone follows the same boards when Arun says.
 - **Assets and one asset** (savings, property and pensions from phase 2,
   deposits and policies from phase 3, investments in phase 5): filters by
   kind, member, country and maturity window; one asset's value, its XIRR and

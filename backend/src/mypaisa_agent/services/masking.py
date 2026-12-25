@@ -23,6 +23,7 @@ from decimal import Decimal
 from typing import cast
 
 from mypaisa_agent.domain.asset_sheet import ChartTick, KeyDetail, Secret
+from mypaisa_agent.domain.assets import GroupRest, ListRow, PartsChart
 from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.overview import Fig, Meter, Overview, OwnOwe, TextPart
 from mypaisa_agent.wealth.own_owe import apart
@@ -48,12 +49,17 @@ def _hidden_text(value: object) -> str | None:
 
 def _told_apart(value: DomainModel) -> dict[str, object]:
     """What a viewer reads of `value` in place of what sets the owned against the owed (MA-479): a bar without its share
-    of net worth, and a list that does not rank the two together."""
+    of net worth, and a list that does not rank the two together. Nor is a record's part of its kind or of a member's
+    sent (MA-484): with no amounts there is no piece of a bar for it."""
     match value:
         case Meter():
             return {"share": None, "note": value.rest, "aria": value.label}
         case TextPart(to_viewer=str() as said):
             return {"text": said}
+        case ListRow() | GroupRest():
+            return {"part": None}
+        case PartsChart():
+            return {"cross": None}
         case _:
             return {}
 

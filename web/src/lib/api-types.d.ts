@@ -955,6 +955,8 @@ export interface components {
             name: string;
             /** Note */
             note: string;
+            /** Part */
+            part?: number;
             repaid?: components["schemas"]["Repaid"];
             /** Restif */
             restIf?: components["schemas"]["GroupRest"];
@@ -1333,6 +1335,8 @@ export interface components {
         GroupRest: {
             /** Label */
             label: string;
+            /** Part */
+            part?: number;
             total: components["schemas"]["Fig"];
         };
         /** @enum {string} */
@@ -1493,6 +1497,8 @@ export interface components {
             left: components["schemas"]["HomeLoanLeft"][];
             /** Name */
             name: string;
+            /** Part */
+            part?: number;
             /** Payment */
             payment?: components["schemas"]["Fig"];
             /** Short */
@@ -1585,6 +1591,13 @@ export interface components {
              */
             tone: "c1" | "c2" | "c3" | "c4" | "c5";
         };
+        /** HomePaidTogether */
+        HomePaidTogether: {
+            gets: components["schemas"]["Fig"];
+            /** On */
+            on: string;
+            story: components["schemas"]["HomePayoutStory"];
+        };
         /** HomePayout */
         HomePayout: {
             /** Atmonth */
@@ -1611,6 +1624,8 @@ export interface components {
             /** Share */
             share?: number;
             soFar: components["schemas"]["Fig"];
+            /** Story */
+            story?: components["schemas"]["HomePayoutStory"];
             /** Wait */
             wait: string;
             /** What */
@@ -1618,12 +1633,29 @@ export interface components {
             /** Whose */
             whose: string;
         };
+        /** HomePayoutStory */
+        HomePayoutStory: {
+            /** Earned */
+            earned?: components["schemas"]["Fig"];
+            /** Gone */
+            gone?: number;
+            /** Opened */
+            opened?: string;
+            /** Put */
+            put?: components["schemas"]["Fig"];
+            /** Rate */
+            rate?: string;
+            /** Says */
+            says?: string;
+        };
         /** HomePayouts */
         HomePayouts: {
             /** Items */
             items: components["schemas"]["HomePayout"][];
             /** More */
             more: number;
+            /** Together */
+            together?: components["schemas"]["HomePaidTogether"][];
             total: components["schemas"]["Fig"];
         };
         /**
@@ -2044,6 +2076,8 @@ export interface components {
             name: string;
             /** Note */
             note: string;
+            /** Part */
+            part?: number;
             /** Period */
             period?: string;
             /** Pic */
@@ -2369,6 +2403,15 @@ export interface components {
             note: string;
         };
         Part: components["schemas"]["MetersPart"] | components["schemas"]["StackPart"] | components["schemas"]["DuePart"] | components["schemas"]["RunoffPart"] | components["schemas"]["RowsPart"] | components["schemas"]["ListPart"] | components["schemas"]["TextPart"] | components["schemas"]["LinkPart"] | components["schemas"]["OwnOwePart"];
+        /** PartCross */
+        PartCross: {
+            /** A */
+            a: string;
+            /** B */
+            b: string;
+            /** Share */
+            share: number;
+        };
         /** PartLine */
         PartLine: {
             /** Alt */
@@ -2413,6 +2456,8 @@ export interface components {
         };
         /** PartsChart */
         PartsChart: {
+            /** Cross */
+            cross?: components["schemas"]["PartCross"][];
             /** Foot */
             foot?: string;
             /** Of */

@@ -3,7 +3,9 @@
 	// ours and what is owed as one bar on a wide page; and what is ready to spend, at maturity and still to come. It stands
 	// at today's value whatever month is shown, and says so. Its label opens Assets, as the panel's foot opens Debts. The
 	// figure counts up once as Home reveals (MA-390 1c), and takes the coral wash when a refetch or another view moves it;
-	// another currency only swaps it.
+	// another currency only swaps it. A press on what is owed sends its piece out to the loans' own bars, and one on what is
+	// ours lifts it; each then says its figure at the month shown, until it is put back (MA-484).
+	import '#lib/styles/home-pieces.css';
 	import { resolve } from '$app/paths';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { untrack } from 'svelte';
@@ -18,10 +20,16 @@
 	import type { TotalFig } from '#lib/wealth/home.ts';
 	import type { DisplayCurrency } from '#lib/wealth/overview.ts';
 	import type { HomeChoice } from './choice.svelte.ts';
-	import { brief, lengthOf, oursSaid } from './panel.ts';
+	import { outOf } from './cards-out.svelte.ts';
+	import { piecesOf } from './cards.ts';
+	import { brief, lengthOf, loansSaid, oursSaid } from './panel.ts';
 
 	let { choice }: { choice: HomeChoice } = $props();
 	const privacy = usePrivacy();
+	const out = $derived(outOf(choice));
+	const month = $derived(choice.month);
+	/** Whether what is owed has pieces to send; without them it lifts, as what is ours does. */
+	const goes = $derived(piecesOf(choice.page.loans, choice.at, privacy.on) !== undefined);
 	const total = $derived(choice.page.total);
 	/** The page's currency, until another is tapped; a change of the page's own puts it back. */
 	const own = $derived(choice.page.months[0]?.owed.currency ?? 'GBP');
@@ -112,11 +120,47 @@
 	</div>
 
 	<!-- a viewer's copy says nothing of what is owed against what is owned (docs/backend/home-month-design.md §3.13) -->
-	{#if choice.page.debt !== 'none' && choice.month.owedShare !== undefined}
+	{#if choice.page.debt !== 'none' && month.owedShare !== undefined}
 		<div class="hm-split">
-			<div><span>{choice.month.oursPct} {oursSaid(choice.page)}</span><span>{choice.month.owedPct} owed</span></div>
-			<span class="hm-two" aria-hidden="true">
-				<i style:transform="translateX({-choice.month.owedShare * 100}%)"></i>
+			<div>
+				<button
+					type="button"
+					class="hm-half"
+					aria-pressed={out.what === 'ours'}
+					data-testid={TestIDs.homeOursHalf}
+					onclick={() => {
+						out.press('ours');
+					}}
+				>
+					{#if out.what === 'ours'}<Amount fig={month.net} />{:else}{month.oursPct}{/if}
+					{oursSaid(choice.page)}
+				</button>
+				<button
+					type="button"
+					class="hm-half"
+					aria-pressed={out.what === 'owed'}
+					data-testid={TestIDs.homeOwedHalf}
+					onclick={() => {
+						out.press('owed');
+					}}
+				>
+					{#if out.what === 'owed'}<Amount fig={month.owed} /> owed{loansSaid(
+							choice.page.loans,
+							choice.at
+						)}{:else}{month.owedPct} owed{/if}
+				</button>
+			</div>
+			<span class="hm-two" aria-hidden="true" bind:this={out.split}>
+				{#if out.away === 'owed'}
+					<span class="hm-hollow" style:left="{(1 - month.owedShare) * 100}%"></span>
+				{:else}
+					<span class:hm-raised={out.what === 'owed' && !goes}>
+						<i class="hm-owed-i" style:transform="translateX({(1 - month.owedShare) * 100}%)"></i>
+					</span>
+				{/if}
+				<span class:hm-raised={out.what === 'ours'}>
+					<i style:transform="translateX({-month.owedShare * 100}%)"></i>
+				</span>
 			</span>
 		</div>
 	{/if}

@@ -38,12 +38,13 @@ from mypaisa_agent.api.schemas.assets import (
     dated_out,
     fig_out,
     line_out,
+    part_out,
+    rest_out,
     shared_section_out,
     stat_out,
 )
 from mypaisa_agent.api.schemas.wealth import Fig, RecordEdit, Wire, edit_out
 from mypaisa_agent.domain import asset_sheet as sh
-from mypaisa_agent.domain import assets as a
 from mypaisa_agent.domain import debt_sheet as s
 from mypaisa_agent.domain import debts as d
 from mypaisa_agent.domain import overview as o
@@ -67,6 +68,7 @@ class DebtRow(Wire):
     alt: Fig | SkipJsonSchema[None] = None
     repaid: Repaid | SkipJsonSchema[None] = None
     rest_if: GroupRest | SkipJsonSchema[None] = None
+    part: float | SkipJsonSchema[None] = None
 
 
 class DebtGroup(Wire):
@@ -247,10 +249,6 @@ def _true_or_none(flag: bool) -> Literal[True] | None:  # noqa: FBT001 - a flag 
     return True if flag else None
 
 
-def _rest(r: a.GroupRest | None) -> GroupRest | None:
-    return None if r is None else GroupRest(label=r.label, total=fig_out(r.total))
-
-
 def _points(points: tuple[tuple[Decimal, Decimal], ...]) -> list[tuple[float, float]]:
     return [(float(x), float(y)) for x, y in points]
 
@@ -265,7 +263,8 @@ def _row(r: d.DebtRow) -> DebtRow:
         fig=fig_out(r.fig),
         alt=_fig_or_none(r.alt),
         repaid=None if r.repaid is None else Repaid(share=float(r.repaid.share), text=r.repaid.text),
-        rest_if=_rest(r.rest_if),
+        rest_if=rest_out(r.rest_if),
+        part=part_out(r.part),
     )
 
 
@@ -282,7 +281,7 @@ def _group(g: d.DebtGroup) -> DebtGroup:
         share_text=g.share_text,
         line=g.line,
         rows=[_row(r) for r in g.rows],
-        rest=_rest(g.rest),
+        rest=rest_out(g.rest),
         all=None if g.all is None else ShowAll(label=g.all.label, href=g.all.href),
     )
 

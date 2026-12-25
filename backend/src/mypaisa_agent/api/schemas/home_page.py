@@ -86,6 +86,16 @@ class HomeLoan(Wire):
     end_label: str | SkipJsonSchema[None] = None
     at_month: int | SkipJsonSchema[None] = None
     left: list[HomeLoanLeft]
+    part: float | SkipJsonSchema[None] = None
+
+
+class HomePayoutStory(Wire):
+    rate: str | SkipJsonSchema[None] = None
+    put: Fig | SkipJsonSchema[None] = None
+    earned: Fig | SkipJsonSchema[None] = None
+    opened: str | SkipJsonSchema[None] = None
+    gone: float | SkipJsonSchema[None] = None
+    says: str | SkipJsonSchema[None] = None
 
 
 class HomePayout(Wire):
@@ -105,12 +115,20 @@ class HomePayout(Wire):
     what: str | SkipJsonSchema[None] = None
     digits: str | SkipJsonSchema[None] = None
     share: float | SkipJsonSchema[None] = None
+    story: HomePayoutStory | SkipJsonSchema[None] = None
+
+
+class HomePaidTogether(Wire):
+    on: str
+    gets: Fig
+    story: HomePayoutStory
 
 
 class HomePayouts(Wire):
     items: list[HomePayout]
     total: Fig
     more: int
+    together: list[HomePaidTogether] | SkipJsonSchema[None] = None
 
 
 class HomeSlice(Wire):
@@ -261,6 +279,18 @@ def _loan(loan: d.HomeLoan) -> HomeLoan:
         end_label=loan.end_label,
         at_month=loan.at_month,
         left=[HomeLoanLeft(fig=fig_out(left.fig), share=_place(left.share)) for left in loan.left],
+        part=None if loan.part is None else _place(loan.part),
+    )
+
+
+def _story(s: d.PayoutStory) -> HomePayoutStory:
+    return HomePayoutStory(
+        rate=s.rate,
+        put=_fig(s.put),
+        earned=_fig(s.earned),
+        opened=s.opened,
+        gone=None if s.gone is None else _place(s.gone),
+        says=s.says,
     )
 
 
@@ -284,11 +314,13 @@ def _payouts(p: d.Payouts) -> HomePayouts:
                 what=i.what,
                 digits=i.digits,
                 share=None if i.share is None else _place(i.share),
+                story=None if i.story is None else _story(i.story),
             )
             for i in p.items
         ],
         total=fig_out(p.total),
         more=p.more,
+        together=[HomePaidTogether(on=t.on, gets=fig_out(t.gets), story=_story(t.story)) for t in p.together] or None,
     )
 
 

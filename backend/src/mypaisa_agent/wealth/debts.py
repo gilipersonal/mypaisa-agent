@@ -32,6 +32,7 @@ from mypaisa_agent.domain.assets import (
     DatedChip,
     DatedRow,
     KindNoun,
+    PartCross,
     PartLine,
     PartList,
     PartsChart,
@@ -89,6 +90,7 @@ from mypaisa_agent.wealth.parts import (
     Whole,
     alt_of,
     beside_fig,
+    cross,
     figure_lines,
     of_words,
     split,
@@ -592,7 +594,10 @@ def debt_group(  # noqa: PLR0913, PLR0917 - the stub's own signature
         share=share,
         share_text=share_text(share),
         line=debt_line(items),
-        rows=tuple(r.model_copy(update={"rest_if": fold.rest_if(i)}) for i, r in enumerate(rows)),
+        rows=tuple(
+            r.model_copy(update={"rest_if": fold.rest_if(i), "part": part})
+            for i, (r, part) in enumerate(zip(rows, fold.parts, strict=True))
+        ),
         rest=rest,
         all=ShowAll(label=f"Show all {len(items)} {k.noun.many}", href=f"/debts/kind/{kind}")
         if rest is not None
@@ -1063,11 +1068,13 @@ def debts_chart(c: Ctx, mine: Sequence[Debt], view: str, whole: Whole) -> PartsC
     splits = split([amounts(d) for d in owing], whole)
     by_loan = [loan_part(c, d, view, s) for d, s in zip(owing, splits, strict=True)]
     switches = [switch("loan", "Loan", total=whole.head, head=c.head, whole=owe, by="loan", parts=by_loan)]
+    both: tuple[PartCross, ...] | None = None
     if view == HOUSEHOLD_VIEW and len(members_of(c.a)) > 1:
         by_member = member_parts(c, owing, whole)
         switches.append(
             switch("member", "Member", total=whole.head, head=c.head, whole=owe, by="member", parts=by_member)
         )
+        both = cross([(d.id, d.owners, to_gbp(d.balance, d.ccy, rates)) for d in owing], [m.id for m in by_member])
     present = {loan_kind(d) for d in owing}
     listed = ", ".join(k.listed for k in LOAN_KINDS.values() if k in present)
     return PartsChart(
@@ -1075,6 +1082,7 @@ def debts_chart(c: Ctx, mine: Sequence[Debt], view: str, whole: Whole) -> PartsC
         of=of_words(owe),
         switches=tuple(switches),
         foot=f"Colour is the kind of loan ({listed}); each loan is its own part, named in the list.",
+        cross=both,
     )
 
 
