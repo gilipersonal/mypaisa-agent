@@ -9,6 +9,7 @@ documents (`domain/overview.py`, `domain/rates.py`) by the `*_out` functions bel
 domain."""
 
 from datetime import date
+from decimal import Decimal
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -46,9 +47,11 @@ class RecordEdit(Wire):
 
 
 class Meter(Wire):
+    """`share` is absent when the api masked the document for a viewer (MA-479)."""
+
     label: str
     fig: Fig
-    share: float
+    share: float | SkipJsonSchema[None] = None
     tone: Literal["meter", "owed"]
     note: str
     note_fig: Fig | SkipJsonSchema[None] = None
@@ -238,7 +241,8 @@ class PaidRow(Wire):
 
 
 class OwnOwe(Wire):
-    """What we own and owe (GET /v1/own-owe). `masked` as on the Overview."""
+    """What we own and owe (GET /v1/own-owe). `masked` as on the Overview; `oweShare` and `oweShareText` are absent with
+    it, and each ring is then on a scale of its own (MA-479)."""
 
     state: Literal["ready", "empty"]
     aside: str
@@ -247,8 +251,8 @@ class OwnOwe(Wire):
     of_own: str
     own: Fig
     owe: Fig
-    owe_share: float
-    owe_share_text: str
+    owe_share: float | SkipJsonSchema[None] = None
+    owe_share_text: str | SkipJsonSchema[None] = None
     kinds: list[RingPart]
     loans: list[RingPart]
     paid: list[PaidRow]
@@ -283,6 +287,10 @@ def fig_out(f: d.Fig) -> Fig:
     return Fig(amount=decimal_text(f.amount), currency=f.currency, pre=f.pre, post=f.post)
 
 
+def _share_or_none(n: Decimal | None) -> float | None:
+    return None if n is None else float(n)
+
+
 def _fig_or_none(f: d.Fig | None) -> Fig | None:
     return None if f is None else fig_out(f)
 
@@ -306,7 +314,7 @@ def _meter(m: d.Meter) -> Meter:
     return Meter(
         label=m.label,
         fig=fig_out(m.fig),
-        share=float(m.share),
+        share=_share_or_none(m.share),
         tone=m.tone,
         note=m.note,
         note_fig=_fig_or_none(m.note_fig),
@@ -447,7 +455,7 @@ def own_owe_out(doc: d.OwnOwe) -> OwnOwe:
         of_own=doc.of_own,
         own=fig_out(doc.own),
         owe=fig_out(doc.owe),
-        owe_share=float(doc.owe_share),
+        owe_share=_share_or_none(doc.owe_share),
         owe_share_text=doc.owe_share_text,
         kinds=[_ring_part(k) for k in doc.kinds],
         loans=[_ring_part(k) for k in doc.loans],

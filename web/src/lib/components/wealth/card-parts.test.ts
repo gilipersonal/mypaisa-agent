@@ -68,3 +68,30 @@ describe('MA-459 AC27: the saved line on Home', () => {
 		expect(drawn({ line }, true)).not.toMatch(/[£₹$€]\s?\d/);
 	});
 });
+
+describe('MA-479: a bar whose share a viewer is not sent', () => {
+	const bar = (share?: number): Part[] => [
+		{
+			kind: 'meters',
+			items: [
+				{
+					label: 'United Kingdom',
+					fig: { amount: '0', currency: 'GBP' },
+					...(share === undefined ? {} : { share }),
+					tone: 'meter',
+					note: '2 assets, 1 loan, held in pounds',
+					aria: 'United Kingdom'
+				}
+			]
+		}
+	];
+	const html = (share?: number) =>
+		render(CardPartsCase, { props: { parts: bar(share), c: correcting({}, ''), on: true } }).body;
+
+	it('MA-479: is left out, with its name and its note still there', () => {
+		expect(html(0.25)).toContain('width: 25%');
+		expect(html()).not.toContain('mbar');
+		expect(html()).toContain('United Kingdom');
+		expect(html()).toContain('2 assets, 1 loan, held in pounds');
+	});
+});

@@ -196,6 +196,8 @@ def test_ma388_ac2_by_country_splits_net_worth_and_counts_what_is_held_where() -
     )
     assert (india.label, india.fig.amount, india.note) == ("India", 421274, "49% · 71 assets, 3 debts, held in rupees:")
     assert india.note_fig == Fig(amount=Decimal(46415969), currency="INR")
+    assert uk.share is not None
+    assert india.share is not None
     assert uk.share + india.share == 1
     in_rupees = card(overview(currency="INR"), "by-country").parts[0]
     assert isinstance(in_rupees, MetersPart)

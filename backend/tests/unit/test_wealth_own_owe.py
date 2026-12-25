@@ -200,6 +200,7 @@ def test_ma388_ac2_nothing_owed_and_nothing_at_all() -> None:
 
 def test_ma388_ac2_more_owed_than_owned_puts_the_loans_on_the_scale() -> None:
     doc = compose_own_owe(only("cash_2", "mortgage"), AKASH, HOUSEHOLD_VIEW, "GBP")
+    assert doc.owe_share is not None
     assert doc.owe_share > 1
     assert doc.loans[0].arc == 1
     assert doc.kinds[0].arc < doc.kinds[0].share == 1

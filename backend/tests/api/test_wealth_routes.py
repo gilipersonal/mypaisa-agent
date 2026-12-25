@@ -261,6 +261,15 @@ def masked_copy(doc: Doc, views: list[Doc]) -> Doc:
     return out
 
 
+def to_four_places(doc: Doc) -> Doc:
+    """`doc` with every share as a viewer is sent it (MA-479)."""
+    return cast("Doc", json.loads(json.dumps(doc), parse_float=lambda n: round(float(n), 4)))
+
+
+def parts_of(overview: Doc, kind: str) -> list[Doc]:
+    return [part for card in cards(overview) for part in cast("list[Doc]", card["parts"]) if part["kind"] == kind]
+
+
 def grouped(amount: str) -> set[str]:
     """An amount as it could be written in words: bare, grouped in threes, and grouped the Indian way."""
     sign, digits = ("-", amount[1:]) if amount.startswith("-") else ("", amount)
@@ -304,8 +313,31 @@ def test_ma388_ac4_the_mask_changes_only_the_amounts_and_the_pencil(akash: TestC
     owners = get(akash, "/v1/overview")
     assert "edit" in {k for k, _ in walk(owners)}, "the admin's largest rows carry the pencil to drop"
     viewers = get(viewer, "/v1/overview")
-    assert viewers == masked_copy(owners, [{"id": "household", "label": "Household"}])
-    assert get(viewer, "/v1/own-owe") == masked_copy(get(akash, "/v1/own-owe"), [])
+    expected = to_four_places(masked_copy(owners, [{"id": "household", "label": "Household"}]))
+    for meter in [m for part in parts_of(expected, "meters") for m in cast("list[Doc]", part["items"])]:
+        del meter["share"]  # MA-479: a share of net worth is one less the other
+        meter["note"] = str(meter["note"]).split(" · ", 1)[1]
+        meter["aria"] = meter["label"]
+    (said,), (joint,) = ([t for t in parts_of(d, "text") if "Joint" in str(t["text"])] for d in (viewers, expected))
+    assert str(said["text"]).startswith("Joint, by share: ")
+    joint["text"] = said["text"]  # its order alone is a viewer's own: tests/api/test_viewer_shares.py
+    assert viewers == expected
+
+
+def test_ma479_the_mask_tells_what_is_owned_and_owed_apart_and_leaves_the_rest(
+    akash: TestClient, viewer: TestClient
+) -> None:
+    viewers = get(viewer, "/v1/own-owe")
+    expected = to_four_places(masked_copy(get(akash, "/v1/own-owe"), []))
+    for name in ("oweShare", "oweShareText"):
+        del expected[name]
+    for name in ("aside", "key", "aria"):
+        assert "%" not in str(viewers[name]) or name == "aria"
+        expected[name] = viewers[name]
+    for ring in ("kinds", "loans"):
+        for part, seen in zip(cast("list[Doc]", expected[ring]), cast("list[Doc]", viewers[ring]), strict=True):
+            part["arc"], part["from"] = part["share"], seen["from"]
+    assert viewers == expected
 
 
 def test_ma388_ac4_a_viewer_reads_the_rates(viewer: TestClient) -> None:

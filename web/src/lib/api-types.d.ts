@@ -2120,7 +2120,10 @@ export interface components {
             /** Members */
             members: components["schemas"]["MemberOut"][];
         };
-        /** Meter */
+        /**
+         * Meter
+         * @description `share` is absent when the api masked the document for a viewer (MA-479).
+         */
         Meter: {
             /** Aria */
             aria: string;
@@ -2132,7 +2135,7 @@ export interface components {
             /** Notefig */
             noteFig?: components["schemas"]["Fig"];
             /** Share */
-            share: number;
+            share?: number;
             /**
              * Tone
              * @enum {string}
@@ -2285,7 +2288,8 @@ export interface components {
         };
         /**
          * OwnOwe
-         * @description What we own and owe (GET /v1/own-owe). `masked` as on the Overview.
+         * @description What we own and owe (GET /v1/own-owe). `masked` as on the Overview; `oweShare` and `oweShareText` are absent with
+         *     it, and each ring is then on a scale of its own (MA-479).
          */
         OwnOwe: {
             /** Aria */
@@ -2311,9 +2315,9 @@ export interface components {
             /** Owelabel */
             oweLabel: string;
             /** Oweshare */
-            oweShare: number;
+            oweShare?: number;
             /** Owesharetext */
-            oweShareText: string;
+            oweShareText?: string;
             own: components["schemas"]["Fig"];
             /** Ownlabel */
             ownLabel: string;
