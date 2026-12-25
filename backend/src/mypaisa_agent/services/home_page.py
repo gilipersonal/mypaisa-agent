@@ -4,9 +4,10 @@
 A viewer's document is masked here, from the role the household's members give them (§3.13): every amount 0 and every
 amount label on the line's scale hidden. A share stays while it divides one hidden amount by another, and so do the
 places, so the line and the bars are still drawn. What is owed against what is owned goes: Debts shows a viewer what is
-owed (the owner, 20 Dec 2026), so that one share would give them the total, and every share of the total its part."""
+owed (the owner, 20 Dec 2026), so that one share would give them the total, and every share of the total its part. A
+payout's share of the listed ones goes too (MA-481): their card has one size of figure and no strip."""
 
-from mypaisa_agent.domain.home_page import Home, Month
+from mypaisa_agent.domain.home_page import Home, Month, Payouts
 from mypaisa_agent.domain.members import Principal
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.services.home import HomeReader, masks
@@ -20,8 +21,17 @@ def masked_home(doc: Home) -> Home:
     def alone(month: Month) -> Month:
         return month.model_copy(update={"owed_share": None, "owed_pct": None, "ours_pct": None})
 
+    def unsized(payouts: Payouts | None) -> Payouts | None:
+        items = () if payouts is None else tuple(p.model_copy(update={"share": None}) for p in payouts.items)
+        return payouts and payouts.model_copy(update={"items": items})
+
     hidden = mask_document(doc)
-    page = hidden.page and hidden.page.model_copy(update={"months": tuple(alone(m) for m in hidden.page.months)})
+    page = hidden.page and hidden.page.model_copy(
+        update={
+            "months": tuple(alone(m) for m in hidden.page.months),
+            "payouts": unsized(hidden.page.payouts),
+        }
+    )
     return hidden.model_copy(update={"masked": True, "page": page})
 
 

@@ -63,6 +63,12 @@ export class HomePage {
 		return this.dock.getByTestId(id);
 	}
 
+	/** The calendar leaf of the day a payout comes on (MA-481): the payouts of one day share it, so it is beside the
+	 * payout's row, in their day. */
+	leafOf(payout: number): Locator {
+		return this.payouts.nth(payout).locator('xpath=ancestor::li[1]').getByTestId(TestIDs.homeDate);
+	}
+
 	/** Chooses in the header's menu: whose view, or the page's currency. */
 	async choose(menu: TestID, id: string): Promise<void> {
 		await this.page.getByTestId(menu).click();

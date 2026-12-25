@@ -93,7 +93,9 @@ class HomeLoan(DomainModel):
 
 class Payout(DomainModel):
     """What pays out and when. `note` says what `gets` is when it is no maturity value; `so_far` is it and every one
-    above it; `at_month` is left out when it falls past the last month."""
+    above it; `at_month` is left out when it falls past the last month. `on` is the day itself, `days` how far it is
+    from the household's today and `wait` that in words. `place`, `what` and `digits` are the name in its parts, and
+    `share` is of the listed ones together, left out of a viewer's copy (MA-481)."""
 
     id: str
     name: str
@@ -104,6 +106,13 @@ class Payout(DomainModel):
     day: str
     at_month: int | None = None
     so_far: Fig
+    on: str
+    days: int
+    wait: str
+    place: str
+    what: str | None = None
+    digits: str | None = None
+    share: Decimal | None = None
 
 
 class Payouts(DomainModel):

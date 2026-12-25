@@ -1939,8 +1939,11 @@ proved before the maths arrives.
 - **Paying out next looks like money arriving (MA-481, `ARCHITECTURE.md` §8.3,
   §8.4):** Home's card of what pays out next loses the empty circles that read
   as a to-do list, shows how soon and how much at a glance, and moves as the
-  page arrives and as a month is picked (Arun, 25 Dec 2026). Its options are
-  drawn first, and he picks one before any code.
+  page arrives and as a month is picked (Arun, 25 Dec 2026). Picked 1a,
+  Calendar leaves (Arun, the same day: "1a: Calendar leaves"): a tear-off page
+  for each day money arrives, torn off to a tick once the month shown has seen
+  it paid, while its money rises into the total. Built in the browser; the
+  iPhone follows the same boards when Arun says.
 - **A loan's own page shows the payment it has now (MA-482, `ARCHITECTURE.md`
   §12.1, bug):** a loan whose payment has changed shows the new one on its own
   page, as Debts and the falling line already do.

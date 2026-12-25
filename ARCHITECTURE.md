@@ -2220,7 +2220,10 @@ figure its kind marks editable in place; every other member views (§4.10):
   Picking a month, by a slide, a click, an arrow, a key, a loan's end or a payout's date,
   moves owed, net worth, what is left on each loan and what has paid out by then; total
   wealth is kept at today's value, nothing owned is grown, and Back to today returns.
-  Under it are what is left on each loan, the five payouts that come soonest, what we
+  Under it are what is left on each loan, the five payouts that come soonest (Calendar
+  leaves, MA-481; Arun, 25 Dec 2026: "1a: Calendar leaves"): a tear-off page for each day
+  money arrives, which flips to its day as Home opens and tears off to a tick once the
+  month shown has seen it paid, while its money rises into the total; then what we
   own by kind, whose it is by member and country, and the largest. A tap on a kind, a
   member or a country shows only that part in the last three. The double ring, By
   country, By member, Liquid and locked, the run-off, Maturing next and Largest assets

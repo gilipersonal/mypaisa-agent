@@ -2941,6 +2941,14 @@
             "title": "Day",
             "type": "string"
           },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "digits": {
+            "title": "Digits",
+            "type": "string"
+          },
           "gets": {
             "$ref": "#/components/schemas/Fig"
           },
@@ -2960,8 +2968,28 @@
             "title": "Note",
             "type": "string"
           },
+          "on": {
+            "title": "On",
+            "type": "string"
+          },
+          "place": {
+            "title": "Place",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
           "soFar": {
             "$ref": "#/components/schemas/Fig"
+          },
+          "wait": {
+            "title": "Wait",
+            "type": "string"
+          },
+          "what": {
+            "title": "What",
+            "type": "string"
           },
           "whose": {
             "title": "Whose",
@@ -2975,7 +3003,11 @@
           "gets",
           "whose",
           "day",
-          "soFar"
+          "soFar",
+          "on",
+          "days",
+          "wait",
+          "place"
         ],
         "title": "HomePayout",
         "type": "object"

@@ -19309,7 +19309,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A viewer can work out the household's hidden totals from the shares the older overview reads send them",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "backend",
         "bug",
@@ -19348,7 +19348,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Debts shows some loans wrongly: a payment a little over the interest loses the planned payoff, and payments not yet recorded all come off at once",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "backend",
         "bug"
@@ -19377,6 +19377,7 @@
       "summary": "Paying out next on Home looks like money arriving, not a list of empty checkboxes",
       "status": "In Progress",
       "labels": [
+        "backend",
         "design",
         "frontend"
       ],
@@ -19385,9 +19386,121 @@
         "8.4"
       ],
       "ui": true,
-      "design": "todo",
-      "code": [],
-      "notes": "Arun, 25 Dec 2026, on Home's Paying out next card: \"I need the animation. I mean the UI UX of this particular section of paying out to be bettered. It doesn't look good with this circle thing. Doesn't give me the vibe. Better it.\" No board yet: its design round is drawing three options in docs/design/reviews/MA-481/, and he picks before any code. The card as built is MA-477's. Related: MA-477."
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Paying out 1a.dc.html",
+          "board": "Browser \u00b7 Paying out 1a \u00b7 Laptop 1440 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Paying out 1a.dc.html",
+          "board": "Browser \u00b7 Paying out 1a \u00b7 Phone 390 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Paying out 1a.dc.html",
+          "board": "Browser \u00b7 Paying out 1a \u00b7 Laptop 1440 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Paying out 1a.dc.html",
+          "board": "Browser \u00b7 Paying out 1a \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Paying out 1a.dc.html",
+          "board": "Paying out 1a \u00b7 At rest \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Paying out 1a.dc.html",
+          "board": "Paying out 1a \u00b7 Two months ahead, nothing paid \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Paying out 1a.dc.html",
+          "board": "Paying out 1a \u00b7 All paid, three more in Assets \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Paying out 1a.dc.html",
+          "board": "Paying out 1a \u00b7 Across 17 months, one of them a policy \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Paying out 1a.dc.html",
+          "board": "Paying out 1a \u00b7 Three of five paid \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Paying out 1a.dc.html",
+          "board": "Paying out 1a \u00b7 All five paid, no more to come \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Paying out 1a.dc.html",
+          "board": "Paying out 1a \u00b7 One payout only \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Paying out 1a.dc.html",
+          "board": "Paying out 1a \u00b7 Amounts hidden, three of five paid \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Paying out 1a.dc.html",
+          "board": "Paying out 1a \u00b7 Long names \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 \u00b7 Paying out 1a.dc.html",
+          "board": "Paying out 1a \u00b7 Phone 320 \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Paying out 1a.dc.html",
+          "board": "iPhone \u00b7 Paying out 1a \u00b7 At rest \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Paying out 1a.dc.html",
+          "board": "iPhone \u00b7 Paying out 1a \u00b7 At rest \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Paying out 1a.dc.html",
+          "board": "iPhone \u00b7 Paying out 1a \u00b7 Mar 2027 picked, all paid \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 \u00b7 Paying out 1a.dc.html",
+          "board": "iPhone \u00b7 Paying out 1a \u00b7 Amounts hidden \u00b7 Dark"
+        }
+      ],
+      "undrawn": [],
+      "code": [
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/home_page.py",
+        "backend/src/mypaisa_agent/domain/home_page.py",
+        "backend/src/mypaisa_agent/services/home_page.py",
+        "backend/src/mypaisa_agent/wealth/home_page.py",
+        "backend/src/mypaisa_agent/wealth/words.py",
+        "backend/tests/api/test_home_page.py",
+        "backend/tests/golden/home-page/**",
+        "backend/tests/unit/test_home_page_acceptance.py",
+        "backend/tests/unit/test_home_page_service.py",
+        "backend/tests/unit/test_wealth_home_page.py",
+        "backend/tests/unit/test_wealth_words.py",
+        "web/e2e/pages/home.ts",
+        "web/e2e/specs/home/pick-a-month.spec.ts",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/home/**",
+        "web/src/lib/styles/home-cards.css",
+        "web/src/lib/wealth/home.ts"
+      ],
+      "notes": "Arun, 25 Dec 2026, on Home's Paying out next card: \"I need the animation. I mean the UI UX of this particular section of paying out to be bettered. It doesn't look good with this circle thing. Doesn't give me the vibe. Better it.\" Picked 1a, Calendar leaves (Arun, 25 Dec 2026: \"1a: Calendar leaves\"; docs/design/reviews/MA-481/decision.md). Built in the browser over MA-477's card: GET /v1/home sends each payout's day, how soon it is, its name in parts and its share of the listed ones, and the share is left out of a viewer's copy. The iPhone's boards are drawn and wait until he says. Related: MA-477."
     },
     {
       "key": "MA-482",

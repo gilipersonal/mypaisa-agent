@@ -9,8 +9,9 @@ import { homeSeam } from '#lib/api/wealth-api.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
 import type { HomeLoan, HomeMonths, HomePick, Payouts } from '#lib/wealth/home.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
-import { ROUND, arcsOf, beside, leftAt, paidBy, partName, slid } from './cards.ts';
+import { ROUND, arcsOf, beside, leftAt, paidBy, partName, slid, totalAt } from './cards.ts';
 import CardsCase from './CardsCase.svelte';
+import CoinCase from './CoinCase.svelte';
 
 const GOLDEN = fileURLToPath(new URL('../../../../../../backend/tests/golden/home-page/', import.meta.url));
 function golden(name: string): HomeMonths {
@@ -130,7 +131,7 @@ describe('MA-477: what pays out', () => {
 	it('MA-477 AC3: today is the five together, and each one’s own words', () => {
 		const now = said(board);
 		expect(now).toContain(`Paying out next Deposits ${money(pay.total)} from the next ${String(pay.items.length)} `);
-		for (const p of pay.items) for (const w of [p.name, money(p.gets), p.whose, p.day]) expect(now).toContain(w);
+		for (const p of pay.items) for (const w of [p.place, money(p.gets), p.whose, p.wait]) expect(now).toContain(w);
 		expect(now).not.toContain('paid out');
 	});
 
@@ -139,22 +140,21 @@ describe('MA-477: what pays out', () => {
 		const by = paidBy(pay, at);
 		const now = said(board, at);
 		expect(now).toContain(`Paying out by ${need(board.months[at]).label}`);
-		expect(now).toContain(`${String(by.count)} paid, ${money(need(by.last).soFar)}. Next is ${need(by.next).day}`);
+		expect(now).toContain(`${money(need(by.last).soFar)} ${String(by.count)} paid Next is ${need(by.next).day}`);
 		expect(count(now, 'paid out')).toBe(by.count);
 	});
 
 	it('MA-477 AC3: before the first pays, it says when that is', () => {
 		const later = { ...pay, items: pay.items.map((p) => ({ ...p, atMonth: 40 })) };
-		expect(said({ ...board, payouts: later }, 3)).toContain(`Nothing yet. The first is ${nth(0).day}`);
+		expect(said({ ...board, payouts: later }, 3)).toContain(`£0 paid so far The first is ${nth(0).day}`);
 	});
 
 	it('MA-477 AC3: all paid says no others are listed only when none are', () => {
 		const end = board.months.length - 1;
-		const all = `${money(pay.total)}.`;
 		const none = said({ ...board, payouts: { ...pay, more: 0 } }, end);
-		expect(none).toContain(`All ${String(pay.items.length)} paid, ${all} No others listed yet`);
+		expect(none).toContain(`${money(pay.total)} All ${String(pay.items.length)} paid No others listed yet`);
 		const two = said({ ...board, payouts: { ...pay, more: 2 } }, end);
-		expect(two).toContain(`These ${String(pay.items.length)} paid, ${all} 2 more in Assets`);
+		expect(two).toContain(`${money(pay.total)} These ${String(pay.items.length)} paid 2 more in Assets`);
 		expect(two).not.toContain('No others');
 		expect(said({ ...board, payouts: { ...pay, more: 1 } }, end)).toContain('1 more in Assets');
 	});
@@ -162,17 +162,152 @@ describe('MA-477: what pays out', () => {
 	it('MA-477 AC3: one is one, and a sum assured is no deposit', () => {
 		const one: Payouts = { items: [nth(0)], total: nth(0).gets, more: 0 };
 		expect(said({ ...board, payouts: one })).toContain('from the next deposit ');
-		expect(said({ ...board, payouts: one }, board.months.length - 1)).toContain(`Paid, ${money(nth(0).soFar)}.`);
+		expect(said({ ...board, payouts: one }, board.months.length - 1)).toContain(
+			`${money(nth(0).soFar)} Paid No others`
+		);
 		const policy = { ...one, items: [{ ...nth(0), note: 'sum assured' }] };
 		expect(said({ ...board, payouts: policy })).toContain('from the next payout ');
-		expect(said({ ...board, payouts: policy })).toContain('· sum assured');
+		expect(said({ ...board, payouts: policy })).toContain(`sum assured · ${nth(0).whose}`);
 	});
 
-	it('MA-477 AC3: a day with no month on the line is plain words', () => {
+	it('MA-477 AC3: a day with no month on the line is a leaf with nothing to press', () => {
 		const items = pay.items.map((p) => ({ ...p, atMonth: undefined })) as unknown as Payouts['items'];
 		const html = card(draw({ ...board, payouts: { ...pay, items } }), 'pay');
-		expect(html).not.toContain('hm-pill');
-		expect(count(html, 'hm-date')).toBe(items.length);
+		expect(html).not.toContain('<button');
+		expect(html).not.toContain('mp.home.date');
+		expect(count(html, 'class="hm-leaf" role="img"')).toBe(items.length);
+		expect(html).toContain(`aria-label="${nth(0).day}, the next to pay out, ${nth(0).wait}"`);
+	});
+});
+
+describe('MA-481: what pays out, as calendar leaves', () => {
+	const nth = (i: number) => need(pay.items[i]);
+	/** The first two on one day, as a household's deposits at one bank often are. */
+	const shared: Payouts = {
+		...pay,
+		items: [
+			{ ...nth(0), place: 'Lotus Bank, Park Road', what: '1 yr deposit', digits: '…2041' },
+			{ ...nth(0), id: 'twin', place: 'Lotus Bank, Park Road', what: '1 yr deposit', digits: '…2042' },
+			...pay.items.slice(1)
+		]
+	};
+	const on = (payouts: Payouts, asked: Asked = {}) => card(draw({ ...board, payouts }, asked), 'pay');
+	/** The days of a card, each by itself. */
+	const days = (html: string) => html.split(/<li class="(?=hm-day)/).slice(1);
+
+	it('MA-481 AC1: each day is one leaf with its date, and there is no circle', () => {
+		const html = on(pay);
+		expect(html).not.toMatch(/hm-due|hm-pill/);
+		const drawn = days(html);
+		expect(drawn).toHaveLength(pay.items.length);
+		for (const [i, p] of pay.items.entries()) {
+			const [year = '', , day = ''] = p.on.split('-');
+			const face = need(
+				/hm-sheet hm-face.*?<em>(\w+)<\/em><b>(\d+)<\/b><small>(\d*)<\/small>/s.exec(need(drawn[i])) ?? undefined
+			);
+			expect(`${need(face[2])} ${need(face[1])} ${need(face[3])}`).toBe(p.day);
+			expect([year, day.replace(/^0/, '')]).toEqual([face[3], face[2]]);
+		}
+	});
+
+	it('MA-481 AC1: payouts of one day share its leaf, and what they have in common is said once', () => {
+		const drawn = days(on(shared));
+		expect(drawn).toHaveLength(pay.items.length);
+		const first = need(drawn[0]);
+		expect([count(first, 'mp.home.payout'), count(first, 'mp.home.date'), count(first, 'mp.home.record')]).toEqual([
+			2, 1, 2
+		]);
+		expect(count(text(first), `1 yr deposit · ${nth(0).whose}`)).toBe(1);
+		expect(text(first)).toContain('Lotus Bank, Park Road …2041');
+		expect(text(first)).toContain('Lotus Bank, Park Road …2042');
+		expect(first).toContain('hm-many');
+		const apart = { ...shared, items: shared.items.map((p, i) => (i === 1 ? { ...p, what: '2 yr deposit' } : p)) };
+		expect(text(need(days(on(apart))[0]))).toMatch(/1 yr deposit · .* 2 yr deposit · /);
+	});
+
+	it('MA-481 AC1: the next day is marked, in its class and in words, and only it', () => {
+		const html = on(pay);
+		expect(days(html).map((d) => d.startsWith('hm-day hm-next'))).toEqual(pay.items.map((_, i) => i === 0));
+		expect(count(html, 'the next to pay out')).toBe(1);
+		const at = need(nth(0).atMonth);
+		expect(days(on(pay, { month: at })).map((d) => /^hm-day[^"]* hm-next/.test(d))).toEqual(
+			pay.items.map((_, i) => i === 1)
+		);
+	});
+
+	it('MA-481 AC2: every paid day says Paid, and the total is the last paid one’s own sum so far', () => {
+		const at = need(nth(2).atMonth);
+		const html = on(pay, { month: at });
+		const paid = days(html).filter((d) => /^hm-day[^"]* hm-paid/.test(d));
+		expect(paid).toHaveLength(3);
+		const month = need(board.months[at]).label;
+		for (const d of paid) expect(d).toContain(`, paid by ${month}. See the page in `);
+		expect(count(text(html), 'paid out')).toBe(3);
+		expect(text(html)).toContain(`${money(nth(2).soFar)} 3 paid Next is ${nth(3).day}`);
+		expect(count(html, '<u class="in"')).toBe(3);
+		expect(totalAt(pay, at)).toBe(nth(2).soFar);
+		expect(totalAt(pay, 0)).toBe(pay.total);
+	});
+
+	it('MA-481 AC2: with nothing paid the total is nought in the page’s own currency', () => {
+		const rupees: Payouts = { ...pay, total: { amount: '12', currency: 'INR' } };
+		expect(totalAt({ ...rupees, items: rupees.items.map((p) => ({ ...p, atMonth: 40 })) }, 3)).toEqual({
+			amount: '0',
+			currency: 'INR'
+		});
+	});
+
+	it('MA-481 AC2: a day gone by was due, and is said so once', () => {
+		const late = { ...nth(0), day: 'Was due 12 Dec 2026', on: '2026-12-12', days: -12, wait: 'was due' };
+		const html = on({ ...pay, items: [late, ...pay.items.slice(1)] });
+		expect(html).toContain('aria-label="Was due 12 Dec 2026, the next to pay out. See');
+		const later = { ...late, atMonth: 5 };
+		expect(text(on({ ...pay, items: [later] }, { month: 2 }))).toContain('The first was due 12 Dec 2026');
+	});
+
+	it('MA-481 AC3: a leaf is a button to its month, pressed while that is kept, and a row a link to its record', () => {
+		const at = need(nth(1).atMonth);
+		const label = need(board.months[at]).label;
+		const [now, kept] = [on(pay), on(pay, { month: at })];
+		expect(now).toContain(
+			`aria-label="${nth(1).day}, ${nth(1).wait}. See the page in ${label}" aria-pressed="false" data-testid="mp.home.date"`
+		);
+		expect(kept).toContain(`See the page in ${label}" aria-pressed="true"`);
+		expect(count(kept, 'aria-pressed="true"')).toBe(1);
+		for (const p of pay.items) {
+			const row = new RegExp(`<a class="hm-row[^>]* href="${p.href}" title="${p.name}" data-testid="mp.home.record"`);
+			expect(now).toMatch(row);
+		}
+	});
+
+	it('MA-481 AC5: bigger money is in bigger type and has more of the strip; a few pounds is quiet', () => {
+		const [big, tiny] = [
+			{ ...nth(0), share: 0.98 },
+			{ ...nth(1), share: 0.02 }
+		];
+		const html = on({ ...pay, items: [big, tiny] });
+		expect([...html.matchAll(/--fs: ([\d.]+)px/g)].map((m) => m[1])).toEqual(['23', '15.2']);
+		expect([...html.matchAll(/--part: ([\d.]+)/g)].map((m) => m[1])).toEqual(['980', '20']);
+		expect(count(html, 'hm-small')).toBe(1);
+	});
+
+	it('MA-481 AC5: a viewer’s copy has one size for every amount, and no strip', () => {
+		const page = golden('viewer');
+		const html = card(draw(page, { hidden: true }), 'pay');
+		expect(html).not.toMatch(/hm-strip|hm-small/);
+		expect(new Set([...html.matchAll(/--fs: ([\d.]+)px/g)].map((m) => m[1])).size).toBe(1);
+		expect(count(html, 'mp.home.payout')).toBe(need(page.payouts).items.length);
+	});
+
+	it('MA-481 AC5: Hide amounts covers the flying amount too, and keeps the sizes and the strip', () => {
+		const fig = { payout: nth(0), from: { x: 0, y: 0 }, to: { x: 0, y: 0 }, leave: 0 };
+		const coin = (hidden: boolean) => clean(render(CoinCase, { props: { coin: fig, hidden } }).body);
+		expect(text(coin(false))).toBe(money(nth(0).gets));
+		expect(text(coin(true))).toBe('£••••');
+		expect(coin(true)).toContain('aria-hidden="true"');
+		const html = on(pay, { hidden: true });
+		expect(html).toContain('hm-strip');
+		expect(new Set([...html.matchAll(/--fs: ([\d.]+)px/g)].map((m) => m[1])).size).toBeGreaterThan(1);
 	});
 });
 

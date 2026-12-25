@@ -1,0 +1,81 @@
+/* MA-481 option 1b, "Rising steps": what pays out next as money piling up. Loaded after MA-477's home_a.css, whose page it sits in. */
+.pb { --pb: var(--mp-chart-5); --pb-wait: color-mix(in srgb, var(--pb) 26%, var(--mp-surface)); --pb-lit: color-mix(in srgb, var(--pb) 48%, var(--mp-surface)); overflow: clip; }
+.t-dark .pb { --pb-wait: color-mix(in srgb, var(--pb) 34%, var(--mp-surface)); --pb-lit: color-mix(in srgb, var(--pb) 56%, var(--mp-surface)); }
+/* the plot: the figure stands in the corner a staircase always leaves free */
+.pb-plot { position: relative; flex: 1 1 auto; min-height: 196px; margin-top: -4px; }
+.pb-say { position: absolute; left: 0; top: 0; z-index: 3; width: 178px; pointer-events: none; }
+.pb-say b { display: block; font: 800 30px/34px var(--mp-font-round); letter-spacing: -0.025em; white-space: nowrap; }
+.pb-say b.words { font-size: 24px; }
+.pb-say span:not(.m) { display: block; font-size: 13px; line-height: 18px; color: var(--mp-ink-2); text-wrap: balance; }
+.pb-pile { position: absolute; inset: 0; clip-path: inset(-30px -30px 0 -30px); }
+.pb-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 1px; background: var(--mp-track); }
+/* a payout is a slab: it starts at its own step and stays in the pile for every step after it. Pale with a dark tread: still to
+   come. Solid: in. */
+.pb-slab { position: absolute; right: 0; overflow: hidden; background: var(--pb-wait); transform: translateY(calc(var(--up, 0px) * -1)); }
+.pb-slab i { position: absolute; inset: 0; background: var(--pb); transform: translateX(-101%); }
+.pb-slab::before { content: ""; position: absolute; left: 0; top: 0; width: var(--cw); height: 3px; background: var(--pb); border-radius: 3px 0 0 3px; }
+.pb-slab.in i { transform: none; }
+.pb-slab.sel { background: var(--pb-lit); }
+.pb-slab.after { opacity: .42; }
+.pb-amt { position: absolute; z-index: 2; font: 700 13px/18px var(--mp-font-round); color: var(--mp-ink); white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(var(--up, 0px) * -1 - var(--ball, 0px))); }
+.pb-amt.after { opacity: .6; }
+.pb-amt.here { --ball: 17px; }
+.pb-ball { position: absolute; left: 0; top: 0; z-index: 3; width: 14px; height: 14px; margin: -14px 0 0 -7px; pointer-events: none; will-change: transform; }
+.pb-ball i { position: absolute; inset: 0; border-radius: 50%; background: var(--mp-ink); box-shadow: 0 0 0 2px var(--mp-surface); }
+.pb-hit { position: absolute; top: 0; bottom: 0; z-index: 4; outline: none !important; cursor: pointer !important; }
+.pb-hit::before { content: ""; position: absolute; inset: 0 calc(var(--half) * -1); border-radius: 10px; }
+.pb-hit:focus-visible::before { outline: 3px solid var(--mp-focus); outline-offset: 1px; }
+/* the days: one for each day, however many pay out on it; each goes to its month on Home's line */
+.pb-feet { position: relative; flex: none; height: 44px; margin-top: 5px; }
+.pb-day { position: absolute; top: 0; height: 44px; padding: 0; border-radius: 10px; background: var(--mp-surface-2); text-align: center; font: 600 13px/17px var(--mp-font); color: var(--mp-accent); white-space: nowrap; box-shadow: inset 0 0 0 1px var(--mp-line); }
+.pb-day::after { content: ""; position: absolute; inset: 0 -2px; }
+.pb-day small { display: flex; align-items: center; justify-content: center; gap: 2px; font: 400 13px/17px var(--mp-font); color: var(--mp-ink-2); }
+.pb-day .lc { width: 12px; height: 12px; stroke-width: 3.2; }
+.pb-day.on { box-shadow: inset 0 0 0 1.5px var(--mp-ink); }
+.pb-day.paid small { font-weight: 600; color: var(--mp-ink); }
+.pb-now { position: absolute; left: 0; top: 5px; font-size: 13px; line-height: 17px; color: var(--mp-ink-2); white-space: nowrap; }
+.pb-now.at { color: var(--mp-ink); font-weight: 600; letter-spacing: -0.02em; }
+/* each payout, whole, one swipe apart; each opens its record */
+.pb-list { position: relative; flex: none; display: flex; gap: 8px; margin: 6px -16px -4px; padding: 4px 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; }
+.pb-list::-webkit-scrollbar { display: none; }
+.pb-rec { flex: 0 0 min(300px, 84%); scroll-snap-align: start; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 2px 10px; padding: 10px 12px; border-radius: 14px; background: var(--mp-surface-2); }
+.pb-rec:only-child { flex-basis: 100%; }
+.pb-rec.sel { box-shadow: inset 0 0 0 1.5px var(--mp-ink); }
+.pb-soon { display: flex; align-items: center; gap: 4px; font: 600 13px/20px var(--mp-font); color: var(--mp-ink-2); } .pb-soon .lc { width: 14px; height: 14px; stroke-width: 3; }
+.pb-rec.sel .pb-soon { color: var(--mp-ink); }
+.pb-gets { display: flex; align-items: center; gap: 2px; font: 700 16px/20px var(--mp-font-round); } .pb-gets .lc { width: 16px; height: 16px; margin-right: -4px; color: var(--mp-ink-2); }
+.pb-name { grid-column: 1 / -1; min-height: 20px; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: pretty; overflow-wrap: anywhere; }
+.pb-who { grid-column: 1 / -1; font-size: 13px; line-height: 18px; color: var(--mp-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pb-who > span { white-space: nowrap; }
+@media (hover: hover) { .pb-rec:hover .pb-name { text-decoration: underline; text-underline-offset: 3px; } .pb-day:hover { background: var(--mp-raised-hover); } }
+/* the laptop's card, in the page and alone */
+@container ha (min-width: 820px) { .pb-list { margin-inline: -20px; padding-inline: 20px; scroll-padding: 0 20px; } }
+.ha-c.pb.wide { padding: 12px 20px 16px; } .pb.wide .pb-list { margin-inline: -20px; padding-inline: 20px; scroll-padding: 0 20px; } .pb.wide .pb-plot { min-height: 214px; }
+@container ha (max-width: 345px) { .pb-plot, .pb-feet { margin-inline: -6px; } .pb-say { left: 6px; width: 150px; } .pb-day { letter-spacing: -0.045em; } .pb-day small { letter-spacing: 0; } .pb-amt { letter-spacing: -0.03em; } }
+/* ---- motion: transform and opacity only ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .pb-slab { transition: transform 380ms var(--mo-spring-soft), opacity 180ms linear, background-color 180ms linear; }
+  .pb-slab i { transition: transform 520ms var(--mo-smooth); }
+  .pb-amt { transition: transform 380ms var(--mo-spring-soft), opacity 180ms linear; }
+  .pb-rec, .pb-day { transition: box-shadow 180ms linear, transform 180ms var(--mo-snappy); }
+  .pb-day:active { transform: scale(.95); } .pb-rec:active { transform: scale(.985); }
+  .pb.wait :is(.pb-slab, .pb-amt, .pb-ball, .pb-day, .pb-list, .pb-now) { opacity: 0; }
+  /* two beats of 45 ms a payout: its step rises out of the pile, then its amount lands on it */
+  .pb.play .pb-slab { animation: pb-up 640ms var(--mo-spring-soft) both; animation-delay: calc(120ms + var(--i) * 90ms); }
+  .pb.play .pb-amt { animation: pb-land 460ms var(--mo-spring-soft) both; animation-delay: calc(330ms + var(--i) * 90ms); }
+  .pb.play .pb-day { animation: pb-soft 340ms var(--mo-smooth) both; animation-delay: calc(120ms + var(--i) * 90ms); }
+  .pb.play .pb-ball { animation: pb-in 200ms linear both; } .pb.play .pb-now { animation: pb-in 200ms linear both; }
+  .pb.play .pb-list { animation: pb-soft 420ms var(--mo-smooth) both; animation-delay: 620ms; }
+  .pb.full .pb-ball i { animation: pb-cheer 520ms var(--mo-bouncy); }
+}
+@keyframes pb-up { from { translate: 0 var(--rise); } to { translate: 0 0; } }
+@keyframes pb-land { from { opacity: 0; translate: 0 -16px; } 45% { opacity: 1; } to { opacity: 1; translate: 0 0; } }
+@keyframes pb-soft { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@keyframes pb-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pb-cheer { 0% { transform: none; } 40% { transform: translateY(-9px) scale(1.12); } 100% { transform: none; } }
+/* ---- the board's own controls, outside every frame ---- */
+.pb-ctl { position: sticky; top: 8px; z-index: 40; display: flex; align-items: center; gap: 12px; width: fit-content; margin: 0 0 10px; padding: 4px 14px 4px 4px; border-radius: 12px; background: #FFFFFF; color: #14171F; box-shadow: 0 0 0 1px #D6D0C6, 0 4px 14px rgba(20, 23, 31, .10); font: 600 13px/18px var(--mp-font, system-ui); }
+.pb-ctl button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 9px; background: #14171F; color: #FFFFFF; font: inherit; cursor: pointer; }
+.pb-ctl label { display: flex; align-items: center; gap: 10px; min-height: 44px; } .pb-ctl input { width: 132px; height: 44px; accent-color: #14171F; } .pb-ctl output { min-width: 62px; }
+.pf { padding: 16px; border-radius: 20px; background: var(--mp-bg); color: var(--mp-ink); } .pf .ha-pay { width: 100%; }
+.pf.p390 { width: 390px; } .pf.p320 { width: 320px; padding: 12px; } .pf.p453 { width: 485px; } .pf .hm { display: block; }

@@ -131,6 +131,11 @@ def full_home() -> Home:
                     day="12 Jan 2027",
                     at_month=1,
                     so_far=gbp(700),
+                    on="2027-01-12",
+                    days=41,
+                    wait="in 6 weeks",
+                    place="Bond",
+                    share=Decimal(1),
                 ),
             ),
             total=gbp(700),
@@ -216,6 +221,10 @@ def test_ma477_ac5_a_viewers_document_has_no_amount_and_keeps_every_share(store:
     for month_read in page["months"]:
         # Debts tells a viewer what is owed, so its share of what is owned would tell them that too.
         month_read |= {"owed_share": None, "owed_pct": None, "ours_pct": None}
+    # The five that pay out add up to a total: nothing of a payout may hint at how much it pays (MA-481).
+    payouts = cast("dict[str, dict[str, list[dict[str, object]]]]", expected["page"])["payouts"]
+    for payout in payouts["items"]:
+        payout |= {"share": None}
     assert doc == Home.model_validate(expected | {"masked": True})
 
 

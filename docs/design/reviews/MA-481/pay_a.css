@@ -1,0 +1,63 @@
+/* MA-481 option 1a, "Calendar leaves": what pays out next, a tear-off leaf for each day. Laid over MA-477's Home. */
+.pa-page .ha-own, .pa-page .ha-who, .pa-page .ha-top { display: none !important; } /* the board shows the card in its row, not the three cards under it */
+.pa { position: relative; container: pa / inline-size; }
+.pa a, .pa a:hover { color: inherit; text-decoration: none; } .pa ul, .pa p { list-style: none; margin: 0; padding: 0; }
+.pa .ha-h { position: relative; z-index: 1; }
+/* the head: what is coming, or what has landed by the month shown, and the strip the money lands on */
+.pa-sum { display: flex; align-items: center; gap: 10px; min-height: 36px; margin: -6px 0 0; }
+.pa-fig { flex: none; font: 800 28px/34px var(--mp-font-round); letter-spacing: -0.02em; white-space: nowrap; transform-origin: 30% 60%; }
+.pa-say { min-width: 0; font-size: 13px; line-height: 17px; color: var(--mp-ink-2); text-wrap: balance; } .pa-say b { display: block; font-weight: 600; color: var(--mp-ink); }
+.pa-say.one { font-size: 15px; line-height: 20px; }
+.pa-strip { display: flex; gap: 2px; height: 8px; margin: 8px 0 12px; }
+.pa-strip i { flex: var(--v) 1 0; min-width: 4px; border-radius: 2px; overflow: hidden; background: var(--mp-band); transform-origin: 0 50%; } .pa-strip i:first-child { border-radius: 4px 2px 2px 4px; } .pa-strip i:last-child { border-radius: 2px 4px 4px 2px; } .pa-strip i:only-child { border-radius: 4px; }
+.pa-strip u { display: block; height: 100%; background: var(--mp-chart-line); transform: scaleX(0); transform-origin: 0 50%; transition: transform 260ms var(--mp-ease); } .pa-strip .in u { transform: none; }
+/* a day: its leaf, and what pays out on it */
+.pa-days { flex: 1; display: flex; flex-direction: column; }
+.pa-day { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 10px; align-items: center; flex: 1 0 auto; padding: 9px 0; border-top: 1px solid var(--mp-line); }
+.pa-body { min-width: 0; }
+.pa .pa-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 6px; align-items: center; align-content: center; min-height: 44px; border-radius: 10px; }
+.pa-n { font-weight: 600; font-size: 15px; line-height: 20px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; text-wrap: pretty; }
+/* the last figures of an account: there to tell two apart, quieter than the name */
+.pa-n small { font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--mp-ink-2); white-space: nowrap; }
+.pa-many .pa-row { padding-block: 3px; }
+.pa-who { display: inline-block; max-width: 100%; }
+.pa-v { justify-self: end; text-align: right; font: 800 var(--fs)/24px var(--mp-font-round); letter-spacing: -0.015em; white-space: nowrap; }
+.pa-small .pa-v { font-weight: 700; color: var(--mp-ink-2); }
+.pa-s, .pa-w { font-size: 13px; line-height: 18px; color: var(--mp-ink-2); } .pa-w { justify-self: end; text-align: right; white-space: nowrap; }
+.pa-w::after { content: attr(data-w); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; } /* room for the bold it takes when it is next, so nothing re-wraps */
+.pa-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; padding-bottom: 3px; }
+.pa-next .pa-w { color: var(--mp-accent); font-weight: 700; }
+.pa-paid .pa-n { font-weight: 400; } .pa-paid .pa-v { font-weight: 700; color: var(--mp-ink-2); }
+/* the leaf: drawn at the size of the next one, and a step smaller for the rest, so a change of who is next moves nothing else */
+.pa-leaf { position: relative; display: block; width: 64px; height: 64px; }
+.pa-pad { position: absolute; left: 0; right: 0; top: -4px; height: 72px; border-radius: 11px; perspective: 420px; transform: scale(.85); transition: transform var(--mo-base) var(--mo-spring-soft); }
+.pa-next .pa-pad { transform: none; }
+.pa-pad::before, .pa-pad::after { content: ""; position: absolute; inset: 40px 3px -3px; border-radius: 0 0 10px 10px; background: var(--mp-raised); box-shadow: 0 0 0 1px var(--mp-raised-line); }
+.pa-pad::before { display: none; inset: 40px 6px -6px; } .pa-many .pa-pad::before { display: block; }
+.pa-sheet { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; border-radius: 11px; overflow: hidden; background: var(--mp-raised); box-shadow: inset 0 0 0 1px var(--mp-raised-line), 0 1px 2px rgba(20, 23, 31, .10); color: var(--mp-ink); transform-origin: 50% 0; text-align: center; }
+.pa-next .pa-date { box-shadow: inset 0 0 0 1px var(--mp-raised-line), 0 2px 4px rgba(20, 23, 31, .12), 0 8px 18px rgba(20, 23, 31, .14); }
+.pa-sheet em, .pa-sheet b, .pa-sheet small { font-style: normal; white-space: nowrap; }
+.pa-sheet em { align-self: stretch; height: 22px; font: 700 15px/22px var(--mp-font); color: var(--mp-ink); background: var(--mp-band); }
+.pa-next .pa-sheet:not(.pa-done) em { background: var(--mp-accent); color: var(--mp-on-accent); }
+.pa-sheet b { font: 800 30px/30px var(--mp-font-round); letter-spacing: -0.03em; margin-top: 1px; } .pa-sheet small { font: 600 14.5px/15px var(--mp-font); letter-spacing: 0; color: var(--mp-ink-2); }
+/* the two loops that hold the pad */
+.pa-leaf::before, .pa-leaf::after { content: ""; position: absolute; z-index: 9; top: -1px; left: 13px; width: 4px; height: 8px; border-radius: 2px; background: var(--mp-ink-2); box-shadow: 0 0 0 1.5px var(--mp-surface); transition: transform var(--mo-base) var(--mo-spring-soft); } .pa-leaf::after { left: auto; right: 13px; }
+.pa-next .pa-leaf::before { transform: translate(-4px, -7px); } .pa-next .pa-leaf::after { transform: translate(4px, -7px); }
+/* under the leaf, what it says once the day has paid */
+.pa-done { background: var(--mp-surface-2); } .pa-done em { background: none; color: var(--mp-ink); font-size: 14.5px; letter-spacing: -0.02em; padding-top: 3px; } .pa-done .lc { width: 30px; height: 30px; stroke-width: 3.4; margin: -1px 0 -1px; color: var(--mp-ink); } .pa-done small { font: 700 14.5px/19px var(--mp-font); color: var(--mp-ink); }
+.pa-paid .pa-date { opacity: 0; }
+.pa-day:not(.pa-paid) .pa-done { visibility: hidden; } .pa-day.pa-back .pa-done { visibility: visible; }
+.pa-sheet u { position: absolute; inset: 0; background: #14171F; opacity: 0; pointer-events: none; }
+.pa-fall { z-index: 12; } .pa-lift { position: relative; z-index: 5; }
+.pa-coin { position: absolute; left: 0; top: 0; z-index: 20; pointer-events: none; } .pa-coin span:first-child { width: max-content; } .pa-coin > span { display: block; padding: 1px 10px; margin: -1px -10px; border-radius: 999px; background: var(--mp-accent); color: var(--mp-on-accent); font: 800 var(--fs)/24px var(--mp-font-round); white-space: nowrap; box-shadow: 0 4px 12px rgba(20, 23, 31, .22); }
+.pa-hold > :not(.ha-h) { opacity: 0; } /* before the page has scrolled here */
+.pa-toast { position: absolute; left: 50%; bottom: 14px; z-index: 30; max-width: calc(100% - 24px); padding: 8px 14px; border-radius: 16px; background: var(--mp-ink); color: var(--mp-bg); font: 600 13px/18px var(--mp-font); text-align: center; opacity: 0; transform: translate(-50%, 6px); transition: opacity 200ms, transform 200ms var(--mp-ease); pointer-events: none; } .pa-toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: hover) { .pa a.pa-row:hover .pa-n { text-decoration: underline; text-underline-offset: 3px; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .pa-date { transition: transform var(--mo-base) var(--mo-spring-soft); } .pa-leaf:hover .pa-date { transform: rotateX(16deg); } }
+@container pa (max-width: 300px) { .pa-day { grid-template-columns: 56px minmax(0, 1fr); gap: 0 8px; } .pa-leaf { width: 56px; } .pa-sheet b { font-size: 29px; } .pa-leaf::before { left: 11px; } .pa-leaf::after { right: 11px; } .pa-fig { font-size: 25px; } .pa-say.one { font-size: 13px; line-height: 17px; } .pa-n { font-size: 14px; line-height: 18px; -webkit-line-clamp: 3; } }
+@media (prefers-reduced-motion: reduce) { .pa, .pa *, .pa *::before, .pa *::after { transition: none !important; } }
+/* the board's own controls, and a card drawn on its own */
+.pa-try { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; min-height: 44px; margin: 0 0 10px; font: 600 13px/18px -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif; color: #3D424D; }
+.pa-try button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #14171F; color: #fff; font: inherit; cursor: pointer; } .pa-try button:focus-visible, .pa-try input:focus-visible { outline: 3px solid #2453C9; outline-offset: 2px; }
+.pa-try label { flex: 1 1 200px; display: flex; align-items: center; gap: 10px; min-width: 0; } .pa-try input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: #C2381F; } .pa-try output { min-width: 66px; font-variant-numeric: tabular-nums; }
+.pa-lone { width: 390px; max-width: 100%; padding: 16px; border-radius: 20px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12); } .pa-lone.w320 { width: 320px; } .pa-lone.wide { width: 490px; padding: 20px; }

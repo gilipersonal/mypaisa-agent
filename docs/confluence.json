@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 202,
-   "sha256": "855b2dcb77a1e40ab73c3bed5075b312c7066a9d5ae9244953799e36ba66fa83",
-   "source_sha256": "855b2dcb77a1e40ab73c3bed5075b312c7066a9d5ae9244953799e36ba66fa83",
+   "version": 203,
+   "sha256": "da1116eb18c02da24dac975943ab5e8060ecd58d284aee1329d256093af427a6",
+   "source_sha256": "da1116eb18c02da24dac975943ab5e8060ecd58d284aee1329d256093af427a6",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -42,9 +42,9 @@
   "screens": {
    "id": "197153",
    "title": "Screens, area by area",
-   "version": 56,
-   "sha256": "42073a68a8c99a667955a217ae64a83795dd18f07234f997a27ebdda946bdc2d",
-   "source_sha256": "42073a68a8c99a667955a217ae64a83795dd18f07234f997a27ebdda946bdc2d",
+   "version": 57,
+   "sha256": "7c6f2859db8152860f0ac8757beae55d2b32befee5e0646dd1bb48ac02837732",
+   "source_sha256": "7c6f2859db8152860f0ac8757beae55d2b32befee5e0646dd1bb48ac02837732",
    "readback_sha256": "146f2dc41deff3461f57643b3587e1088e0adb78465ebf5423cc22cb7605c224",
    "readback_source_sha256": "c257d1862fdca7d8a14058e348c6fceccc4093a9e6f66ea40e6c7b894b33bff6",
    "readback_ok": true,
@@ -53,9 +53,9 @@
   "decisions": {
    "id": "327919",
    "title": "Design decisions and the UX choices kept",
-   "version": 21,
-   "sha256": "90cfa5052fbb79b18cf010ffd5cdefdab8dd4907ce0bf23560b3bce3e5cc510f",
-   "source_sha256": "90cfa5052fbb79b18cf010ffd5cdefdab8dd4907ce0bf23560b3bce3e5cc510f",
+   "version": 22,
+   "sha256": "4adae6a2b35dc6e042285b85a105fd98485db6b01a02871e9105f1b17c5a36f2",
+   "source_sha256": "4adae6a2b35dc6e042285b85a105fd98485db6b01a02871e9105f1b17c5a36f2",
    "readback_sha256": "bda38cb72ee3a31b3e858a4b7e299433d76e5a423d23e94984f1aa02878fffff",
    "readback_source_sha256": "cb15459454864ba77165c063a86e827060ed73ad03377d2bdf255c529365e110",
    "readback_ok": true,
@@ -108,9 +108,9 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 108,
-   "sha256": "682e91d5dcb439d892f2b1ab250fc272e62ede92af72ff75d8b19d26b7361c90",
-   "source_sha256": "682e91d5dcb439d892f2b1ab250fc272e62ede92af72ff75d8b19d26b7361c90",
+   "version": 109,
+   "sha256": "c713cea79139e955ca623ef1423f1d3d4c7f21d071bf5f6d617d8ae01a594b70",
+   "source_sha256": "c713cea79139e955ca623ef1423f1d3d4c7f21d071bf5f6d617d8ae01a594b70",
    "readback_sha256": "840af791eb4cc5be431bd43b3c3b115d3d108c06235af09a16eeb375249e2db9",
    "readback_source_sha256": "ae940afbf4bab54255362c29375d95683a9610ce6e3a939b7171f8010c40cf95",
    "readback_ok": true,
@@ -308,9 +308,9 @@
   "screens-home": {
    "id": "66165",
    "title": "Screens · Home and the dashboard",
-   "version": 23,
-   "sha256": "31fc76125c02aec4f32444ec614ae6cab2cfedab51bfecdea0c2b04e19fb60f3",
-   "source_sha256": "31fc76125c02aec4f32444ec614ae6cab2cfedab51bfecdea0c2b04e19fb60f3",
+   "version": 24,
+   "sha256": "06117e7afc232079f53d2f70203ae8dfc07b26baf5af8d3a5c22246b3d6c1e0e",
+   "source_sha256": "06117e7afc232079f53d2f70203ae8dfc07b26baf5af8d3a5c22246b3d6c1e0e",
    "readback_sha256": "52c7b97a57c276709c07e6c0713a9897bda1faf49912cccae336236904558631",
    "readback_source_sha256": "5658ca1a907e2b3398ca9bf84201e81f8070920945d8efeb3857fb1f91fb0bfa",
    "readback_ok": true,
@@ -484,9 +484,9 @@
   "rec-a-identity": {
    "id": "1540282",
    "title": "🔐 §4.5 · Identity, members and views",
-   "version": 41,
-   "sha256": "70172ead94b18e566be288105d9b9a9fa16ab970f4fd483140463b0668be7ef8",
-   "source_sha256": "70172ead94b18e566be288105d9b9a9fa16ab970f4fd483140463b0668be7ef8",
+   "version": 42,
+   "sha256": "10b640cd614cb1e7dc4d6dfe1ceb6ab09d2e302ef11305f5fee4ff5fe959db18",
+   "source_sha256": "10b640cd614cb1e7dc4d6dfe1ceb6ab09d2e302ef11305f5fee4ff5fe959db18",
    "readback_sha256": "d38d3fd6c9a5a923cfeca34494501ff4090e13f24301a1acee5ac46096dabfbb",
    "readback_source_sha256": "f3b9dab93915e9b66a2643e0df8170432674700c98a5c5a905e0fbb29bcdf3d8",
    "readback_ok": true,
@@ -539,9 +539,9 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 134,
-   "sha256": "2c055516d8758711b99fc9880440f5c9aa733b70a10e0d339a044be3d154c558",
-   "source_sha256": "2c055516d8758711b99fc9880440f5c9aa733b70a10e0d339a044be3d154c558",
+   "version": 135,
+   "sha256": "5fb1204dec7af76f893947d94b7bf46743462ad907c486c26350edeb1b0abf48",
+   "source_sha256": "5fb1204dec7af76f893947d94b7bf46743462ad907c486c26350edeb1b0abf48",
    "readback_sha256": "b18294f7b6bf755356ae1c3061ca8d3943eeba9d9837f8abb940095bb7ca670a",
    "readback_source_sha256": "8761cceccce95346b1d3304ade59093aa0565d16b2fb1c188914935c193a6781",
    "readback_ok": true,
@@ -561,9 +561,9 @@
   "rec-a-notify": {
    "id": "1703997",
    "title": "🔔 §10 to §12 · Notifications, the road from the wealth tracker, and the stack",
-   "version": 54,
-   "sha256": "76d99b52f1244dfe76cb4d2901ff8a5df3f010e634774c35fb6ce3a43c744e5d",
-   "source_sha256": "76d99b52f1244dfe76cb4d2901ff8a5df3f010e634774c35fb6ce3a43c744e5d",
+   "version": 55,
+   "sha256": "f3026db8cdcb620c373c184c9d22970c5ff8fd07065b27303493bdf9e1d1f8f7",
+   "source_sha256": "f3026db8cdcb620c373c184c9d22970c5ff8fd07065b27303493bdf9e1d1f8f7",
    "readback_sha256": "7f6814d59ca373688c42a001b36f37ce535d971973fe49c08a69c86f912ff80c",
    "readback_source_sha256": "9dde705d19220e73b0a10e9fccbbbf3976a102c24372ac9323636fd28920611c",
    "readback_ok": true,
@@ -3025,9 +3025,9 @@
   },
   "phase-02-web-2.jpg": {
    "page": "phase-02",
-   "media": "b03afbbd-88de-4e70-963b-9937e11cf442",
+   "media": "4edfd442-4671-4758-a0ab-917e6446704a",
    "collection": "contentId-197173",
-   "source": "35cd796d6c5ce40a29b948717b5066ca54b8db266f0ed65d84f7a3223e2c3888"
+   "source": "ed55047cf8dbc4413c80618588ec1730d8405539f56400aa2807908ba6d19e02"
   },
   "screens-assets-web-v4-xirr-working.jpg": {
    "page": "screens-assets",
@@ -3163,16 +3163,28 @@
   },
   "phase-02-ios-2.jpg": {
    "page": "phase-02",
-   "media": "cd029081-a59d-4ef6-8d1b-103de93ff4a3",
+   "media": "251ab796-6ac1-416c-a343-2fc2c70041cd",
    "collection": "contentId-197173",
-   "source": "ea59c6335d1bd0019cdc99c3e42a288bdd4f4df595be7672c2b7b155825b07d0"
+   "source": "f561ec17aa11efcd8665d815daf396192673f324da9c0688a7fb590c6b547ceb"
+  },
+  "screens-home-web-v6-paying-out-1a.jpg": {
+   "page": "screens-home",
+   "media": "493431d3-440c-4437-9b4b-4188ceac1b17",
+   "collection": "contentId-66165",
+   "source": "39728cdbed71145daa892e51fb730d9481d41ae18d9041ccc9d89bf6637de5ed"
+  },
+  "screens-home-iphone-v6-paying-out-1a.jpg": {
+   "page": "screens-home",
+   "media": "5ffcfc0e-a0ab-4b3b-89af-eac11cc9973b",
+   "collection": "contentId-66165",
+   "source": "7c304fa5ead8abf62e09ea71178d4befcabe4aab9b3828994f67359a6d9de831"
   }
  },
  "databases": {
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "00e3a533459b0c0bc39b354cddea1a4c7b237054e06b50bf3efb4752bd032a88"
+   "sha256": "69da1ba37f682c26a651fb9954a08c3b8b7227e4d22508832cfe40f725feec64"
   }
  }
 }

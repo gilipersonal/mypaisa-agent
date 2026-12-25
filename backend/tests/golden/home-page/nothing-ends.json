@@ -66,7 +66,12 @@
 					"gets": {"amount": "10460", "currency": "GBP"},
 					"whose": "Mashu",
 					"day": "12 Jan 2027",
-					"soFar": {"amount": "10460", "currency": "GBP"}
+					"soFar": {"amount": "10460", "currency": "GBP"},
+					"on": "2027-01-12",
+					"days": 19,
+					"wait": "in 3 weeks",
+					"place": "Fixed-rate saver",
+					"share": 0.1807
 				},
 				{
 					"id": "bank_fd_2",
@@ -75,7 +80,12 @@
 					"gets": {"amount": "9870", "currency": "GBP"},
 					"whose": "Akash",
 					"day": "2 Mar 2027",
-					"soFar": {"amount": "20330", "currency": "GBP"}
+					"soFar": {"amount": "20330", "currency": "GBP"},
+					"on": "2027-03-02",
+					"days": 68,
+					"wait": "in 10 weeks",
+					"place": "Bank fixed deposit 2",
+					"share": 0.1705
 				},
 				{
 					"id": "post_office_1",
@@ -84,7 +94,12 @@
 					"gets": {"amount": "12400", "currency": "GBP"},
 					"whose": "Mani",
 					"day": "25 May 2027",
-					"soFar": {"amount": "32730", "currency": "GBP"}
+					"soFar": {"amount": "32730", "currency": "GBP"},
+					"on": "2027-05-25",
+					"days": 152,
+					"wait": "in 5 months",
+					"place": "Post Office term deposit",
+					"share": 0.2142
 				},
 				{
 					"id": "bank_fd_3",
@@ -93,7 +108,12 @@
 					"gets": {"amount": "14150", "currency": "GBP"},
 					"whose": "Akash",
 					"day": "18 Sep 2027",
-					"soFar": {"amount": "46880", "currency": "GBP"}
+					"soFar": {"amount": "46880", "currency": "GBP"},
+					"on": "2027-09-18",
+					"days": 268,
+					"wait": "in 9 months",
+					"place": "Bank fixed deposit 3",
+					"share": 0.2444
 				},
 				{
 					"id": "bank_fd_4",
@@ -102,7 +122,12 @@
 					"gets": {"amount": "11020", "currency": "GBP"},
 					"whose": "Akash",
 					"day": "25 Jan 2028",
-					"soFar": {"amount": "57900", "currency": "GBP"}
+					"soFar": {"amount": "57900", "currency": "GBP"},
+					"on": "2028-01-25",
+					"days": 397,
+					"wait": "in 13 months",
+					"place": "Bank fixed deposit 4",
+					"share": 0.1903
 				}
 			],
 			"total": {"amount": "57900", "currency": "GBP"},

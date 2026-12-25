@@ -22,7 +22,7 @@ from mypaisa_agent.domain.assets import AssetFigures
 from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.debts import RunoffMonth
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding, HouseholdFigures, Reader
-from mypaisa_agent.domain.home_page import Bar, Home, HomeLoan, HomeMonths, Line, Pick, Slice
+from mypaisa_agent.domain.home_page import Bar, Home, HomeLoan, HomeMonths, Line, Payout, Pick, Slice
 from mypaisa_agent.domain.kinds import KindSpec, Side
 from mypaisa_agent.domain.members import Member, Role
 from mypaisa_agent.domain.money import Currency, Money
@@ -601,8 +601,18 @@ def payouts_agree(page: HomeMonths, s: Sums) -> Faults:
         if (p.note is None) != (s.later(x, "at_maturity") is not None):
             yield f"{p.id} gets a figure noted {p.note!r}"
         yield from payout_day_agrees(p.id, p.day, p.at_month, s.h.today, len(page.months) - 1)
+        yield from payout_shown_agrees(p, page.payouts.total.amount, s.h.today)
     if page.payouts.total.amount != so_far:
         yield f"the payouts add up to {so_far}, and the page says {page.payouts.total.amount}"
+
+
+def payout_shown_agrees(p: Payout, total: Decimal, today: date) -> Faults:
+    """MA-481: the leaf's own day, how far it is, and how large the payout is beside the others."""
+    day = day_read(p.day)
+    if (p.on, p.days) != (day.isoformat(), (day - today).days):
+        yield f"{p.id} is on {p.on}, {p.days} days ahead, and says {p.day!r}"
+    if p.share is None or (total and round(p.share * total) != p.gets.amount):
+        yield f"{p.id} is {p.share} of {total}, and gets {p.gets.amount}"
 
 
 def payout_day_agrees(record: str, words: str, at: int | None, today: date, last: int) -> Faults:

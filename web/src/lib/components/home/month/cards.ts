@@ -1,6 +1,7 @@
 /** What Home's cards work out for themselves (MA-477): which of the api's figures to show at a month or for a part, and
  * where an arc of the ring starts. No amount is worked out here. */
 import type { HomeLoan, HomePick, Payout, Payouts } from '#lib/wealth/home.ts';
+import type { Fig } from '#lib/wealth/overview.ts';
 
 /** What is left of a loan at a month: its figure and its bar, or nothing once it is paid off. */
 export function leftAt(loan: HomeLoan, at: number): HomeLoan['left'][number] | undefined {
@@ -19,6 +20,13 @@ export function paidBy(
 ): { count: number; last: Payout | undefined; next: Payout | undefined } {
 	const paid = payouts.items.filter((p) => isPaid(p, at));
 	return { count: paid.length, last: paid.at(-1), next: payouts.items.find((p) => !isPaid(p, at)) };
+}
+
+/** The figure at the head of what pays out: the listed ones together today, and at a month ahead what has paid by then,
+ * which is the last paid one's running sum, or nought in the page's own currency. */
+export function totalAt(payouts: Payouts, at: number): Fig {
+	if (at === 0) return payouts.total;
+	return paidBy(payouts, at).last?.soFar ?? { amount: '0', currency: payouts.total.currency };
 }
 
 /** How far a bar's fill is slid along its track; an empty one is well clear of the edge, so no sliver of it shows. */

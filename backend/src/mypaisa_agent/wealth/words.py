@@ -2,7 +2,8 @@
 (`web/src/lib/stub/dates.ts`: "Wed 2 Dec", "Sat 10 Mar 2029"), the month before a day (`checkins.ts` `monthBefore`),
 counts, percentages and rates (`overview.ts` lines 56 to 67). Since MA-217 also Assets' words: a weekday in full
 (`assets.ts` `weekdayOf`), a list in words (`record-parts.ts` `listWords`), an ordinal, a measured rate to a fixed
-number of places (JavaScript's `Number(x.toFixed(n))`) and units grouped as the stub groups them (`grouped`).
+number of places (JavaScript's `Number(x.toFixed(n))`) and units grouped as the stub groups them (`grouped`). Since
+MA-481 also how soon a day is ("in 11 weeks") and a record's name in its parts.
 
 A day is ISO text, "YYYY-MM-DD", or a month, "YYYY-MM", which reads as its 1st; anything else is refused. A calendar
 day is the same day everywhere: no time zone is read."""
@@ -39,6 +40,18 @@ HUNDRED = Decimal(100)
 CENTS = Decimal("0.01")
 _DATE_LENGTH = 10
 _MONTH_LENGTH = 7
+A_YEAR = range(350, 396)  # days ahead that are a year, give or take a fortnight or a month
+# How soon a day is: ahead by fewer days than the first, it is counted in this many days each, by this word.
+SOON = ((14, Decimal(1), "days"), (90, Decimal(7), "weeks"), (700, Decimal("30.44"), "months"))
+YEAR_DAYS = Decimal("365.25")
+
+
+class NameParts(NamedTuple):
+    """A record's name as "what it is · where (…its account's last figures)"."""
+
+    place: str
+    what: str | None
+    digits: str | None
 
 
 class DayParts(NamedTuple):
@@ -216,3 +229,27 @@ def grouped_units(units: Decimal) -> str:
 def month_of(iso: str) -> str:
     """ "December 2026", the month a day falls in: the heading a long list puts its rows under (MA-465)."""
     return f"{MONTH_NAMES[int(iso[5:7]) - 1]} {iso[:4]}"
+
+
+def how_soon(days: int) -> str:
+    """How soon a day so many days ahead is (MA-481): "in 11 weeks", "in 17 months", "in a year"; "was due" for one gone
+    by. Rounded, since the day itself stands beside it."""
+    if days < 2:  # noqa: PLR2004 - two days ahead is the first that is counted
+        return "was due" if days < 0 else ("today", "tomorrow")[days]
+    if days in A_YEAR:
+        return "in a year"
+    each, word = next(((e, w) for until, e, w in SOON if days < until), (YEAR_DAYS, "years"))
+    return f"in {js_round(WIDE.divide(Decimal(days), each))} {word}"
+
+
+def name_parts(name: str) -> NameParts:
+    """A record's name in its parts (MA-481): "1 yr deposit · Lotus Bank (…2041)" is at Lotus Bank, is a 1 yr
+    deposit and ends in 2041. A name with nothing on one side of its first dot is its own place."""
+    what, _, place = name.partition(" · ")
+    if not what or not place:
+        what, place = "", name
+    rest, _, tail = place.rpartition(" (")
+    digits = tail.removesuffix(")").removeprefix("…").removeprefix("...")
+    if not rest.strip() or tail not in {f"…{digits})", f"...{digits})"} or not _digits(digits):
+        return NameParts(place, what or None, None)
+    return NameParts(rest, what or None, f"…{digits}")

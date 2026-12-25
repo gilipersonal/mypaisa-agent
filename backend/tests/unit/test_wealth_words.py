@@ -1,6 +1,7 @@
 """MA-388: Home's small words as the stub writes them (home-slice-design §6.2): dates as the boards write them
 (`dates.ts`), the month before a day (`checkins.ts`), counts, percentages and rates (`overview.ts`). MA-217 adds
-Assets': a weekday in full, a list in words, an ordinal, a rate to fixed places and units grouped."""
+Assets': a weekday in full, a list in words, an ordinal, a rate to fixed places and units grouped. MA-481 adds how soon
+a day is and a name in its parts."""
 
 from decimal import Decimal
 
@@ -15,9 +16,11 @@ from mypaisa_agent.wealth.words import (
     day_parts,
     fixed_pct,
     grouped_units,
+    how_soon,
     list_words,
     month_before,
     months_between,
+    name_parts,
     number_word,
     one_place_pct,
     ordinal,
@@ -182,3 +185,57 @@ def test_ma217_ac4_units_are_grouped_with_their_decimals_as_written() -> None:
     assert grouped_units(Decimal(1000000)) == "1,000,000"
     assert grouped_units(Decimal(-1234)) == "-1,234"
     assert grouped_units(Decimal(999)) == "999"
+
+
+# ---------- how soon a day is, and a name in its parts (MA-481) ----------
+
+
+@pytest.mark.parametrize(
+    ("days", "words"),
+    [
+        (-400, "was due"),
+        (-1, "was due"),
+        (0, "today"),
+        (1, "tomorrow"),
+        (2, "in 2 days"),
+        (13, "in 13 days"),
+        (14, "in 2 weeks"),
+        (17, "in 2 weeks"),
+        (18, "in 3 weeks"),
+        (78, "in 11 weeks"),
+        (89, "in 13 weeks"),
+        (90, "in 3 months"),
+        (349, "in 11 months"),
+        (350, "in a year"),
+        (395, "in a year"),
+        (396, "in 13 months"),
+        (523, "in 17 months"),
+        (699, "in 23 months"),
+        (700, "in 2 years"),
+        (3650, "in 10 years"),
+    ],
+)
+def test_ma481_ac1_how_soon_a_day_is_in_words(days: int, words: str) -> None:
+    assert how_soon(days) == words
+
+
+@pytest.mark.parametrize(
+    ("name", "place", "what", "digits"),
+    [
+        ("1 yr deposit · Lotus Bank, Park Road (…2041)", "Lotus Bank, Park Road", "1 yr deposit", "…2041"),
+        ("1 yr deposit · Lotus Bank, Park Road (...2041)", "Lotus Bank, Park Road", "1 yr deposit", "…2041"),
+        ("Fixed-rate saver · Northgate", "Northgate", "Fixed-rate saver", None),
+        ("Bond · Northgate · joint", "Northgate · joint", "Bond", None),
+        ("Post Office term deposit", "Post Office term deposit", None, None),
+        ("Lake View (…7310)", "Lake View", None, "…7310"),
+        ("Deposit 5 yr (6.7%) · Lotus Bank", "Lotus Bank", "Deposit 5 yr (6.7%)", None),
+        ("Deposit · Lotus Bank (6.7%)", "Lotus Bank (6.7%)", "Deposit", None),
+        (" · Lotus Bank", " · Lotus Bank", None, None),
+        ("Deposit · ", "Deposit · ", None, None),
+        ("Deposit · (…2041)", "(…2041)", "Deposit", None),
+        ("(…2041)", "(…2041)", None, None),
+        ("", "", None, None),
+    ],
+)
+def test_ma481_ac1_a_name_in_its_parts(name: str, place: str, what: str | None, digits: str | None) -> None:
+    assert name_parts(name) == (place, what, digits)

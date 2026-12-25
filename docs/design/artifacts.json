@@ -57,8 +57,8 @@
         "scripts/boards_page/viewer.html"
       ],
       "note": "index.html is built by scripts/boards_page/build.py from the three board folders; see its docstring for the publish. Retired by MA-296 on 30 Oct 2026 and kept in sync again since MA-324.",
-      "sources_sha256": "5897e27f0507f7fde7bfe4c8b094eb9f6637fba3616730cdcec38f4fc9888685",
-      "version": "1798190016-7bf5",
+      "sources_sha256": "38933acbe5e8a26b4db085792129f5b9defbade98fa4d5290f120220c96ebc1d",
+      "version": "1798198916-8e8d",
       "published_at": "2026-12-25"
     },
     {
@@ -332,6 +332,12 @@
       "url": "https://claude.ai/artifact/249iXBXsgZpPCtfUVXgW5q",
       "status": "record",
       "note": "MA-477's three-option round for Home, 24 Dec 2026; a dated record. He picked 1a, Pick a month. Its page is docs/design/reviews/MA-477/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-477/. Updated on 25 Dec 2026 with his pick, every state of 1a and the iPad. Version 1798190020-a77a."
+    },
+    {
+      "name": "MA-481 design review",
+      "url": "https://claude.ai/artifact/Ji3eurqtB4GfGfapaz2Azh",
+      "status": "record",
+      "note": "MA-481's three-option round for Paying out next on Home, 25 Dec 2026; a dated record. Arun picked 1a, Calendar leaves. Its page is docs/design/reviews/MA-481/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-481/. Version 1798196569-57b3."
     }
   ]
 }
