@@ -96,7 +96,7 @@
 				<span class="hm-fig">{@render shape('w-28')}</span>
 				<span class="hm-say one">{@render shape('w-32')}</span>
 			</div>
-			<div class="hm-strip"><i></i></div>
+			<div class="hm-strip"><span class="hm-sk-strip mp-skel"></span></div>
 			<div class="hm-days">
 				{#each five as n (n)}
 					<div class="hm-day">
@@ -208,9 +208,14 @@
 		min-height: 36px;
 		justify-content: center;
 	}
+	.hm-sk-strip {
+		flex: 1;
+		border-radius: 4px;
+	}
 	.hm-sk-leaf {
 		width: 54px;
 		height: 61px;
+		margin-block: 2px 1px; /* a leaf's own room is 64 px */
 		border-radius: 10px;
 		justify-self: center;
 	}
