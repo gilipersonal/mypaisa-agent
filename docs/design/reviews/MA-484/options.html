@@ -42,7 +42,7 @@ h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
 .rec { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); font: 700 13px/18px var(--ui); vertical-align: 3px; }
 .lead { margin: 6px 0 0; max-width: 78ch; }
 .pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.play { background: var(--accent); color: var(--on-accent); margin-left: auto; }
+.pages .play { background: var(--accent); color: var(--on-accent); margin-left: auto; }
 .try { margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); max-width: 92ch; }
 .stage { width: min(1440px, 100vw - 32px); margin-inline: calc(50% - min(720px, 50vw - 16px)); display: flex; justify-content: center; }
 .frame { overflow: hidden; background: var(--fill); border-radius: 18px; box-shadow: 0 0 0 1px var(--line); }
@@ -54,7 +54,7 @@ h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
 .two div { background: var(--surface); border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); padding: 12px 16px; } .two p { margin: 2px 0 0; } .two b { font-weight: 600; color: var(--ink2); font-size: 14px; }
 .own { margin: 0; font-size: 15px; } .own a { color: var(--accent); }
 .foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; max-width: 92ch; }
-@media (max-width: 640px) { .two { grid-template-columns: minmax(0, 1fr); } .play { margin-left: 0; } .bar button { padding: 0 11px; font-size: 14px; } }
+@media (max-width: 640px) { .two { grid-template-columns: minmax(0, 1fr); } .pages .play { margin-left: 0; } .bar button { padding: 0 11px; font-size: 14px; } }
 </style>
 <div class="wrap" id="wrap">
   <header class="top">
@@ -64,7 +64,7 @@ h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
   </header>
   <div class="bar" id="bar" role="toolbar" aria-label="How to show every option"></div>
   <section aria-labelledby="h-1"><h2 id="h-1">First pick: when you press a payout</h2>
-    <p class="intro">These five payouts land on three days in March, as yours do. Today, pressing any one marks all five as paid.</p></section>
+    <p class="intro">These five payouts land on three days in March. Today, pressing any one marks all five as paid.</p></section>
   <div id="one"></div>
   <section aria-labelledby="h-2"><h2 id="h-2">Second pick: how the pages move</h2>
     <p class="intro">One idea on all three pages. The layout, the words and the figures stay as they are.</p></section>
@@ -74,7 +74,7 @@ h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
 <script>
 (function () {
   "use strict";
-  var OPTIONS = /*OPTIONS*/[]/*END*/;
+  var OPTIONS = /*OPTIONS*/[{"k": "1a", "name": "Turn the leaf over", "first": true, "lead": "Press one payout and only that one opens, right where it stands. Its leaf turns to show 84 days, a line runs from the day it opened to the day it pays, and what you put in plus what it earned adds up to what lands.", "press": {"home": "press £1,360, then £6,240. The first closes as the second opens. The 19 March leaf opens that day’s two together."}, "best": "Answering in place. You never lose the list or your spot on the page.", "cost": "The card grows while one is open, and on a laptop the card beside it has empty space."}, {"k": "1b", "name": "Step forward", "lead": "Press one payout and its little leaf grows into a big calendar page that holds only that payout. On a phone it is a sheet from the bottom, on a laptop a pop-up. Flick or press the arrows and the page turns to the next one.", "press": {"home": "press £1,360, then the right arrow, or flick the sheet sideways on a phone. Drag the sheet down, or press Esc, to close."}, "best": "One payout, told in full, with the next one a flick away.", "cost": "It covers part of the page, so you see one payout at a time."}, {"k": "1c", "name": "Watch it land", "lead": "Press one payout and its money, and only its money, travels to Ready to spend. The figure rolls up, and the sum is written out in words. Press another to add it, press again to take it back.", "press": {"home": "press £1,360, then £6,240, then £1,360 again. The arrow at the end of a row opens the deposit. Clear puts everything back."}, "best": "Answering “what will I have to spend if these come in?”.", "cost": "It says what the money does, not how the deposit earned it. A press picks, so opening the deposit moves to the small arrow."}, {"k": "2a", "name": "Follow the money", "first": true, "lead": "Press any part of a bar and it lifts out, travels, and splits into the records inside it. Close it and they gather back. The same gesture on all three pages.", "press": {"home": "press a part of a bar, then the same part again.", "assets": "press Deposits under By kind, then press it again. Then switch Kind to Owner.", "debts": "press the biggest part of the bar, then switch Loan to Member."}, "best": "Showing what every total is made of.", "cost": "Nothing moves until you press something."}, {"k": "2b", "name": "Slide through time", "lead": "One slider on all three pages. Slide it and the page follows month by month: loans empty and turn to Clear, payouts turn to Paid, deposits move into Liquid now. The arrows jump to the next thing that happens.", "press": {"home": "press the slider’s right arrow a few times, or drag its white knob. Today brings everything back.", "assets": "drag the knob. Each deposit moves from Fixed term to Liquid now on its own day.", "debts": "drag the knob to 2030 and watch each loan’s part empty."}, "best": "Showing what is coming, and when. It is the most to play with.", "cost": "The slider takes room at the bottom of the screen. On a phone it rests as one button until you open it."}, {"k": "2c", "name": "It answers your finger", "lead": "Run a finger or the mouse along any bar and the part under it swells and names itself, while its row answers in step. Hold a row and it lifts to show a small preview; let go and it folds back.", "press": {"home": "run along the bars, then hold a loan or a payout for half a second.", "assets": "run along the big bar, then hold a kind for half a second.", "debts": "run along the big bar, then hold a loan for half a second."}, "best": "Making every figure feel alive under your finger, with nothing new on the page.", "cost": "Holding is a hidden gesture: nobody finds it until they are told."}]/*END*/;
   var SIZE = { desk: [1440, 1000], phone: [390, 844], iphone: [402, 874] }, NAMES = { home: "Home", assets: "Assets", debts: "Debts" };
   // published, the page sits at the root of docs/design; shown from the repo, it sits in reviews/MA-484
   var base = /\/reviews\/MA-484\/options\.html$/.test(location.pathname) ? "views/" : "reviews/MA-484/views/";

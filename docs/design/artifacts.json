@@ -338,6 +338,12 @@
       "url": "https://claude.ai/artifact/Ji3eurqtB4GfGfapaz2Azh",
       "status": "record",
       "note": "MA-481's three-option round for Paying out next on Home, 25 Dec 2026; a dated record. Arun picked 1a, Calendar leaves. Its page is docs/design/reviews/MA-481/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-481/. Version 1798196569-57b3."
+    },
+    {
+      "name": "MA-484 design review",
+      "url": "https://claude.ai/artifact/AaAbp1MaxT6oKdN6VQDUum",
+      "status": "record",
+      "note": "MA-483's and MA-484's six live options, 25 Dec 2026: what a pressed payout does (1a to 1c) and how Home, Assets and Debts move (2a to 2c); a dated record. Its page is docs/design/reviews/MA-484/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-484/."
     }
   ]
 }

@@ -1,0 +1,8 @@
+{"home": [
+ ["press", ".hm-day:nth-child(2) .hm-row"], ["wait", 60], ["shot", "1-grow"], ["contrast", "growing"], ["wait", 900], ["shot", "2-open"], ["contrast", "open"],
+ ["key", "ArrowRight"], ["wait", 130], ["shot", "3-turn"], ["contrast", "turning"], ["wait", 700], ["shot", "4-fourth"], ["contrast", "fourth"],
+ ["press", "[aria-label='The next payout']"], ["wait", 800], ["shot", "5-same-day"],
+ ["key", "ArrowLeft"], ["wait", 60], ["key", "ArrowLeft"], ["wait", 700], ["key", "ArrowLeft"], ["wait", 700], ["shot", "6-first-day"], ["contrast", "first day"],
+ ["key", "Escape"], ["wait", 100], ["shot", "7-going-home"], ["wait", 700], ["shot", "8-closed"], ["contrast", "closed"],
+ ["press", ".hm-day:nth-child(3) .hm-leaf"], ["wait", 800], ["press", ".sf-acts button"], ["wait", 800], ["shot", "9-march"], ["contrast", "march"]
+]}

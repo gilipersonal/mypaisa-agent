@@ -22,10 +22,28 @@ option's own css and js over it (`kit/build.py`): on a laptop (1440), in a phone
 and dark. `kit/check.cjs` plays each one and refuses text under the limits of MA-181, at full brightness and at 25%, at rest and
 while it moves. No gate runs on boards (MA-303); this is the round's own check, because Arun asked for low brightness.
 
+## The options
+
+Shown to Arun on 25 Dec 2026 as a private Claude Artifact, https://claude.ai/artifact/AaAbp1MaxT6oKdN6VQDUum, made from
+`options.html`. Two picks: what a pressed payout does (1a to 1c), and how the three pages move (2a to 2c).
+
+| Option | What it does | Best at | Gives up |
+| --- | --- | --- | --- |
+| **1a Turn the leaf over** (recommended) | Press one payout and only that one opens, right where it stands. Its leaf turns to show 84 days, a line runs from the day it opened to the day it pays, and what you put in plus what it earned adds up to what lands. | Answering in place. You never lose the list or your spot on the page. | The card grows while one is open, and on a laptop the card beside it has empty space. |
+| **1b Step forward** | Press one payout and its little leaf grows into a big calendar page that holds only that payout. On a phone it is a sheet from the bottom, on a laptop a pop-up. Flick or press the arrows and the page turns to the next one. | One payout, told in full, with the next one a flick away. | It covers part of the page, so you see one payout at a time. |
+| **1c Watch it land** | Press one payout and its money, and only its money, travels to Ready to spend. The figure rolls up, and the sum is written out in words. Press another to add it, press again to take it back. | Answering “what will I have to spend if these come in?”. | It says what the money does, not how the deposit earned it. A press picks, so opening the deposit moves to the small arrow. |
+| **2a Follow the money** (recommended) | Press any part of a bar and it lifts out, travels, and splits into the records inside it. Close it and they gather back. The same gesture on all three pages. | Showing what every total is made of. | Nothing moves until you press something. |
+| **2b Slide through time** | One slider on all three pages. Slide it and the page follows month by month: loans empty and turn to Clear, payouts turn to Paid, deposits move into Liquid now. The arrows jump to the next thing that happens. | Showing what is coming, and when. It is the most to play with. | The slider takes room at the bottom of the screen. On a phone it rests as one button until you open it. |
+| **2c It answers your finger** | Run a finger or the mouse along any bar and the part under it swells and names itself, while its row answers in step. Hold a row and it lifts to show a small preview; let go and it folds back. | Making every figure feel alive under your finger, with nothing new on the page. | Holding is a hidden gesture: nobody finds it until they are told. |
+
+## What the build would need
+
+- **1a and 1b:** Home sends each payout's amount put in, what it earns, its rate and the day it opened, all masked by Hide amounts. The
+  designs read them from `kit/payouts.json`, which is made up. 1c needs nothing new: it adds up what Home already sends.
+- **2a and 2c:** what the pages already hold.
+- **2b:** Home and Debts already hold their months. Assets already holds each deposit's day and its amount today.
+- **All six:** Hide amounts is drawn on none of them yet; the picked ones get it, with the rest of their states, before the build.
+
 ## Where the round stands
 
-Stopped by Arun on 25 Dec 2026 ("Stop all work for now"), before any option was drawn. Ready: the lifted pages, the kit, the
-brief with the six ideas (`kit/brief.md`), and the page they are picked from (`options.html`; its words come from
-`kit/options.json`, not filled in yet). To go on: give each designer the brief and one idea, build with `python3 kit/build.py <option>`,
-check with `node kit/check.cjs <option> <option>-steps.json`, then fill the page and show it as a private Claude Artifact.
-Recommended so far, before seeing them drawn: 1a and 2a.
+Drawn and shown; waiting for Arun's two picks. No product code before them.
