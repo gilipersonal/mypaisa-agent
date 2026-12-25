@@ -22,7 +22,7 @@ PWA hybrid apps."
 ## The options
 
 Host page: `options.html` in this folder.
-Artifact: https://claude.ai/artifact/249iXBXsgZpPCtfUVXgW5q (private, 24 Dec 2026; updated 25 Dec 2026 with the pick, every state and the iPad, version 1798186382-35c2).
+Artifact: https://claude.ai/artifact/249iXBXsgZpPCtfUVXgW5q (private, 24 Dec 2026; updated 25 Dec 2026 with the pick, every state and the iPad, version 1798190020-a77a).
 
 | Option | What is touched first | Best at | Gives up |
 | --- | --- | --- | --- |
