@@ -308,9 +308,9 @@
   "screens-home": {
    "id": "66165",
    "title": "Screens · Home and the dashboard",
-   "version": 24,
-   "sha256": "06117e7afc232079f53d2f70203ae8dfc07b26baf5af8d3a5c22246b3d6c1e0e",
-   "source_sha256": "06117e7afc232079f53d2f70203ae8dfc07b26baf5af8d3a5c22246b3d6c1e0e",
+   "version": 25,
+   "sha256": "d9cbde7b8a557b84a20493c738730342d3e4535bf4be3053c4be333ba9ff26e4",
+   "source_sha256": "d9cbde7b8a557b84a20493c738730342d3e4535bf4be3053c4be333ba9ff26e4",
    "readback_sha256": "52c7b97a57c276709c07e6c0713a9897bda1faf49912cccae336236904558631",
    "readback_source_sha256": "5658ca1a907e2b3398ca9bf84201e81f8070920945d8efeb3857fb1f91fb0bfa",
    "readback_ok": true,
