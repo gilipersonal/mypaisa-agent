@@ -20,7 +20,7 @@ from mypaisa_agent.wealth.own_owe import compose_own_owe
 from mypaisa_agent.wealth.totals import in_display, totals
 from tests import home_page as homes
 from tests.accounts import Accounts, money
-from tests.home_page import Item, deposit, household, loan
+from tests.home_page import Item, deposit, household, loan, with_terms
 from tests.seedkit import PORTFOLIO
 from tests.unit.test_wealth_own_owe import reader_for
 from tests.unit.test_wealth_totals import v5_figures
@@ -344,6 +344,23 @@ def test_ma477_ac2_a_planned_payoff_clears_a_loan_with_no_payment() -> None:
     )
     assert [left.fig.amount for left in x.left] == [9000] * 9
     assert p.months[-1].owed.amount == 0
+
+
+def test_ma480_a_planned_payoff_clears_a_loan_that_pays_a_little_over_its_interest() -> None:
+    p = owing(
+        x=loan("Home loan", 100_000, "home_loan", rate="5", pays=417, planned_payoff="2027-09", ends="2045-06-01")
+    )
+    (x,) = p.loans
+    assert (p.debt, x.ends, x.at_month, len(p.months)) == ("falls", "Paid off Sep 2027", 9, 10)
+    assert line_of(p).clear_text == "Everything is paid off by Sep 2027"
+
+
+def test_ma480_a_loan_with_payments_not_yet_recorded_falls_by_one_a_month() -> None:
+    car = loan("Car loan", 6000, "car_loan", rate="0", pays=100)
+    p = owing(car=with_terms(car, first_payment="2026-01-05", payment_day=5, payments_made=6))
+    (x,) = p.loans
+    assert [n.fig.amount for n in x.left[:4]] == [6000, 5900, 5800, 5700]
+    assert (x.ends, x.at_month) == ("Ends Dec 2031", 60)
 
 
 def test_ma477_ac2_a_payment_that_changes_is_the_next_one() -> None:

@@ -105,6 +105,11 @@ def loan(  # noqa: PLR0913 - a loan's own terms
     return Item(name, kind, owed, whose, ccy, {} if pays is None else {"payment": pays}, terms)
 
 
+def with_terms(item: Item, **attrs: DraftValue) -> Item:
+    """The item with more of its record's own fields: a loan's first payment, what it was, its planned payoff."""
+    return replace(item, attrs={**item.attrs, **attrs})
+
+
 OWNED: dict[str, Item] = {
     "home": Item("Home, Reading", "property", 412000, BOTH, attrs={"valued": "2026-10-05"}),
     "flat_pune": Item("Flat, Pune", "property", 168400, BOTH, "INR", attrs={"valued": "2026-08-14"}),
