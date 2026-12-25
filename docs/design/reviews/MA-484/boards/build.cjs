@@ -115,7 +115,7 @@ const source = {}; for (const f of ['kit/pages/app.css', 'kit/kit.css', '2a.css'
 const words = (raw) => {
 	if (!/: ;/.test(raw)) return null;
 	const at = raw.indexOf('{'), all = source[raw.slice(0, at).replace(/\s+/g, '')] || [], bare = (s) => s.replace(/\s+/g, '');
-	const known = raw.slice(at + 1).replace('}', '').split(';').map(bare).filter((d) => d && !d.endsWith(':')), score = (b) => known.filter((d) => bare(b).includes(d)).length + (/var\(/.test(b) ? 0.5 : 0);
+	const known = raw.slice(at + 1, raw.lastIndexOf('}')).split(';').map(bare).filter((d) => d && !d.endsWith(':')), score = (b) => known.filter((d) => bare(b).includes(d)).length + (/var\(/.test(b) ? 0.5 : 0);
 	if (!all.length) throw new Error('no source for ' + raw.slice(0, 120));
 	return all.slice().sort((a, b) => score(b) - score(a))[0];
 };
