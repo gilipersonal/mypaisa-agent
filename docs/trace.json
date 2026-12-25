@@ -19309,7 +19309,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A viewer can work out the household's hidden totals from the shares the older overview reads send them",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "backend",
         "bug",
@@ -19348,7 +19348,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Debts shows some loans wrongly: a payment a little over the interest loses the planned payoff, and payments not yet recorded all come off at once",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "backend",
         "bug"
