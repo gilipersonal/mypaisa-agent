@@ -130,6 +130,18 @@ describe('MA-477: every Home the backend writes, drawn', () => {
 		}
 	});
 
+	it.each(pages)(
+		'MA-481 AC1: $name draws one leaf for each day money arrives, and a row for each payout',
+		({ page }) => {
+			const items = page.payouts?.items ?? [];
+			const h = at(page);
+			const drawn = [...h.matchAll(/<(?:button|span)[^>]* class="hm-leaf"/g)];
+			expect(drawn).toHaveLength(new Set(items.map((p) => p.on)).size);
+			expect(h.split('data-testid="mp.home.payout"')).toHaveLength(items.length + 1);
+			for (const p of items) expect(words(h)).toContain(p.digits ? `${p.place} ${p.digits}` : p.place);
+		}
+	);
+
 	it.each(pages)('MA-477 AC4: $name draws every part of what is owned', ({ page }) => {
 		for (const p of page.picks) {
 			const said = words(at(page, { part: p.id }));

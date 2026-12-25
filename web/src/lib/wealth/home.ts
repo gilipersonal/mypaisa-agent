@@ -75,10 +75,22 @@ export interface Payout {
 	gets: Fig;
 	note?: string;
 	whose: string;
+	/** The day in words: "12 Mar 2027", or "Was due 12 Dec 2026". */
 	day: string;
 	atMonth?: number;
 	/** It and every one above it. */
 	soFar: Fig;
+	/** The day itself, "2027-03-12", and how many days off it is from the household's today: under 0 once it has gone by. */
+	on: string;
+	days: number;
+	/** "in 11 weeks", "tomorrow", "today" or "was due". */
+	wait: string;
+	/** The part of the name that leads its row, what it is ("1 yr deposit"), and the account's last digits ("…2041"). */
+	place: string;
+	what?: string;
+	digits?: string;
+	/** Its part of the listed ones together; a viewer's copy has none. */
+	share?: number;
 }
 
 export interface Payouts {

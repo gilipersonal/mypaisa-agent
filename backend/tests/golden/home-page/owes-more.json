@@ -2682,7 +2682,12 @@
 					"whose": "Mashu",
 					"day": "12 Jan 2027",
 					"atMonth": 1,
-					"soFar": {"amount": "10460", "currency": "GBP"}
+					"soFar": {"amount": "10460", "currency": "GBP"},
+					"on": "2027-01-12",
+					"days": 19,
+					"wait": "in 3 weeks",
+					"place": "Fixed-rate saver",
+					"share": 1.0
 				}
 			],
 			"total": {"amount": "10460", "currency": "GBP"},

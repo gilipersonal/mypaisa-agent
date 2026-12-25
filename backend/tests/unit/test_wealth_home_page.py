@@ -620,6 +620,39 @@ def test_ma477_ac3_a_payout_with_no_maturity_value_says_what_it_is() -> None:
     assert (mine.gets.amount, mine.whose) == (255, "Akash and Mashu")
 
 
+def test_ma481_ac1_a_payout_says_its_day_how_soon_and_its_name_in_parts() -> None:
+    held = household(
+        {
+            "past": deposit("Old saver", 500, "2026-12-12", 510, ccy="GBP"),
+            "today": deposit("Saver · Lotus Bank (…2041)", 400, "2026-12-24", 410, ccy="GBP"),
+            "soon": deposit("1 yr deposit · Lotus Bank, Lake View (…7310)", 300, "2027-03-12", 310, ccy="GBP"),
+            "phone": homes.OWED["phone"],
+        }
+    )
+    assert [(x.on, x.days, x.wait, x.place, x.what, x.digits) for x in payouts_of(page(held)).items] == [
+        ("2026-12-12", -12, "was due", "Old saver", None, None),
+        ("2026-12-24", 0, "today", "Lotus Bank", "Saver", "…2041"),
+        ("2027-03-12", 78, "in 11 weeks", "Lotus Bank, Lake View", "1 yr deposit", "…7310"),
+    ]
+
+
+@everywhere
+def test_ma481_ac1_each_payouts_share_is_its_part_of_the_five(named: str, view: str, currency: Currency) -> None:
+    p = page(HOUSEHOLDS[named], view, currency)
+    if p.payouts is None:
+        return
+    shares = [x.share for x in p.payouts.items if x.share is not None]
+    total = p.payouts.total.amount
+    assert [round(s * total) for s in shares] == [x.gets.amount for x in p.payouts.items]
+    assert abs(sum(shares) - (1 if total else 0)) < Decimal("0.000001")
+    assert [x.on for x in p.payouts.items] == sorted(x.on for x in p.payouts.items)
+
+
+def test_ma481_ac1_payouts_of_nothing_have_no_share_to_divide() -> None:
+    held = household({"empty": deposit("Empty saver", 0, "2027-03-12", 0, ccy="GBP"), "phone": homes.OWED["phone"]})
+    assert [x.share for x in payouts_of(page(held)).items] == [Decimal(0)]
+
+
 # ---------- what is owned, and each part picked ----------
 
 

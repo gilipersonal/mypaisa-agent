@@ -42,4 +42,5 @@ amounts hides every amount while the card keeps its shape.
 
 ## The pick
 
-To pick: 1a, 1b or 1c. Nothing is built before it.
+**1a, Calendar leaves.** Arun, 25 Dec 2026: "1a: Calendar leaves". Built in the browser on the same branch; the iPhone's
+boards wait until he says.

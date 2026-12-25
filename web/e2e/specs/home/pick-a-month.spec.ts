@@ -271,14 +271,15 @@ test.describe('Home, pick a month', () => {
 		await expect(home.payouts).toHaveCount(payouts.items.length);
 		for (const [i, p] of payouts.items.entries()) {
 			const row = home.payouts.nth(i);
-			await expect(row).toContainText(p.name);
+			await expect(row).toContainText(p.place);
 			await expect(row).toContainText(shown(p.gets));
-			await expect(row).toContainText(p.day);
+			const leaf = home.leafOf(i);
 			if (p.atMonth === undefined) {
-				await expect(row.getByTestId(TestIDs.homeDate)).toHaveCount(0);
+				await expect(leaf).toHaveCount(0);
 				continue;
 			}
-			await row.getByTestId(TestIDs.homeDate).click();
+			await expect(leaf).toHaveAccessibleName(new RegExp(`^${p.day}, `));
+			await leaf.click();
 			await home.expectMonth(doc, p.atMonth);
 		}
 	});
@@ -289,7 +290,7 @@ test.describe('Home, pick a month', () => {
 		const home = new HomePage(page);
 		const { page: doc } = await home.read();
 		const first = must(doc.payouts?.items[0], 'a deposit that pays out');
-		await expect(home.payouts.first().getByRole('link')).toHaveAccessibleName(first.name);
+		await expect(home.payouts.first().getByRole('link')).toContainText(first.place);
 		await home.line.focus();
 		await page.keyboard.press('End');
 		await home.expectMonth(doc, doc.months.length - 1);

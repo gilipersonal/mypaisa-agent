@@ -2636,7 +2636,13 @@
 					"whose": "Mani",
 					"day": "10 Dec 2026",
 					"atMonth": 1,
-					"soFar": {"amount": "490576", "currency": "INR"}
+					"soFar": {"amount": "490576", "currency": "INR"},
+					"on": "2026-12-10",
+					"days": 8,
+					"wait": "in 8 days",
+					"place": "Post Office",
+					"what": "Term Deposit 2 yr (7.6%)",
+					"share": 0.1451
 				},
 				{
 					"id": "saver",
@@ -2646,7 +2652,13 @@
 					"whose": "Mashu",
 					"day": "14 Dec 2026",
 					"atMonth": 1,
-					"soFar": {"amount": "1643059", "currency": "INR"}
+					"soFar": {"amount": "1643059", "currency": "INR"},
+					"on": "2026-12-14",
+					"days": 12,
+					"wait": "in 12 days",
+					"place": "Nationwide",
+					"what": "Fixed-rate saver",
+					"share": 0.3409
 				},
 				{
 					"id": "fixed_deposit_2",
@@ -2656,7 +2668,13 @@
 					"whose": "Mani",
 					"day": "25 May 2027",
 					"atMonth": 5,
-					"soFar": {"amount": "2154014", "currency": "INR"}
+					"soFar": {"amount": "2154014", "currency": "INR"},
+					"on": "2027-05-25",
+					"days": 174,
+					"wait": "in 6 months",
+					"place": "Post Office",
+					"what": "TD 5 yr",
+					"share": 0.1511
 				},
 				{
 					"id": "fixed_deposit_4",
@@ -2666,7 +2684,13 @@
 					"whose": "Mani",
 					"day": "25 May 2027",
 					"atMonth": 5,
-					"soFar": {"amount": "2687998", "currency": "INR"}
+					"soFar": {"amount": "2687998", "currency": "INR"},
+					"on": "2027-05-25",
+					"days": 174,
+					"wait": "in 6 months",
+					"place": "Post Office",
+					"what": "Term Deposit 5 yr (7.35%)",
+					"share": 0.1579
 				},
 				{
 					"id": "fixed_deposit_5",
@@ -2676,7 +2700,13 @@
 					"whose": "Mani",
 					"day": "25 May 2027",
 					"atMonth": 5,
-					"soFar": {"amount": "3380820", "currency": "INR"}
+					"soFar": {"amount": "3380820", "currency": "INR"},
+					"on": "2027-05-25",
+					"days": 174,
+					"wait": "in 6 months",
+					"place": "Post Office",
+					"what": "Term Deposit 5 yr (7.75%)",
+					"share": 0.2049
 				}
 			],
 			"total": {"amount": "3380820", "currency": "INR"},

@@ -98,6 +98,13 @@ class HomePayout(Wire):
     day: str
     at_month: int | SkipJsonSchema[None] = None
     so_far: Fig
+    on: str
+    days: int
+    wait: str
+    place: str
+    what: str | SkipJsonSchema[None] = None
+    digits: str | SkipJsonSchema[None] = None
+    share: float | SkipJsonSchema[None] = None
 
 
 class HomePayouts(Wire):
@@ -270,6 +277,13 @@ def _payouts(p: d.Payouts) -> HomePayouts:
                 day=i.day,
                 at_month=i.at_month,
                 so_far=fig_out(i.so_far),
+                on=i.on,
+                days=i.days,
+                wait=i.wait,
+                place=i.place,
+                what=i.what,
+                digits=i.digits,
+                share=None if i.share is None else _place(i.share),
             )
             for i in p.items
         ],

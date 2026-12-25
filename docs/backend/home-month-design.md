@@ -105,6 +105,14 @@ Payout
   day: str                         "12 Jan 2027"; a day gone by is "Was due 12 Dec 2026"
   at_month: int?                   the first month that has seen it paid; left out past the last month
   so_far: Fig                      it and every one above it
+  on: str                          the day itself, "2027-01-12"; `day` stays the words for it
+  days: int                        how many from the household's today; under 0 when the day has gone by
+  wait: str                        how soon, in words: "in 11 weeks", "tomorrow", "today", "was due"
+  place: str                       the part of the name that leads: after its first " · ", without the digits at its end;
+                                   the whole name when it has no dot
+  what: str?                       the part before the dot: "1 yr deposit"
+  digits: str?                     the account's last figures, as the name ends: "…2041"
+  share: num?                      of the listed ones together, to four places; left out of a viewer's copy (MA-481)
 
 Pick
   id: "all" | "kind:<class>" | "member:<id>" | "country:<code>"
@@ -144,7 +152,10 @@ with no `Pick` is a plain row (§3, rule 9).
 7. **At maturity** is the total, with each asset that has an `at_maturity` counted at that. A policy's sum assured is not in
    it. "Still to come" is the difference.
 8. **Payouts** are every asset with a maturity day, the soonest first, as the Overview's Maturing next lists them: its
-   `at_maturity`, else its sum assured, else its value today, at the view's share.
+   `at_maturity`, else its sum assured, else its value today, at the view's share. Each says how soon it is (days under
+   two weeks ahead, weeks under 90 days, then months, a year and years, rounded: the day itself stands beside it), its
+   name in its parts and its share of the listed ones, which sizes its amount and its part of the strip. A viewer's copy
+   has no share, so their card has one size of amount and no strip (MA-481).
 9. **Picks.** One for all, then one for each kind held, each member who owns something (household's view only) and each
    country. The group holding the pick keeps the household's whole figures, so its bars do not move; the other two groups
    and the largest list hold only the pick's part. In a member's own view `members` is empty. A member's own part on the

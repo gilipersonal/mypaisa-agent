@@ -1591,6 +1591,10 @@ export interface components {
             atMonth?: number;
             /** Day */
             day: string;
+            /** Days */
+            days: number;
+            /** Digits */
+            digits?: string;
             gets: components["schemas"]["Fig"];
             /** Href */
             href: string;
@@ -1600,7 +1604,17 @@ export interface components {
             name: string;
             /** Note */
             note?: string;
+            /** On */
+            on: string;
+            /** Place */
+            place: string;
+            /** Share */
+            share?: number;
             soFar: components["schemas"]["Fig"];
+            /** Wait */
+            wait: string;
+            /** What */
+            what?: string;
             /** Whose */
             whose: string;
         };

@@ -2600,7 +2600,13 @@
 					"whose": "Akash",
 					"day": "10 Mar 2029",
 					"atMonth": 27,
-					"soFar": {"amount": "5605", "currency": "GBP"}
+					"soFar": {"amount": "5605", "currency": "GBP"},
+					"on": "2029-03-10",
+					"days": 829,
+					"wait": "in 2 years",
+					"place": "SBI",
+					"what": "Fixed deposit",
+					"share": 0.1205
 				},
 				{
 					"id": "ppf",
@@ -2611,7 +2617,13 @@
 					"whose": "Akash",
 					"day": "31 Mar 2031",
 					"atMonth": 51,
-					"soFar": {"amount": "11777", "currency": "GBP"}
+					"soFar": {"amount": "11777", "currency": "GBP"},
+					"on": "2031-03-31",
+					"days": 1580,
+					"wait": "in 4 years",
+					"place": "SBI",
+					"what": "PPF",
+					"share": 0.1326
 				},
 				{
 					"id": "endowment_5",
@@ -2621,7 +2633,12 @@
 					"whose": "Akash",
 					"day": "7 Dec 2033",
 					"atMonth": 84,
-					"soFar": {"amount": "29829", "currency": "GBP"}
+					"soFar": {"amount": "29829", "currency": "GBP"},
+					"on": "2033-12-07",
+					"days": 2562,
+					"wait": "in 7 years",
+					"place": "LIC New Endowment Plan",
+					"share": 0.388
 				},
 				{
 					"id": "endowment_1",
@@ -2631,7 +2648,12 @@
 					"whose": "Akash",
 					"day": "29 Apr 2034",
 					"atMonth": 88,
-					"soFar": {"amount": "40403", "currency": "GBP"}
+					"soFar": {"amount": "40403", "currency": "GBP"},
+					"on": "2034-04-29",
+					"days": 2705,
+					"wait": "in 7 years",
+					"place": "LIC Jeevan Labh",
+					"share": 0.2273
 				},
 				{
 					"id": "ulip_1",
@@ -2641,7 +2663,12 @@
 					"whose": "Akash",
 					"day": "8 Oct 2035",
 					"atMonth": 106,
-					"soFar": {"amount": "46529", "currency": "GBP"}
+					"soFar": {"amount": "46529", "currency": "GBP"},
+					"on": "2035-10-08",
+					"days": 3232,
+					"wait": "in 9 years",
+					"place": "HDFC Life Combo Sanchay (ULIP)",
+					"share": 0.1317
 				}
 			],
 			"total": {"amount": "46529", "currency": "GBP"},

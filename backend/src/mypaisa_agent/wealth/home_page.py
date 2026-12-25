@@ -40,7 +40,7 @@ from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.domain.rates import CURRENCY_ORDER, POUND
 from mypaisa_agent.wealth.assets import share_noun, shown
-from mypaisa_agent.wealth.charts import THOUSAND, scale_label
+from mypaisa_agent.wealth.charts import THOUSAND, days_between, scale_label
 from mypaisa_agent.wealth.debts import Worked, debt_of, lefts_in, loan_of, month_year, name_shown, payment_in
 from mypaisa_agent.wealth.deposits import add_months, months_from
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, in_head, rate_pair
@@ -65,6 +65,8 @@ from mypaisa_agent.wealth.words import (
     HUNDRED,
     day_label,
     day_parts,
+    how_soon,
+    name_parts,
     possessive,
 )
 
@@ -464,7 +466,8 @@ def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
 
 def payouts_of(c: Ctx, last: int) -> Payouts | None:
     """Every asset with a day to pay out, the soonest first: what it pays, or what a policy assures, or what it is worth
-    today, at the view's share."""
+    today, at the view's share. Each has its day, how soon that is, its name in its parts and its share of the listed
+    ones together (MA-481)."""
 
     def matures(x: Holding) -> str:
         return text_attr(x, "maturity_date") or ""
@@ -483,6 +486,7 @@ def payouts_of(c: Ctx, last: int) -> Payouts | None:
         day = matures(x)
         p = day_parts(day)
         at = max(1, months_from(c.month, day))  # one due this month, or gone by, is paid by the first month ahead
+        days, named = days_between(c.today, day), name_parts(shown(x))
         items.append(
             Payout(
                 id=x.record.record_id,
@@ -494,9 +498,18 @@ def payouts_of(c: Ctx, last: int) -> Payouts | None:
                 day=f"{'Was due ' if day < c.today else ''}{p.day} {p.month} {p.year}",
                 at_month=at if at <= last else None,
                 so_far=money(so_far, c.ccy),
+                on=day,
+                days=days,
+                wait=how_soon(days),
+                place=named.place,
+                what=named.what,
+                digits=named.digits,
             )
         )
-    return Payouts(items=tuple(items), total=money(so_far, c.ccy), more=len(paying) - len(items)) if items else None
+    if not items:
+        return None
+    shared = tuple(p.model_copy(update={"share": clamp_share(p.gets.amount, so_far)}) for p in items)
+    return Payouts(items=shared, total=money(so_far, c.ccy), more=len(paying) - len(items))
 
 
 # ---------- what is owned, and each part of it picked ----------

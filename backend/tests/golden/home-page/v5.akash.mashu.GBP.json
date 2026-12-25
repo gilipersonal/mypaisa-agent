@@ -2369,7 +2369,13 @@
 					"whose": "Mashu",
 					"day": "14 Dec 2026",
 					"atMonth": 1,
-					"soFar": {"amount": "10460", "currency": "GBP"}
+					"soFar": {"amount": "10460", "currency": "GBP"},
+					"on": "2026-12-14",
+					"days": 12,
+					"wait": "in 12 days",
+					"place": "Nationwide",
+					"what": "Fixed-rate saver",
+					"share": 0.5354
 				},
 				{
 					"id": "lic",
@@ -2380,7 +2386,12 @@
 					"whose": "Mashu",
 					"day": "28 Mar 2031",
 					"atMonth": 51,
-					"soFar": {"amount": "19536", "currency": "GBP"}
+					"soFar": {"amount": "19536", "currency": "GBP"},
+					"on": "2031-03-28",
+					"days": 1577,
+					"wait": "in 4 years",
+					"place": "LIC Jeevan Anand",
+					"share": 0.4646
 				}
 			],
 			"total": {"amount": "19536", "currency": "GBP"},

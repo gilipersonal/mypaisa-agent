@@ -88,15 +88,27 @@
 			</div>
 		</section>
 		<section class="mp-card hm-c hm-pay">
-			{@render head('Paying out next', 'w-44')}
-			<div class="hm-rows">
+			<div class="hm-head">
+				<span class="mp-hl">Paying out next</span>
+				<span class="hm-on">{@render shape('w-14')}</span>
+			</div>
+			<div class="hm-sum">
+				<span class="hm-fig">{@render shape('w-28')}</span>
+				<span class="hm-say one">{@render shape('w-32')}</span>
+			</div>
+			<div class="hm-strip"><i></i></div>
+			<div class="hm-days">
 				{#each five as n (n)}
-					<div class="hm-p">
-						<i class="hm-sk-due mp-skel"></i>
-						<span class="hm-n">{@render shape('w-28')}</span>
-						<span class="hm-v">{@render shape('w-16')}</span>
-						<span class="hm-s">{@render shape('w-20')}</span>
-						<span class="hm-e"><span class="hm-date">{@render shape('w-20')}</span></span>
+					<div class="hm-day">
+						<i class="hm-sk-leaf mp-skel"></i>
+						<div class="hm-body">
+							<div class="hm-row">
+								<span class="hm-place">{@render shape('w-28')}</span>
+								<span class="hm-gets" style="--fs: 17px">{@render shape('w-16')}</span>
+								<span class="hm-s">{@render shape('w-20')}</span>
+								<span class="hm-wait">{@render shape('w-16')}</span>
+							</div>
+						</div>
 					</div>
 				{/each}
 			</div>
@@ -196,11 +208,11 @@
 		min-height: 36px;
 		justify-content: center;
 	}
-	.hm-sk-due {
-		width: 24px;
-		height: 24px;
-		grid-row: 1 / span 2;
-		border-radius: 50%;
+	.hm-sk-leaf {
+		width: 54px;
+		height: 61px;
+		border-radius: 10px;
+		justify-self: center;
 	}
 	.hm-sk-ring {
 		fill: none;
