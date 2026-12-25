@@ -67,11 +67,11 @@ h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wr
 </style>
 <div class="wrap">
   <header class="top">
-    <span class="k">MA-477 &middot; for your pick &middot; Thu 24 Dec 2026</span>
+    <span class="k">MA-477 &middot; 1a picked &middot; Thu 24 Dec 2026</span>
     <h1>Home, three ways to touch it</h1>
     <p>Your words: <q>See how it shows the total wealth and then the debts in the one of the cards on the dashboard homepage. Can we do something like that?</q> and <q>it should be interactive both for mobile, iOS, and hybrid apps and PWA hybrid apps.</q></p>
     <p>All three open on total wealth, what is owed and net worth. What differs is what you touch first. Everything works: slide along the lines, tap the pieces, swipe on a phone. Every name and figure is made up.</p>
-    <nav class="nav" aria-label="Sections"><a href="#opt-1a">1a, recommended</a><a href="#opt-1b">1b</a><a href="#opt-1c">1c</a><a href="#needs">What it needs from you</a></nav>
+    <nav class="nav" aria-label="Sections"><a href="#opt-1a">1a, picked</a><a href="#opt-1b">1b</a><a href="#opt-1c">1c</a><a href="#needs">What it needs from you</a></nav>
   </header>
 
   <div id="options"></div>
@@ -82,18 +82,18 @@ h2 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.015em; text-wr
 
   <div class="rule"><p><b>Left out on purpose.</b> Your older page also has This month, Invested against owed, and Where growth comes from. They need your income, your spending and a growth rate, and none of these is on record in the new app yet. They can join Home when they are. There is no line of past net worth either, because no history has been kept.</p></div>
 
-  <p class="foot">Boards: <code>docs/design/app-v1/</code> and <code>docs/design/ios-v1/</code>. The iPad is drawn once you pick.</p>
+  <p class="foot">Boards: <code>docs/design/app-v1/</code> and <code>docs/design/ios-v1/</code>. 1a is picked, and only 1a is built, in the browser first. The full record is decision.md in this round&rsquo;s folder.</p>
 </div>
 <script>
 (function () {
   function WEB(k) { return "app-v1/Web v5 \u00b7 Home " + k + ".dc.html"; }
   function IOS(k) { return "ios-v1/iPhone v5 \u00b7 Home " + k + ".dc.html"; }
   var OPTIONS = [
-    { k: "1a", tag: "Recommended", picked: true, name: "Pick a month",
+    { k: "1a", tag: "Picked", picked: true, name: "Pick a month",
       lead: "Your older headline card, brought to life. Slide along the falling line and the whole page goes to that month: what is still owed, net worth, what is left on each loan, and what has paid out by then. One tap comes back to today.",
       best: "The question your older card asked: when is it all paid off, and what do we have then? One thing to learn, and every card answers it.",
       cost: "Most of the page is a sum about later, with total wealth held at today\u2019s value. It is at its best once your loans\u2019 terms are on record.",
-      boards: [["Laptop", WEB("1a"), "1a-desk", 1540], ["Phone", WEB("1a"), "1a-phone", 490], ["iPhone app", IOS("1a"), "1a-ios", 490], ["Laptop, dark", WEB("1a"), "1a-desk-dark", 1540], ["Phone, dark", WEB("1a"), "1a-phone-dark", 490]] },
+      boards: [["Laptop", WEB("1a"), "1a-desk", 1540], ["Phone", WEB("1a"), "1a-phone", 490], ["iPhone app", IOS("1a"), "1a-ios", 490], ["iPad app", "ios-v1/iPad v5 \u00b7 Home 1a.dc.html", "1a-pad", 1280], ["Laptop, dark", WEB("1a"), "1a-desk-dark", 1540], ["Phone, dark", WEB("1a"), "1a-phone-dark", 490]] },
     { k: "1b", tag: "Option", picked: false, name: "Touch any piece",
       lead: "What you own and what you owe, drawn as two bars on one scale, so net worth is the gap you can see. Touch a home, a loan, a person or a country and the page is about that piece. Lift it out to see what would remain.",
       best: "How things stand today, and whose they are. It works fully with what is on record now.",

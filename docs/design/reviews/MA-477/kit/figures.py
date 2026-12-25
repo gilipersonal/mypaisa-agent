@@ -90,6 +90,76 @@ DATA = {
 }
 DATA["crosses"] = next((i for i in range(HORIZON + 1) if DATA["invested"][i] >= sum(d["left"][i] for d in DATA["debts"])), None)
 
+
+# ---- the picked option's other states (1a): the same household, changed in one way each. Every sum is worked out here. ----
+def _last(end):
+    return (end.year - TODAY.year) * 12 + end.month - TODAY.month
+
+
+def state(records=RECORDS, debts=DEBTS, maturing=MATURING, stuck=(), top=340000, ticks=(300000, 150000), **more):
+    """One state's document. `stuck` names the loans that have an end date but no payment that clears them; `top` and
+    `ticks` are the line's scale, in pounds; `more` holds the words that change (ccy, me, people)."""
+    clears = [d for d in debts if d[6] and d[0] not in stuck]
+    months = max((_last(d[6]) for d in clears), default=0)
+    kinds = [k for k in KINDS if any(r[1] == k for r in records)]
+    return {
+        "today": TODAY.isoformat(), "rates": RATES, "people": ["Akash", "Mashu", "Mani"], "top": top, "ticks": list(ticks),
+        "own": sum(r[4] for r in records), "owe": sum(d[3] for d in debts),
+        "liquid": sum(r[4] for r in records if r[6]), "at_maturity": sum(r[5] or r[4] for r in records),
+        "kinds": [{"k": k, "v": sum(r[4] for r in records if r[1] == k)} for k in kinds],
+        "records": [dict(zip(("name", "kind", "country", "who", "v", "at", "liquid", "note"), r)) for r in records],
+        "debts": [{"name": d[0], "v": d[3], "pay": d[5], "end": d[6].isoformat() if d[6] else None, "stays": d not in clears,
+                   "left": left(d[3], d[4], d[5], d[6] if d in clears else None, months)} for d in debts],
+        "maturing": [dict(zip(("day", "name", "gets", "now", "who"), x)) for x in maturing],
+        **more,
+    }
+
+
+def one(member, **more):
+    """One member's own part of everything: the view the pill's "Me" gives."""
+    recs = [(*r[:3], {member: 1}, round(r[4] * r[3][member]), r[5] and round(r[5] * r[3][member]), r[6],
+             r[7] if r[3][member] == 1 else "your half") for r in RECORDS if member in r[3]]
+    owes = [(*d[:3], round(d[3] * d[2][member]), d[4], d[5] and round(d[5] * d[2][member]), d[6], d[7]) for d in DEBTS if member in d[2]]
+    return state(recs, owes, [x for x in MATURING if x[4] == member], me=member, people=[], **more)
+
+
+FAMILY = DEBTS[4]
+LONG = {
+    "Home, Reading": "Home, 14 Caversham Park Heights, Reading", "Flat, Pune": "Flat 1204, Tower B, Riverside Gardens, Pune",
+    "Family house, Nashik": "Family house near the old railway station, Nashik",
+    "Stocks and shares ISA": "Stocks and shares ISA, moved from the old provider",
+    "Bank fixed deposits": "Bank fixed deposits, five-year, interest at the end",
+    "Mortgage, Reading": "Mortgage on the home at 14 Caversham Park Heights, Reading, joint",
+    "Home loan, Pune flat": "Home loan on the flat at Riverside Gardens, Pune, second part",
+    "Family loan, Jaipur flat": "Family loan towards the flat being built in Jaipur, no papers",
+    "Post Office term deposit": "Post Office term deposit, five-year, opened at the head office",
+    "Bank fixed deposit 2": "Bank fixed deposit 2, interest paid at the end of the term",
+}
+WHO = {"Mashu": "Venkatalakshmi Ramanathan"}
+
+
+def long(x, at):
+    y = list(x)
+    y[at] = LONG.get(y[at], y[at])
+    return tuple({WHO.get(k, k): v for k, v in i.items()} if isinstance(i, dict) else WHO.get(i, i) if isinstance(i, str) else i for i in y)
+
+
+SETS = {
+    "today": state(),
+    "clear": state(debts=[]),
+    "stays": state(debts=[FAMILY, ("Loan from a cousin", "India", {"Mani": 1}, 4200, None, None, None, "")]),
+    "me": one("Akash", top=225000, ticks=(200000, 100000)),
+    "rupees": state(ccy="INR", ticks=(3e7 / RATES["INR"], 1.5e7 / RATES["INR"])),
+    "stuck": state(debts=[*DEBTS[:3], ("Credit card", "UK", {"Akash": 1}, 1840, None, None, None, ""),
+                          ("Personal loan", "UK", {"Mashu": 1}, 6200, 14.9, 60, date(2031, 6, 1), "")],
+                   stuck=("Personal loan",), top=270000, ticks=(200000, 100000)),
+    "many": state(debts=[*DEBTS[:2], ("Study loan", "UK", {"Mashu": 1}, 7200, 6.2, 114, date(2033, 4, 1), ""), DEBTS[2],
+                         ("Boiler plan", "UK", {"Akash": 1}, 1890, 0.0, 90, date(2028, 9, 1), ""),
+                         ("Sofa plan", "UK", {"Mashu": 1}, 605, 0.0, 55, date(2027, 11, 1), ""), DEBTS[3], FAMILY], top=350000),
+    "long": state([long(r, 0) for r in RECORDS], [long(d, 0) for d in DEBTS], [long(x, 1) for x in MATURING],
+                  people=["Akash", WHO["Mashu"], "Mani"]),
+}
+
 if __name__ == "__main__":
     print({k: DATA[k] for k in ("own", "owe", "net", "liquid", "at_maturity", "kinds", "crosses")})
     print([(d["name"], d["left"][0], d["left"][24], d["left"][-1]) for d in DATA["debts"]])

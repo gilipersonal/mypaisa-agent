@@ -19,17 +19,18 @@ def page(set=""):
     )
 
 
+NOT_PICKED = "<p><b>Not picked.</b> MA-477: Arun picked 1a, Pick a month, on 24 Dec 2026. This option stays as the record of the round; nothing is built from it.</p>"
 NEEDS = (
     "<p><b>Needs from the records:</b> which loan was taken for which home. Today that link is only in the names, and “Without it” and “Owed on it” stand on it. A payout also needs its deposit's record.</p>"
     "<p><b>Honest drawing:</b> the striped part is the loan with no end date; it is flat on the chart and never in “clear by”. A loan too small to see is drawn 2 px wide, so it is a little larger than its share.</p>"
     "<p><b>Gives up:</b> the falling line leaves the headline for the card under it, there is no donut, and one person or one country is chosen at a time, not both.</p>"
 )
 WEB_NOTES = (
-    '<div class="bnotes"><p><b>A touch:</b> tap a piece, its row or its chip and both bars light it with its own loan or home; the panel under the bars tells its story. Slide along a bar to walk through the pieces. Tap it again, Close, or Show all to go back.</p>'
+    '<div class="bnotes">' + NOT_PICKED + '<p><b>A touch:</b> tap a piece, its row or its chip and both bars light it with its own loan or home; the panel under the bars tells its story. Slide along a bar to walk through the pieces. Tap it again, Close, or Show all to go back.</p>'
     "<p><b>Without it:</b> the piece lifts out with its own loan, the bars close up and every figure rolls. Tap the dashed gap to put it back.</p>" + NEEDS + "</div>"
 )
 IOS_NOTES = (
-    '<div class="bnotes"><p><b>A touch:</b> tap a piece or slide along a bar; the panel under the bars, always in the same place, becomes that piece\'s story. A pick from a card lower down brings the bars back into view.</p>'
+    '<div class="bnotes">' + NOT_PICKED + '<p><b>A touch:</b> tap a piece or slide along a bar; the panel under the bars, always in the same place, becomes that piece\'s story. A pick from a card lower down brings the bars back into view.</p>'
     "<p><b>Haptics, in the iPhone app only</b> (a browser on an iPhone has none): a firm tick on picking or lifting out, a light one on each year crossed on a line. Nothing depends on them.</p>" + NEEDS + "</div>"
 )
 LEAD = "The headline is the balance itself: two bars on one scale, what we own over what we owe, and the gap at the end is the net worth. Touch any piece and the page is about that piece."

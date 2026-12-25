@@ -18,7 +18,8 @@ stranger to the household and any member who is not the household's owner or an 
 run by `scripts/seed.sh`), which writes household-v5 through that write service as the system actor
 (`system:migration`, `domain/system.py`), the one writer that is not a member; and, since MA-388, Home's three
 read routes (`GET /v1/overview`, `GET /v1/own-owe`, `GET /v1/rates`, `api/routers/wealth.py`) over those records
-through `services/home.py`, behind one `CurrentMember` dependency; and, since MA-217, Assets' two read routes
+through `services/home.py`, behind one `CurrentMember` dependency; and, since MA-477, `GET /v1/home` over the same
+records through `services/home_page.py`, behind the same dependency and masked for a viewer; and, since MA-217, Assets' two read routes
 (`GET /v1/assets`, `GET /v1/assets/{record_id}`, `api/routers/assets.py`) through `services/assets.py`, behind the
 same dependency; and, since MA-447, Debts' two read routes (`GET /v1/debts`, `GET /v1/debts/{record_id}`,
 `api/routers/debts.py`) through `services/debts.py`, behind the same dependency, shown to every member, a viewer

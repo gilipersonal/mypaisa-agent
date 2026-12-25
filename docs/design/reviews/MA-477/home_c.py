@@ -21,6 +21,8 @@ def notes(*points):
 LEAD = "Total wealth, Owed and Net worth stand at the top together, and each is a tab: pick one and the picture beside or under it becomes that figure’s own. Small tiles below open where they are, one at a time."
 FINGER = "<b>Finger on the Owed line.</b> Sideways reads the line, month by month, and never turns the page; up or down scrolls. A tap leaves the marker there. To turn the page: tap a figure, tap a dot, or swipe anywhere else on the white card, the read-out, the dots and the list included."
 
+NOT_PICKED = "<b>Not picked.</b> MA-477: Arun picked 1a, Pick a month, on 24 Dec 2026. This option stays as the record of the round; nothing is built from it."
+
 web_sections = [
     section("1c", "1c", "Three figures, one chart", LEAD, row(
         col("1c-desk", "Laptop, 1440, light. Total wealth is picked first", web("Home 1c, 1440", 1440, "light", hd())),
@@ -40,6 +42,7 @@ web_sections = [
     ) + row(
         col("1c-net-desk", "Net worth picked and a tile open, 1440", web("Home 1c, Net worth, 1440", 1440, "light", hd(tab=2, open=2))),
     ) + notes(
+        NOT_PICKED,
         "<b>A touch.</b> A figure or a dot turns the page; a slice or its row picks it and lists its records; a loan lights its own part of the line; a step says what is left after it; a tile opens in place and shuts from its cross, its Close button or Escape.",
         FINGER,
         "<b>Laptop.</b> The three pictures cross-fade in one place, so the page never jumps. The pointer reads the line; arrow keys move by a month, Page Up and Page Down by a year; the Year buttons do it without dragging.",
@@ -54,6 +57,7 @@ ios_sections = [
         col("1c-ios-read", "Owed, read at Aug 2032", iphone("Home 1c, iPhone, Owed read", "light", hd(tab=1, at=68))),
         col("1c-ios-hide", "Hide amounts", iphone("Home 1c, iPhone, amounts hidden", "light", hd(), hide=True)),
     ) + notes(
+        NOT_PICKED,
         "<b>A touch.</b> The white card pages sideways between the three pictures, with dots under it. A tap on a figure goes straight there. Tiles open where they are.",
         FINGER,
         "<b>Haptics, in the iPhone app only</b> (a browser on an iPhone has none). A light tick on each year crossed while reading the line; a firmer one when a slice, a loan or a step is picked, and when the page settles. Nothing depends on them.",

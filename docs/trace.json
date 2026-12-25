@@ -2573,7 +2573,7 @@
           "board": "iPad \u00b7 Whole wealth, the chat a sheet away"
         }
       ],
-      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: the Mini App tabs become Overview, Assets, Debts, Plan, More, and the browser sidebar gains Wealth, Investing and Records groups. Options round: the browser sidebar has no Admin entry for the owner (the picked Admin center and Audit and files show one; the Prototype adds one); the Undo buttons on saved cards (a8, u4, f2) each go through their own card, Confirm and the second check. MA-161: the web app stays (Arun, 25 Oct 2026), so its browser boards stay this story's web spec beside the iOS boards. Picked on MA-193 (26 Oct 2026): the web shell 1a Chat beside, the dashboard 1a Net worth first, the check-in card 1b Paid as the Confirm, the Projection 1a the fan first; this row lists the picked boards and the states drawn in those styles. It supersedes Wealth.dc.html's Browser \u00b7 Household overview. MA-301 (23 Nov 2026): its iPad board, renamed from \"iPad \u00b7 Whole wealth with the chat beside it\" to \"iPad \u00b7 Whole wealth, the chat a sheet away\", draws the chat as a sheet (the chat sits beside only from about 1393 pt, Arun, 2 Nov 2026, c 1c). Options round (1 Dec 2026, docs/design/reviews/MA-95/decision.md): the two cards the spec lists that no board drew, this month's cash flow and where growth comes from, browser only. Picked by Arun, 1 Dec 2026: the cash flow card 1a, the month in one bar (the run-off card moves to the right column), and What moved net worth 2b, the parts ranked with the saving beside them (from the attribution engine, \u00a76.2, MA-315), carried into Web v4 \u00b7 Overview cards. Settled: how a hidden amount looks, one fixed text everywhere, \u00a3\u2022\u2022\u2022\u2022 (\u20b9\u2022\u2022\u2022\u2022 for rupees), so neither a figure nor its length shows (ARCHITECTURE \u00a713). Drawn: privacy on for Assets, An asset, Debts and A loan, at both doors (the browser door in Web v4 \u00b7 Privacy on; the iOS door follows with its iOS screens). Drawn: the browser privacy board in dark (Web v4 \u00b7 Privacy on, Browser \u00b7 Dashboard, privacy on, dark).",
+      "notes": "Drawn ahead of the story (MA-158, 25 Oct 2026); put through design-first's options round when it starts. Options round: the Mini App tabs become Overview, Assets, Debts, Plan, More, and the browser sidebar gains Wealth, Investing and Records groups. Options round: the browser sidebar has no Admin entry for the owner (the picked Admin center and Audit and files show one; the Prototype adds one); the Undo buttons on saved cards (a8, u4, f2) each go through their own card, Confirm and the second check. MA-161: the web app stays (Arun, 25 Oct 2026), so its browser boards stay this story's web spec beside the iOS boards. Picked on MA-193 (26 Oct 2026): the web shell 1a Chat beside, the dashboard 1a Net worth first, the check-in card 1b Paid as the Confirm, the Projection 1a the fan first; this row lists the picked boards and the states drawn in those styles. It supersedes Wealth.dc.html's Browser \u00b7 Household overview. MA-301 (23 Nov 2026): its iPad board, renamed from \"iPad \u00b7 Whole wealth with the chat beside it\" to \"iPad \u00b7 Whole wealth, the chat a sheet away\", draws the chat as a sheet (the chat sits beside only from about 1393 pt, Arun, 2 Nov 2026, c 1c). Options round (1 Dec 2026, docs/design/reviews/MA-95/decision.md): the two cards the spec lists that no board drew, this month's cash flow and where growth comes from, browser only. Picked by Arun, 1 Dec 2026: the cash flow card 1a, the month in one bar (the run-off card moves to the right column), and What moved net worth 2b, the parts ranked with the saving beside them (from the attribution engine, \u00a76.2, MA-315), carried into Web v4 \u00b7 Overview cards. Settled: how a hidden amount looks, one fixed text everywhere, \u00a3\u2022\u2022\u2022\u2022 (\u20b9\u2022\u2022\u2022\u2022 for rupees), so neither a figure nor its length shows (ARCHITECTURE \u00a713). Drawn: privacy on for Assets, An asset, Debts and A loan, at both doors (the browser door in Web v4 \u00b7 Privacy on; the iOS door follows with its iOS screens). Drawn: the browser privacy board in dark (Web v4 \u00b7 Privacy on, Browser \u00b7 Dashboard, privacy on, dark). MA-477 (Arun, 24 Dec 2026: \"1a: Pick a month\") redrew Home in the browser: By country, By member, Liquid and locked, the run-off, Maturing next and Largest assets are no longer cards of their own. This month's cash flow, What moved net worth and where the saving went stay this story's, hidden on Home until their backend lands.",
       "undrawn": [
         "its iOS screens, drawn in MyPaisa iOS v1 before it starts (MA-161)"
       ],
@@ -7661,7 +7661,7 @@
           "board": "iPad \u00b7 Whole wealth, the chat a sheet away"
         }
       ],
-      "notes": "Starts from the Home boards drawn for MA-78 before MA-186; the wealth dashboard is drawn on MA-193. Drawn: the net worth hero across the UK and India, with the records by class and by member (MA-186) on Web v4 \u00b7 Dashboard and iPhone v4 \u00b7 Home (MA-193). Picked on MA-193 (26 Oct 2026): the web shell 1a Chat beside, the dashboard 1a Net worth first, the check-in card 1b Paid as the Confirm, the Projection 1a the fan first; this row lists the picked boards and the states drawn in those styles. It supersedes the investment-only Home boards drawn for MA-78 before MA-186 (iPhone \u00b7 Home, household, iPhone \u00b7 Home, me, iPad \u00b7 Home with the chat beside it); the iPad and foldable layouts stay on MA-70. MA-301 (23 Nov 2026): its iPad board, renamed from \"iPad \u00b7 Whole wealth with the chat beside it\" to \"iPad \u00b7 Whole wealth, the chat a sheet away\", draws the chat as a sheet (the chat sits beside only from about 1393 pt, Arun, 2 Nov 2026, c 1c). Built on stubbed figures first (Arun, 25 Nov 2026: \"Complete all the UX implementation work that we designed using stubbed data for MA end to end\", the web app first, inside the existing phase stories): the web Home as board 1a draws it, read through a wealth source whose stub is the design figure set (docs/design/figures/household-v4.json, copied to web/src/lib/stub/ and held equal by a test); the scripted chat's Confirm adds the record and records.changed moves every card. The story stays In Progress until the api and the stream (MA-30, MA-203) stand behind the same seam and its iOS screens are built. The page's title is Home, not Overview, and the tabs under 1024 px are Chat, Home, Assets, Projection, More, as Arun settled for MA-334 (5 Nov 2026). A masked amount is drawn as its currency and four dots, as ARCHITECTURE and web/CLAUDE.md say, where the board draws a block as wide as the figure. Correcting a figure in place stays MA-201's.",
+      "notes": "Starts from the Home boards drawn for MA-78 before MA-186; the wealth dashboard is drawn on MA-193. Drawn: the net worth hero across the UK and India, with the records by class and by member (MA-186) on Web v4 \u00b7 Dashboard and iPhone v4 \u00b7 Home (MA-193). Picked on MA-193 (26 Oct 2026): the web shell 1a Chat beside, the dashboard 1a Net worth first, the check-in card 1b Paid as the Confirm, the Projection 1a the fan first; this row lists the picked boards and the states drawn in those styles. It supersedes the investment-only Home boards drawn for MA-78 before MA-186 (iPhone \u00b7 Home, household, iPhone \u00b7 Home, me, iPad \u00b7 Home with the chat beside it); the iPad and foldable layouts stay on MA-70. MA-301 (23 Nov 2026): its iPad board, renamed from \"iPad \u00b7 Whole wealth with the chat beside it\" to \"iPad \u00b7 Whole wealth, the chat a sheet away\", draws the chat as a sheet (the chat sits beside only from about 1393 pt, Arun, 2 Nov 2026, c 1c). Built on stubbed figures first (Arun, 25 Nov 2026: \"Complete all the UX implementation work that we designed using stubbed data for MA end to end\", the web app first, inside the existing phase stories): the web Home as board 1a draws it, read through a wealth source whose stub is the design figure set (docs/design/figures/household-v4.json, copied to web/src/lib/stub/ and held equal by a test); the scripted chat's Confirm adds the record and records.changed moves every card. The story stays In Progress until the api and the stream (MA-30, MA-203) stand behind the same seam and its iOS screens are built. The page's title is Home, not Overview, and the tabs under 1024 px are Chat, Home, Assets, Projection, More, as Arun settled for MA-334 (5 Nov 2026). A masked amount is drawn as its currency and four dots, as ARCHITECTURE and web/CLAUDE.md say, where the board draws a block as wide as the figure. Correcting a figure in place stays MA-201's. Since MA-477 (24 Dec 2026) Home in the browser leads with total wealth, with net worth beside what is owed, in place of the net worth hero; the iOS app keeps its Home until Arun says.",
       "code": [
         "web/.prettierignore",
         "web/src/app.css",
@@ -9854,7 +9854,7 @@
           "board": "Browser \u00b7 An XIRR not worked out, phone \u00b7 Dark"
         }
       ],
-      "notes": "Starts from boards drawn for MA-95 before MA-186; the rest is drawn on MA-193. Drawn: Assets and one asset on iPhone, iPad and at phone width, with XIRR's working (MA-186), except the iPad, on MA-193. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). It supersedes Wealth.dc.html's Browser \u00b7 Assets, Wealth.dc.html's Browser \u00b7 An asset. Drawn: Assets and one asset on iPad (MA-193 drew iPhone and 390), on iPad v4 \u00b7 Budget, assets and debts.dc.html (MA-227). Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-217/decision.md. Moved from phase 5 to phase 2 (Arun, 11 Dec 2026: \"focus on completing the Home and Assets with actual names and data\"): served by the backend from the seeded records after MA-110 and MA-388; XIRR from each holding's dated pay-ins and pay-outs, or the household's default 6% a year where none is on record, with the working saying which (Arun: \"I need the UI to calculate 6% default XIRR if no pay-in/pay-outs are defined. On UI show a provision somehow to show an info how XIRR is calculated and defaulted to 6% if nothing is present.\"); the default state is drawn on its board first; daily market prices stay in phase 5 (MA-42); docs/backend/home-slice-design.md section 12. Drawn: XIRR's default state: the working when no dated pay-in or pay-out is on record, the household's default 6% a year, and a pension's working over its dated valuations (home-slice-design \u00a712) Picked on options round 2 (Arun, Fri 11 Dec 2026, docs/design/reviews/MA-217/round-2/decision.md): \"2c: Method chip on every XIRR\", carried into Web v4 \u00b7 Assets and debts 1a.dc.html (part t4, groups 23 to 28). Settled: pension rate. Arun, 11 Dec 2026: \"Show it, with a footnote\": a pension's XIRR over its dated valuations is shown with a footnote that it counts contributions paid in between as growth. Settled: pension default words. Arun, 11 Dec 2026: \"Say 'an earlier valuation'\": \"No second dated valuation is on record, so this uses the household's default growth of 6% a year. Send an earlier statement with its date and the real XIRR replaces it.\" Arun's answers on the build contract, 11 Dec 2026: \"Take every recommendation\" (the four priced holdings carry units and price; a valuation keeps its statement note and a pension or property its one undated figure, kinds version 3; payment stages wait for MA-408; event words ported, MA-407; chart scales ported, MA-409; deposits' and property's workings MA-410; three or more valuations meet first and newest; an XIRR that cannot be solved shows \"XIRR \u00b7 Not worked out\", drawn first); \"Yes, as on Home\" (any member opens any open record's sheet); \"Never show, Assets and Debts\" (no \"Illustrative figures\" on Assets or Debts at either door, boards first); the PPF \"Keep 6% default, as the rules say\". A viewer is refused on Assets (403 not_for_viewers) until MA-396 masks words as well as figures. An open record has the whole page since MA-473 (1a, 23 Dec 2026), no longer beside the list.",
+      "notes": "Starts from boards drawn for MA-95 before MA-186; the rest is drawn on MA-193. Drawn: Assets and one asset on iPhone, iPad and at phone width, with XIRR's working (MA-186), except the iPad, on MA-193. Drawn on MA-193 in the styles Arun picked on 26 Oct 2026 (the shell 1a, the dashboard 1a, the check-in card 1b, the Projection 1a); its own options round runs when it starts (rule 3). It supersedes Wealth.dc.html's Browser \u00b7 Assets, Wealth.dc.html's Browser \u00b7 An asset. Drawn: Assets and one asset on iPad (MA-193 drew iPhone and 390), on iPad v4 \u00b7 Budget, assets and debts.dc.html (MA-227). Picked on its options round (Arun, Tue 1 Dec 2026, \"All recommended, ship\"): 1a, browser boards only (Arun, 1 Dec 2026: \"Browser only\"); the iPhone and iPad boards follow the pick when iOS starts. Record: docs/design/reviews/MA-217/decision.md. Moved from phase 5 to phase 2 (Arun, 11 Dec 2026: \"focus on completing the Home and Assets with actual names and data\"): served by the backend from the seeded records after MA-110 and MA-388; XIRR from each holding's dated pay-ins and pay-outs, or the household's default 6% a year where none is on record, with the working saying which (Arun: \"I need the UI to calculate 6% default XIRR if no pay-in/pay-outs are defined. On UI show a provision somehow to show an info how XIRR is calculated and defaulted to 6% if nothing is present.\"); the default state is drawn on its board first; daily market prices stay in phase 5 (MA-42); docs/backend/home-slice-design.md section 12. Drawn: XIRR's default state: the working when no dated pay-in or pay-out is on record, the household's default 6% a year, and a pension's working over its dated valuations (home-slice-design \u00a712) Picked on options round 2 (Arun, Fri 11 Dec 2026, docs/design/reviews/MA-217/round-2/decision.md): \"2c: Method chip on every XIRR\", carried into Web v4 \u00b7 Assets and debts 1a.dc.html (part t4, groups 23 to 28). Settled: pension rate. Arun, 11 Dec 2026: \"Show it, with a footnote\": a pension's XIRR over its dated valuations is shown with a footnote that it counts contributions paid in between as growth. Settled: pension default words. Arun, 11 Dec 2026: \"Say 'an earlier valuation'\": \"No second dated valuation is on record, so this uses the household's default growth of 6% a year. Send an earlier statement with its date and the real XIRR replaces it.\" Arun's answers on the build contract, 11 Dec 2026: \"Take every recommendation\" (the four priced holdings carry units and price; a valuation keeps its statement note and a pension or property its one undated figure, kinds version 3; payment stages wait for MA-408; event words ported, MA-407; chart scales ported, MA-409; deposits' and property's workings MA-410; three or more valuations meet first and newest; an XIRR that cannot be solved shows \"XIRR \u00b7 Not worked out\", drawn first); \"Yes, as on Home\" (any member opens any open record's sheet); \"Never show, Assets and Debts\" (no \"Illustrative figures\" on Assets or Debts at either door, boards first); the PPF \"Keep 6% default, as the rules say\". A viewer is refused on Assets (403 not_for_viewers) until MA-396 masks words as well as figures. An open record has the whole page since MA-473 (1a, 23 Dec 2026), no longer beside the list. Since MA-477 a payout or a largest asset on Home opens its page at /assets/<id>, where its figures are corrected. Nothing on Assets changed.",
       "code": [
         "backend/CLAUDE.md",
         "backend/openapi.json",
@@ -12265,7 +12265,7 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "notes": "The first screen done end to end (Arun, 10 Dec 2026: \"Each screen end to end\", Home first). Design: docs/backend/home-slice-design.md, slice H1 (H2 to H4 follow). No new screen: it serves the picked Home boards' documents from the backend; the golden test holds them equal to the web stub's. Depends on MA-387, MA-270, MA-27, MA-33, MA-110. Left on the stub until their screens, by card id: due (phase 4's check-ins), cash-flow (the Budget, phase 6), moved and saving (the attribution engine, MA-315), invested-owed (the Projection, phase 7). Who is asking on the laptop: the local app overrides the CurrentMember dependency from the stub's bearer token, so no header path enters backend/src (review round 1 of MA-387, R1-c3). Settled: Server-composed screens. Arun, 10 Dec 2026: the backend composes each screen's document, words included (its labels, captions and sentences with its figures), so both doors show the same text; the golden test holds the documents equal to the stub's figure for figure and word for word (ARCHITECTURE 12.1). A viewer gets the household's overview with its figures masked, as privacy mode masks them, applied by the api from the asker's role (ARCHITECTURE 4.5, 11); a test proves it. Masking every other read is MA-396's. From MA-110's seed (11 Dec 2026): Home's totals leave out a matured record (the seed records a deposit or policy past its maturity matured, Arun: \"Status matured\"), and a record stored as GB is shown as UK (Arun: \"Store UK as GB\"). Settled: D1 the euro rate. Arun, 11 Dec 2026: \"Add it to the figure set\": household-v5's fx gains GBPEUR 1.17 and the seed requires GBPINR, GBPUSD and GBPEUR. Settled: D2 \"Illustrative figures\". Arun, 11 Dec 2026: \"Never show the words\": Home never shows the line, at either door; the boards that drew it (app-v1, ds-v1 Mark in motion, ios-v1 iPhone v4 Home) were changed first, each board's own illustrative label kept. Settled: D3 short names keyed to record ids. Arun, 11 Dec 2026: \"Port as-is, follow-up\": wealth/record_words.py ports the stub's rules; short names as record data is MA-403. Settled: D4 the pencil before H2. Arun, 11 Dec 2026: \"Refuse with a line\": in api mode Save says \"Saving a correction here comes with MA-28. Nothing has changed; your figure is still here.\" MA-459 built the route on 21 Dec 2026, and the line is gone. Built 11 Dec 2026: GET /v1/overview, /v1/own-owe and /v1/rates (api/routers/wealth.py, api/schemas/wealth.py) through services/home.py and services/masking.py over the wealth composers (wealth/home.py, own_owe.py, totals.py, rows.py, words.py, record_words.py, fx.py, rounding.py, shares.py); the composition root api/container.py, the api's one importer of the registry and boto3 (import-linter, planted imports in tests/unit/test_layer_contracts.py); CurrentMember refusing every request until MA-75, overridden only by scripts/local/app.py; the rates (FX#<day>, set_rates, the seed's fx), Member.joined_at, kinds version 2 with valued; the goldens (web/src/lib/stub/golden-home.test.ts writes backend/tests/golden/home/, backend/tests/golden/test_home_parity.py compares) and the web switch (VITE_WEALTH_SOURCE, web/src/lib/api/wealth-api.ts, wealth-composite.ts, lib/local/session.ts). The stub's own-and-owe split now rounds on exact fractions (home-charts.ts), so a tied last rupee goes to the kind listed first as the backend's does. Left: short names as record data (MA-403); the stub's tabs for a member who is not an admin (MA-404); the hero's last change from the api (MA-405); the rest of the stub's sums on exact fractions (MA-406); corrections in place (built since, MA-459); live rates and prices (MA-22); the authorizer and deployment (MA-75); masking every other read (MA-396); Assets (MA-217); iOS on the api. Settled: S2 the household overview is the household's. Arun, 11 Dec 2026: \"Keep it\": the household view's named rows (the largest assets, what matures next, what is owed) are shown to every member, a member who shares nothing included, as the stub has always shown them (ARCHITECTURE 4.5).",
+      "notes": "The first screen done end to end (Arun, 10 Dec 2026: \"Each screen end to end\", Home first). Design: docs/backend/home-slice-design.md, slice H1 (H2 to H4 follow). No new screen: it serves the picked Home boards' documents from the backend; the golden test holds them equal to the web stub's. Depends on MA-387, MA-270, MA-27, MA-33, MA-110. Left on the stub until their screens, by card id: due (phase 4's check-ins), cash-flow (the Budget, phase 6), moved and saving (the attribution engine, MA-315), invested-owed (the Projection, phase 7). Who is asking on the laptop: the local app overrides the CurrentMember dependency from the stub's bearer token, so no header path enters backend/src (review round 1 of MA-387, R1-c3). Settled: Server-composed screens. Arun, 10 Dec 2026: the backend composes each screen's document, words included (its labels, captions and sentences with its figures), so both doors show the same text; the golden test holds the documents equal to the stub's figure for figure and word for word (ARCHITECTURE 12.1). A viewer gets the household's overview with its figures masked, as privacy mode masks them, applied by the api from the asker's role (ARCHITECTURE 4.5, 11); a test proves it. Masking every other read is MA-396's. From MA-110's seed (11 Dec 2026): Home's totals leave out a matured record (the seed records a deposit or policy past its maturity matured, Arun: \"Status matured\"), and a record stored as GB is shown as UK (Arun: \"Store UK as GB\"). Settled: D1 the euro rate. Arun, 11 Dec 2026: \"Add it to the figure set\": household-v5's fx gains GBPEUR 1.17 and the seed requires GBPINR, GBPUSD and GBPEUR. Settled: D2 \"Illustrative figures\". Arun, 11 Dec 2026: \"Never show the words\": Home never shows the line, at either door; the boards that drew it (app-v1, ds-v1 Mark in motion, ios-v1 iPhone v4 Home) were changed first, each board's own illustrative label kept. Settled: D3 short names keyed to record ids. Arun, 11 Dec 2026: \"Port as-is, follow-up\": wealth/record_words.py ports the stub's rules; short names as record data is MA-403. Settled: D4 the pencil before H2. Arun, 11 Dec 2026: \"Refuse with a line\": in api mode Save says \"Saving a correction here comes with MA-28. Nothing has changed; your figure is still here.\" MA-459 built the route on 21 Dec 2026, and the line is gone. Built 11 Dec 2026: GET /v1/overview, /v1/own-owe and /v1/rates (api/routers/wealth.py, api/schemas/wealth.py) through services/home.py and services/masking.py over the wealth composers (wealth/home.py, own_owe.py, totals.py, rows.py, words.py, record_words.py, fx.py, rounding.py, shares.py); the composition root api/container.py, the api's one importer of the registry and boto3 (import-linter, planted imports in tests/unit/test_layer_contracts.py); CurrentMember refusing every request until MA-75, overridden only by scripts/local/app.py; the rates (FX#<day>, set_rates, the seed's fx), Member.joined_at, kinds version 2 with valued; the goldens (web/src/lib/stub/golden-home.test.ts writes backend/tests/golden/home/, backend/tests/golden/test_home_parity.py compares) and the web switch (VITE_WEALTH_SOURCE, web/src/lib/api/wealth-api.ts, wealth-composite.ts, lib/local/session.ts). The stub's own-and-owe split now rounds on exact fractions (home-charts.ts), so a tied last rupee goes to the kind listed first as the backend's does. Left: short names as record data (MA-403); the stub's tabs for a member who is not an admin (MA-404); the hero's last change from the api (MA-405); the rest of the stub's sums on exact fractions (MA-406); corrections in place (built since, MA-459); live rates and prices (MA-22); the authorizer and deployment (MA-75); masking every other read (MA-396); Assets (MA-217); iOS on the api. Settled: S2 the household overview is the household's. Arun, 11 Dec 2026: \"Keep it\": the household view's named rows (the largest assets, what matures next, what is owed) are shown to every member, a member who shares nothing included, as the stub has always shown them (ARCHITECTURE 4.5). Since MA-477 the web's Home reads GET /v1/home; /v1/overview and /v1/own-owe stay as they are, with their golden files. Home no longer corrects a figure in place: a row opens its record.",
       "code": [
         "backend/CLAUDE.md",
         "backend/openapi.json",
@@ -14875,7 +14875,7 @@
         "Year by year for 10, 20 and 30 years (drawn for 5 years only)",
         "the stale state, when the last run is older than the records"
       ],
-      "notes": "Filed on MA-355 (25 Nov 2026). Picked there by Arun: c 1a, two cards that answer each other; invested is everything owned except property; the chips are 5, 10, 20 and 30 years, opening at 5. Its boards are Web v4 \u00b7 Home charts and iPhone v4 \u00b7 Home charts. They supersede the What we own and owe meters card on Web v4 \u00b7 Dashboard and iPhone v4 \u00b7 Home. Its figures are the figure set's: home_charts in docs/design/figures/future-plans-v4.json (the 26 Oct run: 362 months of invested and owed, the crossing in Jun 2028, and the split at each horizon). The card looks forward by horizon, as Arun's picture does; the Attribution view (MA-315) explains a past change. Changed from the review board for the build: while a month is scrubbed the card's headline is the readout, and Year by year opens in place. The ring is a new form in the picked chart style (Monzo Pulse); the design system's chart board gains it with the build. Built on stubbed data, web only (Arun, 25 Nov 2026: the web app first, then iOS): the two cards from Web v4 \u00b7 Home charts in place of the What we own and owe meters card. What we own and owe is a double ring worked out from the records (owned by kind outside, owed inside on one scale), its two lists as legend and table, a part's amount and share under the pointer, by keyboard or by a tap, and the We own and We owe switch at 390. Invested against owed draws home_charts from the design figure set (copied unchanged into web/src/lib/stub/future-plans.json): the two lines to the chosen horizon, the crossing month named, the growth split beside it, the 5, 10, 20 and 30 year chips, scrubbing, and Year by year. Each card loads and fails on its own query; privacy mode masks every amount, the chart labels included. Filled by judgement (Arun, 25 Nov 2026: \"Fill in by judgement\"), to be checked by eye: for Me and for Asha, and in rupees, Invested against owed shows the household's pounds with a note saying why (one household cash figure; no rupee rate a month ahead); a household that owes nothing gets the words-only Nothing is owed state; Year by year for 10, 20 and 30 years lists every December to the horizon; the stale state is a quiet note above the chart when a change made since the run moves today's invested or owed; on an empty household both cards show their no-records state above the Start from cards. Not built here: the engine's series (MA-219), iOS, the loading and could-not-load states seen in a browser (built, but the stub never waits or fails). Columns balanced (Arun, 25 Nov 2026, after seeing a gap beside What's due where the meters card had been): under the two chart cards, By country, By member and the run-off on the left, Liquid and locked and What's due on the right, then Maturing next beside Largest assets; noted on Web v4 \u00b7 Home charts.",
+      "notes": "Filed on MA-355 (25 Nov 2026). Picked there by Arun: c 1a, two cards that answer each other; invested is everything owned except property; the chips are 5, 10, 20 and 30 years, opening at 5. Its boards are Web v4 \u00b7 Home charts and iPhone v4 \u00b7 Home charts. They supersede the What we own and owe meters card on Web v4 \u00b7 Dashboard and iPhone v4 \u00b7 Home. Its figures are the figure set's: home_charts in docs/design/figures/future-plans-v4.json (the 26 Oct run: 362 months of invested and owed, the crossing in Jun 2028, and the split at each horizon). The card looks forward by horizon, as Arun's picture does; the Attribution view (MA-315) explains a past change. Changed from the review board for the build: while a month is scrubbed the card's headline is the readout, and Year by year opens in place. The ring is a new form in the picked chart style (Monzo Pulse); the design system's chart board gains it with the build. Built on stubbed data, web only (Arun, 25 Nov 2026: the web app first, then iOS): the two cards from Web v4 \u00b7 Home charts in place of the What we own and owe meters card. What we own and owe is a double ring worked out from the records (owned by kind outside, owed inside on one scale), its two lists as legend and table, a part's amount and share under the pointer, by keyboard or by a tap, and the We own and We owe switch at 390. Invested against owed draws home_charts from the design figure set (copied unchanged into web/src/lib/stub/future-plans.json): the two lines to the chosen horizon, the crossing month named, the growth split beside it, the 5, 10, 20 and 30 year chips, scrubbing, and Year by year. Each card loads and fails on its own query; privacy mode masks every amount, the chart labels included. Filled by judgement (Arun, 25 Nov 2026: \"Fill in by judgement\"), to be checked by eye: for Me and for Asha, and in rupees, Invested against owed shows the household's pounds with a note saying why (one household cash figure; no rupee rate a month ahead); a household that owes nothing gets the words-only Nothing is owed state; Year by year for 10, 20 and 30 years lists every December to the horizon; the stale state is a quiet note above the chart when a change made since the run moves today's invested or owed; on an empty household both cards show their no-records state above the Start from cards. Not built here: the engine's series (MA-219), iOS, the loading and could-not-load states seen in a browser (built, but the stub never waits or fails). Columns balanced (Arun, 25 Nov 2026, after seeing a gap beside What's due where the meters card had been): under the two chart cards, By country, By member and the run-off on the left, Liquid and locked and What's due on the right, then Maturing next beside Largest assets; noted on Web v4 \u00b7 Home charts. MA-477 (24 Dec 2026) took the double ring off Home in the browser. Invested against owed stays this story's, hidden on Home until the engine gives its series; the iOS boards are unchanged until Arun says.",
       "code": [
         "web/src/lib/components/home/charts/**",
         "web/src/lib/stub/home-charts.ts",
@@ -16630,6 +16630,298 @@
         "web/src/routes/assets/**"
       ],
       "notes": "Arun, 24 Dec 2026: \"For investments, I see there is an all investments tab. When I click on the investment details, I don't think we need that details. I see the investments assets under assets, and then I should really go into the details like other things like deposits, property, cash, etc. I don't need a investment separate investment detailing.\" His words are the pick, with no options round (docs/design/reviews/MA-476/decision.md): an account keeps the page picked in MA-459 and MA-473. What went: the page of all investments with its combined XIRR and combined curve, and GET /v1/investments. What stays: each account's own page, at /assets/<id>, its way back Assets, and the Investments' total on Assets; no figure changed. /assets/investments redirects (307) to /assets/kind/investments. Built in the browser, 24 Dec 2026. The code globs are wide because pr-files also asks who claims a deleted file. Related: MA-459, MA-462, MA-473."
+    },
+    {
+      "key": "MA-477",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Home leads with total wealth, what is owed and net worth, and every chart on it answers a touch",
+      "status": "In Progress",
+      "labels": [
+        "backend",
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "6",
+        "8.3",
+        "8.4",
+        "12.1"
+      ],
+      "ui": true,
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 Laptop 1440 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 Laptop 1440 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 Phone 390 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 Phone 390 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 Aug 2032 picked, laptop \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 Aug 2032 picked, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 Hide amounts, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 Phone 320 \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 Phone 360 \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 Reading, laptop \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 Reading, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 Could not be read, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 No records, laptop \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 No records, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 Nothing owed, laptop \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 Nothing owed, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 No loan has an end date, laptop \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 No loan has an end date, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 A card, and a loan no payment clears, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 Seven loans that end, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 One member, laptop \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 One member, phone \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 In rupees, laptop \u00b7 Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 In rupees, phone \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 Long names, laptop \u00b7 Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v5 \u00b7 Home 1a.dc.html",
+          "board": "Browser \u00b7 Home 1a \u00b7 Long names, phone \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 Home 1a.dc.html",
+          "board": "iPhone \u00b7 Home 1a \u00b7 At rest \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 Home 1a.dc.html",
+          "board": "iPhone \u00b7 Home 1a \u00b7 At rest \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 Home 1a.dc.html",
+          "board": "iPhone \u00b7 Home 1a \u00b7 Aug 2032 picked \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 Home 1a.dc.html",
+          "board": "iPhone \u00b7 Home 1a \u00b7 Aug 2032 picked, scrolled to the loans \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 Home 1a.dc.html",
+          "board": "iPhone \u00b7 Home 1a \u00b7 Hide amounts \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 Home 1a.dc.html",
+          "board": "iPhone \u00b7 Home 1a \u00b7 Reading \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 Home 1a.dc.html",
+          "board": "iPhone \u00b7 Home 1a \u00b7 Could not be read \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 Home 1a.dc.html",
+          "board": "iPhone \u00b7 Home 1a \u00b7 No records \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 Home 1a.dc.html",
+          "board": "iPhone \u00b7 Home 1a \u00b7 Nothing owed \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 Home 1a.dc.html",
+          "board": "iPhone \u00b7 Home 1a \u00b7 No loan has an end date \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 Home 1a.dc.html",
+          "board": "iPhone \u00b7 Home 1a \u00b7 Seven loans that end \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 Home 1a.dc.html",
+          "board": "iPhone \u00b7 Home 1a \u00b7 In rupees \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 Home 1a.dc.html",
+          "board": "iPhone \u00b7 Home 1a \u00b7 Seven loans that end, scrolled to the loans \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 Home 1a.dc.html",
+          "board": "iPhone \u00b7 Home 1a \u00b7 One member \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 Home 1a.dc.html",
+          "board": "iPhone \u00b7 Home 1a \u00b7 Long names \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v5 \u00b7 Home 1a.dc.html",
+          "board": "iPhone \u00b7 Home 1a \u00b7 A card, and a loan no payment clears \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPad v5 \u00b7 Home 1a.dc.html",
+          "board": "iPad \u00b7 Home 1a \u00b7 Landscape, the whole page \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPad v5 \u00b7 Home 1a.dc.html",
+          "board": "iPad \u00b7 Home 1a \u00b7 Landscape at rest \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPad v5 \u00b7 Home 1a.dc.html",
+          "board": "iPad \u00b7 Home 1a \u00b7 Landscape, Aug 2032 picked, scrolled to the loans \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPad v5 \u00b7 Home 1a.dc.html",
+          "board": "iPad \u00b7 Home 1a \u00b7 Portrait at rest \u00b7 Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPad v5 \u00b7 Home 1a.dc.html",
+          "board": "iPad \u00b7 Home 1a \u00b7 Portrait, Aug 2032 picked \u00b7 Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPad v5 \u00b7 Home 1a.dc.html",
+          "board": "iPad \u00b7 Home 1a \u00b7 Portrait, reading \u00b7 Light"
+        }
+      ],
+      "undrawn": [],
+      "code": [
+        "backend/CLAUDE.md",
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/**",
+        "backend/src/mypaisa_agent/domain/home_page.py",
+        "backend/src/mypaisa_agent/services/home_page.py",
+        "backend/src/mypaisa_agent/wealth/debts.py",
+        "backend/src/mypaisa_agent/wealth/home_page.py",
+        "backend/tests/api/**",
+        "backend/tests/golden/**",
+        "backend/tests/home_page.py",
+        "backend/tests/unit/**",
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/CLAUDE.md",
+        "web/e2e/**",
+        "web/src/app.css",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/api/**",
+        "web/src/lib/components/header/**",
+        "web/src/lib/components/home/**",
+        "web/src/lib/components/shell/privacy.svelte.ts",
+        "web/src/lib/stub/**",
+        "web/src/lib/styles/home-cards.css",
+        "web/src/lib/styles/home-panel.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/home.ts"
+      ],
+      "notes": "Arun, 24 Dec 2026, with a picture of his older app's headline card: \"See how it shows the total wealth and then the debts in the one of the cards on the dashboard homepage. Can we do something like that? ... make the homepage a bit more illustrative. Not illustrative, I would say more interactive.\" Three options were drawn (docs/design/reviews/MA-477/decision.md) and he picked 1a the same day: \"1a: Pick a month\". One new read, GET /v1/home, works out every figure; the page draws it (docs/backend/home-month-design.md). It replaces on the web's Home the net worth hero (MA-208), the double ring (MA-359), By country, By member, Liquid and locked, the run-off, Maturing next and Largest assets (MA-95); a figure is corrected on its record, which a row opens. The cards that wait for a backend (cash flow, what moved net worth, where the saving went, invested against owed) stay hidden until theirs lands. /v1/overview and /v1/own-owe stay. iPhone and iPad: boards only until Arun says. Built in the browser, 25 Dec 2026. The api, golden, stub, header and home globs are wide because pr-files also asks who claims a deleted file."
     },
     {
       "key": "MA-466",
@@ -18954,6 +19246,22 @@
         "backend/CLAUDE.md"
       ],
       "notes": "Filed 17 Dec 2026 from CI's Backend job on PR #215, where test_an_account_that_holds_another_member_is_already_linked got ClaimUsedError for AlreadyLinkedError and passed on a re-run. Placed by the taxonomy's path table under MA-9, with MA-387, whose integration tests these are. The cause: the tests' fixed clock (NOW, 14 Dec 2026; T0, 2 Dec 2026) writes deadlines the real date has passed, on scratch tables whose TTL ensure_table turns on, and DynamoDB Local sweeps such an item within about a second; when a sweep fell between make_claim and link_identity the claim was gone, and _cancelled rightly named the claim's refusal, the first sent. Idempotency keys (T0 + 30 days, 1 Jan 2027) and sessions (NOW + 30 days, 13 Jan 2027) would have followed. The fix: the fixed-clock fixtures make their tables with tests/integration/scratch.py, the TTL off, and only a scratch table's name on a loopback endpoint; tests/local/test_table_definition.py still proves the TTL ensure_table gives a table. The security zone read (17 Dec 2026) found three P3s in the first cut, all fixed: a table left behind when turning its TTL off failed, no guard on the name or endpoint, and this note naming the wrong proof. The regression test checks the table has no TTL, then waits through two sweeps of a control table with the TTL on and links the claim: without the fix it failed 4 of 4 runs on the TTL check and 10 of 10 on the sweep half alone, against a throwaway DynamoDB Local (the owner's database was up, so the suite itself was not run on the laptop). Estimate 0: a test-only fix made the day it was filed, so no phase date moves."
+    },
+    {
+     "key": "MA-478",
+     "type": "Task",
+     "epic": "MA-9",
+     "phase": 0,
+     "summary": "Once deployed, the app's figures reach a phone compressed",
+     "status": "To Do",
+     "labels": [],
+     "arch": [
+      "17.1"
+     ],
+     "ui": false,
+     "design": "none",
+     "code": [],
+     "notes": "Filed 25 Dec 2026 from MA-477: GET /v1/home is about 98 KB for household-v5 and 11 KB with gzip, and nothing compresses /v1/* in dev or prod (CloudFront's behaviour has compress off and no cache policy that allows it; the api sends its answers as they are). Placed by the taxonomy's path table (infra/modules/mypaisa) under MA-9; estimate 0 until it is planned, as MA-421."
     }
   ],
   "others": [

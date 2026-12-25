@@ -1,7 +1,6 @@
 /* MA-477 option 1a, "Pick a month": the line of what is owed is the page's one control. */
 (function () {
-  var H = window.HM, D = H.d, LAST = D.debts[0].left.length - 1, Y0 = +D.today.slice(0, 4), M0 = +D.today.slice(5, 7) - 1;
-  var TOP = 340000, COL = ['ka', 'kb', 'kc', 'kd', 'ke'], CCY = ['GBP', 'INR', 'USD', 'EUR'];
+  var KIT = window.HM, COL = ['ka', 'kb', 'kc', 'kd', 'ke'], CCY = ['GBP', 'INR', 'USD', 'EUR'];
   function ico(d, c) { return '<svg class="lc lc-s' + (c ? ' ' + c : '') + '" view' + 'Box="0 0 24 24" aria-hidden="true"><path d="' + d + '"></path></svg>'; }
   var CHEV = ico('m9 18 6-6-6-6'), PREV = ico('m15 18-6-6 6-6'), TICK = ico('M20 6 9 17l-5-5');
   /* whole percentages that add up to 100 */
@@ -10,76 +9,87 @@
     raw.map(function (x, n) { return [x - out[n], n]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, left).forEach(function (x) { out[x[1]]++; });
     return out;
   }
+  /* one household's page: D is its document (kit/figures.py, SETS), and every figure, word and place on the line is its own */
+  function draw(root, frame, D) {
+  var H = Object.assign({}, KIT, KIT.bind(D)), BASE = D.ccy || 'GBP', TOP = D.top, Y0 = +D.today.slice(0, 4), M0 = +D.today.slice(5, 7) - 1;
   function index_of(s) { return (+s.slice(0, 4) - Y0) * 12 + +s.slice(5, 7) - 1 - M0; }
-  function short(n) { return n.split(',')[0].replace(' flat', ''); }
-  var ENDS = D.debts.filter(function (d) { return d.end; }).map(function (d) { return { d: d, i: index_of(d.end) }; }).sort(function (a, b) { return a.i - b.i; });
-  var OPEN = D.debts.filter(function (d) { return !d.end; }).reduce(function (s, d) { return s + d.v; }, 0);
-  var PEOPLE = ['Akash', 'Mashu', 'Mani'], LANDS = [['UK', 'United Kingdom'], ['India', 'India']];
+  function short(n) { return n.split(',')[0].replace(/ flat$/, ''); }
+  var ENDS = D.debts.filter(function (d) { return !d.stays; }).map(function (d) { return { d: d, i: index_of(d.end) }; }).sort(function (a, b) { return a.i - b.i; });
+  var STAYS = D.debts.filter(function (d) { return d.stays; }), OPEN = STAYS.reduce(function (s, d) { return s + d.v; }, 0), LAST = ENDS.length ? ENDS[ENDS.length - 1].i : 0;
+  var MODE = !D.debts.length ? 'none' : ENDS.length ? 'falls' : 'stays', FLAT_WORDS = STAYS.some(function (d) { return d.end; }) ? 'has no payment that clears it on record' : 'has no end date on record';
+  /* the long list rule (MA-465): five loans or fewer stay whole; past five, the first three and Show all */
+  var KEPT = D.debts.length > 5 ? 3 : D.debts.length;
+  /* whose page it is: the household's, or one member's own */
+  var WE = D.me ? 'I' : 'we', OUR = D.me ? 'my' : 'our', OURS = D.me ? 'mine' : 'ours', OWNS = D.me ? 'What I own' : 'What we own';
+  var PEOPLE = D.people, LANDS = [['UK', 'United Kingdom'], ['India', 'India']];
 
   function link(to, label) { return '<button type="button" class="ha-link" data-open="' + to + '"><span>' + (label || to) + '</span>' + CHEV + '</button>'; }
   function head(title, key, to, label) { return '<div class="ha-h"><h2 class="mp-hl ttl" data-t="' + key + '">' + title + '</h2>' + link(to, label) + '</div><div class="ha-sub"><span data-s="' + key + '"></span><button type="button" class="ha-all" data-all hidden>Show all</button></div>'; }
-  function pill(i, words, off) { return off ? '<span class="ha-date">' + words + '</span>' : '<button type="button" class="ha-pill" data-to="' + i + '" aria-label="' + words + ': see the page in ' + H.month(i) + '">' + words + '</button>'; }
+  function pill(i, words, off) { return off || i > LAST ? '<span class="ha-date">' + words + '</span>' : '<button type="button" class="ha-pill" data-to="' + i + '" aria-label="' + words + ': see the page in ' + H.month(i) + '">' + words + '</button>'; }
 
-  function panel(none, wide) {
+  /* a record's name opens the record (AC8); the pill beside it goes to its month */
+  function name(n) { return '<button type="button" class="ha-n ha-name" data-open="' + n + '"><span>' + n + '</span></button>'; }
+
+  function panel(wide) {
+    var none = MODE === 'none', pc = Math.round(H.owed(0).all / D.own * 100);
     var stats = [['Ready to spend', 'cash and investments', D.liquid], ['At maturity', 'once every deposit pays out', D.at_maturity], ['Still to come', 'from deposits', D.at_maturity - D.own]];
     var left = '<div class="ha-l"><div class="ha-tot"><div class="ha-tl"><span class="mp-sub mp-w6">Total wealth</span><span class="ha-kept">kept at today’s value</span></div><div class="ha-big" data-big></div>'
       + '<div class="ha-ccy" role="group" aria-label="Show the total in another currency"></div></div>'
       + (none ? '' : '<div class="ha-split"><div><span data-ours></span><span data-theirs></span></div><span class="ha-two"><i></i></span></div>') + '<dl class="ha-stats">'
       + stats.map(function (s) { return '<div><dt>' + s[0] + '<small>' + s[1] + '</small></dt><dd>' + H.m(s[2]) + '</dd></div>'; }).join('') + '</dl></div>';
     var figs = '<dl class="ha-figs"><div><dt>Owed</dt><dd data-owed></dd></div><div><dt>Net worth</dt><dd data-net></dd></div></dl>';
-    if (none) return left + '<div class="ha-r ha-r0">' + figs + '<div class="ha-none"><span class="ha-ok">' + TICK + '</span><p>Nothing is owed, so net worth is the whole of our total wealth.</p></div><div class="ha-foot"><span></span>' + link('Debts') + '</div></div>';
+    if (none) return left + '<div class="ha-r ha-r0">' + figs + '<div class="ha-none"><span class="ha-ok">' + TICK + '</span><p>Nothing is owed, so net worth is the whole of ' + OUR + ' total wealth.</p></div><div class="ha-foot"><span></span>' + link('Debts') + '</div></div>';
+    if (MODE === 'stays') return left + '<div class="ha-r ha-r0">' + figs + '<div class="ha-none"><i class="ha-dash"></i><p>None of these loans has an end date on record, so there is no line to follow yet.</p></div><div class="ha-foot"><p><span data-share>' + pc + '% of what ' + WE + ' own is owed</span></p>' + link('Debts') + '</div></div>';
     var pts = [], base = 100 - OPEN / TOP * 100, i;
     for (i = 0; i <= LAST; i++) pts.push([i, 100 - H.owed(i).all / TOP * 100]);
     var line = H.path(pts), yrs = [2030, 2035, 2040, 2045].map(function (y) { return [y, (y - Y0) * 12 - M0]; });
     var svg = '<svg view' + 'Box="0 0 ' + LAST + ' 100" preserve' + 'AspectRatio="none" aria-hidden="true">'
       + yrs.map(function (y) { return '<path class="ha-gv" d="M' + y[1] + ' 0V100"></path>'; }).join('')
-      + [300000, 150000].map(function (v) { return '<path class="ha-gh" d="M0 ' + (100 - v / TOP * 100).toFixed(1) + 'H' + LAST + '"></path>'; }).join('')
+      + D.ticks.map(function (v) { return '<path class="ha-gh" d="M0 ' + (100 - v / TOP * 100).toFixed(1) + 'H' + LAST + '"></path>'; }).join('')
       + '<path class="ha-area" d="' + line + 'L' + LAST + ' ' + base.toFixed(1) + 'L0 ' + base.toFixed(1) + 'Z"></path><path class="ha-flat" d="M0 ' + base.toFixed(1) + 'H' + LAST + 'V100H0Z"></path>'
       + '<path class="ha-flatl" d="M0 ' + base.toFixed(1) + 'H' + LAST + '"></path><path class="ha-line" d="' + line + '"></path></svg>';
-    var labels = [300000, 150000].map(function (v) { return '<span class="ha-yl" style="top:' + (100 - v / TOP * 100).toFixed(1) + '%">' + H.mb(v) + '</span>'; }).join('');
+    var labels = D.ticks.map(function (v) { return '<span class="ha-yl" style="top:' + (100 - v / TOP * 100).toFixed(1) + '%">' + H.mb(v) + '</span>'; }).join('');
     var dots = ENDS.map(function (e) { return '<i class="ha-dot" style="left:' + (e.i / LAST * 100).toFixed(2) + '%;top:' + (100 - H.owed(e.i).all / TOP * 100).toFixed(2) + '%"></i>'; }).join('');
     return left + '<div class="ha-r"><div class="ha-ctl"><button type="button" class="ha-step" data-by="-12" aria-label="A year earlier">' + PREV + '</button><span class="ha-now" data-now></span><button type="button" class="ha-step" data-by="12" aria-label="A year later">' + CHEV + '</button>'
       + '<span class="ha-hint" data-hint></span><button type="button" class="ha-back" data-back hidden>Back to today</button></div>' + figs
-      + '<div class="ha-plot" data-plot aria-label="What is owed, month by month"><div class="ha-gone"><i></i></div>' + svg + labels + '<span class="ha-fl" style="height:' + (OPEN / TOP * 100).toFixed(1) + '%">' + H.m(OPEN) + ' has no end date on record</span>' + dots
+      + '<div class="ha-plot" data-plot aria-label="What is owed, month by month"><div class="ha-gone"><i></i></div>' + svg + labels + (!OPEN ? '<span hidden>' : OPEN / TOP < 0.14 ? '<span class="ha-fl low" style="bottom:' + (OPEN / TOP * 100).toFixed(1) + '%">' : '<span class="ha-fl" style="height:' + (OPEN / TOP * 100).toFixed(1) + '%">') + H.m(OPEN) + ' ' + FLAT_WORDS + '</span>' + dots
       + '<div class="ha-cur"><i class="ha-rule" style="bottom:' + (OPEN / TOP * 100).toFixed(1) + '%"></i><div class="ha-cy"><i class="ha-knob"></i></div></div></div>'
       + '<div class="ha-ax" aria-hidden="true"><span style="left:0">Today</span>' + yrs.map(function (y) { return '<span style="left:' + (y[1] / LAST * 100).toFixed(1) + '%"' + (y[0] === 2045 ? ' class="z"' : '') + '>' + y[0] + '</span>'; }).join('') + '</div>'
-      + '<div class="ha-ends" role="group" aria-label="When each loan is paid off">' + ENDS.map(function (e) { return '<button type="button" data-to="' + e.i + '" aria-label="' + short(e.d.name) + ' paid off in ' + H.month(e.i) + '. See the page then."><b><i class="ha-mk">' + TICK + '</i>' + short(e.d.name) + '</b><span>' + H.month(e.i) + '</span></button>'; }).join('') + '</div>'
+      + '<div class="ha-ends' + (ENDS.some(function (e) { return short(e.d.name).length > 12; }) ? ' two' : ENDS.length > 4 ? ' more' : '') + '" role="group" aria-label="When each loan is paid off">' + ENDS.map(function (e) { return '<button type="button" data-to="' + e.i + '" aria-label="' + short(e.d.name) + ' paid off in ' + H.month(e.i) + '. See the page then."><b><i class="ha-mk">' + TICK + '</i><em>' + short(e.d.name) + '</em></b><span>' + H.month(e.i) + '</span></button>'; }).join('') + '</div>'
       + '<div class="ha-foot"><p><span data-share></span><span>' + (wide ? 'Loans with an end date are' : 'Loans that end are') + ' clear by ' + H.month(LAST) + '</span></p>' + link('Debts') + '</div></div>';
   }
   function loans() {
-    return '<section class="mp-card ha-c ha-loans">' + head('What is left on each loan', 'loans', 'Debts') + '<div class="ha-rows">' + D.debts.map(function (d, n) {
-      var i = d.end ? index_of(d.end) : -1;
-      return '<div class="ha-loan" data-loan="' + n + '"><span class="ha-n">' + d.name + '</span><span class="ha-v" data-left></span><span class="ha-bar' + (d.end ? '' : ' flat') + '"><i></i></span><span class="ha-s">' + (d.pay ? H.m(d.pay) + ' a month' : 'Stays as it is') + '</span><span class="ha-e">' + (d.end ? pill(i, 'Ends ' + H.month(i)) : '<span class="ha-date">No end date on record</span>') + '</span></div>';
-    }).join('') + '</div></section>';
+    return '<section class="mp-card ha-c ha-loans">' + head('What is left on each loan', 'loans', 'Debts') + '<div class="ha-rows">' + D.debts.slice(0, KEPT).map(function (d, n) {
+      var i = d.stays ? -1 : index_of(d.end);
+      return '<div class="ha-loan" data-loan="' + n + '">' + name(d.name) + '<span class="ha-v" data-left></span><span class="ha-bar' + (d.stays ? ' flat' : '') + '"><i></i></span><span class="ha-s">' + (d.pay ? H.m(d.pay) + ' a month' : 'Stays as it is') + '</span><span class="ha-e">' + (!d.stays ? pill(i, 'Ends ' + H.month(i)) : d.end ? '<span class="ha-date">Ends ' + H.month(index_of(d.end)) + '</span>' : '<span class="ha-date">No end date on record</span>') + '</span></div>';
+    }).join('') + '</div>' + (KEPT < D.debts.length ? '<div class="ha-more"><button type="button" class="mp-btn mp-btn-tinted mp-btn-small" data-open="all ' + D.debts.length + ' loans over the page" aria-haspopup="dialog">Show all ' + D.debts.length + ' loans' + CHEV + '</button></div>' : '') + '</section>';
   }
-  function paying(none) {
+  function paying(off) {
     return '<section class="mp-card ha-c ha-pay">' + head('Paying out next', 'pay', 'Deposits') + '<div class="ha-rows">' + D.maturing.map(function (x) {
-      return '<div class="ha-p" data-due="' + index_of(x.day) + '"><i class="ha-tick">' + TICK + '</i><span class="ha-n">' + x.name + '</span><span class="ha-v">' + H.m(x.gets) + '</span><span class="ha-s">' + x.who + '</span><span class="ha-e">' + pill(index_of(x.day), H.day(x.day), none) + '</span></div>';
+      return '<div class="ha-p" data-due="' + index_of(x.day) + '"><i class="ha-tick">' + TICK + '</i>' + name(x.name) + '<span class="ha-v">' + H.m(x.gets) + '</span><span class="ha-s">' + x.who + '</span><span class="ha-e">' + pill(index_of(x.day), H.day(x.day), off) + '</span></div>';
     }).join('') + '</div></section>';
   }
   function own() {
-    return '<section class="mp-card ha-c ha-own">' + head('What we own', 'own', 'Assets') + '<div class="ha-dn"><div class="ha-ring"><svg view' + 'Box="0 0 120 120" aria-hidden="true"><g transform="rotate(-90 60 60)">'
+    return '<section class="mp-card ha-c ha-own">' + head(OWNS, 'own', 'Assets') + '<div class="ha-dn"><div class="ha-ring"><svg view' + 'Box="0 0 120 120" aria-hidden="true"><g transform="rotate(-90 60 60)">'
       + D.kinds.map(function (k, n) { return '<circle class="ha-arc ' + COL[n] + '" data-kind="' + n + '" cx="60" cy="60" r="49" path' + 'Length="1000" stroke-dasharray="0 1000"></circle>'; }).join('') + '</g></svg><div class="ha-mid"><span data-mk></span><b data-mv></b></div></div></div><div class="ha-list">'
       + D.kinds.map(function (k, n) { return '<button type="button" class="ha-kr" data-kind="' + n + '" aria-pressed="false"><i class="ha-sw ' + COL[n] + '"></i><span class="ha-n">' + k.k + '</span><span class="ha-v" data-kv></span><span class="ha-pc" data-kp></span></button>'; }).join('') + '</div></section>';
   }
   function whose() {
     function bar(type, key, words) { return '<button type="button" class="ha-wr" data-type="' + type + '" data-key="' + key + '" aria-pressed="false"><span class="ha-n">' + words + '</span><span class="ha-v" data-wv></span><span class="ha-bar"><i></i></span><span class="ha-pc" data-wp></span></button>'; }
-    return '<section class="mp-card ha-c ha-who">' + head('Whose it is', 'who', 'Assets') + '<div class="ha-list"><h3 class="ha-g">By member</h3>' + PEOPLE.map(function (p) { return bar('who', p, p); }).join('') + '<h3 class="ha-g">By country</h3>' + LANDS.map(function (c) { return bar('country', c[0], c[1]); }).join('') + '</div></section>';
+    return '<section class="mp-card ha-c ha-who' + (PEOPLE.length ? '' : ' solo') + '">' + head(PEOPLE.length ? 'Whose it is' : 'Where it is', 'who', 'Assets') + '<div class="ha-list">' + (PEOPLE.length ? '<h3 class="ha-g">By member</h3>' : '') + PEOPLE.map(function (p) { return bar('who', p, p); }).join('') + '<h3 class="ha-g">By country</h3>' + LANDS.map(function (c) { return bar('country', c[0], c[1]); }).join('') + '</div></section>';
   }
   function largest() { return '<section class="mp-card ha-c ha-top">' + head('Largest', 'top', 'Assets') + '<div class="ha-list" data-top></div></section>'; }
 
-  H.ready('.ha', function (root, frame) {
-    if (root.closest('x-dc')) return; /* the canvas's own source, before it is drawn: filling it would be drawn twice */
-    var none = root.getAttribute('data-owe') === 'none', wide = root.clientWidth >= 820, picked = 0, now = 0, last = -1, ptr = '', ccy = 'GBP', sel = null, plot = null, ctl = null;
+    var none = MODE === 'none', line = MODE === 'falls', wide = root.clientWidth >= 820, picked = 0, now = 0, last = -1, ptr = '', ccy = BASE, sel = null, plot = null, ctl = null;
     var start = Math.max(0, Math.min(LAST, parseInt(root.getAttribute('data-at'), 10) || 0));
     function q(s) { return root.querySelector(s); }
     function all(s, fn) { Array.prototype.forEach.call(root.querySelectorAll(s), fn); }
     function hidden() { return frame.classList.contains('hide'); }
-    function owed(i) { return none ? 0 : H.owed(i).all; }
+    function owed(i) { return H.owed(i).all; }
     function say(i) { var w = i ? H.month(i) : 'Today'; if (hidden()) return w + '. Amounts are hidden.'; return w + ': owed ' + H.full(owed(i)) + ', net worth ' + H.full(D.own - owed(i)); }
-    root.innerHTML = '<section class="mp-hero ha-top-panel" aria-label="Total wealth, what is owed and net worth">' + panel(none, wide) + '</section>'
-      + (none ? '' : '<div class="ha-dock" aria-hidden="true"><div><button type="button" class="ha-step" data-by="-12" tabindex="-1" aria-label="A year earlier">' + PREV + '</button><span class="ha-now" data-now></span><button type="button" class="ha-step" data-by="12" tabindex="-1" aria-label="A year later">' + CHEV + '</button><button type="button" class="ha-back" data-back tabindex="-1">Back to today</button></div></div>')
-      + '<div class="ha-grid' + (none ? ' ha-g0' : '') + '">' + (none ? '' : loans()) + paying(none) + own() + whose() + largest() + '</div><div class="ha-live" role="status"></div><div class="ha-toast" aria-hidden="true"></div>';
+    root.innerHTML = '<section class="mp-hero ha-top-panel" aria-label="Total wealth, what is owed and net worth">' + panel(wide) + '</section>'
+      + (!line ? '' : '<div class="ha-dock" aria-hidden="true"><div><button type="button" class="ha-step" data-by="-12" tabindex="-1" aria-label="A year earlier">' + PREV + '</button><span class="ha-now" data-now></span><button type="button" class="ha-step" data-by="12" tabindex="-1" aria-label="A year later">' + CHEV + '</button><button type="button" class="ha-back" data-back tabindex="-1">Back to today</button></div></div>')
+      + '<div class="ha-grid' + (none ? ' ha-g0' : '') + '">' + (none ? '' : loans()) + paying(!line) + own() + whose() + largest() + '</div><div class="ha-live" role="status"></div><div class="ha-toast" aria-hidden="true"></div>';
 
     /* the month */
     var shown = { owed: owed(0), net: D.own - owed(0) };
@@ -92,21 +102,23 @@
       root.classList.toggle('ha-direct', !!direct); root.classList.toggle('ha-ahead', i > 0);
       figure(q('[data-owed]'), 'owed', o, direct); figure(q('[data-net]'), 'net', D.own - o, direct);
       all('[data-now]', function (e) { e.textContent = w; });
-      if (!none) {
+      if (line) {
         q('.ha-cur').style.transform = 'translateX(' + (i / LAST * 100) + '%)'; q('.ha-cy').style.transform = 'translateY(' + (100 - o / TOP * 100) + '%)';
         q('.ha-gone i').style.transform = 'translateX(' + (i / LAST * 100 - 100) + '%)';
-        var pc = Math.round(o / D.own * 100); q('[data-share]').textContent = pc + '% of what we own is owed';
-        q('[data-ours]').textContent = (100 - pc) + '% ours'; q('[data-theirs]').textContent = pc + '% owed'; q('.ha-two i').style.transform = 'translateX(' + (-o / D.own * 100) + '%)';
+        var pc = Math.round(o / D.own * 100); q('[data-share]').textContent = pc + '% of what ' + WE + ' own is owed';
         var back = q('.ha-r [data-back]'), hint = q('[data-hint]');
         back.hidden = !picked; hint.hidden = !!picked; hint.textContent = !i || ptr === 'button' ? 'Slide along the line' : ptr === 'mouse' ? 'Click to keep it' : 'Let go to keep it';
         all('.ha-r .ha-step', function (b) { b.disabled = +b.getAttribute('data-by') < 0 ? i === 0 : i === LAST; });
         all('.ha-ends button', function (b) { var n = +b.getAttribute('data-to'); b.classList.toggle('done', n <= i); b.classList.toggle('on', n === i && i > 0); });
+      }
+      if (!none) {
+        var part_owed = Math.round(o / D.own * 100); q('[data-ours]').textContent = (100 - part_owed) + '% ' + OURS; q('[data-theirs]').textContent = part_owed + '% owed'; q('.ha-two i').style.transform = 'translateX(' + (-o / D.own * 100) + '%)';
         all('.ha-loan', function (r) {
           var d = D.debts[+r.getAttribute('data-loan')], v = d.left[i], gone = v === 0;
           r.classList.toggle('done', gone); r.querySelector('[data-left]').innerHTML = gone ? TICK + 'Paid off' : H.m(v);
           r.querySelector('.ha-bar i').style.transform = 'translateX(' + (v / d.v * 100 - 100) + '%)';
         });
-        q('[data-s="loans"]').innerHTML = i ? H.m(o) + ' left in ' + w + ', if every payment is made' : H.m(o) + ' to pay today';
+        q('[data-s="loans"]').innerHTML = i ? H.m(o) + ' left in ' + w + ', if every payment is made' : H.m(o) + (line ? ' today. A bar empties as its loan is paid.' : ' owed today');
       }
       var got = 0, sum = 0, next = null, total = 0;
       all('.ha-p', function (r, n) {
@@ -114,7 +126,7 @@
         r.classList.toggle('done', paid); r.classList.toggle('next', next === x);
       });
       q('[data-t="pay"]').textContent = i ? 'Paying out by ' + w : 'Paying out next';
-      q('[data-s="pay"]').innerHTML = !i ? H.m(total) + ' from the next ' + D.maturing.length + ' deposits' : !got ? 'Nothing yet. The first is ' + H.day(next.day) : next ? got + ' paid, ' + H.m(sum) + '. Next is ' + H.day(next.day) : 'All ' + got + ' paid, ' + H.m(sum) + '. No others listed yet';
+      q('[data-s="pay"]').innerHTML = !i ? H.m(total) + ' from the next ' + D.maturing.length + (D.maturing.length === 1 ? ' deposit' : ' deposits') : !got ? 'Nothing yet. The first is ' + H.day(next.day) : next ? got + ' paid, ' + H.m(sum) + '. Next is ' + H.day(next.day) : 'All ' + got + ' paid, ' + H.m(sum) + '. No others listed yet';
       if (!direct && plot) { plot.setAttribute('aria-valuenow', i); plot.setAttribute('aria-valuetext', say(i)); }
     }
     function pick(i, direct) { picked = Math.max(0, Math.min(LAST, i)); show(picked, direct); q('.ha-live').textContent = say(picked); }
@@ -147,7 +159,7 @@
     function light() {
       var kind = sel && sel.type === 'kind' ? D.kinds[sel.key].k : '', land = sel && sel.type === 'country' ? (sel.key === 'UK' ? 'in the UK' : 'in India') : '', who = sel && sel.type === 'who' ? sel.key : '';
       var t = total(function (r) { return of_kind(r) ? part(r, sel) : 0; });
-      q('[data-t="own"]').textContent = who ? 'What ' + who + ' owns' : land ? 'What we own ' + land : 'What we own';
+      q('[data-t="own"]').textContent = who ? 'What ' + who + ' owns' : land ? OWNS + ' ' + land : OWNS;
       q('[data-s="own"]').innerHTML = H.m(total(function (r) { return part(r, sel); })) + ' at today’s values';
       q('[data-s="who"]').innerHTML = kind ? kind + ', ' + H.m(t) : who ? who + ', by country' : land ? 'Members’ shares ' + land : 'Tap a bar to see only that part';
       q('[data-t="top"]').textContent = who ? who + '’s largest' : land ? 'Largest ' + land : kind ? 'Largest: ' + kind.toLowerCase() : 'Largest';
@@ -173,6 +185,12 @@
     }
     function choose(type, key) { sel = sel && sel.type === type && sel.key === key ? null : { type: type, key: key }; over = -1; light(); }
 
+    /* which bar it was, found in the document's own lists: nothing read off the page is drawn again */
+    function choose_bar(b) {
+      var n = Array.prototype.indexOf.call(root.querySelectorAll('.ha-wr'), b);
+      if (n < PEOPLE.length) choose('who', PEOPLE[n]); else choose('country', LANDS[n - PEOPLE.length][0]);
+    }
+
     /* touch, mouse and keys */
     var gone = 0;
     function toast(b) {
@@ -184,9 +202,9 @@
       if (b.hasAttribute('data-to')) pick(+b.getAttribute('data-to'));
       else if (b.hasAttribute('data-by')) pick(picked + +b.getAttribute('data-by'));
       else if (b.hasAttribute('data-back')) { var focus = document.activeElement === b; pick(0); if (focus && plot) plot.focus({ preventScroll: true }); }
-      else if (b.hasAttribute('data-ccy')) { ccy = b.getAttribute('data-ccy'); money(); }
+      else if (b.hasAttribute('data-ccy')) { ccy = CCY.filter(function (c) { return b.matches('[data-ccy="' + c + '"]'); })[0]; money(); }
       else if (b.hasAttribute('data-kind')) choose('kind', +b.getAttribute('data-kind'));
-      else if (b.hasAttribute('data-type')) choose(b.getAttribute('data-type'), b.getAttribute('data-key'));
+      else if (b.hasAttribute('data-type')) choose_bar(b);
       else if (b.hasAttribute('data-all')) { sel = null; light(); }
       else if (b.hasAttribute('data-open')) toast(b);
     });
@@ -195,7 +213,7 @@
       e.addEventListener('pointerleave', function (v) { if (v.pointerType === 'mouse') { over = -1; arcs(); } });
     });
     money(); light();
-    if (!none) {
+    if (line) {
       plot = q('[data-plot]');
       ['pointerdown', 'pointermove'].forEach(function (n) { plot.addEventListener(n, function (e) { ptr = e.pointerType; }, true); });
       plot.addEventListener('keydown', function (e) { ptr = 'key'; if (e.key === 'Escape') picked = 0; else if (ctl.get() < 0 && picked && /^(Arrow|Page)/.test(e.key)) ctl.set(picked); }, true);
@@ -214,6 +232,14 @@
       var b = e.target.closest('[aria-label="Hide amounts"]'); if (!b) return; var on = frame.classList.toggle('hide'); b.setAttribute('aria-pressed', on);
       if (plot) plot.setAttribute('aria-valuetext', say(now)); q('.ha-live').textContent = '';
     });
+    var down = parseInt(root.getAttribute('data-down'), 10), pane = root.closest('.scroll'); if (down && pane) pane.scrollTop = down;
     requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove('ha-direct'); }); });
+  }
+  /* the loading, error and empty boards have no data-set: they are drawn whole by home_a.py */
+  KIT.ready('.ha[data-set]', function (root, frame) {
+    if (root.closest('x-dc')) return; /* the canvas's own source, before it is drawn: filling it would be drawn twice */
+    var set = Object.keys(window.HM_SETS).filter(function (k) { return root.matches('[data-set="' + k + '"]'); })[0];
+    root.classList.toggle('inr', window.HM_SETS[set].ccy === 'INR');
+    draw(root, frame, window.HM_SETS[set]);
   });
 })();

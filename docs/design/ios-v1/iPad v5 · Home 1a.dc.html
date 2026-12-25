@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>iPad v5 · Home 1a</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet data-dc-atomics>
+        <meta name="design_doc_mode" content="canvas" />
+        <link rel="stylesheet" href="tokens.css" />
+        <link rel="stylesheet" href="ios.css" />
+        <link rel="stylesheet" href="motion.css" />
+        <script src="motion.js"></script>
+        <style>
+html, body { margin: 0; background: #ECEAE6; }
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; }
+a { color: #C2381F; } a:not([class]):hover { color: #8F2915; }
+a.dv-tid:hover, a.plan-k:hover { color: #fff; }
+/* canvas */
+.dv-turn { padding: 44px 48px 36px; }
+.dv-thd { display: flex; align-items: baseline; gap: 12px; margin: 0 0 8px; }
+.dv-tid { font: 600 10px ui-monospace, Menlo, monospace; padding: 3px 7px; background: #1a1a1a; color: #fff; border-radius: 4px; text-decoration: none; }
+.dv-tname { font: 700 24px/30px -apple-system, "SF Pro Display", "Inter", system-ui, sans-serif; color: #14171F; letter-spacing: -0.02em; }
+.dv-intro { max-width: 1100px; font: 15px/22px -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif; color: #3D424D; margin: 0 0 14px; text-wrap: pretty; }
+.dv-intro b { color: #14171F; }
+.plan { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; max-width: 1100px; box-sizing: border-box; margin: 0; padding: 10px 14px; border-radius: 12px; background: #F9F8F6; border: 1px solid rgba(0,0,0,.1); font: 13px/18px -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif; color: #3D424D; }
+.plan-k { font: 600 11px/14px ui-monospace, Menlo, monospace; padding: 4px 8px; border-radius: 5px; background: #13213A; color: #FFFFFF; text-decoration: none; }
+.plan-s { font-weight: 700; color: #14171F; }
+.dv-opt { display: flex; flex-direction: column; gap: 12px; margin: 0 0 72px; }
+.dv-olabel { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; font: 14px/20px -apple-system, "SF Pro Text", system-ui, sans-serif; color: #3D424D; }
+.dv-oid { font: 600 10.5px ui-monospace, Menlo, monospace; padding: 3px 7px; background: rgba(0,0,0,.08); color: #1a1a1a; border-radius: 5px; text-decoration: none; }
+.dv-oname { font: 700 19px/24px -apple-system, "SF Pro Display", system-ui, sans-serif; color: #14171F; letter-spacing: -0.01em; }
+.dv-keys { font: 600 12px/16px ui-monospace, Menlo, monospace; color: #5A606C; }
+.dv-lead { max-width: 1100px; margin: 0 0 8px; font: 15px/22px -apple-system, "SF Pro Text", system-ui, sans-serif; color: #3D424D; text-wrap: pretty; }
+.dv-row { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+.dv-col { display: flex; flex-direction: column; min-width: 0; }
+.dv-cap { font: 600 11px/14px ui-monospace, Menlo, monospace; color: #5A606C; margin: 0 0 8px; max-width: 100%; }
+.bnotes { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px 32px; max-width: 1480px; margin: 18px 0 0; font: 14px/20px -apple-system, "SF Pro Text", system-ui, sans-serif; color: #3D424D; text-wrap: pretty; }
+.bnotes p { margin: 0; }
+.bnotes b { color: #14171F; }
+.bnotes code { font: 12px/16px ui-monospace, Menlo, monospace; background: #F9F8F6; padding: 1px 4px; border-radius: 4px; }
+.hc-spoken { margin: 10px 2px 0; max-width: 640px; font: 13px/18px -apple-system, "SF Pro Text", system-ui, sans-serif; color: #3D424D; text-wrap: pretty; }
+.hc-spoken b { font: 600 11px/16px ui-monospace, Menlo, monospace; color: #14171F; background: #F9F8F6; padding: 2px 6px; border-radius: 4px; margin-right: 4px; }
+/* a single card in one state, on the page's ground */
+.hc-state { padding: 16px; border-radius: 20px; background: var(--mp-bg); color: var(--mp-ink); box-shadow: 0 0 0 1px rgba(0,0,0,.12), 0 20px 50px rgba(0,0,0,.10); display: flex; flex-direction: column; gap: 14px; }
+/* small helpers */
+.nowrap { white-space: nowrap; } .f1 { flex: 1; min-width: 0; } .z1 { position: relative; z-index: 1; }
+.fx { display: flex; } .ac { align-items: center; } .jb { justify-content: space-between; } .wrap { flex-wrap: wrap; }
+.g8 { gap: 8px; } .g12 { gap: 12px; }
+.pp { margin: 0; text-wrap: pretty; }
+.ttl { margin: 0; }
+:where(.mp button) { appearance: none; -webkit-appearance: none; margin: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
+:where(.mp button:not([class*="mp-btn"]):not(.mp-seg-i):not(.vpill)) { padding: 0; }
+/* the brand mark, drawn still */
+.mpm { display: block; flex: none; } .mpm-coin { fill: var(--mp-hero); } .mpm-pound { fill: none; stroke: var(--mp-hero-ink); stroke-linecap: round; stroke-linejoin: round; } .mpm-dot { fill: var(--mp-coral); }
+.t-dark .mpm-coin { fill: var(--mp-hero-2); }
+/* Home's head and hero, as picked on MA-355 b 1a: Household, the currency, the appearance and Hide amounts as labelled pills */
+.hero { display: flex; flex-direction: column; gap: 10px; }
+.hup { color: var(--mp-hero-up); }
+.hsub { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.rate { display: flex; align-items: flex-start; gap: 6px; padding-top: 10px; border-top: 1px solid var(--mp-hero-2); }
+.rate > span:last-child { flex: 1; min-width: 0; }
+.cpad { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; position: relative; }
+.ctl { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 10px; flex-wrap: wrap; }
+.vbar { display: flex; align-items: center; gap: 8px; flex: none; min-width: 0; }
+.vwrap { position: relative; display: flex; flex: none; }
+.vsep { width: 1px; height: 24px; background: var(--mp-line); margin: 0 4px; flex: none; }
+.vpill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 14px; border-radius: 999px; background: var(--mp-surface); color: var(--mp-ink); font: 600 15px/20px var(--mp-font); letter-spacing: 0; box-shadow: inset 0 0 0 1px var(--mp-line); white-space: nowrap; box-sizing: border-box; flex: none; }
+.vpill > .lc { width: 18px; height: 18px; color: var(--mp-accent); }
+.vpill > .chv { width: 16px; height: 16px; color: var(--mp-ink-2); margin-left: -2px; }
+.vpill.ccy { padding-left: 9px; }
+.vpill.tog { padding-right: 16px; }
+.vpill.who { padding-left: 16px; }
+.vpill.sm { gap: 6px; padding: 0 10px 0 14px; }
+.vpill.sm.ccy { padding-left: 9px; }
+.vpill.sm.io { padding: 0 8px 0 12px; gap: 2px; }
+.vpill.sm.io.tog { width: 44px; padding: 0; justify-content: center; }
+.vpill[aria-pressed="true"] { background: var(--mp-ink); color: var(--mp-bg); box-shadow: none; }
+.vpill[aria-pressed="true"] > .lc { color: var(--mp-bg); }
+.vpill:focus-visible { outline: 3px solid var(--mp-focus); outline-offset: 2px; }
+.vcoin { width: 26px; height: 26px; border-radius: 50%; background: var(--mp-hero); color: var(--mp-coral); display: grid; place-items: center; font: 800 14px/1 var(--mp-font-round); flex: none; }
+.t-dark .vcoin { background: var(--mp-hero-2); }
+.vrow { flex: 1 1 auto; gap: 6px; }
+.one { grid-template-columns: minmax(0, 1fr) !important; }
+
+/* the iPhone page: Home under the glass bar; the iPad: the glass sidebar across, the tabs at the top when it stands upright */
+.pg { display: flex; flex-direction: column; gap: 14px; padding: 4px 16px 140px; flex: none; }
+.pg > * { flex-shrink: 0; }
+.pg .cpad, .ipg .cpad { padding: 16px; }
+.navc { position: absolute; left: 70px; right: 130px; text-align: center; font: 600 17px/22px var(--mp-font); pointer-events: none; }
+.navr, .navl { display: flex; gap: 8px; flex: none; align-items: center; }
+.navl { align-items: baseline; gap: 12px; }
+.gbtn.on { background: var(--mp-hero); color: var(--mp-hero-ink); }
+.gm { padding: 0 12px 0 16px; gap: 4px; }
+.gm > .chv { width: 16px; height: 16px; color: var(--mp-ink-2); }
+.lg > * { position: relative; z-index: 1; }
+.scrolled .scroll { position: absolute; inset: 0; }
+.scrolled .pg { padding-top: 116px; }
+.scrolled .edge-top { height: 128px; background: linear-gradient(180deg, var(--mp-bg) 70%, color-mix(in srgb, var(--mp-bg) 0%, transparent)); }
+.dev:not(.scrolled) .edge-top { display: none; }
+.tab { font-size: 12px; line-height: 14px; }
+.scrn.srow { flex-direction: row; }
+.sidebar.sb { width: 240px; box-sizing: border-box; }
+.side-h.sh0 { padding-top: 4px; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+.ipg { display: flex; flex-direction: column; gap: 14px; padding: 4px 18px 24px; }
+.ipg > * { flex-shrink: 0; }
+.igrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.largetitle.navt { padding: 0 4px; font-size: 28px; line-height: 34px; white-space: nowrap; }
+.toptabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 16px; border-bottom: 1px solid var(--mp-line); background: var(--mp-surface); }
+.toptab { font: 600 12px/16px var(--mp-font); padding: 6px 11px; border-radius: 999px; color: var(--mp-ink-2); background: var(--mp-surface-2); position: relative; }
+.toptab::after { content: ""; position: absolute; inset: -8px -3px; }
+.toptab.on { background: var(--mp-hero); color: var(--mp-hero-ink); }
+/* ------------------------------------------------------------------ the charts (hc-) ------------------------------------------------------------------ */
+/* colours: the chart tokens only. Order round the ring is set so every touching pair passes the palette check in both themes. */
+.hc-seg{fill:none;stroke-linecap:butt}
+.hc-seg.c1{stroke:var(--mp-chart-line)}.hc-seg.c2{stroke:var(--mp-chart-2)}.hc-seg.c3{stroke:var(--mp-chart-3)}.hc-seg.c4{stroke:var(--mp-chart-4)}.hc-seg.c5{stroke:var(--mp-chart-5)}.hc-seg.cq{stroke:var(--mp-down-quiet)}
+.hc-seg.hc-dim{opacity:.36}
+.hc-trk{fill:none;stroke:var(--mp-track)}
+.hc-trk.hc-dim{opacity:.55}
+.hc-sw{width:12px;height:12px;border-radius:3px;flex:none}
+.hc-sw.c1,.cq1{background:var(--mp-chart-line)}.hc-sw.c2{background:var(--mp-chart-2)}.hc-sw.c3{background:var(--mp-chart-3)}.hc-sw.c4{background:var(--mp-chart-4)}.hc-sw.c5{background:var(--mp-chart-5)}.hc-sw.cq{background:var(--mp-down-quiet)}
+.hc-sw.c0{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mp-ink-2)}
+.g0{background:var(--mp-down-quiet)}.g1{background:var(--mp-chart-5)}.g2{background:var(--mp-chart-line)}
+.cm{background:var(--mp-meter)}.mbar .cq{background:var(--mp-down-quiet)}
+/* the ring: a capsule meter bent round, its label in the centre as HTML */
+.hc-ring{position:relative;flex:none}
+.hc-ring>svg{width:100%;height:100%;overflow:visible}
+.hc-ringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.hc-cnum{line-height:1.12}
+.hc-cnum-s{font:800 22px/26px var(--mp-font-round);letter-spacing:-0.02em}
+.hc-ringw{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}
+.hc-key{max-width:188px;text-align:center}
+/* a legend row is a button: the legend, the table and the hit target at once */
+.hc-row{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px;margin:0 -8px;width:calc(100% + 16px);box-sizing:border-box;border-radius:10px;text-align:left}
+.hc-row{position:relative}
+.hc-row+.hc-row::before{content:"";position:absolute;left:8px;right:8px;top:0;height:1px;background:var(--mp-line)}
+.hc-row.on{background:var(--mp-surface-2)}
+.hc-row.on::before,.hc-row.on+.hc-row::before{display:none}
+.hc-row.hc-dim .hc-sw{opacity:.36}
+.hc-row.hc-none{cursor:default}
+.kfocus{outline:3px solid var(--mp-focus);outline-offset:2px}
+.hc-rn{flex:1;min-width:0;display:flex;flex-direction:column}
+.hc-rv{display:flex;flex-direction:column;align-items:flex-end;text-align:right;flex:none}
+.hc-leg{display:flex;flex-direction:column;min-width:0}
+.hc-legh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:10px}
+.hc-lnk{align-self:flex-start;margin:4px 0 -8px -8px}
+.hc-band{container:hcb / inline-size}
+.hc-a{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 26px;align-items:start}
+.hc-b{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 0;align-items:start}
+.hc-bl,.hc-br{display:flex;flex-direction:column;gap:12px;min-width:0}
+.hc-br{padding-top:16px;border-top:1px solid var(--mp-line)}
+@container hcb (max-width:659px){
+  .hc-a.t-own .hc-leg.owe,.hc-a.t-owe .hc-leg.own{display:none}
+  .hc-a.t-owe .hc-seg:not(.cq){opacity:.36}
+}
+@container hcb (min-width:660px){
+  .hc-tabs{display:none}
+  .hc-a{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}
+  .hc-b{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+  .hc-br{padding:0 0 0 28px;margin-left:28px;border-top:0;border-left:1px solid var(--mp-line)}
+}
+.hc-rl{display:flex;gap:14px;align-items:center}
+.hc-rl .hc-leg{flex:1}
+.hc-rl .hc-row{min-height:44px;padding:4px;margin:0 -4px;width:calc(100% + 8px)}
+.hc-rl .hc-row+.hc-row::before{left:4px;right:4px}
+/* the line: the Pulse kit's own line, wash, dots and scrub, with an axis gutter */
+.hc-head{display:flex;flex-direction:column;gap:2px}
+.hc-big{font:800 28px/32px var(--mp-font-round);letter-spacing:-0.02em}
+.hc-ctl{align-items:center}
+.hc-chips{flex:none}
+.hc-chips .mp-seg-i{min-width:54px;padding:0 10px;white-space:nowrap}
+.hc-plotw{padding-left:52px}
+.hc-plot{border-radius:4px}
+.hc-plot>svg{height:100%}
+.hc-area{fill:var(--mp-chart-area)}
+.hc-base{stroke:var(--mp-line)}
+.hc-owline{fill:none;stroke:var(--mp-down-quiet);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.hc-owarea{fill:color-mix(in srgb,var(--mp-down-quiet) 14%,transparent)}
+.hc-yl{position:absolute;left:-54px;width:42px;text-align:right;transform:translateY(-50%);font:500 12px/16px var(--mp-font);color:var(--mp-ink-2)}
+.hc-qdot.hdot-b,.mp-ck-pulse .mp-chartdot.hc-qdot{box-shadow:0 0 0 2px var(--mp-down-quiet)}
+.mp-ck-pulse .mp-chartdot.hc-pastdot{width:8px;height:8px;background:var(--mp-surface);box-shadow:0 0 0 2px var(--mp-chart-line)}
+.hc-clbl{margin-top:-13px;color:var(--mp-ink)}
+.hc-endl{position:absolute;right:2px;transform:translateY(-135%);color:var(--mp-ink)}
+.hc-ax{margin-top:6px}
+.hc-ax .ax0{transform:none}
+.hc-ax .ax1{transform:translateX(-100%)}
+.hc-lgd{margin-top:-2px}
+.mp-ck-pulse .hc-lgd{font-size:13px;line-height:18px}
+.hc-kq{width:14px;height:0;border-top:2.5px solid var(--mp-down-quiet)}
+.hc-kdot{width:8px;height:8px;border-radius:50%;background:var(--mp-surface);box-shadow:0 0 0 2px var(--mp-down-quiet);margin:0 3px}
+.mp5-scrub-dot.hc-sd-q{background:var(--mp-down-quiet)}
+.hc-call{position:absolute;top:2px;display:flex;flex-direction:column;gap:2px;min-width:168px;padding:8px 10px;border-radius:10px;background:var(--mp-hero);color:var(--mp-hero-ink);box-shadow:0 0 0 1px var(--mp-hero-2),var(--mp-shadow);font:500 12px/16px var(--mp-font);white-space:nowrap;z-index:9}
+.hc-call.l{transform:translateX(10px)}
+.hc-call.r{transform:translateX(calc(-100% - 10px))}
+.hc-call>b{font-weight:700;font-size:13px;line-height:18px}
+.hc-ck{display:flex;align-items:center;gap:6px;color:var(--mp-hero-ink-2)}
+.hc-ck b{margin-left:auto;padding-left:12px;color:var(--mp-hero-ink);font-weight:700}
+i.k-inv,i.k-owed{display:inline-block;width:14px;height:0;flex:none}
+i.k-inv{border-top:2.5px solid var(--mp-chart-line)}
+i.k-owed{border-top:1.5px dashed var(--mp-ink-2)}
+.hc-call i.k-inv{border-top-color:var(--mp-coral)}
+.hc-call i.k-owed{border-top-color:var(--mp-hero-ink-2)}
+.hc-today{display:flex;flex-direction:column}
+.hc-trow{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 0}
+.hc-trow+.hc-trow{border-top:1px solid var(--mp-line)}
+/* where the growth comes from: the stacked bar Home already has on Liquid and locked */
+.stk{display:flex;gap:2px;height:14px;background:transparent;box-shadow:none}
+.stk>span{display:block;height:100%;border-radius:3px;min-width:3px}
+.stk>span.hc-dim{opacity:.36}
+.hc-rows{display:flex;flex-direction:column}
+.hc-tblw{border-top:1px solid var(--mp-line);padding-top:10px}
+.hc-tbl{width:100%;border-collapse:collapse;font:400 13px/18px var(--mp-font)}
+.hc-tbl caption{caption-side:bottom;text-align:left;padding-top:8px}
+.hc-tbl th,.hc-tbl td{padding:7px 0 7px 12px;text-align:right;border-top:1px solid var(--mp-line);white-space:nowrap}
+.hc-tbl thead th{border-top:0;font-weight:600;color:var(--mp-ink-2)}
+.hc-tbl th:first-child{text-align:left;padding-left:0;font-weight:600}
+/* 1c: bars on one scale, each opening into its records */
+.hc-bars{display:flex;flex-direction:column}
+.hc-bwrap+.hc-bwrap{border-top:1px solid var(--mp-line)}
+.hc-brow{display:grid;grid-template-columns:minmax(0,1fr) 22px;column-gap:8px;row-gap:6px;align-items:center;min-height:44px;padding:10px 8px;margin:0 -8px;width:calc(100% + 16px);box-sizing:border-box;border-radius:10px;text-align:left}
+.hc-brow>.hc-bt,.hc-brow>.hc-bb{grid-column:1}
+.hc-brow>.hc-chev{grid-column:2;grid-row:1 / span 2;color:var(--mp-ink-2);display:grid;place-items:center}
+.hc-bn{display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap;min-width:0}
+.hc-bb{display:flex;align-items:center;gap:10px}
+.hc-bb>.hc-bbar{flex:1}
+.hc-bsh{width:42px;text-align:right;flex:none}
+.hc-brow.on>.hc-chev{transform:rotate(180deg)}
+.hc-brow.on,.hc-brow.hov{background:var(--mp-surface-2)}
+.hc-bt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.hc-bbar{display:block;height:10px}
+.hc-bbar>.mp-track-clip>span{min-width:3px}
+.hc-sep{margin-top:6px;padding-top:14px;border-top:1px solid var(--mp-line)}
+.hc-det{display:flex;flex-direction:column;padding:0 30px 8px 12px}
+.hc-drow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:6px 0;border-top:1px solid var(--mp-line)}
+/* on the canvas only: where a pointer or a finger is */
+.hc-cursor{position:absolute;z-index:12;pointer-events:none;transform:translate(-3px,-2px)}
+.hc-curp{fill:var(--mp-ink);stroke:var(--mp-surface);stroke-width:1.5;stroke-linejoin:round}
+.hc-touch{position:absolute;z-index:12;width:44px;height:44px;border-radius:50%;transform:translate(-50%,-50%);background:color-mix(in srgb,var(--mp-ink) 14%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mp-ink) 46%,transparent);pointer-events:none}
+.hc-ckd{color:var(--mp-hero-ink);padding-top:3px;margin-top:2px;border-top:1px solid var(--mp-hero-2)}
+.hc-ckn{color:var(--mp-hero-ink-2);white-space:normal;max-width:190px}
+.hc-read{min-height:74px}
+.hc-ro{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;color:var(--mp-ink)}
+.hc-ro>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.hc-ro b{font-weight:600}
+.mp-ck-pulse .mp5-scrub-pill.hc-pill{top:-9px}
+.hc-nm{margin:6px 0 4px}
+.hc-l1{background:var(--mp-chart-2)}.hc-l2{background:var(--mp-chart-5)}.hc-l3{background:var(--mp-chart-4)}
+
+/* states the build needs */
+.hc-row.hov { background: var(--mp-surface-2); }
+.hc-row.hov::before, .hc-row.hov + .hc-row::before { display: none; }
+.hc-go { color: var(--mp-ink-2); display: grid; place-items: center; flex: none; margin: 0 -2px 0 -2px; }
+.hc-farc { fill: none; stroke: var(--mp-focus); stroke-linecap: round; }
+.hc-cname { max-width: 104px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.hc-rn > .mp-sub { overflow-wrap: anywhere; }
+.hc-load .hc-trk { opacity: .6; }
+.hc-sk-sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.hc-sk-a { width: 96px; height: 14px; margin: 3px 0; display: block; }
+.hc-sk-b { width: 64px; height: 10px; margin: 3px 0; display: block; }
+.hc-sk-c { width: 72px; height: 14px; display: block; }
+.hc-sk-d { width: 36px; height: 10px; margin-top: 6px; display: block; }
+.hc-sk-h { width: 150px; height: 12px; display: block; }
+.hc-sk-k { width: 170px; height: 28px; display: block; }
+.hc-sk-big { width: 150px; height: 30px; display: block; }
+.hc-sk-line { width: min(100%, 360px); height: 14px; margin-top: 8px; display: block; }
+.hc-sk-plot { border-radius: 12px; }
+.hc-sk-bar { width: 100%; height: 14px; display: block; }
+.hc-msg { display: flex; align-items: center; gap: 12px 14px; flex-wrap: wrap; padding: 4px 0; }
+.hc-msgt { flex: 1 1 16em; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hc-a.hc-a2 { align-items: center; }
+@container hcb (min-width: 660px) { .hc-a.hc-a2 { grid-template-columns: auto minmax(0, 1fr); } }
+/* the headline keeps its room, so the plot does not move when a scrub turns it into the readout */
+.hc-bl > .hc-head { min-height: 76px; }
+@container hcb (max-width: 659px) { .hc-bl > .hc-head { min-height: 94px; } }
+.hc-nm { margin: 6px 0 4px; }
+.hc-l1 { background: var(--mp-chart-2); } .hc-l2 { background: var(--mp-chart-5); } .hc-l3 { background: var(--mp-chart-4); }
+
+/* MA-477: shared by every option */
+.hm, .hm * { box-sizing: border-box; }
+:where(.hm button) { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.hm button:focus-visible, .hm a:focus-visible, .hm [role="slider"]:focus-visible { outline: 3px solid var(--mp-focus); outline-offset: 3px; border-radius: 8px; }
+.mp-hero .hm-f:focus-visible, .mp-hero [role="slider"]:focus-visible, .mp-hero button:focus-visible, .mp-hero a:focus-visible { outline-color: #FFFFFF; }
+.hm [role="slider"] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
+.m { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hide .m { display: inline-grid; grid-template-columns: max-content; grid-auto-flow: column; grid-auto-columns: 0; overflow: clip; -webkit-text-fill-color: transparent; user-select: none; }
+.hide .m::before { content: "£••••"; -webkit-text-fill-color: currentColor; } .hide .m-INR::before { content: "₹••••"; } .hide .m-USD::before { content: "$••••"; } .hide .m-EUR::before { content: "€••••"; }
+.bf.auto { height: auto !important; } .bf.w390.auto { min-height: 844px; } .bf.auto .bfin { flex: none; } .bf.auto .bfin > .mp-shell { height: auto; }
+.bf.w390.auto .mp-shell-tabs { position: sticky; bottom: 0; }
+.dev-iphone .scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; } .dev-iphone .scroll::-webkit-scrollbar { display: none; }
+
+/* MA-477 option 1a, "Pick a month": picked 24 Dec 2026 */
+.bf.auto, .bf.auto .mp-shell-main { overflow: clip; }
+.ha { container: ha / inline-size; position: relative; display: block; font: 400 15px/20px var(--mp-font); }
+.ha p, .ha dl, .ha dd, .ha h2, .ha h3 { margin: 0; }
+.ha [hidden] { display: none !important; }
+.ha .lc { flex: none; }
+.ha .m { font-variant-numeric: tabular-nums; }
+/* the panel */
+.ha-top-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 12px 12px; }
+.ha-l { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 0 4px; }
+.ha-tl { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ha-tl > :first-child { color: var(--mp-hero-ink); }
+.ha-kept { font-size: 13px; line-height: 18px; color: var(--mp-hero-ink-2); opacity: 0; transition: opacity 220ms; }
+.ha-ahead .ha-kept { opacity: 1; }
+.ha-big { font: 800 46px/50px var(--mp-font-round); letter-spacing: -0.035em; white-space: nowrap; }
+.ha-big.long { font-size: 40px; }
+.ha-ccy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 2px -4px 0; }
+.ha-ccy button { min-height: 44px; padding: 4px 8px; border-radius: 12px; background: var(--mp-hero-2); display: flex; flex-direction: column; justify-content: center; white-space: nowrap; }
+.ha-ccy b { font: 700 15px/20px var(--mp-font-round); }
+.ha-ccy span:not(.m) { font-size: 13px; line-height: 17px; letter-spacing: -0.02em; color: var(--mp-hero-ink-2); }
+.ha-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 8px; }
+.ha-stats dt { font-size: 13px; line-height: 18px; color: var(--mp-hero-ink-2); }
+.ha-stats small { display: none; }
+.ha-stats dd { font: 700 17px/22px var(--mp-font-round); }
+.ha-split { display: none; }
+.ha-r { min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 4px 12px 6px; border-radius: 18px; background: var(--mp-hero-2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mp-hero-ink-2) 38%, transparent); }
+.ha-ctl { display: flex; align-items: center; min-height: 44px; margin: 0 -8px; }
+.ha-step { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; position: relative; }
+.ha-step::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 45%, transparent); }
+.ha-step[disabled] { opacity: .38; cursor: default; }
+.ha-now { min-width: 92px; height: 32px; border-radius: 999px; display: grid; place-items: center; padding: 0 8px; font: 700 15px/20px var(--mp-font); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ha-r .ha-now { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--mp-hero-ink-2) 45%, transparent); }
+.ha-ahead .ha-r .ha-now { background: var(--mp-hero-ink); color: #13213A; color: var(--mp-hero); box-shadow: none; }
+.ha-hint { margin-left: auto; padding: 0 8px 0 4px; font-size: 13px; line-height: 16px; color: var(--mp-hero-ink-2); text-align: right; }
+.ha-back { margin-left: auto; min-height: 44px; padding: 0 8px 0 4px; font: 600 15px/20px var(--mp-font); white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.ha-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ha-figs dt { font-size: 13px; line-height: 18px; color: var(--mp-hero-ink-2); }
+.ha-figs dd { font: 800 26px/28px var(--mp-font-round); letter-spacing: -0.02em; }
+.ha-plot { position: relative; height: 118px; border-radius: 4px; }
+.ha-plot > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ha-plot path { vector-effect: non-scaling-stroke; }
+.ha-gv, .ha-gh { stroke: color-mix(in srgb, var(--mp-hero-ink-2) 20%, transparent); stroke-width: 1; fill: none; }
+.ha-area { fill: color-mix(in srgb, var(--mp-coral) 26%, transparent); }
+.ha-line { fill: none; stroke: var(--mp-coral); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.ha-flat { fill: color-mix(in srgb, var(--mp-hero-ink-2) 18%, transparent); }
+.ha-flatl { stroke: var(--mp-hero-ink-2); stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; }
+.ha-gone { position: absolute; inset: 0; overflow: hidden; z-index: 1; }
+.ha-gone i { position: absolute; inset: 0; background: color-mix(in srgb, var(--mp-hero-2) 62%, transparent); transform: translateX(-100%); }
+.ha-yl { position: absolute; right: 0; transform: translateY(-100%); font-size: 13px; line-height: 17px; color: var(--mp-hero-ink-2); pointer-events: none; }
+.ha-fl { position: absolute; left: 8px; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 4px; font-size: 13px; line-height: 17px; color: var(--mp-hero-ink); white-space: nowrap; pointer-events: none; }
+/* a thin flat part: its words stand just over its line */
+.ha-fl.low { display: block; height: auto; max-width: 60%; padding-bottom: 3px; line-height: 16px; white-space: normal; text-wrap: balance; }
+.ha-dot { position: absolute; z-index: 2; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--mp-hero-2); box-shadow: inset 0 0 0 2.5px var(--mp-coral); }
+.ha-cur { position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: transform 300ms var(--mp-ease); }
+.ha-cy { position: absolute; inset: 0; transition: transform 300ms var(--mp-ease); }
+.ha-rule { position: absolute; left: -.75px; top: 0; bottom: 0; width: 1.5px; background: var(--mp-hero-ink); }
+.ha-knob { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: var(--mp-hero-ink); box-shadow: 0 0 0 3px var(--mp-hero-2), 0 0 0 4.5px var(--mp-hero-ink); }
+.ha-gone i, .ha-two i, .ha-bar i { transition: transform 300ms var(--mp-ease); }
+.ha-direct .ha-cur, .ha-direct .ha-cy, .ha-direct .ha-gone i, .ha-direct .ha-two i, .ha-direct .ha-loans .ha-bar i { transition: none; }
+.ha-ax { position: relative; height: 17px; margin-top: -4px; font-size: 13px; line-height: 17px; color: var(--mp-hero-ink-2); }
+.ha-ax span { position: absolute; } .ha-ax .z { transform: translateX(-88%); }
+.ha-ends { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 4px; margin: 0 -6px; }
+.ha-ends button { min-width: 0; min-height: 44px; padding: 4px 7px; border-radius: 11px; display: flex; flex-direction: column; justify-content: center; font-size: 13px; line-height: 17px; white-space: nowrap; letter-spacing: -0.015em; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mp-hero-ink-2) 45%, transparent); }
+/* five loans or more: they wrap, three to a row, and never slide sideways under the line */
+.ha-ends.more { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* a loan with a long name: two to a row on a phone, so no name is squeezed by another */
+.ha-ends.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ha-ends em { font-style: normal; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ha-ends b { font-weight: 600; display: flex; align-items: center; } .ha-ends span { color: var(--mp-hero-ink-2); }
+.ha-mk { display: none; } .ha-mk .lc { width: 13px; height: 13px; display: block; margin-right: 2px; stroke-width: 3; }
+.ha-ends .done { background: color-mix(in srgb, var(--mp-hero-ink-2) 18%, transparent); }
+.ha-ends .on { background: var(--mp-hero-ink); color: var(--mp-hero); } .ha-ends .on span { color: var(--mp-hero); }
+.ha-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 18px; color: var(--mp-hero-ink-2); }
+.ha-foot p { display: flex; flex-direction: column; min-width: 0; } .ha-foot p > :first-child { color: var(--mp-hero-ink); font-weight: 600; }
+.ha-link { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin: 0 -8px 0 0; padding: 0 4px 0 8px; font: 600 15px/20px var(--mp-font); color: var(--mp-accent); white-space: nowrap; border-radius: 10px; }
+.ha-link .lc { width: 17px; height: 17px; }
+.ha-foot .ha-link { color: var(--mp-hero-ink); margin-block: -4px; }
+.ha-dash { width: 36px; flex: none; border-top: 2px dashed var(--mp-hero-ink-2); }
+.ha-r0 { padding-top: 14px; gap: 14px; justify-content: space-between; }
+.ha-none p { text-wrap: pretty; } .ha-none { display: flex; align-items: center; gap: 12px; } .ha-ok { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--mp-hero-ink); color: var(--mp-hero); }
+/* the month, kept in reach once the panel has scrolled away */
+.ha-dock { position: sticky; top: 8px; height: 0; z-index: 20; pointer-events: none; }
+.ha-dock > div { position: absolute; left: 50%; top: 0; display: flex; align-items: center; padding: 2px 8px 2px 2px; border-radius: 999px; background: var(--mp-hero); color: var(--mp-hero-ink); box-shadow: 0 0 0 1px var(--mp-hero-2), var(--mp-shadow-raised); opacity: 0; visibility: hidden; transform: translate(-50%, -12px); transition: opacity 200ms, transform 220ms var(--mp-ease), visibility 200ms; }
+.ha-ahead .ha-dock.on > div { opacity: 1; visibility: visible; transform: translate(-50%, 0); pointer-events: auto; }
+.ha-dock .ha-back { margin-left: 4px; }
+/* the cards */
+.ha-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+.ha-c { min-width: 0; padding: 8px 16px 12px; display: flex; flex-direction: column; }
+.ha-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.ha-h h2 { min-width: 0; }
+.ha-sub { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 20px; margin: -8px 0 8px; font-size: 13px; line-height: 18px; color: var(--mp-ink-2); }
+.ha-all { position: relative; font: 600 13px/18px var(--mp-font); color: var(--mp-accent); white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.ha-all::after { content: ""; position: absolute; inset: -13px -10px; }
+.ha-rows { display: flex; flex-direction: column; flex: 1; }
+.ha-n { min-width: 0; font-weight: 600; } .ha-v { font: 700 16px/20px var(--mp-font-round); text-align: right; white-space: nowrap; }
+.ha-s { font-size: 13px; line-height: 18px; color: var(--mp-ink-2); } .ha-e { justify-self: end; text-align: right; }
+.ha-loan { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; align-items: center; padding: 11px 0 9px; border-top: 1px solid var(--mp-line); }
+.ha-loan .ha-bar { grid-column: 1 / -1; }
+.ha-loan .ha-v { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 88px; }
+.ha-bar { display: block; height: 10px; border-radius: 5px; overflow: hidden; background: var(--mp-track); }
+.ha-bar i { display: block; height: 100%; border-radius: 5px; background: var(--mp-down-quiet); }
+.ha-bar.flat { background: none; box-shadow: inset 0 0 0 1.5px var(--mp-down-quiet); } .ha-bar.flat i { background: repeating-linear-gradient(-55deg, var(--mp-down-quiet) 0 2px, transparent 2px 7px); }
+/* today every loan is whole, so its bar is a quiet line; with a month picked it grows and its paid part shows as track */
+.ha-loan .ha-bar { transition: transform 200ms var(--mp-ease); }
+.ha:not(.ha-ahead) .ha-loan .ha-bar { transform: scaleY(.4); }
+.ha:not(.ha-ahead) .ha-loan .ha-bar.flat { box-shadow: none; border-radius: 0; } .ha:not(.ha-ahead) .ha-loan .ha-bar.flat i { border-radius: 0; background: repeating-linear-gradient(90deg, var(--mp-down-quiet) 0 7px, transparent 7px 12px); }
+/* past five loans: the first three, then the rest over the page, as Lists 1a's button */
+.ha-more { display: flex; justify-content: flex-end; padding-top: 10px; border-top: 1px solid var(--mp-line); } .ha-more .lc { width: 16px; height: 16px; }
+/* a name that opens its record */
+.ha-name { position: relative; justify-self: start; max-width: 100%; padding: 0; border: 0; background: none; font-size: 15px; line-height: 20px; }
+.ha-name span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.ha-name::after { content: ""; position: absolute; inset: -12px -6px; }
+.ha-pill, .ha-date { display: inline-block; font: 600 13px/18px var(--mp-font); white-space: nowrap; }
+.ha-pill { position: relative; padding: 5px 11px; border-radius: 999px; background: var(--mp-surface-2); color: var(--mp-accent); box-shadow: inset 0 0 0 1px var(--mp-line); }
+.ha-pill::after { content: ""; position: absolute; inset: -8px -4px; }
+.ha-date { color: var(--mp-ink-2); font-weight: 400; padding: 5px 0; }
+.ha-loan.done .ha-n, .ha-p.done .ha-n { font-weight: 400; }
+.ha-p { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 3px 10px; align-items: center; padding: 10px 0 8px; border-top: 1px solid var(--mp-line); }
+.ha-p .ha-s { grid-column: 2; }
+.ha-tick { grid-row: 1 / span 2; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--mp-ink-2); color: var(--mp-surface); }
+.ha-tick .lc { width: 15px; height: 15px; stroke-width: 3; opacity: 0; } .ha-p.done .ha-tick { background: var(--mp-ink); } .ha-p.done .ha-tick .lc { opacity: 1; }
+.ha-p.next .ha-tick { box-shadow: inset 0 0 0 2.5px var(--mp-accent); }
+.ha-dn { display: grid; place-items: center; padding: 4px 0 12px; }
+.ha-ring { position: relative; width: 176px; height: 176px; } .ha-ring svg { width: 100%; height: 100%; display: block; }
+.ha-arc { fill: none; stroke-width: 20; cursor: pointer; transition: stroke-dasharray 300ms var(--mp-ease), stroke-dashoffset 300ms var(--mp-ease), opacity 200ms; }
+.ha-arc.dim { opacity: .3 !important; }
+.ha-arc.ka { stroke: var(--mp-chart-line); } .ha-arc.kb { stroke: var(--mp-chart-2); } .ha-arc.kc { stroke: var(--mp-chart-4); } .ha-arc.kd { stroke: var(--mp-chart-5); } .ha-arc.ke { stroke: var(--mp-chart-3); }
+.ha-sw { width: 12px; height: 12px; border-radius: 4px; flex: none; }
+.ha-sw.ka { background: var(--mp-chart-line); } .ha-sw.kb { background: var(--mp-chart-2); } .ha-sw.kc { background: var(--mp-chart-4); } .ha-sw.kd { background: var(--mp-chart-5); } .ha-sw.ke { background: var(--mp-chart-3); }
+.ha-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; font-size: 13px; line-height: 18px; color: var(--mp-ink-2); }
+.ha-mid b { font: 800 26px/30px var(--mp-font-round); color: var(--mp-ink); letter-spacing: -0.02em; }
+.ha-list { display: flex; flex-direction: column; }
+.ha-kr, .ha-wr, .ha-rec { width: calc(100% + 16px); margin: 0 -8px; padding: 0 8px; min-height: 44px; border-radius: 12px; }
+.ha-kr { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 38px; gap: 10px; align-items: center; }
+.ha-pc { font-size: 13px; line-height: 18px; color: var(--mp-ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+.ha-kr.on, .ha-wr.on { background: var(--mp-surface-2); box-shadow: inset 0 0 0 1.5px var(--mp-ink); }
+.ha-kr.dim .ha-sw { opacity: .3; } .ha-kr.dim .ha-n { font-weight: 400; }
+.ha-g { font: 600 13px/18px var(--mp-font); color: var(--mp-ink-2); padding: 8px 0 2px; } .ha-g:first-child { padding-top: 2px; }
+.ha-wr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(74px, auto); gap: 5px 10px; align-items: center; padding: 8px; }
+.ha-wr .ha-bar i { background: var(--mp-meter); } .ha-wr.dim .ha-bar i { opacity: .45; } .ha-wr .ha-pc { min-width: 38px; }
+.ha-rec { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 16px; gap: 10px; align-items: center; min-height: 56px; }
+.ha-rec .lc { width: 16px; height: 16px; color: var(--mp-ink-2); }
+.ha-rec .ha-n { overflow-wrap: anywhere; } .ha-n { text-wrap: pretty; }
+.ha-rec small { display: block; font: 400 13px/18px var(--mp-font); color: var(--mp-ink-2); }
+@media (hover: hover) { .ha-kr:hover, .ha-wr:hover, .ha-rec:hover { background: var(--mp-surface-2); } .ha-link:hover span, .ha-name:hover span { text-decoration: underline; text-underline-offset: 3px; } }
+.ha button:active { opacity: .72; }
+.ha-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ha-toast { position: absolute; left: 50%; z-index: 30; padding: 8px 14px; border-radius: 999px; background: var(--mp-ink); color: var(--mp-bg); font: 600 13px/18px var(--mp-font); white-space: nowrap; opacity: 0; transform: translate(-50%, 6px); transition: opacity 200ms, transform 200ms var(--mp-ease); pointer-events: none; }
+.ha-toast.on { opacity: 1; transform: translate(-50%, 0); }
+/* wider: two columns, then the laptop's two rows */
+@container ha (min-width: 600px) {
+  .ha-top-panel { gap: 14px; } .ha-l { gap: 12px; } .ha-r { gap: 8px; padding: 8px 12px 4px; } .ha-plot { height: 142px; }
+  .ha-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
+  .ha-loans { grid-column: 1 / -1; }
+  .ha-top-panel { padding: 24px; } .ha-big { font-size: 60px; line-height: 66px; } .ha-big.long { font-size: 48px; }
+  .ha-ends, .ha-ends.more, .ha-ends.two { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* the loans have the page's whole width here, so each is one row: name, bar, what is left */
+  .ha-loan { grid-template-columns: 176px minmax(0, 1fr) auto; gap: 3px 20px; padding: 10px 0 8px; align-content: center; flex: 1 0 auto; max-height: 104px; }
+  .ha-loan .ha-n { grid-area: 1 / 1; } .ha-loan .ha-s { grid-area: 2 / 1; } .ha-loan .ha-bar { grid-area: 1 / 2 / 3 / 3; } .ha-loan .ha-v { grid-area: 1 / 3; } .ha-loan .ha-e { grid-area: 2 / 3; min-width: 134px; }
+}
+@container ha (min-width: 820px) {
+  .ha-top-panel { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; padding: 24px 24px 24px 28px; }
+  .ha-l { justify-content: space-between; gap: 20px; padding: 4px 0 0; }
+  .ha-tl > :first-child { font-size: 17px; line-height: 22px; }
+  .ha-ccy { gap: 8px; margin: 12px 0 0; } .ha-ccy button { min-height: 56px; padding: 6px 10px; } .ha-ccy b { font-size: 16px; }
+  .ha-split { display: block; font: 600 15px/20px var(--mp-font); } .ha-split > div { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .ha-two { display: block; height: 12px; border-radius: 6px; overflow: hidden; background: var(--mp-coral); } .ha-two i { display: block; height: 100%; background: var(--mp-hero-ink); border-right: 2px solid var(--mp-hero); box-sizing: content-box; }
+  .ha-foot p > :first-child { display: none; }
+  .ha-stats { display: flex; flex-direction: column; gap: 0; }
+  .ha-stats > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--mp-hero-ink-2) 26%, transparent); }
+  .ha-stats dt { font: 600 15px/20px var(--mp-font); color: var(--mp-hero-ink); } .ha-stats small { display: block; font: 400 13px/18px var(--mp-font); color: var(--mp-hero-ink-2); }
+  .ha-stats dd { font-size: 22px; line-height: 26px; }
+  .ha-r { padding: 14px 20px 8px; gap: 10px; }
+  .ha-figs dd { font-size: 32px; line-height: 38px; } .ha-plot { height: 184px; }
+  .ha-ends, .ha-ends.more, .ha-ends.two { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 2px 0 0; } .ha-ends button { padding: 4px 12px; letter-spacing: 0; }
+  .ha-c { padding: 12px 20px 16px; }
+}
+@container ha (min-width: 1000px) {
+  .ha-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .ha-loans { grid-column: span 7; } .ha-pay { grid-column: span 5; }
+  .ha-own, .ha-who, .ha-top { grid-column: span 4; }
+  .ha-g0 > * { grid-column: span 6; }
+  .ha-who .ha-list, .ha-top .ha-list { flex: 1; } .ha-who .ha-list { justify-content: space-between; } .ha-who.solo .ha-list { justify-content: flex-start; gap: 12px; } .ha-rec { flex: 0 0 auto; min-height: 60px; padding-block: 5px; }
+  .ha-p { flex: 1 0 auto; max-height: 96px; }
+}
+@media (prefers-reduced-motion: reduce) { .ha *, .ha *::before { transition: none !important; } }
+@container ha (max-width: 345px) {
+  .ha-ends, .ha-ends.more { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ha-big { font-size: 42px; } .ha-big.long { font-size: 34px; }
+  .ha-ccy button { padding: 4px 6px; } .ha-ccy b { font-size: 14px; } .ha-ccy span:not(.m) { letter-spacing: -0.045em; }
+  .ha-stats { align-items: end; } .ha-stats dd { font-size: 15px; } .ha-foot span { text-wrap: balance; } .ha-r { padding-inline: 10px; } .ha-hint { display: none; } .ha-sub { margin-top: 0; }
+}
+/* rupees run to twelve figures: smaller figures in the panel, never a cut one */
+@container ha (max-width: 599px) {
+  .ha.inr .ha-figs dd, .inr .ha-figs dd { font-size: 21px; } .inr .ha-stats dd { font-size: 15px; letter-spacing: -0.02em; } .inr .ha-stats { gap: 6px; }
+}
+@container ha (min-width: 820px) { .inr .ha-stats dd { font-size: 20px; } .inr .ha-figs dd { font-size: 28px; } .inr .ha-big.long { font-size: 50px; } }
+/* before the figures: each card's own shapes. The words that never change are drawn; only figures, names and rows are shapes */
+.ha-sk { display: block; border-radius: 6px; background: var(--mp-skel-fill); } .mp-hero .ha-sk { background: var(--mp-skel-hero); }
+.ha-skp { border-radius: 4px; clip-path: polygon(0 4%, 18% 16%, 100% 72%, 100% 100%, 0 100%); }
+.ha-wait .ha-ccy > .ha-sk { height: 44px; border-radius: 12px; } .ha-wait .ha-ends > .ha-sk { height: 44px; border-radius: 11px; }
+.ha-wait .ha-ends { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ha-wait .ha-ring { border-radius: 50%; background: var(--mp-skel-fill); mask: radial-gradient(circle, transparent 67px, #000 68px); -webkit-mask: radial-gradient(circle, transparent 67px, #000 68px); }
+/* could not be read, and nothing on record yet */
+.ha-say { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px 20px; }
+.ha-stack { display: flex; flex-direction: column; gap: 14px; } .ha-stack .mp-hero { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.ha-start { display: flex; flex-direction: column; } .ha-start button { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--mp-line); } .ha-start small { display: block; font: 400 13px/18px var(--mp-font); color: var(--mp-ink-2); }
+.ha-start b { font-weight: 600; } .ha-start em { font: 600 13px/18px var(--mp-font); color: var(--mp-accent); white-space: nowrap; }
+/* narrow phones: the head's four pills stay in one row inside the page */
+.bf.w360 { width: 360px; border-radius: 20px; } .bf.w320 { width: 320px; border-radius: 20px; } .bf.w360.auto, .bf.w320.auto { min-height: 780px; }
+.w360 .bbar, .w320 .bbar { height: 44px; padding: 0 12px; } .w360 .bdots, .w320 .bdots { display: none; } .w360 .burl, .w320 .burl { max-width: none; }
+.w360 .mp-shell-tabs, .w320 .mp-shell-tabs { position: sticky; bottom: 0; }
+.w360 .vpill.ccy > .chv, .w360 .vpill.io > .chv, .w320 .vpill > .chv { display: none; } .w320 .vpill.ccy > .vcoin + span { display: none; }
+.w360 .vpill.ccy { padding-right: 12px; } .w320 .vpill.ccy { padding: 0 9px; } .w360 .vpill.io, .w320 .vpill.io { width: 44px; padding: 0; justify-content: center; } .w320 .vpill.who { padding-right: 14px; }
+/* the iPhone: the fade under the glass bar starts at the bar, so it never greys the panel's last line */
+.dev-iphone .edge-bot { height: 92px; }
+/* the iPad: the page scrolls inside its shell */
+.dev.ipad .scroll { overflow-y: auto; scrollbar-width: none; } .dev.ipad .scroll::-webkit-scrollbar { display: none; }
+.dev-whole.dev-ipad-l, .dev-whole.dev-ipad-p { height: auto; } .dev-whole .scrn { position: relative; inset: auto; } .dev-whole .scroll { overflow: visible; }
+.ha-wait .ha-rec:nth-child(n + 6) { display: none; } @container ha (min-width: 820px) { .ha-wait .ha-rec:nth-child(n + 6) { display: grid; } }
+.ha.ha-wait .ha-bar { transform: none; } .ha.ha-wait .ha-bar .ha-sk { height: 100%; background: var(--mp-skel-fill); }
+.bf .mp-pagehead .pp { min-height: 18px; }
+</style>
+        <script>
+window.HM_DATA = {"today":"2026-12-24","rates":{"GBP":1,"INR":110.18,"USD":1.33,"EUR":1.15},"own":1178527,"owe":319303,"net":859224,"liquid":197766,"at_maturity":1204329,"kinds":[{"k":"Property","v":752400,"n":4},{"k":"Pensions","v":110683,"n":3},{"k":"Investments","v":142310,"n":3},{"k":"Deposits","v":117678,"n":3},{"k":"Cash","v":55456,"n":3}],"records":[{"name":"Home, Reading","kind":"Property","country":"UK","who":{"Akash":0.5,"Mashu":0.5},"v":412000,"at":null,"liquid":false,"note":"your estimate, Oct 2026"},{"name":"Flat, Pune","kind":"Property","country":"India","who":{"Akash":0.5,"Mashu":0.5},"v":168400,"at":null,"liquid":false,"note":"your estimate, Aug 2026"},{"name":"Flat, Jaipur","kind":"Property","country":"India","who":{"Akash":1},"v":112000,"at":null,"liquid":false,"note":"being built, ready 2028"},{"name":"Family house, Nashik","kind":"Property","country":"India","who":{"Mani":1},"v":60000,"at":null,"liquid":false,"note":"your estimate, Jan 2026"},{"name":"Northgate pension","kind":"Pensions","country":"UK","who":{"Akash":1},"v":64200,"at":null,"liquid":false,"note":"opens at 57"},{"name":"Harbour pension","kind":"Pensions","country":"UK","who":{"Mashu":1},"v":38900,"at":null,"liquid":false,"note":"opens at 57"},{"name":"NPS, Tier I","kind":"Pensions","country":"India","who":{"Mashu":1},"v":7583,"at":null,"liquid":false,"note":"opens at 60"},{"name":"Stocks and shares ISA","kind":"Investments","country":"UK","who":{"Akash":1},"v":71450,"at":null,"liquid":true,"note":"at last night's price"},{"name":"Index funds","kind":"Investments","country":"UK","who":{"Mashu":1},"v":38260,"at":null,"liquid":true,"note":"at last night's price"},{"name":"Mutual funds","kind":"Investments","country":"India","who":{"Akash":1},"v":32600,"at":null,"liquid":true,"note":"at last night's price"},{"name":"Fixed-rate saver","kind":"Deposits","country":"UK","who":{"Mashu":1},"v":10000,"at":10460,"liquid":false,"note":"matures 12 Jan 2027"},{"name":"Post Office term deposits","kind":"Deposits","country":"India","who":{"Mani":1},"v":46314,"at":58120,"liquid":false,"note":"next matures 25 May 2027"},{"name":"Bank fixed deposits","kind":"Deposits","country":"India","who":{"Akash":1},"v":61364,"at":74900,"liquid":false,"note":"next matures 2 Mar 2027"},{"name":"Joint current account","kind":"Cash","country":"UK","who":{"Akash":0.5,"Mashu":0.5},"v":8240,"at":null,"liquid":true,"note":"today"},{"name":"Easy-access savings","kind":"Cash","country":"UK","who":{"Akash":1},"v":41000,"at":null,"liquid":true,"note":"4.1%"},{"name":"Savings accounts","kind":"Cash","country":"India","who":{"Mani":1},"v":6216,"at":null,"liquid":true,"note":"today"}],"debts":[{"name":"Mortgage, Reading","country":"UK","who":{"Akash":0.5,"Mashu":0.5},"v":223080,"rate":4.39,"pay":1456,"end":"2045-10-01","note":"fixed to 30 Jun 2028","left":[223080,222444,221805,221164,220521,219875,219227,218576,217924,217268,216611,215951,215288,214624,213956,213287,212615,211940,211263,210583,209901,209217,208530,207840,207148,206453,205756,205056,204354,203649,202942,202232,201519,200804,200086,199366,198643,197917,197189,196458,195724,194987,194248,193507,192762,192015,191265,190512,189757,188998,188237,187474,186707,185938,185165,184390,183612,182832,182048,181262,180472,179680,178885,178087,177286,176482,175675,174866,174053,173237,172419,171597,170772,169945,169114,168280,167443,166603,165761,164914,164065,163213,162358,161499,160638,159773,158905,158034,157160,156282,155401,154517,153630,152740,151846,150949,150049,149146,148239,147329,146415,145498,144578,143655,142728,141798,140864,139927,138986,138042,137095,136144,135190,134232,133270,132305,131337,130365,129390,128410,127428,126442,125452,124458,123461,122460,121456,120448,119436,118420,117401,116378,115352,114321,113287,112249,111207,110162,109112,108059,107002,105941,104876,103807,102735,101658,100577,99493,98404,97312,96216,95115,94011,92902,91790,90673,89552,88427,87298,86165,85028,83887,82741,81592,80438,79279,78117,76950,75779,74604,73425,72241,71053,69860,68663,67462,66257,65046,63832,62613,61390,60162,58930,57693,56451,55205,53955,52700,51440,50176,48907,47634,46355,45073,43785,42493,41196,39894,38588,37276,35960,34639,33314,31983,30648,29307,27962,26612,25257,23897,22532,21162,19787,18407,17022,15632,14236,12836,11430,10020,8604,7183,5757,4326,2889,1447,0]},{"name":"Home loan, Pune flat","country":"India","who":{"Akash":1},"v":13474,"rate":8.4,"pay":358,"end":"2030-07-05","note":"","left":[13474,13204,12933,12659,12384,12107,11828,11546,11263,10978,10691,10402,10111,9818,9522,9225,8926,8624,8321,8015,7707,7397,7085,6771,6454,6135,5814,5491,5165,4838,4507,4175,3840,3503,3164,2822,2478,2131,1782,1431,1077,720,361,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Car loan","country":"UK","who":{"Akash":1},"v":8644,"rate":5.9,"pay":347,"end":"2029-02-20","note":"","left":[8644,8332,8018,7702,7385,7066,6746,6424,6101,5776,5449,5121,4791,4460,4127,3792,3456,3118,2778,2437,2094,1749,1403,1055,705,353,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Phone plan","country":"UK","who":{"Mashu":1},"v":375,"rate":0.0,"pay":75,"end":"2027-05-01","note":"","left":[375,300,225,150,75,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Family loan, Jaipur flat","country":"India","who":{"Akash":1},"v":73730,"rate":null,"pay":null,"end":null,"note":"no rate, payment or end date on record","left":[73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730]}],"invested":[252993,254947,256909,258880,260859,262845,264841,266844,268856,270876,272905,274942,276988,279042,281104,283176,285256,287344,289441,291547,293662,295786,297918,300060,302210,304369,306537,308714,310901,313096,315301,317514,319737,321970,324211,326462,328722,330992,333271,335560,337858,340166,342483,344810,347147,349493,351849,354215,356591,358977,361373,363779,366194,368620,371056,373502,375958,378425,380902,383389,385886,388394,390912,393441,395981,398530,401091,403662,406244,408837,411440,414055,416680,419316,421963,424621,427291,429971,432663,435365,438079,440805,443541,446289,449049,451820,454603,457397,460203,463020,465849,468690,471543,474408,477285,480173,483074,485987,488912,491849,494798,497760,500734,503720,506719,509731,512755,515791,518840,521902,524977,528064,531164,534277,537404,540543,543695,546860,550039,553231,556436,559654,562886,566132,569391,572663,575949,579249,582562,585890,589231,592586,595955,599338,602736,606147,609573,613012,616467,619935,623418,626916,630428,633955,637496,641053,644624,648210,651810,655426,659057,662703,666365,670041,673733,677440,681163,684901,688655,692424,696209,700010,703827,707659,711508,715373,719253,723150,727063,730993,734939,738901,742880,746875,750887,754916,758961,763023,767103,771199,775312,779443,783590,787755,791938,796138,800355,804590,808842,813112,817400,821706,826030,830372,834731,839109,843506,847920,852353,856805,861275,865764,870271,874797,879342,883906,888489,893091,897712,902353,907012,911692,916390,921109,925847,930604,935382,940179,944997,949834,954692,959570,964468,969386,974326,979285,984266],"maturing":[{"day":"2027-01-12","name":"Fixed-rate saver","gets":10460,"now":10000,"who":"Mashu"},{"day":"2027-03-02","name":"Bank fixed deposit 2","gets":9870,"now":9100,"who":"Akash"},{"day":"2027-05-25","name":"Post Office term deposit","gets":12400,"now":10700,"who":"Mani"},{"day":"2027-09-18","name":"Bank fixed deposit 3","gets":14150,"now":12600,"who":"Akash"},{"day":"2028-01-25","name":"Bank fixed deposit 4","gets":11020,"now":9300,"who":"Akash"}],"month":{"in":6850,"loans":2236,"spend":2940},"past":[812400,815900,818300,822700,829100,831600,836900,841200,846800,850300,855100,859224],"crosses":20};
+window.HM_SETS = {"today":{"today":"2026-12-24","rates":{"GBP":1,"INR":110.18,"USD":1.33,"EUR":1.15},"people":["Akash","Mashu","Mani"],"top":340000,"ticks":[300000,150000],"own":1178527,"owe":319303,"liquid":197766,"at_maturity":1204329,"kinds":[{"k":"Property","v":752400},{"k":"Pensions","v":110683},{"k":"Investments","v":142310},{"k":"Deposits","v":117678},{"k":"Cash","v":55456}],"records":[{"name":"Home, Reading","kind":"Property","country":"UK","who":{"Akash":0.5,"Mashu":0.5},"v":412000,"at":null,"liquid":false,"note":"your estimate, Oct 2026"},{"name":"Flat, Pune","kind":"Property","country":"India","who":{"Akash":0.5,"Mashu":0.5},"v":168400,"at":null,"liquid":false,"note":"your estimate, Aug 2026"},{"name":"Flat, Jaipur","kind":"Property","country":"India","who":{"Akash":1},"v":112000,"at":null,"liquid":false,"note":"being built, ready 2028"},{"name":"Family house, Nashik","kind":"Property","country":"India","who":{"Mani":1},"v":60000,"at":null,"liquid":false,"note":"your estimate, Jan 2026"},{"name":"Northgate pension","kind":"Pensions","country":"UK","who":{"Akash":1},"v":64200,"at":null,"liquid":false,"note":"opens at 57"},{"name":"Harbour pension","kind":"Pensions","country":"UK","who":{"Mashu":1},"v":38900,"at":null,"liquid":false,"note":"opens at 57"},{"name":"NPS, Tier I","kind":"Pensions","country":"India","who":{"Mashu":1},"v":7583,"at":null,"liquid":false,"note":"opens at 60"},{"name":"Stocks and shares ISA","kind":"Investments","country":"UK","who":{"Akash":1},"v":71450,"at":null,"liquid":true,"note":"at last night's price"},{"name":"Index funds","kind":"Investments","country":"UK","who":{"Mashu":1},"v":38260,"at":null,"liquid":true,"note":"at last night's price"},{"name":"Mutual funds","kind":"Investments","country":"India","who":{"Akash":1},"v":32600,"at":null,"liquid":true,"note":"at last night's price"},{"name":"Fixed-rate saver","kind":"Deposits","country":"UK","who":{"Mashu":1},"v":10000,"at":10460,"liquid":false,"note":"matures 12 Jan 2027"},{"name":"Post Office term deposits","kind":"Deposits","country":"India","who":{"Mani":1},"v":46314,"at":58120,"liquid":false,"note":"next matures 25 May 2027"},{"name":"Bank fixed deposits","kind":"Deposits","country":"India","who":{"Akash":1},"v":61364,"at":74900,"liquid":false,"note":"next matures 2 Mar 2027"},{"name":"Joint current account","kind":"Cash","country":"UK","who":{"Akash":0.5,"Mashu":0.5},"v":8240,"at":null,"liquid":true,"note":"today"},{"name":"Easy-access savings","kind":"Cash","country":"UK","who":{"Akash":1},"v":41000,"at":null,"liquid":true,"note":"4.1%"},{"name":"Savings accounts","kind":"Cash","country":"India","who":{"Mani":1},"v":6216,"at":null,"liquid":true,"note":"today"}],"debts":[{"name":"Mortgage, Reading","v":223080,"pay":1456,"end":"2045-10-01","stays":false,"left":[223080,222444,221805,221164,220521,219875,219227,218576,217924,217268,216611,215951,215288,214624,213956,213287,212615,211940,211263,210583,209901,209217,208530,207840,207148,206453,205756,205056,204354,203649,202942,202232,201519,200804,200086,199366,198643,197917,197189,196458,195724,194987,194248,193507,192762,192015,191265,190512,189757,188998,188237,187474,186707,185938,185165,184390,183612,182832,182048,181262,180472,179680,178885,178087,177286,176482,175675,174866,174053,173237,172419,171597,170772,169945,169114,168280,167443,166603,165761,164914,164065,163213,162358,161499,160638,159773,158905,158034,157160,156282,155401,154517,153630,152740,151846,150949,150049,149146,148239,147329,146415,145498,144578,143655,142728,141798,140864,139927,138986,138042,137095,136144,135190,134232,133270,132305,131337,130365,129390,128410,127428,126442,125452,124458,123461,122460,121456,120448,119436,118420,117401,116378,115352,114321,113287,112249,111207,110162,109112,108059,107002,105941,104876,103807,102735,101658,100577,99493,98404,97312,96216,95115,94011,92902,91790,90673,89552,88427,87298,86165,85028,83887,82741,81592,80438,79279,78117,76950,75779,74604,73425,72241,71053,69860,68663,67462,66257,65046,63832,62613,61390,60162,58930,57693,56451,55205,53955,52700,51440,50176,48907,47634,46355,45073,43785,42493,41196,39894,38588,37276,35960,34639,33314,31983,30648,29307,27962,26612,25257,23897,22532,21162,19787,18407,17022,15632,14236,12836,11430,10020,8604,7183,5757,4326,2889,1447,0]},{"name":"Home loan, Pune flat","v":13474,"pay":358,"end":"2030-07-05","stays":false,"left":[13474,13204,12933,12659,12384,12107,11828,11546,11263,10978,10691,10402,10111,9818,9522,9225,8926,8624,8321,8015,7707,7397,7085,6771,6454,6135,5814,5491,5165,4838,4507,4175,3840,3503,3164,2822,2478,2131,1782,1431,1077,720,361,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Car loan","v":8644,"pay":347,"end":"2029-02-20","stays":false,"left":[8644,8332,8018,7702,7385,7066,6746,6424,6101,5776,5449,5121,4791,4460,4127,3792,3456,3118,2778,2437,2094,1749,1403,1055,705,353,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Phone plan","v":375,"pay":75,"end":"2027-05-01","stays":false,"left":[375,300,225,150,75,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Family loan, Jaipur flat","v":73730,"pay":null,"end":null,"stays":true,"left":[73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730,73730]}],"maturing":[{"day":"2027-01-12","name":"Fixed-rate saver","gets":10460,"now":10000,"who":"Mashu"},{"day":"2027-03-02","name":"Bank fixed deposit 2","gets":9870,"now":9100,"who":"Akash"},{"day":"2027-05-25","name":"Post Office term deposit","gets":12400,"now":10700,"who":"Mani"},{"day":"2027-09-18","name":"Bank fixed deposit 3","gets":14150,"now":12600,"who":"Akash"},{"day":"2028-01-25","name":"Bank fixed deposit 4","gets":11020,"now":9300,"who":"Akash"}]}};
+/* MA-477: what every option shares: the money's words, covered amounts, and ONE way to read a chart by finger, mouse or
+   key. Each option's own script does the rest. The canvas runtime renames a camel-case word before "=", so names here
+   are lower case or snake case. */
+(function () {
+  if (window.HM) return;
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var calm = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || /[?&]static=1\b/.test(location.search);
+  var SIGN = { GBP: '£', INR: '₹', USD: '$', EUR: '€' };
+  /* the words and sums for one household's document D; an amount with no currency named is in the page's own */
+  function bind(D) {
+  var base = D.ccy || 'GBP';
+  function full(v, c) { c = c || base; return SIGN[c] + Math.round(Math.abs(v) * D.rates[c]).toLocaleString(c === 'INR' ? 'en-IN' : 'en-GB'); }
+  function brief(v, c) {
+    c = c || base; var x = Math.abs(v) * D.rates[c], t = function (y) { return String(+y.toFixed(y < 100 ? 1 : 0)); };
+    if (c === 'INR') return SIGN[c] + (x >= 1e7 ? (x / 1e7).toFixed(2) + ' Cr' : x >= 1e5 ? t(x / 1e5) + ' L' : t(x / 1e3) + 'k');
+    return SIGN[c] + (x >= 1e6 ? (x / 1e6).toFixed(2) + 'm' : x >= 1e3 ? t(x / 1e3) + 'k' : Math.round(x));
+  }
+  /* every amount goes through m() or mb(), so Hide amounts covers it */
+  function m(v, c) { return '<span class="m m-' + (c || base) + '">' + full(v, c) + '</span>'; }
+  function mb(v, c) { return '<span class="m m-' + (c || base) + '">' + brief(v, c) + '</span>'; }
+  /* the month i months from now, as "Aug 2038" */
+  function month(i) { var y = +D.today.slice(0, 4), k = +D.today.slice(5, 7) - 1 + i; return MON[((k % 12) + 12) % 12] + ' ' + (y + Math.floor(k / 12)); }
+  function day(s) { return +s.slice(8, 10) + ' ' + MON[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4); }
+  /* what is owed i months from now: the loans that end, and apart from them what stays as it is */
+  function owed(i) { var ends = 0, open = 0; D.debts.forEach(function (d) { if (d.stays || !d.end) open += d.v; else ends += d.left[i]; }); return { ends: ends, open: open, all: ends + open }; }
+  return { d: D, full: full, brief: brief, m: m, mb: mb, month: month, day: day, owed: owed };
+  }
+  /* a smooth-enough path through points [[x, y], ...] */
+  function path(ps) { return ps.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(''); }
+  /* read a chart: `el` is the plot. A finger moving sideways reads; a finger moving up or down scrolls the page (touch-action:
+     pan-y), and nothing answers until the finger has gone 8 px sideways or rested 140 ms, so a chart never flickers as the page
+     scrolls past. A mouse reads on hover. Arrow keys step, Home and End jump, Escape lets go. `say(i)` gives the spoken words.
+     `on(i, why)`: why is "read", "tap" (a quick touch, before its "end"), "end" (let go; i is -1) or "cancel" (the page took the
+     touch to scroll: go back to what was there before; i is -1). A mouse click is a "tap", and so is a mouse
+     dragged and let go. */
+  function scrub(el, count, on, say, step) {
+    var at = -1, held = false, live = false, x0 = 0, y0 = 0, rest = 0;
+    el.style.touchAction = 'pan-y'; el.tabIndex = 0; el.setAttribute('role', 'slider');
+    el.setAttribute('aria-valuemin', 0); el.setAttribute('aria-valuemax', count - 1);
+    function set(i, why) { i = i < 0 ? -1 : Math.min(count - 1, i); if (i === at && why === 'read') return; at = i; var v = i < 0 ? 0 : i; el.setAttribute('aria-valuenow', v); el.setAttribute('aria-valuetext', say(v)); on(i, why || 'read'); }
+    function from(e) { var r = el.getBoundingClientRect(); return Math.max(0, Math.min(count - 1, Math.round((e.clientX - r.left) / r.width * (count - 1)))); }
+    function done(why) { clearTimeout(rest); var was = live; held = live = false; if (was || at >= 0) set(-1, why); }
+    el.addEventListener('pointerdown', function (e) {
+      held = true; x0 = e.clientX; y0 = e.clientY;
+      if (e.pointerType === 'mouse') { live = true; try { el.setPointerCapture(e.pointerId); } catch (_) { live = true; } set(from(e), 'read'); return; }
+      rest = setTimeout(function () { if (held && !live) { live = true; set(from(e), 'read'); } }, 140);
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'mouse') { set(from(e), 'read'); return; }
+      if (!held) return;
+      if (!live && Math.abs(e.clientX - x0) >= 8 && Math.abs(e.clientX - x0) > Math.abs(e.clientY - y0)) { live = true; clearTimeout(rest); try { el.setPointerCapture(e.pointerId); } catch (_) { live = true; } }
+      if (live) set(from(e), 'read');
+    });
+    el.addEventListener('pointerup', function (e) {
+      var still = Math.abs(e.clientX - x0) < 8 && Math.abs(e.clientY - y0) < 8;
+      if (held && (still || e.pointerType === 'mouse')) set(from(e), 'tap');
+      if (e.pointerType === 'mouse') held = live = false; else done('end');
+    });
+    el.addEventListener('pointercancel', function () { done('cancel'); });
+    el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { held = live = false; set(-1, 'end'); } });
+    el.addEventListener('blur', function () { if (at >= 0) set(-1, 'end'); });
+    el.addEventListener('keydown', function (e) {
+      var n = step || 12, to = { ArrowRight: at + 1, ArrowUp: at + 1, ArrowLeft: at - 1, ArrowDown: at - 1, PageUp: at + n, PageDown: at - n, Home: 0, End: count - 1 }[e.key];
+      if (e.key === 'Escape') { set(-1, 'end'); return; }
+      if (to === undefined) return; e.preventDefault(); set(Math.max(0, to), 'read');
+    });
+    el.setAttribute('aria-valuenow', 0); el.setAttribute('aria-valuetext', say(0));
+    return { set: function (i) { set(i, 'read'); }, get: function () { return at; } };
+  }
+  /* roll a figure to a new one; under Reduce Motion it simply changes */
+  function roll(el, a, b, draw, ms) {
+    if (el.hm_stop) el.hm_stop();
+    if (calm || a === b) { el.innerHTML = draw(b); return; }
+    var t0 = performance.now(), f = 0, live = true; el.hm_stop = function () { live = false; cancelAnimationFrame(f); };
+    (function go(t) { if (!live) return; var k = Math.min(1, Math.max(0, (t - t0) / (ms || 320))), e = 1 - Math.pow(1 - k, 3); el.innerHTML = draw(a + (b - a) * e); if (k < 1) f = requestAnimationFrame(go); })(t0);
+  }
+  window.HM = Object.assign(bind(window.HM_DATA), { bind: bind, calm: calm, path: path, scrub: scrub, roll: roll,
+    /* run once per frame when the canvas is ready: fn(root, frame) for each element matching sel */
+    ready: function (sel, fn) { function go() { document.querySelectorAll(sel).forEach(function (el) { if (el.hm_on) return; el.hm_on = 1; fn(el, el.closest('.bf, .dev') || el); }); } go(); document.addEventListener('DOMContentLoaded', go); window.addEventListener('load', go); [120, 500, 1500, 3000].forEach(function (t) { setTimeout(go, t); }); } });
+  /* the frames are drawn after the page loads, so a link to one waits for it, then goes there; the reader's own scroll stops it */
+  if (typeof document !== 'undefined' && !window.HM_JUMP) (function () {
+    window.HM_JUMP = 1; var n = 0, still = 0, mine = false, on = false;
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) { document.addEventListener(t, function () { mine = true; }, { passive: true }); });
+    function go() {
+      var id = decodeURIComponent(location.hash.slice(1)), e = id && document.getElementById(id);
+      if (!id || mine || n++ > 50 || still > 3) { on = false; return; }
+      if (e && e.getClientRects().length) { var y = e.getBoundingClientRect().top; if (Math.abs(y) > 4) { scrollTo(0, scrollY + y); still = 0; } else still++; }
+      setTimeout(go, 100);
+    }
+    function start() { n = still = 0; mine = false; if (!on) { on = true; go(); } }
+    window.addEventListener('hashchange', start); start();
+  })();
+})();
+
+/* MA-477 option 1a, "Pick a month": the line of what is owed is the page's one control. */
+(function () {
+  var KIT = window.HM, COL = ['ka', 'kb', 'kc', 'kd', 'ke'], CCY = ['GBP', 'INR', 'USD', 'EUR'];
+  function ico(d, c) { return '<svg class="lc lc-s' + (c ? ' ' + c : '') + '" view' + 'Box="0 0 24 24" aria-hidden="true"><path d="' + d + '"></path></svg>'; }
+  var CHEV = ico('m9 18 6-6-6-6'), PREV = ico('m15 18-6-6 6-6'), TICK = ico('M20 6 9 17l-5-5');
+  /* whole percentages that add up to 100 */
+  function shares(vs, whole) {
+    var raw = vs.map(function (v) { return whole ? v / whole * 100 : 0; }), out = raw.map(Math.floor), left = Math.round(raw.reduce(function (a, b) { return a + b; }, 0)) - out.reduce(function (a, b) { return a + b; }, 0);
+    raw.map(function (x, n) { return [x - out[n], n]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, left).forEach(function (x) { out[x[1]]++; });
+    return out;
+  }
+  /* one household's page: D is its document (kit/figures.py, SETS), and every figure, word and place on the line is its own */
+  function draw(root, frame, D) {
+  var H = Object.assign({}, KIT, KIT.bind(D)), BASE = D.ccy || 'GBP', TOP = D.top, Y0 = +D.today.slice(0, 4), M0 = +D.today.slice(5, 7) - 1;
+  function index_of(s) { return (+s.slice(0, 4) - Y0) * 12 + +s.slice(5, 7) - 1 - M0; }
+  function short(n) { return n.split(',')[0].replace(/ flat$/, ''); }
+  var ENDS = D.debts.filter(function (d) { return !d.stays; }).map(function (d) { return { d: d, i: index_of(d.end) }; }).sort(function (a, b) { return a.i - b.i; });
+  var STAYS = D.debts.filter(function (d) { return d.stays; }), OPEN = STAYS.reduce(function (s, d) { return s + d.v; }, 0), LAST = ENDS.length ? ENDS[ENDS.length - 1].i : 0;
+  var MODE = !D.debts.length ? 'none' : ENDS.length ? 'falls' : 'stays', FLAT_WORDS = STAYS.some(function (d) { return d.end; }) ? 'has no payment that clears it on record' : 'has no end date on record';
+  /* the long list rule (MA-465): five loans or fewer stay whole; past five, the first three and Show all */
+  var KEPT = D.debts.length > 5 ? 3 : D.debts.length;
+  /* whose page it is: the household's, or one member's own */
+  var WE = D.me ? 'I' : 'we', OUR = D.me ? 'my' : 'our', OURS = D.me ? 'mine' : 'ours', OWNS = D.me ? 'What I own' : 'What we own';
+  var PEOPLE = D.people, LANDS = [['UK', 'United Kingdom'], ['India', 'India']];
+
+  function link(to, label) { return '<button type="button" class="ha-link" data-open="' + to + '"><span>' + (label || to) + '</span>' + CHEV + '</button>'; }
+  function head(title, key, to, label) { return '<div class="ha-h"><h2 class="mp-hl ttl" data-t="' + key + '">' + title + '</h2>' + link(to, label) + '</div><div class="ha-sub"><span data-s="' + key + '"></span><button type="button" class="ha-all" data-all hidden>Show all</button></div>'; }
+  function pill(i, words, off) { return off || i > LAST ? '<span class="ha-date">' + words + '</span>' : '<button type="button" class="ha-pill" data-to="' + i + '" aria-label="' + words + ': see the page in ' + H.month(i) + '">' + words + '</button>'; }
+
+  /* a record's name opens the record (AC8); the pill beside it goes to its month */
+  function name(n) { return '<button type="button" class="ha-n ha-name" data-open="' + n + '"><span>' + n + '</span></button>'; }
+
+  function panel(wide) {
+    var none = MODE === 'none', pc = Math.round(H.owed(0).all / D.own * 100);
+    var stats = [['Ready to spend', 'cash and investments', D.liquid], ['At maturity', 'once every deposit pays out', D.at_maturity], ['Still to come', 'from deposits', D.at_maturity - D.own]];
+    var left = '<div class="ha-l"><div class="ha-tot"><div class="ha-tl"><span class="mp-sub mp-w6">Total wealth</span><span class="ha-kept">kept at today’s value</span></div><div class="ha-big" data-big></div>'
+      + '<div class="ha-ccy" role="group" aria-label="Show the total in another currency"></div></div>'
+      + (none ? '' : '<div class="ha-split"><div><span data-ours></span><span data-theirs></span></div><span class="ha-two"><i></i></span></div>') + '<dl class="ha-stats">'
+      + stats.map(function (s) { return '<div><dt>' + s[0] + '<small>' + s[1] + '</small></dt><dd>' + H.m(s[2]) + '</dd></div>'; }).join('') + '</dl></div>';
+    var figs = '<dl class="ha-figs"><div><dt>Owed</dt><dd data-owed></dd></div><div><dt>Net worth</dt><dd data-net></dd></div></dl>';
+    if (none) return left + '<div class="ha-r ha-r0">' + figs + '<div class="ha-none"><span class="ha-ok">' + TICK + '</span><p>Nothing is owed, so net worth is the whole of ' + OUR + ' total wealth.</p></div><div class="ha-foot"><span></span>' + link('Debts') + '</div></div>';
+    if (MODE === 'stays') return left + '<div class="ha-r ha-r0">' + figs + '<div class="ha-none"><i class="ha-dash"></i><p>None of these loans has an end date on record, so there is no line to follow yet.</p></div><div class="ha-foot"><p><span data-share>' + pc + '% of what ' + WE + ' own is owed</span></p>' + link('Debts') + '</div></div>';
+    var pts = [], base = 100 - OPEN / TOP * 100, i;
+    for (i = 0; i <= LAST; i++) pts.push([i, 100 - H.owed(i).all / TOP * 100]);
+    var line = H.path(pts), yrs = [2030, 2035, 2040, 2045].map(function (y) { return [y, (y - Y0) * 12 - M0]; });
+    var svg = '<svg view' + 'Box="0 0 ' + LAST + ' 100" preserve' + 'AspectRatio="none" aria-hidden="true">'
+      + yrs.map(function (y) { return '<path class="ha-gv" d="M' + y[1] + ' 0V100"></path>'; }).join('')
+      + D.ticks.map(function (v) { return '<path class="ha-gh" d="M0 ' + (100 - v / TOP * 100).toFixed(1) + 'H' + LAST + '"></path>'; }).join('')
+      + '<path class="ha-area" d="' + line + 'L' + LAST + ' ' + base.toFixed(1) + 'L0 ' + base.toFixed(1) + 'Z"></path><path class="ha-flat" d="M0 ' + base.toFixed(1) + 'H' + LAST + 'V100H0Z"></path>'
+      + '<path class="ha-flatl" d="M0 ' + base.toFixed(1) + 'H' + LAST + '"></path><path class="ha-line" d="' + line + '"></path></svg>';
+    var labels = D.ticks.map(function (v) { return '<span class="ha-yl" style="top:' + (100 - v / TOP * 100).toFixed(1) + '%">' + H.mb(v) + '</span>'; }).join('');
+    var dots = ENDS.map(function (e) { return '<i class="ha-dot" style="left:' + (e.i / LAST * 100).toFixed(2) + '%;top:' + (100 - H.owed(e.i).all / TOP * 100).toFixed(2) + '%"></i>'; }).join('');
+    return left + '<div class="ha-r"><div class="ha-ctl"><button type="button" class="ha-step" data-by="-12" aria-label="A year earlier">' + PREV + '</button><span class="ha-now" data-now></span><button type="button" class="ha-step" data-by="12" aria-label="A year later">' + CHEV + '</button>'
+      + '<span class="ha-hint" data-hint></span><button type="button" class="ha-back" data-back hidden>Back to today</button></div>' + figs
+      + '<div class="ha-plot" data-plot aria-label="What is owed, month by month"><div class="ha-gone"><i></i></div>' + svg + labels + (!OPEN ? '<span hidden>' : OPEN / TOP < 0.14 ? '<span class="ha-fl low" style="bottom:' + (OPEN / TOP * 100).toFixed(1) + '%">' : '<span class="ha-fl" style="height:' + (OPEN / TOP * 100).toFixed(1) + '%">') + H.m(OPEN) + ' ' + FLAT_WORDS + '</span>' + dots
+      + '<div class="ha-cur"><i class="ha-rule" style="bottom:' + (OPEN / TOP * 100).toFixed(1) + '%"></i><div class="ha-cy"><i class="ha-knob"></i></div></div></div>'
+      + '<div class="ha-ax" aria-hidden="true"><span style="left:0">Today</span>' + yrs.map(function (y) { return '<span style="left:' + (y[1] / LAST * 100).toFixed(1) + '%"' + (y[0] === 2045 ? ' class="z"' : '') + '>' + y[0] + '</span>'; }).join('') + '</div>'
+      + '<div class="ha-ends' + (ENDS.some(function (e) { return short(e.d.name).length > 12; }) ? ' two' : ENDS.length > 4 ? ' more' : '') + '" role="group" aria-label="When each loan is paid off">' + ENDS.map(function (e) { return '<button type="button" data-to="' + e.i + '" aria-label="' + short(e.d.name) + ' paid off in ' + H.month(e.i) + '. See the page then."><b><i class="ha-mk">' + TICK + '</i><em>' + short(e.d.name) + '</em></b><span>' + H.month(e.i) + '</span></button>'; }).join('') + '</div>'
+      + '<div class="ha-foot"><p><span data-share></span><span>' + (wide ? 'Loans with an end date are' : 'Loans that end are') + ' clear by ' + H.month(LAST) + '</span></p>' + link('Debts') + '</div></div>';
+  }
+  function loans() {
+    return '<section class="mp-card ha-c ha-loans">' + head('What is left on each loan', 'loans', 'Debts') + '<div class="ha-rows">' + D.debts.slice(0, KEPT).map(function (d, n) {
+      var i = d.stays ? -1 : index_of(d.end);
+      return '<div class="ha-loan" data-loan="' + n + '">' + name(d.name) + '<span class="ha-v" data-left></span><span class="ha-bar' + (d.stays ? ' flat' : '') + '"><i></i></span><span class="ha-s">' + (d.pay ? H.m(d.pay) + ' a month' : 'Stays as it is') + '</span><span class="ha-e">' + (!d.stays ? pill(i, 'Ends ' + H.month(i)) : d.end ? '<span class="ha-date">Ends ' + H.month(index_of(d.end)) + '</span>' : '<span class="ha-date">No end date on record</span>') + '</span></div>';
+    }).join('') + '</div>' + (KEPT < D.debts.length ? '<div class="ha-more"><button type="button" class="mp-btn mp-btn-tinted mp-btn-small" data-open="all ' + D.debts.length + ' loans over the page" aria-haspopup="dialog">Show all ' + D.debts.length + ' loans' + CHEV + '</button></div>' : '') + '</section>';
+  }
+  function paying(off) {
+    return '<section class="mp-card ha-c ha-pay">' + head('Paying out next', 'pay', 'Deposits') + '<div class="ha-rows">' + D.maturing.map(function (x) {
+      return '<div class="ha-p" data-due="' + index_of(x.day) + '"><i class="ha-tick">' + TICK + '</i>' + name(x.name) + '<span class="ha-v">' + H.m(x.gets) + '</span><span class="ha-s">' + x.who + '</span><span class="ha-e">' + pill(index_of(x.day), H.day(x.day), off) + '</span></div>';
+    }).join('') + '</div></section>';
+  }
+  function own() {
+    return '<section class="mp-card ha-c ha-own">' + head(OWNS, 'own', 'Assets') + '<div class="ha-dn"><div class="ha-ring"><svg view' + 'Box="0 0 120 120" aria-hidden="true"><g transform="rotate(-90 60 60)">'
+      + D.kinds.map(function (k, n) { return '<circle class="ha-arc ' + COL[n] + '" data-kind="' + n + '" cx="60" cy="60" r="49" path' + 'Length="1000" stroke-dasharray="0 1000"></circle>'; }).join('') + '</g></svg><div class="ha-mid"><span data-mk></span><b data-mv></b></div></div></div><div class="ha-list">'
+      + D.kinds.map(function (k, n) { return '<button type="button" class="ha-kr" data-kind="' + n + '" aria-pressed="false"><i class="ha-sw ' + COL[n] + '"></i><span class="ha-n">' + k.k + '</span><span class="ha-v" data-kv></span><span class="ha-pc" data-kp></span></button>'; }).join('') + '</div></section>';
+  }
+  function whose() {
+    function bar(type, key, words) { return '<button type="button" class="ha-wr" data-type="' + type + '" data-key="' + key + '" aria-pressed="false"><span class="ha-n">' + words + '</span><span class="ha-v" data-wv></span><span class="ha-bar"><i></i></span><span class="ha-pc" data-wp></span></button>'; }
+    return '<section class="mp-card ha-c ha-who' + (PEOPLE.length ? '' : ' solo') + '">' + head(PEOPLE.length ? 'Whose it is' : 'Where it is', 'who', 'Assets') + '<div class="ha-list">' + (PEOPLE.length ? '<h3 class="ha-g">By member</h3>' : '') + PEOPLE.map(function (p) { return bar('who', p, p); }).join('') + '<h3 class="ha-g">By country</h3>' + LANDS.map(function (c) { return bar('country', c[0], c[1]); }).join('') + '</div></section>';
+  }
+  function largest() { return '<section class="mp-card ha-c ha-top">' + head('Largest', 'top', 'Assets') + '<div class="ha-list" data-top></div></section>'; }
+
+    var none = MODE === 'none', line = MODE === 'falls', wide = root.clientWidth >= 820, picked = 0, now = 0, last = -1, ptr = '', ccy = BASE, sel = null, plot = null, ctl = null;
+    var start = Math.max(0, Math.min(LAST, parseInt(root.getAttribute('data-at'), 10) || 0));
+    function q(s) { return root.querySelector(s); }
+    function all(s, fn) { Array.prototype.forEach.call(root.querySelectorAll(s), fn); }
+    function hidden() { return frame.classList.contains('hide'); }
+    function owed(i) { return H.owed(i).all; }
+    function say(i) { var w = i ? H.month(i) : 'Today'; if (hidden()) return w + '. Amounts are hidden.'; return w + ': owed ' + H.full(owed(i)) + ', net worth ' + H.full(D.own - owed(i)); }
+    root.innerHTML = '<section class="mp-hero ha-top-panel" aria-label="Total wealth, what is owed and net worth">' + panel(wide) + '</section>'
+      + (!line ? '' : '<div class="ha-dock" aria-hidden="true"><div><button type="button" class="ha-step" data-by="-12" tabindex="-1" aria-label="A year earlier">' + PREV + '</button><span class="ha-now" data-now></span><button type="button" class="ha-step" data-by="12" tabindex="-1" aria-label="A year later">' + CHEV + '</button><button type="button" class="ha-back" data-back tabindex="-1">Back to today</button></div></div>')
+      + '<div class="ha-grid' + (none ? ' ha-g0' : '') + '">' + (none ? '' : loans()) + paying(!line) + own() + whose() + largest() + '</div><div class="ha-live" role="status"></div><div class="ha-toast" aria-hidden="true"></div>';
+
+    /* the month */
+    var shown = { owed: owed(0), net: D.own - owed(0) };
+    function figure(el, key, to, direct) {
+      if (direct) { if (el.hm_stop) el.hm_stop(); el.innerHTML = H.m(to); } else H.roll(el, shown[key], to, function (v) { return H.m(v); }, 300);
+      shown[key] = to;
+    }
+    function show(i, direct) {
+      now = i; var o = owed(i), w = i ? H.month(i) : 'Today';
+      root.classList.toggle('ha-direct', !!direct); root.classList.toggle('ha-ahead', i > 0);
+      figure(q('[data-owed]'), 'owed', o, direct); figure(q('[data-net]'), 'net', D.own - o, direct);
+      all('[data-now]', function (e) { e.textContent = w; });
+      if (line) {
+        q('.ha-cur').style.transform = 'translateX(' + (i / LAST * 100) + '%)'; q('.ha-cy').style.transform = 'translateY(' + (100 - o / TOP * 100) + '%)';
+        q('.ha-gone i').style.transform = 'translateX(' + (i / LAST * 100 - 100) + '%)';
+        var pc = Math.round(o / D.own * 100); q('[data-share]').textContent = pc + '% of what ' + WE + ' own is owed';
+        var back = q('.ha-r [data-back]'), hint = q('[data-hint]');
+        back.hidden = !picked; hint.hidden = !!picked; hint.textContent = !i || ptr === 'button' ? 'Slide along the line' : ptr === 'mouse' ? 'Click to keep it' : 'Let go to keep it';
+        all('.ha-r .ha-step', function (b) { b.disabled = +b.getAttribute('data-by') < 0 ? i === 0 : i === LAST; });
+        all('.ha-ends button', function (b) { var n = +b.getAttribute('data-to'); b.classList.toggle('done', n <= i); b.classList.toggle('on', n === i && i > 0); });
+      }
+      if (!none) {
+        var part_owed = Math.round(o / D.own * 100); q('[data-ours]').textContent = (100 - part_owed) + '% ' + OURS; q('[data-theirs]').textContent = part_owed + '% owed'; q('.ha-two i').style.transform = 'translateX(' + (-o / D.own * 100) + '%)';
+        all('.ha-loan', function (r) {
+          var d = D.debts[+r.getAttribute('data-loan')], v = d.left[i], gone = v === 0;
+          r.classList.toggle('done', gone); r.querySelector('[data-left]').innerHTML = gone ? TICK + 'Paid off' : H.m(v);
+          r.querySelector('.ha-bar i').style.transform = 'translateX(' + (v / d.v * 100 - 100) + '%)';
+        });
+        q('[data-s="loans"]').innerHTML = i ? H.m(o) + ' left in ' + w + ', if every payment is made' : H.m(o) + (line ? ' today. A bar empties as its loan is paid.' : ' owed today');
+      }
+      var got = 0, sum = 0, next = null, total = 0;
+      all('.ha-p', function (r, n) {
+        var x = D.maturing[n], paid = i > 0 && +r.getAttribute('data-due') <= i; total += x.gets; if (paid) { got++; sum += x.gets; } else if (!next) next = x;
+        r.classList.toggle('done', paid); r.classList.toggle('next', next === x);
+      });
+      q('[data-t="pay"]').textContent = i ? 'Paying out by ' + w : 'Paying out next';
+      q('[data-s="pay"]').innerHTML = !i ? H.m(total) + ' from the next ' + D.maturing.length + (D.maturing.length === 1 ? ' deposit' : ' deposits') : !got ? 'Nothing yet. The first is ' + H.day(next.day) : next ? got + ' paid, ' + H.m(sum) + '. Next is ' + H.day(next.day) : 'All ' + got + ' paid, ' + H.m(sum) + '. No others listed yet';
+      if (!direct && plot) { plot.setAttribute('aria-valuenow', i); plot.setAttribute('aria-valuetext', say(i)); }
+    }
+    function pick(i, direct) { picked = Math.max(0, Math.min(LAST, i)); show(picked, direct); q('.ha-live').textContent = say(picked); }
+
+    /* the total in four currencies */
+    function money() {
+      q('[data-big]').innerHTML = H.m(D.own, ccy); q('[data-big]').classList.toggle('long', ccy === 'INR');
+      q('.ha-ccy').innerHTML = CCY.filter(function (c) { return c !== ccy; }).map(function (c) {
+        var r = c === 'GBP' ? ccy : c;
+        return '<button type="button" data-ccy="' + c + '" aria-label="Show the total in ' + { GBP: 'pounds', INR: 'rupees', USD: 'dollars', EUR: 'euros' }[c] + '"><b>' + (wide && c !== 'INR' ? H.m(D.own, c) : H.mb(D.own, c)) + '</b><span>£1 = ' + { INR: '₹', USD: '$', EUR: '€' }[r] + D.rates[r].toFixed(2) + '</span></button>';
+      }).join('');
+    }
+
+    /* one pick lights the three cards about what we own */
+    function part(r, s) { return !s || s.type === 'kind' ? r.v : s.type === 'who' ? r.v * (r.who[s.key] || 0) : r.country === s.key ? r.v : 0; }
+    function total(fn) { return D.records.reduce(function (t, r) { return t + fn(r); }, 0); }
+    function of_kind(r) { return !sel || sel.type !== 'kind' || r.kind === D.kinds[sel.key].k; }
+    var over = -1;
+    function arcs() {
+      var t = total(function (r) { return part(r, sel); }), at = 0, ps = shares(D.kinds.map(function (k) { return total(function (r) { return r.kind === k.k ? part(r, sel) : 0; }); }), t), lit = over >= 0 ? over : sel && sel.type === 'kind' ? sel.key : -1, gap = 5, big = 0, best = 0;
+      D.kinds.forEach(function (k, n) {
+        var v = total(function (r) { return r.kind === k.k ? part(r, sel) : 0; }), f = v / t * 1000, a = root.querySelector('.ha-arc[data-kind="' + n + '"]'), row = root.querySelector('.ha-kr[data-kind="' + n + '"]');
+        a.style.strokeDasharray = Math.max(0, f - gap) + ' 1000'; a.style.strokeDashoffset = -(at + gap / 2); a.style.opacity = v ? 1 : 0; at += f; if (v > best) { best = v; big = n; }
+        a.classList.toggle('dim', lit >= 0 && lit !== n); row.classList.toggle('dim', !v); row.classList.toggle('on', lit === n);
+        row.setAttribute('aria-pressed', !!sel && sel.type === 'kind' && sel.key === n);
+        row.querySelector('[data-kv]').innerHTML = H.m(v); row.querySelector('[data-kp]').textContent = ps[n] + '%';
+      });
+      var n = lit >= 0 ? lit : big; q('[data-mk]').textContent = D.kinds[n].k; q('[data-mv]').textContent = ps[n] + '%';
+    }
+    function light() {
+      var kind = sel && sel.type === 'kind' ? D.kinds[sel.key].k : '', land = sel && sel.type === 'country' ? (sel.key === 'UK' ? 'in the UK' : 'in India') : '', who = sel && sel.type === 'who' ? sel.key : '';
+      var t = total(function (r) { return of_kind(r) ? part(r, sel) : 0; });
+      q('[data-t="own"]').textContent = who ? 'What ' + who + ' owns' : land ? OWNS + ' ' + land : OWNS;
+      q('[data-s="own"]').innerHTML = H.m(total(function (r) { return part(r, sel); })) + ' at today’s values';
+      q('[data-s="who"]').innerHTML = kind ? kind + ', ' + H.m(t) : who ? who + ', by country' : land ? 'Members’ shares ' + land : 'Tap a bar to see only that part';
+      q('[data-t="top"]').textContent = who ? who + '’s largest' : land ? 'Largest ' + land : kind ? 'Largest: ' + kind.toLowerCase() : 'Largest';
+      q('[data-s="top"]').textContent = 'At today’s values';
+      all('[data-all]', function (b) { b.hidden = !sel || !!b.closest('.ha-loans, .ha-pay'); });
+      q('.ha-own .ha-link span').textContent = kind || 'Assets'; q('.ha-own .ha-link').setAttribute('data-open', kind || 'Assets');
+      var parts = { who: [], country: [] }, bases = { who: 0, country: 0 }, nth = { who: 0, country: 0 };
+      function bar_of(b) {
+        var type = b.getAttribute('data-type'), key = b.getAttribute('data-key'), mine = !!sel && sel.type === type;
+        var v = total(function (r) { return !of_kind(r) ? 0 : type === 'who' ? (mine || !land || r.country === sel.key ? r.v * (r.who[key] || 0) : 0) : r.country === key ? (mine || !who ? r.v : r.v * (r.who[who] || 0)) : 0; });
+        return { type: type, key: key, mine: mine, v: v, base: mine ? D.own : t };
+      }
+      all('.ha-wr', function (b) { var x = bar_of(b); parts[x.type].push(x.v); bases[x.type] = x.base; });
+      parts.who = shares(parts.who, bases.who); parts.country = shares(parts.country, bases.country);
+      all('.ha-wr', function (b) {
+        var x = bar_of(b), mine = x.mine, v = x.v, base = x.base, on = mine && sel.key === x.key;
+        b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); b.classList.toggle('dim', mine && !on);
+        b.querySelector('[data-wv]').innerHTML = H.m(v); b.querySelector('[data-wp]').textContent = parts[x.type][nth[x.type]++] + '%'; b.querySelector('.ha-bar i').style.transform = 'translateX(' + (v / base * 100 - 100) + '%)';
+      });
+      var rows = D.records.map(function (r, n) { return { r: r, n: n, v: of_kind(r) ? part(r, sel) : 0 }; }).filter(function (x) { return x.v; }).sort(function (a, b) { return b.v - a.v; }).slice(0, wide ? 7 : 5);
+      q('[data-top]').innerHTML = rows.map(function (x) { return '<button type="button" class="ha-rec" data-open="' + x.r.name + '"><i class="ha-sw ' + COL[D.kinds.findIndex(function (k) { return k.k === x.r.kind; })] + '"></i><span class="ha-n">' + x.r.name + '<small>' + (who && x.r.who[who] < 1 ? who + '’s half' : x.r.note) + '</small></span><span class="ha-v">' + H.m(x.v) + '</span>' + CHEV + '</button>'; }).join('');
+      arcs();
+    }
+    function choose(type, key) { sel = sel && sel.type === type && sel.key === key ? null : { type: type, key: key }; over = -1; light(); }
+
+    /* which bar it was, found in the document's own lists: nothing read off the page is drawn again */
+    function choose_bar(b) {
+      var n = Array.prototype.indexOf.call(root.querySelectorAll('.ha-wr'), b);
+      if (n < PEOPLE.length) choose('who', PEOPLE[n]); else choose('country', LANDS[n - PEOPLE.length][0]);
+    }
+
+    /* touch, mouse and keys */
+    var gone = 0;
+    function toast(b) {
+      var t = q('.ha-toast'), r = b.getBoundingClientRect(), f = root.getBoundingClientRect(), k = f.width / root.offsetWidth || 1;
+      t.textContent = 'Opens ' + b.getAttribute('data-open'); t.style.top = ((r.top - f.top) / k - 40) + 'px'; t.style.left = Math.max(90, Math.min(root.offsetWidth - 90, (r.left + r.width / 2 - f.left) / k)) + 'px'; t.classList.add('on'); clearTimeout(gone); gone = setTimeout(function () { t.classList.remove('on'); }, 1500);
+    }
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('button, .ha-arc'); if (!b || !root.contains(b)) return; ptr = 'button';
+      if (b.hasAttribute('data-to')) pick(+b.getAttribute('data-to'));
+      else if (b.hasAttribute('data-by')) pick(picked + +b.getAttribute('data-by'));
+      else if (b.hasAttribute('data-back')) { var focus = document.activeElement === b; pick(0); if (focus && plot) plot.focus({ preventScroll: true }); }
+      else if (b.hasAttribute('data-ccy')) { ccy = CCY.filter(function (c) { return b.matches('[data-ccy="' + c + '"]'); })[0]; money(); }
+      else if (b.hasAttribute('data-kind')) choose('kind', +b.getAttribute('data-kind'));
+      else if (b.hasAttribute('data-type')) choose_bar(b);
+      else if (b.hasAttribute('data-all')) { sel = null; light(); }
+      else if (b.hasAttribute('data-open')) toast(b);
+    });
+    all('.ha-arc, .ha-kr', function (e) {
+      e.addEventListener('pointerenter', function (v) { if (v.pointerType === 'mouse') { over = +e.getAttribute('data-kind'); arcs(); } });
+      e.addEventListener('pointerleave', function (v) { if (v.pointerType === 'mouse') { over = -1; arcs(); } });
+    });
+    money(); light();
+    if (line) {
+      plot = q('[data-plot]');
+      ['pointerdown', 'pointermove'].forEach(function (n) { plot.addEventListener(n, function (e) { ptr = e.pointerType; }, true); });
+      plot.addEventListener('keydown', function (e) { ptr = 'key'; if (e.key === 'Escape') picked = 0; else if (ctl.get() < 0 && picked && /^(Arrow|Page)/.test(e.key)) ctl.set(picked); }, true);
+      ctl = H.scrub(plot, LAST + 1, function (i, why) {
+        if (why === 'read' && ptr === 'key') pick(i, true);
+        else if (why === 'read') { last = i; show(i, true); }
+        else if (why === 'tap') { last = i; pick(i); }
+        else { if (why === 'end' && last >= 0 && (ptr === 'touch' || ptr === 'pen')) pick(last, true); last = -1; show(picked, ptr !== 'mouse'); plot.setAttribute('aria-valuenow', picked); plot.setAttribute('aria-valuetext', say(picked)); }
+      }, say, 12);
+      var top = q('.ha-top-panel'), dock = q('.ha-dock'), page = root.closest('.scroll');
+      if (window.IntersectionObserver) new IntersectionObserver(function (es) { var e = es[es.length - 1], edge = page ? page.getBoundingClientRect().top : 0; dock.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.bottom <= edge + 4); }).observe(top);
+    }
+    picked = start; show(start, true); if (plot) { plot.setAttribute('aria-valuenow', start); plot.setAttribute('aria-valuetext', say(start)); }
+    /* Hide amounts, from the page's own button, covers the spoken words too */
+    frame.addEventListener('click', function (e) {
+      var b = e.target.closest('[aria-label="Hide amounts"]'); if (!b) return; var on = frame.classList.toggle('hide'); b.setAttribute('aria-pressed', on);
+      if (plot) plot.setAttribute('aria-valuetext', say(now)); q('.ha-live').textContent = '';
+    });
+    var down = parseInt(root.getAttribute('data-down'), 10), pane = root.closest('.scroll'); if (down && pane) pane.scrollTop = down;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove('ha-direct'); }); });
+  }
+  /* the loading, error and empty boards have no data-set: they are drawn whole by home_a.py */
+  KIT.ready('.ha[data-set]', function (root, frame) {
+    if (root.closest('x-dc')) return; /* the canvas's own source, before it is drawn: filling it would be drawn twice */
+    var set = Object.keys(window.HM_SETS).filter(function (k) { return root.matches('[data-set="' + k + '"]'); })[0];
+    root.classList.toggle('inr', window.HM_SETS[set].ccy === 'INR');
+    draw(root, frame, window.HM_SETS[set]);
+  });
+})();
+
+</script>
+</helmet>
+<section class="dv-turn" id="t0" data-screen-label="iPad v5 · Home 1a: intro"><div class="dv-thd"><a class="dv-tid" href="#t0">MA-477</a><span class="dv-tname">Home 1a on the iPad: Pick a month</span></div><p class="dv-intro">Arun, 24 Dec 2026: <b>“See how it shows the total wealth and then the debts in the one of the cards on the dashboard homepage. Can we do something like that? ... make the homepage ... more interactive.”</b></p><div class="plan"><span class="plan-s">Try it: every chart here answers a finger, a mouse and the arrow keys.</span><span>Every name and figure is made up. Today is Thu 24 Dec 2026.</span></div></section><section class="dv-turn" id="t-a1" data-screen-label="Landscape, 11 inch"><div class="dv-opt" id="a1"><div class="dv-olabel"><a class="dv-oid" href="#a1">1a</a><span class="dv-oname">Landscape, 11 inch</span><span class="dv-keys">MA-477</span></div><p class="dv-lead">The line of what is owed is the page's one control. Slide along it, tap a loan's end or step a year, and the whole page goes to that month and stays there until Back to today.</p><div class="dv-row"><div class="dv-col" id="1a-pad"><div class="dv-cap">iPad · Home 1a · Landscape, the whole page · Light</div><div class="dev dev-ipad-l dev-whole mp ipad t-light" data-mo-frame-root="1" data-screen-label="iPad · Home 1a · Landscape, the whole page · Light"><div class="scrn srow"><div class="sidebar sb lg"><div class="side-h sh0">MyPaisa</div><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>Chat</button><button type="button" class="side-i on"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8 M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>Home</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1 M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>Assets</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18v-7 M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z M14 18v-7 M18 18v-7 M3 22h18 M6 18v-7"></path></svg>Debts</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z M21.21 15.89A10 10 0 1 1 8 2.83"></path></svg>Budget</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h6v6 M22 7l-8.5 8.5-5-5L2 17"></path></svg>Projection</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"></path></svg>Activity</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1Z M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2 M9 14l 2 2 4-4"></path></svg>Audit</button><div class="side-h">Admin</div><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>Admin center</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"></path></svg>You</button></div><div class="main"><div class="sbar"><span>9:41 Thu 24 Dec</span><span class="sbar-ic"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h.01 M2 8.82a15 15 0 0 1 20 0 M5 12.859a10 10 0 0 1 14 0 M8.5 16.429a5 5 0 0 1 7 0"></path></svg><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10v4 M14 10v4 M22 14v-4 M6 10v4 M4 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z"></path></svg></span></div><div class="nav"><span class="navl"><span class="largetitle navt">Home</span></span><span class="navr"><button type="button" class="gtext lg gm" aria-haspopup="menu" aria-expanded="false"><span>Household</span><svg class="lc chv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" class="gtext lg gm" aria-haspopup="menu" aria-expanded="false"><span>£ GBP</span><svg class="lc chv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" class="gbtn lg" aria-label="Hide amounts" aria-pressed="false"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path></svg></button><button type="button" class="gtext lg"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg><span>Ask</span></button></span></div><div class="scroll"><div class="ipg"><div class="hm hm-ipad"><div class="ha" data-set="today" data-at="0"></div></div></div></div></div></div></div></div><div class="dv-col" id="1a-pad-dark"><div class="dv-cap">iPad · Home 1a · Landscape at rest · Dark</div><div class="dev dev-ipad-l mp ipad t-dark" data-mo-frame-root="1" data-screen-label="iPad · Home 1a · Landscape at rest · Dark"><div class="scrn srow"><div class="sidebar sb lg"><div class="side-h sh0">MyPaisa</div><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>Chat</button><button type="button" class="side-i on"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8 M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>Home</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1 M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>Assets</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18v-7 M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z M14 18v-7 M18 18v-7 M3 22h18 M6 18v-7"></path></svg>Debts</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z M21.21 15.89A10 10 0 1 1 8 2.83"></path></svg>Budget</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h6v6 M22 7l-8.5 8.5-5-5L2 17"></path></svg>Projection</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"></path></svg>Activity</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1Z M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2 M9 14l 2 2 4-4"></path></svg>Audit</button><div class="side-h">Admin</div><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>Admin center</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"></path></svg>You</button></div><div class="main"><div class="sbar"><span>9:41 Thu 24 Dec</span><span class="sbar-ic"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h.01 M2 8.82a15 15 0 0 1 20 0 M5 12.859a10 10 0 0 1 14 0 M8.5 16.429a5 5 0 0 1 7 0"></path></svg><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10v4 M14 10v4 M22 14v-4 M6 10v4 M4 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z"></path></svg></span></div><div class="nav"><span class="navl"><span class="largetitle navt">Home</span></span><span class="navr"><button type="button" class="gtext lg gm" aria-haspopup="menu" aria-expanded="false"><span>Household</span><svg class="lc chv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" class="gtext lg gm" aria-haspopup="menu" aria-expanded="false"><span>£ GBP</span><svg class="lc chv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" class="gbtn lg" aria-label="Hide amounts" aria-pressed="false"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path></svg></button><button type="button" class="gtext lg"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg><span>Ask</span></button></span></div><div class="scroll"><div class="ipg"><div class="hm hm-ipad"><div class="ha" data-set="today" data-at="0"></div></div></div></div></div></div></div></div><div class="dv-col" id="1a-pad-month"><div class="dv-cap">iPad · Home 1a · Landscape, Aug 2032 picked, scrolled to the loans · Light</div><div class="dev dev-ipad-l mp ipad t-light" data-mo-frame-root="1" data-screen-label="iPad · Home 1a · Landscape, Aug 2032 picked, scrolled to the loans · Light"><div class="scrn srow"><div class="sidebar sb lg"><div class="side-h sh0">MyPaisa</div><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>Chat</button><button type="button" class="side-i on"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8 M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>Home</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1 M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>Assets</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18v-7 M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z M14 18v-7 M18 18v-7 M3 22h18 M6 18v-7"></path></svg>Debts</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z M21.21 15.89A10 10 0 1 1 8 2.83"></path></svg>Budget</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h6v6 M22 7l-8.5 8.5-5-5L2 17"></path></svg>Projection</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"></path></svg>Activity</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1Z M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2 M9 14l 2 2 4-4"></path></svg>Audit</button><div class="side-h">Admin</div><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>Admin center</button><button type="button" class="side-i"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0 M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"></path></svg>You</button></div><div class="main"><div class="sbar"><span>9:41 Thu 24 Dec</span><span class="sbar-ic"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h.01 M2 8.82a15 15 0 0 1 20 0 M5 12.859a10 10 0 0 1 14 0 M8.5 16.429a5 5 0 0 1 7 0"></path></svg><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10v4 M14 10v4 M22 14v-4 M6 10v4 M4 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z"></path></svg></span></div><div class="nav"><span class="navl"><span class="largetitle navt">Home</span></span><span class="navr"><button type="button" class="gtext lg gm" aria-haspopup="menu" aria-expanded="false"><span>Household</span><svg class="lc chv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" class="gtext lg gm" aria-haspopup="menu" aria-expanded="false"><span>£ GBP</span><svg class="lc chv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" class="gbtn lg" aria-label="Hide amounts" aria-pressed="false"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path></svg></button><button type="button" class="gtext lg"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg><span>Ask</span></button></span></div><div class="scroll"><div class="ipg"><div class="hm hm-ipad"><div class="ha" data-set="today" data-at="68" data-down="560"></div></div></div></div></div></div></div></div></div><div class="bnotes"><p><b>MA-477. Picked 24 Dec 2026</b> by Arun: “1a: Pick a month”. This board is the spec the page is built to; docs/backend/home-month-design.md says where each figure comes from.</p><p><b>The same page, in the iPad's shell.</b> The panel's two halves sit side by side from 820 pt of page, as on a laptop. The page beside the sidebar is 854 pt, so the loans take the full width and the other four cards go two by two.</p><p><b>A finger, a pointer and keys.</b> A finger reads by sliding and keeps the month it is lifted at; a trackpad previews on hover and a click keeps; arrow keys step a month.</p><p><b>Boards only.</b> No iOS code is built from these until Arun says.</p><p><b>A name opens its record.</b> A loan's, a deposit's and each name under Largest. In the round's boards a loan's and a deposit's name did nothing; the build makes them links, so these do too. The date beside the name still goes to its month. On the board a link only says where it goes.</p><p><b>A loan's bar</b> is what is left against what is owed on it today. Today every one would be full, so it is a thin quiet line and the card says once that a bar empties as its loan is paid. With a month picked it grows, and the paid part is empty track. A loan that stays as it is has a dashed line, then stripes.</p><p><b>From the records.</b> Each loan's rate, payment and last payment, and each deposit's date and amount. The loan with no end date stays flat and is named. A month ahead assumes every payment is made and keeps total wealth at today's value; the page says both.</p><p><b>Gives up.</b> What we own does not grow with the month, so net worth ahead rises only as loans are paid. The three cards about what we own show today's values at any month.</p></div></div></section><section class="dv-turn" id="t-a2" data-screen-label="Portrait, 11 inch"><div class="dv-opt" id="a2"><div class="dv-olabel"><a class="dv-oid" href="#a2">1a</a><span class="dv-oname">Portrait, 11 inch</span><span class="dv-keys">MA-477</span></div><p class="dv-lead">The top tabs, as today's iPad boards have in portrait, and the panel's halves one above the other.</p><div class="dv-row"><div class="dv-col" id="1a-pad-tall"><div class="dv-cap">iPad · Home 1a · Portrait at rest · Light</div><div class="dev dev-ipad-p mp ipad t-light" data-mo-frame-root="1" data-screen-label="iPad · Home 1a · Portrait at rest · Light"><div class="scrn"><div class="sbar"><span>9:41 Thu 24 Dec</span><span class="sbar-ic"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h.01 M2 8.82a15 15 0 0 1 20 0 M5 12.859a10 10 0 0 1 14 0 M8.5 16.429a5 5 0 0 1 7 0"></path></svg><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10v4 M14 10v4 M22 14v-4 M6 10v4 M4 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z"></path></svg></span></div><nav class="toptabs" role="tablist" aria-label="Sections"><button type="button" class="toptab" role="tab" aria-selected="false">Chat</button><button type="button" class="toptab on" role="tab" aria-selected="true">Home</button><button type="button" class="toptab" role="tab" aria-selected="false">Assets</button><button type="button" class="toptab" role="tab" aria-selected="false">Debts</button><button type="button" class="toptab" role="tab" aria-selected="false">Budget</button><button type="button" class="toptab" role="tab" aria-selected="false">Projection</button><button type="button" class="toptab" role="tab" aria-selected="false">Activity</button><button type="button" class="toptab" role="tab" aria-selected="false">Audit</button><button type="button" class="toptab" role="tab" aria-selected="false">You</button></nav><div class="nav"><span class="navl"><span class="largetitle navt">Home</span></span><span class="navr"><button type="button" class="gtext lg gm" aria-haspopup="menu" aria-expanded="false"><span>Household</span><svg class="lc chv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" class="gtext lg gm" aria-haspopup="menu" aria-expanded="false"><span>£ GBP</span><svg class="lc chv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" class="gbtn lg" aria-label="Hide amounts" aria-pressed="false"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path></svg></button><button type="button" class="gtext lg"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg><span>Ask</span></button></span></div><div class="scroll"><div class="ipg"><div class="hm hm-ipad"><div class="ha" data-set="today" data-at="0"></div></div></div></div></div></div></div><div class="dv-col" id="1a-pad-tall-month"><div class="dv-cap">iPad · Home 1a · Portrait, Aug 2032 picked · Dark</div><div class="dev dev-ipad-p mp ipad t-dark" data-mo-frame-root="1" data-screen-label="iPad · Home 1a · Portrait, Aug 2032 picked · Dark"><div class="scrn"><div class="sbar"><span>9:41 Thu 24 Dec</span><span class="sbar-ic"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h.01 M2 8.82a15 15 0 0 1 20 0 M5 12.859a10 10 0 0 1 14 0 M8.5 16.429a5 5 0 0 1 7 0"></path></svg><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10v4 M14 10v4 M22 14v-4 M6 10v4 M4 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z"></path></svg></span></div><nav class="toptabs" role="tablist" aria-label="Sections"><button type="button" class="toptab" role="tab" aria-selected="false">Chat</button><button type="button" class="toptab on" role="tab" aria-selected="true">Home</button><button type="button" class="toptab" role="tab" aria-selected="false">Assets</button><button type="button" class="toptab" role="tab" aria-selected="false">Debts</button><button type="button" class="toptab" role="tab" aria-selected="false">Budget</button><button type="button" class="toptab" role="tab" aria-selected="false">Projection</button><button type="button" class="toptab" role="tab" aria-selected="false">Activity</button><button type="button" class="toptab" role="tab" aria-selected="false">Audit</button><button type="button" class="toptab" role="tab" aria-selected="false">You</button></nav><div class="nav"><span class="navl"><span class="largetitle navt">Home</span></span><span class="navr"><button type="button" class="gtext lg gm" aria-haspopup="menu" aria-expanded="false"><span>Household</span><svg class="lc chv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" class="gtext lg gm" aria-haspopup="menu" aria-expanded="false"><span>£ GBP</span><svg class="lc chv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" class="gbtn lg" aria-label="Hide amounts" aria-pressed="false"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path></svg></button><button type="button" class="gtext lg"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg><span>Ask</span></button></span></div><div class="scroll"><div class="ipg"><div class="hm hm-ipad"><div class="ha" data-set="today" data-at="68"></div></div></div></div></div></div></div><div class="dv-col" id="1a-pad-tall-read"><div class="dv-cap">iPad · Home 1a · Portrait, reading · Light</div><div class="dev dev-ipad-p mp ipad t-light" data-mo-frame-root="1" data-screen-label="iPad · Home 1a · Portrait, reading · Light"><div class="scrn"><div class="sbar"><span>9:41 Thu 24 Dec</span><span class="sbar-ic"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h.01 M2 8.82a15 15 0 0 1 20 0 M5 12.859a10 10 0 0 1 14 0 M8.5 16.429a5 5 0 0 1 7 0"></path></svg><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10v4 M14 10v4 M22 14v-4 M6 10v4 M4 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z"></path></svg></span></div><nav class="toptabs" role="tablist" aria-label="Sections"><button type="button" class="toptab" role="tab" aria-selected="false">Chat</button><button type="button" class="toptab on" role="tab" aria-selected="true">Home</button><button type="button" class="toptab" role="tab" aria-selected="false">Assets</button><button type="button" class="toptab" role="tab" aria-selected="false">Debts</button><button type="button" class="toptab" role="tab" aria-selected="false">Budget</button><button type="button" class="toptab" role="tab" aria-selected="false">Projection</button><button type="button" class="toptab" role="tab" aria-selected="false">Activity</button><button type="button" class="toptab" role="tab" aria-selected="false">Audit</button><button type="button" class="toptab" role="tab" aria-selected="false">You</button></nav><div class="nav"><span class="navl"><span class="largetitle navt">Home</span></span><span class="navr"><button type="button" class="gtext lg gm" aria-haspopup="menu" aria-expanded="false"><span>Household</span><svg class="lc chv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" class="gtext lg gm" aria-haspopup="menu" aria-expanded="false"><span>£ GBP</span><svg class="lc chv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" class="gbtn lg" aria-label="Hide amounts" aria-pressed="false"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path></svg></button><button type="button" class="gtext lg"><svg class="lc " viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg><span>Ask</span></button></span></div><div class="scroll"><div class="ipg"><div class="hm hm-ipad"><div class="ha ha-wait" aria-hidden="true"><section class="mp-hero ha-top-panel"><div class="ha-l"><div class="ha-tot"><div class="ha-tl"><span class="mp-sub mp-w6">Total wealth</span></div><div class="ha-big"><i class="ha-sk" style="width:min(72%, 300px);height:38px;margin:6px 0;display:inline-block;vertical-align:top"></i></div><div class="ha-ccy"><i class="ha-sk" style="width:100%;height:44px;"></i><i class="ha-sk" style="width:100%;height:44px;"></i><i class="ha-sk" style="width:100%;height:44px;"></i></div></div><dl class="ha-stats"><div><dt>Ready to spend<small>cash and investments</small></dt><dd><i class="ha-sk" style="width:78px;height:18px;margin:2px 0"></i></dd></div><div><dt>At maturity<small>once every deposit pays out</small></dt><dd><i class="ha-sk" style="width:78px;height:18px;margin:2px 0"></i></dd></div><div><dt>Still to come<small>from deposits</small></dt><dd><i class="ha-sk" style="width:78px;height:18px;margin:2px 0"></i></dd></div></dl></div><div class="ha-r"><div class="ha-ctl" style="padding-left:8px"><i class="ha-sk" style="width:180px;height:32px;border-radius:16px"></i></div><dl class="ha-figs"><div><dt>Owed</dt><dd><i class="ha-sk" style="width:110px;height:22px;margin:3px 0"></i></dd></div><div><dt>Net worth</dt><dd><i class="ha-sk" style="width:110px;height:22px;margin:3px 0"></i></dd></div></dl><div class="ha-plot"><i class="ha-sk ha-skp" style="width:100%;height:0px;height:100%"></i></div><div class="ha-ax"><i class="ha-sk" style="width:100%;height:12px;"></i></div><div class="ha-ends"><i class="ha-sk" style="width:100%;height:44px;"></i><i class="ha-sk" style="width:100%;height:44px;"></i><i class="ha-sk" style="width:100%;height:44px;"></i><i class="ha-sk" style="width:100%;height:44px;"></i></div><div class="ha-foot"><i class="ha-sk" style="width:60%;height:12px;margin:12px 0"></i></div></div></section><div class="ha-grid"><section class="mp-card ha-c ha-loans"><div class="ha-h"><h2 class="mp-hl ttl">What is left on each loan</h2></div><div class="ha-sub"><i class="ha-sk" style="width:150px;height:12px;"></i></div><div class="ha-rows"><div class="ha-loan"><span class="ha-n"><i class="ha-sk" style="width:70%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:72px;height:14px;"></i></span><span class="ha-bar" style="background:none"><i class="ha-sk" style="width:100%;height:10px;"></i></span><span class="ha-s"><i class="ha-sk" style="width:84px;height:12px;"></i></span><span class="ha-e"><i class="ha-sk" style="width:104px;height:28px;border-radius:14px;margin-left:auto"></i></span></div><div class="ha-loan"><span class="ha-n"><i class="ha-sk" style="width:70%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:72px;height:14px;"></i></span><span class="ha-bar" style="background:none"><i class="ha-sk" style="width:100%;height:10px;"></i></span><span class="ha-s"><i class="ha-sk" style="width:84px;height:12px;"></i></span><span class="ha-e"><i class="ha-sk" style="width:104px;height:28px;border-radius:14px;margin-left:auto"></i></span></div><div class="ha-loan"><span class="ha-n"><i class="ha-sk" style="width:70%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:72px;height:14px;"></i></span><span class="ha-bar" style="background:none"><i class="ha-sk" style="width:100%;height:10px;"></i></span><span class="ha-s"><i class="ha-sk" style="width:84px;height:12px;"></i></span><span class="ha-e"><i class="ha-sk" style="width:104px;height:28px;border-radius:14px;margin-left:auto"></i></span></div><div class="ha-loan"><span class="ha-n"><i class="ha-sk" style="width:70%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:72px;height:14px;"></i></span><span class="ha-bar" style="background:none"><i class="ha-sk" style="width:100%;height:10px;"></i></span><span class="ha-s"><i class="ha-sk" style="width:84px;height:12px;"></i></span><span class="ha-e"><i class="ha-sk" style="width:104px;height:28px;border-radius:14px;margin-left:auto"></i></span></div><div class="ha-loan"><span class="ha-n"><i class="ha-sk" style="width:70%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:72px;height:14px;"></i></span><span class="ha-bar" style="background:none"><i class="ha-sk" style="width:100%;height:10px;"></i></span><span class="ha-s"><i class="ha-sk" style="width:84px;height:12px;"></i></span><span class="ha-e"><i class="ha-sk" style="width:104px;height:28px;border-radius:14px;margin-left:auto"></i></span></div></div></section><section class="mp-card ha-c ha-pay"><div class="ha-h"><h2 class="mp-hl ttl">Paying out next</h2></div><div class="ha-sub"><i class="ha-sk" style="width:150px;height:12px;"></i></div><div class="ha-rows"><div class="ha-p"><i class="ha-sk" style="width:24px;height:24px;border-radius:50%;grid-row:1 / span 2"></i><span class="ha-n"><i class="ha-sk" style="width:64%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:60px;height:14px;margin-left:auto"></i></span><span class="ha-s"><i class="ha-sk" style="width:48px;height:12px;"></i></span><span class="ha-e"><i class="ha-sk" style="width:92px;height:28px;border-radius:14px"></i></span></div><div class="ha-p"><i class="ha-sk" style="width:24px;height:24px;border-radius:50%;grid-row:1 / span 2"></i><span class="ha-n"><i class="ha-sk" style="width:64%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:60px;height:14px;margin-left:auto"></i></span><span class="ha-s"><i class="ha-sk" style="width:48px;height:12px;"></i></span><span class="ha-e"><i class="ha-sk" style="width:92px;height:28px;border-radius:14px"></i></span></div><div class="ha-p"><i class="ha-sk" style="width:24px;height:24px;border-radius:50%;grid-row:1 / span 2"></i><span class="ha-n"><i class="ha-sk" style="width:64%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:60px;height:14px;margin-left:auto"></i></span><span class="ha-s"><i class="ha-sk" style="width:48px;height:12px;"></i></span><span class="ha-e"><i class="ha-sk" style="width:92px;height:28px;border-radius:14px"></i></span></div><div class="ha-p"><i class="ha-sk" style="width:24px;height:24px;border-radius:50%;grid-row:1 / span 2"></i><span class="ha-n"><i class="ha-sk" style="width:64%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:60px;height:14px;margin-left:auto"></i></span><span class="ha-s"><i class="ha-sk" style="width:48px;height:12px;"></i></span><span class="ha-e"><i class="ha-sk" style="width:92px;height:28px;border-radius:14px"></i></span></div><div class="ha-p"><i class="ha-sk" style="width:24px;height:24px;border-radius:50%;grid-row:1 / span 2"></i><span class="ha-n"><i class="ha-sk" style="width:64%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:60px;height:14px;margin-left:auto"></i></span><span class="ha-s"><i class="ha-sk" style="width:48px;height:12px;"></i></span><span class="ha-e"><i class="ha-sk" style="width:92px;height:28px;border-radius:14px"></i></span></div></div></section><section class="mp-card ha-c ha-own"><div class="ha-h"><h2 class="mp-hl ttl">What we own</h2></div><div class="ha-sub"><i class="ha-sk" style="width:150px;height:12px;"></i></div><div class="ha-dn"><div class="ha-ring"></div></div><div class="ha-list"><div class="ha-kr"><i class="ha-sk" style="width:12px;height:12px;border-radius:4px"></i><span class="ha-n"><i class="ha-sk" style="width:60%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:64px;height:14px;"></i></span><span class="ha-pc"><i class="ha-sk" style="width:26px;height:12px;margin-left:auto"></i></span></div><div class="ha-kr"><i class="ha-sk" style="width:12px;height:12px;border-radius:4px"></i><span class="ha-n"><i class="ha-sk" style="width:60%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:64px;height:14px;"></i></span><span class="ha-pc"><i class="ha-sk" style="width:26px;height:12px;margin-left:auto"></i></span></div><div class="ha-kr"><i class="ha-sk" style="width:12px;height:12px;border-radius:4px"></i><span class="ha-n"><i class="ha-sk" style="width:60%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:64px;height:14px;"></i></span><span class="ha-pc"><i class="ha-sk" style="width:26px;height:12px;margin-left:auto"></i></span></div><div class="ha-kr"><i class="ha-sk" style="width:12px;height:12px;border-radius:4px"></i><span class="ha-n"><i class="ha-sk" style="width:60%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:64px;height:14px;"></i></span><span class="ha-pc"><i class="ha-sk" style="width:26px;height:12px;margin-left:auto"></i></span></div><div class="ha-kr"><i class="ha-sk" style="width:12px;height:12px;border-radius:4px"></i><span class="ha-n"><i class="ha-sk" style="width:60%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:64px;height:14px;"></i></span><span class="ha-pc"><i class="ha-sk" style="width:26px;height:12px;margin-left:auto"></i></span></div></div></section><section class="mp-card ha-c ha-who"><div class="ha-h"><h2 class="mp-hl ttl">Whose it is</h2></div><div class="ha-sub"><i class="ha-sk" style="width:150px;height:12px;"></i></div><div class="ha-list"><div class="ha-wr"><span class="ha-n"><i class="ha-sk" style="width:40%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:70px;height:14px;margin-left:auto"></i></span><span class="ha-bar" style="background:none"><i class="ha-sk" style="width:100%;height:10px;"></i></span><span class="ha-pc"><i class="ha-sk" style="width:26px;height:12px;margin-left:auto"></i></span></div><div class="ha-wr"><span class="ha-n"><i class="ha-sk" style="width:40%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:70px;height:14px;margin-left:auto"></i></span><span class="ha-bar" style="background:none"><i class="ha-sk" style="width:100%;height:10px;"></i></span><span class="ha-pc"><i class="ha-sk" style="width:26px;height:12px;margin-left:auto"></i></span></div><div class="ha-wr"><span class="ha-n"><i class="ha-sk" style="width:40%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:70px;height:14px;margin-left:auto"></i></span><span class="ha-bar" style="background:none"><i class="ha-sk" style="width:100%;height:10px;"></i></span><span class="ha-pc"><i class="ha-sk" style="width:26px;height:12px;margin-left:auto"></i></span></div><div class="ha-wr"><span class="ha-n"><i class="ha-sk" style="width:40%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:70px;height:14px;margin-left:auto"></i></span><span class="ha-bar" style="background:none"><i class="ha-sk" style="width:100%;height:10px;"></i></span><span class="ha-pc"><i class="ha-sk" style="width:26px;height:12px;margin-left:auto"></i></span></div><div class="ha-wr"><span class="ha-n"><i class="ha-sk" style="width:40%;height:14px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:70px;height:14px;margin-left:auto"></i></span><span class="ha-bar" style="background:none"><i class="ha-sk" style="width:100%;height:10px;"></i></span><span class="ha-pc"><i class="ha-sk" style="width:26px;height:12px;margin-left:auto"></i></span></div></div></section><section class="mp-card ha-c ha-top"><div class="ha-h"><h2 class="mp-hl ttl">Largest</h2></div><div class="ha-sub"><i class="ha-sk" style="width:150px;height:12px;"></i></div><div class="ha-list"><div class="ha-rec"><i class="ha-sk" style="width:12px;height:12px;border-radius:4px"></i><span class="ha-n"><i class="ha-sk" style="width:62%;height:14px;margin:3px 0 7px"></i><i class="ha-sk" style="width:44%;height:12px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:64px;height:14px;"></i></span></div><div class="ha-rec"><i class="ha-sk" style="width:12px;height:12px;border-radius:4px"></i><span class="ha-n"><i class="ha-sk" style="width:62%;height:14px;margin:3px 0 7px"></i><i class="ha-sk" style="width:44%;height:12px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:64px;height:14px;"></i></span></div><div class="ha-rec"><i class="ha-sk" style="width:12px;height:12px;border-radius:4px"></i><span class="ha-n"><i class="ha-sk" style="width:62%;height:14px;margin:3px 0 7px"></i><i class="ha-sk" style="width:44%;height:12px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:64px;height:14px;"></i></span></div><div class="ha-rec"><i class="ha-sk" style="width:12px;height:12px;border-radius:4px"></i><span class="ha-n"><i class="ha-sk" style="width:62%;height:14px;margin:3px 0 7px"></i><i class="ha-sk" style="width:44%;height:12px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:64px;height:14px;"></i></span></div><div class="ha-rec"><i class="ha-sk" style="width:12px;height:12px;border-radius:4px"></i><span class="ha-n"><i class="ha-sk" style="width:62%;height:14px;margin:3px 0 7px"></i><i class="ha-sk" style="width:44%;height:12px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:64px;height:14px;"></i></span></div><div class="ha-rec"><i class="ha-sk" style="width:12px;height:12px;border-radius:4px"></i><span class="ha-n"><i class="ha-sk" style="width:62%;height:14px;margin:3px 0 7px"></i><i class="ha-sk" style="width:44%;height:12px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:64px;height:14px;"></i></span></div><div class="ha-rec"><i class="ha-sk" style="width:12px;height:12px;border-radius:4px"></i><span class="ha-n"><i class="ha-sk" style="width:62%;height:14px;margin:3px 0 7px"></i><i class="ha-sk" style="width:44%;height:12px;"></i></span><span class="ha-v"><i class="ha-sk" style="width:64px;height:14px;"></i></span></div></div></section></div></div><p class="ha-live" role="status">Reading the household’s figures…</p></div></div></div></div></div></div></div><div class="bnotes"><p><b>MA-477. Picked 24 Dec 2026</b> by Arun: “1a: Pick a month”. This board is the spec the page is built to; docs/backend/home-month-design.md says where each figure comes from.</p><p><b>Narrow.</b> The page is 784 pt here, so the total and the line stack, the line keeps the full width, and the cards stay two by two.</p></div></div></section>
+    </x-dc>
+  </body>
+</html>

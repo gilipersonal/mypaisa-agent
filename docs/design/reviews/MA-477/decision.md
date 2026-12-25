@@ -22,7 +22,7 @@ PWA hybrid apps."
 ## The options
 
 Host page: `options.html` in this folder.
-Artifact: https://claude.ai/artifact/249iXBXsgZpPCtfUVXgW5q (private, 24 Dec 2026, version 1798135668-b2af).
+Artifact: https://claude.ai/artifact/249iXBXsgZpPCtfUVXgW5q (private, 24 Dec 2026; updated 25 Dec 2026 with the pick, every state and the iPad, version 1798186382-35c2).
 
 | Option | What is touched first | Best at | Gives up |
 | --- | --- | --- | --- |
@@ -43,12 +43,25 @@ already reads (`GET /v1/debts` already works out what is left each month).
   (ProjectionLab), one chart for the picked figure, a piece switched off, a person's view, events on the time line. Left:
   day and week ranges, a treemap coloured by daily change, a page that rearranges itself, controls that only drag.
 
-## What the build would touch
-
-- `backend/src/mypaisa_agent/wealth/home.py`, `own_owe.py`, `debts.py`, `domain/`, `api/schemas/`: total and owed in the
-  headline, the sum still to come at maturity, the monthly line on Home's read.
-- `web/src/lib/components/home/`. The iPhone app follows when Arun says.
-
 ## The pick
 
-Waiting for Arun.
+**1a: Pick a month.** Arun, 24 Dec 2026: "1a: Pick a month". Only 1a is built, for the web app: laptop, phone and the
+installed app. 1b and 1c stay on their boards as the record of the round. Home on the iPhone and iPad follows the same boards
+when Arun says; today's app keeps its Home until then.
+
+## What the build touches
+
+The contract is `docs/backend/home-month-design.md`; where this page and it differ, it wins.
+
+- **One new read,** `GET /v1/home`: the whole page in one document, every figure, share and sentence worked out by the api
+  (`wealth/home_page.py`, `services/home_page.py`). `GET /v1/overview` and `GET /v1/own-owe` stay as they are.
+- **The page,** `web/src/lib/components/home/month/`: the panel (total wealth, owed, net worth and the line) and five cards:
+  what is left on each loan, what pays out, what we own, whose it is and where, and the largest.
+- **What leaves Home:** the double ring, By country, By member, Liquid and locked, the run-off, Maturing next and Largest
+  assets, as cards of their own. The new page says what each said.
+- **Still hidden on Home until their backend lands:** cash flow, what moved net worth and where the saving went (MA-95),
+  invested against owed (MA-359), and what's due (MA-205's check-ins).
+- **Where a figure is corrected now:** on its record, no longer on Home. A loan's name opens the loan and a deposit's opens
+  the deposit, as every record's name on the page does.
+- **What does not change:** any figure. Today's total, owed and net worth are the ones every other page shows, and a month
+  ahead agrees with Debts.
