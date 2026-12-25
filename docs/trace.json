@@ -19375,7 +19375,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Paying out next on Home looks like money arriving, not a list of empty checkboxes",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "backend",
         "design",
@@ -19520,6 +19520,48 @@
       "design": "none",
       "code": [],
       "notes": "Filed 25 Dec 2026 while fixing MA-480, on a made-up loan: loan_sections in wealth/debt_sheet.py reads the record's first payment, where Debts' list and the falling line use the one for the month. Related: MA-480, MA-447."
+    },
+    {
+      "key": "MA-483",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Tapping a payout on Home answers for that payout, not for every payout of its month",
+      "status": "In Progress",
+      "labels": [
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "todo",
+      "boards": [],
+      "code": [],
+      "notes": "Filed 25 Dec 2026 from Arun's words on MA-481's card: \"when I click on them, it shows all the payouts at once. Not that sensible and contextual. Better it and give me some designs.\" Its design round draws the boards (docs/design/reviews/MA-484/, shared with MA-484). Related: MA-481, MA-484."
+    },
+    {
+      "key": "MA-484",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Home, Assets and Debts answer a touch with motion that shows what changed",
+      "status": "In Progress",
+      "labels": [
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "todo",
+      "boards": [],
+      "code": [],
+      "notes": "Filed 25 Dec 2026 from Arun's words: \"for home page, assets and debts page. I want some more motion graphics interactiveness on them ... At the same time, maintain the UI UX experience\", and \"keep in mind both iOS, mobile and desktop screens in mind and visibility on mobile apps in low screen brightness like we did before\". Its design round draws the boards (docs/design/reviews/MA-484/). Related: MA-477, MA-481, MA-483."
     }
   ],
   "others": [

@@ -1,0 +1,8 @@
+[
+ {"k":"1a","name":"Turn the leaf over","first":true,"lead":"","press":{"home":""},"best":"","cost":""},
+ {"k":"1b","name":"Step forward","lead":"","press":{"home":""},"best":"","cost":""},
+ {"k":"1c","name":"Watch it land","lead":"","press":{"home":""},"best":"","cost":""},
+ {"k":"2a","name":"Follow the money","first":true,"lead":"","press":{"home":"","assets":"","debts":""},"best":"","cost":""},
+ {"k":"2b","name":"Slide through time","lead":"","press":{"home":"","assets":"","debts":""},"best":"","cost":""},
+ {"k":"2c","name":"It answers your finger","lead":"","press":{"home":"","assets":"","debts":""},"best":"","cost":""}
+]
