@@ -1,0 +1,103 @@
+/* MA-481 option 1c, "Ticket stack": what pays out next, as tickets with a stub that tears off when the money lands */
+.pc-host .ha-own, .pc-host .ha-who, .pc-host .ha-top { display: none; } /* the rest of Home is as built, so the board leaves it out */
+.pc { --pc-step: 44px; --pc-stub: 96px; --pc-front: 152px; --pc-paper: var(--mp-surface-2); --pc-line: var(--mp-raised-line); --pc-on-stub: #13213A; --pc-on-stub: var(--mp-hero);
+  --pc-shade: #14171F; --pc-cast: 0 1px 2px rgba(20, 23, 31, .12), 0 6px 14px -2px rgba(20, 23, 31, .16); position: relative; overflow: clip; }
+.t-dark .pc { --pc-paper: var(--mp-raised); --pc-shade: #000; --pc-cast: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 16px -2px rgba(0, 0, 0, .5); }
+.pc .ha-sub { min-height: 20px; margin-bottom: 10px; }
+.pc-stage { position: relative; flex: 1 0 auto; min-height: calc(var(--pc-front) + (var(--n) - 1) * var(--pc-step)); margin: 0; padding: 0; list-style: none; touch-action: pan-y; }
+.pc-t { position: absolute; left: 0; right: 0; top: 0; height: calc(100% - (var(--n) - 1) * var(--pc-step)); transform-origin: 50% 100%; user-select: none; -webkit-user-select: none; }
+.pc-t button { -webkit-touch-callout: none; }
+.pc-t::before { content: ""; position: absolute; inset: 0; border-radius: 14px; box-shadow: var(--pc-cast); transition: opacity 200ms; }
+.pc-t.paid::before { left: var(--pc-stub); opacity: .5; }
+.pc-grab .pc-t { cursor: grabbing; }
+
+/* the two pieces of a ticket. Each is notched where they meet, and the row of small holes is cut in both halves */
+.pc-piece { position: absolute; inset: 0; pointer-events: none; }
+.pc-sp { border-radius: 14px 0 0 14px; background: color-mix(in srgb, var(--mp-coral) 72%, var(--pc-shade)); transform-origin: 100% 0;
+  mask: radial-gradient(circle at 100% 0, transparent 7px, #000 7.6px), radial-gradient(circle at 100% 100%, transparent 7px, #000 7.6px); mask-composite: intersect; }
+.pc-sp > i, .pc-bp > i { position: absolute; inset: 0; }
+.pc-sp > i:first-child { background: var(--mp-coral); mask: radial-gradient(circle at 100% 5px, transparent 1.7px, #000 2.2px) 100% 50% / 100% 10px; }
+.pc-body { position: absolute; left: var(--pc-stub); right: 0; top: 0; bottom: 0; }
+.pc-bp { border-radius: 0 14px 14px 0; overflow: hidden; background: var(--pc-line);
+  mask: radial-gradient(circle at 0 0, transparent 7px, #000 7.6px), radial-gradient(circle at 0 100%, transparent 7px, #000 7.6px); mask-composite: intersect; }
+.pc-bp > .pc-paper { inset: 1px 1px 1px 0; border-radius: 0 13px 13px 0; background: var(--pc-paper); overflow: hidden;
+  mask: radial-gradient(circle at 0 5px, transparent 1.7px, #000 2.2px) 0 50% / 100% 10px, radial-gradient(circle at 0 -1px, transparent 8px, #000 8.6px), radial-gradient(circle at 0 calc(100% + 1px), transparent 8px, #000 8.6px); mask-composite: intersect; }
+/* behind the top one a stub is paler, so the eye goes to what pays first */
+.pc-pale { background: var(--pc-paper); opacity: .7; transition: opacity 260ms; mask: radial-gradient(circle at 100% 5px, transparent 1.7px, #000 2.2px) 100% 50% / 100% 10px; } .pc-t.front .pc-pale { opacity: 0; }
+.pc-shade { background: var(--pc-shade); opacity: calc(var(--d, 0) * .015); transition: opacity 260ms; }
+.t-dark .pc-shade { opacity: calc(var(--d, 0) * .055); } .t-dark .pc-t:not(.front) .pc-pale { opacity: .6; }
+.pc-t.paid .pc-bp { mask: radial-gradient(circle at 0 5px, transparent 2px, #000 2.6px) 0 50% / 100% 10px, radial-gradient(circle at 0 0, transparent 7px, #000 7.6px), radial-gradient(circle at 0 100%, transparent 7px, #000 7.6px); mask-composite: intersect; }
+/* the engraving on a bank note: finer and wider the more it pays. Hide amounts prints them all alike */
+.pc-rose { position: absolute; right: -54px; top: 50%; width: 190px; height: 190px; margin-top: -95px; fill: none; stroke: var(--mp-coral); stroke-width: .8; opacity: .6; mask: linear-gradient(90deg, transparent, #000 52%); transition: opacity 240ms; }
+.t-dark .pc-rose { opacity: .42; }
+.pc-t:not(.front) .pc-rose { opacity: .16; }
+.pc-rose + .pc-rose, .hide .pc-rose { display: none; } .hide .pc-rose + .pc-rose { display: block; }
+
+/* the stub: the day, and the way to its month */
+.ha .pc-day { position: absolute; left: 0; top: 0; bottom: 0; width: var(--pc-stub); padding: 0; border: 0; background: none; color: var(--pc-on-stub); }
+/* a ticket behind is drawn a little smaller, so its targets are 47 px for a full 44 on the glass */
+.pc-t:not(.front) .pc-day { top: auto; height: 47px; }
+.pc-t:not(.front) .pc-day .pc-piece { top: auto; height: var(--pc-full, 152px); }
+.pc-gone { position: absolute; inset: 0; border-radius: 14px 0 0 14px; background: var(--mp-surface); color: var(--mp-ink-2); opacity: 0; }
+.pc-t.paid .pc-gone { opacity: 1; } .pc-t.pc-fly .pc-gone { opacity: 0; }
+.pc-w { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; white-space: nowrap; font: 600 13px/18px var(--mp-font); font-variant-numeric: tabular-nums; transition: opacity 180ms; }
+.pc-w b { font: 800 42px/42px var(--mp-font-round); letter-spacing: -.03em; }
+.pc-w > span { display: inline-flex; align-items: center; margin-right: -4px; } .pc-w .lc { width: 15px; height: 15px; stroke-width: 2.5; }
+.pc-w.sm { top: auto; height: var(--pc-step); color: var(--mp-ink); } .pc-gone .pc-w.sm { color: inherit; } .pc-t.front .pc-w.sm, .pc-t:not(.front) .pc-w.big { opacity: 0; }
+.pc-t.paid .pc-sp { visibility: hidden; opacity: 0; }
+
+/* the face of the ticket on top, and the strip that shows of one behind it */
+.ha .pc-open, .ha .pc-lift { position: absolute; left: 0; right: 0; bottom: 0; border: 0; background: none; color: var(--mp-ink); text-align: left; transition: opacity 180ms; }
+.ha .pc-open { top: 0; padding: 11px 14px 11px 18px; display: flex; flex-direction: column; justify-content: space-between; }
+.ha .pc-lift { height: 47px; padding: 3px 14px 0 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: center; }
+.pc-t.front .pc-lift, .pc-t:not(.front) .pc-open { opacity: 0; visibility: hidden; transition: opacity 180ms, visibility 0s 180ms; }
+.pc-when { display: flex; align-items: center; justify-content: space-between; font: 600 13px/18px var(--mp-font); color: var(--mp-accent); } .pc-when .lc { width: 18px; height: 18px; margin-right: -4px; color: var(--mp-ink); }
+.pc-t.paid .pc-when { color: var(--mp-ink-2); }
+.pc-amt { font: 800 calc(30px + 14px * var(--t)) / 1.08 var(--mp-font-round); letter-spacing: -.03em; white-space: nowrap; }
+.pc-of { display: block; } .pc-of b { font: 600 15px/19px var(--mp-font); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: pretty; overflow-wrap: anywhere; } .pc-of small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .pc-lng .pc-of small { -webkit-line-clamp: 1; }
+.pc-of small, .pc-lift small { font: 400 13px/17px var(--mp-font); color: var(--mp-ink-2); } .pc-of small { margin-top: 1px; }
+.pc-lift > span:first-child { min-width: 0; } .pc-lift b, .pc-lift small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pc-lift b { display: flex; gap: 4px; font: 600 13px/17px var(--mp-font); } .pc-lift b > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .pc-lift em { flex: none; font-style: normal; } .pc-t.paid .pc-lift em { display: none; } .pc-lift small { display: none; }
+.pc-lift .m { font: 700 calc(15px + 4px * var(--t)) / 22px var(--mp-font-round); }
+.hide .pc-amt { font-size: 38px; } .hide .pc-lift .m { font-size: 17px; }
+.ha .pc-go { display: none; }
+@media (hover: hover) {
+  .pc-t:not(.front) .pc-lift:hover b, .pc-open:hover .pc-of b { text-decoration: underline; text-underline-offset: 3px; }
+  .pc-day { transition: none; } .pc-sp { transition: transform 260ms var(--mo-snappy, ease); } .pc-t.front:not(.paid) .pc-day:hover .pc-sp { transform: rotate(-2.4deg); }
+}
+.ha .pc-t button:active { opacity: 1; } .ha .pc-t button:focus-visible { outline: 3px solid var(--mp-focus); outline-offset: -3px; border-radius: 12px; }
+
+/* the stamp */
+.pc-stamp { position: absolute; right: 42px; top: 35px; padding: 2px 11px 3px; border: 3px solid currentColor; border-radius: 9px; color: var(--mp-accent); font: 800 23px/27px var(--mp-font-round); letter-spacing: .02em; transform: translateY(-50%) rotate(-11deg); opacity: 0; pointer-events: none; }
+.pc-stamp::after { content: ""; position: absolute; inset: 2px; border: 1px solid currentColor; border-radius: 5px; }
+.pc-stamp.sm { position: static; display: none; flex: none; padding: 0 7px 1px; margin-right: 8px; border-width: 2px; border-radius: 6px; font-size: 13px; line-height: 17px; transform: rotate(-7deg); } .pc-stamp.sm::after { display: none; }
+.pc-t.paid .pc-stamp { opacity: 1; } .pc-t.paid .pc-stamp.sm { display: inline-block; } .pc-t:not(.front) .pc-stamp.tp { opacity: 0; }
+.pc-lift > span:first-child { display: flex; align-items: center; } .pc-lift > span > span { min-width: 0; }
+
+/* the foot: which one is on top, and the arrows */
+.pc-foot { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: 4px 0 -4px; font-size: 13px; line-height: 18px; color: var(--mp-ink-2); font-variant-numeric: tabular-nums; }
+.pc-foot > span:last-child { display: flex; margin-right: -8px; }
+.pc-foot button { position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; color: var(--mp-ink); }
+.pc-foot button::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--mp-surface-2); box-shadow: inset 0 0 0 1px var(--mp-line); } .pc-foot .lc { position: relative; width: 18px; height: 18px; }
+.pc-foot button:active::before { background: var(--mp-line); }
+.pc-one .pc-stage { flex: 0 0 auto; margin-block: 6px 12px; min-height: 164px; }
+.pc-off .pc-t { opacity: 0; }
+
+@container ha (min-width: 1000px) { .pc { grid-column: span 5; } }
+@container pc (min-width: 400px) {
+  .pc-stage { --pc-stub: 112px; } .pc-w b { font-size: 46px; line-height: 46px; } .pc-amt { font-size: calc(32px + 16px * var(--t)); } .hide .pc-amt { font-size: 42px; }
+  .pc-lift small { display: block; } .ha .pc-lift { padding-right: 46px; }
+  .pc-rose { width: 216px; height: 216px; margin-top: -108px; right: -30px; }
+  .pc-stamp.tp { right: 58px; top: 44px; font-size: 31px; line-height: 35px; }
+  .ha .pc-t:not(.front) .pc-go { position: absolute; right: 0; bottom: 0; width: 47px; height: 47px; display: grid; place-items: center; padding: 3px 0 0; border: 0; background: none; color: var(--mp-ink-2); } .pc-go .lc { width: 18px; height: 18px; }
+}
+@container pc (max-width: 280px) { .pc-stage { --pc-stub: 90px; } .pc-w b { font-size: 36px; line-height: 38px; } .ha .pc-open, .ha .pc-lift { padding-left: 14px; padding-right: 11px; } .pc-amt { font-size: calc(28px + 8px * var(--t)); } .pc-stamp.tp { right: 34px; top: 30px; font-size: 19px; line-height: 22px; padding: 1px 8px 2px; } .pc-t.paid .pc-lift b, .pc-lift b > span:not(:last-child) { display: none; } }
+.pc-box { container: pc / inline-size; display: flex; flex-direction: column; flex: 1; min-width: 0; }
+
+/* the board's own controls, and the card standing alone */
+.pc-ctl { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; font: 500 13px/18px -apple-system, system-ui, sans-serif; color: #3A3F4A; max-width: 480px; }
+.pc-ctl button { min-height: 36px; padding: 0 14px; border: 1px solid #C9C2B7; border-radius: 999px; background: #FFF; color: #14171F; font: 600 13px/18px -apple-system, system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.pc-ctl input { flex: 1; min-width: 90px; height: 36px; margin: 0; accent-color: #13213A; } .pc-ctl output { min-width: 66px; font-weight: 600; white-space: nowrap; }
+.bf.pc-sa { box-sizing: border-box; width: 390px; min-height: 0 !important; padding: 16px; border-radius: 24px; background: var(--mp-bg); } .bf.pc-sa.pc-lap { width: 485px; } .bf.pc-sa.pc-320 { width: 320px; }
+.pc-toast { position: absolute; left: 50%; bottom: 12px; z-index: 40; max-width: 92%; padding: 8px 14px; border-radius: 16px; background: var(--mp-ink); color: var(--mp-bg); font: 600 13px/18px var(--mp-font); opacity: 0; transform: translate(-50%, 6px); transition: opacity 200ms, transform 200ms; pointer-events: none; } .pc-toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .pc *, .pc *::before { transition: none !important; } }
+.bf.w390.auto:has(.pc-host) .mp-shell-tabs { position: relative; } /* this board is drawn as tall as its page: the bar stands at its foot, never over the card */
