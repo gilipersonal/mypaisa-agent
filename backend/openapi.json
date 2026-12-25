@@ -2498,6 +2498,710 @@
         "title": "HistoryYear",
         "type": "object"
       },
+      "Home": {
+        "description": "Home, pick a month (GET /v1/home). `page` is left out for a household with no records; `masked` as on the\nOverview.",
+        "properties": {
+          "currency": {
+            "enum": [
+              "GBP",
+              "INR",
+              "USD",
+              "EUR"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "empty": {
+            "title": "Empty",
+            "type": "boolean"
+          },
+          "foot": {
+            "title": "Foot",
+            "type": "string"
+          },
+          "head": {
+            "title": "Head",
+            "type": "string"
+          },
+          "masked": {
+            "const": true,
+            "title": "Masked",
+            "type": "boolean"
+          },
+          "page": {
+            "$ref": "#/components/schemas/HomeMonths",
+            "title": "Page"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          },
+          "view": {
+            "title": "View",
+            "type": "string"
+          },
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/ViewOption"
+            },
+            "title": "Views",
+            "type": "array"
+          }
+        },
+        "required": [
+          "empty",
+          "head",
+          "view",
+          "views",
+          "currency",
+          "rate",
+          "foot"
+        ],
+        "title": "Home",
+        "type": "object"
+      },
+      "HomeBar": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pct": {
+            "title": "Pct",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "fig",
+          "share",
+          "pct"
+        ],
+        "title": "HomeBar",
+        "type": "object"
+      },
+      "HomeLargestCard": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/HomeOwnedRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "rows"
+        ],
+        "title": "HomeLargestCard",
+        "type": "object"
+      },
+      "HomeLine": {
+        "properties": {
+          "clearShort": {
+            "title": "Clearshort",
+            "type": "string"
+          },
+          "clearText": {
+            "title": "Cleartext",
+            "type": "string"
+          },
+          "flat": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Flat"
+          },
+          "flatText": {
+            "title": "Flattext",
+            "type": "string"
+          },
+          "flatUp": {
+            "title": "Flatup",
+            "type": "number"
+          },
+          "xs": {
+            "items": {
+              "$ref": "#/components/schemas/ChartTick"
+            },
+            "title": "Xs",
+            "type": "array"
+          },
+          "ys": {
+            "items": {
+              "$ref": "#/components/schemas/ChartTick"
+            },
+            "title": "Ys",
+            "type": "array"
+          }
+        },
+        "required": [
+          "xs",
+          "ys",
+          "flatUp",
+          "clearText",
+          "clearShort"
+        ],
+        "title": "HomeLine",
+        "type": "object"
+      },
+      "HomeLoan": {
+        "description": "A loan or a card with a balance; `atMonth` is left out for one that stays as it is.",
+        "properties": {
+          "atMonth": {
+            "title": "Atmonth",
+            "type": "integer"
+          },
+          "endLabel": {
+            "title": "Endlabel",
+            "type": "string"
+          },
+          "ends": {
+            "title": "Ends",
+            "type": "string"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "left": {
+            "items": {
+              "$ref": "#/components/schemas/HomeLoanLeft"
+            },
+            "title": "Left",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Payment"
+          },
+          "short": {
+            "title": "Short",
+            "type": "string"
+          },
+          "stays": {
+            "title": "Stays",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "short",
+          "href",
+          "ends",
+          "left"
+        ],
+        "title": "HomeLoan",
+        "type": "object"
+      },
+      "HomeLoanLeft": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "fig",
+          "share"
+        ],
+        "title": "HomeLoanLeft",
+        "type": "object"
+      },
+      "HomeMonthRead": {
+        "description": "The page at one month. What is owed against what is owned, and its two percentages, are left out for a viewer.",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "net": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "oursPct": {
+            "title": "Ourspct",
+            "type": "string"
+          },
+          "owed": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "owedPct": {
+            "title": "Owedpct",
+            "type": "string"
+          },
+          "owedShare": {
+            "title": "Owedshare",
+            "type": "number"
+          },
+          "up": {
+            "title": "Up",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "owed",
+          "net",
+          "up"
+        ],
+        "title": "HomeMonthRead",
+        "type": "object"
+      },
+      "HomeMonths": {
+        "description": "`months[0]` is today and `picks[0]` is \"all\"; `line`, `staysText` and `noneText` go with `debt`.",
+        "properties": {
+          "debt": {
+            "enum": [
+              "falls",
+              "stays",
+              "none"
+            ],
+            "title": "Debt",
+            "type": "string"
+          },
+          "line": {
+            "$ref": "#/components/schemas/HomeLine",
+            "title": "Line"
+          },
+          "loans": {
+            "items": {
+              "$ref": "#/components/schemas/HomeLoan"
+            },
+            "title": "Loans",
+            "type": "array"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/HomeMonthRead"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "netLabel": {
+            "title": "Netlabel",
+            "type": "string"
+          },
+          "noneText": {
+            "title": "Nonetext",
+            "type": "string"
+          },
+          "owedLabel": {
+            "title": "Owedlabel",
+            "type": "string"
+          },
+          "payouts": {
+            "$ref": "#/components/schemas/HomePayouts",
+            "title": "Payouts"
+          },
+          "picks": {
+            "items": {
+              "$ref": "#/components/schemas/HomePick"
+            },
+            "title": "Picks",
+            "type": "array"
+          },
+          "staysText": {
+            "title": "Staystext",
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/HomeTotal"
+          }
+        },
+        "required": [
+          "total",
+          "owedLabel",
+          "netLabel",
+          "months",
+          "debt",
+          "loans",
+          "picks"
+        ],
+        "title": "HomeMonths",
+        "type": "object"
+      },
+      "HomeOwnCard": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/HomeSlice"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "fig",
+          "note",
+          "link",
+          "href",
+          "kinds"
+        ],
+        "title": "HomeOwnCard",
+        "type": "object"
+      },
+      "HomeOwnedRow": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "tone": {
+            "enum": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "tone",
+          "note",
+          "fig",
+          "href"
+        ],
+        "title": "HomeOwnedRow",
+        "type": "object"
+      },
+      "HomePayout": {
+        "properties": {
+          "atMonth": {
+            "title": "Atmonth",
+            "type": "integer"
+          },
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "gets": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "soFar": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "whose": {
+            "title": "Whose",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "href",
+          "gets",
+          "whose",
+          "day",
+          "soFar"
+        ],
+        "title": "HomePayout",
+        "type": "object"
+      },
+      "HomePayouts": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HomePayout"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "more": {
+            "title": "More",
+            "type": "integer"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Fig"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "more"
+        ],
+        "title": "HomePayouts",
+        "type": "object"
+      },
+      "HomePick": {
+        "description": "The three cards of what is owned with one part picked: `id` is \"all\", \"kind:<class>\", \"member:<id>\" or\n\"country:<code>\".",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "largest": {
+            "$ref": "#/components/schemas/HomeLargestCard"
+          },
+          "own": {
+            "$ref": "#/components/schemas/HomeOwnCard"
+          },
+          "whose": {
+            "$ref": "#/components/schemas/HomeWhoseCard"
+          }
+        },
+        "required": [
+          "id",
+          "own",
+          "whose",
+          "largest"
+        ],
+        "title": "HomePick",
+        "type": "object"
+      },
+      "HomeSlice": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pct": {
+            "title": "Pct",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "tone": {
+            "enum": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "tone",
+          "fig",
+          "share",
+          "pct"
+        ],
+        "title": "HomeSlice",
+        "type": "object"
+      },
+      "HomeStat": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "enum": [
+              "ready",
+              "maturity",
+              "to_come"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "note",
+          "fig"
+        ],
+        "title": "HomeStat",
+        "type": "object"
+      },
+      "HomeTotal": {
+        "properties": {
+          "figs": {
+            "items": {
+              "$ref": "#/components/schemas/HomeTotalFig"
+            },
+            "title": "Figs",
+            "type": "array"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "stats": {
+            "items": {
+              "$ref": "#/components/schemas/HomeStat"
+            },
+            "title": "Stats",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "kept",
+          "figs",
+          "stats"
+        ],
+        "title": "HomeTotal",
+        "type": "object"
+      },
+      "HomeTotalFig": {
+        "description": "The total in one currency; `rate` is left out for the pound.",
+        "properties": {
+          "currency": {
+            "enum": [
+              "GBP",
+              "INR",
+              "USD",
+              "EUR"
+            ],
+            "title": "Currency",
+            "type": "string"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "fig"
+        ],
+        "title": "HomeTotalFig",
+        "type": "object"
+      },
+      "HomeWhoseCard": {
+        "properties": {
+          "countries": {
+            "items": {
+              "$ref": "#/components/schemas/HomeBar"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/HomeBar"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "sub": {
+            "title": "Sub",
+            "type": "string"
+          },
+          "subFig": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Subfig"
+          }
+        },
+        "required": [
+          "sub",
+          "members",
+          "countries"
+        ],
+        "title": "HomeWhoseCard",
+        "type": "object"
+      },
       "IncomeSection": {
         "properties": {
           "begins": {
@@ -7760,6 +8464,79 @@
         "summary": "Every dependency the app needs answers",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/v1/home": {
+      "get": {
+        "operationId": "home_v1_home_get",
+        "parameters": [
+          {
+            "description": "`household`, or a member's id for their tab",
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "default": "household",
+              "description": "`household`, or a member's id for their tab",
+              "pattern": "^[!\"$-~]{1,128}$",
+              "title": "View",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The currency every figure is shown in",
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "default": "GBP",
+              "description": "The currency every figure is shown in",
+              "enum": [
+                "GBP",
+                "INR",
+                "USD",
+                "EUR"
+              ],
+              "title": "Currency",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Home"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "No member is signed in (unauthenticated)"
+          },
+          "403": {
+            "description": "The member is not one of the household's (not_a_member)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "No rates are stored (no_rates), or a record cannot be read (record_unreadable)"
+          }
+        },
+        "summary": "Home, pick a month: total wealth, what is owed each month and what is owned, for a view and a currency",
+        "tags": [
+          "wealth"
         ]
       }
     },

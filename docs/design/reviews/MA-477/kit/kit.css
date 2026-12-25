@@ -1,0 +1,12 @@
+/* MA-477: shared by every option */
+.hm, .hm * { box-sizing: border-box; }
+:where(.hm button) { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.hm button:focus-visible, .hm a:focus-visible, .hm [role="slider"]:focus-visible { outline: 3px solid var(--mp-focus); outline-offset: 3px; border-radius: 8px; }
+.mp-hero .hm-f:focus-visible, .mp-hero [role="slider"]:focus-visible, .mp-hero button:focus-visible, .mp-hero a:focus-visible { outline-color: #FFFFFF; }
+.hm [role="slider"] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
+.m { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hide .m { display: inline-grid; grid-template-columns: max-content; grid-auto-flow: column; grid-auto-columns: 0; overflow: clip; -webkit-text-fill-color: transparent; user-select: none; }
+.hide .m::before { content: "£••••"; -webkit-text-fill-color: currentColor; } .hide .m-INR::before { content: "₹••••"; } .hide .m-USD::before { content: "$••••"; } .hide .m-EUR::before { content: "€••••"; }
+.bf.auto { height: auto !important; } .bf.w390.auto { min-height: 844px; } .bf.auto .bfin { flex: none; } .bf.auto .bfin > .mp-shell { height: auto; }
+.bf.w390.auto .mp-shell-tabs { position: sticky; bottom: 0; }
+.dev-iphone .scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; } .dev-iphone .scroll::-webkit-scrollbar { display: none; }

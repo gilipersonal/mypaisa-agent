@@ -1053,6 +1053,10 @@ Claude's:
   refused the viewer's `.mjs` worker, so CI on `main` failed from MA-148's
   merge on and nothing could reach dev. It serves it as JavaScript, and the
   web gate runs the release's own check on every pull request's build.
+- **The app's figures reach a phone compressed (MA-478, `ARCHITECTURE.md` §17.1):**
+  once deployed, an answer over a few KB from `/v1/*` arrives gzip or brotli
+  compressed; the live stream, small answers and any answer with a cookie or a
+  sign-in value are left as they are, and the choice is in the threat model.
 
 **Tests:** the skeleton's gates on the empty project; `terraform validate`
 and a plan for both environments; the web shell at 390 and 1440 in both
@@ -1204,7 +1208,9 @@ arrives from phase 2.
   superseded say so on their canvases, and board A's sign-in caption and its
   phone frame's travel scale match the motion.
 - **One count-up (MA-391):** the headline figures count up through one shared
-  helper, and Home's generic cards wash a figure a refetch changed.
+  helper, where `count.ts`, `CountUp.svelte` and `home/month/roll.ts` each do
+  it today. Home's generic cards are drawn only for a household with no
+  records since MA-477, so they have no figure left to wash.
 - **The second check (MA-76):** a fresh Sign in with Apple or passkey under
   Face ID (a member who signs in only with Google signs in with Google again;
   in a browser a passkey or a fresh sign-in), bound to the action by the
@@ -1559,10 +1565,11 @@ The household's first records, registered by talking and shown at both doors,
 in a structure that grows without a migration (`ARCHITECTURE.md` §4).
 Only admins write. Anything new is added in an admin's chat, with a card,
 Confirm and an audit row; an existing figure is corrected in the chat or in
-place where it is shown; a record is deleted only in the chat; all three go
-through one write service. Every other member views only. The simplest kinds come first (savings, cash, a
-property's value, a pension's value), so the whole path is proved before the
-maths arrives.
+place where it is shown, but Home in the browser (MA-477), whose rows open the
+record; a record is deleted only in the chat; all three go through one write
+service. Every other member views only. The simplest kinds come first
+(savings, cash, a property's value, a pension's value), so the whole path is
+proved before the maths arrives.
 
 - **One dynamic structure and the typed DynamoDB repository (MA-27, MA-265,
   MA-270, `ARCHITECTURE.md` §4.1, §4.8).** Kinds are data.
@@ -1655,8 +1662,9 @@ maths arrives.
   maths and the services, wired by
   constructor injection from one composition root; the web app reads them
   in place of the stub, and the other five cards (Due, Cash flow, What
-  moved, Saving and Invested against owed) stay on the stub until their
-  screens. A golden test holds the
+  moved, Saving and Invested against owed) are hidden until their backend
+  lands. Since MA-477 Home draws `GET /v1/home` instead: those seven cards
+  have left it, and the other five are on no page now. A golden test holds the
   backend's documents equal to the stub's, figure for figure and word for
   word, on household-v5. A viewer gets the household's overview with its
   figures masked, as privacy mode masks them, applied by the api from the
@@ -1690,11 +1698,12 @@ maths arrives.
   §1, §8.3).** The chat's Confirm and an in-place correction go through one
   service: validated against the kind, written as an event, with its audit
   row. An existing figure that its kind marks editable (a value, a rate, a
-  date, an amount, an assumption) is corrected where it is shown: tap it,
-  type the new value, see the before and after, Save; the change is a
-  `correction` event with its audit row (`via: inline_edit`). Nothing can be
-  created or deleted in place. Only an admin corrects, on any record; every
-  other member views only (MA-308).
+  date, an amount, an assumption) is corrected where it is shown, but Home
+  in the browser (MA-477), whose rows open the record (Arun, 25 Dec 2026:
+  "No pencils on Home"): tap it, type the new value, see the before and
+  after, Save; the change is a `correction` event with its audit row
+  (`via: inline_edit`). Nothing can be created or deleted in place. Only an admin
+  corrects, on any record; every other member views only (MA-308).
 - **The api's data routes (MA-74),** behind phase 1's authorizer: each
   member gets only what they may see, the JSON limited to it, and
   `PATCH /v1/records/{id}` accepts a correction only from an admin and only
@@ -1762,7 +1771,8 @@ maths arrives.
 - **The first dashboard (MA-208, `ARCHITECTURE.md` §8.3):** the net worth hero
   and the records by class and by member, at both doors, in the shell of
   phase 1; a confirmed change reaches every open door over the stream and the
-  figures move; privacy mode hides every amount.
+  figures move; privacy mode hides every amount. In the browser total wealth
+  leads since MA-477, with net worth beside what is owed.
 - **The header's controls (MA-358):** at the top right of every page, whose
   view as a dropdown (Household, Me, each member), the currency, Light or
   Dark and Hide amounts as labelled pills, carried from page to page; one row
@@ -1793,8 +1803,8 @@ maths arrives.
   found bringing MA-36 onto household-v5.
 - **A viewer's figures masked (MA-396, `ARCHITECTURE.md` §4.5, §11):** a
   viewer's figures come from the api masked, on every screen and in the chat,
-  as privacy mode masks them; MA-388 masks Home's overview, this story every
-  other read.
+  as privacy mode masks them; MA-388 masks Home's overview, and MA-477
+  `GET /v1/home`; this story every other read.
 - **A member's history read is bounded (MA-398, `ARCHITECTURE.md` §4.1, §4.5):** a
   member's read of the household's history reads only index items on records
   they may see, so its time and cost tell nothing of what is hidden; every page
@@ -1908,11 +1918,29 @@ maths arrives.
   combined curve; each account keeps its own, no figure changed, and the old
   address opens the Investments on Assets (Arun, 24 Dec 2026: "I don't need a
   investment separate investment detailing"). Built in the browser the same day.
+- **Home leads with total wealth, what is owed and net worth, and every chart
+  on it answers a touch (MA-477, `ARCHITECTURE.md` §8.3, §12.1):** what is owed
+  is a line that falls month by month, and picking a month on it moves owed,
+  net worth, each loan and the payouts to that month; a tap on a kind, a member
+  or a country shows only that part. Picked 1a, Pick a month (Arun, 24 Dec
+  2026: "1a: Pick a month"), and built in the browser on one new read,
+  `GET /v1/home`. The double ring, By country, By member, Liquid and locked,
+  the run-off, Maturing next and Largest assets left Home as cards of their
+  own, and a figure is corrected on its record, which a row opens. Home on the
+  iPhone and iPad follows the same boards when Arun says.
+- **A viewer's shares give nothing away (MA-479, `ARCHITECTURE.md` §4.5, §11,
+  bug):** Debts tells a viewer what is owed, so a share of what is owed against
+  what is owned gives the hidden total back; the older overview reads leave it
+  out of a viewer's copy, as Home does since MA-477.
+- **A loan's payoff and its missed payments (MA-480, `ARCHITECTURE.md` §12.1,
+  bug):** a planned payoff is kept though the payment is a little over the
+  interest, and payments not yet recorded do not all come off today's balance
+  at once, on Debts and on Home's line.
 - **Long lists stay short (MA-465, `ARCHITECTURE.md` §8.3):** a list of more
   than five rows shows its first three and "Show all", which opens MA-464's
   pop-up, a sheet from the bottom on a phone, its rows arriving a dozen at a
-  time as the reader scrolls; on Home, Assets, Debts and a
-  record's sheet (Arun, 22 Dec 2026). Picked 1a, first three rows; it takes
+  time as the reader scrolls; on Home (what is left on each loan), Assets,
+  Debts and a record's sheet (Arun, 22 Dec 2026). Picked 1a, first three rows; it takes
   the place of MA-381's page of one kind. Built in the browser.
 
 **Tests:** a property test that every write, from the chat or in place,
@@ -2354,7 +2382,9 @@ Nothing here predicts a market.
   one passes the other and where the growth comes from (held today, saved
   from income, growth and interest). Invested is everything owned except
   property. The engine returns the monthly series and the split. Picked on
-  MA-355 (c 1a).
+  MA-355 (c 1a). MA-477 took the double ring off Home in the browser; invested
+  against owed stays planned, on no page there now; this story adds it to
+  `components/home/month/` when the engine gives its figures.
 - **Goals and the goal solver (MA-314, `ARCHITECTURE.md` §6.1, §4.1,
   §7.1):** "£40,000 for a car deposit by Sep 2028" kept as a goal; the
   solver, on the base path, gives where it stands, the date reached at
@@ -2520,7 +2550,9 @@ tracker at `mypaisapp.com` switched off.
   flow; invested against owed, and where they cross; by member, and by
   country; maturing next; where growth comes from; the largest assets; and
   what is due (EMIs, maturities, open check-ins); from the old tracker's
-  screen list (MA-105), at every door.
+  screen list (MA-105), at every door. In the browser it completes the Home
+  of MA-477: the cards still waiting for a backend are on no page now, and the
+  story that lands one adds it to `components/home/month/`.
 - **Reports, exports and the cutover (MA-97):** composition by type and
   institution, exports as GET routes; at cutover the apex `mypaisapp.com`
   redirects to `dashboard.mypaisapp.com`, the old tracker's `dev.` and prod
@@ -2904,20 +2936,20 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 83.75 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 127.25 (and 0.5 of yours) | 102 | Fri 12 Feb 2027 | Fri 9 Jul 2027 |
-| 2 The first record: one dynamic structure, one write path | 109.75 | 88 | Mon 12 Jul 2027 | Thu 11 Nov 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Fri 12 Nov 2027 | Thu 2 Dec 2027 |
-| 4 Debts and check-ins | 19 | 16 | Fri 3 Dec 2027 | Tue 4 Jan 2028 |
-| 5 Investments, priced | 35.5 | 29 | Wed 5 Jan 2028 | Mon 14 Feb 2028 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Tue 15 Feb 2028 | Mon 28 Feb 2028 |
-| 7 Projection | 36.5 | 30 | Tue 29 Feb 2028 | Mon 10 Apr 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Tue 11 Apr 2028 | Wed 17 May 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Thu 18 May 2028 | Tue 20 Jun 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Wed 21 Jun 2028 | Thu 6 Jul 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Fri 7 Jul 2028 | Tue 18 Jul 2028 |
+| 2 The first record: one dynamic structure, one write path | 113.25 | 91 | Mon 12 Jul 2027 | Tue 16 Nov 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Wed 17 Nov 2027 | Tue 7 Dec 2027 |
+| 4 Debts and check-ins | 19 | 16 | Wed 8 Dec 2027 | Fri 7 Jan 2028 |
+| 5 Investments, priced | 35.5 | 29 | Mon 10 Jan 2028 | Thu 17 Feb 2028 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Fri 18 Feb 2028 | Thu 2 Mar 2028 |
+| 7 Projection | 36.5 | 30 | Fri 3 Mar 2028 | Thu 13 Apr 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Tue 18 Apr 2028 | Mon 22 May 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Tue 23 May 2028 | Fri 23 Jun 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Mon 26 Jun 2028 | Tue 11 Jul 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Wed 12 Jul 2028 | Fri 21 Jul 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Wed 19 Jul 2028 | Wed 9 Aug 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Thu 10 Aug 2028 | Tue 22 Aug 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Wed 23 Aug 2028 | Mon 4 Sep 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Mon 24 Jul 2028 | Mon 14 Aug 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Tue 15 Aug 2028 | Fri 25 Aug 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Tue 29 Aug 2028 | Thu 7 Sep 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

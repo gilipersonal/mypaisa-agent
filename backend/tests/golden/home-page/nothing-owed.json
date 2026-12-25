@@ -1,0 +1,806 @@
+{
+	"empty": false,
+	"head": "Household · Thu 24 Dec",
+	"view": "household",
+	"views": [{"id": "household", "label": "Household"}, {"id": "akash", "label": "Me"}, {"id": "mashu", "label": "Mashu"}, {"id": "mani", "label": "Mani"}],
+	"currency": "GBP",
+	"rate": "£1 = ₹110.18 · ECB reference rate, Thu 24 Dec",
+	"foot": "Figures from the engine and the price registry; nothing here can trade.",
+	"page": {
+		"total": {
+			"label": "Total wealth",
+			"kept": "kept at today’s value",
+			"figs": [
+				{"currency": "GBP", "fig": {"amount": "1178527", "currency": "GBP"}},
+				{"currency": "INR", "fig": {"amount": "129850105", "currency": "INR"}, "rate": "£1 = ₹110.18"},
+				{"currency": "USD", "fig": {"amount": "1567441", "currency": "USD"}, "rate": "£1 = $1.33"},
+				{"currency": "EUR", "fig": {"amount": "1355306", "currency": "EUR"}, "rate": "£1 = €1.15"}
+			],
+			"stats": [
+				{"id": "ready", "label": "Ready to spend", "note": "cash and investments", "fig": {"amount": "197766", "currency": "GBP"}},
+				{"id": "maturity", "label": "At maturity", "note": "once every deposit pays out", "fig": {"amount": "1204329", "currency": "GBP"}},
+				{"id": "to_come", "label": "Still to come", "note": "from deposits", "fig": {"amount": "25802", "currency": "GBP"}}
+			]
+		},
+		"owedLabel": "Owed",
+		"netLabel": "Net worth",
+		"months": [
+			{
+				"label": "Today",
+				"owed": {"amount": "0", "currency": "GBP"},
+				"net": {"amount": "1178527", "currency": "GBP"},
+				"up": 0.0,
+				"owedShare": 0.0,
+				"owedPct": "0%",
+				"oursPct": "100%"
+			}
+		],
+		"debt": "none",
+		"noneText": "Nothing is owed, so net worth is the whole of our total wealth.",
+		"loans": [],
+		"payouts": {
+			"items": [
+				{
+					"id": "saver",
+					"name": "Fixed-rate saver",
+					"href": "/assets/saver",
+					"gets": {"amount": "10460", "currency": "GBP"},
+					"whose": "Mashu",
+					"day": "12 Jan 2027",
+					"soFar": {"amount": "10460", "currency": "GBP"}
+				},
+				{
+					"id": "bank_fd_2",
+					"name": "Bank fixed deposit 2",
+					"href": "/assets/bank_fd_2",
+					"gets": {"amount": "9870", "currency": "GBP"},
+					"whose": "Akash",
+					"day": "2 Mar 2027",
+					"soFar": {"amount": "20330", "currency": "GBP"}
+				},
+				{
+					"id": "post_office_1",
+					"name": "Post Office term deposit",
+					"href": "/assets/post_office_1",
+					"gets": {"amount": "12400", "currency": "GBP"},
+					"whose": "Mani",
+					"day": "25 May 2027",
+					"soFar": {"amount": "32730", "currency": "GBP"}
+				},
+				{
+					"id": "bank_fd_3",
+					"name": "Bank fixed deposit 3",
+					"href": "/assets/bank_fd_3",
+					"gets": {"amount": "14150", "currency": "GBP"},
+					"whose": "Akash",
+					"day": "18 Sep 2027",
+					"soFar": {"amount": "46880", "currency": "GBP"}
+				},
+				{
+					"id": "bank_fd_4",
+					"name": "Bank fixed deposit 4",
+					"href": "/assets/bank_fd_4",
+					"gets": {"amount": "11020", "currency": "GBP"},
+					"whose": "Akash",
+					"day": "25 Jan 2028",
+					"soFar": {"amount": "57900", "currency": "GBP"}
+				}
+			],
+			"total": {"amount": "57900", "currency": "GBP"},
+			"more": 2
+		},
+		"picks": [
+			{
+				"id": "all",
+				"own": {
+					"title": "What we own",
+					"fig": {"amount": "1178527", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Assets",
+					"href": "/assets",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "752400", "currency": "GBP"}, "share": 0.6384, "pct": "64%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "110683", "currency": "GBP"}, "share": 0.0939, "pct": "9%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "142310", "currency": "GBP"}, "share": 0.1208, "pct": "12%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "117678", "currency": "GBP"}, "share": 0.0999, "pct": "10%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "55456", "currency": "GBP"}, "share": 0.0471, "pct": "5%"}
+					]
+				},
+				"whose": {
+					"sub": "Tap a bar to see only that part",
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "676934", "currency": "GBP"}, "share": 0.5744, "pct": "57%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "389063", "currency": "GBP"}, "share": 0.3301, "pct": "33%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "112530", "currency": "GBP"}, "share": 0.0955, "pct": "10%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "684050", "currency": "GBP"}, "share": 0.5804, "pct": "58%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "494477", "currency": "GBP"}, "share": 0.4196, "pct": "42%"}
+					]
+				},
+				"largest": {
+					"title": "Largest",
+					"rows": [
+						{"id": "home", "name": "Home, Reading", "tone": "c1", "note": "valued 5 Oct", "fig": {"amount": "412000", "currency": "GBP"}, "href": "/assets/home"},
+						{
+							"id": "flat_pune",
+							"name": "Flat, Pune",
+							"tone": "c1",
+							"note": "valued 14 Aug",
+							"fig": {"amount": "168400", "currency": "GBP"},
+							"href": "/assets/flat_pune"
+						},
+						{
+							"id": "flat_jaipur",
+							"name": "Flat, Jaipur",
+							"tone": "c1",
+							"note": "Akash",
+							"fig": {"amount": "112000", "currency": "GBP"},
+							"href": "/assets/flat_jaipur"
+						},
+						{"id": "isa", "name": "Stocks and shares ISA", "tone": "c4", "note": "Akash", "fig": {"amount": "71450", "currency": "GBP"}, "href": "/assets/isa"},
+						{
+							"id": "northgate",
+							"name": "Northgate pension",
+							"tone": "c2",
+							"note": "Akash · opens at 57",
+							"fig": {"amount": "64200", "currency": "GBP"},
+							"href": "/assets/northgate"
+						},
+						{
+							"id": "family_house",
+							"name": "Family house, Nashik",
+							"tone": "c1",
+							"note": "Mani",
+							"fig": {"amount": "60000", "currency": "GBP"},
+							"href": "/assets/family_house"
+						},
+						{
+							"id": "easy_access",
+							"name": "Easy-access savings",
+							"tone": "c3",
+							"note": "Akash",
+							"fig": {"amount": "41000", "currency": "GBP"},
+							"href": "/assets/easy_access"
+						}
+					]
+				}
+			},
+			{
+				"id": "kind:property",
+				"own": {
+					"title": "What we own",
+					"fig": {"amount": "1178527", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Property",
+					"href": "/assets/kind/property",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "752400", "currency": "GBP"}, "share": 0.6384, "pct": "64%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "110683", "currency": "GBP"}, "share": 0.0939, "pct": "9%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "142310", "currency": "GBP"}, "share": 0.1208, "pct": "12%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "117678", "currency": "GBP"}, "share": 0.0999, "pct": "10%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "55456", "currency": "GBP"}, "share": 0.0471, "pct": "5%"}
+					]
+				},
+				"whose": {
+					"sub": "Property",
+					"subFig": {"amount": "752400", "currency": "GBP"},
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "402200", "currency": "GBP"}, "share": 0.5346, "pct": "53%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "290200", "currency": "GBP"}, "share": 0.3857, "pct": "39%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "60000", "currency": "GBP"}, "share": 0.0797, "pct": "8%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "412000", "currency": "GBP"}, "share": 0.5476, "pct": "55%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "340400", "currency": "GBP"}, "share": 0.4524, "pct": "45%"}
+					]
+				},
+				"largest": {
+					"title": "Largest: property",
+					"rows": [
+						{"id": "home", "name": "Home, Reading", "tone": "c1", "note": "valued 5 Oct", "fig": {"amount": "412000", "currency": "GBP"}, "href": "/assets/home"},
+						{
+							"id": "flat_pune",
+							"name": "Flat, Pune",
+							"tone": "c1",
+							"note": "valued 14 Aug",
+							"fig": {"amount": "168400", "currency": "GBP"},
+							"href": "/assets/flat_pune"
+						},
+						{
+							"id": "flat_jaipur",
+							"name": "Flat, Jaipur",
+							"tone": "c1",
+							"note": "Akash",
+							"fig": {"amount": "112000", "currency": "GBP"},
+							"href": "/assets/flat_jaipur"
+						},
+						{
+							"id": "family_house",
+							"name": "Family house, Nashik",
+							"tone": "c1",
+							"note": "Mani",
+							"fig": {"amount": "60000", "currency": "GBP"},
+							"href": "/assets/family_house"
+						}
+					]
+				}
+			},
+			{
+				"id": "kind:pensions",
+				"own": {
+					"title": "What we own",
+					"fig": {"amount": "1178527", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Pensions",
+					"href": "/assets/kind/pensions",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "752400", "currency": "GBP"}, "share": 0.6384, "pct": "64%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "110683", "currency": "GBP"}, "share": 0.0939, "pct": "9%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "142310", "currency": "GBP"}, "share": 0.1208, "pct": "12%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "117678", "currency": "GBP"}, "share": 0.0999, "pct": "10%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "55456", "currency": "GBP"}, "share": 0.0471, "pct": "5%"}
+					]
+				},
+				"whose": {
+					"sub": "Pensions",
+					"subFig": {"amount": "110683", "currency": "GBP"},
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "64200", "currency": "GBP"}, "share": 0.58, "pct": "58%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "46483", "currency": "GBP"}, "share": 0.42, "pct": "42%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "0", "currency": "GBP"}, "share": 0.0, "pct": "0%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "103100", "currency": "GBP"}, "share": 0.9315, "pct": "93%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "7583", "currency": "GBP"}, "share": 0.0685, "pct": "7%"}
+					]
+				},
+				"largest": {
+					"title": "Largest: pensions",
+					"rows": [
+						{
+							"id": "northgate",
+							"name": "Northgate pension",
+							"tone": "c2",
+							"note": "Akash · opens at 57",
+							"fig": {"amount": "64200", "currency": "GBP"},
+							"href": "/assets/northgate"
+						},
+						{
+							"id": "harbour",
+							"name": "Harbour pension",
+							"tone": "c2",
+							"note": "Mashu · opens at 57",
+							"fig": {"amount": "38900", "currency": "GBP"},
+							"href": "/assets/harbour"
+						},
+						{"id": "nps", "name": "NPS, Tier I", "tone": "c2", "note": "Mashu · opens at 60", "fig": {"amount": "7583", "currency": "GBP"}, "href": "/assets/nps"}
+					]
+				}
+			},
+			{
+				"id": "kind:investments",
+				"own": {
+					"title": "What we own",
+					"fig": {"amount": "1178527", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Investments",
+					"href": "/assets/kind/investments",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "752400", "currency": "GBP"}, "share": 0.6384, "pct": "64%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "110683", "currency": "GBP"}, "share": 0.0939, "pct": "9%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "142310", "currency": "GBP"}, "share": 0.1208, "pct": "12%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "117678", "currency": "GBP"}, "share": 0.0999, "pct": "10%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "55456", "currency": "GBP"}, "share": 0.0471, "pct": "5%"}
+					]
+				},
+				"whose": {
+					"sub": "Investments",
+					"subFig": {"amount": "142310", "currency": "GBP"},
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "104050", "currency": "GBP"}, "share": 0.7312, "pct": "73%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "38260", "currency": "GBP"}, "share": 0.2688, "pct": "27%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "0", "currency": "GBP"}, "share": 0.0, "pct": "0%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "109710", "currency": "GBP"}, "share": 0.7709, "pct": "77%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "32600", "currency": "GBP"}, "share": 0.2291, "pct": "23%"}
+					]
+				},
+				"largest": {
+					"title": "Largest: investments",
+					"rows": [
+						{"id": "isa", "name": "Stocks and shares ISA", "tone": "c4", "note": "Akash", "fig": {"amount": "71450", "currency": "GBP"}, "href": "/assets/isa"},
+						{"id": "index_funds", "name": "Index funds", "tone": "c4", "note": "Mashu", "fig": {"amount": "38260", "currency": "GBP"}, "href": "/assets/index_funds"},
+						{
+							"id": "mutual_funds",
+							"name": "Mutual funds",
+							"tone": "c4",
+							"note": "Akash",
+							"fig": {"amount": "32600", "currency": "GBP"},
+							"href": "/assets/mutual_funds"
+						}
+					]
+				}
+			},
+			{
+				"id": "kind:deposits",
+				"own": {
+					"title": "What we own",
+					"fig": {"amount": "1178527", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Deposits",
+					"href": "/assets/kind/deposits",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "752400", "currency": "GBP"}, "share": 0.6384, "pct": "64%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "110683", "currency": "GBP"}, "share": 0.0939, "pct": "9%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "142310", "currency": "GBP"}, "share": 0.1208, "pct": "12%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "117678", "currency": "GBP"}, "share": 0.0999, "pct": "10%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "55456", "currency": "GBP"}, "share": 0.0471, "pct": "5%"}
+					]
+				},
+				"whose": {
+					"sub": "Deposits",
+					"subFig": {"amount": "117678", "currency": "GBP"},
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "61364", "currency": "GBP"}, "share": 0.5215, "pct": "52%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "10000", "currency": "GBP"}, "share": 0.085, "pct": "9%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "46314", "currency": "GBP"}, "share": 0.3936, "pct": "39%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "10000", "currency": "GBP"}, "share": 0.085, "pct": "8%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "107678", "currency": "GBP"}, "share": 0.915, "pct": "92%"}
+					]
+				},
+				"largest": {
+					"title": "Largest: deposits",
+					"rows": [
+						{
+							"id": "post_office_2",
+							"name": "Post Office term deposit 2",
+							"tone": "c5",
+							"note": "Mani",
+							"fig": {"amount": "35614", "currency": "GBP"},
+							"href": "/assets/post_office_2"
+						},
+						{
+							"id": "bank_fd_5",
+							"name": "Bank fixed deposit 5",
+							"tone": "c5",
+							"note": "Akash",
+							"fig": {"amount": "30364", "currency": "GBP"},
+							"href": "/assets/bank_fd_5"
+						},
+						{
+							"id": "bank_fd_3",
+							"name": "Bank fixed deposit 3",
+							"tone": "c5",
+							"note": "Akash",
+							"fig": {"amount": "12600", "currency": "GBP"},
+							"href": "/assets/bank_fd_3"
+						},
+						{
+							"id": "post_office_1",
+							"name": "Post Office term deposit",
+							"tone": "c5",
+							"note": "Mani",
+							"fig": {"amount": "10700", "currency": "GBP"},
+							"href": "/assets/post_office_1"
+						},
+						{"id": "saver", "name": "Fixed-rate saver", "tone": "c5", "note": "Mashu", "fig": {"amount": "10000", "currency": "GBP"}, "href": "/assets/saver"},
+						{
+							"id": "bank_fd_4",
+							"name": "Bank fixed deposit 4",
+							"tone": "c5",
+							"note": "Akash",
+							"fig": {"amount": "9300", "currency": "GBP"},
+							"href": "/assets/bank_fd_4"
+						},
+						{
+							"id": "bank_fd_2",
+							"name": "Bank fixed deposit 2",
+							"tone": "c5",
+							"note": "Akash",
+							"fig": {"amount": "9100", "currency": "GBP"},
+							"href": "/assets/bank_fd_2"
+						}
+					]
+				}
+			},
+			{
+				"id": "kind:cash",
+				"own": {
+					"title": "What we own",
+					"fig": {"amount": "1178527", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Cash",
+					"href": "/assets/kind/cash",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "752400", "currency": "GBP"}, "share": 0.6384, "pct": "64%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "110683", "currency": "GBP"}, "share": 0.0939, "pct": "9%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "142310", "currency": "GBP"}, "share": 0.1208, "pct": "12%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "117678", "currency": "GBP"}, "share": 0.0999, "pct": "10%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "55456", "currency": "GBP"}, "share": 0.0471, "pct": "5%"}
+					]
+				},
+				"whose": {
+					"sub": "Cash",
+					"subFig": {"amount": "55456", "currency": "GBP"},
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "45120", "currency": "GBP"}, "share": 0.8136, "pct": "81%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "4120", "currency": "GBP"}, "share": 0.0743, "pct": "8%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "6216", "currency": "GBP"}, "share": 0.1121, "pct": "11%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "49240", "currency": "GBP"}, "share": 0.8879, "pct": "89%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "6216", "currency": "GBP"}, "share": 0.1121, "pct": "11%"}
+					]
+				},
+				"largest": {
+					"title": "Largest: cash",
+					"rows": [
+						{
+							"id": "easy_access",
+							"name": "Easy-access savings",
+							"tone": "c3",
+							"note": "Akash",
+							"fig": {"amount": "41000", "currency": "GBP"},
+							"href": "/assets/easy_access"
+						},
+						{"id": "current", "name": "Joint current account", "tone": "c3", "note": "joint", "fig": {"amount": "8240", "currency": "GBP"}, "href": "/assets/current"},
+						{"id": "savings", "name": "Savings accounts", "tone": "c3", "note": "Mani", "fig": {"amount": "6216", "currency": "GBP"}, "href": "/assets/savings"}
+					]
+				}
+			},
+			{
+				"id": "member:akash",
+				"own": {
+					"title": "What Akash owns",
+					"fig": {"amount": "676934", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Assets",
+					"href": "/assets",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "402200", "currency": "GBP"}, "share": 0.5941, "pct": "59%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "64200", "currency": "GBP"}, "share": 0.0948, "pct": "10%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "104050", "currency": "GBP"}, "share": 0.1537, "pct": "15%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "61364", "currency": "GBP"}, "share": 0.0906, "pct": "9%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "45120", "currency": "GBP"}, "share": 0.0667, "pct": "7%"}
+					]
+				},
+				"whose": {
+					"sub": "Akash, by country",
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "676934", "currency": "GBP"}, "share": 0.5744, "pct": "57%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "389063", "currency": "GBP"}, "share": 0.3301, "pct": "33%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "112530", "currency": "GBP"}, "share": 0.0955, "pct": "10%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "386770", "currency": "GBP"}, "share": 0.5714, "pct": "57%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "290164", "currency": "GBP"}, "share": 0.4286, "pct": "43%"}
+					]
+				},
+				"largest": {
+					"title": "Akash’s largest",
+					"rows": [
+						{"id": "home", "name": "Home, Reading", "tone": "c1", "note": "Akash’s half", "fig": {"amount": "206000", "currency": "GBP"}, "href": "/assets/home"},
+						{
+							"id": "flat_jaipur",
+							"name": "Flat, Jaipur",
+							"tone": "c1",
+							"note": "Akash",
+							"fig": {"amount": "112000", "currency": "GBP"},
+							"href": "/assets/flat_jaipur"
+						},
+						{
+							"id": "flat_pune",
+							"name": "Flat, Pune",
+							"tone": "c1",
+							"note": "Akash’s half",
+							"fig": {"amount": "84200", "currency": "GBP"},
+							"href": "/assets/flat_pune"
+						},
+						{"id": "isa", "name": "Stocks and shares ISA", "tone": "c4", "note": "Akash", "fig": {"amount": "71450", "currency": "GBP"}, "href": "/assets/isa"},
+						{
+							"id": "northgate",
+							"name": "Northgate pension",
+							"tone": "c2",
+							"note": "Akash · opens at 57",
+							"fig": {"amount": "64200", "currency": "GBP"},
+							"href": "/assets/northgate"
+						},
+						{
+							"id": "easy_access",
+							"name": "Easy-access savings",
+							"tone": "c3",
+							"note": "Akash",
+							"fig": {"amount": "41000", "currency": "GBP"},
+							"href": "/assets/easy_access"
+						},
+						{
+							"id": "mutual_funds",
+							"name": "Mutual funds",
+							"tone": "c4",
+							"note": "Akash",
+							"fig": {"amount": "32600", "currency": "GBP"},
+							"href": "/assets/mutual_funds"
+						}
+					]
+				}
+			},
+			{
+				"id": "member:mashu",
+				"own": {
+					"title": "What Mashu owns",
+					"fig": {"amount": "389063", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Assets",
+					"href": "/assets",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "290200", "currency": "GBP"}, "share": 0.7459, "pct": "75%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "46483", "currency": "GBP"}, "share": 0.1195, "pct": "12%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "38260", "currency": "GBP"}, "share": 0.0983, "pct": "10%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "10000", "currency": "GBP"}, "share": 0.0257, "pct": "2%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "4120", "currency": "GBP"}, "share": 0.0106, "pct": "1%"}
+					]
+				},
+				"whose": {
+					"sub": "Mashu, by country",
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "676934", "currency": "GBP"}, "share": 0.5744, "pct": "57%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "389063", "currency": "GBP"}, "share": 0.3301, "pct": "33%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "112530", "currency": "GBP"}, "share": 0.0955, "pct": "10%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "297280", "currency": "GBP"}, "share": 0.7641, "pct": "76%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "91783", "currency": "GBP"}, "share": 0.2359, "pct": "24%"}
+					]
+				},
+				"largest": {
+					"title": "Mashu’s largest",
+					"rows": [
+						{"id": "home", "name": "Home, Reading", "tone": "c1", "note": "Mashu’s half", "fig": {"amount": "206000", "currency": "GBP"}, "href": "/assets/home"},
+						{
+							"id": "flat_pune",
+							"name": "Flat, Pune",
+							"tone": "c1",
+							"note": "Mashu’s half",
+							"fig": {"amount": "84200", "currency": "GBP"},
+							"href": "/assets/flat_pune"
+						},
+						{
+							"id": "harbour",
+							"name": "Harbour pension",
+							"tone": "c2",
+							"note": "Mashu · opens at 57",
+							"fig": {"amount": "38900", "currency": "GBP"},
+							"href": "/assets/harbour"
+						},
+						{"id": "index_funds", "name": "Index funds", "tone": "c4", "note": "Mashu", "fig": {"amount": "38260", "currency": "GBP"}, "href": "/assets/index_funds"},
+						{"id": "saver", "name": "Fixed-rate saver", "tone": "c5", "note": "Mashu", "fig": {"amount": "10000", "currency": "GBP"}, "href": "/assets/saver"},
+						{"id": "nps", "name": "NPS, Tier I", "tone": "c2", "note": "Mashu · opens at 60", "fig": {"amount": "7583", "currency": "GBP"}, "href": "/assets/nps"},
+						{
+							"id": "current",
+							"name": "Joint current account",
+							"tone": "c3",
+							"note": "Mashu’s half",
+							"fig": {"amount": "4120", "currency": "GBP"},
+							"href": "/assets/current"
+						}
+					]
+				}
+			},
+			{
+				"id": "member:mani",
+				"own": {
+					"title": "What Mani owns",
+					"fig": {"amount": "112530", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Assets",
+					"href": "/assets",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "60000", "currency": "GBP"}, "share": 0.5332, "pct": "53%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "0", "currency": "GBP"}, "share": 0.0, "pct": "0%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "0", "currency": "GBP"}, "share": 0.0, "pct": "0%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "46314", "currency": "GBP"}, "share": 0.4116, "pct": "41%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "6216", "currency": "GBP"}, "share": 0.0552, "pct": "6%"}
+					]
+				},
+				"whose": {
+					"sub": "Mani, by country",
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "676934", "currency": "GBP"}, "share": 0.5744, "pct": "57%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "389063", "currency": "GBP"}, "share": 0.3301, "pct": "33%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "112530", "currency": "GBP"}, "share": 0.0955, "pct": "10%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "0", "currency": "GBP"}, "share": 0.0, "pct": "0%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "112530", "currency": "GBP"}, "share": 1.0, "pct": "100%"}
+					]
+				},
+				"largest": {
+					"title": "Mani’s largest",
+					"rows": [
+						{
+							"id": "family_house",
+							"name": "Family house, Nashik",
+							"tone": "c1",
+							"note": "Mani",
+							"fig": {"amount": "60000", "currency": "GBP"},
+							"href": "/assets/family_house"
+						},
+						{
+							"id": "post_office_2",
+							"name": "Post Office term deposit 2",
+							"tone": "c5",
+							"note": "Mani",
+							"fig": {"amount": "35614", "currency": "GBP"},
+							"href": "/assets/post_office_2"
+						},
+						{
+							"id": "post_office_1",
+							"name": "Post Office term deposit",
+							"tone": "c5",
+							"note": "Mani",
+							"fig": {"amount": "10700", "currency": "GBP"},
+							"href": "/assets/post_office_1"
+						},
+						{"id": "savings", "name": "Savings accounts", "tone": "c3", "note": "Mani", "fig": {"amount": "6216", "currency": "GBP"}, "href": "/assets/savings"}
+					]
+				}
+			},
+			{
+				"id": "country:GB",
+				"own": {
+					"title": "What we own in the UK",
+					"fig": {"amount": "684050", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Assets",
+					"href": "/assets",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "412000", "currency": "GBP"}, "share": 0.6023, "pct": "60%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "103100", "currency": "GBP"}, "share": 0.1507, "pct": "15%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "109710", "currency": "GBP"}, "share": 0.1604, "pct": "16%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "10000", "currency": "GBP"}, "share": 0.0146, "pct": "2%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "49240", "currency": "GBP"}, "share": 0.072, "pct": "7%"}
+					]
+				},
+				"whose": {
+					"sub": "Members’ shares in the UK",
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "386770", "currency": "GBP"}, "share": 0.5654, "pct": "57%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "297280", "currency": "GBP"}, "share": 0.4346, "pct": "43%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "0", "currency": "GBP"}, "share": 0.0, "pct": "0%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "684050", "currency": "GBP"}, "share": 0.5804, "pct": "58%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "494477", "currency": "GBP"}, "share": 0.4196, "pct": "42%"}
+					]
+				},
+				"largest": {
+					"title": "Largest in the UK",
+					"rows": [
+						{"id": "home", "name": "Home, Reading", "tone": "c1", "note": "valued 5 Oct", "fig": {"amount": "412000", "currency": "GBP"}, "href": "/assets/home"},
+						{"id": "isa", "name": "Stocks and shares ISA", "tone": "c4", "note": "Akash", "fig": {"amount": "71450", "currency": "GBP"}, "href": "/assets/isa"},
+						{
+							"id": "northgate",
+							"name": "Northgate pension",
+							"tone": "c2",
+							"note": "Akash · opens at 57",
+							"fig": {"amount": "64200", "currency": "GBP"},
+							"href": "/assets/northgate"
+						},
+						{
+							"id": "easy_access",
+							"name": "Easy-access savings",
+							"tone": "c3",
+							"note": "Akash",
+							"fig": {"amount": "41000", "currency": "GBP"},
+							"href": "/assets/easy_access"
+						},
+						{
+							"id": "harbour",
+							"name": "Harbour pension",
+							"tone": "c2",
+							"note": "Mashu · opens at 57",
+							"fig": {"amount": "38900", "currency": "GBP"},
+							"href": "/assets/harbour"
+						},
+						{"id": "index_funds", "name": "Index funds", "tone": "c4", "note": "Mashu", "fig": {"amount": "38260", "currency": "GBP"}, "href": "/assets/index_funds"},
+						{"id": "saver", "name": "Fixed-rate saver", "tone": "c5", "note": "Mashu", "fig": {"amount": "10000", "currency": "GBP"}, "href": "/assets/saver"}
+					]
+				}
+			},
+			{
+				"id": "country:IN",
+				"own": {
+					"title": "What we own in India",
+					"fig": {"amount": "494477", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Assets",
+					"href": "/assets",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "340400", "currency": "GBP"}, "share": 0.6884, "pct": "69%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "7583", "currency": "GBP"}, "share": 0.0153, "pct": "1%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "32600", "currency": "GBP"}, "share": 0.0659, "pct": "7%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "107678", "currency": "GBP"}, "share": 0.2178, "pct": "22%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "6216", "currency": "GBP"}, "share": 0.0126, "pct": "1%"}
+					]
+				},
+				"whose": {
+					"sub": "Members’ shares in India",
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "290164", "currency": "GBP"}, "share": 0.5868, "pct": "59%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "91783", "currency": "GBP"}, "share": 0.1856, "pct": "18%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "112530", "currency": "GBP"}, "share": 0.2276, "pct": "23%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "684050", "currency": "GBP"}, "share": 0.5804, "pct": "58%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "494477", "currency": "GBP"}, "share": 0.4196, "pct": "42%"}
+					]
+				},
+				"largest": {
+					"title": "Largest in India",
+					"rows": [
+						{
+							"id": "flat_pune",
+							"name": "Flat, Pune",
+							"tone": "c1",
+							"note": "valued 14 Aug",
+							"fig": {"amount": "168400", "currency": "GBP"},
+							"href": "/assets/flat_pune"
+						},
+						{
+							"id": "flat_jaipur",
+							"name": "Flat, Jaipur",
+							"tone": "c1",
+							"note": "Akash",
+							"fig": {"amount": "112000", "currency": "GBP"},
+							"href": "/assets/flat_jaipur"
+						},
+						{
+							"id": "family_house",
+							"name": "Family house, Nashik",
+							"tone": "c1",
+							"note": "Mani",
+							"fig": {"amount": "60000", "currency": "GBP"},
+							"href": "/assets/family_house"
+						},
+						{
+							"id": "post_office_2",
+							"name": "Post Office term deposit 2",
+							"tone": "c5",
+							"note": "Mani",
+							"fig": {"amount": "35614", "currency": "GBP"},
+							"href": "/assets/post_office_2"
+						},
+						{
+							"id": "mutual_funds",
+							"name": "Mutual funds",
+							"tone": "c4",
+							"note": "Akash",
+							"fig": {"amount": "32600", "currency": "GBP"},
+							"href": "/assets/mutual_funds"
+						},
+						{
+							"id": "bank_fd_5",
+							"name": "Bank fixed deposit 5",
+							"tone": "c5",
+							"note": "Akash",
+							"fig": {"amount": "30364", "currency": "GBP"},
+							"href": "/assets/bank_fd_5"
+						},
+						{
+							"id": "bank_fd_3",
+							"name": "Bank fixed deposit 3",
+							"tone": "c5",
+							"note": "Akash",
+							"fig": {"amount": "12600", "currency": "GBP"},
+							"href": "/assets/bank_fd_3"
+						}
+					]
+				}
+			}
+		]
+	}
+}

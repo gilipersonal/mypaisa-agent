@@ -154,6 +154,7 @@ describe('CompositeWealthSource', () => {
 		const stubPage = buildOverview(h, HOUSEHOLD, 'USD');
 		const asked: string[] = [];
 		const api = {
+			home: () => Promise.reject(new Error('unused')),
 			overview: (view: string) => {
 				asked.push(view);
 				return Promise.resolve(heldOverview(stubPage));
@@ -230,6 +231,15 @@ describe('CompositeWealthSource', () => {
 		]);
 		expect(stub.calls[4]).toEqual(['budgetForecast', [10, 'today', 'GBP', 2030]]);
 		expect(api.calls).toHaveLength(6);
+	});
+
+	it('MA-477 AC1: Home is read from the api alone; the stub is never asked for it', async () => {
+		const api = recording();
+		const stub = recording();
+		const c = new CompositeWealthSource(api.source, stub.source);
+		await expect(c.home('mashu', 'INR')).resolves.toBe('home');
+		expect(api.calls).toEqual([['home', ['mashu', 'INR']]]);
+		expect(stub.calls).toEqual([]);
 	});
 
 	it('MA-447 AC1: Debts and one debt are read from the api alone; the stub is never asked for them', async () => {

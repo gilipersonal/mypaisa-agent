@@ -1,0 +1,64 @@
+[
+ {
+  "id": "r1-a1",
+  "round": 1,
+  "finding": "The tests numbered their acceptance lines from the contract's list, and Jira's story had another list of six.",
+  "fix": "One list of twelve lines, in home-month-design.md §5 and word for word in Jira's description; every test names a line of it, and AC9 to AC11 have browser tests.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-477/checks.py r1-a1"
+  }
+ },
+ {
+  "id": "r1-a2",
+  "round": 1,
+  "finding": "The headline did not open Assets, as the acceptance says (also R1-f1 and R1-c3).",
+  "fix": "The total's label is a link to Assets and the line's card has Debts; both are followed in a browser, and drawn on the web, iPhone and iPad boards.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-477/checks.py r1-a2"
+  },
+  "slow": true
+ },
+ {
+  "id": "r1-c1",
+  "round": 1,
+  "finding": "A member with no tab for another could still see that member's own part of a kind or a country (also R1-f57), against ARCHITECTURE §4.5.",
+  "fix": "A member's pick is sent only to a reader with their tab, and who has what of a kind or a country only to one with every member's tab; the bar is then a plain row.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-477/checks.py r1-c1"
+  },
+  "slow": true
+ },
+ {
+  "id": "o1",
+  "round": 1,
+  "finding": "Owner decision, Arun, 25 Dec 2026: \"No pencils on Home\" (findings R1-c2 and R1-b1 asked for it: his pick f1 of 1 Dec 2026 had put pencils there).",
+  "fix": "Home in the browser corrects nothing; a row opens its record, which has the pencil. Every record that said a figure is corrected on any screen names the exception.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-477/checks.py o1"
+  }
+ },
+ {
+  "id": "r1-b2",
+  "round": 1,
+  "finding": "The older Home boards did not say Home 1a supersedes them, nor what of them stands.",
+  "fix": "Each says so, with what stands: the empty Home, Invested against owed, the cash flow and What moved cards, and the iOS boards.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-477/checks.py r1-b2"
+  }
+ },
+ {
+  "id": "r1-f51",
+  "round": 1,
+  "finding": "A viewer could work out the household's hidden total: Home sent what is owed as a share of what is owned, and Debts tells a viewer what is owed.",
+  "fix": "The share and its two percentages are left out of a viewer's document; a test divides everything the viewer is sent, and finds the total in the owner's copy and never in theirs. The older reads are MA-479.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-477/checks.py r1-f51"
+  }
+ }
+]

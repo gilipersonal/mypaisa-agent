@@ -384,7 +384,7 @@ All four fields are required and any other is refused.
 ### 9.3 The web
 
 - **Rows:** each single row has two pencils, its amount and its date, each opening the one existing editor. A folded run has none; open it by date.
-- **`RecordCorrection` gains `id`.** Sheet and Home make one per Save and reuse it if that Save is retried. The outbox sends its existing `id`.
+- **`RecordCorrection` gains `id`.** Sheet (and Home until MA-477) makes one per Save and reuses it if that Save is retried. The outbox sends its existing `id`.
 - **The outbox drops a correction only when the api answers 4xx, other than 401.** Today any error while online discards it.
 - **Pence:** a record's amounts take up to two places (new figure kind `money`). Today the field drops the pence, and `figureDelta` throws on a figure that has them.
 - **After Save:** every `wealth` query is read again, as now. The saved line is built from the answer with `auditLine`. "Open in Audit" is hidden there, since Audit still reads stub data.

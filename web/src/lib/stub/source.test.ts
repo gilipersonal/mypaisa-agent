@@ -11,7 +11,7 @@ import {
 import { StubHousehold } from './household.ts';
 import { expectAt, adminOf, nonAdmins, PLAN_ITEM_IDS } from './oracle.ts';
 import { monzoSavings } from './records.ts';
-import { StubWealthSource, homeReviewOf, signedInAs, startsEmpty } from './source.ts';
+import { HOME_UNREAD, StubWealthSource, homeReviewOf, signedInAs, startsEmpty } from './source.ts';
 import { netWorth } from './sums.ts';
 
 const [other = ''] = nonAdmins().map((m) => m.id);
@@ -25,6 +25,10 @@ describe('the stub behind the wealth seam', () => {
 		expect((await query.queryFn()).hero.net?.amount).toBe(String(expectAt('start').net_gbp));
 		h.add(monzoSavings('5000', [h.me]), new Date(), 'added in the chat');
 		expect((await query.queryFn()).hero.net?.amount).toBe(String(expectAt('after_first_record').net_gbp));
+	});
+
+	it('MA-477 AC1: has no Home: it is the api’s alone, and says so in one sentence', async () => {
+		await expect(new StubWealthSource(new StubHousehold()).home()).rejects.toThrow(HOME_UNREAD);
 	});
 
 	it('MA-213 AC2: answers the day’s rates, all four, with their ECB day, read again with the rest of the wealth', async () => {

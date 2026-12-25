@@ -1,0 +1,153 @@
+/** Home, pick a month (MA-477, docs/backend/home-month-design.md §2): the api's document as the door reads it. The api
+ * works out every figure, share, place and sentence; the door draws them and adds nothing up. A share or a place is 0 to
+ * 1, and `atMonth` points into `HomeMonths.months`. Types only: no framework, no Intl. */
+import type { DisplayCurrency, Fig, ViewOption } from './overview.ts';
+import type { ChartTick } from './records.ts';
+
+export type KindTone = 'c1' | 'c2' | 'c3' | 'c4' | 'c5';
+
+export interface TotalFig {
+	currency: DisplayCurrency;
+	fig: Fig;
+	/** "£1 = ₹110.18"; left out for the pound. */
+	rate?: string;
+}
+
+export interface Stat {
+	id: 'ready' | 'maturity' | 'to_come';
+	label: string;
+	note: string;
+	fig: Fig;
+}
+
+export interface Total {
+	label: string;
+	/** Said beside the total while a month ahead is picked. */
+	kept: string;
+	figs: TotalFig[];
+	stats: Stat[];
+}
+
+export interface HomeMonthRead {
+	/** "Today", then "Jan 2027". */
+	label: string;
+	owed: Fig;
+	net: Fig;
+	/** How high the line stands. */
+	up: number;
+	/** What is owed against what is owned, held to 1, and in words; a viewer's copy has none of the three. */
+	owedShare?: number;
+	owedPct?: string;
+	oursPct?: string;
+}
+
+export interface HomeLine {
+	xs: ChartTick[];
+	ys: ChartTick[];
+	/** The part with no end worked out, how high it stands, and the words after its figure. */
+	flat?: Fig;
+	flatUp: number;
+	flatText?: string;
+	clearText: string;
+	clearShort: string;
+}
+
+export interface HomeLoan {
+	id: string;
+	name: string;
+	short: string;
+	href: string;
+	payment?: Fig;
+	/** Said in place of a payment. */
+	stays?: string;
+	ends: string;
+	endLabel?: string;
+	/** The month it is paid off; left out for one that stays as it is. */
+	atMonth?: number;
+	/** From today to the month before it is paid off; past its end, it is paid off. */
+	left: { fig: Fig; share: number }[];
+}
+
+export interface Payout {
+	id: string;
+	name: string;
+	href: string;
+	gets: Fig;
+	note?: string;
+	whose: string;
+	day: string;
+	atMonth?: number;
+	/** It and every one above it. */
+	soFar: Fig;
+}
+
+export interface Payouts {
+	items: Payout[];
+	total: Fig;
+	more: number;
+}
+
+export interface Slice {
+	/** The pick a tap on it makes: "kind:property". */
+	id: string;
+	label: string;
+	tone: KindTone;
+	fig: Fig;
+	share: number;
+	pct: string;
+}
+
+export interface Bar {
+	/** The pick a tap on it makes: "member:akash", "country:GB". */
+	id: string;
+	label: string;
+	fig: Fig;
+	share: number;
+	pct: string;
+}
+
+export interface OwnedRow {
+	id: string;
+	name: string;
+	tone: KindTone;
+	note: string;
+	fig: Fig;
+	href: string;
+}
+
+export interface HomePick {
+	/** "all", "kind:<class>", "member:<id>" or "country:<code>". */
+	id: string;
+	own: { title: string; fig: Fig; note: string; link: string; href: string; kinds: Slice[] };
+	whose: { sub: string; subFig?: Fig; members: Bar[]; countries: Bar[] };
+	largest: { title: string; rows: OwnedRow[] };
+}
+
+export interface HomeMonths {
+	total: Total;
+	owedLabel: string;
+	netLabel: string;
+	/** [0] is today. */
+	months: HomeMonthRead[];
+	debt: 'falls' | 'stays' | 'none';
+	line?: HomeLine;
+	staysText?: string;
+	noneText?: string;
+	loans: HomeLoan[];
+	payouts?: Payouts;
+	/** [0] is "all"; empty when nothing is owned. */
+	picks: HomePick[];
+}
+
+/** GET /v1/home. `page` is left out for a household with no records; `masked` is true when the api masked it. */
+export interface Home {
+	empty: boolean;
+	head: string;
+	view: string;
+	views: ViewOption[];
+	currency: DisplayCurrency;
+	rate: string;
+	foot: string;
+	page?: HomeMonths;
+	masked?: true;
+}

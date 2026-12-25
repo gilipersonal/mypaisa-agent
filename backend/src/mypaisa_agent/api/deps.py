@@ -26,6 +26,7 @@ from mypaisa_agent.services.debts import DebtsReader, DebtsService
 from mypaisa_agent.services.documents import DocumentService
 from mypaisa_agent.services.health import HealthService
 from mypaisa_agent.services.home import HomeReader, OverviewService, OwnOweService, RatesService
+from mypaisa_agent.services.home_page import HomePageService
 from mypaisa_agent.services.members import MembersService
 from mypaisa_agent.services.records import RecordWriteService
 from mypaisa_agent.services.sessions import SessionGate
@@ -91,6 +92,10 @@ def get_overview_service(reader: HomeReaderDep) -> OverviewService:
     return OverviewService(reader)
 
 
+def get_home_page_service(reader: HomeReaderDep) -> HomePageService:
+    return HomePageService(reader)
+
+
 def get_own_owe_service(reader: HomeReaderDep) -> OwnOweService:
     return OwnOweService(reader)
 
@@ -100,6 +105,7 @@ def get_rates_service(c: ContainerDep) -> RatesService:
 
 
 OverviewServiceDep = Annotated[OverviewService, Depends(get_overview_service)]
+HomePageServiceDep = Annotated[HomePageService, Depends(get_home_page_service)]
 OwnOweServiceDep = Annotated[OwnOweService, Depends(get_own_owe_service)]
 RatesServiceDep = Annotated[RatesService, Depends(get_rates_service)]
 

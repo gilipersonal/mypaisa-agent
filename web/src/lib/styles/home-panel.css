@@ -1,0 +1,821 @@
+/* The panel Home leads with (MA-477, option 1a; board Web v5 · Home 1a), and the small bar that keeps its month in reach.
+   Ported from the board's own rules (docs/design/reviews/MA-477/home_a.css). The panel is a size container, so its own
+   width decides its layout, whatever is beside the page: one column, then two from 820 px. Every colour is a DS v1 token.
+   A figure's size is the board's, stepped down only when a longer amount (rupees, a large household) would not fit. */
+
+.hm-panel {
+	padding: 0;
+	container: hm-panel / inline-size;
+	font: 400 15px/20px var(--mp-font);
+}
+.hm-panel :is(p, dl, dd) {
+	margin: 0;
+}
+.hm-panel button,
+.hm-dock button {
+	font: inherit;
+	color: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.hm-panel :is(button, a, [role='slider']):focus-visible,
+.hm-dock button:focus-visible {
+	outline: 3px solid var(--mp-hero-ink);
+	outline-offset: 2px;
+	border-radius: 10px;
+}
+.hm-panel button:active,
+.hm-dock button:active {
+	opacity: 0.72;
+}
+.hm-panel .lc,
+.hm-dock .lc {
+	width: 20px;
+	height: 20px;
+	flex: none;
+}
+.hm-pan {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 10px;
+	padding: 14px 12px 12px;
+}
+
+/* the headline: the total, the same in three more currencies, and what stands under it */
+.hm-lead {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+	padding: 0 4px;
+}
+.hm-title {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+}
+/* the label is the way to Assets: 44 px tall to a finger, over what is drawn close to it, and no taller on the page than its
+   words */
+.hm-total {
+	position: relative;
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	margin: -12px -8px -12px 0;
+	padding: 12px 8px 12px 0;
+	color: inherit;
+}
+.hm-total .lc {
+	width: 17px;
+	height: 17px;
+}
+.hm-kept {
+	font-size: 13px;
+	line-height: 18px;
+	color: var(--mp-hero-ink-2);
+	visibility: hidden;
+	opacity: 0;
+	transition: opacity 220ms;
+}
+.hm-kept.on {
+	visibility: visible;
+	opacity: 1;
+}
+.hm-big {
+	--cap: 46px;
+	width: fit-content;
+	max-width: 100%;
+	font: 800 46px/50px var(--mp-font-round);
+	font-size: min(var(--cap), calc((100cqi - 32px) / (var(--n, 10) * 0.57)));
+	letter-spacing: -0.035em;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.hm-big.long {
+	--cap: 40px;
+}
+.hm-ccy {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 6px;
+	margin: 2px -4px 0;
+}
+.hm-ccy button {
+	min-height: 44px;
+	padding: 4px 8px;
+	border-radius: 12px;
+	background: var(--mp-hero-2);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	white-space: nowrap;
+	overflow: hidden;
+}
+.hm-ccy b {
+	font: 700 15px/20px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+}
+.hm-ccy .hm-full {
+	display: none;
+}
+.hm-ccy small {
+	font-size: 13px;
+	line-height: 17px;
+	letter-spacing: -0.02em;
+	color: var(--mp-hero-ink-2);
+}
+.hm-split {
+	display: none;
+}
+.hm-stats {
+	display: grid;
+	grid-template-columns: repeat(3, auto);
+	justify-content: space-between;
+	gap: 8px;
+}
+.hm-stats dt {
+	font-size: 13px;
+	line-height: 18px;
+	color: var(--mp-hero-ink-2);
+}
+.hm-stats small {
+	display: none;
+}
+.hm-stats dd {
+	font: 700 17px/22px var(--mp-font-round);
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+/* rupees, and a large household's amounts: smaller, then a line each, never cut */
+.hm-stats.long {
+	gap: 6px;
+}
+.hm-stats.long dd {
+	font-size: min(15px, calc((100cqi - 44px) / (var(--n) * 0.55)));
+	letter-spacing: -0.02em;
+}
+.hm-stats.rows {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 4px;
+}
+.hm-stats.rows > div {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 12px;
+}
+.hm-stats.rows dd {
+	font-size: 15px;
+}
+
+/* what is owed: the month, its two figures, the line, the loans' ends */
+.hm-owed {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 4px 12px 6px;
+	border-radius: 18px;
+	background: var(--mp-hero-2);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mp-hero-ink-2) 38%, transparent);
+}
+.hm-ctl {
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+	margin: 0 -8px;
+}
+.hm-step {
+	position: relative;
+	width: 44px;
+	height: 44px;
+	flex: none;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+}
+.hm-step::before {
+	content: '';
+	position: absolute;
+	inset: 6px;
+	border-radius: 50%;
+	box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 45%, transparent);
+}
+.hm-panel .hm-step:focus-visible,
+.hm-dock .hm-step:focus-visible {
+	outline-offset: -3px;
+	border-radius: 50%;
+}
+.hm-step[aria-disabled='true'] {
+	opacity: 0.38;
+	cursor: default;
+}
+.hm-now {
+	min-width: 92px;
+	height: 32px;
+	display: grid;
+	place-items: center;
+	padding: 0 8px;
+	border-radius: 999px;
+	font: 700 15px/20px var(--mp-font);
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.hm-owed .hm-now {
+	box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--mp-hero-ink-2) 45%, transparent);
+}
+.hm-owed .hm-now.on {
+	background: var(--mp-hero-ink);
+	color: var(--mp-hero);
+	box-shadow: none;
+}
+.hm-hint {
+	margin-left: auto;
+	padding: 0 8px 0 4px;
+	font-size: 13px;
+	line-height: 16px;
+	color: var(--mp-hero-ink-2);
+	text-align: right;
+}
+.hm-panel .hm-back,
+.hm-dock .hm-back {
+	min-height: 44px;
+	padding: 0 8px 0 4px;
+	font: 600 15px/20px var(--mp-font);
+	white-space: nowrap;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+.hm-panel .hm-back {
+	margin-left: auto;
+}
+.hm-figs {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(max-content, 1fr));
+	gap: 12px;
+}
+.hm-figs dt {
+	font-size: 13px;
+	line-height: 18px;
+	color: var(--mp-hero-ink-2);
+}
+.hm-figs dd {
+	font: 800 26px/28px var(--mp-font-round);
+	font-size: min(var(--cap, 26px), calc((100cqi - 60px) / (var(--n, 18) * 0.58)));
+	letter-spacing: -0.02em;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.hm-figs.long {
+	--cap: 21px;
+}
+
+/* the line: a finger moving sideways slides along it, one moving up or down scrolls the page */
+.hm-plot {
+	position: relative;
+	height: 118px;
+	border-radius: 4px;
+	touch-action: pan-y;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	cursor: crosshair;
+}
+.hm-plot svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+.hm-plot path {
+	fill: none;
+	vector-effect: non-scaling-stroke;
+}
+.hm-plot .hm-grd {
+	stroke: color-mix(in srgb, var(--mp-hero-ink-2) 20%, transparent);
+	stroke-width: 1;
+}
+.hm-plot .hm-area {
+	fill: color-mix(in srgb, var(--mp-coral) 26%, transparent);
+}
+.hm-plot .hm-line {
+	stroke: var(--mp-coral);
+	stroke-width: 2.5;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+.hm-plot .hm-band {
+	fill: color-mix(in srgb, var(--mp-hero-ink-2) 18%, transparent);
+}
+.hm-plot .hm-flat {
+	stroke: var(--mp-hero-ink-2);
+	stroke-width: 1.5;
+	stroke-dasharray: 4 4;
+}
+.hm-amt {
+	position: absolute;
+	right: 0;
+	transform: translateY(-100%);
+	font-size: 13px;
+	line-height: 17px;
+	color: var(--mp-hero-ink-2);
+	pointer-events: none;
+}
+.hm-stays {
+	position: absolute;
+	left: 8px;
+	right: 4px;
+	bottom: 0;
+	z-index: 3;
+	min-height: 17px;
+	display: flex;
+	align-items: center;
+	font-size: 13px;
+	line-height: 17px;
+	color: var(--mp-hero-ink);
+	pointer-events: none;
+}
+/* a thin flat part: its words stand just over its line, clear of where the line lands */
+.hm-stays.low {
+	display: block;
+	right: auto;
+	max-width: 60%;
+	padding-bottom: 3px;
+	line-height: 16px;
+	text-wrap: balance;
+}
+.hm-dot {
+	position: absolute;
+	z-index: 2;
+	width: 10px;
+	height: 10px;
+	margin: -5px 0 0 -5px;
+	border-radius: 50%;
+	background: var(--mp-hero-2);
+	box-shadow: inset 0 0 0 2.5px var(--mp-coral);
+	pointer-events: none;
+}
+/* the months gone by, veiled up to the one shown */
+.hm-gone {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	z-index: 1;
+	pointer-events: none;
+}
+.hm-gone i {
+	position: absolute;
+	inset: 0;
+	background: color-mix(in srgb, var(--mp-hero-2) 62%, transparent);
+}
+.hm-cur {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+}
+.hm-rule {
+	position: absolute;
+	left: -0.75px;
+	top: 0;
+	width: 1.5px;
+	background: var(--mp-hero-ink);
+}
+.hm-up {
+	position: absolute;
+	inset: 0;
+}
+.hm-knob {
+	position: absolute;
+	left: -8px;
+	top: -8px;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: var(--mp-hero-ink);
+	box-shadow:
+		0 0 0 3px var(--mp-hero-2),
+		0 0 0 4.5px var(--mp-hero-ink);
+}
+.hm-cur,
+.hm-up,
+.hm-gone i,
+.hm-two i {
+	transition: transform 300ms var(--mp-ease);
+}
+/* under a finger, a mouse or the keys it follows at once; a tap elsewhere glides to its month */
+.hm-panel.hm-still :is(.hm-cur, .hm-up, .hm-gone i, .hm-two i) {
+	transition: none;
+}
+.hm-axis {
+	position: relative;
+	height: 17px;
+	margin-top: -4px;
+	font-size: 13px;
+	line-height: 17px;
+	color: var(--mp-hero-ink-2);
+}
+.hm-axis span {
+	position: absolute;
+	white-space: nowrap;
+}
+
+/* when each loan is paid off: four sit in a row on a phone, any other number three to a row, and two to a row when a
+   name is long. They wrap and never scroll sideways, which would fight the slide above them. */
+.hm-ends {
+	display: grid;
+	grid-template-columns: repeat(4, auto);
+	justify-content: space-between;
+	gap: 4px;
+	margin: 0 -6px;
+}
+.hm-ends.three {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.hm-ends.two {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.hm-ends button {
+	min-width: 0;
+	min-height: 44px;
+	padding: 4px 6px;
+	border-radius: 11px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	font-size: 13px;
+	line-height: 17px;
+	letter-spacing: -0.015em;
+	white-space: nowrap;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mp-hero-ink-2) 45%, transparent);
+}
+.hm-ends b {
+	font-weight: 600;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.hm-ends small {
+	font-size: 13px;
+	color: var(--mp-hero-ink-2);
+}
+.hm-ends .done {
+	background: color-mix(in srgb, var(--mp-hero-ink-2) 18%, transparent);
+}
+.hm-ends .on,
+.hm-ends .on small {
+	background: var(--mp-hero-ink);
+	color: var(--mp-hero);
+}
+
+.hm-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: 13px;
+	line-height: 18px;
+	color: var(--mp-hero-ink-2);
+}
+.hm-foot p {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.hm-foot .hm-share {
+	color: var(--mp-hero-ink);
+	font-weight: 600;
+}
+.hm-foot .hm-clear {
+	display: none;
+}
+.hm-way {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	min-height: 44px;
+	margin: -4px -8px -4px auto;
+	padding: 0 4px 0 8px;
+	font: 600 15px/20px var(--mp-font);
+	color: var(--mp-hero-ink);
+	white-space: nowrap;
+}
+.hm-way .lc {
+	width: 17px;
+	height: 17px;
+}
+@media (hover: hover) {
+	:is(.hm-way, .hm-total):hover span {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+}
+/* nothing to slide along: nothing is owed, or nothing that is owed ends */
+.hm-owed.hm-word {
+	padding-top: 14px;
+	gap: 14px;
+	justify-content: space-between;
+}
+.hm-said {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	text-wrap: pretty;
+}
+.hm-dash {
+	width: 36px;
+	flex: none;
+	border-top: 2px dashed var(--mp-hero-ink-2);
+}
+.hm-tick {
+	width: 36px;
+	height: 36px;
+	flex: none;
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	background: var(--mp-hero-ink);
+	color: var(--mp-hero);
+}
+
+/* a narrow phone, 320 to 360 */
+@container hm-panel (max-width: 345px) {
+	.hm-big {
+		--cap: 42px;
+	}
+	.hm-big.long {
+		--cap: 34px;
+	}
+	.hm-ccy button {
+		padding: 4px 6px;
+	}
+	.hm-ccy b {
+		font-size: 14px;
+	}
+	.hm-ccy small {
+		letter-spacing: -0.045em;
+	}
+	.hm-stats {
+		align-items: end;
+	}
+	.hm-stats dd {
+		font-size: 15px;
+	}
+	.hm-stats.long {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 4px;
+	}
+	.hm-stats.long > div {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 12px;
+	}
+	.hm-stats.long dd {
+		font-size: 15px;
+	}
+	.hm-owed {
+		padding-inline: 10px;
+	}
+	.hm-hint {
+		display: none;
+	}
+	.hm-ends,
+	.hm-ends:is(.two, .three) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.hm-foot span {
+		text-wrap: balance;
+	}
+}
+@container hm-panel (max-width: 318px) {
+	.hm-now {
+		min-width: 76px;
+		padding: 0 4px;
+	}
+	.hm-panel .hm-back {
+		padding: 0 6px 0 2px;
+		font-size: 13px;
+	}
+}
+@container hm-panel (min-width: 600px) {
+	.hm-pan {
+		gap: 14px;
+		padding: 24px;
+	}
+	.hm-lead {
+		gap: 12px;
+	}
+	.hm-big {
+		--cap: 60px;
+		line-height: 66px;
+	}
+	.hm-big.long {
+		--cap: 48px;
+	}
+	.hm-owed {
+		gap: 8px;
+		padding: 8px 12px 4px;
+	}
+	.hm-figs.long {
+		--cap: 26px;
+	}
+	.hm-plot {
+		height: 142px;
+	}
+	.hm-ends,
+	.hm-ends:is(.two, .three) {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+/* a laptop: the headline beside the line */
+@container hm-panel (min-width: 820px) {
+	.hm-pan {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 32px;
+		padding: 24px 24px 24px 28px;
+	}
+	.hm-lead {
+		justify-content: space-between;
+		gap: 20px;
+		padding: 4px 0 0;
+	}
+	.hm-title > :first-child {
+		font-size: 17px;
+		line-height: 22px;
+	}
+	.hm-big {
+		font-size: min(var(--cap), calc((41.6cqi - 35px) / (var(--n, 10) * 0.57)));
+	}
+	.hm-big.long {
+		--cap: 50px;
+	}
+	.hm-ccy {
+		gap: 8px;
+		margin: 12px 0 0;
+	}
+	.hm-ccy button {
+		min-height: 56px;
+		padding: 6px 10px;
+	}
+	.hm-ccy b {
+		font-size: 16px;
+	}
+	.hm-split {
+		display: block;
+		font: 600 15px/20px var(--mp-font);
+	}
+	.hm-split > div {
+		display: flex;
+		justify-content: space-between;
+		margin-bottom: 8px;
+	}
+	.hm-two {
+		display: block;
+		height: 12px;
+		border-radius: 6px;
+		overflow: hidden;
+		background: var(--mp-coral);
+	}
+	.hm-two i {
+		display: block;
+		height: 100%;
+		box-sizing: content-box;
+		border-right: 2px solid var(--mp-hero);
+		background: var(--mp-hero-ink);
+	}
+	.hm-stats,
+	.hm-stats:is(.long, .rows) {
+		display: flex;
+		flex-direction: column;
+		gap: 0;
+	}
+	.hm-stats > div,
+	.hm-stats:is(.long, .rows) > div {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 12px;
+		padding: 9px 0;
+		border-top: 1px solid color-mix(in srgb, var(--mp-hero-ink-2) 26%, transparent);
+	}
+	.hm-stats dt {
+		font: 600 15px/20px var(--mp-font);
+		color: var(--mp-hero-ink);
+	}
+	.hm-stats small {
+		display: block;
+		font: 400 13px/18px var(--mp-font);
+		color: var(--mp-hero-ink-2);
+	}
+	.hm-stats dd {
+		font-size: 22px;
+		line-height: 26px;
+	}
+	.hm-stats:is(.long, .rows) dd {
+		font-size: 20px;
+	}
+	.hm-owed {
+		padding: 14px 20px 8px;
+		gap: 10px;
+	}
+	.hm-figs {
+		--cap: 32px;
+	}
+	.hm-figs.long {
+		--cap: 28px;
+	}
+	.hm-figs dd {
+		font-size: min(var(--cap), calc((58cqi - 102px) / (var(--n, 18) * 0.58)));
+		line-height: 38px;
+	}
+	.hm-plot {
+		height: 184px;
+	}
+	.hm-ends {
+		gap: 8px;
+		margin: 2px 0 0;
+	}
+	.hm-ends button {
+		padding: 4px 12px;
+		letter-spacing: 0;
+	}
+	.hm-foot .hm-share,
+	.hm-foot .hm-short {
+		display: none;
+	}
+	.hm-foot .hm-clear {
+		display: inline;
+	}
+}
+/* room for the other currencies in full; a rupee total stays short */
+@container hm-panel (min-width: 980px) {
+	.hm-ccy .hm-full {
+		display: inline;
+	}
+	.hm-ccy .hm-full + .hm-brief {
+		display: none;
+	}
+}
+
+/* the month, kept in reach once the panel has scrolled away: a sticky bar in the page's own scroller. It and the mark
+   that tells when the panel has gone take no room: each gives back the page's gap (tokens.css, .mp-pagepad). */
+.hm-dock,
+.hm-past {
+	--gap: 16px;
+	height: 0;
+	margin-bottom: calc(-1 * var(--gap));
+	pointer-events: none;
+}
+.hm-dock {
+	position: sticky;
+	top: calc(env(safe-area-inset-top, 0px) + 8px);
+	z-index: 20;
+}
+@container app (min-width: 600px) {
+	.hm-dock,
+	.hm-past {
+		--gap: 20px;
+	}
+}
+.hm-dock > div {
+	position: absolute;
+	left: 50%;
+	top: 0;
+	display: flex;
+	align-items: center;
+	padding: 2px 8px 2px 2px;
+	border-radius: 999px;
+	background: var(--mp-hero);
+	color: var(--mp-hero-ink);
+	box-shadow:
+		0 0 0 1px var(--mp-hero-2),
+		var(--mp-shadow-raised);
+	opacity: 0;
+	visibility: hidden;
+	transform: translate(-50%, -12px);
+	transition:
+		opacity 200ms,
+		transform 220ms var(--mp-ease),
+		visibility 200ms;
+}
+.hm-dock.on > div {
+	opacity: 1;
+	visibility: visible;
+	transform: translate(-50%, 0);
+	pointer-events: auto;
+}
+.hm-dock .hm-back {
+	margin-left: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hm-panel *,
+	.hm-dock > div {
+		transition: none !important;
+	}
+}

@@ -26,6 +26,7 @@
 	import type { Snippet } from 'svelte';
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import { TestIDs, type TestID } from '#lib/test-ids.ts';
 	import { nextEnabled } from './options.ts';
 
 	let {
@@ -36,6 +37,7 @@
 		title,
 		pillClass,
 		compact,
+		testid,
 		chevron = true,
 		align = 'start',
 		narrow = false,
@@ -54,6 +56,8 @@
 		pillClass: string;
 		/** Under 600 px: the phone's row, and a sheet in place of the menu. */
 		compact: boolean;
+		/** The pill's test id; its rows carry `headChoice` and their own id. */
+		testid?: TestID | undefined;
 		chevron?: boolean;
 		align?: 'start' | 'end';
 		narrow?: boolean;
@@ -128,7 +132,7 @@
 
 {#if compact}
 	<Dialog.Root bind:open>
-		<Dialog.Trigger class={pillClass} aria-label={label} {title}>
+		<Dialog.Trigger class={pillClass} aria-label={label} {title} data-testid={testid}>
 			{@render pill()}
 			{#if chevron}<ChevronDown class="lc chv" aria-hidden="true" />{/if}
 		</Dialog.Trigger>
@@ -155,6 +159,8 @@
 							aria-checked={r.id === value}
 							tabindex={r.id === value ? 0 : -1}
 							disabled={r.disabled ?? false}
+							data-testid={TestIDs.headChoice}
+							data-id={r.id}
 							onclick={() => {
 								choose(r.id);
 							}}
@@ -169,7 +175,7 @@
 	</Dialog.Root>
 {:else}
 	<DropdownMenu.Root bind:open>
-		<DropdownMenu.Trigger class={pillClass} aria-label={label} {title}>
+		<DropdownMenu.Trigger class={pillClass} aria-label={label} {title} data-testid={testid}>
 			{@render pill()}
 			{#if chevron}<ChevronDown class="lc chv" aria-hidden="true" />{/if}
 		</DropdownMenu.Trigger>
@@ -187,7 +193,13 @@
 				<div class="vm-h" aria-hidden="true">{heading}</div>
 				<DropdownMenu.RadioGroup {value} onValueChange={choose}>
 					{#each rows as r (r.id)}
-						<DropdownMenu.RadioItem class="vm-i" value={r.id} disabled={r.disabled ?? false}>
+						<DropdownMenu.RadioItem
+							class="vm-i"
+							value={r.id}
+							disabled={r.disabled ?? false}
+							data-testid={TestIDs.headChoice}
+							data-id={r.id}
+						>
 							{#snippet children({ checked })}
 								{@render row(r, checked)}
 							{/snippet}

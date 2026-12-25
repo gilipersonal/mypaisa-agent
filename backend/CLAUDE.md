@@ -30,9 +30,10 @@ backend/src/mypaisa_agent/
                   corrected in place (routers/records.py, schemas/records.py); and the correlation middleware that puts
                   x-request-id and x-mypaisa-trace-id on every response, 2xx to 5xx (middleware.py, MA-266)
   services/       use cases: take repositories by constructor, return domain objects, raise core.errors; Home's reads
-                  (home.py, MA-388) and Assets' (assets.py, MA-217); the session check (sessions.py, MA-75) and
-                  sign-in (auth.py, MA-185); keeping and opening a file (documents.py, MA-148); and
-                  correcting one figure in place (corrections.py, MA-459), which writes through the one write service (records.py)
+                  (home.py, MA-388; its page in one document, home_page.py, MA-477) and Assets'
+                  (assets.py, MA-217); the session check (sessions.py, MA-75) and sign-in (auth.py, MA-185);
+                  keeping and opening a file (documents.py, MA-148); and correcting one figure in place (corrections.py,
+                  MA-459), which writes through the one write service (records.py)
   repositories/   ports: Protocols the services read and write through; adapters implement them
                   (the DynamoDB single-table registry, MA-270; S3; SSM); sign-in's ports (identity.py, MA-185), which
                   the gateways and the registry implement; the kept files' (documents.py, MA-148: the table's
@@ -63,7 +64,9 @@ backend/src/mypaisa_agent/
                   the file each figure came from (sources.py) and a record's whole history as one list (history.py);
                   since MA-465 how a long list is shortened (folds.py: five rows whole, else three and the rest);
                   since MA-471 a record's dated values (valuations.py), what of a pension was paid in and what it grew
-                  (pension.py) and a pension's own page (pension_sheet.py); pure, and imports only domain
+                  (pension.py) and a pension's own page (pension_sheet.py); since MA-477 Home's page, month by month
+                  (home_page.py; no stub twin, so the backend writes tests/golden/home-page/ and the web's
+                  components/home/month/home-golden.test.ts draws them); pure, and imports only domain
   domain/         entities and value objects as frozen Pydantic models; pure, no I/O; what an investment account holds
                   inside it, as one field (inside.py), is MA-459's; which
                   figures a kept file gave (sources.py) is MA-463's

@@ -1,0 +1,509 @@
+{
+ "story": "MA-477",
+ "rounds": 1,
+ "reviewed_sha": "f037042e09b6c4bc3bc325a70e0e554a4749ff31",
+ "status": "round 1 fixed; round 2 waits for Arun's yes",
+ "history": [
+  {
+   "round": 1,
+   "reviewed_sha": "f037042e09b6c4bc3bc325a70e0e554a4749ff31",
+   "range": "05efb053..f037042e (everything)",
+   "review_approval": "Test and review first (Arun, 25 Dec 2026, to: Sync the plan, scan, raise the pull request and merge the new Home into main?)",
+   "gate_results": [
+    {
+     "command": "scripts/backend_gates.sh",
+     "result": "PASS: 5,911 tests"
+    },
+    {
+     "command": "scripts/web_gates.sh",
+     "result": "PASS"
+    },
+    {
+     "command": "scripts/ios_gates.sh --no-xcode",
+     "result": "PASS"
+    },
+    {
+     "command": "scripts/security_scan.sh",
+     "result": "PASS: all passed"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py selftest && pr-files",
+     "result": "PASS: 0 wrong; 81 product files, all MA-477's"
+    },
+    {
+     "command": "pnpm --dir web test:e2e",
+     "result": "PASS: 202 passed, 14 skipped (Chromium and WebKit, 390 and 1440, light and dark)"
+    },
+    {
+     "command": "python3 scripts/review_regress.py MA-477",
+     "result": "PASS: no ledger yet"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "python3 scripts/plan_sync.py check",
+     "reason": "its only failures were pages and pictures not published yet, which are published once the review's fixes are in"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R1-a1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "a",
+     "anchor": "web/e2e/specs/home/pick-a-month.spec.ts:49",
+     "evidence": "the tests' titles follow the contract's list of eight acceptance lines, and Jira's story has six others",
+     "status": "fixed",
+     "ledger": "r1-a1"
+    },
+    {
+     "id": "R1-a2",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "a, c, f",
+     "anchor": "web/src/lib/components/home/month/OwedLine.svelte:146",
+     "evidence": "the acceptance says the headline opens Assets and Debts; the panel's one link is /debts, and no test looks for the other (lane f's R1-f1 and lane c's R1-c3 are the same finding)",
+     "status": "fixed",
+     "ledger": "r1-a2"
+    },
+    {
+     "id": "R1-b1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "b, c",
+     "anchor": "docs/trace.json:7371",
+     "evidence": "Arun's pick f1 (MA-201, 1 Dec 2026) puts pencils on Home's check-in figure and Largest assets; the new Home has none, five places still wrote the old rule, and he had not been asked (lane c's R1-c2 is the same finding). Settled by Arun, 25 Dec 2026: No pencils on Home",
+     "status": "fixed",
+     "ledger": "o1"
+    },
+    {
+     "id": "R1-b2",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/design/app-v1/Web v4 · Dashboard.dc.html:179",
+     "evidence": "the older Home boards still said they are the spec, and the picked boards did not name what they supersede",
+     "status": "fixed",
+     "ledger": "r1-b2"
+    },
+    {
+     "id": "R1-c1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "c, f",
+     "anchor": "docs/security/threat-model.md:205",
+     "evidence": "each member's own part went to readers with no tab for that member, and no record said so (lane f's R1-f57, in the wealth maths, is the same finding)",
+     "status": "fixed",
+     "ledger": "r1-c1"
+    },
+    {
+     "id": "R1-f51",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/services/home_page.py:23",
+     "evidence": "a viewer's masked Home sent owedShare, owed over owned, and Debts gives a viewer what is owed: one divided by the other is the hidden total",
+     "status": "fixed",
+     "ledger": "r1-f51"
+    },
+    {
+     "id": "R1-a3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "web/src/lib/components/home/month/OwnCard.svelte:72",
+     "evidence": "the ring's slices could lose their tap and hover with all 303 tests passing",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "web/e2e/specs/home/pick-a-month.spec.ts:1",
+     "evidence": "44 px targets, Reduce Motion and nothing created in place had no test on Home; the first of these found the total's new link 24 px high",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a5",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "web/e2e/specs/home/pick-a-month.spec.ts:67",
+     "evidence": "the back in pounds half of the first smoke test could not fail: it read hidden text of the whole panel",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a6",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "web/e2e/specs/home/pick-a-month.spec.ts:232",
+     "evidence": "the spec chose by spoken names where testing.md asks for test ids",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "web/e2e/specs/home/pick-a-month.spec.ts:12",
+     "evidence": "small inaccuracies: when Largest lists seven, payouts not checked with the month, an old title, a comment in playwright.config.ts",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-194/watch.json:8",
+     "evidence": "two ledgers' watch lists missed the new golden folder",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:14313",
+     "evidence": "MA-358's row did not say MA-477 changed the head on every page",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:16635",
+     "evidence": "MA-477's notes left What's due out of the cards that wait",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b5",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "PLAN.md:1056",
+     "evidence": "MA-478 had no PLAN bullet",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b6",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:18152",
+     "evidence": "MA-405 and MA-391 described parts of Home that have gone",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b7",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:16635",
+     "evidence": "more owed than owned, and a part picked, had no frame",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b8",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:16635",
+     "evidence": "nothing open owned Home 1a on the iPhone and iPad once MA-477 is Done: MA-208 names its boards now",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:16979",
+     "evidence": "MA-465's row did not say the one long list on Home is what is left on each loan",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b10",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:17204",
+     "evidence": "MA-396's row and MA-477's sections missed the masking",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b11",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:16635",
+     "evidence": "the rows did not say who still reads the two older reads",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/home-month-design.md:163",
+     "evidence": "two acceptance lists shared the labels AC1 to AC6 (lane a's R1-a1 is the blocking half)",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c5",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:3465",
+     "evidence": "said Home reads one more route, where it reads it in the others' place",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c6",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2224",
+     "evidence": "said the api works out every sentence; the door words the ones that follow the month",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c7",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/security/threat-model.md:7",
+     "evidence": "only the introduction knew of the new route",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c8",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/home-slice-design.md:277",
+     "evidence": "the first Home design did not say Home moved",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c9",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/home-month-design.md:84",
+     "evidence": "some words and rules in the contract differed from the code",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c10",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/design/agent-journey.html:3223",
+     "evidence": "two explainer pages still show the older browser Home; the Agent Journey artifact cannot be opened from this account, so both pages are left as they are, and none is recorded as updated",
+     "status": "wontfix"
+    },
+    {
+     "id": "R1-c11",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2204",
+     "evidence": "the iOS app's Home read as built",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c12",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "scripts/local/README.md:306",
+     "evidence": "said Home shows the stubbed dashboard",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d1",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "web/CLAUDE.md:147",
+     "evidence": "the rule on the waiting cards no longer described Home",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f2",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/month/LoansCard.svelte:58",
+     "evidence": "the list over the page never named the month it was read at",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/styles/home-cards.css:37",
+     "evidence": "Show all's finger area covered the lower part of the card's own link",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/month/MonthDock.svelte:19",
+     "evidence": "the small bar might not appear after a jump down the page",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f5",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/shell/privacy.svelte.ts:51",
+     "evidence": "the hold that keeps a viewer's page from looping had no test: Vitest never ran an effect",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f6",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/month/home-golden.test.ts:192",
+     "evidence": "the empty Home's test passed with every way to begin removed",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/month/slide.ts:121",
+     "evidence": "a second finger cancelled, or a mouse leaving, let go of the first one's slide",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/month/slide.ts:84",
+     "evidence": "a press that rests started a slide without capturing the pointer",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f9",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/month/OwedLine.svelte:233",
+     "evidence": "the loan-end button for the month kept was marked by its fill alone",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f10",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/month/Headline.svelte:28",
+     "evidence": "a comment said the wash plays for a refetch alone; it plays for another view too",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f11",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "docs/backend/home-month-design.md:158",
+     "evidence": "the contract said the chat uses the old cards; parts of CardParts are unreachable, and are MA-391's to remove",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f52",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/home_page.py:328",
+     "evidence": "a first payment typed as 3026 took Home down for the household",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f53",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/home_page.py:238",
+     "evidence": "a card in credit made what is owed rise with nothing borrowed",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f54",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/home_page.py:211",
+     "evidence": "a loan that needs over a hundred years was flat on Home and fell on Debts",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f55",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/debts.py:455",
+     "evidence": "a payment rounded up loses the planned payoff; shared maths, on main before this story: MA-480",
+     "status": "deferred MA-480"
+    },
+    {
+     "id": "R1-f56",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/debts.py:448",
+     "evidence": "every missed payment comes off between today and next month; shared maths, on main before this story: MA-480",
+     "status": "deferred MA-480"
+    },
+    {
+     "id": "R1-f58",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/home_page.py:566",
+     "evidence": "an overdraft shrank every other kind",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f59",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/home_page.py:272",
+     "evidence": "a loan held until its payoff flickered by a pound as months were picked",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f60",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "docs/design/reviews/MA-477/decision.md:69",
+     "evidence": "said today's figures are the ones every other page shows; in rupees Debts rounds each loan by itself",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f61",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/home_page.py:384",
+     "evidence": "\"Ends\" was said of a date gone by, and of a month other than the end on record",
+     "status": "fixed"
+    }
+   ],
+   "next_round": "Round 1's fixes only: git diff f037042e..HEAD and what they join, in lanes a (tests), b (plan and Jira), c (docs) and f (code); asked first"
+  }
+ ]
+}

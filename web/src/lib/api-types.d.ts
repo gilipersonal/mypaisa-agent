@@ -276,6 +276,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Home, pick a month: total wealth, what is owed each month and what is owned, for a view and a currency */
+        get: operations["home_v1_home_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/members": {
         parameters: {
             query?: never;
@@ -1389,6 +1406,289 @@ export interface components {
             rows: components["schemas"]["HistoryRow"][];
             /** Said */
             said: components["schemas"]["Bit"][];
+        };
+        /**
+         * Home
+         * @description Home, pick a month (GET /v1/home). `page` is left out for a household with no records; `masked` as on the
+         *     Overview.
+         */
+        Home: {
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "GBP" | "INR" | "USD" | "EUR";
+            /** Empty */
+            empty: boolean;
+            /** Foot */
+            foot: string;
+            /** Head */
+            head: string;
+            /**
+             * Masked
+             * @constant
+             */
+            masked?: true;
+            /** Page */
+            page?: components["schemas"]["HomeMonths"];
+            /** Rate */
+            rate: string;
+            /** View */
+            view: string;
+            /** Views */
+            views: components["schemas"]["ViewOption"][];
+        };
+        /** HomeBar */
+        HomeBar: {
+            fig: components["schemas"]["Fig"];
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Pct */
+            pct: string;
+            /** Share */
+            share: number;
+        };
+        /** HomeLargestCard */
+        HomeLargestCard: {
+            /** Rows */
+            rows: components["schemas"]["HomeOwnedRow"][];
+            /** Title */
+            title: string;
+        };
+        /** HomeLine */
+        HomeLine: {
+            /** Clearshort */
+            clearShort: string;
+            /** Cleartext */
+            clearText: string;
+            /** Flat */
+            flat?: components["schemas"]["Fig"];
+            /** Flattext */
+            flatText?: string;
+            /** Flatup */
+            flatUp: number;
+            /** Xs */
+            xs: components["schemas"]["ChartTick"][];
+            /** Ys */
+            ys: components["schemas"]["ChartTick"][];
+        };
+        /**
+         * HomeLoan
+         * @description A loan or a card with a balance; `atMonth` is left out for one that stays as it is.
+         */
+        HomeLoan: {
+            /** Atmonth */
+            atMonth?: number;
+            /** Endlabel */
+            endLabel?: string;
+            /** Ends */
+            ends: string;
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /** Left */
+            left: components["schemas"]["HomeLoanLeft"][];
+            /** Name */
+            name: string;
+            /** Payment */
+            payment?: components["schemas"]["Fig"];
+            /** Short */
+            short: string;
+            /** Stays */
+            stays?: string;
+        };
+        /** HomeLoanLeft */
+        HomeLoanLeft: {
+            fig: components["schemas"]["Fig"];
+            /** Share */
+            share: number;
+        };
+        /**
+         * HomeMonthRead
+         * @description The page at one month. What is owed against what is owned, and its two percentages, are left out for a viewer.
+         */
+        HomeMonthRead: {
+            /** Label */
+            label: string;
+            net: components["schemas"]["Fig"];
+            /** Ourspct */
+            oursPct?: string;
+            owed: components["schemas"]["Fig"];
+            /** Owedpct */
+            owedPct?: string;
+            /** Owedshare */
+            owedShare?: number;
+            /** Up */
+            up: number;
+        };
+        /**
+         * HomeMonths
+         * @description `months[0]` is today and `picks[0]` is "all"; `line`, `staysText` and `noneText` go with `debt`.
+         */
+        HomeMonths: {
+            /**
+             * Debt
+             * @enum {string}
+             */
+            debt: "falls" | "stays" | "none";
+            /** Line */
+            line?: components["schemas"]["HomeLine"];
+            /** Loans */
+            loans: components["schemas"]["HomeLoan"][];
+            /** Months */
+            months: components["schemas"]["HomeMonthRead"][];
+            /** Netlabel */
+            netLabel: string;
+            /** Nonetext */
+            noneText?: string;
+            /** Owedlabel */
+            owedLabel: string;
+            /** Payouts */
+            payouts?: components["schemas"]["HomePayouts"];
+            /** Picks */
+            picks: components["schemas"]["HomePick"][];
+            /** Staystext */
+            staysText?: string;
+            total: components["schemas"]["HomeTotal"];
+        };
+        /** HomeOwnCard */
+        HomeOwnCard: {
+            fig: components["schemas"]["Fig"];
+            /** Href */
+            href: string;
+            /** Kinds */
+            kinds: components["schemas"]["HomeSlice"][];
+            /** Link */
+            link: string;
+            /** Note */
+            note: string;
+            /** Title */
+            title: string;
+        };
+        /** HomeOwnedRow */
+        HomeOwnedRow: {
+            fig: components["schemas"]["Fig"];
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "c1" | "c2" | "c3" | "c4" | "c5";
+        };
+        /** HomePayout */
+        HomePayout: {
+            /** Atmonth */
+            atMonth?: number;
+            /** Day */
+            day: string;
+            gets: components["schemas"]["Fig"];
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string;
+            soFar: components["schemas"]["Fig"];
+            /** Whose */
+            whose: string;
+        };
+        /** HomePayouts */
+        HomePayouts: {
+            /** Items */
+            items: components["schemas"]["HomePayout"][];
+            /** More */
+            more: number;
+            total: components["schemas"]["Fig"];
+        };
+        /**
+         * HomePick
+         * @description The three cards of what is owned with one part picked: `id` is "all", "kind:<class>", "member:<id>" or
+         *     "country:<code>".
+         */
+        HomePick: {
+            /** Id */
+            id: string;
+            largest: components["schemas"]["HomeLargestCard"];
+            own: components["schemas"]["HomeOwnCard"];
+            whose: components["schemas"]["HomeWhoseCard"];
+        };
+        /** HomeSlice */
+        HomeSlice: {
+            fig: components["schemas"]["Fig"];
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Pct */
+            pct: string;
+            /** Share */
+            share: number;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "c1" | "c2" | "c3" | "c4" | "c5";
+        };
+        /** HomeStat */
+        HomeStat: {
+            fig: components["schemas"]["Fig"];
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "ready" | "maturity" | "to_come";
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
+        };
+        /** HomeTotal */
+        HomeTotal: {
+            /** Figs */
+            figs: components["schemas"]["HomeTotalFig"][];
+            /** Kept */
+            kept: string;
+            /** Label */
+            label: string;
+            /** Stats */
+            stats: components["schemas"]["HomeStat"][];
+        };
+        /**
+         * HomeTotalFig
+         * @description The total in one currency; `rate` is left out for the pound.
+         */
+        HomeTotalFig: {
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "GBP" | "INR" | "USD" | "EUR";
+            fig: components["schemas"]["Fig"];
+            /** Rate */
+            rate?: string;
+        };
+        /** HomeWhoseCard */
+        HomeWhoseCard: {
+            /** Countries */
+            countries: components["schemas"]["HomeBar"][];
+            /** Members */
+            members: components["schemas"]["HomeBar"][];
+            /** Sub */
+            sub: string;
+            /** Subfig */
+            subFig?: components["schemas"]["Fig"];
         };
         /** IncomeSection */
         IncomeSection: {
@@ -4046,6 +4346,61 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReadinessOut"];
                 };
+            };
+        };
+    };
+    home_v1_home_get: {
+        parameters: {
+            query?: {
+                /** @description `household`, or a member's id for their tab */
+                view?: string;
+                /** @description The currency every figure is shown in */
+                currency?: "GBP" | "INR" | "USD" | "EUR";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Home"];
+                };
+            };
+            /** @description No member is signed in (unauthenticated) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The member is not one of the household's (not_a_member) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description No rates are stored (no_rates), or a record cannot be read (record_unreadable) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

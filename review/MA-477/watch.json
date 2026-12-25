@@ -1,0 +1,9 @@
+[
+ "backend/**",
+ "web/**",
+ "docs/backend/home-month-design.md",
+ "docs/design/app-v1/**",
+ "ARCHITECTURE.md",
+ "PLAN.md",
+ "review/MA-37/check.sh"
+]

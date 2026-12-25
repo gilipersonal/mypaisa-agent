@@ -73,12 +73,13 @@ MyPaisa has two front doors to the same records:
 The screens, the figures, the cards, the look, the motion and rule 4 are
 shared: only admins write; anything new is added, and a record deleted, only
 in the chat, and an existing figure the kind marks editable is corrected in
-the chat or in place on any screen; every other member views only (MA-308,
-MA-309). Since MA-307 (2 Nov 2026) no board shows a stance, a market
-forecast, a research card or a buy, hold or sell call. A screen changed at one
-door is changed at the other in the same design round, so the two never
-drift. The whole-wealth boards for both doors, and a clickable prototype at
-desktop, phone web and iPhone, are drawn on MA-193.
+the chat or in place on any screen, but Home in the browser (MA-477), whose
+rows open the record; every other member views only (MA-308, MA-309). Since
+MA-307 (2 Nov 2026) no board shows a stance, a market forecast, a research
+card or a buy, hold or sell call. A screen changed at one door is changed at
+the other in the same design round, so the two never drift. The whole-wealth
+boards for both doors, and a clickable prototype at desktop, phone web and
+iPhone, are drawn on MA-193.
 
 ## The iOS app: one spec, every size class
 

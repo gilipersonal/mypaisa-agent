@@ -1214,7 +1214,8 @@ address. `--owner` refuses unless the owner's database is up, and the plain form
   - The golden parity tests (`golden-home`, `golden-assets`) until the owner retires them: a check is retired only by
     his word (lesson 41; OQ-6).
 - **Home's five cards the api does not compose yet** (`due`, `cash-flow`, `moved`, `saving`, `invested-owed`) and
-  Assets' Portfolio card: hidden until their backend lands, rather than stub figures beside real ones (OQ-6).
+  Assets' Portfolio card: hidden until their backend lands, rather than stub figures beside real ones (OQ-6). Since MA-477
+  Home's five are on no page: the story that lands one adds it to the new Home.
 - **Playwright** (`web/e2e`, MA-304) runs against `stack.sh up` (stub mode) and `pnpm preview`. Its fixture signs in
   through `/v1/auth/local`. The QA flow in `.claude/rules/testing.md` already starts `stack.sh up`, never `--owner`.
 - **The backend's tests** use fakes for every new port (`tests/fakes.py`), botocore's Stubber for the Cognito and SSM
@@ -1716,7 +1717,7 @@ Each has a recommendation. "[S]" marks a question the security review raised.
 | OQ-3 [S] | The laptop's passkeys: `https://local.dashboard-dev.mypaisapp.com`, no port, served on 443 (mkcert and `/etc/hosts`), `http://localhost:5173`, or none? | **local.dashboard-dev.** Cookies and passkeys the same shape as dev's, and apart from them. It costs you two installs (step E). |
 | OQ-4 | Until Apple's membership exists, hide Apple's button (with a note on the picked board, plan-sync rule 4), or show it unavailable? | **Hide it**, with the note. |
 | OQ-5 [S] | Google's client ids: in reviewed code and Terraform, or put by hand into SSM as you said (the parameters exist)? | **In code.** They are public, and a review sees every change. The existing SSM id parameters stay, unused, until you retire them. |
-| OQ-6 | Home's five cards and Assets' Portfolio card that the api does not compose yet: hidden until their backend, or a quiet "comes with <story>" card? And keep the golden parity tests? | **Hide them**, and keep the parity tests until you say otherwise (lesson 41). |
+| OQ-6 | Home's five cards and Assets' Portfolio card that the api does not compose yet: hidden until their backend, or a quiet "comes with <story>" card? And keep the golden parity tests? | **Hide them**, and keep the parity tests until you say otherwise (lesson 41). Since MA-477 (24 Dec 2026) Home's five are on no page, and the story that lands one adds it to the new Home. |
 | OQ-7 [S] | Adding a passkey: behind the second check, after a fresh sign-in (under 10 minutes), or with any session? | **A fresh sign-in under 10 minutes.** It keeps your decision of 29 Oct (no second check to add a sign-in) and closes most of the risk. |
 | OQ-8 | Retire `pnpm dev:stub`, `pnpm dev:api` and `VITE_WEALTH_SOURCE`, and keep `pnpm dev:local` for the pages still on the stub? | **Yes.** |
 | OQ-9 [S] | Sessions last 30 days at most, and end after 7 days unused? | **Yes.** |

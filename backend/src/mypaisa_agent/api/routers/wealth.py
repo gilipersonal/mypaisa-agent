@@ -1,12 +1,19 @@
-"""Home's reads (MA-388): the Overview, What we own and owe, and the day's rates. Each route takes who is asking
-(`CurrentMember`) and calls one service; a view the member has no tab for is answered for the household, never an
-error (home-slice-design S1)."""
+"""Home's reads: the Overview, What we own and owe, and the day's rates (MA-388), and Home, pick a month (MA-477).
+Each route takes who is asking (`CurrentMember`) and calls one service; a view the member has no tab for is answered
+for the household, never an error (home-slice-design S1)."""
 
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Query, status
 
-from mypaisa_agent.api.deps import CurrentMember, OverviewServiceDep, OwnOweServiceDep, RatesServiceDep
+from mypaisa_agent.api.deps import (
+    CurrentMember,
+    HomePageServiceDep,
+    OverviewServiceDep,
+    OwnOweServiceDep,
+    RatesServiceDep,
+)
+from mypaisa_agent.api.schemas.home_page import Home, home_out
 from mypaisa_agent.api.schemas.wealth import Overview, OwnOwe, Rates, overview_out, own_owe_out, rates_out
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW
 from mypaisa_agent.domain.members import ID_PATTERN
@@ -48,6 +55,21 @@ async def overview(
     currency: InCurrency = "GBP",
 ) -> Overview:
     return overview_out(await service.overview(member, view, currency))
+
+
+@router.get(
+    "/home",
+    summary="Home, pick a month: total wealth, what is owed each month and what is owned, for a view and a currency",
+    response_model_exclude_none=True,
+    responses=ANSWERS,
+)
+async def home(
+    member: CurrentMember,
+    service: HomePageServiceDep,
+    view: View = HOUSEHOLD_VIEW,
+    currency: InCurrency = "GBP",
+) -> Home:
+    return home_out(await service.home(member, view, currency))
 
 
 @router.get(

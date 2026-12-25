@@ -4,7 +4,8 @@
 	// is set. They read the shell's choices, so they hold on every page and in the chat, and none changes a record. The
 	// bar never waits for the page: it is whole while the figures are read, when they cannot be, and before anything is
 	// recorded. Under 600 px it is one row under the title: whose view and the currency keep their labels, the
-	// appearance and the eye are icons, and each menu is a sheet from the bottom.
+	// appearance and the eye are icons, and each menu is a sheet from the bottom. Up to 376 px the arrows go, then the
+	// currency's code (header.css, MA-477); the spoken names never change.
 	// MA-80 (a1, picked Tue 1 Dec 2026): a page's Ask comes first, before whose view, naming the page or the record open on
 	// it ("Ask about Home"); under 600 px it is a small "Ask" beside the title. It opens the chat with the page's question
 	// in the composer, never sent. It is there while the page is read, naming the page only until the record is.
@@ -132,6 +133,7 @@
 		rows={whoRows}
 		heading="Whose view"
 		label={whoLabel(who)}
+		testid={TestIDs.headView}
 		title={who}
 		pillClass={compact ? 'vpill who sm' : 'vpill who'}
 		{compact}
@@ -147,6 +149,7 @@
 		rows={ccyRows}
 		heading="Show amounts in"
 		label={currencyLabel(choice.currency)}
+		testid={TestIDs.headCurrency}
 		pillClass={compact ? 'vpill ccy sm' : 'vpill ccy'}
 		footer={currencyNote(rate)}
 		{compact}
@@ -177,6 +180,7 @@
 		class={compact ? 'vpill tog sm io' : 'vpill tog'}
 		aria-pressed={privacy.on}
 		aria-label="Hide amounts"
+		data-testid={TestIDs.headHide}
 		onclick={() => {
 			privacy.toggle();
 		}}

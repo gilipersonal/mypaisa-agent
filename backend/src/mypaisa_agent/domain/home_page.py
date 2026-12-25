@@ -1,0 +1,206 @@
+"""Home, pick a month (MA-477, docs/backend/home-month-design.md §2): total wealth, what is owed each month until the
+last loan ends, what pays out next, and what is owned by kind, member and country, ready for each part a member picks.
+
+Names are snake_case here; the wire (`api/schemas/home_page.py`) is the web's camelCase. An amount is a `Fig`, so a
+viewer's document is masked by the services' walk; a share or a place is a `Decimal` from 0 to 1. `at_month` points into
+`HomeMonths.months`. The wealth maths composes it (`wealth/home_page.py`). Pure: no I/O."""
+
+from decimal import Decimal
+from typing import Literal
+
+from mypaisa_agent.domain.asset_sheet import ChartTick
+from mypaisa_agent.domain.base import DomainModel
+from mypaisa_agent.domain.money import Currency
+from mypaisa_agent.domain.overview import Fig, ViewOption
+
+type KindTone = Literal["c1", "c2", "c3", "c4", "c5"]
+
+
+class TotalFig(DomainModel):
+    """The total in one currency; `rate` is "£1 = ₹110.18", left out for the pound."""
+
+    currency: Currency
+    fig: Fig
+    rate: str | None = None
+
+
+class Stat(DomainModel):
+    id: Literal["ready", "maturity", "to_come"]
+    label: str
+    note: str
+    fig: Fig
+
+
+class Total(DomainModel):
+    """The headline: the same total in every currency, and what stands under it. `kept` is said beside it while a month
+    ahead is picked, for what is owned is never grown."""
+
+    label: str
+    kept: str
+    figs: tuple[TotalFig, ...]
+    stats: tuple[Stat, ...]
+
+
+class Month(DomainModel):
+    """The page at one month. `up` is how high the line stands; `owed_share` what is owed against what is owned, held to
+    1; the two percentages add up to 100 unless more is owed than owned. A viewer's copy has none of the three
+    (`services/home_page.py`)."""
+
+    label: str
+    owed: Fig
+    net: Fig
+    up: Decimal
+    owed_share: Decimal | None = None
+    owed_pct: str | None = None
+    ours_pct: str | None = None
+
+
+class Line(DomainModel):
+    """What the line of what is owed is drawn on. `flat` is the part with no end worked out, `flat_up` how high it
+    stands, and `flat_text` the words after its figure."""
+
+    xs: tuple[ChartTick, ...]
+    ys: tuple[ChartTick, ...]
+    flat: Fig | None = None
+    flat_up: Decimal
+    flat_text: str | None = None
+    clear_text: str
+    clear_short: str
+
+
+class LoanLeft(DomainModel):
+    """What is left of a loan at a month, and that against what is owed on it today."""
+
+    fig: Fig
+    share: Decimal
+
+
+class HomeLoan(DomainModel):
+    """A loan or a card with a balance. `left` runs from today to the month before it is paid off, `at_month`; one that
+    stays as it is has no `at_month` and a `left` for every month."""
+
+    id: str
+    name: str
+    short: str
+    href: str
+    payment: Fig | None = None
+    stays: str | None = None
+    ends: str
+    end_label: str | None = None
+    at_month: int | None = None
+    left: tuple[LoanLeft, ...]
+
+
+class Payout(DomainModel):
+    """What pays out and when. `note` says what `gets` is when it is no maturity value; `so_far` is it and every one
+    above it; `at_month` is left out when it falls past the last month."""
+
+    id: str
+    name: str
+    href: str
+    gets: Fig
+    note: str | None = None
+    whose: str
+    day: str
+    at_month: int | None = None
+    so_far: Fig
+
+
+class Payouts(DomainModel):
+    items: tuple[Payout, ...]
+    total: Fig
+    more: int
+
+
+class Slice(DomainModel):
+    """A kind of what is owned; `id` is the pick a tap on it makes."""
+
+    id: str
+    label: str
+    tone: KindTone
+    fig: Fig
+    share: Decimal
+    pct: str
+
+
+class Bar(DomainModel):
+    """A member's or a country's part of what is owned; `id` is the pick a tap on it makes."""
+
+    id: str
+    label: str
+    fig: Fig
+    share: Decimal
+    pct: str
+
+
+class OwnedRow(DomainModel):
+    id: str
+    name: str
+    tone: KindTone
+    note: str
+    fig: Fig
+    href: str
+
+
+class OwnCard(DomainModel):
+    """`fig` and `note` are the line under the title; `link` and `href` its way on."""
+
+    title: str
+    fig: Fig
+    note: str
+    link: str
+    href: str
+    kinds: tuple[Slice, ...]
+
+
+class WhoseCard(DomainModel):
+    sub: str
+    sub_fig: Fig | None = None
+    members: tuple[Bar, ...]
+    countries: tuple[Bar, ...]
+
+
+class LargestCard(DomainModel):
+    title: str
+    rows: tuple[OwnedRow, ...]
+
+
+class Pick(DomainModel):
+    """The three cards of what is owned with one part picked: `id` is "all", "kind:<class>", "member:<id>" or
+    "country:<code>". The group that holds the pick keeps the whole; the others show the pick's part alone."""
+
+    id: str
+    own: OwnCard
+    whose: WhoseCard
+    largest: LargestCard
+
+
+class HomeMonths(DomainModel):
+    """`months[0]` is today and `picks[0]` is "all". `debt` is "falls" when a loan clears, "stays" when none does, and
+    "none" when nothing is owed: `line`, `stays_text` and `none_text` go with each."""
+
+    total: Total
+    owed_label: str
+    net_label: str
+    months: tuple[Month, ...]
+    debt: Literal["falls", "stays", "none"]
+    line: Line | None = None
+    stays_text: str | None = None
+    none_text: str | None = None
+    loans: tuple[HomeLoan, ...]
+    payouts: Payouts | None = None
+    picks: tuple[Pick, ...]
+
+
+class Home(DomainModel):
+    """`page` is left out for a household with no records. `masked` is set when the services masked it for a viewer."""
+
+    empty: bool
+    head: str
+    view: str
+    views: tuple[ViewOption, ...]
+    currency: Currency
+    rate: str
+    foot: str
+    page: HomeMonths | None = None
+    masked: bool = False

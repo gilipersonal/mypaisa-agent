@@ -59,6 +59,7 @@ from mypaisa_agent.domain.kinds import EventType
 from mypaisa_agent.domain.members import Member, Role
 from mypaisa_agent.domain.money import Currency, Money
 from mypaisa_agent.domain.numbers import decimal_text
+from mypaisa_agent.domain.rates import DayRates
 from mypaisa_agent.domain.records import Event, Owner
 from mypaisa_agent.wealth.assets import (
     APOSTROPHE,
@@ -708,6 +709,14 @@ class Worked(NamedTuple):
     loan: Loan
 
 
+def lefts_in(worked: Sequence[Worked], month: str, ccy: Currency, rates: DayRates) -> list[Decimal]:
+    """What is left of each loan once `month`'s payments are made, at the view's share, in `ccy`, unrounded: the one
+    reading Debts' line and Home's (MA-477, `wealth/home_page.py`) share, so the two pages never disagree."""
+    return [
+        in_head(WIDE.multiply(left_after(loan.left, month, d.balance), w), d.ccy, ccy, rates) for d, w, loan in worked
+    ]
+
+
 def loan_kind(d: Debt) -> LoanKind:
     """The kind of a debt in the chart; a kind the chart has no colour for is a fault, never a guess."""
     found = LOAN_KINDS.get(d.kind)
@@ -759,12 +768,7 @@ def runoff(c: Ctx, debts: Sequence[Debt], view: str, total: Decimal) -> RunoffCh
     months = months_from(today, last_month)
 
     def lefts(k: int, ccy: Currency) -> list[Decimal]:
-        """What is left of each loan once month `k`'s payments are made, at the view's share, in `ccy`."""
-        month = add_months(this_month, k)
-        return [
-            in_head(WIDE.multiply(left_after(loan.left, month, d.balance), w), d.ccy, ccy, rates)
-            for d, w, loan in worked
-        ]
+        return lefts_in(worked, add_months(this_month, k), ccy, rates)
 
     def owed_at(k: int) -> Decimal:
         return sum_of(lefts(k, c.head))

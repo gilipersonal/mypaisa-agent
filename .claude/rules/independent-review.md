@@ -422,6 +422,10 @@ number, so a reference to it holds wherever it now sits.
     while the provider's documented `trimprefix(path, "/")` works only one level deep; dev's release stopped on it, and
     the first guard for it passed a method path held in a local (MA-428 round 1).
 
+71. **A share that sets a hidden amount against one the reader may see gives the hidden amount away:** the test of a
+    masked document divides every number the reader is sent by what else they may read; looking for amounts alone passes
+    (MA-477 round 1: a viewer's Home said what part of what is owned is owed, and Debts tells a viewer what is owed).
+
 ## The lessons from the design-board era
 
 Lessons 1 (its board half), 9 to 11, 13, 19, 21 (its board half), 24 to 31
