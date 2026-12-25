@@ -19540,7 +19540,7 @@
       "design": "todo",
       "boards": [],
       "code": [],
-      "notes": "Filed 25 Dec 2026 from Arun's words on MA-481's card: \"when I click on them, it shows all the payouts at once. Not that sensible and contextual. Better it and give me some designs.\" Its design round draws the boards (docs/design/reviews/MA-484/, shared with MA-484). Related: MA-481, MA-484."
+      "notes": "Filed 25 Dec 2026 from Arun's words on MA-481's card: \"when I click on them, it shows all the payouts at once. Not that sensible and contextual. Better it and give me some designs.\" Its design round draws the boards (docs/design/reviews/MA-484/, shared with MA-484). Related: MA-481, MA-484. Arun picked 1a, Turn the leaf over, on 25 Dec 2026; its boards go into app-v1 and ios-v1 next, and the row is picked once they are there."
     },
     {
       "key": "MA-484",
@@ -19561,7 +19561,7 @@
       "design": "todo",
       "boards": [],
       "code": [],
-      "notes": "Filed 25 Dec 2026 from Arun's words: \"for home page, assets and debts page. I want some more motion graphics interactiveness on them ... At the same time, maintain the UI UX experience\", and \"keep in mind both iOS, mobile and desktop screens in mind and visibility on mobile apps in low screen brightness like we did before\". Its design round draws the boards (docs/design/reviews/MA-484/). Related: MA-477, MA-481, MA-483."
+      "notes": "Filed 25 Dec 2026 from Arun's words: \"for home page, assets and debts page. I want some more motion graphics interactiveness on them ... At the same time, maintain the UI UX experience\", and \"keep in mind both iOS, mobile and desktop screens in mind and visibility on mobile apps in low screen brightness like we did before\". Its design round draws the boards (docs/design/reviews/MA-484/). Related: MA-477, MA-481, MA-483. Arun picked 2a, Follow the money, on 25 Dec 2026; its boards go into app-v1 and ios-v1 next, and the row is picked once they are there."
     }
   ],
   "others": [

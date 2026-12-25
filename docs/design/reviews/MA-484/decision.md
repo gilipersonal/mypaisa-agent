@@ -46,6 +46,13 @@ Shown to Arun on 25 Dec 2026 as a private Claude Artifact, https://claude.ai/art
 - **2b:** Home and Debts already hold their months. Assets already holds each deposit's day and its amount today.
 - **All six:** Hide amounts is drawn on none of them yet; the picked ones get it, with the rest of their states, before the build.
 
+## The picks
+
+Arun, 25 Dec 2026, on the two questions asked with the page: **"1a: Turn the leaf over"** for a pressed payout (MA-483) and
+**"2a: Follow the money"** for how Home, Assets and Debts move (MA-484).
+
 ## Where the round stands
 
-Drawn and shown; waiting for Arun's two picks. No product code before them.
+Picked; not built. Next: the picked boards into `app-v1/` and `ios-v1/` with the states still to draw (Hide amounts, a payout with
+nothing on record for what was put in or its rate, one payout only, a long name), then the trace to `picked`, then the build in the
+browser. The iPhone app waits for Arun's word.
