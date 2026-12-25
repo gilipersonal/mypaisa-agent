@@ -10,15 +10,18 @@ from decimal import Decimal
 
 import pytest
 
-from mypaisa_agent.domain.asset_sheet import ChartSection, EventsSection, FilesSection, StatsSection
+from mypaisa_agent.domain.asset_sheet import ChartSection, EventsSection, FilesSection, LineChart, StatsSection
 from mypaisa_agent.domain.assets import AssetFigures
 from mypaisa_agent.domain.debt_sheet import BarsSection, DebtSheet, WhatIfsSection
 from mypaisa_agent.domain.home import Reader
+from mypaisa_agent.domain.kinds import DraftValue
 from mypaisa_agent.domain.members import Member, Role
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.records import RecordStatus
 from mypaisa_agent.wealth.debt_sheet import compose_debt
+from tests.accounts import money
+from tests.home_page import Item, household, loan, with_terms
 from tests.unit.test_wealth_asset_sheet import changed
 from tests.unit.test_wealth_assets import reader_for
 from tests.unit.test_wealth_returns import v5_assets
@@ -286,3 +289,136 @@ def test_ma464_a_loans_history_adds_up_and_an_overpayment_stands_alone(v5: Asset
     assert [y.label for y in every.years] == sorted((y.label for y in every.years), reverse=True)
     assert every.worked is not None
     assert (every.worked.title, every.worked.source) == ("Worked out from the loan\u2019s terms", None)
+
+
+# ---------- MA-480: a planned payoff kept, and payments not yet recorded, on one loan's page ----------
+
+
+def sheet_of(item: Item) -> DebtSheet:
+    """A made-up loan's sheet on 24 December 2026."""
+    reader, a = household({"x": item}).read()
+    return compose_debt(a, reader, "x", "GBP")
+
+
+def notes(s: DebtSheet) -> dict[str, tuple[object, str | None]]:
+    return {t.id: (t.fig.amount if t.fig else t.text, t.note) for t in stats_of(s).stats}
+
+
+def chart_of(s: DebtSheet) -> LineChart:
+    (found,) = [x.chart for x in s.sections if isinstance(x, ChartSection)]
+    assert isinstance(found, LineChart)
+    return found
+
+
+def car(made: int, owed: int = 6000) -> Item:
+    """£7,200 at 0% over 72 months, £100 on the 5th since January 2026: £6,000 is left once twelve are paid."""
+    return with_terms(
+        loan("Car loan", owed, "car_loan", rate="0", pays=100),
+        first_payment="2026-01-05",
+        payment_day=5,
+        principal=money("7200"),
+        term_months=72,
+        payments_made=made,
+    )
+
+
+def home_loan(pays: str, **terms: DraftValue) -> Item:
+    """£100,000 at 5%, whose interest is £416.67 a month, to be cleared in September 2027."""
+    return with_terms(loan("Home loan", 100_000, "home_loan", rate="5", pays=pays), planned_payoff="2027-09", **terms)
+
+
+def test_ma480_a_loan_with_payments_not_yet_recorded_is_on_its_plan_and_ends_with_it() -> None:
+    s = sheet_of(car(6))
+    assert [c.text for c in s.chips] == ["On its original plan", "Ends Dec 2031"]
+    assert notes(s)["interest"][1] == "over 60 payments"
+    assert notes(s)["frees"][1] == "a month, from Jan 2032"
+    assert events_of(s).rows[0].title == "Next: Tue 5 Jan"
+    assert s.line is not None
+    assert s.line.endswith("6 payments made, 60 to go.")  # what is on record, and what is still to come
+
+
+@pytest.mark.parametrize(("made", "asked"), [(12, "January"), (11, "December")])
+def test_ma480_one_loans_page_asks_about_the_last_payment_not_on_record(made: int, asked: str) -> None:
+    first = events_of(sheet_of(car(made))).rows[0]
+    assert (first.title, first.note) == ("Next: Tue 5 Jan", f"MyPaisa asks: was {asked}\u2019s EMI paid?")
+
+
+def test_ma480_the_chart_marks_today_where_the_schedule_ahead_takes_over() -> None:
+    """The line runs on from the last payment on record to today's balance, and the mark stands at its end."""
+    lagging, kept = chart_of(sheet_of(car(6))), chart_of(sheet_of(car(12)))
+    assert (len(lagging.value), len(kept.value)) == (1 + 6 + 1, 1 + 12)
+    assert lagging.value[-1] == kept.value[-1]
+    assert (lagging.dots, lagging.dashed) == (kept.dots, kept.dashed)
+
+
+def test_ma480_a_loan_behind_its_plan_is_not_said_to_be_on_it() -> None:
+    """Six payments on record and six not paid: £6,600 is left, and it ends six months after its plan."""
+    s = sheet_of(car(6, owed=6600))
+    assert [c.text for c in s.chips] == ["Ends Jun 2032"]
+
+
+def test_ma480_a_lagging_mortgage_says_of_its_plan_what_a_recorded_one_does(v5: AssetFigures) -> None:
+    lagging, kept = (
+        sheet(changed(v5, "mortgage", attrs={"payments_made": Decimal(60)}), "mortgage"),
+        sheet(v5, "mortgage"),
+    )
+    assert (lagging.chips, stats_of(lagging).stats) == (kept.chips, stats_of(kept).stats)
+    for s in (lagging, kept):
+        (overpaid,) = [r for r in events_of(s).rows if r.id == "overpaid"]
+        assert overpaid.note == "shortened the term by 8 months; saves £8,064 in interest"
+
+
+def test_ma480_a_lagging_rupee_loans_years_and_last_emi_are_the_calendars(v5: AssetFigures) -> None:
+    """The months no one recorded are still in their year, from the schedule, never left out of its interest."""
+    lagging, kept = sheet(changed(v5, "hdfc", attrs={"payments_made": Decimal(130)}), "hdfc"), sheet(v5, "hdfc")
+    assert notes(lagging)["ends"] == notes(kept)["ends"] == ("Jul 2030", "the 180th EMI, Fri 5 Jul 2030")
+    (bars,), (kept_bars,) = ([x for x in s.sections if isinstance(x, BarsSection)] for s in (lagging, kept))
+    assert bars.years == kept_bars.years
+    assert [t.fig for t in bars.stats] == [t.fig for t in kept_bars.stats]
+    assert [t.note for t in bars.stats] == ["Jun, Jul, Aug, Sep, Oct, Nov and Dec from the schedule", "12 EMIs"]
+    assert bars.note == kept_bars.note
+
+
+@pytest.mark.parametrize(("pays", "rate"), [("416.67", "interest only, until it is paid off"), ("417", "a year")])
+def test_ma480_a_loan_with_no_history_ends_at_its_planned_payoff_whatever_it_pays(pays: str, rate: str) -> None:
+    s = sheet_of(home_loan(pays))
+    assert (s.sub, [c.text for c in s.chips]) == ("Ends Sep 2027", ["Ends Sep 2027"])
+    assert notes(s)["ends"] == ("Sep 2027", "the planned payoff")
+    assert notes(s)["rate"] == ("5%", rate)
+
+
+@pytest.mark.parametrize("pays", ["416.67", "417"])
+def test_ma480_a_loan_with_its_terms_says_its_end_is_the_planned_payoff(pays: str) -> None:
+    s = sheet_of(home_loan(pays, first_payment="2026-01-01", principal=money("100000"), payments_made=12))
+    assert s.line is not None
+    assert "over 2 years" in s.line  # 21 months to its payoff, never a hundred years
+    assert [c.text for c in s.chips] == ["On its original plan", "Ends Wed 1 Sep 2027"]
+    (payoff,) = [r for r in events_of(s).rows if r.id == "payoff"]
+    assert payoff.title == "Planned payoff · Sep 2027"
+    note = stats_of(s).note
+    assert note is not None
+    assert "the end date are worked out from the terms" not in note
+    assert "the end is the planned payoff on record" in note
+
+
+def test_ma480_a_planned_payoff_is_not_put_down_to_an_overpayment(v5: AssetFigures) -> None:
+    """The mortgage planned to be cleared in June 2028: still eight months ahead for its £5,000, and no more."""
+    s = sheet(changed(v5, "mortgage", attrs={"planned_payoff": "2028-06"}), "mortgage")
+    assert [c.text for c in s.chips] == ["8 months ahead of plan", "Ends Thu 1 Jun 2028"]
+    note = stats_of(s).note
+    assert note is not None
+    assert "the end is the planned payoff on record" in note
+    assert "Interest left counts 4.39% after the fixed rate ends" in note
+    (overpaid,) = [r for r in events_of(s).rows if r.id == "overpaid"]
+    assert overpaid.note == "shortened the term by 8 months; saves £8,064 in interest"
+
+
+def test_ma480_what_ifs_run_to_the_planned_payoff_and_offer_no_lower_emi(v5: AssetFigures) -> None:
+    """Whatever is prepaid, what is left is cleared in January 2028, so no EMI is worked out to reach it."""
+    s = sheet(changed(v5, "hdfc", attrs={"planned_payoff": "2028-01"}), "hdfc", currency="INR")
+    assert notes(s)["ends"] == ("Jan 2028", "the planned payoff")
+    (ifs,) = [x for x in s.sections if isinstance(x, WhatIfsSection)]
+    assert [r.id for r in ifs.rows] == ["nre", "fd"]
+    assert "ends Jan 2028, 0 months sooner" in ifs.rows[0].note
+    assert "0 months sooner" in ifs.rows[1].note  # the deposit matures in 2029, after the payoff
+    assert ifs.rows[1].saves == "Saves ₹0 in interest"

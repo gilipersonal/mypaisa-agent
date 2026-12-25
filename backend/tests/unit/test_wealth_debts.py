@@ -13,16 +13,30 @@ from decimal import Decimal
 import pytest
 
 from mypaisa_agent.domain.assets import AssetFigures, ChartPart, PartList, PartsChart, PartSwitch, RecordTo, ViewTo
-from mypaisa_agent.domain.debts import RunoffChart
+from mypaisa_agent.domain.debts import DebtsPage, RunoffChart
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding, Reader
+from mypaisa_agent.domain.kinds import DraftValue
 from mypaisa_agent.domain.members import Member, Role
 from mypaisa_agent.domain.money import Currency, Money
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.records import Owner
-from mypaisa_agent.wealth.debts import compose_debts, debts_in, loan_of, parts, pay_words, their_words
+from mypaisa_agent.wealth.debts import (
+    Debt,
+    compose_debts,
+    debt_of,
+    debts_in,
+    loan_of,
+    parts,
+    pay_words,
+    their_words,
+)
 from mypaisa_agent.wealth.deposits import add_months
 from mypaisa_agent.wealth.fx import convert
+from mypaisa_agent.wealth.loans import left_after
 from mypaisa_agent.wealth.rounding import sum_of
+from tests import home_page as homes
+from tests.accounts import money
+from tests.home_page import Item, household, loan, with_terms
 from tests.unit.test_wealth_assets import reader_for
 from tests.unit.test_wealth_returns import v5_assets
 
@@ -596,3 +610,229 @@ def test_ma446_with_nothing_owed_the_runoff_has_its_one_reading(v5: AssetFigures
     assert len(chart.months) == len(chart.value) == 1
     (only,) = chart.months
     assert (only.left, only.loans, only.kinds, only.note) == (gbp(0), (), (), None)
+
+
+# ---------- MA-480: a planned payoff is kept, and only what is still to come is taken off today's balance ----------
+
+LATE_DEC = "2026-12-24"  # `tests/home_page.py`'s day
+
+
+def debt(item: Item) -> Debt:
+    """A made-up loan as the records hold it."""
+    (held,) = homes.figures(household({"x": item}))[0].holdings
+    return debt_of(held, ())
+
+
+def home_item(pays: str | None, **terms: DraftValue) -> Item:
+    """£100,000 at 5%, whose interest is £416.67 a month."""
+    return with_terms(loan("Home loan", 100_000, "home_loan", rate="5", pays=pays), **terms)
+
+
+def home_loan(pays: str | None, **terms: DraftValue) -> Debt:
+    return debt(home_item(pays, **terms))
+
+
+def car_item(made: int | None = None, owed: int = 6000, **terms: DraftValue) -> Item:
+    """£100 a month at 0% on the 5th since January 2026, twelve due by late December, `made` of them on record."""
+    item = with_terms(loan("Car loan", owed, "car_loan", rate="0", pays=100), first_payment="2026-01-05", payment_day=5)
+    return with_terms(item, **({} if made is None else {"payments_made": made}), **terms)
+
+
+def debts_page(**items: Item) -> DebtsPage:
+    reader, a = household(items).read()
+    return compose_debts(a, reader, HOUSEHOLD_VIEW, "GBP")
+
+
+@pytest.mark.parametrize("pays", ["416.67", "417", "450"])
+def test_ma480_a_planned_payoff_is_kept_whether_or_not_the_payment_is_over_the_interest(pays: str) -> None:
+    """33p over the interest repays something, yet would take over a hundred years: the plan on record comes first."""
+    x = loan_of(LATE_DEC, home_loan(pays, planned_payoff="2027-09"))
+    assert (x.next, x.last_month, len(x.left), x.open) == ("2027-01", "2027-09", 9, False)
+    assert x.left[-1].balance == 0
+    assert 3740 < round(x.interest_left) <= 3750  # nine months of it, not a hundred years
+
+
+def test_ma480_a_planned_payoff_before_the_payments_would_clear_a_loan_clears_what_they_leave() -> None:
+    x = loan_of(LATE_DEC, debt(loan("Loan", 10_000, rate="0", pays=100, planned_payoff="2028-01")))
+    assert (x.last_month, len(x.left)) == ("2028-01", 13)
+    assert [p.principal for p in x.left] == [*[Decimal(100)] * 12, Decimal(8800)]
+
+
+@pytest.mark.parametrize("payoff", ["2027-10", "2027-11", "2040-01"])
+def test_ma480_a_payment_that_clears_a_loan_by_its_planned_payoff_is_what_ends_it(payoff: str) -> None:
+    item = loan("Loan", 1000, rate="0", pays=100, planned_payoff=payoff)
+    x = loan_of(LATE_DEC, debt(item))
+    assert (x.last_month, len(x.left)) == ("2027-10", 10)
+    assert debts_page(x=item).summary.runoff.months[-1].note == "last payment of Loan"
+
+
+@pytest.mark.parametrize("pays", [None, "416.67", "417"])
+@pytest.mark.parametrize("payoff", ["2026-09", "2026-12"])
+def test_ma480_a_planned_payoff_whose_month_has_gone_clears_with_the_next_payment(
+    payoff: str, pays: str | None
+) -> None:
+    """December's payment has gone by the 24th, so what is left is cleared with January's, whatever the payment is."""
+    x = loan_of(LATE_DEC, home_loan(pays, planned_payoff=payoff))
+    assert (x.next, x.last_month, len(x.left)) == ("2027-01", "2027-01", 1)
+
+
+@pytest.mark.parametrize(
+    ("payoff", "ends", "last"),
+    [
+        ("2027-09", "2031-06-01", "2027-09"),
+        ("2031-06", "2027-09-01", "2027-09"),
+        ("2027-09", "2027-09-01", "2027-09"),
+        ("2027-09", "2026-06-01", "2027-09"),  # an end date that has gone clears nothing
+    ],
+)
+def test_ma480_with_a_planned_payoff_and_an_end_date_the_first_to_come_clears_the_loan(
+    payoff: str, ends: str, last: str
+) -> None:
+    assert loan_of(LATE_DEC, home_loan("417", planned_payoff=payoff, ends=ends)).last_month == last
+
+
+def test_ma480_a_payment_that_changes_still_meets_the_planned_payoff_or_clears_the_loan_first() -> None:
+    def changing(to: str) -> Debt:
+        return home_loan(
+            "417", planned_payoff="2027-09", payment_change_from="2027-03", payment_change_amount=money(to)
+        )
+
+    over = loan_of(LATE_DEC, changing("1000"))
+    assert (over.last_month, over.left[-1].balance) == ("2027-09", 0)
+    assert [round(p.interest + p.principal) for p in over.left[:-1]] == [417, 417, *[1000] * 6]
+    assert loan_of(LATE_DEC, changing("60000")).last_month == "2027-04"
+
+
+def test_ma480_a_payment_that_never_repays_is_held_to_its_planned_payoff_or_has_no_end() -> None:
+    held = loan_of(LATE_DEC, home_loan("400", planned_payoff="2027-09"))
+    assert (held.last_month, held.open) == ("2027-09", False)
+    assert all(p.principal == 0 for p in held.left[:-1])
+    assert loan_of(LATE_DEC, home_loan("400")).open is True
+
+
+def test_ma480_debts_says_the_planned_payoff_clears_a_loan_that_also_pays_a_little_off() -> None:
+    page = debts_page(x=home_item("417", planned_payoff="2027-09"))
+    assert [(s.id, s.text or (s.fig and s.fig.amount)) for s in page.summary.hero.parts] == [
+        ("month", 417),
+        ("interest", 3750),
+        ("free", "Sep 2027"),
+    ]
+    last = page.summary.runoff.months[-1]
+    assert (last.month, last.left.amount, last.note) == ("2027-09", 0, "Home loan cleared at its planned payoff")
+    assert page.groups[0].rows[0].note == "Akash · £417 a month · to be paid off Sep 2027"
+
+
+def test_ma480_only_a_loan_that_pays_its_interest_alone_is_called_pre_emi() -> None:
+    assert pay_words(LATE_DEC, home_loan("416.67", planned_payoff="2027-09")).startswith("pre-EMI £417 a month · ")
+    assert pay_words(LATE_DEC, home_loan("417", planned_payoff="2027-09")) == ("£417 a month · planned payoff Sep 2027")
+
+
+def test_ma480_a_loan_with_both_dates_is_said_to_end_on_the_one_that_clears_it() -> None:
+    def words(payoff: str, ends: str) -> tuple[str, str]:
+        item = home_item("900", planned_payoff=payoff, ends=ends)
+        return debts_page(x=item).groups[0].rows[0].note, pay_words(LATE_DEC, debt(item))
+
+    assert words("2027-09", "2031-06-01") == (
+        "Akash · £900 a month · to be paid off Sep 2027",
+        "£900 a month · planned payoff Sep 2027",
+    )
+    assert words("2031-06", "2027-09-01") == ("Akash · £900 a month · ends Sep 2027", "£900 a month · ends Sep 2027")
+
+
+@pytest.mark.parametrize("made", [None, 0, 6, 11, 12])
+def test_ma480_payments_not_yet_recorded_do_not_come_off_todays_balance(made: int | None) -> None:
+    """The balance is today's, so only what is still to come is taken off it, one a month from January."""
+    x = loan_of(LATE_DEC, debt(car_item(made)))
+    assert (x.next, x.last_month, len(x.left)) == ("2027-01", "2031-12", 60)
+    assert [left_after(x.left, m, Decimal(6000)) for m in ("2026-12", "2027-01", "2027-02")] == [6000, 5900, 5800]
+
+
+def test_ma480_debts_runs_off_a_loan_whose_recording_lags_from_todays_balance() -> None:
+    page = debts_page(x=car_item(6))
+    assert [m.left.amount for m in page.summary.runoff.months[:3]] == [6000, 5900, 5800]
+    assert (len(page.summary.runoff.months), page.summary.hero.parts[2].text) == (61, "Dec 2031")
+    assert [r.title for r in page.coming_up] == ["Tue 5 Jan · Car loan"]
+
+
+@pytest.mark.parametrize(
+    ("today", "due"), [("2026-12-04", "2026-12"), ("2026-12-05", "2026-12"), ("2026-12-06", "2027-01")]
+)
+@pytest.mark.parametrize("made", [6, 11])
+def test_ma480_this_months_payment_is_still_to_come_until_its_day_has_gone(made: int, today: str, due: str) -> None:
+    x = loan_of(today, debt(car_item(made)))
+    assert (x.next, x.left[0].month, len(x.left)) == (due, due, 60)
+
+
+@pytest.mark.parametrize(
+    ("made", "asked"),
+    [
+        (12, "January"),  # up to date: the next one, once its day comes
+        (11, "December"),  # December's day has gone and it is not on record
+        (6, "December"),  # and with six not on record, the last of them
+        (None, "January"),  # a loan that keeps no count of its payments has none missing
+    ],
+)
+def test_ma480_a_payment_whose_day_has_gone_is_asked_about_until_it_is_recorded(made: int | None, asked: str) -> None:
+    (row,) = debts_page(x=car_item(made)).coming_up
+    assert row.title == "Tue 5 Jan \u00b7 Car loan"
+    assert row.note == f"MyPaisa asks Akash: was {asked}\u2019s EMI paid?"
+
+
+@pytest.mark.parametrize(("today", "made", "due"), [("2026-12-05", 12, "2027-01"), (LATE_DEC, 14, "2027-03")])
+def test_ma480_payments_recorded_ahead_of_the_calendar_are_not_taken_again(today: str, made: int, due: str) -> None:
+    assert loan_of(today, debt(car_item(made))).next == due
+
+
+def test_ma480_a_loan_with_no_payment_day_is_paid_on_its_first_payments() -> None:
+    """Eleven paid on the 28th and December's still to come on the 24th: never taken for a payment on the 1st."""
+    item = with_terms(
+        loan("Car loan", 6000, "car_loan", rate="0", pays=100), first_payment="2026-01-28", payments_made=11
+    )
+    assert loan_of(LATE_DEC, debt(item)).next == "2026-12"
+    assert [r.title for r in debts_page(x=item).coming_up] == ["Mon 28 Dec · Car loan"]
+
+
+def test_ma480_a_loan_whose_first_payment_is_still_to_come_starts_then() -> None:
+    x = loan_of(LATE_DEC, debt(car_item(first_payment="2027-06-05")))
+    assert (x.next, x.last_month, len(x.left)) == ("2027-06", "2032-05", 60)
+
+
+def test_ma480_a_lagging_loan_pays_what_it_pays_now_not_what_it_paid_then() -> None:
+    changed_since = car_item(6, payment_change_from="2026-09", payment_change_amount=money("200"))
+    x = loan_of(LATE_DEC, debt(changed_since))
+    assert (x.left[0].principal, len(x.left), x.last_month) == (200, 30, "2029-06")
+
+
+def test_ma480_a_loan_with_nothing_left_has_no_payment_to_come_and_its_dates_stay_put() -> None:
+    """Sixty payments of a loan cleared in 2022: a year on, its last month has not moved with the calendar."""
+    cleared = debt(car_item(60, owed=0, first_payment="2018-01-05", principal=money("6000"), planned_payoff="2030-01"))
+    for today in (LATE_DEC, "2027-12-24"):
+        x = loan_of(today, cleared)
+        assert (x.left, x.interest_left, x.next, x.last_month) == ((), 0, "2023-01", "2023-01")
+        assert (x.plan[-1].month, x.ahead) == ("2022-12", 0)
+
+
+def test_ma480_a_lagging_loan_is_set_against_its_plan_as_of_today() -> None:
+    """£7,200 borrowed over 72 months: £6,000 is what the plan leaves by now, so it is neither ahead of it nor under
+    it, however many of the twelve payments are on record."""
+    behind, kept = (loan_of(LATE_DEC, debt(car_item(made, principal=money("7200")))) for made in (6, 12))
+    assert (len(behind.as_paid), len(kept.as_paid)) == (6, 12)
+    for x in (behind, kept):
+        assert (x.plan[-1].month, x.ahead, x.plan_balance) == ("2031-12", 0, 6000)
+    no_principal = loan_of(LATE_DEC, debt(car_item(6)))
+    assert (no_principal.ahead, no_principal.plan_balance) == (0, 6000)  # no plan on record to be off
+
+
+def test_ma480_a_planned_payoff_is_not_being_ahead_of_the_plan() -> None:
+    """What is cleared early later on was not paid early up to now."""
+    x = loan_of(LATE_DEC, debt(car_item(12, principal=money("7200"), planned_payoff="2028-01")))
+    assert (x.last_month, x.plan[-1].month, x.ahead) == ("2028-01", "2031-12", 0)
+
+
+@pytest.mark.parametrize("pays", ["416.67", "417"])
+def test_ma480_a_plan_no_payment_would_clear_runs_to_the_planned_payoff(pays: str) -> None:
+    """Six of twelve payments recorded: the plan is every month from the first to the payoff, never a hundred years."""
+    begun = home_item(pays, first_payment="2026-01-01", principal=money("100000"), payments_made=6)
+    x = loan_of(LATE_DEC, debt(with_terms(begun, planned_payoff="2027-09")))
+    assert [p.month for p in x.plan] == [add_months("2026-01", k) for k in range(21)]
+    assert (x.last_month, x.ahead) == ("2027-09", 0)

@@ -46,13 +46,16 @@ class RecordEdit(DomainModel):
 
 
 class Meter(DomainModel):
-    """`share` is how much of the track is filled, 0 to 1; `aria` what a screen reader hears for the bar."""
+    """`share` is how much of the track is filled, 0 to 1, of net worth, and `None` in a viewer's copy (MA-479); `note`
+    opens with it in words and `rest` is the note without it, which is all a viewer is sent; `aria` what a screen reader
+    hears for the bar."""
 
     label: str
     fig: Fig
-    share: Decimal
+    share: Decimal | None
     tone: Literal["meter", "owed"]
     note: str
+    rest: str
     note_fig: Fig | None = None
     aria: str
 
@@ -168,8 +171,12 @@ class ListPart(DomainModel):
 
 
 class TextPart(DomainModel):
+    """`to_viewer` is what a viewer's copy says in place of `text`, where the text sets what is owned against what is
+    owed (MA-479)."""
+
     kind: Literal["text"]
     text: str
+    to_viewer: str | None = None
     fig: Fig | None = None
     after: str | None = None
 
@@ -248,9 +255,9 @@ class Overview(DomainModel):
 
 class RingPart(DomainModel):
     """A kind of what is owned (outer ring) or a loan (inner ring): a segment and its row. `share` is of what is owned
-    (a kind) or of what is owed (a loan), 0 to 1, and `share_text` as the row writes it ("74.1%", "under 0.1%");
-    `start` (the wire's `from`) and `arc` place its segment, 0 to 1, both rings on one scale; `href` is where a second
-    press goes."""
+    (a kind) or of what is owed (a loan), 0 to 1, and `share_text` as the row writes it ("74.1%", "under 0.1%"); `start`
+    (the wire's `from`) and `arc` place its segment, 0 to 1, both rings on one scale, and in a viewer's copy each ring
+    on its own (MA-479); `href` is where a second press goes."""
 
     id: str
     label: str
@@ -276,8 +283,8 @@ class PaidRow(DomainModel):
 
 class OwnOwe(DomainModel):
     """`state` is `empty` while nothing owned or owed is on record. `owe_share` is what is owed against what is owned
-    (it passes 1 when more is owed than owned) and `owe_share_text` it in words ("36%"). `aria` holds shares only, so it
-    holds in privacy mode. `masked` as on the Overview."""
+    (it passes 1 when more is owed than owned) and `owe_share_text` it in words ("36%"), both `None` in a viewer's copy
+    (MA-479). `aria` holds shares only, so it holds in privacy mode. `masked` as on the Overview."""
 
     state: Literal["ready", "empty"]
     aside: str
@@ -286,8 +293,8 @@ class OwnOwe(DomainModel):
     of_own: str
     own: Fig
     owe: Fig
-    owe_share: Decimal
-    owe_share_text: str
+    owe_share: Decimal | None
+    owe_share_text: str | None
     kinds: tuple[RingPart, ...]
     loans: tuple[RingPart, ...]
     paid: tuple[PaidRow, ...]

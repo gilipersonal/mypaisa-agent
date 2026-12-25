@@ -16637,7 +16637,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Home leads with total wealth, what is owed and net worth, and every chart on it answers a touch",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "backend",
         "design",
@@ -19309,7 +19309,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A viewer can work out the household's hidden totals from the shares the older overview reads send them",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "backend",
         "bug",
@@ -19321,8 +19321,26 @@
       ],
       "ui": false,
       "design": "none",
-      "code": [],
-      "notes": "Filed 25 Dec 2026 from MA-477's review (R1-f51): GET /v1/overview and GET /v1/own-owe leave every share in a viewer's copy, and Debts tells a viewer what is owed (Arun, 20 Dec 2026), so what is owed against what is owned gives the total back. GET /v1/home leaves that share out since MA-477. On main since MA-447. Related: MA-396, MA-388, MA-447."
+      "code": [
+        "backend/src/mypaisa_agent/services/masking.py",
+        "backend/src/mypaisa_agent/domain/overview.py",
+        "backend/src/mypaisa_agent/api/schemas/wealth.py",
+        "backend/src/mypaisa_agent/wealth/own_owe.py",
+        "backend/src/mypaisa_agent/wealth/home.py",
+        "backend/openapi.json",
+        "backend/tests/api/test_viewer_shares.py",
+        "backend/tests/api/test_wealth_routes.py",
+        "backend/tests/home_docs.py",
+        "backend/tests/unit/test_masking.py",
+        "backend/tests/unit/test_wealth_home.py",
+        "backend/tests/unit/test_wealth_own_owe.py",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/wealth/overview.ts",
+        "web/src/lib/components/home/charts/OwnOweCard.svelte",
+        "web/src/lib/components/wealth/CardParts.svelte",
+        "web/src/lib/components/wealth/card-parts.test.ts"
+      ],
+      "notes": "Filed 25 Dec 2026 from MA-477's review (R1-f51): GET /v1/overview and GET /v1/own-owe leave every share in a viewer's copy, and Debts tells a viewer what is owed (Arun, 20 Dec 2026), so what is owed against what is owned gives the total back. GET /v1/home leaves that share out since MA-477. On main since MA-447. Related: MA-396, MA-388, MA-447. Fixed on its branch (25 Dec 2026): a viewer's Overview and What we own and owe set nothing owned against anything owed, in figures, arcs, words or the order of a list, and every share is sent to four places, because one sent whole gave the total back alone, with no debt beside it. GET /v1/home already sent four places. The web draws neither older read's cards for a household with records, so no page a viewer sees changes."
     },
     {
       "key": "MA-480",
@@ -19330,6 +19348,53 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Debts shows some loans wrongly: a payment a little over the interest loses the planned payoff, and payments not yet recorded all come off at once",
+      "status": "In Progress",
+      "labels": [
+        "backend",
+        "bug"
+      ],
+      "arch": [
+        "12.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [
+        "backend/src/mypaisa_agent/wealth/debts.py",
+        "backend/src/mypaisa_agent/wealth/debt_sheet.py",
+        "backend/src/mypaisa_agent/wealth/loans.py",
+        "backend/tests/home_page.py",
+        "backend/tests/unit/test_wealth_debts.py",
+        "backend/tests/unit/test_wealth_debt_sheet.py",
+        "backend/tests/unit/test_wealth_home_page.py"
+      ],
+      "notes": "Filed 25 Dec 2026 from MA-477's review (R1-f55, R1-f56), on made-up loans; both are in wealth/debts.py's loan_of, on main before MA-477, and show on Debts and on Home's line. Related: MA-380, MA-447, MA-477. Fixed on its branch (25 Dec 2026): a planned payoff clears a loan whose payment repays it too, when it comes first; only the payments still to come are taken off today's balance, however many are on record; and a loan is set against its plan as of today, so one that ends after its plan is no longer said to be on it. MyPaisa still asks about the last payment due until it is recorded. The stub's twin (web/src/lib/stub/debts.ts) keeps its loanOf: no page reads Debts from it. A loan whose payment changed still shows its old payment on its own page: MA-482."
+    },
+    {
+      "key": "MA-481",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Paying out next on Home looks like money arriving, not a list of empty checkboxes",
+      "status": "In Progress",
+      "labels": [
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "todo",
+      "code": [],
+      "notes": "Arun, 25 Dec 2026, on Home's Paying out next card: \"I need the animation. I mean the UI UX of this particular section of paying out to be bettered. It doesn't look good with this circle thing. Doesn't give me the vibe. Better it.\" No board yet: its design round is drawing three options in docs/design/reviews/MA-481/, and he picks before any code. The card as built is MA-477's. Related: MA-477."
+    },
+    {
+      "key": "MA-482",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A loan whose payment has changed still shows the old payment on its own page",
       "status": "To Do",
       "labels": [
         "backend",
@@ -19341,7 +19406,7 @@
       "ui": false,
       "design": "none",
       "code": [],
-      "notes": "Filed 25 Dec 2026 from MA-477's review (R1-f55, R1-f56), on made-up loans; both are in wealth/debts.py's loan_of, on main before MA-477, and show on Debts and on Home's line. Related: MA-380, MA-447, MA-477."
+      "notes": "Filed 25 Dec 2026 while fixing MA-480, on a made-up loan: loan_sections in wealth/debt_sheet.py reads the record's first payment, where Debts' list and the falling line use the one for the month. Related: MA-480, MA-447."
     }
   ],
   "others": [

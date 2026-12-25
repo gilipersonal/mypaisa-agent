@@ -175,7 +175,10 @@ with no `Pick` is a plain row (§3, rule 9).
 13. **A viewer's document** is masked by `services/masking.py`'s walk: every `Fig` 0, every amount label hidden. The places
     on the line and the shares of one side (of what is owned, or of one loan today) stay, so the line is still drawn. What is
     owed against what is owned is left out (`owed_share`, `owed_pct`, `ours_pct`): Debts tells a viewer what is owed (Arun,
-    20 Dec 2026), so the share of the two would tell them the total. No sentence in the document holds an amount.
+    20 Dec 2026), so the share of the two would tell them the total. Every share is sent to four places: one sent whole
+    gives both its figures back. The Overview and What we own and owe keep the same two rules since MA-479
+    (`backend/tests/api/test_viewer_shares.py` holds all three documents to them). No sentence in the document holds an
+    amount.
 
 ## 4. What the door does
 

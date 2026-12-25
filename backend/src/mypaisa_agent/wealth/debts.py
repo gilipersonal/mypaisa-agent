@@ -12,7 +12,9 @@ come from (`wealth/loans.py`), and the words the stub picks by household-v5 reco
   the record's stored percentage divided by 100;
 - a view the reader has no tab for is the household's (home-slice-design S1), as on Assets;
 - By member lists the members who are not viewers (a viewer owns nothing), as Assets' Whose and where does;
-- Debts are shown to everyone, viewers included (Arun, 20 Dec 2026): nothing here refuses or masks a viewer.
+- Debts are shown to everyone, viewers included (Arun, 20 Dec 2026): nothing here refuses or masks a viewer;
+- a planned payoff clears a loan whose payment repays it too, when it comes first, and only the payments still to come
+  are taken off today's balance, however many are on record (MA-480); the stub keeps `loanOf` as it was.
 
 The sums are Assets' (`wealth/assets.py`): each record in the head's currency (in pounds and rupees each record counts
 in that money; in dollars and euros a total is the pound total converted), By member's splits rounded by largest
@@ -416,79 +418,123 @@ def payment_in(d: Debt, month: str) -> Decimal:
 
 class Loan(NamedTuple):
     """A loan worked out from its terms (`loanOf`): its first month, its next payment's, its history as paid, what is
-    left from today and its original plan; `open` when no end is on record."""
+    left from today and its original plan; `open` when no end is on record. `past` is its history by its terms up to the
+    next payment: `as_paid`, and the months since that no one has recorded. `ahead` and `saved` are how many months
+    sooner than its plan its payments alone would clear it, and the interest that saves: a planned payoff counts for
+    neither. `amortises` when its payment repays something each month; `by_payoff` when its planned payoff is what
+    clears it."""
 
     first: str
     next: str
     as_paid: tuple[Payment, ...]
+    past: tuple[Payment, ...]
     left: tuple[Payment, ...]
     plan: tuple[Payment, ...]
     open: bool
+    amortises: bool
+    by_payoff: bool
     interest_left: Decimal
     interest_paid: Decimal
     last_month: str
     plan_balance: Decimal
     ahead: int
+    saved: Decimal
+
+
+def interest_in(payments: Sequence[Payment]) -> Decimal:
+    return sum_of([p.interest for p in payments])
+
+
+def payment_day_of(d: Debt) -> int:
+    """The day of the month a loan is paid on: its own, else its first payment's, else the 1st."""
+    if d.payment_day:
+        return d.payment_day
+    return int(d.first_payment[8:10]) if d.first_payment is not None else 1
+
+
+def next_month_of(today: str, d: Debt, first: str) -> str:
+    """The month of the first payment still to come: this month's, unless its day has gone. The balance is today's, so
+    a payment due before now is never still to come, recorded or not (MA-480); one recorded ahead of the calendar, or a
+    first payment later than now, is waited for. A loan with nothing left has none to come, so its dates do not move
+    with the calendar."""
+    this_month = today[:MONTH_TEXT]
+    due = add_months(this_month, 1) if payment_day_of(d) < int(today[8:10]) else this_month
+    if d.first_payment is None:
+        return due
+    recorded = add_months(first, d.payments_made or 0)
+    return max(recorded, due) if d.balance > 0 else recorded
 
 
 def loan_of(today: str, d: Debt) -> Loan:
-    """A loan worked out from its terms (`loanOf`): one whose payment repays it runs off by its schedule (to its end
-    date at the latest); one that pays its interest only (a pre-EMI) or has no payment of record is held at its balance
-    and cleared on its planned payoff (MA-380, as the future plans run it); with neither it has no end on record,
-    `open`."""
+    """A loan worked out from its terms (`loanOf`): one whose payment repays it runs off by its schedule, to its end
+    date at the latest, or to its planned payoff when that comes first (MA-480); one that pays its interest only (a
+    pre-EMI) or has no payment of record is held at its balance and cleared on its planned payoff (MA-380, as the future
+    plans run it); with neither it has no end on record, `open`."""
     made = d.payments_made or 0
-    dated = d.first_payment is not None
     first = (d.first_payment or today)[:MONTH_TEXT]
     extra = {day[:MONTH_TEXT]: amount for day, amount in d.overpaid}
     r = d.fraction
     payment = d.payment if d.payment is not None else ZERO
-    # The first payment still to come: after those made, or this month's unless its day has gone.
-    this_month = today[:MONTH_TEXT]
-    if dated:
-        nxt = add_months(first, made)
-    else:
-        nxt = add_months(this_month, 1) if (d.payment_day or 1) < int(today[8:10]) else this_month
+    nxt = next_month_of(today, d, first)
+    so_far = months_from(first, nxt) if d.first_payment is not None else made  # the payments due before the next one
 
     def pay(month: str) -> Decimal:
         return payment_in(d, month)
 
     amortises = repays(d.balance, r, pay(nxt))
     end_month = d.ends[:MONTH_TEXT] if d.ends is not None else None
-    payoff = d.planned_payoff[:MONTH_TEXT] if d.planned_payoff is not None else None
-    held_to = nxt if payoff is not None and payoff < nxt else payoff
-    clear_by = end_month if amortises else held_to
-    is_open = not amortises and clear_by is None
+    # A planned payoff whose month has gone clears what is left with the next payment.
+    payoff = max(d.planned_payoff[:MONTH_TEXT], nxt) if d.planned_payoff is not None else None
+    alone = schedule(d.balance, r, pay, nxt, None, end_month) if amortises else ()  # by its payments and its end date
+    by_payoff = payoff is not None and (not amortises or (bool(alone) and payoff < alone[-1].month))
     interest_only = WIDE.divide(WIDE.multiply(d.balance, r), MONTHS_A_YEAR)
+    left = schedule(d.balance, r, pay if amortises else interest_only, nxt, None, payoff) if by_payoff else alone
+    if not amortises:
+        alone = left
 
-    def held(month: str) -> Decimal:
-        return ZERO if month == clear_by else interest_only
-
-    left = () if is_open or d.balance <= 0 else schedule(d.balance, r, pay if amortises else held, nxt, None, clear_by)
-    with_terms = dated and d.principal is not None
-    as_paid = schedule(d.principal, r, payment, first, extra)[:made] if with_terms and d.principal is not None else ()
-    plan = (
-        schedule(d.principal, r, payment, first)
-        if with_terms and d.principal is not None and repays(d.principal, r, payment)
-        else (*as_paid, *left)
-    )
+    principal = d.principal if d.first_payment is not None else None
+    by_terms = schedule(principal, r, payment, first, extra) if principal is not None else ()
+    as_paid, past = by_terms[:made], by_terms[:so_far]
+    plan = schedule(principal, r, payment, first) if principal is not None and repays(principal, r, payment) else ()
+    # A plan its payment would never clear is no plan to be ahead of: it runs to where the loan ends.
+    planned = bool(plan) and plan[-1].balance == 0
+    if not planned:
+        plan = (*past, *left)
     return Loan(
         first=first,
         next=nxt,
         as_paid=as_paid,
+        past=past,
         left=left,
         plan=plan,
-        open=is_open,
-        interest_left=sum_of([p.interest for p in left]),
-        interest_paid=sum_of([p.interest for p in as_paid]),
+        open=not amortises and not by_payoff,
+        amortises=amortises,
+        by_payoff=by_payoff,
+        interest_left=interest_in(left),
+        interest_paid=interest_in(as_paid),
         last_month=left[-1].month if left else nxt,
-        plan_balance=plan[made - 1].balance if 1 <= made <= len(plan) else d.balance,
-        ahead=len(plan) - (made + len(left)),
+        plan_balance=plan[so_far - 1].balance if principal is not None and 1 <= so_far <= len(plan) else d.balance,
+        ahead=len(plan) - (so_far + len(alone)) if planned else 0,
+        saved=WIDE.subtract(interest_in(plan), interest_in((*past, *alone))) if planned else ZERO,
     )
+
+
+def ends_at_payoff(today: str, d: Debt) -> bool:
+    """Whether the end a debt's words give is its planned payoff: the one end on record, or, beside an end date, the one
+    that clears it."""
+    return d.planned_payoff is not None and (d.ends is None or loan_of(today, d).by_payoff)
 
 
 def end_day(d: Debt, month: str) -> str:
     """The day of a month a loan is paid on: "2026-12-05" (`endDay`), its day as the terms write it."""
-    return f"{month}-{d.payment_day or 1:02d}"
+    return f"{month}-{payment_day_of(d):02d}"
+
+
+def asked_about(d: Debt, loan: Loan) -> str:
+    """The month whose payment MyPaisa asks about: the last one due, for as long as a loan that keeps count of its
+    payments has it missing, else the next (MA-480)."""
+    missing = d.payments_made is not None and add_months(loan.first, d.payments_made) < loan.next
+    return add_months(loan.next, -1) if missing and d.first_payment is not None else loan.next
 
 
 # ---------- the page ----------
@@ -567,12 +613,10 @@ def note_of(c: Ctx, d: Debt, view: str) -> str:
         nxt = f" · next statement {day_label(d.next_statement.day)}" if d.next_statement is not None else ""
         return f"{capital(' · '.join(p for p in (who, paid) if p))}{nxt}"
     pay = "" if d.payment is None else f"{money(WIDE.multiply(payment_in(d, c.today[:MONTH_TEXT]), w), d.ccy)} a month"
-    if d.ends is not None:
-        ends = f"ends {month_year(d.ends)}"
-    elif d.planned_payoff is not None:
+    if d.planned_payoff is not None and ends_at_payoff(c.today, d):
         ends = f"to be paid off {month_year(d.planned_payoff)}"
     else:
-        ends = ""
+        ends = f"ends {month_year(d.ends)}" if d.ends is not None else ""
     return " · ".join(p for p in (who, pay, ends) if p)
 
 
@@ -604,7 +648,8 @@ def coming_up(c: Ctx, debts: Sequence[Debt], view: str) -> tuple[DatedRow, ...]:
         if w == 0:
             continue
         if d.is_loan and d.payment is not None and d.balance > 0:
-            day = end_day(d, loan_of(c.today, d).next)
+            loan = loan_of(c.today, d)
+            day = end_day(d, loan.next)
             pay = payment_in(d, day[:MONTH_TEXT])
             who = first_owner(c.a, d)
             if d.autopay:
@@ -614,7 +659,8 @@ def coming_up(c: Ctx, debts: Sequence[Debt], view: str) -> tuple[DatedRow, ...]:
                 else:
                     note = "autopay"
             else:
-                note = f"MyPaisa asks {who}: was {month_name(day)}{APOSTROPHE}s EMI paid?"
+                asked = month_name(end_day(d, asked_about(d, loan)))
+                note = f"MyPaisa asks {who}: was {asked}{APOSTROPHE}s EMI paid?"
             what = "HDFC EMI" if d.id == "hdfc" else name_shown(d).split(" · ")[0]
             rows.append(
                 (
@@ -726,18 +772,12 @@ def loan_kind(d: Debt) -> LoanKind:
     return found
 
 
-def cleared_at_payoff(today: str, d: Debt) -> bool:
-    """Whether a loan is held at its balance and cleared on its planned payoff, as `loan_of` runs it: it has a planned
-    payoff, and no payment that repays it."""
-    return d.planned_payoff is not None and not repays(d.balance, d.fraction, payment_in(d, loan_of(today, d).next))
-
-
-def ending_note(today: str, month: str, worked: Sequence[Worked]) -> str | None:
+def ending_note(month: str, worked: Sequence[Worked]) -> str | None:
     """The loans whose last payment falls in `month`, in words: "last payment of the HDFC loan", "Personal loan · HSBC
     and Personal loan · Monzo cleared at their planned payoff"; none when no loan ends that month."""
-    ending = [x.d for x in worked if not x.loan.open and x.loan.last_month == month]
-    held = [d for d in ending if cleared_at_payoff(today, d)]
-    paid = [d for d in ending if not cleared_at_payoff(today, d)]
+    ending = [x for x in worked if not x.loan.open and x.loan.last_month == month]
+    at_payoff = [x.d for x in ending if x.loan.by_payoff]
+    paid = [x.d for x in ending if not x.loan.by_payoff]
 
     def named(d: Debt) -> str:
         return f"the {OWN_SHORT[d.id]}" if d.id in OWN_SHORT else name_shown(d)
@@ -745,9 +785,9 @@ def ending_note(today: str, month: str, worked: Sequence[Worked]) -> str | None:
     said: list[str] = []
     if paid:
         said.append(f"last payment of {list_words([named(d) for d in paid])}")
-    if held:
-        its = "its" if len(held) == 1 else "their"
-        said.append(f"{list_words([named(d) for d in held])} cleared at {its} planned payoff")
+    if at_payoff:
+        its = "its" if len(at_payoff) == 1 else "their"
+        said.append(f"{list_words([named(d) for d in at_payoff])} cleared at {its} planned payoff")
     return "; ".join(said) or None
 
 
@@ -796,7 +836,7 @@ def runoff(c: Ctx, debts: Sequence[Debt], view: str, total: Decimal) -> RunoffCh
             alt=fig(sum_of(lefts(k, alt)), alt),
             kinds=tuple(kinds),
             loans=tuple(LoanLeft(id=x.d.id, fig=fig(n, c.head)) for (x, _), n in zip(running, figs, strict=True)),
-            note=ending_note(today, month, worked),
+            note=ending_note(month, worked),
         )
 
     top = max(owed_at(0), total)
@@ -850,12 +890,10 @@ def pay_words(today: str, d: Debt) -> str:
     if not d.is_loan:
         nxt = d.next_statement
         return f"revolving · next statement {day_label(nxt.day)}" if nxt is not None else "revolving"
-    if d.ends is not None:
-        ends = f"ends {month_year(d.ends)}"
-    elif d.planned_payoff is not None:
+    if d.planned_payoff is not None and ends_at_payoff(today, d):
         ends = f"planned payoff {month_year(d.planned_payoff)}"
     else:
-        ends = ""
+        ends = f"ends {month_year(d.ends)}" if d.ends is not None else ""
     if d.payment is None:
         return ends or "no payment on record"
     month = today[:MONTH_TEXT]
@@ -865,7 +903,7 @@ def pay_words(today: str, d: Debt) -> str:
         pay = f"{money(change.amount, d.ccy)} a month from {when}"
     else:
         pay = f"{money(payment_in(d, month), d.ccy)} a month"
-    if cleared_at_payoff(today, d):
+    if d.planned_payoff is not None and not loan_of(today, d).amortises:
         pay = f"pre-EMI {pay}"
     return " · ".join(p for p in (pay, ends) if p)
 

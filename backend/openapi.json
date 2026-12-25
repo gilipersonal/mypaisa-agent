@@ -4268,6 +4268,7 @@
         "type": "object"
       },
       "Meter": {
+        "description": "`share` is absent when the api masked the document for a viewer (MA-479).",
         "properties": {
           "aria": {
             "title": "Aria",
@@ -4304,7 +4305,6 @@
         "required": [
           "label",
           "fig",
-          "share",
           "tone",
           "note",
           "aria"
@@ -4631,7 +4631,7 @@
         "type": "object"
       },
       "OwnOwe": {
-        "description": "What we own and owe (GET /v1/own-owe). `masked` as on the Overview.",
+        "description": "What we own and owe (GET /v1/own-owe). `masked` as on the Overview; `oweShare` and `oweShareText` are absent with\nit, and each ring is then on a scale of its own (MA-479).",
         "properties": {
           "aria": {
             "title": "Aria",
@@ -4718,8 +4718,6 @@
           "ofOwn",
           "own",
           "owe",
-          "oweShare",
-          "oweShareText",
           "kinds",
           "loans",
           "paid",

@@ -26,6 +26,8 @@ from mypaisa_agent.wealth.words import HUNDRED, capital, day_label, day_parts, p
 
 type RingTone = Literal["c1", "c2", "c3", "c4", "c5"]
 KEY = "Outer ring: what is owned, by kind. Inner ring: what is owed, on the same scale."
+KEY_APART = "Outer ring: what is owned, by kind. Inner ring: what is owed, by loan."
+ASIDE_APART = "By kind and by loan"
 KEY_NOTHING_OWED = "Outer ring: what is owned, by kind. Nothing is owed, so the inner ring is empty."
 HALF = Decimal("0.5")
 TENTHS = Decimal(1000)
@@ -201,6 +203,31 @@ def compose_own_owe(h: HouseholdFigures, reader: Reader, view: str, currency: Cu
         key=KEY_NOTHING_OWED if nothing_owed else KEY,
         aria=own_aria + owe_aria,
     )
+
+
+def apart(doc: OwnOwe) -> OwnOwe:
+    """What we own and owe with neither set against the other, for a viewer, who reads what is owed on Debts and may not
+    be told what is owned (MA-479): no share of one in the other, in figures or in words, and each ring a whole of its
+    own, for on one scale a loan's arc is the loan over what is owned."""
+    unmeasured = doc.model_copy(update={"owe_share": None, "owe_share_text": None})
+    if doc.nothing_owed:
+        return unmeasured
+    kinds, loans = _whole(doc.kinds), _whole(doc.loans)
+    lists = ((doc.own_label, "by kind", kinds), (doc.owe_label, "by loan", loans))
+    said = [f"{who}, {how}: {', '.join(f'{p.label} {p.share_text}' for p in of)}." for who, how, of in lists if of]
+    return unmeasured.model_copy(
+        update={"aside": ASIDE_APART, "key": KEY_APART, "kinds": kinds, "loans": loans, "aria": " ".join(said)}
+    )
+
+
+def _whole(ring: Sequence[RingPart]) -> tuple[RingPart, ...]:
+    """A ring on a scale of its own: each part's arc is its share of the ring."""
+    at = ZERO
+    parts: list[RingPart] = []
+    for part in ring:
+        parts.append(part.model_copy(update={"start": at, "arc": part.share}))
+        at = WIDE.add(at, part.share)
+    return tuple(parts)
 
 
 def _kinds(
