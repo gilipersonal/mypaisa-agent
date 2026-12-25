@@ -1,0 +1,3546 @@
+{
+	"empty": false,
+	"head": "Household · Wed 2 Dec",
+	"view": "household",
+	"views": [{"id": "household", "label": "Household"}, {"id": "akash", "label": "Me"}, {"id": "mashu", "label": "Mashu"}, {"id": "mani", "label": "Mani"}],
+	"currency": "GBP",
+	"rate": "£1 = ₹110.18 · ECB reference rate, Tue 1 Dec · prices at the Tue 1 Dec close",
+	"foot": "Figures from the engine and the price registry; nothing here can trade.",
+	"page": {
+		"total": {
+			"label": "Total wealth",
+			"kept": "kept at today’s value",
+			"figs": [
+				{"currency": "GBP", "fig": {"amount": "1178527", "currency": "GBP"}},
+				{"currency": "INR", "fig": {"amount": "129850105", "currency": "INR"}, "rate": "£1 = ₹110.18"},
+				{"currency": "USD", "fig": {"amount": "1471391", "currency": "USD"}, "rate": "£1 = $1.2485"},
+				{"currency": "EUR", "fig": {"amount": "1378877", "currency": "EUR"}, "rate": "£1 = €1.17"}
+			],
+			"stats": [
+				{"id": "ready", "label": "Ready to spend", "note": "cash and investments", "fig": {"amount": "197766", "currency": "GBP"}},
+				{"id": "maturity", "label": "At maturity", "note": "once every deposit pays out", "fig": {"amount": "1248704", "currency": "GBP"}},
+				{"id": "to_come", "label": "Still to come", "note": "from deposits", "fig": {"amount": "70177", "currency": "GBP"}}
+			]
+		},
+		"owedLabel": "Owed",
+		"netLabel": "Net worth",
+		"months": [
+			{
+				"label": "Today",
+				"owed": {"amount": "319303", "currency": "GBP"},
+				"net": {"amount": "859224", "currency": "GBP"},
+				"up": 0.939,
+				"owedShare": 0.2709,
+				"owedPct": "27%",
+				"oursPct": "73%"
+			},
+			{
+				"label": "Jan 2027",
+				"owed": {"amount": "317059", "currency": "GBP"},
+				"net": {"amount": "861468", "currency": "GBP"},
+				"up": 0.9324,
+				"owedShare": 0.269,
+				"owedPct": "27%",
+				"oursPct": "73%"
+			},
+			{
+				"label": "Feb 2027",
+				"owed": {"amount": "315367", "currency": "GBP"},
+				"net": {"amount": "863160", "currency": "GBP"},
+				"up": 0.9274,
+				"owedShare": 0.2676,
+				"owedPct": "27%",
+				"oursPct": "73%"
+			},
+			{
+				"label": "Mar 2027",
+				"owed": {"amount": "313670", "currency": "GBP"},
+				"net": {"amount": "864857", "currency": "GBP"},
+				"up": 0.9224,
+				"owedShare": 0.2662,
+				"owedPct": "27%",
+				"oursPct": "73%"
+			},
+			{
+				"label": "Apr 2027",
+				"owed": {"amount": "312092", "currency": "GBP"},
+				"net": {"amount": "866435", "currency": "GBP"},
+				"up": 0.9178,
+				"owedShare": 0.2648,
+				"owedPct": "26%",
+				"oursPct": "74%"
+			},
+			{
+				"label": "May 2027",
+				"owed": {"amount": "310508", "currency": "GBP"},
+				"net": {"amount": "868019", "currency": "GBP"},
+				"up": 0.9131,
+				"owedShare": 0.2635,
+				"owedPct": "26%",
+				"oursPct": "74%"
+			},
+			{
+				"label": "Jun 2027",
+				"owed": {"amount": "308918", "currency": "GBP"},
+				"net": {"amount": "869609", "currency": "GBP"},
+				"up": 0.9084,
+				"owedShare": 0.2621,
+				"owedPct": "26%",
+				"oursPct": "74%"
+			},
+			{
+				"label": "Jul 2027",
+				"owed": {"amount": "307321", "currency": "GBP"},
+				"net": {"amount": "871206", "currency": "GBP"},
+				"up": 0.9037,
+				"owedShare": 0.2608,
+				"owedPct": "26%",
+				"oursPct": "74%"
+			},
+			{
+				"label": "Aug 2027",
+				"owed": {"amount": "305719", "currency": "GBP"},
+				"net": {"amount": "872808", "currency": "GBP"},
+				"up": 0.899,
+				"owedShare": 0.2594,
+				"owedPct": "26%",
+				"oursPct": "74%"
+			},
+			{
+				"label": "Sep 2027",
+				"owed": {"amount": "289960", "currency": "GBP"},
+				"net": {"amount": "888567", "currency": "GBP"},
+				"up": 0.8527,
+				"owedShare": 0.246,
+				"owedPct": "25%",
+				"oursPct": "75%"
+			},
+			{
+				"label": "Oct 2027",
+				"owed": {"amount": "288345", "currency": "GBP"},
+				"net": {"amount": "890182", "currency": "GBP"},
+				"up": 0.8479,
+				"owedShare": 0.2447,
+				"owedPct": "24%",
+				"oursPct": "76%"
+			},
+			{
+				"label": "Nov 2027",
+				"owed": {"amount": "286724", "currency": "GBP"},
+				"net": {"amount": "891803", "currency": "GBP"},
+				"up": 0.8432,
+				"owedShare": 0.2433,
+				"owedPct": "24%",
+				"oursPct": "76%"
+			},
+			{
+				"label": "Dec 2027",
+				"owed": {"amount": "285097", "currency": "GBP"},
+				"net": {"amount": "893430", "currency": "GBP"},
+				"up": 0.8384,
+				"owedShare": 0.2419,
+				"owedPct": "24%",
+				"oursPct": "76%"
+			},
+			{
+				"label": "Jan 2028",
+				"owed": {"amount": "283463", "currency": "GBP"},
+				"net": {"amount": "895064", "currency": "GBP"},
+				"up": 0.8336,
+				"owedShare": 0.2405,
+				"owedPct": "24%",
+				"oursPct": "76%"
+			},
+			{
+				"label": "Feb 2028",
+				"owed": {"amount": "281823", "currency": "GBP"},
+				"net": {"amount": "896704", "currency": "GBP"},
+				"up": 0.8288,
+				"owedShare": 0.2391,
+				"owedPct": "24%",
+				"oursPct": "76%"
+			},
+			{
+				"label": "Mar 2028",
+				"owed": {"amount": "280177", "currency": "GBP"},
+				"net": {"amount": "898350", "currency": "GBP"},
+				"up": 0.8239,
+				"owedShare": 0.2377,
+				"owedPct": "24%",
+				"oursPct": "76%"
+			},
+			{
+				"label": "Apr 2028",
+				"owed": {"amount": "278524", "currency": "GBP"},
+				"net": {"amount": "900003", "currency": "GBP"},
+				"up": 0.819,
+				"owedShare": 0.2363,
+				"owedPct": "24%",
+				"oursPct": "76%"
+			},
+			{
+				"label": "May 2028",
+				"owed": {"amount": "276865", "currency": "GBP"},
+				"net": {"amount": "901662", "currency": "GBP"},
+				"up": 0.8142,
+				"owedShare": 0.2349,
+				"owedPct": "23%",
+				"oursPct": "77%"
+			},
+			{
+				"label": "Jun 2028",
+				"owed": {"amount": "275200", "currency": "GBP"},
+				"net": {"amount": "903327", "currency": "GBP"},
+				"up": 0.8093,
+				"owedShare": 0.2335,
+				"owedPct": "23%",
+				"oursPct": "77%"
+			},
+			{
+				"label": "Jul 2028",
+				"owed": {"amount": "273528", "currency": "GBP"},
+				"net": {"amount": "904999", "currency": "GBP"},
+				"up": 0.8044,
+				"owedShare": 0.2321,
+				"owedPct": "23%",
+				"oursPct": "77%"
+			},
+			{
+				"label": "Aug 2028",
+				"owed": {"amount": "271849", "currency": "GBP"},
+				"net": {"amount": "906678", "currency": "GBP"},
+				"up": 0.7994,
+				"owedShare": 0.2307,
+				"owedPct": "23%",
+				"oursPct": "77%"
+			},
+			{
+				"label": "Sep 2028",
+				"owed": {"amount": "270164", "currency": "GBP"},
+				"net": {"amount": "908363", "currency": "GBP"},
+				"up": 0.7945,
+				"owedShare": 0.2292,
+				"owedPct": "23%",
+				"oursPct": "77%"
+			},
+			{
+				"label": "Oct 2028",
+				"owed": {"amount": "268472", "currency": "GBP"},
+				"net": {"amount": "910055", "currency": "GBP"},
+				"up": 0.7895,
+				"owedShare": 0.2278,
+				"owedPct": "23%",
+				"oursPct": "77%"
+			},
+			{
+				"label": "Nov 2028",
+				"owed": {"amount": "266774", "currency": "GBP"},
+				"net": {"amount": "911753", "currency": "GBP"},
+				"up": 0.7845,
+				"owedShare": 0.2264,
+				"owedPct": "23%",
+				"oursPct": "77%"
+			},
+			{
+				"label": "Dec 2028",
+				"owed": {"amount": "265069", "currency": "GBP"},
+				"net": {"amount": "913458", "currency": "GBP"},
+				"up": 0.7795,
+				"owedShare": 0.2249,
+				"owedPct": "22%",
+				"oursPct": "78%"
+			},
+			{
+				"label": "Jan 2029",
+				"owed": {"amount": "263357", "currency": "GBP"},
+				"net": {"amount": "915170", "currency": "GBP"},
+				"up": 0.7744,
+				"owedShare": 0.2235,
+				"owedPct": "22%",
+				"oursPct": "78%"
+			},
+			{
+				"label": "Feb 2029",
+				"owed": {"amount": "261639", "currency": "GBP"},
+				"net": {"amount": "916888", "currency": "GBP"},
+				"up": 0.7694,
+				"owedShare": 0.222,
+				"owedPct": "22%",
+				"oursPct": "78%"
+			},
+			{
+				"label": "Mar 2029",
+				"owed": {"amount": "260260", "currency": "GBP"},
+				"net": {"amount": "918267", "currency": "GBP"},
+				"up": 0.7653,
+				"owedShare": 0.2208,
+				"owedPct": "22%",
+				"oursPct": "78%"
+			},
+			{
+				"label": "Apr 2029",
+				"owed": {"amount": "258877", "currency": "GBP"},
+				"net": {"amount": "919650", "currency": "GBP"},
+				"up": 0.7613,
+				"owedShare": 0.2197,
+				"owedPct": "22%",
+				"oursPct": "78%"
+			},
+			{
+				"label": "May 2029",
+				"owed": {"amount": "257488", "currency": "GBP"},
+				"net": {"amount": "921039", "currency": "GBP"},
+				"up": 0.7572,
+				"owedShare": 0.2185,
+				"owedPct": "22%",
+				"oursPct": "78%"
+			},
+			{
+				"label": "Jun 2029",
+				"owed": {"amount": "256095", "currency": "GBP"},
+				"net": {"amount": "922432", "currency": "GBP"},
+				"up": 0.7531,
+				"owedShare": 0.2173,
+				"owedPct": "22%",
+				"oursPct": "78%"
+			},
+			{
+				"label": "Jul 2029",
+				"owed": {"amount": "254697", "currency": "GBP"},
+				"net": {"amount": "923830", "currency": "GBP"},
+				"up": 0.749,
+				"owedShare": 0.2161,
+				"owedPct": "22%",
+				"oursPct": "78%"
+			},
+			{
+				"label": "Aug 2029",
+				"owed": {"amount": "253294", "currency": "GBP"},
+				"net": {"amount": "925233", "currency": "GBP"},
+				"up": 0.7449,
+				"owedShare": 0.2149,
+				"owedPct": "21%",
+				"oursPct": "79%"
+			},
+			{
+				"label": "Sep 2029",
+				"owed": {"amount": "251886", "currency": "GBP"},
+				"net": {"amount": "926641", "currency": "GBP"},
+				"up": 0.7407,
+				"owedShare": 0.2137,
+				"owedPct": "21%",
+				"oursPct": "79%"
+			},
+			{
+				"label": "Oct 2029",
+				"owed": {"amount": "250473", "currency": "GBP"},
+				"net": {"amount": "928054", "currency": "GBP"},
+				"up": 0.7366,
+				"owedShare": 0.2125,
+				"owedPct": "21%",
+				"oursPct": "79%"
+			},
+			{
+				"label": "Nov 2029",
+				"owed": {"amount": "249055", "currency": "GBP"},
+				"net": {"amount": "929472", "currency": "GBP"},
+				"up": 0.7324,
+				"owedShare": 0.2113,
+				"owedPct": "21%",
+				"oursPct": "79%"
+			},
+			{
+				"label": "Dec 2029",
+				"owed": {"amount": "247632", "currency": "GBP"},
+				"net": {"amount": "930895", "currency": "GBP"},
+				"up": 0.7282,
+				"owedShare": 0.2101,
+				"owedPct": "21%",
+				"oursPct": "79%"
+			},
+			{
+				"label": "Jan 2030",
+				"owed": {"amount": "201731", "currency": "GBP"},
+				"net": {"amount": "976796", "currency": "GBP"},
+				"up": 0.5932,
+				"owedShare": 0.1712,
+				"owedPct": "17%",
+				"oursPct": "83%"
+			},
+			{
+				"label": "Feb 2030",
+				"owed": {"amount": "200297", "currency": "GBP"},
+				"net": {"amount": "978230", "currency": "GBP"},
+				"up": 0.589,
+				"owedShare": 0.17,
+				"owedPct": "17%",
+				"oursPct": "83%"
+			},
+			{
+				"label": "Mar 2030",
+				"owed": {"amount": "198859", "currency": "GBP"},
+				"net": {"amount": "979668", "currency": "GBP"},
+				"up": 0.5848,
+				"owedShare": 0.1687,
+				"owedPct": "17%",
+				"oursPct": "83%"
+			},
+			{
+				"label": "Apr 2030",
+				"owed": {"amount": "197416", "currency": "GBP"},
+				"net": {"amount": "981111", "currency": "GBP"},
+				"up": 0.5805,
+				"owedShare": 0.1675,
+				"owedPct": "17%",
+				"oursPct": "83%"
+			},
+			{
+				"label": "May 2030",
+				"owed": {"amount": "195967", "currency": "GBP"},
+				"net": {"amount": "982560", "currency": "GBP"},
+				"up": 0.5763,
+				"owedShare": 0.1663,
+				"owedPct": "17%",
+				"oursPct": "83%"
+			},
+			{
+				"label": "Jun 2030",
+				"owed": {"amount": "194513", "currency": "GBP"},
+				"net": {"amount": "984014", "currency": "GBP"},
+				"up": 0.572,
+				"owedShare": 0.165,
+				"owedPct": "17%",
+				"oursPct": "83%"
+			},
+			{
+				"label": "Jul 2030",
+				"owed": {"amount": "193319", "currency": "GBP"},
+				"net": {"amount": "985208", "currency": "GBP"},
+				"up": 0.5685,
+				"owedShare": 0.164,
+				"owedPct": "16%",
+				"oursPct": "84%"
+			},
+			{
+				"label": "Aug 2030",
+				"owed": {"amount": "192570", "currency": "GBP"},
+				"net": {"amount": "985957", "currency": "GBP"},
+				"up": 0.5663,
+				"owedShare": 0.1634,
+				"owedPct": "16%",
+				"oursPct": "84%"
+			},
+			{
+				"label": "Sep 2030",
+				"owed": {"amount": "191818", "currency": "GBP"},
+				"net": {"amount": "986709", "currency": "GBP"},
+				"up": 0.5641,
+				"owedShare": 0.1628,
+				"owedPct": "16%",
+				"oursPct": "84%"
+			},
+			{
+				"label": "Oct 2030",
+				"owed": {"amount": "191063", "currency": "GBP"},
+				"net": {"amount": "987464", "currency": "GBP"},
+				"up": 0.5619,
+				"owedShare": 0.1621,
+				"owedPct": "16%",
+				"oursPct": "84%"
+			},
+			{
+				"label": "Nov 2030",
+				"owed": {"amount": "190306", "currency": "GBP"},
+				"net": {"amount": "988221", "currency": "GBP"},
+				"up": 0.5596,
+				"owedShare": 0.1615,
+				"owedPct": "16%",
+				"oursPct": "84%"
+			},
+			{
+				"label": "Dec 2030",
+				"owed": {"amount": "189545", "currency": "GBP"},
+				"net": {"amount": "988982", "currency": "GBP"},
+				"up": 0.5574,
+				"owedShare": 0.1608,
+				"owedPct": "16%",
+				"oursPct": "84%"
+			},
+			{
+				"label": "Jan 2031",
+				"owed": {"amount": "188782", "currency": "GBP"},
+				"net": {"amount": "989745", "currency": "GBP"},
+				"up": 0.5551,
+				"owedShare": 0.1602,
+				"owedPct": "16%",
+				"oursPct": "84%"
+			},
+			{
+				"label": "Feb 2031",
+				"owed": {"amount": "188017", "currency": "GBP"},
+				"net": {"amount": "990510", "currency": "GBP"},
+				"up": 0.5529,
+				"owedShare": 0.1595,
+				"owedPct": "16%",
+				"oursPct": "84%"
+			},
+			{
+				"label": "Mar 2031",
+				"owed": {"amount": "187248", "currency": "GBP"},
+				"net": {"amount": "991279", "currency": "GBP"},
+				"up": 0.5506,
+				"owedShare": 0.1589,
+				"owedPct": "16%",
+				"oursPct": "84%"
+			},
+			{
+				"label": "Apr 2031",
+				"owed": {"amount": "186476", "currency": "GBP"},
+				"net": {"amount": "992051", "currency": "GBP"},
+				"up": 0.5484,
+				"owedShare": 0.1582,
+				"owedPct": "16%",
+				"oursPct": "84%"
+			},
+			{
+				"label": "May 2031",
+				"owed": {"amount": "185702", "currency": "GBP"},
+				"net": {"amount": "992825", "currency": "GBP"},
+				"up": 0.5461,
+				"owedShare": 0.1576,
+				"owedPct": "16%",
+				"oursPct": "84%"
+			},
+			{
+				"label": "Jun 2031",
+				"owed": {"amount": "184925", "currency": "GBP"},
+				"net": {"amount": "993602", "currency": "GBP"},
+				"up": 0.5438,
+				"owedShare": 0.1569,
+				"owedPct": "16%",
+				"oursPct": "84%"
+			},
+			{
+				"label": "Jul 2031",
+				"owed": {"amount": "184145", "currency": "GBP"},
+				"net": {"amount": "994382", "currency": "GBP"},
+				"up": 0.5415,
+				"owedShare": 0.1563,
+				"owedPct": "16%",
+				"oursPct": "84%"
+			},
+			{
+				"label": "Aug 2031",
+				"owed": {"amount": "183362", "currency": "GBP"},
+				"net": {"amount": "995165", "currency": "GBP"},
+				"up": 0.5392,
+				"owedShare": 0.1556,
+				"owedPct": "16%",
+				"oursPct": "84%"
+			},
+			{
+				"label": "Sep 2031",
+				"owed": {"amount": "182577", "currency": "GBP"},
+				"net": {"amount": "995950", "currency": "GBP"},
+				"up": 0.5369,
+				"owedShare": 0.1549,
+				"owedPct": "15%",
+				"oursPct": "85%"
+			},
+			{
+				"label": "Oct 2031",
+				"owed": {"amount": "181788", "currency": "GBP"},
+				"net": {"amount": "996739", "currency": "GBP"},
+				"up": 0.5346,
+				"owedShare": 0.1543,
+				"owedPct": "15%",
+				"oursPct": "85%"
+			},
+			{
+				"label": "Nov 2031",
+				"owed": {"amount": "180997", "currency": "GBP"},
+				"net": {"amount": "997530", "currency": "GBP"},
+				"up": 0.5323,
+				"owedShare": 0.1536,
+				"owedPct": "15%",
+				"oursPct": "85%"
+			},
+			{
+				"label": "Dec 2031",
+				"owed": {"amount": "180202", "currency": "GBP"},
+				"net": {"amount": "998325", "currency": "GBP"},
+				"up": 0.5299,
+				"owedShare": 0.1529,
+				"owedPct": "15%",
+				"oursPct": "85%"
+			},
+			{
+				"label": "Jan 2032",
+				"owed": {"amount": "179405", "currency": "GBP"},
+				"net": {"amount": "999122", "currency": "GBP"},
+				"up": 0.5276,
+				"owedShare": 0.1522,
+				"owedPct": "15%",
+				"oursPct": "85%"
+			},
+			{
+				"label": "Feb 2032",
+				"owed": {"amount": "178605", "currency": "GBP"},
+				"net": {"amount": "999922", "currency": "GBP"},
+				"up": 0.5252,
+				"owedShare": 0.1515,
+				"owedPct": "15%",
+				"oursPct": "85%"
+			},
+			{
+				"label": "Mar 2032",
+				"owed": {"amount": "177802", "currency": "GBP"},
+				"net": {"amount": "1000725", "currency": "GBP"},
+				"up": 0.5229,
+				"owedShare": 0.1509,
+				"owedPct": "15%",
+				"oursPct": "85%"
+			},
+			{
+				"label": "Apr 2032",
+				"owed": {"amount": "176996", "currency": "GBP"},
+				"net": {"amount": "1001531", "currency": "GBP"},
+				"up": 0.5205,
+				"owedShare": 0.1502,
+				"owedPct": "15%",
+				"oursPct": "85%"
+			},
+			{
+				"label": "May 2032",
+				"owed": {"amount": "176187", "currency": "GBP"},
+				"net": {"amount": "1002340", "currency": "GBP"},
+				"up": 0.5181,
+				"owedShare": 0.1495,
+				"owedPct": "15%",
+				"oursPct": "85%"
+			},
+			{
+				"label": "Jun 2032",
+				"owed": {"amount": "175375", "currency": "GBP"},
+				"net": {"amount": "1003152", "currency": "GBP"},
+				"up": 0.5157,
+				"owedShare": 0.1488,
+				"owedPct": "15%",
+				"oursPct": "85%"
+			},
+			{
+				"label": "Jul 2032",
+				"owed": {"amount": "174560", "currency": "GBP"},
+				"net": {"amount": "1003967", "currency": "GBP"},
+				"up": 0.5133,
+				"owedShare": 0.1481,
+				"owedPct": "15%",
+				"oursPct": "85%"
+			},
+			{
+				"label": "Aug 2032",
+				"owed": {"amount": "173742", "currency": "GBP"},
+				"net": {"amount": "1004785", "currency": "GBP"},
+				"up": 0.5109,
+				"owedShare": 0.1474,
+				"owedPct": "15%",
+				"oursPct": "85%"
+			},
+			{
+				"label": "Sep 2032",
+				"owed": {"amount": "172922", "currency": "GBP"},
+				"net": {"amount": "1005605", "currency": "GBP"},
+				"up": 0.5085,
+				"owedShare": 0.1467,
+				"owedPct": "15%",
+				"oursPct": "85%"
+			},
+			{
+				"label": "Oct 2032",
+				"owed": {"amount": "172098", "currency": "GBP"},
+				"net": {"amount": "1006429", "currency": "GBP"},
+				"up": 0.5061,
+				"owedShare": 0.146,
+				"owedPct": "15%",
+				"oursPct": "85%"
+			},
+			{
+				"label": "Nov 2032",
+				"owed": {"amount": "171271", "currency": "GBP"},
+				"net": {"amount": "1007256", "currency": "GBP"},
+				"up": 0.5037,
+				"owedShare": 0.1453,
+				"owedPct": "15%",
+				"oursPct": "85%"
+			},
+			{
+				"label": "Dec 2032",
+				"owed": {"amount": "170441", "currency": "GBP"},
+				"net": {"amount": "1008086", "currency": "GBP"},
+				"up": 0.5012,
+				"owedShare": 0.1446,
+				"owedPct": "14%",
+				"oursPct": "86%"
+			},
+			{
+				"label": "Jan 2033",
+				"owed": {"amount": "169608", "currency": "GBP"},
+				"net": {"amount": "1008919", "currency": "GBP"},
+				"up": 0.4988,
+				"owedShare": 0.1439,
+				"owedPct": "14%",
+				"oursPct": "86%"
+			},
+			{
+				"label": "Feb 2033",
+				"owed": {"amount": "168772", "currency": "GBP"},
+				"net": {"amount": "1009755", "currency": "GBP"},
+				"up": 0.4963,
+				"owedShare": 0.1432,
+				"owedPct": "14%",
+				"oursPct": "86%"
+			},
+			{
+				"label": "Mar 2033",
+				"owed": {"amount": "167933", "currency": "GBP"},
+				"net": {"amount": "1010594", "currency": "GBP"},
+				"up": 0.4938,
+				"owedShare": 0.1425,
+				"owedPct": "14%",
+				"oursPct": "86%"
+			},
+			{
+				"label": "Apr 2033",
+				"owed": {"amount": "167091", "currency": "GBP"},
+				"net": {"amount": "1011436", "currency": "GBP"},
+				"up": 0.4914,
+				"owedShare": 0.1418,
+				"owedPct": "14%",
+				"oursPct": "86%"
+			},
+			{
+				"label": "May 2033",
+				"owed": {"amount": "166246", "currency": "GBP"},
+				"net": {"amount": "1012281", "currency": "GBP"},
+				"up": 0.4889,
+				"owedShare": 0.1411,
+				"owedPct": "14%",
+				"oursPct": "86%"
+			},
+			{
+				"label": "Jun 2033",
+				"owed": {"amount": "165397", "currency": "GBP"},
+				"net": {"amount": "1013130", "currency": "GBP"},
+				"up": 0.4864,
+				"owedShare": 0.1403,
+				"owedPct": "14%",
+				"oursPct": "86%"
+			},
+			{
+				"label": "Jul 2033",
+				"owed": {"amount": "164546", "currency": "GBP"},
+				"net": {"amount": "1013981", "currency": "GBP"},
+				"up": 0.4839,
+				"owedShare": 0.1396,
+				"owedPct": "14%",
+				"oursPct": "86%"
+			},
+			{
+				"label": "Aug 2033",
+				"owed": {"amount": "163692", "currency": "GBP"},
+				"net": {"amount": "1014835", "currency": "GBP"},
+				"up": 0.4814,
+				"owedShare": 0.1389,
+				"owedPct": "14%",
+				"oursPct": "86%"
+			},
+			{
+				"label": "Sep 2033",
+				"owed": {"amount": "162834", "currency": "GBP"},
+				"net": {"amount": "1015693", "currency": "GBP"},
+				"up": 0.4788,
+				"owedShare": 0.1382,
+				"owedPct": "14%",
+				"oursPct": "86%"
+			},
+			{
+				"label": "Oct 2033",
+				"owed": {"amount": "161973", "currency": "GBP"},
+				"net": {"amount": "1016554", "currency": "GBP"},
+				"up": 0.4763,
+				"owedShare": 0.1374,
+				"owedPct": "14%",
+				"oursPct": "86%"
+			},
+			{
+				"label": "Nov 2033",
+				"owed": {"amount": "161109", "currency": "GBP"},
+				"net": {"amount": "1017418", "currency": "GBP"},
+				"up": 0.4738,
+				"owedShare": 0.1367,
+				"owedPct": "14%",
+				"oursPct": "86%"
+			},
+			{
+				"label": "Dec 2033",
+				"owed": {"amount": "160242", "currency": "GBP"},
+				"net": {"amount": "1018285", "currency": "GBP"},
+				"up": 0.4712,
+				"owedShare": 0.136,
+				"owedPct": "14%",
+				"oursPct": "86%"
+			},
+			{
+				"label": "Jan 2034",
+				"owed": {"amount": "159372", "currency": "GBP"},
+				"net": {"amount": "1019155", "currency": "GBP"},
+				"up": 0.4687,
+				"owedShare": 0.1352,
+				"owedPct": "14%",
+				"oursPct": "86%"
+			},
+			{
+				"label": "Feb 2034",
+				"owed": {"amount": "158499", "currency": "GBP"},
+				"net": {"amount": "1020028", "currency": "GBP"},
+				"up": 0.4661,
+				"owedShare": 0.1345,
+				"owedPct": "13%",
+				"oursPct": "87%"
+			},
+			{
+				"label": "Mar 2034",
+				"owed": {"amount": "157622", "currency": "GBP"},
+				"net": {"amount": "1020905", "currency": "GBP"},
+				"up": 0.4635,
+				"owedShare": 0.1337,
+				"owedPct": "13%",
+				"oursPct": "87%"
+			},
+			{
+				"label": "Apr 2034",
+				"owed": {"amount": "156742", "currency": "GBP"},
+				"net": {"amount": "1021785", "currency": "GBP"},
+				"up": 0.4609,
+				"owedShare": 0.133,
+				"owedPct": "13%",
+				"oursPct": "87%"
+			},
+			{
+				"label": "May 2034",
+				"owed": {"amount": "155859", "currency": "GBP"},
+				"net": {"amount": "1022668", "currency": "GBP"},
+				"up": 0.4583,
+				"owedShare": 0.1322,
+				"owedPct": "13%",
+				"oursPct": "87%"
+			},
+			{
+				"label": "Jun 2034",
+				"owed": {"amount": "154973", "currency": "GBP"},
+				"net": {"amount": "1023554", "currency": "GBP"},
+				"up": 0.4557,
+				"owedShare": 0.1315,
+				"owedPct": "13%",
+				"oursPct": "87%"
+			},
+			{
+				"label": "Jul 2034",
+				"owed": {"amount": "154083", "currency": "GBP"},
+				"net": {"amount": "1024444", "currency": "GBP"},
+				"up": 0.4531,
+				"owedShare": 0.1307,
+				"owedPct": "13%",
+				"oursPct": "87%"
+			},
+			{
+				"label": "Aug 2034",
+				"owed": {"amount": "153191", "currency": "GBP"},
+				"net": {"amount": "1025336", "currency": "GBP"},
+				"up": 0.4505,
+				"owedShare": 0.13,
+				"owedPct": "13%",
+				"oursPct": "87%"
+			},
+			{
+				"label": "Sep 2034",
+				"owed": {"amount": "152294", "currency": "GBP"},
+				"net": {"amount": "1026233", "currency": "GBP"},
+				"up": 0.4478,
+				"owedShare": 0.1292,
+				"owedPct": "13%",
+				"oursPct": "87%"
+			},
+			{
+				"label": "Oct 2034",
+				"owed": {"amount": "151395", "currency": "GBP"},
+				"net": {"amount": "1027132", "currency": "GBP"},
+				"up": 0.4452,
+				"owedShare": 0.1285,
+				"owedPct": "13%",
+				"oursPct": "87%"
+			},
+			{
+				"label": "Nov 2034",
+				"owed": {"amount": "150493", "currency": "GBP"},
+				"net": {"amount": "1028034", "currency": "GBP"},
+				"up": 0.4426,
+				"owedShare": 0.1277,
+				"owedPct": "13%",
+				"oursPct": "87%"
+			},
+			{
+				"label": "Dec 2034",
+				"owed": {"amount": "149587", "currency": "GBP"},
+				"net": {"amount": "1028940", "currency": "GBP"},
+				"up": 0.4399,
+				"owedShare": 0.1269,
+				"owedPct": "13%",
+				"oursPct": "87%"
+			},
+			{
+				"label": "Jan 2035",
+				"owed": {"amount": "148677", "currency": "GBP"},
+				"net": {"amount": "1029850", "currency": "GBP"},
+				"up": 0.4372,
+				"owedShare": 0.1262,
+				"owedPct": "13%",
+				"oursPct": "87%"
+			},
+			{
+				"label": "Feb 2035",
+				"owed": {"amount": "147765", "currency": "GBP"},
+				"net": {"amount": "1030762", "currency": "GBP"},
+				"up": 0.4345,
+				"owedShare": 0.1254,
+				"owedPct": "13%",
+				"oursPct": "87%"
+			},
+			{
+				"label": "Mar 2035",
+				"owed": {"amount": "146849", "currency": "GBP"},
+				"net": {"amount": "1031678", "currency": "GBP"},
+				"up": 0.4318,
+				"owedShare": 0.1246,
+				"owedPct": "12%",
+				"oursPct": "88%"
+			},
+			{
+				"label": "Apr 2035",
+				"owed": {"amount": "145930", "currency": "GBP"},
+				"net": {"amount": "1032597", "currency": "GBP"},
+				"up": 0.4291,
+				"owedShare": 0.1238,
+				"owedPct": "12%",
+				"oursPct": "88%"
+			},
+			{
+				"label": "May 2035",
+				"owed": {"amount": "145007", "currency": "GBP"},
+				"net": {"amount": "1033520", "currency": "GBP"},
+				"up": 0.4264,
+				"owedShare": 0.123,
+				"owedPct": "12%",
+				"oursPct": "88%"
+			},
+			{
+				"label": "Jun 2035",
+				"owed": {"amount": "144081", "currency": "GBP"},
+				"net": {"amount": "1034446", "currency": "GBP"},
+				"up": 0.4237,
+				"owedShare": 0.1223,
+				"owedPct": "12%",
+				"oursPct": "88%"
+			},
+			{
+				"label": "Jul 2035",
+				"owed": {"amount": "143152", "currency": "GBP"},
+				"net": {"amount": "1035375", "currency": "GBP"},
+				"up": 0.421,
+				"owedShare": 0.1215,
+				"owedPct": "12%",
+				"oursPct": "88%"
+			},
+			{
+				"label": "Aug 2035",
+				"owed": {"amount": "142219", "currency": "GBP"},
+				"net": {"amount": "1036308", "currency": "GBP"},
+				"up": 0.4182,
+				"owedShare": 0.1207,
+				"owedPct": "12%",
+				"oursPct": "88%"
+			},
+			{
+				"label": "Sep 2035",
+				"owed": {"amount": "141283", "currency": "GBP"},
+				"net": {"amount": "1037244", "currency": "GBP"},
+				"up": 0.4155,
+				"owedShare": 0.1199,
+				"owedPct": "12%",
+				"oursPct": "88%"
+			},
+			{
+				"label": "Oct 2035",
+				"owed": {"amount": "140343", "currency": "GBP"},
+				"net": {"amount": "1038184", "currency": "GBP"},
+				"up": 0.4127,
+				"owedShare": 0.1191,
+				"owedPct": "12%",
+				"oursPct": "88%"
+			},
+			{
+				"label": "Nov 2035",
+				"owed": {"amount": "139400", "currency": "GBP"},
+				"net": {"amount": "1039127", "currency": "GBP"},
+				"up": 0.4099,
+				"owedShare": 0.1183,
+				"owedPct": "12%",
+				"oursPct": "88%"
+			},
+			{
+				"label": "Dec 2035",
+				"owed": {"amount": "138454", "currency": "GBP"},
+				"net": {"amount": "1040073", "currency": "GBP"},
+				"up": 0.4071,
+				"owedShare": 0.1175,
+				"owedPct": "12%",
+				"oursPct": "88%"
+			},
+			{
+				"label": "Jan 2036",
+				"owed": {"amount": "137504", "currency": "GBP"},
+				"net": {"amount": "1041023", "currency": "GBP"},
+				"up": 0.4044,
+				"owedShare": 0.1167,
+				"owedPct": "12%",
+				"oursPct": "88%"
+			},
+			{
+				"label": "Feb 2036",
+				"owed": {"amount": "136550", "currency": "GBP"},
+				"net": {"amount": "1041977", "currency": "GBP"},
+				"up": 0.4015,
+				"owedShare": 0.1159,
+				"owedPct": "12%",
+				"oursPct": "88%"
+			},
+			{
+				"label": "Mar 2036",
+				"owed": {"amount": "135593", "currency": "GBP"},
+				"net": {"amount": "1042934", "currency": "GBP"},
+				"up": 0.3987,
+				"owedShare": 0.1151,
+				"owedPct": "12%",
+				"oursPct": "88%"
+			},
+			{
+				"label": "Apr 2036",
+				"owed": {"amount": "134633", "currency": "GBP"},
+				"net": {"amount": "1043894", "currency": "GBP"},
+				"up": 0.3959,
+				"owedShare": 0.1142,
+				"owedPct": "11%",
+				"oursPct": "89%"
+			},
+			{
+				"label": "May 2036",
+				"owed": {"amount": "133669", "currency": "GBP"},
+				"net": {"amount": "1044858", "currency": "GBP"},
+				"up": 0.3931,
+				"owedShare": 0.1134,
+				"owedPct": "11%",
+				"oursPct": "89%"
+			},
+			{
+				"label": "Jun 2036",
+				"owed": {"amount": "132702", "currency": "GBP"},
+				"net": {"amount": "1045825", "currency": "GBP"},
+				"up": 0.3902,
+				"owedShare": 0.1126,
+				"owedPct": "11%",
+				"oursPct": "89%"
+			},
+			{
+				"label": "Jul 2036",
+				"owed": {"amount": "131731", "currency": "GBP"},
+				"net": {"amount": "1046796", "currency": "GBP"},
+				"up": 0.3874,
+				"owedShare": 0.1118,
+				"owedPct": "11%",
+				"oursPct": "89%"
+			},
+			{
+				"label": "Aug 2036",
+				"owed": {"amount": "130756", "currency": "GBP"},
+				"net": {"amount": "1047771", "currency": "GBP"},
+				"up": 0.3845,
+				"owedShare": 0.1109,
+				"owedPct": "11%",
+				"oursPct": "89%"
+			},
+			{
+				"label": "Sep 2036",
+				"owed": {"amount": "129778", "currency": "GBP"},
+				"net": {"amount": "1048749", "currency": "GBP"},
+				"up": 0.3816,
+				"owedShare": 0.1101,
+				"owedPct": "11%",
+				"oursPct": "89%"
+			},
+			{
+				"label": "Oct 2036",
+				"owed": {"amount": "128796", "currency": "GBP"},
+				"net": {"amount": "1049731", "currency": "GBP"},
+				"up": 0.3787,
+				"owedShare": 0.1093,
+				"owedPct": "11%",
+				"oursPct": "89%"
+			},
+			{
+				"label": "Nov 2036",
+				"owed": {"amount": "127811", "currency": "GBP"},
+				"net": {"amount": "1050716", "currency": "GBP"},
+				"up": 0.3759,
+				"owedShare": 0.1084,
+				"owedPct": "11%",
+				"oursPct": "89%"
+			},
+			{
+				"label": "Dec 2036",
+				"owed": {"amount": "126822", "currency": "GBP"},
+				"net": {"amount": "1051705", "currency": "GBP"},
+				"up": 0.3729,
+				"owedShare": 0.1076,
+				"owedPct": "11%",
+				"oursPct": "89%"
+			},
+			{
+				"label": "Jan 2037",
+				"owed": {"amount": "125830", "currency": "GBP"},
+				"net": {"amount": "1052697", "currency": "GBP"},
+				"up": 0.37,
+				"owedShare": 0.1068,
+				"owedPct": "11%",
+				"oursPct": "89%"
+			},
+			{
+				"label": "Feb 2037",
+				"owed": {"amount": "124834", "currency": "GBP"},
+				"net": {"amount": "1053693", "currency": "GBP"},
+				"up": 0.3671,
+				"owedShare": 0.1059,
+				"owedPct": "11%",
+				"oursPct": "89%"
+			},
+			{
+				"label": "Mar 2037",
+				"owed": {"amount": "123834", "currency": "GBP"},
+				"net": {"amount": "1054693", "currency": "GBP"},
+				"up": 0.3642,
+				"owedShare": 0.1051,
+				"owedPct": "11%",
+				"oursPct": "89%"
+			},
+			{
+				"label": "Apr 2037",
+				"owed": {"amount": "122830", "currency": "GBP"},
+				"net": {"amount": "1055697", "currency": "GBP"},
+				"up": 0.3612,
+				"owedShare": 0.1042,
+				"owedPct": "10%",
+				"oursPct": "90%"
+			},
+			{
+				"label": "May 2037",
+				"owed": {"amount": "121823", "currency": "GBP"},
+				"net": {"amount": "1056704", "currency": "GBP"},
+				"up": 0.3582,
+				"owedShare": 0.1034,
+				"owedPct": "10%",
+				"oursPct": "90%"
+			},
+			{
+				"label": "Jun 2037",
+				"owed": {"amount": "120812", "currency": "GBP"},
+				"net": {"amount": "1057715", "currency": "GBP"},
+				"up": 0.3553,
+				"owedShare": 0.1025,
+				"owedPct": "10%",
+				"oursPct": "90%"
+			},
+			{
+				"label": "Jul 2037",
+				"owed": {"amount": "119798", "currency": "GBP"},
+				"net": {"amount": "1058729", "currency": "GBP"},
+				"up": 0.3523,
+				"owedShare": 0.1017,
+				"owedPct": "10%",
+				"oursPct": "90%"
+			},
+			{
+				"label": "Aug 2037",
+				"owed": {"amount": "118780", "currency": "GBP"},
+				"net": {"amount": "1059747", "currency": "GBP"},
+				"up": 0.3493,
+				"owedShare": 0.1008,
+				"owedPct": "10%",
+				"oursPct": "90%"
+			},
+			{
+				"label": "Sep 2037",
+				"owed": {"amount": "117758", "currency": "GBP"},
+				"net": {"amount": "1060769", "currency": "GBP"},
+				"up": 0.3463,
+				"owedShare": 0.0999,
+				"owedPct": "10%",
+				"oursPct": "90%"
+			},
+			{
+				"label": "Oct 2037",
+				"owed": {"amount": "116732", "currency": "GBP"},
+				"net": {"amount": "1061795", "currency": "GBP"},
+				"up": 0.3433,
+				"owedShare": 0.099,
+				"owedPct": "10%",
+				"oursPct": "90%"
+			},
+			{
+				"label": "Nov 2037",
+				"owed": {"amount": "115703", "currency": "GBP"},
+				"net": {"amount": "1062824", "currency": "GBP"},
+				"up": 0.3402,
+				"owedShare": 0.0982,
+				"owedPct": "10%",
+				"oursPct": "90%"
+			},
+			{
+				"label": "Dec 2037",
+				"owed": {"amount": "114670", "currency": "GBP"},
+				"net": {"amount": "1063857", "currency": "GBP"},
+				"up": 0.3372,
+				"owedShare": 0.0973,
+				"owedPct": "10%",
+				"oursPct": "90%"
+			},
+			{
+				"label": "Jan 2038",
+				"owed": {"amount": "113633", "currency": "GBP"},
+				"net": {"amount": "1064894", "currency": "GBP"},
+				"up": 0.3342,
+				"owedShare": 0.0964,
+				"owedPct": "10%",
+				"oursPct": "90%"
+			},
+			{
+				"label": "Feb 2038",
+				"owed": {"amount": "112592", "currency": "GBP"},
+				"net": {"amount": "1065935", "currency": "GBP"},
+				"up": 0.3311,
+				"owedShare": 0.0955,
+				"owedPct": "10%",
+				"oursPct": "90%"
+			},
+			{
+				"label": "Mar 2038",
+				"owed": {"amount": "111547", "currency": "GBP"},
+				"net": {"amount": "1066980", "currency": "GBP"},
+				"up": 0.328,
+				"owedShare": 0.0946,
+				"owedPct": "9%",
+				"oursPct": "91%"
+			},
+			{
+				"label": "Apr 2038",
+				"owed": {"amount": "110499", "currency": "GBP"},
+				"net": {"amount": "1068028", "currency": "GBP"},
+				"up": 0.3249,
+				"owedShare": 0.0938,
+				"owedPct": "9%",
+				"oursPct": "91%"
+			},
+			{
+				"label": "May 2038",
+				"owed": {"amount": "109447", "currency": "GBP"},
+				"net": {"amount": "1069080", "currency": "GBP"},
+				"up": 0.3218,
+				"owedShare": 0.0929,
+				"owedPct": "9%",
+				"oursPct": "91%"
+			},
+			{
+				"label": "Jun 2038",
+				"owed": {"amount": "108391", "currency": "GBP"},
+				"net": {"amount": "1070136", "currency": "GBP"},
+				"up": 0.3187,
+				"owedShare": 0.092,
+				"owedPct": "9%",
+				"oursPct": "91%"
+			},
+			{
+				"label": "Jul 2038",
+				"owed": {"amount": "107331", "currency": "GBP"},
+				"net": {"amount": "1071196", "currency": "GBP"},
+				"up": 0.3156,
+				"owedShare": 0.0911,
+				"owedPct": "9%",
+				"oursPct": "91%"
+			},
+			{
+				"label": "Aug 2038",
+				"owed": {"amount": "106267", "currency": "GBP"},
+				"net": {"amount": "1072260", "currency": "GBP"},
+				"up": 0.3125,
+				"owedShare": 0.0902,
+				"owedPct": "9%",
+				"oursPct": "91%"
+			},
+			{
+				"label": "Sep 2038",
+				"owed": {"amount": "105199", "currency": "GBP"},
+				"net": {"amount": "1073328", "currency": "GBP"},
+				"up": 0.3094,
+				"owedShare": 0.0893,
+				"owedPct": "9%",
+				"oursPct": "91%"
+			},
+			{
+				"label": "Oct 2038",
+				"owed": {"amount": "104128", "currency": "GBP"},
+				"net": {"amount": "1074399", "currency": "GBP"},
+				"up": 0.3062,
+				"owedShare": 0.0884,
+				"owedPct": "9%",
+				"oursPct": "91%"
+			},
+			{
+				"label": "Nov 2038",
+				"owed": {"amount": "103052", "currency": "GBP"},
+				"net": {"amount": "1075475", "currency": "GBP"},
+				"up": 0.303,
+				"owedShare": 0.0874,
+				"owedPct": "9%",
+				"oursPct": "91%"
+			},
+			{
+				"label": "Dec 2038",
+				"owed": {"amount": "101973", "currency": "GBP"},
+				"net": {"amount": "1076554", "currency": "GBP"},
+				"up": 0.2999,
+				"owedShare": 0.0865,
+				"owedPct": "9%",
+				"oursPct": "91%"
+			},
+			{
+				"label": "Jan 2039",
+				"owed": {"amount": "100889", "currency": "GBP"},
+				"net": {"amount": "1077638", "currency": "GBP"},
+				"up": 0.2967,
+				"owedShare": 0.0856,
+				"owedPct": "9%",
+				"oursPct": "91%"
+			},
+			{
+				"label": "Feb 2039",
+				"owed": {"amount": "99802", "currency": "GBP"},
+				"net": {"amount": "1078725", "currency": "GBP"},
+				"up": 0.2935,
+				"owedShare": 0.0847,
+				"owedPct": "8%",
+				"oursPct": "92%"
+			},
+			{
+				"label": "Mar 2039",
+				"owed": {"amount": "98710", "currency": "GBP"},
+				"net": {"amount": "1079817", "currency": "GBP"},
+				"up": 0.2903,
+				"owedShare": 0.0838,
+				"owedPct": "8%",
+				"oursPct": "92%"
+			},
+			{
+				"label": "Apr 2039",
+				"owed": {"amount": "97615", "currency": "GBP"},
+				"net": {"amount": "1080912", "currency": "GBP"},
+				"up": 0.2871,
+				"owedShare": 0.0828,
+				"owedPct": "8%",
+				"oursPct": "92%"
+			},
+			{
+				"label": "May 2039",
+				"owed": {"amount": "96516", "currency": "GBP"},
+				"net": {"amount": "1082011", "currency": "GBP"},
+				"up": 0.2838,
+				"owedShare": 0.0819,
+				"owedPct": "8%",
+				"oursPct": "92%"
+			},
+			{
+				"label": "Jun 2039",
+				"owed": {"amount": "95412", "currency": "GBP"},
+				"net": {"amount": "1083115", "currency": "GBP"},
+				"up": 0.2806,
+				"owedShare": 0.081,
+				"owedPct": "8%",
+				"oursPct": "92%"
+			},
+			{
+				"label": "Jul 2039",
+				"owed": {"amount": "94305", "currency": "GBP"},
+				"net": {"amount": "1084222", "currency": "GBP"},
+				"up": 0.2773,
+				"owedShare": 0.08,
+				"owedPct": "8%",
+				"oursPct": "92%"
+			},
+			{
+				"label": "Aug 2039",
+				"owed": {"amount": "93193", "currency": "GBP"},
+				"net": {"amount": "1085334", "currency": "GBP"},
+				"up": 0.2741,
+				"owedShare": 0.0791,
+				"owedPct": "8%",
+				"oursPct": "92%"
+			},
+			{
+				"label": "Sep 2039",
+				"owed": {"amount": "92078", "currency": "GBP"},
+				"net": {"amount": "1086449", "currency": "GBP"},
+				"up": 0.2708,
+				"owedShare": 0.0781,
+				"owedPct": "8%",
+				"oursPct": "92%"
+			},
+			{
+				"label": "Oct 2039",
+				"owed": {"amount": "90958", "currency": "GBP"},
+				"net": {"amount": "1087569", "currency": "GBP"},
+				"up": 0.2675,
+				"owedShare": 0.0772,
+				"owedPct": "8%",
+				"oursPct": "92%"
+			},
+			{
+				"label": "Nov 2039",
+				"owed": {"amount": "89835", "currency": "GBP"},
+				"net": {"amount": "1088692", "currency": "GBP"},
+				"up": 0.2642,
+				"owedShare": 0.0762,
+				"owedPct": "8%",
+				"oursPct": "92%"
+			},
+			{
+				"label": "Dec 2039",
+				"owed": {"amount": "88707", "currency": "GBP"},
+				"net": {"amount": "1089820", "currency": "GBP"},
+				"up": 0.2609,
+				"owedShare": 0.0753,
+				"owedPct": "8%",
+				"oursPct": "92%"
+			},
+			{
+				"label": "Jan 2040",
+				"owed": {"amount": "87575", "currency": "GBP"},
+				"net": {"amount": "1090952", "currency": "GBP"},
+				"up": 0.2575,
+				"owedShare": 0.0743,
+				"owedPct": "7%",
+				"oursPct": "93%"
+			},
+			{
+				"label": "Feb 2040",
+				"owed": {"amount": "86439", "currency": "GBP"},
+				"net": {"amount": "1092088", "currency": "GBP"},
+				"up": 0.2542,
+				"owedShare": 0.0733,
+				"owedPct": "7%",
+				"oursPct": "93%"
+			},
+			{
+				"label": "Mar 2040",
+				"owed": {"amount": "85299", "currency": "GBP"},
+				"net": {"amount": "1093228", "currency": "GBP"},
+				"up": 0.2508,
+				"owedShare": 0.0724,
+				"owedPct": "7%",
+				"oursPct": "93%"
+			},
+			{
+				"label": "Apr 2040",
+				"owed": {"amount": "84154", "currency": "GBP"},
+				"net": {"amount": "1094373", "currency": "GBP"},
+				"up": 0.2475,
+				"owedShare": 0.0714,
+				"owedPct": "7%",
+				"oursPct": "93%"
+			},
+			{
+				"label": "May 2040",
+				"owed": {"amount": "83006", "currency": "GBP"},
+				"net": {"amount": "1095521", "currency": "GBP"},
+				"up": 0.2441,
+				"owedShare": 0.0704,
+				"owedPct": "7%",
+				"oursPct": "93%"
+			},
+			{
+				"label": "Jun 2040",
+				"owed": {"amount": "81853", "currency": "GBP"},
+				"net": {"amount": "1096674", "currency": "GBP"},
+				"up": 0.2407,
+				"owedShare": 0.0695,
+				"owedPct": "7%",
+				"oursPct": "93%"
+			},
+			{
+				"label": "Jul 2040",
+				"owed": {"amount": "80696", "currency": "GBP"},
+				"net": {"amount": "1097831", "currency": "GBP"},
+				"up": 0.2373,
+				"owedShare": 0.0685,
+				"owedPct": "7%",
+				"oursPct": "93%"
+			},
+			{
+				"label": "Aug 2040",
+				"owed": {"amount": "79534", "currency": "GBP"},
+				"net": {"amount": "1098993", "currency": "GBP"},
+				"up": 0.2339,
+				"owedShare": 0.0675,
+				"owedPct": "7%",
+				"oursPct": "93%"
+			},
+			{
+				"label": "Sep 2040",
+				"owed": {"amount": "78369", "currency": "GBP"},
+				"net": {"amount": "1100158", "currency": "GBP"},
+				"up": 0.2305,
+				"owedShare": 0.0665,
+				"owedPct": "7%",
+				"oursPct": "93%"
+			},
+			{
+				"label": "Oct 2040",
+				"owed": {"amount": "77199", "currency": "GBP"},
+				"net": {"amount": "1101328", "currency": "GBP"},
+				"up": 0.227,
+				"owedShare": 0.0655,
+				"owedPct": "7%",
+				"oursPct": "93%"
+			},
+			{
+				"label": "Nov 2040",
+				"owed": {"amount": "76025", "currency": "GBP"},
+				"net": {"amount": "1102502", "currency": "GBP"},
+				"up": 0.2236,
+				"owedShare": 0.0645,
+				"owedPct": "6%",
+				"oursPct": "94%"
+			},
+			{
+				"label": "Dec 2040",
+				"owed": {"amount": "74847", "currency": "GBP"},
+				"net": {"amount": "1103680", "currency": "GBP"},
+				"up": 0.2201,
+				"owedShare": 0.0635,
+				"owedPct": "6%",
+				"oursPct": "94%"
+			},
+			{
+				"label": "Jan 2041",
+				"owed": {"amount": "73664", "currency": "GBP"},
+				"net": {"amount": "1104863", "currency": "GBP"},
+				"up": 0.2166,
+				"owedShare": 0.0625,
+				"owedPct": "6%",
+				"oursPct": "94%"
+			},
+			{
+				"label": "Feb 2041",
+				"owed": {"amount": "72477", "currency": "GBP"},
+				"net": {"amount": "1106050", "currency": "GBP"},
+				"up": 0.2131,
+				"owedShare": 0.0615,
+				"owedPct": "6%",
+				"oursPct": "94%"
+			},
+			{
+				"label": "Mar 2041",
+				"owed": {"amount": "71286", "currency": "GBP"},
+				"net": {"amount": "1107241", "currency": "GBP"},
+				"up": 0.2096,
+				"owedShare": 0.0605,
+				"owedPct": "6%",
+				"oursPct": "94%"
+			},
+			{
+				"label": "Apr 2041",
+				"owed": {"amount": "70090", "currency": "GBP"},
+				"net": {"amount": "1108437", "currency": "GBP"},
+				"up": 0.2061,
+				"owedShare": 0.0595,
+				"owedPct": "6%",
+				"oursPct": "94%"
+			},
+			{
+				"label": "May 2041",
+				"owed": {"amount": "68890", "currency": "GBP"},
+				"net": {"amount": "1109637", "currency": "GBP"},
+				"up": 0.2026,
+				"owedShare": 0.0585,
+				"owedPct": "6%",
+				"oursPct": "94%"
+			},
+			{
+				"label": "Jun 2041",
+				"owed": {"amount": "67686", "currency": "GBP"},
+				"net": {"amount": "1110841", "currency": "GBP"},
+				"up": 0.199,
+				"owedShare": 0.0574,
+				"owedPct": "6%",
+				"oursPct": "94%"
+			},
+			{
+				"label": "Jul 2041",
+				"owed": {"amount": "66477", "currency": "GBP"},
+				"net": {"amount": "1112050", "currency": "GBP"},
+				"up": 0.1955,
+				"owedShare": 0.0564,
+				"owedPct": "6%",
+				"oursPct": "94%"
+			},
+			{
+				"label": "Aug 2041",
+				"owed": {"amount": "65264", "currency": "GBP"},
+				"net": {"amount": "1113263", "currency": "GBP"},
+				"up": 0.1919,
+				"owedShare": 0.0554,
+				"owedPct": "6%",
+				"oursPct": "94%"
+			},
+			{
+				"label": "Sep 2041",
+				"owed": {"amount": "64046", "currency": "GBP"},
+				"net": {"amount": "1114481", "currency": "GBP"},
+				"up": 0.1883,
+				"owedShare": 0.0543,
+				"owedPct": "5%",
+				"oursPct": "95%"
+			},
+			{
+				"label": "Oct 2041",
+				"owed": {"amount": "62824", "currency": "GBP"},
+				"net": {"amount": "1115703", "currency": "GBP"},
+				"up": 0.1847,
+				"owedShare": 0.0533,
+				"owedPct": "5%",
+				"oursPct": "95%"
+			},
+			{
+				"label": "Nov 2041",
+				"owed": {"amount": "61597", "currency": "GBP"},
+				"net": {"amount": "1116930", "currency": "GBP"},
+				"up": 0.1811,
+				"owedShare": 0.0523,
+				"owedPct": "5%",
+				"oursPct": "95%"
+			},
+			{
+				"label": "Dec 2041",
+				"owed": {"amount": "60366", "currency": "GBP"},
+				"net": {"amount": "1118161", "currency": "GBP"},
+				"up": 0.1775,
+				"owedShare": 0.0512,
+				"owedPct": "5%",
+				"oursPct": "95%"
+			},
+			{
+				"label": "Jan 2042",
+				"owed": {"amount": "59130", "currency": "GBP"},
+				"net": {"amount": "1119397", "currency": "GBP"},
+				"up": 0.1739,
+				"owedShare": 0.0502,
+				"owedPct": "5%",
+				"oursPct": "95%"
+			},
+			{
+				"label": "Feb 2042",
+				"owed": {"amount": "57890", "currency": "GBP"},
+				"net": {"amount": "1120637", "currency": "GBP"},
+				"up": 0.1702,
+				"owedShare": 0.0491,
+				"owedPct": "5%",
+				"oursPct": "95%"
+			},
+			{
+				"label": "Mar 2042",
+				"owed": {"amount": "56646", "currency": "GBP"},
+				"net": {"amount": "1121881", "currency": "GBP"},
+				"up": 0.1666,
+				"owedShare": 0.0481,
+				"owedPct": "5%",
+				"oursPct": "95%"
+			},
+			{
+				"label": "Apr 2042",
+				"owed": {"amount": "55396", "currency": "GBP"},
+				"net": {"amount": "1123131", "currency": "GBP"},
+				"up": 0.1629,
+				"owedShare": 0.047,
+				"owedPct": "5%",
+				"oursPct": "95%"
+			},
+			{
+				"label": "May 2042",
+				"owed": {"amount": "54143", "currency": "GBP"},
+				"net": {"amount": "1124384", "currency": "GBP"},
+				"up": 0.1592,
+				"owedShare": 0.0459,
+				"owedPct": "5%",
+				"oursPct": "95%"
+			},
+			{
+				"label": "Jun 2042",
+				"owed": {"amount": "52884", "currency": "GBP"},
+				"net": {"amount": "1125643", "currency": "GBP"},
+				"up": 0.1555,
+				"owedShare": 0.0449,
+				"owedPct": "4%",
+				"oursPct": "96%"
+			},
+			{
+				"label": "Jul 2042",
+				"owed": {"amount": "51621", "currency": "GBP"},
+				"net": {"amount": "1126906", "currency": "GBP"},
+				"up": 0.1518,
+				"owedShare": 0.0438,
+				"owedPct": "4%",
+				"oursPct": "96%"
+			},
+			{
+				"label": "Aug 2042",
+				"owed": {"amount": "50354", "currency": "GBP"},
+				"net": {"amount": "1128173", "currency": "GBP"},
+				"up": 0.1481,
+				"owedShare": 0.0427,
+				"owedPct": "4%",
+				"oursPct": "96%"
+			},
+			{
+				"label": "Sep 2042",
+				"owed": {"amount": "49081", "currency": "GBP"},
+				"net": {"amount": "1129446", "currency": "GBP"},
+				"up": 0.1443,
+				"owedShare": 0.0416,
+				"owedPct": "4%",
+				"oursPct": "96%"
+			},
+			{
+				"label": "Oct 2042",
+				"owed": {"amount": "47804", "currency": "GBP"},
+				"net": {"amount": "1130723", "currency": "GBP"},
+				"up": 0.1406,
+				"owedShare": 0.0406,
+				"owedPct": "4%",
+				"oursPct": "96%"
+			},
+			{
+				"label": "Nov 2042",
+				"owed": {"amount": "46523", "currency": "GBP"},
+				"net": {"amount": "1132004", "currency": "GBP"},
+				"up": 0.1368,
+				"owedShare": 0.0395,
+				"owedPct": "4%",
+				"oursPct": "96%"
+			},
+			{
+				"label": "Dec 2042",
+				"owed": {"amount": "45237", "currency": "GBP"},
+				"net": {"amount": "1133290", "currency": "GBP"},
+				"up": 0.133,
+				"owedShare": 0.0384,
+				"owedPct": "4%",
+				"oursPct": "96%"
+			},
+			{
+				"label": "Jan 2043",
+				"owed": {"amount": "43946", "currency": "GBP"},
+				"net": {"amount": "1134581", "currency": "GBP"},
+				"up": 0.1292,
+				"owedShare": 0.0373,
+				"owedPct": "4%",
+				"oursPct": "96%"
+			},
+			{
+				"label": "Feb 2043",
+				"owed": {"amount": "42650", "currency": "GBP"},
+				"net": {"amount": "1135877", "currency": "GBP"},
+				"up": 0.1254,
+				"owedShare": 0.0362,
+				"owedPct": "4%",
+				"oursPct": "96%"
+			},
+			{
+				"label": "Mar 2043",
+				"owed": {"amount": "41350", "currency": "GBP"},
+				"net": {"amount": "1137177", "currency": "GBP"},
+				"up": 0.1216,
+				"owedShare": 0.0351,
+				"owedPct": "4%",
+				"oursPct": "96%"
+			},
+			{
+				"label": "Apr 2043",
+				"owed": {"amount": "40044", "currency": "GBP"},
+				"net": {"amount": "1138483", "currency": "GBP"},
+				"up": 0.1178,
+				"owedShare": 0.034,
+				"owedPct": "3%",
+				"oursPct": "97%"
+			},
+			{
+				"label": "May 2043",
+				"owed": {"amount": "38734", "currency": "GBP"},
+				"net": {"amount": "1139793", "currency": "GBP"},
+				"up": 0.1139,
+				"owedShare": 0.0329,
+				"owedPct": "3%",
+				"oursPct": "97%"
+			},
+			{
+				"label": "Jun 2043",
+				"owed": {"amount": "37420", "currency": "GBP"},
+				"net": {"amount": "1141107", "currency": "GBP"},
+				"up": 0.11,
+				"owedShare": 0.0318,
+				"owedPct": "3%",
+				"oursPct": "97%"
+			},
+			{
+				"label": "Jul 2043",
+				"owed": {"amount": "36100", "currency": "GBP"},
+				"net": {"amount": "1142427", "currency": "GBP"},
+				"up": 0.1062,
+				"owedShare": 0.0306,
+				"owedPct": "3%",
+				"oursPct": "97%"
+			},
+			{
+				"label": "Aug 2043",
+				"owed": {"amount": "34776", "currency": "GBP"},
+				"net": {"amount": "1143751", "currency": "GBP"},
+				"up": 0.1023,
+				"owedShare": 0.0295,
+				"owedPct": "3%",
+				"oursPct": "97%"
+			},
+			{
+				"label": "Sep 2043",
+				"owed": {"amount": "33446", "currency": "GBP"},
+				"net": {"amount": "1145081", "currency": "GBP"},
+				"up": 0.0984,
+				"owedShare": 0.0284,
+				"owedPct": "3%",
+				"oursPct": "97%"
+			},
+			{
+				"label": "Oct 2043",
+				"owed": {"amount": "32112", "currency": "GBP"},
+				"net": {"amount": "1146415", "currency": "GBP"},
+				"up": 0.0944,
+				"owedShare": 0.0272,
+				"owedPct": "3%",
+				"oursPct": "97%"
+			},
+			{
+				"label": "Nov 2043",
+				"owed": {"amount": "30773", "currency": "GBP"},
+				"net": {"amount": "1147754", "currency": "GBP"},
+				"up": 0.0905,
+				"owedShare": 0.0261,
+				"owedPct": "3%",
+				"oursPct": "97%"
+			},
+			{
+				"label": "Dec 2043",
+				"owed": {"amount": "29429", "currency": "GBP"},
+				"net": {"amount": "1149098", "currency": "GBP"},
+				"up": 0.0865,
+				"owedShare": 0.025,
+				"owedPct": "2%",
+				"oursPct": "98%"
+			},
+			{
+				"label": "Jan 2044",
+				"owed": {"amount": "28081", "currency": "GBP"},
+				"net": {"amount": "1150446", "currency": "GBP"},
+				"up": 0.0826,
+				"owedShare": 0.0238,
+				"owedPct": "2%",
+				"oursPct": "98%"
+			},
+			{
+				"label": "Feb 2044",
+				"owed": {"amount": "26727", "currency": "GBP"},
+				"net": {"amount": "1151800", "currency": "GBP"},
+				"up": 0.0786,
+				"owedShare": 0.0227,
+				"owedPct": "2%",
+				"oursPct": "98%"
+			},
+			{
+				"label": "Mar 2044",
+				"owed": {"amount": "25368", "currency": "GBP"},
+				"net": {"amount": "1153159", "currency": "GBP"},
+				"up": 0.0746,
+				"owedShare": 0.0215,
+				"owedPct": "2%",
+				"oursPct": "98%"
+			},
+			{
+				"label": "Apr 2044",
+				"owed": {"amount": "24005", "currency": "GBP"},
+				"net": {"amount": "1154522", "currency": "GBP"},
+				"up": 0.0706,
+				"owedShare": 0.0204,
+				"owedPct": "2%",
+				"oursPct": "98%"
+			},
+			{
+				"label": "May 2044",
+				"owed": {"amount": "22636", "currency": "GBP"},
+				"net": {"amount": "1155891", "currency": "GBP"},
+				"up": 0.0666,
+				"owedShare": 0.0192,
+				"owedPct": "2%",
+				"oursPct": "98%"
+			},
+			{
+				"label": "Jun 2044",
+				"owed": {"amount": "21262", "currency": "GBP"},
+				"net": {"amount": "1157265", "currency": "GBP"},
+				"up": 0.0625,
+				"owedShare": 0.018,
+				"owedPct": "2%",
+				"oursPct": "98%"
+			},
+			{
+				"label": "Jul 2044",
+				"owed": {"amount": "19884", "currency": "GBP"},
+				"net": {"amount": "1158643", "currency": "GBP"},
+				"up": 0.0585,
+				"owedShare": 0.0169,
+				"owedPct": "2%",
+				"oursPct": "98%"
+			},
+			{
+				"label": "Aug 2044",
+				"owed": {"amount": "18500", "currency": "GBP"},
+				"net": {"amount": "1160027", "currency": "GBP"},
+				"up": 0.0544,
+				"owedShare": 0.0157,
+				"owedPct": "2%",
+				"oursPct": "98%"
+			},
+			{
+				"label": "Sep 2044",
+				"owed": {"amount": "17111", "currency": "GBP"},
+				"net": {"amount": "1161416", "currency": "GBP"},
+				"up": 0.0503,
+				"owedShare": 0.0145,
+				"owedPct": "1%",
+				"oursPct": "99%"
+			},
+			{
+				"label": "Oct 2044",
+				"owed": {"amount": "15717", "currency": "GBP"},
+				"net": {"amount": "1162810", "currency": "GBP"},
+				"up": 0.0462,
+				"owedShare": 0.0133,
+				"owedPct": "1%",
+				"oursPct": "99%"
+			},
+			{
+				"label": "Nov 2044",
+				"owed": {"amount": "14318", "currency": "GBP"},
+				"net": {"amount": "1164209", "currency": "GBP"},
+				"up": 0.0421,
+				"owedShare": 0.0121,
+				"owedPct": "1%",
+				"oursPct": "99%"
+			},
+			{
+				"label": "Dec 2044",
+				"owed": {"amount": "12914", "currency": "GBP"},
+				"net": {"amount": "1165613", "currency": "GBP"},
+				"up": 0.038,
+				"owedShare": 0.011,
+				"owedPct": "1%",
+				"oursPct": "99%"
+			},
+			{
+				"label": "Jan 2045",
+				"owed": {"amount": "11505", "currency": "GBP"},
+				"net": {"amount": "1167022", "currency": "GBP"},
+				"up": 0.0338,
+				"owedShare": 0.0098,
+				"owedPct": "1%",
+				"oursPct": "99%"
+			},
+			{
+				"label": "Feb 2045",
+				"owed": {"amount": "10091", "currency": "GBP"},
+				"net": {"amount": "1168436", "currency": "GBP"},
+				"up": 0.0297,
+				"owedShare": 0.0086,
+				"owedPct": "1%",
+				"oursPct": "99%"
+			},
+			{
+				"label": "Mar 2045",
+				"owed": {"amount": "8671", "currency": "GBP"},
+				"net": {"amount": "1169856", "currency": "GBP"},
+				"up": 0.0255,
+				"owedShare": 0.0074,
+				"owedPct": "1%",
+				"oursPct": "99%"
+			},
+			{
+				"label": "Apr 2045",
+				"owed": {"amount": "7246", "currency": "GBP"},
+				"net": {"amount": "1171281", "currency": "GBP"},
+				"up": 0.0213,
+				"owedShare": 0.0061,
+				"owedPct": "1%",
+				"oursPct": "99%"
+			},
+			{
+				"label": "May 2045",
+				"owed": {"amount": "5816", "currency": "GBP"},
+				"net": {"amount": "1172711", "currency": "GBP"},
+				"up": 0.0171,
+				"owedShare": 0.0049,
+				"owedPct": "under 1%",
+				"oursPct": "100%"
+			},
+			{
+				"label": "Jun 2045",
+				"owed": {"amount": "4381", "currency": "GBP"},
+				"net": {"amount": "1174146", "currency": "GBP"},
+				"up": 0.0129,
+				"owedShare": 0.0037,
+				"owedPct": "under 1%",
+				"oursPct": "100%"
+			},
+			{
+				"label": "Jul 2045",
+				"owed": {"amount": "2941", "currency": "GBP"},
+				"net": {"amount": "1175586", "currency": "GBP"},
+				"up": 0.0086,
+				"owedShare": 0.0025,
+				"owedPct": "under 1%",
+				"oursPct": "100%"
+			},
+			{
+				"label": "Aug 2045",
+				"owed": {"amount": "1495", "currency": "GBP"},
+				"net": {"amount": "1177032", "currency": "GBP"},
+				"up": 0.0044,
+				"owedShare": 0.0013,
+				"owedPct": "under 1%",
+				"oursPct": "100%"
+			},
+			{
+				"label": "Sep 2045",
+				"owed": {"amount": "44", "currency": "GBP"},
+				"net": {"amount": "1178483", "currency": "GBP"},
+				"up": 0.0001,
+				"owedShare": 0.0,
+				"owedPct": "under 1%",
+				"oursPct": "100%"
+			},
+			{
+				"label": "Oct 2045",
+				"owed": {"amount": "0", "currency": "GBP"},
+				"net": {"amount": "1178527", "currency": "GBP"},
+				"up": 0.0,
+				"owedShare": 0.0,
+				"owedPct": "0%",
+				"oursPct": "100%"
+			}
+		],
+		"debt": "falls",
+		"line": {
+			"xs": [
+				{"label": "Today", "at": 0.0},
+				{"label": "2030", "at": 0.1637},
+				{"label": "2035", "at": 0.4292},
+				{"label": "2040", "at": 0.6947},
+				{"label": "2045", "at": 0.9602}
+			],
+			"ys": [{"label": "£150k", "at": 0.4411, "amount": true}, {"label": "£300k", "at": 0.8822, "amount": true}],
+			"flatUp": 0.0,
+			"clearText": "Everything is paid off by Oct 2045",
+			"clearShort": "Everything is paid off by Oct 2045"
+		},
+		"loans": [
+			{
+				"id": "mortgage",
+				"name": "Mortgage · Nationwide",
+				"short": "Mortgage",
+				"href": "/debts/mortgage",
+				"payment": {"amount": "1456", "currency": "GBP", "post": " a month"},
+				"ends": "Ends Oct 2045",
+				"endLabel": "Oct 2045",
+				"atMonth": 226,
+				"left": [
+					{"fig": {"amount": "223080", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "222439", "currency": "GBP"}, "share": 0.9971},
+					{"fig": {"amount": "221797", "currency": "GBP"}, "share": 0.9942},
+					{"fig": {"amount": "221152", "currency": "GBP"}, "share": 0.9914},
+					{"fig": {"amount": "220504", "currency": "GBP"}, "share": 0.9885},
+					{"fig": {"amount": "219854", "currency": "GBP"}, "share": 0.9855},
+					{"fig": {"amount": "219202", "currency": "GBP"}, "share": 0.9826},
+					{"fig": {"amount": "218548", "currency": "GBP"}, "share": 0.9797},
+					{"fig": {"amount": "217891", "currency": "GBP"}, "share": 0.9767},
+					{"fig": {"amount": "217231", "currency": "GBP"}, "share": 0.9738},
+					{"fig": {"amount": "216570", "currency": "GBP"}, "share": 0.9708},
+					{"fig": {"amount": "215905", "currency": "GBP"}, "share": 0.9678},
+					{"fig": {"amount": "215239", "currency": "GBP"}, "share": 0.9649},
+					{"fig": {"amount": "214570", "currency": "GBP"}, "share": 0.9619},
+					{"fig": {"amount": "213898", "currency": "GBP"}, "share": 0.9588},
+					{"fig": {"amount": "213224", "currency": "GBP"}, "share": 0.9558},
+					{"fig": {"amount": "212548", "currency": "GBP"}, "share": 0.9528},
+					{"fig": {"amount": "211869", "currency": "GBP"}, "share": 0.9497},
+					{"fig": {"amount": "211188", "currency": "GBP"}, "share": 0.9467},
+					{"fig": {"amount": "210504", "currency": "GBP"}, "share": 0.9436},
+					{"fig": {"amount": "209818", "currency": "GBP"}, "share": 0.9405},
+					{"fig": {"amount": "209129", "currency": "GBP"}, "share": 0.9375},
+					{"fig": {"amount": "208437", "currency": "GBP"}, "share": 0.9344},
+					{"fig": {"amount": "207743", "currency": "GBP"}, "share": 0.9313},
+					{"fig": {"amount": "207047", "currency": "GBP"}, "share": 0.9281},
+					{"fig": {"amount": "206348", "currency": "GBP"}, "share": 0.925},
+					{"fig": {"amount": "205646", "currency": "GBP"}, "share": 0.9219},
+					{"fig": {"amount": "204942", "currency": "GBP"}, "share": 0.9187},
+					{"fig": {"amount": "204235", "currency": "GBP"}, "share": 0.9155},
+					{"fig": {"amount": "203526", "currency": "GBP"}, "share": 0.9123},
+					{"fig": {"amount": "202814", "currency": "GBP"}, "share": 0.9092},
+					{"fig": {"amount": "202100", "currency": "GBP"}, "share": 0.906},
+					{"fig": {"amount": "201383", "currency": "GBP"}, "share": 0.9027},
+					{"fig": {"amount": "200663", "currency": "GBP"}, "share": 0.8995},
+					{"fig": {"amount": "199941", "currency": "GBP"}, "share": 0.8963},
+					{"fig": {"amount": "199216", "currency": "GBP"}, "share": 0.893},
+					{"fig": {"amount": "198488", "currency": "GBP"}, "share": 0.8898},
+					{"fig": {"amount": "197758", "currency": "GBP"}, "share": 0.8865},
+					{"fig": {"amount": "197024", "currency": "GBP"}, "share": 0.8832},
+					{"fig": {"amount": "196289", "currency": "GBP"}, "share": 0.8799},
+					{"fig": {"amount": "195550", "currency": "GBP"}, "share": 0.8766},
+					{"fig": {"amount": "194809", "currency": "GBP"}, "share": 0.8733},
+					{"fig": {"amount": "194065", "currency": "GBP"}, "share": 0.8699},
+					{"fig": {"amount": "193319", "currency": "GBP"}, "share": 0.8666},
+					{"fig": {"amount": "192570", "currency": "GBP"}, "share": 0.8632},
+					{"fig": {"amount": "191818", "currency": "GBP"}, "share": 0.8599},
+					{"fig": {"amount": "191063", "currency": "GBP"}, "share": 0.8565},
+					{"fig": {"amount": "190306", "currency": "GBP"}, "share": 0.8531},
+					{"fig": {"amount": "189545", "currency": "GBP"}, "share": 0.8497},
+					{"fig": {"amount": "188782", "currency": "GBP"}, "share": 0.8463},
+					{"fig": {"amount": "188017", "currency": "GBP"}, "share": 0.8428},
+					{"fig": {"amount": "187248", "currency": "GBP"}, "share": 0.8394},
+					{"fig": {"amount": "186476", "currency": "GBP"}, "share": 0.8359},
+					{"fig": {"amount": "185702", "currency": "GBP"}, "share": 0.8324},
+					{"fig": {"amount": "184925", "currency": "GBP"}, "share": 0.829},
+					{"fig": {"amount": "184145", "currency": "GBP"}, "share": 0.8255},
+					{"fig": {"amount": "183362", "currency": "GBP"}, "share": 0.822},
+					{"fig": {"amount": "182577", "currency": "GBP"}, "share": 0.8184},
+					{"fig": {"amount": "181788", "currency": "GBP"}, "share": 0.8149},
+					{"fig": {"amount": "180997", "currency": "GBP"}, "share": 0.8114},
+					{"fig": {"amount": "180202", "currency": "GBP"}, "share": 0.8078},
+					{"fig": {"amount": "179405", "currency": "GBP"}, "share": 0.8042},
+					{"fig": {"amount": "178605", "currency": "GBP"}, "share": 0.8006},
+					{"fig": {"amount": "177802", "currency": "GBP"}, "share": 0.797},
+					{"fig": {"amount": "176996", "currency": "GBP"}, "share": 0.7934},
+					{"fig": {"amount": "176187", "currency": "GBP"}, "share": 0.7898},
+					{"fig": {"amount": "175375", "currency": "GBP"}, "share": 0.7862},
+					{"fig": {"amount": "174560", "currency": "GBP"}, "share": 0.7825},
+					{"fig": {"amount": "173742", "currency": "GBP"}, "share": 0.7788},
+					{"fig": {"amount": "172922", "currency": "GBP"}, "share": 0.7752},
+					{"fig": {"amount": "172098", "currency": "GBP"}, "share": 0.7715},
+					{"fig": {"amount": "171271", "currency": "GBP"}, "share": 0.7678},
+					{"fig": {"amount": "170441", "currency": "GBP"}, "share": 0.764},
+					{"fig": {"amount": "169608", "currency": "GBP"}, "share": 0.7603},
+					{"fig": {"amount": "168772", "currency": "GBP"}, "share": 0.7566},
+					{"fig": {"amount": "167933", "currency": "GBP"}, "share": 0.7528},
+					{"fig": {"amount": "167091", "currency": "GBP"}, "share": 0.749},
+					{"fig": {"amount": "166246", "currency": "GBP"}, "share": 0.7452},
+					{"fig": {"amount": "165397", "currency": "GBP"}, "share": 0.7414},
+					{"fig": {"amount": "164546", "currency": "GBP"}, "share": 0.7376},
+					{"fig": {"amount": "163692", "currency": "GBP"}, "share": 0.7338},
+					{"fig": {"amount": "162834", "currency": "GBP"}, "share": 0.7299},
+					{"fig": {"amount": "161973", "currency": "GBP"}, "share": 0.7261},
+					{"fig": {"amount": "161109", "currency": "GBP"}, "share": 0.7222},
+					{"fig": {"amount": "160242", "currency": "GBP"}, "share": 0.7183},
+					{"fig": {"amount": "159372", "currency": "GBP"}, "share": 0.7144},
+					{"fig": {"amount": "158499", "currency": "GBP"}, "share": 0.7105},
+					{"fig": {"amount": "157622", "currency": "GBP"}, "share": 0.7066},
+					{"fig": {"amount": "156742", "currency": "GBP"}, "share": 0.7026},
+					{"fig": {"amount": "155859", "currency": "GBP"}, "share": 0.6987},
+					{"fig": {"amount": "154973", "currency": "GBP"}, "share": 0.6947},
+					{"fig": {"amount": "154083", "currency": "GBP"}, "share": 0.6907},
+					{"fig": {"amount": "153191", "currency": "GBP"}, "share": 0.6867},
+					{"fig": {"amount": "152294", "currency": "GBP"}, "share": 0.6827},
+					{"fig": {"amount": "151395", "currency": "GBP"}, "share": 0.6787},
+					{"fig": {"amount": "150493", "currency": "GBP"}, "share": 0.6746},
+					{"fig": {"amount": "149587", "currency": "GBP"}, "share": 0.6706},
+					{"fig": {"amount": "148677", "currency": "GBP"}, "share": 0.6665},
+					{"fig": {"amount": "147765", "currency": "GBP"}, "share": 0.6624},
+					{"fig": {"amount": "146849", "currency": "GBP"}, "share": 0.6583},
+					{"fig": {"amount": "145930", "currency": "GBP"}, "share": 0.6542},
+					{"fig": {"amount": "145007", "currency": "GBP"}, "share": 0.65},
+					{"fig": {"amount": "144081", "currency": "GBP"}, "share": 0.6459},
+					{"fig": {"amount": "143152", "currency": "GBP"}, "share": 0.6417},
+					{"fig": {"amount": "142219", "currency": "GBP"}, "share": 0.6375},
+					{"fig": {"amount": "141283", "currency": "GBP"}, "share": 0.6333},
+					{"fig": {"amount": "140343", "currency": "GBP"}, "share": 0.6291},
+					{"fig": {"amount": "139400", "currency": "GBP"}, "share": 0.6249},
+					{"fig": {"amount": "138454", "currency": "GBP"}, "share": 0.6206},
+					{"fig": {"amount": "137504", "currency": "GBP"}, "share": 0.6164},
+					{"fig": {"amount": "136550", "currency": "GBP"}, "share": 0.6121},
+					{"fig": {"amount": "135593", "currency": "GBP"}, "share": 0.6078},
+					{"fig": {"amount": "134633", "currency": "GBP"}, "share": 0.6035},
+					{"fig": {"amount": "133669", "currency": "GBP"}, "share": 0.5992},
+					{"fig": {"amount": "132702", "currency": "GBP"}, "share": 0.5949},
+					{"fig": {"amount": "131731", "currency": "GBP"}, "share": 0.5905},
+					{"fig": {"amount": "130756", "currency": "GBP"}, "share": 0.5861},
+					{"fig": {"amount": "129778", "currency": "GBP"}, "share": 0.5818},
+					{"fig": {"amount": "128796", "currency": "GBP"}, "share": 0.5774},
+					{"fig": {"amount": "127811", "currency": "GBP"}, "share": 0.5729},
+					{"fig": {"amount": "126822", "currency": "GBP"}, "share": 0.5685},
+					{"fig": {"amount": "125830", "currency": "GBP"}, "share": 0.5641},
+					{"fig": {"amount": "124834", "currency": "GBP"}, "share": 0.5596},
+					{"fig": {"amount": "123834", "currency": "GBP"}, "share": 0.5551},
+					{"fig": {"amount": "122830", "currency": "GBP"}, "share": 0.5506},
+					{"fig": {"amount": "121823", "currency": "GBP"}, "share": 0.5461},
+					{"fig": {"amount": "120812", "currency": "GBP"}, "share": 0.5416},
+					{"fig": {"amount": "119798", "currency": "GBP"}, "share": 0.537},
+					{"fig": {"amount": "118780", "currency": "GBP"}, "share": 0.5325},
+					{"fig": {"amount": "117758", "currency": "GBP"}, "share": 0.5279},
+					{"fig": {"amount": "116732", "currency": "GBP"}, "share": 0.5233},
+					{"fig": {"amount": "115703", "currency": "GBP"}, "share": 0.5187},
+					{"fig": {"amount": "114670", "currency": "GBP"}, "share": 0.514},
+					{"fig": {"amount": "113633", "currency": "GBP"}, "share": 0.5094},
+					{"fig": {"amount": "112592", "currency": "GBP"}, "share": 0.5047},
+					{"fig": {"amount": "111547", "currency": "GBP"}, "share": 0.5},
+					{"fig": {"amount": "110499", "currency": "GBP"}, "share": 0.4953},
+					{"fig": {"amount": "109447", "currency": "GBP"}, "share": 0.4906},
+					{"fig": {"amount": "108391", "currency": "GBP"}, "share": 0.4859},
+					{"fig": {"amount": "107331", "currency": "GBP"}, "share": 0.4811},
+					{"fig": {"amount": "106267", "currency": "GBP"}, "share": 0.4764},
+					{"fig": {"amount": "105199", "currency": "GBP"}, "share": 0.4716},
+					{"fig": {"amount": "104128", "currency": "GBP"}, "share": 0.4668},
+					{"fig": {"amount": "103052", "currency": "GBP"}, "share": 0.462},
+					{"fig": {"amount": "101973", "currency": "GBP"}, "share": 0.4571},
+					{"fig": {"amount": "100889", "currency": "GBP"}, "share": 0.4523},
+					{"fig": {"amount": "99802", "currency": "GBP"}, "share": 0.4474},
+					{"fig": {"amount": "98710", "currency": "GBP"}, "share": 0.4425},
+					{"fig": {"amount": "97615", "currency": "GBP"}, "share": 0.4376},
+					{"fig": {"amount": "96516", "currency": "GBP"}, "share": 0.4327},
+					{"fig": {"amount": "95412", "currency": "GBP"}, "share": 0.4277},
+					{"fig": {"amount": "94305", "currency": "GBP"}, "share": 0.4227},
+					{"fig": {"amount": "93193", "currency": "GBP"}, "share": 0.4178},
+					{"fig": {"amount": "92078", "currency": "GBP"}, "share": 0.4128},
+					{"fig": {"amount": "90958", "currency": "GBP"}, "share": 0.4077},
+					{"fig": {"amount": "89835", "currency": "GBP"}, "share": 0.4027},
+					{"fig": {"amount": "88707", "currency": "GBP"}, "share": 0.3976},
+					{"fig": {"amount": "87575", "currency": "GBP"}, "share": 0.3926},
+					{"fig": {"amount": "86439", "currency": "GBP"}, "share": 0.3875},
+					{"fig": {"amount": "85299", "currency": "GBP"}, "share": 0.3824},
+					{"fig": {"amount": "84154", "currency": "GBP"}, "share": 0.3772},
+					{"fig": {"amount": "83006", "currency": "GBP"}, "share": 0.3721},
+					{"fig": {"amount": "81853", "currency": "GBP"}, "share": 0.3669},
+					{"fig": {"amount": "80696", "currency": "GBP"}, "share": 0.3617},
+					{"fig": {"amount": "79534", "currency": "GBP"}, "share": 0.3565},
+					{"fig": {"amount": "78369", "currency": "GBP"}, "share": 0.3513},
+					{"fig": {"amount": "77199", "currency": "GBP"}, "share": 0.3461},
+					{"fig": {"amount": "76025", "currency": "GBP"}, "share": 0.3408},
+					{"fig": {"amount": "74847", "currency": "GBP"}, "share": 0.3355},
+					{"fig": {"amount": "73664", "currency": "GBP"}, "share": 0.3302},
+					{"fig": {"amount": "72477", "currency": "GBP"}, "share": 0.3249},
+					{"fig": {"amount": "71286", "currency": "GBP"}, "share": 0.3196},
+					{"fig": {"amount": "70090", "currency": "GBP"}, "share": 0.3142},
+					{"fig": {"amount": "68890", "currency": "GBP"}, "share": 0.3088},
+					{"fig": {"amount": "67686", "currency": "GBP"}, "share": 0.3034},
+					{"fig": {"amount": "66477", "currency": "GBP"}, "share": 0.298},
+					{"fig": {"amount": "65264", "currency": "GBP"}, "share": 0.2926},
+					{"fig": {"amount": "64046", "currency": "GBP"}, "share": 0.2871},
+					{"fig": {"amount": "62824", "currency": "GBP"}, "share": 0.2816},
+					{"fig": {"amount": "61597", "currency": "GBP"}, "share": 0.2761},
+					{"fig": {"amount": "60366", "currency": "GBP"}, "share": 0.2706},
+					{"fig": {"amount": "59130", "currency": "GBP"}, "share": 0.2651},
+					{"fig": {"amount": "57890", "currency": "GBP"}, "share": 0.2595},
+					{"fig": {"amount": "56646", "currency": "GBP"}, "share": 0.2539},
+					{"fig": {"amount": "55396", "currency": "GBP"}, "share": 0.2483},
+					{"fig": {"amount": "54143", "currency": "GBP"}, "share": 0.2427},
+					{"fig": {"amount": "52884", "currency": "GBP"}, "share": 0.2371},
+					{"fig": {"amount": "51621", "currency": "GBP"}, "share": 0.2314},
+					{"fig": {"amount": "50354", "currency": "GBP"}, "share": 0.2257},
+					{"fig": {"amount": "49081", "currency": "GBP"}, "share": 0.22},
+					{"fig": {"amount": "47804", "currency": "GBP"}, "share": 0.2143},
+					{"fig": {"amount": "46523", "currency": "GBP"}, "share": 0.2085},
+					{"fig": {"amount": "45237", "currency": "GBP"}, "share": 0.2028},
+					{"fig": {"amount": "43946", "currency": "GBP"}, "share": 0.197},
+					{"fig": {"amount": "42650", "currency": "GBP"}, "share": 0.1912},
+					{"fig": {"amount": "41350", "currency": "GBP"}, "share": 0.1854},
+					{"fig": {"amount": "40044", "currency": "GBP"}, "share": 0.1795},
+					{"fig": {"amount": "38734", "currency": "GBP"}, "share": 0.1736},
+					{"fig": {"amount": "37420", "currency": "GBP"}, "share": 0.1677},
+					{"fig": {"amount": "36100", "currency": "GBP"}, "share": 0.1618},
+					{"fig": {"amount": "34776", "currency": "GBP"}, "share": 0.1559},
+					{"fig": {"amount": "33446", "currency": "GBP"}, "share": 0.1499},
+					{"fig": {"amount": "32112", "currency": "GBP"}, "share": 0.1439},
+					{"fig": {"amount": "30773", "currency": "GBP"}, "share": 0.1379},
+					{"fig": {"amount": "29429", "currency": "GBP"}, "share": 0.1319},
+					{"fig": {"amount": "28081", "currency": "GBP"}, "share": 0.1259},
+					{"fig": {"amount": "26727", "currency": "GBP"}, "share": 0.1198},
+					{"fig": {"amount": "25368", "currency": "GBP"}, "share": 0.1137},
+					{"fig": {"amount": "24005", "currency": "GBP"}, "share": 0.1076},
+					{"fig": {"amount": "22636", "currency": "GBP"}, "share": 0.1015},
+					{"fig": {"amount": "21262", "currency": "GBP"}, "share": 0.0953},
+					{"fig": {"amount": "19884", "currency": "GBP"}, "share": 0.0891},
+					{"fig": {"amount": "18500", "currency": "GBP"}, "share": 0.0829},
+					{"fig": {"amount": "17111", "currency": "GBP"}, "share": 0.0767},
+					{"fig": {"amount": "15717", "currency": "GBP"}, "share": 0.0705},
+					{"fig": {"amount": "14318", "currency": "GBP"}, "share": 0.0642},
+					{"fig": {"amount": "12914", "currency": "GBP"}, "share": 0.0579},
+					{"fig": {"amount": "11505", "currency": "GBP"}, "share": 0.0516},
+					{"fig": {"amount": "10091", "currency": "GBP"}, "share": 0.0452},
+					{"fig": {"amount": "8671", "currency": "GBP"}, "share": 0.0389},
+					{"fig": {"amount": "7246", "currency": "GBP"}, "share": 0.0325},
+					{"fig": {"amount": "5816", "currency": "GBP"}, "share": 0.0261},
+					{"fig": {"amount": "4381", "currency": "GBP"}, "share": 0.0196},
+					{"fig": {"amount": "2941", "currency": "GBP"}, "share": 0.0132},
+					{"fig": {"amount": "1495", "currency": "GBP"}, "share": 0.0067},
+					{"fig": {"amount": "44", "currency": "GBP"}, "share": 0.0002}
+				]
+			},
+			{
+				"id": "home_loan_1",
+				"name": "Home loan · SBI (Tattvam)",
+				"short": "Tattvam home loan",
+				"href": "/debts/home_loan_1",
+				"stays": "No payment on record",
+				"ends": "Ends Jan 2030",
+				"endLabel": "Jan 2030",
+				"atMonth": 37,
+				"left": [
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "23489", "currency": "GBP"}, "share": 1.0}
+				]
+			},
+			{
+				"id": "home_loan_2",
+				"name": "Home loan · SBI (Merlin Ivy, pre-EMI)",
+				"short": "Merlin Ivy home loan",
+				"href": "/debts/home_loan_2",
+				"payment": {"amount": "150", "currency": "GBP", "post": " a month"},
+				"ends": "Ends Jan 2030",
+				"endLabel": "Jan 2030",
+				"atMonth": 37,
+				"left": [
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20985", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20985", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20985", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20985", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "20984", "currency": "GBP"}, "share": 1.0}
+				]
+			},
+			{
+				"id": "car_loan_1",
+				"name": "Car finance",
+				"short": "Car finance",
+				"href": "/debts/car_loan_1",
+				"payment": {"amount": "357", "currency": "GBP", "post": " a month"},
+				"ends": "Ends Jul 2030",
+				"endLabel": "Jul 2030",
+				"atMonth": 43,
+				"left": [
+					{"fig": {"amount": "15107", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "14750", "currency": "GBP"}, "share": 0.9763},
+					{"fig": {"amount": "14392", "currency": "GBP"}, "share": 0.9527},
+					{"fig": {"amount": "14034", "currency": "GBP"}, "share": 0.929},
+					{"fig": {"amount": "13677", "currency": "GBP"}, "share": 0.9053},
+					{"fig": {"amount": "13320", "currency": "GBP"}, "share": 0.8817},
+					{"fig": {"amount": "12962", "currency": "GBP"}, "share": 0.858},
+					{"fig": {"amount": "12605", "currency": "GBP"}, "share": 0.8344},
+					{"fig": {"amount": "12247", "currency": "GBP"}, "share": 0.8107},
+					{"fig": {"amount": "11890", "currency": "GBP"}, "share": 0.787},
+					{"fig": {"amount": "11532", "currency": "GBP"}, "share": 0.7634},
+					{"fig": {"amount": "11175", "currency": "GBP"}, "share": 0.7397},
+					{"fig": {"amount": "10817", "currency": "GBP"}, "share": 0.716},
+					{"fig": {"amount": "10460", "currency": "GBP"}, "share": 0.6924},
+					{"fig": {"amount": "10102", "currency": "GBP"}, "share": 0.6687},
+					{"fig": {"amount": "9745", "currency": "GBP"}, "share": 0.6451},
+					{"fig": {"amount": "9387", "currency": "GBP"}, "share": 0.6214},
+					{"fig": {"amount": "9030", "currency": "GBP"}, "share": 0.5977},
+					{"fig": {"amount": "8672", "currency": "GBP"}, "share": 0.5741},
+					{"fig": {"amount": "8315", "currency": "GBP"}, "share": 0.5504},
+					{"fig": {"amount": "7957", "currency": "GBP"}, "share": 0.5267},
+					{"fig": {"amount": "7600", "currency": "GBP"}, "share": 0.5031},
+					{"fig": {"amount": "7243", "currency": "GBP"}, "share": 0.4794},
+					{"fig": {"amount": "6885", "currency": "GBP"}, "share": 0.4557},
+					{"fig": {"amount": "6528", "currency": "GBP"}, "share": 0.4321},
+					{"fig": {"amount": "6170", "currency": "GBP"}, "share": 0.4084},
+					{"fig": {"amount": "5813", "currency": "GBP"}, "share": 0.3848},
+					{"fig": {"amount": "5455", "currency": "GBP"}, "share": 0.3611},
+					{"fig": {"amount": "5098", "currency": "GBP"}, "share": 0.3374},
+					{"fig": {"amount": "4740", "currency": "GBP"}, "share": 0.3138},
+					{"fig": {"amount": "4383", "currency": "GBP"}, "share": 0.2901},
+					{"fig": {"amount": "4025", "currency": "GBP"}, "share": 0.2664},
+					{"fig": {"amount": "3668", "currency": "GBP"}, "share": 0.2428},
+					{"fig": {"amount": "3310", "currency": "GBP"}, "share": 0.2191},
+					{"fig": {"amount": "2953", "currency": "GBP"}, "share": 0.1955},
+					{"fig": {"amount": "2595", "currency": "GBP"}, "share": 0.1718},
+					{"fig": {"amount": "2238", "currency": "GBP"}, "share": 0.1481},
+					{"fig": {"amount": "1880", "currency": "GBP"}, "share": 0.1245},
+					{"fig": {"amount": "1523", "currency": "GBP"}, "share": 0.1008},
+					{"fig": {"amount": "1165", "currency": "GBP"}, "share": 0.0771},
+					{"fig": {"amount": "808", "currency": "GBP"}, "share": 0.0535},
+					{"fig": {"amount": "450", "currency": "GBP"}, "share": 0.0298},
+					{"fig": {"amount": "93", "currency": "GBP"}, "share": 0.0061}
+				]
+			},
+			{
+				"id": "hdfc",
+				"name": "Home loan · HDFC",
+				"short": "HDFC loan",
+				"href": "/debts/hdfc",
+				"payment": {"amount": "358", "currency": "GBP", "post": " a month"},
+				"ends": "Ends Jul 2030",
+				"endLabel": "Jul 2030",
+				"atMonth": 43,
+				"left": [
+					{"fig": {"amount": "13474", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "12948", "currency": "GBP"}, "share": 0.961},
+					{"fig": {"amount": "12682", "currency": "GBP"}, "share": 0.9412},
+					{"fig": {"amount": "12415", "currency": "GBP"}, "share": 0.9214},
+					{"fig": {"amount": "12145", "currency": "GBP"}, "share": 0.9014},
+					{"fig": {"amount": "11874", "currency": "GBP"}, "share": 0.8812},
+					{"fig": {"amount": "11600", "currency": "GBP"}, "share": 0.8609},
+					{"fig": {"amount": "11325", "currency": "GBP"}, "share": 0.8405},
+					{"fig": {"amount": "11048", "currency": "GBP"}, "share": 0.8199},
+					{"fig": {"amount": "10769", "currency": "GBP"}, "share": 0.7992},
+					{"fig": {"amount": "10487", "currency": "GBP"}, "share": 0.7783},
+					{"fig": {"amount": "10204", "currency": "GBP"}, "share": 0.7573},
+					{"fig": {"amount": "9919", "currency": "GBP"}, "share": 0.7361},
+					{"fig": {"amount": "9631", "currency": "GBP"}, "share": 0.7148},
+					{"fig": {"amount": "9342", "currency": "GBP"}, "share": 0.6933},
+					{"fig": {"amount": "9051", "currency": "GBP"}, "share": 0.6717},
+					{"fig": {"amount": "8758", "currency": "GBP"}, "share": 0.65},
+					{"fig": {"amount": "8462", "currency": "GBP"}, "share": 0.628},
+					{"fig": {"amount": "8165", "currency": "GBP"}, "share": 0.6059},
+					{"fig": {"amount": "7865", "currency": "GBP"}, "share": 0.5837},
+					{"fig": {"amount": "7563", "currency": "GBP"}, "share": 0.5613},
+					{"fig": {"amount": "7259", "currency": "GBP"}, "share": 0.5387},
+					{"fig": {"amount": "6953", "currency": "GBP"}, "share": 0.516},
+					{"fig": {"amount": "6645", "currency": "GBP"}, "share": 0.4932},
+					{"fig": {"amount": "6334", "currency": "GBP"}, "share": 0.4701},
+					{"fig": {"amount": "6022", "currency": "GBP"}, "share": 0.4469},
+					{"fig": {"amount": "5707", "currency": "GBP"}, "share": 0.4235},
+					{"fig": {"amount": "5390", "currency": "GBP"}, "share": 0.4},
+					{"fig": {"amount": "5071", "currency": "GBP"}, "share": 0.3763},
+					{"fig": {"amount": "4749", "currency": "GBP"}, "share": 0.3524},
+					{"fig": {"amount": "4425", "currency": "GBP"}, "share": 0.3284},
+					{"fig": {"amount": "4099", "currency": "GBP"}, "share": 0.3042},
+					{"fig": {"amount": "3770", "currency": "GBP"}, "share": 0.2798},
+					{"fig": {"amount": "3440", "currency": "GBP"}, "share": 0.2553},
+					{"fig": {"amount": "3106", "currency": "GBP"}, "share": 0.2305},
+					{"fig": {"amount": "2771", "currency": "GBP"}, "share": 0.2057},
+					{"fig": {"amount": "2433", "currency": "GBP"}, "share": 0.1806},
+					{"fig": {"amount": "2093", "currency": "GBP"}, "share": 0.1553},
+					{"fig": {"amount": "1750", "currency": "GBP"}, "share": 0.1299},
+					{"fig": {"amount": "1405", "currency": "GBP"}, "share": 0.1043},
+					{"fig": {"amount": "1058", "currency": "GBP"}, "share": 0.0785},
+					{"fig": {"amount": "708", "currency": "GBP"}, "share": 0.0525},
+					{"fig": {"amount": "355", "currency": "GBP"}, "share": 0.0263}
+				]
+			},
+			{
+				"id": "car",
+				"name": "Car loan · Close Brothers",
+				"short": "Car loan",
+				"href": "/debts/car",
+				"payment": {"amount": "347", "currency": "GBP", "post": " a month"},
+				"ends": "Ends Feb 2029",
+				"endLabel": "Feb 2029",
+				"atMonth": 26,
+				"left": [
+					{"fig": {"amount": "8644", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "8048", "currency": "GBP"}, "share": 0.9311},
+					{"fig": {"amount": "7748", "currency": "GBP"}, "share": 0.8964},
+					{"fig": {"amount": "7446", "currency": "GBP"}, "share": 0.8614},
+					{"fig": {"amount": "7142", "currency": "GBP"}, "share": 0.8263},
+					{"fig": {"amount": "6837", "currency": "GBP"}, "share": 0.791},
+					{"fig": {"amount": "6530", "currency": "GBP"}, "share": 0.7554},
+					{"fig": {"amount": "6220", "currency": "GBP"}, "share": 0.7197},
+					{"fig": {"amount": "5910", "currency": "GBP"}, "share": 0.6837},
+					{"fig": {"amount": "5597", "currency": "GBP"}, "share": 0.6475},
+					{"fig": {"amount": "5283", "currency": "GBP"}, "share": 0.6112},
+					{"fig": {"amount": "4967", "currency": "GBP"}, "share": 0.5746},
+					{"fig": {"amount": "4649", "currency": "GBP"}, "share": 0.5378},
+					{"fig": {"amount": "4329", "currency": "GBP"}, "share": 0.5008},
+					{"fig": {"amount": "4007", "currency": "GBP"}, "share": 0.4636},
+					{"fig": {"amount": "3684", "currency": "GBP"}, "share": 0.4262},
+					{"fig": {"amount": "3358", "currency": "GBP"}, "share": 0.3885},
+					{"fig": {"amount": "3031", "currency": "GBP"}, "share": 0.3507},
+					{"fig": {"amount": "2702", "currency": "GBP"}, "share": 0.3126},
+					{"fig": {"amount": "2371", "currency": "GBP"}, "share": 0.2743},
+					{"fig": {"amount": "2038", "currency": "GBP"}, "share": 0.2358},
+					{"fig": {"amount": "1703", "currency": "GBP"}, "share": 0.197},
+					{"fig": {"amount": "1366", "currency": "GBP"}, "share": 0.1581},
+					{"fig": {"amount": "1028", "currency": "GBP"}, "share": 0.1189},
+					{"fig": {"amount": "687", "currency": "GBP"}, "share": 0.0795},
+					{"fig": {"amount": "344", "currency": "GBP"}, "share": 0.0399}
+				]
+			},
+			{
+				"id": "personal_loan_1",
+				"name": "Personal loan · HSBC",
+				"short": "HSBC personal loan",
+				"href": "/debts/personal_loan_1",
+				"stays": "No payment on record",
+				"ends": "Ends Sep 2027",
+				"endLabel": "Sep 2027",
+				"atMonth": 9,
+				"left": [
+					{"fig": {"amount": "7381", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "7381", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "7381", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "7381", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "7381", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "7381", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "7381", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "7381", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "7381", "currency": "GBP"}, "share": 1.0}
+				]
+			},
+			{
+				"id": "personal_loan_2",
+				"name": "Personal loan · Monzo",
+				"short": "Monzo personal loan",
+				"href": "/debts/personal_loan_2",
+				"stays": "No payment on record",
+				"ends": "Ends Sep 2027",
+				"endLabel": "Sep 2027",
+				"atMonth": 9,
+				"left": [
+					{"fig": {"amount": "6769", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "6769", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "6769", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "6769", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "6769", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "6769", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "6769", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "6769", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "6769", "currency": "GBP"}, "share": 1.0}
+				]
+			},
+			{
+				"id": "bnpl_1",
+				"name": "Monzo Flex",
+				"short": "Monzo Flex",
+				"href": "/debts/bnpl_1",
+				"payment": {"amount": "125", "currency": "GBP", "post": " a month"},
+				"ends": "Ends Mar 2027",
+				"endLabel": "Mar 2027",
+				"atMonth": 3,
+				"left": [
+					{"fig": {"amount": "375", "currency": "GBP"}, "share": 1.0},
+					{"fig": {"amount": "250", "currency": "GBP"}, "share": 0.6667},
+					{"fig": {"amount": "125", "currency": "GBP"}, "share": 0.3333}
+				]
+			}
+		],
+		"payouts": {
+			"items": [
+				{
+					"id": "fixed_deposit_3",
+					"name": "Term Deposit 2 yr (7.6%) · Post Office",
+					"href": "/assets/fixed_deposit_3",
+					"gets": {"amount": "4452", "currency": "GBP"},
+					"whose": "Mani",
+					"day": "10 Dec 2026",
+					"atMonth": 1,
+					"soFar": {"amount": "4452", "currency": "GBP"}
+				},
+				{
+					"id": "saver",
+					"name": "Fixed-rate saver · Nationwide",
+					"href": "/assets/saver",
+					"gets": {"amount": "10460", "currency": "GBP"},
+					"whose": "Mashu",
+					"day": "14 Dec 2026",
+					"atMonth": 1,
+					"soFar": {"amount": "14912", "currency": "GBP"}
+				},
+				{
+					"id": "fixed_deposit_2",
+					"name": "TD 5 yr · Post Office",
+					"href": "/assets/fixed_deposit_2",
+					"gets": {"amount": "4637", "currency": "GBP"},
+					"whose": "Mani",
+					"day": "25 May 2027",
+					"atMonth": 5,
+					"soFar": {"amount": "19549", "currency": "GBP"}
+				},
+				{
+					"id": "fixed_deposit_4",
+					"name": "Term Deposit 5 yr (7.35%) · Post Office",
+					"href": "/assets/fixed_deposit_4",
+					"gets": {"amount": "4846", "currency": "GBP"},
+					"whose": "Mani",
+					"day": "25 May 2027",
+					"atMonth": 5,
+					"soFar": {"amount": "24395", "currency": "GBP"}
+				},
+				{
+					"id": "fixed_deposit_5",
+					"name": "Term Deposit 5 yr (7.75%) · Post Office",
+					"href": "/assets/fixed_deposit_5",
+					"gets": {"amount": "6288", "currency": "GBP"},
+					"whose": "Mani",
+					"day": "25 May 2027",
+					"atMonth": 5,
+					"soFar": {"amount": "30683", "currency": "GBP"}
+				}
+			],
+			"total": {"amount": "30683", "currency": "GBP"},
+			"more": 23
+		},
+		"picks": [
+			{
+				"id": "all",
+				"own": {
+					"title": "What we own",
+					"fig": {"amount": "1178527", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Assets",
+					"href": "/assets",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "654913", "currency": "GBP"}, "share": 0.5557, "pct": "56%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "202962", "currency": "GBP"}, "share": 0.1722, "pct": "17%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "176058", "currency": "GBP"}, "share": 0.1494, "pct": "15%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "122886", "currency": "GBP"}, "share": 0.1043, "pct": "10%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "21708", "currency": "GBP"}, "share": 0.0184, "pct": "2%"}
+					]
+				},
+				"whose": {
+					"sub": "Tap a bar to see only that part",
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "692887", "currency": "GBP"}, "share": 0.5879, "pct": "59%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "379326", "currency": "GBP"}, "share": 0.3219, "pct": "32%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "106314", "currency": "GBP"}, "share": 0.0902, "pct": "9%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "699306", "currency": "GBP"}, "share": 0.5934, "pct": "59%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "479221", "currency": "GBP"}, "share": 0.4066, "pct": "41%"}
+					]
+				},
+				"largest": {
+					"title": "Largest",
+					"rows": [
+						{"id": "home", "name": "Home, Reading", "tone": "c1", "note": "valued 30 Apr", "fig": {"amount": "415000", "currency": "GBP"}, "href": "/assets/home"},
+						{
+							"id": "pune",
+							"name": "Flat, Pune",
+							"tone": "c1",
+							"note": "valued 15 Jan · overdue",
+							"fig": {"amount": "99837", "currency": "GBP"},
+							"href": "/assets/pune"
+						},
+						{
+							"id": "pension_arun",
+							"name": "Workplace pension · Aviva",
+							"tone": "c2",
+							"note": "Akash · opens at 57",
+							"fig": {"amount": "86400", "currency": "GBP"},
+							"href": "/assets/pension_arun"
+						},
+						{"id": "property_1", "name": "Flat, Tattvam", "tone": "c1", "note": "joint", "fig": {"amount": "76693", "currency": "GBP"}, "href": "/assets/property_1"},
+						{
+							"id": "workplace_pension_1",
+							"name": "Workplace pension · Aviva",
+							"tone": "c2",
+							"note": "Akash · opens at 57",
+							"fig": {"amount": "64396", "currency": "GBP"},
+							"href": "/assets/workplace_pension_1"
+						},
+						{
+							"id": "share_1",
+							"name": "Stocks and shares ISA",
+							"tone": "c4",
+							"note": "Akash · ISA",
+							"fig": {"amount": "37065", "currency": "GBP"},
+							"href": "/assets/share_1"
+						},
+						{
+							"id": "property_2",
+							"name": "Property, India (third)",
+							"tone": "c1",
+							"note": "Akash",
+							"fig": {"amount": "32402", "currency": "GBP"},
+							"href": "/assets/property_2"
+						}
+					]
+				}
+			},
+			{
+				"id": "kind:property",
+				"own": {
+					"title": "What we own",
+					"fig": {"amount": "1178527", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Property",
+					"href": "/assets/kind/property",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "654913", "currency": "GBP"}, "share": 0.5557, "pct": "56%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "202962", "currency": "GBP"}, "share": 0.1722, "pct": "17%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "176058", "currency": "GBP"}, "share": 0.1494, "pct": "15%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "122886", "currency": "GBP"}, "share": 0.1043, "pct": "10%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "21708", "currency": "GBP"}, "share": 0.0184, "pct": "2%"}
+					]
+				},
+				"whose": {
+					"sub": "Property",
+					"subFig": {"amount": "654913", "currency": "GBP"},
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "325719", "currency": "GBP"}, "share": 0.4973, "pct": "50%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "293306", "currency": "GBP"}, "share": 0.4479, "pct": "45%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "35888", "currency": "GBP"}, "share": 0.0548, "pct": "5%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "415000", "currency": "GBP"}, "share": 0.6337, "pct": "63%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "239913", "currency": "GBP"}, "share": 0.3663, "pct": "37%"}
+					]
+				},
+				"largest": {
+					"title": "Largest: property",
+					"rows": [
+						{"id": "home", "name": "Home, Reading", "tone": "c1", "note": "valued 30 Apr", "fig": {"amount": "415000", "currency": "GBP"}, "href": "/assets/home"},
+						{
+							"id": "pune",
+							"name": "Flat, Pune",
+							"tone": "c1",
+							"note": "valued 15 Jan · overdue",
+							"fig": {"amount": "99837", "currency": "GBP"},
+							"href": "/assets/pune"
+						},
+						{"id": "property_1", "name": "Flat, Tattvam", "tone": "c1", "note": "joint", "fig": {"amount": "76693", "currency": "GBP"}, "href": "/assets/property_1"},
+						{
+							"id": "property_2",
+							"name": "Property, India (third)",
+							"tone": "c1",
+							"note": "Akash",
+							"fig": {"amount": "32402", "currency": "GBP"},
+							"href": "/assets/property_2"
+						},
+						{
+							"id": "property_under_construction_1",
+							"name": "Flat, Merlin Ivy (under construction)",
+							"tone": "c1",
+							"note": "valued 2 Dec",
+							"fig": {"amount": "30983", "currency": "GBP"},
+							"href": "/assets/property_under_construction_1"
+						}
+					]
+				}
+			},
+			{
+				"id": "kind:pensions",
+				"own": {
+					"title": "What we own",
+					"fig": {"amount": "1178527", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Pensions",
+					"href": "/assets/kind/pensions",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "654913", "currency": "GBP"}, "share": 0.5557, "pct": "56%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "202962", "currency": "GBP"}, "share": 0.1722, "pct": "17%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "176058", "currency": "GBP"}, "share": 0.1494, "pct": "15%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "122886", "currency": "GBP"}, "share": 0.1043, "pct": "10%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "21708", "currency": "GBP"}, "share": 0.0184, "pct": "2%"}
+					]
+				},
+				"whose": {
+					"sub": "Pensions",
+					"subFig": {"amount": "202962", "currency": "GBP"},
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "150796", "currency": "GBP"}, "share": 0.743, "pct": "74%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "52166", "currency": "GBP"}, "share": 0.257, "pct": "26%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "0", "currency": "GBP"}, "share": 0.0, "pct": "0%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "198581", "currency": "GBP"}, "share": 0.9784, "pct": "98%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "4381", "currency": "GBP"}, "share": 0.0216, "pct": "2%"}
+					]
+				},
+				"largest": {
+					"title": "Largest: pensions",
+					"rows": [
+						{
+							"id": "pension_arun",
+							"name": "Workplace pension · Aviva",
+							"tone": "c2",
+							"note": "Akash · opens at 57",
+							"fig": {"amount": "86400", "currency": "GBP"},
+							"href": "/assets/pension_arun"
+						},
+						{
+							"id": "workplace_pension_1",
+							"name": "Workplace pension · Aviva",
+							"tone": "c2",
+							"note": "Akash · opens at 57",
+							"fig": {"amount": "64396", "currency": "GBP"},
+							"href": "/assets/workplace_pension_1"
+						},
+						{
+							"id": "sipp_asha",
+							"name": "SIPP · Vanguard",
+							"tone": "c2",
+							"note": "Mashu · opens at 57",
+							"fig": {"amount": "31250", "currency": "GBP"},
+							"href": "/assets/sipp_asha"
+						},
+						{
+							"id": "workplace_pension_2",
+							"name": "Workplace pension",
+							"tone": "c2",
+							"note": "Mashu · opens at 57",
+							"fig": {"amount": "16535", "currency": "GBP"},
+							"href": "/assets/workplace_pension_2"
+						},
+						{"id": "nps_1", "name": "NPS · Mashu", "tone": "c2", "note": "Mashu · opens at 60", "fig": {"amount": "4381", "currency": "GBP"}, "href": "/assets/nps_1"}
+					]
+				}
+			},
+			{
+				"id": "kind:investments",
+				"own": {
+					"title": "What we own",
+					"fig": {"amount": "1178527", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Investments",
+					"href": "/assets/kind/investments",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "654913", "currency": "GBP"}, "share": 0.5557, "pct": "56%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "202962", "currency": "GBP"}, "share": 0.1722, "pct": "17%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "176058", "currency": "GBP"}, "share": 0.1494, "pct": "15%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "122886", "currency": "GBP"}, "share": 0.1043, "pct": "10%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "21708", "currency": "GBP"}, "share": 0.0184, "pct": "2%"}
+					]
+				},
+				"whose": {
+					"sub": "Investments",
+					"subFig": {"amount": "176058", "currency": "GBP"},
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "159260", "currency": "GBP"}, "share": 0.9046, "pct": "90%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "16798", "currency": "GBP"}, "share": 0.0954, "pct": "10%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "0", "currency": "GBP"}, "share": 0.0, "pct": "0%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "60994", "currency": "GBP"}, "share": 0.3464, "pct": "35%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "115064", "currency": "GBP"}, "share": 0.6536, "pct": "65%"}
+					]
+				},
+				"largest": {
+					"title": "Largest: investments",
+					"rows": [
+						{
+							"id": "share_1",
+							"name": "Stocks and shares ISA",
+							"tone": "c4",
+							"note": "Akash · ISA",
+							"fig": {"amount": "37065", "currency": "GBP"},
+							"href": "/assets/share_1"
+						},
+						{
+							"id": "balanced",
+							"name": "Balanced (BlackRock MyMap 5)",
+							"tone": "c4",
+							"note": "Akash · ISA · Monzo",
+							"fig": {"amount": "22925", "currency": "GBP"},
+							"href": "/assets/balanced"
+						},
+						{
+							"id": "share_14",
+							"name": "Websol",
+							"tone": "c4",
+							"note": "Akash · Demat · HDFC Securities",
+							"fig": {"amount": "15949", "currency": "GBP"},
+							"href": "/assets/share_14"
+						},
+						{
+							"id": "share_11",
+							"name": "TCS",
+							"tone": "c4",
+							"note": "Demat · HDFC Securities",
+							"fig": {"amount": "10977", "currency": "GBP"},
+							"href": "/assets/share_11"
+						},
+						{
+							"id": "share_18",
+							"name": "Adani Ports & SEZ",
+							"tone": "c4",
+							"note": "Akash · Demat · HDFC Securities",
+							"fig": {"amount": "10702", "currency": "GBP"},
+							"href": "/assets/share_18"
+						},
+						{
+							"id": "share_7",
+							"name": "Infosys",
+							"tone": "c4",
+							"note": "Demat · HDFC Securities",
+							"fig": {"amount": "8982", "currency": "GBP"},
+							"href": "/assets/share_7"
+						},
+						{
+							"id": "share_5",
+							"name": "Cipla",
+							"tone": "c4",
+							"note": "Akash · Demat · HDFC Securities",
+							"fig": {"amount": "7577", "currency": "GBP"},
+							"href": "/assets/share_5"
+						}
+					]
+				}
+			},
+			{
+				"id": "kind:deposits",
+				"own": {
+					"title": "What we own",
+					"fig": {"amount": "1178527", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Deposits",
+					"href": "/assets/kind/deposits",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "654913", "currency": "GBP"}, "share": 0.5557, "pct": "56%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "202962", "currency": "GBP"}, "share": 0.1722, "pct": "17%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "176058", "currency": "GBP"}, "share": 0.1494, "pct": "15%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "122886", "currency": "GBP"}, "share": 0.1043, "pct": "10%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "21708", "currency": "GBP"}, "share": 0.0184, "pct": "2%"}
+					]
+				},
+				"whose": {
+					"sub": "Deposits",
+					"subFig": {"amount": "122886", "currency": "GBP"},
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "45623", "currency": "GBP"}, "share": 0.3713, "pct": "37%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "13086", "currency": "GBP"}, "share": 0.1065, "pct": "11%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "64177", "currency": "GBP"}, "share": 0.5222, "pct": "52%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "12050", "currency": "GBP"}, "share": 0.0981, "pct": "10%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "110836", "currency": "GBP"}, "share": 0.9019, "pct": "90%"}
+					]
+				},
+				"largest": {
+					"title": "Largest: deposits",
+					"rows": [
+						{
+							"id": "fixed_deposit_17",
+							"name": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI",
+							"tone": "c5",
+							"note": "Mani · SBI deposit",
+							"fig": {"amount": "11545", "currency": "GBP"},
+							"href": "/assets/fixed_deposit_17"
+						},
+						{
+							"id": "saver",
+							"name": "Fixed-rate saver · Nationwide",
+							"tone": "c5",
+							"note": "Mashu",
+							"fig": {"amount": "10000", "currency": "GBP"},
+							"href": "/assets/saver"
+						},
+						{
+							"id": "mis_1",
+							"name": "MIS 5 yrs · Post Office",
+							"tone": "c5",
+							"note": "Mani · Post Office deposit",
+							"fig": {"amount": "7488", "currency": "GBP"},
+							"href": "/assets/mis_1"
+						},
+						{"id": "ppf", "name": "PPF · SBI", "tone": "c5", "note": "Akash", "fig": {"amount": "6172", "currency": "GBP"}, "href": "/assets/ppf"},
+						{
+							"id": "endowment_4",
+							"name": "LIC Jeevan Anand, second policy",
+							"tone": "c5",
+							"note": "Akash · LIC policy",
+							"fig": {"amount": "6126", "currency": "GBP"},
+							"href": "/assets/endowment_4"
+						},
+						{
+							"id": "endowment_2",
+							"name": "LIC Jeevan Anand",
+							"tone": "c5",
+							"note": "Akash · LIC policy",
+							"fig": {"amount": "5754", "currency": "GBP"},
+							"href": "/assets/endowment_2"
+						},
+						{
+							"id": "mis_2",
+							"name": "MIS 5 yrs · Post Office",
+							"tone": "c5",
+							"note": "Mani · Post Office deposit",
+							"fig": {"amount": "5682", "currency": "GBP"},
+							"href": "/assets/mis_2"
+						}
+					]
+				}
+			},
+			{
+				"id": "kind:cash",
+				"own": {
+					"title": "What we own",
+					"fig": {"amount": "1178527", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Cash",
+					"href": "/assets/kind/cash",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "654913", "currency": "GBP"}, "share": 0.5557, "pct": "56%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "202962", "currency": "GBP"}, "share": 0.1722, "pct": "17%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "176058", "currency": "GBP"}, "share": 0.1494, "pct": "15%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "122886", "currency": "GBP"}, "share": 0.1043, "pct": "10%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "21708", "currency": "GBP"}, "share": 0.0184, "pct": "2%"}
+					]
+				},
+				"whose": {
+					"sub": "Cash",
+					"subFig": {"amount": "21708", "currency": "GBP"},
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "11489", "currency": "GBP"}, "share": 0.5293, "pct": "53%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "3970", "currency": "GBP"}, "share": 0.1829, "pct": "18%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "6249", "currency": "GBP"}, "share": 0.2878, "pct": "29%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "12681", "currency": "GBP"}, "share": 0.5842, "pct": "58%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "9027", "currency": "GBP"}, "share": 0.4158, "pct": "42%"}
+					]
+				},
+				"largest": {
+					"title": "Largest: cash",
+					"rows": [
+						{"id": "cash_2", "name": "UK savings · Akash", "tone": "c3", "note": "Akash", "fig": {"amount": "7852", "currency": "GBP"}, "href": "/assets/cash_2"},
+						{"id": "cash_1", "name": "UK savings · Mashu", "tone": "c3", "note": "Mashu", "fig": {"amount": "3612", "currency": "GBP"}, "href": "/assets/cash_1"},
+						{"id": "nre", "name": "NRE savings · HDFC", "tone": "c3", "note": "Akash", "fig": {"amount": "1951", "currency": "GBP"}, "href": "/assets/nre"},
+						{
+							"id": "savings_account_5",
+							"name": "Savings · BOI",
+							"tone": "c3",
+							"note": "Mani · BOI account",
+							"fig": {"amount": "1309", "currency": "GBP"},
+							"href": "/assets/savings_account_5"
+						},
+						{
+							"id": "savings_account_4",
+							"name": "Savings · BOI",
+							"tone": "c3",
+							"note": "Mani · BOI account",
+							"fig": {"amount": "1262", "currency": "GBP"},
+							"href": "/assets/savings_account_4"
+						},
+						{
+							"id": "savings_account_13",
+							"name": "Savings · Monzo",
+							"tone": "c3",
+							"note": "Akash",
+							"fig": {"amount": "1036", "currency": "GBP"},
+							"href": "/assets/savings_account_13"
+						},
+						{
+							"id": "savings_account_6",
+							"name": "Savings · SBI",
+							"tone": "c3",
+							"note": "Mani · SBI account",
+							"fig": {"amount": "787", "currency": "GBP"},
+							"href": "/assets/savings_account_6"
+						}
+					]
+				}
+			},
+			{
+				"id": "member:akash",
+				"own": {
+					"title": "What Akash owns",
+					"fig": {"amount": "692887", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Assets",
+					"href": "/assets",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "325719", "currency": "GBP"}, "share": 0.4701, "pct": "47%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "150796", "currency": "GBP"}, "share": 0.2176, "pct": "22%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "159260", "currency": "GBP"}, "share": 0.2298, "pct": "23%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "45623", "currency": "GBP"}, "share": 0.0658, "pct": "6%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "11489", "currency": "GBP"}, "share": 0.0166, "pct": "2%"}
+					]
+				},
+				"whose": {
+					"sub": "Akash, by country",
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "692887", "currency": "GBP"}, "share": 0.5879, "pct": "59%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "379326", "currency": "GBP"}, "share": 0.3219, "pct": "32%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "106314", "currency": "GBP"}, "share": 0.0902, "pct": "9%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "429806", "currency": "GBP"}, "share": 0.6203, "pct": "62%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "263081", "currency": "GBP"}, "share": 0.3797, "pct": "38%"}
+					]
+				},
+				"largest": {
+					"title": "Akash’s largest",
+					"rows": [
+						{"id": "home", "name": "Home, Reading", "tone": "c1", "note": "Akash’s half", "fig": {"amount": "207500", "currency": "GBP"}, "href": "/assets/home"},
+						{
+							"id": "pension_arun",
+							"name": "Workplace pension · Aviva",
+							"tone": "c2",
+							"note": "Akash · opens at 57",
+							"fig": {"amount": "86400", "currency": "GBP"},
+							"href": "/assets/pension_arun"
+						},
+						{
+							"id": "workplace_pension_1",
+							"name": "Workplace pension · Aviva",
+							"tone": "c2",
+							"note": "Akash · opens at 57",
+							"fig": {"amount": "64396", "currency": "GBP"},
+							"href": "/assets/workplace_pension_1"
+						},
+						{"id": "pune", "name": "Flat, Pune", "tone": "c1", "note": "Akash’s half", "fig": {"amount": "49918", "currency": "GBP"}, "href": "/assets/pune"},
+						{
+							"id": "share_1",
+							"name": "Stocks and shares ISA",
+							"tone": "c4",
+							"note": "Akash · ISA",
+							"fig": {"amount": "37065", "currency": "GBP"},
+							"href": "/assets/share_1"
+						},
+						{
+							"id": "property_2",
+							"name": "Property, India (third)",
+							"tone": "c1",
+							"note": "Akash",
+							"fig": {"amount": "32402", "currency": "GBP"},
+							"href": "/assets/property_2"
+						},
+						{
+							"id": "property_1",
+							"name": "Flat, Tattvam",
+							"tone": "c1",
+							"note": "Akash’s third",
+							"fig": {"amount": "25569", "currency": "GBP"},
+							"href": "/assets/property_1"
+						}
+					]
+				}
+			},
+			{
+				"id": "member:mashu",
+				"own": {
+					"title": "What Mashu owns",
+					"fig": {"amount": "379326", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Assets",
+					"href": "/assets",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "293306", "currency": "GBP"}, "share": 0.7732, "pct": "77%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "52166", "currency": "GBP"}, "share": 0.1375, "pct": "14%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "16798", "currency": "GBP"}, "share": 0.0443, "pct": "4%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "13086", "currency": "GBP"}, "share": 0.0345, "pct": "4%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "3970", "currency": "GBP"}, "share": 0.0105, "pct": "1%"}
+					]
+				},
+				"whose": {
+					"sub": "Mashu, by country",
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "692887", "currency": "GBP"}, "share": 0.5879, "pct": "59%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "379326", "currency": "GBP"}, "share": 0.3219, "pct": "32%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "106314", "currency": "GBP"}, "share": 0.0902, "pct": "9%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "269499", "currency": "GBP"}, "share": 0.7105, "pct": "71%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "109827", "currency": "GBP"}, "share": 0.2895, "pct": "29%"}
+					]
+				},
+				"largest": {
+					"title": "Mashu’s largest",
+					"rows": [
+						{"id": "home", "name": "Home, Reading", "tone": "c1", "note": "Mashu’s half", "fig": {"amount": "207500", "currency": "GBP"}, "href": "/assets/home"},
+						{"id": "pune", "name": "Flat, Pune", "tone": "c1", "note": "Mashu’s half", "fig": {"amount": "49918", "currency": "GBP"}, "href": "/assets/pune"},
+						{
+							"id": "sipp_asha",
+							"name": "SIPP · Vanguard",
+							"tone": "c2",
+							"note": "Mashu · opens at 57",
+							"fig": {"amount": "31250", "currency": "GBP"},
+							"href": "/assets/sipp_asha"
+						},
+						{
+							"id": "property_1",
+							"name": "Flat, Tattvam",
+							"tone": "c1",
+							"note": "Mashu’s third",
+							"fig": {"amount": "25562", "currency": "GBP"},
+							"href": "/assets/property_1"
+						},
+						{
+							"id": "workplace_pension_2",
+							"name": "Workplace pension",
+							"tone": "c2",
+							"note": "Mashu · opens at 57",
+							"fig": {"amount": "16535", "currency": "GBP"},
+							"href": "/assets/workplace_pension_2"
+						},
+						{
+							"id": "property_under_construction_1",
+							"name": "Flat, Merlin Ivy (under construction)",
+							"tone": "c1",
+							"note": "Mashu’s third",
+							"fig": {"amount": "10327", "currency": "GBP"},
+							"href": "/assets/property_under_construction_1"
+						},
+						{
+							"id": "saver",
+							"name": "Fixed-rate saver · Nationwide",
+							"tone": "c5",
+							"note": "Mashu",
+							"fig": {"amount": "10000", "currency": "GBP"},
+							"href": "/assets/saver"
+						}
+					]
+				}
+			},
+			{
+				"id": "member:mani",
+				"own": {
+					"title": "What Mani owns",
+					"fig": {"amount": "106314", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Assets",
+					"href": "/assets",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "35888", "currency": "GBP"}, "share": 0.3376, "pct": "34%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "0", "currency": "GBP"}, "share": 0.0, "pct": "0%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "0", "currency": "GBP"}, "share": 0.0, "pct": "0%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "64177", "currency": "GBP"}, "share": 0.6037, "pct": "60%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "6249", "currency": "GBP"}, "share": 0.0588, "pct": "6%"}
+					]
+				},
+				"whose": {
+					"sub": "Mani, by country",
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "692887", "currency": "GBP"}, "share": 0.5879, "pct": "59%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "379326", "currency": "GBP"}, "share": 0.3219, "pct": "32%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "106314", "currency": "GBP"}, "share": 0.0902, "pct": "9%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "0", "currency": "GBP"}, "share": 0.0, "pct": "0%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "106314", "currency": "GBP"}, "share": 1.0, "pct": "100%"}
+					]
+				},
+				"largest": {
+					"title": "Mani’s largest",
+					"rows": [
+						{
+							"id": "property_1",
+							"name": "Flat, Tattvam",
+							"tone": "c1",
+							"note": "Mani’s third",
+							"fig": {"amount": "25562", "currency": "GBP"},
+							"href": "/assets/property_1"
+						},
+						{
+							"id": "fixed_deposit_17",
+							"name": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI",
+							"tone": "c5",
+							"note": "Mani · SBI deposit",
+							"fig": {"amount": "11545", "currency": "GBP"},
+							"href": "/assets/fixed_deposit_17"
+						},
+						{
+							"id": "property_under_construction_1",
+							"name": "Flat, Merlin Ivy (under construction)",
+							"tone": "c1",
+							"note": "Mani’s third",
+							"fig": {"amount": "10327", "currency": "GBP"},
+							"href": "/assets/property_under_construction_1"
+						},
+						{
+							"id": "mis_1",
+							"name": "MIS 5 yrs · Post Office",
+							"tone": "c5",
+							"note": "Mani · Post Office deposit",
+							"fig": {"amount": "7488", "currency": "GBP"},
+							"href": "/assets/mis_1"
+						},
+						{
+							"id": "mis_2",
+							"name": "MIS 5 yrs · Post Office",
+							"tone": "c5",
+							"note": "Mani · Post Office deposit",
+							"fig": {"amount": "5682", "currency": "GBP"},
+							"href": "/assets/mis_2"
+						},
+						{
+							"id": "mis_3",
+							"name": "MIS 5 yrs · Post Office",
+							"tone": "c5",
+							"note": "Mani · Post Office deposit",
+							"fig": {"amount": "5046", "currency": "GBP"},
+							"href": "/assets/mis_3"
+						},
+						{
+							"id": "fixed_deposit_5",
+							"name": "Term Deposit 5 yr (7.75%) · Post Office",
+							"tone": "c5",
+							"note": "Mani · Post Office deposit",
+							"fig": {"amount": "4284", "currency": "GBP"},
+							"href": "/assets/fixed_deposit_5"
+						}
+					]
+				}
+			},
+			{
+				"id": "country:GB",
+				"own": {
+					"title": "What we own in the UK",
+					"fig": {"amount": "699306", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Assets",
+					"href": "/assets",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "415000", "currency": "GBP"}, "share": 0.5934, "pct": "59%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "198581", "currency": "GBP"}, "share": 0.284, "pct": "28%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "60994", "currency": "GBP"}, "share": 0.0872, "pct": "9%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "12050", "currency": "GBP"}, "share": 0.0172, "pct": "2%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "12681", "currency": "GBP"}, "share": 0.0181, "pct": "2%"}
+					]
+				},
+				"whose": {
+					"sub": "Members’ shares in the UK",
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "429807", "currency": "GBP"}, "share": 0.6146, "pct": "61%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "269499", "currency": "GBP"}, "share": 0.3854, "pct": "39%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "0", "currency": "GBP"}, "share": 0.0, "pct": "0%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "699306", "currency": "GBP"}, "share": 0.5934, "pct": "59%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "479221", "currency": "GBP"}, "share": 0.4066, "pct": "41%"}
+					]
+				},
+				"largest": {
+					"title": "Largest in the UK",
+					"rows": [
+						{"id": "home", "name": "Home, Reading", "tone": "c1", "note": "valued 30 Apr", "fig": {"amount": "415000", "currency": "GBP"}, "href": "/assets/home"},
+						{
+							"id": "pension_arun",
+							"name": "Workplace pension · Aviva",
+							"tone": "c2",
+							"note": "Akash · opens at 57",
+							"fig": {"amount": "86400", "currency": "GBP"},
+							"href": "/assets/pension_arun"
+						},
+						{
+							"id": "workplace_pension_1",
+							"name": "Workplace pension · Aviva",
+							"tone": "c2",
+							"note": "Akash · opens at 57",
+							"fig": {"amount": "64396", "currency": "GBP"},
+							"href": "/assets/workplace_pension_1"
+						},
+						{
+							"id": "share_1",
+							"name": "Stocks and shares ISA",
+							"tone": "c4",
+							"note": "Akash · ISA",
+							"fig": {"amount": "37065", "currency": "GBP"},
+							"href": "/assets/share_1"
+						},
+						{
+							"id": "sipp_asha",
+							"name": "SIPP · Vanguard",
+							"tone": "c2",
+							"note": "Mashu · opens at 57",
+							"fig": {"amount": "31250", "currency": "GBP"},
+							"href": "/assets/sipp_asha"
+						},
+						{
+							"id": "balanced",
+							"name": "Balanced (BlackRock MyMap 5)",
+							"tone": "c4",
+							"note": "Akash · ISA · Monzo",
+							"fig": {"amount": "22925", "currency": "GBP"},
+							"href": "/assets/balanced"
+						},
+						{
+							"id": "workplace_pension_2",
+							"name": "Workplace pension",
+							"tone": "c2",
+							"note": "Mashu · opens at 57",
+							"fig": {"amount": "16535", "currency": "GBP"},
+							"href": "/assets/workplace_pension_2"
+						}
+					]
+				}
+			},
+			{
+				"id": "country:IN",
+				"own": {
+					"title": "What we own in India",
+					"fig": {"amount": "479221", "currency": "GBP"},
+					"note": "at today’s values",
+					"link": "Assets",
+					"href": "/assets",
+					"kinds": [
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "239913", "currency": "GBP"}, "share": 0.5006, "pct": "50%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "4381", "currency": "GBP"}, "share": 0.0091, "pct": "1%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "115064", "currency": "GBP"}, "share": 0.2401, "pct": "24%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "110836", "currency": "GBP"}, "share": 0.2313, "pct": "23%"},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "9027", "currency": "GBP"}, "share": 0.0188, "pct": "2%"}
+					]
+				},
+				"whose": {
+					"sub": "Members’ shares in India",
+					"members": [
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "263081", "currency": "GBP"}, "share": 0.549, "pct": "55%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "109827", "currency": "GBP"}, "share": 0.2292, "pct": "23%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "106313", "currency": "GBP"}, "share": 0.2218, "pct": "22%"}
+					],
+					"countries": [
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "699306", "currency": "GBP"}, "share": 0.5934, "pct": "59%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "479221", "currency": "GBP"}, "share": 0.4066, "pct": "41%"}
+					]
+				},
+				"largest": {
+					"title": "Largest in India",
+					"rows": [
+						{
+							"id": "pune",
+							"name": "Flat, Pune",
+							"tone": "c1",
+							"note": "valued 15 Jan · overdue",
+							"fig": {"amount": "99837", "currency": "GBP"},
+							"href": "/assets/pune"
+						},
+						{"id": "property_1", "name": "Flat, Tattvam", "tone": "c1", "note": "joint", "fig": {"amount": "76693", "currency": "GBP"}, "href": "/assets/property_1"},
+						{
+							"id": "property_2",
+							"name": "Property, India (third)",
+							"tone": "c1",
+							"note": "Akash",
+							"fig": {"amount": "32402", "currency": "GBP"},
+							"href": "/assets/property_2"
+						},
+						{
+							"id": "property_under_construction_1",
+							"name": "Flat, Merlin Ivy (under construction)",
+							"tone": "c1",
+							"note": "valued 2 Dec",
+							"fig": {"amount": "30983", "currency": "GBP"},
+							"href": "/assets/property_under_construction_1"
+						},
+						{
+							"id": "share_14",
+							"name": "Websol",
+							"tone": "c4",
+							"note": "Akash · Demat · HDFC Securities",
+							"fig": {"amount": "15949", "currency": "GBP"},
+							"href": "/assets/share_14"
+						},
+						{
+							"id": "fixed_deposit_17",
+							"name": "Fixed Deposit 5yrs (Quarterly) @7.3% · SBI",
+							"tone": "c5",
+							"note": "Mani · SBI deposit",
+							"fig": {"amount": "11545", "currency": "GBP"},
+							"href": "/assets/fixed_deposit_17"
+						},
+						{
+							"id": "share_11",
+							"name": "TCS",
+							"tone": "c4",
+							"note": "Demat · HDFC Securities",
+							"fig": {"amount": "10977", "currency": "GBP"},
+							"href": "/assets/share_11"
+						}
+					]
+				}
+			}
+		]
+	}
+}

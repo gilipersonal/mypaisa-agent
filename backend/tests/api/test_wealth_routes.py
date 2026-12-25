@@ -356,7 +356,7 @@ def test_ma388_ac5_current_member_reads_no_header_cookie_or_query() -> None:
     assert dependant.dependencies == []
     # nor does anything else a wealth route depends on: the only way to say who asks is CurrentMember
     routes = [r for r in wealth.router.routes if isinstance(r, APIRoute)]
-    assert sorted(r.path for r in routes) == sorted(ROUTES)
+    assert sorted(r.path for r in routes) == sorted((*ROUTES, "/v1/home"))  # MA-477's, `test_home_page.py`
     for route in routes:
         found = list(every_dependant(route.dependant))
         assert [p.name for d in found for p in d.header_params] == [], route.path

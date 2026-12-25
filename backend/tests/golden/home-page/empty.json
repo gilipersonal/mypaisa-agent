@@ -1,0 +1,9 @@
+{
+	"empty": true,
+	"head": "Household · Thu 24 Dec",
+	"view": "household",
+	"views": [{"id": "household", "label": "Household"}, {"id": "akash", "label": "Me"}, {"id": "mashu", "label": "Mashu"}, {"id": "mani", "label": "Mani"}],
+	"currency": "GBP",
+	"rate": "£1 = ₹110.18 · ECB reference rate, Thu 24 Dec",
+	"foot": "Figures from the engine and the price registry; nothing here can trade."
+}

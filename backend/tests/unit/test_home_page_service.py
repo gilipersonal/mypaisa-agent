@@ -1,0 +1,231 @@
+"""Home, pick a month, from the service (MA-477, docs/backend/home-month-design.md §1, §3.13): composed once from the
+household's figures for the view and the currency asked for, handed to a member as composed, and masked for a viewer
+from the role the household gives them, never from the caller. The composer stands in here (`wealth/home_page.py` has
+its own tests): it records what it was asked and answers a document with every part and every optional field."""
+
+import asyncio
+from decimal import Decimal
+from typing import cast
+
+import pytest
+
+from mypaisa_agent.core.errors import NoRatesError, NotAMemberError
+from mypaisa_agent.domain.asset_sheet import ChartTick
+from mypaisa_agent.domain.home import HouseholdFigures, Reader
+from mypaisa_agent.domain.home_page import (
+    Bar,
+    Home,
+    HomeLoan,
+    HomeMonths,
+    LargestCard,
+    Line,
+    LoanLeft,
+    Month,
+    OwnCard,
+    OwnedRow,
+    Payout,
+    Payouts,
+    Pick,
+    Slice,
+    Stat,
+    Total,
+    TotalFig,
+    WhoseCard,
+)
+from mypaisa_agent.domain.members import Member, Principal, Role
+from mypaisa_agent.domain.money import Currency
+from mypaisa_agent.domain.overview import Fig, ViewOption
+from mypaisa_agent.domain.records import RecordStatus
+from mypaisa_agent.services import home_page
+from mypaisa_agent.services.home import HomeReader
+from mypaisa_agent.services.home_page import HomePageService
+from mypaisa_agent.services.masking import HIDDEN
+from tests.fakes import FakeKinds, FakeMembers, FakeRates, FakeRecords, FakeStore, FixedClock
+from tests.golden.seeded import seeded, with_viewer
+from tests.household import T0
+from tests.seedkit import PORTFOLIO
+
+
+def gbp(amount: int, post: str | None = None) -> Fig:
+    return Fig(amount=Decimal(amount), currency="GBP", post=post)
+
+
+def month(label: str, owed: int, share: str) -> Month:
+    return Month(
+        label=label,
+        owed=gbp(owed),
+        net=gbp(9000 - owed),
+        up=Decimal(share),
+        owed_share=Decimal(share),
+        owed_pct="20%",
+        ours_pct="80%",
+    )
+
+
+PICK = Pick(
+    id="all",
+    own=OwnCard(
+        title="What we own",
+        fig=gbp(9000),
+        note="at today's values",
+        link="Assets",
+        href="/assets",
+        kinds=(Slice(id="kind:cash", label="Cash", tone="c3", fig=gbp(9000), share=Decimal(1), pct="100%"),),
+    ),
+    whose=WhoseCard(
+        sub="Cash",
+        sub_fig=gbp(9000),
+        members=(Bar(id="member:akash", label="Akash", fig=gbp(9000), share=Decimal(1), pct="100%"),),
+        countries=(Bar(id="country:GB", label="UK", fig=gbp(9000), share=Decimal(1), pct="100%"),),
+    ),
+    largest=LargestCard(
+        title="Largest",
+        rows=(OwnedRow(id="saver", name="Saver", tone="c3", note="4.1%", fig=gbp(9000), href="/assets/saver"),),
+    ),
+)
+
+
+def full_home() -> Home:
+    """A document with an amount in every place one can be."""
+    page = HomeMonths(
+        total=Total(
+            label="Total wealth",
+            kept="kept at today's value",
+            figs=(TotalFig(currency="GBP", fig=gbp(9000)),),
+            stats=(Stat(id="ready", label="Ready to spend", note="cash and investments", fig=gbp(9000)),),
+        ),
+        owed_label="Owed",
+        net_label="Net worth",
+        months=(month("Today", 1800, "0.2"), month("Jan 2027", 1700, "0.19")),
+        debt="falls",
+        line=Line(
+            xs=(ChartTick(label="Today", at=Decimal(0)),),
+            ys=(ChartTick(label="£1k", at=Decimal("0.5"), amount=True),),
+            flat=gbp(500),
+            flat_up=Decimal("0.1"),
+            flat_text="has no end date on record",
+            clear_text="Loans with an end date are clear by Feb 2027",
+            clear_short="Loans that end are clear by Feb 2027",
+        ),
+        loans=(
+            HomeLoan(
+                id="car",
+                name="Car loan",
+                short="Car loan",
+                href="/debts/car",
+                payment=gbp(100, " a month"),
+                ends="Ends Feb 2027",
+                end_label="Feb 2027",
+                at_month=1,
+                left=(LoanLeft(fig=gbp(1300), share=Decimal(1)),),
+            ),
+        ),
+        payouts=Payouts(
+            items=(
+                Payout(
+                    id="bond",
+                    name="Bond",
+                    href="/assets/bond",
+                    gets=gbp(700),
+                    whose="Akash",
+                    day="12 Jan 2027",
+                    at_month=1,
+                    so_far=gbp(700),
+                ),
+            ),
+            total=gbp(700),
+            more=0,
+        ),
+        picks=(PICK,),
+    )
+    return Home(
+        empty=False,
+        head="Household · Wed 2 Dec",
+        view="household",
+        views=(ViewOption(id="household", label="Household"),),
+        currency="GBP",
+        rate="£1 = ₹110.18",
+        foot="Figures from the records.",
+        page=page,
+    )
+
+
+type Asked = list[tuple[str, str, Currency, int]]
+
+
+@pytest.fixture
+def asked(monkeypatch: pytest.MonkeyPatch) -> Asked:
+    calls: Asked = []
+
+    def compose(figures: HouseholdFigures, reader: Reader, view: str, currency: Currency) -> Home:
+        calls.append((reader.member.member_id, view, currency, len(figures.holdings)))
+        return full_home()
+
+    monkeypatch.setattr(home_page, "compose_home", compose)
+    return calls
+
+
+@pytest.fixture(scope="module")
+def store() -> FakeStore:
+    held, _ = seeded()
+    with_viewer(held)
+    return held
+
+
+def read(store: FakeStore, member_id: str, view: str = "household", currency: Currency = "GBP") -> Home:
+    reader = HomeReader(
+        records=FakeRecords(store),
+        kinds=FakeKinds(store),
+        members=FakeMembers(store),
+        rates=FakeRates(store),
+        clock=FixedClock(T0),
+    )
+    who = Principal(portfolio_id=PORTFOLIO, member_id=member_id)
+    return asyncio.run(HomePageService(reader).home(who, view, currency))
+
+
+@pytest.mark.parametrize("member_id", ["akash", "mashu"])
+def test_ma477_ac1_a_member_reads_the_document_as_composed(store: FakeStore, asked: Asked, member_id: str) -> None:
+    assert read(store, member_id, "mashu", "INR") == full_home()
+    still_open = [s for s in store.of(PORTFOLIO).states.values() if s.status is RecordStatus.OPEN]
+    assert asked == [(member_id, "mashu", "INR", len(still_open))]
+
+
+def masked_by_hand(value: object) -> object:
+    """A dumped document with every `Fig` at 0 and every amount label on a scale hidden, written out here once more so
+    the services' own walk is not what checks itself."""
+    if isinstance(value, dict):
+        node = cast("dict[str, object]", value)
+        out = {k: masked_by_hand(v) for k, v in node.items()}
+        if {"amount", "currency"} <= node.keys():
+            out["amount"] = Decimal(0)
+        elif node.get("amount") is True:
+            out["label"] = HIDDEN
+        return out
+    if isinstance(value, tuple | list):
+        return [masked_by_hand(v) for v in cast("list[object]", value)]
+    return value
+
+
+def test_ma477_ac5_a_viewers_document_has_no_amount_and_keeps_every_share(store: FakeStore, asked: Asked) -> None:
+    doc = read(store, "guest")
+    assert [who for who, *_ in asked] == ["guest"]
+    assert doc.masked
+    expected = cast("dict[str, object]", masked_by_hand(full_home().model_dump()))
+    assert doc == Home.model_validate(expected | {"masked": True})
+
+
+@pytest.mark.usefixtures("asked")
+def test_ma477_ac5_who_is_masked_is_the_households_to_say(store: FakeStore) -> None:
+    assert not read(store, "akash").masked
+    assert read(store, "guest", view="akash").masked
+
+
+@pytest.mark.usefixtures("asked")
+def test_ma477_ac6_a_stranger_and_a_household_with_no_rates_are_refused(store: FakeStore) -> None:
+    with pytest.raises(NotAMemberError):
+        read(store, "stranger")
+    bare = FakeStore()
+    bare.add_member(PORTFOLIO, Member(member_id="akash", role=Role.OWNER, joined_at=T0))
+    with pytest.raises(NoRatesError):
+        read(bare, "akash")

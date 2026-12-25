@@ -1,0 +1,342 @@
+"""Home, pick a month, on the wire (MA-477, docs/backend/home-month-design.md §2): `GET /v1/home`'s document, as the
+web's `web/src/lib/wealth/home.ts` names its fields, so the generated client reads it with no cast.
+
+The rules are `api/schemas/wealth.py`'s: camelCase, an amount a decimal string, a share or a place a number from 0 to 1,
+an optional field left out and never null, `masked` present only when true. Each class starts `Home`, for the published
+schema already has a `Stat` and a `LoanLeft` of other pages. Built from the domain's document (`domain/home_page.py`) by
+`home_out`.
+
+A share goes out to four places (`_place`). That is finer than a pixel of any chart, and a share in full would give a
+viewer the two whole amounts it divides, which their masked copy hides."""
+
+from decimal import Decimal
+from typing import Literal
+
+from pydantic.json_schema import SkipJsonSchema
+
+from mypaisa_agent.api.schemas.assets import ChartTick
+from mypaisa_agent.api.schemas.wealth import Fig, ViewOption, Wire, fig_out
+from mypaisa_agent.domain import asset_sheet
+from mypaisa_agent.domain import home_page as d
+from mypaisa_agent.domain import overview as o
+from mypaisa_agent.domain.money import Currency
+
+
+class HomeTotalFig(Wire):
+    """The total in one currency; `rate` is left out for the pound."""
+
+    currency: Currency
+    fig: Fig
+    rate: str | SkipJsonSchema[None] = None
+
+
+class HomeStat(Wire):
+    id: Literal["ready", "maturity", "to_come"]
+    label: str
+    note: str
+    fig: Fig
+
+
+class HomeTotal(Wire):
+    label: str
+    kept: str
+    figs: list[HomeTotalFig]
+    stats: list[HomeStat]
+
+
+class HomeMonthRead(Wire):
+    label: str
+    owed: Fig
+    net: Fig
+    up: float
+    owed_share: float
+    owed_pct: str
+    ours_pct: str
+
+
+class HomeLine(Wire):
+    xs: list[ChartTick]
+    ys: list[ChartTick]
+    flat: Fig | SkipJsonSchema[None] = None
+    flat_up: float
+    flat_text: str | SkipJsonSchema[None] = None
+    clear_text: str
+    clear_short: str
+
+
+class HomeLoanLeft(Wire):
+    fig: Fig
+    share: float
+
+
+class HomeLoan(Wire):
+    """A loan or a card with a balance; `atMonth` is left out for one that stays as it is."""
+
+    id: str
+    name: str
+    short: str
+    href: str
+    payment: Fig | SkipJsonSchema[None] = None
+    stays: str | SkipJsonSchema[None] = None
+    ends: str
+    end_label: str | SkipJsonSchema[None] = None
+    at_month: int | SkipJsonSchema[None] = None
+    left: list[HomeLoanLeft]
+
+
+class HomePayout(Wire):
+    id: str
+    name: str
+    href: str
+    gets: Fig
+    note: str | SkipJsonSchema[None] = None
+    whose: str
+    day: str
+    at_month: int | SkipJsonSchema[None] = None
+    so_far: Fig
+
+
+class HomePayouts(Wire):
+    items: list[HomePayout]
+    total: Fig
+    more: int
+
+
+class HomeSlice(Wire):
+    id: str
+    label: str
+    tone: Literal["c1", "c2", "c3", "c4", "c5"]
+    fig: Fig
+    share: float
+    pct: str
+
+
+class HomeBar(Wire):
+    id: str
+    label: str
+    fig: Fig
+    share: float
+    pct: str
+
+
+class HomeOwnedRow(Wire):
+    id: str
+    name: str
+    tone: Literal["c1", "c2", "c3", "c4", "c5"]
+    note: str
+    fig: Fig
+    href: str
+
+
+class HomeOwnCard(Wire):
+    title: str
+    fig: Fig
+    note: str
+    link: str
+    href: str
+    kinds: list[HomeSlice]
+
+
+class HomeWhoseCard(Wire):
+    sub: str
+    sub_fig: Fig | SkipJsonSchema[None] = None
+    members: list[HomeBar]
+    countries: list[HomeBar]
+
+
+class HomeLargestCard(Wire):
+    title: str
+    rows: list[HomeOwnedRow]
+
+
+class HomePick(Wire):
+    """The three cards of what is owned with one part picked: `id` is "all", "kind:<class>", "member:<id>" or
+    "country:<code>"."""
+
+    id: str
+    own: HomeOwnCard
+    whose: HomeWhoseCard
+    largest: HomeLargestCard
+
+
+class HomeMonths(Wire):
+    """`months[0]` is today and `picks[0]` is "all"; `line`, `staysText` and `noneText` go with `debt`."""
+
+    total: HomeTotal
+    owed_label: str
+    net_label: str
+    months: list[HomeMonthRead]
+    debt: Literal["falls", "stays", "none"]
+    line: HomeLine | SkipJsonSchema[None] = None
+    stays_text: str | SkipJsonSchema[None] = None
+    none_text: str | SkipJsonSchema[None] = None
+    loans: list[HomeLoan]
+    payouts: HomePayouts | SkipJsonSchema[None] = None
+    picks: list[HomePick]
+
+
+class Home(Wire):
+    """Home, pick a month (GET /v1/home). `page` is left out for a household with no records; `masked` as on the
+    Overview."""
+
+    empty: bool
+    head: str
+    view: str
+    views: list[ViewOption]
+    currency: Currency
+    rate: str
+    foot: str
+    page: HomeMonths | SkipJsonSchema[None] = None
+    masked: Literal[True] | SkipJsonSchema[None] = None
+
+
+# ---------- from the domain's document ----------
+
+
+def _fig(f: o.Fig | None) -> Fig | None:
+    return None if f is None else fig_out(f)
+
+
+def _place(n: Decimal) -> float:
+    return float(round(n, 4))
+
+
+def _tick(t: asset_sheet.ChartTick) -> ChartTick:
+    return ChartTick(label=t.label, at=_place(t.at), amount=t.amount)
+
+
+def _total(t: d.Total) -> HomeTotal:
+    return HomeTotal(
+        label=t.label,
+        kept=t.kept,
+        figs=[HomeTotalFig(currency=f.currency, fig=fig_out(f.fig), rate=f.rate) for f in t.figs],
+        stats=[HomeStat(id=s.id, label=s.label, note=s.note, fig=fig_out(s.fig)) for s in t.stats],
+    )
+
+
+def _month(m: d.Month) -> HomeMonthRead:
+    return HomeMonthRead(
+        label=m.label,
+        owed=fig_out(m.owed),
+        net=fig_out(m.net),
+        up=_place(m.up),
+        owed_share=_place(m.owed_share),
+        owed_pct=m.owed_pct,
+        ours_pct=m.ours_pct,
+    )
+
+
+def _line(line: d.Line) -> HomeLine:
+    return HomeLine(
+        xs=[_tick(t) for t in line.xs],
+        ys=[_tick(t) for t in line.ys],
+        flat=_fig(line.flat),
+        flat_up=_place(line.flat_up),
+        flat_text=line.flat_text,
+        clear_text=line.clear_text,
+        clear_short=line.clear_short,
+    )
+
+
+def _loan(loan: d.HomeLoan) -> HomeLoan:
+    return HomeLoan(
+        id=loan.id,
+        name=loan.name,
+        short=loan.short,
+        href=loan.href,
+        payment=_fig(loan.payment),
+        stays=loan.stays,
+        ends=loan.ends,
+        end_label=loan.end_label,
+        at_month=loan.at_month,
+        left=[HomeLoanLeft(fig=fig_out(left.fig), share=_place(left.share)) for left in loan.left],
+    )
+
+
+def _payouts(p: d.Payouts) -> HomePayouts:
+    return HomePayouts(
+        items=[
+            HomePayout(
+                id=i.id,
+                name=i.name,
+                href=i.href,
+                gets=fig_out(i.gets),
+                note=i.note,
+                whose=i.whose,
+                day=i.day,
+                at_month=i.at_month,
+                so_far=fig_out(i.so_far),
+            )
+            for i in p.items
+        ],
+        total=fig_out(p.total),
+        more=p.more,
+    )
+
+
+def _bar(b: d.Bar) -> HomeBar:
+    return HomeBar(id=b.id, label=b.label, fig=fig_out(b.fig), share=_place(b.share), pct=b.pct)
+
+
+def _own(c: d.OwnCard) -> HomeOwnCard:
+    return HomeOwnCard(
+        title=c.title,
+        fig=fig_out(c.fig),
+        note=c.note,
+        link=c.link,
+        href=c.href,
+        kinds=[
+            HomeSlice(id=s.id, label=s.label, tone=s.tone, fig=fig_out(s.fig), share=_place(s.share), pct=s.pct)
+            for s in c.kinds
+        ],
+    )
+
+
+def _pick(p: d.Pick) -> HomePick:
+    return HomePick(
+        id=p.id,
+        own=_own(p.own),
+        whose=HomeWhoseCard(
+            sub=p.whose.sub,
+            sub_fig=_fig(p.whose.sub_fig),
+            members=[_bar(b) for b in p.whose.members],
+            countries=[_bar(b) for b in p.whose.countries],
+        ),
+        largest=HomeLargestCard(
+            title=p.largest.title,
+            rows=[
+                HomeOwnedRow(id=r.id, name=r.name, tone=r.tone, note=r.note, fig=fig_out(r.fig), href=r.href)
+                for r in p.largest.rows
+            ],
+        ),
+    )
+
+
+def _months(page: d.HomeMonths) -> HomeMonths:
+    return HomeMonths(
+        total=_total(page.total),
+        owed_label=page.owed_label,
+        net_label=page.net_label,
+        months=[_month(m) for m in page.months],
+        debt=page.debt,
+        line=None if page.line is None else _line(page.line),
+        stays_text=page.stays_text,
+        none_text=page.none_text,
+        loans=[_loan(loan) for loan in page.loans],
+        payouts=None if page.payouts is None else _payouts(page.payouts),
+        picks=[_pick(p) for p in page.picks],
+    )
+
+
+def home_out(doc: d.Home) -> Home:
+    return Home(
+        empty=doc.empty,
+        head=doc.head,
+        view=doc.view,
+        views=[ViewOption(id=v.id, label=v.label) for v in doc.views],
+        currency=doc.currency,
+        rate=doc.rate,
+        foot=doc.foot,
+        page=None if doc.page is None else _months(doc.page),
+        masked=True if doc.masked else None,
+    )
