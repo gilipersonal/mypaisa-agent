@@ -262,7 +262,7 @@ test.describe('Home, pick a month', () => {
 		await home.expectMonth(doc, 0);
 	});
 
-	test('MA-477 AC3: a deposit’s day takes the page to the month that has seen it paid @regression', async ({
+	test('MA-483 AC1: a payout pressed opens only that one, and its month is a press further @regression', async ({
 		signedInPage: page
 	}) => {
 		const home = new HomePage(page);
@@ -273,15 +273,35 @@ test.describe('Home, pick a month', () => {
 			const row = home.payouts.nth(i);
 			await expect(row).toContainText(p.place);
 			await expect(row).toContainText(shown(p.gets));
-			const leaf = home.leafOf(i);
-			if (p.atMonth === undefined) {
-				await expect(leaf).toHaveCount(0);
-				continue;
-			}
-			await expect(leaf).toHaveAccessibleName(new RegExp(`^${p.day}, `));
-			await leaf.click();
+			await expect(home.leafOf(i)).toHaveAccessibleName(new RegExp(`^${p.day}, `));
+			await home.rowOf(i).click();
+			await expect(home.story, 'one is open at a time').toHaveCount(1);
+			await expect(home.rowOf(i)).toHaveAttribute('aria-expanded', 'true');
+			await expect(home.story.getByTestId(TestIDs.homeRecord)).toHaveAttribute('href', p.href);
+			await home.expectMonth(doc, 0);
+			if (p.atMonth === undefined) continue;
+			await home.story.getByRole('button', { name: /^See Home in / }).click();
 			await home.expectMonth(doc, p.atMonth);
+			await expect(home.story, 'another month closes it').toHaveCount(0);
+			await home.inPanel(TestIDs.homeToday).click();
+			await home.expectMonth(doc, 0);
 		}
+	});
+
+	test('MA-483 AC2: what was put in and earned add up to what is paid, or a sentence says why not @regression', async ({
+		signedInPage: page
+	}) => {
+		const home = new HomePage(page);
+		const { page: doc } = await home.read();
+		for (const [i, p] of must(doc.payouts, 'deposits that pay out').items.entries()) {
+			const story = must(p.story, `how ${p.name} came to be`);
+			await home.rowOf(i).click();
+			for (const fig of [story.put, story.earned]) if (fig) await expect(home.story).toContainText(shown(fig));
+			if (story.says) await expect(home.story).toContainText(story.says);
+			else expect(Number(story.put?.amount) + Number(story.earned?.amount)).toBe(Number(p.gets.amount));
+		}
+		await page.keyboard.press('Escape');
+		await expect(home.story, 'Escape closes it').toHaveCount(0);
 	});
 
 	test('MA-477 AC3: the cards stay where they are as the line is slid, whatever is paid by then @regression', async ({
@@ -290,7 +310,7 @@ test.describe('Home, pick a month', () => {
 		const home = new HomePage(page);
 		const { page: doc } = await home.read();
 		const first = must(doc.payouts?.items[0], 'a deposit that pays out');
-		await expect(home.payouts.first().getByRole('link')).toContainText(first.place);
+		await expect(home.rowOf(0)).toContainText(first.place);
 		await home.line.focus();
 		await page.keyboard.press('End');
 		await home.expectMonth(doc, doc.months.length - 1);
@@ -485,10 +505,11 @@ test.describe('Home, pick a month', () => {
 		await home.expectMonth(doc, YEAR);
 		for (const [link, href] of [
 			[home.loans.first().getByRole('link'), loan.href],
-			[home.payouts.first().getByRole('link'), payout.href],
+			[home.story.getByTestId(TestIDs.homeRecord), payout.href],
 			[home.largest.first(), asset.href]
 		] as const) {
 			await test.step(href, async () => {
+				if (href === payout.href) await home.rowOf(0).click();
 				await link.click();
 				await expect(page).toHaveURL(href);
 				await expect(home.hero, 'the record has taken the page').toHaveCount(0);

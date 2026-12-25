@@ -211,7 +211,7 @@ describe('MA-446 AC1: a card at the top holds one bar of the whole, split by a s
 	});
 });
 
-describe('MA-446 AC2: a tap on a part, or its row, chooses it: the rest dims and its panel opens', () => {
+describe('MA-446 AC2: a tap on a part, or its row, chooses it: it lifts and its panel opens', () => {
 	it('a first tap chooses the part, whichever was chosen before', () => {
 		expect(tap(undefined, property)).toEqual({ chosen: 'property' });
 		expect(tap('cash', property)).toEqual({ chosen: 'property' });
@@ -238,24 +238,20 @@ describe('MA-446 AC2: a tap on a part, or its row, chooses it: the rest dims and
 		expect(tags(h, 'mp.parts.clear')[0]).toContain('aria-label="Clear the choice"');
 	});
 
-	it('the rest step back: every other part and row is dimmed, the chosen one pressed', () => {
+	it('MA-484 AC2: the chosen part and row are pressed; the rest keep their full colour, to read at 25% brightness', () => {
 		const h = html({ parts: chart, chosen: 'property' });
 		const rows = tags(h, 'mp.parts.row');
 		expect(rows[0]).toContain('aria-pressed="true"');
-		expect(rows[0]).not.toContain('pc-dim');
-		for (const r of rows.slice(1)) {
-			expect(r).toContain('aria-pressed="false"');
-			expect(r).toContain('pc-dim');
-		}
-		expect((h.match(/class="pc-seg tone-[^"]*pc-dim/g) ?? []).length).toBe(4);
+		for (const r of rows.slice(1)) expect(r).toContain('aria-pressed="false"');
+		expect((h.match(/class="pc-seg tone-[^"]*\bon\b/g) ?? []).length).toBe(1);
+		expect(h).not.toContain('dim');
 	});
 
-	it('the choice is spoken once, politely; nothing chosen, no panel and nothing dimmed', () => {
+	it('the choice is spoken once, politely; nothing chosen, no panel', () => {
 		const h = html({ parts: chart, chosen: 'property' });
 		expect(h).toMatch(/aria-live="polite">Property, £500,000, ₹5,50,00,000, 50.0% of what we own</);
 		const none = html({ parts: chart });
 		expect(tags(none, 'mp.parts.panel')).toHaveLength(0);
-		expect(none).not.toContain('pc-dim');
 	});
 
 	it('a fact is read as one line and a list of rows as rows, as each list says, whether its lines carry figures or not', () => {

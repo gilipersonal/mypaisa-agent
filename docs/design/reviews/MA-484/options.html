@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Movement and payouts, two picks</title>
+<meta name="claude:search" content="A design round for a personal finance app with two choices: three ways a tapped payout can answer on its home page, and three ways the home, assets and debts pages can move under the finger. Each option is a live page on a laptop, a phone and an iPhone, with dark, low brightness and reduce motion switches. Every name and figure is made up.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Warm ledger tokens (MyPaisa DS v1), as the last rounds' pages. One reading column; the switches stay in sight; each option is
+   its live page first, then what to press, what it is best at and what it gives up. */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7; --accent: #FFAF9B; --on-accent: #1A0B06;
+  --hero: #1A2944; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7; --accent: #FFAF9B; --on-accent: #1A0B06;
+  --hero: #1A2944; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 84px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); overflow-x: clip; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 28px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.top h1 { margin: 0; font: 800 clamp(28px, 4.4vw, 40px)/1.1 var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 76ch; color: var(--hero-ink2); } .top q { color: var(--hero-ink); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; background: var(--bg); }
+.group { display: flex; background: var(--fill); border-radius: 12px; padding: 3px; }
+.bar button, .pages button, .play { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: 600 15px/20px var(--ui); cursor: pointer; }
+.group [aria-pressed="true"], .pages [aria-pressed="true"] { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.group [aria-pressed="true"]::before, .pages [aria-pressed="true"]::before, .one[aria-pressed="true"]::before { content: "\2713\00a0"; }
+.one { background: var(--fill) !important; border-radius: 12px !important; }
+.one[aria-pressed="true"] { background: var(--ink) !important; color: var(--bg) !important; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+h2 { margin: 8px 0 0; font: 800 clamp(24px, 3vw, 30px)/1.15 var(--round); letter-spacing: -0.015em; text-wrap: balance; }
+.intro { margin: 6px 0 0; max-width: 76ch; color: var(--ink2); }
+.opt { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
+h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
+.key { display: inline-grid; place-items: center; min-width: 40px; height: 34px; margin-right: 10px; border-radius: 10px; background: var(--hero); color: var(--hero-ink); font: 800 18px/1 var(--round); }
+.rec { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); font: 700 13px/18px var(--ui); vertical-align: 3px; }
+.lead { margin: 6px 0 0; max-width: 78ch; }
+.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pages .play { background: var(--accent); color: var(--on-accent); margin-left: auto; }
+.try { margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); max-width: 92ch; }
+.stage { width: min(1440px, 100vw - 32px); margin-inline: calc(50% - min(720px, 50vw - 16px)); display: flex; justify-content: center; }
+.frame { overflow: hidden; background: var(--fill); border-radius: 18px; box-shadow: 0 0 0 1px var(--line); }
+.frame.iphone { border-radius: 56px; box-shadow: 0 0 0 10px #10131A, 0 0 0 11px var(--line); margin: 11px; background: #10131A; }
+.frame iframe { display: block; border: 0; transform-origin: 0 0; }
+/* a quarter of the light: 25% of the luminance is 53% of each colour value */
+.dim .frame iframe { filter: brightness(0.53); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.two div { background: var(--surface); border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); padding: 12px 16px; } .two p { margin: 2px 0 0; } .two b { font-weight: 600; color: var(--ink2); font-size: 14px; }
+.own { margin: 0; font-size: 15px; } .own a { color: var(--accent); }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; max-width: 92ch; }
+@media (max-width: 640px) { .two { grid-template-columns: minmax(0, 1fr); } .pages .play { margin-left: 0; } .bar button { padding: 0 11px; font-size: 14px; } }
+</style>
+<div class="wrap" id="wrap">
+  <header class="top">
+    <h1>Two things to pick</h1>
+    <p>You asked for more movement on Home, Assets and Debts, and for a payout that answers for itself: <q>when I click on them, it shows all the payouts at once. Not that sensible and contextual.</q></p>
+    <p>Everything below is your real page, live. Press it, drag it, or press Play again. Every name and figure is made up.</p>
+  </header>
+  <div class="bar" id="bar" role="toolbar" aria-label="How to show every option"></div>
+  <section aria-labelledby="h-1"><h2 id="h-1">First pick: when you press a payout</h2>
+    <p class="intro">These five payouts land on three days in March. Today, pressing any one marks all five as paid.</p></section>
+  <div id="one"></div>
+  <section aria-labelledby="h-2"><h2 id="h-2">Second pick: how the pages move</h2>
+    <p class="intro">One idea on all three pages. The layout, the words and the figures stay as they are.</p></section>
+  <div id="two"></div>
+  <p class="foot">The same in all six: nothing loops, nothing makes you wait, and Reduce Motion lands everything at once. Text and bars hold the limits set for a phone at 25% brightness, while they move as well as at rest. The picks can be mixed: any payout design works with any movement design.</p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var OPTIONS = /*OPTIONS*/[{"k": "1a", "name": "Turn the leaf over", "first": true, "lead": "Press one payout and only that one opens, right where it stands. Its leaf turns to show 84 days, a line runs from the day it opened to the day it pays, and what you put in plus what it earned adds up to what lands.", "press": {"home": "press £1,360, then £6,240. The first closes as the second opens. The 19 March leaf opens that day’s two together."}, "best": "Answering in place. You never lose the list or your spot on the page.", "cost": "The card grows while one is open, and on a laptop the card beside it has empty space."}, {"k": "1b", "name": "Step forward", "lead": "Press one payout and its little leaf grows into a big calendar page that holds only that payout. On a phone it is a sheet from the bottom, on a laptop a pop-up. Flick or press the arrows and the page turns to the next one.", "press": {"home": "press £1,360, then the right arrow, or flick the sheet sideways on a phone. Drag the sheet down, or press Esc, to close."}, "best": "One payout, told in full, with the next one a flick away.", "cost": "It covers part of the page, so you see one payout at a time."}, {"k": "1c", "name": "Watch it land", "lead": "Press one payout and its money, and only its money, travels to Ready to spend. The figure rolls up, and the sum is written out in words. Press another to add it, press again to take it back.", "press": {"home": "press £1,360, then £6,240, then £1,360 again. The arrow at the end of a row opens the deposit. Clear puts everything back."}, "best": "Answering “what will I have to spend if these come in?”.", "cost": "It says what the money does, not how the deposit earned it. A press picks, so opening the deposit moves to the small arrow."}, {"k": "2a", "name": "Follow the money", "first": true, "lead": "Press a part of any bar and it lifts, travels to what explains it, and settles there. Property splits into your homes, a loan steps out of the debt it belongs to. Press again and the pieces gather back. The same gesture on all three pages.", "press": {"home": "press the new bar under What is left on each loan, then a kind in What we own. On a laptop, press 27% owed too.", "assets": "press Property under By kind, then Deposits. Lower down, press Investments, then Owner, then Kind.", "debts": "press a loan in the bar, then Member, then Loan."}, "best": "Showing what every total is made of.", "cost": "It says nothing about time, and Home gains one small bar for the loans."}, {"k": "2b", "name": "Slide through time", "lead": "One slider on all three pages. Slide it and the page follows month by month: loans empty and turn to Clear, payouts turn to Paid, deposits move into Liquid now. The arrows jump to the next thing that happens.", "press": {"home": "press the slider’s right arrow a few times, or drag its white knob. Today brings everything back.", "assets": "drag the knob. Each deposit moves from Fixed term to Liquid now on its own day.", "debts": "drag the knob to 2030 and watch each loan’s part empty."}, "best": "Showing what is coming, and when. It is the most to play with.", "cost": "The slider takes room at the bottom of the screen. On a phone it rests as one button until you open it."}, {"k": "2c", "name": "It answers your finger", "lead": "Run a finger or the mouse along any bar and the part under it swells and names itself, while its row answers in step. Hold a row and it lifts to show a small preview; let go and it folds back.", "press": {"home": "hold Mortgage for half a second, then a payout. Press ₹12.99 Cr and the big total turns into rupees; press again to turn it back.", "assets": "run along the big bar under What it is made of, then hold Property for half a second.", "debts": "run along the big bar, then hold Mortgage for half a second."}, "best": "Making every figure feel alive under your finger, with nothing new on the page.", "cost": "Holding is a hidden gesture, so each page gains a short line that says so."}]/*END*/;
+  var SIZE = { desk: [1440, 1000], phone: [390, 844], iphone: [402, 874] }, NAMES = { home: "Home", assets: "Assets", debts: "Debts" };
+  // published, the page sits at the root of docs/design; shown from the repo, it sits in reviews/MA-484
+  var base = /\/reviews\/MA-484\/options\.html$/.test(location.pathname) ? "views/" : "reviews/MA-484/views/";
+  var set = { device: innerWidth < 760 ? "phone" : "desk", dark: false, dim: false, calm: false }, shown = [], plays = 0;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function button(text, on, go) { var b = el("button", null, text); b.type = "button"; if (on !== null) b.setAttribute("aria-pressed", on ? "true" : "false"); b.addEventListener("click", go); return b; }
+  function hash(o) { return "#" + (set.dark ? "dark" : "light") + (set.calm ? "-calm" : "") + (o.play ? "-play" + o.play : ""); }
+  function draw(o) {
+    var s = SIZE[set.device], room = Math.min(1440, innerWidth - 32) - (set.device === "iphone" ? 22 : 0), k = Math.min(1, room / s[0]);
+    var file = base + o.k + "-" + o.page + "-" + set.device + ".html";
+    o.frame.className = "frame " + set.device;
+    o.view.width = s[0]; o.view.height = s[1]; o.view.style.transform = "scale(" + k + ")";
+    o.frame.style.width = s[0] * k + "px"; o.frame.style.height = s[1] * k + "px";
+    if (o.file !== file) { o.file = file; o.play = 0; o.view.src = file + hash(o); o.view.title = o.name + ", " + NAMES[o.page]; }
+    else if (o.at !== hash(o)) o.view.src = file + hash(o);
+    o.at = hash(o); o.link.href = file + hash(o);
+    Object.keys(o.tabs).forEach(function (p) { o.tabs[p].setAttribute("aria-pressed", p === o.page ? "true" : "false"); });
+    o.say.textContent = o.press[o.page];
+  }
+  function all() { document.getElementById("wrap").classList.toggle("dim", set.dim); shown.forEach(draw); }
+  function bar() {
+    var at = document.getElementById("bar"), group = el("div", "group"), devices = {};
+    [["desk", "Laptop"], ["phone", "Phone"], ["iphone", "iPhone"]].forEach(function (d) {
+      devices[d[0]] = button(d[1], set.device === d[0], function () { set.device = d[0]; Object.keys(devices).forEach(function (x) { devices[x].setAttribute("aria-pressed", x === d[0] ? "true" : "false"); }); all(); });
+      group.appendChild(devices[d[0]]);
+    });
+    at.appendChild(group);
+    [["dark", "Dark"], ["dim", "25% brightness"], ["calm", "Reduce Motion"]].forEach(function (w) {
+      var b = button(w[1], set[w[0]], function () { set[w[0]] = !set[w[0]]; b.setAttribute("aria-pressed", set[w[0]] ? "true" : "false"); all(); });
+      b.className = "one"; at.appendChild(b);
+    });
+  }
+  OPTIONS.forEach(function (o) {
+    var sec = el("section", "opt"), h = el("h3"), head = el("div"), pages = el("div", "pages"), stage = el("div", "stage"), two = el("div", "two"), own = el("p", "own"), tip = el("p", "try"), list = Object.keys(o.press);
+    sec.id = o.k;
+    h.appendChild(el("span", "key", o.k)); h.appendChild(document.createTextNode(o.name)); if (o.first) h.appendChild(el("span", "rec", "Recommended"));
+    head.appendChild(h); head.appendChild(el("p", "lead", o.lead)); sec.appendChild(head);
+    o.page = list[0]; o.tabs = {}; o.play = 0;
+    if (list.length > 1) list.forEach(function (p) { o.tabs[p] = button(NAMES[p], false, function () { o.page = p; draw(o); }); pages.appendChild(o.tabs[p]); });
+    var again = button("Play again", null, function () { o.play = ++plays; draw(o); }); again.className = "play"; pages.appendChild(again);
+    sec.appendChild(pages);
+    o.say = el("span"); tip.appendChild(el("b", null, "Try it: ")); tip.appendChild(o.say); sec.appendChild(tip);
+    o.frame = el("div", "frame"); o.view = document.createElement("iframe"); o.view.loading = "lazy"; o.frame.appendChild(o.view); stage.appendChild(o.frame); sec.appendChild(stage);
+    o.link = el("a", null, "Open this one full screen"); o.link.target = "_blank"; o.link.rel = "noopener"; own.appendChild(o.link); own.appendChild(document.createTextNode(", best on your phone.")); sec.appendChild(own);
+    [["Best at", o.best], ["Gives up", o.cost]].forEach(function (c) { var d = el("div"); d.appendChild(el("b", null, c[0])); d.appendChild(el("p", null, c[1])); two.appendChild(d); });
+    sec.appendChild(two);
+    document.getElementById(o.k.charAt(0) === "1" ? "one" : "two").appendChild(sec);
+    shown.push(o);
+  });
+  bar(); all(); addEventListener("resize", all);
+})();
+</script>
+</html>

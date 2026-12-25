@@ -1,0 +1,61 @@
+/* 2b, Slide through time: one slider on all three pages, and every page's figures follow it. */
+.hm-dock, .hm-past { display: none !important; }
+.tl { --mp-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; --mp-font-round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif; position: fixed; z-index: 60; left: calc(50% + 124px); bottom: 20px; width: min(720px, calc(100vw - 300px)); translate: -50% 0; box-sizing: border-box; padding: 12px 14px 8px 20px; border-radius: 22px; background: var(--mp-hero); color: var(--mp-hero-ink); box-shadow: 0 12px 34px rgba(10, 15, 24, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.tl button { font: 600 15px/20px var(--mp-font); color: inherit; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tl-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 14px; min-height: 44px; }
+.tl-now { min-width: 104px; font: 800 22px/28px var(--mp-font-round); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tl-say { font: 500 14px/18px var(--mp-font); color: var(--mp-hero-ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: pretty; }
+.tl-back { min-height: 44px; padding: 0 16px; border-radius: 14px; background: var(--mp-hero-2) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+.tl-line { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: start; gap: 6px; }
+.tl-step { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; }
+.tl-step svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tl-step[aria-disabled="true"] { opacity: 0.45; }
+.tl-rail { position: relative; height: 62px; margin: 0 14px; touch-action: none; }
+.tl-rail input { position: absolute; z-index: 3; inset: 0 -14px auto; width: calc(100% + 28px); height: 44px; margin: 0; opacity: 0; cursor: grab; touch-action: none; }
+.tl-rail input:active { cursor: grabbing; }
+.tl-base, .tl-done { position: absolute; left: 0; right: 0; top: 19px; height: 6px; border-radius: 3px; }
+.tl-base { background: #93A5C4; }
+.tl-done { background: #FFFFFF; transform-origin: 0 50%; }
+/* a payout is a round coin above the line; a loan that ends is an upright post through it: shape tells them apart, not colour */
+.tl-mark { position: absolute; z-index: 1; pointer-events: none; }
+.tl-mark.pay { top: 5px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #FFFFFF; }
+.tl-mark.end { top: 11px; width: 4px; height: 22px; margin-left: -2px; border-radius: 2px; background: #FFFFFF; box-shadow: 0 0 0 2px var(--mp-hero); }
+.tl-tick { position: absolute; top: 41px; font: 500 12px/16px var(--mp-font); font-variant-numeric: tabular-nums; color: var(--mp-hero-ink-2); transform: translateX(-50%); white-space: nowrap; }
+.tl-tick:first-of-type { transform: none; }
+.tl-tick:last-of-type { transform: translateX(-100%); }
+.tl-car { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+.tl-knob { position: absolute; left: -14px; top: 8px; width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; border: 7px solid var(--mp-hero); box-shadow: 0 0 0 2.5px #FFFFFF; transition: scale 160ms ease; }
+.tl-rail input:active ~ .tl-car .tl-knob { scale: 1.14; }
+.tl-rail input:focus-visible ~ .tl-car .tl-knob { box-shadow: 0 0 0 2.5px #FFFFFF, 0 0 0 5px var(--mp-hero), 0 0 0 8px #FFFFFF; }
+.tl button:focus-visible { outline: 3px solid #FFFFFF; outline-offset: -3px; }
+.tl-open { display: none; }
+html:not([data-device="desk"]) .tl { left: 50%; width: calc(100vw - 20px); padding: 8px 10px 4px 14px; }
+html[data-device="phone"] .tl { bottom: 82px; }
+html[data-device="iphone"] .tl { bottom: 108px; border-radius: 26px; }
+html:not([data-device="desk"]) .tl-top { gap: 0 10px; }
+html:not([data-device="desk"]) .tl-now { min-width: 92px; font-size: 20px; }
+html:not([data-device="desk"]) .tl-line { grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 2px; }
+html:not([data-device="desk"]) .tl-step { width: 44px; margin: 0 -2px; }
+/* on a phone it rests as one button and opens when asked */
+html:not([data-device="desk"]) .tl.rest { width: auto; padding: 0; border-radius: 999px; }
+html:not([data-device="desk"]) .tl.rest > :not(.tl-open) { display: none; }
+html:not([data-device="desk"]) .tl.rest .tl-open { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px 0 16px; white-space: nowrap; }
+.tl-open svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+html[data-device="desk"] main { padding-bottom: 120px; }
+/* what the slider moves */
+.tl-clear { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--mp-ink); }
+.tl-clear::before { content: ""; width: 5px; height: 10px; margin: -4px 4px 0 3px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(42deg); }
+.pc-seg { position: relative; overflow: hidden; }
+.tl-paid { position: absolute; inset: 0; background: var(--mp-surface-2); box-shadow: inset 0 0 0 1.5px var(--mp-ink-2); border-radius: inherit; transform: scaleX(0); transform-origin: 100% 50%; }
+.tl-cur { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+.tl-cur::before { content: ""; position: absolute; left: -1.25px; top: 0; bottom: 0; width: 2.5px; border-radius: 2px; background: #FFFFFF; }
+.tl-three { display: grid; gap: 6px; }
+.tl-bar { position: relative; height: 16px; border-radius: 8px; overflow: hidden; background: #93A5C4; }
+.tl-bar i { position: absolute; inset: 0; transform-origin: 0 50%; }
+.tl-bar .lq { background: #FFFFFF; }
+.tl-bar .fx { background: var(--mp-coral, #FF7A5C); border-left: 3px solid var(--mp-hero); }
+.tl-bar .lk { background: #93A5C4; border-left: 3px solid var(--mp-hero); }
+.tl-key { display: flex; flex-wrap: wrap; gap: 2px 14px; font: 500 13px/18px var(--mp-font); color: var(--mp-hero-ink); }
+.tl-key span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background: var(--c); }
+.tl-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hm-paid .hm-wait { visibility: hidden; }

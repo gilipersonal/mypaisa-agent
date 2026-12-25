@@ -1,16 +1,22 @@
 <script lang="ts">
 	// What is owned, by kind (MA-477, the pick 1a): a ring and its rows. A slice or a row picks that kind for the three
 	// cards about what is owned; a mouse over either lights it. The ring is the rows again, so a screen reader and the keys
-	// have the rows alone.
+	// have the rows alone. The kind pressed also stands out of the ring, and its colour goes over to its row (MA-484).
+	import '#lib/styles/home-pieces.css';
+	import { onDestroy } from 'svelte';
+	import { comeFrom } from '#lib/components/motion/travel.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { HomePick } from '#lib/wealth/home.ts';
 	import CardHead from './CardHead.svelte';
-	import { ROUND, arcsOf, beside } from './cards.ts';
+	import { outOf } from './cards-out.svelte.ts';
+	import { ROUND, arcsOf, beside, dotOn, outward } from './cards.ts';
 	import { ALL, type HomeChoice } from './choice.svelte.ts';
+	import { Player, browserLeavesEnv } from './leaves-motion.ts';
 
 	let { choice, whole, part }: { choice: HomeChoice; whole: HomePick; part: HomePick } = $props();
 	const uid = $props.id();
+	const out = $derived(outOf(choice));
 	let over = $state<string | undefined>();
 
 	const kinds = $derived(beside(whole.own.kinds, part.own.kinds));
@@ -26,9 +32,22 @@
 			)
 	);
 
+	const player = new Player(browserLeavesEnv());
+	onDestroy(() => {
+		player.stop();
+	});
+	let ring: SVGSVGElement | undefined = $state();
+	let list: HTMLElement | undefined = $state();
+
 	function choose(id: string) {
 		over = undefined;
-		choice.choose(id);
+		out.choose(id);
+		player.stop();
+		const i = arcs.findIndex((a) => a.id === id);
+		const arc = arcs[i];
+		if (out.kind !== id || !arc?.long || !ring || player.env.reduced()) return;
+		const row = list?.querySelectorAll<HTMLElement>('.hm-sw')[i];
+		comeFrom(player, row, dotOn(arc, ring.getBoundingClientRect()), { ms: 460 });
 	}
 	const enter = (id: string) => (e: PointerEvent) => {
 		if (e.pointerType === 'mouse') over = id;
@@ -51,13 +70,16 @@
 		{#snippet sub()}<Amount fig={part.own.fig} /> {part.own.note}{/snippet}
 	</CardHead>
 	<div class="hm-ring" aria-hidden="true">
-		<svg viewBox="0 0 120 120">
+		<svg viewBox="0 0 120 120" bind:this={ring}>
 			<g transform="rotate(-90 60 60)">
 				{#each arcs as a, i (a.id)}
+					{@const way = outward(a)}
 					<circle
 						class="hm-arc hm-{kinds[i]?.of.tone}"
-						class:dim={lit !== undefined && lit !== a.id}
 						class:none={a.long === 0}
+						class:hm-raised={out.kind === a.id}
+						style:--x="{way.x * 5}px"
+						style:--y="{way.y * 5}px"
 						cx="60"
 						cy="60"
 						r="49"
@@ -90,7 +112,7 @@
 		</svg>
 		{#if said}<div class="hm-mid"><span>{said.of.label}</span><b>{said.now?.pct ?? 'None'}</b></div>{/if}
 	</div>
-	<div class="hm-list">
+	<div class="hm-list" bind:this={list}>
 		{#each kinds as k (k.of.id)}
 			<button
 				type="button"

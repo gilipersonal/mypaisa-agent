@@ -5,6 +5,7 @@ import { currencySymbol, formatMoney, type Currency, type Decimal } from '#lib/f
 import { maskedMoney } from '#lib/privacy/mask.ts';
 import type { HomeLoan, HomeMonthRead, HomeMonths } from '#lib/wealth/home.ts';
 import type { ChartTick } from '#lib/wealth/records.ts';
+import { leftAt } from './cards.ts';
 
 /** The line's own id, so what goes back to today from elsewhere can give it the focus. */
 export const LINE_ID = 'home-line';
@@ -95,4 +96,10 @@ export function oursSaid(page: HomeMonths): string {
 export function shareSaid(page: HomeMonths, month: HomeMonthRead): string {
 	const title = titleOf(page);
 	return title && month.owedPct ? `${month.owedPct} of ${title.charAt(0).toLowerCase()}${title.slice(1)} is owed` : '';
+}
+
+/** ", in 5 loans": how many are not paid off by the month shown (MA-484); a count, so it stays with amounts hidden. */
+export function loansSaid(loans: readonly HomeLoan[], at: number): string {
+	const n = loans.filter((loan) => leftAt(loan, at) !== undefined).length;
+	return n === 0 ? '' : `, in ${String(n)} loan${n === 1 ? '' : 's'}`;
 }

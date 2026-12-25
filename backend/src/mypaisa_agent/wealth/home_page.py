@@ -27,8 +27,10 @@ from mypaisa_agent.domain.home_page import (
     Month,
     OwnCard,
     OwnedRow,
+    PaidTogether,
     Payout,
     Payouts,
+    PayoutStory,
     Pick,
     Slice,
     Stat,
@@ -53,12 +55,14 @@ from mypaisa_agent.wealth.rows import (
     money_attr,
     name_of,
     name_of_member,
+    number_attr,
     owner_names,
     short_name,
     text_attr,
 )
 from mypaisa_agent.wealth.shares import weight
 from mypaisa_agent.wealth.totals import Totals, amount_of, assets_of, debts_of, in_display, totals
+from mypaisa_agent.wealth.trail import MIS, POLICIES
 from mypaisa_agent.wealth.words import (
     COUNTRY_LONG,
     COUNTRY_SHORT,
@@ -68,11 +72,15 @@ from mypaisa_agent.wealth.words import (
     how_soon,
     name_parts,
     possessive,
+    rate_pct_text,
 )
 
 ALL = "all"
 SOONEST = 5  # the payouts listed before the rest are counted
 LARGEST = 7
+# the deposits one sum is put into and one sum comes out of
+ONE_SUM = frozenset({"fixed_deposit", "kvp", "fixed_saver"})
+SUM_ASSURED, WORTH_TODAY = "sum assured", "worth today"
 MONTH_TEXT = 7
 HEADROOM = Decimal("1.065")  # how much taller than the most owed the line's box is, as the board draws it
 NICE = tuple(Decimal(n) for n in ("1", "1.5", "2", "2.5", "3", "4", "5", "6", "8"))
@@ -416,7 +424,9 @@ def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
     month."""
     buttons = buttons_of((*o.falls, *o.stays))
 
-    def loan(x: Worked, ends: str | None, at: int | None, lefts_shown: Sequence[LoanLeft]) -> HomeLoan:
+    owed_now = sum_of([*left.fall_raw[0], *left.stay_raw[0]])
+
+    def loan(x: Worked, ends: str | None, at: int | None, lefts_shown: Sequence[LoanLeft], now: Decimal) -> HomeLoan:
         payment = c.counts(payment_in(x.d, max(x.loan.next, c.month)), x.d.holding)
         no_payment = "Stays as it is" if ends is None else "No payment on record"
         return HomeLoan(
@@ -430,6 +440,7 @@ def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
             end_label=month_year(ends) if ends is not None else None,
             at_month=at,
             left=tuple(lefts_shown),
+            part=clamp_share(now, owed_now),
         )
 
     falling = [
@@ -443,6 +454,7 @@ def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
                 )
                 for m in range(o.at[i])
             ],
+            left.fall_raw[0][i],
         )
         for i, x in enumerate(o.falls)
     ]
@@ -455,6 +467,7 @@ def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
                 LoanLeft(fig=money(shown_left[i], c.ccy), share=clamp_share(raw[i], left.stay_raw[0][i]))
                 for shown_left, raw in zip(left.stays, left.stay_raw, strict=True)
             ],
+            left.stay_raw[0][i],
         )
         for i, x in enumerate(o.stays)
     ]
@@ -464,10 +477,70 @@ def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
 # ---------- what pays out ----------
 
 
+def no_sum(x: Holding, note: str | None) -> str | None:
+    """Why a payout is no sum of what was put in and what that earned, in words with no figure; None when it is one."""
+    kind = x.spec.kind
+    if note == WORTH_TODAY:
+        return "What it pays on its day is not on record."
+    if kind in POLICIES or note == SUM_ASSURED:
+        return "A policy, paid for by its premiums, so no one sum became this."
+    if kind == MIS:
+        return "Its interest is paid out as it goes, and this is what comes back at the end."
+    if kind not in ONE_SUM:
+        return "Paid into as it goes, so no one sum became this."
+    return None if money_attr(x, "principal") is not None else "What was put in is not on record."
+
+
+def story_of(c: Ctx, x: Holding, gets: Decimal, note: str | None) -> PayoutStory:
+    """How what was put in became what the payout pays (MA-483), from what the record holds and nothing else. What it
+    earned is what is shown to be paid less what is shown as put in, so the two always add up to it."""
+    opened, day, rate = text_attr(x, "opened"), text_attr(x, "maturity_date"), number_attr(x, "rate")
+    story = PayoutStory(rate=rate_pct_text(rate) if rate is not None and rate > 0 else None)
+    if opened is not None and day is not None and opened < day:
+        p = day_parts(opened)
+        gone = clamp_share(Decimal(days_between(opened, c.today)), Decimal(days_between(opened, day)))
+        story = story.model_copy(update={"opened": f"{p.day} {p.month} {p.year}", "gone": gone})
+    principal, says = money_attr(x, "principal"), no_sum(x, note)
+    if says is not None or principal is None:
+        return story.model_copy(update={"says": says})
+    put = js_round(c.counts(principal, x))
+    if put > gets:
+        return story.model_copy(update={"put": money(put, c.ccy), "says": "It pays back less than was put in."})
+    earned = WIDE.subtract(gets, put)
+    return story.model_copy(update={"put": money(put, c.ccy), "earned": money(earned, c.ccy)})
+
+
+def together(c: Ctx, items: Sequence[Payout]) -> tuple[PaidTogether, ...]:
+    """The days two or more of the listed payouts share, each added up from the figures shown (MA-483); a day with one
+    that is no sum of what was put in and earned is not added up."""
+    out: list[PaidTogether] = []
+    for on in dict.fromkeys(p.on for p in items):
+        same = [p for p in items if p.on == on]
+        stories = [p.story for p in same if p.story is not None]
+        put = [s.put.amount for s in stories if s.put is not None and s.earned is not None]
+        if len(same) == 1 or len(put) < len(same):
+            continue
+        gets, first = sum_of([p.gets.amount for p in same]), stories[0]
+        out.append(
+            PaidTogether(
+                on=on,
+                gets=money(gets, c.ccy),
+                story=PayoutStory(
+                    rate=first.rate if all(s.rate == first.rate for s in stories) else None,
+                    put=money(sum_of(put), c.ccy),
+                    earned=money(WIDE.subtract(gets, sum_of(put)), c.ccy),
+                    opened=first.opened if all(s.opened == first.opened for s in stories) else None,
+                    gone=first.gone if all(s.gone == first.gone for s in stories) else None,
+                ),
+            )
+        )
+    return tuple(out)
+
+
 def payouts_of(c: Ctx, last: int) -> Payouts | None:
     """Every asset with a day to pay out, the soonest first: what it pays, or what a policy assures, or what it is worth
     today, at the view's share. Each has its day, how soon that is, its name in its parts and its share of the listed
-    ones together (MA-481)."""
+    ones together (MA-481), and how it came to be (MA-483)."""
 
     def matures(x: Holding) -> str:
         return text_attr(x, "maturity_date") or ""
@@ -478,9 +551,9 @@ def payouts_of(c: Ctx, last: int) -> Payouts | None:
     for x in paying[:SOONEST]:
         gets, note = money_attr(x, "at_maturity"), None
         if gets is None:
-            gets, note = money_attr(x, "sum_assured"), "sum assured"
+            gets, note = money_attr(x, "sum_assured"), SUM_ASSURED
         if gets is None:
-            gets, note = amount_of(x), "worth today"
+            gets, note = amount_of(x), WORTH_TODAY
         shown_gets = js_round(c.counts(gets, x))
         so_far = WIDE.add(so_far, shown_gets)
         day = matures(x)
@@ -504,12 +577,15 @@ def payouts_of(c: Ctx, last: int) -> Payouts | None:
                 place=named.place,
                 what=named.what,
                 digits=named.digits,
+                story=story_of(c, x, shown_gets, note),
             )
         )
     if not items:
         return None
     shared = tuple(p.model_copy(update={"share": clamp_share(p.gets.amount, so_far)}) for p in items)
-    return Payouts(items=shared, total=money(so_far, c.ccy), more=len(paying) - len(items))
+    return Payouts(
+        items=shared, total=money(so_far, c.ccy), more=len(paying) - len(items), together=together(c, shared)
+    )
 
 
 # ---------- what is owned, and each part of it picked ----------

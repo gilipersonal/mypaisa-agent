@@ -2320,7 +2320,8 @@
 					{"fig": {"amount": "3441", "currency": "EUR"}, "share": 0.0132},
 					{"fig": {"amount": "1749", "currency": "EUR"}, "share": 0.0067},
 					{"fig": {"amount": "52", "currency": "EUR"}, "share": 0.0002}
-				]
+				],
+				"part": 0.6986
 			},
 			{
 				"id": "home_loan_1",
@@ -2369,7 +2370,8 @@
 					{"fig": {"amount": "27482", "currency": "EUR"}, "share": 1.0},
 					{"fig": {"amount": "27482", "currency": "EUR"}, "share": 1.0},
 					{"fig": {"amount": "27482", "currency": "EUR"}, "share": 1.0}
-				]
+				],
+				"part": 0.0736
 			},
 			{
 				"id": "home_loan_2",
@@ -2418,7 +2420,8 @@
 					{"fig": {"amount": "24552", "currency": "EUR"}, "share": 1.0},
 					{"fig": {"amount": "24552", "currency": "EUR"}, "share": 1.0},
 					{"fig": {"amount": "24552", "currency": "EUR"}, "share": 1.0}
-				]
+				],
+				"part": 0.0657
 			},
 			{
 				"id": "car_loan_1",
@@ -2473,7 +2476,8 @@
 					{"fig": {"amount": "945", "currency": "EUR"}, "share": 0.0535},
 					{"fig": {"amount": "527", "currency": "EUR"}, "share": 0.0298},
 					{"fig": {"amount": "109", "currency": "EUR"}, "share": 0.0061}
-				]
+				],
+				"part": 0.0473
 			},
 			{
 				"id": "hdfc",
@@ -2528,7 +2532,8 @@
 					{"fig": {"amount": "1237", "currency": "EUR"}, "share": 0.0785},
 					{"fig": {"amount": "828", "currency": "EUR"}, "share": 0.0525},
 					{"fig": {"amount": "415", "currency": "EUR"}, "share": 0.0263}
-				]
+				],
+				"part": 0.0422
 			},
 			{
 				"id": "car",
@@ -2566,7 +2571,8 @@
 					{"fig": {"amount": "1203", "currency": "EUR"}, "share": 0.1189},
 					{"fig": {"amount": "804", "currency": "EUR"}, "share": 0.0795},
 					{"fig": {"amount": "403", "currency": "EUR"}, "share": 0.0399}
-				]
+				],
+				"part": 0.0271
 			},
 			{
 				"id": "personal_loan_1",
@@ -2587,7 +2593,8 @@
 					{"fig": {"amount": "8636", "currency": "EUR"}, "share": 1.0},
 					{"fig": {"amount": "8636", "currency": "EUR"}, "share": 1.0},
 					{"fig": {"amount": "8636", "currency": "EUR"}, "share": 1.0}
-				]
+				],
+				"part": 0.0231
 			},
 			{
 				"id": "personal_loan_2",
@@ -2608,7 +2615,8 @@
 					{"fig": {"amount": "7920", "currency": "EUR"}, "share": 1.0},
 					{"fig": {"amount": "7920", "currency": "EUR"}, "share": 1.0},
 					{"fig": {"amount": "7920", "currency": "EUR"}, "share": 1.0}
-				]
+				],
+				"part": 0.0212
 			},
 			{
 				"id": "bnpl_1",
@@ -2623,7 +2631,8 @@
 					{"fig": {"amount": "439", "currency": "EUR"}, "share": 1.0},
 					{"fig": {"amount": "293", "currency": "EUR"}, "share": 0.6667},
 					{"fig": {"amount": "146", "currency": "EUR"}, "share": 0.3333}
-				]
+				],
+				"part": 0.0012
 			}
 		],
 		"payouts": {
@@ -2642,7 +2651,8 @@
 					"wait": "in 8 days",
 					"place": "Post Office",
 					"what": "Term Deposit 2 yr (7.6%)",
-					"share": 0.1451
+					"share": 0.1451,
+					"story": {"rate": "7.6%", "put": {"amount": "4481", "currency": "EUR"}, "earned": {"amount": "728", "currency": "EUR"}, "opened": "10 Dec 2024", "gone": 0.989}
 				},
 				{
 					"id": "saver",
@@ -2658,7 +2668,8 @@
 					"wait": "in 12 days",
 					"place": "Nationwide",
 					"what": "Fixed-rate saver",
-					"share": 0.3409
+					"share": 0.3409,
+					"story": {"rate": "4.6%", "opened": "14 Dec 2025", "gone": 0.9671, "says": "What was put in is not on record."}
 				},
 				{
 					"id": "fixed_deposit_2",
@@ -2674,7 +2685,8 @@
 					"wait": "in 6 months",
 					"place": "Post Office",
 					"what": "TD 5 yr",
-					"share": 0.1511
+					"share": 0.1511,
+					"story": {"put": {"amount": "3770", "currency": "EUR"}, "earned": {"amount": "1656", "currency": "EUR"}, "opened": "25 May 2022", "gone": 0.9047}
 				},
 				{
 					"id": "fixed_deposit_4",
@@ -2690,7 +2702,8 @@
 					"wait": "in 6 months",
 					"place": "Post Office",
 					"what": "Term Deposit 5 yr (7.35%)",
-					"share": 0.1579
+					"share": 0.1579,
+					"story": {"rate": "7.35%", "put": {"amount": "3940", "currency": "EUR"}, "earned": {"amount": "1730", "currency": "EUR"}, "opened": "25 May 2022", "gone": 0.9047}
 				},
 				{
 					"id": "fixed_deposit_5",
@@ -2706,11 +2719,19 @@
 					"wait": "in 6 months",
 					"place": "Post Office",
 					"what": "Term Deposit 5 yr (7.75%)",
-					"share": 0.2049
+					"share": 0.2049,
+					"story": {"rate": "7.75%", "put": {"amount": "5012", "currency": "EUR"}, "earned": {"amount": "2345", "currency": "EUR"}, "opened": "25 May 2022", "gone": 0.9047}
 				}
 			],
 			"total": {"amount": "35900", "currency": "EUR"},
-			"more": 23
+			"more": 23,
+			"together": [
+				{
+					"on": "2027-05-25",
+					"gets": {"amount": "18453", "currency": "EUR"},
+					"story": {"put": {"amount": "12722", "currency": "EUR"}, "earned": {"amount": "5731", "currency": "EUR"}, "opened": "25 May 2022", "gone": 0.9047}
+				}
+			]
 		},
 		"picks": [
 			{

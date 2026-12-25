@@ -68,3 +68,53 @@ export function arcsOf(shares: readonly { id: string; share: number }[]): Arc[] 
 export function partName(whole: HomePick, id: string): string | undefined {
 	return [...whole.own.kinds, ...whole.whose.members, ...whole.whose.countries].find((x) => x.id === id)?.label;
 }
+
+/** A loan's piece of the bar of what is owed (MA-484): its part of the whole today, and how much of that is still left. */
+export interface LoanPiece {
+	id: string;
+	part: number;
+	left: number;
+}
+
+/** What is owed at a month in one piece per loan; nothing with amounts hidden, for a viewer, or with one loan or none: a
+ * length gives an amount away, and one piece splits nothing. */
+export function piecesOf(loans: readonly HomeLoan[], at: number, hidden: boolean): LoanPiece[] | undefined {
+	if (hidden || loans.length < 2) return undefined;
+	const pieces = loans.flatMap((loan) =>
+		loan.part === undefined ? [] : [{ id: loan.id, part: loan.part, left: leftAt(loan, at)?.share ?? 0 }]
+	);
+	return pieces.length === loans.length ? pieces : undefined;
+}
+
+/** Where each piece stands along its bar. The bar on the loans' card is as long as what is owed today, each piece emptying
+ * in its place; `close` is the headline's owed end, which is only what is left, so its pieces close up. */
+export function slicesOf(pieces: readonly LoanPiece[], close: boolean): { at: number; part: number }[] {
+	const whole = close ? pieces.reduce((sum, p) => sum + p.part * p.left, 0) || 1 : 1;
+	let at = 0;
+	return pieces.map((p) => {
+		const part = (p.part * p.left) / whole;
+		const slice = { at, part };
+		at += close ? part : p.part;
+		return slice;
+	});
+}
+
+/** The way out of the ring from the middle of an arc, one unit long, in the drawing's own turn. */
+export function outward({ from, long }: Arc): { x: number; y: number } {
+	const turn = (2 * Math.PI * (from + long / 2)) / ROUND;
+	return { x: Math.cos(turn), y: Math.sin(turn) };
+}
+
+/** A small square on the middle of an arc, on the screen: where a kind's colour sets out from. The ring's drawing is 120
+ * across with its line at 49, a quarter turn back. */
+export function dotOn(arc: Arc, ring: { left: number; top: number; width: number; height: number }) {
+	const size = 18;
+	const { x, y } = outward(arc);
+	const out = (ring.width * 49) / 120;
+	return {
+		left: ring.left + ring.width / 2 + out * y - size / 2,
+		top: ring.top + ring.height / 2 - out * x - size / 2,
+		width: size,
+		height: size
+	};
+}

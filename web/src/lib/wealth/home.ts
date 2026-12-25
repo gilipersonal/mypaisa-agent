@@ -66,6 +66,8 @@ export interface HomeLoan {
 	atMonth?: number;
 	/** From today to the month before it is paid off; past its end, it is paid off. */
 	left: { fig: Fig; share: number }[];
+	/** Its part of what is owed today, 0 to 1 (MA-484); a viewer's copy has none. */
+	part?: number;
 }
 
 export interface Payout {
@@ -91,9 +93,34 @@ export interface Payout {
 	digits?: string;
 	/** Its part of the listed ones together; a viewer's copy has none. */
 	share?: number;
+	story?: PayoutStory;
+}
+
+/** How a deposit came to its payout (MA-483): what was put in, what it earns by its day, and how far through its time it
+ * is. Each part is left out when the record does not hold it, and `says` then says so in place of the sum. */
+export interface PayoutStory {
+	/** "6.6%". */
+	rate?: string;
+	put?: Fig;
+	/** `put` and `earned` add up to the payout's `gets`. */
+	earned?: Fig;
+	/** The day it opened, "18 Mar 2026". */
+	opened?: string;
+	/** Today's place between the day it opened and the day it pays, 0 to 1: time, so it stays with amounts hidden. */
+	gone?: number;
+	says?: string;
+}
+
+/** The payouts of one day added up (MA-483), when every one of them is a sum of what was put in and what it earned. */
+export interface PaidTogether {
+	on: string;
+	gets: Fig;
+	story: PayoutStory;
 }
 
 export interface Payouts {
+	/** The days two or more of the listed ones share; left out when there are none. */
+	together?: PaidTogether[];
 	items: Payout[];
 	total: Fig;
 	more: number;

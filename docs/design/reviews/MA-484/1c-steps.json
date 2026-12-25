@@ -1,0 +1,2 @@
+{"home": [["press", "[data-testid=\"mp.home.payout\"]:has-text(\"7310\") .hm-row"], ["wait", 260], ["shot", "1-flying"], ["wait", 900], ["shot", "2-landed"], ["contrast", "one landed"],
+ ["press", ".hm-day:nth-child(3) .hm-leaf"], ["wait", 1300], ["shot", "3-three"], ["contrast", "three landed"], ["press", "[data-testid=\"mp.home.payout\"]:has-text(\"2041\") .hm-row"], ["wait", 1200], ["shot", "4-tiny"], ["key", "Escape"], ["wait", 900], ["shot", "5-back"], ["contrast", "back"]]}

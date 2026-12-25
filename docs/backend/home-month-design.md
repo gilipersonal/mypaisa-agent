@@ -13,12 +13,12 @@ that follow the month. The api also gives every place on the line. The door adds
 the same refusals (401, 403 `not_a_member`, 503 `no_rates` and `record_unreadable`) and answers a view the reader has no tab
 for as the household's, as `GET /v1/overview` does. `/v1/overview` and `/v1/own-owe` stay as they are.
 
-| Layer | File |
-| --- | --- |
-| Domain | `domain/home_page.py`: the frozen documents below, on `DomainModel` |
-| Wealth maths | `wealth/home_page.py`: `compose_home(figures, reader, view, currency) -> Home`, pure |
-| Service | `services/home_page.py`: `HomePageService(reader: HomeReader)`; it masks a viewer's document |
-| Api | `api/schemas/home_page.py` (`home_out`), the route in `api/routers/wealth.py`, the provider in `api/deps.py` |
+| Layer        | File                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------ |
+| Domain       | `domain/home_page.py`: the frozen documents below, on `DomainModel`                                          |
+| Wealth maths | `wealth/home_page.py`: `compose_home(figures, reader, view, currency) -> Home`, pure                         |
+| Service      | `services/home_page.py`: `HomePageService(reader: HomeReader)`; it masks a viewer's document                 |
+| Api          | `api/schemas/home_page.py` (`home_out`), the route in `api/routers/wealth.py`, the provider in `api/deps.py` |
 
 `HomeReader` reads what is needed already. What is left of a loan does not depend on its events, so a debt is
 `debt_of(holding, ())` and Home makes no read it does not make today.
@@ -93,11 +93,14 @@ Loan
   left: { fig, share }[]           one a month from today up to and including the month before it is paid off;
                                    for a loan that stays, one a month to the line's end. share is of what is owed on it
                                    today
+  part: share?                     its part of what is owed today, 0 to 1; left out of a viewer's copy (MA-484)
 
 Payouts
   items: Payout[]                  the five soonest
   total: Fig                       the five together
   more: int                        how many come after them
+  together: Together[]?            { on, gets, story }: a day two or more of the listed ones share, added up from the figures
+                                   shown; only when each is a sum of what was put in and what it earned (MA-483)
 Payout
   id, name, href                   /assets/<id>
   gets: Fig, note: str?            note when `gets` is not a maturity value: "sum assured", "worth today"
@@ -113,6 +116,13 @@ Payout
   what: str?                       the part before the dot: "1 yr deposit"
   digits: str?                     the account's last figures, as the name ends: "…2041"
   share: num?                      of the listed ones together, to four places; left out of a viewer's copy (MA-481)
+  story: Story?                    how it came to be (MA-483)
+Story
+  rate: str?                       "6.6%", a year; left out when the record holds none
+  put, earned: Fig?                what was put in and what it earned by its day, which add up to `gets`
+  opened: str?, gone: share?       "18 Mar 2026", and how far through its time today is; both left out when the day it
+                                   opened is not on record, or is not before the day it pays
+  says: str?                       why there is no sum, with no figure in it
 
 Pick
   id: "all" | "kind:<class>" | "member:<id>" | "country:<code>"
@@ -156,6 +166,12 @@ with no `Pick` is a plain row (§3, rule 9).
    two weeks ahead, weeks under 90 days, then months, a year and years, rounded: the day itself stands beside it), its
    name in its parts and its share of the listed ones, which sizes its amount and its part of the strip. A viewer's copy
    has no share, so their card has one size of amount and no strip (MA-481).
+   A payout's story (MA-483) is a sum only for a deposit one sum goes into and one comes out of (a fixed deposit, a KVP,
+   a fixed saver) whose principal and maturity value are on record: `put` is the principal at the view's share, rounded as
+   `gets` is, and `earned` is `gets` less `put`, so the two add up to what is shown. For any other, `says` tells why: a
+   policy is paid for by premiums, an MIS pays its interest out, a PPF is paid into as it goes, one shown at its value
+   today has no maturity value, and one with no principal says so. One that pays back less than was put in shows what was
+   put in and no gain.
 9. **Picks.** One for all, then one for each kind held, each member who owns something (household's view only) and each
    country. The group holding the pick keeps the household's whole figures, so its bars do not move; the other two groups
    and the largest list hold only the pick's part. In a member's own view `members` is empty. A member's own part on the

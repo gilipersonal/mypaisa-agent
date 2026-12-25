@@ -8,7 +8,11 @@
 	// The list is the chart's legend, its table and the keyboard's path (↑ ↓ move and choose, Enter opens, Esc clears),
 	// so colour is never the only signal and a sliver too small to tap is chosen from its row. Every figure is the
 	// api's; the card does no sums beyond laying the bar out. With amounts hidden every amount is the mask and nothing
-	// spoken carries one; shares and shapes stay. Under Reduce Motion the dimming lands at once.
+	// spoken carries one; shares and shapes stay.
+	// The parts not chosen keep their full colour, so they read at 25% brightness (MA-484).
+	// MA-484 (the pick 2a "Follow the money"): a chosen part stands clear of the bar and its colour travels to its row;
+	// the switch takes the bar apart into the pieces both splits share (`PartLift`), when the api sends them and amounts
+	// are not hidden. A second tap on a part with nowhere to go puts it back.
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { ResolvedPathname } from '$app/types';
@@ -17,13 +21,15 @@
 	import X from '@lucide/svelte/icons/x';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
-	import { barLabels } from './chart.ts';
 	import Money from './Money.svelte';
 	import Words from './Words.svelte';
+	import PartBar from './PartBar.svelte';
+	import { PartLift } from './part-lift.svelte.ts';
 	import {
 		clears,
 		isFact,
 		partSaid,
+		piecesOf,
 		stepPart,
 		tap,
 		type ChartPart,
@@ -55,7 +61,7 @@
 	const uid = $props.id();
 	const privacy = usePrivacy();
 	let cardW = $state(0);
-	let barW = $state(0);
+	let cardEl = $state<HTMLElement | undefined>();
 	let rowsEl = $state<HTMLElement | undefined>();
 	let panelEl = $state<HTMLElement | undefined>();
 
@@ -64,12 +70,29 @@
 	const active = $derived(parts.find((p) => p.id === chosen));
 	/** Under 640 px of card the panel sits between the bar and the list, as the phone board draws it. */
 	const narrow = $derived(cardW > 0 && cardW < 640);
-	const labels = $derived(new Set(barLabels(parts, barW || 320)));
 	const tabbable = $derived(active?.id ?? parts[0]?.id);
 	const of = $derived(chart.of);
 	const splitBy = $derived(`Split ${of.replace(/^of /, '')} by`);
 	const facts = (lists: PartList[]) => lists.filter((l) => isFact(l) && l.lines.length > 0);
 	const rows = (lists: PartList[]) => lists.filter((l) => !isFact(l) && l.lines.length > 0);
+
+	const lift = new PartLift();
+	/** Another document, or amounts hidden or shown, simply changes: nothing that was moving goes on. */
+	$effect(() => {
+		if (privacy.on || chart.switches.length > 0)
+			return () => {
+				lift.rest();
+			};
+	});
+
+	/** Every change of the choice goes through here, so the part chosen lifts and the one before goes back. */
+	function choose(id: string | undefined) {
+		const change = () => {
+			chosen = id;
+		};
+		if (cardEl) lift.choose(cardEl, id, change);
+		else change();
+	}
 
 	/** A record's sheet or a kind's page, on this card's page. */
 	function hrefOf(to: RecordTo | KindTo): ResolvedPathname {
@@ -97,22 +120,35 @@
 		void goto(hrefOf(to));
 	}
 
-	/** A second tap goes where the part lives, when the reader can go there; otherwise the part stays chosen. */
+	/** A second tap goes where the part lives, when the reader can go there; otherwise it puts the part back. The part's
+	 * row takes the focus, so the keys go on from there and Esc puts it back wherever it was pressed. */
 	function press(p: ChartPart) {
-		const next = tap(chosen, p);
-		chosen = next.chosen;
-		if (next.go !== undefined && reach(p) !== undefined) go(next.go);
+		const next = tap(active?.id, p);
+		if (next.go !== undefined && reach(p) !== undefined) {
+			go(next.go);
+			return;
+		}
+		choose(active?.id === p.id ? undefined : p.id);
+		focusRow(p.id, true);
 	}
 
-	function focusRow(id: string) {
-		[...(rowsEl?.querySelectorAll<HTMLElement>('[data-part]') ?? [])].find((el) => el.dataset.part === id)?.focus();
+	function pressBar(x: number) {
+		const id = cardEl && lift.at(cardEl, x);
+		const part = parts.find((p) => p.id === id);
+		if (part) press(part);
+	}
+
+	function focusRow(id: string, still = false) {
+		[...(rowsEl?.querySelectorAll<HTMLElement>('[data-part]') ?? [])]
+			.find((el) => el.dataset.part === id)
+			?.focus({ preventScroll: still });
 	}
 
 	/** Clears the choice; from inside the panel, which then closes, focus goes back to the part's row. */
 	function clear() {
 		const was = chosen;
 		const inPanel = panelEl?.contains(document.activeElement) === true;
-		chosen = undefined;
+		choose(undefined);
 		if (inPanel && was !== undefined) focusRow(was);
 	}
 
@@ -124,7 +160,7 @@
 		);
 		if (next === undefined) return;
 		event.preventDefault();
-		chosen = next;
+		choose(next);
 		focusRow(next);
 	}
 
@@ -135,8 +171,17 @@
 	}
 
 	function show(id: PartSwitch['id']) {
-		split = id;
-		chosen = undefined;
+		if (id === sw?.id) {
+			choose(undefined);
+			return;
+		}
+		const change = () => {
+			split = id;
+			chosen = undefined;
+		};
+		const pieces = privacy.on ? [] : piecesOf(chart);
+		if (cardEl) lift.regroup(cardEl, pieces, id === chart.switches[0]?.id ? 0 : 1, change);
+		else change();
 	}
 </script>
 
@@ -249,6 +294,7 @@
 	aria-labelledby="{uid}-t"
 	data-testid={TestIDs.partsChart}
 	bind:clientWidth={cardW}
+	bind:this={cardEl}
 	{onkeydown}
 >
 	<div class="pc-ch">
@@ -286,26 +332,7 @@
 	{#if sw && parts.length > 0}
 		<div class="pc-cols" class:pc-two={!narrow && active !== undefined}>
 			<div class="pc-acl">
-				<div class="pc-bar" aria-hidden="true" bind:clientWidth={barW} data-testid={TestIDs.partsBar}>
-					{#each parts as p (p.id)}
-						<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-						<span
-							class="pc-seg tone-{p.tone}"
-							class:on={active?.id === p.id}
-							class:pc-dim={active !== undefined && active.id !== p.id}
-							style:flex-grow={p.share}
-							data-part={p.id}
-							onclick={() => {
-								press(p);
-							}}
-						></span>
-					{/each}
-				</div>
-				<div class="pc-barl mp-foot mp-ink2" aria-hidden="true">
-					{#each parts as p, i (p.id)}
-						<span style:flex-grow={p.share}>{labels.has(i) ? p.shareText : ''}</span>
-					{/each}
-				</div>
+				<PartBar {parts} {active} pieces={lift.pieces} onpress={pressBar} />
 				{#if narrow && active}{@render panel(active)}{/if}
 				<div
 					class="pc-lgrid"
@@ -319,7 +346,6 @@
 							type="button"
 							class="pc-lrow"
 							class:on={active?.id === p.id}
-							class:pc-dim={active !== undefined && active.id !== p.id}
 							data-part={p.id}
 							data-testid={TestIDs.partsRow}
 							aria-pressed={active?.id === p.id}
@@ -363,6 +389,8 @@
 		gap: 14px;
 		padding: 18px 20px 20px;
 		min-width: 0;
+		/* the colour on its way to its row stays under the page's own bars */
+		isolation: isolate;
 	}
 	.pc-ch {
 		display: flex;
@@ -401,51 +429,6 @@
 		flex-direction: column;
 		gap: 12px;
 		min-width: 0;
-	}
-
-	/* the bar: a 2 px gap of the surface between parts; the chosen part lifts, the rest step back */
-	.pc-bar {
-		display: flex;
-		gap: 2px;
-		height: 36px;
-		border-radius: 10px;
-		overflow: hidden;
-	}
-	.pc-seg {
-		display: block;
-		flex: 0 1 0;
-		min-width: 4px;
-		height: 100%;
-		cursor: pointer;
-	}
-	.pc-seg:first-child {
-		border-radius: 10px 4px 4px 10px;
-	}
-	.pc-seg:last-child {
-		border-radius: 4px 10px 10px 4px;
-	}
-	.pc-seg:only-child {
-		border-radius: 10px;
-	}
-	.pc-seg.pc-dim {
-		opacity: 0.32;
-	}
-	.pc-seg.on {
-		box-shadow:
-			inset 0 0 0 3px var(--mp-surface),
-			inset 0 0 0 5px var(--mp-ink);
-	}
-	.pc-barl {
-		display: flex;
-		gap: 2px;
-		margin-top: -6px;
-		font-variant-numeric: tabular-nums;
-	}
-	.pc-barl > span {
-		flex: 0 1 0;
-		min-width: 4px;
-		overflow: hidden;
-		white-space: nowrap;
 	}
 
 	/* the list: one row per part, 52 px tall */
@@ -490,14 +473,13 @@
 		outline: 3px solid var(--mp-focus);
 		outline-offset: 2px;
 	}
-	.pc-lrow.pc-dim .pc-sw {
-		opacity: 0.45;
-	}
 	.pc-sw {
 		width: 14px;
 		height: 14px;
 		border-radius: 4px;
 		display: inline-block;
+		position: relative;
+		z-index: 2;
 	}
 	.pc-ln {
 		display: flex;
@@ -623,13 +605,5 @@
 	.pc-act {
 		align-self: flex-start;
 		gap: 4px;
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.pc-seg,
-		.pc-lrow,
-		.pc-lrow .pc-sw {
-			transition: opacity var(--mp-t-tap, 120ms) ease;
-		}
 	}
 </style>

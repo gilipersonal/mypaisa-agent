@@ -25,6 +25,7 @@ from mypaisa_agent.domain.home_page import (
     OwnedRow,
     Payout,
     Payouts,
+    PayoutStory,
     Pick,
     Slice,
     Stat,
@@ -118,6 +119,7 @@ def full_home() -> Home:
                 end_label="Feb 2027",
                 at_month=1,
                 left=(LoanLeft(fig=gbp(1300), share=Decimal(1)),),
+                part=Decimal(1),
             ),
         ),
         payouts=Payouts(
@@ -136,6 +138,9 @@ def full_home() -> Home:
                     wait="in 6 weeks",
                     place="Bond",
                     share=Decimal(1),
+                    story=PayoutStory(
+                        rate="5%", put=gbp(600), earned=gbp(100), opened="12 Jan 2026", gone=Decimal("0.8")
+                    ),
                 ),
             ),
             total=gbp(700),
@@ -225,6 +230,9 @@ def test_ma477_ac5_a_viewers_document_has_no_amount_and_keeps_every_share(store:
     payouts = cast("dict[str, dict[str, list[dict[str, object]]]]", expected["page"])["payouts"]
     for payout in payouts["items"]:
         payout |= {"share": None}
+    # Nor is a loan's part of what is owed: with no amounts there is no bar of the loans (MA-484).
+    for loan in cast("dict[str, dict[str, list[dict[str, object]]]]", expected)["page"]["loans"]:
+        loan |= {"part": None}
     assert doc == Home.model_validate(expected | {"masked": True})
 
 

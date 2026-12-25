@@ -43,6 +43,7 @@ INVESTMENTS = "investments"  # and those composed from the made-up accounts of `
 PENSIONS = "pensions"  # MA-471: the made-up pensions of `tests/pensions.py`, and household-v5's own as `v5.<id>`
 TRAILS = "trails"  # MA-469: parts of the Assets page and of sheets, which carry no pencil
 HOME_PAGE = "home-page"  # MA-477: Home, pick a month, whose rows open their records and carry no pencil
+PIECES = "pieces"
 CURRENCY_THEN_DIGIT = re.compile(r"[£₹$€]\s?[0-9]")
 type Response = Any  # starlette's TestClient answers httpx2's Response, which this project does not import
 
@@ -181,8 +182,8 @@ def test_ma459_every_pencil_in_every_golden_document_saves_or_is_held_back_and_s
 
 def test_ma459_no_golden_folder_is_left_unread() -> None:
     folders = {p.name for p in GOLDEN.iterdir() if p.is_dir() and not p.name.startswith("__")}
-    assert folders == {*V5_DOCUMENTS, INVESTMENTS, PENSIONS, TRAILS, HOME_PAGE}
-    assert golden_pencils(HOME_PAGE) == set()
+    assert folders == {*V5_DOCUMENTS, INVESTMENTS, PENSIONS, TRAILS, HOME_PAGE, PIECES}
+    assert golden_pencils(HOME_PAGE) == golden_pencils(PIECES) == set()
 
 
 @pytest.mark.parametrize("case", [c for c in LISTED if pencils_of(GOLDEN / INVESTMENTS / c.file)], ids=lambda c: c.file)

@@ -112,16 +112,14 @@ export const saysOnce = (day: PayDay): boolean =>
 export const nextSaid = (p: Payout): string =>
 	p.days < 0 ? `was due${p.day.replace(/^was due/i, '')}` : `is ${p.day}`;
 
-/** What a leaf says to a screen reader; `by` is the month shown and `to` the month it takes the page to. */
-export function leafSaid(
-	day: PayDay,
-	now: { paid: boolean; next: boolean; by: string; to: string | undefined }
-): string {
+/** What a leaf says to a screen reader; `by` is the month shown. Pressed, it opens its day (MA-483). */
+export function leafSaid(day: PayDay, now: { paid: boolean; next: boolean; by: string }): string {
 	const said = [day.words];
 	if (now.paid) said.push(`paid by ${now.by}`);
 	else {
 		if (now.next) said.push('the next to pay out');
 		if (day.days >= 0) said.push(day.wait);
 	}
-	return `${said.join(', ')}${now.to === undefined ? '' : `. See the page in ${now.to}`}`;
+	const many = day.rows.length;
+	return `${said.join(', ')}. ${many > 1 ? `About the ${String(many)} payouts` : 'About this payout'}`;
 }

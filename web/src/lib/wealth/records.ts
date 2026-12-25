@@ -59,6 +59,8 @@ export interface ListRow {
 	gain?: RowGain;
 	pic?: RowPic;
 	moved?: TrailPart[];
+	/** MA-484: its part of its kind's total, 0 to 1; a viewer's copy has none. */
+	part?: number;
 }
 
 /** MA-217 (2c): how an XIRR came. */
@@ -242,6 +244,8 @@ export interface XirrMethods {
 export interface GroupRest {
 	label: string;
 	total: Fig;
+	/** MA-484: their part of the kind's total, 0 to 1; a viewer's copy has none. */
+	part?: number;
 }
 
 /** MA-381: one period a kind's records mature in ("Jan to Mar 2027"), on the kind's page of its own. */
@@ -337,12 +341,21 @@ export interface PartSwitch {
 	parts: ChartPart[];
 }
 
+export interface PartCross {
+	a: string;
+	b: string;
+	share: number;
+}
+
 export interface PartsChart {
 	/** "What it is made of", "What we owe, part by part". */
 	title: string;
 	/** What a share is of: "of what we own". */
 	of: string;
 	switches: PartSwitch[];
+	/** MA-484: the whole split both ways at once: `a` is a part of the first switch, `b` a part of the second, `share` of
+	 * the whole. A viewer's copy has none. */
+	cross?: PartCross[];
 	/** Under the card: "Colour is the kind of loan …". */
 	foot?: string;
 }

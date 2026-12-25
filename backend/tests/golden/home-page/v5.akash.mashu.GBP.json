@@ -2320,7 +2320,8 @@
 					{"fig": {"amount": "1470", "currency": "GBP"}, "share": 0.0132},
 					{"fig": {"amount": "748", "currency": "GBP"}, "share": 0.0067},
 					{"fig": {"amount": "22", "currency": "GBP"}, "share": 0.0002}
-				]
+				],
+				"part": 0.935
 			},
 			{
 				"id": "personal_loan_1",
@@ -2341,7 +2342,8 @@
 					{"fig": {"amount": "7381", "currency": "GBP"}, "share": 1.0},
 					{"fig": {"amount": "7381", "currency": "GBP"}, "share": 1.0},
 					{"fig": {"amount": "7381", "currency": "GBP"}, "share": 1.0}
-				]
+				],
+				"part": 0.0619
 			},
 			{
 				"id": "bnpl_1",
@@ -2356,7 +2358,8 @@
 					{"fig": {"amount": "375", "currency": "GBP"}, "share": 1.0},
 					{"fig": {"amount": "250", "currency": "GBP"}, "share": 0.6667},
 					{"fig": {"amount": "125", "currency": "GBP"}, "share": 0.3333}
-				]
+				],
+				"part": 0.0031
 			}
 		],
 		"payouts": {
@@ -2375,7 +2378,8 @@
 					"wait": "in 12 days",
 					"place": "Nationwide",
 					"what": "Fixed-rate saver",
-					"share": 0.5354
+					"share": 0.5354,
+					"story": {"rate": "4.6%", "opened": "14 Dec 2025", "gone": 0.9671, "says": "What was put in is not on record."}
 				},
 				{
 					"id": "lic",
@@ -2391,7 +2395,8 @@
 					"days": 1577,
 					"wait": "in 4 years",
 					"place": "LIC Jeevan Anand",
-					"share": 0.4646
+					"share": 0.4646,
+					"story": {"says": "A policy, paid for by its premiums, so no one sum became this."}
 				}
 			],
 			"total": {"amount": "19536", "currency": "GBP"},

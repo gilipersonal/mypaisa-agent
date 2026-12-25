@@ -1,0 +1,78 @@
+{
+	"cross": [
+		{
+			"a": "mortgage",
+			"b": "akash",
+			"share": 0.349323
+		},
+		{
+			"a": "mortgage",
+			"b": "mashu",
+			"share": 0.349323
+		},
+		{
+			"a": "home_loan_1",
+			"b": "akash",
+			"share": 0.073563
+		},
+		{
+			"a": "home_loan_2",
+			"b": "akash",
+			"share": 0.06572
+		},
+		{
+			"a": "car_loan_1",
+			"b": "akash",
+			"share": 0.047312
+		},
+		{
+			"a": "hdfc",
+			"b": "akash",
+			"share": 0.042199
+		},
+		{
+			"a": "car",
+			"b": "akash",
+			"share": 0.02707
+		},
+		{
+			"a": "personal_loan_1",
+			"b": "mashu",
+			"share": 0.023116
+		},
+		{
+			"a": "personal_loan_2",
+			"b": "akash",
+			"share": 0.021199
+		},
+		{
+			"a": "bnpl_1",
+			"b": "mashu",
+			"share": 0.001174
+		}
+	],
+	"groups": [
+		{
+			"id": "loans",
+			"rows": {
+				"mortgage": 0.6986,
+				"home_loan_1": 0.0736,
+				"home_loan_2": 0.0657,
+				"car_loan_1": 0.0473,
+				"hdfc": 0.0422,
+				"car": 0.0271,
+				"personal_loan_1": 0.0231,
+				"personal_loan_2": 0.0212,
+				"bnpl_1": 0.0012
+			},
+			"rest": 0.1621
+		},
+		{
+			"id": "cards",
+			"rows": {
+				"card": 0.0
+			},
+			"rest": null
+		}
+	]
+}

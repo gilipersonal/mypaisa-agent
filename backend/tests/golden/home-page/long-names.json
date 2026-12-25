@@ -2327,7 +2327,8 @@
 					{"fig": {"amount": "3099", "currency": "GBP"}, "share": 0.0139},
 					{"fig": {"amount": "1655", "currency": "GBP"}, "share": 0.0074},
 					{"fig": {"amount": "205", "currency": "GBP"}, "share": 0.0009}
-				]
+				],
+				"part": 0.6986
 			},
 			{
 				"id": "home_loan",
@@ -2382,7 +2383,8 @@
 					{"fig": {"amount": "1351", "currency": "GBP"}, "share": 0.1002},
 					{"fig": {"amount": "1002", "currency": "GBP"}, "share": 0.0744},
 					{"fig": {"amount": "651", "currency": "GBP"}, "share": 0.0483}
-				]
+				],
+				"part": 0.0422
 			},
 			{
 				"id": "car_loan",
@@ -2420,7 +2422,8 @@
 					{"fig": {"amount": "1248", "currency": "GBP"}, "share": 0.1444},
 					{"fig": {"amount": "907", "currency": "GBP"}, "share": 0.105},
 					{"fig": {"amount": "565", "currency": "GBP"}, "share": 0.0654}
-				]
+				],
+				"part": 0.0271
 			},
 			{
 				"id": "phone",
@@ -2437,7 +2440,8 @@
 					{"fig": {"amount": "225", "currency": "GBP"}, "share": 0.6},
 					{"fig": {"amount": "150", "currency": "GBP"}, "share": 0.4},
 					{"fig": {"amount": "75", "currency": "GBP"}, "share": 0.2}
-				]
+				],
+				"part": 0.0012
 			},
 			{
 				"id": "family_loan",
@@ -2674,7 +2678,8 @@
 					{"fig": {"amount": "73730", "currency": "GBP"}, "share": 1.0},
 					{"fig": {"amount": "73730", "currency": "GBP"}, "share": 1.0},
 					{"fig": {"amount": "73730", "currency": "GBP"}, "share": 1.0}
-				]
+				],
+				"part": 0.2309
 			}
 		],
 		"payouts": {
@@ -2693,7 +2698,8 @@
 					"wait": "in 3 weeks",
 					"place": "Willow and Harbour Building Society",
 					"what": "Fixed-rate saver, one year, interest paid at the end",
-					"share": 0.1807
+					"share": 0.1807,
+					"story": {"says": "What was put in is not on record."}
 				},
 				{
 					"id": "bank_fd_2",
@@ -2709,7 +2715,8 @@
 					"wait": "in 10 weeks",
 					"place": "Lotus Cooperative Bank",
 					"what": "Reinvestment fixed deposit opened by post for the school fees",
-					"share": 0.1705
+					"share": 0.1705,
+					"story": {"says": "What was put in is not on record."}
 				},
 				{
 					"id": "post_office_1",
@@ -2724,7 +2731,8 @@
 					"days": 152,
 					"wait": "in 5 months",
 					"place": "Post Office term deposit",
-					"share": 0.2142
+					"share": 0.2142,
+					"story": {"says": "What was put in is not on record."}
 				},
 				{
 					"id": "bank_fd_3",
@@ -2739,7 +2747,8 @@
 					"days": 268,
 					"wait": "in 9 months",
 					"place": "Bank fixed deposit 3",
-					"share": 0.2444
+					"share": 0.2444,
+					"story": {"says": "What was put in is not on record."}
 				},
 				{
 					"id": "bank_fd_4",
@@ -2754,7 +2763,8 @@
 					"days": 397,
 					"wait": "in 13 months",
 					"place": "Bank fixed deposit 4",
-					"share": 0.1903
+					"share": 0.1903,
+					"story": {"says": "What was put in is not on record."}
 				}
 			],
 			"total": {"amount": "57900", "currency": "GBP"},

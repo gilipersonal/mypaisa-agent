@@ -1,0 +1,111 @@
+/* A kind's bar goes off in pieces to its records (MA-484, the pick 2a "Follow the money"): the pieces at rest, the
+   outline they leave in the bar, and a closed kind's records while their pieces go home. */
+.adp .l5-kinds nav {
+	position: relative;
+	overflow-anchor: none;
+}
+/* the card's own ground once more, which closes up with the lines on it */
+.adp .l5-kinds {
+	position: relative;
+	isolation: isolate;
+}
+.adp .l5-kinds::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: inherit;
+	background: inherit;
+	transform-origin: 0 0;
+	pointer-events: none;
+}
+.kp-row {
+	position: relative;
+}
+.adp .kp-row > .rr {
+	padding-bottom: 24px;
+}
+.adp .kp-row + .kp-row > .rr::before {
+	content: '';
+	position: absolute;
+	left: 64px;
+	right: 0;
+	top: 0;
+	height: 1px;
+	background: var(--mp-line);
+}
+.adp .kp-on > .l5-more {
+	position: relative;
+	padding-top: 26px;
+	animation: none;
+}
+.kp-way {
+	--trl-rest: color-mix(in srgb, var(--mp-ink-3) 72%, var(--mp-surface));
+	position: absolute;
+	left: 68px;
+	right: 18px;
+	bottom: 10px;
+	height: 6px;
+	pointer-events: none;
+}
+.l5-kbody:has(.minipic) .kp-way {
+	left: 72px;
+}
+.l5-more > .kp-way {
+	top: 10px;
+	bottom: auto;
+}
+.kp {
+	position: absolute;
+	left: min(var(--at) * 100%, 100% - 4px);
+	width: calc(var(--part) * 100% - 2px);
+	min-width: 4px;
+	height: 6px;
+	border-radius: 3px;
+	transform-origin: 0 0;
+}
+@container lst (max-width: 339px) {
+	.kp-way {
+		left: 60px;
+		right: 12px;
+	}
+}
+
+/* where the pieces left: the bar's outline, each part of it still in its own colour */
+.adp .l5-kt.kp-out > .l5-bar {
+	background: none;
+	box-shadow: none;
+}
+.adp .l5-kt.kp-out > .l5-bar > span {
+	background: none;
+	box-shadow: inset 0 0 0 1.5px var(--mp-ink-2);
+}
+.l5-kt.kp-out .kb > i {
+	background: none;
+	box-shadow: inset 0 0 0 1.5px var(--mp-ink-2);
+}
+.l5-kt.kp-out .kb > .b-in {
+	box-shadow: inset 0 0 0 1.5px var(--mp-chart-2);
+}
+.l5-kt.kp-out .kb > .b-up {
+	box-shadow: inset 0 0 0 1.5px var(--mp-up);
+}
+.l5-kt.kp-out .kb > .b-down {
+	box-shadow: inset 0 0 0 1.5px var(--mp-down);
+}
+
+/* a closed kind, out of the page's flow, under its own line, until its pieces are home */
+.adp .l5-kbody.kp-gone {
+	position: absolute;
+	left: 0;
+	right: 0;
+	z-index: 1;
+	background: none;
+	border-color: transparent;
+	pointer-events: none;
+}
+.adp .kp-gone .rr::before,
+.adp .kp-gone .l5-more {
+	border-color: transparent;
+	background: none;
+}

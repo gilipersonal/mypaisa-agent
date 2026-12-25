@@ -12,10 +12,12 @@ from mypaisa_agent.domain.home import Reader
 from mypaisa_agent.domain.members import Member, Role
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
+from mypaisa_agent.domain.records import Owner
 from mypaisa_agent.wealth.parts import (
     Amounts,
     Whole,
     alt_of,
+    cross,
     figure_lines,
     of_words,
     split,
@@ -101,3 +103,27 @@ def test_a_switch_says_the_whole_and_its_hidden_line_names_no_figure() -> None:
         assert not FIGURE.search(s.hidden)
     gbp = switch("owner", "Owner", total=d(1178527), head="GBP", whole="What we own", by="owner", parts=[])
     assert (gbp.id, gbp.label, gbp.line) == ("owner", "Owner", "£1,178,527, by owner.")
+
+
+def owners(**shares: int) -> tuple[Owner, ...]:
+    return tuple(Owner(member=m, share_pct=d(pc)) for m, pc in shares.items())
+
+
+def test_ma484_ac3_the_whole_is_split_both_ways_at_once() -> None:
+    held = [
+        ("property", owners(akash=50, mashu=50), d(600)),
+        ("property", owners(akash=100), d(100)),
+        ("cash", owners(mashu=100), d(300)),
+    ]
+    found = cross(held, ["akash", "mashu"])
+    assert [(x.a, x.b, x.share) for x in found] == [
+        ("property", "akash", d("0.4")),
+        ("property", "mashu", d("0.3")),
+        ("cash", "mashu", d("0.3")),
+    ]
+
+
+def test_ma484_ac3_what_two_parts_do_not_share_or_owe_has_no_piece() -> None:
+    held = [("cash", owners(akash=100), d(-40)), ("deposits", owners(akash=100), d(140))]
+    assert [(x.a, x.b) for x in cross(held, ["akash", "mashu"])] == [("deposits", "akash")]
+    assert cross([], ["akash"]) == ()

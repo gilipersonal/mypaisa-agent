@@ -155,7 +155,8 @@ def test_ma477_ac6_a_record_that_cannot_be_read_is_503() -> None:
 
 def as_a_viewer(doc: Doc) -> Doc:
     """The owner's copy without what a viewer's leaves out: what is owed against what is owned, each member's own part,
-    for a viewer with nobody's tab, and how large a payout is beside the others (MA-481)."""
+    for a viewer with nobody's tab, how large a payout is beside the others (MA-481), and each loan's part of what is
+    owed (MA-484)."""
     out = cast("dict[str, dict[str, list[dict[str, dict[str, Json]]]]]", json.loads(json.dumps(doc)))
     page = out["page"]
     for month in page["months"]:
@@ -164,6 +165,8 @@ def as_a_viewer(doc: Doc) -> Doc:
     payouts = cast("dict[str, list[dict[str, Json]]]", page["payouts"])
     for payout in payouts["items"]:
         del payout["share"]
+    for loan in cast("list[dict[str, Json]]", page["loans"]):
+        del loan["part"]
     page["picks"] = [x for x in page["picks"] if not str(x["id"]).startswith("member:")]
     for x in page["picks"][1:]:
         x["whose"]["members"] = []

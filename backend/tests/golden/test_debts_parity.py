@@ -19,6 +19,7 @@ from fastapi.testclient import TestClient
 
 from tests.fakes import FakeStore, TickingClock
 from tests.golden.jsondiff import Json, differences
+from tests.golden.pieces import without_pieces
 from tests.golden.seeded import app_for, asking, seeded
 from tests.household import T0
 from tests.seedkit import v5
@@ -78,7 +79,7 @@ def ask(client: TestClient, case: Case) -> Json:
 
 
 def assert_same(case: Case, api: Json) -> None:
-    found = differences(api, golden(str(case["file"])))
+    found = differences(without_pieces(api), golden(str(case["file"])))
     assert not found, f"{case['file']} differs from the stub in {len(found)} places:\n" + "\n".join(found)
 
 

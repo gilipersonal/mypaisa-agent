@@ -10,6 +10,7 @@ from typing import cast
 from pydantic import BaseModel
 
 from mypaisa_agent.domain.asset_sheet import AssetSheet, KeyDetail
+from mypaisa_agent.domain.assets import GroupRest, ListRow, PartCross, PartsChart
 from mypaisa_agent.domain.overview import Fig, Meter, Overview, OwnOwe, RecordRow, TextPart
 from mypaisa_agent.services.masking import mask_document, mask_overview, mask_own_owe
 from mypaisa_agent.wealth.asset_sheet import compose_asset
@@ -180,3 +181,22 @@ def test_ma452_a_not_applicable_account_number_is_not_private_and_stays_in_words
 def test_ma452_the_overview_and_own_owe_masks_are_the_same_walk() -> None:
     doc = full_overview()
     assert mask_overview(doc) == mask_document(doc).model_copy(update={"masked": True})
+
+
+def test_ma484_ac5_a_viewer_is_sent_no_records_part_of_its_kind_and_no_split_both_ways() -> None:
+    some = Fig(amount=Decimal(300), currency="GBP")
+    left = GroupRest(label="The other 2 funds", total=some, part=Decimal("0.4"))
+    row = ListRow(
+        id="x", href="/assets/x", lead="Fu", name="A fund", note="Akash", fig=some, rest_if=left, part=Decimal("0.6")
+    )
+    chart = PartsChart(
+        title="What it is made of",
+        of="of what we own",
+        switches=(),
+        cross=(PartCross(a="cash", b="akash", share=Decimal(1)),),
+    )
+    seen, hidden = mask_document(row), mask_document(chart)
+    assert (seen.part, seen.fig.amount, seen.name) == (None, 0, "A fund")
+    assert seen.rest_if is not None
+    assert (seen.rest_if.part, seen.rest_if.label) == (None, "The other 2 funds")
+    assert (hidden.cross, hidden.title) == (None, "What it is made of")
