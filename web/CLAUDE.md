@@ -85,7 +85,8 @@ job. In order:
    it holds Assets and every asset's sheet but a pension's the same way, against `backend/tests/golden/assets/` (MA-217,
    `src/lib/stub/golden-assets.test.ts`, written again with `MP_WRITE_GOLDEN=1` on that file; a pension's own page is the
    api's alone, so the backend writes `backend/tests/golden/pensions/` and `components/records/pension-golden.test.ts`
-   draws those files, MA-471), and Debts and every
+   draws those files, MA-471; Home's page is too, `backend/tests/golden/home-page/`, drawn by
+   `components/home/month/home-golden.test.ts`, MA-477), and Debts and every
    debt's sheet against `backend/tests/golden/debts/` (MA-447, `src/lib/stub/golden-debts.test.ts`, the same way);
 7. the build, which must emit the CSP and the service worker, and carry no stub sign-in: the gate fails on
    `/v1/auth/local`, `auth/local`, `mp_local_session`, `StubSession` or `mp.session` in the build, counting with `grep -c` after it
@@ -140,8 +141,9 @@ button, with no error. The service worker never caches a cross-origin request.
 **Where Home's, Assets' and Debts' figures come from (MA-388, MA-217, MA-411, MA-185, MA-447).** Every finished screen loads from the
 database (Arun, 11 Dec 2026: "in future everything should load from DB for the screens completed"). Home and Assets
 read only the api (`#lib/api/wealth-api.ts`), for the member signed in, in `pnpm dev`, a preview and a build alike: Home's
-overview (the hero and its seven cards), What we own and owe and the day's rates, the Assets page and one asset's sheet
-(`GET /v1/assets`, `GET /v1/assets/{record_id}`), each XIRR with its method chip and working as the api composes them.
+page in one document (`GET /v1/home`, MA-477; `components/home/month/`, where one `HomeChoice` holds the picked month and
+part for the panel and every card), the overview other pages and the chat read, the day's rates, the Assets page and one
+asset's sheet (`GET /v1/assets`, `GET /v1/assets/{record_id}`), each XIRR with its method chip and working as the api composes them.
 Home's five cards the api does not compose yet (`due`, `cash-flow`, `moved`, `saving`, `invested-owed`) are hidden until
 their backend lands, never stub figures beside real ones; Assets hides nothing, since it reads only the api and has no
 Portfolio card (Arun, 14 Dec 2026, MA-185 round 2: "Nothing to hide"). Debts and one debt's sheet read the api too
@@ -149,8 +151,9 @@ since MA-447 (`GET /v1/debts`, `GET /v1/debts/{record_id}`), and are shown to ev
 2026). Every page with no backend yet reads the stub through `#lib/api/wealth-composite.ts` until its own backend story
 moves it (Arun, 11 Dec 2026). A story that finishes a screen's backend moves that screen's reads to the api in the same change. A viewer is
 refused Assets by the api until MA-396 (403 `not_for_viewers`), and the page says so in its place (`viewerRefusal` in
-`#lib/api/wealth-api.ts`). A correction's Save on Home, Assets
-and Debts goes to the api since MA-459 (`PATCH /v1/records/{record_id}`, `docs/backend/investments-design.md` §9.2 and
+`#lib/api/wealth-api.ts`). A correction's Save on Assets
+and Debts (Home corrects nothing since MA-477: a row opens its record) goes to the api since MA-459
+(`PATCH /v1/records/{record_id}`, `docs/backend/investments-design.md` §9.2 and
 §9.3): one id per Save, the same when that Save is sent again (`SaveId` in `components/correct/record-correcting.ts`);
 one saved offline waits in the outbox and leaves it only on a 4xx other than 401 (`#lib/wealth/correct-outbox.ts`, whose
 `refusalWords` says each refusal, never with an amount); a record's amounts take up to two places (the figure kind

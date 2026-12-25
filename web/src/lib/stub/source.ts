@@ -4,6 +4,7 @@ import type { WealthSource } from '#lib/api/wealth.ts';
 import type { BudgetAsk, BudgetCorrection, BudgetMonth, BudgetView } from '#lib/wealth/budget.ts';
 import type { Rates } from '#lib/formatting/fx.ts';
 import type { BudgetForecast } from '#lib/wealth/forecast.ts';
+import type { Home } from '#lib/wealth/home.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '#lib/wealth/overview.ts';
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '#lib/wealth/projection.ts';
 import type { PlanChange, Plans } from '#lib/wealth/plans.ts';
@@ -96,6 +97,11 @@ export class StubWealthSource implements WealthSource {
 
 	rates(): Promise<Rates> {
 		return Promise.resolve(this.household.rates);
+	}
+
+	/** Home is the api's alone (MA-477): its tests draw the backend's golden files. */
+	home(): Promise<Home> {
+		return Promise.reject(new Error(HOME_UNREAD));
 	}
 
 	overview(view: string, currency: DisplayCurrency): Promise<Overview> {
@@ -195,6 +201,7 @@ export class StubWealthSource implements WealthSource {
 
 /** What a refused Save says when the service cannot be reached (board 20, in the correction row's own words). */
 export const UNREACHED = 'MyPaisa could not be reached. Nothing has changed; your figure is still here.';
+export const HOME_UNREAD = 'The stub has no Home: it is read from the api.';
 export const BUDGET_UNREAD = 'The budget could not be read.';
 /** How long a read again takes in the `slow` review state, so its banner can be seen. */
 export const SLOW_MS = 4000;

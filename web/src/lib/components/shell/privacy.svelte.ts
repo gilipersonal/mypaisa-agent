@@ -1,7 +1,7 @@
 /** Privacy mode for the web door (ARCHITECTURE §13; board Browser · Dashboard, privacy on): one switch, the eye in a
  * page's head, that hides every amount on every page and in the chat beside it. The choice is kept in this browser
  * until the member's settings hold it (MA-171). */
-import { getContext, setContext } from 'svelte';
+import { getContext, setContext, untrack } from 'svelte';
 import type { KeyValue } from '#lib/chat/outbox.ts';
 
 const STORE_KEY = 'mp.privacy';
@@ -46,14 +46,15 @@ export class PrivacyMode {
 	}
 
 	/** Holds privacy mode on while a masked document is drawn (MA-388 AC4: the api masked it for a viewer), and gives
-	 * back what releases it; the member's own choice is neither read nor stored. A release counts once. */
+	 * back what releases it; the member's own choice is neither read nor stored. A release counts once.
+	 * The count is read untracked: tracked, an effect that holds would be run again by its own count, for ever (MA-477). */
 	hold(): () => void {
-		this.#holds += 1;
+		this.#holds = untrack(() => this.#holds) + 1;
 		let held = true;
 		return () => {
 			if (!held) return;
 			held = false;
-			this.#holds -= 1;
+			this.#holds = untrack(() => this.#holds) - 1;
 		};
 	}
 }

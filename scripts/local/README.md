@@ -266,7 +266,7 @@ opens `https://dashboard-dev.mypaisapp.com`.
 
 ## Home on the api (MA-388)
 
-The local app serves Home's three reads, `GET /v1/overview`, `GET /v1/own-owe` (each with `view`, `household` or a
+The local app serves Home's reads, `GET /v1/home` (MA-477), `GET /v1/overview`, `GET /v1/own-owe` (each with `view`, `household` or a
 member's id, and `currency`, `GBP`, `INR`, `USD` or `EUR`) and `GET /v1/rates`, through the real routes and the
 stack's DynamoDB, to a member signed in as above.
 

@@ -5,7 +5,17 @@ import { buildOwnOwe } from '#lib/stub/home-charts.ts';
 import { buildOverview } from '#lib/stub/overview.ts';
 import { HOUSEHOLD } from '#lib/stub/sums.ts';
 import { ApiError, createApiClient } from './client.ts';
-import { assetQuery, assetsQuery, debtQuery, debtsQuery, memberKeys, membersQuery, overviewQuery } from './queries.ts';
+import {
+	assetQuery,
+	assetsQuery,
+	debtQuery,
+	debtsQuery,
+	homeQuery,
+	memberKeys,
+	membersQuery,
+	overviewQuery,
+	wealthKeys
+} from './queries.ts';
 import { ApiWealthSource, refusedForGood, signedInMember, viewerRefusal } from './wealth-api.ts';
 import { heldOverview } from './wealth-composite.ts';
 import { NO_FILTERS } from '#lib/wealth/records.ts';
@@ -50,6 +60,7 @@ describe('ApiWealthSource', () => {
 			return Promise.resolve(json(200, {}));
 		}) as unknown as typeof fetch;
 		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl));
+		await api.home(HOUSEHOLD, 'GBP');
 		await api.overview(HOUSEHOLD, 'GBP');
 		await api.ownOwe(HOUSEHOLD, 'GBP');
 		await api.rates();
@@ -59,6 +70,7 @@ describe('ApiWealthSource', () => {
 		await api.debt('hdfc', 'GBP');
 		await api.members();
 		expect(seen.map((r) => new URL(r.url).pathname)).toEqual([
+			'/v1/home',
 			'/v1/overview',
 			'/v1/own-owe',
 			'/v1/rates',
@@ -95,6 +107,42 @@ describe('ApiWealthSource', () => {
 			'Not a member.'
 		);
 		expect(urls).toHaveLength(1);
+	});
+});
+
+describe('ApiWealthSource on Home', () => {
+	it('MA-477 AC1: reads Home for the view and the currency, and passes the body on unchanged', async () => {
+		const body = { empty: true, head: 'Household · Mon 26 Oct', view: 'mashu', views: [], beyond: 'kept as it came' };
+		const { fetchImpl, urls } = answering(json(200, body));
+		const out = await new ApiWealthSource(createApiClient('http://api.test', fetchImpl)).home('mashu', 'INR');
+		expect(urls).toEqual(['http://api.test/v1/home?view=mashu&currency=INR']);
+		expect(out).toStrictEqual(body);
+	});
+
+	it.each([
+		[401, 'unauthenticated'],
+		[403, 'not_a_member'],
+		[503, 'no_rates'],
+		[503, 'record_unreadable']
+	] as const)('MA-477 AC6: a refused Home is an ApiError (%i %s)', async (status, code) => {
+		const problem = { type: `https://mypaisapp.com/problems#${code}`, status, detail: 'Refused.' };
+		const { fetchImpl } = answering(json(status, problem, 'application/problem+json'));
+		const err = await new ApiWealthSource(createApiClient('http://api.test', fetchImpl))
+			.home(HOUSEHOLD, 'GBP')
+			.catch((e: unknown) => e);
+		expect(err).toBeInstanceOf(ApiError);
+		expect(err).toMatchObject({ status, code, message: 'Refused.' });
+	});
+
+	it('MA-477 AC1: a change confirmed in the chat reads Home again: its key is under the wealth’s', async () => {
+		const { fetchImpl, urls } = answering(json(200, { foot: 'before' }), json(200, { foot: 'after' }));
+		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl));
+		const queries = createQueryClient();
+		const query = homeQuery({ home: (v: string, c: 'GBP') => api.home(v, c) } as never, HOUSEHOLD, 'GBP');
+		await expect(queries.query(query)).resolves.toMatchObject({ foot: 'before' });
+		await queries.invalidateQueries({ queryKey: wealthKeys.all });
+		await expect(queries.query(query)).resolves.toMatchObject({ foot: 'after' });
+		expect(urls).toHaveLength(2);
 	});
 });
 

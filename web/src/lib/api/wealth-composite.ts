@@ -1,5 +1,5 @@
 /** Home, Assets and Debts on the api, with the stub beside them for every page whose backend is not built (MA-388, H1;
- * MA-217, AC8; MA-185; MA-447): the api answers the overview, What we own and owe, the rates, Assets and one asset's
+ * MA-217, AC8; MA-185; MA-447; MA-477): the api answers Home, the overview, What we own and owe, the rates, Assets and one asset's
  * sheet, and Debts and one debt's sheet, for the member its session names. Home's five cards the api does not compose
  * yet are hidden until their backend lands, and the page closes up around them (OQ-6, the owner, 13 Dec 2026: "Accept
  * all"; Web v4 · Home charts, block 7); Assets hides nothing (the owner, 14 Dec 2026: "Nothing to hide"), and Debts are
@@ -10,6 +10,7 @@
 import type { Rates } from '../formatting/fx.ts';
 import type { BudgetAsk, BudgetCorrection, BudgetMonth, BudgetView } from '../wealth/budget.ts';
 import type { BudgetForecast } from '../wealth/forecast.ts';
+import type { Home } from '../wealth/home.ts';
 import type { CardRow, DisplayCurrency, InvestedOwed, Overview, OwnOwe, WealthCard } from '../wealth/overview.ts';
 import type { PlanChange, Plans } from '../wealth/plans.ts';
 import type { Portfolio } from '../wealth/portfolio.ts';
@@ -69,6 +70,11 @@ export class CompositeWealthSource implements WealthSource {
 		private readonly api: ApiReads,
 		private readonly stub: WealthSource
 	) {}
+
+	/** The api's (MA-477): the stub has no such page. */
+	home(view: string, currency: DisplayCurrency): Promise<Home> {
+		return this.api.home(view, currency);
+	}
 
 	/** The api's overview, with the cards that wait for their backend hidden. */
 	async overview(view: string, currency: DisplayCurrency): Promise<Overview> {

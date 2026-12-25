@@ -166,18 +166,51 @@
 	min-width: 0;
 	max-width: none;
 }
-/* a page of 600 to 759 px, one column: the appearance and the eye are icons, as they are under 600 (MA-475) */
-@container page (max-width: 759px) {
-	.vbar:not(.vrow) > .vpill.who {
-		max-width: min(220px, 100cqw - 432px);
+/* a phone up to 376 px (MA-477, Web v5 · Home 1a, Phone 360): the currency and the appearance give up their arrows, so
+   Household is whole; each still opens its sheet and says so when read aloud */
+@media (max-width: 376px) {
+	.vrow .vpill:is(.ccy, .io) > .chv {
+		display: none;
 	}
-	.vbar:not(.vrow) > .vpill.look > span,
-	.vbar:not(.vrow) > .vpill.tog > span {
+	.vrow .vpill.ccy {
+		padding-right: 12px;
+	}
+	.vrow .vpill.io {
+		width: 44px;
+		padding: 0;
+		justify-content: center;
+	}
+}
+/* where even that is too wide, under 352 px (Phone 320): the name gives up its arrow too, and the currency is its coin */
+@media (max-width: 351px) {
+	.vrow .vpill.who > .chv,
+	.vrow .vpill.ccy > .vcoin + span {
+		display: none;
+	}
+	.vrow .vpill.who {
+		padding-right: 14px;
+	}
+	.vrow .vpill.ccy {
+		padding: 0 9px;
+	}
+}
+/* a page of 600 to 759 px, one column: the appearance and the eye are icons, as they are under 600 (MA-475); up to 839 px
+   the appearance still is, so "Ask about Home" is whole on an iPad held upright (MA-477) */
+@container page (max-width: 839px) {
+	.vbar:not(.vrow) > .vpill.look > span {
 		display: none;
 	}
 	.vbar:not(.vrow) > .vpill.look {
 		padding: 0 8px 0 12px;
 		gap: 2px;
+	}
+}
+@container page (max-width: 759px) {
+	.vbar:not(.vrow) > .vpill.who {
+		max-width: min(220px, 100cqw - 432px);
+	}
+	.vbar:not(.vrow) > .vpill.tog > span {
+		display: none;
 	}
 	.vbar:not(.vrow) > .vpill.tog {
 		width: 44px;

@@ -1,4 +1,4 @@
-/** The wealth reads on the api: Home's three (MA-388, H1), the overview, What we own and owe and the day's rates;
+/** The wealth reads on the api: Home (MA-477), and what its empty state and the chat read (MA-388, H1), the overview, What we own and owe and the day's rates;
  * Assets with one asset's sheet (MA-217); and Debts with one debt's sheet
  * (MA-447); and the one write, a correction in place to a record (MA-459). Each body is the backend's document as it came, typed from `api-types.d.ts`
  * (generated from backend/openapi.json), and passed on unchanged: the door works out no figure. A refusal (4xx, 5xx) is
@@ -8,6 +8,7 @@
  * Shared by both doors (lesson 48): no Svelte, no Svelte Query, no `import.meta.env`, nothing from `#lib/stub/`. */
 import type { components } from '../api-types.d.ts';
 import type { Rates } from '../formatting/fx.ts';
+import type { Home } from '../wealth/home.ts';
 import type { DisplayCurrency, Overview, OwnOwe } from '../wealth/overview.ts';
 import type { AssetFilters, AssetsPage, DebtsPage, Kept, RecordCorrection, RecordSheet } from '../wealth/records.ts';
 import { ApiError, toApiError, type ApiClient } from './client.ts';
@@ -37,6 +38,10 @@ type WireDebtSheet = components['schemas']['DebtSheet'];
 export const debtsSeam = (page: WireDebts): DebtsPage => page;
 export const debtSheetSeam = (sheet: WireDebtSheet): RecordSheet => sheet;
 
+/** Home's document (MA-477), held to the door's type the same way. */
+type WireHome = components['schemas']['Home'];
+export const homeSeam = (home: WireHome): Home => home;
+
 /** Who is signed in, and the household's members with the names the database holds (MA-412, GET /v1/members). */
 export type Members = components['schemas']['Members'];
 export type MemberName = components['schemas']['MemberOut'];
@@ -49,7 +54,7 @@ export function signedInMember(answer: Members | undefined): MemberName | undefi
 /** What the api answers today: its reads, and a correction in place. */
 export type ApiReads = Pick<
 	WealthSource,
-	'overview' | 'ownOwe' | 'rates' | 'assets' | 'asset' | 'debts' | 'debt' | 'correctRecord'
+	'home' | 'overview' | 'ownOwe' | 'rates' | 'assets' | 'asset' | 'debts' | 'debt' | 'correctRecord'
 >;
 
 /** Whether the api refused a correction for good: a 4xx that is not "sign in again". Anything else (no answer, a 5xx, a
@@ -61,6 +66,15 @@ export function refusedForGood(error: unknown): boolean {
 /** The reads, for the member the session cookie names (MA-185: the api's own session, carried on every call). */
 export class ApiWealthSource implements ApiReads {
 	constructor(private readonly client: ApiClient) {}
+
+	/** Home for a view and a currency (MA-477). */
+	async home(view: string, currency: DisplayCurrency): Promise<Home> {
+		const { data, error, response } = await this.client.GET('/v1/home', {
+			params: { query: { view, currency } }
+		});
+		if (data === undefined) throw toApiError(response.status, error);
+		return homeSeam(data);
+	}
 
 	async overview(view: string, currency: DisplayCurrency): Promise<Overview> {
 		const { data, error, response } = await this.client.GET('/v1/overview', {

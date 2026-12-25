@@ -5,6 +5,7 @@ import { emptyTimeline, type Timeline } from '../chat/timeline.ts';
 import type { BudgetAsk, BudgetCorrection, BudgetMonth, BudgetView } from '../wealth/budget.ts';
 import type { Rates } from '../formatting/fx.ts';
 import type { BudgetForecast } from '../wealth/forecast.ts';
+import type { Home } from '../wealth/home.ts';
 import type { DisplayCurrency, InvestedOwed, Overview, OwnOwe } from '../wealth/overview.ts';
 import type { Horizon, MoneyBasis, Projection, ProjectionCorrection } from '../wealth/projection.ts';
 import type { PlanChange, Plans } from '../wealth/plans.ts';
@@ -38,6 +39,7 @@ export function chatTimelineQuery() {
 export const wealthKeys = {
 	all: ['wealth'] as const,
 	rates: ['wealth', 'rates'] as const,
+	home: (view: string, currency: DisplayCurrency) => ['wealth', 'home', view, currency] as const,
 	overview: (view: string, currency: DisplayCurrency) => ['wealth', 'overview', view, currency] as const,
 	ownOwe: (view: string, currency: DisplayCurrency) => ['wealth', 'own-owe', view, currency] as const,
 	investedOwed: (view: string, currency: DisplayCurrency) => ['wealth', 'invested-owed', view, currency] as const,
@@ -78,6 +80,15 @@ export function ratesQuery(source: WealthSource) {
 	return {
 		queryKey: wealthKeys.rates,
 		queryFn: (): Promise<Rates> => source.rates()
+	};
+}
+
+/** Home, pick a month (MA-477): one entry for each view and currency; under `wealthKeys.all`, so a change confirmed in
+ * the chat reads it again. */
+export function homeQuery(source: WealthSource, view: string, currency: DisplayCurrency) {
+	return {
+		queryKey: wealthKeys.home(view, currency),
+		queryFn: (): Promise<Home> => source.home(view, currency)
 	};
 }
 
