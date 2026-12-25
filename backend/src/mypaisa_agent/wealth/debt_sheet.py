@@ -6,11 +6,13 @@ last statement. Each with its events and its files.
 
 **Where it differs from the stub, on purpose:** every figure is a `Decimal` from the records, rounded once where it is
 shown (`wealth/debts.py`); a correction in place is written by its own route (MA-459, `services/corrections.py`), which
-answers who made it and when, so no sheet here says "after the correction" or carries the stub's `saved` note; and a
-debt is shown to everyone, viewers included (Arun, 20 Dec 2026). An id with no debt on record (an asset's, a deleted
-record's, or none) is the `missing` sheet, never "Illustrative figures" (MA-217 Q3). The words the stub picks by
-household-v5 record id are ported as they are (D3). Every sheet but the missing one has its key details just above
-Files (MA-452, `wealth/key_details.py`): a debt keeps no files yet, so its Read from is Not applicable. Pure."""
+answers who made it and when, so no sheet here says "after the correction" or carries the stub's `saved` note; a debt
+is shown to everyone, viewers included (Arun, 20 Dec 2026); and a loan its planned payoff clears says so, one that ends
+after its plan is not said to be on it, and months no one recorded are read from the schedule (MA-480). An id with no
+debt on record (an asset's, a deleted record's, or none) is the `missing` sheet, never "Illustrative figures" (MA-217
+Q3). The words the stub picks by household-v5 record id are ported as they are (D3). Every sheet but the missing one
+has its key details just above Files (MA-452, `wealth/key_details.py`): a debt keeps no files yet, so its Read from is
+Not applicable. Pure."""
 
 from collections.abc import Sequence
 from decimal import Decimal
@@ -44,6 +46,7 @@ from mypaisa_agent.wealth.debts import (
     MORTGAGE_KIND,
     Debt,
     Loan,
+    asked_about,
     capital,
     card_section,
     day_label,
@@ -58,14 +61,15 @@ from mypaisa_agent.wealth.debts import (
     number_word,
     ordinal,
     parts,
+    payment_day_of,
     payment_in,
     rate_digits,
     rate_text,
 )
-from mypaisa_agent.wealth.deposits import add_months
+from mypaisa_agent.wealth.deposits import add_months, months_from
 from mypaisa_agent.wealth.history import history_of_rows
 from mypaisa_agent.wealth.key_details import before_files, key_details
-from mypaisa_agent.wealth.loans import Payment, payment_for, repays, schedule
+from mypaisa_agent.wealth.loans import Payment, payment_for, schedule
 from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.parts import beside_fig
 from mypaisa_agent.wealth.record_words import kind_word
@@ -85,6 +89,7 @@ LAKH = Decimal(100_000)
 SMALL_STEP = Decimal(5000)
 FIVE = Decimal(5)
 FOUR_STATS = 4
+PLANNED_PAYOFF = "the planned payoff"
 RATE_SAVES = (
     "Save writes a correction with its audit row. The end date and the interest left follow from the rate; the "
     "{what} stays as recorded."
@@ -202,6 +207,10 @@ def balance_chart(d: Debt, loan: Loan, today: str) -> LineChart:
         ys.append(v)
         v = WIDE.add(v, step)
     now = loan.as_paid[-1].month if loan.as_paid else loan.first
+    before_next = add_months(loan.next, -1)
+    if before_next > now:  # payments since the last on record: the line runs on to today's balance (MA-480)
+        now = before_next
+        past.append((f"{now}-01", d.balance))
     if overpaid:
         day, amount = d.overpaid[0]
         legend = (
@@ -239,8 +248,9 @@ class YearSums(NamedTuple):
 
 
 def by_year(d: Debt, loan: Loan, today: str) -> BarsSection:
-    """Interest and principal by calendar year, the years ahead faded (`byYear`)."""
-    full = (*loan.as_paid, *loan.left)
+    """Interest and principal by calendar year, the years ahead faded (`byYear`); a month no one has recorded is from
+    the schedule, as the months ahead are (MA-480)."""
+    full = (*loan.past, *loan.left)
     years = list(dict.fromkeys(p.month[:4] for p in full))
     sums: list[YearSums] = []
     for y in years:
@@ -262,7 +272,7 @@ def by_year(d: Debt, loan: Loan, today: str) -> BarsSection:
         for s in sums
     )
     now = next((s for s in sums if s.y == this_year), None)
-    ahead = [parts(f"{p.month}-01").month for p in loan.left if p.month.startswith(this_year)]
+    ahead = [parts(f"{p.month}-01").month for p in full[len(loan.as_paid) :] if p.month.startswith(this_year)]
     stats: tuple[Stat, ...] = (
         (
             Stat(
@@ -300,7 +310,8 @@ def by_year(d: Debt, loan: Loan, today: str) -> BarsSection:
 def what_ifs(c: SheetCtx, d: Debt, loan: Loan) -> WhatIfsSection | None:
     """Prepay: what if (`whatIfs`): the NRE savings with the next EMI, shortening the term or lowering the EMI, and the
     SBI deposit when it matures. None for a loan with nothing left to pay, and none in its last month (MA-459): the next
-    EMI clears it, so there is no balance after it to prepay and no EMI to lower."""
+    EMI clears it, so there is no balance after it to prepay and no EMI to lower. A planned payoff still clears whatever
+    a prepayment leaves, so no EMI is worked out to reach it (MA-480)."""
     nre, fd = c.asset("nre"), c.asset("sbi_fd")
     r = d.fraction
     payment = d.payment if d.payment is not None else ZERO
@@ -308,7 +319,8 @@ def what_ifs(c: SheetCtx, d: Debt, loan: Loan) -> WhatIfsSection | None:
         return None
     after_next = loan.left[0].balance
     next_month = add_months(loan.next, 1)
-    rest = schedule(after_next, r, payment, next_month)
+    payoff = loan.last_month if loan.by_payoff else None
+    rest = schedule(after_next, r, payment, next_month, None, payoff)
     if not rest:
         return None
     base = sum_of([p.interest for p in rest])
@@ -316,7 +328,7 @@ def what_ifs(c: SheetCtx, d: Debt, loan: Loan) -> WhatIfsSection | None:
     next_day = end_day(d, loan.next)
     if nre is not None:
         lump = nre.state.value.amount
-        shorter = schedule(WIDE.subtract(after_next, lump), r, payment, next_month)
+        shorter = schedule(WIDE.subtract(after_next, lump), r, payment, next_month, None, payoff)
         ends = shorter[-1].month if shorter else next_month
         sooner = len(rest) - len(shorter)
         rows.append(
@@ -329,6 +341,8 @@ def what_ifs(c: SheetCtx, d: Debt, loan: Loan) -> WhatIfsSection | None:
                 saves=f"Saves {money(WIDE.subtract(base, sum_of([p.interest for p in shorter])), d.ccy)} in interest",
             )
         )
+    if nre is not None and not loan.by_payoff:
+        lump = nre.state.value.amount
         lower = payment_for(WIDE.subtract(after_next, lump), r, len(rest))
         kept = schedule(WIDE.subtract(after_next, lump), r, lower, next_month)
         rows.append(
@@ -375,6 +389,17 @@ def what_ifs(c: SheetCtx, d: Debt, loan: Loan) -> WhatIfsSection | None:
 # ---------- a loan the records hold with no history ----------
 
 
+def payoff_row(payoff: str) -> DatedRow:
+    """A loan's planned payoff, a month, among its events."""
+    return DatedRow(
+        id="payoff",
+        icon="calendar-range",
+        title=f"Planned payoff · {month_year(f'{payoff}-01')}",
+        note="what is left is cleared then; on the Projection as a milestone",
+        text="to come",
+    )
+
+
 def undated_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901 - the stub's own
     """A loan the records hold with no history (MA-380: household-v5's own loans, a balance from the last statement):
     what is left, its payment and rate where they are on record, and when it ends: by its schedule, on its planned
@@ -383,8 +408,6 @@ def undated_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901 - the stub's 
     inr = d.ccy == "INR"
     pay = payment_in(d, loan.next)
     next_day = end_day(d, loan.next)
-    payoff = d.planned_payoff
-    by_payoff = not loan.open and not repays(d.balance, d.fraction, pay)
     end_text = "Not on record" if loan.open else month_year(f"{loan.last_month}-01")
     stats: list[Stat] = []
     if pay > 0:
@@ -408,7 +431,7 @@ def undated_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901 - the stub's 
                 id="rate",
                 label="Rate",
                 text=rate_text(d.rate),
-                note="interest only, until it is paid off" if by_payoff else "a year",
+                note="a year" if loan.open or loan.amortises else "interest only, until it is paid off",
                 edit=rate_edit(d, "payment") if c.admin else None,
             )
         )
@@ -424,8 +447,8 @@ def undated_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901 - the stub's 
         )
     if loan.open:
         ends_note = "no payment or payoff on record"
-    elif by_payoff:
-        ends_note = "the planned payoff"
+    elif loan.by_payoff:
+        ends_note = PLANNED_PAYOFF
     else:
         ends_note = f"after {plural(len(loan.left), 'payment')}"
     stats.append(Stat(id="ends", label="Ends", text=end_text, note=ends_note))
@@ -452,16 +475,8 @@ def undated_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901 - the stub's 
                 fig=fig(pay, d.ccy),
             )
         )
-    if payoff:
-        events.append(
-            DatedRow(
-                id="payoff",
-                icon="calendar-range",
-                title=f"Planned payoff · {month_year(f'{payoff}-01')}",
-                note="what is left is cleared then; on the Projection as a milestone",
-                text="to come",
-            )
-        )
+    if d.planned_payoff:
+        events.append(payoff_row(d.planned_payoff))
     estimate = d.holding.state.attrs.get("estimate") is True
     basis = d.text("estimate_basis")
     said = [
@@ -577,7 +592,7 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
             id="payment",
             label="EMI" if inr else "Payment",
             fig=fig(pay, d.ccy),
-            note=f"on the {ordinal(d.payment_day or 1)}{beside_text(c, pay, d.ccy)} · "
+            note=f"on the {ordinal(payment_day_of(d))}{beside_text(c, pay, d.ccy)} · "
             f"{'autopay' if d.autopay else 'not autopay'}",
         ),
         Stat(
@@ -612,7 +627,10 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
                 id="ends",
                 label="Ends",
                 text=month_year(ends),
-                note=f"the {ordinal(made + len(loan.left))} EMI, {day_label(ends, with_year=True)}",
+                note=PLANNED_PAYOFF
+                if loan.by_payoff
+                else f"the {ordinal(months_from(loan.first, loan.next) + len(loan.left))} EMI, "
+                f"{day_label(ends, with_year=True)}",
             ),
             Stat(
                 id="interest",
@@ -666,20 +684,21 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
         )
     near = ends <= f"{int(c.today[:4]) + NEAR_YEARS}{c.today[4:]}"
     chips = [
-        RecChip(tone="add", icon="circle-check", text=f"{plural(loan.ahead, 'month')} ahead of plan")
-        if loan.ahead > 0
-        else RecChip(tone="add", icon="circle-check", text="On its original plan"),
         RecChip(
             tone="neutral",
             icon="calendar",
             text=f"Ends {day_label(ends, with_year=True) if near else month_year(ends)}",
         ),
     ]
+    if loan.ahead >= 0:  # one that ends after its plan is not on it (MA-480)
+        on_plan = f"{plural(loan.ahead, 'month')} ahead of plan" if loan.ahead > 0 else "On its original plan"
+        chips.insert(0, RecChip(tone="add", icon="circle-check", text=on_plan))
     next_day = end_day(d, loan.next)
     if d.autopay:
         next_note = "autopay, assumed paid after a grace period" if d.kind == MORTGAGE_KIND else "autopay"
     else:
-        next_note = f"MyPaisa asks: was {month_name(next_day)}{APOSTROPHE}s EMI paid?"
+        asked = month_name(end_day(d, asked_about(d, loan)))
+        next_note = f"MyPaisa asks: was {asked}{APOSTROPHE}s EMI paid?"
     events: list[DatedRow] = [
         DatedRow(
             id="next",
@@ -718,15 +737,13 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
             )
         )
     if overpaid:
-        plan_interest = sum_of([p.interest for p in loan.plan])
-        actual = sum_of([p.interest for p in (*loan.as_paid, *loan.left)])
         events.append(
             DatedRow(
                 id="overpaid",
                 icon="arrow-down-to-line",
                 title=f"Overpaid · {day_label(overpaid[0], with_year=True)}",
                 note=f"shortened the term by {plural(loan.ahead, 'month')}; saves "
-                f"{money(WIDE.subtract(plan_interest, actual), d.ccy)} in interest",
+                f"{money(loan.saved, d.ccy)} in interest",
                 fig=fig(overpaid[1], d.ccy),
             )
         )
@@ -740,6 +757,8 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
                 text="to come",
             )
         )
+    if loan.by_payoff and d.planned_payoff:
+        events.append(payoff_row(d.planned_payoff))
     events.append(
         DatedRow(
             id="first",
@@ -751,11 +770,21 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
             fig=fig(d.principal, d.ccy),
         )
     )
-    if fixed:
+    fixed_note = (
+        f" Interest left counts {rate_text(rate)} after the fixed rate ends, since the lender{APOSTROPHE}s variable "
+        "rate is not known yet."
+        if fixed
+        else ""
+    )
+    if loan.by_payoff:
         stats_note = (
-            "The payment and the end date are worked out from the terms, so they are not edited themselves. Interest "
-            f"left counts {rate_text(rate)} after the fixed rate ends, since the lender{APOSTROPHE}s variable rate is "
-            "not known yet."
+            f"The {'EMI' if inr else 'payment'} is worked out from the terms, so it is not edited itself, and the end "
+            f"is the planned payoff on record: what is left is cleared then.{fixed_note}"
+        )
+    elif fixed:
+        stats_note = (
+            "The payment and the end date are worked out from the terms, so they are not edited themselves."
+            f"{fixed_note}"
         )
     elif inr:
         stats_note = (

@@ -45,8 +45,7 @@ def schedule(  # noqa: PLR0913, PLR0917 - the stub's own signature
     """The payments that clear `balance` at `rate` a year with `payment` a month (or each month's own, MA-380: a
     payment that changes from a month), the first in `first`: the last is whatever is left with its interest, and a
     balance under one unit goes with the payment before it. `extra` pays a lump in a month, after that month's payment;
-    `clear_by` is the month a planned payoff clears whatever is left (a pre-EMI loan, paying its interest only until
-    then)."""
+    `clear_by` is the month whatever is left is cleared: a planned payoff's, or an end date's."""
     r = WIDE.divide(rate, MONTHS_A_YEAR)
     lumps = extra or {}
     out: list[Payment] = []
