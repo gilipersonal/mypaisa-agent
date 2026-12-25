@@ -74,7 +74,7 @@ LARGEST = 7
 MONTH_TEXT = 7
 HEADROOM = Decimal("1.065")  # how much taller than the most owed the line's box is, as the board draws it
 NICE = tuple(Decimal(n) for n in ("1", "1.5", "2", "2.5", "3", "4", "5", "6", "8"))
-YEAR_STEPS = (1, 2, 5, 10, 20, 50, 100)
+YEAR_STEPS = (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000)  # a mistyped year still has its labels
 YEARS_SHOWN = 5  # beside "Today", so six labels at most
 APART = Decimal("0.1")
 
@@ -213,13 +213,14 @@ def clears(loan: Worked) -> bool:
 
 class Owing(NamedTuple):
     """The debts of the view with something owed on them, the largest first: those that clear, each with the month it
-    is paid off (`ends`, "YYYY-MM") and that month's place on the page (`at`), and those that stay as they are."""
+    is paid off (`ends`, "YYYY-MM") and that month's place on the page (`at`), and those that never do. `credit` is what
+    a card holds the other way, nothing or less: no loan of its own, it is taken off what is owed in every month."""
 
     falls: tuple[Worked, ...]
     ends: tuple[str, ...]
     at: tuple[int, ...]
     stays: tuple[Worked, ...]
-    stay_raw: tuple[Decimal, ...]
+    credit: Decimal
 
     @property
     def last(self) -> int:
@@ -232,11 +233,8 @@ class Owing(NamedTuple):
 
 
 def owing(c: Ctx) -> Owing:
-    live = [
-        Worked(d, weight(d.owners, c.view), loan_of(c.today, d))
-        for d in (debt_of(x, ()) for x in debts_of(c.h))
-        if weight(d.owners, c.view) > 0 and d.balance > 0
-    ]
+    held = [d for d in (debt_of(x, ()) for x in debts_of(c.h)) if weight(d.owners, c.view) > 0]
+    live = [Worked(d, weight(d.owners, c.view), loan_of(c.today, d)) for d in held if d.balance > 0]
     live.sort(key=lambda x: c.counts(x.d.balance, x.d.holding), reverse=True)  # stable: ties keep their order
     falls = tuple(x for x in live if clears(x))
     stays = tuple(x for x in live if not clears(x))
@@ -247,31 +245,57 @@ def owing(c: Ctx) -> Owing:
         ends=ends,
         at=tuple(max(1, months_from(c.month, end)) for end in ends),
         stays=stays,
-        stay_raw=tuple(c.counts(x.d.balance, x.d.holding) for x in stays),
+        credit=js_round(sum_of([c.counts(d.balance, d.holding) for d in held if d.balance < 0])),
     )
 
 
+type Months = tuple[tuple[Decimal, ...], ...]  # a month, then a debt, in `Owing`'s order
+
+
 class Lefts(NamedTuple):
-    """What is owed at each month, and each debt's part of it, whole: every month's parts add up to that month's."""
+    """What is owed at each month, and each debt's part of it, whole: every month's parts add up to that month's, before
+    what a card holds the other way."""
 
     owed: tuple[Decimal, ...]
-    falls: tuple[tuple[Decimal, ...], ...]  # a month, then a debt, in `Owing`'s order
-    fall_raw: tuple[tuple[Decimal, ...], ...]
-    stays: tuple[tuple[Decimal, ...], ...]
+    falls: Months
+    fall_raw: Months
+    stays: Months
+    stay_raw: Months
+
+
+def with_held(parts: Sequence[Decimal], today: Sequence[Decimal], total: Decimal) -> tuple[Decimal, ...]:
+    """`parts` as whole numbers that add up to `total`: a loan still at today's balance (held until its planned payoff)
+    is rounded on its own, so it is the same month after month, and the ones being paid share the rest."""
+    held = [js_round(p) if p == was else ZERO for p, was in zip(parts, today, strict=True)]
+    paying = [ZERO if p == was else p for p, was in zip(parts, today, strict=True)]
+    rest = total - sum_of(held)
+    if rest < 0 or not any(paying):
+        return share_out(parts, total)
+    return tuple(h + n for h, n in zip(held, share_out(paying, rest), strict=True))
 
 
 def lefts(c: Ctx, o: Owing, owed_today: Decimal) -> Lefts:
-    """Month 0 is today, what is owed being the Overview's figure; a month ahead is Debts' reading, rounded once. What
-    stays is rounded on its own and the rest shared among the loans that clear, so it is the same every month."""
-    raw = [tuple(c.counts(x.d.balance, x.d.holding) for x in o.falls)]
-    raw += [tuple(lefts_in(o.falls, add_months(c.month, m), c.ccy, c.h.rates)) for m in range(1, o.last + 1)]
-    owed = [owed_today, *(js_round(sum_of([*month, *o.stay_raw])) for month in raw[1:])]
-    kept = [min(n, js_round(sum_of(o.stay_raw))) if o.falls else n for n in owed]
+    """Month 0 is today, what is owed being the Overview's figure; a month ahead is Debts' reading, rounded once. The
+    debts that never clear are rounded on their own and the rest shared among the loans that do, so one that stays as it
+    is says the same every month."""
+
+    def read(debts: Sequence[Worked]) -> Months:
+        ahead = (tuple(lefts_in(debts, add_months(c.month, m), c.ccy, c.h.rates)) for m in range(1, o.last + 1))
+        return tuple(c.counts(x.d.balance, x.d.holding) for x in debts), *ahead
+
+    falls, stays = read(o.falls), read(o.stays)
+    gross = [max(ZERO, owed_today - o.credit)]
+    gross += [js_round(sum_of([*f, *s])) for f, s in zip(falls[1:], stays[1:], strict=True)]
+    kept = [min(n, js_round(sum_of(s))) if o.falls else n for n, s in zip(gross, stays, strict=True)]
     return Lefts(
-        owed=tuple(owed),
-        falls=tuple(share_out(month, n - k) for month, n, k in zip(raw, owed, kept, strict=True)),
-        fall_raw=tuple(raw),
-        stays=tuple(share_out(o.stay_raw, k) for k in kept),
+        owed=tuple(max(ZERO, n + o.credit) for n in gross),
+        falls=(
+            share_out(falls[0], gross[0] - kept[0]),
+            *(with_held(f, falls[0], n - k) for f, n, k in zip(falls[1:], gross[1:], kept[1:], strict=True)),
+        ),
+        fall_raw=falls,
+        stays=tuple(share_out(s, k) for s, k in zip(stays, kept, strict=True)),
+        stay_raw=stays,
     )
 
 
@@ -325,14 +349,15 @@ def year_ticks(c: Ctx, last: int) -> tuple[ChartTick, ...]:
     def fits(step: int) -> bool:
         return len(every(step)) <= YEARS_SHOWN and WIDE.divide(Decimal(12 * step), Decimal(last)) >= APART
 
-    years = every(next(step for step in YEAR_STEPS if fits(step)))
+    years = every(next((step for step in YEAR_STEPS if fits(step)), YEAR_STEPS[-1]))
     return ChartTick(label="Today", at=ZERO), *(ChartTick(label=str(year), at=at) for year, at in years)
 
 
-def line_of(c: Ctx, o: Owing, top: Decimal, peak: Decimal) -> Line:
-    """What the line is drawn on, the part of it that never falls, and when the rest is paid."""
+def line_of(c: Ctx, o: Owing, left: Lefts, top: Decimal, peak: Decimal) -> Line:
+    """What the line is drawn on, the part of it that never clears, as it stands at the line's end, and when the rest is
+    paid."""
     by = month_year(max(o.ends))
-    flat = js_round(sum_of(o.stay_raw))
+    flat = js_round(sum_of(left.stay_raw[-1]))
     paid_off = f"Everything is paid off by {by}"
     return Line(
         xs=year_ticks(c, o.last),
@@ -373,6 +398,17 @@ def buttons_of(debts: Sequence[Worked]) -> Mapping[str, str]:
     return {x.d.id: s if said.count(s) == 1 else name_shown(x.d) for x, s in zip(debts, said, strict=True)}
 
 
+def end_words(c: Ctx, x: Worked, ends: str | None) -> str:
+    """When a debt ends, in words: the month it clears, told apart from an end on record that comes after it; or, for
+    one that never clears, the end on record, and whether that has gone by."""
+    on_record = (x.d.ends or "")[:MONTH_TEXT]
+    if ends is not None:
+        return f"{'Paid off' if on_record > ends else 'Ends'} {month_year(ends)}"
+    if not on_record:
+        return "No end date on record"
+    return f"{'Was due to end' if on_record < c.month else 'Ends'} {month_year(on_record)}"
+
+
 def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
     """Each debt with what is left of it: those that clear up to the month before they do, those that stay for every
     month."""
@@ -381,7 +417,6 @@ def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
     def loan(x: Worked, ends: str | None, at: int | None, lefts_shown: Sequence[LoanLeft]) -> HomeLoan:
         payment = c.counts(payment_in(x.d, max(x.loan.next, c.month)), x.d.holding)
         no_payment = "Stays as it is" if ends is None else "No payment on record"
-        said = ends or (x.d.ends or "")[:MONTH_TEXT]
         return HomeLoan(
             id=x.d.id,
             name=name_shown(x.d),
@@ -389,7 +424,7 @@ def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
             href=f"/debts/{x.d.id}",
             payment=money(payment, c.ccy, post=" a month") if payment > 0 else None,
             stays=None if payment > 0 else no_payment,
-            ends=f"Ends {month_year(said)}" if said else "No end date on record",
+            ends=end_words(c, x, ends),
             end_label=month_year(ends) if ends is not None else None,
             at_month=at,
             left=tuple(lefts_shown),
@@ -410,7 +445,15 @@ def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
         for i, x in enumerate(o.falls)
     ]
     staying = [
-        loan(x, None, None, [LoanLeft(fig=money(month[i], c.ccy), share=ONE) for month in left.stays])
+        loan(
+            x,
+            None,
+            None,
+            [
+                LoanLeft(fig=money(shown_left[i], c.ccy), share=clamp_share(raw[i], left.stay_raw[0][i]))
+                for shown_left, raw in zip(left.stays, left.stay_raw, strict=True)
+            ],
+        )
         for i, x in enumerate(o.stays)
     ]
     return *falling, *staying
@@ -475,19 +518,29 @@ type Keep = Callable[[Piece], bool]
 
 
 def pieces_of(c: Ctx, view: str) -> tuple[Piece, ...]:
-    """What `view` has of each asset worth something, the largest first."""
+    """What `view` has of each asset, the largest first and an account that is overdrawn last. One worth nothing is no
+    part of the page."""
     held = [Piece(x, ring_class(x), c.counts(amount_of(x), x, view)) for x in assets_of(c.h)]
-    return tuple(sorted((p for p in held if p.value > 0), key=lambda p: p.value, reverse=True))  # stable
+    return tuple(sorted((p for p in held if p.value != 0), key=lambda p: p.value, reverse=True))  # stable
 
 
 class Owned(NamedTuple):
     """What the view owns and the parts a member may pick of it, each in the page's order: the kinds, the members (in
-    the household's view alone) with what each has, and the countries."""
+    the household's view alone) with what each has, and the countries; one with nothing but an overdraft is left out.
+    `open_to` are the members whose own part the reader may see beyond their share of the whole: those they have a tab
+    for (ARCHITECTURE §4.5)."""
 
     pieces: tuple[Piece, ...]
     kinds: tuple[RingKind, ...]
     members: Mapping[str, tuple[Piece, ...]]
+    open_to: frozenset[str]
     countries: tuple[str, ...]
+
+    @property
+    def told(self) -> bool:
+        """Whether each member's part of a kind or a country is shown: only to a reader with every member's tab, for the
+        one left out could be worked out from the rest."""
+        return bool(self.members) and self.open_to >= self.members.keys()
 
 
 def owned(c: Ctx) -> Owned:
@@ -497,18 +550,21 @@ def owned(c: Ctx) -> Owned:
         # An owner the household no longer lists still has their part, so the bars add up.
         owners = [o.member for p in pieces for o in p.holding.record.owners]
         ids = dict.fromkeys([*(m.member_id for m in c.h.members), *owners])
-        members = {i: theirs for i in ids if (theirs := pieces_of(c, i))}
-    held = {p.country for p in pieces}
+        members = {i: theirs for i in ids if (theirs := pieces_of(c, i)) and theirs[0].value > 0}
+    held = {p.country for p in pieces if p.value > 0}
     return Owned(
         pieces=pieces,
-        kinds=tuple(k for k in KINDS if any(p.kind == k.id for p in pieces)),
+        kinds=tuple(k for k in KINDS if any(p.kind == k.id and p.value > 0 for p in pieces)),
         members=members,
+        open_to=frozenset(members) if c.reader.member.sees_everything else frozenset(c.reader.tabs),
         countries=(*(i for i in COUNTRY_LONG if i in held), *sorted(held - COUNTRY_LONG.keys())),
     )
 
 
 def worth(pieces: Sequence[Piece], keep: Keep) -> Decimal:
-    return sum_of([p.value for p in pieces if keep(p)])
+    """What `keep` keeps comes to, an overdraft taken off what is beside it, as What we own and owe has it; never under
+    nothing, for no bar or slice can draw less."""
+    return max(ZERO, sum_of([p.value for p in pieces if keep(p)]))
 
 
 def slices(c: Ctx, o: Owned, pieces: Sequence[Piece], total: Decimal) -> tuple[Slice, ...]:
@@ -528,6 +584,7 @@ def _bars(c: Ctx, named: Sequence[tuple[str, str]], values: Sequence[Decimal], t
 
 
 def member_bars(c: Ctx, o: Owned, keep: Keep, total: Decimal) -> tuple[Bar, ...]:
+    """Each member's part of what `keep` keeps."""
     named = [(f"member:{i}", name_of_member(c.h, i)) for i in o.members]
     return _bars(c, named, [worth(theirs, keep) for theirs in o.members.values()], total)
 
@@ -539,7 +596,7 @@ def country_bars(c: Ctx, o: Owned, pieces: Sequence[Piece], total: Decimal) -> t
 
 def rows_of(c: Ctx, pieces: Sequence[Piece], view: str) -> tuple[OwnedRow, ...]:
     """The largest of `pieces`, each at its own worth: the record says the same when it opens. A part of a joint record
-    says whose part it is."""
+    says whose part it is. An overdrawn account is none of the largest."""
     tones: Mapping[str, KindTone] = {k.id: k.tone for k in KINDS}
 
     def note(p: Piece) -> str:
@@ -560,12 +617,13 @@ def rows_of(c: Ctx, pieces: Sequence[Piece], view: str) -> tuple[OwnedRow, ...]:
             href=f"/assets/{p.holding.record.record_id}",
         )
         for p in pieces[:LARGEST]
+        if p.value > 0
     )
 
 
 def picks_of(c: Ctx, own: Decimal) -> tuple[Pick, ...]:
-    """The three cards for the whole and for each part of it. The group that holds the pick keeps the whole, so its bars
-    stay where they are; the others hold the pick's part, and add up to it."""
+    """The three cards for the whole and for each part of it the reader may see. The group that holds the pick keeps the
+    whole, so its bars stay where they are; the others hold the pick's part, and add up to it."""
     o = owned(c)
     if own <= 0 or not o.pieces:
         return ()
@@ -589,7 +647,7 @@ def picks_of(c: Ctx, own: Decimal) -> tuple[Pick, ...]:
             whose=WhoseCard(
                 sub=k.label,
                 sub_fig=money(total, c.ccy),
-                members=member_bars(c, o, lambda p: p.kind == k.id, total),
+                members=member_bars(c, o, lambda p: p.kind == k.id, total) if o.told else (),
                 countries=country_bars(c, o, theirs, total),
             ),
             largest=LargestCard(title=f"Largest: {k.label.lower()}", rows=rows_of(c, theirs, c.view)),
@@ -611,8 +669,8 @@ def picks_of(c: Ctx, own: Decimal) -> tuple[Pick, ...]:
             id=f"country:{code}",
             own=own_card(f"{title} {where}", total, slices(c, o, theirs, total)),
             whose=WhoseCard(
-                sub=f"Members\u2019 shares {where}" if o.members else f"Only what is {where}",
-                members=member_bars(c, o, lambda p: p.country == code, total),
+                sub=f"Members\u2019 shares {where}" if o.told else f"Only what is {where}",
+                members=member_bars(c, o, lambda p: p.country == code, total) if o.told else (),
                 countries=countries,
             ),
             largest=LargestCard(title=f"Largest {where}", rows=rows_of(c, theirs, c.view)),
@@ -627,7 +685,7 @@ def picks_of(c: Ctx, own: Decimal) -> tuple[Pick, ...]:
     return (
         whole,
         *(of_kind(k, x.fig.amount) for k, x in zip(o.kinds, kinds, strict=True)),
-        *(of_member(i, x.fig.amount) for i, x in zip(o.members, members, strict=True)),
+        *(of_member(i, x.fig.amount) for i, x in zip(o.members, members, strict=True) if i in o.open_to),
         *(of_country(i, x.fig.amount) for i, x in zip(o.countries, countries, strict=True)),
     )
 
@@ -642,8 +700,7 @@ def months_page(c: Ctx) -> HomeMonths:
     o = owing(c)
     # A member's net worth is their part of the household's, rounded with everyone's, so it can sit a pound from what
     # they own less what they owe. That pound is never shown as owed by someone who owes nothing.
-    owed_today = max(ZERO, shown_totals.owe) if o.falls or o.stays else ZERO
-    left = lefts(c, o, owed_today)
+    left = lefts(c, o, shown_totals.owe if o.falls or o.stays else ZERO)
     peak = max(left.owed)
     top = WIDE.multiply(peak, HEADROOM)
     whose_total = {HOUSEHOLD_VIEW: "our", c.reader.member.member_id: "my"}.get(c.view) or possessive(
@@ -655,7 +712,7 @@ def months_page(c: Ctx) -> HomeMonths:
         net_label="Net worth",
         months=tuple(month_of(c, m, owed, own, top) for m, owed in enumerate(left.owed)),
         debt="falls" if o.falls else "stays" if o.stays else "none",
-        line=line_of(c, o, top, peak) if o.falls else None,
+        line=line_of(c, o, left, top, peak) if o.falls else None,
         stays_text=f"{o.lacks.stays}, so there is no line to follow yet." if o.stays and not o.falls else None,
         none_text=None
         if o.falls or o.stays

@@ -2,14 +2,27 @@
 `HomeReader` the Overview reads by, composed by the wealth maths (`wealth/home_page.py`).
 
 A viewer's document is masked here, from the role the household's members give them (§3.13): every amount 0 and every
-amount label on the line's scale hidden, while the shares and places stay, so the line is still drawn."""
+amount label on the line's scale hidden. A share stays while it divides one hidden amount by another, and so do the
+places, so the line and the bars are still drawn. What is owed against what is owned goes: Debts shows a viewer what is
+owed (the owner, 20 Dec 2026), so that one share would give them the total, and every share of the total its part."""
 
-from mypaisa_agent.domain.home_page import Home
+from mypaisa_agent.domain.home_page import Home, Month
 from mypaisa_agent.domain.members import Principal
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.services.home import HomeReader, masks
 from mypaisa_agent.services.masking import mask_document
 from mypaisa_agent.wealth.home_page import compose_home
+
+
+def masked_home(doc: Home) -> Home:
+    """Home as a viewer reads it."""
+
+    def alone(month: Month) -> Month:
+        return month.model_copy(update={"owed_share": None, "owed_pct": None, "ours_pct": None})
+
+    hidden = mask_document(doc)
+    page = hidden.page and hidden.page.model_copy(update={"months": tuple(alone(m) for m in hidden.page.months)})
+    return hidden.model_copy(update={"masked": True, "page": page})
 
 
 class HomePageService:
@@ -20,4 +33,4 @@ class HomePageService:
         """Home for `view` in `currency`; a view the reader has no tab for is the household's (S1)."""
         reader, figures = await self._reader.read(principal)
         doc = compose_home(figures, reader, view, currency)
-        return mask_document(doc).model_copy(update={"masked": True}) if masks(reader) else doc
+        return masked_home(doc) if masks(reader) else doc

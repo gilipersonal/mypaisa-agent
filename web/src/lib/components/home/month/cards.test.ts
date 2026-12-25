@@ -215,6 +215,27 @@ describe('MA-477: what is owned', () => {
 		expect(count(html, 'hm-wr dim')).toBe(whole.whose.members.length - 1);
 	});
 
+	it('MA-477 AC4: a member whose page the reader may not open has a plain bar: its share, and nothing to press', () => {
+		const [me, other] = [need(whole.whose.members[0]), need(whole.whose.members[1])];
+		const page = { ...board, picks: board.picks.filter((p) => p.id !== other.id) };
+		const html = card(draw(page), 'who');
+		expect(text(html)).toContain(`${other.label} ${money(other.fig)} ${other.pct}`);
+		const bars = [...html.matchAll(/<(button|div)[^>]* class="hm-wr[^"]*"[^>]*>/g)];
+		expect(bars.map((b) => b[1])).toEqual([
+			...whole.whose.members.map((m) => (m.id === other.id ? 'div' : 'button')),
+			...whole.whose.countries.map(() => 'button')
+		]);
+		// picked by a neighbour, it dims with its group; asked for by its id, the page stays whole
+		expect(count(card(draw(page, { part: me.id }), 'who'), 'hm-wr dim')).toBe(whole.whose.members.length - 1);
+		expect(draw(page, { part: other.id })).toBe(draw(page));
+	});
+
+	it('MA-477 AC4: a slice of the ring and its row are the same kind, so either picks it', () => {
+		const own = card(draw(board), 'own');
+		expect(count(own, 'mp.home.slice')).toBe(whole.own.kinds.length);
+		expect(count(own, 'mp.home.kind')).toBe(whole.own.kinds.length);
+	});
+
 	it('MA-477 AC4: a kind picked links to its own page', () => {
 		const p = need(board.picks.find((x) => x.id.startsWith('kind:')));
 		expect(card(draw(board, { part: p.id }), 'own')).toContain(`href="${p.own.href}"`);

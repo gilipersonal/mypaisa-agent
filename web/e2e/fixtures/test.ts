@@ -74,6 +74,8 @@ export const test = base.extend<Fixtures>({
 		await signInStub(page, new URL(baseURL ?? 'http://localhost:4173').origin);
 		await page.goto('/');
 		await expect(new HomePage(page).hero).toBeVisible();
+		// The opening curtain is over the page until it lifts, and takes a mouse or a finger that comes before.
+		await expect(page.locator('#mp-curtain')).toBeHidden();
 		await use(page);
 	}
 });

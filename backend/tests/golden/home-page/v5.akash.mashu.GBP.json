@@ -2349,7 +2349,7 @@
 				"short": "Monzo Flex",
 				"href": "/debts/bnpl_1",
 				"payment": {"amount": "125", "currency": "GBP", "post": " a month"},
-				"ends": "Ends Mar 2027",
+				"ends": "Paid off Mar 2027",
 				"endLabel": "Mar 2027",
 				"atMonth": 3,
 				"left": [

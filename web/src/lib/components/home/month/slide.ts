@@ -84,18 +84,20 @@ export class Slide {
 		this.#rest = setTimeout(() => {
 			if (held.sliding) return;
 			held.sliding = true;
+			this.#capture(held);
 			held.month = this.#read(plot, held.x, 'touch');
 		}, REST_MS);
 	};
 
 	readonly move = (event: Press): void => {
 		const held = this.#held;
+		if (held && held.id !== event.pointerId) return;
 		if (event.pointerType === 'mouse') {
 			const month = this.#read(event.currentTarget as unknown as Plot, event.clientX, 'mouse');
-			if (held?.id === event.pointerId) held.month = month;
+			if (held) held.month = month;
 			return;
 		}
-		if (held?.id !== event.pointerId) return;
+		if (!held) return;
 		if (!held.sliding) {
 			const [across, along] = [Math.abs(event.clientX - held.x), Math.abs(event.clientY - held.y)];
 			if (across < SIDEWAYS_PX || across <= along) return;
@@ -118,16 +120,17 @@ export class Slide {
 	};
 
 	/** The browser took the touch, to scroll or for a call: back to the month kept. */
-	readonly cancel = (): void => {
+	readonly cancel = (event: Press): void => {
 		const held = this.#held;
+		if (held?.id !== event.pointerId) return;
 		this.#let();
-		if (!held?.sliding) return;
+		if (!held.sliding) return;
 		this.#months().read(undefined);
 		this.#moved('touch');
 	};
 
 	readonly leave = (event: Press): void => {
-		if (event.pointerType !== 'mouse') return;
+		if (event.pointerType !== 'mouse' || (this.#held && this.#held.id !== event.pointerId)) return;
 		this.#let();
 		this.#months().read(undefined);
 		this.#moved('mouse');

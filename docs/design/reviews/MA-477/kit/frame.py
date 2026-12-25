@@ -87,7 +87,7 @@ def section(sid, oid, title, lead, body, tag="MA-477"):
     )
 
 
-def write(folder, name, title, sections, css, js, sets=(), lead="Try it: every chart here answers a finger, a mouse and the arrow keys."):
+def write(folder, name, title, sections, css, js, sets=(), lead="Try it: every chart here answers a finger, a mouse and the arrow keys.", note=""):
     src = WEB if folder == "app-v1" else IOS
     old = re.search(r"<title>.*?</title>", src).group(0)
     head = src[: src.index("</style>")].replace(old, f"<title>{name}</title>")
@@ -102,6 +102,7 @@ def write(folder, name, title, sections, css, js, sets=(), lead="Try it: every c
     intro = (
         f'<section class="dv-turn" id="t0" data-screen-label="{name}: intro"><div class="dv-thd"><a class="dv-tid" href="#t0">MA-477</a><span class="dv-tname">{title}</span></div>'
         '<p class="dv-intro">Arun, 24 Dec 2026: <b>“See how it shows the total wealth and then the debts in the one of the cards on the dashboard homepage. Can we do something like that? ... make the homepage ... more interactive.”</b></p>'
+        + (f'<p class="dv-intro">{note}</p>' if note else "") +
         f"<div class=\"plan\"><span class=\"plan-s\">{lead}</span><span>Every name and figure is made up. Today is Thu 24 Dec 2026.</span></div></section>"
     )
     body = intro + "".join(sections)

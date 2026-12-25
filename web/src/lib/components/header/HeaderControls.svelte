@@ -133,6 +133,7 @@
 		rows={whoRows}
 		heading="Whose view"
 		label={whoLabel(who)}
+		testid={TestIDs.headView}
 		title={who}
 		pillClass={compact ? 'vpill who sm' : 'vpill who'}
 		{compact}
@@ -148,6 +149,7 @@
 		rows={ccyRows}
 		heading="Show amounts in"
 		label={currencyLabel(choice.currency)}
+		testid={TestIDs.headCurrency}
 		pillClass={compact ? 'vpill ccy sm' : 'vpill ccy'}
 		footer={currencyNote(rate)}
 		{compact}
@@ -178,6 +180,7 @@
 		class={compact ? 'vpill tog sm io' : 'vpill tog'}
 		aria-pressed={privacy.on}
 		aria-label="Hide amounts"
+		data-testid={TestIDs.headHide}
 		onclick={() => {
 			privacy.toggle();
 		}}

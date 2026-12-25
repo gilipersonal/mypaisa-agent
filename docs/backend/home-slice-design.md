@@ -1,5 +1,8 @@
 # Home, end to end: the backend design
 
+Since MA-477 the browser's Home reads `GET /v1/home` (`home-month-design.md`); the documents here serve the other pages, the
+chat and a household with no records.
+
 10 Dec 2026 (MA-387, MA-388). Section 5a, the local stack in Docker, is built (MA-387), and so is the registry's core in section 3, with `Money` (MA-270, 10 Dec 2026). MA-27 and MA-33 (PR #206) built the household's records: the models in `domain/` (`KindSpec`, `Record` with its `owners`, `Event`, `RecordState`, `AuditEvent`, `Member`, and the read rule in `access.py`), the fold in `wealth/valuation.py` (`last_figure` and `fixed_maturity`), the ports in `repositories/records.py`, their adapters in `registry/records.py`, the one write service `services/records.py` and the reads in `services/record_queries.py`. MA-110 built the seed (section 5). MA-388 built the rest of H1 (section 2), on the laptop: the composition root `api/container.py`, `CurrentMember` refusing every request until MA-75 with the local app's override beside it (since MA-75 and MA-417, answered by the api's own session, with no override; section 4), the three routes in `api/routers/wealth.py`, the services in `services/home.py` and the viewer's mask in `services/masking.py`, the wealth maths and composers in `wealth/`, the rates item and the seed writing it, the parity gate (section 6) and the web app's switch (section 7; MA-185 retired the switch, and Home reads only the api). MA-217 built Assets on the same layers, on the laptop (section 12, 11 Dec 2026). The rest (H2 to H4) is not built yet. ARCHITECTURE.md §12.1 and §17.1 carry its decisions. You asked to see the design before any backend code (10 Dec 2026):
 dependency injection, a repository layer and a service layer, and the best known techniques for agents.
 
@@ -275,9 +278,9 @@ backend's own regression set.
   the five still-stubbed cards (`due`, `cash-flow`, `moved`, `saving`, `invested-owed`) stay in their places by card
   id, and every field beside the rows (the hero, the views, the head, the foot, `masked`) is the api's (Arun, 11 Dec
   2026). The list of stubbed cards is one constant, `STUBBED_CARDS`, and it shrinks screen by screen. A correction in
-  place was refused with a line (Arun, 11 Dec 2026: "Refuse with a line") until MA-459 built its route: Save on Home,
-  Assets and Debts now goes to `PATCH /v1/records/{id}`. The pencils that cannot save yet (a holding's units, MA-460; an
-  MIS's principal and a compounding deposit's terms, MA-94) stay and say why.
+  place was refused with a line (Arun, 11 Dec 2026: "Refuse with a line") until MA-459 built its route: Save on Assets
+  and Debts (and on Home until MA-477) now goes to `PATCH /v1/records/{id}`. The pencils that cannot save yet (a
+  holding's units, MA-460; an MIS's principal and a compounding deposit's terms, MA-94) stay and say why.
 - Retired by MA-185 (14 Dec 2026): MA-388 chose the source with a setting, `VITE_WEALTH_SOURCE=api|stub`, set by
   `pnpm dev:api`, which signed in through MA-414's `web/src/lib/local/session.ts`, and refused a build with `api`
   (`wealthSourceGuard` in `web/vite.config.ts`). All of it is gone: Home and Assets read only the api, in `pnpm dev`, a

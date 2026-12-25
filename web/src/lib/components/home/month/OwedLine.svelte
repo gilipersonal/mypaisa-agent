@@ -143,7 +143,9 @@
 {/snippet}
 
 {#snippet debts()}
-	<a class="hm-way" href={resolve('/debts')}><span>Debts</span><ChevronRight class="lc" aria-hidden="true" /></a>
+	<a class="hm-way" href={resolve('/debts')} data-testid={TestIDs.homeDebts}>
+		<span>Debts</span><ChevronRight class="lc" aria-hidden="true" />
+	</a>
 {/snippet}
 
 {#if line}
@@ -236,6 +238,7 @@
 					class:done={loan.atMonth <= choice.at}
 					class:on={choice.ahead && loan.atMonth === choice.at}
 					aria-label="{loan.short} paid off in {loan.endLabel}. See the page then."
+					aria-pressed={choice.kept && choice.picked === loan.atMonth}
 					data-testid={TestIDs.homeLoanEnd}
 					data-month={loan.atMonth}
 					onclick={() => {

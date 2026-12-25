@@ -35,10 +35,10 @@ export interface HomeMonthRead {
 	net: Fig;
 	/** How high the line stands. */
 	up: number;
-	/** What is owed against what is owned, held to 1. */
-	owedShare: number;
-	owedPct: string;
-	oursPct: string;
+	/** What is owed against what is owned, held to 1, and in words; a viewer's copy has none of the three. */
+	owedShare?: number;
+	owedPct?: string;
+	oursPct?: string;
 }
 
 export interface HomeLine {

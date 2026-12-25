@@ -10,15 +10,18 @@ import pytest
 
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, HouseholdFigures, Reader
 from mypaisa_agent.domain.home_page import Bar, Home, HomeLoan, HomeMonths, Line, Payouts, Pick, Slice
+from mypaisa_agent.domain.kinds import DraftValue
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.rates import CURRENCY_ORDER
 from mypaisa_agent.wealth.debts import compose_debts
 from mypaisa_agent.wealth.home import FOOT, compose_overview
 from mypaisa_agent.wealth.home_page import amount_label, amount_marks, compose_home, cuts, share_out
+from mypaisa_agent.wealth.own_owe import compose_own_owe
 from mypaisa_agent.wealth.totals import in_display, totals
 from tests import home_page as homes
 from tests.accounts import Accounts, money
 from tests.home_page import Item, deposit, household, loan
+from tests.seedkit import PORTFOLIO
 from tests.unit.test_wealth_own_owe import reader_for
 from tests.unit.test_wealth_totals import v5_figures
 
@@ -77,7 +80,8 @@ def added(parts: Iterable[Slice | Bar]) -> Decimal:
     return sum((x.fig.amount for x in parts), Decimal(0))
 
 
-def percent(text: str) -> int:
+def percent(text: str | None) -> int:
+    assert text is not None
     return 0 if text == "under 1%" else int(text.removesuffix("%"))
 
 
@@ -273,6 +277,61 @@ def test_ma477_ac2_a_payment_that_would_take_a_hundred_years_clears_nothing() ->
     assert (slow.payment.amount, slow.stays) == (10, None)
 
 
+def test_ma477_ac2_a_loan_that_never_clears_still_falls_by_what_it_pays() -> None:
+    """£10 a month against £20,000 is a hundred and sixty years: never called clear, and it falls as Debts says."""
+    items = {"savings": SAVINGS, "slow": loan("Slow loan", 20000, rate="0", pays=10), "phone": homes.OWED["phone"]}
+    held = household(items)
+    p = page(held)
+    slow = loan_in(p, "slow")
+    assert [x.fig.amount for x in slow.left] == [20000, 19990, 19980, 19970, 19960, 19950]
+    assert [x.share for x in slow.left][-1] == Decimal("0.9975")
+    flat = line_of(p).flat
+    assert flat is not None
+    assert (slow.at_month, flat.amount, p.months[-1].owed.amount) == (None, 19950, 19950)
+    reader, a = held.read()
+    on_debts = compose_debts(a, reader, HOUSEHOLD_VIEW, "GBP").summary.runoff.months
+    assert [m.owed.amount for m in p.months] == [m.left.amount for m in on_debts[: len(p.months)]]
+
+
+def test_ma477_ac2_a_card_in_credit_is_taken_off_every_month_and_never_a_loan_of_its_own() -> None:
+    card = Item("Everyday card", "credit_card", -200)
+    p = owing(card=card, phone=homes.OWED["phone"])
+    assert [m.owed.amount for m in p.months] == [175, 100, 25, 0, 0, 0]
+    (phone,) = p.loans
+    assert [x.fig.amount for x in phone.left] == [375, 300, 225, 150, 75]
+    assert [m.net.amount for m in p.months] == [49825, 49900, 49975, 50000, 50000, 50000]
+
+
+def test_ma477_ac2_a_loan_held_at_its_balance_is_the_same_figure_every_month_ahead() -> None:
+    """Its pence are not passed to and fro with the loans being paid, so it is still as a month is slid along."""
+    held = loan("Bridging loan", "9000.5", planned_payoff="2045-09")
+    p = owing(held=held, car=homes.OWED["car_loan"], home=homes.OWED["mortgage_1"])
+    figures = [x.fig.amount for x in loan_in(p, "held").left]
+    assert len(set(figures[1:])) == 1
+    for m, month in enumerate(p.months):
+        assert sum(x.left[m].fig.amount for x in p.loans if m < len(x.left)) == month.owed.amount
+
+
+def test_ma477_ac2_when_a_loan_ends_says_what_is_on_record_and_what_is_worked_out() -> None:
+    def said(**terms: DraftValue) -> str:
+        return owing(x=loan("Family loan", 375, **terms)).loans[0].ends  # pyright: ignore[reportArgumentType]
+
+    assert said(rate="0", pays=75, ends="2027-05-01") == "Ends May 2027"
+    assert said(rate="0", pays=125, ends="2027-05-01") == "Paid off Mar 2027"
+    assert said(rate="0", pays=75) == "Ends May 2027"
+    assert said(ends="2031-07-01") == "Ends Jul 2031"
+    assert said(ends="2026-06-01") == "Was due to end Jun 2026"
+    assert said(ends="2026-12-01") == "Ends Dec 2026"
+    assert said() == "No end date on record"
+
+
+def test_ma477_ac6_a_year_typed_wrong_does_not_take_home_down() -> None:
+    p = owing(car=loan("Car loan", 9000, rate="0", pays=100, first_payment="3026-01-01"))
+    xs = line_of(p).xs
+    assert [x.label for x in xs] == ["Today", "2200", "2400", "2600", "2800", "3000"]
+    assert p.months[-1].owed.amount == 0
+
+
 def test_ma477_ac2_a_planned_payoff_clears_a_loan_with_no_payment() -> None:
     p = owing(held=loan("Bridging loan", 9000, planned_payoff="2027-09"))
     (x,) = p.loans
@@ -446,6 +505,7 @@ def test_ma477_ac6_owing_more_than_is_owned_holds_the_bar_and_says_how_much() ->
     assert (today.owed.amount, today.net.amount) == (319303, -84063)
     assert (today.owed_share, today.owed_pct, today.ours_pct) == (1, "136%", "0%")
     after = next(m for m in p.months if m.net.amount >= 0)
+    assert after.owed_share is not None
     assert after.owed_share <= 1
     assert percent(after.owed_pct) + percent(after.ours_pct) == 100
 
@@ -473,9 +533,37 @@ def test_ma477_ac6_no_records_and_a_member_with_none() -> None:
 
 
 def test_ma477_ac5_a_viewer_reads_the_household() -> None:
-    doc = home(BOARD, "akash", who=homes.VIEWER)
+    doc, whole = home(BOARD, "akash", who=homes.VIEWER), page(BOARD)
     assert (doc.view, [v.label for v in doc.views]) == (HOUSEHOLD_VIEW, ["Household"])
-    assert doc.page == page(BOARD)  # the services mask it
+    read = page_of(doc)
+    # the services mask it; what differs here is each member's own part, which a viewer has no tab for
+    assert read.model_copy(update={"picks": whole.picks}) == whole
+    assert read.picks[0] == whole.picks[0]
+
+
+@pytest.mark.parametrize("who", ["mashu", homes.VIEWER])
+def test_ma477_ac5_a_members_own_part_is_only_for_who_has_their_tab(who: str) -> None:
+    """Each member's share of the whole is everyone's to see, as By member always was. What it is made of, and their
+    part of a kind or a country, is for a reader with their tab (ARCHITECTURE §4.5)."""
+    whole, read = page(BOARD), page_of(home(BOARD, who=who))
+    assert read.picks[0].whose == whole.picks[0].whose
+    mine = {"member:mashu"} if who == "mashu" else set[str]()
+    assert {x.id for x in read.picks if x.id.startswith("member:")} == mine
+    assert [x.id for x in read.picks] == [x.id for x in whole.picks if not x.id.startswith("member:") or x.id in mine]
+    for x in read.picks:
+        if x.id.startswith(("kind:", "country:")):
+            theirs = pick(whole, x.id)
+            assert x.whose.members == ()
+            assert (x.whose.countries, x.largest) == (theirs.whose.countries, theirs.largest)
+    assert pick(read, "country:GB").whose.sub == "Only what is in the UK"
+
+
+def test_ma477_ac5_a_member_who_shares_their_detail_is_open_to_a_member() -> None:
+    held = homes.board()
+    for member_id in ("akash", "mani"):
+        member = held.store.of(PORTFOLIO).members[member_id]
+        held.store.add_member(PORTFOLIO, member.model_copy(update={"share_detail": True}))
+    assert page_of(home(held, who="mashu")).picks == page(held).picks
 
 
 # ---------- what pays out ----------
@@ -657,6 +745,28 @@ def test_ma477_ac4_a_kind_there_but_under_one_percent_says_so() -> None:
     ]
     assert owing(phone=homes.OWED["phone"]).months[0].owed_pct == "1%"
     assert owing(phone=loan("Phone", 75, "bnpl", rate="0", pays=75)).months[0].owed_pct == "under 1%"
+
+
+def test_ma477_ac4_an_overdraft_comes_off_its_own_kind_alone() -> None:
+    flat, savings = Item("Flat", "property", 9000), Item("Savings", "savings_account", 1500, "mashu")
+    held = household({"flat": flat, "savings": savings, "current": Item("Current account", "cash", -500)})
+    whole = page(held).picks[0]
+    assert [(k.label, k.fig.amount, k.pct) for k in whole.own.kinds] == [
+        ("Property", 9000, "90%"),
+        ("Cash", 1000, "10%"),
+    ]
+    ring = compose_own_owe(*homes.figures(held), HOUSEHOLD_VIEW, "GBP")
+    assert [k.fig.amount for k in whole.own.kinds] == [k.fig.amount for k in ring.kinds]
+    assert [(m.label, m.fig.amount) for m in whole.whose.members] == [("Akash", 8500), ("Mashu", 1500)]
+    assert [r.id for r in whole.largest.rows] == ["flat", "savings"]
+    cash = pick(page(held), "kind:cash")
+    assert [(m.label, m.fig.amount, m.pct) for m in cash.whose.members] == [("Akash", 0, "0%"), ("Mashu", 1000, "100%")]
+
+
+def test_ma477_ac4_a_kind_that_is_all_overdraft_is_no_pick() -> None:
+    p = page(household({"flat": Item("Flat", "property", 9000), "current": Item("Current account", "cash", -500)}))
+    assert [(k.label, k.fig.amount, k.pct) for k in p.picks[0].own.kinds] == [("Property", 8500, "100%")]
+    assert [x.id for x in p.picks] == ["all", "kind:property", "member:akash", "country:GB"]
 
 
 def test_ma477_ac4_a_kind_worth_nothing_today_is_no_pick() -> None:

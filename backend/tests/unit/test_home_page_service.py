@@ -212,6 +212,10 @@ def test_ma477_ac5_a_viewers_document_has_no_amount_and_keeps_every_share(store:
     assert [who for who, *_ in asked] == ["guest"]
     assert doc.masked
     expected = cast("dict[str, object]", masked_by_hand(full_home().model_dump()))
+    page = cast("dict[str, list[dict[str, object]]]", expected["page"])
+    for month_read in page["months"]:
+        # Debts tells a viewer what is owed, so its share of what is owned would tell them that too.
+        month_read |= {"owed_share": None, "owed_pct": None, "ours_pct": None}
     assert doc == Home.model_validate(expected | {"masked": True})
 
 

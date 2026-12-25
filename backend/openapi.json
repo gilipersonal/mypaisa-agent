@@ -2736,6 +2736,7 @@
         "type": "object"
       },
       "HomeMonthRead": {
+        "description": "The page at one month. What is owed against what is owned, and its two percentages, are left out for a viewer.",
         "properties": {
           "label": {
             "title": "Label",
@@ -2768,10 +2769,7 @@
           "label",
           "owed",
           "net",
-          "up",
-          "owedShare",
-          "owedPct",
-          "oursPct"
+          "up"
         ],
         "title": "HomeMonthRead",
         "type": "object"

@@ -144,6 +144,10 @@ def long(x, at):
     return tuple({WHO.get(k, k): v for k, v in i.items()} if isinstance(i, dict) else WHO.get(i, i) if isinstance(i, str) else i for i in y)
 
 
+# the household of backend/tests/golden/home-page/owes-more.json: four records, one flat of its own, and the same five loans
+FEW = [("Flat, Leeds", "Property", "UK", {"Akash": 0.5, "Mashu": 0.5}, 176000, None, False, "valued 5 Oct"),
+       *({r[0]: r for r in RECORDS}[n] for n in ("Easy-access savings", "Fixed-rate saver", "Joint current account"))]
+
 SETS = {
     "today": state(),
     "clear": state(debts=[]),
@@ -158,6 +162,7 @@ SETS = {
                          ("Sofa plan", "UK", {"Mashu": 1}, 605, 0.0, 55, date(2027, 11, 1), ""), DEBTS[3], FAMILY], top=350000),
     "long": state([long(r, 0) for r in RECORDS], [long(d, 0) for d in DEBTS], [long(x, 1) for x in MATURING],
                   people=["Akash", WHO["Mashu"], "Mani"]),
+    "owes": state(FEW, maturing=MATURING[:1], people=["Akash", "Mashu"]),
 }
 
 if __name__ == "__main__":

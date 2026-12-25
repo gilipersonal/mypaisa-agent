@@ -43,15 +43,16 @@ class Total(DomainModel):
 
 class Month(DomainModel):
     """The page at one month. `up` is how high the line stands; `owed_share` what is owed against what is owned, held to
-    1; the two percentages add up to 100 unless more is owed than owned."""
+    1; the two percentages add up to 100 unless more is owed than owned. A viewer's copy has none of the three
+    (`services/home_page.py`)."""
 
     label: str
     owed: Fig
     net: Fig
     up: Decimal
-    owed_share: Decimal
-    owed_pct: str
-    ours_pct: str
+    owed_share: Decimal | None = None
+    owed_pct: str | None = None
+    ours_pct: str | None = None
 
 
 class Line(DomainModel):

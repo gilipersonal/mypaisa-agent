@@ -7,7 +7,9 @@ schema already has a `Stat` and a `LoanLeft` of other pages. Built from the doma
 `home_out`.
 
 A share goes out to four places (`_place`). That is finer than a pixel of any chart, and a share in full would give a
-viewer the two whole amounts it divides, which their masked copy hides."""
+viewer the two whole amounts it divides, which their masked copy hides. Four places hide neither amount from someone who
+knows the other: a viewer reads what is owed on Debts, so their copy has no share of owed against owned at all
+(`services/home_page.py`)."""
 
 from decimal import Decimal
 from typing import Literal
@@ -45,13 +47,15 @@ class HomeTotal(Wire):
 
 
 class HomeMonthRead(Wire):
+    """The page at one month. What is owed against what is owned, and its two percentages, are left out for a viewer."""
+
     label: str
     owed: Fig
     net: Fig
     up: float
-    owed_share: float
-    owed_pct: str
-    ours_pct: str
+    owed_share: float | SkipJsonSchema[None] = None
+    owed_pct: str | SkipJsonSchema[None] = None
+    ours_pct: str | SkipJsonSchema[None] = None
 
 
 class HomeLine(Wire):
@@ -220,7 +224,7 @@ def _month(m: d.Month) -> HomeMonthRead:
         owed=fig_out(m.owed),
         net=fig_out(m.net),
         up=_place(m.up),
-        owed_share=_place(m.owed_share),
+        owed_share=None if m.owed_share is None else _place(m.owed_share),
         owed_pct=m.owed_pct,
         ours_pct=m.ours_pct,
     )

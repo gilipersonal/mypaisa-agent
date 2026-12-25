@@ -1,4 +1,4 @@
-/** The shell's smoke set (MA-304): signed in, Home shows its hero; the navigation shown at each width opens each page,
+/** The shell's smoke set (MA-304): signed in, Home shows its headline; the navigation shown at each width opens each page,
  * and Chat opens the chat (its page under 600 px, the sheet from 600 px); signed out, the app sends you to sign in.
  * `@smoke` runs in under 2 minutes (.claude/rules/testing.md); `@sweep` is the opt-in width sweep. */
 import { TestIDs } from '#lib/test-ids.ts';
@@ -7,7 +7,7 @@ import { AppShell, SIDEBAR_FROM, place } from '../../pages/app-shell.ts';
 import { HomePage } from '../../pages/home.ts';
 
 test.describe('the shell', () => {
-	test('MA-304 AC1: signed in, Home shows the net worth hero @smoke', async ({ signedInPage: page }) => {
+	test('MA-304 AC1: signed in, Home shows total wealth @smoke', async ({ signedInPage: page }) => {
 		await expect(page).toHaveURL('/');
 		await expect(new HomePage(page).hero).toBeVisible();
 		await checkpoint(page, 'home');

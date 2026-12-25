@@ -72,6 +72,7 @@
 					<circle
 						class="hm-hit"
 						class:none={a.long === 0}
+						data-testid={TestIDs.homeSlice}
 						cx="60"
 						cy="60"
 						r="49"

@@ -94,5 +94,5 @@ export function oursSaid(page: HomeMonths): string {
 /** "27% of what we own is owed", in the page's own words; nothing when nothing is owned. */
 export function shareSaid(page: HomeMonths, month: HomeMonthRead): string {
 	const title = titleOf(page);
-	return title ? `${month.owedPct} of ${title.charAt(0).toLowerCase()}${title.slice(1)} is owed` : '';
+	return title && month.owedPct ? `${month.owedPct} of ${title.charAt(0).toLowerCase()}${title.slice(1)} is owed` : '';
 }

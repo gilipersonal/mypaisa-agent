@@ -9,7 +9,7 @@ import random
 import re
 from collections.abc import Callable, Iterator, Sequence
 from datetime import UTC, date, datetime, timedelta
-from decimal import ROUND_CEILING, ROUND_UP, Decimal
+from decimal import ROUND_CEILING, ROUND_DOWN, ROUND_UP, Decimal
 from functools import cache
 from itertools import pairwise
 from typing import NamedTuple, cast
@@ -147,6 +147,8 @@ class Maker:
 
     def asset(self) -> Holding:
         kind, ccy, value = self.r.choice(ASSETS), self.ccy(), self.amount()
+        if kind == "cash" and self.r.random() < 0.3:
+            return self.holding(kind, -value / 10, {}, ccy)  # overdrawn
         attrs: dict[str, object] = {}
         if kind in {"fixed_deposit", "endowment"} and self.r.random() < 0.85:
             attrs["maturity_date"] = self.today + timedelta(days=self.r.choice((-40, -3, 0, 5, 30, 200, 900, 4000)))
@@ -159,7 +161,8 @@ class Maker:
 
     def loan(self) -> Holding:
         """One of every way a loan stands: repaid by its payment, repaid before or after its end date, paying its
-        interest until a planned payoff, ending with nothing that clears it, or with no end at all."""
+        interest until a planned payoff, ending with nothing that clears it, paying so little that it would take over a
+        hundred years, or with no end at all."""
         kind, ccy, balance = self.r.choice(LOANS), self.ccy(), max(self.amount(), Decimal(60))
         rate = Decimal(self.r.choice((0, 199, 439, 725, 1199))) / 100
         months = self.r.choice((1, 2, 11, 30, 85, 240))
@@ -167,7 +170,7 @@ class Maker:
         payment, interest = Money(amount=full, currency=ccy), balance * rate / 1200
         ends = {"ends": self.end(kind, self.r.choice((0, 1, months // 2, months + 6)))}
         attrs: dict[str, object] = {"rate": rate}
-        match self.r.choice(("repaid", "repaid", "dated", "payoff", "stuck", "open", "bare")):
+        match self.r.choice(("repaid", "repaid", "dated", "payoff", "stuck", "crawl", "open", "bare")):
             case "repaid":
                 attrs |= {"payment": payment, "payment_day": self.r.choice((1, 5, 28))}
                 if self.r.random() < 0.3:
@@ -180,6 +183,9 @@ class Maker:
                 attrs["planned_payoff"] = month_after(self.today, self.r.choice((-2, 0, 1, 14))).isoformat()[:7]
             case "stuck":
                 attrs |= {"payment": Money(amount=interest * Decimal("0.9"), currency=ccy), **ends}
+            case "crawl":
+                a_little = (balance / 1500).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+                attrs |= {"rate": ZERO, "payment": Money(amount=a_little, currency=ccy)}
             case "open":
                 attrs["payment"] = Money(amount=interest * Decimal("0.9"), currency=ccy)
             case _:
@@ -191,7 +197,8 @@ class Maker:
         return day.isoformat()[:7] if kind == "bnpl" else day
 
     def card(self) -> Holding:
-        return self.holding(CARD, self.r.choice((ZERO, self.amount())), {}, self.ccy())
+        """A card that is clear, owes something, or was paid more than it owed."""
+        return self.holding(CARD, self.r.choice((ZERO, self.amount(), -self.amount())), {}, self.ccy())
 
     def household(self) -> HouseholdFigures:
         n_assets, n_loans, n_cards = self.r.choice(((0, 2, 1), (3, 0, 0), (1, 3, 0), (6, 3, 1), (14, 6, 1), (9, 1, 0)))
@@ -255,6 +262,11 @@ class Sums(NamedTuple):
     def owes(self) -> bool:
         return any(x.state.value.amount > 0 for x in self.side(Side.DEBT))
 
+    @property
+    def credit(self) -> Decimal:
+        """What the cards hold the other way, nothing or less: taken off what is owed, and no loan of its own."""
+        return sum_of([self.value(x) for x in self.side(Side.DEBT) if x.state.value.amount < 0])
+
     def value(self, x: Holding) -> Decimal:
         return self.part(x, x.state.value.amount)
 
@@ -269,6 +281,13 @@ class Sums(NamedTuple):
     def owned(self, *ids: str) -> Decimal:
         """What is owned in every one of the parts named: "kind:property", "member:asha", "country:GB"."""
         return sum_of([self.of(x, ids) for x in self.side(Side.ASSET)])
+
+    def shared(self, whole: Decimal, parts: Sequence[str], within: Sequence[str] = ()) -> dict[str, Decimal]:
+        """What each of `parts` is worth of `whole`. An overdraft comes off its own part; a part that is overdrawn as a
+        whole has nothing, and the others bear it between them."""
+        worth = {i: max(ZERO, self.owned(i, *within)) for i in parts}
+        total = sum_of(list(worth.values()))
+        return {i: WIDE.divide(WIDE.multiply(n, whole), total) if total else ZERO for i, n in worth.items()}
 
     def of(self, x: Holding, ids: Sequence[str]) -> Decimal:
         out = self.value(x)
@@ -306,17 +325,19 @@ def today_agrees(page: HomeMonths, s: Sums) -> Faults:
     own = own_of(page, s)
     if first.label != "Today":
         yield f"month 0 is called {first.label!r}"
-    if s.owes:
+    if s.owes and t.owe >= 0:
         if (first.owed.amount, first.net.amount) != (t.owe, t.net):
             yield f"today owes {first.owed.amount} and is worth {first.net.amount}, not {t.owe} and {t.net}"
         if hero is None or first.net.amount != hero.amount:
             yield "today's net worth is not the Overview's"
     # A member who owes nothing can be a pound out on the Overview, where the members' net worths are rounded to add up:
-    # Home says nothing is owed, so net worth is the whole of the total (§3.4 and §3.6 over §3.1).
-    elif (first.owed.amount, first.net.amount) != (0, own) or abs(own - t.net) > s.loose:
+    # Home says nothing is owed, so net worth is the whole of the total (§3.4 and §3.6 over §3.1). So it says when a
+    # card holds more than everything else owes, which the Overview adds to the net worth.
+    elif (first.owed.amount, first.net.amount) != (0, own) or not own - s.loose <= t.net <= own - s.credit + s.loose:
         yield f"nothing is owed: today owes {first.owed.amount} and is worth {first.net.amount} of {own}"
-    apart = 0 if (s.view, s.currency) == (HOUSEHOLD_VIEW, "GBP") else s.loose
-    if abs(own - ring.own.amount) > apart or abs(first.owed.amount - ring.owe.amount) > apart:
+    # What we own and owe leaves out what a card holds the other way.
+    apart = 0 if (s.view, s.currency) == (HOUSEHOLD_VIEW, "GBP") and not s.credit else s.loose
+    if abs(own - ring.own.amount) > apart or abs(first.owed.amount - max(ZERO, ring.owe.amount + s.credit)) > apart:
         yield f"today is {own} and {first.owed.amount}, and What we own and owe {ring.own.amount} and {ring.owe.amount}"
     yield from total_agrees(page, s)
 
@@ -362,7 +383,10 @@ def months_agree(page: HomeMonths, s: Sums) -> Faults:
             yield f"month {i} is in another currency"
         if not 0 <= m.up <= 1:
             yield f"month {i}: the line stands at {m.up}"
-        yield from shares_agree(i, own, m.owed.amount, m.owed_share, m.owed_pct, m.ours_pct)
+        if m.owed_share is None or m.owed_pct is None or m.ours_pct is None:
+            yield f"month {i} does not say what is owed of what is owned"
+        else:
+            yield from shares_agree(i, own, m.owed.amount, m.owed_share, m.owed_pct, m.ours_pct)
     for i, (a, b) in enumerate(pairwise(page.months)):
         slack = s.loose if i == 0 else 0
         if b.owed.amount > a.owed.amount + slack:
@@ -390,11 +414,12 @@ def debts_agree(page: HomeMonths, s: Sums) -> Faults:
     leaves out; each loan is what Debts says is left of it, until the month it is paid off."""
     reading = {m.label: m for m in debts_months(s)}
     cards = sum_of([s.value(x) for x in s.side(Side.DEBT) if x.record.kind == CARD])
+    paying = [x for x in page.loans if x.id in {y.id for m in reading.values() for y in m.loans}]
     for i, m in enumerate(page.months[1:], start=1):
         on_debts = reading.get(m.label)
         if on_debts is None:
             continue
-        gap = abs(m.owed.amount - on_debts.left.amount - cards)
+        gap = abs(m.owed.amount - max(ZERO, on_debts.left.amount + cards))
         if gap > (1 if cards else 0):
             yield f"{m.label}: owed {m.owed.amount}, and Debts reads {on_debts.left.amount} beside cards of {cards}"
         there = {x.id: x.fig.amount for x in on_debts.loans}
@@ -406,7 +431,8 @@ def debts_agree(page: HomeMonths, s: Sums) -> Faults:
                     yield f"{m.label}: Debts has cleared {loan.id}, and Home has not"
             elif loan.at_month is not None and i >= loan.at_month:
                 yield f"{m.label}: Home has cleared {loan.id}, and Debts has not"
-            elif abs(loan.left[i].fig.amount - there[loan.id]) > 1:
+            # one held at its balance is rounded on its own, and the ones being paid share what that leaves
+            elif abs(loan.left[i].fig.amount - there[loan.id]) > max(1, len(paying) // 2 + 1):
                 yield f"{m.label}: {loan.id} has {loan.left[i].fig.amount} left, and Debts reads {there[loan.id]}"
 
 
@@ -433,11 +459,11 @@ def loans_agree(page: HomeMonths, s: Sums) -> Faults:
             yield f"{loan.id} says both a payment and that it stays, or neither"
         if loan.href != f"/debts/{loan.id}":
             yield f"{loan.id} opens {loan.href}"
-        yield from ends_agree(page, loan.id, loan.at_month, loan.ends, loan.end_label)
+        yield from ends_agree(page, loan, s)
     for i, m in enumerate(page.months):
         left = sum_of([x.left[i].fig.amount for x in page.loans if i < len(x.left)])
-        if page.loans and left != m.owed.amount:
-            yield f"month {i}: the loans add up to {left}, and {m.owed.amount} is owed"
+        if page.loans and abs(max(ZERO, left + s.credit) - m.owed.amount) > (s.pound if s.credit else 0):
+            yield f"month {i}: the loans add up to {left}, cards hold {s.credit}, and {m.owed.amount} is owed"
 
 
 def left_agrees(loan: HomeLoan, last: int) -> Faults:
@@ -448,20 +474,34 @@ def left_agrees(loan: HomeLoan, last: int) -> Faults:
         yield f"{loan.id} has a share or a figure out of its range"
     if loan.left and abs(loan.left[0].share - 1) > NEAR:
         yield f"{loan.id} is {loan.left[0].share} of itself today"
-    if loan.at_month is None and any(abs(x.share - 1) > NEAR for x in loan.left):
+    if any(b.share > a.share + NEAR for a, b in pairwise(loan.left)):
+        yield f"{loan.id}: its bar grows"
+    if loan.stays == "Stays as it is" and any(x.share != 1 for x in loan.left):
         yield f"{loan.id} stays as it is, and its share moves"
 
 
-def ends_agree(page: HomeMonths, loan: str, at: int | None, ends: str, label: str | None) -> Faults:
-    """A loan that clears says the month a tap on it opens; one cleared by the end of this month opens month 1."""
+def ends_agree(page: HomeMonths, loan: HomeLoan, s: Sums) -> Faults:
+    """A loan that clears says the month a tap on it opens; one cleared by the end of this month opens month 1. One paid
+    off before its end on record says so, and one that never clears says that end, and whether it has gone by."""
+    held = next(x.state.attrs.get("ends") for x in s.h.holdings if x.record.record_id == loan.id)
+    on_record = "" if held is None else str(held)[:7]
+    at, label = loan.at_month, loan.end_label
+
+    def named(month: str) -> str:
+        return month_label(date.fromisoformat(f"{month}-01"))
+
     if at is None:
-        if label is not None:
-            yield f"{loan} stays as it is, and has an end button for {label}"
+        gone = on_record < s.h.today.isoformat()[:7]
+        want = f"{'Was due to end' if gone else 'Ends'} {named(on_record)}" if on_record else "No end date on record"
+        if label is not None or loan.ends != want:
+            yield f"{loan.id} never clears, says {loan.ends!r} for {on_record!r}, and has the button {label!r}"
         return
-    if ends != f"Ends {label}":
-        yield f"{loan} says {ends!r} beside {label!r}"
+    month, year = (label or "").split()
+    early = on_record > f"{year}-{MONTHS.index(month) + 1:02d}"
+    if loan.ends != f"{'Paid off' if early else 'Ends'} {label}":
+        yield f"{loan.id} says {loan.ends!r} beside {label!r}, with {on_record!r} on record"
     if at < len(page.months) and at > 1 and label != page.months[at].label:
-        yield f"{loan} ends in {label}, and picks {page.months[at].label}"
+        yield f"{loan.id} ends in {label}, and picks {page.months[at].label}"
 
 
 def debt_word_agrees(page: HomeMonths, s: Sums) -> Faults:
@@ -482,15 +522,15 @@ def debt_word_agrees(page: HomeMonths, s: Sums) -> Faults:
 
 
 def line_agrees(page: HomeMonths, line: Line, last: int, s: Sums) -> Faults:
-    """§3.5: the flat part is what stays, the line ends on it, and the words name the last month."""
-    flat = sum_of([s.value(x) for x in s.side(Side.DEBT) if x.record.record_id in staying(page)])
+    """§3.5: the flat part is what is left at the line's end, the line ends on it, and the words name the last month."""
+    flat = sum_of([x.left[-1].fig.amount for x in page.loans if x.at_month is None])
     if (line.flat is None) != (not staying(page)):
         yield f"the flat part is {line.flat}, and {sorted(staying(page))} stay"
-    if line.flat is not None and abs(line.flat.amount - flat) > 1:
+    if line.flat is not None and line.flat.amount != flat:
         yield f"the flat part is {line.flat.amount}, and {flat} stays"
     if line.flat is None and (line.flat_up != 0 or line.flat_text is not None):
         yield "nothing stays, and the line has a flat part"
-    if abs(page.months[-1].owed.amount - flat) > 1:
+    if abs(page.months[-1].owed.amount - max(ZERO, flat + s.credit)) > (s.pound if s.credit else 0):
         yield f"the last month owes {page.months[-1].owed.amount}, and {flat} stays"
     yield from axis_agrees(line.xs, line.ys, page, s)
     for text in (line.clear_text, line.clear_short):
@@ -608,8 +648,9 @@ def pick_agrees(p: Pick, whole: Pick, own: Decimal, s: Sums) -> Faults:
     part = own if group == "all" else kind_fig.amount if kind_fig is not None else p.own.fig.amount
     if group in {"all", "kind"} and p.own.fig.amount != own:
         yield f"{p.id}: {p.own.fig.amount} is owned, and the total is {own}"
-    if abs(part - s.owned(*mine)) > s.loose:
-        yield f"{p.id} is {part}, and its records are worth {s.owned(*mine)}"
+    want = own if group == "all" else s.shared(own, [x.id for x in group_of(whole, group)])[p.id]
+    if abs(part - want) > s.loose:
+        yield f"{p.id} is {part}, and its records are worth {want}"
     groups: tuple[tuple[str, Sequence[Slice | Bar], Sequence[Slice | Bar]], ...] = (
         ("kind", p.own.kinds, whole.own.kinds),
         ("member", p.whose.members, whole.whose.members),
@@ -621,12 +662,16 @@ def pick_agrees(p: Pick, whole: Pick, own: Decimal, s: Sums) -> Faults:
         if name == group and list(parts) != list(at_first):
             yield f"{p.id}: its own group moves when it is picked"
         yield from split_agrees(f"{p.id}, by {name}", parts, own if name == group else part)
+        held = s.shared(own if name == group else part, [x.id for x in at_first], () if name == group else mine)
         for bar in parts:
-            want = s.owned(bar.id) if name == group else s.owned(bar.id, *mine)
-            if abs(bar.fig.amount - want) > s.loose:
-                yield f"{p.id}: {bar.id} is {bar.fig.amount}, and its records are worth {want}"
+            if abs(bar.fig.amount - held[bar.id]) > s.loose:
+                yield f"{p.id}: {bar.id} is {bar.fig.amount}, and its records are worth {held[bar.id]}"
             if name == group and bar.id == p.id and bar.fig.amount != part:
                 yield f"{p.id} is {part} on its own cards and {bar.fig.amount} on its bar"
+
+
+def group_of(whole: Pick, group: str) -> Sequence[Slice | Bar]:
+    return {"kind": whole.own.kinds, "member": whole.whose.members, "country": whole.whose.countries}[group]
 
 
 def split_agrees(where: str, parts: Sequence[Slice | Bar], claimed: Decimal) -> Faults:

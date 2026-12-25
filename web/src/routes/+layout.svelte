@@ -107,13 +107,15 @@
 		routing.moving = true;
 		if (!('startViewTransition' in document) || reduced()) return;
 		return new Promise<void>((ready) => {
-			document.startViewTransition(async () => {
+			const turn = document.startViewTransition(async () => {
 				ready();
 				await nav.complete;
 				// No frames are drawn inside a View Transition's update, so the new page's queries are looked for after a
 				// task, not a frame; the hold is never longer than HOLD_MS.
 				await settled(queryClient, HOLD_MS, () => new Promise((done) => setTimeout(done, 0)));
 			});
+			// Another page asked for before this one shows skips the rest of this turn: the page still changes.
+			turn.ready.catch(() => undefined);
 		});
 	});
 </script>

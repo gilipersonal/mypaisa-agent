@@ -4,8 +4,8 @@ Arun, 24 Dec 2026, picked **1a, Pick a month** (`docs/design/reviews/MA-477/deci
 `docs/design/app-v1/Web v5 · Home 1a.dc.html` and `docs/design/ios-v1/iPhone v5 · Home 1a.dc.html`; how they behave is
 `docs/design/reviews/MA-477/home_a.js`, and how they look is `home_a.css` beside it. Every name and figure here is made up.
 
-The api works out every figure, every share, every place on the line and every sentence with a sum behind it. The door
-draws them, and adds nothing up.
+The api works out every figure and share, and the sentences about the loans; the door words some card titles and the lines
+that follow the month. The api also gives every place on the line. The door adds nothing up.
 
 ## 1. The read
 
@@ -51,7 +51,8 @@ HomeMonths
   picks: Pick[]                    [0] is "all"; empty when nothing is owned
 
 Total
-  label: "Total wealth"            "What I own" and so on is the cards'; the headline is always "Total wealth"
+  label: "Total wealth"            "What I own" and so on is the cards'; the headline is always "Total wealth", and the
+                                   door makes it a link to Assets
   kept: "kept at today's value"    said beside it while a month ahead is picked
   figs: { currency, fig, rate? }[] the same total in GBP, INR, USD, EUR; rate is "£1 = ₹110.18", left out for GBP
   stats: { id, label, note, fig }[]
@@ -64,13 +65,15 @@ Month
   label: str                       "Today", then "Jan 2027"
   owed: Fig, net: Fig
   up: share                        how high the line stands
-  owed_share: share                owed against owned, held to 0..1, for the ours and owed bar
-  owed_pct: "27%", ours_pct: "73%" they add up to 100, unless more is owed than owned: then "0%" and the true figure
+  owed_share: share?               owed against owned, held to 0..1, for the ours and owed bar
+  owed_pct: "27%"?, ours_pct: "73%"? they add up to 100, unless more is owed than owned: then "0%" and the true figure.
+                                   The three are left out of a viewer's document (§3, rule 13)
 
 Line
   xs: ChartTick[]                  "Today" at 0, then January of years, six labels at most, none closer than 0.1
   ys: ChartTick[]                  one or two amounts, amount=True (masked)
-  flat: Fig?, flat_up: share       the part with no end worked out, and how high it stands; left out and 0 when none
+  flat: Fig?, flat_up: share       what is left at the line's end of the part with no end worked out, and how high it
+                                   stands; left out and 0 when none
   flat_text: str?                  goes after the figure: "has no end date on record"
   clear_text, clear_short: str     "Loans with an end date are clear by Oct 2045", "Loans that end are clear by Oct 2045";
                                    with no flat part both are "Everything is paid off by Oct 2045"; when the flat part
@@ -81,12 +84,15 @@ Loan
                                    their lender, said first: "Fern Bank home loan"
   href                             /debts/<id>
   payment: Fig?                    post " a month"
-  stays: str?                      said in place of a payment: "Stays as it is"
-  ends: str                        "Ends Oct 2045", or "No end date on record"
+  stays: str?                      said in place of a payment: "Stays as it is", or "No payment on record" for a loan
+                                   that clears with no payment on record
+  ends: str                        "Ends Oct 2045", or "No end date on record"; "Paid off Mar 2027" when its payment clears
+                                   it before the end on record, and "Was due to end Jun 2026" for an end gone by
   end_label: str?                  "Oct 2045", for a loan that clears
   at_month: int?                   the month it is paid off, for a loan that clears
   left: { fig, share }[]           one a month from today up to and including the month before it is paid off;
-                                   for a loan that stays, one a month to the end. share is of what is owed on it today
+                                   for a loan that stays, one a month to the line's end. share is of what is owed on it
+                                   today
 
 Payouts
   items: Payout[]                  the five soonest
@@ -110,22 +116,28 @@ Bar    id, label, fig, share, pct
 Row    id, name, tone, note, fig, href
 ```
 
-`Slice.id` and `Bar.id` are the pick they make ("kind:property"), so a tap on one shows the `Pick` of that id.
+`Slice.id` and `Bar.id` are the pick they make ("kind:property"), so a tap on one shows the `Pick` of that id. A bar
+with no `Pick` is a plain row (§3, rule 9).
 
 ## 3. How each figure is worked out
 
-1. **Today agrees with every other page.** `total` and month 0 are `in_display(totals(...))`'s own, owe and net.
+1. **Today is the Overview's.** `total` and month 0 are `in_display(totals(...))`'s own, owe and net,
+   but for a member who owes nothing, whose net worth is the total, up to a pound from the Overview's. What we own and owe,
+   and Debts, round in the currency shown, so in rupees, dollars or euros they can stand up to a pound's worth from it.
 2. **A month ahead agrees with Debts.** What is left of a loan in month `m` is what Debts' line reads for `m`: `loan_of`,
    `left_after`, the view's share, `in_head`. The two pages share one function for it, taken out of `wealth/debts.py`'s
    `runoff` with no change to what Debts answers.
 3. **Months.** Month 0 is today, before this month's payment. Month 1 is next month, and the last is the last loan's to
    clear, and at least month 1. Debts' first reading is after this month's payment, so it is not Home's today. A loan
    cleared, or a deposit paid, by the end of this month has `at_month` 1.
-4. **Each month adds up.** `owed` is rounded once; the loans' `left` are shared out by largest remainder to add up to it.
-   `net` is today's total less `owed`: nothing owned is grown.
+4. **Each month adds up.** `owed` is rounded once. A loan held at its balance is rounded on its own, so its figure is the
+   same every month; the others' `left` are shared out by largest remainder to add up to the rest. `net` is today's total less
+   `owed`: nothing owned is grown. A card paid more than it owed holds money the other way: it is taken off every month's
+   `owed`, never under nothing, and is no loan of its own, so the loans then add up to that much more.
 5. **What stays.** A loan with no end worked out (`Loan.open`), and a card with a balance, are owed the same every month.
    They are the flat part. A loan that has an end date but no payment that clears it stays too: its `ends` still says its
-   date, and it has no `at_month`. When every one of them lacks a date `flat_text` is "has no end date on record"; when
+   date, and it has no `at_month`. So does one whose payment would take over a hundred years to clear it, which falls by what
+   it pays, as Debts says. When every one of them lacks a date `flat_text` is "has no end date on record"; when
    any has one, "has no payment that clears it on record".
 6. **`debt`.** "none" when nothing is owed; "falls" when at least one loan clears; else "stays", with one month (today) and
    words in place of the line: "None of these loans has an end date on record, so there is no line to follow yet."
@@ -134,18 +146,25 @@ Row    id, name, tone, note, fig, href
 8. **Payouts** are every asset with a maturity day, the soonest first, as the Overview's Maturing next lists them: its
    `at_maturity`, else its sum assured, else its value today, at the view's share.
 9. **Picks.** One for all, then one for each kind held, each member who owns something (household's view only) and each
-   country. The group holding the pick keeps the household's whole figures, so its bars do not move; the other two groups and
-   the largest list hold only the pick's part. In a member's own view `members` is empty.
+   country. The group holding the pick keeps the household's whole figures, so its bars do not move; the other two groups
+   and the largest list hold only the pick's part. In a member's own view `members` is empty. A member's own part on the
+   household's Home can be tapped only by a reader who has that member's tab (ARCHITECTURE §4.5, `tabs`): `picks` holds it
+   for nobody else, and for them the member's bar is a plain row, as By member always was. Who has what of a kind or a
+   country is for a reader with every member's tab: for anyone else those picks' `members` are empty.
 10. **Every split adds up,** in money and in whole percentages (largest remainder); a part that is there and rounds to 0
-    says "under 1%".
+    says "under 1%". An overdraft comes off the kind it sits in and no other, and never takes a kind under nothing; a
+    kind, a member or a country with nothing above zero is no pick, and an overdrawn account is not among the largest.
 11. **Titles.** All: "What we own" ("What I own", "What Mani owns" by view), "Largest". A kind: the same, "Largest:
     property". A member: "What Akash owns", "Akash's largest". A country: "What we own in the UK", "Largest in the UK".
     `whose.sub`: "Tap a bar to see only that part"; a kind's is its name with `sub_fig`; a member's "Akash, by country"; a
-    country's "Members' shares in the UK". `own.link` and `href`: "Assets" and `/assets`; a kind's its name and
-    `/assets/kind/<class>`.
+    country's "Members' shares in the UK", or "Only what is in the UK" when it has no `members`. A row of a joint record says
+    whose part it is: "Akash's half", or "Your half" in the reader's own view. `own.link` and `href`: "Assets" and
+    `/assets`; a kind's its name and `/assets/kind/<class>`.
 12. **More owed than owned, or nothing owned:** `owed_share` is held at 1; `picks` is empty when nothing is owned.
-13. **A viewer's document** is masked by `services/masking.py`'s walk: every `Fig` 0, every amount label hidden. Shares and
-    places stay, as they do in privacy mode, so the line is still drawn. No sentence in it holds an amount.
+13. **A viewer's document** is masked by `services/masking.py`'s walk: every `Fig` 0, every amount label hidden. The places
+    on the line and the shares of one side (of what is owned, or of one loan today) stay, so the line is still drawn. What is
+    owed against what is owned is left out (`owed_share`, `owed_pct`, `ours_pct`): Debts tells a viewer what is owed (Arun,
+    20 Dec 2026), so the share of the two would tell them the total. No sentence in the document holds an amount.
 
 ## 4. What the door does
 
@@ -155,15 +174,19 @@ Row    id, name, tone, note, fig, href
   lifted at; a finger moving up or down scrolls the page (`touch-action: pan-y`).
 - **Reduce Motion** changes figures at once. Hide amounts covers every figure, the amount labels and the spoken value.
 - **Where the older cards go.** The double ring, By country, By member, Liquid and locked, the run-off, Maturing next and
-  Largest assets leave Home: this page says what each said. Their files stay for the empty Home and the chat. The cards still
-  waiting for a backend (MA-95, MA-359) stay hidden, as today. A figure is corrected on its record, which a row opens.
+  Largest assets leave Home: this page says what each said. Their files stay for the empty Home; `count.ts` and
+  `charts/line.ts` are shared with the record pages. The cards still waiting for a backend (this month's cash flow, what moved
+  net worth and where the saving went, MA-95; invested against owed, MA-359; what's due, MA-205) are on no page now: the old
+  cards are drawn by `HomeEmpty.svelte` alone, and the story that lands one adds it to `components/home/month/`. A figure is
+  corrected in place on any screen, but Home in the browser (MA-477), whose rows open the record (Arun, 25 Dec 2026: "No
+  pencils on Home").
 - **The stub** has no such page: its `home()` refuses with one sentence. The door always reads it from the api, and its tests
   draw the golden files.
 
 ## 5. Acceptance
 
-- **AC1** Home leads with total wealth, the same total in the other currencies a tap away, ready to spend, at maturity and
-  still to come.
+- **AC1** Home leads with total wealth, what is owed and net worth together, with the same total in the other currencies a
+  tap away, ready to spend, at maturity and still to come; the headline opens Assets and Debts.
 - **AC2** Owed and net worth sit beside a line of what is owed each month, which agrees with Debts; a loan with no end date is
   flat and named.
 - **AC3** Picking a month by slide, click, key, arrow, loan or date moves owed, net worth, every loan and the payouts; Back
@@ -174,9 +197,19 @@ Row    id, name, tone, note, fig, href
   currency are drawn.
 - **AC7** It fits from 320 to 1920 wide, light and dark, and never traps the page's scroll.
 - **AC8** A record's name opens the record.
+- **AC9** Every chart on Home answers a touch, a mouse and a keyboard in the same way, at every width, with a finger's scroll
+  never trapped.
+- **AC10** 44 px targets and Reduce Motion hold.
+- **AC11** Nothing is created in place on Home.
+- **AC12** Two or three design options, each on a laptop, at 390 and on an iPhone, with made-up figures; Arun picks one
+  before any code.
+
+Jira's first list had six lines; they are AC12, AC1, AC2, AC9, AC5 with AC7 and AC10, and AC11 (25 Dec 2026, the review's
+R1-a1).
 
 ## 6. Tests
 
 Golden files in `backend/tests/golden/home-page/`, written by the backend (`MP_WRITE_GOLDEN=1`) and drawn by the web's tests:
 `board.json` is the boards' made-up household (`docs/design/reviews/MA-477/kit/figures.py`); household-v5's are
-`v5.<asker>.<view>.<currency>.json`; and `viewer`, `nothing-owed`, `nothing-ends`, `owes-more`, `long-names` and `empty`.
+`v5.<asker>.<view>.<currency>.json`; and `viewer`, `member` (one with no tab for
+another), `nothing-owed`, `nothing-ends`, `owes-more`, `long-names` and `empty`.

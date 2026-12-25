@@ -55,6 +55,22 @@
 	justify-content: space-between;
 	gap: 8px;
 }
+/* the label is the way to Assets: 44 px tall to a finger, over what is drawn close to it, and no taller on the page than its
+   words */
+.hm-total {
+	position: relative;
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	margin: -12px -8px -12px 0;
+	padding: 12px 8px 12px 0;
+	color: inherit;
+}
+.hm-total .lc {
+	width: 17px;
+	height: 17px;
+}
 .hm-kept {
 	font-size: 13px;
 	line-height: 18px;
@@ -493,7 +509,7 @@
 	height: 17px;
 }
 @media (hover: hover) {
-	.hm-way:hover span {
+	:is(.hm-way, .hm-total):hover span {
 		text-decoration: underline;
 		text-underline-offset: 3px;
 	}

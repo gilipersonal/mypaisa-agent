@@ -88,7 +88,7 @@ describe('MA-477: every Home the backend writes, drawn', () => {
 	it('MA-477 AC6: every state in the contract is here, and household-v5’s in each currency', () => {
 		expect(NAMES).toEqual(
 			expect.arrayContaining([
-				...['board', 'viewer', 'nothing-owed', 'nothing-ends', 'owes-more', 'long-names', 'empty'],
+				...['board', 'viewer', 'member', 'nothing-owed', 'nothing-ends', 'owes-more', 'long-names', 'empty'],
 				...['GBP', 'INR', 'USD', 'EUR'].map((c) => `v5.akash.household.${c}`)
 			])
 		);
@@ -154,6 +154,35 @@ describe('MA-477: every Home the backend writes, drawn', () => {
 		expect(amounts.every((a) => a === 0)).toBe(true);
 	});
 
+	it('MA-477 AC5: a viewer’s page says nothing of what is owed against what is owned, and draws the rest', () => {
+		const page = (name: string) => pages.find((p) => p.name === name)?.page ?? expect.fail();
+		const [seen, whole] = [at(page('viewer'), { hidden: true }), at(page('board'), { hidden: true })];
+		for (const part of ['hm-split', 'of what we own is owed']) {
+			expect(whole).toContain(part);
+			expect(seen).not.toContain(part);
+		}
+		expect(words(seen)).not.toMatch(BROKEN);
+		expect(seen).toContain('role="slider"');
+	});
+
+	it.each(['viewer', 'member'])('MA-477 AC5: on the %s’s copy a member they have no tab for is not pressed', (name) => {
+		const { page } = pages.find((p) => p.name === name) ?? expect.fail();
+		const bars = (h: string) => [...h.matchAll(/<(button|div)[^>]* class="hm-wr/g)].map((m) => m[1]);
+		const [whole] = page.picks;
+		if (!whole) throw new Error('nothing owned');
+		const open = (id: string) => (page.picks.some((p) => p.id === id) ? 'button' : 'div');
+		expect(bars(at(page))).toEqual([
+			...whole.whose.members.map((b) => open(b.id)),
+			...whole.whose.countries.map(() => 'button')
+		]);
+		expect(whole.whose.members.map((b) => open(b.id))).toContain('div');
+		// Who has what of a kind is not theirs to see, so the card keeps to where it is.
+		const kind = page.picks.find((p) => p.id.startsWith('kind:')) ?? expect.fail();
+		const picked = at(page, { part: kind.id });
+		expect(words(picked)).not.toContain('By member');
+		expect(bars(picked)).toHaveLength(whole.whose.countries.length);
+	});
+
 	it.each(pages)('MA-477 AC8: every link on $name opens a record or a page there is', ({ name, page }) => {
 		const debts = new Set(page.loans.map((l) => l.id));
 		const assets = new Set([
@@ -192,10 +221,20 @@ describe('MA-477: every Home the backend writes, drawn', () => {
 	it('MA-477 AC6: a household with no records keeps the empty Home, its words and its ways to begin', async () => {
 		const h = await drawn('empty');
 		const said = words(h);
+		const overview = read('home/overview.empty.json') as components['schemas']['Overview'];
 		expect(home('empty').page).toBeUndefined();
 		expect(said).toContain('Nothing here yet');
 		expect(said).not.toMatch(/Total wealth|£0/);
 		expect(h).not.toContain('role="slider"');
-		expect(h.match(/<button/g)?.length).toBeGreaterThan(2);
+		const start = overview.rows.flatMap((r) => r.columns.flat()).find((c) => c.id === 'start');
+		const ways =
+			start?.parts.flatMap((p) => ('items' in p ? (p.items as { title: string; note: string }[]) : [])) ?? [];
+		expect(ways.length).toBeGreaterThan(2);
+		const buttons = [...h.matchAll(/<button[^>]*>(.*?)<\/button>/gs)].map((b) => words(b[1] ?? ''));
+		for (const way of ways)
+			expect(
+				buttons.filter((b) => b.includes(way.title)),
+				way.title
+			).toHaveLength(1);
 	});
 });

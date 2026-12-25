@@ -46,7 +46,9 @@
 			{@const paid = isPaid(p, choice.at)}
 			<li class="hm-p" class:done={paid} class:next={p === by.next} data-testid={TestIDs.homePayout}>
 				<i class="hm-due"><Check class="lc" aria-hidden="true" /></i>
-				<a class="hm-n hm-open" href={resolve(p.href)} title={p.name}><span>{p.name}</span></a>
+				<a class="hm-n hm-open" href={resolve(p.href)} title={p.name} data-testid={TestIDs.homeRecord}>
+					<span>{p.name}</span>
+				</a>
 				<span class="hm-v"><Amount fig={p.gets} /></span>
 				<span class="hm-s">
 					{p.whose}{#if p.note}{p.whose ? ' · ' : ''}{p.note}{/if}{#if paid}<span class="sr-only">, paid out</span>{/if}

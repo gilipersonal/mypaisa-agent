@@ -14,7 +14,7 @@
 	class="hm-step"
 	aria-label="A year earlier"
 	aria-disabled={choice.at === 0}
-	data-testid={named ? TestIDs.homeEarlier : undefined}
+	data-testid={named ? TestIDs.homeEarlier : TestIDs.homeDockEarlier}
 	onclick={() => {
 		choice.step(-12);
 	}}
@@ -29,7 +29,7 @@
 	class="hm-step"
 	aria-label="A year later"
 	aria-disabled={choice.at === choice.last}
-	data-testid={named ? TestIDs.homeLater : undefined}
+	data-testid={named ? TestIDs.homeLater : TestIDs.homeDockLater}
 	onclick={() => {
 		choice.step(12);
 	}}

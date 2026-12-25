@@ -1,8 +1,11 @@
 <script lang="ts">
 	// Total wealth, first (MA-477 AC1): in the page's currency, with the same total in the other three a tap away; what is
 	// ours and what is owed as one bar on a wide page; and what is ready to spend, at maturity and still to come. It stands
-	// at today's value whatever month is shown, and says so. The figure counts up once as Home reveals (MA-390 1c), and
-	// takes the coral wash when a refetch moves it; another currency only swaps it.
+	// at today's value whatever month is shown, and says so. Its label opens Assets, as the panel's foot opens Debts. The
+	// figure counts up once as Home reveals (MA-390 1c), and takes the coral wash when a refetch or another view moves it;
+	// another currency only swaps it.
+	import { resolve } from '$app/paths';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { untrack } from 'svelte';
 	import { currencyOf } from '#lib/components/header/options.ts';
 	import { countUp } from '#lib/components/home/count.ts';
@@ -25,7 +28,7 @@
 	let currency: DisplayCurrency = $derived(own);
 	const shown = $derived(total.figs.find((f) => f.currency === currency) ?? total.figs[0]);
 	const others = $derived(total.figs.filter((f) => f !== shown));
-	/** The same total whatever currency it is read in, so only a refetch that moves it washes it. */
+	/** The same total whatever currency it is read in, so a currency tapped never washes it. */
 	const same = $derived(total.figs[0]?.fig.amount);
 	/** How many characters the three amounts take side by side on a phone. */
 	const wide = $derived(total.stats.reduce((n, s) => n + lengthOf(s.fig, privacy.on), 0));
@@ -59,7 +62,14 @@
 <div class="hm-lead">
 	<div>
 		<div class="hm-title">
-			<span class="mp-w6">{total.label}</span>
+			<a
+				class="hm-total"
+				href={resolve('/assets')}
+				aria-label="{total.label}, open Assets"
+				data-testid={TestIDs.homeAssets}
+			>
+				<span class="mp-w6">{total.label}</span><ChevronRight class="lc" aria-hidden="true" />
+			</a>
 			<span class="hm-kept" class:on={choice.ahead}>{total.kept}</span>
 		</div>
 		{#if shown}
@@ -67,6 +77,7 @@
 				class="hm-big"
 				class:long={shown.currency === 'INR'}
 				style:--n={lengthOf(shown.fig, privacy.on)}
+				data-testid={TestIDs.homeTotal}
 				aria-hidden={counting !== undefined && !privacy.on}
 				use:moved={same}
 			>
@@ -100,7 +111,8 @@
 		{/if}
 	</div>
 
-	{#if choice.page.debt !== 'none'}
+	<!-- a viewer's copy says nothing of what is owed against what is owned (docs/backend/home-month-design.md §3.13) -->
+	{#if choice.page.debt !== 'none' && choice.month.owedShare !== undefined}
 		<div class="hm-split">
 			<div><span>{choice.month.oursPct} {oursSaid(choice.page)}</span><span>{choice.month.owedPct} owed</span></div>
 			<span class="hm-two" aria-hidden="true">

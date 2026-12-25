@@ -115,8 +115,28 @@ export default defineConfig({
 		watch: { ignored: ['**/coverage/**', '**/build/**'] }
 	},
 	test: {
-		include: ['src/**/*.test.ts'],
-		environment: 'node',
+		// A `.svelte.effect.test.ts` is compiled as the browser gets it, so Svelte's effects run (MA-477); every other
+		// test draws to a string in Node, where they never do.
+		projects: [
+			{
+				extends: true,
+				test: {
+					name: 'node',
+					include: ['src/**/*.test.ts'],
+					exclude: ['src/**/*.svelte.effect.test.ts'],
+					environment: 'node'
+				}
+			},
+			{
+				extends: true,
+				resolve: { conditions: ['browser'] },
+				test: {
+					name: 'effects',
+					include: ['src/**/*.svelte.effect.test.ts'],
+					environment: './src/lib/testing/browser-svelte.env.ts'
+				}
+			}
+		],
 		coverage: {
 			provider: 'v8',
 			include: ['src/lib/**/*.ts'],

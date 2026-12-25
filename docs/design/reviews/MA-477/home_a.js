@@ -1,6 +1,6 @@
 /* MA-477 option 1a, "Pick a month": the line of what is owed is the page's one control. */
 (function () {
-  var KIT = window.HM, COL = ['ka', 'kb', 'kc', 'kd', 'ke'], CCY = ['GBP', 'INR', 'USD', 'EUR'];
+  var KIT = window.HM, COL = { Property: 'ka', Pensions: 'kb', Investments: 'kc', Deposits: 'kd', Cash: 'ke' }, CCY = ['GBP', 'INR', 'USD', 'EUR'];
   function ico(d, c) { return '<svg class="lc lc-s' + (c ? ' ' + c : '') + '" view' + 'Box="0 0 24 24" aria-hidden="true"><path d="' + d + '"></path></svg>'; }
   var CHEV = ico('m9 18 6-6-6-6'), PREV = ico('m15 18-6-6 6-6'), TICK = ico('M20 6 9 17l-5-5');
   /* whole percentages that add up to 100 */
@@ -21,9 +21,16 @@
   var KEPT = D.debts.length > 5 ? 3 : D.debts.length;
   /* whose page it is: the household's, or one member's own */
   var WE = D.me ? 'I' : 'we', OUR = D.me ? 'my' : 'our', OURS = D.me ? 'mine' : 'ours', OWNS = D.me ? 'What I own' : 'What we own';
-  var PEOPLE = D.people, LANDS = [['UK', 'United Kingdom'], ['India', 'India']];
+  var PEOPLE = D.people, LANDS = [['UK', 'United Kingdom'], ['India', 'India']].filter(function (c) { return D.records.some(function (r) { return r.country === c[0]; }); });
 
   function link(to, label) { return '<button type="button" class="ha-link" data-open="' + to + '"><span>' + (label || to) + '</span>' + CHEV + '</button>'; }
+  /* the words "Total wealth" are the way to Assets: the same chevron as Debts, a 44 px target that moves nothing */
+  var TITLE = '<a class="ha-title mp-sub mp-w6" href="#assets" data-open="Assets" aria-label="Total wealth, open Assets"><span>Total wealth</span>' + CHEV + '</a>';
+  /* a net worth can be below zero; the minus is inside the amount, so Hide amounts covers it too */
+  function minus(v) { return Math.round(v * D.rates[BASE]) < 0 ? '−' : ''; }
+  function net(v) { return '<span class="m m-' + BASE + '">' + minus(v) + H.full(v) + '</span>'; }
+  /* the part of what is owned that is owed: a bar stops at all of it, and ours at 0%, when more is owed than owned */
+  function part_of(o) { var pc = Math.round(o / D.own * 100); return { pc: pc, ours: Math.max(0, 100 - pc), bar: Math.min(1, o / D.own) * 100 }; }
   function head(title, key, to, label) { return '<div class="ha-h"><h2 class="mp-hl ttl" data-t="' + key + '">' + title + '</h2>' + link(to, label) + '</div><div class="ha-sub"><span data-s="' + key + '"></span><button type="button" class="ha-all" data-all hidden>Show all</button></div>'; }
   function pill(i, words, off) { return off || i > LAST ? '<span class="ha-date">' + words + '</span>' : '<button type="button" class="ha-pill" data-to="' + i + '" aria-label="' + words + ': see the page in ' + H.month(i) + '">' + words + '</button>'; }
 
@@ -33,7 +40,7 @@
   function panel(wide) {
     var none = MODE === 'none', pc = Math.round(H.owed(0).all / D.own * 100);
     var stats = [['Ready to spend', 'cash and investments', D.liquid], ['At maturity', 'once every deposit pays out', D.at_maturity], ['Still to come', 'from deposits', D.at_maturity - D.own]];
-    var left = '<div class="ha-l"><div class="ha-tot"><div class="ha-tl"><span class="mp-sub mp-w6">Total wealth</span><span class="ha-kept">kept at today’s value</span></div><div class="ha-big" data-big></div>'
+    var left = '<div class="ha-l"><div class="ha-tot"><div class="ha-tl">' + TITLE + '<span class="ha-kept">kept at today’s value</span></div><div class="ha-big" data-big></div>'
       + '<div class="ha-ccy" role="group" aria-label="Show the total in another currency"></div></div>'
       + (none ? '' : '<div class="ha-split"><div><span data-ours></span><span data-theirs></span></div><span class="ha-two"><i></i></span></div>') + '<dl class="ha-stats">'
       + stats.map(function (s) { return '<div><dt>' + s[0] + '<small>' + s[1] + '</small></dt><dd>' + H.m(s[2]) + '</dd></div>'; }).join('') + '</dl></div>';
@@ -71,8 +78,8 @@
   }
   function own() {
     return '<section class="mp-card ha-c ha-own">' + head(OWNS, 'own', 'Assets') + '<div class="ha-dn"><div class="ha-ring"><svg view' + 'Box="0 0 120 120" aria-hidden="true"><g transform="rotate(-90 60 60)">'
-      + D.kinds.map(function (k, n) { return '<circle class="ha-arc ' + COL[n] + '" data-kind="' + n + '" cx="60" cy="60" r="49" path' + 'Length="1000" stroke-dasharray="0 1000"></circle>'; }).join('') + '</g></svg><div class="ha-mid"><span data-mk></span><b data-mv></b></div></div></div><div class="ha-list">'
-      + D.kinds.map(function (k, n) { return '<button type="button" class="ha-kr" data-kind="' + n + '" aria-pressed="false"><i class="ha-sw ' + COL[n] + '"></i><span class="ha-n">' + k.k + '</span><span class="ha-v" data-kv></span><span class="ha-pc" data-kp></span></button>'; }).join('') + '</div></section>';
+      + D.kinds.map(function (k, n) { return '<circle class="ha-arc ' + COL[k.k] + '" data-kind="' + n + '" cx="60" cy="60" r="49" path' + 'Length="1000" stroke-dasharray="0 1000"></circle>'; }).join('') + '</g></svg><div class="ha-mid"><span data-mk></span><b data-mv></b></div></div></div><div class="ha-list">'
+      + D.kinds.map(function (k, n) { return '<button type="button" class="ha-kr" data-kind="' + n + '" aria-pressed="false"><i class="ha-sw ' + COL[k.k] + '"></i><span class="ha-n">' + k.k + '</span><span class="ha-v" data-kv></span><span class="ha-pc" data-kp></span></button>'; }).join('') + '</div></section>';
   }
   function whose() {
     function bar(type, key, words) { return '<button type="button" class="ha-wr" data-type="' + type + '" data-key="' + key + '" aria-pressed="false"><span class="ha-n">' + words + '</span><span class="ha-v" data-wv></span><span class="ha-bar"><i></i></span><span class="ha-pc" data-wp></span></button>'; }
@@ -86,7 +93,7 @@
     function all(s, fn) { Array.prototype.forEach.call(root.querySelectorAll(s), fn); }
     function hidden() { return frame.classList.contains('hide'); }
     function owed(i) { return H.owed(i).all; }
-    function say(i) { var w = i ? H.month(i) : 'Today'; if (hidden()) return w + '. Amounts are hidden.'; return w + ': owed ' + H.full(owed(i)) + ', net worth ' + H.full(D.own - owed(i)); }
+    function say(i) { var w = i ? H.month(i) : 'Today'; if (hidden()) return w + '. Amounts are hidden.'; return w + ': owed ' + H.full(owed(i)) + ', net worth ' + minus(D.own - owed(i)) + H.full(D.own - owed(i)); }
     root.innerHTML = '<section class="mp-hero ha-top-panel" aria-label="Total wealth, what is owed and net worth">' + panel(wide) + '</section>'
       + (!line ? '' : '<div class="ha-dock" aria-hidden="true"><div><button type="button" class="ha-step" data-by="-12" tabindex="-1" aria-label="A year earlier">' + PREV + '</button><span class="ha-now" data-now></span><button type="button" class="ha-step" data-by="12" tabindex="-1" aria-label="A year later">' + CHEV + '</button><button type="button" class="ha-back" data-back tabindex="-1">Back to today</button></div></div>')
       + '<div class="ha-grid' + (none ? ' ha-g0' : '') + '">' + (none ? '' : loans()) + paying(!line) + own() + whose() + largest() + '</div><div class="ha-live" role="status"></div><div class="ha-toast" aria-hidden="true"></div>';
@@ -94,7 +101,8 @@
     /* the month */
     var shown = { owed: owed(0), net: D.own - owed(0) };
     function figure(el, key, to, direct) {
-      if (direct) { if (el.hm_stop) el.hm_stop(); el.innerHTML = H.m(to); } else H.roll(el, shown[key], to, function (v) { return H.m(v); }, 300);
+      var words = key === 'net' ? net : function (v) { return H.m(v); };
+      if (direct) { if (el.hm_stop) el.hm_stop(); el.innerHTML = words(to); } else H.roll(el, shown[key], to, words, 300);
       shown[key] = to;
     }
     function show(i, direct) {
@@ -112,7 +120,7 @@
         all('.ha-ends button', function (b) { var n = +b.getAttribute('data-to'); b.classList.toggle('done', n <= i); b.classList.toggle('on', n === i && i > 0); });
       }
       if (!none) {
-        var part_owed = Math.round(o / D.own * 100); q('[data-ours]').textContent = (100 - part_owed) + '% ' + OURS; q('[data-theirs]').textContent = part_owed + '% owed'; q('.ha-two i').style.transform = 'translateX(' + (-o / D.own * 100) + '%)';
+        var part_owed = part_of(o); q('[data-ours]').textContent = part_owed.ours + '% ' + OURS; q('[data-theirs]').textContent = part_owed.pc + '% owed'; q('.ha-two i').style.transform = 'translateX(' + -part_owed.bar + '%)';
         all('.ha-loan', function (r) {
           var d = D.debts[+r.getAttribute('data-loan')], v = d.left[i], gone = v === 0;
           r.classList.toggle('done', gone); r.querySelector('[data-left]').innerHTML = gone ? TICK + 'Paid off' : H.m(v);
@@ -126,7 +134,7 @@
         r.classList.toggle('done', paid); r.classList.toggle('next', next === x);
       });
       q('[data-t="pay"]').textContent = i ? 'Paying out by ' + w : 'Paying out next';
-      q('[data-s="pay"]').innerHTML = !i ? H.m(total) + ' from the next ' + D.maturing.length + (D.maturing.length === 1 ? ' deposit' : ' deposits') : !got ? 'Nothing yet. The first is ' + H.day(next.day) : next ? got + ' paid, ' + H.m(sum) + '. Next is ' + H.day(next.day) : 'All ' + got + ' paid, ' + H.m(sum) + '. No others listed yet';
+      q('[data-s="pay"]').innerHTML = !i ? H.m(total) + ' from the next ' + (D.maturing.length === 1 ? 'deposit' : D.maturing.length + ' deposits') : !got ? 'Nothing yet. The first is ' + H.day(next.day) : next ? got + ' paid, ' + H.m(sum) + '. Next is ' + H.day(next.day) : 'All ' + got + ' paid, ' + H.m(sum) + '. No others listed yet';
       if (!direct && plot) { plot.setAttribute('aria-valuenow', i); plot.setAttribute('aria-valuetext', say(i)); }
     }
     function pick(i, direct) { picked = Math.max(0, Math.min(LAST, i)); show(picked, direct); q('.ha-live').textContent = say(picked); }
@@ -180,7 +188,7 @@
         b.querySelector('[data-wv]').innerHTML = H.m(v); b.querySelector('[data-wp]').textContent = parts[x.type][nth[x.type]++] + '%'; b.querySelector('.ha-bar i').style.transform = 'translateX(' + (v / base * 100 - 100) + '%)';
       });
       var rows = D.records.map(function (r, n) { return { r: r, n: n, v: of_kind(r) ? part(r, sel) : 0 }; }).filter(function (x) { return x.v; }).sort(function (a, b) { return b.v - a.v; }).slice(0, wide ? 7 : 5);
-      q('[data-top]').innerHTML = rows.map(function (x) { return '<button type="button" class="ha-rec" data-open="' + x.r.name + '"><i class="ha-sw ' + COL[D.kinds.findIndex(function (k) { return k.k === x.r.kind; })] + '"></i><span class="ha-n">' + x.r.name + '<small>' + (who && x.r.who[who] < 1 ? who + '’s half' : x.r.note) + '</small></span><span class="ha-v">' + H.m(x.v) + '</span>' + CHEV + '</button>'; }).join('');
+      q('[data-top]').innerHTML = rows.map(function (x) { return '<button type="button" class="ha-rec" data-open="' + x.r.name + '"><i class="ha-sw ' + COL[x.r.kind] + '"></i><span class="ha-n">' + x.r.name + '<small>' + (who && x.r.who[who] < 1 ? who + '’s half' : x.r.note) + '</small></span><span class="ha-v">' + H.m(x.v) + '</span>' + CHEV + '</button>'; }).join('');
       arcs();
     }
     function choose(type, key) { sel = sel && sel.type === type && sel.key === key ? null : { type: type, key: key }; over = -1; light(); }
@@ -198,7 +206,7 @@
       t.textContent = 'Opens ' + b.getAttribute('data-open'); t.style.top = ((r.top - f.top) / k - 40) + 'px'; t.style.left = Math.max(90, Math.min(root.offsetWidth - 90, (r.left + r.width / 2 - f.left) / k)) + 'px'; t.classList.add('on'); clearTimeout(gone); gone = setTimeout(function () { t.classList.remove('on'); }, 1500);
     }
     root.addEventListener('click', function (e) {
-      var b = e.target.closest('button, .ha-arc'); if (!b || !root.contains(b)) return; ptr = 'button';
+      var b = e.target.closest('button, .ha-title, .ha-arc'); if (!b || !root.contains(b)) return; ptr = 'button'; if (b.matches('a')) e.preventDefault();
       if (b.hasAttribute('data-to')) pick(+b.getAttribute('data-to'));
       else if (b.hasAttribute('data-by')) pick(picked + +b.getAttribute('data-by'));
       else if (b.hasAttribute('data-back')) { var focus = document.activeElement === b; pick(0); if (focus && plot) plot.focus({ preventScroll: true }); }
@@ -212,6 +220,8 @@
       e.addEventListener('pointerenter', function (v) { if (v.pointerType === 'mouse') { over = +e.getAttribute('data-kind'); arcs(); } });
       e.addEventListener('pointerleave', function (v) { if (v.pointerType === 'mouse') { over = -1; arcs(); } });
     });
+    /* a frame drawn with a kind already picked: found in the household's own list, never read off the page */
+    var first = D.kinds.findIndex(function (k) { return root.matches('[data-pick="' + k.k + '"]'); }); if (first >= 0) sel = { type: 'kind', key: first };
     money(); light();
     if (line) {
       plot = q('[data-plot]');

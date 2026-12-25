@@ -100,8 +100,8 @@ export default defineConfig({
 	},
 	projects: [...functional, ...(sweep ? sweeps : [])],
 	webServer: {
-		// The build as it ships (adapter-static, the CSP, the service worker), served by Vite's preview. It has no /v1
-		// proxy: the api health call fails, as expected, and no test depends on it. pnpm through corepack, at the version
+		// The build as it ships (adapter-static, the CSP, the service worker), served by Vite's preview, whose /v1 goes to
+		// the local stack's api, as `pnpm dev`'s does: the suite signs in and reads through it. pnpm through corepack, at the version
 		// package.json pins, as scripts/web_gates.sh runs it: the laptop has no pnpm on its PATH.
 		command: `corepack pnpm@12.16.1 build && corepack pnpm@12.16.1 preview --port ${String(PORT)} --strictPort`,
 		url: baseURL,

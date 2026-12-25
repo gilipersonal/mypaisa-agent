@@ -153,6 +153,49 @@ def test_ma477_ac6_a_record_that_cannot_be_read_is_503() -> None:
 # ---------- a viewer's copy ----------
 
 
+def as_a_viewer(doc: Doc) -> Doc:
+    """The owner's copy without what a viewer's leaves out: what is owed against what is owned, and each member's own
+    part, for a viewer with nobody's tab."""
+    out = cast("dict[str, dict[str, list[dict[str, dict[str, Json]]]]]", json.loads(json.dumps(doc)))
+    page = out["page"]
+    for month in page["months"]:
+        for name in ("owedShare", "owedPct", "oursPct"):
+            del month[name]
+    page["picks"] = [x for x in page["picks"] if not str(x["id"]).startswith("member:")]
+    for x in page["picks"][1:]:
+        x["whose"]["members"] = []
+        x["whose"]["sub"] = str(x["whose"]["sub"]).replace("Members\u2019 shares in", "Only what is in")
+    return cast("Doc", out)
+
+
+def test_ma477_ac5_what_debts_tells_a_viewer_does_not_give_the_total_away() -> None:
+    """A viewer reads every loan's figures on Debts (the owner, 20 Dec 2026). No number in their copy of Home, put
+    beside what is owed, may come to what is owned."""
+    held = home_page.board()
+    whole, seen = made_up(held), made_up(held, home_page.VIEWER)
+    months = [cast("dict[str, Json]", m) for m in cast("list[Json]", page_of(whole)["months"])]
+    owed = [float(cast("dict[str, str]", m["owed"])["amount"]) for m in months]
+    own = float(cast("dict[str, str]", months[0]["net"])["amount"]) + owed[0]
+    numbers = {v for _, v in walk(seen) if isinstance(v, float) and v > 0}
+    percents = {int(v[:-1]) / 100 for _, v in walk(seen) if isinstance(v, str) and re.fullmatch(r"[1-9]\d*%", v)}
+
+    def told(found: Doc) -> list[float]:
+        """The months whose own share gives the total to within a percent."""
+        read = [cast("dict[str, Json]", m) for m in cast("list[Json]", page_of(found)["months"])]
+        return [
+            n
+            for m, o in zip(read, owed, strict=True)
+            for n in m.values()
+            if isinstance(n, float) and n > 0 and abs(o / n - own) < own / 100
+        ]
+
+    assert numbers
+    assert percents
+    assert told(whole), "the check sees it in the owner's copy"
+    assert told(seen) == []
+    assert not [n for n in numbers | percents if abs(owed[0] / n - own) < own / 2000]
+
+
 def test_ma477_ac5_a_viewers_copy_hides_every_amount_and_changes_nothing_else(ask: Callable[..., Doc]) -> None:
     for currency in CURRENCIES:
         whole, seen = ask(currency=currency), ask("guest", view="akash", currency=currency)
@@ -175,7 +218,7 @@ def test_ma477_ac5_a_viewers_copy_hides_every_amount_and_changes_nothing_else(as
                 if not isinstance(v, dict | list) and not p.endswith(".amount") and not p.startswith(own)
             ]
 
-        assert rest(seen) == rest(whole)
+        assert rest(seen) == rest(as_a_viewer(whole))
 
 
 def test_ma477_ac5_no_amount_the_owner_sees_is_anywhere_in_a_viewers_copy() -> None:

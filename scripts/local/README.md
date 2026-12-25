@@ -303,7 +303,7 @@ uv run --directory backend python ../scripts/local/run.py
 starts moto in the same process on 8788 and the app on 8787, both on loopback only, in stub mode unless
 `MYPAISA_LOCAL_AUTH` says otherwise; the backend's tests of this folder run this way. moto's table holds no household,
 so no member signs in here; the chat's stand-ins do. `http://localhost:5173/?local` runs the scripted journey in a card under Home that only development builds
-have (MA-208: Home itself shows the stubbed dashboard).
+have (Home itself reads the api, MA-388 and MA-477).
 
 For the iOS app, start Metro and build the MyPaisa Dev scheme's Debug configuration, then launch it with the local
 address and a member to sign in as:

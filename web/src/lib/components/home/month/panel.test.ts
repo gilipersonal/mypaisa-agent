@@ -75,6 +75,15 @@ describe('MA-477: the headline', () => {
 		}
 	);
 
+	it.each(pages)('MA-477 AC1: $name opens Assets from its label and Debts from its foot', ({ page }) => {
+		const h = at(page);
+		const assets = one(h, 'assets');
+		expect(attr(assets.tag, 'href')).toBe('/assets');
+		expect(assets.text).toBe(page.total.label);
+		expect(attr(assets.tag, 'aria-label')).toBe(`${page.total.label}, open Assets`);
+		expect(attr(one(h, 'debts').tag, 'href')).toBe('/debts');
+	});
+
 	it('MA-477 AC1: a million and a crore are written with two places, and less as elsewhere', () => {
 		expect(brief('1178527', 'GBP')).toBe('£1.18m');
 		expect(brief('129850105', 'INR')).toBe('₹12.99 Cr');
@@ -234,6 +243,10 @@ describe('MA-477: a month', () => {
 		expect(classes(0)).toEqual(['', '', '', '']);
 		expect(classes(26)).toEqual(['done', 'done on', '', '']);
 		expect(classes(226)).toEqual(['done', 'done', 'done', 'done on']);
+		const pressed = (month: number) =>
+			all(at(pageOf('board'), { month }), 'loanEnd').map((b) => attr(b.tag, 'aria-pressed'));
+		expect(pressed(0)).toEqual(['false', 'false', 'false', 'false']);
+		expect(pressed(26)).toEqual(['false', 'true', 'false', 'false']);
 	});
 
 	it('MA-477 AC7: the buttons wrap by how many there are and how long their names run', () => {

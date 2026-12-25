@@ -27,6 +27,7 @@ WRITE = os.environ.get("MP_WRITE_GOLDEN") == "1"
 MADE_UP: dict[str, tuple[Callable[[], Accounts], str]] = {
     "board": (home_page.board, "akash"),
     "viewer": (home_page.board, home_page.VIEWER),
+    "member": (home_page.board, "mashu"),
     "nothing-owed": (home_page.nothing_owed, "akash"),
     "nothing-ends": (home_page.nothing_ends, "akash"),
     "owes-more": (home_page.owes_more, "akash"),

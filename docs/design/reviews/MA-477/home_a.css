@@ -10,6 +10,8 @@
 .ha-l { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 0 4px; }
 .ha-tl { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .ha-tl > :first-child { color: var(--mp-hero-ink); }
+.ha-title { position: relative; display: inline-flex; align-items: center; gap: 2px; margin: -12px 0 -12px -8px; padding: 12px 4px 12px 8px; border-radius: 10px; white-space: nowrap; text-decoration: none; } .ha-title .lc { width: 17px; height: 17px; }
+.ha .ha-title, .ha .ha-title:hover { color: var(--mp-hero-ink); } .ha-title:hover span, .ha-title:focus-visible span { text-decoration: underline; text-underline-offset: 3px; }
 .ha-kept { font-size: 13px; line-height: 18px; color: var(--mp-hero-ink-2); opacity: 0; transition: opacity 220ms; }
 .ha-ahead .ha-kept { opacity: 1; }
 .ha-big { font: 800 46px/50px var(--mp-font-round); letter-spacing: -0.035em; white-space: nowrap; }

@@ -144,8 +144,10 @@ read only the api (`#lib/api/wealth-api.ts`), for the member signed in, in `pnpm
 page in one document (`GET /v1/home`, MA-477; `components/home/month/`, where one `HomeChoice` holds the picked month and
 part for the panel and every card), the overview other pages and the chat read, the day's rates, the Assets page and one
 asset's sheet (`GET /v1/assets`, `GET /v1/assets/{record_id}`), each XIRR with its method chip and working as the api composes them.
-Home's five cards the api does not compose yet (`due`, `cash-flow`, `moved`, `saving`, `invested-owed`) are hidden until
-their backend lands, never stub figures beside real ones; Assets hides nothing, since it reads only the api and has no
+Home's five cards the api does not compose yet (`due`, MA-205; `cash-flow`, `moved` and `saving`, MA-95; `invested-owed`,
+MA-359) are on no page now, never stub figures beside real ones: the page draws only `GET /v1/home`, the old cards are drawn
+by `HomeEmpty.svelte` alone, for a household with no records, and the story that lands one adds it to
+`components/home/month/`. Assets hides nothing, since it reads only the api and has no
 Portfolio card (Arun, 14 Dec 2026, MA-185 round 2: "Nothing to hide"). Debts and one debt's sheet read the api too
 since MA-447 (`GET /v1/debts`, `GET /v1/debts/{record_id}`), and are shown to everyone, viewers included (Arun, 20 Dec
 2026). Every page with no backend yet reads the stub through `#lib/api/wealth-composite.ts` until its own backend story

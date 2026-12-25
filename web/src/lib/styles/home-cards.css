@@ -35,6 +35,7 @@
 	outline: none;
 }
 .hm-on {
+	position: relative;
 	display: inline-flex;
 	flex: none;
 	min-height: 44px;
@@ -46,6 +47,13 @@
 	color: var(--mp-accent);
 	font: 600 15px/20px var(--mp-font);
 	white-space: nowrap;
+}
+/* Show all is on the line under this link while a part is picked, and a finger's height round each would cover the other's
+   words: the link's reaches up into the card's padding, and Show all's down from where it ends. */
+.hm-on::after {
+	position: absolute;
+	inset: -8px 0 8px;
+	content: '';
 }
 .hm-on .lc {
 	width: 17px;
@@ -75,7 +83,7 @@
 }
 .hm-whole::after {
 	position: absolute;
-	inset: -13px -10px;
+	inset: -1px -10px -25px;
 	content: '';
 }
 
@@ -114,9 +122,24 @@
 /* a name that opens its record: two lines at most, and a finger's height round them */
 .hm-open {
 	position: relative;
+	z-index: 1; /* the bar under a loan's name does not take the end of its finger's room */
+	display: grid;
 	justify-self: start;
 	border-radius: 6px;
 }
+/* the name again, unseen and in its full weight: one paid off is lighter and takes less room, and the cards under it would
+   move as the line is slid */
+.hm-open::before {
+	grid-area: 1 / 1;
+	content: attr(title);
+	font-weight: 600;
+	visibility: hidden;
+}
+.hm-open > span {
+	grid-area: 1 / 1;
+	align-self: start;
+}
+.hm-open::before,
 .hm-open > span,
 .hm-rec .hm-n > span {
 	display: -webkit-box;
@@ -386,6 +409,8 @@
 	align-items: center;
 	padding: 0 8px;
 	border-radius: 12px;
+}
+:is(.hm-kr, button.hm-wr) {
 	cursor: pointer;
 }
 .hm-wr {
@@ -448,7 +473,7 @@
 }
 
 @media (hover: hover) {
-	:is(.hm-kr, .hm-wr, .hm-rec):hover {
+	:is(.hm-kr, button.hm-wr, .hm-rec):hover {
 		background: var(--mp-surface-2);
 	}
 	:is(.hm-on, .hm-open):hover span {

@@ -138,14 +138,14 @@ describe('MA-477: a finger on the line', () => {
 		const { choice, slide, moved, touch } = line();
 		choice.pick(12);
 		slide.down(touch(60));
-		slide.cancel();
+		slide.cancel(touch(60));
 		vi.advanceTimersByTime(REST_MS * 2);
 		expect(choice.at).toBe(12);
 		expect(moved).not.toHaveBeenCalled();
 		slide.down(touch(60));
 		slide.move(touch(90));
 		expect(choice.at).toBe(90);
-		slide.cancel();
+		slide.cancel(touch(90));
 		expect([choice.at, choice.reading]).toEqual([12, undefined]);
 	});
 
@@ -187,8 +187,31 @@ describe('MA-477: a finger on the line', () => {
 		slide.move(touch(210, 50, second));
 		slide.up(touch(210, 50, second));
 		expect([choice.at, choice.picked]).toEqual([60, 0]);
+		slide.cancel(touch(210, 50, second));
+		expect(choice.at, 'the first still slides').toBe(60);
+		slide.move(touch(70));
+		slide.up(touch(70));
+		expect(choice.picked).toBe(70);
+	});
+
+	it('MA-477 AC3: a mouse passing over while a finger slides changes nothing', () => {
+		const { choice, slide, touch, mouse } = line();
+		slide.down(touch(20));
+		slide.move(touch(60));
+		const other = { pointerId: 9 };
+		slide.move(mouse(150, 50, other));
+		slide.leave(mouse(150, 50, other));
+		expect([choice.at, choice.picked]).toEqual([60, 0]);
 		slide.up(touch(60));
 		expect(choice.picked).toBe(60);
+	});
+
+	it('MA-477 AC3: one that rests is held to the line, so it may stray off it, as one that slides is', () => {
+		const { slide, capture, touch } = line();
+		slide.down(touch(60));
+		expect(capture).not.toHaveBeenCalled();
+		vi.advanceTimersByTime(REST_MS);
+		expect(capture).toHaveBeenCalledExactlyOnceWith(1);
 	});
 
 	it('MA-477 AC3: a finger the browser will not hold to the line still slides along it', () => {

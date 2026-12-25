@@ -1,15 +1,18 @@
 /** Home, pick a month (MA-477, docs/backend/home-month-design.md §5), on household-v5: total wealth in each currency, the
  * line of what is owed slid by mouse, finger and keys, a loan's end and a deposit's day, the way back, the small bar, one
  * part of what is owned at a time, Hide amounts, and a record opened and left again. What the page should show is read
- * from the api's own document, so no figure is typed here. household-v5 has no loan without an end and no viewer: the
- * backend's tests and the drawn golden files hold those. */
+ * from the api's own document, so no figure is typed here. household-v5 has no loan without an end, which the backend's
+ * tests and the drawn golden files hold, and no viewer, whose page is drawn here from the backend's own golden file. */
+import { fileURLToPath } from 'node:url';
 import type { Page } from '@playwright/test';
 import { TestIDs } from '#lib/test-ids.ts';
 import type { HomePick } from '#lib/wealth/home.ts';
 import { checkpoint, expect, test } from '../../fixtures/test.ts';
 import { HomePage, shown } from '../../pages/home.ts';
 
-/** From this width of window Largest lists seven; a phone lists five. */
+/** What a viewer is sent for the made-up household of the boards. */
+const VIEWERS_COPY = fileURLToPath(new URL('../../../../backend/tests/golden/home-page/viewer.json', import.meta.url));
+/** A phone lists five of Largest, and a page of 820 px and over seven: the suite's own widths are one or the other. */
 const PHONE_UNDER = 600;
 const YEAR = 12;
 
@@ -59,18 +62,37 @@ test.describe('Home, pick a month', () => {
 			doc.total.figs.find((f) => f.currency === 'INR'),
 			'a total in rupees'
 		);
-		await expect(home.hero).toContainText(doc.total.label);
-		await expect(home.hero).toContainText(shown(pounds.fig));
+		const total = home.inPanel(TestIDs.homeTotal);
+		await expect(home.inPanel(TestIDs.homeAssets)).toContainText(doc.total.label);
+		await expect(total).toContainText(shown(pounds.fig));
 		for (const stat of doc.total.stats) {
 			await expect(home.inPanel(TestIDs.homeStat).filter({ hasText: stat.label })).toContainText(shown(stat.fig));
 		}
 		await home.currency('INR').click();
-		await expect(home.hero).toContainText(shown(rupees.fig));
+		await expect(total).toContainText(shown(rupees.fig));
 		// Only the headline changes: what is owed stays in the page's own currency.
 		await home.expectMonth(doc, 0);
 		await checkpoint(page, 'home total in rupees');
 		await home.currency('GBP').click();
-		await expect(home.hero).toContainText(shown(pounds.fig));
+		await expect(total).toContainText(shown(pounds.fig));
+	});
+
+	test('MA-477 AC1: the headline opens Assets from the total and Debts from what is owed @regression', async ({
+		signedInPage: page
+	}) => {
+		const home = new HomePage(page);
+		for (const [link, href] of [
+			[TestIDs.homeAssets, '/assets'],
+			[TestIDs.homeDebts, '/debts']
+		] as const) {
+			await test.step(href, async () => {
+				await home.inPanel(link).click();
+				await expect(page).toHaveURL(href);
+				await expect(home.hero, 'the page has taken Home’s place').toHaveCount(0);
+				await page.goBack();
+				await expect(home.hero).toBeVisible();
+			});
+		}
 	});
 
 	test('MA-477 AC2: Home opens on today, with what is owed, net worth and every loan @smoke', async ({
@@ -170,7 +192,7 @@ test.describe('Home, pick a month', () => {
 		await expect(home.inPanel(TestIDs.homeLater)).toBeDisabled();
 	});
 
-	test('MA-477 AC3 AC7: a finger slid along the line keeps the month it is lifted at, and one moving down scrolls the page @regression', async ({
+	test('MA-477 AC9: a finger slid along the line keeps the month it is lifted at, and one moving down scrolls the page @regression', async ({
 		signedInPage: page,
 		isMobile,
 		browserName
@@ -261,6 +283,22 @@ test.describe('Home, pick a month', () => {
 		}
 	});
 
+	test('MA-477 AC3: the cards stay where they are as the line is slid, whatever is paid by then @regression', async ({
+		signedInPage: page
+	}) => {
+		const home = new HomePage(page);
+		const { page: doc } = await home.read();
+		const first = must(doc.payouts?.items[0], 'a deposit that pays out');
+		await expect(home.payouts.first().getByRole('link')).toHaveAccessibleName(first.name);
+		await home.line.focus();
+		await page.keyboard.press('End');
+		await home.expectMonth(doc, doc.months.length - 1);
+		const paid = await home.height();
+		await page.keyboard.press('Home');
+		await home.expectMonth(doc, 0);
+		expect(await home.height()).toBe(paid);
+	});
+
 	test('MA-477 AC3: once the panel is off the screen, the small bar holds the month and the way back @regression', async ({
 		signedInPage: page
 	}) => {
@@ -276,11 +314,11 @@ test.describe('Home, pick a month', () => {
 		await expect(home.dock).toBeVisible();
 		await expect(home.dock).toBeInViewport();
 		await expect(home.dock).toContainText(must(doc.months[YEAR], 'a year ahead').label);
-		await home.dock.getByRole('button', { name: 'A year later' }).click();
+		await home.inDock(TestIDs.homeDockLater).click();
 		await expect(home.dock).toContainText(must(doc.months[2 * YEAR], 'two years ahead').label);
 		await checkpoint(page, 'home small bar');
 		const at = await home.scrolled();
-		await home.dock.getByRole('button', { name: 'Back to today' }).click();
+		await home.inDock(TestIDs.homeDockToday).click();
 		await expect(home.dock).toBeHidden();
 		expect(Math.abs((await home.scrolled()) - at), 'the page stays where it was').toBeLessThanOrEqual(80);
 		await home.expectMonth(doc, 0);
@@ -326,6 +364,32 @@ test.describe('Home, pick a month', () => {
 		await expectPart(home, all);
 	});
 
+	test('MA-477 AC9: a slice of the ring lights its kind under a mouse, and a tap picks it @regression', async ({
+		signedInPage: page,
+		isMobile
+	}) => {
+		const home = new HomePage(page);
+		const { page: doc } = await home.read();
+		const all = must(doc.picks[0], 'something owned');
+		await expect(home.slices).toHaveCount(all.own.kinds.length);
+		const most = Math.max(...all.own.kinds.map((k) => k.share));
+		const at = all.own.kinds.findIndex((k) => k.share === most);
+		const kind = must(all.own.kinds[at], 'a largest kind');
+		const pick = must(
+			doc.picks.find((p) => p.id === kind.id),
+			'its pick'
+		);
+		const spot = await home.slice(at);
+		if (isMobile) await page.touchscreen.tap(spot.x, spot.y);
+		else {
+			await page.mouse.move(spot.x, spot.y);
+			await expect(home.kinds.nth(at), 'lit under the mouse').toHaveClass(/\bon\b/);
+			await expect(home.kinds.nth(at), 'and not picked yet').toHaveAttribute('aria-pressed', 'false');
+			await page.mouse.click(spot.x, spot.y);
+		}
+		await expectPart(home, pick);
+	});
+
 	test('MA-477 AC4: a part picked stays picked while the month moves @regression', async ({ signedInPage: page }) => {
 		const home = new HomePage(page);
 		const { page: doc } = await home.read();
@@ -346,10 +410,8 @@ test.describe('Home, pick a month', () => {
 		const home = new HomePage(page);
 		const { page: doc } = await home.read();
 		expect(await home.amountsGivenAway(), 'the check sees amounts while they are shown').not.toEqual([]);
-		// The header's own button has no test id; it is found by its spoken name.
-		const hide = page.getByRole('button', { name: 'Hide amounts' });
-		await hide.click();
-		await expect(hide).toHaveAttribute('aria-pressed', 'true');
+		await home.hide.click();
+		await expect(home.hide).toHaveAttribute('aria-pressed', 'true');
 		await expect.poll(() => home.amountsGivenAway()).toEqual([]);
 		await home.inPanel(TestIDs.homeLater).click();
 		await expect(home.inPanel(TestIDs.homeMonth)).toHaveText(must(doc.months[YEAR], 'a year ahead').label);
@@ -358,8 +420,39 @@ test.describe('Home, pick a month', () => {
 		await home.kinds.first().click();
 		await expect.poll(() => home.amountsGivenAway()).toEqual([]);
 		await checkpoint(page, 'home amounts hidden');
-		await hide.click();
+		await home.hide.click();
 		await home.expectMonth(doc, YEAR);
+	});
+
+	test('MA-477 AC5: a viewer’s Home hides every amount and says nothing of what is owed against what is owned @regression', async ({
+		signedInPage: page
+	}) => {
+		await page.route('**/v1/home?*', (route) => route.fulfill({ path: VIEWERS_COPY, contentType: 'application/json' }));
+		await page.reload();
+		const home = new HomePage(page);
+		await expect(home.hero).toBeVisible();
+		await expect(home.inPanel(TestIDs.homeMonth)).toHaveText('Today');
+		expect(await home.amountsGivenAway()).toEqual([]);
+		await home.inPanel(TestIDs.homeLater).click();
+		await expect(home.inPanel(TestIDs.homeMonth)).not.toHaveText('Today');
+		expect(await home.amountsGivenAway()).toEqual([]);
+		await expect(home.hero).not.toContainText(/\d%/);
+		// A viewer has nobody's own page, so a member's bar says their share and is not pressed; a country's is.
+		await expect(home.whose.and(page.locator('div'))).toHaveCount(3);
+		await expect(home.whose.and(page.locator('button'))).toHaveCount(2);
+		await checkpoint(page, 'home as a viewer');
+	});
+
+	test('MA-477 AC6: the page’s currency changes under a month kept, which stays @regression', async ({
+		signedInPage: page
+	}) => {
+		const home = new HomePage(page);
+		const { page: pounds } = await home.read();
+		const { page: rupees } = await home.read('household', 'INR');
+		await home.inPanel(TestIDs.homeLater).click();
+		await home.expectMonth(pounds, YEAR);
+		await home.choose(TestIDs.headCurrency, 'INR');
+		await home.expectMonth(rupees, YEAR);
 	});
 
 	test('MA-477 AC6: one member’s view shows their own part, with no bars by member @regression', async ({
@@ -369,8 +462,9 @@ test.describe('Home, pick a month', () => {
 		const { doc: household } = await home.read();
 		const mine = must(household.views[1], 'a member to look at');
 		const { page: doc } = await home.read(mine.id);
-		await page.getByRole('button', { name: /^Whose view:/ }).click();
-		await page.getByRole('menuitemradio', { name: new RegExp(`^${mine.label}\\b`) }).click();
+		// A month kept on the household's page is not carried to a member's, whose line may be shorter.
+		await home.inPanel(TestIDs.homeLater).click();
+		await home.choose(TestIDs.headView, mine.id);
 		await home.expectMonth(doc, 0);
 		const all = must(doc.picks[0], 'something owned');
 		expect(all.whose.members).toEqual([]);
@@ -396,11 +490,48 @@ test.describe('Home, pick a month', () => {
 			await test.step(href, async () => {
 				await link.click();
 				await expect(page).toHaveURL(href);
+				await expect(home.hero, 'the record has taken the page').toHaveCount(0);
 				await page.goBack();
 				await expect(page).toHaveURL('/');
 				await home.expectMonth(doc, 0);
 			});
 		}
+	});
+
+	test('MA-477 AC10: every link and button of Home is a finger wide and high, with a part picked too @regression', async ({
+		signedInPage: page,
+		isMobile
+	}) => {
+		test.skip(!isMobile, 'a finger, on the phone');
+		const home = new HomePage(page);
+		expect(await home.smallTargets(), 'today').toEqual([]);
+		await home.inPanel(TestIDs.homeLater).click();
+		await home.kinds.first().click();
+		await expect(home.showAll.first()).toBeVisible();
+		expect(await home.smallTargets(), 'a year ahead, with a kind picked').toEqual([]);
+	});
+
+	test('MA-477 AC10: under Reduce Motion a month picked is there at once, and nothing moves @regression', async ({
+		signedInPage: page
+	}) => {
+		const home = new HomePage(page);
+		const { page: doc } = await home.read();
+		const later = home.inPanel(TestIDs.homeLater);
+		expect((await home.justAfter(later)).moving, 'the check sees the page move').toBeGreaterThan(0);
+		await home.expectMonth(doc, YEAR);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		const after = await home.justAfter(later);
+		expect(after.owed).toContain(shown(must(doc.months[2 * YEAR], 'two years ahead').owed));
+		expect(after.moving).toBe(0);
+	});
+
+	test('MA-477 AC11: nothing on Home creates, corrects or deletes anything @regression', async ({
+		signedInPage: page
+	}) => {
+		const main = page.locator('#main');
+		await expect(new HomePage(page).hero).toBeVisible();
+		await expect(main.locator('form, input, textarea, select, [contenteditable]')).toHaveCount(0);
+		await expect(main.getByRole('button', { name: /\b(add|new|create|correct|edit|delete|remove)\b/i })).toHaveCount(0);
 	});
 
 	test('MA-477 AC7: Home fits the window with no sideways scroll, at today and at the last month @sweep', async ({

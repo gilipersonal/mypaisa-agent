@@ -1506,18 +1506,21 @@ export interface components {
             /** Share */
             share: number;
         };
-        /** HomeMonthRead */
+        /**
+         * HomeMonthRead
+         * @description The page at one month. What is owed against what is owned, and its two percentages, are left out for a viewer.
+         */
         HomeMonthRead: {
             /** Label */
             label: string;
             net: components["schemas"]["Fig"];
             /** Ourspct */
-            oursPct: string;
+            oursPct?: string;
             owed: components["schemas"]["Fig"];
             /** Owedpct */
-            owedPct: string;
+            owedPct?: string;
             /** Owedshare */
-            owedShare: number;
+            owedShare?: number;
             /** Up */
             up: number;
         };

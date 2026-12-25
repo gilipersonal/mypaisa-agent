@@ -2101,7 +2101,7 @@
 					{"fig": {"amount": "24295155", "currency": "INR"}, "share": 0.9885},
 					{"fig": {"amount": "24223562", "currency": "INR"}, "share": 0.9855},
 					{"fig": {"amount": "24151707", "currency": "INR"}, "share": 0.9826},
-					{"fig": {"amount": "24079589", "currency": "INR"}, "share": 0.9797},
+					{"fig": {"amount": "24079590", "currency": "INR"}, "share": 0.9797},
 					{"fig": {"amount": "24007208", "currency": "INR"}, "share": 0.9767},
 					{"fig": {"amount": "23934561", "currency": "INR"}, "share": 0.9738},
 					{"fig": {"amount": "23861649", "currency": "INR"}, "share": 0.9708},
@@ -2491,7 +2491,7 @@
 					{"fig": {"amount": "1367859", "currency": "INR"}, "share": 0.9214},
 					{"fig": {"amount": "1338158", "currency": "INR"}, "share": 0.9014},
 					{"fig": {"amount": "1308247", "currency": "INR"}, "share": 0.8812},
-					{"fig": {"amount": "1278124", "currency": "INR"}, "share": 0.8609},
+					{"fig": {"amount": "1278125", "currency": "INR"}, "share": 0.8609},
 					{"fig": {"amount": "1247788", "currency": "INR"}, "share": 0.8405},
 					{"fig": {"amount": "1217237", "currency": "INR"}, "share": 0.8199},
 					{"fig": {"amount": "1186470", "currency": "INR"}, "share": 0.7992},
@@ -2605,8 +2605,8 @@
 					{"fig": {"amount": "745808", "currency": "INR"}, "share": 1.0},
 					{"fig": {"amount": "745808", "currency": "INR"}, "share": 1.0},
 					{"fig": {"amount": "745808", "currency": "INR"}, "share": 1.0},
-					{"fig": {"amount": "745809", "currency": "INR"}, "share": 1.0},
-					{"fig": {"amount": "745809", "currency": "INR"}, "share": 1.0},
+					{"fig": {"amount": "745808", "currency": "INR"}, "share": 1.0},
+					{"fig": {"amount": "745808", "currency": "INR"}, "share": 1.0},
 					{"fig": {"amount": "745808", "currency": "INR"}, "share": 1.0}
 				]
 			},
@@ -2616,7 +2616,7 @@
 				"short": "Monzo Flex",
 				"href": "/debts/bnpl_1",
 				"payment": {"amount": "13773", "currency": "INR", "post": " a month"},
-				"ends": "Ends Mar 2027",
+				"ends": "Paid off Mar 2027",
 				"endLabel": "Mar 2027",
 				"atMonth": 3,
 				"left": [

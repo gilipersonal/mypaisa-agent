@@ -12,9 +12,10 @@ AUG32 = (2032 - 2026) * 12 + 8 - 12  # Aug 2032, counted from Dec 2026
 JUL30 = (2030 - 2026) * 12 + 7 - 12
 
 
-def body(at=0, state="today", down=0):
-    """A live page: home_a.js draws the household kit/figures.py calls `state`."""
-    return f'<div class="ha" data-set="{state}" data-at="{at}"{f" data-down={chr(34)}{down}{chr(34)}" if down else ""}></div>'
+def body(at=0, state="today", down=0, pick=""):
+    """A live page: home_a.js draws the household kit/figures.py calls `state`, with the kind `pick` already picked."""
+    more = (f' data-down="{down}"' if down else "") + (f' data-pick="{pick}"' if pick else "")
+    return f'<div class="ha" data-set="{state}" data-at="{at}"{more}></div>'
 
 
 # ---- the three pages that hold no figures: drawn whole here, with no script ----
@@ -111,6 +112,11 @@ FIT = "<b>Head on a narrow phone.</b> At 360 the currency and appearance pills d
 
 LONG = "<b>More than five loans.</b> The long-list rule (MA-465): five or fewer stay whole; past five, What is left on each loan keeps its first three and “Show all 8 loans” opens them all in a sheet over the page, as Web v4 · Long lists draws it. The line, the buttons under it and the card's total still count every loan."
 
+OWES = "<b>More owed than owned.</b> Net worth has a minus sign, the bar is all owed, what is ours reads 0% and what is owed keeps its true figure, here 136%. Slide along the line and net worth comes back above zero as the loans are paid."
+KIND = "<b>Pensions picked.</b> What we own keeps its whole ring and total, with Pensions lit and the card's link now Pensions. Whose it is and Largest show only the pensions. Show all, on each of the three cards, lets go. The panel does not change."
+TITLE = "<b>Total wealth opens Assets</b>, as Debts opens Debts. The words are the link, with the same chevron; the underline comes on hover and focus only. Spoken as “Total wealth, open Assets”."
+INSTEAD = "In the browser this board supersedes Web v4 · Dashboard and Web v4 · Home charts, but for the empty Home and Invested against owed (MA-359), which stand; Invested against owed is hidden until its backend lands."
+
 web_sections = [
     section("a1", "1a", "Pick a month", LEAD, row(
         b("1a-desk", "Laptop 1440"),
@@ -121,14 +127,16 @@ web_sections = [
         "<b>A finger.</b> Sideways on the line reads it; letting go keeps the month; up or down scrolls the page and changes nothing. A loan's end, a deposit's date and the year arrows go to a month without sliding.",
         "<b>A mouse and keys.</b> Hover previews, a click keeps, leaving goes back. Arrow keys step a month, Page Up and Page Down a year, Escape goes back to today.",
         "<b>One pick, three cards.</b> Tap a kind, a member or a country, and What we own, Whose it is and Largest all show that part. Tap it again, or Show all, to let go.",
-        NAMES, BARS, NEEDS, GIVES)),
+        TITLE, NAMES, BARS, NEEDS, GIVES)),
     section("a2", "1a", "In use", "The same page, already part-way through.", row(
         b("1a-desk-month", "Aug 2032 picked, laptop", inside=body(AUG32)),
         b("1a-phone-month", "Aug 2032 picked, phone", 390, inside=body(AUG32)),
         b("1a-phone-hide", "Hide amounts, phone", 390, hide=True),
         b("1a-phone-320", "Phone 320", 320),
         b("1a-phone-360", "Phone 360", 360, "dark"),
-    ) + notes("<b>Hide amounts</b> covers every figure, on the page and in what a screen reader says. Shapes, dates and percentages stay.", FIT)),
+        b("1a-desk-kind", "Pensions picked, laptop", inside=body(pick="Pensions")),
+        b("1a-phone-kind", "Pensions picked, phone", 390, "dark", body(pick="Pensions")),
+    ) + notes(KIND, "<b>Hide amounts</b> covers every figure, on the page and in what a screen reader says. Shapes, dates and percentages stay.", FIT)),
     section("a3", "1a", "Before the figures, and without them", "While the page is read, when it cannot be, and before there is any record.", row(
         b("1a-desk-read", "Reading, laptop", inside=reading(), day=False),
         b("1a-phone-read", "Reading, phone", 390, "dark", reading(), day=False),
@@ -146,10 +154,12 @@ web_sections = [
         b("1a-phone-stays", "No loan has an end date, phone", 390, "dark", body(state="stays")),
         b("1a-phone-stuck", "A card, and a loan no payment clears, phone", 390, inside=body(state="stuck")),
         b("1a-phone-many", "Seven loans that end, phone", 390, inside=body(JUL30, "many")),
+        b("1a-desk-owes", "Owes more than it owns, laptop", inside=body(state="owes")),
+        b("1a-phone-owes", "Owes more than it owns, phone", 390, "dark", body(state="owes")),
     ) + notes(
         "<b>Nothing owed, or nothing that ends.</b> There is no month to pick, so words stand in place of the line, there are no arrows, and the dates of deposits are plain text.",
         "<b>A card with a balance, and a loan its payment does not clear.</b> Both stay as they are every month, so both are in the flat part. The loan still says the end date on its record, but as plain text: there is no month it is clear in. The flat part is thin here, so its words stand just over its line.",
-        "<b>More than four loans that end.</b> Their buttons wrap, three to a row, two at 320. They do not slide sideways: that would fight the line above them.", LONG)),
+        "<b>More than four loans that end.</b> Their buttons wrap, three to a row, two at 320. They do not slide sideways: that would fight the line above them.", LONG, OWES)),
     section("a5", "1a", "Whose, which money, and long names", "The same page for one member, in rupees, and with names that need room.", row(
         b("1a-desk-me", "One member, laptop", inside=body(state="me"), view="Me"),
         b("1a-phone-me", "One member, phone", 390, "dark", body(state="me"), view="Me"),
@@ -174,7 +184,7 @@ ios_sections = [
         "<b>The panel fits above the tab bar.</b> The whole panel, its last line and Debts with it, is clear of the glass bar before anything is scrolled.",
         "<b>The month stays in reach.</b> Once the panel has scrolled away, a small solid bar at the top keeps the month, the year arrows and Back to today.",
         "<b>Haptics, in the iPhone app only.</b> A light tick on each year crossed, a firmer one when a month is kept. A browser on an iPhone has none, and nothing depends on them.",
-        NAMES, BARS, NEEDS, GIVES)),
+        TITLE, NAMES, BARS, NEEDS, GIVES)),
     section("a2", "1a", "Its other states", "The same words and shapes as the browser's boards, inside the iPhone.", row(
         i("1a-ios-read", "Reading", inside=reading(), day=False),
         i("1a-ios-unread", "Could not be read", "dark", UNREAD, day=False),
@@ -187,9 +197,11 @@ ios_sections = [
         i("1a-ios-long", "Long names", inside=body(state="long")),
         i("1a-ios-stuck", "A card, and a loan no payment clears", inside=body(state="stuck")),
         i("1a-ios-loans", "Seven loans that end, scrolled to the loans", inside=body(JUL30, "many", down=640)),
+        i("1a-ios-owes", "Owes more than it owns", inside=body(state="owes")),
+        i("1a-ios-kind", "Pensions picked", "dark", body(pick="Pensions", down=1880)),
     ) + notes(
         "<b>More than four loans that end.</b> Their buttons wrap, three to a row, so this panel is taller than the screen and its foot is a short scroll away.",
-        LONG,
+        LONG, OWES, KIND,
         "<b>One member.</b> Everything is that member's own part, and By member goes, so the card is called Where it is.",
         "<b>A card with a balance, and a loan its payment does not clear</b> stay as they are every month, in the flat part of the line.")),
 ]
@@ -201,7 +213,7 @@ ipad_sections = [
     ) + notes(
         "<b>The same page, in the iPad's shell.</b> The panel's two halves sit side by side from 820 pt of page, as on a laptop. The page beside the sidebar is 854 pt, so the loans take the full width and the other four cards go two by two.",
         "<b>A finger, a pointer and keys.</b> A finger reads by sliding and keeps the month it is lifted at; a trackpad previews on hover and a click keeps; arrow keys step a month.",
-        "<b>Boards only.</b> No iOS code is built from these until Arun says.", NAMES, BARS, NEEDS, GIVES)),
+        "<b>Boards only.</b> No iOS code is built from these until Arun says.", TITLE, NAMES, BARS, NEEDS, GIVES)),
     section("a2", "1a", "Portrait, 11 inch", "The top tabs, as today's iPad boards have in portrait, and the panel's halves one above the other.", row(
         p("1a-pad-tall", "Portrait at rest", "p"),
         p("1a-pad-tall-month", "Portrait, Aug 2032 picked", "p", "dark", body(AUG32)),
@@ -209,7 +221,7 @@ ipad_sections = [
     ) + notes("<b>Narrow.</b> The page is 784 pt here, so the total and the line stack, the line keeps the full width, and the cards stay two by two.")),
 ]
 
-ALL = ("today", "clear", "stays", "stuck", "many", "me", "rupees", "long")
-write("app-v1", "Web v5 · Home 1a", "Home 1a: Pick a month", web_sections, CSS, JS, ALL)
+ALL = ("today", "clear", "stays", "stuck", "many", "me", "rupees", "long", "owes")
+write("app-v1", "Web v5 · Home 1a", "Home 1a: Pick a month", web_sections, CSS, JS, ALL, note=INSTEAD)
 write("ios-v1", "iPhone v5 · Home 1a", "Home 1a on the iPhone: Pick a month", ios_sections, CSS, JS, ALL)
 write("ios-v1", "iPad v5 · Home 1a", "Home 1a on the iPad: Pick a month", ipad_sections, CSS, JS, ("today",))

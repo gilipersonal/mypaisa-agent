@@ -70,6 +70,11 @@ export class HomeChoice {
 		return this.page.picks.find((p) => p.id === this.#part) ?? this.page.picks[0];
 	}
 
+	/** Whether the page has a part of its own for this row, so it can be picked. */
+	has(id: string): boolean {
+		return this.page.picks.some((p) => p.id === id);
+	}
+
 	/** Picks a part, or the whole when it is the one picked. */
 	choose(id: string): void {
 		this.#part = this.part?.id === id ? ALL : id;

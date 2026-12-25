@@ -26,7 +26,9 @@
 		{#each some as loan (loan.id)}
 			{@const left = leftAt(loan, choice.at)}
 			<li class="hm-loan" class:done={!left} data-testid={TestIDs.homeLoan}>
-				<a class="hm-n hm-open" href={resolve(loan.href)} title={loan.name}><span>{loan.name}</span></a>
+				<a class="hm-n hm-open" href={resolve(loan.href)} title={loan.name} data-testid={TestIDs.homeRecord}>
+					<span>{loan.name}</span>
+				</a>
 				<span class="hm-v">
 					{#if left}<Amount fig={left.fig} />{:else}<Check class="lc" aria-hidden="true" />Paid off{/if}
 				</span>
@@ -56,7 +58,11 @@
 	{@render rows(first)}
 	{#if first.length < loans.length}
 		<ShowAll title="What is left on each loan" noun="loans" groups={[{ id: 'all', rows: loans }]} {rows}>
-			{#snippet total()}<Amount fig={choice.month.owed} />{/snippet}
+			{#snippet total()}
+				{#if choice.ahead}<Amount fig={choice.month.owed} /> left in {choice.month.label}{:else}<Amount
+						fig={choice.month.owed}
+					/>{/if}
+			{/snippet}
 		</ShowAll>
 	{/if}
 </section>
