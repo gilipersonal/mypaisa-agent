@@ -1,6 +1,7 @@
-"""Correlation on every answer, and a span per route (MA-266; docs/backend/auth-design.md §7 step 4).
+"""Correlation on every answer, a span per route (MA-266; docs/backend/auth-design.md §7 step 4), and the larger reads
+compressed (MA-478).
 
-`install(app, tracer_provider)` puts both on an app, once (`api/app.py` calls it):
+`install(app, tracer_provider)` puts them on an app, once (`api/app.py` calls it):
 
 - **A span per route.** OpenTelemetry's FastAPI instrumentation records one server span a request, named for its route
   template and carrying it as `http.route` (`GET /v1/assets/{record_id}`, never the id itself), through
@@ -15,23 +16,33 @@
   hex digits: the server span's, read as the answer starts. With no span current (a provider that records nothing, or
   the instrumentation itself failing) it is the all-zero id W3C trace context reserves for "no trace", never a made-up
   one. Under `/v1` the answer is also `Cache-Control: no-store`, as `api/origin.py`'s guard makes it.
+- **A larger read goes gzipped** to a caller whose `Accept-Encoding` takes gzip (`Compression`): a `GET` under `/v1`
+  answered 200 with JSON of `COMPRESS_FROM` bytes or more. Everything else goes as the route made it, so that no
+  secret is compressed beside text a caller chose, which is how BREACH reads a secret from an answer's length:
+  nothing under `/v1/auth`, no answer that sets a cookie, no write (its answer can repeat what was sent, and a kept
+  file's link is signed), no problem and no stream. A read keeps to this by never repeating a caller's own text in an
+  answer large enough to compress: `backend/tests/api/test_compression.py` refuses a read that takes free text. The
+  compressed body leaves the Lambda as base64, which API Gateway turns back into bytes only while the REST API's
+  binary media types are `*/*` (`infra/modules/mypaisa/api.tf`).
 
-These have to reach the answers made outside every middleware an app adds, Starlette's own 500 above all, which its
-error middleware writes outside them. So `Correlation` is not added with `add_middleware`: `install` wraps the stack
-the app builds, after the instrumentation has wrapped it, and so sits outermost, outside the error middleware and the
-span. Its send sees the span current, since the instrumentation sends inside it. The stack is still built when the app
-first answers, so middleware and routes added after `create_app` (the local app's) are inside it too."""
+The two ids have to reach the answers made outside every middleware an app adds, Starlette's own 500 above all, which
+its error middleware writes outside them. So `Correlation` is not added with `add_middleware`: `install` wraps the
+stack the app builds, after the instrumentation has wrapped it, and so sits outermost, outside the error middleware and
+the span. Its send sees the span current, since the instrumentation sends inside it. The stack is still built when the
+app first answers, so middleware and routes added after `create_app` (the local app's) are inside it too."""
 
 import re
 import uuid
 from collections.abc import Callable, Mapping
-from typing import Final, cast
+from http import HTTPStatus
+from typing import Final, cast, override
 
 from fastapi import FastAPI
 from opentelemetry import trace
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from opentelemetry.sdk.trace import TracerProvider as RecordingTracerProvider
-from starlette.datastructures import MutableHeaders
+from starlette.datastructures import Headers, MutableHeaders
+from starlette.middleware.gzip import GZipResponder
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from mypaisa_agent.api import origin
@@ -41,6 +52,11 @@ TRACE_ID: Final = "x-mypaisa-trace-id"
 AMZN_REQUEST_ID: Final = b"x-amzn-requestid"
 NO_TRACE: Final = trace.format_trace_id(trace.INVALID_TRACE_ID)  # W3C's all-zero id: there is no trace
 SAFE_ID: Final = re.compile(r"[0-9A-Za-z+/=_-]{1,128}")  # API Gateway's: a UUID (REST), base64 (HTTP API)
+
+AUTH: Final = "/v1/auth"
+JSON: Final = "application/json"
+COMPRESS_FROM: Final = 2048  # bytes: below it an answer is a packet or two either way
+GZIP_LEVEL: Final = 6  # zlib's own default: Home is 12.4 KB of 98, against 12.0 at level 9 in over twice the time
 
 
 def tracer_provider() -> trace.TracerProvider:
@@ -78,6 +94,47 @@ class Correlation:
         await self.app(scope, receive, sending)
 
 
+class Compression:
+    """Gzip for a larger read, and nothing else (the module's words say what is left alone, and why)."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if may_compress(scope):
+            await _ReadResponder(self.app, COMPRESS_FROM, GZIP_LEVEL)(scope, receive, send)
+        else:
+            await self.app(scope, receive, send)
+
+
+def may_compress(scope: Scope) -> bool:
+    """Whether the request is a read whose answer may be gzipped: a `GET` under `/v1`, outside `/v1/auth`, from a
+    caller that takes gzip."""
+    if scope["type"] != "http" or scope["method"] != "GET":
+        return False
+    path: str = scope["path"]
+    if not origin.versioned(path) or path == AUTH or path.startswith(f"{AUTH}/"):
+        return False
+    return "gzip" in Headers(scope=scope).get("accept-encoding", "")
+
+
+class _ReadResponder(GZipResponder):
+    """Starlette's gzip, for an answer that is 200, JSON and sets no cookie; any other goes on untouched."""
+
+    left_alone = False
+
+    @override
+    async def send_with_compression(self, message: Message) -> None:
+        if message["type"] == "http.response.start":
+            headers = Headers(raw=message["headers"])
+            media_type = headers.get("content-type", "").partition(";")[0].strip().lower()
+            self.left_alone = message["status"] != HTTPStatus.OK or media_type != JSON or "set-cookie" in headers
+        if self.left_alone:
+            await self.send(message)
+        else:
+            await super().send_with_compression(message)
+
+
 def request_id_of(scope: Scope) -> str:
     """API Gateway's request id from the Lambda event; else the one `x-amzn-requestid` header; else a fresh UUID.
     Each only in a safe form."""
@@ -99,14 +156,15 @@ def current_trace_id() -> str:
 
 
 def install(app: FastAPI, provider: trace.TracerProvider) -> None:
-    """Instrument `app` through `provider` and put `Correlation` outermost, before it first answers. A second install
-    is a `RuntimeError`."""
+    """Instrument `app` through `provider`, put `Compression` around the request guard and the routes, and
+    `Correlation` outermost, before the app first answers. A second install is a `RuntimeError`."""
     if getattr(app.state, "correlated", False):
         msg = "the correlation middleware is installed once"
         raise RuntimeError(msg)
     if app.middleware_stack is not None:
         msg = "the correlation middleware is installed before the app first answers"
         raise RuntimeError(msg)
+    app.add_middleware(Compression)
     FastAPIInstrumentor.instrument_app(
         app, tracer_provider=provider, excluded_urls="", exclude_spans=["receive", "send"]
     )

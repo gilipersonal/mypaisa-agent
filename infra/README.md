@@ -73,6 +73,9 @@ here, and the plan fails closed if no such certificate is issued.
     `docs/backend/files-design.md` decision 7, MA-148), and nothing else but its log group and X-Ray; its
     settings name the web origin, the relying party, the pool, the clients, the broker key's parameter and the
     documents bucket, never a secret;
+  - the REST API's binary media types, `*/*` (`api.tf`, MA-478), so the api's gzipped reads, sent as base64, reach the
+    caller as bytes. To take it away, first release an api that does not compress, then remove the setting: the release
+    applies Terraform before it moves the `live` alias;
   - the documents bucket's one CORS rule (`s3.tf`, MA-148), for the in-app viewer's PDF fetch: `GET` and `HEAD` from
     `https://dashboard-dev.mypaisapp.com` alone, `Range` allowed, `Accept-Ranges`, `Content-Disposition`,
     `Content-Length`, `Content-Range` and `Content-Type` shown, kept 300 s; no other bucket answers CORS. It grants
