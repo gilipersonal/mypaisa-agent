@@ -583,7 +583,8 @@ def test_ma459_a_masked_account_shows_no_amount_no_units_and_no_pencil() -> None
     b = account(
         "2026-03-31:900 2026-11-30:1000", "2025-01-05:800", attrs={"inside": parts, "account_number": "12345678"}
     )
-    masked = mask_document(sheet_of(one(b), "x", "INR"))
+    whole = sheet_of(one(b), "x", "INR")
+    masked = mask_document(whole)
     nodes = list(walk(masked))
     figs = [n for _, n in nodes if isinstance(n, Fig)]
     assert len(figs) > 20
@@ -591,9 +592,9 @@ def test_ma459_a_masked_account_shows_no_amount_no_units_and_no_pencil() -> None
     assert not [p for p, n in nodes if isinstance(n, RecordEdit)]
     assert masked.value_edit is None
     assert not [(p, n) for p, n in nodes if isinstance(n, str) and A_SIGN.search(n)]
-    ticks = [n for _, n in nodes if isinstance(n, ChartTick) and n.amount]
-    assert ticks
-    assert {t.label for t in ticks} == {HIDDEN}
+    # Where 1,000 sits on the scale says how much the line is, so a label hidden is not enough (MA-396).
+    assert [n for _, n in walk(whole) if isinstance(n, ChartTick) and n.amount]
+    assert not [n for _, n in nodes if isinstance(n, ChartTick) and n.amount]
     units = section(masked, InsideSection).rows[0].units
     assert units is not None
     assert units.text == HIDDEN

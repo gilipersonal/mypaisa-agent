@@ -1,8 +1,8 @@
 """Assets' two routes (MA-217 AC1, AC2, AC3, AC6, AC10): `GET /v1/assets` and `GET /v1/assets/{record_id}`, over
 household-v5 as the seed writes it into the fakes (`tests/golden/seeded.py`), with a viewer joined after the seed (the
-seed writes no viewer). Who asks is set as the local app sets it, by overriding `CurrentMember`; the shipped app with no
-override is refused everyone. Each test that changes the records takes its own seeded store. Every person and figure
-here is made up."""
+seed writes no viewer; what one reads where a member shares is `test_viewer_assets.py`'s, MA-396). Who asks is set as
+the local app sets it, by overriding `CurrentMember`; the shipped app with no override is refused everyone. Each test
+that changes the records takes its own seeded store. Every person and figure here is made up."""
 
 import json
 from collections.abc import Callable, Iterator
@@ -415,12 +415,16 @@ def test_ma217_ac6_a_member_opens_any_open_record(akash: TestClient, mashu: Test
         assert sheet["admin"] is False
 
 
-def test_ma217_ac6_a_viewer_is_refused_until_ma396(viewer: TestClient) -> None:
-    for path in (PAGE, sheet_path("mutual_fund_1"), sheet_path("no_such_record")):
-        for params in ({}, {"currency": "INR", "view": "household"}):
-            body = problem_of(viewer, path, 403, **params)
-            assert body["type"] == "about:blank#not_for_viewers"
-            assert not any(leak in json.dumps(body) for leak in LEAKS)
+def test_ma396_a_viewer_of_a_household_where_nobody_shares_reads_no_record(viewer: TestClient) -> None:
+    """household-v5's members share nothing, so its viewer's Assets hold nothing, and no id is told from another. What a
+    viewer reads where a member shares is `tests/api/test_viewer_assets.py`'s."""
+    for params in ({}, {"currency": "INR", "view": "household"}):
+        page = get(viewer, PAGE, **params)
+        assert (page["empty"], page["masked"], page["groups"]) == (True, True, [])
+        sheet, unknown = (get(viewer, sheet_path(i), **params) for i in ("mutual_fund_1", "no_such_record"))
+        assert sheet == unknown | {"id": "mutual_fund_1"}
+        assert (sheet["missing"], sheet["masked"]) == (True, True)
+        assert not any(leak in json.dumps([page, sheet]) for leak in LEAKS)
 
 
 def test_ma217_ac6_the_newest_rates_are_used(fresh: World) -> None:

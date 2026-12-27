@@ -71,19 +71,6 @@
 		line-height: 34px;
 	}
 }
-.cx-nl {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 0 4px;
-	min-height: 32px;
-	margin-top: 2px;
-}
-.cx-nl .cx-fig {
-	margin: 0 -6px 0 -2px;
-	font-weight: 600;
-	color: var(--mp-ink);
-}
 
 /* the editor, in the row */
 .cx-ed {
@@ -325,10 +312,4 @@
 	margin-top: 1px;
 	color: var(--mp-ink-2);
 	flex: none;
-}
-
-/* Home's rows keep their rules around an editor, a saved line or a waiting correction */
-.drows > :is(form, .cx-saved, .cx-pend) + .drow,
-.rows > :is(form, .cx-saved, .cx-pend) + .rrow {
-	border-top: 1px solid var(--mp-line);
 }

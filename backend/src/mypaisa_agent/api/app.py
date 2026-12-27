@@ -19,6 +19,9 @@ is a span named for its route template, through `tracer_provider` (else `api/mid
 FastAPI's own telemetry is off, so nothing is traced twice and no request body reaches a span processor. The api's
 Lambda handler, `handlers/api.py`, puts Mangum over this app; the stream's comes with MA-30.
 
+Since MA-478: a `GET` under `/v1` answered 200 with JSON of 2 KB or more goes gzipped to a caller that takes it; the
+sign-in routes, any answer that sets a cookie, the writes, the problems and the streams do not (`api/middleware.py`).
+
 Since MA-459: `PATCH /v1/records/{record_id}` corrects one figure of a record in place (`api/routers/records.py`), the
 first route that writes to the records.
 

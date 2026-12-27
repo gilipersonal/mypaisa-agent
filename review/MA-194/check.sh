@@ -69,19 +69,27 @@ refuses() {
 # failing on the missing manifest; each plant failed at least one; Vitest's own counts of failed tests and files agree
 # with what was read, and it reported no unhandled error. A harness that broke anything else in the copy fails here, so
 # the clean gate run the nightly leaves out (refusals, with MP_WEB_BUILD set) is not needed to show the copy is sound. Vitest
-# colours its output on CI, so its colour codes are stripped first.
+# colours its output on CI, so its colour codes are stripped first. Since MA-477 the tests run in named projects, and Vitest
+# writes the project between FAIL and the file (|node| plain, node in colour): it is read with or without one, and a FAIL
+# line in any other form is a failure, never skipped (lesson 12). only_planted_bites holds the forms.
 only_planted() {
   python3 -I -c 'import re, sys
 out = re.sub(r"\x1b\[[0-9;]*m", "", sys.stdin.read())
 lines = out.splitlines()
 plants = {"src/lib/auth/csp.test.ts": "unsafe-inline", "src/lib/components/shell/curtain.test.ts": "no manifest.webmanifest"}
 fails = []  # (file, the first line of its error, the FAIL line)
+unread = []  # FAIL lines in a form not known here
 for i, line in enumerate(lines):
-    m = re.match(r"^ ?FAIL +(\S+) +[>\[]", line)
-    if m:
+    if not re.match(r"^ ?FAIL ", line):
+        continue
+    m = re.match(r"^ ?FAIL +(?:\|[\w-]+\| +|[\w-]+ +)?(\S+\.test\.ts) +[>\[]", line)
+    if not m:
+        unread.append(line.strip())
+    else:
         err = next((x.strip() for x in lines[i + 1:] if x.strip()), "")
         fails.append((m.group(1), err, line.strip()))
 bad = [f"{name}: {err}" for f, err, name in fails if f not in plants or plants[f] not in err]
+bad += [f"cannot read the FAIL line: {line}" for line in unread]
 tests = re.search(r"^\s*Tests\s+(\d+) failed", out, re.M)
 files = re.search(r"^\s*Test Files\s+(\d+) failed", out, re.M)
 manifest = sum(f == "src/lib/components/shell/curtain.test.ts" for f, _, _ in fails)
@@ -100,6 +108,53 @@ if re.search(r"Unhandled (Error|Rejection)", out):
     bad.append("Vitest reported an unhandled error")
 if bad:
     sys.exit("the planted copy failed on more than its plants:\n  " + "\n  ".join(bad))' <<<"$gate_out"
+}
+
+# only_planted_bites: only_planted passes the two plants in each form Vitest prints a failed test's line, and refuses each
+# planted fault in its own words (lessons 12, 16, 20). The refusals case runs it before it makes its copies, so a parser
+# that cannot read Vitest's lines says so at once rather than after the gate's ten minutes.
+only_planted_bites() {
+  local esc=$'\x1b' gate_out name want form out got i
+  local csp="src/lib/auth/csp.test.ts > the CSP > no script runs inline"
+  local csp_err="AssertionError: expected [ 'self', 'unsafe-inline' ] to not include 'unsafe-inline'"
+  local manifest="src/lib/components/shell/curtain.test.ts > the curtain > the manifest"
+  local manifest_err="Error: no manifest.webmanifest: /x/web/static/manifest.webmanifest is missing"
+  local other="src/lib/a.test.ts > a > b" broken=$'\nError: broken'
+  local plain=' FAIL ' project=' FAIL  |node|'
+  local colour="${esc}[41m${esc}[1m FAIL ${esc}[22m${esc}[49m ${esc}[30m${esc}[43m node ${esc}[49m${esc}[39m"
+  local -a names=() wants=() outs=()
+  # planted FORM FILES TESTS [LINES]: a gate's output with both plants' failures, each line opening as FORM does, LINES
+  # after them, and Vitest's counts of failed files and tests
+  planted() {
+    printf '%s\n' "$1 $csp" "$csp_err" "" "$1 $manifest" "$manifest_err" "" "${4:-}" \
+      " Test Files  $2 failed | 204 passed (206)" "      Tests  $3 failed | 2200 passed (2202)"
+  }
+  # add NAME WANT OUT: only_planted refuses OUT, saying WANT (a regular expression); with no WANT, it passes OUT
+  add() { names+=("$1"); wants+=("$2"); outs+=("$3"); }
+  for form in "$plain" "$project" "$colour"; do
+    add "the plants alone, '$form'" "" "$(planted "$form" 2 2)"
+    add "another test failed, '$form'" "src/lib/a.test.ts > a > b: Error: broken" "$(planted "$form" 3 3 "$form $other$broken")"
+  done
+  add "a plant failed for another reason" "no script runs inline: Error: broken" \
+    "$(planted "$project" 2 2 | sed 's/^AssertionError.*/Error: broken/')"
+  add "a file that did not load" "src/lib/a.test.ts \[ src/lib/a.test.ts \]: Error: broken" \
+    "$(planted "$project" 3 2 "$project src/lib/a.test.ts [ src/lib/a.test.ts ]$broken")"
+  add "a FAIL line in a form it does not know" "cannot read the FAIL line: FAIL  <node> src/lib/a.test.ts" \
+    "$(planted "$project" 2 2 " FAIL  <node> $other$broken")"
+  add "a count that disagrees" "Vitest counts 3 failed tests, but 2 were read" "$(planted "$project" 2 3)"
+  add "one plant alone" "no test failed in \['src/lib/components/shell/curtain.test.ts'\]" \
+    "$(planted "$project" 1 1 | grep -vF -- "$manifest")"
+  add "no test ran" "read no failed test" "the types step failed"
+  for i in "${!names[@]}"; do
+    name=${names[$i]}; want=${wants[$i]}; gate_out=${outs[$i]}
+    if out=$(only_planted 2>&1); then got=0; else got=1; fi
+    if [[ -z "$want" ]]; then
+      [[ $got == 0 ]] || { echo "only_planted refused good output ($name): $out" >&2; return 1; }
+    else
+      [[ $got == 1 ]] || { echo "only_planted passed a planted fault ($name)" >&2; return 1; }
+      grep -qE -- "$want" <<<"$out" || { echo "only_planted refused a planted fault ($name), but not with: $want: $out" >&2; return 1; }
+    fi
+  done
 }
 
 # no_manifest_test DIR: with web/static's manifest gone, the gate refuses in MA-435's manifest test's own words (vitest,
@@ -205,6 +260,7 @@ manifest_test_words="no manifest\.webmanifest: .*manifest\.webmanifest is missin
 
 case "${1:-}" in
   refusals)  # MA-194 R1-a1 and MA-435 R2-a2, R3-f1, in two copies of the web app rather than five (MA-440)
+    only_planted_bites
     if [[ -n "${MP_WEB_BUILD:-}" ]]; then
       # CI (MA-377): the Web job's build of this commit passes the build check, then is refused with its manifest
       # taken away; the gate script and that build are all the check reads, so no copy of the app is made for it.
@@ -223,6 +279,8 @@ case "${1:-}" in
     rm "$e/web/static/manifest.webmanifest"
     refuses "$e" "$unsafe_inline_words" "$manifest_test_words"
     only_planted ;;
+  only-planted)  # by hand, in a second (refusals runs it first): only_planted reads Vitest's failed tests and refuses every other failure
+    only_planted_bites ;;
   csp-unsafe-inline)  # by hand since MA-440 (the ledger runs refusals): script-src that allows unsafe-inline fails the gate
     d=$(copy); trap 'rm -rf "$d"' EXIT
     plant_unsafe_inline "$d"
@@ -274,6 +332,6 @@ P
   targets)  # R1-f5, R1-f6: the skip link and the shell's button keep 44 px targets
     grep -q "focus:min-h-11" web/src/lib/components/shell/AppShell.svelte
     grep -q 'class="min-h-11"' web/src/lib/components/shell/ApiStatus.svelte ;;
-  *) echo "usage: $0 refusals|clean-copy|csp-unsafe-inline|csp-no-manifest|manifest-test|build-no-manifest|dependabot-web|service-worker|dark-variant|money-compact|targets" >&2; exit 2 ;;
+  *) echo "usage: $0 refusals|only-planted|clean-copy|csp-unsafe-inline|csp-no-manifest|manifest-test|build-no-manifest|dependabot-web|service-worker|dark-variant|money-compact|targets" >&2; exit 2 ;;
 esac
 echo "ok: $1"

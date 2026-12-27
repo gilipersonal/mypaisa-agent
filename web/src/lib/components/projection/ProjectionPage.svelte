@@ -19,6 +19,8 @@
 	} from '#lib/api/queries.ts';
 	import { useCorrections } from '#lib/components/correct/queue.svelte.ts';
 	import BudgetForecast from '#lib/components/forecast/BudgetForecast.svelte';
+	import { BRISK } from '#lib/components/loading/count.ts';
+	import CountUp from '#lib/components/loading/CountUp.svelte';
 	import { moved } from '#lib/components/loading/moved.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { PAGE_ASKS } from '#lib/components/header/ask.ts';
@@ -43,7 +45,6 @@
 	import Assumptions from './Assumptions.svelte';
 	import ChoiceMenu from './ChoiceMenu.svelte';
 	import type { Correcting } from './correcting.ts';
-	import CountUp from './CountUp.svelte';
 	import FanChart from './FanChart.svelte';
 	import Loading from './Loading.svelte';
 	import Milestones from './Milestones.svelte';
@@ -257,7 +258,7 @@
 						/>
 					</div>
 					<span class="mp-num-hero" aria-live="polite" use:moved={`${data.hero.mid.currency}${data.hero.mid.amount}`}>
-						<CountUp fig={data.hero.mid} count={!counted} />
+						<CountUp fig={data.hero.mid} count={!counted} pace={BRISK} hold="start" />
 					</span>
 				</div>
 				<p class="pp mp-sub mp-hero-2">

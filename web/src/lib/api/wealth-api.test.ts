@@ -16,7 +16,7 @@ import {
 	overviewQuery,
 	wealthKeys
 } from './queries.ts';
-import { ApiWealthSource, refusedForGood, signedInMember, viewerRefusal } from './wealth-api.ts';
+import { ApiWealthSource, refusedForGood, signedInMember } from './wealth-api.ts';
 import { heldOverview } from './wealth-composite.ts';
 import { NO_FILTERS } from '#lib/wealth/records.ts';
 
@@ -182,16 +182,6 @@ describe('ApiWealthSource on the household’s members', () => {
 
 describe('ApiWealthSource on Assets', () => {
 	const filters = { kind: 'deposits', country: 'IN', matures: 'year' } as const;
-	const viewer = () =>
-		json(
-			403,
-			{
-				type: 'https://mypaisapp.com/problems#not_for_viewers',
-				status: 403,
-				detail: 'Assets are not shown to a viewer yet.'
-			},
-			'application/problem+json'
-		);
 
 	it('MA-217 AC8: reads Assets for the view, the currency and every filter, and passes the body on unchanged', async () => {
 		const body = { empty: false, head: '87 assets in the UK and India', beyond: 'kept as it came', groups: [] };
@@ -218,37 +208,49 @@ describe('ApiWealthSource on Assets', () => {
 		]);
 	});
 
-	it.each(['assets', 'asset'] as const)(
-		'MA-217 AC6: a viewer’s %s is a 403 not_for_viewers ApiError, said in place and never retried',
-		async (read) => {
-			const { fetchImpl, urls } = answering(viewer(), viewer());
+	it('MA-396 AC2: a viewer’s Assets and asset’s sheet are read like anyone’s, masked as the api sends them', async () => {
+		const page = { empty: false, head: '87 assets in the UK and India', admin: false, groups: [], masked: true };
+		const sheet = { id: 'home', kind: 'asset', value: { amount: '0', currency: 'GBP' }, sections: [], masked: true };
+		const { fetchImpl } = answering(json(200, page), json(200, sheet));
+		const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl));
+		await expect(api.assets(HOUSEHOLD, 'GBP', filters)).resolves.toStrictEqual(page);
+		await expect(api.asset('home', 'GBP')).resolves.toStrictEqual(sheet);
+	});
+
+	it.each([
+		['assets', 403, 'not_a_member'],
+		['asset', 403, 'not_a_member'],
+		['assets', 503, 'no_rates']
+	] as const)(
+		'MA-217 AC6: a refused %s read is an ApiError (%i %s), a 4xx never retried',
+		async (read, status, code) => {
+			const refused = () =>
+				json(
+					status,
+					{ type: `https://mypaisapp.com/problems#${code}`, status, detail: 'Refused.' },
+					'application/problem+json'
+				);
+			const { fetchImpl, urls } = answering(refused(), refused());
 			const api = new ApiWealthSource(createApiClient('http://api.test', fetchImpl));
 			const err = await (read === 'assets' ? api.assets(HOUSEHOLD, 'GBP', filters) : api.asset('home', 'GBP')).catch(
 				(e: unknown) => e
 			);
 			expect(err).toBeInstanceOf(ApiError);
-			expect(err).toMatchObject({ status: 403, code: 'not_for_viewers' });
-			expect(viewerRefusal(err)).toBe('Assets are not shown to a viewer yet.');
-			const queries = createQueryClient();
+			expect(err).toMatchObject({ status, code, message: 'Refused.' });
+			if (status >= 500) return;
 			const source = {
 				assets: (v: string, c: 'GBP', f: typeof filters) => api.assets(v, c, f),
 				asset: (id: string, c: 'GBP') => api.asset(id, c)
 			} as never;
+			const queries = createQueryClient();
 			const asking =
 				read === 'assets'
 					? queries.query({ ...assetsQuery(source, HOUSEHOLD, 'GBP', filters), retry: shouldRetry })
 					: queries.query({ ...assetQuery(source, 'home', 'GBP'), retry: shouldRetry });
-			await expect(asking).rejects.toThrow('Assets are not shown to a viewer yet.');
+			await expect(asking).rejects.toThrow('Refused.');
 			expect(urls).toHaveLength(2);
 		}
 	);
-
-	it('MA-217 AC6: only a viewer’s refusal is said in place; any other error is could not be read', () => {
-		expect(viewerRefusal(new ApiError(403, 'not_a_member', 'Not a member.'))).toBeUndefined();
-		expect(viewerRefusal(new ApiError(503, 'not_for_viewers', 'x'))).toBeUndefined();
-		expect(viewerRefusal(new Error('Assets are not shown to a viewer yet.'))).toBeUndefined();
-		expect(viewerRefusal(null)).toBeUndefined();
-	});
 });
 
 describe('ApiWealthSource on Debts', () => {
@@ -284,7 +286,6 @@ describe('ApiWealthSource on Debts', () => {
 		);
 		expect(err).toBeInstanceOf(ApiError);
 		expect(err).toMatchObject({ status, code, message: 'Refused.' });
-		expect(viewerRefusal(err)).toBeUndefined();
 		if (status >= 500) return;
 		const again = answering(json(status, problem, 'application/problem+json'));
 		const retried = new ApiWealthSource(createApiClient('http://api.test', again.fetchImpl));

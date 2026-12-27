@@ -1,97 +1,53 @@
-// MA-459: Home's record rows keep the saved line of a value corrected in place, written from the api's answer; a line
-// the page's own document carries still shows where there is no answer. The record and its figures are made up.
+// MA-391: the parts a wealth card still draws are the empty Home's, a line of text and a list of ways to begin. The
+// overview the backend writes for a household with no records is the proof: a part of it this cannot draw fails here.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
-import type { RecordCorrecting } from '#lib/components/correct/record-correcting.ts';
-import { TestIDs } from '#lib/test-ids.ts';
-import { keptLine } from '#lib/wealth/edit.ts';
-import type { Part } from '#lib/wealth/overview.ts';
+import type { Overview, Part } from '#lib/wealth/overview.ts';
 import CardPartsCase from './CardPartsCase.svelte';
 
-const parts: Part[] = [
-	{
-		kind: 'rows',
-		items: [
-			{
-				id: 'flat',
-				lead: 'FL',
-				name: 'Flat, Pune',
-				place: 'India · ₹',
-				note: 'valued Thu 30 Apr',
-				fig: { amount: '900000', currency: 'INR' },
-				edit: {
-					recordId: 'flat',
-					field: 'value',
-					kind: 'amount',
-					label: 'Value of Flat, Pune',
-					current: '900000',
-					currency: 'INR',
-					note: ''
-				},
-				saved: { audit: 'Audit · from the page' }
-			}
-		]
-	}
-];
-const line = keptLine(
-	{ title: 'Flat, Pune · value', words: '₹8,00,000 → ₹9,00,000', field: 'value' },
-	{ version: 2, changed: true, by: 'Akash', day: 'Mon 21 Dec', time: '09:52' }
-);
-/** Home's corrections with every place saved last, whatever a row calls its place. */
-const correcting = (over: Partial<RecordCorrecting>, place: string): RecordCorrecting => ({
-	editing: () => false,
-	open: () => undefined,
-	save: () => undefined,
-	cancel: () => undefined,
-	saved: place,
-	line: undefined,
-	error: undefined,
-	busy: false,
-	...over
-});
-const body = (c: RecordCorrecting, on = false) => render(CardPartsCase, { props: { parts, c, on } }).body;
-/** The row's own place on the page, read from its pencil. */
-const PLACE = /id="home-fig-([^"]+)"/.exec(body(correcting({}, '')))?.[1] ?? '';
-const drawn = (over: Partial<RecordCorrecting>, on = false) => body(correcting(over, PLACE), on);
+const EMPTY = new URL('../../../../../backend/tests/golden/home/overview.empty.json', import.meta.url);
+const overview = JSON.parse(readFileSync(fileURLToPath(EMPTY), 'utf8')) as Overview;
+/** Every part of the empty Home but the ring's, which is a card of its own (OwnOweCard). */
+const parts = overview.rows
+	.flatMap((row) => row.columns.flat())
+	.flatMap((card) => card.parts)
+	.filter((part) => part.kind !== 'ownowe');
 
-describe('MA-459 AC27: the saved line on Home', () => {
-	it('MA-459 AC27: is the api’s answer, or the page’s own line when there is none', () => {
-		expect(PLACE).toContain('flat');
-		expect(drawn({ line })).toContain('₹8,00,000 → ₹9,00,000 · Akash · Mon 21 Dec 09:52');
-		expect(drawn({ line })).not.toContain('from the page');
-		expect(drawn({})).toContain('from the page');
-	});
+const html = (of: Part[], on = false) => render(CardPartsCase, { props: { parts: of, on } }).body;
+const TEXT: Record<string, string> = { '&quot;': '"', '&amp;': '&', '&#39;': "'", '&lt;': '<' };
+const words = (h: string) =>
+	h
+		.replace(/<[^>]*>/g, ' ')
+		.replace(/&[a-z#0-9]+;/g, (entity) => TEXT[entity] ?? entity)
+		.replace(/\s+/g, ' ')
+		.trim();
 
-	it('MA-459 AC27: shows under the row saved last alone, never beside its open editor, and hides its amounts', () => {
-		expect(drawn({ line, saved: undefined })).not.toContain(TestIDs.correctSaved);
-		expect(drawn({ line, editing: () => true })).not.toContain(TestIDs.correctSaved);
-		expect(drawn({ line }, true)).not.toMatch(/[£₹$€]\s?\d/);
-	});
-});
-
-describe('MA-479: a bar whose share a viewer is not sent', () => {
-	const bar = (share?: number): Part[] => [
-		{
-			kind: 'meters',
-			items: [
-				{
-					label: 'United Kingdom',
-					fig: { amount: '0', currency: 'GBP' },
-					...(share === undefined ? {} : { share }),
-					tone: 'meter',
-					note: '2 assets, 1 loan, held in pounds',
-					aria: 'United Kingdom'
-				}
-			]
+describe('MA-391: the parts of the empty Home’s cards', () => {
+	it('draws every part the backend writes for a household with no records', () => {
+		expect(parts.length).toBeGreaterThan(3);
+		for (const part of parts) {
+			const said = words(html([part]));
+			if (part.kind === 'text') expect(said).toBe(part.text);
+			else if (part.kind === 'list')
+				expect(said).toBe(part.items.map((it) => `${it.title} ${it.note} ${it.action}`).join(' '));
+			else throw new Error(`the empty Home has a part nothing draws: ${part.kind}`);
 		}
-	];
-	const html = (share?: number) =>
-		render(CardPartsCase, { props: { parts: bar(share), c: correcting({}, ''), on: true } }).body;
+	});
 
-	it('MA-479: is left out, with its name and its note still there', () => {
-		expect(html(0.25)).toContain('width: 25%');
-		expect(html()).not.toContain('mbar');
-		expect(html()).toContain('United Kingdom');
-		expect(html()).toContain('2 assets, 1 loan, held in pounds');
+	it('each way to begin is a button, its icon left out of its name', () => {
+		const list = parts.filter((part) => part.kind === 'list');
+		const h = html(list);
+		expect(h.match(/<button type="button"/g)).toHaveLength(list.flatMap((part) => part.items).length);
+		expect(h.match(/<svg/g)).toHaveLength(h.match(/<svg[^>]*aria-hidden="true"/g)?.length ?? 0);
+	});
+
+	it('a figure in a line of text is hidden with the amounts', () => {
+		const line: Part[] = [
+			{ kind: 'text', text: 'Set aside', fig: { amount: '1200', currency: 'GBP' }, after: 'a year' }
+		];
+		expect(words(html(line))).toBe('Set aside £1,200 a year');
+		expect(html(line, true)).not.toMatch(/[£₹$€]\s?\d/);
 	});
 });

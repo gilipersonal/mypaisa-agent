@@ -2,36 +2,178 @@
 
 The services mask from the role the household's members give the reader, never from anything the caller sends. A
 masked document says so (`masked`), every amount in it is 0 whatever its currency, and no figure in it can be corrected
-(every pencil is gone). The words stay as composed (they hold no household amount on Home, and a test proves it), and so
-do the shares that divide one hidden amount by another, which privacy mode keeps too.
+(every pencil is gone). Home's words stay as composed (they hold no household amount, and a test proves it), and so do
+the shares that divide one hidden amount by another, which privacy mode keeps too.
 
 A share can give a hidden amount away in two ways, and a viewer is sent neither (MA-479). A viewer reads what is owed on
 Debts (the owner, 20 Dec 2026), so a share that sets what is owned against what is owed goes: what is owed of what is
 owned, a loan's arc on the ring what is owned is drawn on (`apart`), a share of net worth, which is one less the other
-(`Meter`), and a list that ranks assets and loans together (`TextPart.to_viewer`). And a share sent whole is one figure
-over another, whose simplest fraction is those two figures, so every number that stays is sent to four places, as Home's
-page sends its own: finer than a bar or a ring can show.
+(`Meter`), a list that ranks assets and loans together (`TextPart.to_viewer`), and a loan's part of the home it is on
+(`RowPic`, MA-396). And a share sent whole is one figure over another, whose simplest fraction is those two figures, so
+every number that stays is sent to four places, as Home's page sends its own: finer than a bar or a ring can show.
 
 The walk is generic: every `Fig` at any depth is zeroed and every pencil dropped (`edit`, a sheet's `value_edit`, a
 payment's `edits`), so a part added to a document later is masked without a change here. What gives an amount away and
-is no `Fig` is blanked to the system's dots (MA-459): a `Secret` (how many units), and a label on a chart's amount
-scale (`ChartTick.amount`). A private key detail (MA-452: the account number) has its value blanked to the
-system's dots, so a masked document never carries an account number. Home's three documents today; MA-396 extends it
-to every other read."""
+is no `Fig` is blanked to the system's dots (MA-459): a `Secret` (how many units), a figure's own units, and a label on
+a chart's amount scale (`ChartTick.amount`). A private key detail (MA-452: the account number) has its value blanked to
+the system's dots, so a masked document never carries an account number. No kept file is named: a viewer opens none.
 
+**Assets' words carry amounts** (MA-396): "£1,178,527, by kind.", a number of shares and their price, "drawn of
+₹71,40,000 sanctioned". So the Assets page and an asset's sheet have every string masked too (`_worded`), whatever field
+it is in: a field added later is masked with no change here, and only what names or links a thing is left as it is
+(`AS_SENT`). The rules are the web's own (`web/src/lib/privacy/mask.ts`, `maskSaid` and `hideSaid`): an amount with its
+sign is "£\u2022\u2022\u2022\u2022", one with none "\u2022\u2022\u2022\u2022", and in what only a screen reader
+hears, "hidden". They are stricter in two ways, since the amount never reaches a viewer's door to be hidden there: a
+price goes with the units it multiplies, and so does any other figure of a thousand or more that is no year, percentage
+or count, or one written the way a rupee amount often is ("500/-", "4.5L"). A day's rate stays ("£1 = ₹110.18"): it is
+public, and `GET /v1/rates` tells it to everyone.
+
+**A record's chart has many shares of one amount**, and an account may hold little: at four places, sixty heights of a
+balance under about £9,000 leave a short list of what it can be. So Assets' numbers go to three (`DRAWN_TO`, MA-396), as
+fine as the percentage written beside them ("12.4%") and still finer than a screen draws, and only one under about a
+thousand is ever narrowed.
+
+**What only the size of an amount decides** is not sent either, though no figure is in it (MA-396): the lines of a
+chart's amount scale, which stand at round amounts, so two of them give the scale back; the worked example, written to
+as many digits as its payment needs; and a what-if, which has nothing to try once its figures are hidden."""
+
+import re
+from collections.abc import Callable, Iterator
 from decimal import Decimal
-from typing import cast
+from typing import Final, NamedTuple, cast
 
-from mypaisa_agent.domain.asset_sheet import ChartTick, KeyDetail, Secret
-from mypaisa_agent.domain.assets import GroupRest, ListRow, PartsChart
+from mypaisa_agent.domain.asset_sheet import (
+    AssetSheet,
+    ChartTick,
+    CurveRange,
+    GaveMark,
+    GrewRange,
+    KeyDetail,
+    LineChart,
+    Secret,
+)
+from mypaisa_agent.domain.assets import (
+    AssetsPage,
+    GroupRest,
+    ListRow,
+    PartsChart,
+    RowPic,
+    RowSource,
+    SheetTrail,
+    Stat,
+    XirrWorking,
+)
 from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.overview import Fig, Meter, Overview, OwnOwe, TextPart
 from mypaisa_agent.wealth.own_owe import apart
 from mypaisa_agent.wealth.rounding import WIDE, ZERO
+from mypaisa_agent.wealth.xirr_steps import FOOT
 
 SENT_TO = Decimal("0.0001")
+DRAWN_TO = Decimal("0.001")
 EDITS = frozenset({"edit", "edits", "value_edit"})  # every field that holds a pencil, whose `current` is the figure
 HIDDEN = "\u2022\u2022\u2022\u2022"  # the system's dots, as privacy mode draws every hidden figure
+HEARD: Final = "hidden"  # what a screen reader hears in their place
+UNITS: Final = "units"  # a figure that is a number of units, not an amount
+
+
+# ---------- an amount in words (MA-396) ----------
+
+# The web's own rules (`web/src/lib/privacy/mask.ts`), one for one; `tests/unit/test_masking_words.py` runs its cases.
+_FIG: Final = r"\d+(?:,\d+)*(?:\.\d+)?"
+_SIGNED: Final = re.compile(rf"[\u2212+-]?([£₹$€])\s?{_FIG}(?:\s?(?:k|m|bn|million|billion|L|Cr|lakh|crore)\b)?")
+_LEAD: Final = r"(^|[^\dA-Za-z_.,:/£₹$€-])"
+_END: Final = r"(?![\d:/A-Za-z]|[.,]\d)"
+_MOVES: Final = (
+    r"put\s+in|put|puts|paid\s+in|pay\s+in|pays\s+in|paying\s+in|paid|pay|pays|paying|spent|spend|spends|spending|"
+    r"saved|save|saves|saving|invested|invest|invests|investing|deposited|depositing|withdrew|withdraw|withdraws|"
+    r"withdrawn|withdrawing|transferred|transfer|transfers|transferring|sent|send|sends|sending|added|add|adds|adding|"
+    r"bought|buy|buys|buying|sold|sell|sells|selling|owe|owes|owed|owing|earned|earn|earns|earning|received|receive|"
+    r"receives|got|cost|costs|costing|worth|balance(?:\s+(?:of|is|was))?|salary(?:\s+(?:of|is|was))?"
+)
+_MONTHS: Final = (
+    r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|"
+    r"nov(?:ember)?|dec(?:ember)?"
+)
+_COUNTS: Final = (
+    r"years?|yrs?|months?|weeks?|days?|hours?|minutes?|times?|holdings?|records?|accounts?|members?|people|more|"
+    r"reminders?|alerts?|pings?|notifications?|messages?|files?|items?|questions?|cards?|plans?|goals?|loans?|kids?|"
+    r"children"
+)
+_NOT_MONEY: Final = rf"(?!\s?%)(?!\s?(?:{_COUNTS}|{_MONTHS})\b)"
+_YEAR: Final = rf"(?:19|20|21)\d\d{_END}"
+# In each, group 1 is what stands before the figure and group 2 the words hidden.
+_BARE: Final = (
+    re.compile(rf"{_LEAD}({_FIG}\s?(?:k|lakhs?|lacs?|crores?|cr|million|billion|bn))\b", re.IGNORECASE),
+    re.compile(rf"{_LEAD}({_FIG})(?=\s?(?:GBP|INR|USD|EUR|pounds?|quid|rupees?|rs|dollars?|euros?)\b)", re.IGNORECASE),
+    re.compile(rf"(\b(?:GBP|INR|USD|EUR|Rs\.?)\s?)({_FIG}){_END}", re.IGNORECASE),
+    re.compile(rf"{_LEAD}({_FIG}){_END}(?=\s+(?:[A-Z][\w&.'\u2019-]*\s+){{0,2}}(?:[Uu]nits?|[Ss]hares?)\b)"),
+    re.compile(rf"(\b(?:{_MOVES})\s+)({_FIG}){_END}{_NOT_MONEY}", re.IGNORECASE),
+    re.compile(rf"{_LEAD}({_FIG}){_END}(?=\s+(?:into|onto)\b)", re.IGNORECASE),
+    # "5000 in Monzo", but never a count of records by country, which the kinds' lines say: "29 in India".
+    re.compile(rf"{_LEAD}({_FIG}){_END}(?=\s+in\s+[A-Z])(?!\s+in\s+(?:India|UK)\b)"),
+    # Stricter than the web's: "sold for 415000", "415,000 or so"; then "500/-", "4.5L", "40 thousand".
+    re.compile(
+        rf"{_LEAD}((?!{_YEAR})(?:\d{{1,3}}(?:,\d{{2,3}})+|\d{{4,}})(?:\.\d+)?){_END}{_NOT_MONEY}", re.IGNORECASE
+    ),
+    re.compile(rf"{_LEAD}({_FIG}(?=\s?/-)|{_FIG}\s?(?:L|mn|thousand)\b)"),
+)
+# A day's rate, "£1 = ₹110.18": the web keeps it readable too.
+_PAIR: Final = re.compile(rf"[£₹$€]1 = [£₹$€]{_FIG}")
+
+
+class _Cut(NamedTuple):
+    start: int
+    end: int
+    put: str
+
+
+def _found(text: str) -> Iterator[_Cut]:
+    for m in _SIGNED.finditer(text):
+        yield _Cut(m.start(), m.end(), f"{m[1]}{HIDDEN}")
+    for pattern in _BARE:
+        for m in pattern.finditer(text):
+            yield _Cut(m.start(2), m.end(2), HIDDEN)
+
+
+def _cuts(text: str) -> list[_Cut]:
+    """The stretches to hide, each with its mask, in order; overlaps are joined and the earlier one's mask kept."""
+    pairs = [m.span() for m in _PAIR.finditer(text)]
+    out: list[_Cut] = []
+    for cut in sorted(_found(text), key=lambda c: (c.start, -c.end)):
+        if any(start <= cut.start and cut.end <= end for start, end in pairs):
+            continue
+        if out and cut.start < out[-1].end:
+            out[-1] = out[-1]._replace(end=max(out[-1].end, cut.end))
+        else:
+            out.append(cut)
+    return out
+
+
+def _without(text: str, said: Callable[[_Cut], str]) -> str:
+    parts, at = list[str](), 0
+    for cut in _cuts(text):
+        parts += [text[at : cut.start], said(cut)]
+        at = cut.end
+    return "".join([*parts, text[at:]])
+
+
+def mask_words(text: str) -> str:
+    """Words with every amount and every number of units in them behind the mask: "£•••• in 7 funds" (`maskSaid`)."""
+    return _without(text, lambda cut: cut.put)
+
+
+def hide_words(text: str) -> str:
+    """The same for what only a screen reader hears: an amount is "hidden" (`hideSaid`)."""
+    return _without(text, lambda _cut: HEARD)
+
+
+def mask_name(text: str) -> str:
+    """A name keeps its numbers ("Nifty 500 index fund") and still never shows an amount with its sign."""
+    return _SIGNED.sub(lambda m: f"{m[1]}{HIDDEN}", text)
+
+
+# ---------- the walk ----------
 
 
 def _hidden_text(value: object) -> str | None:
@@ -43,23 +185,47 @@ def _hidden_text(value: object) -> str | None:
             return "text"
         case ChartTick(amount=True):
             return "label"
+        case Stat(id="units", text=str()) | GaveMark(text=str()):
+            return "text"
         case _:
             return None
 
 
 def _told_apart(value: DomainModel) -> dict[str, object]:
     """What a viewer reads of `value` in place of what sets the owned against the owed (MA-479): a bar without its share
-    of net worth, and a list that does not rank the two together. Nor is a record's part of its kind or of a member's
-    sent (MA-484): with no amounts there is no piece of a bar for it."""
+    of net worth, a list that does not rank the two together, and a home without the part its loan is (MA-396). Nor is a
+    record's part of its kind or of a member's sent (MA-484): with no amounts there is no piece of a bar for it."""
     match value:
         case Meter():
             return {"share": None, "note": value.rest, "aria": value.label}
         case TextPart(to_viewer=str() as said):
             return {"text": said}
+        case RowPic(kind="house"):
+            return {"share": None}
         case ListRow() | GroupRest():
             return {"part": None}
         case PartsChart():
             return {"cross": None}
+        case _:
+            return {}
+
+
+def _by_size(value: DomainModel) -> dict[str, object]:
+    """What only the size of a hidden amount decides, gone (MA-396): a scale's lines at round amounts, a worked
+    example's digits, whether adding the lines by hand comes out to the penny, and a what-if. Nor is a kept file
+    named."""
+    match value:
+        case LineChart() | CurveRange() | GrewRange():
+            return {"ys": ()}
+        case XirrWorking(steps=tuple() as steps, note=note):
+            kept = tuple(_masked(x) for x in steps if x.examples is None)
+            return {"steps": kept, "note": FOOT if note is not None and note.startswith(FOOT) else note}
+        case SheetTrail():
+            return {"what_if": None}
+        case KeyDetail():
+            return {"document_id": None}
+        case RowSource():
+            return {"file": None, "n": None, "mark": None}
         case _:
             return {}
 
@@ -82,15 +248,57 @@ def _masked[M: DomainModel](model: M) -> M:
     updates = {name: _masked_value(getattr(model, name)) for name in type(model).model_fields}
     updates.update(dict.fromkeys(EDITS & updates.keys()))
     updates.update(_told_apart(model))
+    updates.update(_by_size(model))
     if (words := _hidden_text(model)) is not None:
         updates[words] = HIDDEN
     return model.model_copy(update=updates)
 
 
+# ---------- Assets' strings and numbers (MA-396) ----------
+
+# What names or links a thing, never a sentence: a record's or a payment's id, where a press goes, and a document's own
+# closed words.
+AS_SENT: Final = frozenset({"currency", "href", "icon", "id", "key", "kind", "method", "record", "tone", "view", "way"})
+NAMES: Final = frozenset({("AssetSheet", "title"), ("InsidePart", "name"), ("ListRow", "name")})
+SPOKEN: Final = frozenset({"aria", "hidden"})  # what a screen reader alone hears
+
+
+def _said(model: str, field: str) -> Callable[[str], str]:
+    if field in AS_SENT:
+        return str
+    if (model, field) in NAMES:
+        return mask_name
+    return hide_words if field in SPOKEN else mask_words
+
+
+def _worded_value(value: object, said: Callable[[str], str]) -> object:
+    match value:
+        case str():
+            return said(value)
+        case DomainModel():
+            return _worded(value)
+        case Decimal() if value:
+            return value.quantize(DRAWN_TO, context=WIDE)
+        case tuple():
+            return tuple(_worded_value(v, said) for v in cast("tuple[object, ...]", value))
+        case _:
+            return value
+
+
+def _worded[M: DomainModel](model: M) -> M:
+    """The model with every string in it masked and every number to three places, at any depth."""
+    of = type(model).__name__
+    return model.model_copy(
+        update={name: _worded_value(getattr(model, name), _said(of, name)) for name in type(model).model_fields}
+    )
+
+
+# ---------- the documents ----------
+
+
 def mask_document[M: DomainModel](doc: M) -> M:
     """Any document as a viewer reads it: every amount 0, no `edit`, every private key detail's value hidden, no share
-    of net worth and no number past four places. The walk the two below add `masked` to; MA-396 masks Assets'
-    and Debts' sheets with it."""
+    of net worth and no number past four places. The walk each of those below adds `masked` to."""
     return _masked(doc)
 
 
@@ -102,3 +310,16 @@ def mask_overview(doc: Overview) -> Overview:
 def mask_own_owe(doc: OwnOwe) -> OwnOwe:
     """What we own and owe as a viewer reads it: `masked`, every amount 0, and neither set against the other."""
     return _masked(apart(doc)).model_copy(update={"masked": True})
+
+
+def mask_assets(doc: AssetsPage) -> AssetsPage:
+    """The Assets page as a viewer reads it (MA-396): `masked`, every amount 0, and none in its words."""
+    return _worded(_masked(doc)).model_copy(update={"masked": True})
+
+
+def mask_asset(doc: AssetSheet) -> AssetSheet:
+    """An asset's sheet as a viewer reads it (MA-396): `masked`, every amount 0, none in its words, no number of units,
+    and no what-if, so a record whose trail was one alone has none."""
+    held = _worded(_masked(doc))
+    trail = held.trail if held.trail is not None and (held.trail.steps or held.trail.gap) else None
+    return held.model_copy(update={"masked": True, "secret": None, "trail": trail})

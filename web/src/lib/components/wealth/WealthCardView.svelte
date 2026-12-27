@@ -8,20 +8,16 @@
 	import SavingCard from '#lib/components/home/cards/SavingCard.svelte';
 	import InvestedOwedCard from '#lib/components/home/charts/InvestedOwedCard.svelte';
 	import OwnOweCard from '#lib/components/home/charts/OwnOweCard.svelte';
-	import type { RecordCorrecting } from '#lib/components/correct/record-correcting.ts';
 	import type { WealthCard } from '#lib/wealth/overview.ts';
 	import Amount from './Amount.svelte';
 	import CardParts from './CardParts.svelte';
 
 	let {
 		card,
-		onStart,
-		c
+		onStart
 	}: {
 		card: WealthCard;
 		onStart?: ((id: string) => void) | undefined;
-		/** Home's corrections in place (MA-201). */
-		c?: RecordCorrecting | undefined;
 	} = $props();
 	const chart = $derived(
 		card.parts.find(
@@ -54,6 +50,6 @@
 				{card.aside}
 			</span>
 		</div>
-		<CardParts title={card.title} parts={card.parts} {onStart} {c} />
+		<CardParts parts={card.parts} {onStart} />
 	</section>
 {/if}

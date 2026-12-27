@@ -747,21 +747,3 @@ html.mp-curtained .fanimg .mtk,
 html.mp-curtained .fanimg .gy {
 	animation-play-state: paused;
 }
-
-/* a headline figure counting up once (CountUp.svelte): the real figure keeps its place and width, clear while the
-   frames show over it, so nothing beside it moves */
-.mp-count {
-	display: inline-grid;
-}
-.mp-count > * {
-	grid-area: 1 / 1;
-}
-.mp-count.end > .mp-count-now {
-	justify-self: end;
-}
-.mp-count.start > .mp-count-now {
-	justify-self: start;
-}
-.mp-count.on > .mp-count-end {
-	opacity: 0;
-}

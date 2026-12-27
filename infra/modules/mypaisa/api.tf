@@ -196,12 +196,21 @@ resource "aws_lambda_permission" "api_gateway" {
 
 # --- The REST API -----------------------------------------------------------------------------------------------------
 
+# Every media type is binary (MA-478), so an answer the function sends as base64 (a larger read, gzipped by
+# api/middleware.py) reaches the caller as its bytes; a text answer goes on as text. It is */* because API Gateway picks
+# by the first media type of the caller's Accept header, which we do not choose ("Return binary media from a Lambda proxy
+# integration"). Without it a browser is told gzip and handed base64, so to take it away, first release an api that does
+# not compress: the release applies this before it moves the live alias.
+#
+# No minimum_compression_size: it is one setting for every route, /v1/auth/* included, and the api leaves out the
+# sign-in routes and any answer that sets a cookie (the BREACH attack).
 resource "aws_api_gateway_rest_api" "api" {
   count = var.web_hosting ? 1 : 0
 
   name                         = local.api_name
   description                  = "The api: /v1/auth/{proxy+}, /v1/{proxy+} and /{proxy+}, each ANY through a Lambda proxy to ${local.api_name}:live (MA-144)"
   disable_execute_api_endpoint = true
+  binary_media_types           = ["*/*"]
 
   endpoint_configuration {
     types = ["REGIONAL"]
@@ -252,8 +261,8 @@ resource "aws_api_gateway_integration" "proxy" {
   uri                     = aws_lambda_alias.api_live[0].invoke_arn
 }
 
-# A new deployment whenever a route, its method or its integration changes; the stage moves to it before the old one
-# goes.
+# A new deployment whenever a route, its method, its integration or the API's binary media types change (a change to the
+# REST API itself reaches the stage only by a deployment); the stage moves to it before the old one goes.
 resource "aws_api_gateway_deployment" "api" {
   count = var.web_hosting ? 1 : 0
 
@@ -268,6 +277,7 @@ resource "aws_api_gateway_deployment" "api" {
         aws_api_gateway_integration.proxy[k].uri,
       ]
     ]))
+    binary_media_types = join(",", aws_api_gateway_rest_api.api[0].binary_media_types)
   }
 
   lifecycle {

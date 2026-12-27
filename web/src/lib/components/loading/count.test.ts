@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { COUNT_MS, REVEAL_MS, afterReveal, browserCountEnv, countUp, type CountEnv } from './count.ts';
+import { BRISK, COUNT_MS, REVEAL_MS, afterReveal, browserCountEnv, countUp, type CountEnv } from './count.ts';
 
 function fakeEnv(opts: { reduced?: boolean; curtained?: boolean } = {}) {
 	const frames = new Map<number, (t: number) => void>();
@@ -118,6 +118,73 @@ describe('MA-390 AC3: a page’s headline figure counts up once as it reveals', 
 		expect(f.waiting()).toBe(0);
 		f.lift();
 		expect(f.waiting()).toBe(0);
+	});
+});
+
+describe('MA-391: the brisk count (Budget’s surplus, the Projection’s end year) keeps its own pace', () => {
+	/** Every frame a brisk count shows, one each 50 ms, until it lands. */
+	function brisk(to: string) {
+		const f = fakeEnv();
+		const shown: (string | undefined)[] = [];
+		countUp(to, (v) => shown.push(v), false, f.env, BRISK);
+		let t = 0;
+		for (; f.waiting() > 0; t += 50) f.tick(t);
+		return { shown, took: t - 50 };
+	}
+
+	it('takes 750 ms, fast then settling, in whole units that only rise', () => {
+		const { shown, took } = brisk('1000');
+		expect(took).toBe(750);
+		const seen = shown.slice(0, -1).map(Number);
+		expect(shown.at(-1)).toBeUndefined();
+		expect(seen.every(Number.isInteger)).toBe(true);
+		expect(seen).toEqual([...seen].sort((a, b) => a - b));
+		// half way through its time it is most of the way there
+		expect(seen[Math.ceil(seen.length / 2)]).toBeGreaterThan(800);
+	});
+
+	it('never shows the figure’s last unit before it lands, however small; the other pace may', () => {
+		for (const [to, last] of [
+			['3', 2],
+			['1946.37', 1945],
+			['-1200', -1199]
+		] as const) {
+			const { shown, took } = brisk(to);
+			expect(took).toBe(750);
+			expect(Math.abs(Number(shown.at(-2)))).toBeLessThanOrEqual(Math.abs(last));
+		}
+		const f = fakeEnv();
+		const shown: (string | undefined)[] = [];
+		countUp('3', (v) => shown.push(v), false, f.env);
+		f.tick(0);
+		f.tick(COUNT_MS / 2);
+		expect(shown.at(-1)).toBeUndefined();
+	});
+
+	it('starts below nought at 0, never -0', () => {
+		expect(brisk('-1200').shown.slice(0, 2)).toEqual(['0', '0']);
+	});
+
+	it('holds at its start however long the curtain is down', () => {
+		const f = fakeEnv({ curtained: true });
+		const shown: (string | undefined)[] = [];
+		countUp('500', (v) => shown.push(v), false, f.env, BRISK);
+		f.tick(4000);
+		expect(shown).toEqual(['0']);
+		f.lift();
+		f.tick(4016);
+		expect(shown.at(-1)).toBe('0');
+		f.tick(4016 + BRISK.ms);
+		expect(shown.at(-1)).toBeUndefined();
+	});
+
+	it('a stop before the curtain lifts leaves nothing to play', () => {
+		const f = fakeEnv({ curtained: true });
+		const shown: (string | undefined)[] = [];
+		countUp('500', (v) => shown.push(v), false, f.env, BRISK)();
+		f.lift();
+		expect(f.waiting()).toBe(0);
+		expect(shown).toEqual(['0', undefined]);
 	});
 });
 

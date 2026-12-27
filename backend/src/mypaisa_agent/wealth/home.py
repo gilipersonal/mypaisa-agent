@@ -42,7 +42,7 @@ from mypaisa_agent.domain.overview import (
 from mypaisa_agent.domain.rates import POUND
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS, convert, rate_pair
 from mypaisa_agent.wealth.record_words import BEING_BUILT, SHORT_NAMES, lead_of
-from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, clamp_share, js_round, sum_of
+from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, clamp_share, js_round
 from mypaisa_agent.wealth.rows import (
     asset_note,
     joint_line,
@@ -68,6 +68,7 @@ from mypaisa_agent.wealth.totals import (
     debts_of,
     gbp_of,
     in_display,
+    total_of,
     totals,
     weighed,
 )
@@ -144,20 +145,19 @@ def rate_line(h: HouseholdFigures, currency: Currency) -> str:
     return line if close is None else f"{line} · prices at the {day_label(close.isoformat())} close"
 
 
-def hero(h: HouseholdFigures, currency: Currency, t: Totals) -> Hero:
-    """Net worth in the member's currency (`netWorth`'s own figure: the view's pound total, rounded once, then at the
-    day's rate), the records it is across, and the rate and close it is at (`overview.ts` `hero`, with no change)."""
+def hero(h: HouseholdFigures, currency: Currency, d: Totals) -> Hero:
+    """Net worth in the member's currency (`netWorth`'s own figure: what Assets and Debts total in it, the one less the
+    other), the records it is across, and the rate and close it is at (`overview.ts` `hero`, with no change)."""
     over = f"Net worth · {day_label(h.today.isoformat())}"
     rate = rate_line(h, currency)
     if not h.holdings:
         return Hero(over=over, line=EMPTY_LINE, rate=rate)
-    shown = t.net if currency == POUND else convert(t.net, POUND, currency, h.rates)
     places = list(dict.fromkeys(x.record.country for x in [*assets_of(h), *debts_of(h)]))
     where = "the UK and India" if len(places) > 1 else ("India" if places[0] == INDIA else "the UK")
     return Hero(
         over=over,
-        net=money(shown, currency),
-        line=f"Across {plural(t.n_assets + t.n_debts, 'record')} in {where}",
+        net=money(d.net, currency),
+        line=f"Across {plural(d.n_assets + d.n_debts, 'record')} in {where}",
         rate=rate,
     )
 
@@ -479,12 +479,11 @@ def largest(h: HouseholdFigures, reader: Reader, view: str, c: Currency) -> Weal
         )
     parts: list[Part] = [RowsPart(kind="rows", items=tuple(rows))]
     if others:
-        rest = js_round(sum_of([x.gbp for x in others]))
         parts.append(
             TextPart(
                 kind="text",
                 text=f"{plural(len(others), 'more record')},",
-                fig=money(convert(rest, POUND, c, h.rates), c),
+                fig=money(total_of(others, c, h.rates), c),
                 after="in all.",
             )
         )
@@ -569,8 +568,7 @@ def compose_overview(h: HouseholdFigures, reader: Reader, view: str, currency: C
     """Home's Overview for `reader`, in `view` (the household when the reader has no tab for it) and `currency`
     (`overview.ts` `buildOverview`, with the stub's own cards held)."""
     known = resolve_view(reader, view)
-    t = totals(h, known)
-    d = in_display(t, currency, h.rates)
+    t, d = totals(h, known), in_display(h, known, currency)  # shares are of the pounds, figures in the currency
     views = views_of(h, reader)
     who = next((v.label for v in views if v.id == known), HOUSEHOLD_LABEL)
     own_owe = CardRow(layout="one", columns=((own_owe_card(known, currency),),))
@@ -593,7 +591,7 @@ def compose_overview(h: HouseholdFigures, reader: Reader, view: str, currency: C
         view=known,
         views=views,
         currency=currency,
-        hero=hero(h, currency, t),
+        hero=hero(h, currency, d),
         rows=tuple(rows),
         foot=FOOT,
     )

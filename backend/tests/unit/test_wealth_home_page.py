@@ -15,9 +15,9 @@ from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.rates import CURRENCY_ORDER
 from mypaisa_agent.wealth.debts import compose_debts
 from mypaisa_agent.wealth.home import FOOT, compose_overview
-from mypaisa_agent.wealth.home_page import amount_label, amount_marks, compose_home, cuts, share_out
+from mypaisa_agent.wealth.home_page import amount_label, amount_marks, compose_home, cuts
 from mypaisa_agent.wealth.own_owe import compose_own_owe
-from mypaisa_agent.wealth.totals import in_display, totals
+from mypaisa_agent.wealth.totals import in_display, share_out, totals
 from tests import home_page as homes
 from tests.accounts import Accounts, money
 from tests.home_page import Item, deposit, household, loan, with_terms
@@ -139,7 +139,7 @@ def test_ma477_ac1_at_maturity_leaves_out_what_no_deposit_says() -> None:
 @everywhere
 def test_ma477_ac1_today_is_every_other_pages_today(named: str, view: str, currency: Currency) -> None:
     h, _ = homes.figures(HOUSEHOLDS[named])
-    p, today = page(HOUSEHOLDS[named], view, currency), in_display(totals(h, view), currency, h.rates)
+    p, today = page(HOUSEHOLDS[named], view, currency), in_display(h, view, currency)
     assert next(f.fig.amount for f in p.total.figs if f.currency == currency) == today.own
     assert (p.months[0].label, p.months[0].owed.amount, p.months[0].net.amount) == ("Today", today.owe, today.net)
     assert p.total.stats[0].fig.amount == today.liquid
@@ -860,7 +860,7 @@ def test_ma477_ac6_household_v5_in_every_view(currency: Currency) -> None:
     reader: Reader = reader_for(h, "akash")
     for view in VIEWS:
         p = page_of(compose_home(h, reader, view, currency))
-        today = in_display(totals(h, view), currency, h.rates)
+        today = in_display(h, view, currency)
         assert (p.months[0].owed.amount, p.months[0].net.amount) == (today.owe, today.net)
         for m, month in enumerate(p.months):
             assert sum(x.left[m].fig.amount for x in p.loans if m < len(x.left)) == month.owed.amount
@@ -897,12 +897,19 @@ def test_ma477_ac4_a_split_adds_up_to_the_total_it_is_given(
     assert sum(out) == total
 
 
-def test_ma477_ac4_a_part_with_nothing_is_given_no_rupee() -> None:
-    """Found by the acceptance tests: the total in rupees is the pound total converted, a few rupees over the sum of the
-    records', and one of them went to a country that held no deposit."""
+def test_ma486_a_total_a_part_too_far_is_shared_by_the_parts_that_have_something() -> None:
+    """A total in dollars is its rounded pounds converted, so it can stand more than a unit from the parts' own sum."""
+    assert share_out([Decimal("10.9"), Decimal(0)], Decimal(12), "USD") == (12, 0)
+    assert share_out([Decimal("10.9"), Decimal("4.2")], Decimal(16), "USD") == (11, 5)
+    assert share_out([Decimal("10.9"), Decimal("4.2")], Decimal(13), "USD") == (9, 4)
+
+
+@pytest.mark.parametrize("currency", ["INR", "USD", "EUR"])
+def test_ma477_ac4_a_part_with_nothing_is_given_no_unit(currency: Currency) -> None:
+    """Found by the acceptance tests, when the total in rupees was the pound total converted: a few rupees over the sum
+    of the records', and one of them went to a country that held no deposit."""
     held = household({"fd": deposit("A deposit", 640, "2028-01-01"), "sipp": Item("A SIPP", "sipp", "12800.35")})
-    p = page(held, "akash", "INR")
-    assert p.total.figs[1].fig.amount != sum(r.fig.amount for r in p.picks[0].largest.rows)
+    p = page(held, "akash", currency)
     assert [(x.id, x.fig.amount == 0) for x in pick(p, "kind:deposits").whose.countries] == [
         ("country:GB", True),
         ("country:IN", False),

@@ -285,8 +285,8 @@ again himself; the seed refuses it otherwise, naming each missing key.
 The local app serves Assets' two reads to the same session: `GET /v1/assets` (`view`, `currency`, and the filters
 `kind` (`all`, `property`, `pensions`, `investments`, `deposits`, `cash`), `country` (`all`, `UK`, `IN`) and `matures`
 (`any`, `year`, `five`, `later`, `none`)) and `GET /v1/assets/{record_id}` (`currency`), one asset's sheet, an unknown id
-answered with the `missing` sheet. Any member of the household opens any open record's sheet; a viewer gets 403
-(`not_for_viewers`) until MA-396, and a database with no household settings 503 (`no_settings`). The web app reads both
+answered with the `missing` sheet. Any member of the household opens any open record's sheet; a viewer gets both masked
+(MA-396), and a database with no household settings 503 (`no_settings`). The web app reads both
 from here under `corepack pnpm@12.16.1 --dir web dev` (the default since MA-411).
 
 **Every laptop is seeded again after MA-217:** `stack.sh reset`, `stack.sh up`, then `stack.sh seed`. A database seeded

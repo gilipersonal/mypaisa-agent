@@ -4,9 +4,9 @@ the web expects its own `AssetsPage`, with no cast.
 
 As Home's (`api/schemas/wealth.py`): the wire is the web's camelCase; a ratio and a chart's place are JSON numbers; an
 optional field is omitted, never null, and its schema is not nullable, so the generated TypeScript is `field?: T`.
-`missing` and `strong` are present only when true. An amount is a decimal string: a whole amount as `decimal_text`
-writes it ("4175"), a price or NAV to its 2 places ("87.30"), as is an MIS payout with paise (MA-450); any other
-amount is a fault of the composer and is refused, never rounded here. Built from the domain's documents
+`missing`, `masked` and `strong` are present only when true. An amount is a decimal string: a whole amount as
+`decimal_text` writes it ("4175"), a price or NAV to its 2 places ("87.30"), as is an MIS payout with paise (MA-450);
+any other amount is a fault of the composer and is refused, never rounded here. Built from the domain's documents
 (`domain/assets.py`, `domain/asset_sheet.py`) by the `*_out` functions below, so the API can change without the
 domain."""
 
@@ -548,7 +548,8 @@ class KindPeriod(Wire):
 
 
 class AssetsPage(Wire):
-    """The Assets page (GET /v1/assets), and a kind's page of its own when the Kind filter is set."""
+    """The Assets page (GET /v1/assets), and a kind's page of its own when the Kind filter is set. `masked` is present,
+    and true, only when the api masked it for a viewer (MA-396), as on the Overview."""
 
     empty: bool
     head: str
@@ -564,6 +565,7 @@ class AssetsPage(Wire):
     few: Few | SkipJsonSchema[None] = None
     periods: list[KindPeriod] | SkipJsonSchema[None] = None
     trail: Trail | SkipJsonSchema[None] = None
+    masked: Literal[True] | SkipJsonSchema[None] = None
 
 
 # ---------- the sheet ----------
@@ -1027,8 +1029,8 @@ type SheetSection = Annotated[
 
 
 class RecordSheet(Wire):
-    """One asset's sheet (GET /v1/assets/{record_id}). `missing` is present, and true, only for an id
-    with no record, or a deleted one."""
+    """One asset's sheet (GET /v1/assets/{record_id}). `missing` is present, and true, only for an id with no record, a
+    deleted one, or one a viewer is not shown; `masked` as on the Assets page."""
 
     id: str
     kind: Literal["asset"]
@@ -1051,6 +1053,7 @@ class RecordSheet(Wire):
     lock: str | SkipJsonSchema[None] = None
     ask: str
     update: str
+    masked: Literal[True] | SkipJsonSchema[None] = None
 
 
 # ---------- from the domain's documents ----------
@@ -1508,6 +1511,7 @@ def assets_page_out(doc: d.AssetsPage) -> AssetsPage:
             for p in doc.periods
         ],
         trail=trail_out(doc.trail),
+        masked=_true_or_none(doc.masked),
     )
 
 
@@ -1930,4 +1934,5 @@ def record_sheet_out(doc: s.AssetSheet) -> RecordSheet:
         lock=doc.lock,
         ask=doc.ask,
         update=doc.update,
+        masked=_true_or_none(doc.masked),
     )

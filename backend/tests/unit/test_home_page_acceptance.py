@@ -39,7 +39,7 @@ from mypaisa_agent.wealth.loans import payment_for
 from mypaisa_agent.wealth.own_owe import compose_own_owe, ring_class
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, sum_of
 from mypaisa_agent.wealth.shares import weight
-from mypaisa_agent.wealth.totals import in_display, totals
+from mypaisa_agent.wealth.totals import in_display
 from tests.unit.test_wealth_returns import v5_assets
 
 SEEDS = range(60)
@@ -241,8 +241,10 @@ class Sums(NamedTuple):
 
     @property
     def pound(self) -> Decimal:
-        """A pound in the page's currency, a whole unit up: a total is rounded in pounds before it is converted, so
-        a figure may stand this far from the records' own sum."""
+        """A pound in the page's currency, a whole unit up: a total in dollars or euros is rounded in pounds before it
+        is converted, so a figure may stand this far from the records' own sum. In rupees it is their sum (MA-486)."""
+        if self.currency == "INR":
+            return Decimal(1)
         return self.h.rates.per_pound[self.currency].to_integral_value(rounding=ROUND_CEILING)
 
     @property
@@ -314,10 +316,9 @@ def own_of(page: HomeMonths, s: Sums) -> Decimal:
 
 
 def today_agrees(page: HomeMonths, s: Sums) -> Faults:
-    """§3.1: today is the Overview's in every view and currency, and What we own and owe's. That page rounds each total
-    from the records in the currency shown, where the Overview converts its pounds, so away from the household's
-    pounds the two already stand up to a pound's worth apart, and Home is the Overview's."""
-    t = in_display(totals(s.h, s.view), s.currency, s.h.rates)
+    """§3.1: today is the Overview's in every view and currency, and What we own and owe's, to the unit (MA-486). In
+    pounds alone a member's view may still stand a pound from the ring, which rounds what they owe on its own."""
+    t = in_display(s.h, s.view, s.currency)
     reader = reader_of(s.h)
     hero = compose_overview(s.h, reader, s.view, s.currency).hero.net
     ring = compose_own_owe(s.h, reader, s.view, s.currency)
@@ -336,18 +337,19 @@ def today_agrees(page: HomeMonths, s: Sums) -> Faults:
     elif (first.owed.amount, first.net.amount) != (0, own) or not own - s.loose <= t.net <= own - s.credit + s.loose:
         yield f"nothing is owed: today owes {first.owed.amount} and is worth {first.net.amount} of {own}"
     # What we own and owe leaves out what a card holds the other way.
-    apart = 0 if (s.view, s.currency) == (HOUSEHOLD_VIEW, "GBP") and not s.credit else s.loose
+    apart = 0 if not s.credit and (s.view == HOUSEHOLD_VIEW or s.currency != "GBP") else s.loose
     if abs(own - ring.own.amount) > apart or abs(first.owed.amount - max(ZERO, ring.owe.amount + s.credit)) > apart:
         yield f"today is {own} and {first.owed.amount}, and What we own and owe {ring.own.amount} and {ring.owe.amount}"
     yield from total_agrees(page, s)
 
 
 def total_agrees(page: HomeMonths, s: Sums) -> Faults:
-    """§2 `Total`: the same total in each currency, each at the day's rate."""
+    """§2 `Total`: the same total in each currency, each as the page in that currency says it (MA-486)."""
     if tuple(f.currency for f in page.total.figs) != CURRENCY_ORDER:
         yield f"the total is in {[f.currency for f in page.total.figs]}"
     for f in page.total.figs:
-        if f.fig.amount != in_display(totals(s.h, s.view), f.currency, s.h.rates).own or f.fig.currency != f.currency:
+        there = in_display(s.h, s.view, f.currency).own
+        if f.fig.amount != there or f.fig.currency != f.currency:
             yield f"the total in {f.currency} is {f.fig}"
         if f.rate != (None if f.currency == "GBP" else rate_pair(f.currency, s.h.rates)):
             yield f"the {f.currency} rate says {f.rate!r}"
@@ -356,7 +358,7 @@ def total_agrees(page: HomeMonths, s: Sums) -> Faults:
 def stats_agree(page: HomeMonths, s: Sums) -> Faults:
     """§3.7: ready to spend, at maturity and still to come."""
     stats = {x.id: x.fig.amount for x in page.total.stats}
-    t = in_display(totals(s.h, s.view), s.currency, s.h.rates)
+    t = in_display(s.h, s.view, s.currency)
     if stats.get("ready") != t.liquid:
         yield f"ready to spend is {stats.get('ready')}, not {t.liquid}"
     grown = [(x, n) for x in s.side(Side.ASSET) if (n := s.later(x, "at_maturity")) is not None]

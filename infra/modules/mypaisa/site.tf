@@ -146,6 +146,10 @@ resource "aws_cloudfront_distribution" "site" {
   # The api, never cached: a cached answer carrying a Set-Cookie would sign one member in as another (auth-design §12),
   # and the api marks every /v1 answer no-store as well. Every viewer header, cookie and query string goes on but Host,
   # which CloudFront sets to the api's own domain. HTTPS only, never a redirect: a redirected POST loses its body.
+  # CloudFront compresses nothing here: it does so only with a cache policy that has gzip or brotli on, which
+  # CachingDisabled has not, and a policy that caches does not belong on the api.
+  # The api gzips its larger reads itself (MA-478, api/middleware.py): Accept-Encoding goes on as every viewer header
+  # does, and CloudFront passes the answer's Content-Encoding back.
   ordered_cache_behavior {
     path_pattern               = "/v1/*"
     target_origin_id           = "api"

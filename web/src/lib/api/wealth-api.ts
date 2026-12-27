@@ -2,9 +2,9 @@
  * Assets with one asset's sheet (MA-217); and Debts with one debt's sheet
  * (MA-447); and the one write, a correction in place to a record (MA-459). Each body is the backend's document as it came, typed from `api-types.d.ts`
  * (generated from backend/openapi.json), and passed on unchanged: the door works out no figure. A refusal (4xx, 5xx) is
- * an `ApiError`, which the query client does not retry when it is a 4xx the api meant (a viewer's 403
- * `not_for_viewers` on Assets, until MA-396; Debts are shown to everyone, viewers included, so a viewer is never refused
- * them). `CompositeWealthSource` puts the stub's reads beside it.
+ * an `ApiError`, which the query client does not retry when it is a 4xx the api meant. A viewer is refused none of them:
+ * their Home, Assets and asset's sheet come masked (`masked`, MA-396), and Debts are shown to everyone.
+ * `CompositeWealthSource` puts the stub's reads beside it.
  * Shared by both doors (lesson 48): no Svelte, no Svelte Query, no `import.meta.env`, nothing from `#lib/stub/`. */
 import type { components } from '../api-types.d.ts';
 import type { Rates } from '../formatting/fx.ts';
@@ -13,14 +13,6 @@ import type { DisplayCurrency, Overview, OwnOwe } from '../wealth/overview.ts';
 import type { AssetFilters, AssetsPage, DebtsPage, Kept, RecordCorrection, RecordSheet } from '../wealth/records.ts';
 import { ApiError, toApiError, type ApiClient } from './client.ts';
 import type { WealthSource } from './wealth.ts';
-
-/** A viewer's refusal on Assets and one asset (MA-217 S2: 403 `not_for_viewers`, until MA-396 masks them): its words,
- * for the page to say in its place; undefined for any other error, which the page shows as could not be read. */
-export function viewerRefusal(error: unknown): string | undefined {
-	return error instanceof ApiError && error.status === 403 && error.code === 'not_for_viewers'
-		? error.message
-		: undefined;
-}
 
 /** The two Assets documents as the schema writes them, tuples kept (`[number, number]` points, three heads). The
  * typed client's `data` reads every tuple as an array (openapi-fetch's `Readable` maps `T[]` element by element), so

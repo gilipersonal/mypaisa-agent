@@ -19,6 +19,10 @@ environment set, and a build that fails is not kept: the next invocation tries a
 - **Problems go as text.** Mangum base64-encodes a body whose content type holds none of its text types, and
   `application/problem+json` holds none of its defaults; API Gateway would hand such a body on as base64. So the
   problem type is named beside them.
+- **A gzipped answer goes as base64** (MA-478, `api/middleware.py`): its type is JSON but its bytes are never UTF-8
+  (gzip's second byte cannot start a character), so Mangum base64-encodes it and says so in `isBase64Encoded`. API
+  Gateway hands the browser the bytes because the REST API's binary media types are `*/*`; with them it may also send
+  a request's body as base64, which Mangum reads (`infra/modules/mypaisa/api.tf`).
 - **API Gateway's request id** reaches `api/middleware.py` in Mangum's scope (`aws.event`) and goes back as
   `x-request-id`.
 

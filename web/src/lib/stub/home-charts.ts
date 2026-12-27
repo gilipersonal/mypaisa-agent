@@ -1,10 +1,9 @@
 /** Home's two chart cards from the stub household (MA-359; board Web v4 · Home charts, MA-355 c 1a). What we own and
- * owe is worked out from the records, as the Overview's sums are (`sums.ts`): each kind and each loan at the set's one
- * rate, the kinds rounded by largest remainder so they add up to what is owned. Invested against owed is the figure
+ * owe is worked out from the records, as the Overview's sums are (`display.ts`): each kind and each loan at the set's one
+ * rate, the kinds adding up to what is owned and, away from pounds, the loans to what is owed (MA-486). Invested against owed is the figure
  * set's own `home_charts` (MA-380: household-v5's base run of Wed 2 Dec, the plan's path, in `future-plans-v5.json`,
  * read through the household's `plansSet`): nothing on it is worked out here but its scale, its shares and its words. The
  * api replaces this; the cards do not change. */
-import { convert } from '#lib/formatting/fx.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
 import type {
 	AxisTick,
@@ -30,16 +29,16 @@ import {
 	HUNDRED,
 	compare,
 	exactFig,
-	exactOf,
 	exactShareText,
 	exactWeight,
-	largestRemainderOf,
+	poundsOf,
 	ratioOf,
 	roundOf,
 	times,
 	total,
 	type Exact
 } from './exact.ts';
+import { countedOf, ownedIn, shareHeld, shareOut, totalOf, weighed, type Weighed } from './display.ts';
 import { MONEY_WORDS } from './rates.ts';
 import { HOUSEHOLD, toGbp, weight, type View } from './sums.ts';
 
@@ -150,25 +149,18 @@ export function ratio(a: number, b: number): number {
 export function buildOwnOwe(h: StubHousehold, view: View, currency: DisplayCurrency): OwnOwe {
 	const known = view === HOUSEHOLD || h.member(view) !== undefined ? view : HOUSEHOLD;
 	const words = whose(h, known);
-	// In pounds and rupees each record is taken in that money, a rupee record as its rupees; in dollars and euros
-	// (MA-213) each is its pounds at the day's rate, and the totals are the pound totals converted, as Home's are. Every
-	// figure is worked out exactly (MA-388); the floats are only the shares and arcs the ring draws.
-	const native = currency === 'GBP' || currency === 'INR';
-	const perPound = (ccy: RecordCurrency) => exactOf(h.rates.perPound[ccy]);
-	const gbpOf = (value: number, ccy: RecordCurrency) =>
-		ccy === 'GBP' ? exactOf(value) : ratioOf(exactOf(value), perPound(ccy));
-	const shownOf = (value: number, ccy: RecordCurrency) =>
-		ccy === currency ? exactOf(value) : times(gbpOf(value, ccy), perPound(currency));
-	/** A record's part in the view: its pounds (`gbp` drawn, `pounds` exact) and its amount as the card counts it. */
+	// The totals are the ones Assets and Debts show (`display.ts`, MA-486). Every figure is worked out exactly (MA-388);
+	// the floats are only the shares and arcs the ring draws.
+	/** A record's part in the view: its pounds (`gbp` drawn, `pounds` exact) and its amount in its own currency. */
 	const weigh = (owners: readonly Share[], value: number, ccy: RecordCurrency) => {
 		const w = weight(owners, known);
-		const we = exactWeight(owners, known);
+		const own = weighed(value, ccy, owners, known);
 		return {
 			w,
-			we,
+			we: exactWeight(owners, known),
 			gbp: toGbp(value, ccy, h.rates) * w,
-			pounds: times(gbpOf(value, ccy), we),
-			counted: times(shownOf(value, ccy), we)
+			pounds: poundsOf(own.part, ccy, h.rates),
+			own
 		};
 	};
 
@@ -179,14 +171,12 @@ export function buildOwnOwe(h: StubHousehold, view: View, currency: DisplayCurre
 	const oweGbp = sum(live.map((x) => x.gbp));
 	const ownPounds = total(held.map((x) => x.pounds));
 	const owePounds = total(live.map((x) => x.pounds));
-	/** A whole figure: in pounds and rupees the records' own sum, rounded once; in dollars and euros their pound sum,
-	 * rounded once, then converted, rounded once. */
-	const wholeOf = (items: readonly { pounds: Exact; counted: Exact }[], pounds: Exact): bigint =>
-		native
-			? roundOf(total(items.map((x) => x.counted)))
-			: BigInt(convert(String(roundOf(pounds)), 'GBP', currency, h.rates));
-	const ownShown = wholeOf(held, ownPounds);
-	const oweShown = wholeOf(live, owePounds);
+	const ownShown = ownedIn(h, known, currency);
+	const oweShown = totalOf(
+		live.map((x) => x.own),
+		currency,
+		h.rates
+	);
 	const key = 'Outer ring: what is owned, by kind. Inner ring: what is owed, on the same scale.';
 
 	if (held.length === 0 && owing.length === 0) {
@@ -213,9 +203,16 @@ export function buildOwnOwe(h: StubHousehold, view: View, currency: DisplayCurre
 	const groups = KINDS.map((k) => ({ k, items: held.filter((x) => kindOf(x.a) === k.id) })).filter(
 		(g) => g.items.length > 0
 	);
-	const shown = largestRemainderOf(
-		groups.map((g) => total(g.items.map((x) => x.counted))),
-		ownShown
+	const counted = (items: readonly { own: Weighed }[]) =>
+		countedOf(
+			items.map((x) => x.own),
+			currency,
+			h.rates
+		);
+	const shown = shareOut(
+		groups.map((g) => counted(g.items)),
+		ownShown,
+		currency
 	);
 	let at = 0;
 	const kinds: RingPart[] = groups.map((g, i) => {
@@ -244,28 +241,32 @@ export function buildOwnOwe(h: StubHousehold, view: View, currency: DisplayCurre
 		const own = SHORT_LOAN[d.id] ?? shortName(d.name);
 		return short.filter((n) => n === own).length > 1 ? d.name : own;
 	};
-	const loans: RingPart[] = [...live]
-		.sort((a, b) => compare(b.pounds, a.pounds))
-		.map(({ d, we, gbp, pounds, counted }) => {
-			const share = ratio(gbp, oweGbp);
-			// In pounds a loan held in another currency keeps its own, its pounds beside it (the board's).
-			const own = currency === 'GBP' && d.ccy !== 'GBP';
-			const part: RingPart = {
-				id: d.id,
-				label: labelOf(d),
-				note: loanNote(d, we),
-				fig: own ? exactFig(times(exactOf(d.balance), we), d.ccy) : exactFig(counted, currency),
-				...(own ? { alt: exactFig(pounds, 'GBP') } : {}),
-				share,
-				shareText: exactShareText(ratioOf(pounds, owePounds)),
-				from: at,
-				arc: ratio(gbp, scale),
-				tone: 'owed',
-				href: '/debts'
-			};
-			at += part.arc;
-			return part;
-		});
+	const ranked = [...live].sort((a, b) => compare(b.pounds, a.pounds));
+	// In pounds a loan held in another currency keeps its own, its pounds beside it (the board's). In any other currency
+	// the loans add up to what is owed, one kept in it at its own balance (MA-486).
+	const parts = shareHeld(
+		ranked.map((x) => counted([x])),
+		ranked.map((x) => x.d.ccy === currency),
+		oweShown,
+		currency
+	);
+	const loans: RingPart[] = ranked.map(({ d, we, gbp, pounds, own }, i) => {
+		const part: RingPart = {
+			id: d.id,
+			label: labelOf(d),
+			note: loanNote(d, we),
+			fig: currency === 'GBP' ? exactFig(own.part, d.ccy) : { amount: String(parts[i] ?? 0n), currency },
+			...(currency === 'GBP' && d.ccy !== 'GBP' ? { alt: exactFig(pounds, 'GBP') } : {}),
+			share: ratio(gbp, oweGbp),
+			shareText: exactShareText(ratioOf(pounds, owePounds)),
+			from: at,
+			arc: ratio(gbp, scale),
+			tone: 'owed',
+			href: '/debts'
+		};
+		at += part.arc;
+		return part;
+	});
 
 	const nothingOwed = loans.length === 0;
 	const paid: PaidRow[] = nothingOwed

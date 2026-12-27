@@ -184,11 +184,3 @@
 	color: var(--mp-accent);
 	cursor: pointer;
 }
-
-/* Home's due row ticking to Done in the same second */
-.drow.moved {
-	background: var(--mp-add-bg);
-	margin: 0 -10px;
-	padding: 8px 10px;
-	border-radius: 12px;
-}

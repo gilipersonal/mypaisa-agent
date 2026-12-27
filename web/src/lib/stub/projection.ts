@@ -32,12 +32,12 @@ import type {
 	Source
 } from '#lib/wealth/projection.ts';
 import { dayLabel, dayParts, shortDay } from './dates.ts';
+import { netWorth } from './display.ts';
 import type { Assumption as SetAssumption, FuturePlans } from './figures-v5.ts';
 import type { RecordCurrency, StubCorrection, StubHousehold, StubMilestone, StubPlanItem } from './household.ts';
 import { addedPlanItems, correctPlan, isPlanPart, movedSetItem, standingPlans, statusOf } from './plan-state.ts';
 import { inCurrency, MONEY_WORDS } from './rates.ts';
 import { deletedNames, deletedShift, lifted } from './deleted.ts';
-import { netWorth } from './sums.ts';
 
 const CHIPS = ['What if we buy a second flat?', 'What if the plan items fall away?', 'What moves the line most?'];
 const FOOT =

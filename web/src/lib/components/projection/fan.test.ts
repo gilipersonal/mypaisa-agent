@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { StubHousehold } from '#lib/stub/household.ts';
 import { expectAt, fanYear } from '#lib/stub/oracle.ts';
@@ -130,5 +132,12 @@ describe('the Projection’s menus', () => {
 		expect(MONEY.map((m) => m.label)).toEqual(['Nominal', 'Today’s money']);
 		expect(moneyOf('today').id).toBe('today');
 		expect(moneyOf('gold').id).toBe('nominal');
+	});
+});
+
+describe('MA-390 AC: the fan’s line wipes in with the reveal, never behind the curtain', () => {
+	const css = readFileSync(fileURLToPath(new URL('../../styles/projection.css', import.meta.url)), 'utf8');
+	it('holds the fan’s wipe while the curtain is down', () => {
+		expect(css).toMatch(/html\.mp-curtained \.fanplot,[\s\S]*?animation-play-state: paused/);
 	});
 });

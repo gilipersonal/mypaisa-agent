@@ -12,7 +12,7 @@ import { StubHousehold } from './household.ts';
 import { expectAt, adminOf, nonAdmins, PLAN_ITEM_IDS } from './oracle.ts';
 import { monzoSavings } from './records.ts';
 import { HOME_UNREAD, StubWealthSource, homeReviewOf, signedInAs, startsEmpty } from './source.ts';
-import { netWorth } from './sums.ts';
+import { netWorth } from './display.ts';
 
 const [other = ''] = nonAdmins().map((m) => m.id);
 

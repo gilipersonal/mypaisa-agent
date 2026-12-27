@@ -6,7 +6,7 @@
     {
       "arc": 0.33756947190893855,
       "fig": {
-        "amount": "44807",
+        "amount": "44806",
         "currency": "USD"
       },
       "from": 0,
@@ -60,7 +60,7 @@
   "oweShare": 0,
   "oweShareText": "0%",
   "own": {
-    "amount": "132733",
+    "amount": "132732",
     "currency": "USD"
   },
   "ownLabel": "Mani owns",

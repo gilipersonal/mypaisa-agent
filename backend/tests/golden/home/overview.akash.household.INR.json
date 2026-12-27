@@ -6,7 +6,7 @@
   "hero": {
     "line": "Across 97 records in the UK and India",
     "net": {
-      "amount": "94669300",
+      "amount": "94669365",
       "currency": "INR"
     },
     "over": "Net worth · Wed 2 Dec",
@@ -50,7 +50,7 @@
                   {
                     "aria": "United Kingdom 51%",
                     "fig": {
-                      "amount": "48253331",
+                      "amount": "48253396",
                       "currency": "INR"
                     },
                     "label": "United Kingdom",
@@ -84,7 +84,7 @@
                   {
                     "aria": "Akash 57%",
                     "fig": {
-                      "amount": "54305518",
+                      "amount": "54305574",
                       "currency": "INR"
                     },
                     "label": "Akash",
@@ -95,7 +95,7 @@
                   {
                     "aria": "Mashu 30%",
                     "fig": {
-                      "amount": "28650105",
+                      "amount": "28650155",
                       "currency": "INR"
                     },
                     "label": "Mashu",
@@ -106,7 +106,7 @@
                   {
                     "aria": "Mani 12%",
                     "fig": {
-                      "amount": "11713677",
+                      "amount": "11713636",
                       "currency": "INR"
                     },
                     "label": "Mani",
@@ -135,7 +135,7 @@
                 "items": [
                   {
                     "fig": {
-                      "amount": "21789858",
+                      "amount": "21789861",
                       "currency": "INR"
                     },
                     "label": "Liquid now",
@@ -145,7 +145,7 @@
                   },
                   {
                     "fig": {
-                      "amount": "12965762",
+                      "amount": "12965708",
                       "currency": "INR"
                     },
                     "label": "Fixed term",
@@ -160,7 +160,7 @@
                   },
                   {
                     "fig": {
-                      "amount": "95094485",
+                      "amount": "95094586",
                       "currency": "INR"
                     },
                     "label": "Locked",
@@ -183,7 +183,7 @@
           {
             "aside": "in all",
             "asideFig": {
-              "amount": "35180805",
+              "amount": "35180790",
               "currency": "INR"
             },
             "id": "runoff",
@@ -1060,7 +1060,7 @@
               {
                 "after": "in all.",
                 "fig": {
-                  "amount": "48060736",
+                  "amount": "48060752",
                   "currency": "INR"
                 },
                 "kind": "text",

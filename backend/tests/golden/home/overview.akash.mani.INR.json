@@ -6,7 +6,7 @@
   "hero": {
     "line": "Across 30 records in the UK and India",
     "net": {
-      "amount": "11713677",
+      "amount": "11713636",
       "currency": "INR"
     },
     "over": "Net worth · Wed 2 Dec",
@@ -50,7 +50,7 @@
                   {
                     "aria": "United Kingdom 0%",
                     "fig": {
-                      "amount": "41",
+                      "amount": "0",
                       "currency": "INR"
                     },
                     "label": "United Kingdom",
@@ -86,7 +86,7 @@
                 "items": [
                   {
                     "fig": {
-                      "amount": "688515",
+                      "amount": "688470",
                       "currency": "INR"
                     },
                     "label": "Liquid now",
@@ -96,7 +96,7 @@
                   },
                   {
                     "fig": {
-                      "amount": "7071022",
+                      "amount": "7071000",
                       "currency": "INR"
                     },
                     "label": "Fixed term",
@@ -111,7 +111,7 @@
                   },
                   {
                     "fig": {
-                      "amount": "3954140",
+                      "amount": "3954166",
                       "currency": "INR"
                     },
                     "label": "Locked",
@@ -637,7 +637,7 @@
               {
                 "after": "in all.",
                 "fig": {
-                  "amount": "5036438",
+                  "amount": "5036470",
                   "currency": "INR"
                 },
                 "kind": "text",

@@ -17,7 +17,7 @@
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import { debtQuery, debtsQuery, overviewQuery } from '#lib/api/queries.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
-	import { afterReveal } from '#lib/components/home/count.ts';
+	import { afterReveal } from '#lib/components/loading/count.ts';
 	import { PAGE_ASKS, debtAsk } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';

@@ -50,7 +50,7 @@
                   {
                     "aria": "United Kingdom 51%",
                     "fig": {
-                      "amount": "512401",
+                      "amount": "512402",
                       "currency": "EUR"
                     },
                     "label": "United Kingdom",
@@ -61,7 +61,7 @@
                   {
                     "aria": "India 49%",
                     "fig": {
-                      "amount": "492891",
+                      "amount": "492890",
                       "currency": "EUR"
                     },
                     "label": "India",
@@ -88,7 +88,7 @@
                   {
                     "aria": "Akash 57%",
                     "fig": {
-                      "amount": "576670",
+                      "amount": "576669",
                       "currency": "EUR"
                     },
                     "label": "Akash",
@@ -99,7 +99,7 @@
                   {
                     "aria": "Mashu 30%",
                     "fig": {
-                      "amount": "304235",
+                      "amount": "304236",
                       "currency": "EUR"
                     },
                     "label": "Mashu",

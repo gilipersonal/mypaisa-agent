@@ -1,6 +1,7 @@
 /** Amounts hidden as the Assets and Debts boards draw them (MA-217, "Amounts hidden"): each a block at its own width,
- * inside a sentence too, while a rate ("£1 = ₹112.50"), a share, a date and a count stay. Plain string work, so it
- * runs anywhere. */
+ * inside a sentence too, while a rate ("£1 = ₹112.50"), a share, a date and a count stay. An amount the api already
+ * masked for a viewer ("£••••", MA-396) is one too, so it is heard as "hidden", never as its dots. Plain string work, so
+ * it runs anywhere. */
 
 /** A piece of a sentence: words as they are, or an amount (or a figure that gives one away) to hide. */
 export interface Piece {
@@ -9,9 +10,9 @@ export interface Piece {
 }
 
 /** A day's exchange rate, or a unit's price after its "×", which are not amounts anyone holds; then an amount: a sign,
- * a symbol, digits, a scale. */
+ * a symbol, digits, a scale; or the dots in an amount's place, with its symbol or alone. */
 const PATTERN =
-	/([£$€]1 = [₹$€£][\d.,]+|× [£₹$€][\d.,]+)|([−+-]?[£₹$€]\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:k|m|bn|million|billion|L|Cr|lakh|crore)\b)?)/g;
+	/([£$€]1 = [₹$€£][\d.,]+|× [£₹$€][\d.,]+)|((?:[−+-]?[£₹$€]\s?\d[\d,]*(?:\.\d+)?|(?:[−+-]?[£₹$€]\s?)?•{4})(?:\s?(?:k|m|bn|million|billion|L|Cr|lakh|crore)\b)?)/g;
 
 /** Splits words into what stays and what is hidden; `secrets` are figures that give an amount away, as units do. */
 export function pieces(text: string, hidden: boolean, secrets: readonly string[] = []): Piece[] {

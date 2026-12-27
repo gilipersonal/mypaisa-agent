@@ -495,7 +495,7 @@ def loan_of(today: str, d: Debt) -> Loan:
         alone = left
 
     principal = d.principal if d.first_payment is not None else None
-    by_terms = schedule(principal, r, payment, first, extra) if principal is not None else ()
+    by_terms = schedule(principal, r, pay, first, extra) if principal is not None else ()
     as_paid, past = by_terms[:made], by_terms[:so_far]
     plan = schedule(principal, r, payment, first) if principal is not None and repays(principal, r, payment) else ()
     # A plan its payment would never clear is no plan to be ahead of: it runs to where the loan ends.

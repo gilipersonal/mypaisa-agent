@@ -686,7 +686,8 @@ class KindPeriod(DomainModel):
 class AssetsPage(DomainModel):
     """`empty` while the household has no assets; `matching` the words over a filtered list, and `no_match` set when
     the filters match nothing; `few` set for a household with few records; `periods` set on a kind's page; `trail` how
-    the money got to what it is (MA-469), absent while no record says what went in."""
+    the money got to what it is (MA-469), absent while no record says what went in; `masked` when the api hid the
+    amounts from a viewer (MA-396)."""
 
     empty: bool
     head: str
@@ -702,6 +703,7 @@ class AssetsPage(DomainModel):
     few: Few | None = None
     periods: tuple[KindPeriod, ...] | None = None
     trail: Trail | None = None
+    masked: bool = False
 
 
 # ---------- what the page is composed from ----------

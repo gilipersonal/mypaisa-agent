@@ -1,21 +1,43 @@
 """A viewer's documents are masked as privacy mode masks them (MA-388 AC4, ARCHITECTURE §11): `masked`, every amount 0
 wherever it sits, no `edit`, and nothing else changed. The walk is generic, so it is checked against every amount the
 documents can hold, found by walking them independently of the code under test. Since MA-452 a private key detail (the
-account number) is hidden too, so a masked document never carries one."""
+account number) is hidden too, so a masked document never carries one. Since MA-396 Assets' two documents are masked in
+their words as well: an amount is planted in every string they can hold, and none is found after."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from decimal import Decimal
-from typing import cast
+from typing import TypeAliasType, cast, get_args
 
+import pytest
 from pydantic import BaseModel
 
 from mypaisa_agent.domain.asset_sheet import AssetSheet, KeyDetail
-from mypaisa_agent.domain.assets import GroupRest, ListRow, PartCross, PartsChart
+from mypaisa_agent.domain.assets import (
+    AssetsPage,
+    GroupRest,
+    ListRow,
+    PartCross,
+    PartsChart,
+    RowPic,
+    RowSource,
+    SheetTrail,
+)
+from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.overview import Fig, Meter, Overview, OwnOwe, RecordRow, TextPart
-from mypaisa_agent.services.masking import mask_document, mask_overview, mask_own_owe
+from mypaisa_agent.services.masking import (
+    AS_SENT,
+    NAMES,
+    SPOKEN,
+    mask_asset,
+    mask_assets,
+    mask_document,
+    mask_overview,
+    mask_own_owe,
+)
 from mypaisa_agent.wealth.asset_sheet import compose_asset
 from mypaisa_agent.wealth.own_owe import apart
 from tests.home_docs import bare_overview, full_overview, full_own_owe
+from tests.unit.test_assets_service import full_page, full_sheet
 from tests.unit.test_wealth_asset_sheet import changed, read
 
 
@@ -200,3 +222,105 @@ def test_ma484_ac5_a_viewer_is_sent_no_records_part_of_its_kind_and_no_split_bot
     assert seen.rest_if is not None
     assert (seen.rest_if.part, seen.rest_if.label) == (None, "The other 2 funds")
     assert (hidden.cross, hidden.title) == (None, "What it is made of")
+
+
+# ---------- MA-396: Assets' words ----------
+
+PLANTED = "£98,765 and 4.5 lakh, 87.125 units \u00d7 ₹12.34"
+MASK = f"£{DOTS} and {DOTS}, {DOTS} units \u00d7 ₹{DOTS}"
+HEARD = "hidden and hidden, hidden units \u00d7 hidden"
+
+
+def said_anything(node: object) -> object:
+    """The document with the same amount in every string of it, whatever field it is in."""
+    match node:
+        case str():
+            return PLANTED
+        case BaseModel():
+            return node.model_copy(update={n: said_anything(getattr(node, n)) for n in type(node).model_fields})
+        case tuple():
+            return tuple(said_anything(item) for item in cast("tuple[object, ...]", node))
+        case _:
+            return node
+
+
+def strings(node: object, model: str = "", field: str = "") -> Iterator[tuple[str, str, str]]:
+    """Every string with the model and the field that hold it."""
+    if isinstance(node, str):
+        yield model, field, node
+    elif isinstance(node, BaseModel):
+        for name in type(node).model_fields:
+            yield from strings(getattr(node, name), type(node).__name__, name)
+    elif isinstance(node, tuple):
+        for item in cast("tuple[object, ...]", node):
+            yield from strings(item, model, field)
+
+
+def seen_by_a_viewer(doc: AssetsPage | AssetSheet) -> BaseModel:
+    return mask_assets(doc) if isinstance(doc, AssetsPage) else mask_asset(doc)
+
+
+@pytest.mark.parametrize("sample", [full_page, full_sheet])
+def test_ma396_an_amount_in_any_string_is_masked(sample: Callable[[], AssetsPage | AssetSheet]) -> None:
+    planted = cast("AssetsPage | AssetSheet", said_anything(sample()))
+    found = list(strings(seen_by_a_viewer(planted)))
+    assert len(found) > 80
+    for model, field, value in found:
+        if field in AS_SENT:
+            assert value == PLANTED
+        elif (model, field) in NAMES:
+            assert "£98,765" not in value
+            assert "₹12.34" not in value
+        else:
+            assert value in {HEARD if field in SPOKEN else MASK, DOTS}, (model, field)
+
+
+def test_ma396_what_the_mask_leaves_as_sent_is_an_id_a_link_or_a_closed_word() -> None:
+    """A string kept by its field's name must be one of these: a new one, free text above all, is decided on here."""
+    kept, met = set[tuple[str, str]](), set[type[DomainModel]]()
+
+    def visit(kind: object, model: str, field: str) -> None:
+        if isinstance(kind, TypeAliasType):
+            visit(kind.__value__, model, field)
+        elif isinstance(kind, type) and issubclass(kind, DomainModel):
+            if kind not in met:
+                met.add(kind)
+                for name, info in kind.model_fields.items():
+                    visit(info.annotation, kind.__name__, name)
+        elif kind is str and field in AS_SENT:
+            kept.add((model, field))
+        else:
+            for part in get_args(kind):
+                visit(part, model, field)
+
+    visit(AssetsPage, "", "")
+    visit(AssetSheet, "", "")
+    assert len(met) > 100
+    assert {field for _, field in kept} == {"id", "href", "icon", "kind", "record", "view"}
+    assert {model for model, field in kept if field in {"kind", "record", "view"}} == {"KindTo", "RecordTo", "ViewTo"}
+
+
+def test_ma396_the_documents_say_they_are_masked_and_the_composed_ones_stay_as_they_were() -> None:
+    page, sheet = full_page(), full_sheet()
+    before = (page.model_copy(deep=True), sheet.model_copy(deep=True))
+    masked = (mask_assets(page), mask_asset(sheet))
+    assert [d.masked for d in masked] == [True, True]
+    assert (page, sheet) == before
+    assert [d.masked for d in before] == [False, False]
+    assert all(f.amount == 0 for d in masked for f in figs(d).values())
+
+
+def test_ma396_a_masked_sheet_has_no_units_and_no_trail_that_was_only_a_what_if() -> None:
+    sheet = full_sheet().model_copy(update={"secret": "87.125", "trail": SheetTrail(title="How it got here", steps=())})
+    masked = mask_asset(sheet)
+    assert (masked.secret, masked.trail) == (None, None)
+
+
+def test_ma396_what_sets_a_loan_against_its_home_and_what_names_a_file_go() -> None:
+    house = RowPic(kind="house", share=Decimal("0.4"))
+    block = RowPic(kind="block", share=Decimal("0.4"), up=True)
+    assert (mask_document(house).share, mask_document(block).share) == (None, Decimal("0.4"))
+    source = RowSource(kind="file", file="0" * 32, n=1)
+    assert mask_document(source) == RowSource(kind="file")
+    detail = KeyDetail(id="provider", label="Provider", value="Elm", document_id="0" * 32)
+    assert mask_document(detail) == KeyDetail(id="provider", label="Provider", value="Elm")

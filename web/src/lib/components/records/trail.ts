@@ -142,8 +142,13 @@ export function rowsBehind(rows: readonly ListRow[], way: TrailWay): { row: List
 		.sort((a, b) => size(b.fig) - size(a.fig));
 }
 
-/** Over a step's rows: "Rose: the largest 3 of 14", "Fees: one record". */
-export function rowsHead(name: string, shown: number, all: number): string {
+/** Whether the records behind a step can be ranked: a viewer's copy has nought for every amount (MA-396). */
+export const ranked = (behind: readonly { fig: Fig }[]): boolean => behind.some((b) => size(b.fig) > 0);
+
+/** Over a step's rows: "Rose: the largest 3 of 14", "Fees: one record"; "Rose: 3 of 14 records" when none is known to be
+ * the largest. */
+export function rowsHead(name: string, shown: number, all: number, byAmount = true): string {
+	if (shown < all && !byAmount) return `${name}: ${String(shown)} of ${String(all)} records`;
 	if (shown < all) return `${name}: the largest ${String(shown)} of ${String(all)}`;
 	return `${name}: ${all === 1 ? 'one record' : `${String(all)} records`}`;
 }

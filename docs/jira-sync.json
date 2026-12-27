@@ -1,7 +1,7 @@
 {
  "version": 1,
  "about": "Jira read incrementally by /plan-sync (MA-303): the last sync's time, the keys still drifting, the trace keys Jira does not have (missing, kept out of the query and reported), the last query printed (its JQL, kind, the keys it names and its time), and per key a short hash of what Jira said (summary, parent, labels, status, due date) and of the trace's row. Written only by `python3 scripts/plan_sync.py jira-sync query` and `record`: `record <file> --for-query` moves last_sync to the query's time only when the file answers that query whole; `record <file> --keys MA-n` records those keys and never moves it. `/plan-sync --all` reads everything again.",
- "last_sync": "2026-12-25T17:31:16+00:00",
+ "last_sync": "2026-12-27T15:29:15+00:00",
  "pending": [],
  "missing": [],
  "query": null,
@@ -1567,8 +1567,8 @@
    "repo": "e0036cae4140"
   },
   "MA-391": {
-   "jira": "7960c34b7669",
-   "repo": "bc8e0b194a67"
+   "jira": "3d0e945eece9",
+   "repo": "a6b76bc083d5"
   },
   "MA-392": {
    "jira": "a5247496ad9f",
@@ -1587,8 +1587,8 @@
    "repo": "a728c53669b3"
   },
   "MA-396": {
-   "jira": "d181043f0d59",
-   "repo": "92c7c651727c"
+   "jira": "9039fa8cb5cd",
+   "repo": "3d0a25e652f8"
   },
   "MA-397": {
    "jira": "e6093d434535",
@@ -1915,8 +1915,8 @@
    "repo": "d10743438ce2"
   },
   "MA-478": {
-   "jira": "36c29fd042ab",
-   "repo": "e753c5456191"
+   "jira": "143851a88c2a",
+   "repo": "b94270ace3fd"
   },
   "MA-479": {
    "jira": "f63e004e7220",
@@ -1931,16 +1931,28 @@
    "repo": "475baee5f34d"
   },
   "MA-482": {
-   "jira": "1da0c52fdfa7",
-   "repo": "2490ddd75e7c"
+   "jira": "404726db67ea",
+   "repo": "6e26756e2c0d"
   },
   "MA-483": {
-   "jira": "4e0231f2b0f0",
-   "repo": "52ef5d68ec9b"
+   "jira": "fcddd4f4b15b",
+   "repo": "7d003076bf78"
   },
   "MA-484": {
-   "jira": "d2d452d05f48",
-   "repo": "33d11471a15c"
+   "jira": "e14a3f9c9f0f",
+   "repo": "4ae179344f4a"
+  },
+  "MA-485": {
+   "jira": "8a9e6ee02a4e",
+   "repo": "c5b1e1d17556"
+  },
+  "MA-486": {
+   "jira": "6213e541919d",
+   "repo": "dbe777fba3a1"
+  },
+  "MA-487": {
+   "jira": "836d04c707c4",
+   "repo": "2eb9e51f1eb0"
   }
  }
 }

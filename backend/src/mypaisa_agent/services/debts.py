@@ -8,10 +8,10 @@ settings, every kind, every record, every record's view and every record's event
 one is in neither. No rates is a `NoRatesError`, no settings a `NoSettingsError`, an event whose record is not on file a
 `RecordUnreadableError`, as on Assets.
 
-The one difference is the owner's decision of 20 Dec 2026: Debts are shown to everyone, viewers included. So nothing
-here refuses a viewer, where `AssetsReader` refuses one until MA-396 masks Assets. The wealth maths composes the
-documents (`wealth/debts.py`, `wealth/debt_sheet.py`); every figure comes from it, in Decimal, and an id with no debt
-(an asset's, a deleted record's, or none) is its `missing` sheet."""
+The one difference is the owner's decision of 20 Dec 2026: Debts are shown to everyone, viewers included. So a viewer
+reads what is owed in figures, where Assets are masked, and is sent no what-if that puts a member's savings into a loan
+(MA-396). The wealth maths composes the documents (`wealth/debts.py`, `wealth/debt_sheet.py`); every figure comes from
+it, in Decimal, and an id with no debt (an asset's, a deleted record's, or none) is its `missing` sheet."""
 
 import asyncio
 

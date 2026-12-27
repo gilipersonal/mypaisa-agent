@@ -1,10 +1,10 @@
 """Assets' services and their wire (MA-217 §7, §8): one read of what Assets is composed from, in the household's
-partition, the asker a member of it and never a viewer (S2, until MA-396); open records for the page, matured, closed
-and sold ones for the sheet only, a deleted one in neither; each record's events in `seq` order; the household's
-settings or a 503; any member reads any open record's sheet, as on Home (Q2). Then the documents on the wire: the web's
-names in camelCase, amounts as text (whole, or a price to its 2 places), ratios and a chart's places as numbers, an
-optional field omitted and never null, `missing` and `strong` only when true; and the two routes as published. Every
-person and figure here is made up."""
+partition, the asker a member of it; open records for the page, matured, closed and sold ones for the sheet only, a
+deleted one in neither; each record's events in `seq` order; the household's settings or a 503; any member reads any
+open record's sheet, as on Home (Q2), and a viewer both documents masked, over what is shared with them alone (MA-396).
+Then the documents on the wire: the web's names in camelCase, amounts as text (whole, or a price to its 2 places),
+ratios and a chart's places as numbers, an optional field omitted and never null, `missing`, `masked` and `strong` only
+when true; and the two routes as published. Every person and figure here is made up."""
 
 import json
 from collections.abc import Sequence
@@ -23,20 +23,14 @@ from mypaisa_agent.api.problems import status_of
 from mypaisa_agent.api.routers import assets as assets_router
 from mypaisa_agent.api.schemas.assets import amount_text, assets_page_out, record_sheet_out
 from mypaisa_agent.core.config import Settings
-from mypaisa_agent.core.errors import (
-    NoRatesError,
-    NoSettingsError,
-    NotAMemberError,
-    RecordUnreadableError,
-    ViewerNotYetError,
-)
+from mypaisa_agent.core.errors import NoRatesError, NoSettingsError, NotAMemberError, RecordUnreadableError
 from mypaisa_agent.domain import asset_sheet as s
 from mypaisa_agent.domain import assets as d
 from mypaisa_agent.domain.assets import AssetFigures, AssetFilters
 from mypaisa_agent.domain.documents import DocumentLink
 from mypaisa_agent.domain.home import Reader
 from mypaisa_agent.domain.household import HouseholdSettings
-from mypaisa_agent.domain.kinds import EventType
+from mypaisa_agent.domain.kinds import EventType, Side
 from mypaisa_agent.domain.members import Member, Principal, Role
 from mypaisa_agent.domain.money import Currency, Money
 from mypaisa_agent.domain.overview import Fig, RecordEdit
@@ -44,6 +38,7 @@ from mypaisa_agent.domain.rates import DayRates
 from mypaisa_agent.domain.records import Event, EventSource, Owner, Record, RecordState, RecordStatus
 from mypaisa_agent.services import assets
 from mypaisa_agent.services.assets import AssetsReader, AssetsService
+from mypaisa_agent.services.masking import mask_asset, mask_assets
 from tests.conftest import fake_container
 from tests.fakes import FakeKinds, FakeMembers, FakeRates, FakeRecords, FakeSettings, FakeStore, FixedClock
 from tests.household import SAVINGS
@@ -192,15 +187,53 @@ async def test_ma217_ac1_someone_not_in_the_household_is_refused_403() -> None:
     assert refused.value.code == "not_a_member"
 
 
-async def test_ma217_ac6_a_viewer_is_refused_before_anything_else_is_read() -> None:
-    """S2: until MA-396 masks Assets, whose words carry amounts. A household with no rates and no settings still says
-    the viewer is refused, so nothing past the members was read first."""
-    store = household(AKASH, GUEST, rates=None, settings=None)
-    with pytest.raises(ViewerNotYetError) as refused:
-        await reader_over(store).read(asking("guest"))
-    assert refused.value.code == "not_for_viewers"
-    assert refused.value.detail == "Assets are not shown to a viewer yet."
-    assert status_of(refused.value) == 403
+SHARING = MASHU.model_copy(update={"share_detail": True})
+LOAN = SAVINGS.model_copy(update={"kind": "home_loan", "side": Side.DEBT})
+
+
+def shared_household() -> FakeStore:
+    """A record of each of two members, one of whom shares; one of both; a closed one of each; and a loan of the one
+    who does not."""
+    store = household(AKASH, SHARING, GUEST)
+    store.of(PID).kinds[LOAN.kind, LOAN.version] = LOAN
+    both = tuple(Owner(member=m, share_pct=Decimal(50)) for m in ("akash", "mashu"))
+    put(store, record("his"), state("his"), event("his", 1))
+    put(store, record("hers", owner="mashu"), state("hers"), event("hers", 1))
+    put(store, record("theirs").model_copy(update={"owners": both}), state("theirs"))
+    put(store, record("his_old"), state("his_old", RecordStatus.CLOSED), event("his_old", 1))
+    put(store, record("hers_old", owner="mashu"), state("hers_old", RecordStatus.CLOSED))
+    put(store, record("loan").model_copy(update={"kind": LOAN.kind}), state("loan"))
+    return store
+
+
+async def test_ma396_a_viewer_reads_what_a_member_shares_and_every_debt() -> None:
+    reader, a = await reader_over(shared_household()).read(asking("guest"))
+    assert reader == Reader(member=GUEST, tabs=("mashu",))
+    assert {h.record.record_id for h in a.figures.holdings} == {"hers", "theirs", "loan"}
+    assert [h.record.record_id for h in a.others] == ["hers_old"]
+    assert set(a.history) == {"hers", "theirs", "loan", "hers_old"}
+    for member in ("akash", "mashu"):
+        _, whole = await reader_over(shared_household()).read(asking(member))
+        assert len(whole.figures.holdings) == 4, member
+        assert len(whole.others) == 2, member
+
+
+async def test_ma396_what_someone_typed_about_a_figure_is_not_read_for_a_viewer() -> None:
+    """No rule can promise that typed words hold no amount, in digits or not."""
+    typed = dict.fromkeys(("estimate_basis", "undated_note", "value_note"), "about four lakh, the broker said")
+    store = shared_household()
+    for record_id in ("hers", "loan"):
+        put(
+            store,
+            store.of(PID).records[record_id],
+            state(record_id).model_copy(update={"attrs": typed | {"name": "N"}}),
+        )
+    _, a = await reader_over(store).read(asking("guest"))
+    attrs = {h.record.record_id: dict(h.state.attrs) for h in a.figures.holdings}
+    assert attrs["hers"] == {"name": "N"}
+    assert attrs["loan"] == typed | {"name": "N"}  # Debts shows a viewer everything it holds
+    _, whole = await reader_over(store).read(asking("mashu"))
+    assert {**typed, "name": "N"} in [dict(h.state.attrs) for h in whole.figures.holdings]
 
 
 async def test_ma217_ac1_no_rates_is_a_503_naming_it() -> None:
@@ -274,13 +307,16 @@ async def test_ma217_q2_a_member_opens_another_members_record(composed: Asked) -
     assert composed == [("mashu", "akash_fund", "GBP", ["akash_fund"])]
 
 
-async def test_ma217_ac6_a_viewer_gets_neither_document(composed: Asked) -> None:
-    service = AssetsService(reader_over(household()))
-    with pytest.raises(ViewerNotYetError):
-        await service.assets(asking("guest"), "household", "GBP", AssetFilters())
-    with pytest.raises(ViewerNotYetError):
-        await service.asset(asking("guest"), "akash_fund", "GBP")
-    assert composed == []
+async def test_ma396_a_viewer_gets_both_documents_masked(composed: Asked) -> None:
+    service = AssetsService(reader_over(shared_household()))
+    page = await service.assets(asking("guest"), "household", "GBP", AssetFilters())
+    sheet = await service.asset(asking("guest"), "hers", "GBP")
+    assert (page, sheet) == (mask_assets(full_page()), mask_asset(full_sheet()))
+    assert (page.masked, sheet.masked) == (True, True)
+    assert composed == [
+        ("guest", "household", "GBP", AssetFilters()),
+        ("guest", "hers", "GBP", ["hers", "loan", "theirs"]),
+    ]
 
 
 # ---------- sample documents: every optional part set, and the fewest ----------
@@ -738,6 +774,9 @@ def test_ma217_ac1_an_optional_field_is_not_required_and_missing_and_strong_are_
     sheet = schemas["RecordSheet"]
     assert "missing" not in sheet["required"]
     assert sheet["properties"]["missing"] == {"const": True, "title": "Missing", "type": "boolean"}
+    for document in (sheet, schemas["AssetsPage"], schemas["Overview"]):
+        assert "masked" not in document["required"]
+        assert document["properties"]["masked"] == {"const": True, "title": "Masked", "type": "boolean"}
     assert "xirr" not in sheet["required"]
     assert {"id", "kind", "value", "sections", "admin"} <= set(sheet["required"])
     assert schemas["WorkingRow"]["properties"]["strong"] == {"const": True, "title": "Strong", "type": "boolean"}
@@ -756,7 +795,7 @@ def test_ma217_ac1_the_two_routes_are_published_with_their_refusals(published: d
     }
     for route in (page, sheet):
         assert {"401", "403", "422", "503"} <= set(route["responses"])
-        assert "not_for_viewers" in route["responses"]["403"]["description"]
+        assert route["responses"]["403"]["description"] == "The member is not one of the household's (not_a_member)"
         assert "no_settings" in route["responses"]["503"]["description"]
     params = {p["name"]: p["schema"] for p in page["parameters"]}
     assert set(params) == {"view", "currency", "kind", "country", "matures"}
@@ -812,13 +851,18 @@ def test_ma217_ac1_ac2_what_cannot_be_read_is_422(
 
 @pytest.mark.usefixtures("composed")
 @pytest.mark.parametrize("path", ["/v1/assets", "/v1/assets/akash_fund"])
-def test_ma217_ac6_a_viewer_is_refused_on_both_routes(app_of: tuple[FastAPI, FakeStore], path: str) -> None:
+def test_ma396_a_viewer_gets_both_routes_masked(app_of: tuple[FastAPI, FakeStore], path: str) -> None:
     app, _ = app_of
     with as_member(app, "guest") as client:
         response = client.get(path)
-    assert response.status_code == 403
-    assert response.headers["content-type"].startswith("application/problem+json")
-    assert response.json()["type"] == "about:blank#not_for_viewers"
+    assert response.status_code == 200, response.text
+    whole = (
+        assets_page_out(mask_assets(full_page()))
+        if path == "/v1/assets"
+        else record_sheet_out(mask_asset(full_sheet()))
+    )
+    assert response.json() == wire(whole)
+    assert response.json()["masked"] is True
 
 
 @pytest.mark.parametrize("path", ["/v1/assets", "/v1/assets/akash_fund"])

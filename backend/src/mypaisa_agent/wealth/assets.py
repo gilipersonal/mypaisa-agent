@@ -1084,11 +1084,14 @@ def _member_split(a: AssetFigures, head: Currency, total: Decimal) -> tuple[Deci
 
 
 def whose(p: Page, held: Sequence[Held], total: Decimal) -> Whose:
-    """Whose and where (`whose`): each member's part of the household's total, then the UK and India."""
-    a, _, view, head = p
+    """Whose and where (`whose`): each member's part of the household's total, then the UK and India. A viewer is told
+    only of the members with something on the page (MA-396): "0.0%" of one who shares nothing would not be true."""
+    a, reader, view, head = p
     members: list[Split] = []
     if view == HOUSEHOLD_VIEW:
         split = _member_split(a, head, total)
+        listed = {o.member for x in held for o in x.holding.record.owners}
+        everyone = reader.member.role is not Role.VIEWER
         members = [
             Split(
                 label=member_name(m),
@@ -1096,7 +1099,7 @@ def whose(p: Page, held: Sequence[Held], total: Decimal) -> Whose:
                 note=f"{pct_text(ratio(part, total))} · their own, and their share of each joint record",
             )
             for m, part in zip(a.figures.members, split, strict=True)
-            if m.role is not Role.VIEWER
+            if m.role is not Role.VIEWER and (everyone or m.member_id in listed)
         ]
     countries = [[x for x in held if x.holding.record.country == c] for c in (UK, INDIA)]
     places = largest_remainder([sum_of([x.shown for x in xs]) for xs in countries], total)

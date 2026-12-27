@@ -5,6 +5,7 @@
    - .mp-skel (tokens.css): a placeholder in its card's own shape, breathing at most three times.
    - .mp-reveal: the page's cards rise in one cascade, 45 ms apart, at most eight; while the curtain is down
      (html.mp-curtained) the cascade waits, so it plays as the curtain lifts.
+   - .mp-count: a headline figure counting up once, its frames over the figure itself.
    - .mp-moved: a figure a refetch changed, under a coral wash for 1.8 s.
    - .rl: the route line along the top of the window; .rb: the calm banner when a refetch failed. */
 
@@ -81,6 +82,25 @@
 	100% {
 		background: transparent;
 	}
+}
+
+/* a headline figure counting up once (CountUp.svelte). Held at an edge, the real figure keeps its place and width, clear
+   while the frames show over it, so nothing beside it moves; otherwise the frames take its place, and it is there for a
+   screen reader alone (.sr-only) until it lands */
+.mp-count:is(.start, .end) {
+	display: inline-grid;
+}
+.mp-count:is(.start, .end) > * {
+	grid-area: 1 / 1;
+}
+.mp-count.end > .mp-count-now {
+	justify-self: end;
+}
+.mp-count.start > .mp-count-now {
+	justify-self: start;
+}
+.mp-count:is(.start, .end).on > .mp-count-end {
+	opacity: 0;
 }
 
 /* the route line: across the top of the window, above the page and below the sheets */

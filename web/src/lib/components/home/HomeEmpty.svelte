@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Home for a household with no records (MA-208, kept as it was by MA-477): the words and the ways to begin, from the
-	// Overview, which is read only here. Nothing is created on the page: each way starts in the chat.
+	// Overview, which is read only here. Nothing is created on the page: each way starts in the chat. An Overview that has
+	// a record in it is not this page's: the first one has just landed, so the shapes stand until Home's own page is read.
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import type { Snippet } from 'svelte';
 	import { overviewQuery } from '#lib/api/queries.ts';
@@ -36,7 +37,7 @@
 	}
 </script>
 
-{#if overview.data}
+{#if overview.data?.empty}
 	<div class="mp-reveal contents">
 		<Hero hero={overview.data.hero} />
 		{#each overview.data.rows as row, r (r)}

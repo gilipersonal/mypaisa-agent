@@ -145,9 +145,9 @@ def test_ma388_ac3_whose_it_is_in_each_tab() -> None:
     assert own_owe("mashu", who=MASHU).own_label == "I own"
     assert own_owe("akash", who=MASHU).own_label == "We own"  # no tab for it: the household's
     euros = own_owe("mashu", "EUR")
-    assert (euros.aside, euros.own.amount, euros.owe.amount) == ("31% of what Mashu owns is owed", 443811, 139576)
+    assert (euros.aside, euros.own.amount, euros.owe.amount) == ("31% of what Mashu owns is owed", 443812, 139576)
     assert [(loan.label, loan.fig.amount) for loan in euros.loans] == [
-        ("Mortgage", 130502),
+        ("Mortgage", 130501),  # 130,501.8 on its own: the three add up to what is owed (MA-486)
         ("Personal loan", 8636),
         ("Monzo Flex", 439),
     ]
@@ -159,6 +159,7 @@ def test_ma388_ac3_in_dollars_and_euros_the_totals_are_the_pound_totals_converte
         assert doc.own.currency == doc.owe.currency == currency
         assert sum(k.fig.amount for k in doc.kinds) == doc.own.amount
         assert all(loan.alt is None and loan.fig.currency == currency for loan in doc.loans)
+        assert sum(loan.fig.amount for loan in doc.loans) == doc.owe.amount
     assert own_owe(currency="EUR").own.amount == 1378877  # £1,178,527 at €1.17
 
 

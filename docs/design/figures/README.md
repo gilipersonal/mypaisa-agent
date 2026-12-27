@@ -419,7 +419,9 @@ here is made up.**
   `net_gbp`, `net_inr`, `by_country_gbp`, `by_member_gbp` and `liquid_gbp`. They are worked out as the stub's
   `sums.ts` works them: stale records left out, every rupee through the pound at ₹110.18, own and owe each rounded
   once, net their difference, the member and country splits by largest remainder, and the rupee net converted as
-  `fx.ts` converts (rounded once, half away from zero). Start: £859,224 (₹9,46,69,300); after the card statement:
+  `fx.ts` converts (rounded once, half away from zero). `net_inr` is so the rounded pounds converted, not what Home
+  shows: since MA-486 Home adds the records up in rupees (₹9,46,69,365 at the start). Start: £859,224 (₹9,46,69,300);
+  after the card statement:
   £876,092. Run on v4's records at ₹112.50, the same code gives v4's own totals before and after the first record and
   the correction exactly; after v4's statement and EMI it differs only where `make_household.py` rounded otherwise
   (the rupees half to even, and one member absorbing the pound).
