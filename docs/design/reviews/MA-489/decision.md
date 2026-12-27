@@ -90,4 +90,10 @@ Measured by `kit/check.cjs`, against today's pages (`0x`, the record as it is, m
 
 ## The picks
 
-Waiting for Arun: one of 1a to 1c for the details pages (MA-489), and one of 2a to 2c for the tags (MA-491).
+Arun, 27 Dec 2026: "1a and 2a".
+
+- **Details pages (MA-489): 1a, One picture, everything round it.**
+- **Tags (MA-491): 2a, States of matter.**
+
+Not picked, and kept here as the record: 1b, 1c, 2b and 2c. Before any code, the kinds the round did not draw get their own
+picture in 1a, with their states, and the server's part is written down and shown to him (`docs/backend/`, his rule of 10 Dec 2026).

@@ -20390,6 +20390,26 @@
       "notes": "Filed 27 Dec 2026 from Arun's words: \"tag them somehow with a really good animation effects, whether they are immovable or movable, liquid or non-liquid, across all the categories that we have. For example, property is immovable.\" Two tags: nature (Immovable, Movable) and liquidity (Liquid, Marketable, Fixed term, Locked in, Illiquid), which split the three the app keeps without moving a total. Drawn as the second choice of MA-489's design round (docs/design/reviews/MA-489/); the picked one is drawn as boards before any code."
     },
     {
+      "key": "MA-492",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "On Home and Assets, a figure that rises or falls catches the eye and says whether it is good news",
+      "status": "In Progress",
+      "labels": [
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "todo",
+      "boards": [],
+      "notes": "Filed 27 Dec 2026 from Arun's words: \"home assets and let's make all the numbers, the letters, like increasing or decreasing, those kind of facts. When the numbers increasing, make it more colorful and relevant. See how you can make them more eye-catching.\" The arrow is the direction, the colour what it means for the household (a debt coming down is good news), and the words say it. Three options are drawn on the real Home and Assets pages in docs/design/reviews/MA-492/; the picked one is drawn as boards before any code."
+    },
+    {
       "key": "MA-490",
       "type": "Story",
       "epic": "MA-187",
