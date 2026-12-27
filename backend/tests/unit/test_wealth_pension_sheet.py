@@ -26,6 +26,7 @@ from mypaisa_agent.domain.asset_sheet import (
 )
 from mypaisa_agent.domain.assets import AssetFilters, Bit, ListRow, RowGain, XirrMark
 from mypaisa_agent.domain.kinds import EventType
+from mypaisa_agent.domain.members import Role
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.records import EventDraft, Owner
 from mypaisa_agent.domain.system import SystemActor
@@ -33,7 +34,7 @@ from mypaisa_agent.services.masking import HIDDEN, mask_document
 from mypaisa_agent.wealth.asset_sheet import compose_asset
 from mypaisa_agent.wealth.assets import compose_assets
 from mypaisa_agent.wealth.key_details import READER_ASIDE
-from mypaisa_agent.wealth.pension_sheet import scale_of
+from mypaisa_agent.wealth.pension_sheet import own_scale_of, scale_of
 from tests.accounts import Accounts, money
 from tests.pensions import (
     BOARD,
@@ -503,9 +504,10 @@ def _strings(value: object, at: str = "") -> Iterator[tuple[str, str]]:
 
 @pytest.mark.parametrize("record_id", BOARD)
 def test_ma471_ac1_a_masked_pension_gives_no_amount_away(record_id: str) -> None:
-    """Every amount is a figure, or a label on the scale flagged as one: no other string holds one. A place (a height, a
-    share) stays, as on an account's curve."""
-    masked = mask_document(sheet(board(record_id), record_id)).model_dump(mode="json", exclude_none=True)
+    """Every amount is a figure: no other string holds one. A place (a height, a share) stays, as on an account's curve,
+    and the scale's amounts go with where they sit (MA-396)."""
+    whole = sheet(board(record_id), record_id)
+    masked = mask_document(whole).model_dump(mode="json", exclude_none=True)
     for at, text in _strings(masked):
         assert not re.search(r"[£₹$€]\s?\d", text), (at, text)
         if at.endswith("fig.amount") or at in {".value.amount", ".alt.amount"}:
@@ -513,7 +515,10 @@ def test_ma471_ac1_a_masked_pension_gives_no_amount_away(record_id: str) -> None
     said = " ".join(text for at, text in _strings(masked) if at.rpartition(".")[2] not in PLACES)
     for number in ("21056", "21,056", "3240", "13800", "13,800", "4410 2278", "1100 2200", "835512", "19440", "6480"):
         assert number not in said, number
-    assert HIDDEN in said
+    ticks = [r.ys for s in whole.sections if isinstance(s, GrewSection) for r in s.ranges]
+    kept = [r["ys"] for s in masked["sections"] if s["kind"] == "grew" for r in s["ranges"]]
+    assert len(kept) == len(ticks)
+    assert not any(kept)
 
 
 # ---------- its row ----------
@@ -724,3 +729,34 @@ def test_ma474_ac1_a_start_date_is_today_or_earlier() -> None:
     held = pensions({"p": Pot(values="2026-12-23:1000")})
     with pytest.raises(DoesNotFitKindError, match="today or earlier"):
         held.add("p", corrected("started", ahead))
+
+
+# ---------- MA-396: a viewer's scale ----------
+
+
+@pytest.mark.parametrize("heights", ["900 1000", "20371 20737 21056", "100 1000", "500 500", "0 40"])
+def test_ma396_a_viewers_scale_is_the_graphs_own_so_no_height_on_it_says_an_amount(heights: str) -> None:
+    held = [Decimal(n) for n in heights.split()]
+    own, more = own_scale_of(held), own_scale_of([n * 3 for n in held])
+    assert 0 <= own.low <= min(held)
+    assert max(held) < own.high
+    assert [own.at(n) for n in held] == [more.at(n * 3) for n in held]
+    usual = [scale_of(held).at(n) for n in held]
+    assert usual != [scale_of([n * 3 for n in held]).at(n * 3) for n in held] or len(set(held)) == 1 or held[0] == 0
+
+
+def test_ma396_a_graph_with_nothing_on_it_still_has_a_scale_for_a_viewer() -> None:
+    assert [own_scale_of([Decimal(0), Decimal(0)]).at(Decimal(0))] == [0]
+
+
+def test_ma396_a_viewer_is_told_the_graph_starts_above_zero_but_not_where() -> None:
+    """The amount it starts at would come to them as 0, so the sentence would say what is not so."""
+    reader, a = pensions({"p": GREW}).read()
+    guest = reader.model_copy(update={"member": reader.member.model_copy(update={"role": Role.VIEWER})})
+    feet = {
+        r.member.role: " ".join(text_of(x.foot) for x in section(compose_asset(a, r, "p", "GBP"), GrewSection).ranges)
+        for r in (reader, guest)
+    }
+    assert "This view starts at [" in feet[reader.member.role]
+    assert "This view does not start at zero." in feet[Role.VIEWER]
+    assert "[" not in feet[Role.VIEWER]

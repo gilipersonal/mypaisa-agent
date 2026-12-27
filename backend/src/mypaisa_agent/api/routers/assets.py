@@ -1,7 +1,7 @@
 """Assets' reads (MA-217): the Assets page and one asset's sheet. Each route takes who is asking (`CurrentMember`) and
 calls one service; a view the member has no tab for is answered for the household, never an error (home-slice-design
-S1), and an id with no record, or a deleted one, is answered with the `missing` sheet, never a 404 (AC2). A viewer is
-refused until MA-396 masks Assets (S2)."""
+S1), and an id with no record, or a deleted one, is answered with the `missing` sheet, never a 404 (AC2). A viewer reads
+both masked, and only of the records a member shares with them: any other id is that same `missing` sheet (MA-396)."""
 
 from typing import Annotated, Any, Literal
 
@@ -33,9 +33,7 @@ type Answers = dict[int | str, dict[str, Any]]
 
 ANSWERS: Answers = {
     status.HTTP_401_UNAUTHORIZED: {"description": "No member is signed in (unauthenticated)"},
-    status.HTTP_403_FORBIDDEN: {
-        "description": "The member is not one of the household's (not_a_member), or is a viewer (not_for_viewers)"
-    },
+    status.HTTP_403_FORBIDDEN: {"description": "The member is not one of the household's (not_a_member)"},
     status.HTTP_503_SERVICE_UNAVAILABLE: {
         "description": "No rates are stored (no_rates), no settings are (no_settings), or a record cannot be read "
         "(record_unreadable)"

@@ -2,9 +2,9 @@
 into the fakes (`tests/golden/seeded.py`), with a viewer joined after the seed (the seed writes no viewer). Who asks is
 set as the local app sets it, by overriding `CurrentMember`; the shipped app with no override is refused everyone.
 
-Arun, 20 Dec 2026: Debts are shown to everyone, viewers included, so a viewer gets 200 where Assets answers 403
-`not_for_viewers`; every other answer is Assets' own. Each test that changes the records takes its own seeded store.
-Every person and figure here is made up."""
+Arun, 20 Dec 2026: Debts are shown to everyone, viewers included, so a viewer reads them in figures where Assets are
+masked (MA-396); every other answer is Assets' own. Each test that changes the records takes its own seeded store. Every
+person and figure here is made up."""
 
 import json
 from collections.abc import Iterator

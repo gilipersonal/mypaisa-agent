@@ -151,9 +151,9 @@ by `HomeEmpty.svelte` alone, for a household with no records, and the story that
 Portfolio card (Arun, 14 Dec 2026, MA-185 round 2: "Nothing to hide"). Debts and one debt's sheet read the api too
 since MA-447 (`GET /v1/debts`, `GET /v1/debts/{record_id}`), and are shown to everyone, viewers included (Arun, 20 Dec
 2026). Every page with no backend yet reads the stub through `#lib/api/wealth-composite.ts` until its own backend story
-moves it (Arun, 11 Dec 2026). A story that finishes a screen's backend moves that screen's reads to the api in the same change. A viewer is
-refused Assets by the api until MA-396 (403 `not_for_viewers`), and the page says so in its place (`viewerRefusal` in
-`#lib/api/wealth-api.ts`). A correction's Save on Assets
+moves it (Arun, 11 Dec 2026). A story that finishes a screen's backend moves that screen's reads to the api in the same change. A viewer's
+Assets come masked (`masked: true`, MA-396), and the page and the open record hold amounts hidden before they are drawn
+(`hideWhileMasked` in `components/records/masked.svelte.ts`), as Home does. A correction's Save on Assets
 and Debts (Home corrects nothing since MA-477: a row opens its record) goes to the api since MA-459
 (`PATCH /v1/records/{record_id}`, `docs/backend/investments-design.md` §9.2 and
 §9.3): one id per Save, the same when that Save is sent again (`SaveId` in `components/correct/record-correcting.ts`);

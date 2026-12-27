@@ -438,8 +438,7 @@ app's `WealthSource.assets` and `asset` read today, and the parity gate (section
 golden files written by the stub on household-v5, every view and currency, figure for figure (`backend/tests/golden/assets/`,
 written by `web/src/lib/stub/golden-assets.test.ts` and compared by `backend/tests/golden/test_assets_parity.py`). Any
 member opens any open record's sheet, as on Home (Arun, 11 Dec 2026: "Yes, as on Home"; ARCHITECTURE.md §4.5). A viewer
-is refused both with a 403 (`not_for_viewers`) until MA-396 masks Assets, whose sentences carry amounts
-(`backend/tests/api/test_assets_routes.py`, `test_ma217_ac6_a_viewer_is_refused_until_ma396`). The web app reads both
+reads both masked, over what is shared with them (MA-396, `backend/tests/api/test_viewer_assets.py`). The web app reads both
 from the api alone since MA-185 (`web/src/lib/api/wealth-api.ts`, `wealth-composite.ts`); Debts and every
 other read stay on the stub. Neither Assets nor Debts says "Illustrative figures", at either door (Arun, 11 Dec 2026).
 

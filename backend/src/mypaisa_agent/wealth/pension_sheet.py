@@ -10,7 +10,8 @@ what investing added or lost told apart; its own details; and the files the figu
   with no date.
 - **The details** are only those the record has: no row is ever blank.
 - No amount is in a string: each is a `Fig`, or a label on the scale flagged as one (`services/masking.py`). A height
-  and a share stay, as they do on an account's curve.
+  and a share stay, as they do on an account's curve. A viewer's scale is the graph's own (`own_scale`, MA-396): lines
+  at round amounts would give the hidden ones back.
 
 Every sum is in `WIDE`. Pure."""
 
@@ -198,6 +199,18 @@ def scale_of(heights: Sequence[Decimal]) -> Scale:
     return found
 
 
+def own_scale_of(heights: Sequence[Decimal]) -> Scale:
+    """A viewer's scale (MA-396): the same room, but from the graph's own lowest and highest, never a round amount."""
+    lowest, highest = min(heights), max(heights)
+    if highest <= 0:
+        return Scale(ZERO, ONE, ONE)
+    low = ZERO
+    if lowest < highest and lowest > WIDE.multiply(highest, HALF):
+        low = WIDE.subtract(lowest, WIDE.multiply(WIDE.subtract(highest, lowest), FOOTROOM))
+    high = WIDE.multiply(highest, HEADROOM)
+    return Scale(low, high, WIDE.subtract(high, low))
+
+
 def _ys(scale: Scale, ccy: Currency) -> tuple[ChartTick, ...]:
     out: list[ChartTick] = []
     at = scale.low
@@ -311,11 +324,13 @@ def _off(p: Pension, s: Stretch) -> str:
     return f"no value on record near {day_text(s.start)}"
 
 
-def _foot(p: Pension, s: Stretch, scale: Scale, ccy: Currency) -> tuple[Bit, ...]:
+def _foot(p: Pension, s: Stretch, scale: Scale, ccy: Currency, *, own_scale: bool) -> tuple[Bit, ...]:
     first, newest = s.values[0].day, s.values[-1].day
     apart = (newest - first) / (len(s.values) - 1)
     out = [words(READ_VALUES if apart > MONTHLY else READ_MONTHS)]
-    if scale.low > 0:
+    if scale.low > 0 and own_scale:
+        out.append(words(" This view does not start at zero."))
+    elif scale.low > 0:
         out += [words(" This view starts at "), Bit(fig=paise_fig(scale.low, ccy)), words(", not zero.")]
     if not s.is_told:
         out.append(words(UNTOLD))
@@ -325,7 +340,7 @@ def _foot(p: Pension, s: Stretch, scale: Scale, ccy: Currency) -> tuple[Bit, ...
     return tuple(out)
 
 
-def _range(p: Pension, s: Stretch, ccy: Currency, today: date) -> GrewRange:
+def _range(p: Pension, s: Stretch, ccy: Currency, today: date, *, own_scale: bool) -> GrewRange:
     label = RANGE_LABELS[s.id]
     if not s.values:
         return GrewRange(id=s.id, label=label, off=_off(p, s))
@@ -333,7 +348,7 @@ def _range(p: Pension, s: Stretch, ccy: Currency, today: date) -> GrewRange:
     splits = [p.split(s, v) for v in s.values]
     heights = [v.amount for v in s.values]
     heights += [h for x in splits if x is not None for h in (x.base, WIDE.add(x.base, x.paid))]
-    scale = scale_of(heights)
+    scale = own_scale_of(heights) if own_scale else scale_of(heights)
     there = f"There on {day_text(first.day)}" if s.id == "all" else f"There {SPANS[s.id]} ago"
     change = WIDE.subtract(js_round(newest.amount), js_round(first.amount))
     now = " now" if today - newest.day <= NEWEST_IS_NOW else f" on {day_text(newest.day)}"
@@ -360,14 +375,16 @@ def _range(p: Pension, s: Stretch, ccy: Currency, today: date) -> GrewRange:
         base_y=scale.at(first.amount) if s.is_told else None,
         xs=_xs(s),
         ys=_ys(scale, ccy),
-        foot=_foot(p, s, scale, ccy),
+        foot=_foot(p, s, scale, ccy, own_scale=own_scale),
         points=tuple(point(v, x) for v, x in zip(s.values, splits, strict=True)),
     )
 
 
-def grew_section(p: Pension, ccy: Currency, today: date, undated: Valuation | None) -> GrewSection:
-    """How a pension of two values or more grew, opening on the widest range there is."""
-    ranges = [_range(p, s, ccy, today) for s in p.stretches()]
+def grew_section(
+    p: Pension, ccy: Currency, today: date, undated: Valuation | None, *, own_scale: bool = False
+) -> GrewSection:
+    """How a pension of two values or more grew, opening on the widest range there is; `own_scale` for a viewer."""
+    ranges = [_range(p, s, ccy, today, own_scale=own_scale) for s in p.stretches()]
     widest = max(i for i, r in enumerate(ranges) if r.off is None)
     if undated is not None:
         left_out = (

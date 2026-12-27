@@ -64,6 +64,7 @@ from mypaisa_agent.domain.assets import AssetFigures, Bit, DatedChip, DatedRow, 
 from mypaisa_agent.domain.documents import DocumentKind, DocumentLink
 from mypaisa_agent.domain.home import Holding, HouseholdFigures, Reader
 from mypaisa_agent.domain.kinds import Liquidity, Side
+from mypaisa_agent.domain.members import Role
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.domain.overview import Fig, RecordEdit
@@ -167,6 +168,7 @@ DEPOSIT_LOW = Decimal(480_000)
 DEPOSIT_HIGH = Decimal(625_000)
 DEPOSIT_TICKS = (Decimal(550_000), Decimal(600_000))
 DEPOSIT_HEADROOM = Decimal("1.01")
+DEPOSIT_FOOTROOM = Decimal("0.96")  # a viewer's deposit chart starts a little under what was put in (MA-396)
 PROPERTY_LOW = Decimal("0.82")
 PROPERTY_HIGH = Decimal("1.06")
 PROPERTY_STEP_INR = Decimal(2_500_000)
@@ -233,6 +235,12 @@ class Sheet(NamedTuple):
     @property
     def admin(self) -> bool:
         return self.reader.member.writes
+
+    @property
+    def own_scale(self) -> bool:
+        """Whether a chart is drawn on the record's own scale (MA-396). A viewer's amounts are hidden, and a height on a
+        scale of round amounts gives them back: a point halfway up a chart that ends at ₹6,00,000 is ₹3,00,000."""
+        return self.reader.member.role is Role.VIEWER
 
     @property
     def ccy(self) -> Currency:
@@ -474,12 +482,16 @@ def fund_sections(s: Sheet) -> Built:
 
     sections: list[SheetSection] = []
     if n:
-        axis = Axis(date.fromisoformat(first), date.fromisoformat(valued), *FUND_SCALE)
         series: list[tuple[str, Decimal]] = []
         paid: list[tuple[str, Decimal]] = []
         for t in monthly(first, valued):
             series.append((t, -sum_of([grown(x, rate, d, t) for d, x in flows if d <= t])))
             paid.append((t, -sum_of([x for d, x in flows if d <= t])))
+        low, high = FUND_SCALE
+        top = max(s.value, *(n for _, n in (*series, *paid)))
+        if s.own_scale and top > 0:
+            high = top
+        axis = Axis(date.fromisoformat(first), date.fromisoformat(valued), low, high)
         start_year = int(first[:4])
         sections.append(
             ChartSection(
@@ -659,12 +671,10 @@ def deposit_sections(s: Sheet) -> Built:
     qs = quarters(principal, r, opened, matures)
     at_maturity = qs[-1].value if qs else principal
     now = deposit_value(principal, r, opened, matures, today)
-    axis = Axis(
-        date.fromisoformat(opened),
-        date.fromisoformat(matures),
-        DEPOSIT_LOW,
-        max(DEPOSIT_HIGH, WIDE.multiply(at_maturity, DEPOSIT_HEADROOM)),
-    )
+    low, high = DEPOSIT_LOW, max(DEPOSIT_HIGH, WIDE.multiply(at_maturity, DEPOSIT_HEADROOM))
+    if s.own_scale and principal > 0:
+        low, high = WIDE.multiply(principal, DEPOSIT_FOOTROOM), WIDE.multiply(at_maturity, DEPOSIT_HEADROOM)
+    axis = Axis(date.fromisoformat(opened), date.fromisoformat(matures), low, high)
     steps = [(opened, principal), *[(q.day, q.value) for q in qs]]
     years_term = int(js_round(WIDE.divide(Decimal(months_from(opened, matures)), Decimal(12))))
     rate_text = rate_pct_text(rate_pct)
@@ -1608,7 +1618,9 @@ def pension_sections(s: Sheet) -> Built:
     return Built(
         chips=(RecChip(tone="neutral", icon="lock", text=f"Opens at {age}"),),
         sections=(
-            grew_section(p, s.ccy, s.h.today, s.growth.undated) if grew else one_value_section(s.holding, admin=admin),
+            grew_section(p, s.ccy, s.h.today, s.growth.undated, own_scale=s.own_scale)
+            if grew
+            else one_value_section(s.holding, admin=admin),
             details,
             files,
         ),

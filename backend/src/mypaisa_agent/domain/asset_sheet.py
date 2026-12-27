@@ -563,7 +563,8 @@ class AssetSheet(DomainModel):
     corrects the value in place, and `value_source` the file it was read from (MA-466); `xirr` the method chip with its
     working, for a record that takes an XIRR; `lock` the line a member who is not an admin reads in place of the pencil;
     `ask` and `update` what the chat opens with;
-    `trail` how its money got to what it is now (MA-469), absent on a record that is closed."""
+    `trail` how its money got to what it is now (MA-469), absent on a record that is closed; `masked` when the api hid
+    the amounts from a viewer (MA-396)."""
 
     id: str
     kind: Literal["asset"] = "asset"
@@ -586,3 +587,4 @@ class AssetSheet(DomainModel):
     lock: str | None = None
     ask: str
     update: str
+    masked: bool = False
