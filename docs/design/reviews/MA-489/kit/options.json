@@ -1,0 +1,70 @@
+[
+ {
+  "k": "1a",
+  "name": "One picture, everything round it",
+  "first": true,
+  "lead": "Each record opens with one drawing that explains it, and every other fact sits in full rows underneath. A deposit is a staircase of interest with today on it. A flat is a building, part owned and part still the bank’s. An account is its slice of your cash. Press any part and it lifts, and the fact it belongs to lights up.",
+  "press": {
+   "flat": "press the scaffolding, then a name, then “At completion”. The eight details not on record sit behind one line.",
+   "savings": "press the calendar leaves, then Mani’s half, then the pencil beside the balance.",
+   "deposit": "run along the steps, then press “Interest so far”. Press the file, then Open, to see the slip and the three things it gave."
+  },
+  "best": "Seeing the whole record at a glance. The picture and the figures explain each other.",
+  "cost": "Each kind of record needs its own drawing, so it is the most to build."
+ },
+ {
+  "k": "1b",
+  "name": "The real thing",
+  "lead": "Each record is drawn as the thing it is. A deposit is a certificate with a ruled edge that fills as interest is added. An account is a passbook. A flat is the building itself, its lower floors still on the loan. Press the folded corner and it turns over to its details, pencils and files.",
+  "press": {
+   "flat": "press “On the loan”, then Mashu, whose third opens out. Then Turn over.",
+   "savings": "press Turn the page, then the 3 details not on record, then Turn back.",
+   "deposit": "press a quarter on the ruled edge, then Turn over, then the clipped slip."
+  },
+  "best": "Charm. You know what you are looking at before you read a word, and it is the shortest page of the three.",
+  "cost": "The key details are on the back, one press away, and the front is hidden while you read them."
+ },
+ {
+  "k": "1c",
+  "name": "Its line in time",
+  "lead": "Each record is a line from its first day to its last, with a calendar leaf standing on today and close rows of facts underneath. Move the leaf and the day, its figure and its sentence change, and the rows about that day light up.",
+  "press": {
+   "flat": "press the right arrow to May 2029. The key turns.",
+   "savings": "drag the leaf back to 16 April, then press “Correct it”.",
+   "deposit": "drag the leaf back to 14 July, then press the right arrow to the end. The lock opens."
+  },
+  "best": "Saying what happened, what is next, and when.",
+  "cost": "A record with one date, such as a savings account, has little to tell. It is harder to compare two records."
+ },
+ {
+  "k": "2a",
+  "name": "States of matter",
+  "first": true,
+  "lead": "Cash is drawn as what the word says. Liquid is still water, Marketable is water from a tap, Fixed term is a sealed jar with its date, Locked in is ice behind a clasp, Illiquid is stone. Immovable is a building with its feet in the ground, Movable is a box that slides. The word is always beside the drawing.",
+  "press": {
+   "tags": "press Illiquid beside the flat’s name: the stone tips and falls back. Then a Liquid tag, then Fixed term in the row above the list."
+  },
+  "best": "Understanding a tag without learning anything. Both words are on every row.",
+  "cost": "Two tags on a row, so “Movable” repeats often, and a phone row takes three lines."
+ },
+ {
+  "k": "2b",
+  "name": "How far from cash",
+  "lead": "One tape measure from cash to bricks, in five steps, with a clear break between liquid and non-liquid. Every asset carries a small tape pulled out to its step. Press a step on the big tape and its assets come together.",
+  "press": {
+   "tags": "press Locked in on the big tape, then Immovable, then Show all 12. Then press the tag on Home, Northgate."
+  },
+  "best": "Comparing. On a laptop the tapes line up, so you see at once what is near cash and what is far.",
+  "cost": "In the list, immovable or movable is only a small mark, not a word. The small tape has to be learned once."
+ },
+ {
+  "k": "2c",
+  "name": "Real tags",
+  "lead": "The tag’s shape is the answer. Something immovable has a plate on two screws. Something movable has a luggage label on a string, which swings once and hangs still. Both words are on the one tag. Press it and it turns over to say what it means.",
+  "press": {
+   "tags": "press the label on Workplace pension, then the plate on the flat. Then press Locked in on the left: its three tags swing."
+  },
+  "best": "Telling immovable from movable by shape alone, with one tag for each asset.",
+  "cost": "A turned tag covers part of the next row, and on a phone the list is the longest of the three."
+ }
+]

@@ -329,6 +329,9 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-486 | In rupees, Home's totals sit a few rupees away from Assets' and Debts' for the same records | In Progress | §12.1 | none |  |
 | MA-487 | On a 320 px screen, the three rupee figures in Assets' summary run into each other | To Do | §8.3 | none |  |
 | MA-488 | One member's totals can read a pound, a dollar or a euro apart on Home, Assets and Debts | To Do | §12.1 | none |  |
+| MA-489 | An asset's details page is compact and full, with no blank side, and moves to show what it says | In Progress | §8.3, §8.4 | todo |  |
+| MA-490 | The owner copies his household from this Mac to dev in one command, and dev keeps its own sign-in | To Do | §17.1 | none |  |
+| MA-491 | Every asset says whether it is immovable or movable, and how near it is to cash | In Progress | §8.3, §8.4 | todo |  |
 
 ## Phase 3: Deposits, policies and four currencies (MA-188)
 

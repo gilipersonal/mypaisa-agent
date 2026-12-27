@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Details pages and tags, two picks</title>
+<meta name="claude:search" content="A design round for a personal finance app with two choices: three ways to lay out one record’s page (a flat being built, a savings account, a term deposit) so it is compact with no blank space, and three ways to tag every asset as immovable or movable and by how near it is to cash. Each option is a live page on a laptop, a phone and an iPhone, with dark, low brightness and reduce motion switches. Every name and figure is made up.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Warm ledger tokens (MyPaisa DS v1), as the last rounds' pages. One reading column; the switches stay in sight; each option is
+   its live page first, then what to press, what it is best at and what it gives up. */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7; --accent: #FFAF9B; --on-accent: #1A0B06;
+  --hero: #1A2944; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7; --accent: #FFAF9B; --on-accent: #1A0B06;
+  --hero: #1A2944; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 84px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); overflow-x: clip; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 28px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.top h1 { margin: 0; font: 800 clamp(28px, 4.4vw, 40px)/1.1 var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 76ch; color: var(--hero-ink2); } .top q { color: var(--hero-ink); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; background: var(--bg); }
+.group { display: flex; background: var(--fill); border-radius: 12px; padding: 3px; }
+.bar button, .pages button, .play { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: 600 15px/20px var(--ui); cursor: pointer; }
+.group [aria-pressed="true"], .pages [aria-pressed="true"] { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.group [aria-pressed="true"]::before, .pages [aria-pressed="true"]::before, .one[aria-pressed="true"]::before { content: "\2713\00a0"; }
+.one { background: var(--fill) !important; border-radius: 12px !important; }
+.one[aria-pressed="true"] { background: var(--ink) !important; color: var(--bg) !important; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+h2 { margin: 8px 0 0; font: 800 clamp(24px, 3vw, 30px)/1.15 var(--round); letter-spacing: -0.015em; text-wrap: balance; }
+.intro { margin: 6px 0 0; max-width: 76ch; color: var(--ink2); }
+.opt { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
+h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
+.key { display: inline-grid; place-items: center; min-width: 40px; height: 34px; margin-right: 10px; border-radius: 10px; background: var(--hero); color: var(--hero-ink); font: 800 18px/1 var(--round); }
+.rec { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); font: 700 13px/18px var(--ui); vertical-align: 3px; }
+.lead { margin: 6px 0 0; max-width: 78ch; }
+.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pages .play { background: var(--accent); color: var(--on-accent); margin-left: auto; }
+.try { margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); max-width: 92ch; }
+.stage { width: min(1440px, 100vw - 32px); margin-inline: calc(50% - min(720px, 50vw - 16px)); display: flex; justify-content: center; }
+.frame { overflow: hidden; background: var(--fill); border-radius: 18px; box-shadow: 0 0 0 1px var(--line); }
+.frame.iphone { border-radius: 56px; box-shadow: 0 0 0 10px #10131A, 0 0 0 11px var(--line); margin: 11px; background: #10131A; }
+.frame iframe { display: block; border: 0; transform-origin: 0 0; }
+/* a quarter of the light: 25% of the luminance is 53% of each colour value */
+.dim .frame iframe { filter: brightness(0.53); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.two div { background: var(--surface); border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); padding: 12px 16px; } .two p { margin: 2px 0 0; } .two b { font-weight: 600; color: var(--ink2); font-size: 14px; }
+.terms { margin-top: 14px; border-collapse: collapse; width: 100%; max-width: 92ch; font-size: 15px; line-height: 21px; }
+.terms th, .terms td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--line); }
+.terms thead th { color: var(--ink2); font-weight: 600; font-size: 14px; } .terms tbody th { font-weight: 700; white-space: nowrap; } .terms td:last-child, .terms th:last-child { padding-right: 0; }
+.terms .gap th, .terms .gap td { border-top: 2px solid var(--ink2); }
+.own { margin: 0; font-size: 15px; } .own a { color: var(--accent); }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; max-width: 92ch; }
+@media (max-width: 640px) { html { scroll-padding-top: 140px; } .two { grid-template-columns: minmax(0, 1fr); } .pages .play { margin-left: 0; } .bar button { padding: 0 11px; font-size: 14px; } }
+</style>
+<div class="wrap" id="wrap">
+  <header class="top">
+    <h1>Two things to pick</h1>
+    <p>You said the property, cash and deposit pages show <q>a lot of blank spaces</q>, and you asked for every asset to be tagged: <q>immovable or movable, liquid or non-liquid</q>.</p>
+    <p>Everything below is live. Press it, drag it, or press Play again. Every name and figure is made up.</p>
+  </header>
+  <div class="bar" id="bar" role="toolbar" aria-label="How to show every option"></div>
+  <section aria-labelledby="h-1"><h2 id="h-1">First pick: the details pages</h2>
+    <p class="intro">The three kinds you named: a flat being built, a savings account and a term deposit. On a laptop, the biggest empty block today is 18%, 28% and 21% of the page. In all three designs it is 10% or less, the whole record fits on one laptop screen, and the phone page is close to half as long.</p></section>
+  <div id="one"></div>
+  <section aria-labelledby="h-2"><h2 id="h-2">Second pick: the tags</h2>
+    <p class="intro">Every asset gets two answers. Can it be moved: only land and buildings are immovable. How near is it to cash: five steps, from money you can spend today to a home that has to be sold.</p>
+    <table class="terms"><thead><tr><th scope="col">Tag</th><th scope="col">What it means</th><th scope="col">What gets it</th></tr></thead><tbody>
+      <tr><th scope="row">Immovable</th><td>Land, or a building fixed to it</td><td>Homes, and a flat being built</td></tr>
+      <tr><th scope="row">Movable</th><td>Everything else</td><td>Cash, deposits, shares, funds, policies, pensions</td></tr>
+      <tr class="gap"><th scope="row">Liquid</th><td>Cash now</td><td>Cash pots, savings accounts</td></tr>
+      <tr><th scope="row">Marketable</th><td>Sold on a market, cash in a few days</td><td>Shares, funds, ETFs, silver</td></tr>
+      <tr class="gap"><th scope="row">Fixed term</th><td>Not liquid: pays on an agreed date</td><td>Term deposits, MIS, KVP, fixed savers</td></tr>
+      <tr><th scope="row">Locked in</th><td>Not liquid: not before a date or an age</td><td>PPF, policies, workplace pensions, SIPP, NPS</td></tr>
+      <tr><th scope="row">Illiquid</th><td>Not liquid: has to be sold, which can take months</td><td>Homes, a flat being built</td></tr>
+    </tbody></table></section>
+  <div id="two"></div>
+  <p class="foot">The same in all six: nothing loops, nothing makes you wait, and Reduce Motion lands everything at once. Text and bars hold the limits set for a phone at 25% brightness, while they move as well as at rest. The picks can be mixed: any tag works on any details page. Liquid now, Fixed term and Locked on your Assets page keep the totals they have.</p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var OPTIONS = /*OPTIONS*/[{"k": "1a", "name": "One picture, everything round it", "first": true, "lead": "Each record opens with one drawing that explains it, and every other fact sits in full rows underneath. A deposit is a staircase of interest with today on it. A flat is a building, part owned and part still the bank’s. An account is its slice of your cash. Press any part and it lifts, and the fact it belongs to lights up.", "press": {"flat": "press the scaffolding, then a name, then “At completion”. The eight details not on record sit behind one line.", "savings": "press the calendar leaves, then Mani’s half, then the pencil beside the balance.", "deposit": "run along the steps, then press “Interest so far”. Press the file, then Open, to see the slip and the three things it gave."}, "best": "Seeing the whole record at a glance. The picture and the figures explain each other.", "cost": "Each kind of record needs its own drawing, so it is the most to build."}, {"k": "1b", "name": "The real thing", "lead": "Each record is drawn as the thing it is. A deposit is a certificate with a ruled edge that fills as interest is added. An account is a passbook. A flat is the building itself, its lower floors still on the loan. Press the folded corner and it turns over to its details, pencils and files.", "press": {"flat": "press “On the loan”, then Mashu, whose third opens out. Then Turn over.", "savings": "press Turn the page, then the 3 details not on record, then Turn back.", "deposit": "press a quarter on the ruled edge, then Turn over, then the clipped slip."}, "best": "Charm. You know what you are looking at before you read a word, and it is the shortest page of the three.", "cost": "The key details are on the back, one press away, and the front is hidden while you read them."}, {"k": "1c", "name": "Its line in time", "lead": "Each record is a line from its first day to its last, with a calendar leaf standing on today and close rows of facts underneath. Move the leaf and the day, its figure and its sentence change, and the rows about that day light up.", "press": {"flat": "press the right arrow to May 2029. The key turns.", "savings": "drag the leaf back to 16 April, then press “Correct it”.", "deposit": "drag the leaf back to 14 July, then press the right arrow to the end. The lock opens."}, "best": "Saying what happened, what is next, and when.", "cost": "A record with one date, such as a savings account, has little to tell. It is harder to compare two records."}, {"k": "2a", "name": "States of matter", "first": true, "lead": "Cash is drawn as what the word says. Liquid is still water, Marketable is water from a tap, Fixed term is a sealed jar with its date, Locked in is ice behind a clasp, Illiquid is stone. Immovable is a building with its feet in the ground, Movable is a box that slides. The word is always beside the drawing.", "press": {"tags": "press Illiquid beside the flat’s name: the stone tips and falls back. Then a Liquid tag, then Fixed term in the row above the list."}, "best": "Understanding a tag without learning anything. Both words are on every row.", "cost": "Two tags on a row, so “Movable” repeats often, and a phone row takes three lines."}, {"k": "2b", "name": "How far from cash", "lead": "One tape measure from cash to bricks, in five steps, with a clear break between liquid and non-liquid. Every asset carries a small tape pulled out to its step. Press a step on the big tape and its assets come together.", "press": {"tags": "press Locked in on the big tape, then Immovable, then Show all 12. Then press the tag on Home, Northgate."}, "best": "Comparing. On a laptop the tapes line up, so you see at once what is near cash and what is far.", "cost": "In the list, immovable or movable is only a small mark, not a word. The small tape has to be learned once."}, {"k": "2c", "name": "Real tags", "lead": "The tag’s shape is the answer. Something immovable has a plate on two screws. Something movable has a luggage label on a string, which swings once and hangs still. Both words are on the one tag. Press it and it turns over to say what it means.", "press": {"tags": "press the label on Workplace pension, then the plate on the flat. Then press Locked in on the left: its three tags swing."}, "best": "Telling immovable from movable by shape alone, with one tag for each asset.", "cost": "A turned tag covers part of the next row, and on a phone the list is the longest of the three."}]/*END*/;
+  var SIZE = { desk: [1440, 1000], phone: [390, 844], iphone: [402, 874] }, NAMES = { flat: "Flat being built", savings: "Savings account", deposit: "Term deposit", tags: "Assets" };
+  // published, the page sits at the root of docs/design; shown from the repo, it sits in reviews/MA-489
+  var base = /\/reviews\/MA-489\/options\.html$/.test(location.pathname) ? "views/" : "reviews/MA-489/views/";
+  var set = { device: innerWidth < 760 ? "phone" : "desk", dark: false, dim: false, calm: false }, shown = [], plays = 0;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function button(text, on, go) { var b = el("button", null, text); b.type = "button"; if (on !== null) b.setAttribute("aria-pressed", on ? "true" : "false"); b.addEventListener("click", go); return b; }
+  function hash(o) { return "#" + (set.dark ? "dark" : "light") + (set.calm ? "-calm" : "") + (o.play ? "-play" + o.play : ""); }
+  function draw(o) {
+    var s = SIZE[set.device], room = Math.min(1440, innerWidth - 32) - (set.device === "iphone" ? 22 : 0), k = Math.min(1, room / s[0]);
+    var file = base + o.k + "-" + o.page + "-" + set.device + ".html";
+    o.frame.className = "frame " + set.device;
+    o.view.width = s[0]; o.view.height = s[1]; o.view.style.transform = "scale(" + k + ")";
+    o.frame.style.width = s[0] * k + "px"; o.frame.style.height = s[1] * k + "px";
+    if (o.file !== file) { o.file = file; o.play = 0; o.view.src = file + hash(o); o.view.title = o.name + ", " + NAMES[o.page]; }
+    else if (o.at !== hash(o)) o.view.src = file + hash(o);
+    o.at = hash(o); o.link.href = file + hash(o);
+    Object.keys(o.tabs).forEach(function (p) { o.tabs[p].setAttribute("aria-pressed", p === o.page ? "true" : "false"); });
+    o.say.textContent = o.press[o.page];
+  }
+  function all() { document.getElementById("wrap").classList.toggle("dim", set.dim); shown.forEach(draw); }
+  function bar() {
+    var at = document.getElementById("bar"), group = el("div", "group"), devices = {};
+    [["desk", "Laptop"], ["phone", "Phone"], ["iphone", "iPhone"]].forEach(function (d) {
+      devices[d[0]] = button(d[1], set.device === d[0], function () { set.device = d[0]; Object.keys(devices).forEach(function (x) { devices[x].setAttribute("aria-pressed", x === d[0] ? "true" : "false"); }); all(); });
+      group.appendChild(devices[d[0]]);
+    });
+    at.appendChild(group);
+    [["dark", "Dark"], ["dim", "25% brightness"], ["calm", "Reduce Motion"]].forEach(function (w) {
+      var b = button(w[1], set[w[0]], function () { set[w[0]] = !set[w[0]]; b.setAttribute("aria-pressed", set[w[0]] ? "true" : "false"); all(); });
+      b.className = "one"; at.appendChild(b);
+    });
+  }
+  OPTIONS.forEach(function (o) {
+    var sec = el("section", "opt"), h = el("h3"), head = el("div"), pages = el("div", "pages"), stage = el("div", "stage"), two = el("div", "two"), own = el("p", "own"), tip = el("p", "try"), list = Object.keys(o.press);
+    sec.id = o.k;
+    h.appendChild(el("span", "key", o.k)); h.appendChild(document.createTextNode(o.name)); if (o.first) h.appendChild(el("span", "rec", "Recommended"));
+    head.appendChild(h); head.appendChild(el("p", "lead", o.lead)); sec.appendChild(head);
+    o.page = list[0]; o.tabs = {}; o.play = 0;
+    if (list.length > 1) list.forEach(function (p) { o.tabs[p] = button(NAMES[p], false, function () { o.page = p; draw(o); }); pages.appendChild(o.tabs[p]); });
+    var again = button("Play again", null, function () { o.play = ++plays; draw(o); }); again.className = "play"; pages.appendChild(again);
+    sec.appendChild(pages);
+    o.say = el("span"); tip.appendChild(el("b", null, "Try it: ")); tip.appendChild(o.say); sec.appendChild(tip);
+    o.frame = el("div", "frame"); o.view = document.createElement("iframe"); o.view.loading = "lazy"; o.frame.appendChild(o.view); stage.appendChild(o.frame); sec.appendChild(stage);
+    o.link = el("a", null, "Open this one full screen"); o.link.target = "_blank"; o.link.rel = "noopener"; own.appendChild(o.link); own.appendChild(document.createTextNode(", best on your phone.")); sec.appendChild(own);
+    [["Best at", o.best], ["Gives up", o.cost]].forEach(function (c) { var d = el("div"); d.appendChild(el("b", null, c[0])); d.appendChild(el("p", null, c[1])); two.appendChild(d); });
+    sec.appendChild(two);
+    document.getElementById(o.k.charAt(0) === "1" ? "one" : "two").appendChild(sec);
+    shown.push(o);
+  });
+  bar(); all(); addEventListener("resize", all);
+})();
+</script>
+</html>

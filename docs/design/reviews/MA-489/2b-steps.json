@@ -1,0 +1,7 @@
+{"tags": [
+["press","[data-show=\"locked_in\"]",120],["shot","a-gather-mid"],["contrast","gather mid"],["wait",500],["shot","b-gather"],["contrast","gathered"],
+["press","[data-show=\"immovable\"]",130],["shot","c-immovable-mid"],["wait",450],["shot","d-immovable"],
+["press",".fa-all",120],["contrast","all mid"],["wait",500],
+["press","[data-tag=\"home\"]",200],["shot","e-scale-mid"],["contrast","scale mid"],["wait",900],["shot","f-scale"],["contrast","scale"],
+["key","Escape",350],["press","[data-tag=\"pension\"]",1100],["shot","g-scale-pension"],["key","Escape",300],
+["press","[data-show=\"movable\"]",100],["press","[data-show=\"fixed_term\"]",60],["press","[data-show=\"fixed_term\"]",600],["shot","h-after-taps"]]}

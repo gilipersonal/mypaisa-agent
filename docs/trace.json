@@ -20346,6 +20346,66 @@
         "web/src/lib/wealth/records.ts"
       ],
       "notes": "Filed 25 Dec 2026 from Arun's words: \"for home page, assets and debts page. I want some more motion graphics interactiveness on them ... At the same time, maintain the UI UX experience\", and \"keep in mind both iOS, mobile and desktop screens in mind and visibility on mobile apps in low screen brightness like we did before\". Its design round draws the boards (docs/design/reviews/MA-484/). Related: MA-477, MA-481, MA-483. Picked 2a, Follow the money (Arun, 25 Dec 2026: \"2a: Follow the money\"; docs/design/reviews/MA-484/decision.md). Built in the browser: Home, Assets and Debts send each record's part of its kind or of what is owed, and the bar's split both ways (cross); a masked copy has neither, because a length gives an amount away. A chosen part no longer fades the others (MA-446's bar, MA-477's ring): faded, they fell under the limit at 25% brightness, and the picked board keeps them at full colour. The iPhone's boards are drawn and wait until he says."
+    },
+    {
+      "key": "MA-489",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "An asset's details page is compact and full, with no blank side, and moves to show what it says",
+      "status": "In Progress",
+      "labels": [
+        "backend",
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "todo",
+      "boards": [],
+      "notes": "Filed 27 Dec 2026 from Arun's words on a flat being built, a savings account and a term deposit: \"Shows a lot of blank spaces. Can we think of a better design so that it's compact, dense, and have maybe some motion graphics and animations compatible with everything? iOS, iPhone.\" Its design round (docs/design/reviews/MA-489/) draws three options as moving pages; the picked one is drawn as boards, for every other record too, before any code. It replaces MA-473's two sides where he picks another layout."
+    },
+    {
+      "key": "MA-491",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Every asset says whether it is immovable or movable, and how near it is to cash",
+      "status": "In Progress",
+      "labels": [
+        "backend",
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "todo",
+      "boards": [],
+      "notes": "Filed 27 Dec 2026 from Arun's words: \"tag them somehow with a really good animation effects, whether they are immovable or movable, liquid or non-liquid, across all the categories that we have. For example, property is immovable.\" Two tags: nature (Immovable, Movable) and liquidity (Liquid, Marketable, Fixed term, Locked in, Illiquid), which split the three the app keeps without moving a total. Drawn as the second choice of MA-489's design round (docs/design/reviews/MA-489/); the picked one is drawn as boards before any code."
+    },
+    {
+      "key": "MA-490",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "The owner copies his household from this Mac to dev in one command, and dev keeps its own sign-in",
+      "status": "To Do",
+      "labels": [
+        "backend"
+      ],
+      "arch": [
+        "17.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "boards": [],
+      "notes": "Filed 27 Dec 2026 from Arun's words on bringing dev's records up to the Mac's: \"Prepare it\". Designed and rehearsed on made-up households in memory; not built, because a backend design is shown to him before its code. The design and the rehearsal are in the Jira story."
     }
   ],
   "others": [
