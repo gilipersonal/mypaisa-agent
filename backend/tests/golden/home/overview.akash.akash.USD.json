@@ -90,7 +90,7 @@
                 "items": [
                   {
                     "fig": {
-                      "amount": "213180",
+                      "amount": "213181",
                       "currency": "USD"
                     },
                     "label": "Liquid now",
@@ -138,7 +138,7 @@
           {
             "aside": "in all",
             "asideFig": {
-              "amount": "249708",
+              "amount": "249709",
               "currency": "USD"
             },
             "id": "runoff",

@@ -1,13 +1,14 @@
 """Home, pick a month (MA-477, docs/backend/home-month-design.md §3): total wealth, what is owed each month until the
 last loan ends, what pays out next, and what is owned by kind, member and country, ready for each part a member picks.
 
-Today's total, owed and net worth are the Overview's (`wealth/totals.py`), and a month ahead is Debts' own reading of
-the same loans (`debts.lefts_in`), so Home never says a figure another page does not. Nothing owned is grown: a month
-ahead is today's total less what is owed then.
+Today's total, owed and net worth are the Overview's (`wealth/totals.py`), which are Assets' and Debts' own totals
+(MA-486), and a month ahead is Debts' own reading of the same loans (`debts.lefts_in`), so Home never says a figure
+another page does not. Nothing owned is grown: a month ahead is today's total less what is owed then.
 
 Every figure is worked out in `WIDE` and rounded once, where it is shown, and every split of one adds up to it
-(`share_out`). What stays as it is month after month is rounded on its own, so it never moves by a pound as the month
-does. Pure: no I/O."""
+(`totals.share_out`). A loan kept in the page's currency reads its own balance today, and what stays as it is month
+after month is rounded on its own, so it never moves by a pound as the month does (`totals.share_held`). Pure: no
+I/O."""
 
 from collections.abc import Callable, Mapping, Sequence
 from decimal import Decimal
@@ -49,7 +50,7 @@ from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, in_head, rate_pair
 from mypaisa_agent.wealth.home import FOOT, HOUSEHOLD_LABEL, money, rate_line, resolve_view, views_of
 from mypaisa_agent.wealth.own_owe import KINDS, RingKind, ring_class, whose
 from mypaisa_agent.wealth.record_words import SHORT_LOANS
-from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, clamp_share, js_round, largest_remainder, ratio, sum_of
+from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, clamp_share, js_round, ratio, sum_of
 from mypaisa_agent.wealth.rows import (
     asset_note,
     money_attr,
@@ -61,7 +62,16 @@ from mypaisa_agent.wealth.rows import (
     text_attr,
 )
 from mypaisa_agent.wealth.shares import weight
-from mypaisa_agent.wealth.totals import Totals, amount_of, assets_of, debts_of, in_display, totals
+from mypaisa_agent.wealth.totals import (
+    Totals,
+    amount_of,
+    assets_of,
+    debts_of,
+    in_display,
+    owned_in,
+    share_held,
+    share_out,
+)
 from mypaisa_agent.wealth.trail import MIS, POLICIES
 from mypaisa_agent.wealth.words import (
     COUNTRY_LONG,
@@ -135,16 +145,6 @@ class Ctx(NamedTuple):
 # ---------- splits that add up ----------
 
 
-def share_out(parts: Sequence[Decimal], total: Decimal) -> tuple[Decimal, ...]:
-    """`parts` as whole numbers that add up to `total`, by largest remainder. A total rounded in pounds and then
-    converted can sit some rupees from its parts' own sum: each part then takes its share of the total first, so what is
-    left over is never given to a part that has nothing."""
-    whole = sum_of(parts)
-    if whole == 0 or js_round(whole) == total:
-        return largest_remainder(parts, total)
-    return largest_remainder([WIDE.divide(WIDE.multiply(p, total), whole) for p in parts], total)
-
-
 def pct_words(part: Decimal, pct: Decimal) -> str:
     """A whole percentage, and "under 1%" for a part that is there and rounds to none."""
     return "under 1%" if part > 0 and pct == 0 else f"{decimal_text(pct)}%"
@@ -158,14 +158,14 @@ class Cut(NamedTuple):
     pct: str
 
 
-def cuts(parts: Sequence[Decimal], total: Decimal) -> tuple[Cut, ...]:
-    """`parts` of a whole shown as `total`, adding up in money and in whole percentages."""
+def cuts(parts: Sequence[Decimal], total: Decimal, currency: Currency = POUND) -> tuple[Cut, ...]:
+    """`parts` of a whole shown as `total` of `currency`, adding up in money and in whole percentages."""
     whole = sum_of(parts)
     shares = [ratio(p, whole) for p in parts]
     pcts = share_out([WIDE.multiply(s, HUNDRED) for s in shares], HUNDRED if whole > 0 else ZERO)
     return tuple(
         Cut(fig, share, pct_words(part, pct))
-        for part, share, pct, fig in zip(parts, shares, pcts, share_out(parts, total), strict=True)
+        for part, share, pct, fig in zip(parts, shares, pcts, share_out(parts, total, currency), strict=True)
     )
 
 
@@ -174,14 +174,15 @@ def cuts(parts: Sequence[Decimal], total: Decimal) -> tuple[Cut, ...]:
 
 def headline(c: Ctx, t: Totals) -> Total:
     """The total in every currency, and what stands under it: what is ready to spend, and what every deposit with a
-    maturity value on record brings it to."""
-    own = {ccy: in_display(t, ccy, c.h.rates).own for ccy in CURRENCY_ORDER}
+    maturity value on record brings it to. `t` is in the page's currency; the total in each of the others is Assets' own
+    in it, so a change of currency moves nothing (MA-486)."""
+    own = {ccy: owned_in(c.h, c.view, ccy) for ccy in CURRENCY_ORDER}
     stats = [
         Stat(
             id="ready",
             label="Ready to spend",
             note="cash and investments",
-            fig=money(in_display(t, c.ccy, c.h.rates).liquid, c.ccy),
+            fig=money(t.liquid, c.ccy),
         )
     ]
     growing = [
@@ -273,25 +274,19 @@ class Lefts(NamedTuple):
     stay_raw: Months
 
 
-def with_held(parts: Sequence[Decimal], today: Sequence[Decimal], total: Decimal) -> tuple[Decimal, ...]:
-    """`parts` as whole numbers that add up to `total`: a loan still at today's balance (held until its planned payoff)
-    is rounded on its own, so it is the same month after month, and the ones being paid share the rest."""
-    held = [js_round(p) if p == was else ZERO for p, was in zip(parts, today, strict=True)]
-    paying = [ZERO if p == was else p for p, was in zip(parts, today, strict=True)]
-    rest = total - sum_of(held)
-    if rest < 0 or not any(paying):
-        return share_out(parts, total)
-    return tuple(h + n for h, n in zip(held, share_out(paying, rest), strict=True))
-
-
 def lefts(c: Ctx, o: Owing, owed_today: Decimal) -> Lefts:
     """Month 0 is today, what is owed being the Overview's figure; a month ahead is Debts' reading, rounded once. The
     debts that never clear are rounded on their own and the rest shared among the loans that do, so one that stays as it
-    is says the same every month."""
+    is says the same every month. Among those that clear, one still at today's balance (held until its planned payoff)
+    is rounded on its own too, and the ones being paid share the rest."""
 
     def read(debts: Sequence[Worked]) -> Months:
         ahead = (tuple(lefts_in(debts, add_months(c.month, m), c.ccy, c.h.rates)) for m in range(1, o.last + 1))
         return tuple(c.counts(x.d.balance, x.d.holding) for x in debts), *ahead
+
+    def own_money(debts: Sequence[Worked]) -> list[bool]:
+        """The debts kept in the page's currency, which read their own balance (MA-486); in pounds, none is held."""
+        return [c.ccy != POUND and x.d.ccy == c.ccy for x in debts]
 
     falls, stays = read(o.falls), read(o.stays)
     gross = [max(ZERO, owed_today - o.credit)]
@@ -300,11 +295,14 @@ def lefts(c: Ctx, o: Owing, owed_today: Decimal) -> Lefts:
     return Lefts(
         owed=tuple(max(ZERO, n + o.credit) for n in gross),
         falls=(
-            share_out(falls[0], gross[0] - kept[0]),
-            *(with_held(f, falls[0], n - k) for f, n, k in zip(falls[1:], gross[1:], kept[1:], strict=True)),
+            share_held(falls[0], own_money(o.falls), gross[0] - kept[0], c.ccy),
+            *(
+                share_held(f, [p == was for p, was in zip(f, falls[0], strict=True)], n - k, c.ccy)
+                for f, n, k in zip(falls[1:], gross[1:], kept[1:], strict=True)
+            ),
         ),
         fall_raw=falls,
-        stays=tuple(share_out(s, k) for s, k in zip(stays, kept, strict=True)),
+        stays=tuple(share_held(s, own_money(o.stays), k, c.ccy) for s, k in zip(stays, kept, strict=True)),
         stay_raw=stays,
     )
 
@@ -658,7 +656,7 @@ def worth(pieces: Sequence[Piece], keep: Keep) -> Decimal:
 
 def slices(c: Ctx, o: Owned, pieces: Sequence[Piece], total: Decimal) -> tuple[Slice, ...]:
     """Every kind the view holds, with what `pieces` have of each: one they have none of stays, at nothing."""
-    parts = cuts([worth(pieces, lambda p, k=k: p.kind == k.id) for k in o.kinds], total)
+    parts = cuts([worth(pieces, lambda p, k=k: p.kind == k.id) for k in o.kinds], total, c.ccy)
     return tuple(
         Slice(id=f"kind:{k.id}", label=k.label, tone=k.tone, fig=money(cut.fig, c.ccy), share=cut.share, pct=cut.pct)
         for k, cut in zip(o.kinds, parts, strict=True)
@@ -668,7 +666,7 @@ def slices(c: Ctx, o: Owned, pieces: Sequence[Piece], total: Decimal) -> tuple[S
 def _bars(c: Ctx, named: Sequence[tuple[str, str]], values: Sequence[Decimal], total: Decimal) -> tuple[Bar, ...]:
     return tuple(
         Bar(id=i, label=label, fig=money(cut.fig, c.ccy), share=cut.share, pct=cut.pct)
-        for (i, label), cut in zip(named, cuts(values, total), strict=True)
+        for (i, label), cut in zip(named, cuts(values, total, c.ccy), strict=True)
     )
 
 
@@ -783,13 +781,12 @@ def picks_of(c: Ctx, own: Decimal) -> tuple[Pick, ...]:
 
 
 def months_page(c: Ctx) -> HomeMonths:
-    t = totals(c.h, c.view)
-    shown_totals = in_display(t, c.ccy, c.h.rates)
-    own = shown_totals.own
+    t = in_display(c.h, c.view, c.ccy)
+    own = t.own
     o = owing(c)
-    # A member's net worth is their part of the household's, rounded with everyone's, so it can sit a pound from what
-    # they own less what they owe. That pound is never shown as owed by someone who owes nothing.
-    left = lefts(c, o, shown_totals.owe if o.falls or o.stays else ZERO)
+    # In pounds a member's net worth is their part of the household's, rounded with everyone's, so it can sit a pound
+    # from what they own less what they owe. That pound is never shown as owed by someone who owes nothing.
+    left = lefts(c, o, t.owe if o.falls or o.stays else ZERO)
     peak = max(left.owed)
     top = WIDE.multiply(peak, HEADROOM)
     whose_total = {HOUSEHOLD_VIEW: "our", c.reader.member.member_id: "my"}.get(c.view) or possessive(

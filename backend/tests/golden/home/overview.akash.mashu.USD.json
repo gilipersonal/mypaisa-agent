@@ -6,7 +6,7 @@
   "hero": {
     "line": "Across 24 records in the UK and India",
     "net": {
-      "amount": "324647",
+      "amount": "324648",
       "currency": "USD"
     },
     "over": "Net worth · Wed 2 Dec",
@@ -50,7 +50,7 @@
                   {
                     "aria": "United Kingdom 58%",
                     "fig": {
-                      "amount": "187528",
+                      "amount": "187529",
                       "currency": "USD"
                     },
                     "label": "United Kingdom",
@@ -138,7 +138,7 @@
           {
             "aside": "in all",
             "asideFig": {
-              "amount": "148942",
+              "amount": "148941",
               "currency": "USD"
             },
             "id": "runoff",

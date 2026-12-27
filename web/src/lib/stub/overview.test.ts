@@ -10,10 +10,22 @@ import { dayLabel, monthsBetween } from './dates.ts';
 import { SCENES } from './figures-v5.ts';
 import { investedToday } from './home-charts.ts';
 import { StubHousehold, type StubAsset, type StubMember } from './household.ts';
-import { MEMBERS, V5, adminOf, expectAt, figuresWith, nonAdmins, plansWith, scenesWith, totalsOf } from './oracle.ts';
+import {
+	MEMBERS,
+	V5,
+	adminOf,
+	expectAt,
+	figuresWith,
+	nonAdmins,
+	plansWith,
+	rupeesOf,
+	scenesWith,
+	totalsOf
+} from './oracle.ts';
 import { buildCashFlow, buildOverview } from './overview.ts';
 import { monzoSavings } from './records.ts';
-import { HOUSEHOLD, netWorth, toGbp } from './sums.ts';
+import { netWorth } from './display.ts';
+import { HOUSEHOLD, toGbp } from './sums.ts';
 
 const ADMIN = adminOf();
 const OTHER = nonAdmins()[0] ?? ADMIN;
@@ -333,22 +345,23 @@ describe('the Overview in rupees', () => {
 	const o = buildOverview(h, HOUSEHOLD, 'INR');
 	const at = expectAt('after_first_record');
 
-	it('MA-380 AC3: shows every total in rupees, the scenes’ net worth in rupees, each split still adding up', () => {
-		expect(o.hero.net).toEqual({ amount: String(at.net_inr), currency: 'INR' });
+	it('MA-380 AC3: shows every total in rupees, the records’ net worth in rupees, each split still adding up', () => {
+		const worth = rupeesOf(h);
+		expect(o.hero.net).toEqual({ amount: String(worth), currency: 'INR' });
 		expect(o.hero.delta).toEqual({
 			amount: convert(String(at.net_gbp - expectAt('start').net_gbp), 'GBP', 'INR', h.rates),
 			currency: 'INR',
 			pre: '▲ '
 		});
-		expect(o.hero.line).toContain(`about ₹${(at.net_inr / 10_000_000).toFixed(2)} crore in all`);
+		expect(o.hero.line).toContain(`about ₹${(worth / 10_000_000).toFixed(2)} crore in all`);
 		const country = card(h, 'by-country', HOUSEHOLD, 'INR');
 		expect(country.aside).toBe('in rupees');
 		const [uk, india] = part(country, 'meters').items;
-		expect(Number(uk?.fig.amount) + Number(india?.fig.amount)).toBe(at.net_inr);
+		expect(Number(uk?.fig.amount) + Number(india?.fig.amount)).toBe(worth);
 		expect(india?.noteFig).toBeUndefined();
 		expect(india?.note).toMatch(/ held in rupees$/);
 		const members = part(card(h, 'by-member', HOUSEHOLD, 'INR'), 'meters').items.map((m) => Number(m.fig.amount));
-		expect(sum(members)).toBe(at.net_inr);
+		expect(sum(members)).toBe(worth);
 	});
 
 	it('keeps each record in its own currency, a pound record with its rupees beside it', () => {
@@ -367,23 +380,18 @@ describe('the Overview in dollars and euros (MA-213)', () => {
 	const amounts = (c: WealthCard, kind: 'meters' | 'stack') =>
 		part(c, kind).items.map((m: { fig: { amount: string } }) => m.fig.amount);
 
-	it('MA-213 AC1: shows every total in dollars and euros, the scenes’ net worth at the day’s rate, each split adding up', () => {
+	it('MA-213 AC1: shows every total in dollars and euros, what is owned less what is owed, each at the day’s rate', () => {
 		const at = expectAt('after_first_record');
 		for (const c of ['EUR', 'USD'] as const) {
 			const o = buildOverview(h, HOUSEHOLD, c);
+			const [own, owe] = [at.own_gbp, at.owe_gbp].map((n) => Number(convert(String(n), 'GBP', c, h.rates)));
 			expect(o.currency).toBe(c);
-			expect(o.hero.net).toEqual({ amount: convert(String(at.net_gbp), 'GBP', c, h.rates), currency: c });
+			expect(o.hero.net).toEqual({ amount: String((own ?? 0) - (owe ?? 0)), currency: c });
 			expect(o.hero.line).not.toContain('crore');
 			expect(card(h, 'by-country', HOUSEHOLD, c).aside).toBe(c === 'EUR' ? 'in euros' : 'in dollars');
 			const india = part(card(h, 'by-country', HOUSEHOLD, c), 'meters').items[1];
 			expect(india?.note).toMatch(/ held in rupees:$/);
-			expect(card(h, 'runoff', HOUSEHOLD, c).asideFig).toEqual({
-				amount: String(
-					Number(convert(String(at.own_gbp), 'GBP', c, h.rates)) -
-						Number(convert(String(at.net_gbp), 'GBP', c, h.rates))
-				),
-				currency: c
-			});
+			expect(card(h, 'runoff', HOUSEHOLD, c).asideFig).toEqual({ amount: String(owe), currency: c });
 		}
 	});
 
@@ -398,11 +406,11 @@ describe('the Overview in dollars and euros (MA-213)', () => {
 		expect(buildOverview(new StubHousehold({ empty: true }), HOUSEHOLD, 'EUR').hero.rate).toMatch(/^£1 = €1\.17 · /);
 	});
 
-	it('MA-213 AC4: the four views agree to the penny: each total is the pound total at the day’s rate', () => {
+	it('MA-213 AC4: the four views agree: each split adds up to the hero, and what moved it is at the day’s rate', () => {
 		const pounds = buildOverview(h, HOUSEHOLD, 'GBP');
 		for (const c of ['INR', 'USD', 'EUR'] as const) {
 			const o = buildOverview(h, HOUSEHOLD, c);
-			expect(o.hero.net?.amount).toBe(convert(pounds.hero.net?.amount ?? '', 'GBP', c, h.rates));
+			expect(o.hero.net?.amount).toBe(String(netWorth(h, c)));
 			expect(o.hero.delta?.amount).toBe(convert(pounds.hero.delta?.amount ?? '', 'GBP', c, h.rates));
 			for (const id of ['by-country', 'by-member'] as const) {
 				const total = amounts(card(h, id, HOUSEHOLD, c), 'meters').reduce((a, b) => a + Number(b), 0);

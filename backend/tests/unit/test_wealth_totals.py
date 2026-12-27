@@ -1,12 +1,14 @@
-"""MA-388: the household's sums (home-slice-design §6.2; `sums.ts` `totals`, `netWorth`; `overview.ts` `inDisplay`).
-household-v5's own figures are the scenes' (`scenes-v5.json`, `expect.start`), read from the file, never typed here:
-net worth £859,224, and the member split adds up to it.
+"""MA-388: the household's sums (home-slice-design §6.2; `sums.ts` `totals`, `display.ts` `inDisplay`, `netWorth`).
+household-v5's own figures in pounds are the scenes' (`scenes-v5.json`, `expect.start`), read from the file, never typed
+here: net worth £859,224, and the member split adds up to it. In rupees they are the records' own (MA-486), where the
+scenes still convert the pounds. That these are Assets' and Debts' totals is `test_home_equals_assets_and_debts.py`'s.
 
 `v5_figures` builds household-v5 as Home reads it from the seed's own plan: every open record with its figure, its
 attributes and its kind's spec, the members in the file's order and the day's rates. The other wealth tests use it; the
 parity gate (`tests/golden/`) reads the same household through the services instead."""
 
 import json
+from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from functools import cache
@@ -15,9 +17,9 @@ from typing import cast
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding, HouseholdFigures
 from mypaisa_agent.domain.members import Member, Role
 from mypaisa_agent.domain.records import Record, RecordState, RecordStatus
-from mypaisa_agent.wealth.fx import convert
-from mypaisa_agent.wealth.rounding import sum_of
-from mypaisa_agent.wealth.totals import in_display, net_worth, totals
+from mypaisa_agent.wealth.fx import convert, in_head
+from mypaisa_agent.wealth.rounding import js_round, sum_of
+from mypaisa_agent.wealth.totals import amount_of, assets_of, debts_of, in_display, net_worth, share_held, totals
 from tests.seedkit import SCENES, plan_of
 
 T0 = datetime(2026, 12, 2, 9, tzinfo=UTC)
@@ -89,7 +91,6 @@ def test_ma388_ac2_household_v5_is_worth_what_its_scenes_say() -> None:
     assert t.liquid == figure("liquid_gbp")
     assert {"UK": t.uk, "IN": t.ind} == by("by_country_gbp")
     assert net_worth(h, "GBP") == t.net
-    assert net_worth(h, "INR") == figure("net_inr")
     assert t.n_assets + t.n_debts == len(h.holdings)
 
 
@@ -114,27 +115,66 @@ def test_ma388_ac2_a_members_view_is_their_part_of_the_split_and_each_split_adds
         assert mine.members == ()
 
 
-def test_ma388_ac3_in_every_currency_the_hero_is_the_pound_total_converted_once() -> None:
+def test_ma486_net_worth_in_rupees_is_the_records_own_rupees() -> None:
+    """A rupee record is its rupees and a pound record its pounds at the day's rate, each side added up and rounded
+    once: the pounds rounded first, then converted, are up to half a pound out, which is up to 60 rupees."""
     h = v5_figures()
-    net = totals(h, HOUSEHOLD_VIEW).net
-    for currency in ("USD", "EUR", "INR"):
-        assert net_worth(h, currency) == convert(net, "GBP", currency, h.rates)
+
+    def rupees_of(side: Sequence[Holding]) -> Decimal:
+        return js_round(sum_of([in_head(amount_of(x), x.record.ccy, "INR", h.rates) for x in side]))
+
+    own, owe = rupees_of(assets_of(h)), rupees_of(debts_of(h))
+    d = in_display(h, HOUSEHOLD_VIEW, "INR")
+    assert (d.own, d.owe, d.net) == (own, owe, own - owe)
+    assert d.net != convert(totals(h, HOUSEHOLD_VIEW).net, "GBP", "INR", h.rates)
+    assert abs(d.net - figure("net_inr")) < 2 * h.rates.per_pound["INR"]
+
+
+def test_ma486_in_dollars_and_euros_owned_and_owed_are_each_the_pound_total_converted_once() -> None:
+    h = v5_figures()
+    t = totals(h, HOUSEHOLD_VIEW)
+    for currency in ("USD", "EUR"):
+        d = in_display(h, HOUSEHOLD_VIEW, currency)
+        assert (d.own, d.owe) == tuple(convert(n, "GBP", currency, h.rates) for n in (t.own, t.owe))
+        assert net_worth(h, currency) == d.net == d.own - d.owe
     assert net_worth(h, "EUR") == 1005292  # the board's €1,005,292 at €1.17
 
 
 def test_ma388_ac3_in_display_every_split_still_adds_up() -> None:
     h = v5_figures()
-    t = totals(h, HOUSEHOLD_VIEW)
-    assert in_display(t, "GBP", h.rates) == t
+    for view in (HOUSEHOLD_VIEW, *(m.member_id for m in h.members)):
+        t = totals(h, view)
+        assert in_display(h, view, "GBP") == t
+        for currency in ("INR", "USD", "EUR"):
+            d = in_display(h, view, currency)
+            assert d.net == net_worth(h, currency, view)
+            assert sum_of([m.net for m in d.members]) == (d.net if view == HOUSEHOLD_VIEW else 0)
+            assert d.uk + d.ind == d.net
+            assert d.own - d.owe == d.net
+            assert d.liquid + d.fixed + d.locked == d.own
+            assert (d.n_assets, d.n_debts, d.ind_inr) == (t.n_assets, t.n_debts, t.ind_inr)
+        assert in_display(h, view, "INR").ind == t.ind_inr  # India in rupees is its own rupee sum
+
+
+def test_ma486_what_a_viewer_holds_is_never_given_to_the_last_member() -> None:
+    """A viewer is left out of the list (§4.5), so those listed are the household's net worth less the viewer's."""
+    h = v5_figures()
+    viewer = h.members[1].model_copy(update={"role": Role.VIEWER})
+    seen = h.model_copy(update={"members": (h.members[0], viewer, h.members[2])})
     for currency in ("INR", "USD", "EUR"):
-        d = in_display(t, currency, h.rates)
-        assert d.net == net_worth(h, currency)
-        assert sum_of([m.net for m in d.members]) == d.net
-        assert d.uk + d.ind == d.net
-        assert d.own - d.owe == d.net
-        assert d.liquid + d.fixed + d.locked == d.own
-        assert (d.n_assets, d.n_debts, d.ind_inr) == (t.n_assets, t.n_debts, t.ind_inr)
-    assert in_display(t, "INR", h.rates).ind == t.ind_inr  # India in rupees is its own rupee sum
+        whole = {m.member_id: m.net for m in in_display(h, HOUSEHOLD_VIEW, currency).members}
+        listed = {m.member_id: m.net for m in in_display(seen, HOUSEHOLD_VIEW, currency).members}
+        assert listed == {k: n for k, n in whole.items() if k != viewer.member_id}
+
+
+def test_ma486_a_part_that_is_held_reads_its_own_figure_and_the_others_share_the_rest() -> None:
+    parts = [Decimal("100.6"), Decimal("50.3"), Decimal("20.3")]
+    assert share_held(parts, [True, False, False], Decimal(171), "INR") == (101, 50, 20)
+    assert share_held(parts, [True, False, False], Decimal(172), "INR") == (101, 51, 20)
+    assert share_held(parts, [False, False, True], Decimal(171), "INR") == (101, 50, 20)
+    # Nothing is left to take the unit, or less than nothing: every part shares the total, so they still add up.
+    assert share_held([Decimal("100.5")] * 2, [True, True], Decimal(201), "INR") == (101, 100)
+    assert share_held([Decimal("100.6"), Decimal("0.1")], [True, False], Decimal(100), "INR") == (100, 0)
 
 
 def test_ma388_ac2_a_viewer_is_not_in_the_member_split_and_an_empty_household_is_all_zeros() -> None:
@@ -148,7 +188,10 @@ def test_ma388_ac2_a_viewer_is_not_in_the_member_split_and_an_empty_household_is
     nothing = totals(emptied(h), HOUSEHOLD_VIEW)
     assert (nothing.own, nothing.owe, nothing.net, nothing.n_assets) == (0, 0, 0, 0)
     assert sum_of([m.net for m in nothing.members]) == 0
-    assert in_display(nothing, "EUR", h.rates).net == 0
+    for currency in ("INR", "USD", "EUR"):
+        d = in_display(emptied(h), HOUSEHOLD_VIEW, currency)
+        assert (d.own, d.owe, d.net, sum_of([m.net for m in d.members])) == (0, 0, 0, 0)
+        assert net_worth(with_viewer, currency, "guest") == net_worth(with_viewer, currency, "nobody") == 0
 
 
 def test_ma388_ac2_a_member_named_by_id_when_they_have_no_display_name() -> None:

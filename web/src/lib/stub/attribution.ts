@@ -27,9 +27,9 @@ import type {
 	SavingSplit
 } from '#lib/wealth/overview.ts';
 import { dayLabel } from './dates.ts';
+import { netWorth } from './display.ts';
 import { SCENES } from './figures-v5.ts';
 import { StubHousehold, type Share } from './household.ts';
-import { inCurrency } from './rates.ts';
 import { HOUSEHOLD, largestRemainder, toGbp, totals, weight, type View } from './sums.ts';
 
 /** The board's states of the card: the month as it stands (`october`, the id it was drawn with), two in which markets
@@ -776,7 +776,7 @@ function readerOf(h: StubHousehold, view: View, label: string, currency: Display
 
 function movedOf(h: StubHousehold, r: Reader, scenario: MovedScenario, e: ExplainChange): Moved {
 	const month = monthOf(MOVED_FROM);
-	const now = r.currency === 'GBP' ? undefined : inCurrency(totals(h, r.view).net, 'GBP', r.currency, h.rates);
+	const now = r.currency === 'GBP' ? undefined : netWorth(h, r.currency, r.view); // Home's hero, to the unit
 	const endShown =
 		e.end === undefined
 			? undefined

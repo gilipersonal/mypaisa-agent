@@ -6,7 +6,7 @@
   "hero": {
     "line": "Across 30 records in the UK and India",
     "net": {
-      "amount": "132733",
+      "amount": "132732",
       "currency": "USD"
     },
     "over": "Net worth · Wed 2 Dec",
@@ -61,7 +61,7 @@
                   {
                     "aria": "India 100%",
                     "fig": {
-                      "amount": "132733",
+                      "amount": "132732",
                       "currency": "USD"
                     },
                     "label": "India",
@@ -90,7 +90,7 @@
                 "items": [
                   {
                     "fig": {
-                      "amount": "7802",
+                      "amount": "7801",
                       "currency": "USD"
                     },
                     "label": "Liquid now",

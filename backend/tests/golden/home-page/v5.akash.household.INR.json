@@ -12,13 +12,13 @@
 			"kept": "kept at today’s value",
 			"figs": [
 				{"currency": "GBP", "fig": {"amount": "1178527", "currency": "GBP"}},
-				{"currency": "INR", "fig": {"amount": "129850105", "currency": "INR"}, "rate": "£1 = ₹110.18"},
+				{"currency": "INR", "fig": {"amount": "129850155", "currency": "INR"}, "rate": "£1 = ₹110.18"},
 				{"currency": "USD", "fig": {"amount": "1471391", "currency": "USD"}, "rate": "£1 = $1.2485"},
 				{"currency": "EUR", "fig": {"amount": "1378877", "currency": "EUR"}, "rate": "£1 = €1.17"}
 			],
 			"stats": [
-				{"id": "ready", "label": "Ready to spend", "note": "cash and investments", "fig": {"amount": "21789858", "currency": "INR"}},
-				{"id": "maturity", "label": "At maturity", "note": "once every deposit pays out", "fig": {"amount": "137582185", "currency": "INR"}},
+				{"id": "ready", "label": "Ready to spend", "note": "cash and investments", "fig": {"amount": "21789861", "currency": "INR"}},
+				{"id": "maturity", "label": "At maturity", "note": "once every deposit pays out", "fig": {"amount": "137582235", "currency": "INR"}},
 				{"id": "to_come", "label": "Still to come", "note": "from deposits", "fig": {"amount": "7732080", "currency": "INR"}}
 			]
 		},
@@ -27,8 +27,8 @@
 		"months": [
 			{
 				"label": "Today",
-				"owed": {"amount": "35180805", "currency": "INR"},
-				"net": {"amount": "94669300", "currency": "INR"},
+				"owed": {"amount": "35180790", "currency": "INR"},
+				"net": {"amount": "94669365", "currency": "INR"},
 				"up": 0.939,
 				"owedShare": 0.2709,
 				"owedPct": "27%",
@@ -37,7 +37,7 @@
 			{
 				"label": "Jan 2027",
 				"owed": {"amount": "34933522", "currency": "INR"},
-				"net": {"amount": "94916583", "currency": "INR"},
+				"net": {"amount": "94916633", "currency": "INR"},
 				"up": 0.9324,
 				"owedShare": 0.269,
 				"owedPct": "27%",
@@ -46,7 +46,7 @@
 			{
 				"label": "Feb 2027",
 				"owed": {"amount": "34747181", "currency": "INR"},
-				"net": {"amount": "95102924", "currency": "INR"},
+				"net": {"amount": "95102974", "currency": "INR"},
 				"up": 0.9274,
 				"owedShare": 0.2676,
 				"owedPct": "27%",
@@ -55,7 +55,7 @@
 			{
 				"label": "Mar 2027",
 				"owed": {"amount": "34560183", "currency": "INR"},
-				"net": {"amount": "95289922", "currency": "INR"},
+				"net": {"amount": "95289972", "currency": "INR"},
 				"up": 0.9224,
 				"owedShare": 0.2662,
 				"owedPct": "27%",
@@ -64,7 +64,7 @@
 			{
 				"label": "Apr 2027",
 				"owed": {"amount": "34386298", "currency": "INR"},
-				"net": {"amount": "95463807", "currency": "INR"},
+				"net": {"amount": "95463857", "currency": "INR"},
 				"up": 0.9178,
 				"owedShare": 0.2648,
 				"owedPct": "26%",
@@ -73,7 +73,7 @@
 			{
 				"label": "May 2027",
 				"owed": {"amount": "34211749", "currency": "INR"},
-				"net": {"amount": "95638356", "currency": "INR"},
+				"net": {"amount": "95638406", "currency": "INR"},
 				"up": 0.9131,
 				"owedShare": 0.2635,
 				"owedPct": "26%",
@@ -82,7 +82,7 @@
 			{
 				"label": "Jun 2027",
 				"owed": {"amount": "34036532", "currency": "INR"},
-				"net": {"amount": "95813573", "currency": "INR"},
+				"net": {"amount": "95813623", "currency": "INR"},
 				"up": 0.9084,
 				"owedShare": 0.2621,
 				"owedPct": "26%",
@@ -91,7 +91,7 @@
 			{
 				"label": "Jul 2027",
 				"owed": {"amount": "33860645", "currency": "INR"},
-				"net": {"amount": "95989460", "currency": "INR"},
+				"net": {"amount": "95989510", "currency": "INR"},
 				"up": 0.9037,
 				"owedShare": 0.2608,
 				"owedPct": "26%",
@@ -100,7 +100,7 @@
 			{
 				"label": "Aug 2027",
 				"owed": {"amount": "33684083", "currency": "INR"},
-				"net": {"amount": "96166022", "currency": "INR"},
+				"net": {"amount": "96166072", "currency": "INR"},
 				"up": 0.899,
 				"owedShare": 0.2594,
 				"owedPct": "26%",
@@ -109,7 +109,7 @@
 			{
 				"label": "Sep 2027",
 				"owed": {"amount": "31947796", "currency": "INR"},
-				"net": {"amount": "97902309", "currency": "INR"},
+				"net": {"amount": "97902359", "currency": "INR"},
 				"up": 0.8527,
 				"owedShare": 0.246,
 				"owedPct": "25%",
@@ -118,7 +118,7 @@
 			{
 				"label": "Oct 2027",
 				"owed": {"amount": "31769875", "currency": "INR"},
-				"net": {"amount": "98080230", "currency": "INR"},
+				"net": {"amount": "98080280", "currency": "INR"},
 				"up": 0.8479,
 				"owedShare": 0.2447,
 				"owedPct": "24%",
@@ -127,7 +127,7 @@
 			{
 				"label": "Nov 2027",
 				"owed": {"amount": "31591268", "currency": "INR"},
-				"net": {"amount": "98258837", "currency": "INR"},
+				"net": {"amount": "98258887", "currency": "INR"},
 				"up": 0.8432,
 				"owedShare": 0.2433,
 				"owedPct": "24%",
@@ -136,7 +136,7 @@
 			{
 				"label": "Dec 2027",
 				"owed": {"amount": "31411972", "currency": "INR"},
-				"net": {"amount": "98438133", "currency": "INR"},
+				"net": {"amount": "98438183", "currency": "INR"},
 				"up": 0.8384,
 				"owedShare": 0.2419,
 				"owedPct": "24%",
@@ -145,7 +145,7 @@
 			{
 				"label": "Jan 2028",
 				"owed": {"amount": "31231983", "currency": "INR"},
-				"net": {"amount": "98618122", "currency": "INR"},
+				"net": {"amount": "98618172", "currency": "INR"},
 				"up": 0.8336,
 				"owedShare": 0.2405,
 				"owedPct": "24%",
@@ -154,7 +154,7 @@
 			{
 				"label": "Feb 2028",
 				"owed": {"amount": "31051298", "currency": "INR"},
-				"net": {"amount": "98798807", "currency": "INR"},
+				"net": {"amount": "98798857", "currency": "INR"},
 				"up": 0.8288,
 				"owedShare": 0.2391,
 				"owedPct": "24%",
@@ -163,7 +163,7 @@
 			{
 				"label": "Mar 2028",
 				"owed": {"amount": "30869912", "currency": "INR"},
-				"net": {"amount": "98980193", "currency": "INR"},
+				"net": {"amount": "98980243", "currency": "INR"},
 				"up": 0.8239,
 				"owedShare": 0.2377,
 				"owedPct": "24%",
@@ -172,7 +172,7 @@
 			{
 				"label": "Apr 2028",
 				"owed": {"amount": "30687823", "currency": "INR"},
-				"net": {"amount": "99162282", "currency": "INR"},
+				"net": {"amount": "99162332", "currency": "INR"},
 				"up": 0.8191,
 				"owedShare": 0.2363,
 				"owedPct": "24%",
@@ -181,7 +181,7 @@
 			{
 				"label": "May 2028",
 				"owed": {"amount": "30505025", "currency": "INR"},
-				"net": {"amount": "99345080", "currency": "INR"},
+				"net": {"amount": "99345130", "currency": "INR"},
 				"up": 0.8142,
 				"owedShare": 0.2349,
 				"owedPct": "23%",
@@ -190,7 +190,7 @@
 			{
 				"label": "Jun 2028",
 				"owed": {"amount": "30321517", "currency": "INR"},
-				"net": {"amount": "99528588", "currency": "INR"},
+				"net": {"amount": "99528638", "currency": "INR"},
 				"up": 0.8093,
 				"owedShare": 0.2335,
 				"owedPct": "23%",
@@ -199,7 +199,7 @@
 			{
 				"label": "Jul 2028",
 				"owed": {"amount": "30137293", "currency": "INR"},
-				"net": {"amount": "99712812", "currency": "INR"},
+				"net": {"amount": "99712862", "currency": "INR"},
 				"up": 0.8044,
 				"owedShare": 0.2321,
 				"owedPct": "23%",
@@ -208,7 +208,7 @@
 			{
 				"label": "Aug 2028",
 				"owed": {"amount": "29952349", "currency": "INR"},
-				"net": {"amount": "99897756", "currency": "INR"},
+				"net": {"amount": "99897806", "currency": "INR"},
 				"up": 0.7994,
 				"owedShare": 0.2307,
 				"owedPct": "23%",
@@ -217,7 +217,7 @@
 			{
 				"label": "Sep 2028",
 				"owed": {"amount": "29766683", "currency": "INR"},
-				"net": {"amount": "100083422", "currency": "INR"},
+				"net": {"amount": "100083472", "currency": "INR"},
 				"up": 0.7945,
 				"owedShare": 0.2292,
 				"owedPct": "23%",
@@ -226,7 +226,7 @@
 			{
 				"label": "Oct 2028",
 				"owed": {"amount": "29580289", "currency": "INR"},
-				"net": {"amount": "100269816", "currency": "INR"},
+				"net": {"amount": "100269866", "currency": "INR"},
 				"up": 0.7895,
 				"owedShare": 0.2278,
 				"owedPct": "23%",
@@ -235,7 +235,7 @@
 			{
 				"label": "Nov 2028",
 				"owed": {"amount": "29393165", "currency": "INR"},
-				"net": {"amount": "100456940", "currency": "INR"},
+				"net": {"amount": "100456990", "currency": "INR"},
 				"up": 0.7845,
 				"owedShare": 0.2264,
 				"owedPct": "23%",
@@ -244,7 +244,7 @@
 			{
 				"label": "Dec 2028",
 				"owed": {"amount": "29205306", "currency": "INR"},
-				"net": {"amount": "100644799", "currency": "INR"},
+				"net": {"amount": "100644849", "currency": "INR"},
 				"up": 0.7795,
 				"owedShare": 0.2249,
 				"owedPct": "22%",
@@ -253,7 +253,7 @@
 			{
 				"label": "Jan 2029",
 				"owed": {"amount": "29016708", "currency": "INR"},
-				"net": {"amount": "100833397", "currency": "INR"},
+				"net": {"amount": "100833447", "currency": "INR"},
 				"up": 0.7744,
 				"owedShare": 0.2235,
 				"owedPct": "22%",
@@ -262,7 +262,7 @@
 			{
 				"label": "Feb 2029",
 				"owed": {"amount": "28827378", "currency": "INR"},
-				"net": {"amount": "101022727", "currency": "INR"},
+				"net": {"amount": "101022777", "currency": "INR"},
 				"up": 0.7694,
 				"owedShare": 0.222,
 				"owedPct": "22%",
@@ -271,7 +271,7 @@
 			{
 				"label": "Mar 2029",
 				"owed": {"amount": "28675473", "currency": "INR"},
-				"net": {"amount": "101174632", "currency": "INR"},
+				"net": {"amount": "101174682", "currency": "INR"},
 				"up": 0.7653,
 				"owedShare": 0.2208,
 				"owedPct": "22%",
@@ -280,7 +280,7 @@
 			{
 				"label": "Apr 2029",
 				"owed": {"amount": "28523037", "currency": "INR"},
-				"net": {"amount": "101327068", "currency": "INR"},
+				"net": {"amount": "101327118", "currency": "INR"},
 				"up": 0.7613,
 				"owedShare": 0.2197,
 				"owedPct": "22%",
@@ -289,7 +289,7 @@
 			{
 				"label": "May 2029",
 				"owed": {"amount": "28370067", "currency": "INR"},
-				"net": {"amount": "101480038", "currency": "INR"},
+				"net": {"amount": "101480088", "currency": "INR"},
 				"up": 0.7572,
 				"owedShare": 0.2185,
 				"owedPct": "22%",
@@ -298,7 +298,7 @@
 			{
 				"label": "Jun 2029",
 				"owed": {"amount": "28216560", "currency": "INR"},
-				"net": {"amount": "101633545", "currency": "INR"},
+				"net": {"amount": "101633595", "currency": "INR"},
 				"up": 0.7531,
 				"owedShare": 0.2173,
 				"owedPct": "22%",
@@ -307,7 +307,7 @@
 			{
 				"label": "Jul 2029",
 				"owed": {"amount": "28062514", "currency": "INR"},
-				"net": {"amount": "101787591", "currency": "INR"},
+				"net": {"amount": "101787641", "currency": "INR"},
 				"up": 0.749,
 				"owedShare": 0.2161,
 				"owedPct": "22%",
@@ -316,7 +316,7 @@
 			{
 				"label": "Aug 2029",
 				"owed": {"amount": "27907925", "currency": "INR"},
-				"net": {"amount": "101942180", "currency": "INR"},
+				"net": {"amount": "101942230", "currency": "INR"},
 				"up": 0.7449,
 				"owedShare": 0.2149,
 				"owedPct": "21%",
@@ -325,7 +325,7 @@
 			{
 				"label": "Sep 2029",
 				"owed": {"amount": "27752790", "currency": "INR"},
-				"net": {"amount": "102097315", "currency": "INR"},
+				"net": {"amount": "102097365", "currency": "INR"},
 				"up": 0.7407,
 				"owedShare": 0.2137,
 				"owedPct": "21%",
@@ -334,7 +334,7 @@
 			{
 				"label": "Oct 2029",
 				"owed": {"amount": "27597107", "currency": "INR"},
-				"net": {"amount": "102252998", "currency": "INR"},
+				"net": {"amount": "102253048", "currency": "INR"},
 				"up": 0.7366,
 				"owedShare": 0.2125,
 				"owedPct": "21%",
@@ -343,7 +343,7 @@
 			{
 				"label": "Nov 2029",
 				"owed": {"amount": "27440873", "currency": "INR"},
-				"net": {"amount": "102409232", "currency": "INR"},
+				"net": {"amount": "102409282", "currency": "INR"},
 				"up": 0.7324,
 				"owedShare": 0.2113,
 				"owedPct": "21%",
@@ -352,7 +352,7 @@
 			{
 				"label": "Dec 2029",
 				"owed": {"amount": "27284085", "currency": "INR"},
-				"net": {"amount": "102566020", "currency": "INR"},
+				"net": {"amount": "102566070", "currency": "INR"},
 				"up": 0.7282,
 				"owedShare": 0.2101,
 				"owedPct": "21%",
@@ -361,7 +361,7 @@
 			{
 				"label": "Jan 2030",
 				"owed": {"amount": "22226676", "currency": "INR"},
-				"net": {"amount": "107623429", "currency": "INR"},
+				"net": {"amount": "107623479", "currency": "INR"},
 				"up": 0.5932,
 				"owedShare": 0.1712,
 				"owedPct": "17%",
@@ -370,7 +370,7 @@
 			{
 				"label": "Feb 2030",
 				"owed": {"amount": "22068771", "currency": "INR"},
-				"net": {"amount": "107781334", "currency": "INR"},
+				"net": {"amount": "107781384", "currency": "INR"},
 				"up": 0.589,
 				"owedShare": 0.17,
 				"owedPct": "17%",
@@ -379,7 +379,7 @@
 			{
 				"label": "Mar 2030",
 				"owed": {"amount": "21910303", "currency": "INR"},
-				"net": {"amount": "107939802", "currency": "INR"},
+				"net": {"amount": "107939852", "currency": "INR"},
 				"up": 0.5848,
 				"owedShare": 0.1687,
 				"owedPct": "17%",
@@ -388,7 +388,7 @@
 			{
 				"label": "Apr 2030",
 				"owed": {"amount": "21751269", "currency": "INR"},
-				"net": {"amount": "108098836", "currency": "INR"},
+				"net": {"amount": "108098886", "currency": "INR"},
 				"up": 0.5805,
 				"owedShare": 0.1675,
 				"owedPct": "17%",
@@ -397,7 +397,7 @@
 			{
 				"label": "May 2030",
 				"owed": {"amount": "21591667", "currency": "INR"},
-				"net": {"amount": "108258438", "currency": "INR"},
+				"net": {"amount": "108258488", "currency": "INR"},
 				"up": 0.5763,
 				"owedShare": 0.1663,
 				"owedPct": "17%",
@@ -406,7 +406,7 @@
 			{
 				"label": "Jun 2030",
 				"owed": {"amount": "21431492", "currency": "INR"},
-				"net": {"amount": "108418613", "currency": "INR"},
+				"net": {"amount": "108418663", "currency": "INR"},
 				"up": 0.572,
 				"owedShare": 0.165,
 				"owedPct": "17%",
@@ -415,7 +415,7 @@
 			{
 				"label": "Jul 2030",
 				"owed": {"amount": "21299900", "currency": "INR"},
-				"net": {"amount": "108550205", "currency": "INR"},
+				"net": {"amount": "108550255", "currency": "INR"},
 				"up": 0.5685,
 				"owedShare": 0.164,
 				"owedPct": "16%",
@@ -424,7 +424,7 @@
 			{
 				"label": "Aug 2030",
 				"owed": {"amount": "21217349", "currency": "INR"},
-				"net": {"amount": "108632756", "currency": "INR"},
+				"net": {"amount": "108632806", "currency": "INR"},
 				"up": 0.5663,
 				"owedShare": 0.1634,
 				"owedPct": "16%",
@@ -433,7 +433,7 @@
 			{
 				"label": "Sep 2030",
 				"owed": {"amount": "21134497", "currency": "INR"},
-				"net": {"amount": "108715608", "currency": "INR"},
+				"net": {"amount": "108715658", "currency": "INR"},
 				"up": 0.5641,
 				"owedShare": 0.1628,
 				"owedPct": "16%",
@@ -442,7 +442,7 @@
 			{
 				"label": "Oct 2030",
 				"owed": {"amount": "21051341", "currency": "INR"},
-				"net": {"amount": "108798764", "currency": "INR"},
+				"net": {"amount": "108798814", "currency": "INR"},
 				"up": 0.5619,
 				"owedShare": 0.1621,
 				"owedPct": "16%",
@@ -451,7 +451,7 @@
 			{
 				"label": "Nov 2030",
 				"owed": {"amount": "20967881", "currency": "INR"},
-				"net": {"amount": "108882224", "currency": "INR"},
+				"net": {"amount": "108882274", "currency": "INR"},
 				"up": 0.5596,
 				"owedShare": 0.1615,
 				"owedPct": "16%",
@@ -460,7 +460,7 @@
 			{
 				"label": "Dec 2030",
 				"owed": {"amount": "20884116", "currency": "INR"},
-				"net": {"amount": "108965989", "currency": "INR"},
+				"net": {"amount": "108966039", "currency": "INR"},
 				"up": 0.5574,
 				"owedShare": 0.1608,
 				"owedPct": "16%",
@@ -469,7 +469,7 @@
 			{
 				"label": "Jan 2031",
 				"owed": {"amount": "20800044", "currency": "INR"},
-				"net": {"amount": "109050061", "currency": "INR"},
+				"net": {"amount": "109050111", "currency": "INR"},
 				"up": 0.5551,
 				"owedShare": 0.1602,
 				"owedPct": "16%",
@@ -478,7 +478,7 @@
 			{
 				"label": "Feb 2031",
 				"owed": {"amount": "20715665", "currency": "INR"},
-				"net": {"amount": "109134440", "currency": "INR"},
+				"net": {"amount": "109134490", "currency": "INR"},
 				"up": 0.5529,
 				"owedShare": 0.1595,
 				"owedPct": "16%",
@@ -487,7 +487,7 @@
 			{
 				"label": "Mar 2031",
 				"owed": {"amount": "20630977", "currency": "INR"},
-				"net": {"amount": "109219128", "currency": "INR"},
+				"net": {"amount": "109219178", "currency": "INR"},
 				"up": 0.5506,
 				"owedShare": 0.1589,
 				"owedPct": "16%",
@@ -496,7 +496,7 @@
 			{
 				"label": "Apr 2031",
 				"owed": {"amount": "20545979", "currency": "INR"},
-				"net": {"amount": "109304126", "currency": "INR"},
+				"net": {"amount": "109304176", "currency": "INR"},
 				"up": 0.5484,
 				"owedShare": 0.1582,
 				"owedPct": "16%",
@@ -505,7 +505,7 @@
 			{
 				"label": "May 2031",
 				"owed": {"amount": "20460670", "currency": "INR"},
-				"net": {"amount": "109389435", "currency": "INR"},
+				"net": {"amount": "109389485", "currency": "INR"},
 				"up": 0.5461,
 				"owedShare": 0.1576,
 				"owedPct": "16%",
@@ -514,7 +514,7 @@
 			{
 				"label": "Jun 2031",
 				"owed": {"amount": "20375050", "currency": "INR"},
-				"net": {"amount": "109475055", "currency": "INR"},
+				"net": {"amount": "109475105", "currency": "INR"},
 				"up": 0.5438,
 				"owedShare": 0.1569,
 				"owedPct": "16%",
@@ -523,7 +523,7 @@
 			{
 				"label": "Jul 2031",
 				"owed": {"amount": "20289115", "currency": "INR"},
-				"net": {"amount": "109560990", "currency": "INR"},
+				"net": {"amount": "109561040", "currency": "INR"},
 				"up": 0.5415,
 				"owedShare": 0.1563,
 				"owedPct": "16%",
@@ -532,7 +532,7 @@
 			{
 				"label": "Aug 2031",
 				"owed": {"amount": "20202867", "currency": "INR"},
-				"net": {"amount": "109647238", "currency": "INR"},
+				"net": {"amount": "109647288", "currency": "INR"},
 				"up": 0.5392,
 				"owedShare": 0.1556,
 				"owedPct": "16%",
@@ -541,7 +541,7 @@
 			{
 				"label": "Sep 2031",
 				"owed": {"amount": "20116303", "currency": "INR"},
-				"net": {"amount": "109733802", "currency": "INR"},
+				"net": {"amount": "109733852", "currency": "INR"},
 				"up": 0.5369,
 				"owedShare": 0.1549,
 				"owedPct": "15%",
@@ -550,7 +550,7 @@
 			{
 				"label": "Oct 2031",
 				"owed": {"amount": "20029423", "currency": "INR"},
-				"net": {"amount": "109820682", "currency": "INR"},
+				"net": {"amount": "109820732", "currency": "INR"},
 				"up": 0.5346,
 				"owedShare": 0.1543,
 				"owedPct": "15%",
@@ -559,7 +559,7 @@
 			{
 				"label": "Nov 2031",
 				"owed": {"amount": "19942224", "currency": "INR"},
-				"net": {"amount": "109907881", "currency": "INR"},
+				"net": {"amount": "109907931", "currency": "INR"},
 				"up": 0.5323,
 				"owedShare": 0.1536,
 				"owedPct": "15%",
@@ -568,7 +568,7 @@
 			{
 				"label": "Dec 2031",
 				"owed": {"amount": "19854707", "currency": "INR"},
-				"net": {"amount": "109995398", "currency": "INR"},
+				"net": {"amount": "109995448", "currency": "INR"},
 				"up": 0.5299,
 				"owedShare": 0.1529,
 				"owedPct": "15%",
@@ -577,7 +577,7 @@
 			{
 				"label": "Jan 2032",
 				"owed": {"amount": "19766869", "currency": "INR"},
-				"net": {"amount": "110083236", "currency": "INR"},
+				"net": {"amount": "110083286", "currency": "INR"},
 				"up": 0.5276,
 				"owedShare": 0.1522,
 				"owedPct": "15%",
@@ -586,7 +586,7 @@
 			{
 				"label": "Feb 2032",
 				"owed": {"amount": "19678710", "currency": "INR"},
-				"net": {"amount": "110171395", "currency": "INR"},
+				"net": {"amount": "110171445", "currency": "INR"},
 				"up": 0.5252,
 				"owedShare": 0.1515,
 				"owedPct": "15%",
@@ -595,7 +595,7 @@
 			{
 				"label": "Mar 2032",
 				"owed": {"amount": "19590229", "currency": "INR"},
-				"net": {"amount": "110259876", "currency": "INR"},
+				"net": {"amount": "110259926", "currency": "INR"},
 				"up": 0.5229,
 				"owedShare": 0.1509,
 				"owedPct": "15%",
@@ -604,7 +604,7 @@
 			{
 				"label": "Apr 2032",
 				"owed": {"amount": "19501423", "currency": "INR"},
-				"net": {"amount": "110348682", "currency": "INR"},
+				"net": {"amount": "110348732", "currency": "INR"},
 				"up": 0.5205,
 				"owedShare": 0.1502,
 				"owedPct": "15%",
@@ -613,7 +613,7 @@
 			{
 				"label": "May 2032",
 				"owed": {"amount": "19412293", "currency": "INR"},
-				"net": {"amount": "110437812", "currency": "INR"},
+				"net": {"amount": "110437862", "currency": "INR"},
 				"up": 0.5181,
 				"owedShare": 0.1495,
 				"owedPct": "15%",
@@ -622,7 +622,7 @@
 			{
 				"label": "Jun 2032",
 				"owed": {"amount": "19322837", "currency": "INR"},
-				"net": {"amount": "110527268", "currency": "INR"},
+				"net": {"amount": "110527318", "currency": "INR"},
 				"up": 0.5157,
 				"owedShare": 0.1488,
 				"owedPct": "15%",
@@ -631,7 +631,7 @@
 			{
 				"label": "Jul 2032",
 				"owed": {"amount": "19233054", "currency": "INR"},
-				"net": {"amount": "110617051", "currency": "INR"},
+				"net": {"amount": "110617101", "currency": "INR"},
 				"up": 0.5133,
 				"owedShare": 0.1481,
 				"owedPct": "15%",
@@ -640,7 +640,7 @@
 			{
 				"label": "Aug 2032",
 				"owed": {"amount": "19142942", "currency": "INR"},
-				"net": {"amount": "110707163", "currency": "INR"},
+				"net": {"amount": "110707213", "currency": "INR"},
 				"up": 0.5109,
 				"owedShare": 0.1474,
 				"owedPct": "15%",
@@ -649,7 +649,7 @@
 			{
 				"label": "Sep 2032",
 				"owed": {"amount": "19052500", "currency": "INR"},
-				"net": {"amount": "110797605", "currency": "INR"},
+				"net": {"amount": "110797655", "currency": "INR"},
 				"up": 0.5085,
 				"owedShare": 0.1467,
 				"owedPct": "15%",
@@ -658,7 +658,7 @@
 			{
 				"label": "Oct 2032",
 				"owed": {"amount": "18961728", "currency": "INR"},
-				"net": {"amount": "110888377", "currency": "INR"},
+				"net": {"amount": "110888427", "currency": "INR"},
 				"up": 0.5061,
 				"owedShare": 0.146,
 				"owedPct": "15%",
@@ -667,7 +667,7 @@
 			{
 				"label": "Nov 2032",
 				"owed": {"amount": "18870624", "currency": "INR"},
-				"net": {"amount": "110979481", "currency": "INR"},
+				"net": {"amount": "110979531", "currency": "INR"},
 				"up": 0.5037,
 				"owedShare": 0.1453,
 				"owedPct": "15%",
@@ -676,7 +676,7 @@
 			{
 				"label": "Dec 2032",
 				"owed": {"amount": "18779186", "currency": "INR"},
-				"net": {"amount": "111070919", "currency": "INR"},
+				"net": {"amount": "111070969", "currency": "INR"},
 				"up": 0.5012,
 				"owedShare": 0.1446,
 				"owedPct": "14%",
@@ -685,7 +685,7 @@
 			{
 				"label": "Jan 2033",
 				"owed": {"amount": "18687414", "currency": "INR"},
-				"net": {"amount": "111162691", "currency": "INR"},
+				"net": {"amount": "111162741", "currency": "INR"},
 				"up": 0.4988,
 				"owedShare": 0.1439,
 				"owedPct": "14%",
@@ -694,7 +694,7 @@
 			{
 				"label": "Feb 2033",
 				"owed": {"amount": "18595306", "currency": "INR"},
-				"net": {"amount": "111254799", "currency": "INR"},
+				"net": {"amount": "111254849", "currency": "INR"},
 				"up": 0.4963,
 				"owedShare": 0.1432,
 				"owedPct": "14%",
@@ -703,7 +703,7 @@
 			{
 				"label": "Mar 2033",
 				"owed": {"amount": "18502861", "currency": "INR"},
-				"net": {"amount": "111347244", "currency": "INR"},
+				"net": {"amount": "111347294", "currency": "INR"},
 				"up": 0.4938,
 				"owedShare": 0.1425,
 				"owedPct": "14%",
@@ -712,7 +712,7 @@
 			{
 				"label": "Apr 2033",
 				"owed": {"amount": "18410078", "currency": "INR"},
-				"net": {"amount": "111440027", "currency": "INR"},
+				"net": {"amount": "111440077", "currency": "INR"},
 				"up": 0.4914,
 				"owedShare": 0.1418,
 				"owedPct": "14%",
@@ -721,7 +721,7 @@
 			{
 				"label": "May 2033",
 				"owed": {"amount": "18316955", "currency": "INR"},
-				"net": {"amount": "111533150", "currency": "INR"},
+				"net": {"amount": "111533200", "currency": "INR"},
 				"up": 0.4889,
 				"owedShare": 0.1411,
 				"owedPct": "14%",
@@ -730,7 +730,7 @@
 			{
 				"label": "Jun 2033",
 				"owed": {"amount": "18223492", "currency": "INR"},
-				"net": {"amount": "111626613", "currency": "INR"},
+				"net": {"amount": "111626663", "currency": "INR"},
 				"up": 0.4864,
 				"owedShare": 0.1403,
 				"owedPct": "14%",
@@ -739,7 +739,7 @@
 			{
 				"label": "Jul 2033",
 				"owed": {"amount": "18129687", "currency": "INR"},
-				"net": {"amount": "111720418", "currency": "INR"},
+				"net": {"amount": "111720468", "currency": "INR"},
 				"up": 0.4839,
 				"owedShare": 0.1396,
 				"owedPct": "14%",
@@ -748,7 +748,7 @@
 			{
 				"label": "Aug 2033",
 				"owed": {"amount": "18035538", "currency": "INR"},
-				"net": {"amount": "111814567", "currency": "INR"},
+				"net": {"amount": "111814617", "currency": "INR"},
 				"up": 0.4814,
 				"owedShare": 0.1389,
 				"owedPct": "14%",
@@ -757,7 +757,7 @@
 			{
 				"label": "Sep 2033",
 				"owed": {"amount": "17941046", "currency": "INR"},
-				"net": {"amount": "111909059", "currency": "INR"},
+				"net": {"amount": "111909109", "currency": "INR"},
 				"up": 0.4788,
 				"owedShare": 0.1382,
 				"owedPct": "14%",
@@ -766,7 +766,7 @@
 			{
 				"label": "Oct 2033",
 				"owed": {"amount": "17846207", "currency": "INR"},
-				"net": {"amount": "112003898", "currency": "INR"},
+				"net": {"amount": "112003948", "currency": "INR"},
 				"up": 0.4763,
 				"owedShare": 0.1374,
 				"owedPct": "14%",
@@ -775,7 +775,7 @@
 			{
 				"label": "Nov 2033",
 				"owed": {"amount": "17751022", "currency": "INR"},
-				"net": {"amount": "112099083", "currency": "INR"},
+				"net": {"amount": "112099133", "currency": "INR"},
 				"up": 0.4738,
 				"owedShare": 0.1367,
 				"owedPct": "14%",
@@ -784,7 +784,7 @@
 			{
 				"label": "Dec 2033",
 				"owed": {"amount": "17655488", "currency": "INR"},
-				"net": {"amount": "112194617", "currency": "INR"},
+				"net": {"amount": "112194667", "currency": "INR"},
 				"up": 0.4712,
 				"owedShare": 0.136,
 				"owedPct": "14%",
@@ -793,7 +793,7 @@
 			{
 				"label": "Jan 2034",
 				"owed": {"amount": "17559605", "currency": "INR"},
-				"net": {"amount": "112290500", "currency": "INR"},
+				"net": {"amount": "112290550", "currency": "INR"},
 				"up": 0.4687,
 				"owedShare": 0.1352,
 				"owedPct": "14%",
@@ -802,7 +802,7 @@
 			{
 				"label": "Feb 2034",
 				"owed": {"amount": "17463371", "currency": "INR"},
-				"net": {"amount": "112386734", "currency": "INR"},
+				"net": {"amount": "112386784", "currency": "INR"},
 				"up": 0.4661,
 				"owedShare": 0.1345,
 				"owedPct": "13%",
@@ -811,7 +811,7 @@
 			{
 				"label": "Mar 2034",
 				"owed": {"amount": "17366785", "currency": "INR"},
-				"net": {"amount": "112483320", "currency": "INR"},
+				"net": {"amount": "112483370", "currency": "INR"},
 				"up": 0.4635,
 				"owedShare": 0.1337,
 				"owedPct": "13%",
@@ -820,7 +820,7 @@
 			{
 				"label": "Apr 2034",
 				"owed": {"amount": "17269846", "currency": "INR"},
-				"net": {"amount": "112580259", "currency": "INR"},
+				"net": {"amount": "112580309", "currency": "INR"},
 				"up": 0.4609,
 				"owedShare": 0.133,
 				"owedPct": "13%",
@@ -829,7 +829,7 @@
 			{
 				"label": "May 2034",
 				"owed": {"amount": "17172552", "currency": "INR"},
-				"net": {"amount": "112677553", "currency": "INR"},
+				"net": {"amount": "112677603", "currency": "INR"},
 				"up": 0.4583,
 				"owedShare": 0.1322,
 				"owedPct": "13%",
@@ -838,7 +838,7 @@
 			{
 				"label": "Jun 2034",
 				"owed": {"amount": "17074902", "currency": "INR"},
-				"net": {"amount": "112775203", "currency": "INR"},
+				"net": {"amount": "112775253", "currency": "INR"},
 				"up": 0.4557,
 				"owedShare": 0.1315,
 				"owedPct": "13%",
@@ -847,7 +847,7 @@
 			{
 				"label": "Jul 2034",
 				"owed": {"amount": "16976895", "currency": "INR"},
-				"net": {"amount": "112873210", "currency": "INR"},
+				"net": {"amount": "112873260", "currency": "INR"},
 				"up": 0.4531,
 				"owedShare": 0.1307,
 				"owedPct": "13%",
@@ -856,7 +856,7 @@
 			{
 				"label": "Aug 2034",
 				"owed": {"amount": "16878530", "currency": "INR"},
-				"net": {"amount": "112971575", "currency": "INR"},
+				"net": {"amount": "112971625", "currency": "INR"},
 				"up": 0.4505,
 				"owedShare": 0.13,
 				"owedPct": "13%",
@@ -865,7 +865,7 @@
 			{
 				"label": "Sep 2034",
 				"owed": {"amount": "16779804", "currency": "INR"},
-				"net": {"amount": "113070301", "currency": "INR"},
+				"net": {"amount": "113070351", "currency": "INR"},
 				"up": 0.4478,
 				"owedShare": 0.1292,
 				"owedPct": "13%",
@@ -874,7 +874,7 @@
 			{
 				"label": "Oct 2034",
 				"owed": {"amount": "16680717", "currency": "INR"},
-				"net": {"amount": "113169388", "currency": "INR"},
+				"net": {"amount": "113169438", "currency": "INR"},
 				"up": 0.4452,
 				"owedShare": 0.1285,
 				"owedPct": "13%",
@@ -883,7 +883,7 @@
 			{
 				"label": "Nov 2034",
 				"owed": {"amount": "16581268", "currency": "INR"},
-				"net": {"amount": "113268837", "currency": "INR"},
+				"net": {"amount": "113268887", "currency": "INR"},
 				"up": 0.4426,
 				"owedShare": 0.1277,
 				"owedPct": "13%",
@@ -892,7 +892,7 @@
 			{
 				"label": "Dec 2034",
 				"owed": {"amount": "16481455", "currency": "INR"},
-				"net": {"amount": "113368650", "currency": "INR"},
+				"net": {"amount": "113368700", "currency": "INR"},
 				"up": 0.4399,
 				"owedShare": 0.1269,
 				"owedPct": "13%",
@@ -901,7 +901,7 @@
 			{
 				"label": "Jan 2035",
 				"owed": {"amount": "16381277", "currency": "INR"},
-				"net": {"amount": "113468828", "currency": "INR"},
+				"net": {"amount": "113468878", "currency": "INR"},
 				"up": 0.4372,
 				"owedShare": 0.1262,
 				"owedPct": "13%",
@@ -910,7 +910,7 @@
 			{
 				"label": "Feb 2035",
 				"owed": {"amount": "16280733", "currency": "INR"},
-				"net": {"amount": "113569372", "currency": "INR"},
+				"net": {"amount": "113569422", "currency": "INR"},
 				"up": 0.4345,
 				"owedShare": 0.1254,
 				"owedPct": "13%",
@@ -919,7 +919,7 @@
 			{
 				"label": "Mar 2035",
 				"owed": {"amount": "16179820", "currency": "INR"},
-				"net": {"amount": "113670285", "currency": "INR"},
+				"net": {"amount": "113670335", "currency": "INR"},
 				"up": 0.4318,
 				"owedShare": 0.1246,
 				"owedPct": "12%",
@@ -928,7 +928,7 @@
 			{
 				"label": "Apr 2035",
 				"owed": {"amount": "16078539", "currency": "INR"},
-				"net": {"amount": "113771566", "currency": "INR"},
+				"net": {"amount": "113771616", "currency": "INR"},
 				"up": 0.4291,
 				"owedShare": 0.1238,
 				"owedPct": "12%",
@@ -937,7 +937,7 @@
 			{
 				"label": "May 2035",
 				"owed": {"amount": "15976886", "currency": "INR"},
-				"net": {"amount": "113873219", "currency": "INR"},
+				"net": {"amount": "113873269", "currency": "INR"},
 				"up": 0.4264,
 				"owedShare": 0.123,
 				"owedPct": "12%",
@@ -946,7 +946,7 @@
 			{
 				"label": "Jun 2035",
 				"owed": {"amount": "15874862", "currency": "INR"},
-				"net": {"amount": "113975243", "currency": "INR"},
+				"net": {"amount": "113975293", "currency": "INR"},
 				"up": 0.4237,
 				"owedShare": 0.1223,
 				"owedPct": "12%",
@@ -955,7 +955,7 @@
 			{
 				"label": "Jul 2035",
 				"owed": {"amount": "15772465", "currency": "INR"},
-				"net": {"amount": "114077640", "currency": "INR"},
+				"net": {"amount": "114077690", "currency": "INR"},
 				"up": 0.421,
 				"owedShare": 0.1215,
 				"owedPct": "12%",
@@ -964,7 +964,7 @@
 			{
 				"label": "Aug 2035",
 				"owed": {"amount": "15669693", "currency": "INR"},
-				"net": {"amount": "114180412", "currency": "INR"},
+				"net": {"amount": "114180462", "currency": "INR"},
 				"up": 0.4182,
 				"owedShare": 0.1207,
 				"owedPct": "12%",
@@ -973,7 +973,7 @@
 			{
 				"label": "Sep 2035",
 				"owed": {"amount": "15566546", "currency": "INR"},
-				"net": {"amount": "114283559", "currency": "INR"},
+				"net": {"amount": "114283609", "currency": "INR"},
 				"up": 0.4155,
 				"owedShare": 0.1199,
 				"owedPct": "12%",
@@ -982,7 +982,7 @@
 			{
 				"label": "Oct 2035",
 				"owed": {"amount": "15463020", "currency": "INR"},
-				"net": {"amount": "114387085", "currency": "INR"},
+				"net": {"amount": "114387135", "currency": "INR"},
 				"up": 0.4127,
 				"owedShare": 0.1191,
 				"owedPct": "12%",
@@ -991,7 +991,7 @@
 			{
 				"label": "Nov 2035",
 				"owed": {"amount": "15359117", "currency": "INR"},
-				"net": {"amount": "114490988", "currency": "INR"},
+				"net": {"amount": "114491038", "currency": "INR"},
 				"up": 0.4099,
 				"owedShare": 0.1183,
 				"owedPct": "12%",
@@ -1000,7 +1000,7 @@
 			{
 				"label": "Dec 2035",
 				"owed": {"amount": "15254833", "currency": "INR"},
-				"net": {"amount": "114595272", "currency": "INR"},
+				"net": {"amount": "114595322", "currency": "INR"},
 				"up": 0.4071,
 				"owedShare": 0.1175,
 				"owedPct": "12%",
@@ -1009,7 +1009,7 @@
 			{
 				"label": "Jan 2036",
 				"owed": {"amount": "15150167", "currency": "INR"},
-				"net": {"amount": "114699938", "currency": "INR"},
+				"net": {"amount": "114699988", "currency": "INR"},
 				"up": 0.4044,
 				"owedShare": 0.1167,
 				"owedPct": "12%",
@@ -1018,7 +1018,7 @@
 			{
 				"label": "Feb 2036",
 				"owed": {"amount": "15045119", "currency": "INR"},
-				"net": {"amount": "114804986", "currency": "INR"},
+				"net": {"amount": "114805036", "currency": "INR"},
 				"up": 0.4016,
 				"owedShare": 0.1159,
 				"owedPct": "12%",
@@ -1027,7 +1027,7 @@
 			{
 				"label": "Mar 2036",
 				"owed": {"amount": "14939686", "currency": "INR"},
-				"net": {"amount": "114910419", "currency": "INR"},
+				"net": {"amount": "114910469", "currency": "INR"},
 				"up": 0.3987,
 				"owedShare": 0.1151,
 				"owedPct": "12%",
@@ -1036,7 +1036,7 @@
 			{
 				"label": "Apr 2036",
 				"owed": {"amount": "14833868", "currency": "INR"},
-				"net": {"amount": "115016237", "currency": "INR"},
+				"net": {"amount": "115016287", "currency": "INR"},
 				"up": 0.3959,
 				"owedShare": 0.1142,
 				"owedPct": "11%",
@@ -1045,7 +1045,7 @@
 			{
 				"label": "May 2036",
 				"owed": {"amount": "14727662", "currency": "INR"},
-				"net": {"amount": "115122443", "currency": "INR"},
+				"net": {"amount": "115122493", "currency": "INR"},
 				"up": 0.3931,
 				"owedShare": 0.1134,
 				"owedPct": "11%",
@@ -1054,7 +1054,7 @@
 			{
 				"label": "Jun 2036",
 				"owed": {"amount": "14621068", "currency": "INR"},
-				"net": {"amount": "115229037", "currency": "INR"},
+				"net": {"amount": "115229087", "currency": "INR"},
 				"up": 0.3902,
 				"owedShare": 0.1126,
 				"owedPct": "11%",
@@ -1063,7 +1063,7 @@
 			{
 				"label": "Jul 2036",
 				"owed": {"amount": "14514084", "currency": "INR"},
-				"net": {"amount": "115336021", "currency": "INR"},
+				"net": {"amount": "115336071", "currency": "INR"},
 				"up": 0.3874,
 				"owedShare": 0.1118,
 				"owedPct": "11%",
@@ -1072,7 +1072,7 @@
 			{
 				"label": "Aug 2036",
 				"owed": {"amount": "14406709", "currency": "INR"},
-				"net": {"amount": "115443396", "currency": "INR"},
+				"net": {"amount": "115443446", "currency": "INR"},
 				"up": 0.3845,
 				"owedShare": 0.1109,
 				"owedPct": "11%",
@@ -1081,7 +1081,7 @@
 			{
 				"label": "Sep 2036",
 				"owed": {"amount": "14298940", "currency": "INR"},
-				"net": {"amount": "115551165", "currency": "INR"},
+				"net": {"amount": "115551215", "currency": "INR"},
 				"up": 0.3816,
 				"owedShare": 0.1101,
 				"owedPct": "11%",
@@ -1090,7 +1090,7 @@
 			{
 				"label": "Oct 2036",
 				"owed": {"amount": "14190778", "currency": "INR"},
-				"net": {"amount": "115659327", "currency": "INR"},
+				"net": {"amount": "115659377", "currency": "INR"},
 				"up": 0.3787,
 				"owedShare": 0.1093,
 				"owedPct": "11%",
@@ -1099,7 +1099,7 @@
 			{
 				"label": "Nov 2036",
 				"owed": {"amount": "14082220", "currency": "INR"},
-				"net": {"amount": "115767885", "currency": "INR"},
+				"net": {"amount": "115767935", "currency": "INR"},
 				"up": 0.3759,
 				"owedShare": 0.1084,
 				"owedPct": "11%",
@@ -1108,7 +1108,7 @@
 			{
 				"label": "Dec 2036",
 				"owed": {"amount": "13973264", "currency": "INR"},
-				"net": {"amount": "115876841", "currency": "INR"},
+				"net": {"amount": "115876891", "currency": "INR"},
 				"up": 0.3729,
 				"owedShare": 0.1076,
 				"owedPct": "11%",
@@ -1117,7 +1117,7 @@
 			{
 				"label": "Jan 2037",
 				"owed": {"amount": "13863911", "currency": "INR"},
-				"net": {"amount": "115986194", "currency": "INR"},
+				"net": {"amount": "115986244", "currency": "INR"},
 				"up": 0.37,
 				"owedShare": 0.1068,
 				"owedPct": "11%",
@@ -1126,7 +1126,7 @@
 			{
 				"label": "Feb 2037",
 				"owed": {"amount": "13754157", "currency": "INR"},
-				"net": {"amount": "116095948", "currency": "INR"},
+				"net": {"amount": "116095998", "currency": "INR"},
 				"up": 0.3671,
 				"owedShare": 0.1059,
 				"owedPct": "11%",
@@ -1135,7 +1135,7 @@
 			{
 				"label": "Mar 2037",
 				"owed": {"amount": "13644001", "currency": "INR"},
-				"net": {"amount": "116206104", "currency": "INR"},
+				"net": {"amount": "116206154", "currency": "INR"},
 				"up": 0.3642,
 				"owedShare": 0.1051,
 				"owedPct": "11%",
@@ -1144,7 +1144,7 @@
 			{
 				"label": "Apr 2037",
 				"owed": {"amount": "13533443", "currency": "INR"},
-				"net": {"amount": "116316662", "currency": "INR"},
+				"net": {"amount": "116316712", "currency": "INR"},
 				"up": 0.3612,
 				"owedShare": 0.1042,
 				"owedPct": "10%",
@@ -1153,7 +1153,7 @@
 			{
 				"label": "May 2037",
 				"owed": {"amount": "13422480", "currency": "INR"},
-				"net": {"amount": "116427625", "currency": "INR"},
+				"net": {"amount": "116427675", "currency": "INR"},
 				"up": 0.3582,
 				"owedShare": 0.1034,
 				"owedPct": "10%",
@@ -1162,7 +1162,7 @@
 			{
 				"label": "Jun 2037",
 				"owed": {"amount": "13311111", "currency": "INR"},
-				"net": {"amount": "116538994", "currency": "INR"},
+				"net": {"amount": "116539044", "currency": "INR"},
 				"up": 0.3553,
 				"owedShare": 0.1025,
 				"owedPct": "10%",
@@ -1171,7 +1171,7 @@
 			{
 				"label": "Jul 2037",
 				"owed": {"amount": "13199335", "currency": "INR"},
-				"net": {"amount": "116650770", "currency": "INR"},
+				"net": {"amount": "116650820", "currency": "INR"},
 				"up": 0.3523,
 				"owedShare": 0.1017,
 				"owedPct": "10%",
@@ -1180,7 +1180,7 @@
 			{
 				"label": "Aug 2037",
 				"owed": {"amount": "13087149", "currency": "INR"},
-				"net": {"amount": "116762956", "currency": "INR"},
+				"net": {"amount": "116763006", "currency": "INR"},
 				"up": 0.3493,
 				"owedShare": 0.1008,
 				"owedPct": "10%",
@@ -1189,7 +1189,7 @@
 			{
 				"label": "Sep 2037",
 				"owed": {"amount": "12974554", "currency": "INR"},
-				"net": {"amount": "116875551", "currency": "INR"},
+				"net": {"amount": "116875601", "currency": "INR"},
 				"up": 0.3463,
 				"owedShare": 0.0999,
 				"owedPct": "10%",
@@ -1198,7 +1198,7 @@
 			{
 				"label": "Oct 2037",
 				"owed": {"amount": "12861546", "currency": "INR"},
-				"net": {"amount": "116988559", "currency": "INR"},
+				"net": {"amount": "116988609", "currency": "INR"},
 				"up": 0.3433,
 				"owedShare": 0.099,
 				"owedPct": "10%",
@@ -1207,7 +1207,7 @@
 			{
 				"label": "Nov 2037",
 				"owed": {"amount": "12748125", "currency": "INR"},
-				"net": {"amount": "117101980", "currency": "INR"},
+				"net": {"amount": "117102030", "currency": "INR"},
 				"up": 0.3402,
 				"owedShare": 0.0982,
 				"owedPct": "10%",
@@ -1216,7 +1216,7 @@
 			{
 				"label": "Dec 2037",
 				"owed": {"amount": "12634289", "currency": "INR"},
-				"net": {"amount": "117215816", "currency": "INR"},
+				"net": {"amount": "117215866", "currency": "INR"},
 				"up": 0.3372,
 				"owedShare": 0.0973,
 				"owedPct": "10%",
@@ -1225,7 +1225,7 @@
 			{
 				"label": "Jan 2038",
 				"owed": {"amount": "12520037", "currency": "INR"},
-				"net": {"amount": "117330068", "currency": "INR"},
+				"net": {"amount": "117330118", "currency": "INR"},
 				"up": 0.3342,
 				"owedShare": 0.0964,
 				"owedPct": "10%",
@@ -1234,7 +1234,7 @@
 			{
 				"label": "Feb 2038",
 				"owed": {"amount": "12405367", "currency": "INR"},
-				"net": {"amount": "117444738", "currency": "INR"},
+				"net": {"amount": "117444788", "currency": "INR"},
 				"up": 0.3311,
 				"owedShare": 0.0955,
 				"owedPct": "10%",
@@ -1243,7 +1243,7 @@
 			{
 				"label": "Mar 2038",
 				"owed": {"amount": "12290277", "currency": "INR"},
-				"net": {"amount": "117559828", "currency": "INR"},
+				"net": {"amount": "117559878", "currency": "INR"},
 				"up": 0.328,
 				"owedShare": 0.0946,
 				"owedPct": "9%",
@@ -1252,7 +1252,7 @@
 			{
 				"label": "Apr 2038",
 				"owed": {"amount": "12174766", "currency": "INR"},
-				"net": {"amount": "117675339", "currency": "INR"},
+				"net": {"amount": "117675389", "currency": "INR"},
 				"up": 0.3249,
 				"owedShare": 0.0938,
 				"owedPct": "9%",
@@ -1261,7 +1261,7 @@
 			{
 				"label": "May 2038",
 				"owed": {"amount": "12058833", "currency": "INR"},
-				"net": {"amount": "117791272", "currency": "INR"},
+				"net": {"amount": "117791322", "currency": "INR"},
 				"up": 0.3218,
 				"owedShare": 0.0929,
 				"owedPct": "9%",
@@ -1270,7 +1270,7 @@
 			{
 				"label": "Jun 2038",
 				"owed": {"amount": "11942475", "currency": "INR"},
-				"net": {"amount": "117907630", "currency": "INR"},
+				"net": {"amount": "117907680", "currency": "INR"},
 				"up": 0.3187,
 				"owedShare": 0.092,
 				"owedPct": "9%",
@@ -1279,7 +1279,7 @@
 			{
 				"label": "Jul 2038",
 				"owed": {"amount": "11825692", "currency": "INR"},
-				"net": {"amount": "118024413", "currency": "INR"},
+				"net": {"amount": "118024463", "currency": "INR"},
 				"up": 0.3156,
 				"owedShare": 0.0911,
 				"owedPct": "9%",
@@ -1288,7 +1288,7 @@
 			{
 				"label": "Aug 2038",
 				"owed": {"amount": "11708482", "currency": "INR"},
-				"net": {"amount": "118141623", "currency": "INR"},
+				"net": {"amount": "118141673", "currency": "INR"},
 				"up": 0.3125,
 				"owedShare": 0.0902,
 				"owedPct": "9%",
@@ -1297,7 +1297,7 @@
 			{
 				"label": "Sep 2038",
 				"owed": {"amount": "11590842", "currency": "INR"},
-				"net": {"amount": "118259263", "currency": "INR"},
+				"net": {"amount": "118259313", "currency": "INR"},
 				"up": 0.3094,
 				"owedShare": 0.0893,
 				"owedPct": "9%",
@@ -1306,7 +1306,7 @@
 			{
 				"label": "Oct 2038",
 				"owed": {"amount": "11472773", "currency": "INR"},
-				"net": {"amount": "118377332", "currency": "INR"},
+				"net": {"amount": "118377382", "currency": "INR"},
 				"up": 0.3062,
 				"owedShare": 0.0884,
 				"owedPct": "9%",
@@ -1315,7 +1315,7 @@
 			{
 				"label": "Nov 2038",
 				"owed": {"amount": "11354271", "currency": "INR"},
-				"net": {"amount": "118495834", "currency": "INR"},
+				"net": {"amount": "118495884", "currency": "INR"},
 				"up": 0.303,
 				"owedShare": 0.0874,
 				"owedPct": "9%",
@@ -1324,7 +1324,7 @@
 			{
 				"label": "Dec 2038",
 				"owed": {"amount": "11235336", "currency": "INR"},
-				"net": {"amount": "118614769", "currency": "INR"},
+				"net": {"amount": "118614819", "currency": "INR"},
 				"up": 0.2999,
 				"owedShare": 0.0865,
 				"owedPct": "9%",
@@ -1333,7 +1333,7 @@
 			{
 				"label": "Jan 2039",
 				"owed": {"amount": "11115966", "currency": "INR"},
-				"net": {"amount": "118734139", "currency": "INR"},
+				"net": {"amount": "118734189", "currency": "INR"},
 				"up": 0.2967,
 				"owedShare": 0.0856,
 				"owedPct": "9%",
@@ -1342,7 +1342,7 @@
 			{
 				"label": "Feb 2039",
 				"owed": {"amount": "10996159", "currency": "INR"},
-				"net": {"amount": "118853946", "currency": "INR"},
+				"net": {"amount": "118853996", "currency": "INR"},
 				"up": 0.2935,
 				"owedShare": 0.0847,
 				"owedPct": "8%",
@@ -1351,7 +1351,7 @@
 			{
 				"label": "Mar 2039",
 				"owed": {"amount": "10875914", "currency": "INR"},
-				"net": {"amount": "118974191", "currency": "INR"},
+				"net": {"amount": "118974241", "currency": "INR"},
 				"up": 0.2903,
 				"owedShare": 0.0838,
 				"owedPct": "8%",
@@ -1360,7 +1360,7 @@
 			{
 				"label": "Apr 2039",
 				"owed": {"amount": "10755229", "currency": "INR"},
-				"net": {"amount": "119094876", "currency": "INR"},
+				"net": {"amount": "119094926", "currency": "INR"},
 				"up": 0.2871,
 				"owedShare": 0.0828,
 				"owedPct": "8%",
@@ -1369,7 +1369,7 @@
 			{
 				"label": "May 2039",
 				"owed": {"amount": "10634102", "currency": "INR"},
-				"net": {"amount": "119216003", "currency": "INR"},
+				"net": {"amount": "119216053", "currency": "INR"},
 				"up": 0.2838,
 				"owedShare": 0.0819,
 				"owedPct": "8%",
@@ -1378,7 +1378,7 @@
 			{
 				"label": "Jun 2039",
 				"owed": {"amount": "10512533", "currency": "INR"},
-				"net": {"amount": "119337572", "currency": "INR"},
+				"net": {"amount": "119337622", "currency": "INR"},
 				"up": 0.2806,
 				"owedShare": 0.081,
 				"owedPct": "8%",
@@ -1387,7 +1387,7 @@
 			{
 				"label": "Jul 2039",
 				"owed": {"amount": "10390518", "currency": "INR"},
-				"net": {"amount": "119459587", "currency": "INR"},
+				"net": {"amount": "119459637", "currency": "INR"},
 				"up": 0.2773,
 				"owedShare": 0.08,
 				"owedPct": "8%",
@@ -1396,7 +1396,7 @@
 			{
 				"label": "Aug 2039",
 				"owed": {"amount": "10268058", "currency": "INR"},
-				"net": {"amount": "119582047", "currency": "INR"},
+				"net": {"amount": "119582097", "currency": "INR"},
 				"up": 0.2741,
 				"owedShare": 0.0791,
 				"owedPct": "8%",
@@ -1405,7 +1405,7 @@
 			{
 				"label": "Sep 2039",
 				"owed": {"amount": "10145149", "currency": "INR"},
-				"net": {"amount": "119704956", "currency": "INR"},
+				"net": {"amount": "119705006", "currency": "INR"},
 				"up": 0.2708,
 				"owedShare": 0.0781,
 				"owedPct": "8%",
@@ -1414,7 +1414,7 @@
 			{
 				"label": "Oct 2039",
 				"owed": {"amount": "10021790", "currency": "INR"},
-				"net": {"amount": "119828315", "currency": "INR"},
+				"net": {"amount": "119828365", "currency": "INR"},
 				"up": 0.2675,
 				"owedShare": 0.0772,
 				"owedPct": "8%",
@@ -1423,7 +1423,7 @@
 			{
 				"label": "Nov 2039",
 				"owed": {"amount": "9897981", "currency": "INR"},
-				"net": {"amount": "119952124", "currency": "INR"},
+				"net": {"amount": "119952174", "currency": "INR"},
 				"up": 0.2642,
 				"owedShare": 0.0762,
 				"owedPct": "8%",
@@ -1432,7 +1432,7 @@
 			{
 				"label": "Dec 2039",
 				"owed": {"amount": "9773718", "currency": "INR"},
-				"net": {"amount": "120076387", "currency": "INR"},
+				"net": {"amount": "120076437", "currency": "INR"},
 				"up": 0.2609,
 				"owedShare": 0.0753,
 				"owedPct": "8%",
@@ -1441,7 +1441,7 @@
 			{
 				"label": "Jan 2040",
 				"owed": {"amount": "9649001", "currency": "INR"},
-				"net": {"amount": "120201104", "currency": "INR"},
+				"net": {"amount": "120201154", "currency": "INR"},
 				"up": 0.2575,
 				"owedShare": 0.0743,
 				"owedPct": "7%",
@@ -1450,7 +1450,7 @@
 			{
 				"label": "Feb 2040",
 				"owed": {"amount": "9523827", "currency": "INR"},
-				"net": {"amount": "120326278", "currency": "INR"},
+				"net": {"amount": "120326328", "currency": "INR"},
 				"up": 0.2542,
 				"owedShare": 0.0733,
 				"owedPct": "7%",
@@ -1459,7 +1459,7 @@
 			{
 				"label": "Mar 2040",
 				"owed": {"amount": "9398196", "currency": "INR"},
-				"net": {"amount": "120451909", "currency": "INR"},
+				"net": {"amount": "120451959", "currency": "INR"},
 				"up": 0.2508,
 				"owedShare": 0.0724,
 				"owedPct": "7%",
@@ -1468,7 +1468,7 @@
 			{
 				"label": "Apr 2040",
 				"owed": {"amount": "9272105", "currency": "INR"},
-				"net": {"amount": "120578000", "currency": "INR"},
+				"net": {"amount": "120578050", "currency": "INR"},
 				"up": 0.2475,
 				"owedShare": 0.0714,
 				"owedPct": "7%",
@@ -1477,7 +1477,7 @@
 			{
 				"label": "May 2040",
 				"owed": {"amount": "9145552", "currency": "INR"},
-				"net": {"amount": "120704553", "currency": "INR"},
+				"net": {"amount": "120704603", "currency": "INR"},
 				"up": 0.2441,
 				"owedShare": 0.0704,
 				"owedPct": "7%",
@@ -1486,7 +1486,7 @@
 			{
 				"label": "Jun 2040",
 				"owed": {"amount": "9018537", "currency": "INR"},
-				"net": {"amount": "120831568", "currency": "INR"},
+				"net": {"amount": "120831618", "currency": "INR"},
 				"up": 0.2407,
 				"owedShare": 0.0695,
 				"owedPct": "7%",
@@ -1495,7 +1495,7 @@
 			{
 				"label": "Jul 2040",
 				"owed": {"amount": "8891057", "currency": "INR"},
-				"net": {"amount": "120959048", "currency": "INR"},
+				"net": {"amount": "120959098", "currency": "INR"},
 				"up": 0.2373,
 				"owedShare": 0.0685,
 				"owedPct": "7%",
@@ -1504,7 +1504,7 @@
 			{
 				"label": "Aug 2040",
 				"owed": {"amount": "8763111", "currency": "INR"},
-				"net": {"amount": "121086994", "currency": "INR"},
+				"net": {"amount": "121087044", "currency": "INR"},
 				"up": 0.2339,
 				"owedShare": 0.0675,
 				"owedPct": "7%",
@@ -1513,7 +1513,7 @@
 			{
 				"label": "Sep 2040",
 				"owed": {"amount": "8634697", "currency": "INR"},
-				"net": {"amount": "121215408", "currency": "INR"},
+				"net": {"amount": "121215458", "currency": "INR"},
 				"up": 0.2305,
 				"owedShare": 0.0665,
 				"owedPct": "7%",
@@ -1522,7 +1522,7 @@
 			{
 				"label": "Oct 2040",
 				"owed": {"amount": "8505812", "currency": "INR"},
-				"net": {"amount": "121344293", "currency": "INR"},
+				"net": {"amount": "121344343", "currency": "INR"},
 				"up": 0.227,
 				"owedShare": 0.0655,
 				"owedPct": "7%",
@@ -1531,7 +1531,7 @@
 			{
 				"label": "Nov 2040",
 				"owed": {"amount": "8376457", "currency": "INR"},
-				"net": {"amount": "121473648", "currency": "INR"},
+				"net": {"amount": "121473698", "currency": "INR"},
 				"up": 0.2236,
 				"owedShare": 0.0645,
 				"owedPct": "6%",
@@ -1540,7 +1540,7 @@
 			{
 				"label": "Dec 2040",
 				"owed": {"amount": "8246628", "currency": "INR"},
-				"net": {"amount": "121603477", "currency": "INR"},
+				"net": {"amount": "121603527", "currency": "INR"},
 				"up": 0.2201,
 				"owedShare": 0.0635,
 				"owedPct": "6%",
@@ -1549,7 +1549,7 @@
 			{
 				"label": "Jan 2041",
 				"owed": {"amount": "8116324", "currency": "INR"},
-				"net": {"amount": "121733781", "currency": "INR"},
+				"net": {"amount": "121733831", "currency": "INR"},
 				"up": 0.2166,
 				"owedShare": 0.0625,
 				"owedPct": "6%",
@@ -1558,7 +1558,7 @@
 			{
 				"label": "Feb 2041",
 				"owed": {"amount": "7985543", "currency": "INR"},
-				"net": {"amount": "121864562", "currency": "INR"},
+				"net": {"amount": "121864612", "currency": "INR"},
 				"up": 0.2131,
 				"owedShare": 0.0615,
 				"owedPct": "6%",
@@ -1567,7 +1567,7 @@
 			{
 				"label": "Mar 2041",
 				"owed": {"amount": "7854284", "currency": "INR"},
-				"net": {"amount": "121995821", "currency": "INR"},
+				"net": {"amount": "121995871", "currency": "INR"},
 				"up": 0.2096,
 				"owedShare": 0.0605,
 				"owedPct": "6%",
@@ -1576,7 +1576,7 @@
 			{
 				"label": "Apr 2041",
 				"owed": {"amount": "7722545", "currency": "INR"},
-				"net": {"amount": "122127560", "currency": "INR"},
+				"net": {"amount": "122127610", "currency": "INR"},
 				"up": 0.2061,
 				"owedShare": 0.0595,
 				"owedPct": "6%",
@@ -1585,7 +1585,7 @@
 			{
 				"label": "May 2041",
 				"owed": {"amount": "7590324", "currency": "INR"},
-				"net": {"amount": "122259781", "currency": "INR"},
+				"net": {"amount": "122259831", "currency": "INR"},
 				"up": 0.2026,
 				"owedShare": 0.0585,
 				"owedPct": "6%",
@@ -1594,7 +1594,7 @@
 			{
 				"label": "Jun 2041",
 				"owed": {"amount": "7457619", "currency": "INR"},
-				"net": {"amount": "122392486", "currency": "INR"},
+				"net": {"amount": "122392536", "currency": "INR"},
 				"up": 0.199,
 				"owedShare": 0.0574,
 				"owedPct": "6%",
@@ -1603,7 +1603,7 @@
 			{
 				"label": "Jul 2041",
 				"owed": {"amount": "7324429", "currency": "INR"},
-				"net": {"amount": "122525676", "currency": "INR"},
+				"net": {"amount": "122525726", "currency": "INR"},
 				"up": 0.1955,
 				"owedShare": 0.0564,
 				"owedPct": "6%",
@@ -1612,7 +1612,7 @@
 			{
 				"label": "Aug 2041",
 				"owed": {"amount": "7190751", "currency": "INR"},
-				"net": {"amount": "122659354", "currency": "INR"},
+				"net": {"amount": "122659404", "currency": "INR"},
 				"up": 0.1919,
 				"owedShare": 0.0554,
 				"owedPct": "6%",
@@ -1621,7 +1621,7 @@
 			{
 				"label": "Sep 2041",
 				"owed": {"amount": "7056585", "currency": "INR"},
-				"net": {"amount": "122793520", "currency": "INR"},
+				"net": {"amount": "122793570", "currency": "INR"},
 				"up": 0.1883,
 				"owedShare": 0.0543,
 				"owedPct": "5%",
@@ -1630,7 +1630,7 @@
 			{
 				"label": "Oct 2041",
 				"owed": {"amount": "6921927", "currency": "INR"},
-				"net": {"amount": "122928178", "currency": "INR"},
+				"net": {"amount": "122928228", "currency": "INR"},
 				"up": 0.1847,
 				"owedShare": 0.0533,
 				"owedPct": "5%",
@@ -1639,7 +1639,7 @@
 			{
 				"label": "Nov 2041",
 				"owed": {"amount": "6786777", "currency": "INR"},
-				"net": {"amount": "123063328", "currency": "INR"},
+				"net": {"amount": "123063378", "currency": "INR"},
 				"up": 0.1811,
 				"owedShare": 0.0523,
 				"owedPct": "5%",
@@ -1648,7 +1648,7 @@
 			{
 				"label": "Dec 2041",
 				"owed": {"amount": "6651133", "currency": "INR"},
-				"net": {"amount": "123198972", "currency": "INR"},
+				"net": {"amount": "123199022", "currency": "INR"},
 				"up": 0.1775,
 				"owedShare": 0.0512,
 				"owedPct": "5%",
@@ -1657,7 +1657,7 @@
 			{
 				"label": "Jan 2042",
 				"owed": {"amount": "6514992", "currency": "INR"},
-				"net": {"amount": "123335113", "currency": "INR"},
+				"net": {"amount": "123335163", "currency": "INR"},
 				"up": 0.1739,
 				"owedShare": 0.0502,
 				"owedPct": "5%",
@@ -1666,7 +1666,7 @@
 			{
 				"label": "Feb 2042",
 				"owed": {"amount": "6378353", "currency": "INR"},
-				"net": {"amount": "123471752", "currency": "INR"},
+				"net": {"amount": "123471802", "currency": "INR"},
 				"up": 0.1702,
 				"owedShare": 0.0491,
 				"owedPct": "5%",
@@ -1675,7 +1675,7 @@
 			{
 				"label": "Mar 2042",
 				"owed": {"amount": "6241215", "currency": "INR"},
-				"net": {"amount": "123608890", "currency": "INR"},
+				"net": {"amount": "123608940", "currency": "INR"},
 				"up": 0.1666,
 				"owedShare": 0.0481,
 				"owedPct": "5%",
@@ -1684,7 +1684,7 @@
 			{
 				"label": "Apr 2042",
 				"owed": {"amount": "6103575", "currency": "INR"},
-				"net": {"amount": "123746530", "currency": "INR"},
+				"net": {"amount": "123746580", "currency": "INR"},
 				"up": 0.1629,
 				"owedShare": 0.047,
 				"owedPct": "5%",
@@ -1693,7 +1693,7 @@
 			{
 				"label": "May 2042",
 				"owed": {"amount": "5965431", "currency": "INR"},
-				"net": {"amount": "123884674", "currency": "INR"},
+				"net": {"amount": "123884724", "currency": "INR"},
 				"up": 0.1592,
 				"owedShare": 0.0459,
 				"owedPct": "5%",
@@ -1702,7 +1702,7 @@
 			{
 				"label": "Jun 2042",
 				"owed": {"amount": "5826781", "currency": "INR"},
-				"net": {"amount": "124023324", "currency": "INR"},
+				"net": {"amount": "124023374", "currency": "INR"},
 				"up": 0.1555,
 				"owedShare": 0.0449,
 				"owedPct": "4%",
@@ -1711,7 +1711,7 @@
 			{
 				"label": "Jul 2042",
 				"owed": {"amount": "5687625", "currency": "INR"},
-				"net": {"amount": "124162480", "currency": "INR"},
+				"net": {"amount": "124162530", "currency": "INR"},
 				"up": 0.1518,
 				"owedShare": 0.0438,
 				"owedPct": "4%",
@@ -1720,7 +1720,7 @@
 			{
 				"label": "Aug 2042",
 				"owed": {"amount": "5547959", "currency": "INR"},
-				"net": {"amount": "124302146", "currency": "INR"},
+				"net": {"amount": "124302196", "currency": "INR"},
 				"up": 0.1481,
 				"owedShare": 0.0427,
 				"owedPct": "4%",
@@ -1729,7 +1729,7 @@
 			{
 				"label": "Sep 2042",
 				"owed": {"amount": "5407783", "currency": "INR"},
-				"net": {"amount": "124442322", "currency": "INR"},
+				"net": {"amount": "124442372", "currency": "INR"},
 				"up": 0.1443,
 				"owedShare": 0.0416,
 				"owedPct": "4%",
@@ -1738,7 +1738,7 @@
 			{
 				"label": "Oct 2042",
 				"owed": {"amount": "5267094", "currency": "INR"},
-				"net": {"amount": "124583011", "currency": "INR"},
+				"net": {"amount": "124583061", "currency": "INR"},
 				"up": 0.1406,
 				"owedShare": 0.0406,
 				"owedPct": "4%",
@@ -1747,7 +1747,7 @@
 			{
 				"label": "Nov 2042",
 				"owed": {"amount": "5125890", "currency": "INR"},
-				"net": {"amount": "124724215", "currency": "INR"},
+				"net": {"amount": "124724265", "currency": "INR"},
 				"up": 0.1368,
 				"owedShare": 0.0395,
 				"owedPct": "4%",
@@ -1756,7 +1756,7 @@
 			{
 				"label": "Dec 2042",
 				"owed": {"amount": "4984169", "currency": "INR"},
-				"net": {"amount": "124865936", "currency": "INR"},
+				"net": {"amount": "124865986", "currency": "INR"},
 				"up": 0.133,
 				"owedShare": 0.0384,
 				"owedPct": "4%",
@@ -1765,7 +1765,7 @@
 			{
 				"label": "Jan 2043",
 				"owed": {"amount": "4841930", "currency": "INR"},
-				"net": {"amount": "125008175", "currency": "INR"},
+				"net": {"amount": "125008225", "currency": "INR"},
 				"up": 0.1292,
 				"owedShare": 0.0373,
 				"owedPct": "4%",
@@ -1774,7 +1774,7 @@
 			{
 				"label": "Feb 2043",
 				"owed": {"amount": "4699171", "currency": "INR"},
-				"net": {"amount": "125150934", "currency": "INR"},
+				"net": {"amount": "125150984", "currency": "INR"},
 				"up": 0.1254,
 				"owedShare": 0.0362,
 				"owedPct": "4%",
@@ -1783,7 +1783,7 @@
 			{
 				"label": "Mar 2043",
 				"owed": {"amount": "4555889", "currency": "INR"},
-				"net": {"amount": "125294216", "currency": "INR"},
+				"net": {"amount": "125294266", "currency": "INR"},
 				"up": 0.1216,
 				"owedShare": 0.0351,
 				"owedPct": "4%",
@@ -1792,7 +1792,7 @@
 			{
 				"label": "Apr 2043",
 				"owed": {"amount": "4412083", "currency": "INR"},
-				"net": {"amount": "125438022", "currency": "INR"},
+				"net": {"amount": "125438072", "currency": "INR"},
 				"up": 0.1178,
 				"owedShare": 0.034,
 				"owedPct": "3%",
@@ -1801,7 +1801,7 @@
 			{
 				"label": "May 2043",
 				"owed": {"amount": "4267751", "currency": "INR"},
-				"net": {"amount": "125582354", "currency": "INR"},
+				"net": {"amount": "125582404", "currency": "INR"},
 				"up": 0.1139,
 				"owedShare": 0.0329,
 				"owedPct": "3%",
@@ -1810,7 +1810,7 @@
 			{
 				"label": "Jun 2043",
 				"owed": {"amount": "4122892", "currency": "INR"},
-				"net": {"amount": "125727213", "currency": "INR"},
+				"net": {"amount": "125727263", "currency": "INR"},
 				"up": 0.11,
 				"owedShare": 0.0318,
 				"owedPct": "3%",
@@ -1819,7 +1819,7 @@
 			{
 				"label": "Jul 2043",
 				"owed": {"amount": "3977502", "currency": "INR"},
-				"net": {"amount": "125872603", "currency": "INR"},
+				"net": {"amount": "125872653", "currency": "INR"},
 				"up": 0.1062,
 				"owedShare": 0.0306,
 				"owedPct": "3%",
@@ -1828,7 +1828,7 @@
 			{
 				"label": "Aug 2043",
 				"owed": {"amount": "3831580", "currency": "INR"},
-				"net": {"amount": "126018525", "currency": "INR"},
+				"net": {"amount": "126018575", "currency": "INR"},
 				"up": 0.1023,
 				"owedShare": 0.0295,
 				"owedPct": "3%",
@@ -1837,7 +1837,7 @@
 			{
 				"label": "Sep 2043",
 				"owed": {"amount": "3685124", "currency": "INR"},
-				"net": {"amount": "126164981", "currency": "INR"},
+				"net": {"amount": "126165031", "currency": "INR"},
 				"up": 0.0984,
 				"owedShare": 0.0284,
 				"owedPct": "3%",
@@ -1846,7 +1846,7 @@
 			{
 				"label": "Oct 2043",
 				"owed": {"amount": "3538133", "currency": "INR"},
-				"net": {"amount": "126311972", "currency": "INR"},
+				"net": {"amount": "126312022", "currency": "INR"},
 				"up": 0.0944,
 				"owedShare": 0.0272,
 				"owedPct": "3%",
@@ -1855,7 +1855,7 @@
 			{
 				"label": "Nov 2043",
 				"owed": {"amount": "3390604", "currency": "INR"},
-				"net": {"amount": "126459501", "currency": "INR"},
+				"net": {"amount": "126459551", "currency": "INR"},
 				"up": 0.0905,
 				"owedShare": 0.0261,
 				"owedPct": "3%",
@@ -1864,7 +1864,7 @@
 			{
 				"label": "Dec 2043",
 				"owed": {"amount": "3242535", "currency": "INR"},
-				"net": {"amount": "126607570", "currency": "INR"},
+				"net": {"amount": "126607620", "currency": "INR"},
 				"up": 0.0865,
 				"owedShare": 0.025,
 				"owedPct": "2%",
@@ -1873,7 +1873,7 @@
 			{
 				"label": "Jan 2044",
 				"owed": {"amount": "3093925", "currency": "INR"},
-				"net": {"amount": "126756180", "currency": "INR"},
+				"net": {"amount": "126756230", "currency": "INR"},
 				"up": 0.0826,
 				"owedShare": 0.0238,
 				"owedPct": "2%",
@@ -1882,7 +1882,7 @@
 			{
 				"label": "Feb 2044",
 				"owed": {"amount": "2944771", "currency": "INR"},
-				"net": {"amount": "126905334", "currency": "INR"},
+				"net": {"amount": "126905384", "currency": "INR"},
 				"up": 0.0786,
 				"owedShare": 0.0227,
 				"owedPct": "2%",
@@ -1891,7 +1891,7 @@
 			{
 				"label": "Mar 2044",
 				"owed": {"amount": "2795071", "currency": "INR"},
-				"net": {"amount": "127055034", "currency": "INR"},
+				"net": {"amount": "127055084", "currency": "INR"},
 				"up": 0.0746,
 				"owedShare": 0.0215,
 				"owedPct": "2%",
@@ -1900,7 +1900,7 @@
 			{
 				"label": "Apr 2044",
 				"owed": {"amount": "2644823", "currency": "INR"},
-				"net": {"amount": "127205282", "currency": "INR"},
+				"net": {"amount": "127205332", "currency": "INR"},
 				"up": 0.0706,
 				"owedShare": 0.0204,
 				"owedPct": "2%",
@@ -1909,7 +1909,7 @@
 			{
 				"label": "May 2044",
 				"owed": {"amount": "2494026", "currency": "INR"},
-				"net": {"amount": "127356079", "currency": "INR"},
+				"net": {"amount": "127356129", "currency": "INR"},
 				"up": 0.0666,
 				"owedShare": 0.0192,
 				"owedPct": "2%",
@@ -1918,7 +1918,7 @@
 			{
 				"label": "Jun 2044",
 				"owed": {"amount": "2342677", "currency": "INR"},
-				"net": {"amount": "127507428", "currency": "INR"},
+				"net": {"amount": "127507478", "currency": "INR"},
 				"up": 0.0625,
 				"owedShare": 0.018,
 				"owedPct": "2%",
@@ -1927,7 +1927,7 @@
 			{
 				"label": "Jul 2044",
 				"owed": {"amount": "2190775", "currency": "INR"},
-				"net": {"amount": "127659330", "currency": "INR"},
+				"net": {"amount": "127659380", "currency": "INR"},
 				"up": 0.0585,
 				"owedShare": 0.0169,
 				"owedPct": "2%",
@@ -1936,7 +1936,7 @@
 			{
 				"label": "Aug 2044",
 				"owed": {"amount": "2038317", "currency": "INR"},
-				"net": {"amount": "127811788", "currency": "INR"},
+				"net": {"amount": "127811838", "currency": "INR"},
 				"up": 0.0544,
 				"owedShare": 0.0157,
 				"owedPct": "2%",
@@ -1945,7 +1945,7 @@
 			{
 				"label": "Sep 2044",
 				"owed": {"amount": "1885301", "currency": "INR"},
-				"net": {"amount": "127964804", "currency": "INR"},
+				"net": {"amount": "127964854", "currency": "INR"},
 				"up": 0.0503,
 				"owedShare": 0.0145,
 				"owedPct": "1%",
@@ -1954,7 +1954,7 @@
 			{
 				"label": "Oct 2044",
 				"owed": {"amount": "1731725", "currency": "INR"},
-				"net": {"amount": "128118380", "currency": "INR"},
+				"net": {"amount": "128118430", "currency": "INR"},
 				"up": 0.0462,
 				"owedShare": 0.0133,
 				"owedPct": "1%",
@@ -1963,7 +1963,7 @@
 			{
 				"label": "Nov 2044",
 				"owed": {"amount": "1577588", "currency": "INR"},
-				"net": {"amount": "128272517", "currency": "INR"},
+				"net": {"amount": "128272567", "currency": "INR"},
 				"up": 0.0421,
 				"owedShare": 0.0121,
 				"owedPct": "1%",
@@ -1972,7 +1972,7 @@
 			{
 				"label": "Dec 2044",
 				"owed": {"amount": "1422886", "currency": "INR"},
-				"net": {"amount": "128427219", "currency": "INR"},
+				"net": {"amount": "128427269", "currency": "INR"},
 				"up": 0.038,
 				"owedShare": 0.011,
 				"owedPct": "1%",
@@ -1981,7 +1981,7 @@
 			{
 				"label": "Jan 2045",
 				"owed": {"amount": "1267619", "currency": "INR"},
-				"net": {"amount": "128582486", "currency": "INR"},
+				"net": {"amount": "128582536", "currency": "INR"},
 				"up": 0.0338,
 				"owedShare": 0.0098,
 				"owedPct": "1%",
@@ -1990,7 +1990,7 @@
 			{
 				"label": "Feb 2045",
 				"owed": {"amount": "1111783", "currency": "INR"},
-				"net": {"amount": "128738322", "currency": "INR"},
+				"net": {"amount": "128738372", "currency": "INR"},
 				"up": 0.0297,
 				"owedShare": 0.0086,
 				"owedPct": "1%",
@@ -1999,7 +1999,7 @@
 			{
 				"label": "Mar 2045",
 				"owed": {"amount": "955378", "currency": "INR"},
-				"net": {"amount": "128894727", "currency": "INR"},
+				"net": {"amount": "128894777", "currency": "INR"},
 				"up": 0.0255,
 				"owedShare": 0.0074,
 				"owedPct": "1%",
@@ -2008,7 +2008,7 @@
 			{
 				"label": "Apr 2045",
 				"owed": {"amount": "798400", "currency": "INR"},
-				"net": {"amount": "129051705", "currency": "INR"},
+				"net": {"amount": "129051755", "currency": "INR"},
 				"up": 0.0213,
 				"owedShare": 0.0061,
 				"owedPct": "1%",
@@ -2017,7 +2017,7 @@
 			{
 				"label": "May 2045",
 				"owed": {"amount": "640848", "currency": "INR"},
-				"net": {"amount": "129209257", "currency": "INR"},
+				"net": {"amount": "129209307", "currency": "INR"},
 				"up": 0.0171,
 				"owedShare": 0.0049,
 				"owedPct": "under 1%",
@@ -2026,7 +2026,7 @@
 			{
 				"label": "Jun 2045",
 				"owed": {"amount": "482720", "currency": "INR"},
-				"net": {"amount": "129367385", "currency": "INR"},
+				"net": {"amount": "129367435", "currency": "INR"},
 				"up": 0.0129,
 				"owedShare": 0.0037,
 				"owedPct": "under 1%",
@@ -2035,7 +2035,7 @@
 			{
 				"label": "Jul 2045",
 				"owed": {"amount": "324013", "currency": "INR"},
-				"net": {"amount": "129526092", "currency": "INR"},
+				"net": {"amount": "129526142", "currency": "INR"},
 				"up": 0.0086,
 				"owedShare": 0.0025,
 				"owedPct": "under 1%",
@@ -2044,7 +2044,7 @@
 			{
 				"label": "Aug 2045",
 				"owed": {"amount": "164726", "currency": "INR"},
-				"net": {"amount": "129685379", "currency": "INR"},
+				"net": {"amount": "129685429", "currency": "INR"},
 				"up": 0.0044,
 				"owedShare": 0.0013,
 				"owedPct": "under 1%",
@@ -2053,7 +2053,7 @@
 			{
 				"label": "Sep 2045",
 				"owed": {"amount": "4856", "currency": "INR"},
-				"net": {"amount": "129845249", "currency": "INR"},
+				"net": {"amount": "129845299", "currency": "INR"},
 				"up": 0.0001,
 				"owedShare": 0.0,
 				"owedPct": "under 1%",
@@ -2062,7 +2062,7 @@
 			{
 				"label": "Oct 2045",
 				"owed": {"amount": "0", "currency": "INR"},
-				"net": {"amount": "129850105", "currency": "INR"},
+				"net": {"amount": "129850155", "currency": "INR"},
 				"up": 0.0,
 				"owedShare": 0.0,
 				"owedPct": "0%",
@@ -2094,7 +2094,7 @@
 				"endLabel": "Oct 2045",
 				"atMonth": 226,
 				"left": [
-					{"fig": {"amount": "24578937", "currency": "INR"}, "share": 1.0},
+					{"fig": {"amount": "24578927", "currency": "INR"}, "share": 1.0},
 					{"fig": {"amount": "24508372", "currency": "INR"}, "share": 0.9971},
 					{"fig": {"amount": "24437559", "currency": "INR"}, "share": 0.9942},
 					{"fig": {"amount": "24366487", "currency": "INR"}, "share": 0.9914},
@@ -2333,7 +2333,7 @@
 				"endLabel": "Jan 2030",
 				"atMonth": 37,
 				"left": [
-					{"fig": {"amount": "2588001", "currency": "INR"}, "share": 1.0},
+					{"fig": {"amount": "2588000", "currency": "INR"}, "share": 1.0},
 					{"fig": {"amount": "2588000", "currency": "INR"}, "share": 1.0},
 					{"fig": {"amount": "2588000", "currency": "INR"}, "share": 1.0},
 					{"fig": {"amount": "2588000", "currency": "INR"}, "share": 1.0},
@@ -2383,7 +2383,7 @@
 				"endLabel": "Jan 2030",
 				"atMonth": 37,
 				"left": [
-					{"fig": {"amount": "2312065", "currency": "INR"}, "share": 1.0},
+					{"fig": {"amount": "2312064", "currency": "INR"}, "share": 1.0},
 					{"fig": {"amount": "2312064", "currency": "INR"}, "share": 1.0},
 					{"fig": {"amount": "2312064", "currency": "INR"}, "share": 1.0},
 					{"fig": {"amount": "2312064", "currency": "INR"}, "share": 1.0},
@@ -2433,7 +2433,7 @@
 				"endLabel": "Jul 2030",
 				"atMonth": 43,
 				"left": [
-					{"fig": {"amount": "1664490", "currency": "INR"}, "share": 1.0},
+					{"fig": {"amount": "1664489", "currency": "INR"}, "share": 1.0},
 					{"fig": {"amount": "1625102", "currency": "INR"}, "share": 0.9763},
 					{"fig": {"amount": "1585715", "currency": "INR"}, "share": 0.9527},
 					{"fig": {"amount": "1546328", "currency": "INR"}, "share": 0.929},
@@ -2545,7 +2545,7 @@
 				"endLabel": "Feb 2029",
 				"atMonth": 26,
 				"left": [
-					{"fig": {"amount": "952359", "currency": "INR"}, "share": 1.0},
+					{"fig": {"amount": "952358", "currency": "INR"}, "share": 1.0},
 					{"fig": {"amount": "886757", "currency": "INR"}, "share": 0.9311},
 					{"fig": {"amount": "853673", "currency": "INR"}, "share": 0.8964},
 					{"fig": {"amount": "820398", "currency": "INR"}, "share": 0.8614},
@@ -2606,7 +2606,7 @@
 				"endLabel": "Sep 2027",
 				"atMonth": 9,
 				"left": [
-					{"fig": {"amount": "745809", "currency": "INR"}, "share": 1.0},
+					{"fig": {"amount": "745808", "currency": "INR"}, "share": 1.0},
 					{"fig": {"amount": "745808", "currency": "INR"}, "share": 1.0},
 					{"fig": {"amount": "745808", "currency": "INR"}, "share": 1.0},
 					{"fig": {"amount": "745808", "currency": "INR"}, "share": 1.0},
@@ -2750,28 +2750,28 @@
 				"id": "all",
 				"own": {
 					"title": "What we own",
-					"fig": {"amount": "129850105", "currency": "INR"},
+					"fig": {"amount": "129850155", "currency": "INR"},
 					"note": "at today’s values",
 					"link": "Assets",
 					"href": "/assets",
 					"kinds": [
-						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "72158356", "currency": "INR"}, "share": 0.5557, "pct": "56%"},
-						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "22362325", "currency": "INR"}, "share": 0.1722, "pct": "17%"},
-						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "19398080", "currency": "INR"}, "share": 0.1494, "pct": "15%"},
-						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "13539572", "currency": "INR"}, "share": 0.1043, "pct": "10%"},
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "72158384", "currency": "INR"}, "share": 0.5557, "pct": "56%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "22362334", "currency": "INR"}, "share": 0.1722, "pct": "17%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "19398088", "currency": "INR"}, "share": 0.1494, "pct": "15%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "13539577", "currency": "INR"}, "share": 0.1043, "pct": "10%"},
 						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "2391772", "currency": "INR"}, "share": 0.0184, "pct": "2%"}
 					]
 				},
 				"whose": {
 					"sub": "Tap a bar to see only that part",
 					"members": [
-						{"id": "member:akash", "label": "Akash", "fig": {"amount": "76342315", "currency": "INR"}, "share": 0.5879, "pct": "59%"},
-						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "41794159", "currency": "INR"}, "share": 0.3219, "pct": "32%"},
-						{"id": "member:mani", "label": "Mani", "fig": {"amount": "11713631", "currency": "INR"}, "share": 0.0902, "pct": "9%"}
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "76342344", "currency": "INR"}, "share": 0.5879, "pct": "59%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "41794175", "currency": "INR"}, "share": 0.3219, "pct": "32%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "11713636", "currency": "INR"}, "share": 0.0902, "pct": "9%"}
 					],
 					"countries": [
-						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "77049505", "currency": "INR"}, "share": 0.5934, "pct": "59%"},
-						{"id": "country:IN", "label": "India", "fig": {"amount": "52800600", "currency": "INR"}, "share": 0.4066, "pct": "41%"}
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "77049535", "currency": "INR"}, "share": 0.5934, "pct": "59%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "52800620", "currency": "INR"}, "share": 0.4066, "pct": "41%"}
 					]
 				},
 				"largest": {
@@ -2833,29 +2833,29 @@
 				"id": "kind:property",
 				"own": {
 					"title": "What we own",
-					"fig": {"amount": "129850105", "currency": "INR"},
+					"fig": {"amount": "129850155", "currency": "INR"},
 					"note": "at today’s values",
 					"link": "Property",
 					"href": "/assets/kind/property",
 					"kinds": [
-						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "72158356", "currency": "INR"}, "share": 0.5557, "pct": "56%"},
-						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "22362325", "currency": "INR"}, "share": 0.1722, "pct": "17%"},
-						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "19398080", "currency": "INR"}, "share": 0.1494, "pct": "15%"},
-						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "13539572", "currency": "INR"}, "share": 0.1043, "pct": "10%"},
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "72158384", "currency": "INR"}, "share": 0.5557, "pct": "56%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "22362334", "currency": "INR"}, "share": 0.1722, "pct": "17%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "19398088", "currency": "INR"}, "share": 0.1494, "pct": "15%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "13539577", "currency": "INR"}, "share": 0.1043, "pct": "10%"},
 						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "2391772", "currency": "INR"}, "share": 0.0184, "pct": "2%"}
 					]
 				},
 				"whose": {
 					"sub": "Property",
-					"subFig": {"amount": "72158356", "currency": "INR"},
+					"subFig": {"amount": "72158384", "currency": "INR"},
 					"members": [
-						{"id": "member:akash", "label": "Akash", "fig": {"amount": "35887688", "currency": "INR"}, "share": 0.4973, "pct": "50%"},
-						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "32316503", "currency": "INR"}, "share": 0.4479, "pct": "45%"},
-						{"id": "member:mani", "label": "Mani", "fig": {"amount": "3954165", "currency": "INR"}, "share": 0.0548, "pct": "5%"}
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "35887702", "currency": "INR"}, "share": 0.4973, "pct": "50%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "32316516", "currency": "INR"}, "share": 0.4479, "pct": "45%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "3954166", "currency": "INR"}, "share": 0.0548, "pct": "5%"}
 					],
 					"countries": [
-						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "45724682", "currency": "INR"}, "share": 0.6337, "pct": "63%"},
-						{"id": "country:IN", "label": "India", "fig": {"amount": "26433674", "currency": "INR"}, "share": 0.3663, "pct": "37%"}
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "45724700", "currency": "INR"}, "share": 0.6337, "pct": "63%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "26433684", "currency": "INR"}, "share": 0.3663, "pct": "37%"}
 					]
 				},
 				"largest": {
@@ -2901,28 +2901,28 @@
 				"id": "kind:pensions",
 				"own": {
 					"title": "What we own",
-					"fig": {"amount": "129850105", "currency": "INR"},
+					"fig": {"amount": "129850155", "currency": "INR"},
 					"note": "at today’s values",
 					"link": "Pensions",
 					"href": "/assets/kind/pensions",
 					"kinds": [
-						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "72158356", "currency": "INR"}, "share": 0.5557, "pct": "56%"},
-						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "22362325", "currency": "INR"}, "share": 0.1722, "pct": "17%"},
-						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "19398080", "currency": "INR"}, "share": 0.1494, "pct": "15%"},
-						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "13539572", "currency": "INR"}, "share": 0.1043, "pct": "10%"},
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "72158384", "currency": "INR"}, "share": 0.5557, "pct": "56%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "22362334", "currency": "INR"}, "share": 0.1722, "pct": "17%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "19398088", "currency": "INR"}, "share": 0.1494, "pct": "15%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "13539577", "currency": "INR"}, "share": 0.1043, "pct": "10%"},
 						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "2391772", "currency": "INR"}, "share": 0.0184, "pct": "2%"}
 					]
 				},
 				"whose": {
 					"sub": "Pensions",
-					"subFig": {"amount": "22362325", "currency": "INR"},
+					"subFig": {"amount": "22362334", "currency": "INR"},
 					"members": [
-						{"id": "member:akash", "label": "Akash", "fig": {"amount": "16614697", "currency": "INR"}, "share": 0.743, "pct": "74%"},
-						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "5747628", "currency": "INR"}, "share": 0.257, "pct": "26%"},
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "16614703", "currency": "INR"}, "share": 0.743, "pct": "74%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "5747631", "currency": "INR"}, "share": 0.257, "pct": "26%"},
 						{"id": "member:mani", "label": "Mani", "fig": {"amount": "0", "currency": "INR"}, "share": 0.0, "pct": "0%"}
 					],
 					"countries": [
-						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "21879646", "currency": "INR"}, "share": 0.9784, "pct": "98%"},
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "21879655", "currency": "INR"}, "share": 0.9784, "pct": "98%"},
 						{"id": "country:IN", "label": "India", "fig": {"amount": "482679", "currency": "INR"}, "share": 0.0216, "pct": "2%"}
 					]
 				},
@@ -2976,29 +2976,29 @@
 				"id": "kind:investments",
 				"own": {
 					"title": "What we own",
-					"fig": {"amount": "129850105", "currency": "INR"},
+					"fig": {"amount": "129850155", "currency": "INR"},
 					"note": "at today’s values",
 					"link": "Investments",
 					"href": "/assets/kind/investments",
 					"kinds": [
-						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "72158356", "currency": "INR"}, "share": 0.5557, "pct": "56%"},
-						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "22362325", "currency": "INR"}, "share": 0.1722, "pct": "17%"},
-						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "19398080", "currency": "INR"}, "share": 0.1494, "pct": "15%"},
-						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "13539572", "currency": "INR"}, "share": 0.1043, "pct": "10%"},
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "72158384", "currency": "INR"}, "share": 0.5557, "pct": "56%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "22362334", "currency": "INR"}, "share": 0.1722, "pct": "17%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "19398088", "currency": "INR"}, "share": 0.1494, "pct": "15%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "13539577", "currency": "INR"}, "share": 0.1043, "pct": "10%"},
 						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "2391772", "currency": "INR"}, "share": 0.0184, "pct": "2%"}
 					]
 				},
 				"whose": {
 					"sub": "Investments",
-					"subFig": {"amount": "19398080", "currency": "INR"},
+					"subFig": {"amount": "19398088", "currency": "INR"},
 					"members": [
-						{"id": "member:akash", "label": "Akash", "fig": {"amount": "17547273", "currency": "INR"}, "share": 0.9046, "pct": "90%"},
-						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "1850807", "currency": "INR"}, "share": 0.0954, "pct": "10%"},
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "17547280", "currency": "INR"}, "share": 0.9046, "pct": "90%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "1850808", "currency": "INR"}, "share": 0.0954, "pct": "10%"},
 						{"id": "member:mani", "label": "Mani", "fig": {"amount": "0", "currency": "INR"}, "share": 0.0, "pct": "0%"}
 					],
 					"countries": [
-						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "6720316", "currency": "INR"}, "share": 0.3464, "pct": "35%"},
-						{"id": "country:IN", "label": "India", "fig": {"amount": "12677764", "currency": "INR"}, "share": 0.6536, "pct": "65%"}
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "6720319", "currency": "INR"}, "share": 0.3464, "pct": "35%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "12677769", "currency": "INR"}, "share": 0.6536, "pct": "65%"}
 					]
 				},
 				"largest": {
@@ -3067,29 +3067,29 @@
 				"id": "kind:deposits",
 				"own": {
 					"title": "What we own",
-					"fig": {"amount": "129850105", "currency": "INR"},
+					"fig": {"amount": "129850155", "currency": "INR"},
 					"note": "at today’s values",
 					"link": "Deposits",
 					"href": "/assets/kind/deposits",
 					"kinds": [
-						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "72158356", "currency": "INR"}, "share": 0.5557, "pct": "56%"},
-						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "22362325", "currency": "INR"}, "share": 0.1722, "pct": "17%"},
-						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "19398080", "currency": "INR"}, "share": 0.1494, "pct": "15%"},
-						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "13539572", "currency": "INR"}, "share": 0.1043, "pct": "10%"},
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "72158384", "currency": "INR"}, "share": 0.5557, "pct": "56%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "22362334", "currency": "INR"}, "share": 0.1722, "pct": "17%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "19398088", "currency": "INR"}, "share": 0.1494, "pct": "15%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "13539577", "currency": "INR"}, "share": 0.1043, "pct": "10%"},
 						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "2391772", "currency": "INR"}, "share": 0.0184, "pct": "2%"}
 					]
 				},
 				"whose": {
 					"sub": "Deposits",
-					"subFig": {"amount": "13539572", "currency": "INR"},
+					"subFig": {"amount": "13539577", "currency": "INR"},
 					"members": [
-						{"id": "member:akash", "label": "Akash", "fig": {"amount": "5026775", "currency": "INR"}, "share": 0.3713, "pct": "37%"},
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "5026777", "currency": "INR"}, "share": 0.3713, "pct": "37%"},
 						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "1441800", "currency": "INR"}, "share": 0.1065, "pct": "11%"},
-						{"id": "member:mani", "label": "Mani", "fig": {"amount": "7070997", "currency": "INR"}, "share": 0.5222, "pct": "52%"}
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "7071000", "currency": "INR"}, "share": 0.5222, "pct": "52%"}
 					],
 					"countries": [
 						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "1327669", "currency": "INR"}, "share": 0.0981, "pct": "10%"},
-						{"id": "country:IN", "label": "India", "fig": {"amount": "12211903", "currency": "INR"}, "share": 0.9019, "pct": "90%"}
+						{"id": "country:IN", "label": "India", "fig": {"amount": "12211908", "currency": "INR"}, "share": 0.9019, "pct": "90%"}
 					]
 				},
 				"largest": {
@@ -3151,15 +3151,15 @@
 				"id": "kind:cash",
 				"own": {
 					"title": "What we own",
-					"fig": {"amount": "129850105", "currency": "INR"},
+					"fig": {"amount": "129850155", "currency": "INR"},
 					"note": "at today’s values",
 					"link": "Cash",
 					"href": "/assets/kind/cash",
 					"kinds": [
-						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "72158356", "currency": "INR"}, "share": 0.5557, "pct": "56%"},
-						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "22362325", "currency": "INR"}, "share": 0.1722, "pct": "17%"},
-						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "19398080", "currency": "INR"}, "share": 0.1494, "pct": "15%"},
-						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "13539572", "currency": "INR"}, "share": 0.1043, "pct": "10%"},
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "72158384", "currency": "INR"}, "share": 0.5557, "pct": "56%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "22362334", "currency": "INR"}, "share": 0.1722, "pct": "17%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "19398088", "currency": "INR"}, "share": 0.1494, "pct": "15%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "13539577", "currency": "INR"}, "share": 0.1043, "pct": "10%"},
 						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "2391772", "currency": "INR"}, "share": 0.0184, "pct": "2%"}
 					]
 				},
@@ -3221,28 +3221,28 @@
 				"id": "member:akash",
 				"own": {
 					"title": "What Akash owns",
-					"fig": {"amount": "76342315", "currency": "INR"},
+					"fig": {"amount": "76342344", "currency": "INR"},
 					"note": "at today’s values",
 					"link": "Assets",
 					"href": "/assets",
 					"kinds": [
-						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "35887688", "currency": "INR"}, "share": 0.4701, "pct": "47%"},
-						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "16614697", "currency": "INR"}, "share": 0.2176, "pct": "22%"},
-						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "17547274", "currency": "INR"}, "share": 0.2298, "pct": "23%"},
-						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "5026775", "currency": "INR"}, "share": 0.0658, "pct": "6%"},
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "35887702", "currency": "INR"}, "share": 0.4701, "pct": "47%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "16614703", "currency": "INR"}, "share": 0.2176, "pct": "22%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "17547281", "currency": "INR"}, "share": 0.2298, "pct": "23%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "5026777", "currency": "INR"}, "share": 0.0658, "pct": "6%"},
 						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "1265881", "currency": "INR"}, "share": 0.0166, "pct": "2%"}
 					]
 				},
 				"whose": {
 					"sub": "Akash, by country",
 					"members": [
-						{"id": "member:akash", "label": "Akash", "fig": {"amount": "76342315", "currency": "INR"}, "share": 0.5879, "pct": "59%"},
-						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "41794159", "currency": "INR"}, "share": 0.3219, "pct": "32%"},
-						{"id": "member:mani", "label": "Mani", "fig": {"amount": "11713631", "currency": "INR"}, "share": 0.0902, "pct": "9%"}
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "76342344", "currency": "INR"}, "share": 0.5879, "pct": "59%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "41794175", "currency": "INR"}, "share": 0.3219, "pct": "32%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "11713636", "currency": "INR"}, "share": 0.0902, "pct": "9%"}
 					],
 					"countries": [
-						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "47356062", "currency": "INR"}, "share": 0.6203, "pct": "62%"},
-						{"id": "country:IN", "label": "India", "fig": {"amount": "28986253", "currency": "INR"}, "share": 0.3797, "pct": "38%"}
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "47356080", "currency": "INR"}, "share": 0.6203, "pct": "62%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "28986264", "currency": "INR"}, "share": 0.3797, "pct": "38%"}
 					]
 				},
 				"largest": {
@@ -3297,14 +3297,14 @@
 				"id": "member:mashu",
 				"own": {
 					"title": "What Mashu owns",
-					"fig": {"amount": "41794159", "currency": "INR"},
+					"fig": {"amount": "41794175", "currency": "INR"},
 					"note": "at today’s values",
 					"link": "Assets",
 					"href": "/assets",
 					"kinds": [
-						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "32316503", "currency": "INR"}, "share": 0.7732, "pct": "77%"},
-						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "5747628", "currency": "INR"}, "share": 0.1375, "pct": "14%"},
-						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "1850807", "currency": "INR"}, "share": 0.0443, "pct": "4%"},
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "32316516", "currency": "INR"}, "share": 0.7732, "pct": "77%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "5747630", "currency": "INR"}, "share": 0.1375, "pct": "14%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "1850808", "currency": "INR"}, "share": 0.0443, "pct": "4%"},
 						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "1441800", "currency": "INR"}, "share": 0.0345, "pct": "4%"},
 						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "437421", "currency": "INR"}, "share": 0.0105, "pct": "1%"}
 					]
@@ -3312,13 +3312,13 @@
 				"whose": {
 					"sub": "Mashu, by country",
 					"members": [
-						{"id": "member:akash", "label": "Akash", "fig": {"amount": "76342315", "currency": "INR"}, "share": 0.5879, "pct": "59%"},
-						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "41794159", "currency": "INR"}, "share": 0.3219, "pct": "32%"},
-						{"id": "member:mani", "label": "Mani", "fig": {"amount": "11713631", "currency": "INR"}, "share": 0.0902, "pct": "9%"}
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "76342344", "currency": "INR"}, "share": 0.5879, "pct": "59%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "41794175", "currency": "INR"}, "share": 0.3219, "pct": "32%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "11713636", "currency": "INR"}, "share": 0.0902, "pct": "9%"}
 					],
 					"countries": [
-						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "29693443", "currency": "INR"}, "share": 0.7105, "pct": "71%"},
-						{"id": "country:IN", "label": "India", "fig": {"amount": "12100716", "currency": "INR"}, "share": 0.2895, "pct": "29%"}
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "29693455", "currency": "INR"}, "share": 0.7105, "pct": "71%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "12100720", "currency": "INR"}, "share": 0.2895, "pct": "29%"}
 					]
 				},
 				"largest": {
@@ -3373,28 +3373,28 @@
 				"id": "member:mani",
 				"own": {
 					"title": "What Mani owns",
-					"fig": {"amount": "11713631", "currency": "INR"},
+					"fig": {"amount": "11713636", "currency": "INR"},
 					"note": "at today’s values",
 					"link": "Assets",
 					"href": "/assets",
 					"kinds": [
-						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "3954164", "currency": "INR"}, "share": 0.3376, "pct": "34%"},
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "3954166", "currency": "INR"}, "share": 0.3376, "pct": "34%"},
 						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "0", "currency": "INR"}, "share": 0.0, "pct": "0%"},
 						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "0", "currency": "INR"}, "share": 0.0, "pct": "0%"},
-						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "7070997", "currency": "INR"}, "share": 0.6037, "pct": "60%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "7071000", "currency": "INR"}, "share": 0.6037, "pct": "60%"},
 						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "688470", "currency": "INR"}, "share": 0.0588, "pct": "6%"}
 					]
 				},
 				"whose": {
 					"sub": "Mani, by country",
 					"members": [
-						{"id": "member:akash", "label": "Akash", "fig": {"amount": "76342315", "currency": "INR"}, "share": 0.5879, "pct": "59%"},
-						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "41794159", "currency": "INR"}, "share": 0.3219, "pct": "32%"},
-						{"id": "member:mani", "label": "Mani", "fig": {"amount": "11713631", "currency": "INR"}, "share": 0.0902, "pct": "9%"}
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "76342344", "currency": "INR"}, "share": 0.5879, "pct": "59%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "41794175", "currency": "INR"}, "share": 0.3219, "pct": "32%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "11713636", "currency": "INR"}, "share": 0.0902, "pct": "9%"}
 					],
 					"countries": [
 						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "0", "currency": "INR"}, "share": 0.0, "pct": "0%"},
-						{"id": "country:IN", "label": "India", "fig": {"amount": "11713631", "currency": "INR"}, "share": 1.0, "pct": "100%"}
+						{"id": "country:IN", "label": "India", "fig": {"amount": "11713636", "currency": "INR"}, "share": 1.0, "pct": "100%"}
 					]
 				},
 				"largest": {
@@ -3463,14 +3463,14 @@
 				"id": "country:GB",
 				"own": {
 					"title": "What we own in the UK",
-					"fig": {"amount": "77049505", "currency": "INR"},
+					"fig": {"amount": "77049535", "currency": "INR"},
 					"note": "at today’s values",
 					"link": "Assets",
 					"href": "/assets",
 					"kinds": [
-						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "45724682", "currency": "INR"}, "share": 0.5934, "pct": "59%"},
-						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "21879646", "currency": "INR"}, "share": 0.284, "pct": "28%"},
-						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "6720316", "currency": "INR"}, "share": 0.0872, "pct": "9%"},
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "45724700", "currency": "INR"}, "share": 0.5934, "pct": "59%"},
+						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "21879655", "currency": "INR"}, "share": 0.284, "pct": "28%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "6720319", "currency": "INR"}, "share": 0.0872, "pct": "9%"},
 						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "1327669", "currency": "INR"}, "share": 0.0172, "pct": "2%"},
 						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "1397192", "currency": "INR"}, "share": 0.0181, "pct": "2%"}
 					]
@@ -3478,13 +3478,13 @@
 				"whose": {
 					"sub": "Members’ shares in the UK",
 					"members": [
-						{"id": "member:akash", "label": "Akash", "fig": {"amount": "47356062", "currency": "INR"}, "share": 0.6146, "pct": "61%"},
-						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "29693443", "currency": "INR"}, "share": 0.3854, "pct": "39%"},
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "47356080", "currency": "INR"}, "share": 0.6146, "pct": "61%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "29693455", "currency": "INR"}, "share": 0.3854, "pct": "39%"},
 						{"id": "member:mani", "label": "Mani", "fig": {"amount": "0", "currency": "INR"}, "share": 0.0, "pct": "0%"}
 					],
 					"countries": [
-						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "77049505", "currency": "INR"}, "share": 0.5934, "pct": "59%"},
-						{"id": "country:IN", "label": "India", "fig": {"amount": "52800600", "currency": "INR"}, "share": 0.4066, "pct": "41%"}
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "77049535", "currency": "INR"}, "share": 0.5934, "pct": "59%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "52800620", "currency": "INR"}, "share": 0.4066, "pct": "41%"}
 					]
 				},
 				"largest": {
@@ -3546,28 +3546,28 @@
 				"id": "country:IN",
 				"own": {
 					"title": "What we own in India",
-					"fig": {"amount": "52800600", "currency": "INR"},
+					"fig": {"amount": "52800620", "currency": "INR"},
 					"note": "at today’s values",
 					"link": "Assets",
 					"href": "/assets",
 					"kinds": [
-						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "26433674", "currency": "INR"}, "share": 0.5006, "pct": "50%"},
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "26433684", "currency": "INR"}, "share": 0.5006, "pct": "50%"},
 						{"id": "kind:pensions", "label": "Pensions", "tone": "c2", "fig": {"amount": "482679", "currency": "INR"}, "share": 0.0091, "pct": "1%"},
-						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "12677764", "currency": "INR"}, "share": 0.2401, "pct": "24%"},
-						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "12211903", "currency": "INR"}, "share": 0.2313, "pct": "23%"},
+						{"id": "kind:investments", "label": "Investments", "tone": "c4", "fig": {"amount": "12677769", "currency": "INR"}, "share": 0.2401, "pct": "24%"},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "12211908", "currency": "INR"}, "share": 0.2313, "pct": "23%"},
 						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "994580", "currency": "INR"}, "share": 0.0188, "pct": "2%"}
 					]
 				},
 				"whose": {
 					"sub": "Members’ shares in India",
 					"members": [
-						{"id": "member:akash", "label": "Akash", "fig": {"amount": "28986253", "currency": "INR"}, "share": 0.549, "pct": "55%"},
-						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "12100716", "currency": "INR"}, "share": 0.2292, "pct": "23%"},
-						{"id": "member:mani", "label": "Mani", "fig": {"amount": "11713631", "currency": "INR"}, "share": 0.2218, "pct": "22%"}
+						{"id": "member:akash", "label": "Akash", "fig": {"amount": "28986264", "currency": "INR"}, "share": 0.549, "pct": "55%"},
+						{"id": "member:mashu", "label": "Mashu", "fig": {"amount": "12100720", "currency": "INR"}, "share": 0.2292, "pct": "23%"},
+						{"id": "member:mani", "label": "Mani", "fig": {"amount": "11713636", "currency": "INR"}, "share": 0.2218, "pct": "22%"}
 					],
 					"countries": [
-						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "77049505", "currency": "INR"}, "share": 0.5934, "pct": "59%"},
-						{"id": "country:IN", "label": "India", "fig": {"amount": "52800600", "currency": "INR"}, "share": 0.4066, "pct": "41%"}
+						{"id": "country:GB", "label": "United Kingdom", "fig": {"amount": "77049535", "currency": "INR"}, "share": 0.5934, "pct": "59%"},
+						{"id": "country:IN", "label": "India", "fig": {"amount": "52800620", "currency": "INR"}, "share": 0.4066, "pct": "41%"}
 					]
 				},
 				"largest": {

@@ -50,7 +50,7 @@
                   {
                     "aria": "United Kingdom 58%",
                     "fig": {
-                      "amount": "336664",
+                      "amount": "336663",
                       "currency": "EUR"
                     },
                     "label": "United Kingdom",
@@ -61,7 +61,7 @@
                   {
                     "aria": "India 42%",
                     "fig": {
-                      "amount": "240006",
+                      "amount": "240007",
                       "currency": "EUR"
                     },
                     "label": "India",
@@ -90,7 +90,7 @@
                 "items": [
                   {
                     "fig": {
-                      "amount": "199776",
+                      "amount": "199777",
                       "currency": "EUR"
                     },
                     "label": "Liquid now",
@@ -100,7 +100,7 @@
                   },
                   {
                     "fig": {
-                      "amount": "47286",
+                      "amount": "47285",
                       "currency": "EUR"
                     },
                     "label": "Fixed term",

@@ -12,8 +12,8 @@
 			"kept": "kept at today’s value",
 			"figs": [
 				{"currency": "GBP", "fig": {"amount": "692887", "currency": "GBP"}},
-				{"currency": "INR", "fig": {"amount": "76342290", "currency": "INR"}, "rate": "£1 = ₹110.18"},
-				{"currency": "USD", "fig": {"amount": "865069", "currency": "USD"}, "rate": "£1 = $1.2485"},
+				{"currency": "INR", "fig": {"amount": "76342344", "currency": "INR"}, "rate": "£1 = ₹110.18"},
+				{"currency": "USD", "fig": {"amount": "865070", "currency": "USD"}, "rate": "£1 = $1.2485"},
 				{"currency": "EUR", "fig": {"amount": "810678", "currency": "EUR"}, "rate": "£1 = €1.17"}
 			],
 			"stats": [

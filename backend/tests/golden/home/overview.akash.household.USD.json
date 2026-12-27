@@ -50,7 +50,7 @@
                   {
                     "aria": "United Kingdom 51%",
                     "fig": {
-                      "amount": "546780",
+                      "amount": "546781",
                       "currency": "USD"
                     },
                     "label": "United Kingdom",
@@ -61,7 +61,7 @@
                   {
                     "aria": "India 49%",
                     "fig": {
-                      "amount": "525961",
+                      "amount": "525960",
                       "currency": "USD"
                     },
                     "label": "India",
@@ -99,7 +99,7 @@
                   {
                     "aria": "Mashu 30%",
                     "fig": {
-                      "amount": "324647",
+                      "amount": "324648",
                       "currency": "USD"
                     },
                     "label": "Mashu",
@@ -110,7 +110,7 @@
                   {
                     "aria": "Mani 12%",
                     "fig": {
-                      "amount": "132733",
+                      "amount": "132732",
                       "currency": "USD"
                     },
                     "label": "Mani",
@@ -149,7 +149,7 @@
                   },
                   {
                     "fig": {
-                      "amount": "146921",
+                      "amount": "146920",
                       "currency": "USD"
                     },
                     "label": "Fixed term",
@@ -164,7 +164,7 @@
                   },
                   {
                     "fig": {
-                      "amount": "1077559",
+                      "amount": "1077560",
                       "currency": "USD"
                     },
                     "label": "Locked",

@@ -1,11 +1,11 @@
 /** The Overview from the stub household (board Web v4 · Dashboard, 1a Net worth first, with Web v4 · Home charts in place
  * of its own and owe meters, MA-359): the hero, then what we own and owe as a double ring and invested against owed,
  * then each country, each member, liquid and locked and what is due; below, how the debts run off, what matures next and the
- * largest assets. The sums are `sums.ts`'s, the hero `netWorth`'s; what is due is the scenes' check-ins (MA-380,
+ * largest assets. The sums are `sums.ts`'s and `display.ts`'s, the hero `netWorth`'s; what is due is the scenes' check-ins (MA-380,
  * `scenes-v5.json`) and the loans' own payment days; every member line is built from `h.members`. The words are the
  * board's. The api's overview (MA-208's backend half) replaces this, and the page does not change. */
 import { timeOf } from '#lib/chat/days.ts';
-import { ratePair, type Rates } from '#lib/formatting/fx.ts';
+import { ratePair } from '#lib/formatting/fx.ts';
 import { currencySymbol, type Decimal } from '#lib/formatting/money.ts';
 import type { BudgetView, LedgerLine, LedgerLineId } from '#lib/wealth/budget.ts';
 import type { Said } from '#lib/wealth/forecast.ts';
@@ -26,7 +26,8 @@ import type {
 } from '#lib/wealth/overview.ts';
 import { dayLabel, dayParts, monthsBetween, shortDay } from './dates.ts';
 import type { Change, RecordCurrency, Share, StubAsset, StubDebt, StubHousehold } from './household.ts';
-import { HOUSEHOLD, liquidityOf, netWorth, toGbp, totals, weight, type Totals, type View } from './sums.ts';
+import { inDisplay, netWorth, totalOf, weighed } from './display.ts';
+import { HOUSEHOLD, liquidityOf, toGbp, totals, weight, type Totals, type View } from './sums.ts';
 import { assetSaved, valueEditOf } from './asset-sheet.ts';
 import { CARD_NOV, EMI_NOV, emiFigures, monthBefore as monthBeforeDay, monthOf as monthOfDay } from './checkins.ts';
 import { inCurrency, MONEY_WORDS } from './rates.ts';
@@ -95,38 +96,6 @@ function jointWords(h: StubHousehold): string {
 	const more = joint.length - named.length;
 	const list = [...named, ...(more > 0 ? [`and ${plural(more, 'more record')}`] : [])].join('; ');
 	return `Joint, by share: ${list}.`;
-}
-
-/** The totals in the currency the member reads them in, each the pound total at the day's rate, rounded once (MA-213:
- * £444,951 is ₹5,00,56,988, $578,436 or €520,593). In rupees, India is its own rupee sum; in every currency the last
- * part of each split is the rest, so each split still adds up (the board's own rule). */
-function inDisplay(t: Totals, currency: DisplayCurrency, rates: Rates) {
-	if (currency === 'GBP') {
-		return {
-			...t,
-			members: t.members.map((m) => m.net)
-		};
-	}
-	const x = (n: number) => inCurrency(n, 'GBP', currency, rates);
-	const net = x(t.net);
-	const own = x(t.own);
-	const liquid = x(t.liquid);
-	const fixed = x(t.fixed);
-	const first = t.members.slice(0, -1).map((m) => x(m.net));
-	const members = t.members.length > 0 ? [...first, net - first.reduce((a, b) => a + b, 0)] : [];
-	const ind = currency === 'INR' ? t.indInr : x(t.ind);
-	return {
-		...t,
-		net,
-		own,
-		owe: own - net,
-		ind,
-		uk: net - ind,
-		liquid,
-		fixed,
-		locked: own - liquid - fixed,
-		members
-	};
 }
 
 /** A change to a debt that a check-in recorded (MA-205): what it moved the view's net worth by, in pounds, and its words. */
@@ -224,7 +193,7 @@ function chartCards(view: View, currency: DisplayCurrency): CardRow[] {
 	];
 }
 
-function byCountry(h: StubHousehold, view: View, t: Totals, d: ReturnType<typeof inDisplay>, c: DisplayCurrency) {
+function byCountry(h: StubHousehold, view: View, t: Totals, d: Totals, c: DisplayCurrency) {
 	const count = (country: string) => {
 		const assets = h.assets.filter((a) => a.country === country && weight(a.owners, view) > 0).length;
 		const debts = h.debts.filter((x) => x.country === country && weight(x.owners, view) > 0).length;
@@ -264,7 +233,7 @@ function byCountry(h: StubHousehold, view: View, t: Totals, d: ReturnType<typeof
 	return card;
 }
 
-function byMember(h: StubHousehold, t: Totals, d: ReturnType<typeof inDisplay>, c: DisplayCurrency): WealthCard {
+function byMember(h: StubHousehold, t: Totals, d: Totals, c: DisplayCurrency): WealthCard {
 	return {
 		id: 'by-member',
 		title: 'By member',
@@ -274,7 +243,7 @@ function byMember(h: StubHousehold, t: Totals, d: ReturnType<typeof inDisplay>, 
 				kind: 'meters',
 				items: t.members.map((m, i) => ({
 					label: m.name,
-					fig: money(d.members[i] ?? 0, c),
+					fig: money(d.members[i]?.net ?? 0, c),
 					share: share(m.net, t.net),
 					tone: 'meter' as const,
 					note: `${percent(m.net, t.net)} · ${SHARE_LINE}`,
@@ -286,7 +255,7 @@ function byMember(h: StubHousehold, t: Totals, d: ReturnType<typeof inDisplay>, 
 	};
 }
 
-function liquidity(h: StubHousehold, view: View, t: Totals, d: ReturnType<typeof inDisplay>, c: DisplayCurrency) {
+function liquidity(h: StubHousehold, view: View, t: Totals, d: Totals, c: DisplayCurrency) {
 	const mine = h.assets.filter((a) => weight(a.owners, view) > 0);
 	const locked = mine.filter((a) => liquidityOf(a) === 'locked');
 	const homes = locked.filter((a) => a.kind === 'property').length;
@@ -524,7 +493,7 @@ function debtNote(h: StubHousehold, d: StubDebt): string {
 	return `${COUNTRY[d.country]} · ${whose}${fixed} ·`;
 }
 
-function runoff(h: StubHousehold, view: View, d: ReturnType<typeof inDisplay>, c: DisplayCurrency): WealthCard {
+function runoff(h: StubHousehold, view: View, d: Totals, c: DisplayCurrency): WealthCard {
 	const loans = h.debts
 		.filter((x) => weight(x.owners, view) > 0 && x.balance > 0 && x.ends)
 		.map((x) => ({ x, months: monthsBetween(h.today, x.ends ?? h.today) }))
@@ -671,7 +640,11 @@ function largest(h: StubHousehold, view: View, c: DisplayCurrency): WealthCard {
 			...(saved ? { saved } : {})
 		};
 	});
-	const restGbp = Math.round(others.reduce((s, x) => s + x.gbp, 0));
+	const rest = totalOf(
+		others.map(({ a }) => weighed(a.value, a.ccy, a.owners, view)),
+		c,
+		h.rates
+	);
 	return {
 		id: 'largest',
 		title: 'Largest assets',
@@ -683,7 +656,7 @@ function largest(h: StubHousehold, view: View, c: DisplayCurrency): WealthCard {
 						{
 							kind: 'text' as const,
 							text: `${plural(others.length, 'more record')},`,
-							fig: money(inCurrency(restGbp, 'GBP', c, h.rates), c),
+							fig: { amount: String(rest), currency: c },
 							after: 'in all.'
 						}
 					]
@@ -1176,7 +1149,7 @@ export function buildOverview(
 ): Overview {
 	const known = view === HOUSEHOLD || h.member(view) !== undefined ? view : HOUSEHOLD;
 	const t = totals(h, known);
-	const d = inDisplay(t, currency, h.rates);
+	const d = inDisplay(h, known, currency); // shares are of the pounds in `t`, figures in the member's currency
 	const views = [
 		{ id: HOUSEHOLD, label: 'Household' },
 		{ id: h.me, label: 'Me' },

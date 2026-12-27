@@ -11,10 +11,10 @@ import type { Assumption, PlanItem, Projection } from '#lib/wealth/projection.ts
 import { dayLabel, shortDay } from './dates.ts';
 import { PLANS, SCENES, type FuturePlans } from './figures-v5.ts';
 import { StubHousehold } from './household.ts';
-import { V5, adminOf, expectAt, fanYear, figuresWith, nonAdmins, plansWith } from './oracle.ts';
+import { V5, adminOf, expectAt, fanYear, figuresWith, nonAdmins, plansWith, rupeesOf } from './oracle.ts';
 import { buildProjection, correctProjection, fanScale, lineLabel, yearsTo } from './projection.ts';
 import { monzoSavings } from './records.ts';
-import { netWorth } from './sums.ts';
+import { netWorth } from './display.ts';
 
 const TODAY = V5.clock.today;
 const AT = new Date(`${TODAY}T10:40:00`);
@@ -106,7 +106,7 @@ describe('the fan’s scale', () => {
 
 describe('MA-380 AC4: the Projection starts where Home’s hero stands', () => {
 	it('MA-380 AC4: the Projection starts at Home’s hero, in pounds and rupees, and moves with it (fixes MA-365)', () => {
-		// Home's hero is `netWorth(h, currency)` (sums.ts, MA-380): the start is read against it and against the oracle.
+		// Home's hero is `netWorth(h, currency)` (display.ts, MA-380): the start is read against it and against the oracle.
 		const both = (h: StubHousehold) => {
 			const at = (c: 'GBP' | 'INR') => ({
 				start: buildProjection(h, 20, 'today', c).hero.from.amount,
@@ -118,7 +118,7 @@ describe('MA-380 AC4: the Projection starts where Home’s hero stands', () => {
 		const h = new StubHousehold();
 		const before = both(h);
 		expect(before.GBP.start).toBe(String(expectAt('start').net_gbp));
-		expect(before.INR.start).toBe(String(expectAt('start').net_inr));
+		expect(before.INR.start).toBe(String(rupeesOf(h)));
 		for (const c of ['GBP', 'INR'] as const) expect(before[c].start).toBe(before[c].hero);
 		// still equal after the chat's first record
 		h.add(monzoSavings(String(SCENES.first_record.record.value), [h.me]), AT, 'added in the chat');
@@ -342,7 +342,7 @@ describe('today’s money and rupees, derived as board P3 derives them', () => {
 			`In rupees at ${String(BASE)} prices: today’s money, at ${rateText('INR', h.rates)} to the pound ${ecb} · the engine’s run, ${RUN}`
 		);
 		expect(p.hero.over).toBe(`Middle path in ${String(BASE + 20)}, in today’s money`);
-		expect(p.hero.from).toEqual({ amount: String(expectAt('start').net_inr), currency: 'INR' });
+		expect(p.hero.from).toEqual({ amount: String(rupeesOf(h)), currency: 'INR' });
 		const lakh = (v: number) => String(Math.round(((v / (1 + UK) ** 20) * FX) / 1e5) * 1e5);
 		expect([p.hero.low.amount, p.hero.mid.amount, p.hero.high.amount]).toEqual([end.p10, end.p50, end.p90].map(lakh));
 		expect(p.fan.lines.every((l) => /^₹[\d.]+ (?:crore|lakh)$/.test(l.label))).toBe(true);

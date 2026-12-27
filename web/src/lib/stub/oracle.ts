@@ -15,7 +15,15 @@ import {
 	type FuturePlans,
 	type Scenes
 } from './figures-v5.ts';
-import { assertV5, v5Figures, type FigureSet, type HouseholdV5, type StubMember } from './household.ts';
+import {
+	assertV5,
+	v5Figures,
+	type FigureSet,
+	type HouseholdV5,
+	type RecordCurrency,
+	type StubHousehold,
+	type StubMember
+} from './household.ts';
 import type { View } from './sums.ts';
 
 /** household-v5 as the generator wrote it. Never mutate it: take `v5Copy()`. */
@@ -53,6 +61,17 @@ export function totalsOf(view: View, set: HouseholdV5 = V5): HouseholdV5['totals
  * what is liquid. */
 export function expectAt(stage: ExpectStage): ExpectFigures {
 	return SCENES.expect[stage];
+}
+
+/** What a household is worth in rupees, from its records as they stand: a rupee record as its rupees, a pound record at the
+ * day's rate, what is owned and owed each added up and rounded once, as Assets and Debts total them (MA-486). The scenes'
+ * own `net_inr` is the rounded pounds converted, up to about 60 rupees from it. */
+export function rupeesOf(h: StubHousehold): number {
+	const total = (records: readonly { ccy: RecordCurrency; n: number }[]) =>
+		Math.round(records.reduce((all, r) => all + (r.ccy === 'INR' ? r.n : r.n * SCENES.clock.gbp_inr), 0));
+	return (
+		total(h.assets.map((a) => ({ ccy: a.ccy, n: a.value }))) - total(h.debts.map((d) => ({ ccy: d.ccy, n: d.balance })))
+	);
 }
 
 /** The figure set's plan items' ids (v4's three, carried into v5 with their ids: MA-380, Q2). */

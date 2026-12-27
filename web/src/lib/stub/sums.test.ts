@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { ExpectFigures } from './figures-v5.ts';
 import { SCENES } from './figures-v5.ts';
 import { StubHousehold, type StubAsset, type StubDebt } from './household.ts';
-import { expectAt, figuresWith, MEMBERS, V5 } from './oracle.ts';
-import { HOUSEHOLD, largestRemainder, liquidityOf, netWorth, toGbp, totals, weight } from './sums.ts';
+import { expectAt, figuresWith, MEMBERS, rupeesOf, totalsOf, V5 } from './oracle.ts';
+import { netWorth } from './display.ts';
+import { HOUSEHOLD, largestRemainder, liquidityOf, toGbp, totals, weight } from './sums.ts';
 
 const FIRST: StubAsset = SCENES.first_record.record;
 
@@ -25,7 +26,7 @@ function misses(h: StubHousehold, want: ExpectFigures): string[] {
 		own: want.own_gbp,
 		owe: want.owe_gbp,
 		net: want.net_gbp,
-		'net in rupees': want.net_inr,
+		'net in rupees': rupeesOf(h),
 		'net worth': want.net_gbp,
 		UK: want.by_country_gbp.UK,
 		India: want.by_country_gbp.IN,
@@ -109,13 +110,18 @@ describe('MA-380 AC2: the stub household’s sums match the scenes’ oracle, st
 		expect(missed.some((m) => m.startsWith('net worth:'))).toBe(true);
 	});
 
-	it('MA-380 AC4: net worth in any currency is the pound total at the day’s rate, rounded once', () => {
+	it('MA-486: net worth is owned less owed: in rupees the records’ own, in dollars and euros each pound total’s', () => {
 		const h = new StubHousehold();
-		const net = expectAt('start').net_gbp;
+		const { net_gbp: net, own_gbp: own, owe_gbp: owe } = expectAt('start');
 		expect(netWorth(h, 'GBP')).toBe(net);
-		expect(netWorth(h, 'INR')).toBe(expectAt('start').net_inr);
-		expect(netWorth(h, 'USD')).toBe(Math.round(net * SCENES.clock.usd_per_gbp));
-		expect(netWorth(h, 'EUR')).toBe(Math.round(net * SCENES.clock.eur_per_gbp));
+		const { GBP, INR } = totalsOf(HOUSEHOLD);
+		const rupees = (pounds: number, held: number) => Math.round(pounds * SCENES.clock.gbp_inr + held);
+		expect(netWorth(h, 'INR')).toBe(rupees(GBP.own, INR.own) - rupees(GBP.owe, INR.owe));
+		for (const [c, rate] of [
+			['USD', SCENES.clock.usd_per_gbp],
+			['EUR', SCENES.clock.eur_per_gbp]
+		] as const)
+			expect(netWorth(h, c)).toBe(Math.round(own * rate) - Math.round(owe * rate));
 		for (const m of MEMBERS) expect(netWorth(h, 'GBP', m.id)).toBe(expectAt('start').by_member_gbp[m.id]);
 	});
 

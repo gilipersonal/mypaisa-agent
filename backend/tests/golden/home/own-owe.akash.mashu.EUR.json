@@ -6,7 +6,7 @@
     {
       "arc": 0.7732301373990841,
       "fig": {
-        "amount": "343168",
+        "amount": "343169",
         "currency": "EUR"
       },
       "from": 0,
@@ -83,7 +83,7 @@
     {
       "arc": 0.29404727696252436,
       "fig": {
-        "amount": "130502",
+        "amount": "130501",
         "currency": "EUR"
       },
       "from": 0,
@@ -136,7 +136,7 @@
   "oweShare": 0.3144940515363827,
   "oweShareText": "31%",
   "own": {
-    "amount": "443811",
+    "amount": "443812",
     "currency": "EUR"
   },
   "ownLabel": "Mashu owns",
