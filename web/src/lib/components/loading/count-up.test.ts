@@ -65,7 +65,7 @@ function read(html: string) {
 	return {
 		how: how.trim(),
 		apart: real.includes('sr-only'),
-		heard: heard.replace(/<[^>]+>/g, '').trim(),
+		heard: /^(?:<span role="img"[^>]*>)?([^<]*)/.exec(heard)?.[1]?.trim(),
 		seen: seen?.trim(),
 		unheard: kept?.includes('aria-hidden="true"')
 	};
