@@ -17,9 +17,10 @@ import { keptCount } from '#lib/components/lists/paging.ts';
 import { isAssetKind } from '#lib/components/records/kinds.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
+import { buildOverview } from '#lib/stub/overview.ts';
 import { StubWealthSource } from '#lib/stub/source.ts';
 import type { Home, HomeMonths } from '#lib/wealth/home.ts';
-import type { Fig } from '#lib/wealth/overview.ts';
+import type { Fig, Overview } from '#lib/wealth/overview.ts';
 import HomeCase from './HomeCase.svelte';
 
 const GOLDEN = fileURLToPath(new URL('../../../../../../backend/tests/golden/', import.meta.url));
@@ -56,10 +57,10 @@ const written = (fig: Fig) => formatMoney(fig.amount, fig.currency, { whole: tru
 const BROKEN = /undefined|NaN|\[object|Infinity/;
 
 /** Home as the app draws it: the api's source answered from the golden files. */
-async function drawn(name: string, hidden = false): Promise<string> {
+async function drawn(name: string, hidden = false, overview = 'overview.empty'): Promise<string> {
 	const answers: Record<string, unknown> = {
 		'/v1/home': read(`home-page/${name}.json`),
-		'/v1/overview': read('home/overview.empty.json')
+		'/v1/overview': read(`home/${overview}.json`)
 	};
 	const answer = (input: Request) =>
 		Promise.resolve(
@@ -249,5 +250,20 @@ describe('MA-477: every Home the backend writes, drawn', () => {
 				buttons.filter((b) => b.includes(way.title)),
 				way.title
 			).toHaveLength(1);
+	});
+
+	it('MA-391: no overview for a household with no records sends a figure for the empty Home’s hero to draw', () => {
+		const stub = buildOverview(new StubHousehold({ empty: true }), 'household', 'GBP');
+		for (const o of [read('home/overview.empty.json') as Overview, stub]) {
+			expect(o.empty).toBe(true);
+			expect(Object.keys(o.hero).sort()).toEqual(['line', 'over', 'rate']);
+		}
+	});
+
+	it('MA-391: the empty Home shows its shapes, never the old Home’s cards, while the first record lands', async () => {
+		const h = await drawn('empty', false, 'overview.akash.household.GBP');
+		expect(words(h)).toContain("Reading the household's figures…");
+		expect(h).toContain('mp-skel');
+		expect(words(h)).not.toMatch(/Largest assets|Nothing here yet|£\d{3}/);
 	});
 });

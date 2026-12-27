@@ -399,7 +399,8 @@ export interface components {
         };
         /**
          * AssetsPage
-         * @description The Assets page (GET /v1/assets), and a kind's page of its own when the Kind filter is set.
+         * @description The Assets page (GET /v1/assets), and a kind's page of its own when the Kind filter is set. `masked` is present,
+         *     and true, only when the api masked it for a viewer (MA-396), as on the Overview.
          */
         AssetsPage: {
             /** Admin */
@@ -419,6 +420,11 @@ export interface components {
             groups: components["schemas"]["ListGroup"][];
             /** Head */
             head: string;
+            /**
+             * Masked
+             * @constant
+             */
+            masked?: true;
             /** Matching */
             matching?: string;
             /** Menus */
@@ -2630,8 +2636,8 @@ export interface components {
         };
         /**
          * RecordSheet
-         * @description One asset's sheet (GET /v1/assets/{record_id}). `missing` is present, and true, only for an id
-         *     with no record, or a deleted one.
+         * @description One asset's sheet (GET /v1/assets/{record_id}). `missing` is present, and true, only for an id with no record, a
+         *     deleted one, or one a viewer is not shown; `masked` as on the Assets page.
          */
         RecordSheet: {
             /** Admin */
@@ -2653,6 +2659,11 @@ export interface components {
             line?: string;
             /** Lock */
             lock?: string;
+            /**
+             * Masked
+             * @constant
+             */
+            masked?: true;
             /**
              * Missing
              * @constant
@@ -3566,7 +3577,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The member is not one of the household's (not_a_member), or is a viewer (not_for_viewers) */
+            /** @description The member is not one of the household's (not_a_member) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3622,7 +3633,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The member is not one of the household's (not_a_member), or is a viewer (not_for_viewers) */
+            /** @description The member is not one of the household's (not_a_member) */
             403: {
                 headers: {
                     [name: string]: unknown;

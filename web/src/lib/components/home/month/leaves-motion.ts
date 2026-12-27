@@ -1,7 +1,7 @@
 /** How the calendar leaves move (MA-481, board Web v6 · Paying out 1a): a leaf tears off and its money flies to the
  * total, a leaf flips back, and every pad flips to its day as the card arrives. Each piece plays over what is already
  * drawn and true, through one player, so stopping the player at any moment leaves the truth and nothing running. */
-import { browserCountEnv, type CountEnv } from '#lib/components/home/count.ts';
+import { browserCountEnv, playFrames, type CountEnv } from '#lib/components/loading/count.ts';
 import type { Decimal } from '#lib/formatting/money.ts';
 import { rollAt } from '#lib/wealth/fresh.ts';
 
@@ -83,23 +83,14 @@ export class Player {
 
 	/** Rolls figures together, each in its own time: `show` gets every frame's, then `undefined` once all have landed. */
 	roll(tracks: readonly Track[], show: (figures: readonly Decimal[] | undefined) => void): void {
-		let id = 0;
-		let start: number | undefined;
-		const step = (t: number) => {
-			start ??= t;
-			const gone = t - start;
-			if (tracks.every(({ delay, ms }) => gone >= delay + ms)) {
-				show(undefined);
-				return;
-			}
-			show(tracks.map(({ from, to, delay, ms }) => rollAt(from, to, gone - delay, ms)));
-			id = this.env.frame(step);
-		};
 		show(tracks.map(({ from }) => from));
-		id = this.env.frame(step);
-		this.#stops.add(() => {
-			this.env.cancel(id);
-		});
+		this.#stops.add(
+			playFrames(this.env, (gone) => {
+				const landed = tracks.every(({ delay, ms }) => gone >= delay + ms);
+				show(landed ? undefined : tracks.map(({ from, to, delay, ms }) => rollAt(from, to, gone - delay, ms)));
+				return !landed;
+			})
+		);
 	}
 
 	later(go: () => void, ms: number): void {

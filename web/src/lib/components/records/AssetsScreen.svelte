@@ -10,7 +10,7 @@
 	// read through the wealth source's queries, in the view and currency the head's pills set. Nothing is created or deleted here: that is the chat's.
 	// While it is read it shows its own cards' shapes, a record its name at once, then each column reveals in one
 	// cascade (MA-390 1c). The summary counts how each XIRR is worked out (MA-217, 2c). It never says its figures are
-	// illustrative (MA-217 Q3). In api mode a viewer is refused Assets until MA-396 (S2), and the page says so in place.
+	// illustrative (MA-217 Q3). A viewer's page and sheet come masked by the api (MA-396), and are drawn as amounts hidden.
 	// MA-446 (option A): above the kinds and the summary, What it is made of: one bar of the whole, split by kind or by
 	// owner, each part tapped open in its panel (`PartsChart`); it shows while the summary carries it.
 	// An investment opens from the list straight to its own page, as any record does; there is no page of them all (MA-476).
@@ -26,9 +26,8 @@
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import { assetQuery, assetsQuery, overviewQuery } from '#lib/api/queries.ts';
-	import { viewerRefusal } from '#lib/api/wealth-api.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
-	import { afterReveal } from '#lib/components/home/count.ts';
+	import { afterReveal } from '#lib/components/loading/count.ts';
 	import { PAGE_ASKS, assetAsk } from '#lib/components/header/ask.ts';
 	import HeaderControls from '#lib/components/header/HeaderControls.svelte';
 	import PauseBanner from '#lib/components/shell/PauseBanner.svelte';
@@ -36,6 +35,7 @@
 	import { keptCount } from '#lib/components/lists/paging.ts';
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { PageWidth } from '#lib/components/shell/page-width.svelte.ts';
+	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { Overview } from '#lib/wealth/overview.ts';
@@ -45,6 +45,7 @@
 	import KindsPane from './KindsPane.svelte';
 	import KindsShape from './KindsShape.svelte';
 	import ListPane from './ListPane.svelte';
+	import { hideWhileMasked } from './masked.svelte.ts';
 	import MethodsCard from './MethodsCard.svelte';
 	import Money from './Money.svelte';
 	import PartsChart from './PartsChart.svelte';
@@ -94,6 +95,7 @@
 	}));
 
 	const data = $derived(page.data);
+	hideWhileMasked(usePrivacy(), () => [page.data, record.data]);
 	const chosenRow = $derived(id ? data?.groups.flatMap((g) => g.rows).find((r) => r.id === id) : undefined);
 	const solo = $derived(narrow.current);
 
@@ -108,8 +110,6 @@
 	});
 	const reveal = $derived(data !== undefined && !settled);
 	const look = $derived<LookRow[]>(data?.summary.look ?? []);
-	/** A viewer's refusal (403 `not_for_viewers`, MA-217 S2), said in the page's place: trying again changes nothing. */
-	const refused = $derived(viewerRefusal(page.error) ?? viewerRefusal(record.error));
 	/** A record is open: it has the page to itself. */
 	const open = $derived(id !== undefined);
 	/** The list has been drawn: it stays, hidden, while a record is open. */
@@ -428,17 +428,7 @@
 	<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
 	<PauseBanner />
 
-	{#if refused !== undefined}
-		<div class="solo">
-			<Msg
-				icon="lock"
-				title={refused}
-				text="Home shows what the household owns and owes. Ask about any figure in the chat."
-			>
-				<a class="mp-btn mp-btn-tinted min-h-11" href={resolve('/')}>Home</a>
-			</Msg>
-		</div>
-	{:else if !open && !data && page.isError}
+	{#if !open && !data && page.isError}
 		<div class="solo">
 			<Msg
 				icon="refresh-cw"

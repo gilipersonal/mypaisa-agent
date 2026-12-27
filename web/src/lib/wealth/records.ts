@@ -512,6 +512,9 @@ export interface AssetsPage {
 	periods?: KindPeriod[];
 	/** MA-469: how everything shown got to what it is. */
 	trail?: Trail;
+	/** The api masked it for a viewer (MA-396): every amount is "0", and it is drawn as amounts hidden. The stub never
+	 * sets it. */
+	masked?: boolean;
 }
 
 /** A row of By member on Debts. */
@@ -875,4 +878,7 @@ export interface RecordSheet {
 	/** What Ask and Update say in the chat. */
 	ask: string;
 	update: string;
+	/** The api masked it for a viewer (MA-396): every amount is "0", and it is drawn as amounts hidden. The stub never
+	 * sets it. */
+	masked?: boolean;
 }

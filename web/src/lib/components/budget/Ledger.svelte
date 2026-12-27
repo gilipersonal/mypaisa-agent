@@ -2,8 +2,9 @@
 	// The month as one ledger (MA-96, board 1): its lines add up to the surplus, each a button that opens what makes it
 	// beside the ledger; the line that put the School fees pot in carries its audit row, with Undo for an admin (MA-263).
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import { BRISK } from '#lib/components/loading/count.ts';
+	import CountUp from '#lib/components/loading/CountUp.svelte';
 	import { moved } from '#lib/components/loading/moved.ts';
-	import CountUp from '#lib/components/projection/CountUp.svelte';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
 	import { maskAmounts } from '#lib/privacy/mask.ts';
@@ -87,7 +88,7 @@
 				<span class="mp-foot mp-ink2"><BudgetSaid parts={ledger.total.sub} /></span>
 			</span>
 			<span class="fig" use:moved={ledger.total.fig.amount}>
-				<CountUp fig={ledger.total.fig} {count} align="end" />
+				<CountUp fig={ledger.total.fig} {count} pace={BRISK} hold="end" />
 			</span>
 		</div>
 	</div>

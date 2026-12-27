@@ -18,7 +18,7 @@
 	// From 900 px of page its parts stand on two sides under its head (MA-473, board Web v5 · An open asset 1a): what it
 	// did at the left, what it is at the right (sides.ts); under that they are one column, in the api's order.
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
-	import { tick, untrack } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { resolve } from '$app/paths';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import FileText from '@lucide/svelte/icons/file-text';
@@ -36,7 +36,7 @@
 	import { SaveId } from '#lib/components/correct/record-correcting.ts';
 	import SavedLine from '#lib/components/correct/SavedLine.svelte';
 	import Waiting from '#lib/components/correct/Waiting.svelte';
-	import { countUp } from '#lib/components/home/count.ts';
+	import CountUp from '#lib/components/loading/CountUp.svelte';
 	import ShowAll from '#lib/components/lists/ShowAll.svelte';
 	import { headed, keptCount } from '#lib/components/lists/paging.ts';
 	import { moved } from '#lib/components/loading/moved.ts';
@@ -44,7 +44,6 @@
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import TwoSides from '#lib/components/shell/TwoSides.svelte';
 	import { useWealth } from '#lib/components/wealth/context.ts';
-	import type { Decimal } from '#lib/formatting/money.ts';
 	import { refusalWords } from '#lib/wealth/correct-outbox.ts';
 	import { changeOf, fromRecord, keptLine, type KeptLine } from '#lib/wealth/edit.ts';
 	import type {
@@ -123,21 +122,12 @@
 	/** The figure saved last on this sheet and its line, from the service's answer (MA-459). */
 	let kept = $state.raw<{ field: string; line: KeptLine } | undefined>();
 
-	// The record's value is the page's headline: it counts up once as the sheet reveals (MA-390 1c, t4), and a refetch
-	// that moves it puts the coral wash on it.
-	let counting = $state<Decimal | undefined>();
-	const valueFig = $derived(counting === undefined ? sheet.value : { ...sheet.value, amount: counting });
-	$effect(() =>
-		untrack(() =>
-			countUp(
-				sheet.value.amount,
-				(figure) => {
-					counting = figure;
-				},
-				privacy.on
-			)
-		)
-	);
+	/** The record's value is the page's headline: it counts up once as the sheet reveals (MA-390 1c, t4), and not again
+	 * when it gains or loses its pencil. */
+	const counted = { once: false };
+	onMount(() => {
+		counted.once = true;
+	});
 
 	const keyOf = (field: string) => `record:${sheet.id}:${field}`;
 
@@ -237,6 +227,10 @@
 	}
 	const detailFields = (rows: readonly KeyDetail[]) => rows.flatMap((r) => (r.edit ? [r.edit.field] : []));
 </script>
+
+{#snippet value()}
+	<CountUp fig={sheet.value} count={!counted.once}><Money fig={sheet.value} /></CountUp>
+{/snippet}
 
 {#snippet acts(where: 'top' | 'low')}
 	{#if sheet.admin}
@@ -673,10 +667,10 @@
 						open('value');
 					}}
 				>
-					<span use:moved={sheet.value.amount}><Money fig={valueFig} /></span>
+					<span use:moved={sheet.value.amount}>{@render value()}</span>
 				</EditFigure>
 			{:else}
-				<span class="mp-num-l" use:moved={sheet.value.amount}><Money fig={valueFig} /></span>
+				<span class="mp-num-l" use:moved={sheet.value.amount}>{@render value()}</span>
 			{/if}
 			{@render from('The amount', sheet.valueSource)}
 			{#if sheet.alt !== undefined || sheet.valueNote !== undefined}

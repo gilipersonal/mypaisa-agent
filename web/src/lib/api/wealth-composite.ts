@@ -124,7 +124,7 @@ export class CompositeWealthSource implements WealthSource {
 		return this.stub.budgetForecast(horizon, money, currency, year);
 	}
 
-	/** The api's (MA-217): a viewer is refused with 403 `not_for_viewers` until MA-396, and the page shows its refusal. */
+	/** The api's (MA-217); a viewer's comes masked (MA-396). */
 	assets(view: string, currency: DisplayCurrency, filters: AssetFilters): Promise<AssetsPage> {
 		return this.api.assets(view, currency, filters);
 	}

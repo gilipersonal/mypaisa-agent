@@ -5,7 +5,7 @@
 	import type { Fig } from '#lib/wealth/overview.ts';
 	import CountUp from './CountUp.svelte';
 
-	let { on, fig }: { on: boolean; fig: Fig } = $props();
+	let { on, fig, hold }: { on: boolean; fig: Fig; hold?: 'start' | 'end' } = $props();
 	providePrivacy(
 		new PrivacyMode({
 			getItem: () => (on ? '1' : null),
@@ -15,4 +15,4 @@
 	);
 </script>
 
-<CountUp {fig} />
+<CountUp {fig} {...hold ? { hold } : {}} />

@@ -8,7 +8,7 @@
 	import Bits from './Bits.svelte';
 	import RecordRow from './RecordRow.svelte';
 	import TrailChart from './TrailChart.svelte';
-	import { rowsBehind, rowsHead } from './trail.ts';
+	import { ranked, rowsBehind, rowsHead } from './trail.ts';
 
 	let {
 		trail,
@@ -34,7 +34,7 @@
 		{/each}
 	{/snippet}
 	{#if all.length > 0}
-		<h3 class="trl-h">{rowsHead(step.name, kept, all.length)}</h3>
+		<h3 class="trl-h">{rowsHead(step.name, kept, all.length, ranked(all))}</h3>
 		<div class="trl-rows">{@render list(all.slice(0, kept))}</div>
 		{#if all.length > kept}
 			<ShowAll title={step.name} noun="records" groups={[{ id: 'all', rows: all }]} rows={list} />

@@ -1,6 +1,8 @@
 /** Home's figures roll to another month's (MA-477): in about 300 ms on a pick, all of them together. While a finger, a
- * mouse or a key moves the line they are simply the month's own, and under Reduce Motion they simply change. */
-import { browserCountEnv, type CountEnv } from '#lib/components/home/count.ts';
+ * mouse or a key moves the line they are simply the month's own, and under Reduce Motion they simply change. Not a
+ * headline's count (loading/count.ts), whose frames it plays through: several figures go together, from wherever they
+ * stand, no curtain holds them, and a stop leaves them there for the next month's roll to take on. */
+import { browserCountEnv, playFrames, type CountEnv } from '#lib/components/loading/count.ts';
 import type { Decimal } from '#lib/formatting/money.ts';
 import { rollAt } from '#lib/wealth/fresh.ts';
 
@@ -18,21 +20,10 @@ export function rollTo(
 		show(undefined);
 		return () => undefined;
 	}
-	let id = 0;
-	let start: number | undefined;
-	const step = (t: number) => {
-		start ??= t;
-		const gone = t - start;
-		if (gone >= TURN_MS) {
-			show(undefined);
-			return;
-		}
-		show(to.map((figure, i) => rollAt(from[i] ?? figure, figure, gone, TURN_MS)));
-		id = env.frame(step);
-	};
 	show(from);
-	id = env.frame(step);
-	return () => {
-		env.cancel(id);
-	};
+	return playFrames(env, (gone) => {
+		const landed = gone >= TURN_MS;
+		show(landed ? undefined : to.map((figure, i) => rollAt(from[i] ?? figure, figure, gone, TURN_MS)));
+		return !landed;
+	});
 }
