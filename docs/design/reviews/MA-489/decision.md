@@ -96,4 +96,34 @@ Arun, 27 Dec 2026: "1a and 2a".
 - **Tags (MA-491): 2a, States of matter.**
 
 Not picked, and kept here as the record: 1b, 1c, 2b and 2c. Before any code, the kinds the round did not draw get their own
-picture in 1a, with their states, and the server's part is written down and shown to him (`docs/backend/`, his rule of 10 Dec 2026).
+picture in 1a, with their states, and the server's part is written down and shown to him (`docs/backend/asset-page-design.md`, his rule of 10 Dec 2026).
+
+## The picked page on every kind of asset
+
+Drawn on 27 and 28 Dec 2026 in `all/` (`all/brief.md` is the designers' brief, `kit/apple.md` what Apple's guidelines say of it) and shown at the same link, from `all.html`;
+the six options stay there as `round1.html`. Heights in px, from `kit/check.cjs`, the biggest blank block in brackets:
+
+| Record | Its picture | Laptop | Phone's browser |
+| --- | --- | --- | --- |
+| Flat being built | a building, part owned, part scaffolding | 565 (5%) | 850 |
+| Savings account | its slice of the cash | 628 (7%) | 776 |
+| One year deposit | a staircase of four quarters | 667 (7%) | 954 |
+| Three year deposit | twelve thin steps in three flights | 679 (6%) | 998 |
+| Monthly income | a wall calendar, a year a row, paid months torn off | 671 (7%) | 899 |
+| Home with a mortgage | the house, the lender's part outlined, its earlier values beside it | 643 (8%) | 974 |
+| Home, one valuation | a finished block, its value on the wall | 513 (7%) | 736 |
+| Life policy | three amounts on one scale, the premiums a pile | 580 (9%) | 750 |
+| PPF | a padlocked trunk and the days it is fed | 592 (7%) | 863 |
+| Matured certificate | a stamped certificate, and "Where did the money go?" | 576 (8%) | 837 |
+| Shares | shares wide by price tall | 644 (7%) | 957 |
+| Monthly fund | a staircase of payments under the value's line | 610 (7%) | 917 |
+| One figure only | its slice, and a jigsaw piece for each missing fact | 458 (7%) | 775 |
+| Pension | the graph he picked (MA-471), and Then, More, Now | 698 (6%) | 894 |
+| Investment account | the graph he picked (MA-459), and Put in, Withdrawn, Rose, Now | 699 (6%) | 999 |
+
+Tags on Assets (`all/list-build.py`): every row, a key over the kinds that filters, and the dark card's three figures. A phone's rows move from 74 to 86 px for property, 88 to 95 for deposits, and get shorter for
+pensions, investments and cash.
+
+**His to decide:** a PPF and a life policy are tagged Locked in, but the dark card counts them under Fixed term. The options page said the three totals would not move; that was wrong for these. Recommended and drawn: the card follows the tag.
+
+**For the build:** at 1024 px the key's words nearly touch; "Movable" may leave a phone's deposit rows if they feel tall; the XIRR chip is 26 px tall with a larger press area; a pension's details have a pencil only where the app allows one.

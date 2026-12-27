@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rises and falls, details pages and tags</title>
+<meta name="claude:search" content="A design round for a personal finance app. First, three ways to make a rising or falling figure catch the eye on the Home and Assets pages, to pick from. Then the picked details page drawn for every kind of asset, and the picked tags on the real Assets list. Every page is live on a laptop, a phone and an iPhone, with dark, low brightness and reduce motion switches. Every name and figure is made up.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Warm ledger tokens (MyPaisa DS v1), as the last rounds' pages. One reading column; the switches stay in sight; each option is
+   its live page first, then what to press, what it is best at and what it gives up. */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7; --accent: #FFAF9B; --on-accent: #1A0B06;
+  --hero: #1A2944; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7; --accent: #FFAF9B; --on-accent: #1A0B06;
+  --hero: #1A2944; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 84px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); overflow-x: clip; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 28px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.top h1 { margin: 0; font: 800 clamp(28px, 4.4vw, 40px)/1.1 var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 76ch; color: var(--hero-ink2); } .top q { color: var(--hero-ink); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
+.group { display: flex; background: var(--fill); border-radius: 12px; padding: 3px; }
+.bar button, .pages button, .play { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: 600 15px/20px var(--ui); cursor: pointer; }
+.group [aria-pressed="true"], .pages [aria-pressed="true"] { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.group [aria-pressed="true"]::before, .pages [aria-pressed="true"]::before, .one[aria-pressed="true"]::before { content: "\2713\00a0"; }
+.one { background: var(--fill) !important; border-radius: 12px !important; }
+.one[aria-pressed="true"] { background: var(--ink) !important; color: var(--bg) !important; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+h2 { margin: 8px 0 0; font: 800 clamp(24px, 3vw, 30px)/1.15 var(--round); letter-spacing: -0.015em; text-wrap: balance; }
+.intro { margin: 6px 0 0; max-width: 76ch; color: var(--ink2); }
+.opt { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
+h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
+.key { display: inline-grid; place-items: center; min-width: 40px; height: 34px; margin-right: 10px; border-radius: 10px; background: var(--hero); color: var(--hero-ink); font: 800 18px/1 var(--round); }
+.rec { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); font: 700 13px/18px var(--ui); vertical-align: 3px; }
+.lead { margin: 6px 0 0; max-width: 78ch; }
+.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pages .play { background: var(--accent); color: var(--on-accent); margin-left: auto; }
+.try { margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); max-width: 92ch; }
+.stage { width: min(1440px, 100vw - 32px); margin-inline: calc(50% - min(720px, 50vw - 16px)); display: flex; justify-content: center; }
+.frame { overflow: hidden; background: var(--fill); border-radius: 18px; box-shadow: 0 0 0 1px var(--line); }
+.frame.iphone { border-radius: 56px; box-shadow: 0 0 0 10px #10131A, 0 0 0 11px var(--line); margin: 11px; background: #10131A; }
+.frame iframe { display: block; border: 0; transform-origin: 0 0; }
+/* a quarter of the light: 25% of the luminance is 53% of each colour value */
+.dim .frame iframe { filter: brightness(0.53); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.two div { background: var(--surface); border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); padding: 12px 16px; } .two p { margin: 2px 0 0; } .two b { font-weight: 600; color: var(--ink2); font-size: 14px; }
+.terms { margin-top: 14px; border-collapse: collapse; width: 100%; max-width: 92ch; font-size: 15px; line-height: 21px; }
+.terms th, .terms td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--line); }
+.terms thead th { color: var(--ink2); font-weight: 600; font-size: 14px; } .terms tbody th { font-weight: 700; white-space: nowrap; } .terms td:last-child, .terms th:last-child { padding-right: 0; }
+.terms .gap th, .terms .gap td { border-top: 2px solid var(--ink2); }
+.own { margin: 0; font-size: 15px; } .own a { color: var(--accent); }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; max-width: 92ch; }
+@media (max-width: 640px) { html { scroll-padding-top: 140px; } .two { grid-template-columns: minmax(0, 1fr); } .pages .play { margin-left: 0; } .bar button { padding: 0 11px; font-size: 14px; } }
+.pages.many { overflow-x: auto; flex-wrap: nowrap; padding: 2px; scrollbar-width: thin; } .pages.many button { flex: none; }
+.pages.many .play { margin-left: 0; position: sticky; right: 0; }
+.ask { margin: 14px 0 0; padding: 16px 18px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--ink2); max-width: 92ch; } .ask h3 { font-size: 19px; line-height: 26px; } .ask p { margin: 6px 0 0; } .ask ul { margin: 8px 0 0; padding-left: 20px; } .ask li { margin: 4px 0; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; } .jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; background: #1C2D4F; color: #FFFFFF; font-weight: 600; text-decoration: none; }
+</style>
+<div class="wrap" id="wrap">
+  <header class="top">
+    <h1>One pick, and what you picked, drawn in full</h1>
+    <p>You asked for figures that rise or fall to be <q>more colorful and relevant</q> and <q>more eye-catching</q>. Pick one of three below. After it, the details page and the tags you picked, drawn for every kind of asset you own.</p>
+    <p>Everything is live. Press it, drag it, or press Play again. Every name and figure is made up.</p>
+    <ul class="jump"><li><a href="#h-3">1. Rises and falls: pick one</a></li><li><a href="#h-1">2. Every details page</a></li><li><a href="#h-2">3. Tags on Assets</a></li><li><a href="#h-4">4. To approve</a></li></ul>
+  </header>
+  <div class="bar" id="bar" role="toolbar" aria-label="How to show every page"></div>
+  <section aria-labelledby="h-3"><h2 id="h-3">Pick one: figures that rise or fall</h2>
+    <p class="intro">The same meaning in all three: the arrow says which way a figure went, the colour says what it means for you, and words say both. So a debt coming down is an arrow pointing down in green, “less owed”. Until now green and red meant only up and down, so tell me if you would rather keep that. Only what is on record is shown: a pension has no badge when what was paid in is not known.</p></section>
+  <div id="three"></div>
+  <section aria-labelledby="h-1"><h2 id="h-1">What you picked: the details page, for every kind of asset</h2>
+    <p class="intro">On a laptop every record fits in 700 px or less, and no blank block is more than 9% of the page; it was up to 28%. On a phone the investment account’s page is about a third as long as today’s.</p></section>
+  <div id="one"></div>
+  <section aria-labelledby="h-2"><h2 id="h-2">What you picked: the tags, on Assets</h2>
+    <p class="intro">Drawn with all 87 made-up records, on the page you use today.</p></section>
+  <div id="two"></div>
+  <section aria-labelledby="h-4"><h2 id="h-4">To approve: what the server will send</h2>
+    <div class="ask"><h3>One choice that comes with the tags</h3>
+      <p>I told you last time that Liquid now, Fixed term and Locked would keep their totals. That was wrong for PPF and life policies. The tag you picked calls them Locked in, but today’s dark card counts them under Fixed term.</p>
+      <ul><li><b>Recommended, and drawn above:</b> the card follows the tag. In the made-up records £38,800 moves from Fixed term to Locked. The total does not change.</li>
+      <li><b>Or:</b> the card stays as it is, and a PPF or a policy is tagged Fixed term.</li></ul></div>
+    <div class="ask"><h3>What the server will do</h3>
+      <ul><li><b>Your data is not touched.</b> Everything is worked out from what your records already hold. Nothing to add, move or load again.</li>
+      <li><b>Two tags for every asset,</b> from its kind and its own dates.</li>
+      <li><b>Each picture’s figures,</b> worked out by the server and never by the page: each quarter’s interest, each payout’s day, each owner’s share.</li>
+      <li><b>What moved, by how much, and whether it is good news,</b> for every rise and fall.</li>
+      <li><b>Hide amounts stays safe.</b> The count of shares and account numbers are hidden with the amounts, and someone who may only view is never sent a share that gives a hidden amount away.</li></ul></div></section>
+  <p class="foot">Nothing loops and nothing makes you wait. Text and drawings are readable on a phone at 25% brightness, moving or still, in light and dark. Not tried yet on a real iPhone or with a screen reader. Some links, such as Save and Say it, only show where they lead. Loans keep the pages they have.</p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var OPTIONS = /*OPTIONS*/[{"at": "three", "folder": "MA-492", "k": "3a", "name": "Lit figures", "mark": "Recommended", "lead": "Every rise or fall is a solid green or red badge with a bold arrow as tall as its figure. The arrow draws itself as the colour fills. There are three sizes: a move under 10% is small, 10 to 50% is medium, and 50% or more is large.", "press": {"home": "press > beside Today, then Mortgage, and watch both badges. Press a badge to see what it is measured against.", "assets": "press the £177,169 badge, then Fell, then Rose. Open Investments and press its 16.7%."}, "best": "Being seen at once. The largest moves stand out before you read a word, and it stays clear on a phone at low brightness.", "cost": "Quiet. It is the strongest use of colour of the three, and an open badge covers what is under it for a moment."}, {"at": "three", "folder": "MA-492", "k": "3b", "name": "It climbs", "lead": "Every figure that moved stands on the slope it climbed, or at the foot of the one it came down. The slope is as high as the per cent it moved, so 100% is a cliff and 2% is nearly flat.", "press": {"home": "press Mortgage, then the slope under Owed, then Back to today. Drag along the line.", "assets": "open Investments and press Websol’s slope. Then press Fell."}, "best": "Showing how big a move was before you read the figure.", "cost": "Small moves look small, and most moves are small. It takes the most height of the three, up to 5% more page."}, {"at": "three", "folder": "MA-492", "k": "3c", "name": "The row takes the colour", "lead": "The whole row fills with green from its left edge, as far across as it rose, and with red from its right edge if it fell. A full row is 100%. A solid line under the fill is what has happened; a dashed one is what has not happened yet.", "press": {"assets": "open Investments, then press Biggest rise, then Biggest fall. Press Fell, then Rose.", "home": "press > beside Today, then Mortgage. Scroll to the loans and watch each row turn green as it is paid."}, "best": "Seeing which records lead across a whole list, like a map.", "cost": "Calm. A long list is a lot of green, and words sit across two colours."}, {"at": "one", "folder": "MA-489", "k": "all", "key": "1a", "name": "One picture, everything round it", "mark": "You picked this", "names": {"home": "Home with a mortgage", "plot": "Home, one valuation", "flat": "Flat being built", "deposit": "One year deposit", "fd3": "Three year deposit", "mis": "Monthly income", "policy": "Life policy", "ppf": "PPF", "matured": "Matured certificate", "shares": "Shares", "fund": "Monthly fund", "bare": "One figure only", "account": "Investment account", "pension": "Pension", "savings": "Savings account"}, "press": {"home": "press the mortgage, the green band, then Akash’s half. Then What if, and drag the slider to both ends.", "plot": "press the building, then “Say what was paid for it”.", "flat": "press the scaffolding, then a name, then What if.", "deposit": "run along the steps, then press What if and drag the rate.", "fd3": "press one of the thin steps, then a year. Then What if, and drag the rate.", "mis": "press “paid out” and the torn leaves swing back down. Then press the next payout.", "policy": "run along the years: each premium drops onto its date and what is left to pay falls.", "ppf": "press each year in turn. The last one opens the lock.", "matured": "press “Say where” and choose an answer.", "shares": "press the green gain, then the count of shares. Then What if, and drag the price below what was paid.", "fund": "drag along the steps to read any month. Then What if.", "bare": "press one of the two missing pieces.", "account": "press 1Y, then drag along the graph. Then press All 43 to scroll through every payment.", "pension": "press 3Y, then drag along the line. Then press Why, beside yearly growth.", "savings": "press the calendar leaves, then Mani’s half, then the pencil beside the balance."}, "lead": "Fifteen records, one for each kind you keep. Each has its own drawing, with every other fact in full rows round it. Three you saw last time; twelve are new. Your pension and investment account keep the graphs you picked before."}, {"at": "two", "folder": "MA-489", "k": "list", "key": "2a", "name": "States of matter", "mark": "You picked this", "press": {"assets": "press Locked in, then Immovable, then Show all 87. Open Deposits and press a tag in a row to read what it means."}, "names": {"assets": "Assets"}, "lead": "Press a tag and only its records stay, with what the word means and what they add up to. The three figures on the dark card do the same. The tags are on each record’s own page too, with their date or age."}]/*END*/;
+  var SIZE = { desk: [1440, 1000], phone: [390, 844], iphone: [402, 874] }, NAMES = { home: "Home", assets: "Assets" };
+  // published, the page sits at the root of docs/design; shown from the repo, it sits in reviews/MA-489
+  var base = /\/reviews\/MA-489\/all\.html$/.test(location.pathname) ? "../" : "reviews/";
+  var set = { device: innerWidth < 760 ? "phone" : "desk", dark: false, dim: false, calm: false }, shown = [], plays = 0;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function button(text, on, go) { var b = el("button", null, text); b.type = "button"; if (on !== null) b.setAttribute("aria-pressed", on ? "true" : "false"); b.addEventListener("click", go); return b; }
+  function hash(o) { return "#" + (set.dark ? "dark" : "light") + (set.calm ? "-calm" : "") + (o.play ? "-play" + o.play : ""); }
+  function draw(o) {
+    var s = SIZE[set.device], room = Math.min(1440, innerWidth - 32) - (set.device === "iphone" ? 22 : 0), k = Math.min(1, room / s[0]);
+    var file = base + o.folder + "/views/" + o.k + "-" + o.page + "-" + set.device + ".html";
+    o.frame.className = "frame " + set.device;
+    o.view.width = s[0]; o.view.height = s[1]; o.view.style.transform = "scale(" + k + ")";
+    o.frame.style.width = s[0] * k + "px"; o.frame.style.height = s[1] * k + "px";
+    if (o.file !== file) { o.file = file; o.play = 0; o.view.src = file + hash(o); o.view.title = o.name + ", " + (o.names || NAMES)[o.page]; }
+    else if (o.at !== hash(o)) o.view.src = file + hash(o);
+    o.at = hash(o); o.link.href = file + hash(o);
+    Object.keys(o.tabs).forEach(function (p) { o.tabs[p].setAttribute("aria-pressed", p === o.page ? "true" : "false"); });
+    o.say.textContent = o.press[o.page];
+  }
+  function all() { document.getElementById("wrap").classList.toggle("dim", set.dim); shown.forEach(draw); }
+  function bar() {
+    var at = document.getElementById("bar"), group = el("div", "group"), devices = {};
+    [["desk", "Laptop"], ["phone", "Phone"], ["iphone", "iPhone"]].forEach(function (d) {
+      devices[d[0]] = button(d[1], set.device === d[0], function () { set.device = d[0]; Object.keys(devices).forEach(function (x) { devices[x].setAttribute("aria-pressed", x === d[0] ? "true" : "false"); }); all(); });
+      group.appendChild(devices[d[0]]);
+    });
+    at.appendChild(group);
+    [["dark", "Dark"], ["dim", "25% brightness"], ["calm", "Reduce Motion"]].forEach(function (w) {
+      var b = button(w[1], set[w[0]], function () { set[w[0]] = !set[w[0]]; b.setAttribute("aria-pressed", set[w[0]] ? "true" : "false"); all(); });
+      b.className = "one"; at.appendChild(b);
+    });
+  }
+  OPTIONS.forEach(function (o) {
+    var sec = el("section", "opt"), h = el("h3"), head = el("div"), pages = el("div", "pages"), stage = el("div", "stage"), two = el("div", "two"), own = el("p", "own"), tip = el("p", "try"), list = Object.keys(o.press);
+    sec.id = o.k;
+    h.appendChild(el("span", "key", o.key || o.k)); h.appendChild(document.createTextNode(o.name)); if (o.mark) h.appendChild(el("span", "rec", o.mark));
+    head.appendChild(h); head.appendChild(el("p", "lead", o.lead)); sec.appendChild(head);
+    o.page = list[0]; o.tabs = {}; o.play = 0;
+    if (list.length > 1) list.forEach(function (p) { o.tabs[p] = button((o.names || NAMES)[p], false, function () { o.page = p; draw(o); }); pages.appendChild(o.tabs[p]); });
+    var again = button("Play again", null, function () { o.play = ++plays; draw(o); }); again.className = "play"; pages.appendChild(again);
+    if (list.length > 4) pages.classList.add("many"); sec.appendChild(pages);
+    o.say = el("span"); tip.appendChild(el("b", null, "Try it: ")); tip.appendChild(o.say); sec.appendChild(tip);
+    o.frame = el("div", "frame"); o.view = document.createElement("iframe"); o.view.loading = "lazy"; o.frame.appendChild(o.view); stage.appendChild(o.frame); sec.appendChild(stage);
+    o.link = el("a", null, "Open this one full screen"); o.link.target = "_blank"; o.link.rel = "noopener"; own.appendChild(o.link); own.appendChild(document.createTextNode(", best on your phone.")); sec.appendChild(own);
+    (o.best ? [["Best at", o.best], ["Gives up", o.cost]] : []).forEach(function (c) { var d = el("div"); d.appendChild(el("b", null, c[0])); d.appendChild(el("p", null, c[1])); two.appendChild(d); });
+    if (o.best) sec.appendChild(two);
+    document.getElementById(o.at).appendChild(sec);
+    shown.push(o);
+  });
+  bar(); all(); addEventListener("resize", all);
+})();
+</script>
+</html>

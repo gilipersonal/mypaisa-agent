@@ -1,0 +1,4 @@
+{"flat":[["press",".tg-chip[data-tag=nature]",150],["shot","tag-nature-mid"],["contrast","nature opening"],["wait",900],["shot","tag-nature"],["contrast","nature"],["key","Escape",500],
+["press",".tg-chip[data-tag=liquidity]",1100],["shot","tag-liquidity"],["contrast","liquidity"],["key","Escape",500],["press","[data-testid='mp.head.hide'], [aria-label='Hide amounts']",500],["shot","tag-hidden"],["contrast","hidden"]],
+"savings":[["press",".tg-chip[data-tag=liquidity]",260],["shot","tag-liquidity-mid"],["contrast","liquidity opening"],["wait",900],["shot","tag-liquidity"],["contrast","liquidity"],["press",".tg-x",500],["press",".tg-chip[data-tag=nature]",1100],["shot","tag-nature"],["key","Escape",500]],
+"deposit":[["press",".tg-chip[data-tag=liquidity]",200],["shot","tag-liquidity-mid"],["contrast","liquidity opening"],["wait",900],["shot","tag-liquidity"],["contrast","liquidity"],["key","Escape",500]]}

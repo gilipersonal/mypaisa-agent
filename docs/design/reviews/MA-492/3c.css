@@ -1,0 +1,431 @@
+/* MA-492, option 3c: The row takes the colour.
+   The fill is the change as a per cent of what was there before: a full row is 100 per cent, and past that a second,
+   deeper coat starts again from the same edge. A rise fills from the left, a fall from the right; green is good for
+   the household and red is not. A dashed
+   foot has not happened yet.
+
+   Proposed tokens, with their contrast at full brightness and with the screen at 25 per cent (limits: large figures 3
+   and 2.4, other text 4.5 and 3, a line 3 and 1.8):
+     light  ink-up   on fill 5.6 / 3.2, on coat 4.5 / 2.7    ink-down on fill 5.0 / 2.9    words on fill 9.2 / 4.0, on coat 7.4 / 3.3
+     dark   ink-up   on fill 6.6 / 3.5, on coat 4.8 / 3.0    ink-down on fill 6.8 / 3.2    words on fill 7.2 / 3.7, on coat 5.2 / 3.2
+     panel  ink-up   on fill 5.3 / 3.2                       ink-down on fill 6.9 / 3.2    words on fill 5.6 / 3.3 */
+:root,
+.t-light {
+	--rf-up: #08632b;
+	--rf-up-fill: #b2eec5;
+	--rf-up-coat: #82dda0;
+	--rf-up-edge: #157a3a;
+	--rf-down: #a80d38;
+	--rf-down-fill: #fbc3ce;
+	--rf-down-edge: #c4184a;
+	--rf-words: #2f3642;
+}
+.t-dark {
+	--rf-up: #83f5ac;
+	--rf-up-fill: #15543a;
+	--rf-up-coat: #1b6b44;
+	--rf-up-edge: #44d17a;
+	--rf-down: #ffafbd;
+	--rf-down-fill: #64202f;
+	--rf-down-edge: #ff9aae;
+	--rf-words: #e3e7ee;
+}
+/* the navy card is navy in both themes */
+.rf-navy {
+	--rf-up: #8df7b6;
+	--rf-up-fill: #17664a;
+	--rf-up-edge: #5fe093;
+	--rf-down: #ffb3c1;
+	--rf-down-fill: #64203a;
+	--rf-down-edge: #ff9aae;
+	--rf-words: #e1e7f0;
+}
+
+/* ---------- the fill ---------- */
+.rf {
+	position: relative;
+	isolation: isolate;
+	/* the row's quiet words, dark enough on every part of it */
+	--mp-ink-2: var(--rf-words);
+}
+.rf-wash {
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	overflow: hidden;
+	border-radius: inherit;
+	pointer-events: none;
+}
+.rf-coat {
+	position: absolute;
+	inset: 0;
+	box-sizing: border-box;
+	background: var(--rf-up-fill);
+	/* drawn along the foot, never through a word: how far it reaches, at 3:1 */
+	border: 0 solid var(--rf-up-edge);
+	border-bottom-width: 3px;
+}
+.rf-coat.rf-bad {
+	background: var(--rf-down-fill);
+	border-color: var(--rf-down-edge);
+}
+.rf-coat.rf-two {
+	background: var(--rf-up-coat);
+	border-bottom-width: 6px;
+}
+.rf-coat.rf-soon {
+	border-style: dashed;
+}
+.rf-glide .rf-coat {
+	transition: transform 340ms var(--mp-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+/* waits, out of sight, until its row is on the screen */
+.rf-wait .rf-coat {
+	visibility: hidden;
+}
+
+/* ---------- the figure ---------- */
+.rf-ch {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 5px;
+	color: var(--rf-up);
+	white-space: nowrap;
+}
+.rf-ch.rf-bad {
+	color: var(--rf-down);
+}
+.rf-ch b {
+	font: 800 19px/24px var(--mp-font-round);
+	letter-spacing: -0.015em;
+	font-variant-numeric: tabular-nums;
+}
+.rf-ch small {
+	font: 600 13px/18px var(--mp-font);
+	color: var(--rf-words);
+	font-variant-numeric: tabular-nums;
+}
+.rf-tri {
+	flex: none;
+	width: 14px;
+	height: 14px;
+	align-self: center;
+	fill: currentColor;
+	stroke: currentColor;
+	stroke-width: 3;
+	stroke-linejoin: round;
+}
+.rf-tri.rf-turn {
+	transform: rotate(180deg);
+}
+
+/* ---------- Assets ---------- */
+.rf-key {
+	flex: 1 1 100%;
+	margin: -4px 0 0;
+}
+.adp .l5-ktv .rf-chs {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 0 12px;
+}
+.adp .l5-ktv .mp-hl {
+	line-height: 20px;
+}
+.adp .rr .rv .rf-ch {
+	margin-top: 1px;
+}
+/* the rows behind a step had no side room; the colour needs it */
+.adp .trl-rows .rr.rr {
+	padding-inline: 12px;
+}
+.adp .rr.rf + .rr::before,
+.adp .rr + .rr.rf::before {
+	left: 0;
+}
+.trl-read .rf-ch {
+	display: grid;
+	flex: none;
+	grid-template-columns: 1fr auto;
+}
+.trl-read .rf-ch .rf-tri {
+	justify-self: end;
+}
+.trl-read .rf-ch small {
+	grid-column: 1 / -1;
+	margin-top: -7px;
+	text-align: right;
+}
+.trl-read .rf-ch b {
+	font-size: 26px;
+	line-height: 30px;
+}
+.trl-read .rf-tri {
+	width: 18px;
+	height: 18px;
+}
+/* the whole of what we own */
+.rf-band {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px 12px;
+	flex-wrap: wrap;
+	min-height: 52px;
+	box-sizing: border-box;
+	margin-top: 4px;
+	padding: 7px 12px;
+	border-radius: 12px;
+	background: var(--mp-hero-2);
+	color: var(--mp-hero-ink);
+}
+.rf-band p {
+	margin: 0;
+	order: -1;
+	display: flex;
+	flex-direction: column;
+	font: 600 15px/20px var(--mp-font);
+}
+.rf-band p small {
+	font: 400 13px/18px var(--mp-font);
+	color: var(--rf-words);
+}
+.rf-band > span:last-child {
+	display: flex;
+	gap: 14px;
+}
+/* the two ends of a list */
+.rf-ends {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+	gap: 8px;
+	padding: 10px 12px;
+}
+.rf-end {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0 8px;
+	min-height: 60px;
+	padding: 6px 12px;
+	border: 0;
+	border-radius: 12px;
+	background: var(--mp-surface-2);
+	color: var(--mp-ink);
+	text-align: left;
+	cursor: pointer;
+}
+.rf-end > small {
+	white-space: nowrap;
+	font: 400 13px/18px var(--mp-font);
+	color: var(--rf-words);
+}
+.rf-end > strong {
+	grid-column: 1 / -1;
+	overflow: hidden;
+	font: 600 15px/20px var(--mp-font);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.rf-end:hover {
+	box-shadow: inset 0 0 0 1.5px var(--mp-ink-3);
+}
+.rf-end:active {
+	transform: scale(0.98);
+}
+.rf-end:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+.adp .l5-kbody > .rf-ends + .rr {
+	border-top: 1px solid var(--mp-line);
+}
+.hh .rf-ends {
+	grid-column: 1 / -1;
+	padding: 6px 10px 0 0;
+}
+/* the rows come in whole: a word is never faint on its way */
+@media (prefers-reduced-motion: no-preference) {
+	.adp .l5-kbody > .rr {
+		animation-name: rf-in;
+	}
+}
+@keyframes rf-in {
+	from {
+		transform: translateY(8px);
+	}
+}
+/* the record the line took you to */
+.adp .rr.rf-found::after {
+	content: '';
+	position: absolute;
+	inset: 2px;
+	border: 3px solid var(--mp-ink);
+	border-radius: 10px;
+	pointer-events: none;
+}
+.hf.hf {
+	color: var(--mp-ink-2);
+}
+.hrows .rr.rr {
+	min-height: 72px;
+}
+@container app (max-width: 599px) {
+	.rf-ends {
+		padding: 8px;
+	}
+	.rf-end {
+		padding: 6px 10px;
+	}
+	.adp .l5-ktv .rf-chs {
+		flex-direction: column;
+		align-items: flex-end;
+	}
+}
+
+@media (max-width: 599px) {
+	.rf-band {
+		min-height: 44px;
+		padding: 4px 10px;
+		column-gap: 6px;
+	}
+	.rf-band p {
+		order: 1;
+	}
+	.rf-band .rf-long {
+		display: none;
+	}
+	.rf-band > span:last-child {
+		gap: 8px;
+	}
+	.rf-band .rf-ch {
+		gap: 4px;
+	}
+	.rf-band .rf-ch b {
+		font-size: 17px;
+	}
+	.rf-band .rf-tri {
+		width: 12px;
+		height: 12px;
+	}
+	.trl-read.rf {
+		padding-block: 6px;
+	}
+	.rf-end {
+		column-gap: 4px;
+	}
+	.rf-end .rf-ch {
+		gap: 4px;
+	}
+	.rf-end .rf-ch b {
+		font-size: 16px;
+	}
+	.rf-end .rf-tri {
+		width: 11px;
+		height: 11px;
+	}
+}
+
+/* ---------- Home ---------- */
+.hm-panel .hm-kept {
+	transition: none;
+}
+.hm-ends .done:not(.on) small {
+	color: var(--rf-words);
+}
+
+.hm-figs > .rf {
+	padding: 6px 12px 7px;
+	border-radius: 12px;
+	background: var(--mp-hero);
+}
+.hm-figs > .rf dt {
+	color: var(--rf-words);
+}
+.hm-figs dd.rf-say {
+	display: flex;
+	align-items: center;
+	min-height: 24px;
+	font: 400 13px/18px var(--mp-font);
+	letter-spacing: 0;
+	color: var(--rf-words);
+}
+.rf-say .rf-ch small,
+.rf-paid .rf-ch small {
+	font-weight: 400;
+}
+/* so small a part starts in the margin, before the words */
+.hm-stats > .rf {
+	border-radius: 0;
+}
+.hm-stats > .rf .rf-wash {
+	left: -12px;
+}
+.hm-stats .rf-ch b {
+	font: inherit;
+	letter-spacing: inherit;
+}
+.hm-hint[hidden],
+.hm-back[hidden] {
+	display: none;
+}
+/* a loan's row: the bar gives way to what has gone */
+.hm-loans .hm-loan.rf {
+	margin-inline: -12px;
+	padding-inline: 12px;
+}
+.rf-paid {
+	grid-area: 2 / 2;
+	align-self: center;
+	justify-self: end;
+}
+.rf-paid .rf-ch {
+	gap: 4px;
+}
+.rf-paid .rf-ch b {
+	font-size: 16px;
+	line-height: 20px;
+}
+.rf-paid .rf-tri {
+	width: 12px;
+	height: 12px;
+}
+.hm-loan.rf-moved .hm-bar {
+	grid-area: 2 / 1;
+}
+@media (prefers-reduced-motion: reduce) {
+	.rf-glide .rf-coat {
+		transition: none;
+	}
+}
+@container hm-panel (max-width: 599px) {
+	.hm-figs.hm-figs {
+		gap: 8px;
+	}
+	.hm-figs > .rf {
+		padding-inline: 10px;
+	}
+	.hm-figs dd.rf-say .rf-ch b {
+		font-size: 17px;
+	}
+	.hm-figs .rf-long {
+		display: none;
+	}
+	.hm-stats > .rf .rf-wash {
+		display: none;
+	}
+}
+@container hmc (min-width: 600px) {
+	.hm-loan.rf-moved .hm-bar {
+		grid-area: 1 / 2;
+		align-self: end;
+		margin-bottom: 1px;
+	}
+	.hm-loan .rf-paid {
+		grid-area: 2 / 2;
+		align-self: start;
+		justify-self: start;
+	}
+}

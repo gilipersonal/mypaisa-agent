@@ -1,0 +1,20 @@
+{
+ "home": [
+  ["press", ".a-hit[aria-label^='Owned']"], ["wait", 120], ["shot", "a-mid"], ["contrast", "owned, moving"], ["wait", 400], ["shot", "b-owned"], ["contrast", "owned"],
+  ["press", ".a-hit[aria-label^='The mortgage']", 450], ["shot", "c-mortgage"], ["contrast", "mortgage"],
+  ["press", ".a-hit[aria-label^='Mashu']", 450], ["shot", "d-half"], ["contrast", "half"],
+  ["press", ".a-hit[aria-label^='Bought']", 450], ["shot", "e-bought"], ["contrast", "bought"],
+  ["press", ".a-hit[aria-label^='Valuation']", 450], ["shot", "e-valued"],
+  ["press", ".a-strip .tl:nth-child(2) .tl-f", 500], ["shot", "f-gain"], ["contrast", "gain"],
+  ["press", ".a-strip .tl:nth-child(3) button.tl-act", 450], ["shot", "g-price"], ["contrast", "price"], ["key", "Escape"], ["wait", 350],
+  ["press", ".a-wb", 400], ["shot", "h-what"], ["press", ".wi-r", 50], ["key", "Home"], ["wait", 110], ["shot", "i-low-mid"], ["contrast", "low, moving"], ["wait", 400], ["shot", "i-low"], ["contrast", "low"],
+  ["key", "End"], ["wait", 110], ["shot", "j-high-mid"], ["contrast", "high, moving"], ["wait", 400], ["shot", "j-high"], ["contrast", "high"], ["press", ".wi-back", 450], ["press", ".a-wb", 300], ["shot", "k-back"],
+  ["press", "[data-testid='mp.head.hide'], [aria-label='Hide amounts']", 500], ["shot", "l-hidden"], ["contrast", "hidden"]
+ ],
+ "plot": [
+  ["press", ".a-hit[aria-label^='Valued']"], ["wait", 120], ["shot", "a-mid"], ["contrast", "valued, moving"], ["wait", 400], ["shot", "b-valued"], ["contrast", "valued"],
+  ["press", ".a-strip .tl:nth-child(1) .tl-f", 450], ["shot", "c-owned"], ["contrast", "owned"],
+  ["press", ".a-foot .tl:nth-child(2) .tl-f", 450], ["shot", "d-ask"], ["contrast", "ask"], ["key", "Escape"], ["wait", 350],
+  ["press", "[data-testid='mp.head.hide'], [aria-label='Hide amounts']", 500], ["shot", "e-hidden"], ["contrast", "hidden"]
+ ]
+}

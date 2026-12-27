@@ -46,7 +46,7 @@ def grown(p, rate, n): return D(p) * (1 + D(str(rate)) / 400) ** n
 def rate_stops(p, rate, n):
     def at(r):
         end = grown(p, r, n)
-        return {"say": f"{r}%", "n": float(r), "end_n": int(whole(end)), "outs": [["At maturity", inr(end), ""], ["Interest by then", inr(whole(end) - p), ""]]}
+        return {"say": f"{r}%", "n": float(r), "end_n": int(whole(end)), "outs": [["At maturity", inr(end), ""], ["Interest in all", inr(whole(end) - p), ""]]}
     return {"label": "If the rate were", "real": True, **around(D(str(rate)), D("0.2"), at)}
 
 
@@ -87,7 +87,7 @@ R["home"] = {
     "values": [{"iso": i, "day": day(i), "value": gbp(v), "n": v, "what": w} for i, v, w in (("2021-06-18", 328000, "Bought"), ("2024-03-14", 371000, "Valuation"), ("2026-04-30", 412000, "Valuation"))],
     "events": [ev("Check-in", "2027-01-03", "MyPaisa asks: is £412,000 still about right?", "", "val"), ev("Valuation", "2026-04-30", "Akash, in the chat", gbp(412000), "val"), ev("Valuation", "2024-03-14", "Akash, in the chat", gbp(371000), "v1"), ev("Bought", "2021-06-18", "Akash and Mashu, half each", gbp(328000), "bought")],
     "details_on_record": [["Opened", day("2021-06-18"), "edit"]], "details_not_on_record": off("Opened"), "files": [], "files_empty": "No files yet. A valuation letter sent in the chat is kept with this record, and opens from here.",
-    "what_if": {"label": "If it were valued at", "real": True, **around(D(412000), D(10000), lambda v: {"say": gbp(v), "n": int(v), "outs": [["Equity", gbp(v - 221400), ""], ["Gain", gbp(abs(v - 328000)), "up" if v >= 328000 else "down"]]})},
+    "what_if": {"label": "If it were valued at", "real": True, **around(D(412000), D(10000), lambda v: {"say": gbp(v), "n": int(v), "outs": [["Equity", gbp(v - 221400), ""], ["Gain" if v >= 328000 else "Loss", gbp(abs(v - 328000)), "up" if v >= 328000 else "down"]]})},
 }
 R["plot"] = {
     "pic": "home", "over": "Property · India · Akash’s", "title": "Flat, Hill View", "value": inr(3150000), "alt": alt(3150000), "valued": day("2026-11-25"), "chips": [], "tags": tags("immovable", "illiquid"),
@@ -129,7 +129,7 @@ R["ppf"] = {
     "asks": [["Say what was put in, and when", "Then it shows what the interest added."]], "xirr": ["7.1% a year", "The scheme’s own rate stands in until what was put in is on record."],
 }
 R["matured"] = {
-    "pic": "matured", "over": "Kisan Vikas Patra · India · Mani’s", "title": "KVP · Banyan Post", "value": inr(220000), "alt": alt(220000), "alt_note": "at maturity", "chips": [["Matured", "check"]], "tags": tags("movable", "liquid", "matured"),
+    "pic": "matured", "over": "Kisan Vikas Patra · India · Mani’s", "title": "KVP · Banyan Post", "value": inr(220000), "alt": alt(220000), "alt_note": "at maturity", "chips": [], "tags": tags("movable", "liquid", "matured"),
     "value_n": 220000, "matures": day("2025-06-11"), "matures_iso": "2025-06-11", "months_since": 18, "kept_out": "It matured before today, so it is kept out of the totals.", "whose": "Mani’s, all of it",
     "events": [ev("Matured", "2025-06-11", "nobody has said where it went", inr(220000), "end")], "details_on_record": [["Matures or ends", day("2025-06-11"), "edit"]], "details_not_on_record": off("Matures or ends"), "files": [], "files_empty": "No files yet. A certificate sent in the chat is kept with this record, and opens from here.",
     "asks": [["Say where the money went", "Then this record can close."]],

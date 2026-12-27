@@ -1,8 +1,42 @@
 [
- {"k": "1a", "name": "Turn the leaf over", "first": true, "lead": "Press one payout and only that one opens, right where it stands. Its leaf turns to show 84 days, a line runs from the day it opened to the day it pays, and what you put in plus what it earned adds up to what lands.", "press": {"home": "press £1,360, then £6,240. The first closes as the second opens. The 19 March leaf opens that day’s two together."}, "best": "Answering in place. You never lose the list or your spot on the page.", "cost": "The card grows while one is open, and on a laptop the card beside it has empty space."},
- {"k": "1b", "name": "Step forward", "lead": "Press one payout and its little leaf grows into a big calendar page that holds only that payout. On a phone it is a sheet from the bottom, on a laptop a pop-up. Flick or press the arrows and the page turns to the next one.", "press": {"home": "press £1,360, then the right arrow, or flick the sheet sideways on a phone. Drag the sheet down, or press Esc, to close."}, "best": "One payout, told in full, with the next one a flick away.", "cost": "It covers part of the page, so you see one payout at a time."},
- {"k": "1c", "name": "Watch it land", "lead": "Press one payout and its money, and only its money, travels to Ready to spend. The figure rolls up, and the sum is written out in words. Press another to add it, press again to take it back.", "press": {"home": "press £1,360, then £6,240, then £1,360 again. The arrow at the end of a row opens the deposit. Clear puts everything back."}, "best": "Answering “what will I have to spend if these come in?”.", "cost": "It says what the money does, not how the deposit earned it. A press picks, so opening the deposit moves to the small arrow."},
- {"k": "2a", "name": "Follow the money", "first": true, "lead": "Press a part of any bar and it lifts, travels to what explains it, and settles there. Property splits into your homes, a loan steps out of the debt it belongs to. Press again and the pieces gather back. The same gesture on all three pages.", "press": {"home": "press the new bar under What is left on each loan, then a kind in What we own. On a laptop, press 27% owed too.", "assets": "press Property under By kind, then Deposits. Lower down, press Investments, then Owner, then Kind.", "debts": "press a loan in the bar, then Member, then Loan."}, "best": "Showing what every total is made of.", "cost": "It says nothing about time, and Home gains one small bar for the loans."},
- {"k": "2b", "name": "Slide through time", "lead": "One slider on all three pages. Slide it and the page follows month by month: loans empty and turn to Clear, payouts turn to Paid, deposits move into Liquid now. The arrows jump to the next thing that happens.", "press": {"home": "press the slider’s right arrow a few times, or drag its white knob. Today brings everything back.", "assets": "drag the knob. Each deposit moves from Fixed term to Liquid now on its own day.", "debts": "drag the knob to 2030 and watch each loan’s part empty."}, "best": "Showing what is coming, and when. It is the most to play with.", "cost": "The slider takes room at the bottom of the screen. On a phone it rests as one button until you open it."},
- {"k": "2c", "name": "It answers your finger", "lead": "Run a finger or the mouse along any bar and the part under it swells and names itself, while its row answers in step. Hold a row and it lifts to show a small preview; let go and it folds back.", "press": {"home": "hold Mortgage for half a second, then a payout. Press ₹12.99 Cr and the big total turns into rupees; press again to turn it back.", "assets": "run along the big bar under What it is made of, then hold Property for half a second.", "debts": "run along the big bar, then hold Mortgage for half a second."}, "best": "Making every figure feel alive under your finger, with nothing new on the page.", "cost": "Holding is a hidden gesture, so each page gains a short line that says so."}
+ {
+  "at": "three",
+  "folder": "MA-492",
+  "k": "3a",
+  "name": "Lit figures",
+  "mark": "Recommended",
+  "lead": "Every rise or fall is a solid green or red badge with a bold arrow as tall as its figure. The arrow draws itself as the colour fills. There are three sizes: a move under 10% is small, 10 to 50% is medium, and 50% or more is large.",
+  "press": {
+   "home": "press > beside Today, then Mortgage, and watch both badges. Press a badge to see what it is measured against.",
+   "assets": "press the £177,169 badge, then Fell, then Rose. Open Investments and press its 16.7%."
+  },
+  "best": "Being seen at once. The largest moves stand out before you read a word, and it stays clear on a phone at low brightness.",
+  "cost": "Quiet. It is the strongest use of colour of the three, and an open badge covers what is under it for a moment."
+ },
+ {
+  "at": "three",
+  "folder": "MA-492",
+  "k": "3b",
+  "name": "It climbs",
+  "lead": "Every figure that moved stands on the slope it climbed, or at the foot of the one it came down. The slope is as high as the per cent it moved, so 100% is a cliff and 2% is nearly flat.",
+  "press": {
+   "home": "press Mortgage, then the slope under Owed, then Back to today. Drag along the line.",
+   "assets": "open Investments and press Websol’s slope. Then press Fell."
+  },
+  "best": "Showing how big a move was before you read the figure.",
+  "cost": "Small moves look small, and most moves are small. It takes the most height of the three, up to 5% more page."
+ },
+ {
+  "at": "three",
+  "folder": "MA-492",
+  "k": "3c",
+  "name": "The row takes the colour",
+  "lead": "The whole row fills with green from its left edge, as far across as it rose, and with red from its right edge if it fell. A full row is 100%. A solid line under the fill is what has happened; a dashed one is what has not happened yet.",
+  "press": {
+   "assets": "open Investments, then press Biggest rise, then Biggest fall. Press Fell, then Rose.",
+   "home": "press > beside Today, then Mortgage. Scroll to the loans and watch each row turn green as it is paid."
+  },
+  "best": "Seeing which records lead across a whole list, like a map.",
+  "cost": "Calm. A long list is a lot of green, and words sit across two colours."
+ }
 ]

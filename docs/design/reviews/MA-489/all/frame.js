@@ -21,14 +21,16 @@
 		var s = sv('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', 'class': 'a-ic ' + (cls || '') });
 		IC[name].forEach(function (p) { s.appendChild(sv(p[0], p[1])); }); return s;
 	}
-	/* words into a node; every amount and every share in them goes behind the mask while amounts are hidden */
+	/* words into a node; every amount, every share and every number of shares or units in them goes behind the mask while amounts are
+	   hidden: a price is public, so a count with its price is the amount */
+	var MONEY = '[₹£][\\d,]+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?%|\\d[\\d,]*(?:\\.\\d+)?(?= (?:shares?|units?)\\b)', COUNT = /^(Shares|Units)$/;
 	function words(n, t) {
-		String(t).split(/([₹£][\d,]+|\d+(?:\.\d+)?%)/).forEach(function (w, i) {
+		String(t).split(new RegExp('(' + MONEY + ')')).forEach(function (w, i) {
 			if (i % 2 && hidden) { var m = document.createElement('span'); m.className = 'mp-mask'; m.dataset.ccy = w[0] === '₹' ? 'INR' : w[0] === '£' ? 'GBP' : 'none'; n.appendChild(m); }
 			else if (w) n.appendChild(document.createTextNode(w));
 		}); return n;
 	}
-	function plain(t) { return hidden ? t.replace(/[₹£][\d,]+|\d+(?:\.\d+)?%/g, 'hidden') : t; }
+	function plain(t) { return hidden ? t.replace(new RegExp(MONEY, 'g'), 'hidden') : t; }
 	function el(tag, cls, kids, at) {
 		var n = document.createElement(tag); if (cls) n.className = cls;
 		[].concat(kids == null ? [] : kids).forEach(function (k) { if (typeof k === 'string') words(n, k); else if (k) n.appendChild(k); });
@@ -91,7 +93,7 @@
 		b.addEventListener('submit', function (e) { e.preventDefault(); var t = i.value.trim(); shut(); if (t && put) put(t); });
 		open((was ? 'Correct ' : 'Add ') + name.charAt(0).toLowerCase() + name.slice(1), b, i);
 	}
-	function balance() { edit('Balance', hidden ? '' : D.value, null, 'The balance on record is of ' + D.as_of + '. A new one is dated today.'); }
+	function balance() { edit('Balance', hidden ? '' : D.value, null, 'The balance on record is of ' + D.as_of + '. Save writes a correction, and Audit keeps what it was.'); }
 	function file() {
 		var f = D.files[0]; if (!f) return; var row = function (a, b) { return el('div', '', [el('span', 'mp-foot mp-ink2', a), el('b', '', b)]); };
 		open(f.name, el('div', 'dl-b', [el('div', 'slip', [el('span', 'mp-hl', D.details_on_record[1][1]), row('Amount', D.put_in), row('Opened', D.opened), row('Matures', D.matures)]), el('p', '', f.gave), el('p', 'mp-foot mp-ink2', f.note + ' · ' + D.details_on_record[7][1].split(', ')[1])]));
@@ -111,11 +113,12 @@
 		return n;
 	}
 	function detail(d) {
-		var opens = d[0] === 'Read from', n = el('div', 'tl'), val = el('span', 'v', fixed[d[0]] || d[1]), hasFile = /1 file/.test(d[2]);
-		if (/copy/.test(d[2])) n.dataset.copy = '';
+		var opens = d[0] === 'Read from', n = el('div', 'tl'), copies = /copy/.test(d[2]), secret = hidden && (copies || COUNT.test(d[0])), fixes = /edit/.test(d[2]), val = el('span', 'v', secret ? '0%' : d[0] === 'Rate' ? null : fixed[d[0]] || d[1]), hasFile = /1 file/.test(d[2]);
+		if (d[0] === 'Rate') val.textContent = fixed.Rate || d[1];
+		if (copies && !secret) n.dataset.copy = '';
 		if (hasFile) n.dataset.f = 'file' + (d[0] === 'Opened' ? ' in' : ' land');
-		n.appendChild(el('button', 'tl-f', [el('span', 'l mp-foot mp-ink2', [d[0], hasFile ? icon('clip', 's clip') : null, icon(opens ? 'right' : 'pencil', 's')]), val], { type: 'button', 'data-opens': '1', 'aria-label': (opens ? 'Open the file: ' : 'Correct ' + d[0] + ': ') + d[1] + (hasFile ? ', from the kept slip' : ''), go: opens ? file : function () { edit(d[0], fixed[d[0]] || d[1], function (t) { fixed[d[0]] = t; empty(val); words(val, t); K.play(val, [{ transform: 'translateY(8px)' }, { transform: 'none' }], 240); status(d[0] + ' corrected'); }); } }));
-		if (/copy/.test(d[2])) { var c = el('button', 'tl-act a-copy', icon('copy'), { type: 'button', 'aria-label': 'Copy the account number', go: function () { var put = function (name) { empty(c).appendChild(icon(name)); c.classList.toggle('done', name === 'check'); }; if (navigator.clipboard) navigator.clipboard.writeText(d[1]).catch(function () {}); put('check'); status('Account number copied'); K.play(c.firstChild, [{ transform: 'scale(0.4)' }, { transform: 'none' }], 260, { easing: K.ease.spring }); setTimeout(function () { put('copy'); }, 1600); } }); n.appendChild(c); }
+		n.appendChild(el(opens || fixes ? 'button' : 'div', 'tl-f', [el('span', 'l mp-foot mp-ink2', [d[0], hasFile ? icon('clip', 's clip') : null, opens || fixes ? icon(opens ? 'right' : 'pencil', 's') : null]), val], opens || fixes ? { type: 'button', 'data-opens': '1', 'aria-label': (opens ? 'Open the file: ' : 'Correct ' + d[0] + ': ') + (secret ? 'hidden' : d[0] === 'Rate' ? d[1] : plain(d[1])) + (hasFile ? ', from the kept slip' : ''), go: opens ? file : function () { edit(d[0], secret ? '' : fixed[d[0]] || d[1], function (t) { fixed[d[0]] = t; empty(val); words(val, t); K.play(val, [{ transform: 'translateY(8px)' }, { transform: 'none' }], 240); status(d[0] + ' corrected'); }); } } : null));
+		if (copies && !secret) { var c = el('button', 'tl-act a-copy', icon('copy'), { type: 'button', 'aria-label': 'Copy the account number', go: function () { var put = function (name) { empty(c).appendChild(icon(name)); c.classList.toggle('done', name === 'check'); }; if (navigator.clipboard) navigator.clipboard.writeText(d[1]).catch(function () {}); put('check'); status('Account number copied'); K.play(c.firstChild, [{ transform: 'scale(0.4)' }, { transform: 'none' }], 260, { easing: K.ease.spring }); setTimeout(function () { put('copy'); }, 1600); } }); n.appendChild(c); }
 		return n;
 	}
 	function details() {
@@ -151,24 +154,29 @@
 		if (n) out.push(go('', [el('span', 'mp-foot mp-ink2 only-wide', D.details_on_record.length ? 'Other details' : 'Key details'), el('span', 'v sm-v', n + ' not on record'), el('span', 'mp-foot mp-ink2 only-wide', D.details_not_on_record.slice(0, 2).join(', ') + (n > 3 ? ' and ' + (n - 2) + ' more' : n === 3 ? ', ' + D.details_not_on_record[2] : ''))], { go: missing }));
 		if (D.files.length) out.push(el('div', 'tl', [el('button', 'tl-f', [el('span', 'mp-foot mp-ink2', 'Files \u00b7 ' + D.files.length), el('span', 'v sm-v', D.files[0].name + ' \u00b7 ' + D.files[0].note.split(' \u00b7 ')[1]), el('span', 'mp-foot mp-ink2', D.files[0].gave)], { type: 'button', 'aria-pressed': 'false', go: function (x) { light('file', x.currentTarget); } }), el('button', 'tl-act', ['Open', icon('right', 's')], { type: 'button', 'aria-label': 'Open ' + D.files[0].name, 'aria-haspopup': 'dialog', go: file })], { 'data-f': 'file' }));
 		else out.push(go('', [el('span', 'mp-foot mp-ink2 only-wide', 'Files'), el('span', 'v sm-v', none.slice(0, i)), el('span', 'mp-foot mp-ink2 only-wide', why)], { go: function () { open('No files yet', el('div', 'dl-b', el('p', '', why))); } }));
-		fit(out, even(out.length, 3), even(out.length, 2), pairs(out.map(function (_, k) { return k === 0 && !!e; }))); out.forEach(function (t) { F.appendChild(t); });
+		fit(out, even(out.length, out.length === 4 ? 4 : 3), even(out.length, 2), pairs(out.map(function (_, k) { return k === 0 && !!e; }))); out.forEach(function (t) { F.appendChild(t); });
 	}
 
 	/* ---- the What if: the picture itself moves to the figure tried; nothing is saved ---- */
 	function whatIf() {
-		var W = D.what_if, H = empty(host.what); if (!W || hidden) return; H.hidden = false;
+		var W = D.what_if, H = empty(host.what), was = K.$('.a-wrow', rec); if (was) was.remove(); H.hidden = !W || hidden; if (H.hidden) return;
 		var btn = el('button', 'a-wb', [el('span', '', 'What if'), icon('down', 's')], { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'a-wi' });
-		var say = el('b', ''), outs = el('div', 'wi-o', null, { 'aria-live': 'polite' }), back = el('button', 'tl-act wi-back', W.real ? 'Back to the record' : 'Start again', { type: 'button', go: function () { range.value = W.at; to(W.at); range.focus({ preventScroll: true }); } });
+		var say = el('b', ''), outs = el('div', 'wi-o', null, { 'aria-live': 'polite' }), back = el('button', 'tl-act wi-back', 'Reset', { type: 'button', 'aria-label': W.real ? 'Back to the record' : 'Start again', go: function () { range.value = W.at; to(W.at); range.focus({ preventScroll: true }); } });
 		var range = el('input', 'wi-r', null, { type: 'range', min: 0, max: W.stops.length - 1, step: 1, 'aria-label': 'What if: ' + W.label.toLowerCase() }); range.value = W.at;
 		var panel = el('div', 'a-wi', [el('div', 'wi-h', [el('span', '', [W.label + ' ', say]), back]), range, outs, el('p', 'mp-foot mp-ink2', 'Only to look at. Not a forecast, and nothing is saved.')], { id: 'a-wi', hidden: '' });
 		function to(i) {
 			var s = W.stops[i], own = i === W.at; words(empty(say), s.say); range.setAttribute('aria-valuetext', s.say); back.style.visibility = own ? 'hidden' : 'visible'; empty(outs); range.style.setProperty('--at', 100 * i / (W.stops.length - 1) + '%');
 			s.outs.forEach(function (o) { outs.appendChild(el('span', '', [el('span', 'mp-foot mp-ink2', o[0]), el('b', o[2] === 'up' ? 'mp-up' : o[2] === 'down' ? 'mp-dq' : '', (o[2] === 'up' ? '\u25b2 ' : o[2] === 'down' ? '\u25bc ' : '') + o[1])])); });
-			host.draw.classList.toggle('supposing', !own); if (V.what) V.what(own ? null : s);
+			host.draw.classList.toggle('supposing', !own); if (V.what) V.what(own ? null : s); sums(own ? null : s.outs);
+			/* the line above the picture says what is tried, never the record's figures while the picture shows others */
+			if (!own) empty(host.say).appendChild(el('span', '', W.label + ' ' + s.say + '.')); else if (!lit) empty(host.say).appendChild(el('span', '', V.rest));
 		}
+		/* the sum follows what is tried: a box takes the figure that carries its own words, "at maturity" */
+		function sums(outs) { K.$$('.a-sm', host.sum).forEach(function (b, i) { var own = V.sum[i], tried = outs && outs.filter(function (o) { return o[0].toLowerCase() === own[1].toLowerCase(); })[0]; words(empty(b.firstChild), tried ? tried[1] : own[0]); }); }
 		range.addEventListener('input', function () { to(+range.value); });
 		btn.addEventListener('click', function () { var on = panel.hidden; light(null); panel.hidden = !on; btn.setAttribute('aria-expanded', on); if (on) { to(W.at); K.play(panel, [{ transform: 'translateY(-8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220); } else { range.value = W.at; to(W.at); } });
-		H.appendChild(btn); H.appendChild(panel); to(W.at);
+		/* the panel has a row of its own under the picture and the head, so neither side is left blank beside it */
+		H.appendChild(btn); host.strip.parentNode.insertBefore(el('div', 'a-wrow', panel), host.strip); to(W.at);
 	}
 	function head() {
 		var C = empty(host.chips), v = K.$('[data-money]', rec);
@@ -192,6 +200,6 @@
 	var inside = document.getElementById('device'), eye = K.$('[data-testid="mp.head.hide"]') || (inside && inside.shadowRoot && inside.shadowRoot.querySelector('[aria-label="Hide amounts"]'));
 	if (eye) eye.addEventListener('click', function () { hidden = !hidden; eye.setAttribute('aria-pressed', hidden); K.stop(); show(); });
 	function calm() { document.documentElement.classList.toggle('a-calm', K.reduced()); } addEventListener('hashchange', calm); calm();
-	P.balance = balance; P.open = open; P.show = show; P.start = function () { show(); K.seen(draw, function () { V.play(); }); };
+	P.balance = balance; P.edit = edit; P.open = open; P.show = show; P.start = function () { show(); K.seen(draw, function () { V.play(); }); };
 	K.onPlay(function () { if (dlg && dlg.open) dlg.close(); light(null); K.scroller.scrollTop = 0; V.play(); });
 })();
