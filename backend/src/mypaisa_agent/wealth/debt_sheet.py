@@ -35,6 +35,7 @@ from mypaisa_agent.domain.assets import AssetFigures, Bit, DatedChip, DatedRow, 
 from mypaisa_agent.domain.debt_sheet import BarsSection, BarYear, DebtSection, DebtSheet, WhatIf, WhatIfsSection
 from mypaisa_agent.domain.home import Holding, Reader
 from mypaisa_agent.domain.kinds import Side
+from mypaisa_agent.domain.members import Role
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import RecordEdit
 from mypaisa_agent.wealth.asset_sheet import lock_line
@@ -311,24 +312,34 @@ def what_ifs(c: SheetCtx, d: Debt, loan: Loan) -> WhatIfsSection | None:
     """Prepay: what if (`whatIfs`): the NRE savings with the next EMI, shortening the term or lowering the EMI, and the
     SBI deposit when it matures. None for a loan with nothing left to pay, and none in its last month (MA-459): the next
     EMI clears it, so there is no balance after it to prepay and no EMI to lower. A planned payoff still clears whatever
-    a prepayment leaves, so no EMI is worked out to reach it (MA-480)."""
+    a prepayment leaves, so no EMI is worked out to reach it (MA-480). Each month pays its own EMI, and a loan whose EMI
+    changed ends when the page says it does; one lower EMI is offered it only below every EMI still to come (MA-482).
+    None for a viewer: each row says what a member's savings or deposit holds, and a viewer reads what is owed alone
+    (MA-396)."""
+    if c.reader.member.role is Role.VIEWER:
+        return None
     nre, fd = c.asset("nre"), c.asset("sbi_fd")
     r = d.fraction
-    payment = d.payment if d.payment is not None else ZERO
+
+    def pay(month: str) -> Decimal:
+        return payment_in(d, month)
+
     if not loan.left:
         return None
     after_next = loan.left[0].balance
     next_month = add_months(loan.next, 1)
-    payoff = loan.last_month if loan.by_payoff else None
-    rest = schedule(after_next, r, payment, next_month, None, payoff)
+    clear_by = loan.last_month if loan.by_payoff or d.payment_change is not None else None
+    rest = schedule(after_next, r, pay, next_month, None, clear_by)
     if not rest:
         return None
     base = sum_of([p.interest for p in rest])
+    emis = {pay(p.month) for p in rest}
+    emi_word = "EMI" if len(emis) == 1 else "EMIs"
     rows: list[WhatIf] = []
     next_day = end_day(d, loan.next)
     if nre is not None:
         lump = nre.state.value.amount
-        shorter = schedule(WIDE.subtract(after_next, lump), r, payment, next_month, None, payoff)
+        shorter = schedule(WIDE.subtract(after_next, lump), r, pay, next_month, None, clear_by)
         ends = shorter[-1].month if shorter else next_month
         sooner = len(rest) - len(shorter)
         rows.append(
@@ -337,23 +348,24 @@ def what_ifs(c: SheetCtx, d: Debt, loan: Loan) -> WhatIfsSection | None:
                 icon="piggy-bank",
                 title=f"Put in the NRE savings, {money(lump, d.ccy)}, with {month_name(next_day)}{APOSTROPHE}s EMI",
                 note=f"Paid after the {day_label(next_day)} EMI, when the balance is {money(after_next, d.ccy)}: ends "
-                f"{month_year(f'{ends}-01')}, {plural(sooner, 'month')} sooner, at the same EMI",
+                f"{month_year(f'{ends}-01')}, {plural(sooner, 'month')} sooner, at the same {emi_word}",
                 saves=f"Saves {money(WIDE.subtract(base, sum_of([p.interest for p in shorter])), d.ccy)} in interest",
             )
         )
     if nre is not None and not loan.by_payoff:
         lump = nre.state.value.amount
         lower = payment_for(WIDE.subtract(after_next, lump), r, len(rest))
-        kept = schedule(WIDE.subtract(after_next, lump), r, lower, next_month)
-        rows.append(
-            WhatIf(
-                id="lower",
-                icon="trending-down",
-                title=f"The same {money(lump, d.ccy)}, keeping {month_year(f'{loan.last_month}-01')}",
-                note=f"The EMI falls to {money(lower, d.ccy)} instead",
-                saves=f"Saves {money(WIDE.subtract(base, sum_of([p.interest for p in kept])), d.ccy)} in interest",
+        if d.payment_change is None or lower < min(emis):
+            kept = schedule(WIDE.subtract(after_next, lump), r, lower, next_month)
+            rows.append(
+                WhatIf(
+                    id="lower",
+                    icon="trending-down",
+                    title=f"The same {money(lump, d.ccy)}, keeping {month_year(f'{loan.last_month}-01')}",
+                    note=f"The EMI falls to {money(lower, d.ccy)} instead",
+                    saves=f"Saves {money(WIDE.subtract(base, sum_of([p.interest for p in kept])), d.ccy)} in interest",
+                )
             )
-        )
     matures = text_attr(fd, "maturity_date") if fd is not None else None
     at_maturity = money_attr(fd, "at_maturity") if fd is not None else None
     if fd is not None and matures and at_maturity is not None:
@@ -573,12 +585,13 @@ def loan_history(d: Debt, loan: Loan, terms: str) -> History | None:
 
 def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR0915 - the stub's own  # noqa: PLR0915 - the stub's own
     """A loan with its principal and first payment on record (`loanSections`): its balance against its plan, its
-    terms, and for a rupee loan its years and its what-ifs; its events and files."""
+    terms, and for a rupee loan its years and its what-ifs; its events and files. A payment it shows is its own month's,
+    since a loan's payment may change (MA-482)."""
     if d.first_payment is None or d.principal is None:
         return undated_sections(c, d)
     loan = loan_of(c.today, d)
     inr = d.ccy == "INR"
-    pay = d.payment if d.payment is not None else ZERO
+    pay = payment_in(d, loan.next)
     made = d.payments_made or 0
     term = d.term_months if d.term_months is not None else len(loan.plan)
     years = int(js_round(WIDE.divide(Decimal(term), Decimal(12))))
@@ -662,7 +675,7 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
             Stat(
                 id="frees",
                 label="Then frees",
-                fig=fig(pay, d.ccy),
+                fig=fig(payment_in(d, loan.last_month), d.ccy),
                 note=f"a month, from {month_year(f'{add_months(loan.last_month, 1)}-01')}",
             ),
         ]
@@ -723,17 +736,18 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
             icon="calendar-check",
             title=f"{'EMI' if inr else 'Payment'} · {day_label(last_paid, with_year=True)}",
             note=last_note,
-            fig=fig(pay, d.ccy),
+            fig=fig(payment_in(d, last_month), d.ccy),
         )
     )
     if inr:
+        month_before = add_months(last_month, -1)
         events.append(
             DatedRow(
                 id="before",
                 icon="calendar-check",
-                title=f"EMI · {day_label(end_day(d, add_months(last_month, -1)), with_year=True)}",
+                title=f"EMI · {day_label(end_day(d, month_before), with_year=True)}",
                 note="paid",
-                fig=fig(pay, d.ccy),
+                fig=fig(payment_in(d, month_before), d.ccy),
             )
         )
     if overpaid:

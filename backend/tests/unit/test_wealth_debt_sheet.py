@@ -5,6 +5,7 @@ and the lock a member reads instead; and the missing sheet for an id with no deb
 sheet with the stub's whole document; these name the board's words. Every person and figure in household-v5 is made
 up."""
 
+import re
 from datetime import UTC, datetime
 from decimal import Decimal
 
@@ -12,7 +13,7 @@ import pytest
 
 from mypaisa_agent.domain.asset_sheet import ChartSection, EventsSection, FilesSection, LineChart, StatsSection
 from mypaisa_agent.domain.assets import AssetFigures
-from mypaisa_agent.domain.debt_sheet import BarsSection, DebtSheet, WhatIfsSection
+from mypaisa_agent.domain.debt_sheet import BarsSection, DebtSheet, WhatIf, WhatIfsSection
 from mypaisa_agent.domain.home import Reader
 from mypaisa_agent.domain.kinds import DraftValue
 from mypaisa_agent.domain.members import Member, Role
@@ -20,6 +21,8 @@ from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.records import RecordStatus
 from mypaisa_agent.wealth.debt_sheet import compose_debt
+from mypaisa_agent.wealth.debts import month_year
+from mypaisa_agent.wealth.deposits import add_months
 from tests.accounts import money
 from tests.home_page import Item, household, loan, with_terms
 from tests.unit.test_wealth_asset_sheet import changed
@@ -422,3 +425,107 @@ def test_ma480_what_ifs_run_to_the_planned_payoff_and_offer_no_lower_emi(v5: Ass
     assert "ends Jan 2028, 0 months sooner" in ifs.rows[0].note
     assert "0 months sooner" in ifs.rows[1].note  # the deposit matures in 2029, after the payoff
     assert ifs.rows[1].saves == "Saves ₹0 in interest"
+
+
+# ---------- MA-482: a payment that changed since the first, on one loan's page ----------
+
+
+def changing(start: str, to: str = "200") -> Item:
+    """The £100 car loan, twelve paid to December 2026, that pays `to` from the month `start`."""
+    return with_terms(car(12), payment_change_from=start, payment_change_amount=money(to))
+
+
+def paid_in(s: DebtSheet) -> dict[str, object]:
+    """What each of the sheet's events says was, or will be, paid."""
+    return {r.id: r.fig.amount if r.fig else None for r in events_of(s).rows}
+
+
+@pytest.mark.parametrize(
+    ("start", "now", "last", "frees"),
+    [
+        ("2026-09", 200, 200, 200),  # changed since: the payment in force, never the one it started with
+        ("2027-01", 200, 100, 200),  # changes with the next payment: the last was still the first one's
+        ("2027-02", 100, 100, 200),  # still to come: it frees what it pays when it ends
+        ("2040-01", 100, 100, 100),  # after the loan ends: never paid
+    ],
+)
+def test_ma482_a_loans_page_shows_each_months_own_payment(start: str, now: int, last: int, frees: int) -> None:
+    s = sheet_of(changing(start))
+    assert (notes(s)["payment"][0], notes(s)["frees"][0]) == (now, frees)
+    assert (paid_in(s)["next"], paid_in(s)["last"]) == (now, last)
+
+
+def rupee(v5: AssetFigures, start: str, to: str) -> DebtSheet:
+    """The made-up HDFC loan, paid to November 2026 and next on 5 December, that pays `to` from `start`."""
+    return sheet(
+        changed(v5, "hdfc", attrs={"payment_change_from": start, "payment_change_amount": money(to, "INR")}),
+        "hdfc",
+        currency="INR",
+    )
+
+
+def test_ma482_a_rupee_loans_last_two_emis_are_each_their_own_months(v5: AssetFigures) -> None:
+    first = notes(sheet(v5, "hdfc", currency="INR"))["payment"][0]
+    s = rupee(v5, "2026-11", "50000")
+    assert notes(s)["payment"][0] == 50000
+    assert {k: paid_in(s)[k] for k in ("next", "last", "before")} == {"next": 50000, "last": 50000, "before": first}
+
+
+def what_ifs_of(s: DebtSheet) -> dict[str, WhatIf]:
+    (found,) = [x for x in s.sections if isinstance(x, WhatIfsSection)]
+    return {r.id: r for r in found.rows}
+
+
+def end_without(row: WhatIf, ends: str) -> str:
+    """When the loan would end with no prepayment, as a what-if's words give it: its end and the months it is sooner."""
+    found = re.search(r"(\d+) months? sooner", row.note)
+    assert found is not None
+    return add_months(ends, int(found[1]))
+
+
+@pytest.mark.parametrize(
+    ("start", "to", "ends", "nre_ends"),
+    [
+        ("2026-06", "60000", "2029-03", "2028-11"),  # in force already
+        ("2027-06", "60000", "2029-05", "2029-01"),  # part way through the months they cover
+        ("2027-06", "30000", "2030-07", "2030-07"),  # to a lower one: its end date clears what is left either way
+    ],
+)
+def test_ma482_the_what_ifs_run_on_the_payments_of_the_months_they_cover(
+    v5: AssetFigures, start: str, to: str, ends: str, nre_ends: str
+) -> None:
+    """What they are sooner than is the end the page itself gives."""
+    s = rupee(v5, start, to)
+    assert notes(s)["ends"][0] == month_year(f"{ends}-01")
+    nre = what_ifs_of(s)["nre"]
+    assert f"ends {month_year(f'{nre_ends}-01')}, " in nre.note
+    assert end_without(nre, nre_ends) == ends
+
+
+def test_ma482_a_lower_emi_is_offered_only_below_every_emi_still_to_come(v5: AssetFigures) -> None:
+    """One EMI that keeps the end date, against two: said to fall only when it is under both."""
+    kept = what_ifs_of(rupee(v5, "2026-06", "60000"))
+    assert kept["nre"].note.endswith(" at the same EMI")
+    assert "lower" in kept
+    rising = what_ifs_of(rupee(v5, "2027-06", "60000"))  # one EMI to its end would be above the one paid now
+    assert rising["nre"].note.endswith(" at the same EMIs")
+    assert "lower" not in rising
+    assert "lower" not in what_ifs_of(rupee(v5, "2026-06", "30000"))  # its end date clears it, not this EMI
+    assert "lower" in what_ifs_of(rupee(v5, "2027-06", "41000"))  # barely more, and the prepayment outweighs it
+
+
+def test_ma482_the_history_and_the_line_follow_each_months_own_payment() -> None:
+    """£100 a month to August 2026 and £200 from September: eight of the one and four of the other are £1,600."""
+    s = sheet_of(with_terms(changing("2026-09"), principal=money("7600")))
+    every = events_of(s).history
+    assert every is not None
+    assert [r.fig.amount for y in every.years for r in y.rows] == [200] * 4 + [100] * 8
+    line = chart_of(s)
+    assert line.value[-1][1] == line.dots[0].y  # the line as paid reaches the £6,000 left
+
+
+def test_ma482_a_rupee_loans_years_add_up_each_months_own_emi(v5: AssetFigures) -> None:
+    (bars,) = [x for x in rupee(v5, "2026-11", "50000").sections if isinstance(x, BarsSection)]
+    first = notes(sheet(v5, "hdfc", currency="INR"))["payment"][0]
+    assert isinstance(first, Decimal)
+    assert abs(sum(t.fig.amount for t in bars.stats if t.fig) - (10 * first + 2 * 50000)) <= 10
