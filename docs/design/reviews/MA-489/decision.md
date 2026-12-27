@@ -55,7 +55,7 @@ blank space and for low brightness.
 
 ## The options
 
-Shown to Arun as a private Claude Artifact, ARTIFACT, made from `options.html`. Two picks: the details pages (1a to 1c, MA-489) and the tags (2a to 2c, MA-491).
+Shown to Arun as a private Claude Artifact, https://claude.ai/artifact/LfN3tjEcMJg1qDc3xNyUPc, made from `options.html`. Two picks: the details pages (1a to 1c, MA-489) and the tags (2a to 2c, MA-491).
 
 | Option | What it is | Best at | Gives up |
 | --- | --- | --- | --- |
