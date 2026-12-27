@@ -6540,7 +6540,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "The web app counts a headline figure up with one shared helper",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [],
       "arch": [
         "8.1",
@@ -6549,8 +6549,32 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "code": [],
-      "notes": "Left by MA-390 (10 Dec 2026): its lanes built the count-up twice (home/count.ts; projection/count.ts with CountUp.svelte), and MA-477 added a third, home/month/roll.ts, which rolls Home's figures to another month's. What is left is the one shared count-up in their place: Home's generic cards (CardParts.svelte) are drawn only by the empty Home since MA-477, so they have no figure left to wash. No design change: it follows MA-390's picked boards."
+      "code": [
+        "web/src/lib/components/loading/**",
+        "web/src/lib/components/home/month/roll.ts",
+        "web/src/lib/components/home/month/leaves-motion.ts",
+        "web/src/lib/components/home/month/Headline.svelte",
+        "web/src/lib/components/home/month/home-golden.test.ts",
+        "web/src/lib/components/home/HomeEmpty.svelte",
+        "web/src/lib/components/home/Hero.svelte",
+        "web/src/lib/components/wealth/CardParts.svelte",
+        "web/src/lib/components/wealth/CardPartsCase.svelte",
+        "web/src/lib/components/wealth/WealthCardView.svelte",
+        "web/src/lib/components/wealth/card-parts.test.ts",
+        "web/src/lib/components/budget/Ledger.svelte",
+        "web/src/lib/components/projection/ProjectionPage.svelte",
+        "web/src/lib/components/projection/fan.test.ts",
+        "web/src/lib/components/records/SummaryHero.svelte",
+        "web/src/lib/components/records/Sheet.svelte",
+        "web/src/lib/components/records/AssetsScreen.svelte",
+        "web/src/lib/components/records/DebtsScreen.svelte",
+        "web/src/lib/styles/loading.css",
+        "web/src/lib/styles/projection.css",
+        "web/src/lib/styles/dashboard.css",
+        "web/src/lib/styles/correct.css",
+        "web/src/lib/styles/checkins.css"
+      ],
+      "notes": "Left by MA-390 (10 Dec 2026): its lanes built the count-up twice (home/count.ts; projection/count.ts with CountUp.svelte), and MA-477 added a third, home/month/roll.ts, which rolls Home's figures to another month's. What is left is the one shared count-up in their place: Home's generic cards (CardParts.svelte) are drawn only by the empty Home since MA-477, so they have no figure left to wash. No design change: it follows MA-390's picked boards. Built 27 Dec 2026: every page's headline figure counts with components/loading/CountUp.svelte, on one helper, count.ts; Budget and Projection keep their own pace (750 ms, whole units cut off) as an option, so no page looks different. A screen reader can read the real figure from the start. Home's roll to another month's figures stays, as a caller of the shared frames. The cards nothing drew since MA-477 went with their styles, and with them MA-459's saved line on Home's old rows and MA-479's meter."
     },
     {
       "key": "MA-193",
@@ -17243,7 +17267,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A viewer's figures come from the api masked, on every screen and in the chat",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [],
       "arch": [
         "4.5",
@@ -17252,8 +17276,45 @@
       "ui": false,
       "design": "none",
       "boards": [],
-      "code": [],
-      "notes": "Filed 11 Dec 2026 from MA-27 and MA-33 (PR #206): a viewer reads the records of members who share their detail (ARCHITECTURE 4.5) with every figure masked, as privacy mode masks them, applied by the api from the asker's role (ARCHITECTURE 11). MA-388 masks Home's overview, and MA-477 GET /v1/home; this story masks every other read, on every screen and in the chat. No UI of its own: the screens draw masked figures as privacy mode does."
+      "code": [
+        "backend/src/mypaisa_agent/services/masking.py",
+        "backend/src/mypaisa_agent/services/assets.py",
+        "backend/src/mypaisa_agent/services/debts.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/api/routers/assets.py",
+        "backend/src/mypaisa_agent/core/errors.py",
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/pension_sheet.py",
+        "backend/src/mypaisa_agent/wealth/assets.py",
+        "backend/src/mypaisa_agent/wealth/debt_sheet.py",
+        "backend/openapi.json",
+        "backend/tests/viewer.py",
+        "backend/tests/api/test_viewer_assets.py",
+        "backend/tests/api/test_assets_routes.py",
+        "backend/tests/api/test_debts_routes.py",
+        "backend/tests/unit/test_masking_words.py",
+        "backend/tests/unit/test_masking.py",
+        "backend/tests/unit/test_assets_service.py",
+        "backend/tests/unit/test_debts_service.py",
+        "backend/tests/unit/test_wealth_accounts.py",
+        "backend/tests/unit/test_wealth_pension_sheet.py",
+        "web/CLAUDE.md",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/api/wealth-api.ts",
+        "web/src/lib/api/wealth-api.test.ts",
+        "web/src/lib/api/wealth-composite.ts",
+        "web/src/lib/wealth/records.ts",
+        "web/src/lib/components/records/masked.svelte.ts",
+        "web/src/lib/components/records/masked.test.ts",
+        "web/src/lib/components/records/masked.svelte.effect.test.ts",
+        "web/src/lib/components/records/AssetsScreen.svelte",
+        "web/src/lib/components/records/mask.ts",
+        "web/src/lib/components/records/trail.ts",
+        "web/src/lib/components/records/TrailCard.svelte"
+      ],
+      "notes": "Filed 11 Dec 2026 from MA-27 and MA-33 (PR #206): a viewer reads the records of members who share their detail (ARCHITECTURE 4.5) with every figure masked, as privacy mode masks them, applied by the api from the asker's role (ARCHITECTURE 11). MA-388 masks Home's overview, and MA-477 GET /v1/home; this story masks every other read, on every screen and in the chat. No UI of its own: the screens draw masked figures as privacy mode does. Built 27 Dec 2026 for Assets and an asset's sheet, in place of MA-217's refusal: only what is shared with the viewer, every amount hidden in the words as in the figures, and nothing left that gives one back (threat model, Boundary 3's row on Assets). Found on the way and closed: a loan's what-ifs told a viewer what two of the household's assets hold, so a viewer is sent none; Debts' own figures stay shown to everyone, as Arun decided on 20 Dec 2026. Stays In Progress after its merge: the chat's replies are masked once the chat reads the api. Until MA-395 lets a member share their detail, a viewer's Assets is an empty page."
     },
     {
       "key": "MA-398",
@@ -17795,6 +17856,27 @@
         "web/scripts/curtain-check.js"
       ],
       "notes": "Arun, 23 Dec 2026: \"The reviewing tool is doing too much. It's taking a lot of time. Can we just turn it off? What are we losing with it?\", then \"Nightly only\". CI's Review tooling job took about 10 minutes on a typical run and up to 18, after a wait for the Web job; of its last 98 runs (15 to 23 Dec 2026) 12 failed, 10 where a faster check also failed, one on its own time limit and one on its own test harness, so it was never alone in finding a real fault. The job and the build it read from the Actions cache leave ci.yml; review-nightly.yml still runs every ledger in full, the runner's own cases and every state file, with 45 minutes rather than 30. What is given up: a fix that breaks again is found the next morning, not before the merge, and may be on dev by then; prod waits for Arun's approval. Supersedes MA-377's runs on a pull request and on main, and closes MA-443. Estimate 0, moving no date."
+    },
+    {
+      "key": "MA-485",
+      "type": "Bug",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "The nightly review run fails every night since 25 Dec on MA-194's refusals check",
+      "status": "In Progress",
+      "labels": [
+        "bug",
+        "ci"
+      ],
+      "arch": [
+        "17.4"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [
+        "review/MA-194/check.sh"
+      ],
+      "notes": "Filed 27 Dec 2026: the nightly runs of 25, 26 and 27 Dec (51772794124, 51933367716, 52095035927) failed on one command, bash review/MA-194/check.sh refusals, which three ledger entries run; it last passed on 24 Dec. Placed by the taxonomy's path table under MA-9; estimate 0, as MA-470. Cause: since MA-477 the web tests run in named projects, and Vitest writes the name between FAIL and the file, so the check read no failed test. It reads each form now and refuses one it does not know (check.sh only-planted)."
     },
     {
       "key": "MA-442",
@@ -19293,15 +19375,23 @@
      "epic": "MA-9",
      "phase": 0,
      "summary": "Once deployed, the app's figures reach a phone compressed",
-     "status": "To Do",
+     "status": "In Progress",
      "labels": [],
      "arch": [
       "17.1"
      ],
      "ui": false,
      "design": "none",
-     "code": [],
-     "notes": "Filed 25 Dec 2026 from MA-477: GET /v1/home is about 98 KB for household-v5 and 11 KB with gzip, and nothing compresses /v1/* in dev or prod (CloudFront's behaviour has compress off and no cache policy that allows it; the api sends its answers as they are). Placed by the taxonomy's path table (infra/modules/mypaisa) under MA-9; estimate 0 until it is planned, as MA-421."
+     "code": [
+      "backend/src/mypaisa_agent/api/middleware.py",
+      "backend/src/mypaisa_agent/api/app.py",
+      "backend/src/mypaisa_agent/handlers/api.py",
+      "backend/tests/api/test_compression.py",
+      "infra/modules/mypaisa/api.tf",
+      "infra/modules/mypaisa/site.tf",
+      "infra/README.md"
+     ],
+     "notes": "Filed 25 Dec 2026 from MA-477: GET /v1/home is about 98 KB for household-v5 and 11 KB with gzip, and nothing compresses /v1/* in dev or prod (CloudFront's behaviour has compress off and no cache policy that allows it; the api sends its answers as they are). Placed by the taxonomy's path table (infra/modules/mypaisa) under MA-9; estimate 0 until it is planned, as MA-421. Built 27 Dec 2026: the api gzips its own larger reads (api/middleware.py), so sign-in, cookies, writes and problems are left out, which API Gateway's one setting for every route could not do; the REST API's binary media types become */* so the bytes reach the browser. Seen on the laptop; dev shows it once released. To undo it, release an api that does not compress before taking */* away."
     },
     {
       "key": "MA-479",
@@ -19508,6 +19598,91 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A loan whose payment has changed still shows the old payment on its own page",
+      "status": "In Progress",
+      "labels": [
+        "backend",
+        "bug"
+      ],
+      "arch": [
+        "12.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [
+        "backend/src/mypaisa_agent/wealth/debt_sheet.py",
+        "backend/src/mypaisa_agent/wealth/debts.py",
+        "backend/tests/unit/test_wealth_debt_sheet.py"
+      ],
+      "notes": "Filed 25 Dec 2026 while fixing MA-480, on a made-up loan: loan_sections in wealth/debt_sheet.py reads the record's first payment, where Debts' list and the falling line use the one for the month. Related: MA-480, MA-447. Built 27 Dec 2026: a loan's payment stat, next and last payments, what it frees, its history, the line as paid, its years and its what-ifs each take the month's own payment (payment_in). A row offering one lower EMI shows only when it is lower than every EMI still to come. No golden moved."
+    },
+    {
+      "key": "MA-486",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "In rupees, Home's totals sit a few rupees away from Assets' and Debts' for the same records",
+      "status": "In Progress",
+      "labels": [
+        "backend",
+        "bug"
+      ],
+      "arch": [
+        "12.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [
+        "backend/src/mypaisa_agent/wealth/totals.py",
+        "backend/src/mypaisa_agent/wealth/home.py",
+        "backend/src/mypaisa_agent/wealth/own_owe.py",
+        "backend/src/mypaisa_agent/wealth/home_page.py",
+        "backend/tests/unit/test_home_equals_assets_and_debts.py",
+        "backend/tests/unit/test_wealth_totals.py",
+        "backend/tests/unit/test_wealth_own_owe.py",
+        "backend/tests/unit/test_wealth_home_page.py",
+        "backend/tests/unit/test_home_page_acceptance.py",
+        "backend/tests/golden/home/**",
+        "backend/tests/golden/home-page/**",
+        "web/src/lib/stub/display.ts",
+        "web/src/lib/stub/display.test.ts",
+        "web/src/lib/stub/sums.ts",
+        "web/src/lib/stub/sums.test.ts",
+        "web/src/lib/stub/overview.ts",
+        "web/src/lib/stub/overview.test.ts",
+        "web/src/lib/stub/home-charts.ts",
+        "web/src/lib/stub/attribution.ts",
+        "web/src/lib/stub/projection.ts",
+        "web/src/lib/stub/projection.test.ts",
+        "web/src/lib/stub/oracle.ts",
+        "web/src/lib/stub/source.test.ts"
+      ],
+      "notes": "Filed 27 Dec 2026: Home added everything up in pounds, rounded to a whole pound and then converted (wealth/totals.py), where Assets and Debts convert each record unrounded and round once. On household-v5 in rupees what is owed was 35,180,805 on Home and 35,180,790 on Debts. Related: MA-406, MA-213. Built 27 Dec 2026: outside pounds Home's totals are worked out from the records, as Assets and Debts work out theirs, and the total in each other currency beside a pound total is Assets' own too; a loan kept in the page's currency reads its own balance. Shares and percentages did not move, and in pounds only those totals beside the pounds did. What is left, a single unit in a member's own view, is MA-488."
+    },
+    {
+      "key": "MA-487",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "On a 320 px screen, the three rupee figures in Assets' summary run into each other",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "web"
+      ],
+      "arch": [
+        "8.3"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [],
+      "notes": "Filed 27 Dec 2026 from MA-391's pictures at 320 px, on made-up data; it was so before that work. By the layout's own numbers the figures fit from about 375 px. No design change: the summary keeps its picked look."
+    },
+    {
+      "key": "MA-488",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "One member's totals can read a pound, a dollar or a euro apart on Home, Assets and Debts",
       "status": "To Do",
       "labels": [
         "backend",
@@ -19519,7 +19694,7 @@
       "ui": false,
       "design": "none",
       "code": [],
-      "notes": "Filed 25 Dec 2026 while fixing MA-480, on a made-up loan: loan_sections in wealth/debt_sheet.py reads the record's first payment, where Debts' list and the falling line use the one for the month. Related: MA-480, MA-447."
+      "notes": "Filed 27 Dec 2026, left by MA-486: Home adds up a member's own part of each record where Assets splits the household's total, Debts rounds a member's total two ways, and the chat's net worth card converts a rounded pound figure. A single unit each on Home, Assets and Debts; up to about 60 rupees on the chat's card. Related: MA-486, MA-406."
     },
     {
       "key": "MA-483",
@@ -19527,7 +19702,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Tapping a payout on Home answers for that payout, not for every payout of its month",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "backend",
         "design",
@@ -19697,7 +19872,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Home, Assets and Debts answer a touch with motion that shows what changed",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "backend",
         "design",

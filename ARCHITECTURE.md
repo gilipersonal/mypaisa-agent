@@ -669,10 +669,12 @@ The household view is the household's: its named rows (the largest assets, what 
 are shown to every member, one who shares nothing included (Arun, 11 Dec 2026, MA-388: "Keep it").
 Assets is the same (Arun, 11 Dec 2026, MA-217: "Yes, as on Home"): its household view lists every open record, and any
 member opens any open record's sheet, one who shares nothing included (`services/assets.py`, proved by
-`backend/tests/api/test_assets_routes.py`, `test_ma217_ac6_a_member_opens_any_open_record`). A viewer is refused
-Assets, the page and every sheet, with a 403 (`not_for_viewers`) until MA-396 masks it, because its sentences carry
-amounts (`services/assets.py`, proved by `test_ma217_ac6_a_viewer_is_refused_until_ma396` in the same file and
-`backend/tests/unit/test_assets_service.py`).
+`backend/tests/api/test_assets_routes.py`, `test_ma217_ac6_a_member_opens_any_open_record`). A viewer reads Assets
+masked (MA-396): the page lists, and a sheet opens, only the records of members who share their detail; any other id is
+answered as one with no record; and every amount is hidden, in the sentences too (`services/assets.py`,
+`services/masking.py`, proved by `backend/tests/api/test_viewer_assets.py`). Until a member can share their detail
+(MA-395) that is an empty page. Debts tells a viewer what is owed, in figures, and leaves out the what-ifs that put a
+member's savings into a loan (`wealth/debt_sheet.py`).
 A check-in goes to the admins and is answered by admins only; a member who
 is not an admin sees it pending, with no buttons (§4.9). A budget alert goes to the admins
 (§14.2). An alert about a record goes to the admins and to the members who
@@ -948,8 +950,8 @@ members who share their detail, and a viewer the records of members who share
 their detail, nothing else; masking a viewer's figures is §11's, at the API
 (Built for Home's two documents in MA-388: `services/masking.py`, proved by
 `backend/tests/unit/test_masking.py` and `test_home_service.py`, and for `GET /v1/home` in MA-477; since MA-479
-no share a viewer is sent gives a hidden amount back, `backend/tests/api/test_viewer_shares.py`; Assets is
-refused to a viewer until then, MA-217; Planned: MA-396 for every other read)
+no share a viewer is sent gives a hidden amount back, `backend/tests/api/test_viewer_shares.py`; for Assets in MA-396,
+its words included, `backend/tests/api/test_viewer_assets.py`; Planned: MA-396 for the chat)
 and the screens. For
 the household's owner or an admin each question is one `Query`; for
 any other member the service reads on, past events they may not see, until a
@@ -2743,7 +2745,17 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   and turns off camera, microphone, geolocation, payment and usb; the
   Content-Security-Policy carries the hashes SvelteKit generates for its inline
   scripts, so it needs no `unsafe-inline`; the static shell is public and holds
-  no data. CloudFront sends `/v1/*` to the api with caching off, and the api
+  no data. The api gzips its own larger reads (MA-478): a `GET` under `/v1`
+  answered 200 with JSON of 2 KB or more, to a caller that takes gzip. The
+  sign-in routes, any answer that sets a cookie, writes, problems, small answers
+  and the live stream go as they are, so no secret is compressed beside text a
+  caller chose. CloudFront's `/v1/*` compresses nothing itself; it passes the
+  request's `Accept-Encoding` and the answer's `Content-Encoding` on, and the
+  REST API's binary media types are `*/*`, so API Gateway turns the Lambda's
+  base64 into bytes (`api/middleware.py`, `infra/modules/mypaisa/api.tf`,
+  `backend/tests/api/test_compression.py`; built in code for dev alone, live on
+  dev once the release applies it).
+  CloudFront sends `/v1/*` to the api with caching off, and the api
   marks every `/v1` answer `no-store`, so no cached answer can carry one
   member's session cookie to another (CloudFront, its `/v1/*` behaviour with
   the CachingDisabled policy, and its response headers policy:
@@ -3327,7 +3339,7 @@ stays fixed:
 | --- | --- |
 | **Admins write: add and delete in the chat, correct in the chat or in place** | Anything new (a record, an event, a kind, a plan item) is added only in the chat, with a Confirm tap and an audit row (§8.1): every property valuation, EMI, rent, maturity, prepayment and plan item; a delete too, with the second check, marking the record `deleted` (MA-309). An existing figure its kind marks editable is corrected in the chat or in place on any screen, but Home in the browser (MA-477), whose rows open the record, through the same write service and with its audit row (§4.10). Only admins write; every other member views (MA-308). The api's data routes stay GET only, apart from the correction route, `PATCH /v1/records/{id}`. The Admin center holds only the admin settings and operations (§8.3): the security actions, the ceiling and caps, replays, agents' requests and settings, incidents, each behind a second check. Years of history come in through the Excel importer, sent in the chat (MA-111). |
 | **One backend** | The same DynamoDB table, entities (§4.1), identity (§4.5), audit log (§4.6) and observability (§9). The first savings record of phase 2 and the household's property, deposits, policies, pensions, investments and loans are records of one structure (§4.8). |
-| **One identity** | The members and roles of §4.5, with figures masked for a `viewer` as the tracker masks them for a standard user: built for Home's two documents in MA-388 and `GET /v1/home` in MA-477, where the api masks a viewer's from the role the household's members give them (every amount 0, no correction, `masked: true`, and since MA-479 no share of what is owned against what is owed, nor any share past four places; `services/masking.py`, `backend/tests/unit/test_masking.py`, `backend/tests/api/test_viewer_shares.py`), and the screens draw a masked document in privacy mode; built for Assets in MA-217 as a refusal: a viewer gets 403 `not_for_viewers` on the page and every sheet, and the web app says so in the page's place (`services/assets.py`, `backend/tests/api/test_assets_routes.py`), because Assets' sentences carry amounts the mask cannot reach; Planned: MA-396 masks Assets and every other read. Apple, Google or a passkey to sign in, through each environment's Cognito pool. |
+| **One identity** | The members and roles of §4.5, with figures masked for a `viewer` as the tracker masks them for a standard user: built for Home's two documents in MA-388 and `GET /v1/home` in MA-477, where the api masks a viewer's from the role the household's members give them (every amount 0, no correction, `masked: true`, and since MA-479 no share of what is owned against what is owed, nor any share past four places; `services/masking.py`, `backend/tests/unit/test_masking.py`, `backend/tests/api/test_viewer_shares.py`), and the screens draw a masked document in privacy mode; and for Assets since MA-396, in its sentences as well as its figures (`services/assets.py`, `backend/tests/api/test_viewer_assets.py`); Planned: MA-396 for the chat. Apple, Google or a passkey to sign in, through each environment's Cognito pool. |
 | **Four currencies** | GBP, INR, USD and EUR, from the ECB's daily rates, chosen per member for every figure (phase 3, Arun, 29 Oct 2026, MA-275); each record keeps its own currency. |
 | **Numbers from code** | XIRR, schedules, net worth, the budget and the Projection from §6; Claude writes the words around them and answers "why is my net worth down this month?" from the same tools (`explain_change`, §6.2). |
 
@@ -3510,7 +3522,7 @@ sheet, an id with no record, or a deleted one, answered with its `missing` sheet
 `api/routers/assets.py`, their wire `api/schemas/assets.py`, and both go through `AssetsService` and `AssetsReader`
 in `services/assets.py`, which reads the members, the day's rates, the household's settings, the kinds, the records,
 their views and every record's events, all in the household's partition. Any member reads every open record there
-(§4.5); a viewer is refused with a 403 (`not_for_viewers`) until MA-396, and a household with no settings is a 503
+(§4.5), a viewer only what is shared with them, masked (MA-396); a household with no settings is a 503
 (`no_settings`) (`backend/tests/api/test_assets_routes.py`, `backend/tests/unit/test_assets_service.py`). **The backend composes each screen's document (§8.3)**, so both doors render it as given and
 work out no figure. It composes the words too (Arun, 10 Dec 2026, MA-388): the labels, captions and sentences a
 screen shows come in its document, so both doors show the same text and a wording change ships once. The exception is

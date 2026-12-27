@@ -1045,6 +1045,10 @@ Claude's:
   waited 10 to 18 minutes for it, and runs in full every night (Arun, 23 Dec
   2026: "Nightly only"). A fix that breaks again is found the next morning;
   prod still waits for Arun's approval.
+- **The nightly review run passes again (MA-485, bug):** one check has failed
+  every night since 25 Dec, because it could no longer read which tests had
+  failed once the web tests ran in named groups; it reads them again, and says
+  at once when it meets a form it does not know.
 - **The laptop's stores locked to the laptop (MA-453, bug):** the file store
   and DynamoDB Local stop answering a public key and any Host, so neither a
   page through DNS rebinding nor another local process reaches the owner's
@@ -1054,9 +1058,10 @@ Claude's:
   merge on and nothing could reach dev. It serves it as JavaScript, and the
   web gate runs the release's own check on every pull request's build.
 - **The app's figures reach a phone compressed (MA-478, `ARCHITECTURE.md` §17.1):**
-  once deployed, an answer over a few KB from `/v1/*` arrives gzip or brotli
-  compressed; the live stream, small answers and any answer with a cookie or a
-  sign-in value are left as they are, and the choice is in the threat model.
+  once deployed, a read of 2 KB or more from `/v1/*` arrives gzip compressed
+  (Home: 98 KB to about 12 KB on household-v5); the live stream, small answers,
+  writes, the sign-in routes and any answer with a cookie are left as they are,
+  and the choice is in the threat model.
 
 **Tests:** the skeleton's gates on the empty project; `terraform validate`
 and a plan for both environments; the web shell at 390 and 1440 in both
@@ -1207,10 +1212,10 @@ arrives from phase 2.
 - **The superseded curtain boards (MA-439):** the curtain boards MA-435
   superseded say so on their canvases, and board A's sign-in caption and its
   phone frame's travel scale match the motion.
-- **One count-up (MA-391):** the headline figures count up through one shared
-  helper, where `count.ts`, `CountUp.svelte` and `home/month/roll.ts` each do
-  it today. Home's generic cards are drawn only for a household with no
-  records since MA-477, so they have no figure left to wash.
+- **One count-up (MA-391):** every page's headline figure counts up through one
+  shared component and helper (`web/src/lib/components/loading/`), and a screen
+  reader can read the real figure from the start. The parts of Home's old cards
+  that nothing draws since MA-477 are gone.
 - **The second check (MA-76):** a fresh Sign in with Apple or passkey under
   Face ID (a member who signs in only with Google signs in with Google again;
   in a browser a passkey or a fresh sign-in), bound to the action by the
@@ -1804,7 +1809,9 @@ proved before the maths arrives.
 - **A viewer's figures masked (MA-396, `ARCHITECTURE.md` §4.5, §11):** a
   viewer's figures come from the api masked, on every screen and in the chat,
   as privacy mode masks them; MA-388 masks Home's overview, and MA-477
-  `GET /v1/home`; this story every other read.
+  `GET /v1/home`; this story every other read. Assets and an asset's sheet are
+  built (27 Dec 2026), and a loan's what-ifs no longer name a member's savings;
+  the chat's replies follow once the chat reads the api, so it stays open.
 - **A member's history read is bounded (MA-398, `ARCHITECTURE.md` §4.1, §4.5):** a
   member's read of the household's history reads only index items on records
   they may see, so its time and cost tell nothing of what is hidden; every page
@@ -1947,6 +1954,15 @@ proved before the maths arrives.
 - **A loan's own page shows the payment it has now (MA-482, `ARCHITECTURE.md`
   §12.1, bug):** a loan whose payment has changed shows the new one on its own
   page, as Debts and the falling line already do.
+- **Home's totals are Assets' and Debts' in every currency (MA-486,
+  `ARCHITECTURE.md` §12.1, bug):** each record is converted unrounded and the
+  total rounded once, so in rupees Home no longer sits a few rupees from the
+  page behind it, and a rupee record reads its own balance.
+- **Assets' summary fits the narrowest screen (MA-487, `ARCHITECTURE.md` §8.3,
+  bug):** at 320 px its three rupee figures no longer run into each other.
+- **A member's totals agree to the unit (MA-488, `ARCHITECTURE.md` §12.1,
+  bug):** one member's own view reads the same figure on Home, Assets and Debts,
+  in pounds too, and so does the chat's net worth card.
 - **A tapped payout answers for itself (MA-483, `ARCHITECTURE.md` §8.3, §8.4):**
   pressing a payout on Home opens only that one, in place, instead of taking the
   page to its month and marking every payout of that month as paid (Arun, 25 Dec
@@ -2963,20 +2979,20 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 83.75 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 127.25 (and 0.5 of yours) | 102 | Fri 12 Feb 2027 | Fri 9 Jul 2027 |
-| 2 The first record: one dynamic structure, one write path | 119.5 | 96 | Mon 12 Jul 2027 | Tue 23 Nov 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Wed 24 Nov 2027 | Tue 14 Dec 2027 |
-| 4 Debts and check-ins | 19 | 16 | Wed 15 Dec 2027 | Fri 14 Jan 2028 |
-| 5 Investments, priced | 35.5 | 29 | Mon 17 Jan 2028 | Thu 24 Feb 2028 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Fri 25 Feb 2028 | Thu 9 Mar 2028 |
-| 7 Projection | 36.5 | 30 | Fri 10 Mar 2028 | Mon 24 Apr 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Tue 25 Apr 2028 | Tue 30 May 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Wed 31 May 2028 | Fri 30 Jun 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Mon 3 Jul 2028 | Tue 18 Jul 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Wed 19 Jul 2028 | Fri 28 Jul 2028 |
+| 2 The first record: one dynamic structure, one write path | 120.5 | 97 | Mon 12 Jul 2027 | Wed 24 Nov 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Thu 25 Nov 2027 | Wed 15 Dec 2027 |
+| 4 Debts and check-ins | 19 | 16 | Thu 16 Dec 2027 | Mon 17 Jan 2028 |
+| 5 Investments, priced | 35.5 | 29 | Tue 18 Jan 2028 | Fri 25 Feb 2028 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Mon 28 Feb 2028 | Fri 10 Mar 2028 |
+| 7 Projection | 36.5 | 30 | Mon 13 Mar 2028 | Tue 25 Apr 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Wed 26 Apr 2028 | Wed 31 May 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Thu 1 Jun 2028 | Mon 3 Jul 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Tue 4 Jul 2028 | Wed 19 Jul 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Thu 20 Jul 2028 | Mon 31 Jul 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Mon 31 Jul 2028 | Mon 21 Aug 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Tue 22 Aug 2028 | Mon 4 Sep 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Tue 5 Sep 2028 | Thu 14 Sep 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Tue 1 Aug 2028 | Tue 22 Aug 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Wed 23 Aug 2028 | Tue 5 Sep 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Wed 6 Sep 2028 | Fri 15 Sep 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you
