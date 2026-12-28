@@ -45,7 +45,16 @@ from mypaisa_agent.domain.rates import CURRENCY_ORDER, POUND
 from mypaisa_agent.wealth.assets import share_noun, shown
 from mypaisa_agent.wealth.changes import cleared, of_loan, of_month, to_come
 from mypaisa_agent.wealth.charts import THOUSAND, days_between, scale_label
-from mypaisa_agent.wealth.debts import Worked, debt_of, lefts_in, loan_of, month_year, name_shown, payment_in
+from mypaisa_agent.wealth.debts import (
+    Worked,
+    debt_of,
+    lefts_in,
+    loan_of,
+    month_year,
+    name_shown,
+    never_over,
+    payment_in,
+)
 from mypaisa_agent.wealth.deposits import add_months, months_from
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, in_head, rate_pair
 from mypaisa_agent.wealth.home import FOOT, HOUSEHOLD_LABEL, money, rate_line, resolve_view, views_of
@@ -70,6 +79,7 @@ from mypaisa_agent.wealth.totals import (
     assets_of,
     debts_of,
     in_display,
+    member_shares,
     owned_in,
     share_held,
     share_out,
@@ -291,35 +301,49 @@ class Lefts(NamedTuple):
 
 
 def lefts(c: Ctx, o: Owing, owed_today: Decimal) -> Lefts:
-    """Month 0 is today, what is owed being the Overview's figure; a month ahead is Debts' reading, rounded once. The
-    debts that never clear are rounded on their own and the rest shared among the loans that do, so one that stays as it
-    is says the same every month. Among those that clear, one still at today's balance (held until its planned payoff)
-    is rounded on its own too, and the ones being paid share the rest."""
-
-    def read(debts: Sequence[Worked]) -> Months:
-        ahead = (tuple(lefts_in(debts, add_months(c.month, m), c.ccy, c.h.rates)) for m in range(1, o.last + 1))
-        return tuple(c.counts(x.d.balance, x.d.holding) for x in debts), *ahead
-
-    def own_money(debts: Sequence[Worked]) -> list[bool]:
-        """The debts kept in the page's currency, which read their own balance (MA-486); in pounds, none is held."""
-        return [c.ccy != POUND and x.d.ccy == c.ccy for x in debts]
-
-    falls, stays = read(o.falls), read(o.stays)
+    """Month 0 is today, what is owed being the Overview's figure; a month ahead is Debts' reading, rounded once and
+    never over today's (`never_over`). The debts that never clear are rounded on their own and the rest shared among the
+    loans that do. A month ahead, one still at today's balance (no payment, or held until its planned payoff) reads
+    today's figure, and the ones being paid share the rest: so none that stays as it is reads a unit more next month
+    (MA-488)."""
+    debts, n = (*o.falls, *o.stays), len(o.falls)
+    raw: Months = (
+        tuple(c.counts(x.d.balance, x.d.holding) for x in debts),
+        *(tuple(lefts_in(debts, add_months(c.month, m), c.ccy, c.h.rates)) for m in range(1, o.last + 1)),
+    )
     gross = [max(ZERO, owed_today - o.credit)]
-    gross += [js_round(sum_of([*f, *s])) for f, s in zip(falls[1:], stays[1:], strict=True)]
-    kept = [min(n, js_round(sum_of(s))) if o.falls else n for n, s in zip(gross, stays, strict=True)]
+    gross += [never_over(sum_of(month), gross[0]) for month in raw[1:]]
+    own_money = [c.ccy != POUND and x.d.ccy == c.ccy for x in debts]  # these read their own balance (MA-486)
+
+    def still(m: int) -> list[bool]:
+        return [p == was for p, was in zip(raw[m], raw[0], strict=True)]
+
+    def together(first: Sequence[bool], theirs: Decimal) -> tuple[Decimal, ...]:
+        """Today's figures, the debts that are `first` having `theirs` of the total and the others the rest."""
+        parts = [([p if f is one else ZERO for p, f in zip(raw[0], first, strict=True)], one) for one in (True, False)]
+        figs = [share_held(p, own_money, theirs if one else gross[0] - theirs, c.ccy) for p, one in parts]
+        return tuple(WIDE.add(a, b) for a, b in zip(*figs, strict=True))
+
+    def ahead(m: int) -> tuple[Decimal, ...]:
+        kept = [t if s else ZERO for t, s in zip(today, still(m), strict=True)]
+        paid = [ZERO if s else p for p, s in zip(raw[m], still(m), strict=True)]
+        rest = WIDE.subtract(gross[m], sum_of(kept))
+        if rest < 0 or not any(paid):
+            return share_out(kept if rest <= 0 else raw[m], gross[m], c.ccy)
+        return tuple(WIDE.add(a, b) for a, b in zip(kept, share_out(paid, rest, c.ccy), strict=True))
+
+    never = [i >= n for i in range(len(debts))]
+    today = together(never, min(gross[0], js_round(sum_of(raw[0][n:]))) if o.falls else gross[0])
+    gone = o.falls and all(s or p == 0 for p, s in zip(raw[1], still(1), strict=True))
+    if gone and not all(still(1)):
+        today = together(still(1), gross[1])  # all that is left next month is there today, and is that month's total
+    shown = [today, *(ahead(m) for m in range(1, o.last + 1))]
     return Lefts(
-        owed=tuple(max(ZERO, n + o.credit) for n in gross),
-        falls=(
-            share_held(falls[0], own_money(o.falls), gross[0] - kept[0], c.ccy),
-            *(
-                share_held(f, [p == was for p, was in zip(f, falls[0], strict=True)], n - k, c.ccy)
-                for f, n, k in zip(falls[1:], gross[1:], kept[1:], strict=True)
-            ),
-        ),
-        fall_raw=falls,
-        stays=tuple(share_held(s, own_money(o.stays), k, c.ccy) for s, k in zip(stays, kept, strict=True)),
-        stay_raw=stays,
+        owed=tuple(max(ZERO, g + o.credit) for g in gross),
+        falls=tuple(x[:n] for x in shown),
+        fall_raw=tuple(x[:n] for x in raw),
+        stays=tuple(x[n:] for x in shown),
+        stay_raw=tuple(x[n:] for x in raw),
     )
 
 
@@ -394,7 +418,7 @@ def line_of(c: Ctx, o: Owing, left: Lefts, top: Decimal, peak: Decimal) -> Line:
     """What the line is drawn on, the part of it that never clears, as it stands at the line's end, and when the rest is
     paid."""
     by = month_year(max(o.ends))
-    flat = js_round(sum_of(left.stay_raw[-1]))
+    flat = sum_of(left.stays[-1])
     paid_off = f"Everything is paid off by {by}"
     return Line(
         xs=year_ticks(c, o.last),
@@ -693,6 +717,15 @@ def slices(c: Ctx, o: Owned, pieces: Sequence[Piece], total: Decimal) -> tuple[S
     )
 
 
+def whole_bars(c: Ctx, o: Owned, total: Decimal) -> tuple[Bar, ...]:
+    """Each member's part of all the view owns, which is their figure on every page (`member_shares`, MA-488). No bar
+    can draw less than nothing, so one who is overdrawn as a whole has an empty one, and the others share the total."""
+    theirs = member_shares(c.h, assets_of(c.h), c.ccy)
+    figs = share_out([max(ZERO, theirs[i]) for i in o.members], total, c.ccy)
+    bars = member_bars(c, o, lambda _: True, total)
+    return tuple(bar.model_copy(update={"fig": money(n, c.ccy)}) for bar, n in zip(bars, figs, strict=True))
+
+
 def _bars(c: Ctx, named: Sequence[tuple[str, str]], values: Sequence[Decimal], total: Decimal) -> tuple[Bar, ...]:
     return tuple(
         Bar(id=i, label=label, fig=money(cut.fig, c.ccy), share=cut.share, pct=cut.pct)
@@ -746,7 +779,7 @@ def picks_of(c: Ctx, own: Decimal) -> tuple[Pick, ...]:
         return ()
     title = f"What {whose(c.h, c.reader, c.view).what.removeprefix('what ')}"
     kinds = slices(c, o, o.pieces, own)
-    members = member_bars(c, o, lambda _: True, own)
+    members = whole_bars(c, o, own)
     countries = country_bars(c, o, o.pieces, own)
 
     def own_card(
@@ -814,8 +847,7 @@ def months_page(c: Ctx) -> HomeMonths:
     t = in_display(c.h, c.view, c.ccy)
     own = t.own
     o = owing(c)
-    # In pounds a member's net worth is their part of the household's, rounded with everyone's, so it can sit a pound
-    # from what they own less what they owe. That pound is never shown as owed by someone who owes nothing.
+    # With nothing owed but a card in credit there is no debt to follow, so nothing is owed here.
     left = lefts(c, o, t.owe if o.falls or o.stays else ZERO)
     peak = max(left.owed)
     top = WIDE.multiply(peak, HEADROOM)

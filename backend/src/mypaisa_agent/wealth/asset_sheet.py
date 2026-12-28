@@ -90,6 +90,7 @@ from mypaisa_agent.wealth.assets import (
     whose_split,
 )
 from mypaisa_agent.wealth.charts import Axis, days_between, dot, points, x_ticks, y_ticks
+from mypaisa_agent.wealth.curve import gain_fig
 from mypaisa_agent.wealth.deposits import add_months, day_in, deposit_value, months_from, payout_days, quarters
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS, rate_pair
 from mypaisa_agent.wealth.history import history_of_rows
@@ -136,6 +137,7 @@ from mypaisa_agent.wealth.tags import ended_of, was_due
 from mypaisa_agent.wealth.totals import amount_of, member_name
 from mypaisa_agent.wealth.trail import linked_ids, loan_against
 from mypaisa_agent.wealth.trail_sheet import Read, added_shown, sheet_trail, terms_of
+from mypaisa_agent.wealth.valuations import figure_day, is_dated
 from mypaisa_agent.wealth.words import (
     CENTS,
     COUNTRY_SHORT,
@@ -155,6 +157,8 @@ from mypaisa_agent.wealth.xirr_words import xirr_chip
 
 # The board writes a curly apostrophe (U+2019) in its words; it is spelt as its escape here.
 SAVE_NOTE = "Save writes a correction with its audit row. Nothing else on the record changes."
+ON_RECORD = "On record since"  # a value whose own day nobody gave, and what is said of that
+NO_DAY = "when it was valued is not on record"
 ONE_VALUE = "A line needs two. The chart starts with the next valuation or balance."
 NOT_FOUND = "Not found"
 CASH_KINDS = frozenset({"cash", "savings_account", "current_account"})
@@ -473,6 +477,19 @@ def pct_of(a: Decimal, b: Decimal) -> str:
     return pct_text(ratio(a, b))
 
 
+def gain_stat(gain: Decimal, base: Decimal, ccy: Currency, of: str, where: str = "") -> Stat:
+    """What a record gained or lost on `base`, which `of` names. The arrow says which way, so the amount is its size
+    alone; one that rounds to nothing went neither way. With nothing paid there is no per cent of it."""
+    g = gain_fig(gain, None, ccy)
+    if g.up is None:
+        note = f"worth {of}"
+    elif base <= 0:
+        note = f"{'more' if g.up else 'less'} than {of}"
+    else:
+        note = f"{g.fig.pre}{pct_of(gain.copy_abs(), base)} on {of}"
+    return Stat(id="gain", label=f"{g.word}{where}", fig=g.fig, up=g.up, note=note)
+
+
 def month_year(day: str) -> str:
     p = day_parts(day)
     return f"{p.month} {p.year}"
@@ -543,7 +560,6 @@ def fund_sections(s: Sheet) -> Built:
     else:
         sections.append(single())
 
-    gain = WIDE.subtract(s.value, invested)
     stats = [
         Stat(
             id="paid",
@@ -551,13 +567,7 @@ def fund_sections(s: Sheet) -> Built:
             fig=fig(invested, ccy),
             note=f"{n} SIPs since {day_parts(first).month} {first[:4]}" if n else "as recorded",
         ),
-        Stat(
-            id="gain",
-            label="Gain",
-            fig=fig(gain, ccy, "▲ "),
-            up=True,
-            note=f"▲ {pct_of(gain, invested)} on what went in",
-        ),
+        gain_stat(WIDE.subtract(s.value, invested), invested, ccy, "what went in"),
     ]
     beside = beside_fig(s.value, ccy, head, rates)
     paid_beside = beside_fig(invested, ccy, head, rates)
@@ -1268,7 +1278,32 @@ def mis_sections(s: Sheet) -> Built:
 # ---------- a property: its valuations as steps, what it is worth to each owner ----------
 
 
-def property_events(s: Sheet, valued: str) -> list[DatedRow]:
+class Valued(NamedTuple):
+    """The day a property's value is from: the one it was valued on, or, with none on record, the one its figure went on
+    record. Either stays as the days pass."""
+
+    day: str
+    dated: bool
+
+    def said(self, *, with_year: bool = False) -> str:
+        return f"{'valued' if self.dated else 'on record since'} {day_label(self.day, with_year=with_year)}"
+
+    def stat(self, due: str | None, today: str, otherwise: str) -> Stat:
+        """The day, with when the next valuation is `due`; with none, what `otherwise` says of a valuation, or that the
+        value has no day of its own."""
+        note = otherwise if self.dated else NO_DAY
+        if due:
+            note = f"overdue since {day_label(due)}" if due < today else f"due again {day_label(due)}"
+        return Stat(id="valued", label="Last valued" if self.dated else ON_RECORD, text=day_label(self.day), note=note)
+
+
+def valued_of(s: Sheet) -> Valued:
+    events = s.a.history.get(s.holding.record.record_id, ())
+    day = text_attr(s.holding, "valued") or iso(figure_day(s.holding, events))
+    return Valued(day, is_dated(s.holding, events))
+
+
+def property_events(s: Sheet, valued: Valued) -> list[DatedRow]:
     """A property's events, newest first, and a flat being built's the same way (MA-445): the open check-in when a
     valuation is due, the valuation, and the purchase only when its price is on record (never a price made up)."""
     ccy, today = s.ccy, s.today
@@ -1288,7 +1323,7 @@ def property_events(s: Sheet, valued: str) -> list[DatedRow]:
         DatedRow(
             id="valued",
             icon="house",
-            title=f"Valuation · {day_label(valued, with_year=True)}",
+            title=f"{'Valuation' if valued.dated else 'Went on record'} · {day_label(valued.day, with_year=True)}",
             note=f"{admin_name(s.a)}, in the chat",
             fig=fig(value, ccy),
         )
@@ -1352,9 +1387,6 @@ def bought_stats(s: Sheet, bought_for: Decimal) -> list[Stat]:
     """What a property was bought for, and its gain on paper against that price: only for a price on record."""
     ccy, today, admin, value = s.ccy, s.today, s.admin, s.value
     bought_on = text_attr(s.holding, "bought_on") or today
-    gain = WIDE.subtract(value, bought_for)
-    rising = gain >= 0
-    arrow = "▲" if rising else "▼"
     return [
         Stat(
             id="bought",
@@ -1375,58 +1407,49 @@ def bought_stats(s: Sheet, bought_for: Decimal) -> list[Stat]:
                 ),
             ),
         ),
-        Stat(
-            id="gain",
-            label="Gain on paper",
-            fig=fig(gain, ccy, f"{arrow} "),
-            up=rising,
-            note=f"{arrow} {pct_of(abs(gain), bought_for)} on the price",
-        ),
+        gain_stat(WIDE.subtract(value, bought_for), bought_for, ccy, "the price", " on paper"),
     ]
 
 
 def property_sections(s: Sheet) -> Built:
     """A property: its value as recorded, a step at each valuation from what it was bought for; the gain on paper, the
-    loan on it and the equity; each owner's equal share; when it is next valued.
+    loan on it and the equity, when the two are in one currency (MA-493); each owner's equal share; when it is next
+    valued.
 
     MA-445: the chart needs two dated points on different days, the purchase (its day, with its price on record) and the
-    valuation (its day on record); with fewer it is the one value on record. With no price on record there is no Bought
-    and no Gain on paper: a price is never made up from the value."""
+    valuation (its day on record, not the day its figure went on record, MA-493); with fewer it is the one value on
+    record. With no price on record there is no Bought and no Gain on paper: a price is never made up from the
+    value."""
     ccy, today, admin = s.ccy, s.today, s.admin
     bought_day = text_attr(s.holding, "bought_on")
     bought_for = money_attr(s.holding, "bought_for")
-    valued_day = text_attr(s.holding, "valued")
-    valued = valued_day or today
+    valued = valued_of(s)
     value = s.value
     loan = loan_on(s)
-    owed = amount_of(loan) if loan is not None else ZERO
+    owed, owed_ccy = (ZERO, ccy) if loan is None else (amount_of(loan), loan.record.ccy)
     due = text_attr(s.holding, "valuation_due")
     owners = s.holding.record.owners
     stats = bought_stats(s, bought_for) if bought_for is not None else []
-    stats.extend(
-        [
-            Stat(
-                id="mortgage",
-                label="Loan on it" if ccy == "INR" else "Mortgage on it",
-                fig=fig(owed, ccy),
-                note=(
-                    f"{lender_of(name_of(loan))}, "
-                    f"{'joint' if len(loan.record.owners) > 1 else whose_split(s.a, loan.record.owners)}"
-                    if loan is not None
-                    else "none on record"
-                ),
+    stats.append(
+        Stat(
+            id="mortgage",
+            label="Loan on it" if ccy == "INR" else "Mortgage on it",
+            fig=fig(owed, owed_ccy),
+            note=(
+                f"{lender_of(name_of(loan))}, "
+                f"{'joint' if len(loan.record.owners) > 1 else whose_split(s.a, loan.record.owners)}"
+                if loan is not None
+                else "none on record"
             ),
-            Stat(id="equity", label="Equity", fig=fig(WIDE.subtract(value, owed), ccy), note="value less the mortgage"),
-        ]
+        )
     )
+    if owed_ccy == ccy:  # as the picture has it, a loan in another currency is set against nothing
+        left = fig(WIDE.subtract(value, owed), ccy)
+        stats.append(Stat(id="equity", label="Equity", fig=left, note="value less the mortgage"))
     noun = equal_share(owners)
     if noun is not None:
         stats.append(each_share(s, noun))
-    if due:
-        due_note = f"overdue since {day_label(due)}" if due < today else f"due again {day_label(due)}"
-    else:
-        due_note = "the one valuation on record"
-    stats.append(Stat(id="valued", label="Last valued", text=day_label(valued), note=due_note))
+    stats.append(valued.stat(due, today, "the one valuation on record"))
 
     events = property_events(s, valued)
     chips = [RecChip(tone="neutral", icon="lock", text="Locked")]
@@ -1436,16 +1459,16 @@ def property_sections(s: Sheet) -> Built:
             if due < today
             else RecChip(tone="pause", icon="clock", text=f"Valuation due {day_label(due)}")
         )
-    dated = {d for d in (bought_day if bought_for is not None else None, valued_day) if d}
+    dated = {d for d in (bought_day if bought_for is not None else None, valued.day if valued.dated else None) if d}
     shown: SheetSection = (
-        ChartSection(kind="chart", chart=property_chart(s, bought_day, bought_for, valued))
+        ChartSection(kind="chart", chart=property_chart(s, bought_day, bought_for, valued.day))
         if bought_for is not None and bought_day and len(dated) >= TWO_VALUATIONS
         else single()
     )
     return Built(
         chips=tuple(chips),
-        value_note=f"valued {day_label(valued)}",
-        sub=f"Valued {day_label(valued)}",
+        value_note=valued.said(),
+        sub=capital(valued.said()),
         sections=(
             shown,
             StatsSection(kind="stats", title="The property", aside=aside(admin), cols=3, stats=tuple(stats)),
@@ -1482,7 +1505,7 @@ def building_sections(s: Sheet) -> Built:
     handover and the price at completion; then its Events, built as a property's are (MA-445). The payment stages are
     left out until a story seeds the schedule (Q1 c). Nothing on it is corrected in place."""
     ccy, today = s.ccy, s.today
-    valued = text_attr(s.holding, "valued") or today
+    valued = valued_of(s)
     price = money_attr(s.holding, "at_completion")
     handover = handover_of(s.holding)
     estimate = s.holding.state.attrs.get("estimate") is True
@@ -1495,33 +1518,23 @@ def building_sections(s: Sheet) -> Built:
         sanctioned = money_attr(loan, "sanctioned")
         whose = "joint" if len(loan.record.owners) > 1 else whose_split(s.a, loan.record.owners)
         drawn = f" · drawn of {money_words(sanctioned, loan.record.ccy)} sanctioned" if sanctioned is not None else ""
-        stats.extend(
-            [
-                Stat(
-                    id="loan",
-                    label="Loan on it",
-                    fig=fig(amount_of(loan), loan.record.ccy),
-                    note=f"{lender_of(name_of(loan))}, {whose}{drawn}",
-                ),
-                Stat(
-                    id="equity",
-                    label="Equity",
-                    fig=fig(WIDE.subtract(s.value, amount_of(loan)), ccy),
-                    note="the valuation less the loan",
-                ),
-            ]
+        stats.append(
+            Stat(
+                id="loan",
+                label="Loan on it",
+                fig=fig(amount_of(loan), loan.record.ccy),
+                note=f"{lender_of(name_of(loan))}, {whose}{drawn}",
+            )
         )
+        if loan.record.ccy == ccy:  # as a property's
+            left = fig(WIDE.subtract(s.value, amount_of(loan)), ccy)
+            stats.append(Stat(id="equity", label="Equity", fig=left, note="the valuation less the loan"))
     noun = equal_share(s.holding.record.owners)
     if noun is not None:
         share = each_share(s, noun)
         stats.append(share.model_copy(update={"note": f"of the valuation: {share.note}"}))
-    if due:
-        valued_note = f"overdue since {day_label(due)}" if due < today else f"due again {day_label(due)}"
-    elif estimate:
-        valued_note = f"{admin_name(s.a)}\u2019s estimate"
-    else:
-        valued_note = "the one valuation on record"
-    stats.append(Stat(id="valued", label="Last valued", text=day_label(valued), note=valued_note))
+    whose_word = f"{admin_name(s.a)}\u2019s estimate" if estimate else "the one valuation on record"
+    stats.append(valued.stat(due, today, whose_word))
     if handover:
         stats.append(Stat(id="handover", label="Handover", text=handover, note=handover_note(s.holding, today)))
     if price is not None:
@@ -1539,7 +1552,7 @@ def building_sections(s: Sheet) -> Built:
     events = property_events(s, valued)  # MA-445: the property's Events, built the same way
     return Built(
         chips=tuple(chips),
-        value_note=f"valued {day_label(valued, with_year=True)}",
+        value_note=valued.said(with_year=True),
         sub=being_built_line(s.holding),
         line=(note if note.endswith(".") else f"{note}.") if note else None,
         sections=(

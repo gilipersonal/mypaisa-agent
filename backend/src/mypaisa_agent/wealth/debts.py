@@ -72,7 +72,6 @@ from mypaisa_agent.wealth.assets import (
     joint_share,
     share_noun,
     share_word,
-    total_in,
     view_owner,
     view_share,
     whose_split,
@@ -100,10 +99,19 @@ from mypaisa_agent.wealth.parts import (
 )
 from mypaisa_agent.wealth.parts import Split as PartSplit
 from mypaisa_agent.wealth.record_words import record_lead_of, shown_name
-from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, js_round, largest_remainder, ratio, sum_of
+from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, js_round, ratio, sum_of
 from mypaisa_agent.wealth.rows import flag_attr, member_of, money_attr, name_of, name_of_member, number_attr, text_attr
 from mypaisa_agent.wealth.shares import weight
-from mypaisa_agent.wealth.totals import amount_of, debts_of, member_name
+from mypaisa_agent.wealth.totals import (
+    Worth,
+    amount_of,
+    debts_of,
+    figure_in,
+    member_name,
+    member_shares,
+    owed_in,
+    share_out,
+)
 from mypaisa_agent.wealth.words import CENTS, MONTH_NAMES, MONTHS, WEEKDAYS, list_words, month_of, plural
 
 CARD_KIND = "credit_card"
@@ -796,10 +804,33 @@ def ending_note(month: str, worked: Sequence[Worked]) -> str | None:
     return "; ".join(said) or None
 
 
-def runoff(c: Ctx, debts: Sequence[Debt], view: str, total: Decimal) -> RunoffChart:
+def never_over(left: Decimal, today: Decimal) -> Decimal:
+    """What is owed at a month ahead, whole, given what is owed `today`: nothing on record is ever added to, so a month
+    that rounds up over today's figure is today's (MA-488). Debts' readings and Home's months are both held to it."""
+    return min(js_round(left), today)
+
+
+def months_ahead(raws: Sequence[Sequence[Decimal]], today: Decimal, ccy: Currency) -> list[list[Decimal]]:
+    """Each loan's part of each month's reading, whole, adding up to it. A month held to what is owed `today`
+    (`never_over`) takes each unit it is over off the loan that falls the most by the month after, worked out from the
+    last month back: its parts come to more than that month's, so there is one that falls, and no loan is made to read
+    higher next month by it."""
+    out: list[list[Decimal]] = []
+    for raw in reversed(raws):
+        whole = sum_of(raw)
+        parts, after = list(share_out(raw, js_round(whole), ccy)), out[-1] if out else [ZERO] * len(raw)
+        for _ in range(int(js_round(whole) - never_over(whole, today))):
+            falls = [WIDE.subtract(now, then) for now, then in zip(parts, after, strict=True)]
+            parts[falls.index(max(falls))] -= ONE
+        out.append(parts)
+    return out[::-1]
+
+
+def runoff(c: Ctx, debts: Sequence[Debt], view: str, total: Decimal, today_left: Whole) -> RunoffChart:
     """What is owed month by month to the day the last loan ends, in the head's currency (`runoff`), and the line read
     at each of its months (MA-446): what is left, each loan still running and their sums by kind, all from each loan's
-    one schedule (`left_after`), so the line and its readings never disagree."""
+    one schedule (`left_after`), so the line and its readings never disagree. `today_left` is what the loans have of
+    today's total, which no reading goes over."""
     rates, today = c.a.figures.rates, c.today
     this_month = today[:MONTH_TEXT]
     alt = alt_of(c.head)
@@ -818,18 +849,17 @@ def runoff(c: Ctx, debts: Sequence[Debt], view: str, total: Decimal) -> RunoffCh
     def owed_at(k: int) -> Decimal:
         return sum_of(lefts(k, c.head))
 
+    each = months_ahead([lefts(k, c.head) for k in range(months + 1)], today_left.head, c.head)
+
     def reading(k: int) -> RunoffMonth:
-        """The line read at month `k`: what is left, rounded once, each running loan's part of it by largest
-        remainder, their sums by kind of loan, the same in the currency beside the head's, and what ends."""
+        """The line read at month `k`: what is left, rounded once, each running loan's part of it, their sums by kind
+        of loan, the same in the currency beside the head's, and what ends."""
         month = add_months(this_month, k)
-        raw = lefts(k, c.head)
-        left = js_round(sum_of(raw))
-        running = [(x, r) for x, r in zip(worked, raw, strict=True) if r > 0]
-        figs = largest_remainder([r for _, r in running], left)
+        running = [(x, n) for x, r, n in zip(worked, lefts(k, c.head), each[k], strict=True) if r > 0]
         kinds = [
             PartLine(
                 label=kind.name,
-                fig=fig(sum_of([n for (x, _), n in zip(running, figs, strict=True) if loan_kind(x.d) == kind]), c.head),
+                fig=fig(sum_of([n for x, n in running if loan_kind(x.d) == kind]), c.head),
             )
             for kind in LOAN_KINDS.values()
             if any(loan_kind(x.d) == kind for x, _ in running)
@@ -837,10 +867,10 @@ def runoff(c: Ctx, debts: Sequence[Debt], view: str, total: Decimal) -> RunoffCh
         return RunoffMonth(
             month=month,
             label=month_year(f"{month}-01"),
-            left=fig(left, c.head),
-            alt=fig(sum_of(lefts(k, alt)), alt),
+            left=fig(sum_of(each[k]), c.head),
+            alt=fig(never_over(sum_of(lefts(k, alt)), today_left.alt), alt),
             kinds=tuple(kinds),
-            loans=tuple(LoanLeft(id=x.d.id, fig=fig(n, c.head)) for (x, _), n in zip(running, figs, strict=True)),
+            loans=tuple(LoanLeft(id=x.d.id, fig=fig(n, c.head)) for x, n in running),
             note=ending_note(month, worked),
         )
 
@@ -924,7 +954,7 @@ def _shares(c: Ctx, d: Debt, part: Decimal) -> PartList:
     return PartList(
         title=f"Each {nouns[0]}" if len(nouns) == 1 else "Each share",
         kind="fact",
-        lines=figure_lines(amounts, part, labels, c.head),
+        lines=figure_lines(share_out(amounts, part, c.head), part, labels, c.head),
     )
 
 
@@ -994,27 +1024,30 @@ def their_words(own: Sequence[Debt], member: str) -> str:
     return f"their {list_words([*(shared(d) for d in joint), counted])}"
 
 
-def member_parts(c: Ctx, owing: Sequence[Debt], whole: Whole) -> list[ChartPart]:
+def debt_figs(c: Ctx, debts: Sequence[Debt], view: str, total: Decimal, ccy: Currency) -> tuple[Decimal, ...]:
+    """What is owed on each of `debts` of `view`'s `total` in `ccy`, whole. What a card holds the other way is counted
+    beside them with no figure of its own, so it is never taken off a loan."""
+    rates = c.a.figures.rates
+
+    def owed(d: Debt) -> Decimal:
+        return in_head(WIDE.multiply(d.balance, weight(d.owners, view)), d.ccy, ccy, rates)
+
+    credit = sum_of([owed(d) for d in debts_in(c.a) if d.balance < 0])
+    return share_out([*(owed(d) for d in debts), credit], total, ccy)[:-1]
+
+
+def member_parts(c: Ctx, owing: Sequence[Debt]) -> list[ChartPart]:
     """Each member's part, in the household's view: the same figures as By member, each member's debts adding up to
     it, and the button to their view when the reader has it. A member who owes nothing has no part."""
     rates, alt = c.a.figures.rates, alt_of(c.head)
-    members = members_of(c.a)
-
-    def owes(m: Member, ccy: Currency) -> Decimal:
-        return sum_of(
-            [in_head(WIDE.multiply(d.balance, weight(d.owners, m.member_id)), d.ccy, ccy, rates) for d in owing]
-        )
-
-    heads = largest_remainder([owes(m, c.head) for m in members], whole.head)
-    alts = largest_remainder([owes(m, alt) for m in members], whole.alt)
+    holdings = debts_of(c.a.figures)
+    heads, alts = member_shares(c.a.figures, holdings, c.head), member_shares(c.a.figures, holdings, alt)
     all_gbp = sum_of([to_gbp(d.balance, d.ccy, rates) for d in owing])
     out: list[ChartPart] = []
-    for i, m in enumerate(members):
+    for i, m in enumerate(members_of(c.a)):
         own = [d for d in owing if weight(d.owners, m.member_id) > 0]
         if not own:
             continue
-        amounts = [in_head(WIDE.multiply(d.balance, weight(d.owners, m.member_id)), d.ccy, c.head, rates) for d in own]
-        rounded = largest_remainder(amounts, heads[i])
         lines = tuple(
             PartLine(
                 label=f"{name_shown(d)} ({share_noun(pc_of(d, m.member_id))})" if len(d.owners) > 1 else name_shown(d),
@@ -1022,7 +1055,7 @@ def member_parts(c: Ctx, owing: Sequence[Debt], whole: Whole) -> list[ChartPart]
                 fig=fig(n, c.head),
                 to=RecordTo(record=d.id),
             )
-            for d, n in zip(own, rounded, strict=True)
+            for d, n in zip(own, debt_figs(c, own, m.member_id, heads[m.member_id], c.head), strict=True)
         )
         share = ratio(
             sum_of([to_gbp(WIDE.multiply(d.balance, weight(d.owners, m.member_id)), d.ccy, rates) for d in own]),
@@ -1038,8 +1071,8 @@ def member_parts(c: Ctx, owing: Sequence[Debt], whole: Whole) -> list[ChartPart]
                 sub=words,
                 head=words,
                 tone=tone_at(i),
-                fig=fig(heads[i], c.head),
-                alt=fig(alts[i], alt),
+                fig=fig(heads[m.member_id], c.head),
+                alt=fig(alts[m.member_id], alt),
                 share=share,
                 share_text=share_text(share),
                 lists=(PartList(title="Their debts", kind="rows", lines=lines),),
@@ -1059,18 +1092,15 @@ def debts_chart(c: Ctx, mine: Sequence[Debt], view: str, whole: Whole) -> PartsC
     if not owing:
         return None
 
-    def amounts(d: Debt) -> Amounts:
-        value = WIDE.multiply(d.balance, weight(d.owners, view))
-        return Amounts(
-            in_head(value, d.ccy, c.head, rates), in_head(value, d.ccy, alt, rates), to_gbp(value, d.ccy, rates)
-        )
-
-    splits = split([amounts(d) for d in owing], whole)
+    # Each debt's figure is whole already and they add up, so the split keeps it and works out its share.
+    heads, alts = debt_figs(c, owing, view, whole.head, c.head), debt_figs(c, owing, view, whole.alt, alt)
+    gbps = [to_gbp(WIDE.multiply(d.balance, weight(d.owners, view)), d.ccy, rates) for d in owing]
+    splits = split([Amounts(*x) for x in zip(heads, alts, gbps, strict=True)], whole)
     by_loan = [loan_part(c, d, view, s) for d, s in zip(owing, splits, strict=True)]
     switches = [switch("loan", "Loan", total=whole.head, head=c.head, whole=owe, by="loan", parts=by_loan)]
     both: tuple[PartCross, ...] | None = None
     if view == HOUSEHOLD_VIEW and len(members_of(c.a)) > 1:
-        by_member = member_parts(c, owing, whole)
+        by_member = member_parts(c, owing)
         switches.append(
             switch("member", "Member", total=whole.head, head=c.head, whole=owe, by="member", parts=by_member)
         )
@@ -1107,42 +1137,27 @@ def members_of(a: AssetFigures) -> list[Member]:
     return [m for m in a.figures.members if m.role is not Role.VIEWER]
 
 
-def by_member(
-    c: Ctx,
-    debts: Sequence[Debt],
-    live: Sequence[Debt],
-    totals: tuple[Decimal, Decimal, Decimal],
-    month: str,
-) -> ByMember:
-    """What each member owes, pays each month and has left in interest, each column rounded so the members add up to
-    the household's; and in words, whose loans are whose."""
-    total, monthly, interest = totals
-    rates, members = c.a.figures.rates, members_of(c.a)
-    loans = {d.id: loan_of(c.today, d) for d in debts if d.is_loan and d.balance > 0}
+class Column(NamedTuple):
+    """One of By member's columns: what is added up of each debt, and the household's total of it."""
 
-    def per(member: str, f: Callable[[Debt, Loan | None], Decimal]) -> Decimal:
-        return sum_of(
-            [
-                in_head(WIDE.multiply(f(d, loans.get(d.id)), weight(d.owners, member)), d.ccy, c.head, rates)
-                for d in debts
-            ]
-        )
+    worth: Worth
+    total: Decimal
 
-    owes = largest_remainder([per(m.member_id, lambda d, _l: d.balance) for m in members], total)
-    months = largest_remainder(
-        [per(m.member_id, lambda d, ln: payment_in(d, month) if ln is not None else ZERO) for m in members], monthly
-    )
-    interests = largest_remainder(
-        [per(m.member_id, lambda _d, ln: ln.interest_left if ln is not None else ZERO) for m in members], interest
-    )
+
+def by_member(c: Ctx, debts: Sequence[Debt], live: Sequence[Debt], columns: tuple[Column, Column, Column]) -> ByMember:
+    """What each member owes, pays each month and has left in interest, each their part of the household's as their own
+    view says it (MA-488); and in words, whose loans are whose."""
+    members, holdings = members_of(c.a), debts_of(c.a.figures)
+    owes, months, interests = (member_shares(c.a.figures, holdings, c.head, x.worth) for x in columns)
+    total, monthly, interest = (x.total for x in columns)
     rows = [
         OweRow(
             label=member_name(m),
-            owes=fig(owes[i], c.head),
-            month=fig(months[i], c.head),
-            interest=fig(interests[i], c.head),
+            owes=fig(owes[m.member_id], c.head),
+            month=fig(months[m.member_id], c.head),
+            interest=fig(interests[m.member_id], c.head),
         )
-        for i, m in enumerate(members)
+        for m in members
     ]
     rows.append(
         OweRow(
@@ -1216,24 +1231,21 @@ def compose_debts(a: AssetFigures, reader: Reader, view: str, currency: Currency
     loans = [d for d in mine if d.is_loan]
     cards = [d for d in mine if not d.is_loan]
 
-    def shown(d: Debt) -> Decimal:
-        return in_head(WIDE.multiply(d.balance, weight(d.owners, known)), d.ccy, head, rates)
+    def shown(d: Debt, ccy: Currency = head) -> Decimal:
+        return in_head(WIDE.multiply(d.balance, weight(d.owners, known)), d.ccy, ccy, rates)
 
     def gbp(d: Debt) -> Decimal:
         return to_gbp(WIDE.multiply(d.balance, weight(d.owners, known)), d.ccy, rates)
 
-    def total_of(items: Sequence[Debt]) -> Decimal:
-        return total_in(sum_of([shown(d) for d in items]), sum_of([gbp(d) for d in items]), head, rates)
+    def on_each(total: Decimal, ccy: Currency) -> tuple[Decimal, ...]:
+        """What the loans have of the `total` the view owes, then what the cards have: they add up to it (MA-488)."""
+        return share_out([sum_of([shown(d, ccy) for d in items]) for items in (loans, cards)], total, ccy)
 
-    total = total_of(mine)
+    total = owed_in(a.figures, known, head)
     # MA-446: the whole in the currency beside the page's, as the page would show it in that currency.
     alt = alt_of(head)
-    alt_total = total_in(
-        sum_of([in_head(WIDE.multiply(d.balance, weight(d.owners, known)), d.ccy, alt, rates) for d in mine]),
-        sum_of([gbp(d) for d in mine]),
-        alt,
-        rates,
-    )
+    alt_total = owed_in(a.figures, known, alt)
+    on_loans, on_cards = on_each(total, head)
     what = " and ".join(
         p
         for p in (
@@ -1257,26 +1269,26 @@ def compose_debts(a: AssetFigures, reader: Reader, view: str, currency: Currency
     if loans:
         ordered = sorted(loans, key=gbp, reverse=True)  # stable: ties keep their order
         rows = [row_of(c, d, known) for d in ordered]
-        groups.append(debt_group("loans", ordered, rows, shown, gbp, all_gbp, total_of(loans), head))
+        groups.append(debt_group("loans", ordered, rows, shown, gbp, all_gbp, on_loans, head))
     if cards:
         rows = [row_of(c, d, known) for d in cards]
-        groups.append(debt_group("cards", cards, rows, shown, gbp, all_gbp, total_of(cards), head))
+        groups.append(debt_group("cards", cards, rows, shown, gbp, all_gbp, on_cards, head))
 
     live = [d for d in loans if d.balance > 0]
     month = today[:MONTH_TEXT]
     paying = [d for d in live if payment_in(d, month) > 0]
-    worked = [Worked(d, weight(d.owners, known), loan_of(today, d)) for d in live]
+    terms = {d.id: Worked(d, weight(d.owners, known), loan_of(today, d)) for d in debts if d.is_loan and d.balance > 0}
+    worked = [terms[d.id] for d in live]
 
-    def worked_total(f: Callable[[Worked], Decimal]) -> Decimal:
-        return total_in(
-            sum_of([in_head(WIDE.multiply(f(x), x.w), x.d.ccy, head, rates) for x in worked]),
-            sum_of([to_gbp(WIDE.multiply(f(x), x.w), x.d.ccy, rates) for x in worked]),
-            head,
-            rates,
-        )
+    def pays(x: Holding) -> Decimal:
+        loan = terms.get(x.record.record_id)
+        return payment_in(loan.d, month) if loan is not None else ZERO
 
-    monthly = worked_total(lambda x: payment_in(x.d, month))
-    interest = worked_total(lambda x: x.loan.interest_left)
+    def costs(x: Holding) -> Decimal:
+        loan = terms.get(x.record.record_id)
+        return loan.loan.interest_left if loan is not None else ZERO
+
+    monthly, interest = (figure_in(a.figures, debts_of(a.figures), known, head, worth) for worth in (pays, costs))
     # A loan with no end on record never ends here, so it is not the one the household is debt-free after.
     ending = sorted((x for x in worked if not x.loan.open), key=lambda x: x.loan.last_month)
     longest = ending[-1] if ending else None
@@ -1323,10 +1335,14 @@ def compose_debts(a: AssetFigures, reader: Reader, view: str, currency: Currency
             ),
         ),
     )
-    chart = runoff(c, debts, known, total)
+    chart = runoff(c, debts, known, total, Whole(on_loans, on_each(alt_total, alt)[0]))
     if known == HOUSEHOLD_VIEW and len(members_of(a)) > 1:
         summary = DebtsSummary(
-            hero=hero, runoff=chart, by_member=by_member(c, debts, live, (total, monthly, interest), month)
+            hero=hero,
+            runoff=chart,
+            by_member=by_member(
+                c, debts, live, (Column(amount_of, total), Column(pays, monthly), Column(costs, interest))
+            ),
         )
     else:
         joint = next((d for d in mine if len(d.owners) > 1), None)

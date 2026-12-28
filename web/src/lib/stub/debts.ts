@@ -48,25 +48,14 @@ import {
 	leadOf,
 	listWords,
 	nameOf,
-	totalIn,
 	viewWords
 } from './record-parts.ts';
 import { jointShare, shareNoun, shareWord, viewOwner, viewShare, whoseSplit } from './assets.ts';
-import {
-	altOf,
-	at,
-	figureLines,
-	ofWords,
-	partSwitch,
-	shareTextOf,
-	split,
-	toneAt,
-	viewLink,
-	type Amounts,
-	type Split
-} from './parts.ts';
+import { altOf, at, figureLines, ofWords, partSwitch, shareTextOf, toneAt, viewLink, type Split } from './parts.ts';
 import { MONEY_WORDS } from './rates.ts';
-import { HOUSEHOLD, largestRemainder, toGbp, weight, type View } from './sums.ts';
+import { figureIn, memberShares, owedIn, shareOut } from './display.ts';
+import { exactOf } from './exact.ts';
+import { HOUSEHOLD, toGbp, weight, type View } from './sums.ts';
 import { beforeFiles, keyDetails } from './key-details.ts';
 
 /** When a loan's fixed rate ends, as its terms say it (the mortgage's "fixed to 30 Jun 2028"). */
@@ -111,6 +100,9 @@ const shortOf = (d: StubDebt) => SHORT[d.id] ?? nameOf(d);
 const pcOf = (d: StubDebt, member: string) => d.owners.find(([id]) => id === member)?.[1] ?? 0;
 
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
+/** `shareOut` of floats: whole numbers that add up to `whole`. */
+const shares = (parts: readonly number[], whole: number, currency: DisplayCurrency): number[] =>
+	shareOut(parts.map(exactOf), BigInt(whole), currency).map(Number);
 const rate = (r: number) => `${String(Number((r * 100).toFixed(2)))}%`;
 const money = (n: number, ccy: StubDebt['ccy']) => formatMoney(String(Math.round(n)), ccy, { whole: true });
 /** "December 2026": the heading a long list puts its rows under (MA-465). */
@@ -416,7 +408,42 @@ function cardSection(h: StubHousehold, d: StubDebt): NonNullable<DebtsPage['summ
 	};
 }
 
-function runoff(h: StubHousehold, view: View, head: DisplayCurrency, total: number): RunoffChart {
+/** What is owed at a month ahead, whole, given what is owed `today`: nothing on record is ever added to, so a month that
+ * rounds up over today's figure is today's (MA-488). */
+const neverOver = (left: number, today: number): number => Math.min(Math.round(left), today);
+
+/** Each loan's part of each month's reading, whole, adding up to it (the backend's `months_ahead`). A month held to what
+ * is owed `today` takes each unit it is over off the loan that falls the most by the month after, worked out from the
+ * last month back, so no loan is made to read higher next month by it (MA-488). */
+export function monthsAhead(
+	raws: readonly (readonly number[])[],
+	today: number,
+	currency: DisplayCurrency
+): number[][] {
+	const out: number[][] = [];
+	for (const raw of raws.toReversed()) {
+		const whole = Math.round(sum(raw));
+		const parts = shares(raw, whole, currency);
+		const after = out.at(-1) ?? raw.map(() => 0);
+		for (let over = whole - neverOver(whole, today); over > 0; over -= 1) {
+			const falls = parts.map((now, i) => now - at(after, i));
+			const most = falls.indexOf(Math.max(...falls));
+			parts[most] = at(parts, most) - 1;
+		}
+		out.push(parts);
+	}
+	return out.reverse();
+}
+
+/** The run-off's line and the line read at each of its months. `todayLeft` is what the loans have of today's total, in
+ * the head's currency and the one beside it, which no reading goes over. */
+function runoff(
+	h: StubHousehold,
+	view: View,
+	head: DisplayCurrency,
+	total: number,
+	todayLeft: { head: number; alt: number }
+): RunoffChart {
 	const loans = h.debts.filter((d) => isLoan(d) && weight(d.owners, view) > 0 && d.balance > 0);
 	const worked = loans.map((d) => ({ d, w: weight(d.owners, view), l: loanOf(h, d) }));
 	const lastMonth =
@@ -436,31 +463,32 @@ function runoff(h: StubHousehold, view: View, head: DisplayCurrency, total: numb
 			return inHead(left * w, d.ccy, ccy, h.rates);
 		});
 	const owedAt = (k: number) => sum(lefts(k, head));
-	/** MA-446: the line read at month `k`: what is left, rounded once, each running loan's part of it by largest
-	 * remainder, their sums by kind of loan, the same in the currency beside the head's, and what ends. */
+	const each = monthsAhead(
+		Array.from({ length: months + 1 }, (_, k) => lefts(k, head)),
+		todayLeft.head,
+		head
+	);
+	/** MA-446: the line read at month `k`: what is left, rounded once, each running loan's part of it, their sums by kind
+	 * of loan, the same in the currency beside the head's, and what ends. */
 	const reading = (k: number): RunoffMonth => {
 		const month = addMonths(h.today.slice(0, 7), k);
 		const raw = lefts(k, head);
-		const left = Math.round(sum(raw));
-		const running = worked.map((x, i) => ({ x, r: at(raw, i) })).filter(({ r }) => r > 0);
-		const figs = largestRemainder(
-			running.map(({ r }) => r),
-			left
-		);
+		const theirs = at(each, k);
+		const running = worked.map((x, i) => ({ x, n: at(theirs, i) })).filter((_, i) => at(raw, i) > 0);
 		const kinds: PartLine[] = Object.values(LOAN_KINDS)
 			.filter((kind) => running.some(({ x }) => loanKind(x.d) === kind))
 			.map((kind) => ({
 				label: kind.name,
-				fig: fig(sum(running.map(({ x }, i) => (loanKind(x.d) === kind ? at(figs, i) : 0))), head)
+				fig: fig(sum(running.map(({ x, n }) => (loanKind(x.d) === kind ? n : 0))), head)
 			}));
 		const note = endingNote(h, month, worked);
 		return {
 			month,
 			label: monthYear(`${month}-01`),
-			left: fig(left, head),
-			alt: fig(sum(lefts(k, alt)), alt),
+			left: fig(sum(theirs), head),
+			alt: fig(neverOver(sum(lefts(k, alt)), todayLeft.alt), alt),
 			kinds,
-			loans: running.map(({ x }, i) => ({ id: x.d.id, fig: fig(at(figs, i), head) })),
+			loans: running.map(({ x, n }) => ({ id: x.d.id, fig: fig(n, head) })),
 			...(note ? { note } : {})
 		};
 	};
@@ -630,36 +658,33 @@ function theirWords(own: readonly StubDebt[], member: string): string {
 	return `their ${listWords([...joint.map(shared), counted])}`;
 }
 
+/** What is owed on each of `debts` of `view`'s `whole` in `ccy`. What a card holds the other way is counted beside them
+ * with no figure of its own, so it is never taken off a loan. */
+function debtFigs(
+	h: StubHousehold,
+	debts: readonly StubDebt[],
+	view: View,
+	whole: number,
+	ccy: DisplayCurrency
+): number[] {
+	const owed = (d: StubDebt) => inHead(d.balance * weight(d.owners, view), d.ccy, ccy, h.rates);
+	const credit = sum(h.debts.filter((d) => d.balance < 0).map(owed));
+	return shares([...debts.map(owed), credit], whole, ccy).slice(0, -1);
+}
+
 /** Each member's part, in the household's view: the same figures as By member, each member's debts adding up to it,
  * and the button to their view when the asker has it. A member who owes nothing has no part. */
-function memberParts(
-	h: StubHousehold,
-	owing: readonly StubDebt[],
-	whole: { head: number; alt: number },
-	head: DisplayCurrency
-): ChartPart[] {
+function memberParts(h: StubHousehold, owing: readonly StubDebt[], head: DisplayCurrency): ChartPart[] {
 	const alt = altOf(head);
 	const members = h.members.filter((m) => m.role !== 'viewer');
-	const owes = (member: string, ccy: DisplayCurrency) =>
-		sum(owing.map((d) => inHead(d.balance * weight(d.owners, member), d.ccy, ccy, h.rates)));
-	const heads = largestRemainder(
-		members.map((m) => owes(m.id, head)),
-		whole.head
-	);
-	const alts = largestRemainder(
-		members.map((m) => owes(m.id, alt)),
-		whole.alt
-	);
+	const [heads, alts] = [head, alt].map((ccy) => memberShares(h, h.debts, ccy, (d) => d.balance));
 	const allGbp = sum(owing.map((d) => toGbp(d.balance, d.ccy, h.rates)));
 	const out: ChartPart[] = [];
 	members.forEach((m, i) => {
 		const own = owing.filter((d) => weight(d.owners, m.id) > 0);
 		if (own.length === 0) return;
-		const part = at(heads, i);
-		const rounded = largestRemainder(
-			own.map((d) => inHead(d.balance * weight(d.owners, m.id), d.ccy, head, h.rates)),
-			part
-		);
+		const part = Number(heads?.get(m.id) ?? 0n);
+		const rounded = debtFigs(h, own, m.id, part, head);
 		const lines: PartLine[] = own.map((d, k) => ({
 			label: d.owners.length > 1 ? `${nameOf(d)} (${shareNoun(pcOf(d, m.id))})` : nameOf(d),
 			note: payWords(h, d),
@@ -676,7 +701,7 @@ function memberParts(
 			head: words,
 			tone: toneAt(i),
 			fig: fig(part, head),
-			alt: fig(at(alts, i), alt),
+			alt: fig(Number(alts?.get(m.id) ?? 0n), alt),
 			share,
 			shareText: shareTextOf(share),
 			lists: [{ title: 'Their debts', kind: 'rows', lines }],
@@ -701,20 +726,16 @@ function debtsChart(
 		.filter((d) => d.balance > 0)
 		.sort((a, b) => toGbp(b.balance, b.ccy, h.rates) - toGbp(a.balance, a.ccy, h.rates));
 	if (owing.length === 0) return undefined;
-	const amounts = (d: StubDebt): Amounts => {
-		const value = d.balance * weight(d.owners, view);
-		return {
-			head: inHead(value, d.ccy, head, h.rates),
-			alt: inHead(value, d.ccy, alt, h.rates),
-			gbp: toGbp(value, d.ccy, h.rates)
-		};
-	};
-	const splits = split(owing.map(amounts), whole);
-	const byLoan = owing.map((d, i) => loanPart(h, d, view, at(splits, i), head));
+	const [heads, alts] = [debtFigs(h, owing, view, whole.head, head), debtFigs(h, owing, view, whole.alt, alt)];
+	const gbps = owing.map((d) => toGbp(d.balance * weight(d.owners, view), d.ccy, h.rates));
+	const allGbp = sum(gbps);
+	const byLoan = owing.map((d, i) =>
+		loanPart(h, d, view, { head: at(heads, i), alt: at(alts, i), share: at(gbps, i) / allGbp }, head)
+	);
 	const said = { total: whole.head, head, words: owe };
 	const switches = [partSwitch('loan', 'Loan', said, 'loan', byLoan)];
 	if (view === HOUSEHOLD && h.members.filter((m) => m.role !== 'viewer').length > 1)
-		switches.push(partSwitch('member', 'Member', said, 'member', memberParts(h, owing, whole, head)));
+		switches.push(partSwitch('member', 'Member', said, 'member', memberParts(h, owing, head)));
 	const present = new Set(owing.map(loanKind));
 	const listed = Object.values(LOAN_KINDS)
 		.filter((k) => present.has(k))
@@ -736,15 +757,20 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 	const cards = mine.filter((d) => !isLoan(d));
 	const shown = (d: StubDebt) => inHead(d.balance * weight(d.owners, known), d.ccy, head, h.rates);
 	const gbp = (d: StubDebt) => toGbp(d.balance * weight(d.owners, known), d.ccy, h.rates);
-	const total = totalIn(sum(mine.map(shown)), sum(mine.map(gbp)), head, h.rates);
+	const total = Number(owedIn(h, known, head));
 	// MA-446: the whole in the currency beside the page's, as the page would show it in that currency.
 	const alt = altOf(head);
-	const altTotal = totalIn(
-		sum(mine.map((d) => inHead(d.balance * weight(d.owners, known), d.ccy, alt, h.rates))),
-		sum(mine.map(gbp)),
-		alt,
-		h.rates
-	);
+	const altTotal = Number(owedIn(h, known, alt));
+	/** What the loans have of the `whole` the view owes, then what the cards have: they add up to it (MA-488). */
+	const onEach = (whole: number, ccy: DisplayCurrency) =>
+		shares(
+			[loans, cards].map((items) =>
+				sum(items.map((d) => inHead(d.balance * weight(d.owners, known), d.ccy, ccy, h.rates)))
+			),
+			whole,
+			ccy
+		);
+	const [onLoans = 0, onCards = 0] = onEach(total, head);
 	const what = [
 		loans.length > 0 ? count(loans.length, 'loan') : '',
 		cards.length > 0 ? (cards.length === 1 ? 'a card' : count(cards.length, 'card')) : ''
@@ -761,33 +787,27 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 			: `${who}${what.charAt(0).toUpperCase()}${what.slice(1)}${onlyJoint ? `, at ${jointShare(h, known, mine)}` : ''} · ${day}`;
 	const groups: ListGroup[] = [];
 	const allGbp = sum(mine.map(gbp));
-	const kindTotal = (items: readonly StubDebt[]) => totalIn(sum(items.map(shown)), sum(items.map(gbp)), head, h.rates);
 	if (loans.length > 0) {
 		const sorted = [...loans].sort((a, b) => gbp(b) - gbp(a));
 		const rows = sorted.map((d) => rowOf(h, d, known, head));
-		groups.push(debtGroup('loans', sorted, rows, shown, gbp, allGbp, kindTotal(loans), head));
+		groups.push(debtGroup('loans', sorted, rows, shown, gbp, allGbp, onLoans, head));
 	}
 	if (cards.length > 0) {
 		const rows = cards.map((d) => rowOf(h, d, known, head));
-		groups.push(debtGroup('cards', cards, rows, shown, gbp, allGbp, kindTotal(cards), head));
+		groups.push(debtGroup('cards', cards, rows, shown, gbp, allGbp, onCards, head));
 	}
 
 	const live = loans.filter((d) => d.balance > 0);
 	const month = h.today.slice(0, 7);
 	const paying = live.filter((d) => paymentIn(d, month) > 0);
 	const worked = live.map((d) => ({ d, w: weight(d.owners, known), l: loanOf(h, d) }));
-	const monthly = totalIn(
-		sum(worked.map(({ d, w }) => inHead(paymentIn(d, month) * w, d.ccy, head, h.rates))),
-		sum(worked.map(({ d, w }) => toGbp(paymentIn(d, month) * w, d.ccy, h.rates))),
-		head,
-		h.rates
-	);
-	const interest = totalIn(
-		sum(worked.map(({ d, w, l }) => inHead(l.interestLeft * w, d.ccy, head, h.rates))),
-		sum(worked.map(({ d, w, l }) => toGbp(l.interestLeft * w, d.ccy, h.rates))),
-		head,
-		h.rates
-	);
+	// Every loan the household is paying, whoever's: a member's part is of the household's figure (MA-488).
+	const running = h.debts.filter((d) => isLoan(d) && d.balance > 0);
+	const costs = new Map(running.map((d) => [d.id, loanOf(h, d).interestLeft]));
+	const pays = (d: StubDebt) => paymentIn(d, month);
+	const cost = (d: StubDebt) => costs.get(d.id) ?? 0;
+	const monthly = Number(figureIn(h, running, known, head, pays));
+	const interest = Number(figureIn(h, running, known, head, cost));
 	// A loan with no end on record never ends here, so it is not the one the household is debt-free after.
 	const longest = worked
 		.filter((x) => !x.l.open)
@@ -827,38 +847,19 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 				}
 			]
 		},
-		runoff: runoff(h, known, head, total)
+		runoff: runoff(h, known, head, total, { head: onLoans, alt: onEach(altTotal, alt)[0] ?? 0 })
 	};
 
 	if (known === HOUSEHOLD && h.members.length > 1) {
-		const per = (m: string, f: (d: StubDebt, l: ReturnType<typeof loanOf> | undefined) => number) =>
-			sum(
-				h.debts.map((d) =>
-					inHead(
-						f(d, isLoan(d) && d.balance > 0 ? loanOf(h, d) : undefined) * weight(d.owners, m),
-						d.ccy,
-						head,
-						h.rates
-					)
-				)
-			);
-		const owes = largestRemainder(
-			h.members.map((m) => per(m.id, (d) => d.balance)),
-			total
-		);
-		const months = largestRemainder(
-			h.members.map((m) => per(m.id, (d, l) => (l ? paymentIn(d, month) : 0))),
-			monthly
-		);
-		const interests = largestRemainder(
-			h.members.map((m) => per(m.id, (_d, l) => l?.interestLeft ?? 0)),
-			interest
-		);
-		const rows: OweRow[] = h.members.map((m, i) => ({
+		// Each a member's part of the household's figure, as their own view says it (MA-488).
+		const owes = memberShares(h, h.debts, head, (d) => d.balance);
+		const months = memberShares(h, running, head, pays);
+		const interests = memberShares(h, running, head, cost);
+		const rows: OweRow[] = h.members.map((m) => ({
 			label: m.name,
-			owes: fig(owes[i] ?? 0, head),
-			month: fig(months[i] ?? 0, head),
-			interest: fig(interests[i] ?? 0, head)
+			owes: fig(Number(owes.get(m.id) ?? 0n), head),
+			month: fig(Number(months.get(m.id) ?? 0n), head),
+			interest: fig(Number(interests.get(m.id) ?? 0n), head)
 		}));
 		rows.push({
 			label: 'Household',

@@ -1,4 +1,5 @@
-"""MA-486: Home, Assets and Debts say the same totals of the same records, to the unit, in every currency and view.
+"""MA-486 and MA-488: Home, Assets and Debts say the same totals of the same records, to the unit, in every currency and
+view, and a member's own view says what their line does in every list by member.
 
 Home (`GET /v1/home`), its Overview and What we own and owe are composed beside the Assets page and the Debts page from
 one household's records, and `faults` names every figure that two of them say differently. The households are
@@ -6,10 +7,10 @@ household-v5, a made-up one whose rupees and pounds round awkwardly, and many dr
 
 What these tests let differ, each named where it is let:
 
-- a document in pounds, where MA-486 moves only the totals beside the pounds. Its totals, kinds and members are checked
-  on household-v5; a loan's own balance and an awkward household's member view can still be a pound out there;
-- a member's debts, which Debts rounds one way as its total for the member and another in its By member list;
-- a card in credit, which What we own and owe leaves out of its ring."""
+- one loan's own row in pounds, which shares the unit its total's rounding leaves with the others;
+- a card in credit, which What we own and owe leaves out of its ring;
+- on Home's Whose it is, a member who is overdrawn as a whole: a bar cannot draw less than nothing, so theirs is empty
+  and the others' add up to the total (home-month-design §3, rule 10)."""
 
 from collections.abc import Iterator, Sequence
 from decimal import Decimal
@@ -18,8 +19,8 @@ from typing import NamedTuple
 
 import pytest
 
-from mypaisa_agent.domain.assets import AssetFigures, AssetFilters, AssetsPage
-from mypaisa_agent.domain.debts import DebtsPage
+from mypaisa_agent.domain.assets import AssetFigures, AssetFilters, AssetsPage, AssetsSummary
+from mypaisa_agent.domain.debts import DebtsPage, DebtsSummary
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding, Reader
 from mypaisa_agent.domain.home_page import Home, HomeMonths
 from mypaisa_agent.domain.kinds import Side
@@ -31,9 +32,11 @@ from mypaisa_agent.wealth.debts import compose_debts
 from mypaisa_agent.wealth.fx import in_head
 from mypaisa_agent.wealth.home import compose_overview
 from mypaisa_agent.wealth.home_page import compose_home
+from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.own_owe import compose_own_owe
-from mypaisa_agent.wealth.rounding import WIDE, js_round
+from mypaisa_agent.wealth.rounding import WIDE, js_round, sum_of
 from mypaisa_agent.wealth.shares import weight
+from mypaisa_agent.wealth.totals import member_name
 from tests.home_page import BOTH, RATES, Item, household, loan
 from tests.unit.test_home_page_acceptance import Maker, reader_of
 from tests.unit.test_wealth_own_owe import reader_for
@@ -41,7 +44,6 @@ from tests.unit.test_wealth_returns import v5_assets
 
 MEMBERS = ("akash", "mashu", "mani")
 VIEWS = (HOUSEHOLD_VIEW, *MEMBERS)
-OTHER_CURRENCIES: tuple[Currency, ...] = ("INR", "USD", "EUR")
 type Faults = Iterator[str]
 
 
@@ -130,8 +132,8 @@ def part[P: Part](doc: Overview, card_id: str, kind: type[P]) -> P:
     return found
 
 
-def added(figs: Sequence[Fig]) -> Decimal:
-    return sum((f.amount for f in figs), Decimal(0))
+def added(figs: Sequence[Fig | None]) -> Decimal:
+    return sum((amount(f) for f in figs), Decimal(0))
 
 
 def said(what: str, home: object, there: object) -> Faults:
@@ -210,8 +212,59 @@ def records_faults(p: Pages) -> Faults:
             yield from said(record_id, shown, js_round(in_head(balance, x.record.ccy, p.ccy, p.a.figures.rates)))
 
 
+def page_faults(p: Pages) -> Faults:
+    """What a page adds up to is its own head: Debts' groups and its chart, Assets' groups and its chart, and what is
+    owed at every month."""
+    assets, debts = p.assets.summary, p.debts.summary
+    yield from said("Debts' groups", added([g.total for g in p.debts.groups]), p.owe)
+    yield from said("Assets' groups", added([g.total for g in p.assets.groups]), p.own)
+    if debts.chart is not None and not in_credit(p.a, p.view):
+        for switch in debts.chart.switches:
+            yield from said(f"Debts' chart by {switch.id}", added([x.fig for x in switch.parts]), p.owe)
+            yield from said(f"Debts' chart by {switch.id}, beside", added([x.alt for x in switch.parts]), beside(debts))
+    if assets.chart is not None:
+        kinds = assets.chart.switches[0].parts
+        yield from said("Assets' chart by kind", [x.fig for x in kinds], [k.fig for k in assets.by_kind or ()])
+        yield from said("Assets' chart by kind, beside", added([x.alt for x in kinds]), beside(assets))
+    owned = [x for x in p.a.figures.holdings if x.spec.side is Side.ASSET and weight(x.record.owners, p.view) > 0]
+    all_india = {(x.record.country, x.record.ccy) for x in owned} == {("IN", "INR")}
+    if assets.whose is not None and p.ccy != "INR" and all_india and beside(assets) > 0:
+        # that line's own rupees are the rupees beside the page's total
+        rupees = format_money(beside(assets), "INR", whole=True)
+        if not (assets.whose.places[1].note or "").endswith(f" {rupees}"):
+            yield f"India's line says {assets.whose.places[1].note!r}, and the page's head {rupees}"
+    on_loans = added([g.total for g in p.debts.groups if g.id == "loans"])
+    for m in debts.runoff.months:
+        if m.left.amount > on_loans:
+            yield f"Debts reads {m.left.amount} in {m.month}, over the {on_loans} its loans come to today"
+        yield from said(f"Debts' loans in {m.month}", added([x.fig for x in m.loans]), m.left.amount)
+
+
+def beside(summary: AssetsSummary | DebtsSummary) -> Decimal:
+    return amount(summary.hero.alt)
+
+
+def in_credit(a: AssetFigures, view: str) -> bool:
+    return any(
+        x.spec.side is Side.DEBT and x.state.value.amount < 0 and weight(x.record.owners, view) > 0
+        for x in a.figures.holdings
+    )
+
+
+def risen(p: Pages) -> Faults:
+    """A debt still at today's balance next month, and what is owed in all, each read no higher then than today."""
+    if p.page.debt != "falls":
+        return
+    now, then = p.page.months[0].owed.amount, p.page.months[1].owed.amount
+    if then > now:
+        yield f"what is owed rises from {now} to {then}"
+    for x in p.page.loans:
+        if len(x.left) > 1 and x.left[1].share == 1 and x.left[1].fig.amount > x.left[0].fig.amount:
+            yield f"{x.id} stays as it is, and rises from {x.left[0].fig.amount} to {x.left[1].fig.amount}"
+
+
 def faults(p: Pages) -> list[str]:
-    found = [*totals_faults(p), *beside_faults(p), *splits_faults(p), *records_faults(p)]
+    found = [*totals_faults(p), *beside_faults(p), *splits_faults(p), *records_faults(p), *page_faults(p), *risen(p)]
     if p.view == HOUSEHOLD_VIEW:
         found += members_faults(p)
     return found
@@ -227,19 +280,76 @@ def test_ma486_the_three_pages_say_one_total_of_household_v5(view: str, currency
     assert faults(read(a, reader_for(a.figures, "akash"), view, currency)) == []
 
 
+def line_faults(whole: Pages, alone: Pages) -> Faults:
+    """A member's own view against their line in every list by member of the household's, to the unit."""
+    member = next(m for m in whole.a.figures.members if m.member_id == alone.view)
+    name, net = member_name(member), amount(alone.overview.hero.net)
+
+    def line(what: str, there: Sequence[tuple[str, Fig | None]], mine: Decimal) -> Faults:
+        for label, fig in there:
+            if label in {name, alone.view, f"member:{alone.view}"} and amount(fig) != mine:
+                yield f"{name}'s line of {what} is {amount(fig)}, and their own view says {mine}"
+
+    assets, debts = whole.assets.summary, whole.debts.summary
+    assert assets.whose is not None
+    yield from line("Whose and where", [(x.label, x.fig) for x in assets.whose.members], alone.own)
+    if assets.chart is not None and len(assets.chart.switches) > 1:
+        owners = assets.chart.switches[1].parts
+        yield from line("By owner", [(x.id, x.fig) for x in owners], alone.own)
+        yield from line("By owner, beside", [(x.id, x.alt) for x in owners], beside(alone.assets.summary))
+    meters = part(whole.overview, "by-member", MetersPart).items
+    yield from line("By member", [(x.label, x.fig) for x in meters], net)
+    if whole.page.picks and all(own_part(whole, m.member_id) >= 0 for m in whole.a.figures.members):
+        yield from line("Home's Whose it is", [(x.id, x.fig) for x in whole.page.picks[0].whose.members], alone.own)
+    if debts.by_member is not None:
+        rows, (month, interest, _) = debts.by_member.rows, alone.debts.summary.hero.parts
+        yield from line("what is owed", [(x.label, x.owes) for x in rows], alone.owe)
+        yield from line("each month", [(x.label, x.month) for x in rows], amount(month.fig))
+        yield from line("interest left", [(x.label, x.interest) for x in rows], amount(interest.fig))
+    if debts.chart is not None and len(debts.chart.switches) > 1:
+        owing = debts.chart.switches[1].parts
+        yield from line("Debts' chart", [(x.id, x.fig) for x in owing], alone.owe)
+        yield from line("Debts' chart, beside", [(x.id, x.alt) for x in owing], beside(alone.debts.summary))
+
+
+def own_part(p: Pages, member_id: str) -> Decimal:
+    """What a member owns of the household's records, unrounded, in the page's currency."""
+    return part_owned(p.a, member_id, p.ccy, Side.ASSET)
+
+
+def part_owned(a: AssetFigures, member_id: str, ccy: Currency, side: Side) -> Decimal:
+    return sum_of(
+        [
+            in_head(
+                WIDE.multiply(x.state.value.amount, weight(x.record.owners, member_id)),
+                x.record.ccy,
+                ccy,
+                a.figures.rates,
+            )
+            for x in a.figures.holdings
+            if x.spec.side is side
+        ]
+    )
+
+
+def theirs_faults(alone: Pages) -> Faults:
+    """A member's figures are their own records': nothing for one who has none, and never further from the records' own
+    sum than a total rounded in pounds and then converted can be."""
+    loose = 2 + alone.a.figures.rates.per_pound[alone.ccy] / (110 if alone.ccy == "INR" else 1)
+    for what, side, shown in (("owns", Side.ASSET, alone.own), ("owes", Side.DEBT, alone.owe)):
+        mine = part_owned(alone.a, alone.view, alone.ccy, side)
+        if abs(shown - mine) > loose or (mine == 0 and shown != 0):
+            yield f"{alone.view} {what} {shown}, and their records come to {mine}"
+
+
 @pytest.mark.parametrize("currency", CURRENCY_ORDER)
-def test_ma486_each_members_own_view_is_their_line_of_by_member(currency: Currency) -> None:
-    """To the unit, but for the unit Debts itself has between a member's own total and their line of its By member."""
+def test_ma488_each_members_own_view_is_their_line_in_every_list(currency: Currency) -> None:
     a = v5_assets()
     reader = reader_for(a.figures, "akash")
     whole = read(a, reader, HOUSEHOLD_VIEW, currency)
-    assert whole.debts.summary.by_member is not None
-    owes = {r.label: r.owes.amount for r in whole.debts.summary.by_member.rows}
-    meters = part(whole.overview, "by-member", MetersPart).items
-    for meter, member in zip(meters, MEMBERS, strict=True):
-        alone, listed = read(a, reader, member, currency), owes[meter.label]
-        assert amount(alone.overview.hero.net) - meter.fig.amount == listed - alone.owe
-        assert abs(listed - alone.owe) <= (1 if currency in {"USD", "EUR"} else 0)
+    for view in MEMBERS:
+        alone = read(a, reader, view, currency)
+        assert [*line_faults(whole, alone), *theirs_faults(alone)] == []
 
 
 # ---------- a household whose sums round awkwardly ----------
@@ -251,11 +361,14 @@ def test_ma486_the_three_pages_say_one_total_of_awkward_records(currency: Curren
     assert faults(read(a, reader_for(a.figures, "akash"), HOUSEHOLD_VIEW, currency)) == []
 
 
-@pytest.mark.parametrize("currency", OTHER_CURRENCIES)
+@pytest.mark.parametrize("currency", CURRENCY_ORDER)
 @pytest.mark.parametrize("view", MEMBERS)
-def test_ma486_and_of_each_members_part_of_them(view: str, currency: Currency) -> None:
+def test_ma488_and_of_each_members_part_of_them(view: str, currency: Currency) -> None:
     a = awkward()
-    assert faults(read(a, reader_for(a.figures, "akash"), view, currency)) == []
+    reader = reader_for(a.figures, "akash")
+    alone = read(a, reader, view, currency)
+    assert faults(alone) == []
+    assert [*line_faults(read(a, reader, HOUSEHOLD_VIEW, currency), alone), *theirs_faults(alone)] == []
 
 
 def test_ma486_debts_that_are_all_in_the_pages_currency_share_the_unit_that_rounding_leaves() -> None:
@@ -278,17 +391,33 @@ def test_ma486_debts_that_are_all_in_the_pages_currency_share_the_unit_that_roun
 # ---------- households drawn at random ----------
 
 
-@pytest.mark.parametrize("seed", range(40))
-def test_ma486_own_owed_and_net_worth_are_one_figure_in_any_household(seed: int) -> None:
-    h = Maker(seed).household()
-    a = AssetFigures(figures=h, settings=v5_assets().settings, history={}, others=())
-    credit = any(x.spec.side is Side.DEBT and x.state.value.amount < 0 for x in h.holdings)
-    found: list[str] = []
-    for view in (HOUSEHOLD_VIEW, *reader_of(h).tabs):
-        for ccy in CURRENCY_ORDER if view == HOUSEHOLD_VIEW else OTHER_CURRENCIES:
-            p = read(a, reader_of(h), view, ccy)
-            for fault in totals_faults(p):
-                if credit and fault.startswith(("the ring's owed", "Home's owed", "Home's net worth")):
-                    continue  # the ring has no arc for a card in credit, and Home's bar holds what is owed at nothing
-                found.append(f"{view}, {ccy}: {fault}")
-    assert found == []
+def drawn(seed: int) -> AssetFigures:
+    return AssetFigures(figures=Maker(seed).household(), settings=v5_assets().settings, history={}, others=())
+
+
+def random_faults(seed: int) -> list[str]:
+    """Every figure one household drawn at random says two ways, in every view and currency."""
+    a = drawn(seed)
+    reader, out = reader_of(a.figures), list[str]()
+    for ccy in CURRENCY_ORDER:
+        whole = read(a, reader, HOUSEHOLD_VIEW, ccy)
+        for view in (HOUSEHOLD_VIEW, *reader.tabs):
+            p = whole if view == HOUSEHOLD_VIEW else read(a, reader, view, ccy)
+            found = [*totals_faults(p), *page_faults(p), *risen(p)]
+            if view != HOUSEHOLD_VIEW:
+                found += [*line_faults(whole, p), *theirs_faults(p)]
+            if in_credit(a, view):  # no arc in the ring, and Home's bar holds what is owed at nothing
+                found = [f for f in found if not f.startswith(("the ring's owed", "Home's owed", "Home's net worth"))]
+            out += [f"{view}, {ccy}: {fault}" for fault in found]
+    return out
+
+
+# Three drawn further down the list, each a kind of household the first forty hold none of: all but a held loan is paid
+# off by next month (132), a member holds rupees alone and shares them (295), and two members' parts tie to the last of
+# 60 digits (953).
+SEEDS = (*range(40), 132, 295, 953)
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_ma488_own_owed_and_net_worth_are_one_figure_in_any_household(seed: int) -> None:
+    assert random_faults(seed) == []

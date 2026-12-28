@@ -8,7 +8,7 @@ import { buildAssetSheet } from './asset-sheet.ts';
 import { dayLabel } from './dates.ts';
 import { SCENES } from './figures-v5.ts';
 import { StubHousehold, type StubAsset } from './household.ts';
-import { V5, adminOf, assetOf, expectAt, nameOf, nonAdmins } from './oracle.ts';
+import { V5, adminOf, assetOf, expectAt, figuresWith, nameOf, nonAdmins } from './oracle.ts';
 import { correctRecord } from './record-correct.ts';
 import { monzoSavings } from './records.ts';
 
@@ -281,5 +281,103 @@ describe('what a correction leaves on the sheet', () => {
 		expect([now?.value, now?.valued, now?.stale]).toEqual([Number(value), SCENES.clock.today, undefined]);
 		expect(h.staleAssets.some((a) => a.id === fd.id)).toBe(false);
 		expect(buildAssetSheet(h, fd.id, 'GBP').saved?.audit).toContain(`${ADMIN.name} · `);
+	});
+});
+
+describe('MA-493: a loan in another currency, a fall, and a value with no valuation day', () => {
+	const FLAT = 'property_under_construction_1';
+	/** Past the day household-v5's records went on record, Wed 2 Dec 2026. */
+	const LATER = '2027-02-09';
+	const statOf = (s: RecordSheet, id: string) => section(s, 'stats')?.stats.find((x) => x.id === id);
+	/** household-v5 with one record changed, read on another of the household's days; `undated`, with no valuation day. */
+	function household(id: string, change: Partial<StubAsset>, today = LATER, undated = false): StubHousehold {
+		const figures = figuresWith((raw) => {
+			raw.clock.today = today;
+			raw.assets = raw.assets.map((a) => {
+				if (a.id !== id) return a;
+				const { valued, ...bare } = a;
+				return { ...bare, ...(undated || valued === undefined ? {} : { valued }), ...change };
+			});
+		});
+		return new StubHousehold({ figures });
+	}
+	const sheetOf = (id: string, change: Partial<StubAsset>, today = LATER, undated = false) =>
+		buildAssetSheet(household(id, change, today, undated), id, 'INR');
+
+	it.each([
+		['property_1', 'mortgage'],
+		[FLAT, 'loan']
+	])('MA-493: %s with a loan in pounds has the loan in pounds and no equity', (id, loan) => {
+		const figures = figuresWith((raw) => {
+			raw.debts = raw.debts.map((d) => (d.linked === id ? { ...d, ccy: 'GBP', balance: 21000 } : d));
+		});
+		const apart = buildAssetSheet(new StubHousehold({ figures }), id, 'INR');
+		expect(amount(statOf(apart, loan)?.fig)).toBe('GBP 21000');
+		expect(statOf(apart, 'equity')).toBeUndefined();
+		// In one currency nothing changes.
+		const same = buildAssetSheet(new StubHousehold(), id, 'INR');
+		const owed = V5.debts.find((d) => d.linked === id)?.balance ?? 0;
+		expect(amount(statOf(same, 'equity')?.fig)).toBe(`INR ${String(Math.round(assetOf(id).value - owed))}`);
+	});
+
+	it('MA-493: a fund that fell is a loss with a down arrow and no minus; one level with what went in wears no arrow', () => {
+		const gain = (value: number, invested: number) => {
+			const x = statOf(sheetOf('ppfas', { value, invested }), 'gain');
+			return [x?.label, x?.fig?.pre, x?.fig?.amount, x?.up, x?.note];
+		};
+		expect(gain(350000, 400000)).toEqual(['Loss', '▼ ', '50000', false, '▼ 12.5% on what went in']);
+		expect(gain(450000, 400000)).toEqual(['Gain', '▲ ', '50000', true, '▲ 12.5% on what went in']);
+		for (const level of [400000, 400000.3, 399999.7])
+			expect(gain(level, 400000)).toEqual(['Gain', undefined, '0', undefined, 'worth what went in']);
+		expect(gain(5000, 0)).toEqual(['Gain', '▲ ', '5000', true, 'more than what went in']);
+		expect(gain(0, 0)).toEqual(['Gain', undefined, '0', undefined, 'worth what went in']);
+	});
+
+	it('MA-493: a home below its price says a loss once, and one at its price wears no arrow', () => {
+		const gain = (price: number) => {
+			const x = statOf(sheetOf('home', { bought: ['2021-06-18', price] }), 'gain');
+			return [x?.label, x?.fig?.pre, x?.fig?.amount, x?.up, x?.note];
+		};
+		expect(gain(500000)).toEqual(['Loss on paper', '▼ ', '85000', false, '▼ 17.0% on the price']);
+		expect(gain(415000)).toEqual(['Gain on paper', undefined, '0', undefined, 'worth the price']);
+	});
+
+	it.each([
+		['property_2', 'on record since Wed 2 Dec', 'On record since Wed 2 Dec'],
+		[FLAT, 'on record since Wed 2 Dec 2026', 'Being built · handover 2029']
+	])('MA-493: %s with no valuation day says when it went on record, and the day stays', (id, valueNote, sub) => {
+		for (const today of ['2026-12-02', LATER, '2028-01-05']) {
+			const s = sheetOf(id, {}, today, true);
+			expect([s.valueNote, s.sub]).toEqual([valueNote, sub]);
+			const x = statOf(s, 'valued');
+			expect([x?.label, x?.text, x?.note]).toEqual([
+				'On record since',
+				'Wed 2 Dec',
+				'when it was valued is not on record'
+			]);
+			expect(section(s, 'events')?.rows.map((r) => r.title)).toEqual(['Went on record · Wed 2 Dec 2026']);
+		}
+		const late = statOf(sheetOf(id, { valuation_due: '2027-01-04' }, LATER, true), 'valued');
+		expect([late?.label, late?.text, late?.note]).toEqual(['On record since', 'Wed 2 Dec', 'overdue since Mon 4 Jan']);
+	});
+
+	it('MA-493: an undated value and a price are one value on record; a correction steps from the day it went on record', () => {
+		expect(sheetOf('home', {}, LATER, true).sections[0]?.kind).toBe('single');
+		const h = household('home', {}, LATER, true);
+		correctRecord(h, { recordId: 'home', field: 'value', value: '428000', seen: '415000' }, at);
+		const s = buildAssetSheet(h, 'home', 'GBP');
+		expect(section(s, 'events')?.rows.find((r) => r.id === 'valued')?.title).toBe('Went on record · Wed 2 Dec 2026');
+		const chart = section(s, 'chart')?.chart;
+		const line = chart?.kind === 'line' ? chart.value : [];
+		expect(line[1]?.[0]).toBe(line[2]?.[0]);
+		expect(line[2]?.[0]).toBeLessThan(1);
+	});
+
+	it('MA-493: a valuation with its day on record is as it was', () => {
+		const s = sheetOf('home', {});
+		expect([s.valueNote, s.sub]).toEqual(['valued Thu 30 Apr', 'Valued Thu 30 Apr']);
+		const x = statOf(s, 'valued');
+		expect([x?.label, x?.text, x?.note]).toEqual(['Last valued', 'Thu 30 Apr', 'overdue since Sun 6 Dec']);
+		expect(section(s, 'events')?.rows[1]?.title).toBe('Valuation · Thu 30 Apr 2026');
 	});
 });

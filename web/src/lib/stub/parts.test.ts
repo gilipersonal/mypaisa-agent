@@ -18,7 +18,6 @@ import {
 	ofWords,
 	partSwitch,
 	shareTextOf,
-	split,
 	splitExact,
 	toneAt,
 	viewLink
@@ -62,26 +61,23 @@ describe('MA-446: the parts’ helpers, as `wealth/parts.py`', () => {
 			{ head: exact(10n, 3n), alt: exactOf(1.5), gbp: exactOf(1) },
 			{ head: exact(20n, 3n), alt: exactOf(2.5), gbp: exactOf(3) }
 		];
-		const own = splitExact(parts, { head: 10n, alt: 4n });
+		const own = splitExact(parts, { head: 10n, alt: 4n }, 'GBP');
 		expect(own.map((p) => [p.head, p.alt])).toEqual([
 			[3n, 2n],
 			[7n, 2n]
 		]);
 		expect(own.map((p) => Number(p.share.n) / Number(p.share.d))).toEqual([0.25, 0.75]);
-		const ofAll = splitExact(parts, { head: 10n, alt: 4n }, exactOf(8));
+		const ofAll = splitExact(parts, { head: 10n, alt: 4n }, 'GBP', exactOf(8));
 		expect(ofAll.map((p) => Number(p.share.n) / Number(p.share.d))).toEqual([0.125, 0.375]);
-		const floats = split(
-			[
-				{ head: 3.4, alt: 1.5, gbp: 1 },
-				{ head: 6.6, alt: 2.5, gbp: 3 }
-			],
-			{ head: 10, alt: 4 }
-		);
-		expect(floats).toEqual([
-			{ head: 3, alt: 2, share: 0.25 },
-			{ head: 7, alt: 2, share: 0.75 }
-		]);
-		expect(split([{ head: 0, alt: 0, gbp: 0 }], { head: 0, alt: 0 })[0]?.share).toBe(0);
+	});
+
+	it('MA-488: a part at nothing is never given what a converted whole is over its parts’ sum', () => {
+		// the whole is €1.80 over the parts' own €1.20, so there are more units to give out than parts that have any
+		const none = { head: exactOf(0), alt: exactOf(0), gbp: exactOf(0) };
+		const half = { head: exactOf(0.6), alt: exactOf(55), gbp: exactOf(0.5) };
+		const split = splitExact([none, half, half], { head: 3n, alt: 110n }, 'EUR');
+		expect(split.map((p) => p.head)).toEqual([0n, 2n, 1n]);
+		expect(split.map((p) => p.alt)).toEqual([0n, 55n, 55n]);
 	});
 
 	it('a panel’s lines add up to their part, and a line at nothing is left out', () => {

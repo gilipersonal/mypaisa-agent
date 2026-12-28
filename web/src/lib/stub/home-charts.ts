@@ -38,7 +38,7 @@ import {
 	total,
 	type Exact
 } from './exact.ts';
-import { countedOf, ownedIn, shareHeld, shareOut, totalOf, weighed, type Weighed } from './display.ts';
+import { countedOf, figureIn, ownedIn, shareHeld, shareOut, weighed, type Weighed } from './display.ts';
 import { MONEY_WORDS } from './rates.ts';
 import { HOUSEHOLD, toGbp, weight, type View } from './sums.ts';
 
@@ -172,10 +172,13 @@ export function buildOwnOwe(h: StubHousehold, view: View, currency: DisplayCurre
 	const ownPounds = total(held.map((x) => x.pounds));
 	const owePounds = total(live.map((x) => x.pounds));
 	const ownShown = ownedIn(h, known, currency);
-	const oweShown = totalOf(
-		live.map((x) => x.own),
+	// What the view owes, as Debts says it; but a card in credit is left out, for the ring has no arc for it.
+	const oweShown = figureIn(
+		h,
+		h.debts.filter((d) => d.balance > 0),
+		known,
 		currency,
-		h.rates
+		(d) => d.balance
 	);
 	const key = 'Outer ring: what is owned, by kind. Inner ring: what is owed, on the same scale.';
 

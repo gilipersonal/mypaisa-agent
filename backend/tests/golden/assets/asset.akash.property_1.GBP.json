@@ -55,8 +55,8 @@
         },
         {
           "id": "valued",
-          "label": "Last valued",
-          "note": "the one valuation on record",
+          "label": "On record since",
+          "note": "when it was valued is not on record",
           "text": "Wed 2 Dec"
         }
       ],
@@ -74,7 +74,7 @@
           "icon": "house",
           "id": "valued",
           "note": "Akash, in the chat",
-          "title": "Valuation · Wed 2 Dec 2026"
+          "title": "Went on record · Wed 2 Dec 2026"
         }
       ],
       "title": "Events"
@@ -184,7 +184,7 @@
       "title": "Key details"
     }
   ],
-  "sub": "Valued Wed 2 Dec",
+  "sub": "On record since Wed 2 Dec",
   "title": "Flat, Tattvam",
   "update": "Update Flat, Tattvam",
   "value": {
@@ -201,5 +201,5 @@
     "note": "Save writes a correction with its audit row. Nothing else on the record changes.",
     "recordId": "property_1"
   },
-  "valueNote": "valued Wed 2 Dec"
+  "valueNote": "on record since Wed 2 Dec"
 }

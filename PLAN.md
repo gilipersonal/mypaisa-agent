@@ -1049,6 +1049,10 @@ Claude's:
   every night since 25 Dec, because it could no longer read which tests had
   failed once the web tests ran in named groups; it reads them again, and says
   at once when it meets a form it does not know.
+- **A slow GitHub machine does not stop a release (MA-494, bug):** the server's
+  tests may take 25 minutes in CI, not 15, because now and then GitHub gives a
+  machine half as fast; on 28 Dec 2026 the old limit cut them off with nothing
+  failing, and `main`'s release to dev was skipped. No test is dropped.
 - **The laptop's stores locked to the laptop (MA-453, bug):** the file store
   and DynamoDB Local stop answering a public key and any Host, so neither a
   page through DNS rebinding nor another local process reaches the owner's
@@ -2010,6 +2014,10 @@ proved before the maths arrives.
   §8.3, §12.1, bug):** a home whose loan is in another currency shows no wrong
   equity, a fund that fell points down, and a valuation with no day on record is
   not dated today.
+- **An asset's page says when a day is not on record (MA-495, `ARCHITECTURE.md`
+  §8.3, §12.1, bug):** a home with no purchase day is not said to be bought today,
+  a fund's picture and the figures beside it agree when nothing was paid in, and
+  nine-digit rupee figures do not touch in the summary at 375 px.
 - **The Mac's household copied to dev (MA-490, `ARCHITECTURE.md` §17.1):** one
   command, by the owner's own hand, brings dev's records up to the Mac's, kept
   files and the change log included; it saves dev's table to a file first, leaves

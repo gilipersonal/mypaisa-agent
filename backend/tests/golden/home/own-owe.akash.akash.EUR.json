@@ -83,7 +83,7 @@
     {
       "arc": 0.16097833480504747,
       "fig": {
-        "amount": "130501",
+        "amount": "130502",
         "currency": "EUR"
       },
       "from": 0,
@@ -189,7 +189,7 @@
   "nothingOwed": false,
   "ofOwn": "of what I own",
   "owe": {
-    "amount": "234008",
+    "amount": "234009",
     "currency": "EUR"
   },
   "oweLabel": "I owe",

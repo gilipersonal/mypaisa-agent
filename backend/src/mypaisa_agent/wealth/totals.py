@@ -1,18 +1,13 @@
 """The household's sums for a view (MA-388, home-slice-design §6.2), worked out as the stub works them out
-(`web/src/lib/stub/sums.ts` `totals`, `display.ts` `inDisplay` and `netWorth`).
+(`web/src/lib/stub/display.ts`), and the one rule for a figure that more than one page shows (MA-488).
 
-In pounds (`totals`): everything at the day's rates, what is owned and owed each rounded once, net worth their
-difference, and every split rounded by largest remainder so its parts add up to the total shown. A member's own view
-shows the household's split for them, so the figure is the same in both places; what they owe is what they own less it.
-The split is worked out over every member, as the stub does; `members` lists those who are not viewers (§4.5: a viewer
-has no figures of their own to show), each with their part of it. Every share and percentage is of these.
+The household's total of what is owned, or owed, is `total_of` its records: never rounded pounds converted, which put a
+rupee total up to about 60 rupees out (MA-486). A member's is their part of that total (`member_shares`), so their own
+view, and their line in every list by member, say one figure on Home, Assets and Debts, in every currency. Net worth is
+what is owned less what is owed, for the household and for a member alike. Every split adds up to the total it is of
+(`share_out`, `share_held`). Each share and percentage is of the pounds (`totals`)."""
 
-In any other currency (`in_display`, MA-486): the totals the Assets and Debts pages show of the same records, to the
-unit, never the rounded pounds converted, which put a rupee total up to about 60 rupees out. What is owned is Assets'
-total (`owned_in`), what is owed Debts' (`total_of`), and net worth the one less the other. A document in pounds is the
-one thing MA-486 leaves as it was."""
-
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from decimal import Decimal
 from typing import NamedTuple
 
@@ -22,7 +17,7 @@ from mypaisa_agent.domain.members import Member, Role
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.rates import POUND, DayRates
 from mypaisa_agent.wealth.fx import convert, in_head, to_gbp
-from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round, largest_remainder, sum_of
+from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, js_round, largest_remainder, sum_of
 from mypaisa_agent.wealth.shares import weight
 from mypaisa_agent.wealth.tags import CardTotal, side_of
 
@@ -97,60 +92,136 @@ def weighed(holdings: Sequence[Holding], view: str, rates: DayRates) -> list[Wei
     return out
 
 
-def rupees(items: Sequence[Weighed]) -> Decimal:
-    """The view's part of the rupee records among `items`, in rupees, unrounded."""
-    return sum_of([WIDE.multiply(amount_of(x.holding), x.weight) for x in items if x.holding.record.ccy == RUPEE])
+# ---------- one figure, wherever it is shown (MA-488) ----------
+
+type Worth = Callable[[Holding], Decimal]  # what is added up of a record, in its own currency
 
 
-def totals(h: HouseholdFigures, view: str) -> Totals:
-    """`view`'s sums in pounds, whole. `view` is the household or a member's id: a member who owns nothing has zeros."""
-    assets, debts, today = assets_of(h), debts_of(h), h.today.isoformat()
-    held, owing = weighed(assets, view, h.rates), weighed(debts, view, h.rates)
-
-    # The household's split by member, rounded so it adds up; a member's own view shows the same figure for them.
-    household = WIDE.subtract(
-        js_round(sum_of([gbp_of(a, h.rates) for a in assets])), js_round(sum_of([gbp_of(d, h.rates) for d in debts]))
+def counted(items: Sequence[Weighed], currency: Currency, rates: DayRates, worth: Worth = amount_of) -> Decimal:
+    """The view's part of `items` in `currency`, unrounded: a record kept in it counts as it is, any other through the
+    pound. `worth` is what counts of a record: its figure, or a loan's payment or its interest."""
+    return sum_of(
+        [in_head(WIDE.multiply(worth(x.holding), x.weight), x.holding.record.ccy, currency, rates) for x in items]
     )
-    raw = [
-        WIDE.subtract(
-            sum_of([x.gbp for x in weighed(assets, m.member_id, h.rates)]),
-            sum_of([x.gbp for x in weighed(debts, m.member_id, h.rates)]),
-        )
-        for m in h.members
-    ]
-    split = largest_remainder(raw, household)
-    mine = next((i for i, m in enumerate(h.members) if m.member_id == view), None)
 
-    own = js_round(sum_of([x.gbp for x in held]))
-    net = WIDE.subtract(own, js_round(sum_of([x.gbp for x in owing]))) if mine is None else split[mine]
 
-    def net_in(country: str) -> Decimal:
-        return WIDE.subtract(
-            sum_of([x.gbp for x in held if x.holding.record.country == country]),
-            sum_of([x.gbp for x in owing if x.holding.record.country == country]),
-        )
+def total_in(raw: Decimal, gbp: Decimal, currency: Currency, rates: DayRates) -> Decimal:
+    """The one rule for a total, whole: in pounds and rupees `raw`, the records' own sum in it, rounded once; in dollars
+    and euros `gbp`, their pound sum, rounded once, then converted, rounded once (the stub's `totalOf`)."""
+    if currency in {POUND, RUPEE}:
+        return js_round(raw)
+    return convert(js_round(gbp), POUND, currency, rates)
 
-    uk, ind = largest_remainder([net_in(UK), net_in(INDIA)], net)
-    ind_inr = WIDE.subtract(js_round(rupees(held)), js_round(rupees(owing)))
 
-    members = (
-        tuple(
-            MemberNet(m.member_id, member_name(m), split[i])
-            for i, m in enumerate(h.members)
-            if m.role is not Role.VIEWER
-        )
-        if view == HOUSEHOLD_VIEW
-        else ()
-    )
+def total_of(items: Sequence[Weighed], currency: Currency, rates: DayRates, worth: Worth = amount_of) -> Decimal:
+    """`items` as one whole figure of `currency` (`total_in`)."""
+    return total_in(counted(items, currency, rates, worth), counted(items, POUND, rates, worth), currency, rates)
+
+
+def member_shares(
+    h: HouseholdFigures, holdings: Sequence[Holding], currency: Currency, worth: Worth = amount_of
+) -> dict[str, Decimal]:
+    """Each member's part of the household's total of `holdings`: the one figure that is theirs on every page, in their
+    own view and in every list by member (MA-488). The household's total is shared out over every member in their order,
+    a viewer too, so the parts add up to it, nobody is given a unit of someone else's, and one who has nothing reads
+    nothing. An owner the household no longer lists has their part as well, or the rest would be given it."""
+    owners = [o.member for x in holdings for o in x.record.owners]
+    ids = list(dict.fromkeys([*(m.member_id for m in h.members), *owners]))
+    theirs = [counted(weighed(holdings, i, h.rates), currency, h.rates, worth) for i in ids]
+    whole = total_of(weighed(holdings, HOUSEHOLD_VIEW, h.rates), currency, h.rates, worth)
+    return dict(zip(ids, share_out(theirs, whole, currency), strict=True))
+
+
+def figure_in(
+    h: HouseholdFigures, holdings: Sequence[Holding], view: str, currency: Currency, worth: Worth = amount_of
+) -> Decimal:
+    """What `view` has of `holdings`, whole: the household's total, or the member's part of it (`member_shares`)."""
+    if view == HOUSEHOLD_VIEW:
+        return total_of(weighed(holdings, view, h.rates), currency, h.rates, worth)
+    return member_shares(h, holdings, currency, worth).get(view, ZERO)
+
+
+def owned_in(h: HouseholdFigures, view: str, currency: Currency) -> Decimal:
+    """What `view` owns, in `currency`, on every page."""
+    return figure_in(h, assets_of(h), view, currency)
+
+
+def owed_in(h: HouseholdFigures, view: str, currency: Currency) -> Decimal:
+    """What `view` owes, in `currency`, on every page."""
+    return figure_in(h, debts_of(h), view, currency)
+
+
+def by_liquidity(parts: Sequence[Decimal], total: Decimal, currency: Currency) -> tuple[Decimal, ...]:
+    """What is liquid, on a fixed term and locked, of `total`: the first two each rounded on its own, and what is locked
+    the rest. With nothing locked there is no rest to take the unit, so the two share the total."""
+    return share_held(parts, [True, True, False], total, currency)
+
+
+def part_of(  # noqa: PLR0913 - what is split, by what, and in which currency
+    items: Sequence[Weighed],
+    there: Callable[[Weighed], bool],
+    total: Decimal,
+    currency: Currency,
+    rates: DayRates,
+    *,
+    alone: bool,
+) -> Decimal:
+    """What the items that are `there` have of `total`, the others having the rest. `alone` rounds theirs on its own, as
+    what is kept in rupees is on a rupee page."""
+    parts = [counted([x for x in items if there(x) is kept], currency, rates) for kept in (False, True)]
+    return share_held(parts, [False, alone], total, currency)[1]
+
+
+def in_display(h: HouseholdFigures, view: str, currency: Currency) -> Totals:
+    """`view`'s sums in the currency the member reads them in, whole. What is owned and owed are the figures Assets and
+    Debts show, and net worth the one less the other. Each split adds up: what is locked is the rest of what is owned,
+    and the United Kingdom the rest of net worth. A country has its part of what is owned less its part of what is owed,
+    and so has a member; `members` leaves a viewer out (§4.5: a viewer has no figures of their own to show). `view` is
+    the household or a member's id: a member who owns nothing has zeros."""
+    rates, today = h.rates, h.today.isoformat()
+    assets, debts = assets_of(h), debts_of(h)
+    held, owing = weighed(assets, view, rates), weighed(debts, view, rates)
+    own, owe = owned_in(h, view, currency), owed_in(h, view, currency)
+    net = WIDE.subtract(own, owe)
+
+    def there(test: Callable[[Weighed], bool], owned: Decimal, owed: Decimal, ccy: Currency) -> Decimal:
+        """What the records `test` keeps have of what is owned, less what they have of what is owed."""
+        sides = ((held, owned), (owing, owed))
+        return WIDE.subtract(*(part_of(x, test, n, ccy, rates, alone=ccy == RUPEE) for x, n in sides))
+
+    def by_country() -> tuple[Decimal, Decimal]:
+        """The United Kingdom's part of net worth and India's. In pounds net worth itself is what is split, as it has
+        always been; a country that is neither is counted there, so neither is given it."""
+        if currency != POUND:
+            india = there(lambda x: x.holding.record.country == INDIA, own, owe, currency)
+            return WIDE.subtract(net, india), india
+        parts = {UK: ZERO, INDIA: ZERO, "": ZERO}
+        for items, sign in ((held, ONE), (owing, -ONE)):
+            for x in items:
+                country = x.holding.record.country if x.holding.record.country in parts else ""
+                parts[country] = WIDE.add(parts[country], WIDE.multiply(sign, x.gbp))
+        kingdom, india, _ = share_out(list(parts.values()), net)
+        return kingdom, india
+
+    uk, ind = by_country()
+    ind_inr = there(lambda x: x.holding.record.ccy == RUPEE, owned_in(h, view, RUPEE), owed_in(h, view, RUPEE), RUPEE)
 
     def of(side: CardTotal) -> list[Weighed]:
         return [x for x in held if side_of(x.holding, today) == side]
 
-    liquid = js_round(sum_of([x.gbp for x in of("liquid")]))
-    fixed = js_round(sum_of([x.gbp for x in of("fixed")]))
+    sides: tuple[CardTotal, ...] = ("liquid", "fixed", "locked")
+    liquid, fixed, locked = by_liquidity([counted(of(side), currency, rates) for side in sides], own, currency)
+    members: tuple[MemberNet, ...] = ()
+    if view == HOUSEHOLD_VIEW:
+        owns, owes = member_shares(h, assets, currency), member_shares(h, debts, currency)
+        members = tuple(
+            MemberNet(m.member_id, member_name(m), WIDE.subtract(owns[m.member_id], owes[m.member_id]))
+            for m in h.members
+            if m.role is not Role.VIEWER
+        )
     return Totals(
         own=own,
-        owe=WIDE.subtract(own, net),
+        owe=owe,
         net=net,
         uk=uk,
         ind=ind,
@@ -158,7 +229,7 @@ def totals(h: HouseholdFigures, view: str) -> Totals:
         members=members,
         liquid=liquid,
         fixed=fixed,
-        locked=WIDE.subtract(WIDE.subtract(own, liquid), fixed),
+        locked=locked,
         n_liquid=len(of("liquid")),
         n_fixed=len(of("fixed")),
         n_assets=len(held),
@@ -166,93 +237,9 @@ def totals(h: HouseholdFigures, view: str) -> Totals:
     )
 
 
-# ---------- in the currency the member reads ----------
-
-
-def counted(items: Sequence[Weighed], currency: Currency, rates: DayRates) -> Decimal:
-    """The view's part of `items` in `currency`, unrounded: a record kept in it counts as it is, any other through the
-    pound."""
-    return sum_of(
-        [in_head(WIDE.multiply(amount_of(x.holding), x.weight), x.holding.record.ccy, currency, rates) for x in items]
-    )
-
-
-def total_of(items: Sequence[Weighed], currency: Currency, rates: DayRates) -> Decimal:
-    """`items` as one whole figure, as Assets and Debts total them (`assets.total_in`): in pounds and rupees the
-    records' own sum, rounded once; in dollars and euros their pound sum, rounded once, then converted, rounded once."""
-    if currency in {POUND, RUPEE}:
-        return js_round(counted(items, currency, rates))
-    return convert(js_round(sum_of([x.gbp for x in items])), POUND, currency, rates)
-
-
-def owned_in(h: HouseholdFigures, view: str, currency: Currency) -> Decimal:
-    """What `view` owns, in `currency`, as the Assets page says it (`assets.view_total`): the household's total, or a
-    member's part of it, split over every member by largest remainder. In pounds a member's is their records' own sum,
-    as `totals` has it."""
-    assets, rates = assets_of(h), h.rates
-    if view == HOUSEHOLD_VIEW or currency == POUND:
-        return total_of(weighed(assets, view, rates), currency, rates)
-    split = largest_remainder(
-        [counted(weighed(assets, m.member_id, rates), currency, rates) for m in h.members],
-        owned_in(h, HOUSEHOLD_VIEW, currency),
-    )
-    return next((part for m, part in zip(h.members, split, strict=True) if m.member_id == view), ZERO)
-
-
-def in_display(h: HouseholdFigures, view: str, currency: Currency) -> Totals:
-    """`view`'s sums in the currency the member reads them in, whole. In pounds they are `totals`. In any other, each
-    total is worked out from the records, as Assets and Debts work out theirs, and each split still adds up to it: what
-    is locked is the rest of what is owned, and the United Kingdom and the last member the rest of net worth. A country
-    or a member has their part of what is owned less their part of what is owed, each split as Assets and Debts split
-    it. Counts and `ind_inr` are the same in every currency."""
-    t, rates, today = totals(h, view), h.rates, h.today.isoformat()
-    if currency == POUND:
-        return t
-    held, owing = weighed(assets_of(h), view, rates), weighed(debts_of(h), view, rates)
-    own, owe = owned_in(h, view, currency), total_of(owing, currency, rates)
-    net = WIDE.subtract(own, owe)
-
-    def india_of(items: Sequence[Weighed], total: Decimal) -> Decimal:
-        there = [x for x in items if x.holding.record.country == INDIA]
-        rest = [x for x in items if x.holding.record.country != INDIA]
-        parts = [counted(rest, currency, rates), counted(there, currency, rates)]
-        return share_held(parts, [False, currency == RUPEE], total, currency)[1]
-
-    def of(side: CardTotal) -> Decimal:
-        return js_round(counted([x for x in held if side_of(x.holding, today) == side], currency, rates))
-
-    ind = WIDE.subtract(india_of(held, own), india_of(owing, owe))
-    liquid, fixed = of("liquid"), of("fixed")
-    return t._replace(
-        own=own,
-        owe=owe,
-        net=net,
-        ind=ind,
-        uk=WIDE.subtract(net, ind),
-        liquid=liquid,
-        fixed=fixed,
-        locked=WIDE.subtract(WIDE.subtract(own, liquid), fixed),
-        members=_members_in(h, t.members, currency, own, owe) if t.members else (),
-    )
-
-
-def _members_in(
-    h: HouseholdFigures, listed: Sequence[MemberNet], currency: Currency, own: Decimal, owe: Decimal
-) -> tuple[MemberNet, ...]:
-    """Net worth by member in `currency`: each one's part of `own`, as Assets' Whose and where says it, less their part
-    of `owe`, as Debts' By member does. Both are split over every member, as `totals` splits, and the last one `listed`
-    takes the unit a split in dollars or euros can leave, so they add up to net worth."""
-
-    def split(holdings: Sequence[Holding], total: Decimal) -> tuple[Decimal, ...]:
-        theirs = [weighed(holdings, m.member_id, h.rates) for m in h.members]
-        return largest_remainder([counted(x, currency, h.rates) for x in theirs], total)
-
-    owns, owes = split(assets_of(h), own), split(debts_of(h), owe)
-    nets = {m.member_id: WIDE.subtract(a, b) for m, a, b in zip(h.members, owns, owes, strict=True)}
-    left = WIDE.subtract(WIDE.subtract(own, owe), sum_of(list(nets.values())))
-    last = listed[-1].member_id
-    nets[last] = WIDE.add(nets[last], left)
-    return tuple(m._replace(net=nets[m.member_id]) for m in listed)
+def totals(h: HouseholdFigures, view: str) -> Totals:
+    """`view`'s sums in pounds, whole: what every share and percentage is of."""
+    return in_display(h, view, POUND)
 
 
 def net_worth(h: HouseholdFigures, currency: Currency, view: str = HOUSEHOLD_VIEW) -> Decimal:
@@ -264,18 +251,22 @@ def net_worth(h: HouseholdFigures, currency: Currency, view: str = HOUSEHOLD_VIE
 
 
 def share_out(parts: Sequence[Decimal], total: Decimal, currency: Currency = POUND) -> tuple[Decimal, ...]:
-    """`parts` as whole numbers that add up to `total`, by largest remainder, as Assets and Debts split theirs. When
-    `total` is too far from the parts' own sum for that (a total in dollars is its rounded pounds converted), each part
-    first takes its share of the total, so what is left over is never given to a part that has nothing. In pounds each
-    part takes its share as soon as `total` is not their sum rounded, as it did before MA-486."""
+    """`parts` as whole numbers that add up to `total`, by largest remainder. When `total` is too far from the parts'
+    own sum for that (a total in dollars is its rounded pounds converted), what is between them is first shared by the
+    size of each part, so it is never given to one that has nothing, and one held the other way (an overdraft, a card
+    in credit) moves no further than the rest. In pounds it is shared as soon as `total` is not their sum rounded."""
     whole, near = sum_of(parts), largest_remainder(parts, total)
     if currency == POUND:
         adds_up = js_round(whole) == total
     else:
         adds_up = sum_of(near) == total and not any(n for p, n in zip(parts, near, strict=True) if p == 0)
-    if whole == 0 or adds_up:
+    sizes = [p.copy_abs() for p in parts]
+    size, between = sum_of(sizes), WIDE.subtract(total, whole)
+    if size == 0 or adds_up:
         return near
-    return largest_remainder([WIDE.divide(WIDE.multiply(p, total), whole) for p in parts], total)
+    return largest_remainder(
+        [WIDE.add(p, WIDE.divide(WIDE.multiply(between, n), size)) for p, n in zip(parts, sizes, strict=True)], total
+    )
 
 
 def share_held(

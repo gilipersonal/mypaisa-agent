@@ -206,7 +206,7 @@ describe('one asset’s sheet', () => {
 		const set = figuresWith((raw) => {
 			raw.assets = raw.assets.map((a) =>
 				a.id === flat.id || a.id === 'property_1'
-					? { ...a, valuation_due: '2100-01-04', bought: ['2019-07-01', 6500000] as const }
+					? { ...a, valued: TODAY, valuation_due: '2100-01-04', bought: ['2019-07-01', 6500000] as const }
 					: a
 			);
 		});

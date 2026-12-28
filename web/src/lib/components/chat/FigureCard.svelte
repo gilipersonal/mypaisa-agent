@@ -1,12 +1,13 @@
 <script lang="ts">
-	// A figure from the engine (board 2a): never from the model. Its source sits under it. The engine sends it in pounds;
-	// it is shown in the currency the member reads every figure in, at the day's rates (MA-213), so it changes with the
-	// head's currency pill as Home and the Projection do. A figure about a record or a page carries the saved Confirm
-	// card's foot row, "Open it on Home ›" (MA-80 a1), which opens that page at the record.
+	// A figure from the engine (board 2a): never from the model. Its source sits under it. It is shown in the currency
+	// the member reads every figure in, so it changes with the head's currency pill as Home and the Projection do: the
+	// engine's own figure in that currency, which is Home's (MA-488), or the pounds at the day's rates (MA-213) on a card
+	// that has none. A figure about a record or a page carries the saved Confirm card's foot row, "Open it on Home ›"
+	// (MA-80 a1), which opens that page at the record.
 	import { createQuery } from '@tanstack/svelte-query';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { ratesQuery } from '#lib/api/queries.ts';
-	import type { FigureCard } from '#lib/cards/kinds.ts';
+	import type { FigureCard, Money } from '#lib/cards/kinds.ts';
 	import type { CardAction } from '#lib/chat/transport.ts';
 	import { useHeaderChoice } from '#lib/components/header/choice.svelte.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
@@ -25,14 +26,16 @@
 	const source = useWealth();
 	const rates = createQuery(() => ratesQuery(source));
 	const body = $derived(card.body);
-	const shown = $derived(shownIn(body.value, choice.currency, rates.data));
-	/** MA-390 1c (t5): a figure shown in another currency waits for the day's rates in its own shape, never in pounds
+	const read = (of: { value: Money; each?: Money[] }) =>
+		of.each?.find((m) => m.currency === choice.currency) ?? shownIn(of.value, choice.currency, rates.data);
+	const shown = $derived(read(body));
+	const before = $derived(body.was && read(body.was));
+	/** MA-390 1c (t5): a figure that has to be converted waits for the day's rates in its own shape, never in pounds
 	 * first and then changed. */
-	const waiting = $derived(!rates.data && body.value.currency !== choice.currency);
+	const waiting = $derived([shown, before].some((m) => m !== undefined && m.currency !== choice.currency));
 	const value = $derived(maskedMoney(shown.amount, shown.currency, privacy, { whole: true }));
 	const was = $derived.by(() => {
-		if (!body.was) return '';
-		const before = shownIn(body.was.value, choice.currency, rates.data);
+		if (!body.was || !before) return '';
 		return `It was ${maskedMoney(before.amount, before.currency, privacy, { whole: true })} ${body.was.why}`;
 	});
 </script>

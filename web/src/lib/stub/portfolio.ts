@@ -5,26 +5,16 @@
  * value before the move. The engine's holdings read replaces this, and the card does not change. */
 import { ratePair } from '#lib/formatting/fx.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
-import type { DisplayCurrency } from '#lib/wealth/overview.ts';
+import type { DisplayCurrency, Fig } from '#lib/wealth/overview.ts';
 import type { Portfolio, PortfolioMove, PortfolioRow, PortfolioTab } from '#lib/wealth/portfolio.ts';
 import type { RecChip } from '#lib/wealth/records.ts';
 import { noteOf, valueOf } from './assets.ts';
 import { dayLabel, dayParts } from './dates.ts';
+import { figureIn } from './display.ts';
 import { holdingOf } from './flows.ts';
 import { kindOf } from './home-charts.ts';
 import type { StubAsset, StubHousehold } from './household.ts';
-import {
-	BEHIND_DAY,
-	HOLDINGS,
-	PRICE_DAY,
-	count,
-	fig,
-	inHead,
-	isAdmin,
-	listWords,
-	nameOf,
-	totalIn
-} from './record-parts.ts';
+import { BEHIND_DAY, HOLDINGS, PRICE_DAY, count, fig, inHead, isAdmin, listWords, nameOf } from './record-parts.ts';
 import { HOUSEHOLD, toGbp, weight, type View } from './sums.ts';
 
 /** Four rows, then More (the board's "Four rows, then More"). */
@@ -124,7 +114,10 @@ export function buildPortfolio(h: StubHousehold, view: View, currency: DisplayCu
 	const dayMove: PortfolioMove =
 		moveFig.amount === '0' ? { tone: 'flat', fig: moveFig } : { tone: moveShown > 0 ? 'up' : 'down', fig: moveFig };
 
-	const total = fig(totalIn(sum(held.map((x) => x.shown)), sum(held.map((x) => x.gbp)), currency, h.rates), currency);
+	const total: Fig = {
+		amount: String(figureIn(h, invested, known, currency, (a) => valueOf(a, behind))),
+		currency
+	};
 	const n = rows.length;
 	const holdings = count(n, 'holding');
 	const late = held.filter((x) => behindOf(x.a, behind)).map((x) => named(x.a));

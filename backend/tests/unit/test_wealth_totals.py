@@ -8,7 +8,7 @@ attributes and its kind's spec, the members in the file's order and the day's ra
 parity gate (`tests/golden/`) reads the same household through the services instead."""
 
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from functools import cache
@@ -16,10 +16,24 @@ from typing import cast
 
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding, HouseholdFigures
 from mypaisa_agent.domain.members import Member, Role
-from mypaisa_agent.domain.records import Record, RecordState, RecordStatus
+from mypaisa_agent.domain.money import Currency, Money
+from mypaisa_agent.domain.rates import CURRENCY_ORDER
+from mypaisa_agent.domain.records import Owner, Record, RecordState, RecordStatus
 from mypaisa_agent.wealth.fx import convert, in_head
 from mypaisa_agent.wealth.rounding import js_round, sum_of
-from mypaisa_agent.wealth.totals import amount_of, assets_of, debts_of, in_display, net_worth, share_held, totals
+from mypaisa_agent.wealth.totals import (
+    amount_of,
+    assets_of,
+    by_liquidity,
+    debts_of,
+    in_display,
+    member_shares,
+    net_worth,
+    owed_in,
+    share_held,
+    share_out,
+    totals,
+)
 from tests.seedkit import SCENES, plan_of
 
 T0 = datetime(2026, 12, 2, 9, tzinfo=UTC)
@@ -202,3 +216,70 @@ def test_ma388_ac2_a_member_named_by_id_when_they_have_no_display_name() -> None
 
 def test_ma388_ac2_the_figures_are_for_the_households_day() -> None:
     assert v5_figures().today == date(2026, 12, 2)
+
+
+# ---------- one figure for a member, everywhere (MA-488) ----------
+
+
+def lent(*debts: tuple[str, Mapping[str, str]], ccy: Currency = "GBP") -> HouseholdFigures:
+    """household-v5's members, with these loans alone on record: a balance, and each owner's share of it."""
+    h = v5_figures()
+    loan = next(x for x in debts_of(h) if x.record.kind == "home_loan")
+    holdings = [
+        loan.model_copy(
+            update={
+                "record": loan.record.model_copy(
+                    update={
+                        "record_id": f"loan_{i}",
+                        "ccy": ccy,
+                        "owners": tuple(Owner(member=m, share_pct=Decimal(pct)) for m, pct in owners.items()),
+                    }
+                ),
+                "state": loan.state.model_copy(update={"value": Money(amount=Decimal(balance), currency=ccy)}),
+            }
+        )
+        for i, (balance, owners) in enumerate(debts)
+    ]
+    return h.model_copy(update={"holdings": tuple(holdings)})
+
+
+def test_ma488_the_unit_left_over_goes_to_the_largest_remainder_never_to_the_last_listed() -> None:
+    """The household owes 201; Akash and Mashu owe 100.40 and 100.35 of it, and Mani, the last listed, nothing."""
+    h = lent(("100.40", {"akash": "100"}), ("100.35", {"mashu": "100"}))
+    assert owed_in(h, HOUSEHOLD_VIEW, "GBP") == 201
+    assert member_shares(h, debts_of(h), "GBP") == {"akash": 101, "mashu": 100, "mani": 0}
+    for currency in CURRENCY_ORDER:
+        parts = {m.member_id: owed_in(h, m.member_id, currency) for m in h.members}
+        assert parts == member_shares(h, debts_of(h), currency)
+        assert parts["mani"] == 0
+        assert sum_of(list(parts.values())) == owed_in(h, HOUSEHOLD_VIEW, currency)
+
+
+def test_ma488_a_viewers_part_is_theirs_and_is_not_listed() -> None:
+    """A viewer who owes has their part of the total, so no member listed is given it, and By member leaves them out."""
+    h = lent(("300", {"akash": "50", "mani": "50"}))
+    members = tuple(m.model_copy(update={"role": Role.VIEWER}) if m.member_id == "mani" else m for m in h.members)
+    h = h.model_copy(update={"members": members})
+    assert member_shares(h, debts_of(h), "GBP") == {"akash": 150, "mashu": 0, "mani": 150}
+    assert {m.member_id: m.net for m in in_display(h, HOUSEHOLD_VIEW, "GBP").members} == {"akash": -150, "mashu": 0}
+
+
+def test_ma488_an_owner_no_longer_listed_keeps_their_part() -> None:
+    h = lent(("300", {"akash": "50", "mani": "50"}))
+    h = h.model_copy(update={"members": tuple(m for m in h.members if m.member_id != "mani")})
+    assert member_shares(h, debts_of(h), "GBP") == {"akash": 150, "mashu": 0, "mani": 150}
+
+
+def test_ma488_a_leftover_is_shared_by_size_when_one_part_is_held_the_other_way() -> None:
+    """An overdraft of nearly all that is owned: a dollar total one unit from the sum moves each part by a unit at most,
+    where a share of the total itself would have moved them by hundreds."""
+    parts = [Decimal("50000.4"), Decimal("-49990.2")]
+    shared = share_out(parts, Decimal(12), "USD")
+    assert sum_of(shared) == 12
+    assert all(abs(n - p) <= 2 for n, p in zip(shared, parts, strict=True))
+
+
+def test_ma488_with_nothing_locked_no_unit_is_ever_locked() -> None:
+    """household-v5's investments in dollars read "-1" locked with nothing locked: the two that hold it all share it."""
+    assert by_liquidity([Decimal("10.5"), Decimal("20.5"), Decimal(0)], Decimal(31), "GBP") == (11, 20, 0)
+    assert by_liquidity([Decimal("10.4"), Decimal("20.4"), Decimal(5)], Decimal(36), "GBP") == (10, 20, 6)

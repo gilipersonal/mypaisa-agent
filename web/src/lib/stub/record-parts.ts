@@ -9,7 +9,6 @@ import type { RecordCurrency, StubAsset, StubDebt, StubHousehold } from './house
 import { closeBefore } from './dates.ts';
 import { exactFig, exactOf, inHeadOf } from './exact.ts';
 import { SCENES } from './figures-v5.ts';
-import { inCurrency } from './rates.ts';
 import { HOUSEHOLD, toGbp, type View } from './sums.ts';
 
 /** The holdings priced each day (prices-v5.json): their full names, units, the close and the day's move in pounds, so
@@ -157,12 +156,6 @@ export function exact(n: number, currency: RecordCurrency, pre?: string): Fig {
 export function inHead(value: number, ccy: RecordCurrency, head: DisplayCurrency, rates: Rates): number {
 	if (ccy === head) return value;
 	return toGbp(value, ccy, rates) * Number(rates.perPound[head]);
-}
-
-/** A total in the head's currency: in pounds and rupees the sum of what each record is in it, rounded once; in
- * dollars and euros the pound total converted, as Home's are (MA-213). */
-export function totalIn(raw: number, gbp: number, head: DisplayCurrency, rates: Rates): number {
-	return head === 'GBP' || head === 'INR' ? Math.round(raw) : inCurrency(Math.round(gbp), 'GBP', head, rates);
 }
 
 /** The figure beside a record's own: the head's currency, when it is not the record's, worked out exactly and rounded

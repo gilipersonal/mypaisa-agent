@@ -160,8 +160,8 @@
      "lane": "b",
      "anchor": "docs/jira-sync.json:1957",
      "evidence": "This change moves the end dates of thirteen phases, but nothing records that their Jira epics' due dates were moved with them.",
-     "status": "open",
-     "note": "The thirteen due dates were set in Jira on 28 Dec 2026; docs/jira-sync.json records them at the next plan-sync, which waits for Arun's yes."
+     "status": "fixed",
+     "note": "The thirteen due dates were set in Jira on 28 Dec 2026, and that day's plan-sync records them in docs/jira-sync.json."
     },
     {
      "id": "R1-b8",

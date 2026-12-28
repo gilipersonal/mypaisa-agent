@@ -6,7 +6,7 @@ on household-v5 (`Web v4 · Assets and debts 1a`, round 2's 2c); the parity gate
 currency and filter with the stub's whole document."""
 
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import date
 from decimal import Decimal
 from typing import cast
@@ -31,6 +31,7 @@ from mypaisa_agent.domain.assets import (
     ViewTo,
 )
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding, Reader
+from mypaisa_agent.domain.members import Role
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.records import Owner
@@ -39,6 +40,7 @@ from mypaisa_agent.wealth.assets import (
     Held,
     compose_assets,
     kind_line,
+    kind_of,
     matures_of,
     pct_text,
     period_of,
@@ -48,7 +50,9 @@ from mypaisa_agent.wealth.assets import (
 )
 from mypaisa_agent.wealth.fx import convert
 from mypaisa_agent.wealth.returns import growth_of
-from mypaisa_agent.wealth.rounding import ZERO, sum_of
+from mypaisa_agent.wealth.rounding import WIDE, ZERO, sum_of
+from mypaisa_agent.wealth.shares import weight
+from mypaisa_agent.wealth.totals import assets_of, gbp_of
 from tests.unit.test_wealth_returns import holding_of, v5_assets
 
 CURRENCIES: tuple[Currency, ...] = ("GBP", "INR", "USD", "EUR")
@@ -753,3 +757,44 @@ def test_ma446_a_filtered_hero_keeps_its_one_currency_beside() -> None:
     doc = page(filters=AssetFilters(country="IN"))
     assert doc.summary.hero.alt is not None
     assert doc.summary.hero.alt.currency == "INR"
+
+
+# ---------- MA-488: a part is never given what belongs to somewhere, or someone, that has no line ----------
+
+
+def worth_of(a: AssetFigures, keep: Callable[[Holding], bool], view: str = HOUSEHOLD_VIEW) -> Decimal:
+    """What the assets `keep` keeps come to in pounds at `view`'s share, added up here, unrounded."""
+    rates = a.figures.rates
+    kept = [x for x in assets_of(a.figures) if keep(x)]
+    return sum_of([WIDE.multiply(gbp_of(x, rates), weight(x.record.owners, view)) for x in kept])
+
+
+def test_ma488_what_is_held_in_a_third_country_is_not_given_to_the_two_that_are_listed() -> None:
+    a = v5_assets()
+    moved = next(x for x in assets_of(a.figures) if x.record.kind == "property" and x.record.country == "IN")
+    abroad = moved.model_copy(update={"record": moved.record.model_copy(update={"country": "AE"})})
+    a = household_of(a, tuple(abroad if x is moved else x for x in a.figures.holdings))
+    summary = page(a=a).summary
+    assert summary.whose is not None
+    for split, country in zip(summary.whose.places, ("GB", "IN"), strict=True):
+        assert abs(split.fig.amount - worth_of(a, lambda x, c=country: x.record.country == c)) < 1, split.label
+
+
+def test_ma488_a_viewers_part_of_a_kind_is_not_given_to_the_members_listed() -> None:
+    a = v5_assets()
+    members = tuple(
+        m.model_copy(update={"role": Role.VIEWER}) if m.member_id == "mani" else m for m in a.figures.members
+    )
+    a = a.model_copy(update={"figures": a.figures.model_copy(update={"members": members})})
+    of_mani = 0
+    for part in switch_of(chart_of(page(a=a)), "kind").parts:
+        lines = {x.label: x.fig for x in part.lists[0].lines}
+        assert part.lists[0].title == "Whose"
+        assert "Mani" not in lines
+        of_kind = [x for x in assets_of(a.figures) if kind_of(x) == part.id]
+        of_mani += any(weight(x.record.owners, "mani") > 0 for x in of_kind)
+        for member in ("akash", "mashu"):
+            fig = lines.get(member.title())
+            theirs = worth_of(a, lambda x, kind=part.id: kind_of(x) == kind, member)
+            assert abs((fig.amount if fig else ZERO) - theirs) < 1, (part.id, member)
+    assert of_mani > 0  # or there is nothing to have been given away

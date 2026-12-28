@@ -94,6 +94,22 @@ const money = (n: number, ccy: StubAsset['ccy']) => formatMoney(String(Math.roun
 /** Whose a record is, with its real split (MA-380). */
 const whoseWords = whoseSplit;
 
+/** What a record gained or lost on `base`, which `of` names. The arrow says which way, so the amount is its size alone;
+ * one that rounds to nothing went neither way. With nothing paid there is no per cent of it. */
+function gainStat(gain: number, base: number, ccy: StubAsset['ccy'], of: string, where = ''): Stat {
+	const size = Math.abs(gain);
+	if (Math.round(size) === 0) return { id: 'gain', label: `Gain${where}`, fig: fig(0, ccy), note: `worth ${of}` };
+	const up = gain > 0;
+	const arrow = up ? '▲ ' : '▼ ';
+	return {
+		id: 'gain',
+		label: `${up ? 'Gain' : 'Loss'}${where}`,
+		fig: fig(size, ccy, arrow),
+		up,
+		note: base > 0 ? `${arrow}${pctOf(size, base)} on ${of}` : `${up ? 'more' : 'less'} than ${of}`
+	};
+}
+
 function last(h: StubHousehold, id: string): StubRecordCorrection | undefined {
 	return [...h.recordCorrections].reverse().find((c) => c.recordId === id);
 }
@@ -237,7 +253,6 @@ function fundSections(
 			}
 		});
 	} else sections.push(single());
-	const gain = a.value - invested;
 	const stats: Stat[] = [
 		{
 			id: 'paid',
@@ -245,13 +260,7 @@ function fundSections(
 			fig: fig(invested, a.ccy),
 			note: n > 0 ? `${String(n)} SIPs since ${dayParts(first).month} ${first.slice(0, 4)}` : 'as recorded'
 		},
-		{
-			id: 'gain',
-			label: 'Gain',
-			fig: fig(gain, a.ccy, '▲ '),
-			up: true,
-			note: `▲ ${invested === 0 ? '0.0%' : pctOf(gain, invested)} on what went in`
-		}
+		gainStat(a.value - invested, invested, a.ccy, 'what went in')
 	];
 	const beside = besideFig(a.value, a.ccy, head, h.rates);
 	const paidBeside = besideFig(invested, a.ccy, head, h.rates);
@@ -874,11 +883,39 @@ function sips(days: readonly string[], amount: number, ccy: StubAsset['ccy']): H
 
 /* ---------- a property: its valuations as steps, what it is worth to each owner ---------- */
 
+/** The day a property's value is from: the one it was valued on (`dated`), or, with none on record, the one its figure
+ * went on record, which is the day its growth is counted from. Either stays as the days pass. */
+interface Valued {
+	day: string;
+	dated: boolean;
+}
+
+/** With a correction in place, the day of the value before it, which a correction moves to today. */
+function valuedOf(h: StubHousehold, a: StubAsset, c?: StubRecordCorrection): Valued {
+	const day = c ? a.valued_was : a.valued;
+	return day ? { day, dated: true } : { day: a.growth?.from ?? h.today, dated: false };
+}
+
+const valuedSaid = (v: Valued, year = false) => `${v.dated ? 'valued' : 'on record since'} ${dayLabel(v.day, year)}`;
+
+/** The day, with when the next valuation is `due`; with none, what `otherwise` says of a valuation, or that the value has
+ * no day of its own. */
+function valuedStat(v: Valued, due: string | undefined, today: string, otherwise: string): Stat {
+	const undue = v.dated ? otherwise : 'when it was valued is not on record';
+	return {
+		id: 'valued',
+		label: v.dated ? 'Last valued' : 'On record since',
+		text: dayLabel(v.day),
+		note: due ? `${due < today ? 'overdue since' : 'due again'} ${dayLabel(due)}` : undue
+	};
+}
+
 /** A property's events, newest first, and a flat being built's the same way (MA-445): a correction in place (the
  * stub's scene), the open check-in when a valuation is due, the valuation, and the purchase only when its price is on
  * record (never a price made up). */
 function propertyEvents(h: StubHousehold, a: StubAsset, valueCorrection?: StubRecordCorrection): DatedRow[] {
 	const before = valueCorrection ? Number(valueCorrection.was) : a.value;
+	const valued = valuedOf(h, a, valueCorrection);
 	const events: DatedRow[] = [];
 	if (valueCorrection) {
 		events.push({
@@ -902,7 +939,7 @@ function propertyEvents(h: StubHousehold, a: StubAsset, valueCorrection?: StubRe
 	events.push({
 		id: 'valued',
 		icon: 'house',
-		title: `Valuation · ${dayLabel(valuedBefore(a, valueCorrection, h.today), true)}`,
+		title: `${valued.dated ? 'Valuation' : 'Went on record'} · ${dayLabel(valued.day, true)}`,
 		note: `${adminName(h)}, in the chat`,
 		fig: fig(before, a.ccy)
 	});
@@ -931,10 +968,11 @@ function propertyChart(
 ): LineChart {
 	const [boughtOn, boughtFor] = bought;
 	const before = valueCorrection ? Number(valueCorrection.was) : a.value;
+	const valued = valuedOf(h, a, valueCorrection).day;
 	const steps: [string, number][] = [
 		[boughtOn, boughtFor],
-		[valuedBefore(a, valueCorrection, h.today), boughtFor],
-		[valuedBefore(a, valueCorrection, h.today), before],
+		[valued, boughtFor],
+		[valued, before],
 		[h.today, before]
 	];
 	if (valueCorrection) steps.push([h.today, a.value]);
@@ -958,7 +996,7 @@ function propertyChart(
 		]),
 		dots: [
 			{ ...dot(axis, boughtOn, boughtFor, fig(boughtFor, a.ccy), 'Bought ') },
-			...(valueCorrection ? [dot(axis, valuedBefore(a, valueCorrection, h.today), before)] : []),
+			...(valueCorrection ? [dot(axis, valued, before)] : []),
 			{ ...dot(axis, h.today, a.value, fig(a.value, a.ccy)) }
 		],
 		legend: [{ key: 'line', text: 'Value as recorded, a step at each valuation' }],
@@ -967,16 +1005,16 @@ function propertyChart(
 }
 
 /** A property: its value as recorded, a step at each valuation from what it was bought for; the gain on paper, the loan
- * on it and the equity; each owner's equal share; when it is next valued.
+ * on it and the equity, when the two are in one currency (MA-493); each owner's equal share; when it is next valued.
  *
  * MA-445: the chart needs two dated points on different days, the purchase (its day, with its price on record) and the
  * valuation (its day on record); with fewer it is the one value on record. With no price on record there is no Bought
  * and no Gain on paper: a price is never made up from the value. */
 function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 	const valueCorrection = [...h.recordCorrections].reverse().find((c) => c.recordId === a.id && c.field === 'value');
-	const valued = a.valued ?? h.today;
+	const valued = valuedOf(h, a);
 	const mortgage = h.debts.find((d) => linkedIds(d.linked).includes(a.id) || (a.id === 'home' && d.id === 'mortgage'));
-	const owed = mortgage ? mortgage.balance : 0;
+	const [owed, owedCcy] = mortgage ? [mortgage.balance, mortgage.ccy] : [0, a.ccy];
 	// Each owner's equal share, where the owners hold it equally (MA-380: a half, a third), named from their percentages.
 	const nouns = a.owners.map(([, pc]) => shareNoun(pc));
 	const equal = a.owners.length > 1 && nouns.every((x) => x === nouns[0]) ? nouns[0] : undefined;
@@ -986,7 +1024,6 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 	const stats: Stat[] = [];
 	if (a.bought) {
 		const [boughtOn, boughtFor] = a.bought;
-		const gain = a.value - boughtFor;
 		stats.push(
 			{
 				id: 'bought',
@@ -1004,26 +1041,20 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 					note: SAVE_NOTE
 				})
 			},
-			{
-				id: 'gain',
-				label: 'Gain on paper',
-				fig: fig(gain, a.ccy, gain >= 0 ? '▲ ' : '▼ '),
-				up: gain >= 0,
-				note: `${gain >= 0 ? '▲' : '▼'} ${pctOf(Math.abs(gain), boughtFor)} on the price`
-			}
+			gainStat(a.value - boughtFor, boughtFor, a.ccy, 'the price', ' on paper')
 		);
 	}
-	stats.push(
-		{
-			id: 'mortgage',
-			label: a.ccy === 'INR' ? 'Loan on it' : 'Mortgage on it',
-			fig: fig(owed, a.ccy),
-			note: mortgage
-				? `${mortgage.name.split(' · ')[1]?.replace(/ \(.+\)$/, '') ?? mortgage.name}, ${mortgage.owners.length > 1 ? 'joint' : whoseWords(h, mortgage.owners)}`
-				: 'none on record'
-		},
-		{ id: 'equity', label: 'Equity', fig: fig(a.value - owed, a.ccy), note: 'value less the mortgage' }
-	);
+	stats.push({
+		id: 'mortgage',
+		label: a.ccy === 'INR' ? 'Loan on it' : 'Mortgage on it',
+		fig: fig(owed, owedCcy),
+		note: mortgage
+			? `${mortgage.name.split(' · ')[1]?.replace(/ \(.+\)$/, '') ?? mortgage.name}, ${mortgage.owners.length > 1 ? 'joint' : whoseWords(h, mortgage.owners)}`
+			: 'none on record'
+	});
+	// A loan in another currency is set against nothing.
+	if (owedCcy === a.ccy)
+		stats.push({ id: 'equity', label: 'Equity', fig: fig(a.value - owed, a.ccy), note: 'value less the mortgage' });
 	if (equal) {
 		const names = a.owners.map(([id]) => `${h.member(id)?.name ?? id}’s`);
 		stats.push({
@@ -1036,16 +1067,7 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 	stats.push(
 		valueCorrection
 			? { id: 'valued', label: 'Last valued', text: dayLabel(h.today), note: 'your estimate · next due in six months' }
-			: {
-					id: 'valued',
-					label: 'Last valued',
-					text: dayLabel(valued),
-					note: due
-						? due < h.today
-							? `overdue since ${dayLabel(due)}`
-							: `due again ${dayLabel(due)}`
-						: 'the one valuation on record'
-				}
+			: valuedStat(valued, due, h.today, 'the one valuation on record')
 	);
 	const events = propertyEvents(h, a, valueCorrection);
 	const chips: RecChip[] = [{ tone: 'neutral', icon: 'lock', text: 'Locked' }];
@@ -1060,8 +1082,10 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 	const dated = new Set([a.bought?.[0], recordValued].filter((d) => d !== undefined && d !== ''));
 	return {
 		chips,
-		valueNote: valueCorrection ? `your estimate, ${dayLabel(h.today)}` : `valued ${dayLabel(valued)}`,
-		sub: valueCorrection ? `Your estimate, ${dayLabel(h.today)}` : `Valued ${dayLabel(valued)}`,
+		valueNote: valueCorrection ? `your estimate, ${dayLabel(h.today)}` : valuedSaid(valued),
+		sub: valueCorrection
+			? `Your estimate, ${dayLabel(h.today)}`
+			: valuedSaid(valued).replace(/^./, (c) => c.toUpperCase()),
 		sections: [
 			a.bought && dated.size >= 2 ? { kind: 'chart', chart: propertyChart(h, a, a.bought, valueCorrection) } : single(),
 			{ kind: 'stats', title: 'The property', aside: aside(admin, c !== undefined), cols: 3, stats },
@@ -1085,22 +1109,26 @@ function buildingSections(h: StubHousehold, a: StubAsset) {
 	const nouns = a.owners.map(([, pc]) => shareNoun(pc));
 	const equal = a.owners.length > 1 && nouns.every((x) => x === nouns[0]) ? nouns[0] : undefined;
 	const handover = handoverOf(a);
-	const valued = a.valued ?? h.today;
+	const valued = valuedOf(h, a);
 	const due = a.valuation_due;
 	const stats: Stat[] = [];
 	if (loan) {
 		const lender = loan.name.split(' · ')[1]?.replace(/ \(.+\)$/, '') ?? loan.name;
 		const whose = `${lender}, ${loan.owners.length > 1 ? 'joint' : whoseWords(h, loan.owners)}`;
-		stats.push(
-			{
-				id: 'loan',
-				label: 'Loan on it',
-				fig: fig(loan.balance, loan.ccy),
-				note:
-					loan.sanctioned !== undefined ? `${whose} · drawn of ${money(loan.sanctioned, loan.ccy)} sanctioned` : whose
-			},
-			{ id: 'equity', label: 'Equity', fig: fig(a.value - loan.balance, a.ccy), note: 'the valuation less the loan' }
-		);
+		stats.push({
+			id: 'loan',
+			label: 'Loan on it',
+			fig: fig(loan.balance, loan.ccy),
+			note: loan.sanctioned !== undefined ? `${whose} · drawn of ${money(loan.sanctioned, loan.ccy)} sanctioned` : whose
+		});
+		// As a property's.
+		if (loan.ccy === a.ccy)
+			stats.push({
+				id: 'equity',
+				label: 'Equity',
+				fig: fig(a.value - loan.balance, a.ccy),
+				note: 'the valuation less the loan'
+			});
 	}
 	if (equal) {
 		stats.push({
@@ -1110,18 +1138,9 @@ function buildingSections(h: StubHousehold, a: StubAsset) {
 			note: `of the valuation: ${listWords(a.owners.map(([id]) => `${h.member(id)?.name ?? id}’s`))}`
 		});
 	}
-	stats.push({
-		id: 'valued',
-		label: 'Last valued',
-		text: dayLabel(valued),
-		note: due
-			? due < h.today
-				? `overdue since ${dayLabel(due)}`
-				: `due again ${dayLabel(due)}`
-			: a.estimate
-				? `${adminName(h)}’s estimate`
-				: 'the one valuation on record'
-	});
+	stats.push(
+		valuedStat(valued, due, h.today, a.estimate ? `${adminName(h)}’s estimate` : 'the one valuation on record')
+	);
 	if (handover) stats.push({ id: 'handover', label: 'Handover', text: handover, note: handoverNote(a, h.today) });
 	if (price !== undefined) {
 		stats.push({
@@ -1138,7 +1157,7 @@ function buildingSections(h: StubHousehold, a: StubAsset) {
 	const events = propertyEvents(h, a); // MA-445: the property's Events, built the same way
 	return {
 		chips,
-		valueNote: `valued ${dayLabel(valued, true)}`,
+		valueNote: valuedSaid(valued, true),
 		sub: beingBuiltLine(a),
 		...(note ? { line: note.endsWith('.') ? note : `${note}.` } : {}),
 		sections: [
@@ -1161,12 +1180,6 @@ function handoverNote(a: StubAsset, today: string): string {
 	if (months < 12) return `expected, in about ${count(months, 'month')}`;
 	const halves = Math.floor((months + 3) / 6);
 	return `expected, in about ${String(Math.floor(halves / 2))}${halves % 2 ? '½' : ''} ${halves === 2 ? 'year' : 'years'}`;
-}
-
-/** The day of the valuation before a correction: the record's own, which a correction moves to today; today when the
- * record holds no valuation day. */
-function valuedBefore(a: StubAsset, c: StubRecordCorrection | undefined, today: string): string {
-	return (c ? (a.valued_was ?? a.valued) : a.valued) ?? today;
 }
 
 function gridFor(axis: Axis, ccy: StubAsset['ccy']): number[] {

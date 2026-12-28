@@ -17,7 +17,6 @@ import {
 	leadOf,
 	listWords,
 	nameOf,
-	totalIn,
 	viewWords
 } from './record-parts.ts';
 import { HOUSEHOLD } from './sums.ts';
@@ -109,7 +108,6 @@ describe('the words and sums the sheets share', () => {
 		expect(exact(18.57, 'GBP', '+')).toEqual({ amount: '18.57', currency: 'GBP', pre: '+' });
 		expect(besideFig(100, 'GBP', 'GBP', h.rates)).toBeUndefined();
 		expect(besideFig(100, 'GBP', 'INR', h.rates)).toEqual({ amount: String(Math.round(100 * RATE)), currency: 'INR' });
-		expect([totalIn(10.4, 10.4, 'GBP', h.rates), totalIn(0, 100, 'EUR', h.rates)]).toEqual([10, 117]);
 	});
 
 	it('MA-380 AC2: a share is said from the owners’ percentages, so a third reads as a third and no split as half', () => {

@@ -70,9 +70,12 @@ export interface FigureBody {
 	/** The record the figure is (MA-80's answer card: "Parag Parikh Flexi Cap"), under the over line. */
 	title?: string;
 	value: Money;
+	/** The same figure as Home says it in each currency (MA-488): Home adds the records up in the currency itself, so
+	 * `value` converted can be out by up to half a pound's worth of it. A card without them is converted. */
+	each?: Money[];
 	/** What it was before, and why it moved: drawn "It was £32,596 before the new savings", the amount masked with
 	 * every other in privacy mode. */
-	was?: { value: Money; why: string };
+	was?: { value: Money; each?: Money[]; why: string };
 	/** Where the figure came from: always the engine or the registry, never the model. */
 	source: string;
 	/** The page the figure is on, or its record's (MA-80). */
@@ -170,6 +173,8 @@ function isMoney(v: unknown): v is Money {
 	);
 }
 
+const isMonies = (v: unknown): boolean => Array.isArray(v) && v.every(isMoney);
+
 export function isFigureCard(card: CardEnvelope): card is FigureCard {
 	const b = card.body;
 	return (
@@ -178,7 +183,9 @@ export function isFigureCard(card: CardEnvelope): card is FigureCard {
 		typeof b.over === 'string' &&
 		isMoney(b.value) &&
 		typeof b.source === 'string' &&
-		(b.was === undefined || (isObject(b.was) && isMoney(b.was.value) && typeof b.was.why === 'string')) &&
+		optional(b.each, isMonies) &&
+		(b.was === undefined ||
+			(isObject(b.was) && isMoney(b.was.value) && optional(b.was.each, isMonies) && typeof b.was.why === 'string')) &&
 		optional(b.title, (t) => typeof t === 'string') &&
 		optional(b.link, isLink)
 	);

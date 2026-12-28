@@ -4,19 +4,19 @@
  * charts and the goldens hold the two equal.
  *
  * - A part's figure is in the page's currency and its `alt` in rupees, or in pounds when the page is in rupees. Each is
- *   worked out in its own currency from the records, and the parts are rounded by largest remainder so a switch's parts
- *   add up to the whole in both.
+ *   worked out in its own currency from the records, and the parts share the whole out (`shareOut`) so a switch's parts
+ *   add up to it in both.
  * - A share is the part's pounds over the whole's, so it is the same in every currency.
  * - A switch's line says the whole and the split; its `hidden` line is the same with amounts hidden, and names no
  *   figure.
  *
- * Assets work exactly (`./exact.ts`, as `assets.ts` does); Debts in floats, as `debts.ts` does. */
+ * Assets work exactly (`./exact.ts`, as `assets.ts` does); Debts give floats, as `debts.ts` does, split the same way. */
 import { formatMoney } from '#lib/formatting/money.ts';
 import type { DisplayCurrency, Fig } from '#lib/wealth/overview.ts';
 import type { ChartPart, PartLine, PartSwitch, PartTone, ViewTo } from '#lib/wealth/records.ts';
-import { largestRemainderOf, ratioOf, total, type Exact } from './exact.ts';
+import { shareOut } from './display.ts';
+import { exactOf, ratioOf, total, type Exact } from './exact.ts';
 import type { StubHousehold } from './household.ts';
-import { largestRemainder } from './sums.ts';
 
 /** The `i`th of `xs`, which is there: the parts and their rounded figures always pair one to one. */
 export function at<T>(xs: readonly T[], i: number): T {
@@ -85,34 +85,36 @@ export interface ExactSplit {
 	share: Exact;
 }
 
-/** Each part rounded by largest remainder in both currencies, so the parts add up to the whole in each, and its share:
- * its pounds over `allGbp` (the parts' pounds, when not given). */
+/** Each part's figure in both currencies, so the parts add up to the whole in each, and its share: its pounds over
+ * `allGbp` (the parts' pounds, when not given). */
 export function splitExact(
 	parts: readonly ExactAmounts[],
 	whole: { head: bigint; alt: bigint },
+	head: DisplayCurrency,
 	allGbp?: Exact
 ): ExactSplit[] {
-	const heads = largestRemainderOf(
+	const heads = shareOut(
 		parts.map((p) => p.head),
-		whole.head
+		whole.head,
+		head
 	);
-	const alts = largestRemainderOf(
+	const alts = shareOut(
 		parts.map((p) => p.alt),
-		whole.alt
+		whole.alt,
+		altOf(head)
 	);
 	const of = allGbp ?? total(parts.map((p) => p.gbp));
 	return parts.map((p, i) => ({ head: at(heads, i), alt: at(alts, i), share: ratioOf(p.gbp, of) }));
 }
 
-/** A panel's lines, each rounded by largest remainder so they add up to their part's figure; a line at nothing is left
- * out. */
+/** A panel's lines, which share their part's figure out, so they add up to it; a line at nothing is left out. */
 export function figureLinesExact(
 	amounts: readonly Exact[],
 	part: bigint,
 	labels: readonly string[],
 	head: DisplayCurrency
 ): PartLine[] {
-	const rounded = largestRemainderOf(amounts, part);
+	const rounded = shareOut(amounts, part, head);
 	return labels.flatMap((label, i) => {
 		const n = at(rounded, i);
 		return n > 0n ? [{ label, fig: figOf(n, head) }] : [];
@@ -121,45 +123,19 @@ export function figureLinesExact(
 
 /* ---------- in floats, for Debts ---------- */
 
-export interface Amounts {
-	head: number;
-	alt: number;
-	gbp: number;
-}
-
 export interface Split {
 	head: number;
 	alt: number;
 	share: number;
 }
 
-/** `splitExact` in floats, as `debts.ts` works its sums. */
-export function split(parts: readonly Amounts[], whole: { head: number; alt: number }): Split[] {
-	const heads = largestRemainder(
-		parts.map((p) => p.head),
-		whole.head
-	);
-	const alts = largestRemainder(
-		parts.map((p) => p.alt),
-		whole.alt
-	);
-	const of = parts.reduce((a, p) => a + p.gbp, 0);
-	return parts.map((p, i) => ({ head: at(heads, i), alt: at(alts, i), share: of === 0 ? 0 : p.gbp / of }));
-}
-
-/** `figureLinesExact` in floats. */
-export function figureLines(
+/** `figureLinesExact` of floats. */
+export const figureLines = (
 	amounts: readonly number[],
 	part: number,
 	labels: readonly string[],
 	head: DisplayCurrency
-): PartLine[] {
-	const rounded = largestRemainder(amounts, part);
-	return labels.flatMap((label, i) => {
-		const n = at(rounded, i);
-		return n > 0 ? [{ label, fig: figOf(n, head) }] : [];
-	});
-}
+): PartLine[] => figureLinesExact(amounts.map(exactOf), BigInt(part), labels, head);
 
 /** A share as a row writes it, from a float share: one decimal, and never "0.0%" for something that is there. */
 export function shareTextOf(share: number): string {

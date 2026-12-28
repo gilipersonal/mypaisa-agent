@@ -18,16 +18,16 @@ from mypaisa_agent.domain.kinds import Liquidity
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.pictures import PicFact, PicNote, PicSay, Picture, SliceDraw
 from mypaisa_agent.wealth.asset_sheet import equal_share, whose_of
-from mypaisa_agent.wealth.assets import KINDS, kind_of, share_word, total_in
+from mypaisa_agent.wealth.assets import KINDS, kind_of, share_word
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, in_head
 from mypaisa_agent.wealth.home import money as fig
 from mypaisa_agent.wealth.parts import beside_fig
 from mypaisa_agent.wealth.pictures.common import Made, View
 from mypaisa_agent.wealth.pictures.deposits import each_held, long_day, said, stat_of, whose_text
 from mypaisa_agent.wealth.pictures.homes import ended, owner_keys, owners_of, part_text, parts_said, place
-from mypaisa_agent.wealth.rounding import WIDE, clamp_share, js_round, largest_remainder, sum_of
+from mypaisa_agent.wealth.rounding import WIDE, clamp_share, js_round, sum_of
 from mypaisa_agent.wealth.rows import text_attr
-from mypaisa_agent.wealth.totals import amount_of, assets_of, gbp_of
+from mypaisa_agent.wealth.totals import amount_of, assets_of, gbp_of, share_out, total_in
 from mypaisa_agent.wealth.words import capital, day_of, how_soon, number_word
 
 CASH: Final = "cash"
@@ -127,7 +127,7 @@ def totals_of(h: HouseholdFigures, ccy: Currency) -> dict[str, Decimal]:
         shown[kind_of(x)].append(in_head(amount_of(x), x.record.ccy, ccy, h.rates))
     sums = [sum_of(xs) for xs in shown.values()]
     head = total_in(sum_of(sums), sum_of([gbp_of(x, h.rates) for x in every]), ccy, h.rates)
-    return dict(zip(shown, largest_remainder(sums, head), strict=True))
+    return dict(zip(shown, share_out(sums, head, ccy), strict=True))
 
 
 def _missing(asked: int) -> str:
