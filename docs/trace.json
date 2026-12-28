@@ -17939,7 +17939,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "On a slow GitHub machine the server's tests run past the 15 minute limit, and main's release to dev is skipped",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "bug",
         "ci"
@@ -19740,7 +19740,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "On a 320 px screen, the three rupee figures in Assets' summary run into each other",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "bug",
         "web"
@@ -19762,7 +19762,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "One member's totals can read a pound, a dollar or a euro apart on Home, Assets and Debts",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "backend",
         "bug"
@@ -19827,7 +19827,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "An asset's sheet subtracts a loan in another currency, points a fund that fell upwards, and dates an undated valuation today",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "backend",
         "bug"
@@ -19851,6 +19851,28 @@
         "web/src/lib/stub/record-shapes.test.ts"
       ],
       "notes": "Filed 28 Dec 2026 while building MA-489; each fault was there before it. Equity is the value less the loan's amount with no currency check; a fund's gain is always written with the up arrow; a property with no valuation day on record is said to be valued today. The page's own picture (MA-489) has none of the three. Related: MA-489. Fixed 28 Dec 2026: with a loan in another currency no equity is shown, and the loan reads its own currency; a fall says Loss, or Loss on paper, with a down arrow and no minus; an undated value says \"On record since\" and the day it went on record, as the picture does."
+    },
+    {
+      "key": "MA-496",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "The Debts page and a debt's own page are colourful, detailed and beautiful, and show at a glance what is owed and how it falls",
+      "status": "In Progress",
+      "labels": [
+        "backend",
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "todo",
+      "boards": [],
+      "code": [],
+      "notes": "Asked for on 28 Dec 2026 (Arun: \"Make it more colorful, detailed. The card should be more proper. Think about more beautiful designs which are eye-catching, surreal, accessible.\"). Its options round, docs/design/reviews/MA-496/, draws three designs of both pages; the boards follow his pick, before any code. A loan's page keeps MA-473's two sides until then. Under phase 2 with the other Debts pages built early (MA-446, MA-447, MA-473). The iPhone follows its boards when Arun says. Related: MA-489, MA-446."
     },
     {
       "key": "MA-495",

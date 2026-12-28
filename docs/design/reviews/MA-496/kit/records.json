@@ -1,0 +1,5752 @@
+{
+ "note": "Every name and figure is made up.",
+ "debts": {
+  "title": "Debts",
+  "head": "9 loans and a card · Wed 2 Dec",
+  "today": "Wed 2 Dec 2026",
+  "total": {
+   "say": "£319,303",
+   "n": 319303.0,
+   "in": "GBP"
+  },
+  "total_alt": {
+   "say": "₹3,51,80,790",
+   "n": 35180790.0,
+   "in": "INR"
+  },
+  "line": "After each loan’s last payment; the Harbour card is clear. Rupees in pounds at £1 = ₹110.18.",
+  "facts": [
+   {
+    "label": "Each month",
+    "say": "£2,793",
+    "note": "6 loans"
+   },
+   {
+    "label": "Interest left",
+    "say": "£113,169",
+    "note": "at today’s rates"
+   },
+   {
+    "label": "Debt-free",
+    "say": "Oct 2045",
+    "note": "the mortgage ends"
+   }
+  ],
+  "debts": [
+   {
+    "id": "mortgage",
+    "name": "Mortgage · Willow",
+    "kind": "Mortgage",
+    "tone": "c2",
+    "country": "UK",
+    "owes": {
+     "say": "£223,080",
+     "n": 223080.0,
+     "in": "GBP"
+    },
+    "in_pounds": {
+     "say": "£223,080",
+     "n": 223080.0,
+     "in": "GBP"
+    },
+    "in_rupees": {
+     "say": "₹2,45,78,927",
+     "n": 24578927.0,
+     "in": "INR"
+    },
+    "note": "Joint · £1,456 a month · ends Oct 2045",
+    "repaid": {
+     "share": 0.1581896226415095,
+     "text": "16% repaid"
+    },
+    "share": "69.9%",
+    "share_n": 0.6986462496173167,
+    "last_month_owed": "2045-09"
+   },
+   {
+    "id": "home_loan_1",
+    "name": "Home loan · Lotus Bank (Park Road)",
+    "kind": "Home loan",
+    "tone": "c5",
+    "country": "India",
+    "owes": {
+     "say": "₹25,88,000",
+     "n": 2588000.0,
+     "in": "INR"
+    },
+    "in_pounds": {
+     "say": "£23,489",
+     "n": 23489.0,
+     "in": "GBP"
+    },
+    "in_rupees": {
+     "say": "₹25,88,000",
+     "n": 2588000.0,
+     "in": "INR"
+    },
+    "note": "Akash · to be paid off Jan 2030",
+    "repaid": null,
+    "share": "7.4%",
+    "share_n": 0.07356287378518322,
+    "last_month_owed": "2029-12"
+   },
+   {
+    "id": "home_loan_2",
+    "name": "Home loan · Lotus Bank (Lake View, pre-EMI)",
+    "kind": "Home loan",
+    "tone": "c5",
+    "country": "India",
+    "owes": {
+     "say": "₹23,12,064",
+     "n": 2312064.0,
+     "in": "INR"
+    },
+    "in_pounds": {
+     "say": "£20,984",
+     "n": 20984.0,
+     "in": "GBP"
+    },
+    "in_rupees": {
+     "say": "₹23,12,064",
+     "n": 2312064.0,
+     "in": "INR"
+    },
+    "note": "Akash · ₹16,473 a month · to be paid off Jan 2030",
+    "repaid": null,
+    "share": "6.6%",
+    "share_n": 0.06571950240157104,
+    "last_month_owed": "2029-12"
+   },
+   {
+    "id": "car_loan_1",
+    "name": "Car finance",
+    "kind": "Car loan",
+    "tone": "c4",
+    "country": "UK",
+    "owes": {
+     "say": "£15,107",
+     "n": 15107.0,
+     "in": "GBP"
+    },
+    "in_pounds": {
+     "say": "£15,107",
+     "n": 15107.0,
+     "in": "GBP"
+    },
+    "in_rupees": {
+     "say": "₹16,64,489",
+     "n": 1664489.0,
+     "in": "INR"
+    },
+    "note": "Akash · £357 a month",
+    "repaid": null,
+    "share": "4.7%",
+    "share_n": 0.04731244719867582,
+    "last_month_owed": "2030-06"
+   },
+   {
+    "id": "hdfc",
+    "name": "Home loan · Banyan Bank",
+    "kind": "Home loan",
+    "tone": "c5",
+    "country": "India",
+    "owes": {
+     "say": "₹14,84,587",
+     "n": 1484587.0,
+     "in": "INR"
+    },
+    "in_pounds": {
+     "say": "£13,474",
+     "n": 13474.0,
+     "in": "GBP"
+    },
+    "in_rupees": {
+     "say": "₹14,84,587",
+     "n": 1484587.0,
+     "in": "INR"
+    },
+    "note": "Akash · ₹39,390 a month · ends Jul 2030",
+    "repaid": {
+     "share": 0.6288533175,
+     "text": "63% repaid"
+    },
+    "share": "4.2%",
+    "share_n": 0.042198789119840756,
+    "last_month_owed": "2030-06"
+   },
+   {
+    "id": "car",
+    "name": "Car loan · Willow Finance",
+    "kind": "Car loan",
+    "tone": "c4",
+    "country": "UK",
+    "owes": {
+     "say": "£8,644",
+     "n": 8644.0,
+     "in": "GBP"
+    },
+    "in_pounds": {
+     "say": "£8,644",
+     "n": 8644.0,
+     "in": "GBP"
+    },
+    "in_rupees": {
+     "say": "₹9,52,358",
+     "n": 952358.0,
+     "in": "INR"
+    },
+    "note": "Akash · £347 a month · ends Feb 2029",
+    "repaid": {
+     "share": 0.40388551724137933,
+     "text": "40% repaid"
+    },
+    "share": "2.7%",
+    "share_n": 0.02707041155446523,
+    "last_month_owed": "2029-01"
+   },
+   {
+    "id": "personal_loan_1",
+    "name": "Personal loan · Northgate",
+    "kind": "Personal loan",
+    "tone": "c3",
+    "country": "UK",
+    "owes": {
+     "say": "£7,381",
+     "n": 7381.0,
+     "in": "GBP"
+    },
+    "in_pounds": {
+     "say": "£7,381",
+     "n": 7381.0,
+     "in": "GBP"
+    },
+    "in_rupees": {
+     "say": "₹8,13,239",
+     "n": 813239.0,
+     "in": "INR"
+    },
+    "note": "Mashu · to be paid off Sep 2027",
+    "repaid": null,
+    "share": "2.3%",
+    "share_n": 0.023115984164521496,
+    "last_month_owed": "2027-08"
+   },
+   {
+    "id": "personal_loan_2",
+    "name": "Personal loan · Harbour",
+    "kind": "Personal loan",
+    "tone": "c3",
+    "country": "UK",
+    "owes": {
+     "say": "£6,769",
+     "n": 6769.0,
+     "in": "GBP"
+    },
+    "in_pounds": {
+     "say": "£6,769",
+     "n": 6769.0,
+     "in": "GBP"
+    },
+    "in_rupees": {
+     "say": "₹7,45,808",
+     "n": 745808.0,
+     "in": "INR"
+    },
+    "note": "Akash · to be paid off Sep 2027",
+    "repaid": null,
+    "share": "2.1%",
+    "share_n": 0.021199308604477173,
+    "last_month_owed": "2027-08"
+   },
+   {
+    "id": "bnpl_1",
+    "name": "Phone plan",
+    "kind": "Buy now, pay later",
+    "tone": "c1",
+    "country": "UK",
+    "owes": {
+     "say": "£375",
+     "n": 375.0,
+     "in": "GBP"
+    },
+    "in_pounds": {
+     "say": "£375",
+     "n": 375.0,
+     "in": "GBP"
+    },
+    "in_rupees": {
+     "say": "₹41,318",
+     "n": 41318.0,
+     "in": "INR"
+    },
+    "note": "Mashu · £125 a month · ends May 2027",
+    "repaid": null,
+    "share": "0.1%",
+    "share_n": 0.001174433553948728,
+    "last_month_owed": "2027-02"
+   },
+   {
+    "id": "card",
+    "name": "Harbour card",
+    "kind": "Card",
+    "tone": null,
+    "country": "UK",
+    "owes": {
+     "say": "£0",
+     "n": 0.0,
+     "in": "GBP"
+    },
+    "in_pounds": {
+     "say": "£0",
+     "n": 0.0,
+     "in": "GBP"
+    },
+    "in_rupees": null,
+    "note": "Akash · paid in full · next statement Tue 1 Dec",
+    "repaid": null,
+    "share": null,
+    "share_n": null,
+    "last_month_owed": null
+   }
+  ],
+  "coming_up": [
+   {
+    "id": "hdfc",
+    "title": "Sat 5 Dec · Banyan Bank EMI",
+    "say": "₹39,390",
+    "note": "MyPaisa asks Akash: was December’s EMI paid?",
+    "under": "December 2026"
+   },
+   {
+    "id": "car",
+    "title": "Sun 20 Dec · Car loan",
+    "say": "£347",
+    "note": "autopay",
+    "under": "December 2026"
+   },
+   {
+    "id": "card",
+    "title": "Sun 20 Dec · Harbour card bill",
+    "say": null,
+    "note": "MyPaisa asks: in full, the minimum, or part? The amount comes from the Tue 1 Dec statement",
+    "under": "December 2026"
+   },
+   {
+    "id": "home_loan_2",
+    "title": "Fri 1 Jan · Home loan",
+    "say": "₹16,473",
+    "note": "autopay",
+    "under": "January 2027"
+   },
+   {
+    "id": "car_loan_1",
+    "title": "Fri 1 Jan · Car finance",
+    "say": "£357",
+    "note": "autopay",
+    "under": "January 2027"
+   },
+   {
+    "id": "bnpl_1",
+    "title": "Fri 1 Jan · Phone plan",
+    "say": "£125",
+    "note": "autopay",
+    "under": "January 2027"
+   },
+   {
+    "id": "mortgage",
+    "title": "Fri 1 Jan · Mortgage",
+    "say": "£1,456",
+    "note": "autopay, assumed paid after a grace period",
+    "under": "January 2027"
+   }
+  ],
+  "by_member": [
+   {
+    "who": "Akash",
+    "owes": {
+     "say": "£200,007",
+     "n": 200007.0,
+     "in": "GBP"
+    },
+    "month": {
+     "say": "£1,940",
+     "n": 1940.0,
+     "in": "GBP"
+    },
+    "interest_left": {
+     "say": "£60,835",
+     "n": 60835.0,
+     "in": "GBP"
+    },
+    "total": false
+   },
+   {
+    "who": "Mashu",
+    "owes": {
+     "say": "£119,296",
+     "n": 119296.0,
+     "in": "GBP"
+    },
+    "month": {
+     "say": "£853",
+     "n": 853.0,
+     "in": "GBP"
+    },
+    "interest_left": {
+     "say": "£52,334",
+     "n": 52334.0,
+     "in": "GBP"
+    },
+    "total": false
+   },
+   {
+    "who": "Mani",
+    "owes": {
+     "say": "£0",
+     "n": 0.0,
+     "in": "GBP"
+    },
+    "month": {
+     "say": "£0",
+     "n": 0.0,
+     "in": "GBP"
+    },
+    "interest_left": {
+     "say": "£0",
+     "n": 0.0,
+     "in": "GBP"
+    },
+    "total": false
+   },
+   {
+    "who": "Household",
+    "owes": {
+     "say": "£319,303",
+     "n": 319303.0,
+     "in": "GBP"
+    },
+    "month": {
+     "say": "£2,793",
+     "n": 2793.0,
+     "in": "GBP"
+    },
+    "interest_left": {
+     "say": "£113,169",
+     "n": 113169.0,
+     "in": "GBP"
+    },
+    "total": true
+   }
+  ],
+  "member_debts": {
+   "Akash": [
+    {
+     "label": "Mortgage · Willow (half)",
+     "say": "£111,540",
+     "note": "£1,456 a month · ends Oct 2045"
+    },
+    {
+     "label": "Home loan · Lotus Bank (Park Road)",
+     "say": "£23,489",
+     "note": "planned payoff Jan 2030"
+    },
+    {
+     "label": "Home loan · Lotus Bank (Lake View, pre-EMI)",
+     "say": "£20,984",
+     "note": "pre-EMI ₹16,473 a month · planned payoff Jan 2030"
+    },
+    {
+     "label": "Car finance",
+     "say": "£15,107",
+     "note": "£357 a month from Dec"
+    },
+    {
+     "label": "Home loan · Banyan Bank",
+     "say": "£13,474",
+     "note": "₹39,390 a month · ends Jul 2030"
+    },
+    {
+     "label": "Car loan · Willow Finance",
+     "say": "£8,644",
+     "note": "£347 a month · ends Feb 2029"
+    },
+    {
+     "label": "Personal loan · Harbour",
+     "say": "£6,769",
+     "note": "planned payoff Sep 2027"
+    }
+   ],
+   "Mashu": [
+    {
+     "label": "Mortgage · Willow (half)",
+     "say": "£111,540",
+     "note": "£1,456 a month · ends Oct 2045"
+    },
+    {
+     "label": "Personal loan · Northgate",
+     "say": "£7,381",
+     "note": "planned payoff Sep 2027"
+    },
+    {
+     "label": "Phone plan",
+     "say": "£375",
+     "note": "£125 a month · ends May 2027"
+    }
+   ]
+  },
+  "by_member_note": "Akash’s are their Home loan · Lotus Bank (Park Road), their Home loan · Lotus Bank (Lake View, pre-EMI), their Car finance, their Personal loan · Harbour, their car loan, their Banyan Bank loan and half of the mortgage; Mashu’s are their Personal loan · Northgate, their Phone plan and half of the mortgage; Mani has none. Each figure is rounded so the three members add to the household. Interest left counts the mortgage at 4.39% after its fixed rate ends on Fri 30 Jun 2028, since the lender’s variable rate is not known yet.",
+  "card": {
+   "title": "Harbour card",
+   "aside": "revolving",
+   "lead": "Clear today.",
+   "text": "The Sun 1 Nov statement’s £1,458 was paid in full on Fri 20 Nov, so nothing is owed and no interest is charged.",
+   "foot": "A card has no end date: its balance, due date and minimum come from each statement.",
+   "rows": [
+    {
+     "title": "Statement · Sun 1 Nov",
+     "say": "£1,458",
+     "note": "minimum £25, due Fri 20 Nov"
+    },
+    {
+     "title": "Paid in full · Fri 20 Nov",
+     "say": "−£1,458",
+     "note": "a transfer, not spending"
+    },
+    {
+     "title": "Next statement · Tue 1 Dec",
+     "say": "to come",
+     "note": "due Sun 20 Dec; MyPaisa asks then"
+    }
+   ]
+  },
+  "schedule_note": "What is left after each month's payments, from each loan's own schedule: the server sends this today. A loan with only a planned payoff stays level, then is cleared whole in that month.",
+  "schedule": [
+   {
+    "month": "2026-12",
+    "say": "Dec 2026",
+    "left": 318744,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 15107,
+     "bnpl_1": 375,
+     "personal_loan_1": 7381,
+     "personal_loan_2": 6769,
+     "mortgage": 223080,
+     "car": 8347,
+     "hdfc": 13212
+    }
+   },
+   {
+    "month": "2027-01",
+    "say": "Jan 2027",
+    "left": 317059,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20985,
+     "car_loan_1": 14750,
+     "bnpl_1": 250,
+     "personal_loan_1": 7381,
+     "personal_loan_2": 6769,
+     "mortgage": 222439,
+     "car": 8048,
+     "hdfc": 12948
+    }
+   },
+   {
+    "month": "2027-02",
+    "say": "Feb 2027",
+    "left": 315367,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 14392,
+     "bnpl_1": 125,
+     "personal_loan_1": 7381,
+     "personal_loan_2": 6769,
+     "mortgage": 221797,
+     "car": 7748,
+     "hdfc": 12682
+    }
+   },
+   {
+    "month": "2027-03",
+    "say": "Mar 2027",
+    "left": 313670,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 14034,
+     "personal_loan_1": 7381,
+     "personal_loan_2": 6769,
+     "mortgage": 221152,
+     "car": 7446,
+     "hdfc": 12415
+    },
+    "note": "last payment of Phone plan"
+   },
+   {
+    "month": "2027-04",
+    "say": "Apr 2027",
+    "left": 312092,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20985,
+     "car_loan_1": 13677,
+     "personal_loan_1": 7381,
+     "personal_loan_2": 6769,
+     "mortgage": 220504,
+     "car": 7142,
+     "hdfc": 12145
+    }
+   },
+   {
+    "month": "2027-05",
+    "say": "May 2027",
+    "left": 310508,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 13320,
+     "personal_loan_1": 7381,
+     "personal_loan_2": 6769,
+     "mortgage": 219854,
+     "car": 6837,
+     "hdfc": 11874
+    }
+   },
+   {
+    "month": "2027-06",
+    "say": "Jun 2027",
+    "left": 308918,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20985,
+     "car_loan_1": 12962,
+     "personal_loan_1": 7381,
+     "personal_loan_2": 6769,
+     "mortgage": 219202,
+     "car": 6530,
+     "hdfc": 11600
+    }
+   },
+   {
+    "month": "2027-07",
+    "say": "Jul 2027",
+    "left": 307321,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 12605,
+     "personal_loan_1": 7381,
+     "personal_loan_2": 6769,
+     "mortgage": 218548,
+     "car": 6220,
+     "hdfc": 11325
+    }
+   },
+   {
+    "month": "2027-08",
+    "say": "Aug 2027",
+    "left": 305719,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 12247,
+     "personal_loan_1": 7381,
+     "personal_loan_2": 6769,
+     "mortgage": 217891,
+     "car": 5910,
+     "hdfc": 11048
+    }
+   },
+   {
+    "month": "2027-09",
+    "say": "Sep 2027",
+    "left": 289960,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 11890,
+     "mortgage": 217231,
+     "car": 5597,
+     "hdfc": 10769
+    },
+    "note": "Personal loan · Northgate and Personal loan · Harbour cleared at their planned payoff"
+   },
+   {
+    "month": "2027-10",
+    "say": "Oct 2027",
+    "left": 288345,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 11532,
+     "mortgage": 216570,
+     "car": 5283,
+     "hdfc": 10487
+    }
+   },
+   {
+    "month": "2027-11",
+    "say": "Nov 2027",
+    "left": 286724,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 11175,
+     "mortgage": 215905,
+     "car": 4967,
+     "hdfc": 10204
+    }
+   },
+   {
+    "month": "2027-12",
+    "say": "Dec 2027",
+    "left": 285097,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 10817,
+     "mortgage": 215239,
+     "car": 4649,
+     "hdfc": 9919
+    }
+   },
+   {
+    "month": "2028-01",
+    "say": "Jan 2028",
+    "left": 283463,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 10460,
+     "mortgage": 214570,
+     "car": 4329,
+     "hdfc": 9631
+    }
+   },
+   {
+    "month": "2028-02",
+    "say": "Feb 2028",
+    "left": 281823,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20985,
+     "car_loan_1": 10102,
+     "mortgage": 213898,
+     "car": 4007,
+     "hdfc": 9342
+    }
+   },
+   {
+    "month": "2028-03",
+    "say": "Mar 2028",
+    "left": 280177,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 9745,
+     "mortgage": 213224,
+     "car": 3684,
+     "hdfc": 9051
+    }
+   },
+   {
+    "month": "2028-04",
+    "say": "Apr 2028",
+    "left": 278524,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 9387,
+     "mortgage": 212548,
+     "car": 3358,
+     "hdfc": 8758
+    }
+   },
+   {
+    "month": "2028-05",
+    "say": "May 2028",
+    "left": 276865,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 9030,
+     "mortgage": 211869,
+     "car": 3031,
+     "hdfc": 8462
+    }
+   },
+   {
+    "month": "2028-06",
+    "say": "Jun 2028",
+    "left": 275200,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 8672,
+     "mortgage": 211188,
+     "car": 2702,
+     "hdfc": 8165
+    }
+   },
+   {
+    "month": "2028-07",
+    "say": "Jul 2028",
+    "left": 273528,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 8315,
+     "mortgage": 210504,
+     "car": 2371,
+     "hdfc": 7865
+    }
+   },
+   {
+    "month": "2028-08",
+    "say": "Aug 2028",
+    "left": 271849,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 7957,
+     "mortgage": 209818,
+     "car": 2038,
+     "hdfc": 7563
+    }
+   },
+   {
+    "month": "2028-09",
+    "say": "Sep 2028",
+    "left": 270164,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 7600,
+     "mortgage": 209129,
+     "car": 1703,
+     "hdfc": 7259
+    }
+   },
+   {
+    "month": "2028-10",
+    "say": "Oct 2028",
+    "left": 268472,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 7243,
+     "mortgage": 208437,
+     "car": 1366,
+     "hdfc": 6953
+    }
+   },
+   {
+    "month": "2028-11",
+    "say": "Nov 2028",
+    "left": 266774,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 6885,
+     "mortgage": 207743,
+     "car": 1028,
+     "hdfc": 6645
+    }
+   },
+   {
+    "month": "2028-12",
+    "say": "Dec 2028",
+    "left": 265069,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 6528,
+     "mortgage": 207047,
+     "car": 687,
+     "hdfc": 6334
+    }
+   },
+   {
+    "month": "2029-01",
+    "say": "Jan 2029",
+    "left": 263357,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 6170,
+     "mortgage": 206348,
+     "car": 344,
+     "hdfc": 6022
+    }
+   },
+   {
+    "month": "2029-02",
+    "say": "Feb 2029",
+    "left": 261639,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 5813,
+     "mortgage": 205646,
+     "hdfc": 5707
+    },
+    "note": "last payment of the car loan"
+   },
+   {
+    "month": "2029-03",
+    "say": "Mar 2029",
+    "left": 260260,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 5455,
+     "mortgage": 204942,
+     "hdfc": 5390
+    }
+   },
+   {
+    "month": "2029-04",
+    "say": "Apr 2029",
+    "left": 258877,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 5098,
+     "mortgage": 204235,
+     "hdfc": 5071
+    }
+   },
+   {
+    "month": "2029-05",
+    "say": "May 2029",
+    "left": 257488,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 4740,
+     "mortgage": 203526,
+     "hdfc": 4749
+    }
+   },
+   {
+    "month": "2029-06",
+    "say": "Jun 2029",
+    "left": 256095,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 4383,
+     "mortgage": 202814,
+     "hdfc": 4425
+    }
+   },
+   {
+    "month": "2029-07",
+    "say": "Jul 2029",
+    "left": 254697,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 4025,
+     "mortgage": 202100,
+     "hdfc": 4099
+    }
+   },
+   {
+    "month": "2029-08",
+    "say": "Aug 2029",
+    "left": 253294,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 3668,
+     "mortgage": 201383,
+     "hdfc": 3770
+    }
+   },
+   {
+    "month": "2029-09",
+    "say": "Sep 2029",
+    "left": 251886,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 3310,
+     "mortgage": 200663,
+     "hdfc": 3440
+    }
+   },
+   {
+    "month": "2029-10",
+    "say": "Oct 2029",
+    "left": 250473,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 2953,
+     "mortgage": 199941,
+     "hdfc": 3106
+    }
+   },
+   {
+    "month": "2029-11",
+    "say": "Nov 2029",
+    "left": 249055,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 2595,
+     "mortgage": 199216,
+     "hdfc": 2771
+    }
+   },
+   {
+    "month": "2029-12",
+    "say": "Dec 2029",
+    "left": 247632,
+    "loans": {
+     "home_loan_1": 23489,
+     "home_loan_2": 20984,
+     "car_loan_1": 2238,
+     "mortgage": 198488,
+     "hdfc": 2433
+    }
+   },
+   {
+    "month": "2030-01",
+    "say": "Jan 2030",
+    "left": 201731,
+    "loans": {
+     "car_loan_1": 1880,
+     "mortgage": 197758,
+     "hdfc": 2093
+    },
+    "note": "Home loan · Lotus Bank (Park Road) and Home loan · Lotus Bank (Lake View, pre-EMI) cleared at their planned payoff"
+   },
+   {
+    "month": "2030-02",
+    "say": "Feb 2030",
+    "left": 200297,
+    "loans": {
+     "car_loan_1": 1523,
+     "mortgage": 197024,
+     "hdfc": 1750
+    }
+   },
+   {
+    "month": "2030-03",
+    "say": "Mar 2030",
+    "left": 198859,
+    "loans": {
+     "car_loan_1": 1165,
+     "mortgage": 196289,
+     "hdfc": 1405
+    }
+   },
+   {
+    "month": "2030-04",
+    "say": "Apr 2030",
+    "left": 197416,
+    "loans": {
+     "car_loan_1": 808,
+     "mortgage": 195550,
+     "hdfc": 1058
+    }
+   },
+   {
+    "month": "2030-05",
+    "say": "May 2030",
+    "left": 195967,
+    "loans": {
+     "car_loan_1": 450,
+     "mortgage": 194809,
+     "hdfc": 708
+    }
+   },
+   {
+    "month": "2030-06",
+    "say": "Jun 2030",
+    "left": 194513,
+    "loans": {
+     "car_loan_1": 93,
+     "mortgage": 194065,
+     "hdfc": 355
+    }
+   },
+   {
+    "month": "2030-07",
+    "say": "Jul 2030",
+    "left": 193319,
+    "loans": {
+     "mortgage": 193319
+    },
+    "note": "last payment of Car finance and the Banyan Bank loan"
+   },
+   {
+    "month": "2030-08",
+    "say": "Aug 2030",
+    "left": 192570,
+    "loans": {
+     "mortgage": 192570
+    }
+   },
+   {
+    "month": "2030-09",
+    "say": "Sep 2030",
+    "left": 191818,
+    "loans": {
+     "mortgage": 191818
+    }
+   },
+   {
+    "month": "2030-10",
+    "say": "Oct 2030",
+    "left": 191063,
+    "loans": {
+     "mortgage": 191063
+    }
+   },
+   {
+    "month": "2030-11",
+    "say": "Nov 2030",
+    "left": 190306,
+    "loans": {
+     "mortgage": 190306
+    }
+   },
+   {
+    "month": "2030-12",
+    "say": "Dec 2030",
+    "left": 189545,
+    "loans": {
+     "mortgage": 189545
+    }
+   },
+   {
+    "month": "2031-01",
+    "say": "Jan 2031",
+    "left": 188782,
+    "loans": {
+     "mortgage": 188782
+    }
+   },
+   {
+    "month": "2031-02",
+    "say": "Feb 2031",
+    "left": 188017,
+    "loans": {
+     "mortgage": 188017
+    }
+   },
+   {
+    "month": "2031-03",
+    "say": "Mar 2031",
+    "left": 187248,
+    "loans": {
+     "mortgage": 187248
+    }
+   },
+   {
+    "month": "2031-04",
+    "say": "Apr 2031",
+    "left": 186476,
+    "loans": {
+     "mortgage": 186476
+    }
+   },
+   {
+    "month": "2031-05",
+    "say": "May 2031",
+    "left": 185702,
+    "loans": {
+     "mortgage": 185702
+    }
+   },
+   {
+    "month": "2031-06",
+    "say": "Jun 2031",
+    "left": 184925,
+    "loans": {
+     "mortgage": 184925
+    }
+   },
+   {
+    "month": "2031-07",
+    "say": "Jul 2031",
+    "left": 184145,
+    "loans": {
+     "mortgage": 184145
+    }
+   },
+   {
+    "month": "2031-08",
+    "say": "Aug 2031",
+    "left": 183362,
+    "loans": {
+     "mortgage": 183362
+    }
+   },
+   {
+    "month": "2031-09",
+    "say": "Sep 2031",
+    "left": 182577,
+    "loans": {
+     "mortgage": 182577
+    }
+   },
+   {
+    "month": "2031-10",
+    "say": "Oct 2031",
+    "left": 181788,
+    "loans": {
+     "mortgage": 181788
+    }
+   },
+   {
+    "month": "2031-11",
+    "say": "Nov 2031",
+    "left": 180997,
+    "loans": {
+     "mortgage": 180997
+    }
+   },
+   {
+    "month": "2031-12",
+    "say": "Dec 2031",
+    "left": 180202,
+    "loans": {
+     "mortgage": 180202
+    }
+   },
+   {
+    "month": "2032-01",
+    "say": "Jan 2032",
+    "left": 179405,
+    "loans": {
+     "mortgage": 179405
+    }
+   },
+   {
+    "month": "2032-02",
+    "say": "Feb 2032",
+    "left": 178605,
+    "loans": {
+     "mortgage": 178605
+    }
+   },
+   {
+    "month": "2032-03",
+    "say": "Mar 2032",
+    "left": 177802,
+    "loans": {
+     "mortgage": 177802
+    }
+   },
+   {
+    "month": "2032-04",
+    "say": "Apr 2032",
+    "left": 176996,
+    "loans": {
+     "mortgage": 176996
+    }
+   },
+   {
+    "month": "2032-05",
+    "say": "May 2032",
+    "left": 176187,
+    "loans": {
+     "mortgage": 176187
+    }
+   },
+   {
+    "month": "2032-06",
+    "say": "Jun 2032",
+    "left": 175375,
+    "loans": {
+     "mortgage": 175375
+    }
+   },
+   {
+    "month": "2032-07",
+    "say": "Jul 2032",
+    "left": 174560,
+    "loans": {
+     "mortgage": 174560
+    }
+   },
+   {
+    "month": "2032-08",
+    "say": "Aug 2032",
+    "left": 173742,
+    "loans": {
+     "mortgage": 173742
+    }
+   },
+   {
+    "month": "2032-09",
+    "say": "Sep 2032",
+    "left": 172922,
+    "loans": {
+     "mortgage": 172922
+    }
+   },
+   {
+    "month": "2032-10",
+    "say": "Oct 2032",
+    "left": 172098,
+    "loans": {
+     "mortgage": 172098
+    }
+   },
+   {
+    "month": "2032-11",
+    "say": "Nov 2032",
+    "left": 171271,
+    "loans": {
+     "mortgage": 171271
+    }
+   },
+   {
+    "month": "2032-12",
+    "say": "Dec 2032",
+    "left": 170441,
+    "loans": {
+     "mortgage": 170441
+    }
+   },
+   {
+    "month": "2033-01",
+    "say": "Jan 2033",
+    "left": 169608,
+    "loans": {
+     "mortgage": 169608
+    }
+   },
+   {
+    "month": "2033-02",
+    "say": "Feb 2033",
+    "left": 168772,
+    "loans": {
+     "mortgage": 168772
+    }
+   },
+   {
+    "month": "2033-03",
+    "say": "Mar 2033",
+    "left": 167933,
+    "loans": {
+     "mortgage": 167933
+    }
+   },
+   {
+    "month": "2033-04",
+    "say": "Apr 2033",
+    "left": 167091,
+    "loans": {
+     "mortgage": 167091
+    }
+   },
+   {
+    "month": "2033-05",
+    "say": "May 2033",
+    "left": 166246,
+    "loans": {
+     "mortgage": 166246
+    }
+   },
+   {
+    "month": "2033-06",
+    "say": "Jun 2033",
+    "left": 165397,
+    "loans": {
+     "mortgage": 165397
+    }
+   },
+   {
+    "month": "2033-07",
+    "say": "Jul 2033",
+    "left": 164546,
+    "loans": {
+     "mortgage": 164546
+    }
+   },
+   {
+    "month": "2033-08",
+    "say": "Aug 2033",
+    "left": 163692,
+    "loans": {
+     "mortgage": 163692
+    }
+   },
+   {
+    "month": "2033-09",
+    "say": "Sep 2033",
+    "left": 162834,
+    "loans": {
+     "mortgage": 162834
+    }
+   },
+   {
+    "month": "2033-10",
+    "say": "Oct 2033",
+    "left": 161973,
+    "loans": {
+     "mortgage": 161973
+    }
+   },
+   {
+    "month": "2033-11",
+    "say": "Nov 2033",
+    "left": 161109,
+    "loans": {
+     "mortgage": 161109
+    }
+   },
+   {
+    "month": "2033-12",
+    "say": "Dec 2033",
+    "left": 160242,
+    "loans": {
+     "mortgage": 160242
+    }
+   },
+   {
+    "month": "2034-01",
+    "say": "Jan 2034",
+    "left": 159372,
+    "loans": {
+     "mortgage": 159372
+    }
+   },
+   {
+    "month": "2034-02",
+    "say": "Feb 2034",
+    "left": 158499,
+    "loans": {
+     "mortgage": 158499
+    }
+   },
+   {
+    "month": "2034-03",
+    "say": "Mar 2034",
+    "left": 157622,
+    "loans": {
+     "mortgage": 157622
+    }
+   },
+   {
+    "month": "2034-04",
+    "say": "Apr 2034",
+    "left": 156742,
+    "loans": {
+     "mortgage": 156742
+    }
+   },
+   {
+    "month": "2034-05",
+    "say": "May 2034",
+    "left": 155859,
+    "loans": {
+     "mortgage": 155859
+    }
+   },
+   {
+    "month": "2034-06",
+    "say": "Jun 2034",
+    "left": 154973,
+    "loans": {
+     "mortgage": 154973
+    }
+   },
+   {
+    "month": "2034-07",
+    "say": "Jul 2034",
+    "left": 154083,
+    "loans": {
+     "mortgage": 154083
+    }
+   },
+   {
+    "month": "2034-08",
+    "say": "Aug 2034",
+    "left": 153191,
+    "loans": {
+     "mortgage": 153191
+    }
+   },
+   {
+    "month": "2034-09",
+    "say": "Sep 2034",
+    "left": 152294,
+    "loans": {
+     "mortgage": 152294
+    }
+   },
+   {
+    "month": "2034-10",
+    "say": "Oct 2034",
+    "left": 151395,
+    "loans": {
+     "mortgage": 151395
+    }
+   },
+   {
+    "month": "2034-11",
+    "say": "Nov 2034",
+    "left": 150493,
+    "loans": {
+     "mortgage": 150493
+    }
+   },
+   {
+    "month": "2034-12",
+    "say": "Dec 2034",
+    "left": 149587,
+    "loans": {
+     "mortgage": 149587
+    }
+   },
+   {
+    "month": "2035-01",
+    "say": "Jan 2035",
+    "left": 148677,
+    "loans": {
+     "mortgage": 148677
+    }
+   },
+   {
+    "month": "2035-02",
+    "say": "Feb 2035",
+    "left": 147765,
+    "loans": {
+     "mortgage": 147765
+    }
+   },
+   {
+    "month": "2035-03",
+    "say": "Mar 2035",
+    "left": 146849,
+    "loans": {
+     "mortgage": 146849
+    }
+   },
+   {
+    "month": "2035-04",
+    "say": "Apr 2035",
+    "left": 145930,
+    "loans": {
+     "mortgage": 145930
+    }
+   },
+   {
+    "month": "2035-05",
+    "say": "May 2035",
+    "left": 145007,
+    "loans": {
+     "mortgage": 145007
+    }
+   },
+   {
+    "month": "2035-06",
+    "say": "Jun 2035",
+    "left": 144081,
+    "loans": {
+     "mortgage": 144081
+    }
+   },
+   {
+    "month": "2035-07",
+    "say": "Jul 2035",
+    "left": 143152,
+    "loans": {
+     "mortgage": 143152
+    }
+   },
+   {
+    "month": "2035-08",
+    "say": "Aug 2035",
+    "left": 142219,
+    "loans": {
+     "mortgage": 142219
+    }
+   },
+   {
+    "month": "2035-09",
+    "say": "Sep 2035",
+    "left": 141283,
+    "loans": {
+     "mortgage": 141283
+    }
+   },
+   {
+    "month": "2035-10",
+    "say": "Oct 2035",
+    "left": 140343,
+    "loans": {
+     "mortgage": 140343
+    }
+   },
+   {
+    "month": "2035-11",
+    "say": "Nov 2035",
+    "left": 139400,
+    "loans": {
+     "mortgage": 139400
+    }
+   },
+   {
+    "month": "2035-12",
+    "say": "Dec 2035",
+    "left": 138454,
+    "loans": {
+     "mortgage": 138454
+    }
+   },
+   {
+    "month": "2036-01",
+    "say": "Jan 2036",
+    "left": 137504,
+    "loans": {
+     "mortgage": 137504
+    }
+   },
+   {
+    "month": "2036-02",
+    "say": "Feb 2036",
+    "left": 136550,
+    "loans": {
+     "mortgage": 136550
+    }
+   },
+   {
+    "month": "2036-03",
+    "say": "Mar 2036",
+    "left": 135593,
+    "loans": {
+     "mortgage": 135593
+    }
+   },
+   {
+    "month": "2036-04",
+    "say": "Apr 2036",
+    "left": 134633,
+    "loans": {
+     "mortgage": 134633
+    }
+   },
+   {
+    "month": "2036-05",
+    "say": "May 2036",
+    "left": 133669,
+    "loans": {
+     "mortgage": 133669
+    }
+   },
+   {
+    "month": "2036-06",
+    "say": "Jun 2036",
+    "left": 132702,
+    "loans": {
+     "mortgage": 132702
+    }
+   },
+   {
+    "month": "2036-07",
+    "say": "Jul 2036",
+    "left": 131731,
+    "loans": {
+     "mortgage": 131731
+    }
+   },
+   {
+    "month": "2036-08",
+    "say": "Aug 2036",
+    "left": 130756,
+    "loans": {
+     "mortgage": 130756
+    }
+   },
+   {
+    "month": "2036-09",
+    "say": "Sep 2036",
+    "left": 129778,
+    "loans": {
+     "mortgage": 129778
+    }
+   },
+   {
+    "month": "2036-10",
+    "say": "Oct 2036",
+    "left": 128796,
+    "loans": {
+     "mortgage": 128796
+    }
+   },
+   {
+    "month": "2036-11",
+    "say": "Nov 2036",
+    "left": 127811,
+    "loans": {
+     "mortgage": 127811
+    }
+   },
+   {
+    "month": "2036-12",
+    "say": "Dec 2036",
+    "left": 126822,
+    "loans": {
+     "mortgage": 126822
+    }
+   },
+   {
+    "month": "2037-01",
+    "say": "Jan 2037",
+    "left": 125830,
+    "loans": {
+     "mortgage": 125830
+    }
+   },
+   {
+    "month": "2037-02",
+    "say": "Feb 2037",
+    "left": 124834,
+    "loans": {
+     "mortgage": 124834
+    }
+   },
+   {
+    "month": "2037-03",
+    "say": "Mar 2037",
+    "left": 123834,
+    "loans": {
+     "mortgage": 123834
+    }
+   },
+   {
+    "month": "2037-04",
+    "say": "Apr 2037",
+    "left": 122830,
+    "loans": {
+     "mortgage": 122830
+    }
+   },
+   {
+    "month": "2037-05",
+    "say": "May 2037",
+    "left": 121823,
+    "loans": {
+     "mortgage": 121823
+    }
+   },
+   {
+    "month": "2037-06",
+    "say": "Jun 2037",
+    "left": 120812,
+    "loans": {
+     "mortgage": 120812
+    }
+   },
+   {
+    "month": "2037-07",
+    "say": "Jul 2037",
+    "left": 119798,
+    "loans": {
+     "mortgage": 119798
+    }
+   },
+   {
+    "month": "2037-08",
+    "say": "Aug 2037",
+    "left": 118780,
+    "loans": {
+     "mortgage": 118780
+    }
+   },
+   {
+    "month": "2037-09",
+    "say": "Sep 2037",
+    "left": 117758,
+    "loans": {
+     "mortgage": 117758
+    }
+   },
+   {
+    "month": "2037-10",
+    "say": "Oct 2037",
+    "left": 116732,
+    "loans": {
+     "mortgage": 116732
+    }
+   },
+   {
+    "month": "2037-11",
+    "say": "Nov 2037",
+    "left": 115703,
+    "loans": {
+     "mortgage": 115703
+    }
+   },
+   {
+    "month": "2037-12",
+    "say": "Dec 2037",
+    "left": 114670,
+    "loans": {
+     "mortgage": 114670
+    }
+   },
+   {
+    "month": "2038-01",
+    "say": "Jan 2038",
+    "left": 113633,
+    "loans": {
+     "mortgage": 113633
+    }
+   },
+   {
+    "month": "2038-02",
+    "say": "Feb 2038",
+    "left": 112592,
+    "loans": {
+     "mortgage": 112592
+    }
+   },
+   {
+    "month": "2038-03",
+    "say": "Mar 2038",
+    "left": 111547,
+    "loans": {
+     "mortgage": 111547
+    }
+   },
+   {
+    "month": "2038-04",
+    "say": "Apr 2038",
+    "left": 110499,
+    "loans": {
+     "mortgage": 110499
+    }
+   },
+   {
+    "month": "2038-05",
+    "say": "May 2038",
+    "left": 109447,
+    "loans": {
+     "mortgage": 109447
+    }
+   },
+   {
+    "month": "2038-06",
+    "say": "Jun 2038",
+    "left": 108391,
+    "loans": {
+     "mortgage": 108391
+    }
+   },
+   {
+    "month": "2038-07",
+    "say": "Jul 2038",
+    "left": 107331,
+    "loans": {
+     "mortgage": 107331
+    }
+   },
+   {
+    "month": "2038-08",
+    "say": "Aug 2038",
+    "left": 106267,
+    "loans": {
+     "mortgage": 106267
+    }
+   },
+   {
+    "month": "2038-09",
+    "say": "Sep 2038",
+    "left": 105199,
+    "loans": {
+     "mortgage": 105199
+    }
+   },
+   {
+    "month": "2038-10",
+    "say": "Oct 2038",
+    "left": 104128,
+    "loans": {
+     "mortgage": 104128
+    }
+   },
+   {
+    "month": "2038-11",
+    "say": "Nov 2038",
+    "left": 103052,
+    "loans": {
+     "mortgage": 103052
+    }
+   },
+   {
+    "month": "2038-12",
+    "say": "Dec 2038",
+    "left": 101973,
+    "loans": {
+     "mortgage": 101973
+    }
+   },
+   {
+    "month": "2039-01",
+    "say": "Jan 2039",
+    "left": 100889,
+    "loans": {
+     "mortgage": 100889
+    }
+   },
+   {
+    "month": "2039-02",
+    "say": "Feb 2039",
+    "left": 99802,
+    "loans": {
+     "mortgage": 99802
+    }
+   },
+   {
+    "month": "2039-03",
+    "say": "Mar 2039",
+    "left": 98710,
+    "loans": {
+     "mortgage": 98710
+    }
+   },
+   {
+    "month": "2039-04",
+    "say": "Apr 2039",
+    "left": 97615,
+    "loans": {
+     "mortgage": 97615
+    }
+   },
+   {
+    "month": "2039-05",
+    "say": "May 2039",
+    "left": 96516,
+    "loans": {
+     "mortgage": 96516
+    }
+   },
+   {
+    "month": "2039-06",
+    "say": "Jun 2039",
+    "left": 95412,
+    "loans": {
+     "mortgage": 95412
+    }
+   },
+   {
+    "month": "2039-07",
+    "say": "Jul 2039",
+    "left": 94305,
+    "loans": {
+     "mortgage": 94305
+    }
+   },
+   {
+    "month": "2039-08",
+    "say": "Aug 2039",
+    "left": 93193,
+    "loans": {
+     "mortgage": 93193
+    }
+   },
+   {
+    "month": "2039-09",
+    "say": "Sep 2039",
+    "left": 92078,
+    "loans": {
+     "mortgage": 92078
+    }
+   },
+   {
+    "month": "2039-10",
+    "say": "Oct 2039",
+    "left": 90958,
+    "loans": {
+     "mortgage": 90958
+    }
+   },
+   {
+    "month": "2039-11",
+    "say": "Nov 2039",
+    "left": 89835,
+    "loans": {
+     "mortgage": 89835
+    }
+   },
+   {
+    "month": "2039-12",
+    "say": "Dec 2039",
+    "left": 88707,
+    "loans": {
+     "mortgage": 88707
+    }
+   },
+   {
+    "month": "2040-01",
+    "say": "Jan 2040",
+    "left": 87575,
+    "loans": {
+     "mortgage": 87575
+    }
+   },
+   {
+    "month": "2040-02",
+    "say": "Feb 2040",
+    "left": 86439,
+    "loans": {
+     "mortgage": 86439
+    }
+   },
+   {
+    "month": "2040-03",
+    "say": "Mar 2040",
+    "left": 85299,
+    "loans": {
+     "mortgage": 85299
+    }
+   },
+   {
+    "month": "2040-04",
+    "say": "Apr 2040",
+    "left": 84154,
+    "loans": {
+     "mortgage": 84154
+    }
+   },
+   {
+    "month": "2040-05",
+    "say": "May 2040",
+    "left": 83006,
+    "loans": {
+     "mortgage": 83006
+    }
+   },
+   {
+    "month": "2040-06",
+    "say": "Jun 2040",
+    "left": 81853,
+    "loans": {
+     "mortgage": 81853
+    }
+   },
+   {
+    "month": "2040-07",
+    "say": "Jul 2040",
+    "left": 80696,
+    "loans": {
+     "mortgage": 80696
+    }
+   },
+   {
+    "month": "2040-08",
+    "say": "Aug 2040",
+    "left": 79534,
+    "loans": {
+     "mortgage": 79534
+    }
+   },
+   {
+    "month": "2040-09",
+    "say": "Sep 2040",
+    "left": 78369,
+    "loans": {
+     "mortgage": 78369
+    }
+   },
+   {
+    "month": "2040-10",
+    "say": "Oct 2040",
+    "left": 77199,
+    "loans": {
+     "mortgage": 77199
+    }
+   },
+   {
+    "month": "2040-11",
+    "say": "Nov 2040",
+    "left": 76025,
+    "loans": {
+     "mortgage": 76025
+    }
+   },
+   {
+    "month": "2040-12",
+    "say": "Dec 2040",
+    "left": 74847,
+    "loans": {
+     "mortgage": 74847
+    }
+   },
+   {
+    "month": "2041-01",
+    "say": "Jan 2041",
+    "left": 73664,
+    "loans": {
+     "mortgage": 73664
+    }
+   },
+   {
+    "month": "2041-02",
+    "say": "Feb 2041",
+    "left": 72477,
+    "loans": {
+     "mortgage": 72477
+    }
+   },
+   {
+    "month": "2041-03",
+    "say": "Mar 2041",
+    "left": 71286,
+    "loans": {
+     "mortgage": 71286
+    }
+   },
+   {
+    "month": "2041-04",
+    "say": "Apr 2041",
+    "left": 70090,
+    "loans": {
+     "mortgage": 70090
+    }
+   },
+   {
+    "month": "2041-05",
+    "say": "May 2041",
+    "left": 68890,
+    "loans": {
+     "mortgage": 68890
+    }
+   },
+   {
+    "month": "2041-06",
+    "say": "Jun 2041",
+    "left": 67686,
+    "loans": {
+     "mortgage": 67686
+    }
+   },
+   {
+    "month": "2041-07",
+    "say": "Jul 2041",
+    "left": 66477,
+    "loans": {
+     "mortgage": 66477
+    }
+   },
+   {
+    "month": "2041-08",
+    "say": "Aug 2041",
+    "left": 65264,
+    "loans": {
+     "mortgage": 65264
+    }
+   },
+   {
+    "month": "2041-09",
+    "say": "Sep 2041",
+    "left": 64046,
+    "loans": {
+     "mortgage": 64046
+    }
+   },
+   {
+    "month": "2041-10",
+    "say": "Oct 2041",
+    "left": 62824,
+    "loans": {
+     "mortgage": 62824
+    }
+   },
+   {
+    "month": "2041-11",
+    "say": "Nov 2041",
+    "left": 61597,
+    "loans": {
+     "mortgage": 61597
+    }
+   },
+   {
+    "month": "2041-12",
+    "say": "Dec 2041",
+    "left": 60366,
+    "loans": {
+     "mortgage": 60366
+    }
+   },
+   {
+    "month": "2042-01",
+    "say": "Jan 2042",
+    "left": 59130,
+    "loans": {
+     "mortgage": 59130
+    }
+   },
+   {
+    "month": "2042-02",
+    "say": "Feb 2042",
+    "left": 57890,
+    "loans": {
+     "mortgage": 57890
+    }
+   },
+   {
+    "month": "2042-03",
+    "say": "Mar 2042",
+    "left": 56646,
+    "loans": {
+     "mortgage": 56646
+    }
+   },
+   {
+    "month": "2042-04",
+    "say": "Apr 2042",
+    "left": 55396,
+    "loans": {
+     "mortgage": 55396
+    }
+   },
+   {
+    "month": "2042-05",
+    "say": "May 2042",
+    "left": 54143,
+    "loans": {
+     "mortgage": 54143
+    }
+   },
+   {
+    "month": "2042-06",
+    "say": "Jun 2042",
+    "left": 52884,
+    "loans": {
+     "mortgage": 52884
+    }
+   },
+   {
+    "month": "2042-07",
+    "say": "Jul 2042",
+    "left": 51621,
+    "loans": {
+     "mortgage": 51621
+    }
+   },
+   {
+    "month": "2042-08",
+    "say": "Aug 2042",
+    "left": 50354,
+    "loans": {
+     "mortgage": 50354
+    }
+   },
+   {
+    "month": "2042-09",
+    "say": "Sep 2042",
+    "left": 49081,
+    "loans": {
+     "mortgage": 49081
+    }
+   },
+   {
+    "month": "2042-10",
+    "say": "Oct 2042",
+    "left": 47804,
+    "loans": {
+     "mortgage": 47804
+    }
+   },
+   {
+    "month": "2042-11",
+    "say": "Nov 2042",
+    "left": 46523,
+    "loans": {
+     "mortgage": 46523
+    }
+   },
+   {
+    "month": "2042-12",
+    "say": "Dec 2042",
+    "left": 45237,
+    "loans": {
+     "mortgage": 45237
+    }
+   },
+   {
+    "month": "2043-01",
+    "say": "Jan 2043",
+    "left": 43946,
+    "loans": {
+     "mortgage": 43946
+    }
+   },
+   {
+    "month": "2043-02",
+    "say": "Feb 2043",
+    "left": 42650,
+    "loans": {
+     "mortgage": 42650
+    }
+   },
+   {
+    "month": "2043-03",
+    "say": "Mar 2043",
+    "left": 41350,
+    "loans": {
+     "mortgage": 41350
+    }
+   },
+   {
+    "month": "2043-04",
+    "say": "Apr 2043",
+    "left": 40044,
+    "loans": {
+     "mortgage": 40044
+    }
+   },
+   {
+    "month": "2043-05",
+    "say": "May 2043",
+    "left": 38734,
+    "loans": {
+     "mortgage": 38734
+    }
+   },
+   {
+    "month": "2043-06",
+    "say": "Jun 2043",
+    "left": 37420,
+    "loans": {
+     "mortgage": 37420
+    }
+   },
+   {
+    "month": "2043-07",
+    "say": "Jul 2043",
+    "left": 36100,
+    "loans": {
+     "mortgage": 36100
+    }
+   },
+   {
+    "month": "2043-08",
+    "say": "Aug 2043",
+    "left": 34776,
+    "loans": {
+     "mortgage": 34776
+    }
+   },
+   {
+    "month": "2043-09",
+    "say": "Sep 2043",
+    "left": 33446,
+    "loans": {
+     "mortgage": 33446
+    }
+   },
+   {
+    "month": "2043-10",
+    "say": "Oct 2043",
+    "left": 32112,
+    "loans": {
+     "mortgage": 32112
+    }
+   },
+   {
+    "month": "2043-11",
+    "say": "Nov 2043",
+    "left": 30773,
+    "loans": {
+     "mortgage": 30773
+    }
+   },
+   {
+    "month": "2043-12",
+    "say": "Dec 2043",
+    "left": 29429,
+    "loans": {
+     "mortgage": 29429
+    }
+   },
+   {
+    "month": "2044-01",
+    "say": "Jan 2044",
+    "left": 28081,
+    "loans": {
+     "mortgage": 28081
+    }
+   },
+   {
+    "month": "2044-02",
+    "say": "Feb 2044",
+    "left": 26727,
+    "loans": {
+     "mortgage": 26727
+    }
+   },
+   {
+    "month": "2044-03",
+    "say": "Mar 2044",
+    "left": 25368,
+    "loans": {
+     "mortgage": 25368
+    }
+   },
+   {
+    "month": "2044-04",
+    "say": "Apr 2044",
+    "left": 24005,
+    "loans": {
+     "mortgage": 24005
+    }
+   },
+   {
+    "month": "2044-05",
+    "say": "May 2044",
+    "left": 22636,
+    "loans": {
+     "mortgage": 22636
+    }
+   },
+   {
+    "month": "2044-06",
+    "say": "Jun 2044",
+    "left": 21262,
+    "loans": {
+     "mortgage": 21262
+    }
+   },
+   {
+    "month": "2044-07",
+    "say": "Jul 2044",
+    "left": 19884,
+    "loans": {
+     "mortgage": 19884
+    }
+   },
+   {
+    "month": "2044-08",
+    "say": "Aug 2044",
+    "left": 18500,
+    "loans": {
+     "mortgage": 18500
+    }
+   },
+   {
+    "month": "2044-09",
+    "say": "Sep 2044",
+    "left": 17111,
+    "loans": {
+     "mortgage": 17111
+    }
+   },
+   {
+    "month": "2044-10",
+    "say": "Oct 2044",
+    "left": 15717,
+    "loans": {
+     "mortgage": 15717
+    }
+   },
+   {
+    "month": "2044-11",
+    "say": "Nov 2044",
+    "left": 14318,
+    "loans": {
+     "mortgage": 14318
+    }
+   },
+   {
+    "month": "2044-12",
+    "say": "Dec 2044",
+    "left": 12914,
+    "loans": {
+     "mortgage": 12914
+    }
+   },
+   {
+    "month": "2045-01",
+    "say": "Jan 2045",
+    "left": 11505,
+    "loans": {
+     "mortgage": 11505
+    }
+   },
+   {
+    "month": "2045-02",
+    "say": "Feb 2045",
+    "left": 10091,
+    "loans": {
+     "mortgage": 10091
+    }
+   },
+   {
+    "month": "2045-03",
+    "say": "Mar 2045",
+    "left": 8671,
+    "loans": {
+     "mortgage": 8671
+    }
+   },
+   {
+    "month": "2045-04",
+    "say": "Apr 2045",
+    "left": 7246,
+    "loans": {
+     "mortgage": 7246
+    }
+   },
+   {
+    "month": "2045-05",
+    "say": "May 2045",
+    "left": 5816,
+    "loans": {
+     "mortgage": 5816
+    }
+   },
+   {
+    "month": "2045-06",
+    "say": "Jun 2045",
+    "left": 4381,
+    "loans": {
+     "mortgage": 4381
+    }
+   },
+   {
+    "month": "2045-07",
+    "say": "Jul 2045",
+    "left": 2941,
+    "loans": {
+     "mortgage": 2941
+    }
+   },
+   {
+    "month": "2045-08",
+    "say": "Aug 2045",
+    "left": 1495,
+    "loans": {
+     "mortgage": 1495
+    }
+   },
+   {
+    "month": "2045-09",
+    "say": "Sep 2045",
+    "left": 44,
+    "loans": {
+     "mortgage": 44
+    }
+   },
+   {
+    "month": "2045-10",
+    "say": "Oct 2045",
+    "left": 0,
+    "loans": {},
+    "note": "last payment of the mortgage"
+   }
+  ]
+ },
+ "mortgage": {
+  "title": "Mortgage · Willow",
+  "over": "Mortgage · UK · Akash and Mashu, half each",
+  "sub": "On Home, Northgate · ends Oct 2045",
+  "line": "Of £265,000 borrowed at 4.39% over 25 years, payments from Thu 1 Jul 2021. 66 payments made, and £5,000 overpaid on Fri 1 Mar 2024.",
+  "valueNote": "left to pay",
+  "update": "Update Mortgage · Willow",
+  "ask": "Ask about Mortgage · Willow",
+  "value": {
+   "say": "£223,080",
+   "n": 223080.0,
+   "in": "GBP"
+  },
+  "alt": null,
+  "chips": [
+   {
+    "text": "8 months ahead of plan",
+    "tone": "add"
+   },
+   {
+    "text": "Ends Oct 2045",
+    "tone": "neutral"
+   }
+  ],
+  "stats": {
+   "title": "The mortgage",
+   "note": "The payment and the end date are worked out from the terms, so they are not edited themselves. Interest left counts 4.39% after the fixed rate ends, since the lender’s variable rate is not known yet.",
+   "rows": [
+    {
+     "id": "payment",
+     "label": "Payment",
+     "say": "£1,456",
+     "note": "on the 1st · autopay",
+     "edit": false
+    },
+    {
+     "id": "rate",
+     "label": "Rate",
+     "say": "4.39%",
+     "note": "fixed until Fri 30 Jun 2028",
+     "edit": true
+    },
+    {
+     "id": "then",
+     "label": "Then",
+     "say": "Variable",
+     "note": "the lender’s rate, not known yet",
+     "edit": false
+    },
+    {
+     "id": "ends",
+     "label": "Ends",
+     "say": "Oct 2045",
+     "note": "the plan said Jun 2046",
+     "edit": false
+    },
+    {
+     "id": "below",
+     "label": "Below plan",
+     "say": "£5,640",
+     "note": "than the original schedule",
+     "edit": false
+    },
+    {
+     "id": "interest",
+     "label": "Interest left",
+     "say": "£104,668",
+     "note": "at 4.39% throughout",
+     "edit": false
+    }
+   ]
+  },
+  "events": {
+   "aside": "66 payments made",
+   "rows": [
+    {
+     "id": "next",
+     "title": "Next: Fri 1 Jan",
+     "say": "£1,456",
+     "note": "autopay, assumed paid after a grace period",
+     "next": true
+    },
+    {
+     "id": "last",
+     "title": "Payment · Tue 1 Dec 2026",
+     "say": "£1,456",
+     "note": "autopay, in the weekly digest",
+     "next": false
+    },
+    {
+     "id": "overpaid",
+     "title": "Overpaid · Fri 1 Mar 2024",
+     "say": "£5,000",
+     "note": "shortened the term by 8 months; saves £8,064 in interest",
+     "next": false
+    },
+    {
+     "id": "fixed",
+     "title": "Fixed rate ends · Fri 30 Jun 2028",
+     "say": "to come",
+     "note": "a dated change of terms; on the Projection as a milestone",
+     "next": false
+    },
+    {
+     "id": "first",
+     "title": "First payment · Thu 1 Jul 2021",
+     "say": "£265,000",
+     "note": "25 years at 4.39%",
+     "next": false
+    }
+   ]
+  },
+  "payments": {
+   "open": "Show all 66 payments",
+   "said": "66 payments: £101,096 paid",
+   "worked_from": "£265,000 at 4.39% over 25 years",
+   "years": [
+    {
+     "year": "2026",
+     "said": "£17,472 paid",
+     "rows": [
+      {
+       "on": "Tue 1 Dec 2026",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sun 1 Nov 2026",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Thu 1 Oct 2026",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Tue 1 Sep 2026",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sat 1 Aug 2026",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Wed 1 Jul 2026",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Mon 1 Jun 2026",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Fri 1 May 2026",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Wed 1 Apr 2026",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sun 1 Mar 2026",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sun 1 Feb 2026",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Thu 1 Jan 2026",
+       "what": "Payment",
+       "say": "£1,456"
+      }
+     ]
+    },
+    {
+     "year": "2025",
+     "said": "£17,472 paid",
+     "rows": [
+      {
+       "on": "Mon 1 Dec 2025",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sat 1 Nov 2025",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Wed 1 Oct 2025",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Mon 1 Sep 2025",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Fri 1 Aug 2025",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Tue 1 Jul 2025",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sun 1 Jun 2025",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Thu 1 May 2025",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Tue 1 Apr 2025",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sat 1 Mar 2025",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sat 1 Feb 2025",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Wed 1 Jan 2025",
+       "what": "Payment",
+       "say": "£1,456"
+      }
+     ]
+    },
+    {
+     "year": "2024",
+     "said": "£22,472 paid",
+     "rows": [
+      {
+       "on": "Sun 1 Dec 2024",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Fri 1 Nov 2024",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Tue 1 Oct 2024",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sun 1 Sep 2024",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Thu 1 Aug 2024",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Mon 1 Jul 2024",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sat 1 Jun 2024",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Wed 1 May 2024",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Mon 1 Apr 2024",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Fri 1 Mar 2024",
+       "what": "Overpaid",
+       "say": "£5,000"
+      },
+      {
+       "on": "Fri 1 Mar 2024",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Thu 1 Feb 2024",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Mon 1 Jan 2024",
+       "what": "Payment",
+       "say": "£1,456"
+      }
+     ]
+    },
+    {
+     "year": "2023",
+     "said": "£17,472 paid",
+     "rows": [
+      {
+       "on": "Fri 1 Dec 2023",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Wed 1 Nov 2023",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sun 1 Oct 2023",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Fri 1 Sep 2023",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Tue 1 Aug 2023",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sat 1 Jul 2023",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Thu 1 Jun 2023",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Mon 1 May 2023",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sat 1 Apr 2023",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Wed 1 Mar 2023",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Wed 1 Feb 2023",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sun 1 Jan 2023",
+       "what": "Payment",
+       "say": "£1,456"
+      }
+     ]
+    },
+    {
+     "year": "2022",
+     "said": "£17,472 paid",
+     "rows": [
+      {
+       "on": "Thu 1 Dec 2022",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Tue 1 Nov 2022",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sat 1 Oct 2022",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Thu 1 Sep 2022",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Mon 1 Aug 2022",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Fri 1 Jul 2022",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Wed 1 Jun 2022",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sun 1 May 2022",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Fri 1 Apr 2022",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Tue 1 Mar 2022",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Tue 1 Feb 2022",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sat 1 Jan 2022",
+       "what": "Payment",
+       "say": "£1,456"
+      }
+     ]
+    },
+    {
+     "year": "2021",
+     "said": "£8,736 paid",
+     "rows": [
+      {
+       "on": "Wed 1 Dec 2021",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Mon 1 Nov 2021",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Fri 1 Oct 2021",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Wed 1 Sep 2021",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Sun 1 Aug 2021",
+       "what": "Payment",
+       "say": "£1,456"
+      },
+      {
+       "on": "Thu 1 Jul 2021",
+       "what": "Payment",
+       "say": "£1,456"
+      }
+     ]
+    }
+   ]
+  },
+  "details_on_record": [
+   {
+    "label": "Matures or ends",
+    "say": "Sun 1 Oct 2045",
+    "edit": true
+   }
+  ],
+  "details_not_on_record": [
+   {
+    "label": "Account number",
+    "edit": true
+   },
+   {
+    "label": "Held with",
+    "edit": true
+   },
+   {
+    "label": "Scheme or type",
+    "edit": true
+   },
+   {
+    "label": "In the names of",
+    "edit": true
+   },
+   {
+    "label": "Opened",
+    "edit": false
+   },
+   {
+    "label": "Read from",
+    "edit": false
+   }
+  ],
+  "details_note": "No document was read for these details.",
+  "files": {
+   "rows": [],
+   "empty": "No files yet. A mortgage statement sent in the chat is kept with this record, and opens from here."
+  },
+  "balance_as_paid": [
+   {
+    "month": "2021-07",
+    "left": 264513
+   },
+   {
+    "month": "2021-08",
+    "left": 264024
+   },
+   {
+    "month": "2021-09",
+    "left": 263534
+   },
+   {
+    "month": "2021-10",
+    "left": 263041
+   },
+   {
+    "month": "2021-11",
+    "left": 262547
+   },
+   {
+    "month": "2021-12",
+    "left": 262051
+   },
+   {
+    "month": "2022-01",
+    "left": 261553
+   },
+   {
+    "month": "2022-02",
+    "left": 261054
+   },
+   {
+    "month": "2022-03",
+    "left": 260552
+   },
+   {
+    "month": "2022-04",
+    "left": 260049
+   },
+   {
+    "month": "2022-05",
+    "left": 259544
+   },
+   {
+    "month": "2022-06",
+    "left": 259037
+   },
+   {
+    "month": "2022-07",
+    "left": 258528
+   },
+   {
+    "month": "2022-08",
+    "left": 258017
+   },
+   {
+    "month": "2022-09",
+    "left": 257505
+   },
+   {
+    "month": "2022-10",
+    "left": 256990
+   },
+   {
+    "month": "2022-11",
+    "left": 256474
+   },
+   {
+    "month": "2022-12",
+    "left": 255956
+   },
+   {
+    "month": "2023-01",
+    "left": 255436
+   },
+   {
+    "month": "2023-02",
+    "left": 254914
+   },
+   {
+    "month": "2023-03",
+    "left": 254390
+   },
+   {
+    "month": "2023-04",
+    "left": 253864
+   },
+   {
+    "month": "2023-05",
+    "left": 253336
+   },
+   {
+    "month": "2023-06",
+    "left": 252807
+   },
+   {
+    "month": "2023-07",
+    "left": 252275
+   },
+   {
+    "month": "2023-08",
+    "left": 251742
+   },
+   {
+    "month": "2023-09",
+    "left": 251206
+   },
+   {
+    "month": "2023-10",
+    "left": 250669
+   },
+   {
+    "month": "2023-11",
+    "left": 250129
+   },
+   {
+    "month": "2023-12",
+    "left": 249588
+   },
+   {
+    "month": "2024-01",
+    "left": 249044
+   },
+   {
+    "month": "2024-02",
+    "left": 248499
+   },
+   {
+    "month": "2024-03",
+    "left": 242952
+   },
+   {
+    "month": "2024-04",
+    "left": 242384
+   },
+   {
+    "month": "2024-05",
+    "left": 241814
+   },
+   {
+    "month": "2024-06",
+    "left": 241242
+   },
+   {
+    "month": "2024-07",
+    "left": 240669
+   },
+   {
+    "month": "2024-08",
+    "left": 240093
+   },
+   {
+    "month": "2024-09",
+    "left": 239514
+   },
+   {
+    "month": "2024-10",
+    "left": 238934
+   },
+   {
+    "month": "2024-11",
+    "left": 238352
+   },
+   {
+    "month": "2024-12",
+    "left": 237767
+   },
+   {
+    "month": "2025-01",
+    "left": 237181
+   },
+   {
+    "month": "2025-02",
+    "left": 236592
+   },
+   {
+    "month": "2025-03",
+    "left": 236001
+   },
+   {
+    "month": "2025-04",
+    "left": 235408
+   },
+   {
+    "month": "2025-05",
+    "left": 234813
+   },
+   {
+    "month": "2025-06",
+    "left": 234215
+   },
+   {
+    "month": "2025-07",
+    "left": 233616
+   },
+   {
+    "month": "2025-08",
+    "left": 233014
+   },
+   {
+    "month": "2025-09",
+    "left": 232410
+   },
+   {
+    "month": "2025-10",
+    "left": 231804
+   },
+   {
+    "month": "2025-11",
+    "left": 231195
+   },
+   {
+    "month": "2025-12",
+    "left": 230584
+   },
+   {
+    "month": "2026-01",
+    "left": 229972
+   },
+   {
+    "month": "2026-02",
+    "left": 229356
+   },
+   {
+    "month": "2026-03",
+    "left": 228739
+   },
+   {
+    "month": "2026-04",
+    "left": 228119
+   },
+   {
+    "month": "2026-05",
+    "left": 227497
+   },
+   {
+    "month": "2026-06",
+    "left": 226873
+   },
+   {
+    "month": "2026-07",
+    "left": 226247
+   },
+   {
+    "month": "2026-08",
+    "left": 225618
+   },
+   {
+    "month": "2026-09",
+    "left": 224987
+   },
+   {
+    "month": "2026-10",
+    "left": 224353
+   },
+   {
+    "month": "2026-11",
+    "left": 223718
+   },
+   {
+    "month": "2026-12",
+    "left": 223080
+   }
+  ],
+  "original_plan": [
+   {
+    "month": "2021-07",
+    "left": 264513
+   },
+   {
+    "month": "2021-08",
+    "left": 264024
+   },
+   {
+    "month": "2021-09",
+    "left": 263534
+   },
+   {
+    "month": "2021-10",
+    "left": 263041
+   },
+   {
+    "month": "2021-11",
+    "left": 262547
+   },
+   {
+    "month": "2021-12",
+    "left": 262051
+   },
+   {
+    "month": "2022-01",
+    "left": 261553
+   },
+   {
+    "month": "2022-02",
+    "left": 261054
+   },
+   {
+    "month": "2022-03",
+    "left": 260552
+   },
+   {
+    "month": "2022-04",
+    "left": 260049
+   },
+   {
+    "month": "2022-05",
+    "left": 259544
+   },
+   {
+    "month": "2022-06",
+    "left": 259037
+   },
+   {
+    "month": "2022-07",
+    "left": 258528
+   },
+   {
+    "month": "2022-08",
+    "left": 258017
+   },
+   {
+    "month": "2022-09",
+    "left": 257505
+   },
+   {
+    "month": "2022-10",
+    "left": 256990
+   },
+   {
+    "month": "2022-11",
+    "left": 256474
+   },
+   {
+    "month": "2022-12",
+    "left": 255956
+   },
+   {
+    "month": "2023-01",
+    "left": 255436
+   },
+   {
+    "month": "2023-02",
+    "left": 254914
+   },
+   {
+    "month": "2023-03",
+    "left": 254390
+   },
+   {
+    "month": "2023-04",
+    "left": 253864
+   },
+   {
+    "month": "2023-05",
+    "left": 253336
+   },
+   {
+    "month": "2023-06",
+    "left": 252807
+   },
+   {
+    "month": "2023-07",
+    "left": 252275
+   },
+   {
+    "month": "2023-08",
+    "left": 251742
+   },
+   {
+    "month": "2023-09",
+    "left": 251206
+   },
+   {
+    "month": "2023-10",
+    "left": 250669
+   },
+   {
+    "month": "2023-11",
+    "left": 250129
+   },
+   {
+    "month": "2023-12",
+    "left": 249588
+   },
+   {
+    "month": "2024-01",
+    "left": 249044
+   },
+   {
+    "month": "2024-02",
+    "left": 248499
+   },
+   {
+    "month": "2024-03",
+    "left": 247952
+   },
+   {
+    "month": "2024-04",
+    "left": 247402
+   },
+   {
+    "month": "2024-05",
+    "left": 246851
+   },
+   {
+    "month": "2024-06",
+    "left": 246298
+   },
+   {
+    "month": "2024-07",
+    "left": 245742
+   },
+   {
+    "month": "2024-08",
+    "left": 245185
+   },
+   {
+    "month": "2024-09",
+    "left": 244625
+   },
+   {
+    "month": "2024-10",
+    "left": 244064
+   },
+   {
+    "month": "2024-11",
+    "left": 243500
+   },
+   {
+    "month": "2024-12",
+    "left": 242934
+   },
+   {
+    "month": "2025-01",
+    "left": 242367
+   },
+   {
+    "month": "2025-02",
+    "left": 241797
+   },
+   {
+    "month": "2025-03",
+    "left": 241225
+   },
+   {
+    "month": "2025-04",
+    "left": 240651
+   },
+   {
+    "month": "2025-05",
+    "left": 240075
+   },
+   {
+    "month": "2025-06",
+    "left": 239497
+   },
+   {
+    "month": "2025-07",
+    "left": 238916
+   },
+   {
+    "month": "2025-08",
+    "left": 238334
+   },
+   {
+    "month": "2025-09",
+    "left": 237749
+   },
+   {
+    "month": "2025-10",
+    "left": 237163
+   },
+   {
+    "month": "2025-11",
+    "left": 236574
+   },
+   {
+    "month": "2025-12",
+    "left": 235983
+   },
+   {
+    "month": "2026-01",
+    "left": 235390
+   },
+   {
+    "month": "2026-02",
+    "left": 234794
+   },
+   {
+    "month": "2026-03",
+    "left": 234197
+   },
+   {
+    "month": "2026-04",
+    "left": 233597
+   },
+   {
+    "month": "2026-05",
+    "left": 232995
+   },
+   {
+    "month": "2026-06",
+    "left": 232391
+   },
+   {
+    "month": "2026-07",
+    "left": 231785
+   },
+   {
+    "month": "2026-08",
+    "left": 231176
+   },
+   {
+    "month": "2026-09",
+    "left": 230566
+   },
+   {
+    "month": "2026-10",
+    "left": 229953
+   },
+   {
+    "month": "2026-11",
+    "left": 229338
+   },
+   {
+    "month": "2026-12",
+    "left": 228720
+   },
+   {
+    "month": "2027-01",
+    "left": 228100
+   },
+   {
+    "month": "2027-02",
+    "left": 227478
+   },
+   {
+    "month": "2027-03",
+    "left": 226854
+   },
+   {
+    "month": "2027-04",
+    "left": 226228
+   },
+   {
+    "month": "2027-05",
+    "left": 225599
+   },
+   {
+    "month": "2027-06",
+    "left": 224968
+   },
+   {
+    "month": "2027-07",
+    "left": 224334
+   },
+   {
+    "month": "2027-08",
+    "left": 223698
+   },
+   {
+    "month": "2027-09",
+    "left": 223060
+   },
+   {
+    "month": "2027-10",
+    "left": 222420
+   },
+   {
+    "month": "2027-11",
+    "left": 221777
+   },
+   {
+    "month": "2027-12",
+    "left": 221132
+   },
+   {
+    "month": "2028-01",
+    "left": 220484
+   },
+   {
+    "month": "2028-02",
+    "left": 219835
+   },
+   {
+    "month": "2028-03",
+    "left": 219182
+   },
+   {
+    "month": "2028-04",
+    "left": 218528
+   },
+   {
+    "month": "2028-05",
+    "left": 217871
+   },
+   {
+    "month": "2028-06",
+    "left": 217211
+   },
+   {
+    "month": "2028-07",
+    "left": 216549
+   },
+   {
+    "month": "2028-08",
+    "left": 215885
+   },
+   {
+    "month": "2028-09",
+    "left": 215219
+   },
+   {
+    "month": "2028-10",
+    "left": 214549
+   },
+   {
+    "month": "2028-11",
+    "left": 213878
+   },
+   {
+    "month": "2028-12",
+    "left": 213204
+   },
+   {
+    "month": "2029-01",
+    "left": 212527
+   },
+   {
+    "month": "2029-02",
+    "left": 211848
+   },
+   {
+    "month": "2029-03",
+    "left": 211167
+   },
+   {
+    "month": "2029-04",
+    "left": 210483
+   },
+   {
+    "month": "2029-05",
+    "left": 209797
+   },
+   {
+    "month": "2029-06",
+    "left": 209108
+   },
+   {
+    "month": "2029-07",
+    "left": 208416
+   },
+   {
+    "month": "2029-08",
+    "left": 207722
+   },
+   {
+    "month": "2029-09",
+    "left": 207026
+   },
+   {
+    "month": "2029-10",
+    "left": 206326
+   },
+   {
+    "month": "2029-11",
+    "left": 205625
+   },
+   {
+    "month": "2029-12",
+    "left": 204921
+   },
+   {
+    "month": "2030-01",
+    "left": 204214
+   },
+   {
+    "month": "2030-02",
+    "left": 203504
+   },
+   {
+    "month": "2030-03",
+    "left": 202792
+   },
+   {
+    "month": "2030-04",
+    "left": 202078
+   },
+   {
+    "month": "2030-05",
+    "left": 201361
+   },
+   {
+    "month": "2030-06",
+    "left": 200641
+   },
+   {
+    "month": "2030-07",
+    "left": 199918
+   },
+   {
+    "month": "2030-08",
+    "left": 199193
+   },
+   {
+    "month": "2030-09",
+    "left": 198466
+   },
+   {
+    "month": "2030-10",
+    "left": 197735
+   },
+   {
+    "month": "2030-11",
+    "left": 197002
+   },
+   {
+    "month": "2030-12",
+    "left": 196266
+   },
+   {
+    "month": "2031-01",
+    "left": 195528
+   },
+   {
+    "month": "2031-02",
+    "left": 194787
+   },
+   {
+    "month": "2031-03",
+    "left": 194043
+   },
+   {
+    "month": "2031-04",
+    "left": 193296
+   },
+   {
+    "month": "2031-05",
+    "left": 192547
+   },
+   {
+    "month": "2031-06",
+    "left": 191795
+   },
+   {
+    "month": "2031-07",
+    "left": 191040
+   },
+   {
+    "month": "2031-08",
+    "left": 190283
+   },
+   {
+    "month": "2031-09",
+    "left": 189522
+   },
+   {
+    "month": "2031-10",
+    "left": 188759
+   },
+   {
+    "month": "2031-11",
+    "left": 187993
+   },
+   {
+    "month": "2031-12",
+    "left": 187224
+   },
+   {
+    "month": "2032-01",
+    "left": 186453
+   },
+   {
+    "month": "2032-02",
+    "left": 185679
+   },
+   {
+    "month": "2032-03",
+    "left": 184901
+   },
+   {
+    "month": "2032-04",
+    "left": 184121
+   },
+   {
+    "month": "2032-05",
+    "left": 183338
+   },
+   {
+    "month": "2032-06",
+    "left": 182553
+   },
+   {
+    "month": "2032-07",
+    "left": 181764
+   },
+   {
+    "month": "2032-08",
+    "left": 180973
+   },
+   {
+    "month": "2032-09",
+    "left": 180178
+   },
+   {
+    "month": "2032-10",
+    "left": 179381
+   },
+   {
+    "month": "2032-11",
+    "left": 178581
+   },
+   {
+    "month": "2032-12",
+    "left": 177777
+   },
+   {
+    "month": "2033-01",
+    "left": 176971
+   },
+   {
+    "month": "2033-02",
+    "left": 176162
+   },
+   {
+    "month": "2033-03",
+    "left": 175350
+   },
+   {
+    "month": "2033-04",
+    "left": 174535
+   },
+   {
+    "month": "2033-05",
+    "left": 173717
+   },
+   {
+    "month": "2033-06",
+    "left": 172896
+   },
+   {
+    "month": "2033-07",
+    "left": 172073
+   },
+   {
+    "month": "2033-08",
+    "left": 171246
+   },
+   {
+    "month": "2033-09",
+    "left": 170416
+   },
+   {
+    "month": "2033-10",
+    "left": 169583
+   },
+   {
+    "month": "2033-11",
+    "left": 168746
+   },
+   {
+    "month": "2033-12",
+    "left": 167907
+   },
+   {
+    "month": "2034-01",
+    "left": 167065
+   },
+   {
+    "month": "2034-02",
+    "left": 166220
+   },
+   {
+    "month": "2034-03",
+    "left": 165372
+   },
+   {
+    "month": "2034-04",
+    "left": 164520
+   },
+   {
+    "month": "2034-05",
+    "left": 163665
+   },
+   {
+    "month": "2034-06",
+    "left": 162808
+   },
+   {
+    "month": "2034-07",
+    "left": 161947
+   },
+   {
+    "month": "2034-08",
+    "left": 161083
+   },
+   {
+    "month": "2034-09",
+    "left": 160216
+   },
+   {
+    "month": "2034-10",
+    "left": 159345
+   },
+   {
+    "month": "2034-11",
+    "left": 158472
+   },
+   {
+    "month": "2034-12",
+    "left": 157595
+   },
+   {
+    "month": "2035-01",
+    "left": 156715
+   },
+   {
+    "month": "2035-02",
+    "left": 155832
+   },
+   {
+    "month": "2035-03",
+    "left": 154946
+   },
+   {
+    "month": "2035-04",
+    "left": 154056
+   },
+   {
+    "month": "2035-05",
+    "left": 153163
+   },
+   {
+    "month": "2035-06",
+    "left": 152267
+   },
+   {
+    "month": "2035-07",
+    "left": 151368
+   },
+   {
+    "month": "2035-08",
+    "left": 150465
+   },
+   {
+    "month": "2035-09",
+    "left": 149559
+   },
+   {
+    "month": "2035-10",
+    "left": 148650
+   },
+   {
+    "month": "2035-11",
+    "left": 147737
+   },
+   {
+    "month": "2035-12",
+    "left": 146821
+   },
+   {
+    "month": "2036-01",
+    "left": 145902
+   },
+   {
+    "month": "2036-02",
+    "left": 144979
+   },
+   {
+    "month": "2036-03",
+    "left": 144053
+   },
+   {
+    "month": "2036-04",
+    "left": 143123
+   },
+   {
+    "month": "2036-05",
+    "left": 142191
+   },
+   {
+    "month": "2036-06",
+    "left": 141254
+   },
+   {
+    "month": "2036-07",
+    "left": 140315
+   },
+   {
+    "month": "2036-08",
+    "left": 139371
+   },
+   {
+    "month": "2036-09",
+    "left": 138425
+   },
+   {
+    "month": "2036-10",
+    "left": 137475
+   },
+   {
+    "month": "2036-11",
+    "left": 136521
+   },
+   {
+    "month": "2036-12",
+    "left": 135564
+   },
+   {
+    "month": "2037-01",
+    "left": 134604
+   },
+   {
+    "month": "2037-02",
+    "left": 133640
+   },
+   {
+    "month": "2037-03",
+    "left": 132672
+   },
+   {
+    "month": "2037-04",
+    "left": 131701
+   },
+   {
+    "month": "2037-05",
+    "left": 130726
+   },
+   {
+    "month": "2037-06",
+    "left": 129748
+   },
+   {
+    "month": "2037-07",
+    "left": 128766
+   },
+   {
+    "month": "2037-08",
+    "left": 127781
+   },
+   {
+    "month": "2037-09",
+    "left": 126792
+   },
+   {
+    "month": "2037-10",
+    "left": 125799
+   },
+   {
+    "month": "2037-11",
+    "left": 124803
+   },
+   {
+    "month": "2037-12",
+    "left": 123803
+   },
+   {
+    "month": "2038-01",
+    "left": 122800
+   },
+   {
+    "month": "2038-02",
+    "left": 121792
+   },
+   {
+    "month": "2038-03",
+    "left": 120781
+   },
+   {
+    "month": "2038-04",
+    "left": 119767
+   },
+   {
+    "month": "2038-05",
+    "left": 118749
+   },
+   {
+    "month": "2038-06",
+    "left": 117727
+   },
+   {
+    "month": "2038-07",
+    "left": 116701
+   },
+   {
+    "month": "2038-08",
+    "left": 115671
+   },
+   {
+    "month": "2038-09",
+    "left": 114638
+   },
+   {
+    "month": "2038-10",
+    "left": 113601
+   },
+   {
+    "month": "2038-11",
+    "left": 112560
+   },
+   {
+    "month": "2038-12",
+    "left": 111515
+   },
+   {
+    "month": "2039-01",
+    "left": 110467
+   },
+   {
+    "month": "2039-02",
+    "left": 109414
+   },
+   {
+    "month": "2039-03",
+    "left": 108358
+   },
+   {
+    "month": "2039-04",
+    "left": 107298
+   },
+   {
+    "month": "2039-05",
+    "left": 106234
+   },
+   {
+    "month": "2039-06",
+    "left": 105166
+   },
+   {
+    "month": "2039-07",
+    "left": 104095
+   },
+   {
+    "month": "2039-08",
+    "left": 103019
+   },
+   {
+    "month": "2039-09",
+    "left": 101940
+   },
+   {
+    "month": "2039-10",
+    "left": 100856
+   },
+   {
+    "month": "2039-11",
+    "left": 99769
+   },
+   {
+    "month": "2039-12",
+    "left": 98677
+   },
+   {
+    "month": "2040-01",
+    "left": 97582
+   },
+   {
+    "month": "2040-02",
+    "left": 96482
+   },
+   {
+    "month": "2040-03",
+    "left": 95379
+   },
+   {
+    "month": "2040-04",
+    "left": 94271
+   },
+   {
+    "month": "2040-05",
+    "left": 93159
+   },
+   {
+    "month": "2040-06",
+    "left": 92044
+   },
+   {
+    "month": "2040-07",
+    "left": 90924
+   },
+   {
+    "month": "2040-08",
+    "left": 89800
+   },
+   {
+    "month": "2040-09",
+    "left": 88672
+   },
+   {
+    "month": "2040-10",
+    "left": 87540
+   },
+   {
+    "month": "2040-11",
+    "left": 86404
+   },
+   {
+    "month": "2040-12",
+    "left": 85264
+   },
+   {
+    "month": "2041-01",
+    "left": 84119
+   },
+   {
+    "month": "2041-02",
+    "left": 82970
+   },
+   {
+    "month": "2041-03",
+    "left": 81817
+   },
+   {
+    "month": "2041-04",
+    "left": 80660
+   },
+   {
+    "month": "2041-05",
+    "left": 79499
+   },
+   {
+    "month": "2041-06",
+    "left": 78333
+   },
+   {
+    "month": "2041-07",
+    "left": 77163
+   },
+   {
+    "month": "2041-08",
+    "left": 75989
+   },
+   {
+    "month": "2041-09",
+    "left": 74811
+   },
+   {
+    "month": "2041-10",
+    "left": 73628
+   },
+   {
+    "month": "2041-11",
+    "left": 72441
+   },
+   {
+    "month": "2041-12",
+    "left": 71249
+   },
+   {
+    "month": "2042-01",
+    "left": 70054
+   },
+   {
+    "month": "2042-02",
+    "left": 68854
+   },
+   {
+    "month": "2042-03",
+    "left": 67649
+   },
+   {
+    "month": "2042-04",
+    "left": 66440
+   },
+   {
+    "month": "2042-05",
+    "left": 65227
+   },
+   {
+    "month": "2042-06",
+    "left": 64009
+   },
+   {
+    "month": "2042-07",
+    "left": 62786
+   },
+   {
+    "month": "2042-08",
+    "left": 61560
+   },
+   {
+    "month": "2042-09",
+    "left": 60328
+   },
+   {
+    "month": "2042-10",
+    "left": 59093
+   },
+   {
+    "month": "2042-11",
+    "left": 57852
+   },
+   {
+    "month": "2042-12",
+    "left": 56608
+   },
+   {
+    "month": "2043-01",
+    "left": 55358
+   },
+   {
+    "month": "2043-02",
+    "left": 54104
+   },
+   {
+    "month": "2043-03",
+    "left": 52846
+   },
+   {
+    "month": "2043-04",
+    "left": 51583
+   },
+   {
+    "month": "2043-05",
+    "left": 50315
+   },
+   {
+    "month": "2043-06",
+    "left": 49042
+   },
+   {
+    "month": "2043-07",
+    "left": 47765
+   },
+   {
+    "month": "2043-08",
+    "left": 46484
+   },
+   {
+    "month": "2043-09",
+    "left": 45197
+   },
+   {
+    "month": "2043-10",
+    "left": 43906
+   },
+   {
+    "month": "2043-11",
+    "left": 42610
+   },
+   {
+    "month": "2043-12",
+    "left": 41310
+   },
+   {
+    "month": "2044-01",
+    "left": 40004
+   },
+   {
+    "month": "2044-02",
+    "left": 38694
+   },
+   {
+    "month": "2044-03",
+    "left": 37379
+   },
+   {
+    "month": "2044-04",
+    "left": 36060
+   },
+   {
+    "month": "2044-05",
+    "left": 34735
+   },
+   {
+    "month": "2044-06",
+    "left": 33406
+   },
+   {
+    "month": "2044-07",
+    "left": 32071
+   },
+   {
+    "month": "2044-08",
+    "left": 30732
+   },
+   {
+    "month": "2044-09",
+    "left": 29388
+   },
+   {
+    "month": "2044-10",
+    "left": 28039
+   },
+   {
+    "month": "2044-11",
+    "left": 26685
+   },
+   {
+    "month": "2044-12",
+    "left": 25327
+   },
+   {
+    "month": "2045-01",
+    "left": 23963
+   },
+   {
+    "month": "2045-02",
+    "left": 22594
+   },
+   {
+    "month": "2045-03",
+    "left": 21220
+   },
+   {
+    "month": "2045-04",
+    "left": 19841
+   },
+   {
+    "month": "2045-05",
+    "left": 18458
+   },
+   {
+    "month": "2045-06",
+    "left": 17069
+   },
+   {
+    "month": "2045-07",
+    "left": 15675
+   },
+   {
+    "month": "2045-08",
+    "left": 14275
+   },
+   {
+    "month": "2045-09",
+    "left": 12871
+   },
+   {
+    "month": "2045-10",
+    "left": 11462
+   },
+   {
+    "month": "2045-11",
+    "left": 10047
+   },
+   {
+    "month": "2045-12",
+    "left": 8628
+   },
+   {
+    "month": "2046-01",
+    "left": 7203
+   },
+   {
+    "month": "2046-02",
+    "left": 5773
+   },
+   {
+    "month": "2046-03",
+    "left": 4337
+   },
+   {
+    "month": "2046-04",
+    "left": 2897
+   },
+   {
+    "month": "2046-05",
+    "left": 1451
+   },
+   {
+    "month": "2046-06",
+    "left": 0
+   }
+  ],
+  "ahead_from_the_schedule": [
+   {
+    "month": "2026-12",
+    "left": 223080
+   },
+   {
+    "month": "2027-01",
+    "left": 222439
+   },
+   {
+    "month": "2027-02",
+    "left": 221797
+   },
+   {
+    "month": "2027-03",
+    "left": 221152
+   },
+   {
+    "month": "2027-04",
+    "left": 220504
+   },
+   {
+    "month": "2027-05",
+    "left": 219854
+   },
+   {
+    "month": "2027-06",
+    "left": 219202
+   },
+   {
+    "month": "2027-07",
+    "left": 218548
+   },
+   {
+    "month": "2027-08",
+    "left": 217891
+   },
+   {
+    "month": "2027-09",
+    "left": 217231
+   },
+   {
+    "month": "2027-10",
+    "left": 216570
+   },
+   {
+    "month": "2027-11",
+    "left": 215905
+   },
+   {
+    "month": "2027-12",
+    "left": 215239
+   },
+   {
+    "month": "2028-01",
+    "left": 214570
+   },
+   {
+    "month": "2028-02",
+    "left": 213898
+   },
+   {
+    "month": "2028-03",
+    "left": 213224
+   },
+   {
+    "month": "2028-04",
+    "left": 212548
+   },
+   {
+    "month": "2028-05",
+    "left": 211869
+   },
+   {
+    "month": "2028-06",
+    "left": 211188
+   },
+   {
+    "month": "2028-07",
+    "left": 210504
+   },
+   {
+    "month": "2028-08",
+    "left": 209818
+   },
+   {
+    "month": "2028-09",
+    "left": 209129
+   },
+   {
+    "month": "2028-10",
+    "left": 208437
+   },
+   {
+    "month": "2028-11",
+    "left": 207743
+   },
+   {
+    "month": "2028-12",
+    "left": 207047
+   },
+   {
+    "month": "2029-01",
+    "left": 206348
+   },
+   {
+    "month": "2029-02",
+    "left": 205646
+   },
+   {
+    "month": "2029-03",
+    "left": 204942
+   },
+   {
+    "month": "2029-04",
+    "left": 204235
+   },
+   {
+    "month": "2029-05",
+    "left": 203526
+   },
+   {
+    "month": "2029-06",
+    "left": 202814
+   },
+   {
+    "month": "2029-07",
+    "left": 202100
+   },
+   {
+    "month": "2029-08",
+    "left": 201383
+   },
+   {
+    "month": "2029-09",
+    "left": 200663
+   },
+   {
+    "month": "2029-10",
+    "left": 199941
+   },
+   {
+    "month": "2029-11",
+    "left": 199216
+   },
+   {
+    "month": "2029-12",
+    "left": 198488
+   },
+   {
+    "month": "2030-01",
+    "left": 197758
+   },
+   {
+    "month": "2030-02",
+    "left": 197024
+   },
+   {
+    "month": "2030-03",
+    "left": 196289
+   },
+   {
+    "month": "2030-04",
+    "left": 195550
+   },
+   {
+    "month": "2030-05",
+    "left": 194809
+   },
+   {
+    "month": "2030-06",
+    "left": 194065
+   },
+   {
+    "month": "2030-07",
+    "left": 193319
+   },
+   {
+    "month": "2030-08",
+    "left": 192570
+   },
+   {
+    "month": "2030-09",
+    "left": 191818
+   },
+   {
+    "month": "2030-10",
+    "left": 191063
+   },
+   {
+    "month": "2030-11",
+    "left": 190306
+   },
+   {
+    "month": "2030-12",
+    "left": 189545
+   },
+   {
+    "month": "2031-01",
+    "left": 188782
+   },
+   {
+    "month": "2031-02",
+    "left": 188017
+   },
+   {
+    "month": "2031-03",
+    "left": 187248
+   },
+   {
+    "month": "2031-04",
+    "left": 186476
+   },
+   {
+    "month": "2031-05",
+    "left": 185702
+   },
+   {
+    "month": "2031-06",
+    "left": 184925
+   },
+   {
+    "month": "2031-07",
+    "left": 184145
+   },
+   {
+    "month": "2031-08",
+    "left": 183362
+   },
+   {
+    "month": "2031-09",
+    "left": 182577
+   },
+   {
+    "month": "2031-10",
+    "left": 181788
+   },
+   {
+    "month": "2031-11",
+    "left": 180997
+   },
+   {
+    "month": "2031-12",
+    "left": 180202
+   },
+   {
+    "month": "2032-01",
+    "left": 179405
+   },
+   {
+    "month": "2032-02",
+    "left": 178605
+   },
+   {
+    "month": "2032-03",
+    "left": 177802
+   },
+   {
+    "month": "2032-04",
+    "left": 176996
+   },
+   {
+    "month": "2032-05",
+    "left": 176187
+   },
+   {
+    "month": "2032-06",
+    "left": 175375
+   },
+   {
+    "month": "2032-07",
+    "left": 174560
+   },
+   {
+    "month": "2032-08",
+    "left": 173742
+   },
+   {
+    "month": "2032-09",
+    "left": 172922
+   },
+   {
+    "month": "2032-10",
+    "left": 172098
+   },
+   {
+    "month": "2032-11",
+    "left": 171271
+   },
+   {
+    "month": "2032-12",
+    "left": 170441
+   },
+   {
+    "month": "2033-01",
+    "left": 169608
+   },
+   {
+    "month": "2033-02",
+    "left": 168772
+   },
+   {
+    "month": "2033-03",
+    "left": 167933
+   },
+   {
+    "month": "2033-04",
+    "left": 167091
+   },
+   {
+    "month": "2033-05",
+    "left": 166246
+   },
+   {
+    "month": "2033-06",
+    "left": 165397
+   },
+   {
+    "month": "2033-07",
+    "left": 164546
+   },
+   {
+    "month": "2033-08",
+    "left": 163692
+   },
+   {
+    "month": "2033-09",
+    "left": 162834
+   },
+   {
+    "month": "2033-10",
+    "left": 161973
+   },
+   {
+    "month": "2033-11",
+    "left": 161109
+   },
+   {
+    "month": "2033-12",
+    "left": 160242
+   },
+   {
+    "month": "2034-01",
+    "left": 159372
+   },
+   {
+    "month": "2034-02",
+    "left": 158499
+   },
+   {
+    "month": "2034-03",
+    "left": 157622
+   },
+   {
+    "month": "2034-04",
+    "left": 156742
+   },
+   {
+    "month": "2034-05",
+    "left": 155859
+   },
+   {
+    "month": "2034-06",
+    "left": 154973
+   },
+   {
+    "month": "2034-07",
+    "left": 154083
+   },
+   {
+    "month": "2034-08",
+    "left": 153191
+   },
+   {
+    "month": "2034-09",
+    "left": 152294
+   },
+   {
+    "month": "2034-10",
+    "left": 151395
+   },
+   {
+    "month": "2034-11",
+    "left": 150493
+   },
+   {
+    "month": "2034-12",
+    "left": 149587
+   },
+   {
+    "month": "2035-01",
+    "left": 148677
+   },
+   {
+    "month": "2035-02",
+    "left": 147765
+   },
+   {
+    "month": "2035-03",
+    "left": 146849
+   },
+   {
+    "month": "2035-04",
+    "left": 145930
+   },
+   {
+    "month": "2035-05",
+    "left": 145007
+   },
+   {
+    "month": "2035-06",
+    "left": 144081
+   },
+   {
+    "month": "2035-07",
+    "left": 143152
+   },
+   {
+    "month": "2035-08",
+    "left": 142219
+   },
+   {
+    "month": "2035-09",
+    "left": 141283
+   },
+   {
+    "month": "2035-10",
+    "left": 140343
+   },
+   {
+    "month": "2035-11",
+    "left": 139400
+   },
+   {
+    "month": "2035-12",
+    "left": 138454
+   },
+   {
+    "month": "2036-01",
+    "left": 137504
+   },
+   {
+    "month": "2036-02",
+    "left": 136550
+   },
+   {
+    "month": "2036-03",
+    "left": 135593
+   },
+   {
+    "month": "2036-04",
+    "left": 134633
+   },
+   {
+    "month": "2036-05",
+    "left": 133669
+   },
+   {
+    "month": "2036-06",
+    "left": 132702
+   },
+   {
+    "month": "2036-07",
+    "left": 131731
+   },
+   {
+    "month": "2036-08",
+    "left": 130756
+   },
+   {
+    "month": "2036-09",
+    "left": 129778
+   },
+   {
+    "month": "2036-10",
+    "left": 128796
+   },
+   {
+    "month": "2036-11",
+    "left": 127811
+   },
+   {
+    "month": "2036-12",
+    "left": 126822
+   },
+   {
+    "month": "2037-01",
+    "left": 125830
+   },
+   {
+    "month": "2037-02",
+    "left": 124834
+   },
+   {
+    "month": "2037-03",
+    "left": 123834
+   },
+   {
+    "month": "2037-04",
+    "left": 122830
+   },
+   {
+    "month": "2037-05",
+    "left": 121823
+   },
+   {
+    "month": "2037-06",
+    "left": 120812
+   },
+   {
+    "month": "2037-07",
+    "left": 119798
+   },
+   {
+    "month": "2037-08",
+    "left": 118780
+   },
+   {
+    "month": "2037-09",
+    "left": 117758
+   },
+   {
+    "month": "2037-10",
+    "left": 116732
+   },
+   {
+    "month": "2037-11",
+    "left": 115703
+   },
+   {
+    "month": "2037-12",
+    "left": 114670
+   },
+   {
+    "month": "2038-01",
+    "left": 113633
+   },
+   {
+    "month": "2038-02",
+    "left": 112592
+   },
+   {
+    "month": "2038-03",
+    "left": 111547
+   },
+   {
+    "month": "2038-04",
+    "left": 110499
+   },
+   {
+    "month": "2038-05",
+    "left": 109447
+   },
+   {
+    "month": "2038-06",
+    "left": 108391
+   },
+   {
+    "month": "2038-07",
+    "left": 107331
+   },
+   {
+    "month": "2038-08",
+    "left": 106267
+   },
+   {
+    "month": "2038-09",
+    "left": 105199
+   },
+   {
+    "month": "2038-10",
+    "left": 104128
+   },
+   {
+    "month": "2038-11",
+    "left": 103052
+   },
+   {
+    "month": "2038-12",
+    "left": 101973
+   },
+   {
+    "month": "2039-01",
+    "left": 100889
+   },
+   {
+    "month": "2039-02",
+    "left": 99802
+   },
+   {
+    "month": "2039-03",
+    "left": 98710
+   },
+   {
+    "month": "2039-04",
+    "left": 97615
+   },
+   {
+    "month": "2039-05",
+    "left": 96516
+   },
+   {
+    "month": "2039-06",
+    "left": 95412
+   },
+   {
+    "month": "2039-07",
+    "left": 94305
+   },
+   {
+    "month": "2039-08",
+    "left": 93193
+   },
+   {
+    "month": "2039-09",
+    "left": 92078
+   },
+   {
+    "month": "2039-10",
+    "left": 90958
+   },
+   {
+    "month": "2039-11",
+    "left": 89835
+   },
+   {
+    "month": "2039-12",
+    "left": 88707
+   },
+   {
+    "month": "2040-01",
+    "left": 87575
+   },
+   {
+    "month": "2040-02",
+    "left": 86439
+   },
+   {
+    "month": "2040-03",
+    "left": 85299
+   },
+   {
+    "month": "2040-04",
+    "left": 84154
+   },
+   {
+    "month": "2040-05",
+    "left": 83006
+   },
+   {
+    "month": "2040-06",
+    "left": 81853
+   },
+   {
+    "month": "2040-07",
+    "left": 80696
+   },
+   {
+    "month": "2040-08",
+    "left": 79534
+   },
+   {
+    "month": "2040-09",
+    "left": 78369
+   },
+   {
+    "month": "2040-10",
+    "left": 77199
+   },
+   {
+    "month": "2040-11",
+    "left": 76025
+   },
+   {
+    "month": "2040-12",
+    "left": 74847
+   },
+   {
+    "month": "2041-01",
+    "left": 73664
+   },
+   {
+    "month": "2041-02",
+    "left": 72477
+   },
+   {
+    "month": "2041-03",
+    "left": 71286
+   },
+   {
+    "month": "2041-04",
+    "left": 70090
+   },
+   {
+    "month": "2041-05",
+    "left": 68890
+   },
+   {
+    "month": "2041-06",
+    "left": 67686
+   },
+   {
+    "month": "2041-07",
+    "left": 66477
+   },
+   {
+    "month": "2041-08",
+    "left": 65264
+   },
+   {
+    "month": "2041-09",
+    "left": 64046
+   },
+   {
+    "month": "2041-10",
+    "left": 62824
+   },
+   {
+    "month": "2041-11",
+    "left": 61597
+   },
+   {
+    "month": "2041-12",
+    "left": 60366
+   },
+   {
+    "month": "2042-01",
+    "left": 59130
+   },
+   {
+    "month": "2042-02",
+    "left": 57890
+   },
+   {
+    "month": "2042-03",
+    "left": 56646
+   },
+   {
+    "month": "2042-04",
+    "left": 55396
+   },
+   {
+    "month": "2042-05",
+    "left": 54143
+   },
+   {
+    "month": "2042-06",
+    "left": 52884
+   },
+   {
+    "month": "2042-07",
+    "left": 51621
+   },
+   {
+    "month": "2042-08",
+    "left": 50354
+   },
+   {
+    "month": "2042-09",
+    "left": 49081
+   },
+   {
+    "month": "2042-10",
+    "left": 47804
+   },
+   {
+    "month": "2042-11",
+    "left": 46523
+   },
+   {
+    "month": "2042-12",
+    "left": 45237
+   },
+   {
+    "month": "2043-01",
+    "left": 43946
+   },
+   {
+    "month": "2043-02",
+    "left": 42650
+   },
+   {
+    "month": "2043-03",
+    "left": 41350
+   },
+   {
+    "month": "2043-04",
+    "left": 40044
+   },
+   {
+    "month": "2043-05",
+    "left": 38734
+   },
+   {
+    "month": "2043-06",
+    "left": 37420
+   },
+   {
+    "month": "2043-07",
+    "left": 36100
+   },
+   {
+    "month": "2043-08",
+    "left": 34776
+   },
+   {
+    "month": "2043-09",
+    "left": 33446
+   },
+   {
+    "month": "2043-10",
+    "left": 32112
+   },
+   {
+    "month": "2043-11",
+    "left": 30773
+   },
+   {
+    "month": "2043-12",
+    "left": 29429
+   },
+   {
+    "month": "2044-01",
+    "left": 28081
+   },
+   {
+    "month": "2044-02",
+    "left": 26727
+   },
+   {
+    "month": "2044-03",
+    "left": 25368
+   },
+   {
+    "month": "2044-04",
+    "left": 24005
+   },
+   {
+    "month": "2044-05",
+    "left": 22636
+   },
+   {
+    "month": "2044-06",
+    "left": 21262
+   },
+   {
+    "month": "2044-07",
+    "left": 19884
+   },
+   {
+    "month": "2044-08",
+    "left": 18500
+   },
+   {
+    "month": "2044-09",
+    "left": 17111
+   },
+   {
+    "month": "2044-10",
+    "left": 15717
+   },
+   {
+    "month": "2044-11",
+    "left": 14318
+   },
+   {
+    "month": "2044-12",
+    "left": 12914
+   },
+   {
+    "month": "2045-01",
+    "left": 11505
+   },
+   {
+    "month": "2045-02",
+    "left": 10091
+   },
+   {
+    "month": "2045-03",
+    "left": 8671
+   },
+   {
+    "month": "2045-04",
+    "left": 7246
+   },
+   {
+    "month": "2045-05",
+    "left": 5816
+   },
+   {
+    "month": "2045-06",
+    "left": 4381
+   },
+   {
+    "month": "2045-07",
+    "left": 2941
+   },
+   {
+    "month": "2045-08",
+    "left": 1495
+   },
+   {
+    "month": "2045-09",
+    "left": 44
+   },
+   {
+    "month": "2045-10",
+    "left": 0
+   }
+  ],
+  "worked_out_here": {
+   "note": "Not sent by the server today, but it can work these out from the loan's terms (it already does for the Banyan Bank home loan). Say so in your report if you use one.",
+   "borrowed": "£265,000",
+   "repaid_so_far": "£41,920",
+   "repaid_n": 41920,
+   "repaid_share": "16% repaid",
+   "paid_in_all": "£101,096",
+   "of_it_interest": "£59,176",
+   "interest_n": 59176,
+   "by_year": [
+    {
+     "year": 2021,
+     "interest": 5790,
+     "off_the_loan": 2946
+    },
+    {
+     "year": 2022,
+     "interest": 11383,
+     "off_the_loan": 6089
+    },
+    {
+     "year": 2023,
+     "interest": 11110,
+     "off_the_loan": 6362
+    },
+    {
+     "year": 2024,
+     "interest": 10658,
+     "off_the_loan": 11814
+    },
+    {
+     "year": 2025,
+     "interest": 10296,
+     "off_the_loan": 7176
+    },
+    {
+     "year": 2026,
+     "interest": 9974,
+     "off_the_loan": 7498
+    }
+   ]
+  }
+ },
+ "homeloan": {
+  "title": "Home loan · Lotus Bank (Lake View, pre-EMI)",
+  "over": "Home loan · India · Akash’s",
+  "sub": "On Flat, Lake View (under construction) · ends Jan 2030",
+  "line": "₹23,12,064 left to pay at 8.55%, ₹16,473 a month. Pre-EMI: interest only on what is drawn, until possession. An estimate: drawn so far: the stages due by the end of 2026.",
+  "valueNote": "left to pay",
+  "update": "Update Home loan · Lotus Bank (Lake View, pre-EMI)",
+  "ask": "Ask about Home loan · Lotus Bank (Lake View, pre-EMI)",
+  "value": {
+   "say": "₹23,12,064",
+   "n": 2312064.0,
+   "in": "INR"
+  },
+  "alt": {
+   "say": "£20,984",
+   "n": 20984.0,
+   "in": "GBP"
+  },
+  "chips": [
+   {
+    "text": "Ends Jan 2030",
+    "tone": "neutral"
+   },
+   {
+    "text": "An estimate",
+    "tone": "pause"
+   }
+  ],
+  "one_balance": {
+   "title": "One balance on record",
+   "text": "A line needs two. The chart starts with the next statement."
+  },
+  "stats": {
+   "title": "The loan",
+   "note": null,
+   "rows": [
+    {
+     "id": "payment",
+     "label": "EMI",
+     "say": "₹16,473",
+     "note": "a month · £150 · autopay",
+     "edit": false
+    },
+    {
+     "id": "rate",
+     "label": "Rate",
+     "say": "8.55%",
+     "note": "interest only, until it is paid off",
+     "edit": true
+    },
+    {
+     "id": "sanctioned",
+     "label": "Sanctioned",
+     "say": "₹71,40,000",
+     "note": "₹23,12,064 drawn so far",
+     "edit": false
+    },
+    {
+     "id": "ends",
+     "label": "Ends",
+     "say": "Jan 2030",
+     "note": "the planned payoff",
+     "edit": false
+    },
+    {
+     "id": "interest",
+     "label": "Interest left",
+     "say": "₹6,09,518",
+     "note": "at 8.55%",
+     "edit": false
+    }
+   ]
+  },
+  "events": {
+   "aside": "2 events",
+   "rows": [
+    {
+     "id": "next",
+     "title": "Next: Fri 1 Jan",
+     "say": "₹16,473",
+     "note": "autopay",
+     "next": true
+    },
+    {
+     "id": "payoff",
+     "title": "Planned payoff · Jan 2030",
+     "say": "to come",
+     "note": "what is left is cleared then; on the Projection as a milestone",
+     "next": false
+    }
+   ]
+  },
+  "details_on_record": [],
+  "details_not_on_record": [
+   {
+    "label": "Account number",
+    "edit": true
+   },
+   {
+    "label": "Held with",
+    "edit": true
+   },
+   {
+    "label": "Scheme or type",
+    "edit": true
+   },
+   {
+    "label": "In the names of",
+    "edit": true
+   },
+   {
+    "label": "Opened",
+    "edit": false
+   },
+   {
+    "label": "Matures or ends",
+    "edit": true
+   },
+   {
+    "label": "Read from",
+    "edit": false
+   }
+  ],
+  "details_note": "No document was read for these details.",
+  "files": {
+   "rows": [],
+   "empty": "No files yet. A loan statement sent in the chat is kept with this record, and opens from here."
+  }
+ },
+ "card": {
+  "title": "Harbour card",
+  "over": "Credit card · UK · Akash’s",
+  "sub": "Clear today · next statement Tue 1 Dec",
+  "line": "Clear today. The Sun 1 Nov statement’s £1,458 was paid in full on Fri 20 Nov, so nothing is owed and no interest is charged.",
+  "valueNote": "owed today",
+  "update": "Update Harbour card",
+  "ask": "Ask about Harbour card",
+  "value": {
+   "say": "£0",
+   "n": 0.0,
+   "in": "GBP"
+  },
+  "alt": null,
+  "chips": [
+   {
+    "text": "Paid in full",
+    "tone": "add"
+   },
+   {
+    "text": "Next statement Tue 1 Dec",
+    "tone": "neutral"
+   }
+  ],
+  "stats": {
+   "title": "The last statement",
+   "note": "A card has no end date and no pencil: its balance, due date and minimum come from each statement, sent in the chat.",
+   "rows": [
+    {
+     "id": "statement",
+     "label": "Statement",
+     "say": "£1,458",
+     "note": "Sun 1 Nov",
+     "edit": false
+    },
+    {
+     "id": "minimum",
+     "label": "Minimum",
+     "say": "£25",
+     "note": "due Fri 20 Nov",
+     "edit": false
+    },
+    {
+     "id": "paid",
+     "label": "Paid",
+     "say": "£1,458",
+     "note": "in full, Fri 20 Nov",
+     "edit": false
+    },
+    {
+     "id": "next",
+     "label": "Next statement",
+     "say": "Tue 1 Dec",
+     "note": "due Sun 20 Dec",
+     "edit": false
+    }
+   ]
+  },
+  "events": {
+   "aside": "3 events",
+   "rows": [
+    {
+     "id": "next",
+     "title": "Next statement · Tue 1 Dec",
+     "say": "to come",
+     "note": "due Sun 20 Dec; MyPaisa asks then: in full, the minimum, or part?",
+     "next": true
+    },
+    {
+     "id": "paid",
+     "title": "Paid in full · Fri 20 Nov",
+     "say": "−£1,458",
+     "note": "a transfer, not spending",
+     "next": false
+    },
+    {
+     "id": "statement",
+     "title": "Statement · Sun 1 Nov",
+     "say": "£1,458",
+     "note": "minimum £25, due Fri 20 Nov",
+     "next": false
+    }
+   ]
+  },
+  "details_on_record": [],
+  "details_not_on_record": [
+   {
+    "label": "Account number",
+    "edit": true
+   },
+   {
+    "label": "Held with",
+    "edit": true
+   },
+   {
+    "label": "Scheme or type",
+    "edit": true
+   },
+   {
+    "label": "In the names of",
+    "edit": true
+   },
+   {
+    "label": "Opened",
+    "edit": false
+   },
+   {
+    "label": "Matures or ends",
+    "edit": false
+   },
+   {
+    "label": "Read from",
+    "edit": false
+   }
+  ],
+  "details_note": "No document was read for these details.",
+  "files": {
+   "rows": [],
+   "empty": "No files yet. A card statement sent in the chat is kept with this record, and opens from here."
+  }
+ }
+}
