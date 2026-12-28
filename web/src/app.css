@@ -18,6 +18,12 @@
 @import './lib/styles/correct.css';
 @import './lib/styles/home-panel.css';
 @import './lib/styles/home-cards.css';
+@import './lib/styles/picture.css';
+@import './lib/styles/pic-homes.css';
+@import './lib/styles/pic-steps.css';
+@import './lib/styles/pic-holdings.css';
+@import './lib/styles/tags.css';
+@import './lib/styles/lit.css';
 
 /* Tailwind's dark: follows the theme exactly as the tokens do: the system's setting, unless .t-light or .t-dark
    forces one. */

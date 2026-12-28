@@ -1,0 +1,416 @@
+{
+	"tags": {
+		"nature": "movable",
+		"liquidity": "locked_in",
+		"when": "until Sep 2041",
+		"says": "Pays on Mon 9 Sep 2041, not before."
+	},
+	"picture": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"fig": {
+					"amount": "526000",
+					"currency": "INR"
+				}
+			},
+			{
+				"text": " today, and "
+			},
+			{
+				"fig": {
+					"amount": "2341000",
+					"currency": "INR"
+				}
+			},
+			{
+				"text": " on Mon 9 Sep 2041."
+			}
+		],
+		"says": [
+			{
+				"key": "now",
+				"text": [
+					{
+						"fig": {
+							"amount": "526000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is what it is worth if it is given up today"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "4774",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "cover",
+				"text": [
+					{
+						"fig": {
+							"amount": "1350000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is the sum assured: the life cover, until it matures."
+					}
+				]
+			},
+			{
+				"key": "end",
+				"text": [
+					{
+						"fig": {
+							"amount": "2341000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " at maturity, on Mon 9 Sep 2041. That is "
+					},
+					{
+						"fig": {
+							"amount": "21247",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " at today’s rate."
+					}
+				]
+			},
+			{
+				"key": "premiums",
+				"text": [
+					{
+						"fig": {
+							"amount": "49000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " goes in each year, paid monthly, until Wed 2 Feb 2033."
+					}
+				]
+			},
+			{
+				"key": "whose",
+				"text": [
+					{
+						"text": "All of it is Akash’s."
+					},
+					{
+						"text": " No nominee is on record."
+					}
+				]
+			},
+			{
+				"key": "day:0",
+				"text": [
+					{
+						"text": "Thu 9 Sep 2027: still running."
+					}
+				]
+			},
+			{
+				"key": "day:1",
+				"text": [
+					{
+						"text": "Sat 9 Sep 2028: still running."
+					}
+				]
+			},
+			{
+				"key": "day:2",
+				"text": [
+					{
+						"text": "Sun 9 Sep 2029: still running."
+					}
+				]
+			},
+			{
+				"key": "day:3",
+				"text": [
+					{
+						"text": "Mon 9 Sep 2030: still running."
+					}
+				]
+			},
+			{
+				"key": "day:4",
+				"text": [
+					{
+						"text": "Tue 9 Sep 2031: still running."
+					}
+				]
+			},
+			{
+				"key": "day:5",
+				"text": [
+					{
+						"text": "Thu 9 Sep 2032: still running."
+					}
+				]
+			},
+			{
+				"key": "day:6",
+				"text": [
+					{
+						"text": "Fri 9 Sep 2033: still running."
+					}
+				]
+			},
+			{
+				"key": "day:7",
+				"text": [
+					{
+						"text": "Sat 9 Sep 2034: still running."
+					}
+				]
+			},
+			{
+				"key": "day:8",
+				"text": [
+					{
+						"text": "Sun 9 Sep 2035: still running."
+					}
+				]
+			},
+			{
+				"key": "day:9",
+				"text": [
+					{
+						"text": "Tue 9 Sep 2036: still running."
+					}
+				]
+			},
+			{
+				"key": "day:10",
+				"text": [
+					{
+						"text": "Wed 9 Sep 2037: still running."
+					}
+				]
+			},
+			{
+				"key": "day:11",
+				"text": [
+					{
+						"text": "Thu 9 Sep 2038: still running."
+					}
+				]
+			},
+			{
+				"key": "day:12",
+				"text": [
+					{
+						"text": "Fri 9 Sep 2039: still running."
+					}
+				]
+			},
+			{
+				"key": "day:13",
+				"text": [
+					{
+						"text": "Sun 9 Sep 2040: still running."
+					}
+				]
+			},
+			{
+				"key": "day:14",
+				"text": [
+					{
+						"fig": {
+							"amount": "2341000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " at maturity, on Mon 9 Sep 2041. That is "
+					},
+					{
+						"fig": {
+							"amount": "21247",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " at today’s rate."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "premium",
+				"label": "Premium",
+				"fig": {
+					"amount": "49000",
+					"currency": "INR",
+					"post": " a year"
+				},
+				"sub": [
+					{
+						"text": "paid monthly, until Wed 2 Feb 2033"
+					}
+				],
+				"lights": [
+					"premiums"
+				]
+			},
+			{
+				"id": "assured",
+				"label": "Sum assured",
+				"fig": {
+					"amount": "1350000",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "the life cover until it matures"
+					}
+				],
+				"lights": [
+					"cover"
+				],
+				"drawn": true
+			},
+			{
+				"id": "at",
+				"label": "At maturity",
+				"fig": {
+					"amount": "2341000",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "Mon 9 Sep 2041, in 14 years and 9 months"
+					}
+				],
+				"lights": [
+					"end",
+					"day:14"
+				],
+				"drawn": true
+			},
+			{
+				"id": "whose",
+				"label": "Whose",
+				"text": "Akash’s, all of it",
+				"sub": [
+					{
+						"text": "no nominee on record"
+					}
+				],
+				"lights": [
+					"whose"
+				]
+			}
+		],
+		"asks": [
+			{
+				"title": "Say what was put in, and when",
+				"note": "Then it shows its gain or its loss.",
+				"ask": "Add what was put into LIC New Money Back Policy, and when"
+			}
+		],
+		"draw": {
+			"kind": "term",
+			"scheme": "endowment",
+			"nowY": 0.2247,
+			"coverY": 0.5767,
+			"endY": 1.0,
+			"days": [
+				{
+					"day": "2027-09-09",
+					"label": "Thu 9 Sep 2027",
+					"what": "year"
+				},
+				{
+					"day": "2028-09-09",
+					"label": "Sat 9 Sep 2028",
+					"what": "year"
+				},
+				{
+					"day": "2029-09-09",
+					"label": "Sun 9 Sep 2029",
+					"what": "year"
+				},
+				{
+					"day": "2030-09-09",
+					"label": "Mon 9 Sep 2030",
+					"what": "year"
+				},
+				{
+					"day": "2031-09-09",
+					"label": "Tue 9 Sep 2031",
+					"what": "year"
+				},
+				{
+					"day": "2032-09-09",
+					"label": "Thu 9 Sep 2032",
+					"what": "year"
+				},
+				{
+					"day": "2033-09-09",
+					"label": "Fri 9 Sep 2033",
+					"what": "year"
+				},
+				{
+					"day": "2034-09-09",
+					"label": "Sat 9 Sep 2034",
+					"what": "year"
+				},
+				{
+					"day": "2035-09-09",
+					"label": "Sun 9 Sep 2035",
+					"what": "year"
+				},
+				{
+					"day": "2036-09-09",
+					"label": "Tue 9 Sep 2036",
+					"what": "year"
+				},
+				{
+					"day": "2037-09-09",
+					"label": "Wed 9 Sep 2037",
+					"what": "year"
+				},
+				{
+					"day": "2038-09-09",
+					"label": "Thu 9 Sep 2038",
+					"what": "year"
+				},
+				{
+					"day": "2039-09-09",
+					"label": "Fri 9 Sep 2039",
+					"what": "year"
+				},
+				{
+					"day": "2040-09-09",
+					"label": "Sun 9 Sep 2040",
+					"what": "year"
+				},
+				{
+					"day": "2041-09-09",
+					"label": "Mon 9 Sep 2041",
+					"what": "end"
+				}
+			],
+			"counted": true,
+			"givenUp": true
+		}
+	}
+}

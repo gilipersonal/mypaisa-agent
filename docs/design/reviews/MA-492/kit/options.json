@@ -1,0 +1,42 @@
+[
+ {
+  "at": "three",
+  "folder": "MA-492",
+  "k": "3a",
+  "name": "Lit figures",
+  "mark": "Recommended",
+  "lead": "Every rise or fall is a solid green or red badge with a bold arrow as tall as its figure. The arrow draws itself as the colour fills. There are three sizes: a move under 10% is small, 10 to 50% is medium, and 50% or more is large.",
+  "press": {
+   "home": "press > beside Today, then Mortgage, and watch both badges. Press a badge to see what it is measured against.",
+   "assets": "press the £177,169 badge, then Fell, then Rose. Open Investments and press its 16.7%."
+  },
+  "best": "Being seen at once. The largest moves stand out before you read a word, and it stays clear on a phone at low brightness.",
+  "cost": "Quiet. It is the strongest use of colour of the three, and an open badge covers what is under it for a moment."
+ },
+ {
+  "at": "three",
+  "folder": "MA-492",
+  "k": "3b",
+  "name": "It climbs",
+  "lead": "Every figure that moved stands on the slope it climbed, or at the foot of the one it came down. The slope is as high as the per cent it moved, so 100% is a cliff and 2% is nearly flat.",
+  "press": {
+   "home": "press Mortgage, then the slope under Owed, then Back to today. Drag along the line.",
+   "assets": "open Investments and press Websol’s slope. Then press Fell."
+  },
+  "best": "Showing how big a move was before you read the figure.",
+  "cost": "Small moves look small, and most moves are small. It takes the most height of the three, up to 5% more page."
+ },
+ {
+  "at": "three",
+  "folder": "MA-492",
+  "k": "3c",
+  "name": "The row takes the colour",
+  "lead": "The whole row fills with green from its left edge, as far across as it rose, and with red from its right edge if it fell. A full row is 100%. A solid line under the fill is what has happened; a dashed one is what has not happened yet.",
+  "press": {
+   "assets": "open Investments, then press Biggest rise, then Biggest fall. Press Fell, then Rose.",
+   "home": "press > beside Today, then Mortgage. Scroll to the loans and watch each row turn green as it is paid."
+  },
+  "best": "Seeing which records lead across a whole list, like a map.",
+  "cost": "Calm. A long list is a lot of green, and words sit across two colours."
+ }
+]

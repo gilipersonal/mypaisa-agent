@@ -1,0 +1,6 @@
+{"tags":[["press",".sm-row .sm-tag[data-k=immovable]",150],["shot","immovable-mid"],["contrast","immovable opening"],["wait",900],["shot","immovable"],["contrast","immovable"],["key","Escape",500],
+["press",".sm-big[data-k=illiquid]",220],["shot","illiquid-mid"],["wait",900],["shot","illiquid"],["key","Escape",500],
+["press",".sm-cell[data-k=fixed_term]",90],["shot","fixed-mid"],["wait",120],["contrast","fixed moving"],["wait",900],["shot","fixed"],["contrast","fixed"],
+["press",".sm-row .sm-tag[data-k=fixed_term]",1100],["shot","fixed-why"],["contrast","fixed why"],["key","Escape",500],
+["press",".sm-cell[data-k=marketable]",1100],["shot","marketable"],["press",".sm-cell[data-k=movable]",1100],["shot","movable"],["contrast","movable"],
+["press",".sm-all",120],["shot","all-mid"],["wait",900],["shot","all"],["press",".sm-row .sm-tag[data-k=liquid]",260],["shot","liquid-mid"],["contrast","liquid opening"],["wait",900],["shot","liquid"],["key","Escape",400]]}

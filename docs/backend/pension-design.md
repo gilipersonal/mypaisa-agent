@@ -232,7 +232,7 @@ own mark ("Forecast pot"). Other records' words do not change.
 
 ## 5. The Assets page's row
 
-- The line under the name says "opens at 57", not "unlocks at 57", on Home and Assets alike (`rows.py`, `assets.py`,
+- (Until MA-491, whose tag says "Locked in · until 57" in a row on Assets.) The line under the name says "opens at 57", not "unlocks at 57", on Home and Assets alike (`rows.py`, `assets.py`,
   and the stub's `overview.ts`, `assets.ts`).
 - `RowPic(kind="pension")` has `points` (0 to 1 of the highest, at most 24) when there are two or more values: a small
   line in place of the arch. `PicKind` gains `income`, a dashed line stepping up to a solid one.

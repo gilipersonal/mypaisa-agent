@@ -1,0 +1,28 @@
+{
+ "note": "The words of the tags. Two questions, one answer each. Nature follows India's General Clauses Act 1897, s.3(26) and s.3(36), and UK usage: land and what is fixed to it is immovable, everything else is movable. Liquidity is how long until it is cash; the app already keeps three answers (liquid, fixed term, locked), and these five split them without moving a total.",
+ "nature": {
+  "immovable": {"word": "Immovable", "means": "Land, or a building fixed to it. It cannot be moved, only sold where it stands."},
+  "movable": {"word": "Movable", "means": "Everything that is not land or a building: money, deposits, shares, funds, policies and pensions."}
+ },
+ "liquidity": {
+  "liquid": {"word": "Liquid", "side": "liquid", "step": 1, "means": "Cash now. You can spend it today.", "to_cash": "today", "app_total": "Liquid now"},
+  "marketable": {"word": "Marketable", "side": "liquid", "step": 2, "means": "Sold on a market, and cash in a few days, at that day's price.", "to_cash": "a few days", "app_total": "Liquid now"},
+  "fixed_term": {"word": "Fixed term", "side": "non-liquid", "step": 3, "means": "Pays on a date already agreed. Taking it early usually costs some of the interest.", "to_cash": "on its date", "app_total": "Fixed term"},
+  "locked_in": {"word": "Locked in", "side": "non-liquid", "step": 4, "means": "Cannot be taken before a date or an age.", "to_cash": "at its date or age", "app_total": "Locked"},
+  "illiquid": {"word": "Illiquid", "side": "non-liquid", "step": 5, "means": "No date. It has to be sold, which can take months.", "to_cash": "months, by a sale", "app_total": "Locked"}
+ },
+ "records": [
+  {"id": "flat", "kind": "Property", "name": "Flat, Lake View (being built)", "note": "Akash, Mashu and Mani, a third each", "fig": "₹84,00,000", "alt": "£69,421", "nature": "immovable", "liquidity": "illiquid", "when": "Handover May 2029"},
+  {"id": "home", "kind": "Property", "name": "Home, Northgate", "note": "Akash and Mashu, half each", "fig": "£412,000", "alt": "", "nature": "immovable", "liquidity": "illiquid", "when": ""},
+  {"id": "pension", "kind": "Pensions", "name": "Workplace pension · Fernlea", "note": "Akash’s", "fig": "£48,200", "alt": "", "nature": "movable", "liquidity": "locked_in", "when": "Until 57"},
+  {"id": "ppf", "kind": "Pensions", "name": "PPF · Lotus Bank", "note": "Akash’s", "fig": "₹6,40,000", "alt": "£5,289", "nature": "movable", "liquidity": "locked_in", "when": "Until 31 Mar 2031"},
+  {"id": "shares", "kind": "Investments", "name": "Shares · Infosys", "note": "Akash’s", "fig": "₹3,12,400", "alt": "£2,582", "nature": "movable", "liquidity": "marketable", "when": ""},
+  {"id": "fund", "kind": "Investments", "name": "Flexi Cap fund", "note": "Mashu’s", "fig": "₹8,75,000", "alt": "£7,231", "nature": "movable", "liquidity": "marketable", "when": ""},
+  {"id": "silver", "kind": "Investments", "name": "Silver ETC", "note": "Akash’s", "fig": "£1,940", "alt": "", "nature": "movable", "liquidity": "marketable", "when": ""},
+  {"id": "deposit", "kind": "Deposits", "name": "TD 1 yr · Banyan Post, Park Road (…5820)", "note": "Mani and Akash, half each", "fig": "₹4,00,000", "alt": "£3,306", "nature": "movable", "liquidity": "fixed_term", "when": "Pays 14 Apr 2027"},
+  {"id": "mis", "kind": "Deposits", "name": "MIS 5 yrs · Banyan Post", "note": "Mani’s", "fig": "₹3,00,000", "alt": "£2,479", "nature": "movable", "liquidity": "fixed_term", "when": "Pays 2 Apr 2030"},
+  {"id": "policy", "kind": "Policies", "name": "Banyan Life Labh", "note": "Akash’s", "fig": "₹2,10,000", "alt": "£1,736", "nature": "movable", "liquidity": "locked_in", "when": "Until 29 Apr 2034"},
+  {"id": "savings", "kind": "Cash", "name": "Savings · Banyan Post, Park Road (…4417)", "note": "Mani and Akash, half each", "fig": "₹64,250", "alt": "£531", "nature": "movable", "liquidity": "liquid", "when": ""},
+  {"id": "pot", "kind": "Cash", "name": "Harbour pot", "note": "Akash and Mashu, half each", "fig": "£3,150", "alt": "", "nature": "movable", "liquidity": "liquid", "when": ""}
+ ]
+}

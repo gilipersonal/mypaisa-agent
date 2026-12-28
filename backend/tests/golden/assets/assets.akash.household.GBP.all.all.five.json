@@ -418,21 +418,21 @@
         },
         {
           "fig": {
-            "amount": "50680",
+            "amount": "41422",
             "currency": "GBP"
           },
           "id": "fixed",
           "label": "Fixed term",
-          "note": "all 11"
+          "note": "9 records"
         },
         {
           "fig": {
-            "amount": "0",
+            "amount": "9258",
             "currency": "GBP"
           },
           "id": "locked",
           "label": "Locked",
-          "note": "none"
+          "note": "2 records"
         }
       ],
       "total": {

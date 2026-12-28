@@ -4,7 +4,8 @@ implementation of the trail exists to drift. To write them again after a change 
 
     MP_WRITE_GOLDEN=1 uv run pytest tests/golden/test_trail_golden.py
 
-and read the diff. `page.json` holds only what the trail adds to the Assets page; a sheet's file is its `trail`."""
+and read the diff. `page.json` holds only what the trail, the tags (MA-491) and what rose or fell (MA-492) add to the
+Assets page, which the stub does not send; a sheet's file is its `trail`."""
 
 import json
 import os
@@ -23,8 +24,9 @@ from tests.golden.seeded import app_for, asking, seeded
 GOLDEN = Path(__file__).parent / "trails"
 WRITE = os.environ.get("MP_WRITE_GOLDEN") == "1"
 SHEETS = ("home", "mis_1", "sbi_fd", "share_2", "ppfas", "workplace_pension_1", "nasdaq")
-ROW = ("id", "gain", "pic", "moved")
-GROUP = ("id", "bar", "trail")
+ROW = ("id", "gain", "pic", "moved", "tags", "about", "change")
+GROUP = ("id", "bar", "trail", "split", "changes")
+PAGE = ("trail", "tags", "change")
 
 
 @pytest.fixture(scope="module")
@@ -57,7 +59,7 @@ def only(doc: dict[str, object], keys: tuple[str, ...]) -> dict[str, object]:
 def test_ma469_ac3_the_pages_trail_is_the_golden(household: TestClient) -> None:
     page = household.get("/v1/assets", params={"view": "household", "currency": "GBP"}).json()
     groups = [{**only(g, GROUP), "rows": [only(r, ROW) for r in g["rows"]]} for g in page["groups"]]
-    held_to("page", {"trail": page["trail"], "groups": groups})
+    held_to("page", {**only(page, PAGE), "groups": groups})
 
 
 @pytest.mark.parametrize("record_id", SHEETS)

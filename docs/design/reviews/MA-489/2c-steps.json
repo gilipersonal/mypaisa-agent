@@ -1,0 +1,13 @@
+{"tags": [
+ ["shot","rest"],
+ ["press",".tw-list .tw-r .twg.label .twg-b",60], ["shot","turning"], ["wait",120], ["shot","turning2"], ["wait",400], ["shot","turned"], ["contrast","label turned"],
+ ["key","Escape",500],
+ ["press",".tw-list .twg.plate .twg-b",90], ["shot","plate-moving"], ["contrast","plate moving"], ["wait",400], ["shot","plate"], ["contrast","plate open"],
+ ["press",".tw-list .twg.on .twg-back",450],
+ ["press",".tw-head .twg-b",500], ["shot","big"], ["contrast","head open"], ["key","Escape",450],
+ ["press",".tw-liq .tw-l:nth-child(4)",130], ["shot","sorting"], ["contrast","sorting"], ["wait",700], ["shot","sorted"], ["contrast","sorted"],
+ ["press",".tw-nat .plate .twg-b",800], ["shot","sorted-plate"], ["contrast","sorted plate"],
+ ["press",".tw-nat .label .twg-b",800], ["shot","sorted-label"], ["contrast","sorted label"],
+ ["key","Escape",300],
+ ["press",".tw-kind:last-child .tw-r:last-child .twg-b",600], ["shot","last"], ["contrast","last open"]
+]}

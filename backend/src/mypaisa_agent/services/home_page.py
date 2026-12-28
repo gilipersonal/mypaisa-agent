@@ -6,7 +6,11 @@ amount label on the line's scale hidden. A share stays while it divides one hidd
 places, so the line and the bars are still drawn. What is owed against what is owned goes: Debts shows a viewer what is
 owed (the owner, 20 Dec 2026), so that one share would give them the total, and every share of the total its part. A
 payout's share of the listed ones goes too (MA-481): their card has one size of figure and no strip. So does a loan's
-part of what is owed (MA-484): with no amounts there is no bar of the loans."""
+part of what is owed (MA-484): with no amounts there is no bar of the loans.
+
+What the net worth rose by keeps only which way it went (MA-492). It rises by exactly what the debts fall by, and a
+viewer reads the debts: that amount over the per cent is the net worth, a size says about which per cent it was, and the
+note says it in words. What the debts fell by is the debts' own, and stays as it is."""
 
 from mypaisa_agent.domain.home_page import Home, Month, Payouts
 from mypaisa_agent.domain.members import Principal
@@ -20,7 +24,9 @@ def masked_home(doc: Home) -> Home:
     """Home as a viewer reads it."""
 
     def alone(month: Month) -> Month:
-        return month.model_copy(update={"owed_share": None, "owed_pct": None, "ours_pct": None})
+        rose = month.net_change and month.net_change.model_copy(update={"pct": None, "size": None, "note": ()})
+        shares = {"owed_share": None, "owed_pct": None, "ours_pct": None}
+        return month.model_copy(update={**shares, "net_change": rose})
 
     def unsized(payouts: Payouts | None) -> Payouts | None:
         items = () if payouts is None else tuple(p.model_copy(update={"share": None}) for p in payouts.items)

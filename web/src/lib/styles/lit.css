@@ -1,0 +1,287 @@
+/* A figure that rose or fell (MA-492, 3a; docs/design/reviews/MA-492/3a.css): a solid badge with a bold arrow as tall as
+   its figure, on green or red. Its size says how large the move is, from the per cent and never the amount: under 10%
+   small, 10% up to 50% medium, 50% and over large, each in proportion to the figure it stands beside. The navy hero is
+   dark in both themes, so it has its own pair. */
+.lit,
+.lit-n {
+	--lit-fill: var(--mp-lit-up);
+	--lit-on: var(--mp-lit-up-on);
+}
+.lit.bad,
+.lit-n.bad {
+	--lit-fill: var(--mp-lit-down);
+	--lit-on: var(--mp-lit-down-on);
+}
+.mp-hero .lit,
+.lit-n.navy {
+	--lit-fill: var(--mp-hero-lit-up);
+	--lit-on: var(--mp-hero-lit-up-on);
+}
+.mp-hero .lit.bad,
+.lit-n.navy.bad {
+	--lit-fill: var(--mp-hero-lit-down);
+	--lit-on: var(--mp-hero-lit-down-on);
+}
+
+/* in a row or a list */
+.lit {
+	--lit-fs: 13px;
+	--lit-h: 20px;
+	--lit-px: 6px;
+	--lit-r: 6px;
+	position: relative;
+	z-index: 0;
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 0 0.28em;
+	box-sizing: border-box;
+	min-height: var(--lit-h);
+	padding: 0 calc(var(--lit-px) + 1px) 0 var(--lit-px);
+	border-radius: var(--lit-r);
+	color: var(--lit-on);
+	font: 800 var(--lit-fs) / 1 var(--mp-font-round);
+	letter-spacing: -0.01em;
+	font-variant-numeric: tabular-nums;
+	text-align: left;
+	vertical-align: middle;
+	white-space: nowrap;
+}
+.lit[data-size='medium'] {
+	--lit-fs: 15px;
+	--lit-h: 24px;
+	--lit-px: 7px;
+	--lit-r: 8px;
+}
+.lit[data-size='large'] {
+	--lit-fs: 18px;
+	--lit-h: 28px;
+	--lit-px: 8px;
+	--lit-r: 9px;
+}
+/* beside a figure of its own */
+:is(.hm-figs, .hm-stats, .trl-read) .lit {
+	--lit-fs: 15px;
+	--lit-h: 24px;
+	--lit-px: 7px;
+	--lit-r: 7px;
+}
+:is(.hm-figs, .trl-read) .lit[data-size='medium'] {
+	--lit-fs: 18px;
+	--lit-h: 28px;
+	--lit-px: 8px;
+	--lit-r: 9px;
+}
+:is(.hm-figs, .trl-read) .lit[data-size='large'] {
+	--lit-fs: 22px;
+	--lit-h: 33px;
+	--lit-px: 9px;
+	--lit-r: 10px;
+}
+/* beside a page's total */
+.bigr .lit {
+	--lit-fs: 19px;
+	--lit-h: 30px;
+	--lit-px: 9px;
+	--lit-r: 9px;
+}
+.bigr .lit[data-size='medium'] {
+	--lit-fs: 24px;
+	--lit-h: 36px;
+	--lit-px: 11px;
+	--lit-r: 11px;
+}
+.bigr .lit[data-size='large'] {
+	--lit-fs: 28px;
+	--lit-h: 42px;
+	--lit-px: 12px;
+	--lit-r: 12px;
+}
+.lit::before {
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	border-radius: inherit;
+	background: var(--lit-fill);
+	content: '';
+}
+.lit-ar {
+	flex: none;
+	width: 0.7em;
+	height: 0.76em;
+	overflow: visible;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 4.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.lit.down .lit-ar {
+	rotate: 180deg;
+}
+.lit-t {
+	margin-left: 2px;
+	font: 600 13px/18px var(--mp-font);
+	letter-spacing: -0.01em;
+}
+.bigr .lit-t {
+	font-size: 15px;
+	line-height: 20px;
+}
+
+/* two storeys, the words under the figure: beside a total on a laptop and, where the two are too long for one line, on a
+   phone; and under Home's two figures where the words have no room beside them (home-panel.css) */
+@container page (min-width: 700px) {
+	.bigr .lit {
+		display: inline-grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		row-gap: 2px;
+		padding-block: 7px;
+	}
+	.bigr .lit-t {
+		grid-column: 1 / -1;
+		margin: 0;
+	}
+}
+@container page (max-width: 699.9px) {
+	.bigr .lit:is(.long, [data-size='large']) {
+		display: inline-grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		row-gap: 2px;
+		padding-block: 7px;
+	}
+	.bigr .lit:is(.long, [data-size='large']) .lit-t {
+		grid-column: 1 / -1;
+		margin: 0;
+	}
+}
+@container page (max-width: 345px) {
+	.bigr .lit {
+		display: inline-grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		row-gap: 2px;
+		padding-block: 7px;
+	}
+	.bigr .lit-t {
+		grid-column: 1 / -1;
+		margin: 0;
+	}
+}
+/* a row and a bar say in their own words what it is a change of, so there the badge's are for a screen reader, unless they
+   are all it has */
+:is(.hm-loan, .trl-a) .lit:not(.bare) .lit-t {
+	display: none;
+}
+
+/* a finger has 44 px, and the badge takes no more of the page than what is drawn */
+.lit-b {
+	position: relative;
+	display: inline-flex;
+	max-width: 100%;
+	vertical-align: middle;
+	cursor: pointer;
+}
+.lit-b::after {
+	position: absolute;
+	inset: min(0px, (100% - 44px) / 2);
+	content: '';
+}
+.lit-b:focus-visible,
+.hm-panel .lit-b:focus-visible {
+	outline: none;
+}
+.lit-b:focus-visible .lit {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+.mp-hero .lit-b:focus-visible .lit {
+	outline-color: var(--mp-hero-ink);
+}
+.hm-panel .lit-b:active {
+	opacity: 1;
+}
+
+/* pressed: what it is measured against, on the same colour; over a list that is open over the page (40 to 61), for its
+   rows are lit too, and under the curtain (70) */
+.lit-n {
+	z-index: 62;
+	box-sizing: border-box;
+	width: max-content;
+	max-width: min(264px, calc(100vw - 24px));
+	padding: 9px 12px 10px;
+	border-radius: 10px;
+	background: var(--lit-fill);
+	color: var(--lit-on);
+	font: 600 14px/19px var(--mp-font);
+	letter-spacing: 0;
+	text-wrap: pretty;
+	outline: none;
+	box-shadow: var(--mp-shadow-raised);
+}
+.lit-n:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+.lit-n.navy:focus-visible {
+	outline-color: var(--mp-hero-ink);
+}
+
+/* over its bar, whatever its size: the foot of the badge is where the foot of the amount was */
+.trl-wide .trl-a:has(.lit) {
+	z-index: 1;
+	transform: translate(-50%, calc(18px - 100%));
+}
+.trl-a .lit {
+	display: flex;
+}
+
+/* it lights once, as it lands: the colour fills from the side it came from and the arrow goes the way it went. It turns
+   over with one arrow. Under a finger on Home's line it is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+	.lit::before {
+		transform-origin: 50% 100%;
+		animation: lit-fill 420ms var(--mp-ease) 80ms both;
+	}
+	.lit.down::before {
+		transform-origin: 50% 0;
+	}
+	.lit > :is(.lit-f, .lit-t) {
+		animation: lit-in 180ms linear 160ms both;
+	}
+	.lit-ar {
+		transition: rotate 420ms var(--mp-ease);
+		animation: lit-arrow 420ms var(--mp-ease) 120ms both;
+	}
+	.lit-n[data-state='open'] {
+		animation: lit-in 140ms linear both;
+	}
+	.lit-b:active .lit {
+		scale: 0.96;
+	}
+	html.mp-curtained .lit,
+	html.mp-curtained .lit::before,
+	html.mp-curtained .lit > * {
+		animation-play-state: paused;
+	}
+	:is(.hm-still, .hm-direct) .lit::before,
+	:is(.hm-still, .hm-direct) .lit > * {
+		animation: none;
+	}
+}
+@keyframes lit-fill {
+	from {
+		transform: scaleY(0);
+	}
+}
+@keyframes lit-in {
+	from {
+		opacity: 0;
+	}
+}
+/* in the arrow's own turn, so one that points down comes from above */
+@keyframes lit-arrow {
+	from {
+		opacity: 0;
+		transform: translateY(70%);
+	}
+}

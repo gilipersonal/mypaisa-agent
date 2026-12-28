@@ -25,6 +25,7 @@ from mypaisa_agent.domain.assets import (
     AssetFilters,
     AssetsPage,
     AssetsSummary,
+    Change,
     ChartPart,
     DatedRow,
     Few,
@@ -37,10 +38,12 @@ from mypaisa_agent.domain.assets import (
     KindPeriod,
     KindTo,
     KindTrail,
+    LiquidityId,
     ListGroup,
     ListRow,
     LookRow,
     Maturing,
+    NatureId,
     NoMatch,
     PartCross,
     PartLine,
@@ -52,12 +55,13 @@ from mypaisa_agent.domain.assets import (
     Split,
     Stat,
     SummaryHero,
+    TagPart,
+    TagTotal,
     Trail,
     TrailWay,
     Whose,
 )
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding, Reader
-from mypaisa_agent.domain.kinds import Liquidity
 from mypaisa_agent.domain.members import Role
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.numbers import decimal_text
@@ -65,9 +69,10 @@ from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.rates import POUND, DayRates
 from mypaisa_agent.domain.records import Owner
 from mypaisa_agent.wealth.accounts import accounts_line, gained, read_account
+from mypaisa_agent.wealth.changes import PAID_FOR_THEM, PUT_IN, of_page, of_pension
 from mypaisa_agent.wealth.folds import Fold
 from mypaisa_agent.wealth.fx import MONEY_WORDS, convert, in_head, rate_pair, to_gbp
-from mypaisa_agent.wealth.home import resolve_view
+from mypaisa_agent.wealth.home import due_words, fixed_words, resolve_view
 from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.own_owe import ring_class, share_text
 from mypaisa_agent.wealth.parts import (
@@ -99,17 +104,21 @@ from mypaisa_agent.wealth.rows import (
     text_attr,
 )
 from mypaisa_agent.wealth.shares import weight
-from mypaisa_agent.wealth.totals import RUPEE, amount_of, assets_of, member_name
+from mypaisa_agent.wealth.tags import LIQUIDITIES, NATURES, CardTotal, named_of, side_of, tags_of, was_due
+from mypaisa_agent.wealth.totals import RUPEE, amount_of, assets_of, member_name, share_out
 from mypaisa_agent.wealth.trail import (
     TAKES_MONEY,
     Counted,
     Moved,
     amount_gain,
+    changes_of,
     counted,
+    exactly,
     kind_bars,
     page_trail,
     parts_of,
     read_moved,
+    row_change,
     row_gain,
     row_pic,
     settle,
@@ -130,7 +139,6 @@ from mypaisa_agent.wealth.words import (
 from mypaisa_agent.wealth.xirr_words import method_parts, methods_card, xirr_mark
 
 type MaturesId = Literal["year", "five", "later", "none"]
-type LiquidityKind = Literal["liquid", "fixed", "locked"]
 
 APOSTROPHE = "\u2019"  # the board's apostrophe, U+2019
 UK = "GB"  # the seed writes the United Kingdom by its ISO code; the filters and the stub say UK
@@ -213,6 +221,7 @@ MATURING_ICON: Mapping[str, str] = {
 # The last period on Deposits' page of its own: a deposit with no maturity day (MA-383).
 NO_DAY = ("none", "No maturity day", "No maturity day")
 PROPERTY_KIND = "property"
+SHARE_PARTS = Decimal(10000)  # a share is sent to a ten-thousandth of the whole
 MATURITY_DATE = "maturity_date"
 UNLOCKS_AT = "unlocks_at"
 VALUATION_DUE = "valuation_due"
@@ -514,10 +523,19 @@ def account_note(a: AssetFigures, reader: Reader, holding: Holding, view: str) -
     return f"{who} · {COUNTRY_WORD.get(record.country, record.country)}"
 
 
-def note_of(a: AssetFigures, reader: Reader, holding: Holding, view: str) -> str:
+def _day_words(holding: Holding, day: str, today: str) -> str:
+    """When the record matures, in its line: "matures Mon 14 Dec", "matures Mar 2031", "was due Thu 10 Dec 2026"."""
+    if was_due(holding, today):
+        return f"was due {day_label(day, with_year=True)}"
+    p = day_parts(day)
+    return f"matures {day_label(day)}" if matures_of(holding, today) == "year" else f"matures {p.month} {p.year}"
+
+
+def note_of(a: AssetFigures, reader: Reader, holding: Holding, view: str, *, dated: bool = True) -> str:
     """The line under a record's name (`noteOf`, without its XIRR: the chip says it, S5): whose, where, the account,
     and when it matures or opens. A flat being built says so, and when it is handed over, in their place (MA-444);
-    an investment account always says whose it is and where, "Akash · UK" (MA-459)."""
+    an investment account always says whose it is and where, "Akash · UK" (MA-459). Not `dated`, it leaves the day it
+    matures and the age it opens at to its tag, which says them (MA-491)."""
     record = holding.record
     if record.kind in BEING_BUILT:
         return being_built_line(holding)
@@ -535,15 +553,11 @@ def note_of(a: AssetFigures, reader: Reader, holding: Holding, view: str) -> str
     if kind_of(holding) == "investments" and record.country == UK and account:
         parts.append(account)
     opens = opens_text(holding)
-    if opens is not None:
+    if opens is not None and (dated or pays_income(holding)):  # the day an income starts is no day it opens
         parts.append(opens)
     day = matures(holding)
-    if day:
-        today = a.figures.today.isoformat()
-        p = day_parts(day)
-        parts.append(
-            f"matures {day_label(day)}" if matures_of(holding, today) == "year" else f"matures {p.month} {p.year}"
-        )
+    if day and dated:
+        parts.append(_day_words(holding, day, a.figures.today.isoformat()))
     line = " · ".join(p for p in parts if p)
     if line:
         return line
@@ -558,14 +572,17 @@ class Period(NamedTuple):
 
 def period_of(day: str, today: str) -> Period:
     """The period a day falls in, seen from today: this month, then the quarters to the end of next year, then the
-    year after, then everything later; a quarter already begun starts at next month (`periodOf`)."""
+    year after, then everything later; a quarter already begun starts at next month (`periodOf`). A day in a month gone
+    by has a period of its own, before them all, since this month is not when it was due (MA-491)."""
     ty, tm = int(today[:4]), int(today[5:7])
     y, m = int(day[:4]), int(day[5:7])
 
     def month(k: int) -> str:
         return day_parts(f"2000-{k:02d}-01").month
 
-    if y < ty or (y == ty and m <= tm):
+    if (y, m) < (ty, tm):
+        return Period("past", f"Was due before {MONTH_NAMES[tm - 1]} {ty}", f"Before {month(tm)} {ty}")
+    if (y, m) == (ty, tm):
         return Period("m0", f"This month, {MONTH_NAMES[tm - 1]} {ty}", f"{month(tm)} {ty}")
     if y <= ty + 1:
         q = (m - 1) // 3
@@ -587,6 +604,7 @@ def row_of(p: Page, x: Held) -> ListRow:
     day = matures(h)
     period = period_of(day, today).id if day else (NO_DAY[0] if kind_of(h) == "deposits" else None)
     income = pays_income(h)  # a year of it stands where the value would, with nothing beside it
+    tags = tags_of(h, today)
     return ListRow(
         id=h.record.record_id,
         href=f"/assets/{h.record.record_id}",
@@ -602,6 +620,9 @@ def row_of(p: Page, x: Held) -> ListRow:
         gain=amount_gain(x.moved, h.record.ccy, x.weight) if is_pension(h) else row_gain(x.moved),
         pic=row_pic(a.figures, h, a.history.get(h.record.record_id, ()), x.growth, x.moved),
         moved=parts_of(counted_in(p, x), head) if takes_money(h) else None,
+        tags=tags,
+        about=note_of(a, reader, h, view, dated=tags.when is None),
+        change=row_change(h, x.moved, x.weight),
     )
 
 
@@ -628,8 +649,8 @@ def _valuation_parts(items: Sequence[Held], today: str) -> list[str]:
 def kind_line(a: AssetFigures, kind: KindId, items: Sequence[Held]) -> str:
     """One plain line for a kind (`kindLine`, with 2c's counts); the Investments' says how many and what they gained
     once an account is held (MA-459). Else what needs a look first, a valuation overdue or due,
-    what matures this month, how many next year, how each XIRR came, when they unlock, cash ready today, how many in
-    India; the first two of these, the methods' counts kept whole when they start within them."""
+    what was due, what matures this month, how many next year, how each XIRR came, when they unlock, cash ready today,
+    how many in India; the first two of these, the methods' counts kept whole when they start within them."""
     if any(is_account(x.holding) for x in items):
         read = [
             (read_account(x.holding, a.history.get(x.holding.record.record_id, ()), x.growth), x.weight) for x in items
@@ -641,7 +662,10 @@ def kind_line(a: AssetFigures, kind: KindId, items: Sequence[Held]) -> str:
     n = len(items)
     parts = _valuation_parts(items, today)
     month = today[:7]
-    this_month = sum(1 for x in items if (d := matures(x.holding)) and d[:7] <= month)
+    due = sum(1 for x in items if was_due(x.holding, today))
+    if due > 0:
+        parts.append(due_words(due))
+    this_month = sum(1 for x in items if (d := matures(x.holding)) and d[:7] == month and d >= today)
     if this_month > 0:
         parts.append(f"{this_month} {'matures' if this_month == 1 else 'mature'} this month")
     next_year = str(int(today[:4]) + 1)
@@ -674,10 +698,62 @@ def abroad(p: Page, items: Sequence[Held]) -> bool:
 
 
 class Drawn(NamedTuple):
-    """A kind's money trail (MA-469): its steps, None for a kind that has none, and its bar in the list."""
+    """What a kind's money did (MA-469): each record as the page counts it, the kind's steps, whether it has a trail
+    of them, and its bar in the list."""
 
-    ways: Mapping[TrailWay, Decimal] | None
+    items: Sequence[Counted]
+    ways: Mapping[TrailWay, Decimal]
+    trailed: bool
     bar: KindTrail
+
+
+def split_of(items: Sequence[Held], total: Decimal, head: Currency, today: str) -> tuple[TagPart, ...]:
+    """A kind's total by how soon it is money (MA-491), the soonest first: the parts add up to it, and their shares to
+    the whole at the four places they are sent in. A kind worth nothing has no length to draw."""
+    by: dict[LiquidityId, list[Held]] = {}
+    for x in items:
+        by.setdefault(tags_of(x.holding, today).liquidity, []).append(x)
+    ids: list[LiquidityId] = [i for i in LIQUIDITIES if i in by]
+    worth = [sum_of([x.shown for x in by[i]]) for i in ids]
+    lengths = [max(n, ZERO) for n in worth]
+    whole = sum_of(lengths)
+    shares = largest_remainder(
+        [WIDE.multiply(ratio(n, whole), SHARE_PARTS) for n in lengths], SHARE_PARTS if whole > 0 else ZERO
+    )
+    return tuple(
+        TagPart(id=i, count=len(by[i]), fig=fig(n, head), share=WIDE.divide(share, SHARE_PARTS))
+        for i, n, share in zip(ids, share_out(worth, total, head), shares, strict=True)
+    )
+
+
+def tag_totals(groups: Sequence[ListGroup], head: Currency) -> tuple[TagTotal, ...]:
+    """How many of the records shown carry each word, and what they add up to: the kinds' own parts, so a word's total
+    is that of the records the list keeps when it is pressed, and the two natures, as the five liquidities, add up to
+    the page's. Only a home and a flat being built cannot be moved, and they are what is illiquid."""
+    parts = [part for g in groups for part in g.split or ()]
+
+    def of(word: NatureId | LiquidityId, kept: Sequence[TagPart]) -> TagTotal:
+        return TagTotal(
+            id=word, count=sum(x.count for x in kept), total=fig(sum_of([x.fig.amount for x in kept]), head)
+        )
+
+    natures: dict[NatureId, list[TagPart]] = {
+        "immovable": [x for x in parts if x.id == "illiquid"],
+        "movable": [x for x in parts if x.id != "illiquid"],
+    }
+    words = [of(i, natures[i]) for i in NATURES] + [of(i, [x for x in parts if x.id == i]) for i in LIQUIDITIES]
+    return tuple(t for t in words if t.count)
+
+
+def kind_changes(kind: KindId, drawn: Drawn, head: Currency) -> tuple[Change, ...] | None:
+    """What a kind's records rose by, then what they fell by (MA-492): of what went into those that say what that was,
+    or paid for a home; for pensions, amounts alone."""
+    if kind == "pensions":
+        found = (of_pension(drawn.ways["up"], head), of_pension(-drawn.ways["down"], head))
+        return tuple(c for c in found if c is not None) or None
+    put = PAID_FOR_THEM if kind == PROPERTY_KIND else PUT_IN
+    made = changes_of(drawn.items, drawn.ways, head, put)
+    return tuple(made.values()) or None
 
 
 def _group(  # noqa: PLR0913, PLR0917 - a kind, its records, its total and its trail
@@ -709,18 +785,32 @@ def _group(  # noqa: PLR0913, PLR0917 - a kind, its records, its total and its t
         if rest is not None
         else None,
         bar=drawn.bar,
-        trail=page_trail(kind.label.lower(), drawn.ways, kind_total, p.head, abroad=abroad(p, items))
-        if drawn.ways is not None
+        trail=page_trail(kind.label.lower(), drawn.items, drawn.ways, kind_total, p.head, abroad=abroad(p, items))
+        if drawn.trailed
         else None,
+        split=split_of(items, kind_total, p.head, p.a.figures.today.isoformat()),
+        changes=kind_changes(kind.id, drawn, p.head),
     )
 
 
 class Kinds(NamedTuple):
-    """The kinds with their rows, and the page's own money trail: the investments' and the deposits' steps added up
-    (MA-469)."""
+    """The kinds with their rows, the page's own money trail, the investments' and the deposits' steps added up
+    (MA-469), and what all of it rose or fell by (MA-492)."""
 
     groups: tuple[ListGroup, ...]
     trail: Trail | None
+    change: Change | None
+
+
+def page_change(
+    kinds: Sequence[Mapping[TrailWay, Decimal]], items: Sequence[Counted], held: Sequence[Held], head: Currency
+) -> Change | None:
+    """What everything that says what went in rose by, less what it fell by (MA-492). A pension's growth is never a part
+    of what was paid in (MA-471), so it is counted with those that do not say."""
+    ways = summed(kinds)
+    told = sum(1 for x in held if x.moved is not None and not is_pension(x.holding))
+    exact = (WIDE.subtract(exactly(items, "up"), exactly(items, "down")), exactly(items, "in"))
+    return of_page(ways["up"], ways["down"], ways["in"], head, told=told, untold=len(held) - told, exact=exact)
 
 
 def kinds_of(p: Page, held: Sequence[Held], total: Decimal, all_gbp: Decimal) -> Kinds:
@@ -729,22 +819,26 @@ def kinds_of(p: Page, held: Sequence[Held], total: Decimal, all_gbp: Decimal) ->
     kinds = [(k, [x for x in held if kind_of(x.holding) == k.id]) for k in KINDS]
     kinds = [(k, items) for k, items in kinds if items]
     totals = largest_remainder([sum_of([x.shown for x in items]) for _, items in kinds], total)
-    ways = [settle([counted_in(p, x) for x in items], part) for (_, items), part in zip(kinds, totals, strict=True)]
+    counts = [[counted_in(p, x) for x in items] for _, items in kinds]
+    ways = [settle(items, part) for items, part in zip(counts, totals, strict=True)]
     moves = [k.id in TAKES_MONEY for k, _ in kinds]
     shown_ways = [w if m else value_alone(w, part) for w, m, part in zip(ways, moves, totals, strict=True)]
     bars = kind_bars(list(zip(shown_ways, totals, strict=True)), p.head)
     groups = tuple(
-        _group(p, k, items, part, all_gbp, Drawn(w if m else None, bar))
-        for (k, items), part, w, m, bar in zip(kinds, totals, ways, moves, bars, strict=True)
+        _group(p, k, items, part, all_gbp, Drawn(n, w, m, bar))
+        for (k, items), part, n, w, m, bar in zip(kinds, totals, counts, ways, moves, bars, strict=True)
     )
     trail = page_trail(
         list_words([k.label.lower() for (k, _), m in zip(kinds, moves, strict=True) if m]),
+        [x for n, m in zip(counts, moves, strict=True) if m for x in n],
         summed([w for w, m in zip(ways, moves, strict=True) if m]),
         sum_of([part for part, m in zip(totals, moves, strict=True) if m]),
         p.head,
         abroad=abroad(p, [x for x in held if takes_money(x.holding)]),
     )
-    return Kinds(groups, trail)
+    said = [(w, n) for (k, _), w, n in zip(kinds, ways, counts, strict=True) if k.id != "pensions"]
+    change = page_change([w for w, _ in said], [x for _, n in said for x in n], held, p.head)
+    return Kinds(groups, trail, change)
 
 
 def periods_of(a: AssetFigures, items: Sequence[Held], total: Decimal, head: Currency) -> tuple[KindPeriod, ...]:
@@ -946,21 +1040,12 @@ def no_match(f: AssetFilters) -> NoMatch:
 # ---------- the summary ----------
 
 
-def _liquidity(holding: Holding) -> LiquidityKind:
-    match holding.record.liquidity:
-        case Liquidity.LIQUID:
-            return "liquid"
-        case Liquidity.FIXED_TERM:
-            return "fixed"
-        case Liquidity.LOCKED:
-            return "locked"
+def hero_parts(held: Sequence[Held], total: Decimal, head: Currency, today: str, *, filtered: bool) -> tuple[Stat, ...]:
+    """Liquid now, fixed term and locked (`heroParts`), each record where its tag puts it: the three add up to the
+    total."""
 
-
-def hero_parts(held: Sequence[Held], total: Decimal, head: Currency, *, filtered: bool) -> tuple[Stat, ...]:
-    """Liquid now, fixed term and locked (`heroParts`): the three add up to the total."""
-
-    def of(k: LiquidityKind) -> list[Held]:
-        return [x for x in held if _liquidity(x.holding) == k]
+    def of(k: CardTotal) -> list[Held]:
+        return [x for x in held if side_of(x.holding, today) == k]
 
     liquid = js_round(sum_of([x.shown for x in of("liquid")]))
     fixed = js_round(sum_of([x.shown for x in of("fixed")]))
@@ -971,12 +1056,13 @@ def hero_parts(held: Sequence[Held], total: Decimal, head: Currency, *, filtered
         return f"all {k}" if k == len(held) else plural(k, "record")
 
     locked = of("locked")
-    homes = sum(1 for x in locked if x.holding.record.kind == PROPERTY_KIND)
-    pensions = sum(1 for x in locked if unlocks_at(x.holding) is not None)
+    named = named_of([x.holding for x in locked])
+    nouns = (("home", "homes"), ("pension", "pensions"), ("policy", "policies"), ("PPF", "PPFs"))
     locked_note = ", ".join(
-        w for w in (plural(homes, "home") if homes else "", plural(pensions, "pension") if pensions else "") if w
+        plural(k, one, many) for k, (one, many) in zip(named, nouns, strict=True) if k > 0
     ) or plural(len(locked), "record")
-    n_liquid, n_fixed = len(of("liquid")), len(of("fixed"))
+    terms = of("fixed")
+    n_liquid, n_fixed, n_due = len(of("liquid")), len(terms), sum(1 for x in terms if was_due(x.holding, today))
     return (
         Stat(
             id="liquid",
@@ -988,7 +1074,7 @@ def hero_parts(held: Sequence[Held], total: Decimal, head: Currency, *, filtered
             id="fixed",
             label="Fixed term",
             fig=fig(fixed, head),
-            note=filtered_note(n_fixed) if filtered else f"{n_fixed} pay out at maturity",
+            note=filtered_note(n_fixed) if filtered else fixed_words(n_fixed, n_due),
         ),
         Stat(
             id="locked",
@@ -1001,7 +1087,7 @@ def hero_parts(held: Sequence[Held], total: Decimal, head: Currency, *, filtered
 
 def maturing(a: AssetFigures, held: Sequence[Held], head: Currency) -> tuple[DatedRow, ...]:
     """What matures next, soonest first, each record whole (`maturing`): a policy's sum assured, a deposit's value at
-    maturity, or its value today."""
+    maturity, or its value today. One whose day has gone by was due, and nothing is asked on a day to come (MA-491)."""
     today = a.figures.today.isoformat()
     rates = a.figures.rates
     rows: list[DatedRow] = []
@@ -1011,7 +1097,10 @@ def maturing(a: AssetFigures, held: Sequence[Held], head: Currency) -> tuple[Dat
         soon = matures_of(h, today) == "year"
         who = owner_name(a, h.record.owners)
         icon = MATURING_ICON.get(h.record.kind, "calendar")
-        when = day_label(day) if soon else day_label(day, with_year=True)
+        gone = was_due(h, today)
+        when = day_label(day) if soon and not gone else day_label(day, with_year=True)
+        if gone:
+            when = f"Was due {when}"
         assured = money_attr(h, "sum_assured")
         if assured is not None:
             premium_year = money_attr(h, "premium_year")
@@ -1031,6 +1120,8 @@ def maturing(a: AssetFigures, held: Sequence[Held], head: Currency) -> tuple[Dat
         at_maturity = money_attr(h, "at_maturity")
         if at_maturity is not None:
             asks = "MyPaisa asks then" if soon else "outcome still to be asked"
+            if gone:
+                asks = "nobody has said where it went"
             beside = beside_fig(at_maturity, ccy, head, rates)
             rows.append(
                 DatedRow(
@@ -1306,16 +1397,6 @@ def view_total(p: Page, every: Sequence[Held], growths: Mapping[str, Growth]) ->
     return member_total(p.a, p.view, p.head, growths)
 
 
-def kind_total(p: Page, kind: KindId, growths: Mapping[str, Growth]) -> tuple[list[Held], Decimal]:
-    """One kind's records in the view, and their total exactly as the list's group shows it: the kinds rounded together
-    by largest remainder, so they add up to the head (MA-459: every investment together is the group's own total)."""
-    every = held_in(p.a, p.view, p.head, growths)
-    kinds = [[x for x in every if kind_of(x.holding) == k.id] for k in KINDS]
-    totals = largest_remainder([sum_of([x.shown for x in items]) for items in kinds], view_total(p, every, growths))
-    at = next(i for i, k in enumerate(KINDS) if k.id == kind)
-    return kinds[at], totals[at]
-
-
 class ViewWords(NamedTuple):
     who: str
     own: str
@@ -1389,7 +1470,7 @@ def compose_assets(a: AssetFigures, reader: Reader, view: str, currency: Currenc
             line=f"Held in {MONEY_WORDS[one][0]}; the total is in {money} at {rate}"
             if one is not None
             else f"In {money} at {rate}",
-            parts=hero_parts(shown_held, shown_total, head, filtered=True),
+            parts=hero_parts(shown_held, shown_total, head, today, filtered=True),
         )
     else:
         share = "" if known == HOUSEHOLD_VIEW else joint_share(a, reader, known, [x.holding for x in every])
@@ -1400,7 +1481,7 @@ def compose_assets(a: AssetFigures, reader: Reader, view: str, currency: Currenc
             total=fig(total, head),
             alt=fig(alt_total, alt),
             line=f"UK and India, in {money} at {rate}{f'.{half}' if half else ''}",
-            parts=hero_parts(every, total, head, filtered=False),
+            parts=hero_parts(every, total, head, today, filtered=False),
         )
 
     if filtered:
@@ -1467,4 +1548,6 @@ def compose_assets(a: AssetFigures, reader: Reader, view: str, currency: Currenc
         currency=head,
         few=few,
         periods=periods,
+        tags=tag_totals(kinds_drawn.groups, head),
+        change=kinds_drawn.change,
     )

@@ -197,6 +197,26 @@ public enum TestIDs {
   public static let keyDetailCopy = "mp.details.copy"
   public static let keyDetailEdit = "mp.details.edit"
   public static let keyDetailReadFrom = "mp.details.readFrom"
+  // MA-489 An asset’s page as one picture: the picture, the line that says what is lit, a figure round it, a part of the sum, and the What if
+  public static let picture = "mp.picture"
+  public static let pictureSay = "mp.picture.say"
+  public static let pictureHit = "mp.picture.hit"
+  public static let pictureFact = "mp.picture.fact"
+  public static let pictureSum = "mp.picture.sum"
+  public static let pictureTry = "mp.picture.try"
+  public static let pictureTryRange = "mp.picture.try.range"
+  public static let pictureEvents = "mp.picture.events"
+  public static let pictureAsks = "mp.picture.asks"
+  public static let pictureMissing = "mp.picture.missing"
+  public static let pictureFiles = "mp.picture.files"
+  // MA-491 A record’s two tags, and the key over the list that filters by them
+  public static let tag = "mp.tag"
+  public static let tagMeaning = "mp.tag.meaning"
+  public static let tagKey = "mp.tag.key"
+  public static let tagFilter = "mp.tag.filter"
+  // MA-492 A figure that rose or fell
+  public static let change = "mp.change"
+  public static let changeNote = "mp.change.note"
   // MA-459 An investment account's curve, and its payments and balances
   public static let curveScrub = "mp.curve.scrub"
   public static let curveReading = "mp.curve.reading"

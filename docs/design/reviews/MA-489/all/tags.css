@@ -1,0 +1,48 @@
+/* MA-491, 2a on a record's own page, and what the Assets page shares with it: the drawings, the tag, the pop-up and the sheet.
+   Blue is what counts as liquid, neutral what does not; the drawing and the word say it too. */
+.tgv { --cut: var(--mp-surface-2); width: 18px; height: 18px; flex: none; display: block; overflow: visible; }
+.tgv * { transform-box: view-box; }
+.tgv-s { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tgv-f { fill: currentColor; }
+.tgv-cut { fill: none; stroke: var(--cut); stroke-width: 1.5; stroke-linejoin: round; }
+.tgv-water { transform-origin: 12px 12.5px; }
+.tgv-drop { transform-origin: 20px 16.8px; }
+.tgv-leaf { transform-origin: 12px 11px; }
+.tgv-lid { transform-origin: 21px 8px; }
+.tgv-ice { transform-origin: 12px 15.5px; stroke-width: 1.7; }
+.tgv-stone { transform-origin: 19px 20px; }
+.tgv-house { transform-origin: 12px 16px; }
+.tgv-dash1, .tgv-dash2 { transform-origin: 5.4px 12px; }
+.tgv-l { width: 44px; height: 44px; }
+.tgv-l .tgv-s { stroke-width: 1.7; } .tgv-l .tgv-ice { stroke-width: 1.4; } .tgv-l .tgv-cut { stroke-width: 1.1; }
+
+/* a record's tag: a 26 px pill, as the chips beside it, in a target of 44 */
+.tg-chip { border: 0; margin: -9px 0; padding: 9px 0; background: none; color: var(--mp-ink); font: 600 0.8125rem/1.125rem var(--mp-font); cursor: pointer; }
+.tg-pill { display: inline-flex; align-items: center; gap: 5px; box-sizing: border-box; height: 26px; padding: 0 10px 0 7px; border-radius: 999px; background: var(--mp-surface-2); white-space: nowrap; transition: transform 120ms var(--mp-ease); }
+.tg-d { font-weight: 400; } .tg-d::before { content: '\00b7'; margin-right: 5px; }
+.tg-chip.is-liquid { color: var(--mp-hold); } .tg-chip.is-liquid .tg-pill { background: var(--mp-hold-bg); } .tg-chip.is-liquid .tgv { --cut: var(--mp-hold-bg); }
+.tg-chip:active .tg-pill { transform: scale(0.97); }
+.tg-chip[aria-expanded="true"] .tg-pill { box-shadow: inset 0 0 0 2px currentColor; }
+#rec .tg-chip:focus-visible { outline: none; } .tg-chip:focus-visible .tg-pill { outline: 3px solid var(--mp-focus); outline-offset: 2px; }
+@media (hover: hover) { .tg-chip:hover .tg-w { text-decoration: underline; text-underline-offset: 3px; } }
+html[data-device="iphone"] .tg-chip:not(.is-liquid) .tg-pill { background: var(--mp-surface); } html[data-device="iphone"] .tg-chip:not(.is-liquid) .tgv { --cut: var(--mp-surface); }
+
+/* what a tag means */
+.tg-pop { position: fixed; z-index: 80; width: 340px; box-sizing: border-box; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px; border-radius: var(--mp-r-sheet, 16px); background: var(--mp-raised); color: var(--mp-ink); font-family: var(--mp-font); box-shadow: 0 0 0 1px var(--mp-raised-line), var(--mp-shadow-raised); outline: none; }
+.tg-pop p, .tg-pop h3 { margin: 0; } .tg-pop button { font-family: var(--mp-font); }
+.tg-pop button:focus-visible { outline: 3px solid var(--mp-focus); outline-offset: 2px; }
+.tg-pop .tgv { --cut: var(--mp-raised); } .tg-part.is-liquid .tgv-l { color: var(--mp-hold); }
+.tg-part { display: flex; flex-direction: column; gap: 8px; } .tg-part + .tg-part { border-top: 1px solid var(--mp-raised-line); padding-top: 14px; }
+.tg-top { display: flex; align-items: center; gap: 12px; }
+.tg-ph { flex: 1; min-width: 0; display: flex; flex-direction: column; } .tg-ph span { overflow-wrap: anywhere; }
+.tg-x { width: 44px; height: 44px; margin: -6px -10px 0 0; align-self: flex-start; border: 0; padding: 0; border-radius: 12px; background: none; color: var(--mp-ink-2); display: grid; place-items: center; cursor: pointer; }
+.tg-x .tgv { width: 20px; height: 20px; }
+.tg-pop .mp-btn { align-self: flex-start; }
+.tg-over.as-sheet { position: fixed; inset: 0; z-index: 80; overflow: hidden; }
+.tg-scrim { position: absolute; inset: 0; background: var(--mp-scrim); }
+.as-sheet .tg-pop { position: absolute; left: 0; right: 0; bottom: 0; width: auto; z-index: 1; border-radius: 28px 28px 0 0; padding: 8px 20px 28px; touch-action: none; }
+.as-sheet .tg-grab { background: var(--mp-raised-line); margin: 0 auto; }
+.as-sheet .mp-btn { align-self: stretch; min-height: 44px; }
+.tg-leave { pointer-events: none; }
+html[data-device="iphone"] .tg-over.as-sheet { width: 402px; height: 874px; right: auto; bottom: auto; border-radius: 56px; }
+html[data-device="iphone"] .as-sheet .tg-pop { left: 8px; right: 8px; bottom: 8px; border-radius: 40px; padding: 10px 20px 26px; }

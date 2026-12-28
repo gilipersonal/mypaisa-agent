@@ -1,17 +1,18 @@
 <script lang="ts">
 	// Total wealth, first (MA-477 AC1): in the page's currency, with the same total in the other three a tap away; what
-	// is ours and what is owed as one bar on a wide page; and what is ready to spend, at maturity and still to come. It
-	// stands at today's value whatever month is shown, and says so. Its label opens Assets, as the panel's foot opens
-	// Debts. The figure counts up once as Home reveals (MA-390 1c), and takes the coral wash when a refetch or another
-	// view moves it; another currency only swaps it, and lands it if it is still counting. A press on what is owed
-	// sends its piece out to the loans' own bars, and one on what is ours lifts it; each then says its figure at the
-	// month shown, until it is put back (MA-484).
+	// is ours and what is owed as one bar on a wide page; and what is ready to spend, at maturity and still to come, which
+	// is lit, for the total will rise by it (MA-492). It stands at today's value whatever month is shown, and says so. Its
+	// label opens Assets, as the panel's foot opens Debts. The figure counts up once as Home reveals (MA-390 1c), and takes
+	// the coral wash when a refetch or another view moves it; another currency only swaps it, and lands it if it is still
+	// counting. A press on what is owed sends its piece out to the loans' own bars, and one on what is ours lifts it; each
+	// then says its figure at the month shown, until it is put back (MA-484).
 	import '#lib/styles/home-pieces.css';
 	import { resolve } from '$app/paths';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { currencyOf } from '#lib/components/header/options.ts';
 	import CountUp from '#lib/components/loading/CountUp.svelte';
 	import { moved } from '#lib/components/loading/moved.ts';
+	import Lit from '#lib/components/records/change/Lit.svelte';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
 	import { maskedMoney } from '#lib/privacy/mask.ts';
@@ -37,8 +38,10 @@
 	const others = $derived(total.figs.filter((f) => f !== shown));
 	/** The same total whatever currency it is read in, so a currency tapped never washes it. */
 	const same = $derived(total.figs[0]?.fig.amount);
-	/** How many characters the three amounts take side by side on a phone. */
-	const wide = $derived(total.stats.reduce((n, s) => n + lengthOf(s.fig, privacy.on), 0));
+	/** How many characters the three amounts take side by side on a phone; a lit one's arrow and its edges take two more. */
+	const wide = $derived(
+		total.stats.reduce((n, s) => n + lengthOf(s.fig, privacy.on) + (s.change && !privacy.on ? 2 : 0), 0)
+	);
 
 	/** What a screen reader hears after a tap: the total in the currency tapped. */
 	let heard = $state(false);
@@ -155,7 +158,9 @@
 		{#each total.stats as s (s.id)}
 			<div data-testid={TestIDs.homeStat} data-stat={s.id}>
 				<dt>{s.label}<small>{s.note}</small></dt>
-				<dd><Amount fig={s.fig} /></dd>
+				<dd>
+					{#if s.change}<Lit change={s.change} />{:else}<Amount fig={s.fig} />{/if}
+				</dd>
 			</div>
 		{/each}
 	</dl>

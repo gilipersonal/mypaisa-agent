@@ -1,0 +1,45 @@
+[
+ {
+  "at": "one",
+  "folder": "MA-489",
+  "k": "all",
+  "key": "1a",
+  "name": "One picture, everything round it",
+  "mark": "You picked this",
+  "names": {
+   "home": "Home with a mortgage",
+   "plot": "Home, one valuation",
+   "flat": "Flat being built",
+   "deposit": "One year deposit",
+   "fd3": "Three year deposit",
+   "mis": "Monthly income",
+   "policy": "Life policy",
+   "ppf": "PPF",
+   "matured": "Matured certificate",
+   "shares": "Shares",
+   "fund": "Monthly fund",
+   "bare": "One figure only",
+   "account": "Investment account",
+   "pension": "Pension",
+   "savings": "Savings account"
+  },
+  "press": {
+   "home": "press the mortgage, the green band, then Akash’s half. Then What if, and drag the slider to both ends.",
+   "plot": "press the building, then “Say what was paid for it”.",
+   "flat": "press the scaffolding, then a name, then What if.",
+   "deposit": "run along the steps, then press What if and drag the rate.",
+   "fd3": "press one of the thin steps, then a year. Then What if, and drag the rate.",
+   "mis": "press “paid out” and the torn leaves swing back down. Then press the next payout.",
+   "policy": "run along the years: each premium drops onto its date and what is left to pay falls.",
+   "ppf": "press each year in turn. The last one opens the lock.",
+   "matured": "press “Say where” and choose an answer.",
+   "shares": "press the green gain, then the count of shares. Then What if, and drag the price below what was paid.",
+   "fund": "drag along the steps to read any month. Then What if.",
+   "bare": "press one of the two missing pieces.",
+   "account": "press 1Y, then drag along the graph. Then press All 43 to scroll through every payment.",
+   "pension": "press 3Y, then drag along the line. Then press Why, beside yearly growth.",
+   "savings": "press the calendar leaves, then Mani’s half, then the pencil beside the balance."
+  },
+  "lead": "Fifteen records, one for each kind you keep. Each has its own drawing, with every other fact in full rows round it. Three you saw last time; twelve are new. Your pension and investment account keep the graphs you picked before."
+ }
+]

@@ -1,0 +1,160 @@
+{
+	"tags": {
+		"nature": "movable",
+		"liquidity": "liquid",
+		"when": "matured",
+		"says": "It has matured, so it is cash now."
+	},
+	"picture": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "It matured 18 months ago. Nobody has said where the money went."
+			}
+		],
+		"says": [
+			{
+				"key": "end",
+				"text": [
+					{
+						"text": "Mon 19 May 2025 was its day. 18 months have passed since."
+					}
+				]
+			},
+			{
+				"key": "out",
+				"text": [
+					{
+						"fig": {
+							"amount": "822000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is not counted. It matured before today, so it is kept out of the totals."
+					}
+				]
+			},
+			{
+				"key": "whose",
+				"text": [
+					{
+						"text": "All of it is Mani’s."
+					},
+					{
+						"text": " No nominee is on record."
+					}
+				]
+			},
+			{
+				"key": "where",
+				"text": [
+					{
+						"text": "Nobody has said where the "
+					},
+					{
+						"fig": {
+							"amount": "822000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " went. Once it is said, this record can close."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "matures",
+				"label": "Matured",
+				"text": "Mon 19 May 2025",
+				"sub": [
+					{
+						"text": "18 months ago"
+					}
+				],
+				"lights": [
+					"end"
+				],
+				"drawn": true
+			},
+			{
+				"id": "out",
+				"label": "In the totals",
+				"text": "Not counted",
+				"sub": [
+					{
+						"text": "it matured before today"
+					}
+				],
+				"lights": [
+					"out"
+				]
+			},
+			{
+				"id": "where",
+				"label": "Where it went",
+				"text": "Not said yet",
+				"sub": [
+					{
+						"text": "say it and this record can close"
+					}
+				],
+				"lights": [
+					"where"
+				],
+				"drawn": true
+			},
+			{
+				"id": "principal",
+				"label": "Put in",
+				"fig": {
+					"amount": "411000",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "the principal"
+					}
+				],
+				"drawn": true
+			},
+			{
+				"id": "whose",
+				"label": "Whose",
+				"text": "Mani’s, all of it",
+				"sub": [
+					{
+						"text": "no nominee on record"
+					}
+				],
+				"lights": [
+					"whose"
+				]
+			}
+		],
+		"asks": [
+			{
+				"title": "Say where the money went",
+				"note": "Then this record can close.",
+				"ask": "Say where the money from Kisan Vikas · Post Office went"
+			}
+		],
+		"event": "end",
+		"draw": {
+			"kind": "term",
+			"scheme": "certificate",
+			"days": [
+				{
+					"day": "2025-05-19",
+					"label": "Mon 19 May 2025",
+					"what": "end",
+					"done": true
+				}
+			],
+			"since": 18,
+			"counted": false
+		}
+	}
+}

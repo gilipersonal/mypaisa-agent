@@ -35,10 +35,22 @@ thousand is ever narrowed.
 
 **What only the size of an amount decides** is not sent either, though no figure is in it (MA-396): the lines of a
 chart's amount scale, which stand at round amounts, so two of them give the scale back; the worked example, written to
-as many digits as its payment needs; and a what-if, which has nothing to try once its figures are hidden."""
+as many digits as its payment needs; and a what-if, which has nothing to try once its figures are hidden.
+
+**An asset's page is a picture** (MA-489, `domain/pictures.py`), sent with nothing that is drawn to an amount
+(`UNDRAWN`): not a home's split, a value's height, a deposit's stairs, a policy's columns, a holding's two sides, a
+plan's line, a graph's columns, nor a record's part of its kind. Any two of those give a third back, and a rate on
+record then gives the principal. The drawing's days stay, and how many there are of them, so it is still drawn: a height
+its shape cannot leave out is 0. A sentence or a figure that sets what is owned against what is owed, or a record
+against a whole, goes (`apart`), and `quiet`, where there is one, is read in place of a sentence that does. How many
+shares or units are held goes with the amounts, as on every page: a price is public.
+
+**Net worth rises by exactly what the debts fall by** (MA-492), and a viewer reads the debts. So Home's own mask
+(`services/home_page.py`) leaves that change no per cent and no size. A gain's per cent stays, as MA-396 has it: it sets
+one hidden amount against another."""
 
 import re
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from decimal import Decimal
 from typing import Final, NamedTuple, cast
 
@@ -61,10 +73,26 @@ from mypaisa_agent.domain.assets import (
     RowSource,
     SheetTrail,
     Stat,
+    TagPart,
     XirrWorking,
 )
 from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.overview import Fig, Meter, Overview, OwnOwe, TextPart
+from mypaisa_agent.domain.pictures import (
+    FlatDraw,
+    GraphDraw,
+    HoldingDraw,
+    HomeDraw,
+    PicFact,
+    PicMonth,
+    PicSay,
+    PicStep,
+    Picture,
+    PicValue,
+    SliceDraw,
+    StepsDraw,
+    TermDraw,
+)
 from mypaisa_agent.wealth.own_owe import apart
 from mypaisa_agent.wealth.rounding import WIDE, ZERO
 from mypaisa_agent.wealth.xirr_steps import FOOT
@@ -114,12 +142,14 @@ _BARE: Final = (
     re.compile(rf"{_LEAD}({_FIG}){_END}(?=\s+in\s+[A-Z])(?!\s+in\s+(?:India|UK)\b)"),
     # Stricter than the web's: "sold for 415000", "415,000 or so"; then "500/-", "4.5L", "40 thousand".
     re.compile(
-        rf"{_LEAD}((?!{_YEAR})(?:\d{{1,3}}(?:,\d{{2,3}})+|\d{{4,}})(?:\.\d+)?){_END}{_NOT_MONEY}", re.IGNORECASE
+        rf"{_LEAD}((?!{_YEAR})(?:\d{{1,3}}(?:,\d{{2,3}})+|\d{{4,}})(?:\.\d+)?){_END}{_NOT_MONEY}",
+        re.IGNORECASE,
     ),
     re.compile(rf"{_LEAD}({_FIG}(?=\s?/-)|{_FIG}\s?(?:L|mn|thousand)\b)"),
 )
-# A day's rate, "£1 = ₹110.18": the web keeps it readable too.
-_PAIR: Final = re.compile(rf"[£₹$€]1 = [£₹$€]{_FIG}")
+# No amount, however large: a day's rate, "£1 = ₹110.18", which the web keeps readable too, and a count of days, "267 of
+# its 1,826 days are gone. 1,559 to go." What is to go with no days before it may be money.
+_STAYS: Final = re.compile(rf"[£₹$€]1 = [£₹$€]{_FIG}|{_FIG} of its {_FIG} days\b(?: are gone\. {_FIG} to go\b)?")
 
 
 class _Cut(NamedTuple):
@@ -138,10 +168,10 @@ def _found(text: str) -> Iterator[_Cut]:
 
 def _cuts(text: str) -> list[_Cut]:
     """The stretches to hide, each with its mask, in order; overlaps are joined and the earlier one's mask kept."""
-    pairs = [m.span() for m in _PAIR.finditer(text)]
+    stays = [m.span() for m in _STAYS.finditer(text)]
     out: list[_Cut] = []
     for cut in sorted(_found(text), key=lambda c: (c.start, -c.end)):
-        if any(start <= cut.start and cut.end <= end for start, end in pairs):
+        if any(start <= cut.start and cut.end <= end for start, end in stays):
             continue
         if out and cut.start < out[-1].end:
             out[-1] = out[-1]._replace(end=max(out[-1].end, cut.end))
@@ -173,6 +203,26 @@ def mask_name(text: str) -> str:
     return _SIGNED.sub(lambda m: f"{m[1]}{HIDDEN}", text)
 
 
+# ---------- a picture's lengths (MA-489) ----------
+
+# What each drawing is drawn to, with the amounts hidden: gone, or 0 where its shape must hold a number, or where one
+# left out says that the amount is not on record, as a policy's does. One that was not on record is still not. A kind's
+# split by how soon it is money goes the same way (MA-491), as a record's part of its kind does.
+UNDRAWN: Final[Mapping[type[DomainModel], Mapping[str, object]]] = {
+    FlatDraw: {"owned": None, "owed": None},
+    HomeDraw: {"owned": None, "owed": None, "put_y": None},
+    PicValue: {"y": ZERO},
+    SliceDraw: {"share": ZERO},
+    StepsDraw: {"put_y": None, "years": ()},
+    PicStep: {"y": ZERO},
+    TermDraw: {"now_y": ZERO, "cover_y": ZERO, "end_y": ZERO},
+    HoldingDraw: {"price_y": None, "put_y": None},
+    PicMonth: {"in_y": ZERO, "y": ZERO},
+    GraphDraw: {"reads": (), "years": ()},
+    TagPart: {"share": ZERO},
+}
+
+
 # ---------- the walk ----------
 
 
@@ -185,16 +235,26 @@ def _hidden_text(value: object) -> str | None:
             return "text"
         case ChartTick(amount=True):
             return "label"
-        case Stat(id="units", text=str()) | GaveMark(text=str()):
+        case Stat(id="units", text=str()) | GaveMark(text=str()) | PicFact(counts=True, text=str()):
             return "text"
+        case HoldingDraw():
+            return "held"
         case _:
             return None
 
 
-def _told_apart(value: DomainModel) -> dict[str, object]:
+def _quiet_say(say: PicSay) -> PicSay | None:
+    """A sentence as a viewer reads it: what is `apart` gives way to its `quiet`, or goes when it has none."""
+    if not say.apart:
+        return say
+    return None if say.quiet is None else PicSay(key=say.key, text=say.quiet)
+
+
+def _told_apart(value: DomainModel) -> dict[str, object]:  # noqa: PLR0911 - one return per kind of value
     """What a viewer reads of `value` in place of what sets the owned against the owed (MA-479): a bar without its share
-    of net worth, a list that does not rank the two together, and a home without the part its loan is (MA-396). Nor is a
-    record's part of its kind or of a member's sent (MA-484): with no amounts there is no piece of a bar for it."""
+    of net worth, a list that does not rank the two together, a home without the part its loan is (MA-396), and a
+    picture without what it says of either (MA-489). Nor is a record's part of its kind or of a member's sent (MA-484):
+    with no amounts there is no piece of a bar for it."""
     match value:
         case Meter():
             return {"share": None, "note": value.rest, "aria": value.label}
@@ -206,6 +266,13 @@ def _told_apart(value: DomainModel) -> dict[str, object]:
             return {"part": None}
         case PartsChart():
             return {"cross": None}
+        case Picture(rest=rest, quiet=quiet, says=says, facts=facts):
+            return {
+                "rest": _masked_value(rest if quiet is None else quiet),
+                "quiet": None,
+                "says": tuple(_masked(t) for s in says if (t := _quiet_say(s)) is not None),
+                "facts": tuple(_masked(f) for f in facts if not f.apart),
+            }
         case _:
             return {}
 
@@ -248,6 +315,8 @@ def _masked[M: DomainModel](model: M) -> M:
     updates = {name: _masked_value(getattr(model, name)) for name in type(model).model_fields}
     updates.update(dict.fromkeys(EDITS & updates.keys()))
     updates.update(_told_apart(model))
+    lengths = UNDRAWN.get(type(model), {})
+    updates.update({name: put for name, put in lengths.items() if getattr(model, name) is not None})
     updates.update(_by_size(model))
     if (words := _hidden_text(model)) is not None:
         updates[words] = HIDDEN

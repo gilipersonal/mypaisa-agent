@@ -9,6 +9,189 @@
   "id": "isa_m",
   "kind": "asset",
   "over": "Mashu · UK · Elm Invest",
+  "picture": {
+    "asks": [
+      {
+        "ask": "Send the dated payments and past balances for Stocks and Shares ISA",
+        "note": "For the curve and a real XIRR, send the list of payments and withdrawals with their dates, and any past balances you have.",
+        "title": "Send past balances"
+      }
+    ],
+    "facts": [
+      {
+        "fig": {
+          "amount": "9000",
+          "currency": "GBP"
+        },
+        "id": "put",
+        "label": "Put in",
+        "lights": [
+          "in"
+        ],
+        "sub": [
+          {
+            "text": "no dates yet"
+          }
+        ]
+      },
+      {
+        "change": {
+          "fig": {
+            "amount": "360",
+            "currency": "GBP"
+          },
+          "good": false,
+          "note": [
+            {
+              "fig": {
+                "amount": "360",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " less than the "
+            },
+            {
+              "fig": {
+                "amount": "9000",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " put in"
+            }
+          ],
+          "pct": "4.0%",
+          "size": "small",
+          "way": "down"
+        },
+        "id": "gain",
+        "label": "Loss",
+        "lights": [
+          "gain"
+        ],
+        "sub": [
+          {
+            "text": "4.0% of what went in"
+          }
+        ]
+      },
+      {
+        "drawn": true,
+        "fig": {
+          "amount": "8640",
+          "currency": "GBP"
+        },
+        "id": "now",
+        "label": "Now",
+        "lights": [
+          "now"
+        ],
+        "sub": [
+          {
+            "text": "on Fri 18 Dec 2026"
+          }
+        ]
+      }
+    ],
+    "rest": [
+      {
+        "fig": {
+          "amount": "9000",
+          "currency": "GBP"
+        }
+      },
+      {
+        "text": " went in, and "
+      },
+      {
+        "fig": {
+          "amount": "8640",
+          "currency": "GBP"
+        }
+      },
+      {
+        "text": " is there now."
+      }
+    ],
+    "says": [
+      {
+        "key": "in",
+        "text": [
+          {
+            "fig": {
+              "amount": "9000",
+              "currency": "GBP"
+            }
+          },
+          {
+            "text": " went in. It is a total, with no dates."
+          }
+        ]
+      },
+      {
+        "key": "gain",
+        "text": [
+          {
+            "text": "What is there now, less what went in: "
+          },
+          {
+            "fig": {
+              "amount": "360",
+              "currency": "GBP",
+              "pre": "▼ "
+            }
+          },
+          {
+            "text": "."
+          }
+        ]
+      },
+      {
+        "key": "now",
+        "text": [
+          {
+            "fig": {
+              "amount": "8640",
+              "currency": "GBP"
+            }
+          },
+          {
+            "text": " on Fri 18 Dec 2026, the one balance on record."
+          }
+        ]
+      }
+    ],
+    "sums": [
+      {
+        "fig": {
+          "amount": "9000",
+          "currency": "GBP"
+        },
+        "key": "in",
+        "label": "Put in",
+        "sign": "−"
+      },
+      {
+        "fig": {
+          "amount": "360",
+          "currency": "GBP"
+        },
+        "key": "gain",
+        "label": "Fell",
+        "sign": "="
+      },
+      {
+        "fig": {
+          "amount": "8640",
+          "currency": "GBP"
+        },
+        "key": "now",
+        "label": "Now"
+      }
+    ],
+    "today": "2026-12-21"
+  },
   "sections": [
     {
       "aside": "no dates yet",
@@ -289,6 +472,10 @@
     }
   ],
   "sub": "UK",
+  "tags": {
+    "liquidity": "marketable",
+    "nature": "movable"
+  },
   "title": "Stocks and Shares ISA",
   "trail": {
     "steps": [
@@ -319,6 +506,36 @@
         "way": "in"
       },
       {
+        "change": {
+          "fig": {
+            "amount": "360",
+            "currency": "GBP"
+          },
+          "good": false,
+          "note": [
+            {
+              "fig": {
+                "amount": "360",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " less than the "
+            },
+            {
+              "fig": {
+                "amount": "9000",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " put in"
+            }
+          ],
+          "pct": "4.0%",
+          "size": "small",
+          "way": "down"
+        },
         "fig": {
           "amount": "360",
           "currency": "GBP"
@@ -391,6 +608,7 @@
                 "amount": "2950",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Loss",
               "up": false
             },
@@ -421,6 +639,7 @@
                 "amount": "2690",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Loss",
               "up": false
             },
@@ -451,6 +670,7 @@
                 "amount": "2430",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Loss",
               "up": false
             },
@@ -481,6 +701,7 @@
                 "amount": "2170",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Loss",
               "up": false
             },
@@ -511,6 +732,7 @@
                 "amount": "1920",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Loss",
               "up": false
             },
@@ -541,6 +763,7 @@
                 "amount": "1660",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Loss",
               "up": false
             },
@@ -571,6 +794,7 @@
                 "amount": "1400",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Loss",
               "up": false
             },
@@ -601,6 +825,7 @@
                 "amount": "1140",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Loss",
               "up": false
             },
@@ -631,6 +856,7 @@
                 "amount": "880",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Loss",
               "up": false
             },
@@ -661,6 +887,7 @@
                 "amount": "620",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Loss",
               "up": false
             },
@@ -691,6 +918,7 @@
                 "amount": "360",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Loss",
               "up": false
             },
@@ -721,6 +949,7 @@
                 "amount": "100",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Loss",
               "up": false
             },
@@ -747,6 +976,7 @@
                 "amount": "160",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -777,6 +1007,7 @@
                 "amount": "420",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -807,6 +1038,7 @@
                 "amount": "680",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -837,6 +1069,7 @@
                 "amount": "940",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -867,6 +1100,7 @@
                 "amount": "1200",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -897,6 +1131,7 @@
                 "amount": "1450",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -927,6 +1162,7 @@
                 "amount": "1710",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -957,6 +1193,7 @@
                 "amount": "1970",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -987,6 +1224,7 @@
                 "amount": "2230",
                 "currency": "GBP"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },

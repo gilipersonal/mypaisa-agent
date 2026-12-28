@@ -6,12 +6,13 @@ asset there is, every field of each filled in and every word anyone could have t
 
 `sharing` opens the members' detail to a viewer. `scaled` is the same household with every amount of its assets
 multiplied, wherever the record keeps one: its figure, its attributes, its dated events, its price and the parts inside
-it. Its debts stay as they are, for Debts tells a viewer every one of them. The people and figures are whatever the
+it. Its debts stay as they are, for Debts tells a viewer every one of them. With `only`, some of the assets are worth
+more and the rest are not, which moves a share of one hidden amount in another. The people and figures are whatever the
 household handed in holds, and every one of those is made up."""
 
 import asyncio
 import copy
-from collections.abc import Iterator, Mapping
+from collections.abc import Collection, Iterator, Mapping
 from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
@@ -27,10 +28,11 @@ from mypaisa_agent.domain.inside import Part, inside_text, read_inside
 from mypaisa_agent.domain.kinds import AttrValue, DraftValue, EventType, FieldSpec, FieldType, KindSpec, Side
 from mypaisa_agent.domain.members import Role
 from mypaisa_agent.domain.money import Currency, Money
-from mypaisa_agent.domain.records import EventDraft, OpeningDraft, RecordDraft, RecordStatus
+from mypaisa_agent.domain.records import EventDraft, OpeningDraft, RecordDraft, RecordState, RecordStatus
 from mypaisa_agent.domain.sources import Gave
 from mypaisa_agent.seed.catalogue import load_catalogue
 from mypaisa_agent.wealth.deposits import deposit_value
+from mypaisa_agent.wealth.rounding import js_round
 from tests import home_page, pensions
 from tests.accounts import AKASH, Accounts, account, money, paid
 from tests.fakes import FakeDocuments, FakeStore, TickingClock
@@ -83,9 +85,11 @@ def sharing(world: World, *who: str) -> World:
     return World(world.name, store, copy.deepcopy(world.clock))
 
 
-def scaled(world: World, money: Decimal | int = 3, units: Decimal | int = 1) -> World:
-    """The household with every amount of its assets times `money` and every number of units times `units`; a price
-    follows, so that units at their price are still the amount."""
+def scaled(
+    world: World, money: Decimal | int = 3, units: Decimal | int = 1, *, only: Collection[str] | None = None
+) -> World:
+    """The household with every amount of its assets, or of `only` some of them, times `money` and every number of units
+    times `units`; a price follows, so that units at their price are still the amount."""
     by, of = Decimal(money), Decimal(units)
     store = copy.deepcopy(world.store)
     held = store.of(PORTFOLIO)
@@ -109,15 +113,36 @@ def scaled(world: World, money: Decimal | int = 3, units: Decimal | int = 1) -> 
     def values(attrs: Mapping[str, AttrValue]) -> dict[str, AttrValue]:
         return {name: value(name, v) for name, v in attrs.items()}
 
-    for record_id in World(world.name, store, world.clock).assets():
+    for record_id in World(world.name, store, world.clock).assets() if only is None else only:
         record, state = held.records[record_id], held.states[record_id]
         held.records[record_id] = record.model_copy(update={"attrs": values(record.attrs)})
         worth = Money(amount=state.value.amount * by, currency=state.value.currency)
-        held.states[record_id] = state.model_copy(update={"value": worth, "attrs": values(state.attrs)})
+        more = state.model_copy(update={"value": worth, "attrs": values(state.attrs)})
+        held.states[record_id] = still_on_its_terms(state, more)
         held.events[record_id] = [
             e.model_copy(update={"payload": values(e.payload)}) for e in held.events.get(record_id, [])
         ]
     return World(world.name, store, copy.deepcopy(world.clock))
+
+
+def by_its_terms(held: RecordState, day: str) -> Money | None:
+    """What a deposit that compounds each quarter comes to on `day`; None when its terms are not on record."""
+    principal, rate = held.attrs.get("principal"), held.attrs.get("rate")
+    opened, matures = held.attrs.get("opened"), held.attrs.get("maturity_date")
+    if not (isinstance(principal, Money) and isinstance(rate, Decimal) and opened and matures):
+        return None
+    amount = deposit_value(principal.amount, rate / 100, str(opened), str(matures), day)
+    return Money(amount=amount, currency=principal.currency)
+
+
+def still_on_its_terms(was: RecordState, now: RecordState) -> RecordState:
+    """A deposit whose maturity value its terms prove to the rupee is proved by them still: that value is worked out
+    again, for three times one kept to the paisa may round to the next rupee."""
+    said, day = was.attrs.get("at_maturity"), str(was.attrs.get("maturity_date"))
+    before, after = by_its_terms(was, day), by_its_terms(now, day)
+    if not isinstance(said, Money) or before is None or js_round(before.amount) != js_round(said.amount):
+        return now
+    return now.model_copy(update={"attrs": {**now.attrs, "at_maturity": after}})
 
 
 def get(client: TestClient, path: str, **params: str) -> Doc:
@@ -162,14 +187,10 @@ def v5() -> World:
     with_viewer(store, GUEST)
     states = store.of(PORTFOLIO).states
     held = states["sbi_fd"]
-    principal, rate = held.attrs["principal"], held.attrs["rate"]
-    assert isinstance(principal, Money)
-    assert isinstance(rate, Decimal)
-    exact = deposit_value(
-        principal.amount, rate / 100, str(held.attrs["opened"]), str(held.attrs["maturity_date"]), "2026-12-02"
-    )
-    assert abs(exact - held.value.amount) < 1
-    states["sbi_fd"] = held.model_copy(update={"value": Money(amount=exact, currency=held.value.currency)})
+    exact = by_its_terms(held, "2026-12-02")
+    assert exact is not None
+    assert abs(exact.amount - held.value.amount) < 1
+    states["sbi_fd"] = held.model_copy(update={"value": exact})
     return World("v5", store, clock)
 
 
@@ -190,7 +211,7 @@ def filled(field: FieldSpec, ccy: Currency, n: int) -> DraftValue:
         FieldType.DECIMAL: Decimal("125.50") if field.name in PER_UNIT else Decimal("87.125"),
         FieldType.BOOL: True,
         FieldType.MONTH: "2029-03",
-        FieldType.DATE: "2024-03-15" if began else "2029-03-15",
+        FieldType.DATE: "2024-03-15" if began else "2031-03-15",
         FieldType.INSIDE: inside_text([Part("Made-up fund", amount, Decimal(12)), Part("Cash", Decimal(150), None)]),
         FieldType.TEXT: words.get(field.name, SAID),
     }
@@ -199,7 +220,7 @@ def filled(field: FieldSpec, ccy: Currency, n: int) -> DraftValue:
 
 def every_kind() -> World:
     """An open record and a closed one of every kind of asset, in rupees and in pounds, most of them another member's,
-    and one read from a kept file."""
+    one read from a kept file, and a deposit with over a thousand days to go that comes to what its terms do."""
     held = Accounts({})
     latest: dict[str, KindSpec] = {s.kind: s for s in load_catalogue() if s.side is not Side.DEBT}
 
@@ -231,6 +252,10 @@ def every_kind() -> World:
     states = held.store.of(PORTFOLIO).states
     read = states["mis_open"]
     states["mis_open"] = read.model_copy(update={"attrs": {**read.attrs, "details_from": receipt}})
+    long = states["fixed_deposit_open"]
+    exact = by_its_terms(long, str(long.attrs["maturity_date"]))
+    assert exact is not None
+    states["fixed_deposit_open"] = long.model_copy(update={"attrs": {**long.attrs, "at_maturity": exact}})
     return World("every kind", held.store, held.clock)
 
 

@@ -1,0 +1,8 @@
+{"assets":[["press",".lt-sum",140],["shot","a-now-mid"],["contrast","liquid now, moving"],["wait",1200],["shot","b-now"],["contrast","liquid now"],
+["press",".lt-cell[data-k=locked_in]",120],["shot","c-locked-mid"],["contrast","locked in, moving"],["wait",900],["shot","d-locked"],["contrast","locked in"],
+["press","[data-kind=deposits]",900],["shot","e-locked-deposits"],["press",".lt-all",120],["shot","f-all-mid"],["wait",900],["shot","g-deposits"],["contrast","deposits"],
+["press",".lt-tag",180],["shot","h-means-mid"],["contrast","means, opening"],["wait",900],["shot","i-means"],["contrast","means"],["key","Escape",500],
+["press","[data-kind=property]",120],["shot","j-property-mid"],["wait",800],["shot","k-property"],["contrast","property"],
+["press","[data-kind=pensions]",900],["shot","l-pensions"],["press","[data-kind=investments]",900],["shot","m-investments"],["contrast","investments"],["press","[data-kind=cash]",900],["shot","n-cash"],
+["press","[data-kind=deposits]",800],["press","#rec .ll-all",900],["shot","o-all"],["contrast","all deposits"],["key","Escape",500],
+["press",".lt-cell[data-k=immovable]",1000],["shot","p-immovable"],["press","[aria-label='Hide amounts']:visible",500],["shot","q-hidden"],["contrast","hidden"]]}

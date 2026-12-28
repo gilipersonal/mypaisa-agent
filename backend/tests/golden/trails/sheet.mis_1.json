@@ -267,7 +267,49 @@
 						"currency": "INR"
 					}
 				}
-			]
+			],
+			"change": {
+				"way": "up",
+				"good": true,
+				"fig": {
+					"amount": "100375",
+					"currency": "INR"
+				},
+				"pct": "12.2%",
+				"size": "medium",
+				"note": [
+					{
+						"fig": {
+							"amount": "100375",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " more than the "
+					},
+					{
+						"fig": {
+							"amount": "825000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " put in"
+					},
+					{
+						"text": ", counting the "
+					},
+					{
+						"fig": {
+							"amount": "100375",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " withdrawn"
+					}
+				]
+			}
 		},
 		{
 			"way": "now",

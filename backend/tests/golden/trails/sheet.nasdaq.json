@@ -33,8 +33,12 @@
 						"fig": {
 							"amount": "256",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.3333
 				]
 			},
 			{
@@ -50,8 +54,12 @@
 						"fig": {
 							"amount": "282",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.3667
 				]
 			},
 			{
@@ -67,8 +75,12 @@
 						"fig": {
 							"amount": "307",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.4
 				]
 			},
 			{
@@ -84,8 +96,12 @@
 						"fig": {
 							"amount": "333",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.4333
 				]
 			},
 			{
@@ -101,8 +117,12 @@
 						"fig": {
 							"amount": "358",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.4667
 				]
 			},
 			{
@@ -118,8 +138,12 @@
 						"fig": {
 							"amount": "384",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.5
 				]
 			},
 			{
@@ -135,8 +159,12 @@
 						"fig": {
 							"amount": "410",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.5333
 				]
 			},
 			{
@@ -152,8 +180,12 @@
 						"fig": {
 							"amount": "435",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.5667
 				]
 			},
 			{
@@ -169,8 +201,12 @@
 						"fig": {
 							"amount": "461",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.6
 				]
 			},
 			{
@@ -186,8 +222,12 @@
 						"fig": {
 							"amount": "486",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.6333
 				]
 			},
 			{
@@ -203,8 +243,12 @@
 						"fig": {
 							"amount": "512",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.6667
 				]
 			},
 			{
@@ -220,8 +264,12 @@
 						"fig": {
 							"amount": "538",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.7
 				]
 			},
 			{
@@ -237,8 +285,12 @@
 						"fig": {
 							"amount": "563",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.7333
 				]
 			},
 			{
@@ -254,8 +306,12 @@
 						"fig": {
 							"amount": "589",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.7667
 				]
 			},
 			{
@@ -271,8 +327,12 @@
 						"fig": {
 							"amount": "614",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.8
 				]
 			},
 			{
@@ -288,8 +348,12 @@
 						"fig": {
 							"amount": "640",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.8333
 				]
 			},
 			{
@@ -305,8 +369,12 @@
 						"fig": {
 							"amount": "666",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.8667
 				]
 			},
 			{
@@ -322,8 +390,12 @@
 						"fig": {
 							"amount": "691",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.9
 				]
 			},
 			{
@@ -339,8 +411,12 @@
 						"fig": {
 							"amount": "717",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.9333
 				]
 			},
 			{
@@ -356,8 +432,12 @@
 						"fig": {
 							"amount": "742",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					0.9667
 				]
 			},
 			{
@@ -373,8 +453,12 @@
 						"fig": {
 							"amount": "768",
 							"currency": "GBP"
-						}
+						},
+						"key": "value"
 					}
+				],
+				"heights": [
+					1.0
 				]
 			}
 		]

@@ -1,0 +1,10 @@
+/* MA-484, MA-483: what every view shares. The page itself is the app's own css (pages/app.css). */
+html, body { margin: 0; }
+html[data-device="iphone"], html[data-device="iphone"] body { background: transparent; }
+#device { width: 402px; height: 874px; overflow: hidden; }
+#device .mp-app { height: auto !important; min-height: 0 !important; background: none !important; }
+#device .mp-shell, #device .mp-shell-main { display: block !important; height: auto !important; min-height: 0 !important; overflow: visible !important; padding: 0 !important; }
+#device .mp-shell-side, #device .mp-tabbar, #device .mp-pagehead { display: none !important; }
+#device .mp-pagepad { padding-top: 12px !important; padding-bottom: 130px !important; }
+/* what is lifted over the page while it moves: never in the way of a finger, never read out */
+.k-over { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; will-change: transform; }

@@ -150,7 +150,7 @@ describe('the investments and the deposits', () => {
 	it('MA-469 AC3: the page says how it got to its total, each step by name with its amount', () => {
 		const text = words(html({ kind: 'page', trail: TRAIL, rows: ROWS }));
 		expect(text).toContain('How investments and deposits got to £298,944');
-		for (const said of ['Put in £160,899', 'Withdrawn −£2,118', 'Rose ▲ £55,920', 'Fell ▼ £4,593', 'Now £298,944'])
+		for (const said of ['Put in £160,899', 'Withdrawn −£2,118', 'Rose up £55,920', 'Fell down £4,593', 'Now £298,944'])
 			expect(text.replace(/([−▲▼]) ?£/g, '$1 £').replaceAll('− £', '−£')).toContain(said);
 		expect(text).toContain('Rose: the largest 3 of 25');
 		expect(text).toContain('Show all 25 records');
@@ -335,10 +335,12 @@ describe('a record in the list', () => {
 		const h = html({ kind: 'row', row: row('home') });
 		expect(h).toContain('data-pic="house"');
 		expect(h).not.toContain('mp-row-lead');
-		expect(words(h)).toContain('▲ 25.8%');
-		const { pic: _pic, gain: _gain, ...plain } = row('home');
+		expect(words(h)).toContain('up 25.8%');
+		const { change: _change, ...before } = row('home');
+		expect(words(html({ kind: 'row', row: before }))).toContain('▲ 25.8%');
+		const { pic: _pic, gain: _gain, ...plain } = before;
 		expect(html({ kind: 'row', row: plain })).toContain('mp-row-lead');
-		expect(words(html({ kind: 'row', row: { ...row('home'), gain: { up: false, pct: '3%' } } }))).toContain('▼ 3%');
+		expect(words(html({ kind: 'row', row: { ...before, gain: { up: false, pct: '3%' } } }))).toContain('▼ 3%');
 	});
 
 	it('MA-469 AC3: under a step it shows its part of the step, not its value', () => {

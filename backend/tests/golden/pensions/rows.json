@@ -25,7 +25,14 @@
 			"pic": {
 				"kind": "pension"
 			},
-			"part": 0.3237
+			"part": 0.3237,
+			"tags": {
+				"nature": "movable",
+				"liquidity": "locked_in",
+				"when": "until 57",
+				"says": "Opens at 57."
+			},
+			"about": "Mashu"
 		},
 		{
 			"id": "grew",
@@ -75,7 +82,33 @@
 					1.0
 				]
 			},
-			"part": 0.1414
+			"part": 0.1414,
+			"tags": {
+				"nature": "movable",
+				"liquidity": "locked_in",
+				"when": "until 57",
+				"says": "Opens at 57."
+			},
+			"about": "Akash",
+			"change": {
+				"way": "up",
+				"good": true,
+				"fig": {
+					"amount": "4016",
+					"currency": "GBP"
+				},
+				"note": [
+					{
+						"fig": {
+							"amount": "4016",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " more than was paid in, over the time payments are on record"
+					}
+				]
+			}
 		},
 		{
 			"id": "line",
@@ -118,7 +151,14 @@
 					1.0
 				]
 			},
-			"part": 0.1414
+			"part": 0.1414,
+			"tags": {
+				"nature": "movable",
+				"liquidity": "locked_in",
+				"when": "until 57",
+				"says": "Opens at 57."
+			},
+			"about": "Akash"
 		},
 		{
 			"id": "five_only",
@@ -169,7 +209,33 @@
 					1.0
 				]
 			},
-			"part": 0.1414
+			"part": 0.1414,
+			"tags": {
+				"nature": "movable",
+				"liquidity": "locked_in",
+				"when": "until 57",
+				"says": "Opens at 57."
+			},
+			"about": "Akash",
+			"change": {
+				"way": "up",
+				"good": true,
+				"fig": {
+					"amount": "4016",
+					"currency": "GBP"
+				},
+				"note": [
+					{
+						"fig": {
+							"amount": "4016",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " more than was paid in, over the time payments are on record"
+					}
+				]
+			}
 		},
 		{
 			"id": "forecast",
@@ -227,7 +293,33 @@
 					1.0
 				]
 			},
-			"part": 0.1414
+			"part": 0.1414,
+			"tags": {
+				"nature": "movable",
+				"liquidity": "locked_in",
+				"when": "until 57",
+				"says": "Opens at 57."
+			},
+			"about": "Akash",
+			"change": {
+				"way": "up",
+				"good": true,
+				"fig": {
+					"amount": "4016",
+					"currency": "GBP"
+				},
+				"note": [
+					{
+						"fig": {
+							"amount": "4016",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " more than was paid in, over the time payments are on record"
+					}
+				]
+			}
 		},
 		{
 			"id": "fell",
@@ -273,7 +365,33 @@
 					0.8918
 				]
 			},
-			"part": 0.0598
+			"part": 0.0598,
+			"tags": {
+				"nature": "movable",
+				"liquidity": "locked_in",
+				"when": "until 57",
+				"says": "Opens at 57."
+			},
+			"about": "Mashu",
+			"change": {
+				"way": "down",
+				"good": false,
+				"fig": {
+					"amount": "1650",
+					"currency": "GBP"
+				},
+				"note": [
+					{
+						"fig": {
+							"amount": "1650",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " less than was paid in, over the time payments are on record"
+					}
+				]
+			}
 		},
 		{
 			"id": "nps",
@@ -335,7 +453,33 @@
 					1.0
 				]
 			},
-			"part": 0.051
+			"part": 0.051,
+			"tags": {
+				"nature": "movable",
+				"liquidity": "locked_in",
+				"when": "until 60",
+				"says": "Opens at 60."
+			},
+			"about": "Mashu · India",
+			"change": {
+				"way": "up",
+				"good": true,
+				"fig": {
+					"amount": "203512",
+					"currency": "INR"
+				},
+				"note": [
+					{
+						"fig": {
+							"amount": "203512",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " more than was paid in, over the time payments are on record"
+					}
+				]
+			}
 		},
 		{
 			"id": "income",
@@ -359,7 +503,14 @@
 			"pic": {
 				"kind": "income"
 			},
-			"part": 0.0
+			"part": 0.0,
+			"tags": {
+				"nature": "movable",
+				"liquidity": "locked_in",
+				"when": "until 65",
+				"says": "Opens at 65."
+			},
+			"about": "Mashu · from 65"
 		}
 	],
 	"name": "Pensions",
@@ -396,5 +547,56 @@
 			"amount": "1650",
 			"currency": "GBP"
 		}
-	}
+	},
+	"split": [
+		{
+			"id": "locked_in",
+			"count": 8,
+			"fig": {
+				"amount": "148920",
+				"currency": "GBP"
+			},
+			"share": 1.0
+		}
+	],
+	"changes": [
+		{
+			"way": "up",
+			"good": true,
+			"fig": {
+				"amount": "13898",
+				"currency": "GBP"
+			},
+			"note": [
+				{
+					"fig": {
+						"amount": "13898",
+						"currency": "GBP"
+					}
+				},
+				{
+					"text": " more than was paid in, over the time payments are on record"
+				}
+			]
+		},
+		{
+			"way": "down",
+			"good": false,
+			"fig": {
+				"amount": "1650",
+				"currency": "GBP"
+			},
+			"note": [
+				{
+					"fig": {
+						"amount": "1650",
+						"currency": "GBP"
+					}
+				},
+				{
+					"text": " less than was paid in, over the time payments are on record"
+				}
+			]
+		}
+	]
 }

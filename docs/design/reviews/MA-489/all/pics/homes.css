@@ -1,0 +1,51 @@
+/* a finished home: one front drawn three ways (outlined, solid, green), each shown between its own two heights; see homes.js */
+.hom { position: relative; }
+.hom-now, .hom-old { position: absolute; height: 0; }
+.hom-now { z-index: 2; }
+.hom-h { position: absolute; top: 0; height: 0; }
+.hom-p { position: absolute; left: 0; right: 0; top: 0; height: 0; }
+.hom-art { position: absolute; left: 0; bottom: 0; display: block; transition: clip-path 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+.hom-art.flip { transform: scaleX(-1); }
+.hom-rf { position: absolute; bottom: 0; display: block; overflow: visible; transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+.hom-art .bar, .hom-art .floor { fill: none; }
+/* owned: solid */
+.hom-art.own .wall { fill: var(--mp-chart-2); }
+.hom-art.up .wall { fill: var(--mp-chart-3); }
+.hom-art:is(.own, .up) :is(.win, .sill, .door) { fill: var(--mp-surface); }
+.hom-art.own .bar, .hom-art.own .floor { stroke: var(--mp-chart-2); stroke-width: 1.5; }
+.hom-art.own .floor { stroke: var(--mp-surface); }
+.hom-art.own :is(.knob, .light) { fill: var(--mp-chart-2); }
+.hom-art.up .bar { stroke: var(--mp-chart-3); stroke-width: 1.5; }
+/* owed: the same front, only its lines */
+.hom-art.debt .wall { fill: var(--mp-surface); stroke: var(--mp-chart-4); stroke-width: 1.5; }
+.hom-art.debt .win { fill: none; stroke: var(--mp-chart-4); stroke-width: 1.5; }
+.hom-art.debt .bar { stroke: var(--mp-chart-4); stroke-width: 1; }
+.hom-art.debt :is(.sill, .door) { fill: var(--mp-chart-4); }
+.hom-art.debt :is(.knob, .light) { fill: var(--mp-surface); }
+/* as it stood: pale, its lines in the same blue */
+.hom-art.then .wall { fill: var(--mp-hold-bg); stroke: var(--mp-chart-2); stroke-width: 1.5; }
+.hom-art.then .win { fill: var(--mp-surface); stroke: var(--mp-chart-2); stroke-width: 1.25; }
+.hom-art.then .bar { stroke: var(--mp-chart-2); stroke-width: 1; }
+.hom-art.then .sill { fill: var(--mp-chart-2); }
+.hom-rf .slate { fill: var(--mp-ink); }
+.hom-rf :is(.pots, .legs) { fill: none; stroke: var(--mp-ink); stroke-width: 4; }
+.hom-rf .legs { stroke-width: 2.5; }
+.hom-rf .tiles { fill: none; stroke: var(--mp-surface); stroke-width: 1; opacity: 0.35; }
+.hom-rf.then .slate { fill: var(--mp-hold-bg); stroke: var(--mp-chart-2); stroke-width: 1.5; }
+.hom-was { position: absolute; left: 0; text-align: center; font: 600 13px/18px var(--mp-font); background: none; white-space: nowrap; }
+.hom-back { position: absolute; left: 0; right: 0; background: var(--mp-surface); }
+.hom-br.off { visibility: hidden; }
+.hom-o { position: absolute; left: 0; right: 0; pointer-events: none; }
+.hom-o.on { outline: 2px solid var(--mp-ink); outline-offset: 1px; z-index: 3; }
+.hom-line { position: absolute; z-index: 3; height: 0; margin-top: -1px; border-top: 2px dashed var(--mp-surface); }
+.hom-line.lit { border-top-color: var(--mp-ink); }
+.hom-gnd { position: absolute; left: 0; right: 0; height: 2px; background: var(--mp-ink); z-index: 3; }
+.hom-who { position: absolute; background: var(--mp-surface); color: var(--mp-ink); border-radius: 6px; padding: 1px 5px; font: 600 13px/18px var(--mp-font); white-space: nowrap; }
+.hom-at { position: absolute; width: 0; height: 0; z-index: 4; transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+.hom-sign { position: absolute; left: 0; bottom: 0; transform: translate(calc(-50% + var(--x, 0px)), calc(50% + var(--y, 0px))); background: var(--mp-surface); border-radius: 8px; padding: 3px 9px; font: 400 13px/20px var(--mp-font); white-space: nowrap; text-align: center; }
+.hom-sign b { font: 700 17px/20px var(--mp-font-round); font-variant-numeric: tabular-nums; }
+.hom-sign.two { padding: 4px 9px; }
+.hom-sign.two b { display: block; }
+.hom-sign.gain { padding: 1px 8px; }
+/* one bracket round the blue and the green: both are owned */
+.hom-br { position: absolute; z-index: 4; width: 6px; box-sizing: border-box; border: 2px solid var(--mp-surface); border-right: 0; border-radius: 3px 0 0 3px; pointer-events: none; }

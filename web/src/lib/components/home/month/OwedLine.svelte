@@ -2,17 +2,19 @@
 	// What is owed, month by month, and the net worth beside it (MA-477 AC2 and AC3): the line falls as each loan is paid
 	// off, its flat band the part with no end worked out, and sliding along it, a year's step or a loan's end takes the
 	// whole page to that month. The path is drawn once for a document; a step moves only the cursor and the figures, so
-	// thirty years of months slide as lightly as three. With no loan that ends there is no line, and words say why; with
-	// nothing owed, that.
+	// thirty years of months slide as lightly as three. Under each figure is how far it has come from today, lit, and at
+	// today what is on its way (MA-492). With no loan that ends there is no line, and words say why; with nothing owed,
+	// that.
 	import { resolve } from '$app/paths';
 	import { onDestroy, tick, untrack } from 'svelte';
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import Lit from '#lib/components/records/change/Lit.svelte';
 	import { scaleText } from '#lib/components/records/chart.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
-	import type { Decimal } from '#lib/formatting/money.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
+	import type { Change } from '#lib/wealth/change.ts';
 	import type { HomeMonthRead } from '#lib/wealth/home.ts';
 	import type { HomeChoice } from './choice.svelte.ts';
 	import MonthSteps from './MonthSteps.svelte';
@@ -28,7 +30,7 @@
 		monthSaid,
 		shareSaid
 	} from './panel.ts';
-	import { rollTo } from './roll.ts';
+	import { rolled } from './rolled.svelte.ts';
 	import { Slide, type Hand } from './slide.ts';
 
 	let {
@@ -84,22 +86,12 @@
 	);
 
 	/* the two figures: the month's own, or on their way to it */
-	let rolling = $state.raw<readonly Decimal[] | undefined>();
-	let was = untrack(() => ({ currency: month.owed.currency, figures: [month.owed.amount, month.net.amount] }));
-	$effect(() => {
-		const to = { currency: month.owed.currency, figures: [month.owed.amount, month.net.amount] };
-		const now = still || privacy.on;
-		return untrack(() => {
-			const from = rolling ?? was.figures;
-			const alike = was.currency === to.currency;
-			was = to;
-			if (now || !alike) {
-				rolling = undefined;
-				return;
-			}
-			return rollTo(from, to.figures, (figures) => (rolling = figures));
-		});
-	});
+	const shown = rolled(
+		() => ({ currency: month.owed.currency, figures: [month.owed.amount, month.net.amount] }),
+		() => still || privacy.on
+	);
+	/** Whether any month says how far the two have come (MA-492); the row then keeps its height at one that does not. */
+	const lit = $derived(months.some((m) => m.owedChange !== undefined || m.netChange !== undefined));
 
 	/* a month picked by a button, here or on a card, is said once; the slider says its own */
 	let heard = $state<number | undefined>();
@@ -126,20 +118,36 @@
 </script>
 
 {#snippet figures()}
-	<dl class="hm-figs" class:long={month.owed.currency === 'INR'} style:--n={longest}>
+	<dl
+		class="hm-figs"
+		class:long={month.owed.currency === 'INR'}
+		class:lit-on={lit}
+		class:lit-tall={longest > 18}
+		style:--n={longest}
+	>
 		<div>
 			<dt>{page.owedLabel}</dt>
 			<dd data-testid={TestIDs.homeOwed}>
-				<Amount fig={{ ...month.owed, amount: rolling?.[0] ?? month.owed.amount }} />
+				<Amount fig={{ ...month.owed, amount: shown.figures[0] ?? month.owed.amount }} />
 			</dd>
+			{@render moved(month.owedChange)}
 		</div>
 		<div>
 			<dt>{page.netLabel}</dt>
 			<dd data-testid={TestIDs.homeNet}>
-				<Amount fig={{ ...month.net, amount: rolling?.[1] ?? month.net.amount }} />
+				<Amount fig={{ ...month.net, amount: shown.figures[1] ?? month.net.amount }} />
 			</dd>
+			{@render moved(month.netChange)}
 		</div>
 	</dl>
+{/snippet}
+
+{#snippet moved(change: Change | undefined)}
+	{#if lit}
+		<dd class="hm-lit">
+			{#if change}<Lit {change} {still} />{/if}
+		</dd>
+	{/if}
 {/snippet}
 
 {#snippet debts()}

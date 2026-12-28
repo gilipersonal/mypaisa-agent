@@ -1,7 +1,8 @@
 // MA-459: every document in `backend/tests/golden/investments/`, which the backend writes from the picked board's
 // made-up accounts and its parity test holds the api to, drawn through the api's own typed source: each account's
 // sheet, and the list that opens it. There is no second implementation of the
-// figures here: a document the app cannot draw, or a figure it cannot hide, fails.
+// figures here: a document the app cannot draw, or a figure it cannot hide, fails. Since MA-489 an account's page is one
+// picture with everything round it, and its returns, its payments and its balances open over the page.
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { QueryClient } from '@tanstack/svelte-query';
@@ -17,6 +18,7 @@ import PageAskCase from '#lib/components/header/PageAskCase.svelte';
 import { StubHousehold } from '#lib/stub/household.ts';
 import { StubWealthSource } from '#lib/stub/source.ts';
 import { TestIDs } from '#lib/test-ids.ts';
+import { formatMoney } from '#lib/formatting/money.ts';
 import type { CurveSection } from '#lib/wealth/curve.ts';
 import type { DisplayCurrency, Fig } from '#lib/wealth/overview.ts';
 import {
@@ -33,6 +35,7 @@ import AccountCases from './AccountCases.svelte';
 import { WHOLE_ROWS } from '#lib/components/lists/paging.ts';
 import { firstOf } from './accounts.ts';
 import { shapeOf } from './curve.ts';
+import OpenedCase from './picture/OpenedCase.svelte';
 
 const DIR = fileURLToPath(new URL('../../../../../backend/tests/golden/investments/', import.meta.url));
 interface Case {
@@ -115,6 +118,11 @@ const workings = () =>
 	);
 const drawWorking = (working: XirrWorking, on: boolean) =>
 	clean(render(AccountCases, { props: { c: { kind: 'working', working }, on } }).body);
+/** The record's own card, without the page's head. */
+const card = (h: string) => /<article class="rec"[\s\S]*<\/article>/.exec(h)?.[0] ?? '';
+/** An amount as the page prints it: with its pence where the api sent some (MA-450). */
+const seen = (f: Fig) =>
+	`${f.pre ?? ''}${formatMoney(f.amount, f.currency, { whole: !/\.\d*[1-9]/.test(f.amount) })}${f.post ?? ''}`;
 const pennies = (f: Fig) => Math.round(Number(f.amount) * 100) * (f.pre === '−' ? -1 : 1);
 
 describe('MA-462: how each XIRR in the backend’s documents was worked out', () => {
@@ -155,15 +163,34 @@ describe('MA-459: the backend’s investment documents', () => {
 		expect(t).not.toMatch(/undefined|NaN|\[object|Infinity/);
 		expect(leaks(h).length).toBeGreaterThan(0);
 		// the way back is the page's own list, as every other record's is (MA-476)
-		expect(h).toMatch(/class="backl" href="\/assets"/);
+		expect(card(h)).toMatch(/<a [^>]*href="\/assets"[^>]*>(?:(?!<\/a>).)*All assets<\/a>/s);
+		// the one picture (MA-489), with the record's value, and its return, which opens how it was worked out
+		expect(h).toContain(TestIDs.picture);
+		expect(t).toContain(seen(doc.value));
+		expect(h).toContain(TestIDs.xirrChip);
 		// a reader who is not an admin has no pencil, no Update and no way to send
 		if (!doc.admin) {
 			expect(h).not.toContain(TestIDs.correctFigure);
 			expect(h).not.toContain(TestIDs.keyDetailEdit);
-			expect(t).not.toContain(`Update ${doc.title}`);
 			expect(t).not.toContain('Send them in the chat');
 		}
+		// the button's words and the record's name after them, which only a screen reader hears
+		expect(t.replaceAll('Update ', 'Update').includes(`Update${doc.title}`)).toBe(doc.admin);
 	});
+
+	it.each(curves())(
+		'MA-459 AC4: $name has each range on its page, why one is struck, and what the one it opens on came to',
+		async ({ name, curve }) => {
+			const h = card(await screen(caseOf(name)));
+			expect(count(h, `data-testid="${TestIDs.curveRange}"`)).toBe(curve.ranges.length);
+			for (const r of curve.ranges) if (r.off !== undefined) expect(h).toContain(`aria-label="${r.label}: ${r.off}"`);
+			const draw = sheetOf(name).picture?.draw;
+			if (draw?.kind !== 'graph') throw new Error('its picture is no graph');
+			const cols = draw.reads.find((r) => r.range === curve.start && r.day === undefined)?.cols ?? [];
+			expect(cols.map((c) => c.key)).toEqual(expect.arrayContaining(['in', 'out', 'gain', 'now']));
+			for (const c of cols) expect(words(h)).toContain(`${seen(c.fig)} ${c.label}`);
+		}
+	);
 
 	it.each(SHEETS)('MA-459 AC16: $file with amounts hidden leaves no digit after a currency sign', async (c) => {
 		expect(leaks(await screen(c, true))).toEqual([]);
@@ -199,6 +226,31 @@ describe('MA-459: the backend’s investment documents', () => {
 		}
 	);
 
+	it.each(ledgers())(
+		'MA-459 AC12, MA-465 AC1: $name opens every payment and every balance from its page, each with how many',
+		async ({ name, ledger }) => {
+			const h = card(await screen(caseOf(name)));
+			const paid = (ledger.payments?.history?.years ?? []).flatMap((y) => y.rows).length;
+			const every = [paid || (ledger.payments?.runs.length ?? 0), ledger.balances.rows.length];
+			const openers = [...h.matchAll(/<button([^>]*)>((?:(?!<\/button>).)*)<\/button>/gs)]
+				.filter(([, attrs = '']) => attrs.includes(`data-testid="${TestIDs.longListOpen}"`))
+				.map(([, attrs = '', text = '']) => [attrs.includes('aria-haspopup="dialog"'), words(text)]);
+			expect(openers).toEqual(every.map((n) => [true, `All ${String(n)}`]));
+		}
+	);
+
+	it('MA-489 AC1: an account with nothing on record inside it says so, and what would fill it in', async () => {
+		const sheet = sheetOf('sheet.folio.GBP.json');
+		const inside = sheet.sections.find((s) => s.kind === 'inside');
+		expect(inside).toMatchObject({ rows: [], title: 'Inside this account' });
+		const said = words(card(await screen(caseOf('sheet.folio.GBP.json'))));
+		expect(said).toContain('Inside this account');
+		expect(said).toContain('A statement that lists the funds or shares fills this in');
+		// and one that lists its funds shows them once, in the strip beside its graph
+		const full = words(card(await screen(caseOf('sheet.dealing.GBP.json'))));
+		expect(count(full, 'Inside this account')).toBeLessThanOrEqual(1);
+	});
+
 	it('MA-459 AC7: a loss carries ▼ and the word wherever it shows, and a gain ▲: never colour alone', () => {
 		const gains = [
 			...curves().flatMap(({ curve }) => curve.points.map((p) => p.gain)),
@@ -213,7 +265,12 @@ describe('MA-459: the backend’s investment documents', () => {
 
 	it('MA-459 AC7: the account at a loss says so in its figures and its balances', async () => {
 		const gia = caseOf('sheet.gia.GBP.json');
-		expect(words(await screen(gia))).toContain('Loss ▼ £880 −11.0% of what went in');
+		const h = card(await screen(gia));
+		expect(words(h)).toContain('▼ £880 Fell 11.0%');
+		// its returns are one press away, from their own tile
+		expect(h).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>(?:(?!<\/button>).)*Gain and XIRR/s);
+		const returns = render(OpenedCase, { props: { sheet: sheetOf(gia.file), what: { kind: 'returns' } } }).body;
+		expect(words(returns)).toContain('Loss ▼ £880 −11.0% of what went in');
 		const section = ledgers().find((l) => l.name === gia.file)?.ledger;
 		if (!section) throw new Error('it has no ledger');
 		const c = { kind: 'ledger', section, tab: 'balances' } as const;

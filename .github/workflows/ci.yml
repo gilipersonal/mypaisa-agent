@@ -114,7 +114,8 @@ jobs:
   backend:
     name: Backend
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 7,400 tests with branch coverage take 9 to 10 minutes here (MA-489).
+    timeout-minutes: 15
     # AWS's own DynamoDB Local for the integration tests (MA-387), the image the local stack pins.
     services:
       ddb:

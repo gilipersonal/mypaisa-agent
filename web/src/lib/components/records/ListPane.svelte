@@ -4,13 +4,17 @@
 	// own address; a kind past five shows three and opens the rest over the page (MA-465,
 	// KindRows.svelte). A card in the page's own flow: it never
 	// scrolls on its own. Keys: the arrows move between records, Enter opens one, Escape goes back to the summary.
-	import type { Snippet } from 'svelte';
+	// MA-491 (2a): kept to a word from a record's tag, the focus goes to that word in the key, as in the list by kind.
+	import { flushSync, type Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { ListGroup } from '#lib/wealth/records.ts';
 	import { KEY_STOPS, bringIn, stepTo } from './keys.ts';
 	import KindRows from './KindRows.svelte';
 	import Money from './Money.svelte';
+	import { arrive } from './tags/arrive.ts';
+	import { hides } from './tags/keep.ts';
+	import { tagsIfAny } from './tags/view.svelte.ts';
 
 	let {
 		groups,
@@ -31,10 +35,25 @@
 
 	let pane: HTMLElement | undefined = $state();
 
+	const tags = tagsIfAny();
+	$effect(() =>
+		tags?.taken((choice, turn, from) => {
+			// drawn first: a pop-up still open would take the focus back
+			flushSync(turn);
+			arrive(pane, from, choice);
+		})
+	);
+
 	let named: string | undefined;
 	$effect(() => {
 		const g = groups.find((x) => x.id === asked);
-		if (asked === named || (asked !== undefined && !g)) return;
+		if (asked === named) return;
+		if (hides(tags?.chosen, groups, asked)) {
+			// after this effect: the change is drawn at once, which an effect may not ask for
+			queueMicrotask(() => tags?.pick(undefined));
+			return;
+		}
+		if (asked !== undefined && !g) return;
 		named = asked;
 		if (g && !g.all) bringIn(() => pane?.querySelector(`[data-kind="${g.id}"]`));
 	});

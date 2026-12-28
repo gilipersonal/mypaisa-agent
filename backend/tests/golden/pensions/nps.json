@@ -5807,15 +5807,22 @@
 							"fig": {
 								"amount": "835512",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
 							"fig": {
 								"amount": "0",
 								"currency": "INR"
-							}
+							},
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.378,
+						0.4524
 					]
 				},
 				{
@@ -5828,7 +5835,8 @@
 							"fig": {
 								"amount": "878240",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -5836,8 +5844,14 @@
 								"amount": "42728",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.3973,
+						0.4524
 					]
 				},
 				{
@@ -5850,7 +5864,8 @@
 							"fig": {
 								"amount": "922925",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -5858,8 +5873,14 @@
 								"amount": "87413",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.4175,
+						0.4524
 					]
 				},
 				{
@@ -5872,7 +5893,8 @@
 							"fig": {
 								"amount": "969646",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -5880,8 +5902,14 @@
 								"amount": "134134",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.4387,
+						0.4524
 					]
 				},
 				{
@@ -5894,7 +5922,8 @@
 							"fig": {
 								"amount": "1018484",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -5902,8 +5931,14 @@
 								"amount": "182972",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.4608,
+						0.4524
 					]
 				},
 				{
@@ -5916,7 +5951,8 @@
 							"fig": {
 								"amount": "1069526",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -5924,8 +5960,14 @@
 								"amount": "234014",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.4839,
+						0.4524
 					]
 				},
 				{
@@ -5938,7 +5980,8 @@
 							"fig": {
 								"amount": "1122858",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -5946,8 +5989,14 @@
 								"amount": "287346",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.508,
+						0.4524
 					]
 				},
 				{
@@ -5960,7 +6009,8 @@
 							"fig": {
 								"amount": "1178572",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -5968,8 +6018,14 @@
 								"amount": "343060",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.5332,
+						0.4524
 					]
 				},
 				{
@@ -5982,7 +6038,8 @@
 							"fig": {
 								"amount": "1236762",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -5990,8 +6047,14 @@
 								"amount": "401250",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.5595,
+						0.4524
 					]
 				},
 				{
@@ -6004,7 +6067,8 @@
 							"fig": {
 								"amount": "1297525",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6012,8 +6076,14 @@
 								"amount": "462013",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.587,
+						0.4524
 					]
 				},
 				{
@@ -6026,7 +6096,8 @@
 							"fig": {
 								"amount": "1360961",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6034,8 +6105,14 @@
 								"amount": "525449",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.6157,
+						0.4524
 					]
 				},
 				{
@@ -6048,7 +6125,8 @@
 							"fig": {
 								"amount": "1427175",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6056,8 +6134,14 @@
 								"amount": "591663",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.6457,
+						0.4524
 					]
 				},
 				{
@@ -6070,7 +6154,8 @@
 							"fig": {
 								"amount": "1496275",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6078,8 +6163,14 @@
 								"amount": "660763",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.6769,
+						0.4524
 					]
 				},
 				{
@@ -6092,7 +6183,8 @@
 							"fig": {
 								"amount": "1568371",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6100,8 +6192,14 @@
 								"amount": "732859",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.7095,
+						0.4524
 					]
 				},
 				{
@@ -6114,7 +6212,8 @@
 							"fig": {
 								"amount": "1643579",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6122,8 +6221,14 @@
 								"amount": "808067",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.7436,
+						0.4524
 					]
 				},
 				{
@@ -6136,7 +6241,8 @@
 							"fig": {
 								"amount": "1722017",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6144,8 +6250,14 @@
 								"amount": "886505",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.779,
+						0.4524
 					]
 				},
 				{
@@ -6158,7 +6270,8 @@
 							"fig": {
 								"amount": "1803808",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6166,8 +6279,14 @@
 								"amount": "968296",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.816,
+						0.4524
 					]
 				},
 				{
@@ -6180,7 +6299,8 @@
 							"fig": {
 								"amount": "1889079",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6188,8 +6308,14 @@
 								"amount": "1053567",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.8546,
+						0.4524
 					]
 				},
 				{
@@ -6202,7 +6328,8 @@
 							"fig": {
 								"amount": "1977961",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6210,8 +6337,14 @@
 								"amount": "1142449",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.8948,
+						0.4524
 					]
 				},
 				{
@@ -6224,7 +6357,8 @@
 							"fig": {
 								"amount": "2070589",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6232,8 +6366,14 @@
 								"amount": "1235077",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.9367,
+						0.4524
 					]
 				},
 				{
@@ -6246,7 +6386,8 @@
 							"fig": {
 								"amount": "2167103",
 								"currency": "INR"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6254,8 +6395,14 @@
 								"amount": "1331591",
 								"currency": "INR"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.9804,
+						0.4524
 					]
 				}
 			]
@@ -6263,5 +6410,7305 @@
 	},
 	"admin": true,
 	"ask": "Ask about NPS",
-	"update": "Update NPS"
+	"update": "Update NPS",
+	"tags": {
+		"nature": "movable",
+		"liquidity": "locked_in",
+		"when": "until 60",
+		"says": "Opens at 60."
+	},
+	"picture": {
+		"today": "2026-12-23",
+		"rest": [
+			{
+				"text": "In 5 years: "
+			},
+			{
+				"fig": {
+					"amount": "420000",
+					"currency": "INR"
+				}
+			},
+			{
+				"text": " paid in, "
+			},
+			{
+				"fig": {
+					"amount": "203512",
+					"currency": "INR",
+					"pre": "▲ "
+				}
+			},
+			{
+				"text": " gained."
+			}
+		],
+		"says": [
+			{
+				"key": "then",
+				"text": [
+					{
+						"fig": {
+							"amount": "212000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " was there on Thu 23 Dec 2021."
+					}
+				]
+			},
+			{
+				"key": "in",
+				"text": [
+					{
+						"text": "In 5 years: "
+					},
+					{
+						"fig": {
+							"amount": "420000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " paid in."
+					}
+				]
+			},
+			{
+				"key": "gain",
+				"text": [
+					{
+						"text": "In 5 years: "
+					},
+					{
+						"fig": {
+							"amount": "203512",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": " gained by investing."
+					}
+				]
+			},
+			{
+				"key": "now",
+				"text": [
+					{
+						"fig": {
+							"amount": "835512",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " on Wed 23 Dec 2026."
+					}
+				]
+			},
+			{
+				"key": "values",
+				"text": [
+					{
+						"text": "A dot at each of the 61 values on record."
+					}
+				]
+			},
+			{
+				"key": "years",
+				"text": [
+					{
+						"text": "A dot at each 23 Dec, and what the year before it added."
+					}
+				]
+			},
+			{
+				"key": "growth",
+				"text": [
+					{
+						"text": "Grew about 8.7% a year: an estimate, from what is on record."
+					}
+				]
+			},
+			{
+				"key": "rest:3m",
+				"text": [
+					{
+						"text": "In 3 months: "
+					},
+					{
+						"fig": {
+							"amount": "24000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " paid in, "
+					},
+					{
+						"fig": {
+							"amount": "9865",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": " gained."
+					},
+					{
+						"text": " This view starts at "
+					},
+					{
+						"fig": {
+							"amount": "775000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", not zero."
+					}
+				]
+			},
+			{
+				"key": "rest:1y",
+				"text": [
+					{
+						"text": "In 1 year: "
+					},
+					{
+						"fig": {
+							"amount": "96000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " paid in, "
+					},
+					{
+						"fig": {
+							"amount": "94271",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": " gained."
+					},
+					{
+						"text": " This view starts at "
+					},
+					{
+						"fig": {
+							"amount": "500000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", not zero."
+					}
+				]
+			},
+			{
+				"key": "rest:3y",
+				"text": [
+					{
+						"text": "In 3 years: "
+					},
+					{
+						"fig": {
+							"amount": "270000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " paid in, "
+					},
+					{
+						"fig": {
+							"amount": "208847",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": " gained."
+					}
+				]
+			},
+			{
+				"key": "rest:5y",
+				"text": [
+					{
+						"text": "In 5 years: "
+					},
+					{
+						"fig": {
+							"amount": "420000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " paid in, "
+					},
+					{
+						"fig": {
+							"amount": "203512",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": " gained."
+					}
+				]
+			},
+			{
+				"key": "at:2021-12-23",
+				"text": [
+					{
+						"text": "Thu 23 Dec 2021: "
+					},
+					{
+						"fig": {
+							"amount": "212000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-01-23",
+				"text": [
+					{
+						"text": "Sun 23 Jan 2022: "
+					},
+					{
+						"fig": {
+							"amount": "219143",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-02-23",
+				"text": [
+					{
+						"text": "Wed 23 Feb 2022: "
+					},
+					{
+						"fig": {
+							"amount": "226559",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-03-23",
+				"text": [
+					{
+						"text": "Wed 23 Mar 2022: "
+					},
+					{
+						"fig": {
+							"amount": "234850",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-04-23",
+				"text": [
+					{
+						"text": "Sat 23 Apr 2022: "
+					},
+					{
+						"fig": {
+							"amount": "236369",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-05-23",
+				"text": [
+					{
+						"text": "Mon 23 May 2022: "
+					},
+					{
+						"fig": {
+							"amount": "237960",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-06-23",
+				"text": [
+					{
+						"text": "Thu 23 Jun 2022: "
+					},
+					{
+						"fig": {
+							"amount": "239710",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-07-23",
+				"text": [
+					{
+						"text": "Sat 23 Jul 2022: "
+					},
+					{
+						"fig": {
+							"amount": "240032",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-08-23",
+				"text": [
+					{
+						"text": "Tue 23 Aug 2022: "
+					},
+					{
+						"fig": {
+							"amount": "241132",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-09-23",
+				"text": [
+					{
+						"text": "Fri 23 Sep 2022: "
+					},
+					{
+						"fig": {
+							"amount": "242494",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-10-23",
+				"text": [
+					{
+						"text": "Sun 23 Oct 2022: "
+					},
+					{
+						"fig": {
+							"amount": "248008",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-11-23",
+				"text": [
+					{
+						"text": "Wed 23 Nov 2022: "
+					},
+					{
+						"fig": {
+							"amount": "251778",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-12-23",
+				"text": [
+					{
+						"text": "Fri 23 Dec 2022: "
+					},
+					{
+						"fig": {
+							"amount": "256041",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-01-23",
+				"text": [
+					{
+						"text": "Mon 23 Jan 2023: "
+					},
+					{
+						"fig": {
+							"amount": "264531",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-02-23",
+				"text": [
+					{
+						"text": "Thu 23 Feb 2023: "
+					},
+					{
+						"fig": {
+							"amount": "274990",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-03-23",
+				"text": [
+					{
+						"text": "Thu 23 Mar 2023: "
+					},
+					{
+						"fig": {
+							"amount": "285285",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-04-23",
+				"text": [
+					{
+						"text": "Sun 23 Apr 2023: "
+					},
+					{
+						"fig": {
+							"amount": "293178",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-05-23",
+				"text": [
+					{
+						"text": "Tue 23 May 2023: "
+					},
+					{
+						"fig": {
+							"amount": "303868",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-06-23",
+				"text": [
+					{
+						"text": "Fri 23 Jun 2023: "
+					},
+					{
+						"fig": {
+							"amount": "314656",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-07-23",
+				"text": [
+					{
+						"text": "Sun 23 Jul 2023: "
+					},
+					{
+						"fig": {
+							"amount": "323959",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-08-23",
+				"text": [
+					{
+						"text": "Wed 23 Aug 2023: "
+					},
+					{
+						"fig": {
+							"amount": "333220",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-09-23",
+				"text": [
+					{
+						"text": "Sat 23 Sep 2023: "
+					},
+					{
+						"fig": {
+							"amount": "341033",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-10-23",
+				"text": [
+					{
+						"text": "Mon 23 Oct 2023: "
+					},
+					{
+						"fig": {
+							"amount": "345629",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-11-23",
+				"text": [
+					{
+						"text": "Thu 23 Nov 2023: "
+					},
+					{
+						"fig": {
+							"amount": "351974",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-12-23",
+				"text": [
+					{
+						"text": "Sat 23 Dec 2023: "
+					},
+					{
+						"fig": {
+							"amount": "356665",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-01-23",
+				"text": [
+					{
+						"text": "Tue 23 Jan 2024: "
+					},
+					{
+						"fig": {
+							"amount": "369682",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-02-23",
+				"text": [
+					{
+						"text": "Fri 23 Feb 2024: "
+					},
+					{
+						"fig": {
+							"amount": "383109",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-03-23",
+				"text": [
+					{
+						"text": "Sat 23 Mar 2024: "
+					},
+					{
+						"fig": {
+							"amount": "395958",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-04-23",
+				"text": [
+					{
+						"text": "Tue 23 Apr 2024: "
+					},
+					{
+						"fig": {
+							"amount": "408702",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-05-23",
+				"text": [
+					{
+						"text": "Thu 23 May 2024: "
+					},
+					{
+						"fig": {
+							"amount": "421535",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-06-23",
+				"text": [
+					{
+						"text": "Sun 23 Jun 2024: "
+					},
+					{
+						"fig": {
+							"amount": "436245",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-07-23",
+				"text": [
+					{
+						"text": "Tue 23 Jul 2024: "
+					},
+					{
+						"fig": {
+							"amount": "446150",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-08-23",
+				"text": [
+					{
+						"text": "Fri 23 Aug 2024: "
+					},
+					{
+						"fig": {
+							"amount": "456661",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-09-23",
+				"text": [
+					{
+						"text": "Mon 23 Sep 2024: "
+					},
+					{
+						"fig": {
+							"amount": "466613",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-10-23",
+				"text": [
+					{
+						"text": "Wed 23 Oct 2024: "
+					},
+					{
+						"fig": {
+							"amount": "479208",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-11-23",
+				"text": [
+					{
+						"text": "Sat 23 Nov 2024: "
+					},
+					{
+						"fig": {
+							"amount": "490971",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-12-23",
+				"text": [
+					{
+						"text": "Mon 23 Dec 2024: "
+					},
+					{
+						"fig": {
+							"amount": "501972",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-01-23",
+				"text": [
+					{
+						"text": "Thu 23 Jan 2025: "
+					},
+					{
+						"fig": {
+							"amount": "518228",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-02-23",
+				"text": [
+					{
+						"text": "Sun 23 Feb 2025: "
+					},
+					{
+						"fig": {
+							"amount": "534757",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-03-23",
+				"text": [
+					{
+						"text": "Sun 23 Mar 2025: "
+					},
+					{
+						"fig": {
+							"amount": "550743",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-04-23",
+				"text": [
+					{
+						"text": "Wed 23 Apr 2025: "
+					},
+					{
+						"fig": {
+							"amount": "548905",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-05-23",
+				"text": [
+					{
+						"text": "Fri 23 May 2025: "
+					},
+					{
+						"fig": {
+							"amount": "544944",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-06-23",
+				"text": [
+					{
+						"text": "Mon 23 Jun 2025: "
+					},
+					{
+						"fig": {
+							"amount": "540598",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-07-23",
+				"text": [
+					{
+						"text": "Wed 23 Jul 2025: "
+					},
+					{
+						"fig": {
+							"amount": "556292",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-08-23",
+				"text": [
+					{
+						"text": "Sat 23 Aug 2025: "
+					},
+					{
+						"fig": {
+							"amount": "571007",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-09-23",
+				"text": [
+					{
+						"text": "Tue 23 Sep 2025: "
+					},
+					{
+						"fig": {
+							"amount": "589887",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-10-23",
+				"text": [
+					{
+						"text": "Thu 23 Oct 2025: "
+					},
+					{
+						"fig": {
+							"amount": "607162",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-11-23",
+				"text": [
+					{
+						"text": "Sun 23 Nov 2025: "
+					},
+					{
+						"fig": {
+							"amount": "627432",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-12-23",
+				"text": [
+					{
+						"text": "Tue 23 Dec 2025: "
+					},
+					{
+						"fig": {
+							"amount": "645241",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-01-23",
+				"text": [
+					{
+						"text": "Fri 23 Jan 2026: "
+					},
+					{
+						"fig": {
+							"amount": "664628",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-02-23",
+				"text": [
+					{
+						"text": "Mon 23 Feb 2026: "
+					},
+					{
+						"fig": {
+							"amount": "683621",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-03-23",
+				"text": [
+					{
+						"text": "Mon 23 Mar 2026: "
+					},
+					{
+						"fig": {
+							"amount": "697139",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-04-23",
+				"text": [
+					{
+						"text": "Thu 23 Apr 2026: "
+					},
+					{
+						"fig": {
+							"amount": "708878",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-05-23",
+				"text": [
+					{
+						"text": "Sat 23 May 2026: "
+					},
+					{
+						"fig": {
+							"amount": "725647",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-06-23",
+				"text": [
+					{
+						"text": "Tue 23 Jun 2026: "
+					},
+					{
+						"fig": {
+							"amount": "739428",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-07-23",
+				"text": [
+					{
+						"text": "Thu 23 Jul 2026: "
+					},
+					{
+						"fig": {
+							"amount": "763525",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-08-23",
+				"text": [
+					{
+						"text": "Sun 23 Aug 2026: "
+					},
+					{
+						"fig": {
+							"amount": "783697",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-09-23",
+				"text": [
+					{
+						"text": "Wed 23 Sep 2026: "
+					},
+					{
+						"fig": {
+							"amount": "801647",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-10-23",
+				"text": [
+					{
+						"text": "Fri 23 Oct 2026: "
+					},
+					{
+						"fig": {
+							"amount": "813464",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-11-23",
+				"text": [
+					{
+						"text": "Mon 23 Nov 2026: "
+					},
+					{
+						"fig": {
+							"amount": "826550",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-12-23",
+				"text": [
+					{
+						"text": "Wed 23 Dec 2026: "
+					},
+					{
+						"fig": {
+							"amount": "835512",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "values",
+				"label": "Values",
+				"text": "61",
+				"lights": [
+					"values"
+				],
+				"drawn": true
+			},
+			{
+				"id": "years",
+				"label": "Each year to 23 Dec",
+				"text": "5 years",
+				"lights": [
+					"years"
+				],
+				"drawn": true
+			},
+			{
+				"id": "growth",
+				"label": "Yearly growth",
+				"text": "Grew about 8.7% a year",
+				"sub": [
+					{
+						"text": "an estimate, from what is on record"
+					}
+				],
+				"lights": [
+					"growth",
+					"gain"
+				],
+				"rate": true
+			}
+		],
+		"draw": {
+			"kind": "graph",
+			"of": "pension",
+			"reads": [
+				{
+					"range": "3m",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "801647",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3553
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "24000",
+								"currency": "INR"
+							},
+							"low": 0.3553,
+							"high": 0.6753
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "9865",
+								"currency": "INR",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.6753,
+							"high": 0.8068
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.8068
+						}
+					]
+				},
+				{
+					"range": "3m",
+					"day": "2026-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "801647",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3553
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							},
+							"low": 0.3553,
+							"high": 0.3553
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							},
+							"low": 0.3553,
+							"high": 0.3553
+						},
+						{
+							"key": "now",
+							"label": "Sep 2026",
+							"fig": {
+								"amount": "801647",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3553
+						}
+					]
+				},
+				{
+					"range": "3m",
+					"day": "2026-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "801647",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3553
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "7912",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3553,
+							"high": 0.4608
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "3905",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4608,
+							"high": 0.5129
+						},
+						{
+							"key": "now",
+							"label": "Oct 2026",
+							"fig": {
+								"amount": "813464",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5129
+						}
+					]
+				},
+				{
+					"range": "3m",
+					"day": "2026-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "801647",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3553
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "16088",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3553,
+							"high": 0.5698
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "8815",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5698,
+							"high": 0.6873
+						},
+						{
+							"key": "now",
+							"label": "Nov 2026",
+							"fig": {
+								"amount": "826550",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.6873
+						}
+					]
+				},
+				{
+					"range": "3m",
+					"day": "2026-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "801647",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3553
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "24000",
+								"currency": "INR"
+							},
+							"low": 0.3553,
+							"high": 0.6753
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "9865",
+								"currency": "INR",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.6753,
+							"high": 0.8068
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.8068
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3631
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "96000",
+								"currency": "INR"
+							},
+							"low": 0.3631,
+							"high": 0.6031
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "94271",
+								"currency": "INR",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.6031,
+							"high": 0.8388
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.8388
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2025-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3631
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							},
+							"low": 0.3631,
+							"high": 0.3631
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							},
+							"low": 0.3631,
+							"high": 0.3631
+						},
+						{
+							"key": "now",
+							"label": "Dec 2025",
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3631
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3631
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "8146",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3631,
+							"high": 0.3835
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "11241",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3835,
+							"high": 0.4116
+						},
+						{
+							"key": "now",
+							"label": "Jan 2026",
+							"fig": {
+								"amount": "664628",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.4116
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3631
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "16292",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3631,
+							"high": 0.4038
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "22088",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4038,
+							"high": 0.4591
+						},
+						{
+							"key": "now",
+							"label": "Feb 2026",
+							"fig": {
+								"amount": "683621",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.4591
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3631
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "23650",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3631,
+							"high": 0.4222
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "28248",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4222,
+							"high": 0.4928
+						},
+						{
+							"key": "now",
+							"label": "Mar 2026",
+							"fig": {
+								"amount": "697139",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.4928
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3631
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "31796",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3631,
+							"high": 0.4426
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "31841",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4426,
+							"high": 0.5222
+						},
+						{
+							"key": "now",
+							"label": "Apr 2026",
+							"fig": {
+								"amount": "708878",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5222
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3631
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "39679",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3631,
+							"high": 0.4623
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "40727",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4623,
+							"high": 0.5641
+						},
+						{
+							"key": "now",
+							"label": "May 2026",
+							"fig": {
+								"amount": "725647",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5641
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3631
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "47825",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3631,
+							"high": 0.4827
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "46362",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4827,
+							"high": 0.5986
+						},
+						{
+							"key": "now",
+							"label": "Jun 2026",
+							"fig": {
+								"amount": "739428",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5986
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3631
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "55708",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3631,
+							"high": 0.5024
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "62576",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5024,
+							"high": 0.6588
+						},
+						{
+							"key": "now",
+							"label": "Jul 2026",
+							"fig": {
+								"amount": "763525",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.6588
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3631
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "63854",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3631,
+							"high": 0.5227
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "74602",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5227,
+							"high": 0.7092
+						},
+						{
+							"key": "now",
+							"label": "Aug 2026",
+							"fig": {
+								"amount": "783697",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.7092
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3631
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "72000",
+								"currency": "INR"
+							},
+							"low": 0.3631,
+							"high": 0.5431
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "84406",
+								"currency": "INR",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.5431,
+							"high": 0.7541
+						},
+						{
+							"key": "now",
+							"label": "Sep 2026",
+							"fig": {
+								"amount": "801647",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.7541
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3631
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "79912",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3631,
+							"high": 0.5629
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "88311",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5629,
+							"high": 0.7837
+						},
+						{
+							"key": "now",
+							"label": "Oct 2026",
+							"fig": {
+								"amount": "813464",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.7837
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3631
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "88088",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3631,
+							"high": 0.5833
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "93221",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5833,
+							"high": 0.8164
+						},
+						{
+							"key": "now",
+							"label": "Nov 2026",
+							"fig": {
+								"amount": "826550",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.8164
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3631
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "96000",
+								"currency": "INR"
+							},
+							"low": 0.3631,
+							"high": 0.6031
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "94271",
+								"currency": "INR",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.6031,
+							"high": 0.8388
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.8388
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "270000",
+								"currency": "INR"
+							},
+							"low": 0.3567,
+							"high": 0.6267
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "208847",
+								"currency": "INR",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.6267,
+							"high": 0.8355
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.8355
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2023-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							},
+							"low": 0.3567,
+							"high": 0.3567
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							},
+							"low": 0.3567,
+							"high": 0.3567
+						},
+						{
+							"key": "now",
+							"label": "Dec 2023",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "7379",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.364
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "5638",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.364,
+							"high": 0.3697
+						},
+						{
+							"key": "now",
+							"label": "Jan 2024",
+							"fig": {
+								"amount": "369682",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3697
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "14758",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.3714
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "11686",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3714,
+							"high": 0.3831
+						},
+						{
+							"key": "now",
+							"label": "Feb 2024",
+							"fig": {
+								"amount": "383109",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3831
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "21661",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.3783
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "17632",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3783,
+							"high": 0.396
+						},
+						{
+							"key": "now",
+							"label": "Mar 2024",
+							"fig": {
+								"amount": "395958",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.396
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "29040",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.3857
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "22997",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3857,
+							"high": 0.4087
+						},
+						{
+							"key": "now",
+							"label": "Apr 2024",
+							"fig": {
+								"amount": "408702",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.4087
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "36181",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.3928
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "28689",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3928,
+							"high": 0.4215
+						},
+						{
+							"key": "now",
+							"label": "May 2024",
+							"fig": {
+								"amount": "421535",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.4215
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "43560",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.4002
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "36020",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4002,
+							"high": 0.4362
+						},
+						{
+							"key": "now",
+							"label": "Jun 2024",
+							"fig": {
+								"amount": "436245",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.4362
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "50700",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.4074
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "38785",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4074,
+							"high": 0.4461
+						},
+						{
+							"key": "now",
+							"label": "Jul 2024",
+							"fig": {
+								"amount": "446150",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.4461
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "58079",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.4147
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "41917",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4147,
+							"high": 0.4567
+						},
+						{
+							"key": "now",
+							"label": "Aug 2024",
+							"fig": {
+								"amount": "456661",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.4567
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "65458",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.4221
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "44490",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4221,
+							"high": 0.4666
+						},
+						{
+							"key": "now",
+							"label": "Sep 2024",
+							"fig": {
+								"amount": "466613",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.4666
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "72599",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.4293
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "49944",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4293,
+							"high": 0.4792
+						},
+						{
+							"key": "now",
+							"label": "Oct 2024",
+							"fig": {
+								"amount": "479208",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.4792
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "79978",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.4366
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "54328",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4366,
+							"high": 0.491
+						},
+						{
+							"key": "now",
+							"label": "Nov 2024",
+							"fig": {
+								"amount": "490971",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.491
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "87119",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.4438
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "58188",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4438,
+							"high": 0.502
+						},
+						{
+							"key": "now",
+							"label": "Dec 2024",
+							"fig": {
+								"amount": "501972",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.502
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "94498",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.4512
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "67065",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4512,
+							"high": 0.5182
+						},
+						{
+							"key": "now",
+							"label": "Jan 2025",
+							"fig": {
+								"amount": "518228",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5182
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "101877",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.4585
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "76215",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4585,
+							"high": 0.5348
+						},
+						{
+							"key": "now",
+							"label": "Feb 2025",
+							"fig": {
+								"amount": "534757",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5348
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "108542",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.4652
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "85536",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4652,
+							"high": 0.5507
+						},
+						{
+							"key": "now",
+							"label": "Mar 2025",
+							"fig": {
+								"amount": "550743",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5507
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "115921",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.4726
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "76319",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4726,
+							"high": 0.5489
+						},
+						{
+							"key": "now",
+							"label": "Apr 2025",
+							"fig": {
+								"amount": "548905",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5489
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "123062",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.4797
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "65217",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4797,
+							"high": 0.5449
+						},
+						{
+							"key": "now",
+							"label": "May 2025",
+							"fig": {
+								"amount": "544944",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5449
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "130440",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.4871
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "53493",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4871,
+							"high": 0.5406
+						},
+						{
+							"key": "now",
+							"label": "Jun 2025",
+							"fig": {
+								"amount": "540598",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5406
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "137581",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.4942
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "62046",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4942,
+							"high": 0.5563
+						},
+						{
+							"key": "now",
+							"label": "Jul 2025",
+							"fig": {
+								"amount": "556292",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5563
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "144960",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.5016
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "69382",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5016,
+							"high": 0.571
+						},
+						{
+							"key": "now",
+							"label": "Aug 2025",
+							"fig": {
+								"amount": "571007",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.571
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "152339",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.509
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "80883",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.509,
+							"high": 0.5899
+						},
+						{
+							"key": "now",
+							"label": "Sep 2025",
+							"fig": {
+								"amount": "589887",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5899
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "159480",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.5161
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "91017",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5161,
+							"high": 0.6072
+						},
+						{
+							"key": "now",
+							"label": "Oct 2025",
+							"fig": {
+								"amount": "607162",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.6072
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "166859",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.5235
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "103908",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5235,
+							"high": 0.6274
+						},
+						{
+							"key": "now",
+							"label": "Nov 2025",
+							"fig": {
+								"amount": "627432",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.6274
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "174000",
+								"currency": "INR"
+							},
+							"low": 0.3567,
+							"high": 0.5307
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "114576",
+								"currency": "INR",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.5307,
+							"high": 0.6452
+						},
+						{
+							"key": "now",
+							"label": "Dec 2025",
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.6452
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "182146",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.5388
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "125817",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5388,
+							"high": 0.6646
+						},
+						{
+							"key": "now",
+							"label": "Jan 2026",
+							"fig": {
+								"amount": "664628",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.6646
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "190292",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.547
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "136664",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.547,
+							"high": 0.6836
+						},
+						{
+							"key": "now",
+							"label": "Feb 2026",
+							"fig": {
+								"amount": "683621",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.6836
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "197650",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.5543
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "142824",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5543,
+							"high": 0.6971
+						},
+						{
+							"key": "now",
+							"label": "Mar 2026",
+							"fig": {
+								"amount": "697139",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.6971
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "205796",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.5625
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "146417",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5625,
+							"high": 0.7089
+						},
+						{
+							"key": "now",
+							"label": "Apr 2026",
+							"fig": {
+								"amount": "708878",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.7089
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "213679",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.5703
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "155303",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5703,
+							"high": 0.7256
+						},
+						{
+							"key": "now",
+							"label": "May 2026",
+							"fig": {
+								"amount": "725647",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.7256
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "221825",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.5785
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "160938",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5785,
+							"high": 0.7394
+						},
+						{
+							"key": "now",
+							"label": "Jun 2026",
+							"fig": {
+								"amount": "739428",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.7394
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "229708",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.5864
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "177152",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5864,
+							"high": 0.7635
+						},
+						{
+							"key": "now",
+							"label": "Jul 2026",
+							"fig": {
+								"amount": "763525",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.7635
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "237854",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.5945
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "189178",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5945,
+							"high": 0.7837
+						},
+						{
+							"key": "now",
+							"label": "Aug 2026",
+							"fig": {
+								"amount": "783697",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.7837
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "246000",
+								"currency": "INR"
+							},
+							"low": 0.3567,
+							"high": 0.6027
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "198982",
+								"currency": "INR",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.6027,
+							"high": 0.8016
+						},
+						{
+							"key": "now",
+							"label": "Sep 2026",
+							"fig": {
+								"amount": "801647",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.8016
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "253912",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.6106
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "202887",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.6106,
+							"high": 0.8135
+						},
+						{
+							"key": "now",
+							"label": "Oct 2026",
+							"fig": {
+								"amount": "813464",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.8135
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "262088",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.3567,
+							"high": 0.6188
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "207797",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.6188,
+							"high": 0.8266
+						},
+						{
+							"key": "now",
+							"label": "Nov 2026",
+							"fig": {
+								"amount": "826550",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.8266
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "270000",
+								"currency": "INR"
+							},
+							"low": 0.3567,
+							"high": 0.6267
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "208847",
+								"currency": "INR",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.6267,
+							"high": 0.8355
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.8355
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "420000",
+								"currency": "INR"
+							},
+							"low": 0.212,
+							"high": 0.632
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "203512",
+								"currency": "INR",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.632,
+							"high": 0.8355
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.8355
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2021-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							},
+							"low": 0.212,
+							"high": 0.212
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							},
+							"low": 0.212,
+							"high": 0.212
+						},
+						{
+							"key": "now",
+							"label": "Dec 2021",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "6370",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.2184
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "773",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.2184,
+							"high": 0.2191
+						},
+						{
+							"key": "now",
+							"label": "Jan 2022",
+							"fig": {
+								"amount": "219143",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.2191
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "12740",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.2247
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1819",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.2247,
+							"high": 0.2266
+						},
+						{
+							"key": "now",
+							"label": "Feb 2022",
+							"fig": {
+								"amount": "226559",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.2266
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "18493",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.2305
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "4357",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.2305,
+							"high": 0.2349
+						},
+						{
+							"key": "now",
+							"label": "Mar 2022",
+							"fig": {
+								"amount": "234850",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.2349
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "24863",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.2369
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "494",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.2364,
+							"high": 0.2369
+						},
+						{
+							"key": "now",
+							"label": "Apr 2022",
+							"fig": {
+								"amount": "236369",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.2364
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "31027",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.243
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "5067",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.238,
+							"high": 0.243
+						},
+						{
+							"key": "now",
+							"label": "May 2022",
+							"fig": {
+								"amount": "237960",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.238
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "37397",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.2494
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "9687",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.2397,
+							"high": 0.2494
+						},
+						{
+							"key": "now",
+							"label": "Jun 2022",
+							"fig": {
+								"amount": "239710",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.2397
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "43562",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.2556
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "15530",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.24,
+							"high": 0.2556
+						},
+						{
+							"key": "now",
+							"label": "Jul 2022",
+							"fig": {
+								"amount": "240032",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.24
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "49932",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.2619
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "20800",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.2411,
+							"high": 0.2619
+						},
+						{
+							"key": "now",
+							"label": "Aug 2022",
+							"fig": {
+								"amount": "241132",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.2411
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "56301",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.2683
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "25807",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.2425,
+							"high": 0.2683
+						},
+						{
+							"key": "now",
+							"label": "Sep 2022",
+							"fig": {
+								"amount": "242494",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.2425
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "62466",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.2745
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "26458",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.248,
+							"high": 0.2745
+						},
+						{
+							"key": "now",
+							"label": "Oct 2022",
+							"fig": {
+								"amount": "248008",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.248
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "68836",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.2808
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "29058",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.2518,
+							"high": 0.2808
+						},
+						{
+							"key": "now",
+							"label": "Nov 2022",
+							"fig": {
+								"amount": "251778",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.2518
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "75000",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.287
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "30959",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.256,
+							"high": 0.287
+						},
+						{
+							"key": "now",
+							"label": "Dec 2022",
+							"fig": {
+								"amount": "256041",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.256
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "81370",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.2934
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "28839",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.2645,
+							"high": 0.2934
+						},
+						{
+							"key": "now",
+							"label": "Jan 2023",
+							"fig": {
+								"amount": "264531",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.2645
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "87740",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.2997
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "24750",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.275,
+							"high": 0.2997
+						},
+						{
+							"key": "now",
+							"label": "Feb 2023",
+							"fig": {
+								"amount": "274990",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.275
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "93493",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.3055
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "20208",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.2853,
+							"high": 0.3055
+						},
+						{
+							"key": "now",
+							"label": "Mar 2023",
+							"fig": {
+								"amount": "285285",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.2853
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "99863",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.3119
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "18685",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.2932,
+							"high": 0.3119
+						},
+						{
+							"key": "now",
+							"label": "Apr 2023",
+							"fig": {
+								"amount": "293178",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.2932
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "106027",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.318
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "14159",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.3039,
+							"high": 0.318
+						},
+						{
+							"key": "now",
+							"label": "May 2023",
+							"fig": {
+								"amount": "303868",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3039
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "112397",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.3244
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "9741",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.3147,
+							"high": 0.3244
+						},
+						{
+							"key": "now",
+							"label": "Jun 2023",
+							"fig": {
+								"amount": "314656",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3147
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "118562",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.3306
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "6603",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.324,
+							"high": 0.3306
+						},
+						{
+							"key": "now",
+							"label": "Jul 2023",
+							"fig": {
+								"amount": "323959",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.324
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "124932",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.3369
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "3712",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.3332,
+							"high": 0.3369
+						},
+						{
+							"key": "now",
+							"label": "Aug 2023",
+							"fig": {
+								"amount": "333220",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3332
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "131301",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.3433
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "2268",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.341,
+							"high": 0.3433
+						},
+						{
+							"key": "now",
+							"label": "Sep 2023",
+							"fig": {
+								"amount": "341033",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.341
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "137466",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.3495
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "3837",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.3456,
+							"high": 0.3495
+						},
+						{
+							"key": "now",
+							"label": "Oct 2023",
+							"fig": {
+								"amount": "345629",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3456
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "143836",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.3558
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "3862",
+								"currency": "INR",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.352,
+							"high": 0.3558
+						},
+						{
+							"key": "now",
+							"label": "Nov 2023",
+							"fig": {
+								"amount": "351974",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.352
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "150000",
+								"currency": "INR"
+							},
+							"low": 0.212,
+							"high": 0.362
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "5335",
+								"currency": "INR",
+								"pre": "▼ "
+							},
+							"good": false,
+							"low": 0.3567,
+							"high": 0.362
+						},
+						{
+							"key": "now",
+							"label": "Dec 2023",
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3567
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "157379",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.3694
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "303",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3694,
+							"high": 0.3697
+						},
+						{
+							"key": "now",
+							"label": "Jan 2024",
+							"fig": {
+								"amount": "369682",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3697
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "164758",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.3768
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "6351",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3768,
+							"high": 0.3831
+						},
+						{
+							"key": "now",
+							"label": "Feb 2024",
+							"fig": {
+								"amount": "383109",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.3831
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "171661",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.3837
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "12297",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3837,
+							"high": 0.396
+						},
+						{
+							"key": "now",
+							"label": "Mar 2024",
+							"fig": {
+								"amount": "395958",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.396
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "179040",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.391
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "17662",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.391,
+							"high": 0.4087
+						},
+						{
+							"key": "now",
+							"label": "Apr 2024",
+							"fig": {
+								"amount": "408702",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.4087
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "186181",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.3982
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "23354",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3982,
+							"high": 0.4215
+						},
+						{
+							"key": "now",
+							"label": "May 2024",
+							"fig": {
+								"amount": "421535",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.4215
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "193560",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.4056
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "30685",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4056,
+							"high": 0.4362
+						},
+						{
+							"key": "now",
+							"label": "Jun 2024",
+							"fig": {
+								"amount": "436245",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.4362
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "200700",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.4127
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "33450",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4127,
+							"high": 0.4461
+						},
+						{
+							"key": "now",
+							"label": "Jul 2024",
+							"fig": {
+								"amount": "446150",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.4461
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "208079",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.4201
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "36582",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4201,
+							"high": 0.4567
+						},
+						{
+							"key": "now",
+							"label": "Aug 2024",
+							"fig": {
+								"amount": "456661",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.4567
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "215458",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.4275
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "39155",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4275,
+							"high": 0.4666
+						},
+						{
+							"key": "now",
+							"label": "Sep 2024",
+							"fig": {
+								"amount": "466613",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.4666
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "222599",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.4346
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "44609",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4346,
+							"high": 0.4792
+						},
+						{
+							"key": "now",
+							"label": "Oct 2024",
+							"fig": {
+								"amount": "479208",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.4792
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "229978",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.442
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "48993",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.442,
+							"high": 0.491
+						},
+						{
+							"key": "now",
+							"label": "Nov 2024",
+							"fig": {
+								"amount": "490971",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.491
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "237119",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.4491
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "52853",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4491,
+							"high": 0.502
+						},
+						{
+							"key": "now",
+							"label": "Dec 2024",
+							"fig": {
+								"amount": "501972",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.502
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "244498",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.4565
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "61730",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4565,
+							"high": 0.5182
+						},
+						{
+							"key": "now",
+							"label": "Jan 2025",
+							"fig": {
+								"amount": "518228",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5182
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "251877",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.4639
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "70880",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4639,
+							"high": 0.5348
+						},
+						{
+							"key": "now",
+							"label": "Feb 2025",
+							"fig": {
+								"amount": "534757",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5348
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "258542",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.4705
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "80201",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4705,
+							"high": 0.5507
+						},
+						{
+							"key": "now",
+							"label": "Mar 2025",
+							"fig": {
+								"amount": "550743",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5507
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "265921",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.4779
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "70984",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4779,
+							"high": 0.5489
+						},
+						{
+							"key": "now",
+							"label": "Apr 2025",
+							"fig": {
+								"amount": "548905",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5489
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "273062",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.4851
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "59882",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4851,
+							"high": 0.5449
+						},
+						{
+							"key": "now",
+							"label": "May 2025",
+							"fig": {
+								"amount": "544944",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5449
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "280440",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.4924
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "48158",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4924,
+							"high": 0.5406
+						},
+						{
+							"key": "now",
+							"label": "Jun 2025",
+							"fig": {
+								"amount": "540598",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5406
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "287581",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.4996
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "56711",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4996,
+							"high": 0.5563
+						},
+						{
+							"key": "now",
+							"label": "Jul 2025",
+							"fig": {
+								"amount": "556292",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5563
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "294960",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.507
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "64047",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.507,
+							"high": 0.571
+						},
+						{
+							"key": "now",
+							"label": "Aug 2025",
+							"fig": {
+								"amount": "571007",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.571
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "302339",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.5143
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "75548",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5143,
+							"high": 0.5899
+						},
+						{
+							"key": "now",
+							"label": "Sep 2025",
+							"fig": {
+								"amount": "589887",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.5899
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "309480",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.5215
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "85682",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5215,
+							"high": 0.6072
+						},
+						{
+							"key": "now",
+							"label": "Oct 2025",
+							"fig": {
+								"amount": "607162",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.6072
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "316859",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.5289
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "98573",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5289,
+							"high": 0.6274
+						},
+						{
+							"key": "now",
+							"label": "Nov 2025",
+							"fig": {
+								"amount": "627432",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.6274
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "324000",
+								"currency": "INR"
+							},
+							"low": 0.212,
+							"high": 0.536
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "109241",
+								"currency": "INR",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.536,
+							"high": 0.6452
+						},
+						{
+							"key": "now",
+							"label": "Dec 2025",
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.6452
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "332146",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.5441
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "120482",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5441,
+							"high": 0.6646
+						},
+						{
+							"key": "now",
+							"label": "Jan 2026",
+							"fig": {
+								"amount": "664628",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.6646
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "340292",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.5523
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "131329",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5523,
+							"high": 0.6836
+						},
+						{
+							"key": "now",
+							"label": "Feb 2026",
+							"fig": {
+								"amount": "683621",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.6836
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "347650",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.5596
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "137489",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5596,
+							"high": 0.6971
+						},
+						{
+							"key": "now",
+							"label": "Mar 2026",
+							"fig": {
+								"amount": "697139",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.6971
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "355796",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.5678
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "141082",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5678,
+							"high": 0.7089
+						},
+						{
+							"key": "now",
+							"label": "Apr 2026",
+							"fig": {
+								"amount": "708878",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.7089
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "363679",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.5757
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "149968",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5757,
+							"high": 0.7256
+						},
+						{
+							"key": "now",
+							"label": "May 2026",
+							"fig": {
+								"amount": "725647",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.7256
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "371825",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.5838
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "155603",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5838,
+							"high": 0.7394
+						},
+						{
+							"key": "now",
+							"label": "Jun 2026",
+							"fig": {
+								"amount": "739428",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.7394
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "379708",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.5917
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "171817",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5917,
+							"high": 0.7635
+						},
+						{
+							"key": "now",
+							"label": "Jul 2026",
+							"fig": {
+								"amount": "763525",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.7635
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "387854",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.5999
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "183843",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5999,
+							"high": 0.7837
+						},
+						{
+							"key": "now",
+							"label": "Aug 2026",
+							"fig": {
+								"amount": "783697",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.7837
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "396000",
+								"currency": "INR"
+							},
+							"low": 0.212,
+							"high": 0.608
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "193647",
+								"currency": "INR",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.608,
+							"high": 0.8016
+						},
+						{
+							"key": "now",
+							"label": "Sep 2026",
+							"fig": {
+								"amount": "801647",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.8016
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "403912",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.6159
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "197552",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.6159,
+							"high": 0.8135
+						},
+						{
+							"key": "now",
+							"label": "Oct 2026",
+							"fig": {
+								"amount": "813464",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.8135
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "412088",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"low": 0.212,
+							"high": 0.6241
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "202462",
+								"currency": "INR",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.6241,
+							"high": 0.8266
+						},
+						{
+							"key": "now",
+							"label": "Nov 2026",
+							"fig": {
+								"amount": "826550",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.8266
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.212
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "420000",
+								"currency": "INR"
+							},
+							"low": 0.212,
+							"high": 0.632
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "203512",
+								"currency": "INR",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.632,
+							"high": 0.8355
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							},
+							"low": 0.0,
+							"high": 0.8355
+						}
+					]
+				}
+			],
+			"years": [
+				{
+					"label": "2026",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "190271",
+							"currency": "INR"
+						},
+						"words": "paid in and growth together",
+						"note": [
+							{
+								"fig": {
+									"amount": "645241",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " on Tue 23 Dec 2025, and "
+							},
+							{
+								"fig": {
+									"amount": "835512",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " on Wed 23 Dec 2026"
+							}
+						]
+					},
+					"y": 1.0
+				},
+				{
+					"label": "2025",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "143269",
+							"currency": "INR"
+						},
+						"words": "paid in and growth together",
+						"note": [
+							{
+								"fig": {
+									"amount": "501972",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " on Mon 23 Dec 2024, and "
+							},
+							{
+								"fig": {
+									"amount": "645241",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " on Tue 23 Dec 2025"
+							}
+						]
+					},
+					"y": 0.753
+				},
+				{
+					"label": "2024",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "145307",
+							"currency": "INR"
+						},
+						"words": "paid in and growth together",
+						"note": [
+							{
+								"fig": {
+									"amount": "356665",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " on Sat 23 Dec 2023, and "
+							},
+							{
+								"fig": {
+									"amount": "501972",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " on Mon 23 Dec 2024"
+							}
+						]
+					},
+					"y": 0.7637
+				},
+				{
+					"label": "2023",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "100624",
+							"currency": "INR"
+						},
+						"words": "paid in and growth together",
+						"note": [
+							{
+								"fig": {
+									"amount": "256041",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " on Fri 23 Dec 2022, and "
+							},
+							{
+								"fig": {
+									"amount": "356665",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " on Sat 23 Dec 2023"
+							}
+						]
+					},
+					"y": 0.5288
+				},
+				{
+					"label": "2022",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "44041",
+							"currency": "INR"
+						},
+						"words": "paid in and growth together",
+						"note": [
+							{
+								"fig": {
+									"amount": "212000",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " on Thu 23 Dec 2021, and "
+							},
+							{
+								"fig": {
+									"amount": "256041",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " on Fri 23 Dec 2022"
+							}
+						]
+					},
+					"y": 0.2315
+				}
+			]
+		}
+	}
 }

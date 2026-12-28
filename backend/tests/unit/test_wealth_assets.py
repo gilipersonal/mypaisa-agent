@@ -232,8 +232,8 @@ def test_ma217_ac1_the_summary_is_the_boards() -> None:
     assert s.hero.line == "UK and India, in pounds at £1 = ₹110.18 (ECB, Tue 1 Dec)"
     assert [(p.label, p.fig, p.note) for p in s.hero.parts] == [
         ("Liquid now", gbp(197766), "47 records"),
-        ("Fixed term", gbp(117678), "28 pay out at maturity"),
-        ("Locked", gbp(863083), "4 homes, 5 pensions"),
+        ("Fixed term", gbp(78877), "20 pay out at maturity"),
+        ("Locked", gbp(901884), "4 homes, 5 pensions, 7 policies, 1 PPF"),
     ]
     assert s.by_kind is not None
     assert [(b.label, b.fig, b.share_text) for b in s.by_kind][1] == ("Pensions", gbp(202962), "17.2%")
@@ -526,7 +526,7 @@ def test_ma217_ac1_a_share_of_the_total_keeps_its_tenth() -> None:
 def test_ma217_ac1_the_period_a_day_falls_in() -> None:
     today = "2026-12-02"
     assert period_of("2026-12-10", today) == ("m0", "This month, December 2026", "Dec 2026")
-    assert period_of("2026-11-30", today).id == "m0"
+    assert period_of("2026-11-30", today) == ("past", "Was due before December 2026", "Before Dec 2026")  # MA-491
     assert period_of("2027-01-15", today) == ("q2027-1", "Jan to Mar 2027", "Jan to Mar 2027")
     assert period_of("2027-11-15", today).label == "Oct to Dec 2027"
     assert period_of("2028-06-01", today) == ("y2028", "2028", "2028")

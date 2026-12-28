@@ -16,6 +16,8 @@
 	// An investment opens from the list straight to its own page, as any record does; there is no page of them all (MA-476).
 	// MA-469 (option 1c, picked 22 Dec 2026): first after what we own, the money trail of the investments and deposits,
 	// or of the one open in the list, with the records behind the step picked. What it is made of moved under it.
+	// MA-491 (option 2a, picked 27 Dec 2026): a key over the kinds and the dark card's three figures keep the list to a
+	// word a record is tagged with; the page holds which, so it is as it was when a record is come back from.
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { onMount } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
@@ -56,11 +58,14 @@
 	import Msg from './Msg.svelte';
 	import { AUDIT } from './places.ts';
 	import RecIcon from './RecIcon.svelte';
-	import RecordShape from './RecordShape.svelte';
+	import PageShape from './picture/PageShape.svelte';
 	import RowsShape from './RowsShape.svelte';
 	import Sheet from './Sheet.svelte';
 	import SummaryHero from './SummaryHero.svelte';
 	import SummaryShape from './SummaryShape.svelte';
+	import { keptGroups } from './tags/keep.ts';
+	import TagKey from './tags/TagKey.svelte';
+	import { TagView, provideTags } from './tags/view.svelte.ts';
 
 	let {
 		id,
@@ -95,6 +100,8 @@
 	}));
 
 	const data = $derived(page.data);
+	const tags = new TagView(() => page.data);
+	provideTags(tags);
 	hideWhileMasked(usePrivacy(), () => [page.data, record.data]);
 	const chosenRow = $derived(id ? data?.groups.flatMap((g) => g.rows).find((r) => r.id === id) : undefined);
 	const solo = $derived(narrow.current);
@@ -187,9 +194,19 @@
 	</div>
 {/snippet}
 
+{#snippet fewKey()}
+	{#if tags.totals.length > 0}<TagKey view={tags} />{/if}
+{/snippet}
+
 {#snippet groupsPane()}
 	{#if data?.few}
-		<ListPane groups={data.groups} base="/assets" label="The records" asked={kind} />
+		<ListPane
+			groups={tags.chosen ? keptGroups(data.groups, tags.chosen) : data.groups}
+			base="/assets"
+			label="The records"
+			asked={kind}
+			head={fewKey}
+		/>
 	{:else if data}
 		<KindsPane groups={data.groups} base="/assets" label="The records, by kind" asked={kind} view={assetsView} />
 	{:else}
@@ -338,7 +355,7 @@
 			</div>
 		</Msg>
 	{:else}
-		<RecordShape back={{ href: '/assets', label: 'All assets' }} name={chosenRow?.name} wide={width.wide} />
+		<PageShape back={{ href: '/assets', label: 'All assets' }} name={chosenRow?.name} />
 		<p class="sr-only" aria-live="polite">Reading the record…</p>
 	{/if}
 {/snippet}
@@ -347,7 +364,7 @@
 {#snippet list()}
 	{#if solo}
 		<div class="l5-colm" class:mp-reveal={reveal}>
-			{#if data}<SummaryHero hero={data.summary.hero} />{:else}<SummaryShape />{/if}
+			{#if data}<SummaryHero hero={data.summary.hero} change={data.change} />{:else}<SummaryShape />{/if}
 			{@render stale()}
 			{@render trailCard()}
 			{#if data}{@render needsLook()}{:else}<RowsShape n={3} title="Needs a look" />{/if}
@@ -366,7 +383,7 @@
 				{#if data}
 					{@const s = data.summary}
 					{@render stale()}
-					<SummaryHero hero={s.hero} />
+					<SummaryHero hero={s.hero} change={data.change} />
 					{@render trailCard()}
 					{#if data.few}
 						<div class="note4" role="note">

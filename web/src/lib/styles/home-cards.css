@@ -248,6 +248,20 @@
 .hm-loan.done .hm-n {
 	font-weight: 400;
 }
+/* how much of it is gone, lit beside its payment (MA-492) */
+.hm-loan .hm-s:has(.lit) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px 6px;
+}
+/* one size on a phone, so the badge stays beside the payment and the cards under it stay where they are */
+.hm-loan .lit[data-size] {
+	--lit-fs: 13px;
+	--lit-h: 22px;
+	--lit-px: 6px;
+	--lit-r: 6px;
+}
 
 /* over the page the list's own line stands above the first */
 .hrows .hm-loan:first-child {
@@ -857,6 +871,15 @@ button.hm-leaf {
 		align-content: center;
 		gap: 3px 20px;
 		padding: 10px 0 8px;
+	}
+	.hm-loans.lit-on .hm-loan {
+		grid-template-columns: 208px minmax(0, 1fr) auto;
+	}
+	.hm-loan .lit:is([data-size='medium'], [data-size='large']) {
+		--lit-fs: 15px;
+		--lit-h: 24px;
+		--lit-px: 7px;
+		--lit-r: 7px;
 	}
 	.hm-loan .hm-n {
 		grid-area: 1 / 1;

@@ -76,6 +76,8 @@ OURS_STAY = [
     "42.0% · 12 records",
     "3318.6% of what went in",
     "1,234 days, and 2,500 records",
+    "1,076 of its 1,827 days are gone. 751 to go.",
+    "267 of its 1,826 days are gone. 1,559 to go.",
     "Worked out by MyPaisa\u2019s engine, not by the AI. A year is 365.25 days.",
     "2 mature this month · 9 in 2027",
     "Locked until Sat 10 Mar 2029 · India",
@@ -103,6 +105,14 @@ def test_ma396_words_that_hold_no_amount_stay(words: str) -> None:
 def test_ma396_a_days_rate_stays_and_an_amount_beside_it_does_not() -> None:
     said = "£46 a month at today\u2019s rate, £1 = ₹110.18, on ₹5,00,000"
     assert mask_words(said) == f"£{M} a month at today\u2019s rate, £1 = ₹110.18, on ₹{M}"
+
+
+def test_ma489_days_to_go_stay_only_after_the_days_that_are_gone() -> None:
+    """An amount somebody typed may have so much to go too."""
+    assert mask_words("1,50,000 to go") == f"{M} to go"
+    assert mask_words("£1,559 of its 1,826 days are gone. £1,559 to go.") == (
+        f"£{M} of its 1,826 days are gone. £{M} to go."
+    )
 
 
 @pytest.mark.parametrize(("words", "seen"), [*THE_WEBS, *STRICTER])

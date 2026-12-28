@@ -80,9 +80,12 @@ describe('the Assets page on stub data', () => {
 		const [liquid, fixed, locked] = p.summary.hero.parts;
 		expect(amount(liquid?.fig)).toBe(`GBP ${String(e.liquid_gbp)}`);
 		expect(n(fixed?.fig) + n(locked?.fig)).toBe(e.own_gbp - e.liquid_gbp);
-		// A fixed term is a record with a day it matures that is not yet liquid.
-		const terms = fresh.filter((a) => a.matures !== undefined && a.liquidity.startsWith('locked')).length;
-		expect(fixed?.note).toBe(`${String(terms)} pay out at maturity`);
+		// A fixed term is a record with a day it matures that is not yet liquid; a PPF and a policy are locked to theirs.
+		const held = fresh.filter((a) => a.matures !== undefined && a.liquidity.startsWith('locked'));
+		const policies = held.filter((a) => a.kind === 'endowment' || a.kind === 'ulip').length;
+		const ppfs = held.filter((a) => a.kind === 'ppf').length;
+		expect(fixed?.note).toBe(`${String(held.length - policies - ppfs)} pay out at maturity`);
+		expect(locked?.note).toBe(`4 homes, 5 pensions, ${String(policies)} policies, ${String(ppfs)} PPF`);
 		expect(p.summary.hero.line).toBe(
 			`UK and India, in pounds at £1 = ₹${RATE.toFixed(2)} (ECB, ${dayLabel(SCENES.clock.rate_day)})`
 		);
@@ -175,7 +178,12 @@ describe('the Assets page on stub data', () => {
 		expect(p.summary.hero.under).toBe('India · matures in 1 to 5 years');
 		expect(amount(p.summary.hero.alt)).toBe(`INR ${String(Math.round(sum(match.map((a) => a.value))))}`);
 		expect(sum(p.groups.map((g) => n(g.total)))).toBe(n(p.summary.hero.total));
-		expect(p.summary.hero.parts.map((s) => s.note)).toEqual(['none', `all ${String(match.length)}`, 'none']);
+		const toTheirDay = match.filter((a) => ['ppf', 'endowment', 'ulip'].includes(a.kind)).length;
+		expect(p.summary.hero.parts.map((s) => s.note)).toEqual([
+			'none',
+			`${String(match.length - toTheirDay)} records`,
+			`${String(toTheirDay)} records`
+		]);
 		const matures = p.menus.find((m) => m.id === 'matures');
 		expect(matures?.options.map((o) => [o.title, o.sub ?? ''])).toEqual([
 			['Any time', ''],

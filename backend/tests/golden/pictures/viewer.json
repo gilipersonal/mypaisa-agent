@@ -1,0 +1,6445 @@
+{
+	"flat": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "It is valued at "
+			},
+			{
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				}
+			},
+			{
+				"text": ", and "
+			},
+			{
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				}
+			},
+			{
+				"text": " is owed on it."
+			}
+		],
+		"says": [
+			{
+				"key": "loan",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is borrowed. SBI, Akash’s."
+					}
+				]
+			},
+			{
+				"key": "drawn",
+				"text": [
+					{
+						"text": "32.4% of the "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " sanctioned is drawn. "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is not."
+					}
+				]
+			},
+			{
+				"key": "each",
+				"text": [
+					{
+						"text": "A third each is "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " of the valuation: Akash’s, Mashu’s and Mani’s."
+					}
+				]
+			},
+			{
+				"key": "owner:0",
+				"text": [
+					{
+						"text": "A third each is "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " of the valuation: Akash’s, Mashu’s and Mani’s."
+					}
+				]
+			},
+			{
+				"key": "owner:1",
+				"text": [
+					{
+						"text": "A third each is "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " of the valuation: Akash’s, Mashu’s and Mani’s."
+					}
+				]
+			},
+			{
+				"key": "owner:2",
+				"text": [
+					{
+						"text": "A third each is "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " of the valuation: Akash’s, Mashu’s and Mani’s."
+					}
+				]
+			},
+			{
+				"key": "handover",
+				"text": [
+					{
+						"text": "Handover is expected in 2029."
+					}
+				]
+			},
+			{
+				"key": "done",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is the price with its charges. It is not the flat’s value."
+					}
+				]
+			},
+			{
+				"key": "value",
+				"text": [
+					{
+						"text": "Akash estimated the whole flat at "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " on Wed 2 Dec 2026."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "loan",
+				"label": "Loan on it",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "SBI, Akash’s"
+					}
+				],
+				"lights": [
+					"loan",
+					"drawn"
+				],
+				"href": "/debts/home_loan_2"
+			},
+			{
+				"id": "sanctioned",
+				"label": "Sanctioned",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " not drawn"
+					}
+				],
+				"lights": [
+					"drawn"
+				],
+				"drawn": true
+			},
+			{
+				"id": "each",
+				"label": "Each third",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "Akash’s, Mashu’s and Mani’s"
+					}
+				],
+				"lights": [
+					"each",
+					"owner:0",
+					"owner:1",
+					"owner:2"
+				]
+			},
+			{
+				"id": "handover",
+				"label": "Handover",
+				"text": "2029",
+				"sub": [
+					{
+						"text": "expected"
+					}
+				],
+				"lights": [
+					"handover"
+				],
+				"drawn": true
+			},
+			{
+				"id": "done",
+				"label": "At completion",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "the price with its charges; not its value"
+					}
+				],
+				"lights": [
+					"done"
+				]
+			}
+		],
+		"event": "value",
+		"draw": {
+			"kind": "flat",
+			"owners": [
+				{
+					"name": "Akash",
+					"share": 0.333,
+					"fig": {
+						"amount": "0",
+						"currency": "INR"
+					}
+				},
+				{
+					"name": "Mashu",
+					"share": 0.333,
+					"fig": {
+						"amount": "0",
+						"currency": "INR"
+					}
+				},
+				{
+					"name": "Mani",
+					"share": 0.333,
+					"fig": {
+						"amount": "0",
+						"currency": "INR"
+					}
+				}
+			],
+			"drawn": 0.324,
+			"handover": "2029",
+			"done": {
+				"amount": "0",
+				"currency": "INR"
+			}
+		}
+	},
+	"home": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "It is worth "
+			},
+			{
+				"fig": {
+					"amount": "0",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": ", and "
+			},
+			{
+				"fig": {
+					"amount": "0",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": " is owed on it."
+			},
+			{
+				"text": " "
+			},
+			{
+				"text": "It has gained "
+			},
+			{
+				"fig": {
+					"amount": "0",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": " on paper."
+			}
+		],
+		"says": [
+			{
+				"key": "loan",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " is owed. Nationwide, joint."
+					}
+				]
+			},
+			{
+				"key": "each",
+				"text": [
+					{
+						"text": "Each half is "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " of the valuation: Akash’s and Mashu’s."
+					}
+				]
+			},
+			{
+				"key": "owner:0",
+				"text": [
+					{
+						"text": "Each half is "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " of the valuation: Akash’s and Mashu’s."
+					}
+				]
+			},
+			{
+				"key": "owner:1",
+				"text": [
+					{
+						"text": "Each half is "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " of the valuation: Akash’s and Mashu’s."
+					}
+				]
+			},
+			{
+				"key": "bought",
+				"text": [
+					{
+						"text": "Bought for "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on Fri 18 Jun 2021."
+					}
+				]
+			},
+			{
+				"key": "gain",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " more than the "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " paid. On paper: nothing is sold."
+					}
+				]
+			},
+			{
+				"key": "value",
+				"text": [
+					{
+						"text": "Akash gave its value as "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on Thu 30 Apr 2026."
+					}
+				]
+			},
+			{
+				"key": "value:0",
+				"text": [
+					{
+						"text": "Bought for "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on Fri 18 Jun 2021."
+					}
+				]
+			},
+			{
+				"key": "value:1",
+				"text": [
+					{
+						"text": "Akash gave its value as "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on Thu 30 Apr 2026."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "loan",
+				"label": "Mortgage on it",
+				"fig": {
+					"amount": "0",
+					"currency": "GBP"
+				},
+				"sub": [
+					{
+						"text": "Nationwide, joint"
+					}
+				],
+				"lights": [
+					"loan"
+				],
+				"href": "/debts/mortgage"
+			},
+			{
+				"id": "gain",
+				"label": "Gain on paper",
+				"change": {
+					"way": "up",
+					"good": true,
+					"fig": {
+						"amount": "0",
+						"currency": "GBP"
+					},
+					"pct": "25.8%",
+					"size": "medium",
+					"note": [
+						{
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " more than the "
+						},
+						{
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " paid for it"
+						}
+					]
+				},
+				"sub": [
+					{
+						"text": "25.8% on the price paid"
+					}
+				],
+				"lights": [
+					"gain"
+				]
+			},
+			{
+				"id": "bought",
+				"label": "Price paid",
+				"fig": {
+					"amount": "0",
+					"currency": "GBP"
+				},
+				"sub": [
+					{
+						"text": "Fri 18 Jun 2021"
+					}
+				],
+				"lights": [
+					"bought",
+					"value:0"
+				]
+			},
+			{
+				"id": "each",
+				"label": "Each half",
+				"fig": {
+					"amount": "0",
+					"currency": "GBP"
+				},
+				"sub": [
+					{
+						"text": "Akash’s and Mashu’s"
+					}
+				],
+				"lights": [
+					"each",
+					"owner:0",
+					"owner:1"
+				]
+			}
+		],
+		"event": "value",
+		"draw": {
+			"kind": "home",
+			"owners": [
+				{
+					"name": "Akash",
+					"share": 0.5,
+					"fig": {
+						"amount": "0",
+						"currency": "GBP"
+					}
+				},
+				{
+					"name": "Mashu",
+					"share": 0.5,
+					"fig": {
+						"amount": "0",
+						"currency": "GBP"
+					}
+				}
+			],
+			"values": [
+				{
+					"day": "2021-06-18",
+					"label": "Fri 18 Jun 2021",
+					"fig": {
+						"amount": "0",
+						"currency": "GBP"
+					},
+					"y": 0.0,
+					"bought": true
+				},
+				{
+					"day": "2026-04-30",
+					"label": "Thu 30 Apr 2026",
+					"fig": {
+						"amount": "0",
+						"currency": "GBP"
+					},
+					"y": 0.0
+				}
+			],
+			"due": "Sun 6 Dec 2026"
+		}
+	},
+	"slice": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "This account is part of the cash the household can use now."
+			}
+		],
+		"says": [
+			{
+				"key": "rest",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " is in the other 16 accounts."
+					}
+				]
+			},
+			{
+				"key": "whose",
+				"text": [
+					{
+						"text": "It is Mani’s, all of it."
+					}
+				]
+			},
+			{
+				"key": "each",
+				"text": [
+					{
+						"text": "It is Mani’s, all of it."
+					}
+				]
+			},
+			{
+				"key": "owner:0",
+				"text": [
+					{
+						"text": "It is Mani’s, all of it."
+					}
+				]
+			},
+			{
+				"key": "age",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is the balance of Wed 2 Dec 2026, today."
+					}
+				]
+			},
+			{
+				"key": "access",
+				"text": [
+					{
+						"text": "It can be taken out today, like the rest of the "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "access",
+				"label": "Access",
+				"text": "Instant",
+				"sub": [
+					{
+						"text": "liquid now"
+					}
+				],
+				"lights": [
+					"access"
+				]
+			},
+			{
+				"id": "whose",
+				"label": "Whose",
+				"text": "Mani’s",
+				"sub": [
+					{
+						"text": "held in India"
+					}
+				],
+				"lights": [
+					"whose",
+					"each",
+					"owner:0"
+				]
+			},
+			{
+				"id": "taken",
+				"label": "Balance as of",
+				"text": "Wed 2 Dec 2026",
+				"sub": [
+					{
+						"text": "today"
+					}
+				],
+				"lights": [
+					"age"
+				]
+			}
+		],
+		"event": "age",
+		"draw": {
+			"kind": "slice",
+			"share": 0.0,
+			"of": "the cash the household can use now",
+			"total": {
+				"amount": "0",
+				"currency": "GBP"
+			},
+			"count": 17,
+			"others": {
+				"amount": "0",
+				"currency": "GBP"
+			},
+			"owners": [
+				{
+					"name": "Mani",
+					"share": 1.0,
+					"fig": {
+						"amount": "0",
+						"currency": "INR"
+					}
+				}
+			],
+			"taken": "2026-12-02",
+			"takenLabel": "Wed 2 Dec 2026"
+		}
+	},
+	"steps": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "Interest is added each quarter. Two of the twelve are in."
+			}
+		],
+		"says": [
+			{
+				"key": "in",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " was put in on Tue 10 Mar 2026, for 3 years."
+					}
+				]
+			},
+			{
+				"key": "interest",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " interest in all, at 7.1% a year, compounded quarterly."
+					}
+				]
+			},
+			{
+				"key": "land",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " lands on 10 Mar 2029: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " at today’s rate."
+					}
+				]
+			},
+			{
+				"key": "sofar",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " of today’s value is interest, added on 10 Jun and 10 Sep."
+					}
+				]
+			},
+			{
+				"key": "days",
+				"text": [
+					{
+						"text": "267 of its 1,096 days are gone. 829 to go."
+					}
+				]
+			},
+			{
+				"key": "whose",
+				"text": [
+					{
+						"text": "All of it is Akash’s."
+					}
+				]
+			},
+			{
+				"key": "step:0",
+				"text": [
+					{
+						"text": "10 Jun 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " added makes it "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:1",
+				"text": [
+					{
+						"text": "10 Sep 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " added makes it "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:2",
+				"text": [
+					{
+						"text": "10 Dec 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:3",
+				"text": [
+					{
+						"text": "10 Mar 2027: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:4",
+				"text": [
+					{
+						"text": "10 Jun 2027: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:5",
+				"text": [
+					{
+						"text": "10 Sep 2027: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:6",
+				"text": [
+					{
+						"text": "10 Dec 2027: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:7",
+				"text": [
+					{
+						"text": "10 Mar 2028: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:8",
+				"text": [
+					{
+						"text": "10 Jun 2028: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:9",
+				"text": [
+					{
+						"text": "10 Sep 2028: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:10",
+				"text": [
+					{
+						"text": "10 Dec 2028: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:11",
+				"text": [
+					{
+						"text": "10 Mar 2029: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "year:0",
+				"text": [
+					{
+						"text": "Year 1 adds "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " interest by 10 Mar 2027. 2 of 4 are in."
+					}
+				]
+			},
+			{
+				"key": "year:1",
+				"text": [
+					{
+						"text": "Year 2 adds "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " interest by 10 Mar 2028."
+					}
+				]
+			},
+			{
+				"key": "year:2",
+				"text": [
+					{
+						"text": "Year 3 adds "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " interest by 10 Mar 2029."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "rate",
+				"label": "Rate",
+				"text": "7.1%",
+				"sub": [
+					{
+						"text": "a year, compounded quarterly"
+					}
+				],
+				"lights": [
+					"interest"
+				],
+				"rate": true
+			},
+			{
+				"id": "sofar",
+				"label": "Interest so far",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "in its value today"
+					}
+				],
+				"lights": [
+					"sofar",
+					"step:0",
+					"step:1"
+				]
+			},
+			{
+				"id": "next",
+				"label": "Next interest",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "Thu 10 Dec 2026"
+					}
+				],
+				"lights": [
+					"step:2"
+				]
+			},
+			{
+				"id": "left",
+				"label": "Left to run",
+				"text": "829 days",
+				"sub": [
+					{
+						"text": "to Sat 10 Mar 2029"
+					}
+				],
+				"lights": [
+					"days"
+				],
+				"drawn": true
+			},
+			{
+				"id": "principal",
+				"label": "Put in",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "the principal"
+					}
+				],
+				"lights": [
+					"in"
+				],
+				"drawn": true
+			},
+			{
+				"id": "opened",
+				"label": "Opened",
+				"text": "Tue 10 Mar 2026",
+				"lights": [
+					"in"
+				]
+			},
+			{
+				"id": "whose",
+				"label": "Whose",
+				"text": "Akash’s, all of it",
+				"sub": [
+					{
+						"text": "for 3 years"
+					}
+				],
+				"lights": [
+					"whose"
+				]
+			}
+		],
+		"sums": [
+			{
+				"key": "in",
+				"label": "put in",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sign": "+"
+			},
+			{
+				"key": "interest",
+				"label": "interest in all",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sign": "="
+			},
+			{
+				"key": "land",
+				"label": "at maturity",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				}
+			}
+		],
+		"notes": [
+			{
+				"label": "When it matures",
+				"title": "Nothing is decided yet",
+				"text": [
+					{
+						"text": "Renew it, renew it with the interest, or pay it out. MyPaisa asks Akash on the day, Sat 10 Mar 2029, and a renewal starts a new deposit that follows this one."
+					}
+				]
+			}
+		],
+		"event": "step:1",
+		"draw": {
+			"kind": "steps",
+			"steps": [
+				{
+					"day": "2026-06-10",
+					"label": "Wed 10 Jun 2026",
+					"added": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"y": 0.0,
+					"done": true
+				},
+				{
+					"day": "2026-09-10",
+					"label": "Thu 10 Sep 2026",
+					"added": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"y": 0.0,
+					"done": true
+				},
+				{
+					"day": "2026-12-10",
+					"label": "Thu 10 Dec 2026",
+					"added": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"y": 0.0
+				},
+				{
+					"day": "2027-03-10",
+					"label": "Wed 10 Mar 2027",
+					"added": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"y": 0.0
+				},
+				{
+					"day": "2027-06-10",
+					"label": "Thu 10 Jun 2027",
+					"added": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"y": 0.0
+				},
+				{
+					"day": "2027-09-10",
+					"label": "Fri 10 Sep 2027",
+					"added": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"y": 0.0
+				},
+				{
+					"day": "2027-12-10",
+					"label": "Fri 10 Dec 2027",
+					"added": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"y": 0.0
+				},
+				{
+					"day": "2028-03-10",
+					"label": "Fri 10 Mar 2028",
+					"added": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"y": 0.0
+				},
+				{
+					"day": "2028-06-10",
+					"label": "Sat 10 Jun 2028",
+					"added": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"y": 0.0
+				},
+				{
+					"day": "2028-09-10",
+					"label": "Sun 10 Sep 2028",
+					"added": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"y": 0.0
+				},
+				{
+					"day": "2028-12-10",
+					"label": "Sun 10 Dec 2028",
+					"added": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"y": 0.0
+				},
+				{
+					"day": "2029-03-10",
+					"label": "Sat 10 Mar 2029",
+					"added": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"y": 0.0
+				}
+			],
+			"gone": 267,
+			"days": 1096
+		}
+	},
+	"payouts": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "20 of the 60 payouts are in. The next is on Sat 2 Jan 2027."
+			}
+		],
+		"says": [
+			{
+				"key": "paid",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is paid out: 20 payouts, the last on Wed 2 Dec 2026."
+					}
+				]
+			},
+			{
+				"key": "come",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is to come: 40 payouts, the last on Tue 2 Apr 2030."
+					}
+				]
+			},
+			{
+				"key": "all",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in payouts over the five years, on top of the "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is paid out on the 2nd of every month. That is "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " a year."
+					}
+				]
+			},
+			{
+				"key": "back",
+				"text": [
+					{
+						"text": "The whole "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " comes back on Tue 2 Apr 2030, with the last "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "in",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " was put in on Wed 2 Apr 2025. It stays whole to the end."
+					}
+				]
+			},
+			{
+				"key": "whose",
+				"text": [
+					{
+						"text": "All of it is Mani’s: the payouts, and the "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " when it comes back."
+					}
+				]
+			},
+			{
+				"key": "next",
+				"text": [
+					{
+						"text": "The next payout is "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", on Sat 2 Jan 2027. It is number 21 of 60."
+					}
+				]
+			},
+			{
+				"key": "year:0",
+				"text": [
+					{
+						"text": "Year 1: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " was paid out, a payout a month to 2 Apr 2026."
+					}
+				]
+			},
+			{
+				"key": "year:1",
+				"text": [
+					{
+						"text": "Year 2: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is paid out, 8 of its 12. "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is to come."
+					}
+				]
+			},
+			{
+				"key": "year:2",
+				"text": [
+					{
+						"text": "Year 3: 12 payouts to come, "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", from 2 May 2027 to 2 Apr 2028."
+					}
+				]
+			},
+			{
+				"key": "year:3",
+				"text": [
+					{
+						"text": "Year 4: 12 payouts to come, "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", from 2 May 2028 to 2 Apr 2029."
+					}
+				]
+			},
+			{
+				"key": "year:4",
+				"text": [
+					{
+						"text": "Year 5: 12 payouts to come, "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", from 2 May 2029 to 2 Apr 2030."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "payout",
+				"label": "Each month",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "on the 2nd, "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " a year"
+					}
+				],
+				"lights": [
+					"month"
+				]
+			},
+			{
+				"id": "rate",
+				"label": "Rate",
+				"text": "7.3%",
+				"sub": [
+					{
+						"text": "a year, paid out each month"
+					}
+				],
+				"lights": [
+					"month"
+				],
+				"rate": true
+			},
+			{
+				"id": "next",
+				"label": "Next payout",
+				"text": "Sat 2 Jan 2027",
+				"sub": [
+					{
+						"text": "number 21 of 60"
+					}
+				],
+				"lights": [
+					"next"
+				],
+				"drawn": true
+			},
+			{
+				"id": "back",
+				"label": "Comes back",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "on Tue 2 Apr 2030"
+					}
+				],
+				"lights": [
+					"back",
+					"in"
+				],
+				"drawn": true
+			},
+			{
+				"id": "opened",
+				"label": "Opened",
+				"text": "Wed 2 Apr 2025",
+				"sub": [
+					{
+						"text": "the payouts fall on the 2nd"
+					}
+				],
+				"lights": [
+					"in"
+				]
+			},
+			{
+				"id": "whose",
+				"label": "Whose",
+				"text": "Mani’s, all of it",
+				"sub": [
+					{
+						"text": "payouts and principal"
+					}
+				],
+				"lights": [
+					"whose"
+				]
+			}
+		],
+		"sums": [
+			{
+				"key": "paid",
+				"label": "paid out",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sign": "+"
+			},
+			{
+				"key": "come",
+				"label": "to come",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sign": "="
+			},
+			{
+				"key": "all",
+				"label": "in payouts",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				}
+			}
+		],
+		"event": "paid",
+		"draw": {
+			"kind": "payouts",
+			"leaves": [
+				{
+					"day": "2025-05-02",
+					"label": "Fri 2 May 2025",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2025-06-02",
+					"label": "Mon 2 Jun 2025",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2025-07-02",
+					"label": "Wed 2 Jul 2025",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2025-08-02",
+					"label": "Sat 2 Aug 2025",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2025-09-02",
+					"label": "Tue 2 Sep 2025",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2025-10-02",
+					"label": "Thu 2 Oct 2025",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2025-11-02",
+					"label": "Sun 2 Nov 2025",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2025-12-02",
+					"label": "Tue 2 Dec 2025",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-01-02",
+					"label": "Fri 2 Jan 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-02-02",
+					"label": "Mon 2 Feb 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-03-02",
+					"label": "Mon 2 Mar 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-04-02",
+					"label": "Thu 2 Apr 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-05-02",
+					"label": "Sat 2 May 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-06-02",
+					"label": "Tue 2 Jun 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-07-02",
+					"label": "Thu 2 Jul 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-08-02",
+					"label": "Sun 2 Aug 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-09-02",
+					"label": "Wed 2 Sep 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-10-02",
+					"label": "Fri 2 Oct 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-11-02",
+					"label": "Mon 2 Nov 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-12-02",
+					"label": "Wed 2 Dec 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2027-01-02",
+					"label": "Sat 2 Jan 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-02-02",
+					"label": "Tue 2 Feb 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-03-02",
+					"label": "Tue 2 Mar 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-04-02",
+					"label": "Fri 2 Apr 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-05-02",
+					"label": "Sun 2 May 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-06-02",
+					"label": "Wed 2 Jun 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-07-02",
+					"label": "Fri 2 Jul 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-08-02",
+					"label": "Mon 2 Aug 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-09-02",
+					"label": "Thu 2 Sep 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-10-02",
+					"label": "Sat 2 Oct 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-11-02",
+					"label": "Tue 2 Nov 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-12-02",
+					"label": "Thu 2 Dec 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2028-01-02",
+					"label": "Sun 2 Jan 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-02-02",
+					"label": "Wed 2 Feb 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-03-02",
+					"label": "Thu 2 Mar 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-04-02",
+					"label": "Sun 2 Apr 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-05-02",
+					"label": "Tue 2 May 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-06-02",
+					"label": "Fri 2 Jun 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-07-02",
+					"label": "Sun 2 Jul 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-08-02",
+					"label": "Wed 2 Aug 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-09-02",
+					"label": "Sat 2 Sep 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-10-02",
+					"label": "Mon 2 Oct 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-11-02",
+					"label": "Thu 2 Nov 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-12-02",
+					"label": "Sat 2 Dec 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2029-01-02",
+					"label": "Tue 2 Jan 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-02-02",
+					"label": "Fri 2 Feb 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-03-02",
+					"label": "Fri 2 Mar 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-04-02",
+					"label": "Mon 2 Apr 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-05-02",
+					"label": "Wed 2 May 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-06-02",
+					"label": "Sat 2 Jun 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-07-02",
+					"label": "Mon 2 Jul 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-08-02",
+					"label": "Thu 2 Aug 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-09-02",
+					"label": "Sun 2 Sep 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-10-02",
+					"label": "Tue 2 Oct 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-11-02",
+					"label": "Fri 2 Nov 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-12-02",
+					"label": "Sun 2 Dec 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2030-01-02",
+					"label": "Wed 2 Jan 2030",
+					"what": "payout"
+				},
+				{
+					"day": "2030-02-02",
+					"label": "Sat 2 Feb 2030",
+					"what": "payout"
+				},
+				{
+					"day": "2030-03-02",
+					"label": "Sat 2 Mar 2030",
+					"what": "payout"
+				},
+				{
+					"day": "2030-04-02",
+					"label": "Tue 2 Apr 2030",
+					"what": "end"
+				}
+			],
+			"paid": 20,
+			"next": 20
+		}
+	},
+	"term.endowment": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				}
+			},
+			{
+				"text": " today, and "
+			},
+			{
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				}
+			},
+			{
+				"text": " on Mon 9 Sep 2041."
+			}
+		],
+		"says": [
+			{
+				"key": "now",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is its value today"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "cover",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is the sum assured: the life cover, until it matures."
+					}
+				]
+			},
+			{
+				"key": "end",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " at maturity, on Mon 9 Sep 2041. That is "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " at today’s rate."
+					}
+				]
+			},
+			{
+				"key": "premiums",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " goes in each year, paid monthly, until Wed 2 Feb 2033."
+					}
+				]
+			},
+			{
+				"key": "whose",
+				"text": [
+					{
+						"text": "All of it is Akash’s."
+					},
+					{
+						"text": " No nominee is on record."
+					}
+				]
+			},
+			{
+				"key": "day:0",
+				"text": [
+					{
+						"text": "Thu 9 Sep 2027: still running."
+					}
+				]
+			},
+			{
+				"key": "day:1",
+				"text": [
+					{
+						"text": "Sat 9 Sep 2028: still running."
+					}
+				]
+			},
+			{
+				"key": "day:2",
+				"text": [
+					{
+						"text": "Sun 9 Sep 2029: still running."
+					}
+				]
+			},
+			{
+				"key": "day:3",
+				"text": [
+					{
+						"text": "Mon 9 Sep 2030: still running."
+					}
+				]
+			},
+			{
+				"key": "day:4",
+				"text": [
+					{
+						"text": "Tue 9 Sep 2031: still running."
+					}
+				]
+			},
+			{
+				"key": "day:5",
+				"text": [
+					{
+						"text": "Thu 9 Sep 2032: still running."
+					}
+				]
+			},
+			{
+				"key": "day:6",
+				"text": [
+					{
+						"text": "Fri 9 Sep 2033: still running."
+					}
+				]
+			},
+			{
+				"key": "day:7",
+				"text": [
+					{
+						"text": "Sat 9 Sep 2034: still running."
+					}
+				]
+			},
+			{
+				"key": "day:8",
+				"text": [
+					{
+						"text": "Sun 9 Sep 2035: still running."
+					}
+				]
+			},
+			{
+				"key": "day:9",
+				"text": [
+					{
+						"text": "Tue 9 Sep 2036: still running."
+					}
+				]
+			},
+			{
+				"key": "day:10",
+				"text": [
+					{
+						"text": "Wed 9 Sep 2037: still running."
+					}
+				]
+			},
+			{
+				"key": "day:11",
+				"text": [
+					{
+						"text": "Thu 9 Sep 2038: still running."
+					}
+				]
+			},
+			{
+				"key": "day:12",
+				"text": [
+					{
+						"text": "Fri 9 Sep 2039: still running."
+					}
+				]
+			},
+			{
+				"key": "day:13",
+				"text": [
+					{
+						"text": "Sun 9 Sep 2040: still running."
+					}
+				]
+			},
+			{
+				"key": "day:14",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " at maturity, on Mon 9 Sep 2041. That is "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " at today’s rate."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "premium",
+				"label": "Premium",
+				"fig": {
+					"amount": "0",
+					"currency": "INR",
+					"post": " a year"
+				},
+				"sub": [
+					{
+						"text": "paid monthly, until Wed 2 Feb 2033"
+					}
+				],
+				"lights": [
+					"premiums"
+				]
+			},
+			{
+				"id": "assured",
+				"label": "Sum assured",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "the life cover until it matures"
+					}
+				],
+				"lights": [
+					"cover"
+				],
+				"drawn": true
+			},
+			{
+				"id": "at",
+				"label": "At maturity",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "Mon 9 Sep 2041, in 14 years and 9 months"
+					}
+				],
+				"lights": [
+					"end",
+					"day:14"
+				],
+				"drawn": true
+			},
+			{
+				"id": "whose",
+				"label": "Whose",
+				"text": "Akash’s, all of it",
+				"sub": [
+					{
+						"text": "no nominee on record"
+					}
+				],
+				"lights": [
+					"whose"
+				]
+			}
+		],
+		"draw": {
+			"kind": "term",
+			"scheme": "endowment",
+			"nowY": 0.0,
+			"coverY": 0.0,
+			"endY": 0.0,
+			"days": [
+				{
+					"day": "2027-09-09",
+					"label": "Thu 9 Sep 2027",
+					"what": "year"
+				},
+				{
+					"day": "2028-09-09",
+					"label": "Sat 9 Sep 2028",
+					"what": "year"
+				},
+				{
+					"day": "2029-09-09",
+					"label": "Sun 9 Sep 2029",
+					"what": "year"
+				},
+				{
+					"day": "2030-09-09",
+					"label": "Mon 9 Sep 2030",
+					"what": "year"
+				},
+				{
+					"day": "2031-09-09",
+					"label": "Tue 9 Sep 2031",
+					"what": "year"
+				},
+				{
+					"day": "2032-09-09",
+					"label": "Thu 9 Sep 2032",
+					"what": "year"
+				},
+				{
+					"day": "2033-09-09",
+					"label": "Fri 9 Sep 2033",
+					"what": "year"
+				},
+				{
+					"day": "2034-09-09",
+					"label": "Sat 9 Sep 2034",
+					"what": "year"
+				},
+				{
+					"day": "2035-09-09",
+					"label": "Sun 9 Sep 2035",
+					"what": "year"
+				},
+				{
+					"day": "2036-09-09",
+					"label": "Tue 9 Sep 2036",
+					"what": "year"
+				},
+				{
+					"day": "2037-09-09",
+					"label": "Wed 9 Sep 2037",
+					"what": "year"
+				},
+				{
+					"day": "2038-09-09",
+					"label": "Thu 9 Sep 2038",
+					"what": "year"
+				},
+				{
+					"day": "2039-09-09",
+					"label": "Fri 9 Sep 2039",
+					"what": "year"
+				},
+				{
+					"day": "2040-09-09",
+					"label": "Sun 9 Sep 2040",
+					"what": "year"
+				},
+				{
+					"day": "2041-09-09",
+					"label": "Mon 9 Sep 2041",
+					"what": "end"
+				}
+			],
+			"counted": true
+		}
+	},
+	"term.ppf": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "Locked until Mon 31 Mar 2031. Interest goes in 5 more times, the last on that day."
+			}
+		],
+		"says": [
+			{
+				"key": "in",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is in it today"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ". What was put in, and when, is not on record."
+					}
+				]
+			},
+			{
+				"key": "rate",
+				"text": [
+					{
+						"text": "7.1% a year is the rate now. It can change, so no amount is drawn for the years ahead."
+					}
+				]
+			},
+			{
+				"key": "whose",
+				"text": [
+					{
+						"text": "All of it is Akash’s."
+					},
+					{
+						"text": " No nominee is on record."
+					}
+				]
+			},
+			{
+				"key": "day:0",
+				"text": [
+					{
+						"text": "Wed 31 Mar 2027: the first interest of 5 goes in. The amount is not known yet."
+					}
+				]
+			},
+			{
+				"key": "day:1",
+				"text": [
+					{
+						"text": "Fri 31 Mar 2028: the second interest of 5 goes in. The amount is not known yet."
+					}
+				]
+			},
+			{
+				"key": "day:2",
+				"text": [
+					{
+						"text": "Sat 31 Mar 2029: the third interest of 5 goes in. The amount is not known yet."
+					}
+				]
+			},
+			{
+				"key": "day:3",
+				"text": [
+					{
+						"text": "Sun 31 Mar 2030: the fourth interest of 5 goes in. The amount is not known yet."
+					}
+				]
+			},
+			{
+				"key": "day:4",
+				"text": [
+					{
+						"text": "Mon 31 Mar 2031: the last interest goes in, and it opens."
+					}
+				]
+			},
+			{
+				"key": "open",
+				"text": [
+					{
+						"text": "Mon 31 Mar 2031: the last interest goes in, and it opens."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "rate",
+				"label": "Rate",
+				"text": "7.1%",
+				"sub": [
+					{
+						"text": "a year, credited each 31 Mar"
+					}
+				],
+				"lights": [
+					"rate"
+				],
+				"rate": true
+			},
+			{
+				"id": "next",
+				"label": "Next interest",
+				"text": "Wed 31 Mar 2027",
+				"sub": [
+					{
+						"text": "the amount is not known yet"
+					}
+				],
+				"lights": [
+					"day:0"
+				]
+			},
+			{
+				"id": "matures",
+				"label": "Opens",
+				"text": "Mon 31 Mar 2031",
+				"sub": [
+					{
+						"text": "in 4 years and 3 months"
+					}
+				],
+				"lights": [
+					"open",
+					"day:4"
+				],
+				"drawn": true
+			},
+			{
+				"id": "whose",
+				"label": "Whose",
+				"text": "Akash’s, all of it",
+				"sub": [
+					{
+						"text": "no nominee on record"
+					}
+				],
+				"lights": [
+					"whose"
+				]
+			}
+		],
+		"draw": {
+			"kind": "term",
+			"scheme": "ppf",
+			"nowY": 0.0,
+			"days": [
+				{
+					"day": "2027-03-31",
+					"label": "Wed 31 Mar 2027",
+					"what": "credit"
+				},
+				{
+					"day": "2028-03-31",
+					"label": "Fri 31 Mar 2028",
+					"what": "credit"
+				},
+				{
+					"day": "2029-03-31",
+					"label": "Sat 31 Mar 2029",
+					"what": "credit"
+				},
+				{
+					"day": "2030-03-31",
+					"label": "Sun 31 Mar 2030",
+					"what": "credit"
+				},
+				{
+					"day": "2031-03-31",
+					"label": "Mon 31 Mar 2031",
+					"what": "end"
+				}
+			],
+			"counted": true
+		}
+	},
+	"term.certificate": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "It matured 18 months ago."
+			}
+		],
+		"says": [
+			{
+				"key": "end",
+				"text": [
+					{
+						"text": "Mon 19 May 2025 was its day. 18 months have passed since."
+					}
+				]
+			},
+			{
+				"key": "out",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is not counted. It matured before today, so it is kept out of the totals."
+					}
+				]
+			},
+			{
+				"key": "whose",
+				"text": [
+					{
+						"text": "All of it is Mani’s."
+					},
+					{
+						"text": " No nominee is on record."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "matures",
+				"label": "Matured",
+				"text": "Mon 19 May 2025",
+				"sub": [
+					{
+						"text": "18 months ago"
+					}
+				],
+				"lights": [
+					"end"
+				],
+				"drawn": true
+			},
+			{
+				"id": "out",
+				"label": "In the totals",
+				"text": "Not counted",
+				"sub": [
+					{
+						"text": "it matured before today"
+					}
+				],
+				"lights": [
+					"out"
+				]
+			},
+			{
+				"id": "principal",
+				"label": "Put in",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "the principal"
+					}
+				],
+				"drawn": true
+			},
+			{
+				"id": "whose",
+				"label": "Whose",
+				"text": "Mani’s, all of it",
+				"sub": [
+					{
+						"text": "no nominee on record"
+					}
+				],
+				"lights": [
+					"whose"
+				]
+			}
+		],
+		"event": "end",
+		"draw": {
+			"kind": "term",
+			"scheme": "certificate",
+			"days": [
+				{
+					"day": "2025-05-19",
+					"label": "Mon 19 May 2025",
+					"what": "end",
+					"done": true
+				}
+			],
+			"since": 18,
+			"counted": false
+		}
+	},
+	"term.matured": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "It matured 20 months ago."
+			}
+		],
+		"says": [
+			{
+				"key": "end",
+				"text": [
+					{
+						"text": "Sun 30 Mar 2025 was its day. 20 months have passed since."
+					}
+				]
+			},
+			{
+				"key": "out",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is not counted. It matured before today, so it is kept out of the totals."
+					}
+				]
+			},
+			{
+				"key": "whose",
+				"text": [
+					{
+						"text": "All of it is Akash’s."
+					},
+					{
+						"text": " No nominee is on record."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "matures",
+				"label": "Matured",
+				"text": "Sun 30 Mar 2025",
+				"sub": [
+					{
+						"text": "20 months ago"
+					}
+				],
+				"lights": [
+					"end"
+				],
+				"drawn": true
+			},
+			{
+				"id": "out",
+				"label": "In the totals",
+				"text": "Not counted",
+				"sub": [
+					{
+						"text": "it matured before today"
+					}
+				],
+				"lights": [
+					"out"
+				]
+			},
+			{
+				"id": "principal",
+				"label": "Put in",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "the principal"
+					}
+				],
+				"drawn": true
+			},
+			{
+				"id": "whose",
+				"label": "Whose",
+				"text": "Akash’s, all of it",
+				"sub": [
+					{
+						"text": "no nominee on record"
+					}
+				],
+				"lights": [
+					"whose"
+				]
+			}
+		],
+		"event": "end",
+		"draw": {
+			"kind": "term",
+			"scheme": "other",
+			"days": [
+				{
+					"day": "2025-03-30",
+					"label": "Sun 30 Mar 2025",
+					"what": "end",
+					"done": true
+				}
+			],
+			"since": 20,
+			"counted": false
+		}
+	},
+	"holding": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "Shares wide, price tall: the area is what they are worth."
+			}
+		],
+		"says": [
+			{
+				"key": "put",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " went in"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"text": "as recorded"
+					},
+					{
+						"text": ": "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " a share on average."
+					}
+				]
+			},
+			{
+				"key": "gain",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": ", 165.3% of what went in"
+					},
+					{
+						"text": "."
+					},
+					{
+						"text": " Each share is "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " over what was paid."
+					}
+				]
+			},
+			{
+				"key": "value",
+				"text": [
+					{
+						"text": "All of them at "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " come to "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "price",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " a share, at the Tue 1 Dec close."
+					}
+				]
+			},
+			{
+				"key": "whose",
+				"text": [
+					{
+						"text": "Akash holds 74.51%, "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " and Mashu holds 25.49%, "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", of its value today, in the Demat · HDFC Securities."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "put",
+				"label": "Put in",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "as recorded"
+					}
+				],
+				"lights": [
+					"put"
+				]
+			},
+			{
+				"id": "gain",
+				"label": "Gain",
+				"change": {
+					"way": "up",
+					"good": true,
+					"fig": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"pct": "165.3%",
+					"size": "large",
+					"note": [
+						{
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " more than the "
+						},
+						{
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " put in"
+						}
+					]
+				},
+				"sub": [
+					{
+						"text": "165.3% of what went in"
+					}
+				],
+				"lights": [
+					"gain"
+				]
+			},
+			{
+				"id": "units",
+				"label": "Shares",
+				"text": "••••",
+				"sub": [
+					{
+						"text": "in the Demat · HDFC Securities"
+					}
+				],
+				"lights": [
+					"value"
+				],
+				"counts": true,
+				"drawn": true
+			},
+			{
+				"id": "price",
+				"label": "Price",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "the Tue 1 Dec close"
+					}
+				],
+				"lights": [
+					"price",
+					"value"
+				],
+				"drawn": true
+			},
+			{
+				"id": "whose",
+				"label": "Whose",
+				"text": "Akash 74.51% and Mashu 25.49%",
+				"lights": [
+					"whose"
+				]
+			}
+		],
+		"event": "value",
+		"draw": {
+			"kind": "holding",
+			"held": "••••",
+			"noun": "shares",
+			"price": {
+				"amount": "0",
+				"currency": "INR"
+			},
+			"put": {
+				"amount": "0",
+				"currency": "INR"
+			},
+			"up": true
+		}
+	},
+	"plan": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "Each step is a payment. The line is what they are worth."
+			}
+		],
+		"says": [
+			{
+				"key": "put",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " went in: "
+					},
+					{
+						"text": "46 SIPs since Jan 2023"
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "gain",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": ", 22.2% of what went in"
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "value",
+				"text": [
+					{
+						"text": "All of them at "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " come to "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "whose",
+				"text": [
+					{
+						"text": "All of it is Mashu’s."
+					}
+				]
+			},
+			{
+				"key": "month:0",
+				"text": [
+					{
+						"text": "Jan 2023: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"text": "No gain yet."
+					}
+				]
+			},
+			{
+				"key": "month:1",
+				"text": [
+					{
+						"text": "Feb 2023: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:2",
+				"text": [
+					{
+						"text": "Mar 2023: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:3",
+				"text": [
+					{
+						"text": "Apr 2023: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:4",
+				"text": [
+					{
+						"text": "May 2023: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:5",
+				"text": [
+					{
+						"text": "Jun 2023: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:6",
+				"text": [
+					{
+						"text": "Jul 2023: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:7",
+				"text": [
+					{
+						"text": "Aug 2023: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:8",
+				"text": [
+					{
+						"text": "Sep 2023: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:9",
+				"text": [
+					{
+						"text": "Oct 2023: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:10",
+				"text": [
+					{
+						"text": "Nov 2023: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:11",
+				"text": [
+					{
+						"text": "Dec 2023: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:12",
+				"text": [
+					{
+						"text": "Jan 2024: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:13",
+				"text": [
+					{
+						"text": "Feb 2024: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:14",
+				"text": [
+					{
+						"text": "Mar 2024: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:15",
+				"text": [
+					{
+						"text": "Apr 2024: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:16",
+				"text": [
+					{
+						"text": "May 2024: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:17",
+				"text": [
+					{
+						"text": "Jun 2024: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:18",
+				"text": [
+					{
+						"text": "Jul 2024: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:19",
+				"text": [
+					{
+						"text": "Aug 2024: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:20",
+				"text": [
+					{
+						"text": "Sep 2024: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:21",
+				"text": [
+					{
+						"text": "Oct 2024: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:22",
+				"text": [
+					{
+						"text": "Nov 2024: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:23",
+				"text": [
+					{
+						"text": "Dec 2024: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:24",
+				"text": [
+					{
+						"text": "Jan 2025: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:25",
+				"text": [
+					{
+						"text": "Feb 2025: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:26",
+				"text": [
+					{
+						"text": "Mar 2025: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:27",
+				"text": [
+					{
+						"text": "Apr 2025: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:28",
+				"text": [
+					{
+						"text": "May 2025: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:29",
+				"text": [
+					{
+						"text": "Jun 2025: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:30",
+				"text": [
+					{
+						"text": "Jul 2025: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:31",
+				"text": [
+					{
+						"text": "Aug 2025: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:32",
+				"text": [
+					{
+						"text": "Sep 2025: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:33",
+				"text": [
+					{
+						"text": "Oct 2025: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:34",
+				"text": [
+					{
+						"text": "Nov 2025: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:35",
+				"text": [
+					{
+						"text": "Dec 2025: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:36",
+				"text": [
+					{
+						"text": "Jan 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:37",
+				"text": [
+					{
+						"text": "Feb 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:38",
+				"text": [
+					{
+						"text": "Mar 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:39",
+				"text": [
+					{
+						"text": "Apr 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:40",
+				"text": [
+					{
+						"text": "May 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:41",
+				"text": [
+					{
+						"text": "Jun 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:42",
+				"text": [
+					{
+						"text": "Jul 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:43",
+				"text": [
+					{
+						"text": "Aug 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:44",
+				"text": [
+					{
+						"text": "Sep 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:45",
+				"text": [
+					{
+						"text": "Oct 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "put",
+				"label": "Put in",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "46 SIPs since Jan 2023"
+					}
+				],
+				"lights": [
+					"put"
+				]
+			},
+			{
+				"id": "gain",
+				"label": "Gain",
+				"change": {
+					"way": "up",
+					"good": true,
+					"fig": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"pct": "22.2%",
+					"size": "medium",
+					"note": [
+						{
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " more than the "
+						},
+						{
+							"fig": {
+								"amount": "0",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " put in"
+						}
+					]
+				},
+				"sub": [
+					{
+						"text": "22.2% of what went in"
+					}
+				],
+				"lights": [
+					"gain"
+				]
+			},
+			{
+				"id": "units",
+				"label": "Units",
+				"text": "••••",
+				"lights": [
+					"value"
+				],
+				"counts": true
+			},
+			{
+				"id": "price",
+				"label": "NAV",
+				"fig": {
+					"amount": "0",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "on Fri 23 Oct 2026"
+					}
+				],
+				"lights": [
+					"value"
+				]
+			},
+			{
+				"id": "whose",
+				"label": "Whose",
+				"text": "Mashu’s, all of it",
+				"lights": [
+					"whose"
+				]
+			}
+		],
+		"notes": [
+			{
+				"label": "How the line is drawn",
+				"title": "Only the last value is on record",
+				"text": [
+					{
+						"text": "Each payment is grown at the one yearly rate that brings them all to today’s value. The months between are worked out, not read from a statement."
+					}
+				]
+			}
+		],
+		"event": "put",
+		"draw": {
+			"kind": "plan",
+			"months": [
+				{
+					"day": "2023-01-10",
+					"label": "Jan 2023",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2023-02-10",
+					"label": "Feb 2023",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2023-03-10",
+					"label": "Mar 2023",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2023-04-10",
+					"label": "Apr 2023",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2023-05-10",
+					"label": "May 2023",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2023-06-10",
+					"label": "Jun 2023",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2023-07-10",
+					"label": "Jul 2023",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2023-08-10",
+					"label": "Aug 2023",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2023-09-10",
+					"label": "Sep 2023",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2023-10-10",
+					"label": "Oct 2023",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2023-11-10",
+					"label": "Nov 2023",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2023-12-10",
+					"label": "Dec 2023",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2024-01-10",
+					"label": "Jan 2024",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2024-02-10",
+					"label": "Feb 2024",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2024-03-10",
+					"label": "Mar 2024",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2024-04-10",
+					"label": "Apr 2024",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2024-05-10",
+					"label": "May 2024",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2024-06-10",
+					"label": "Jun 2024",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2024-07-10",
+					"label": "Jul 2024",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2024-08-10",
+					"label": "Aug 2024",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2024-09-10",
+					"label": "Sep 2024",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2024-10-10",
+					"label": "Oct 2024",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2024-11-10",
+					"label": "Nov 2024",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2024-12-10",
+					"label": "Dec 2024",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2025-01-10",
+					"label": "Jan 2025",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2025-02-10",
+					"label": "Feb 2025",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2025-03-10",
+					"label": "Mar 2025",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2025-04-10",
+					"label": "Apr 2025",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2025-05-10",
+					"label": "May 2025",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2025-06-10",
+					"label": "Jun 2025",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2025-07-10",
+					"label": "Jul 2025",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2025-08-10",
+					"label": "Aug 2025",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2025-09-10",
+					"label": "Sep 2025",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2025-10-10",
+					"label": "Oct 2025",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2025-11-10",
+					"label": "Nov 2025",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2025-12-10",
+					"label": "Dec 2025",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2026-01-10",
+					"label": "Jan 2026",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2026-02-10",
+					"label": "Feb 2026",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2026-03-10",
+					"label": "Mar 2026",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2026-04-10",
+					"label": "Apr 2026",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2026-05-10",
+					"label": "May 2026",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2026-06-10",
+					"label": "Jun 2026",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2026-07-10",
+					"label": "Jul 2026",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2026-08-10",
+					"label": "Aug 2026",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2026-09-10",
+					"label": "Sep 2026",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				},
+				{
+					"day": "2026-10-23",
+					"label": "Oct 2026",
+					"paidIn": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "0",
+						"currency": "INR"
+					},
+					"inY": 0.0,
+					"y": 0.0
+				}
+			],
+			"count": 46
+		}
+	},
+	"graph.account": {
+		"today": "2026-12-21",
+		"rest": [
+			{
+				"fig": {
+					"amount": "0",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": " in"
+			},
+			{
+				"text": ", "
+			},
+			{
+				"fig": {
+					"amount": "0",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": " out"
+			},
+			{
+				"text": ". What stayed in has fallen to "
+			},
+			{
+				"fig": {
+					"amount": "0",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": "."
+			}
+		],
+		"says": [
+			{
+				"key": "then",
+				"text": [
+					{
+						"text": "The first balance in this view. What moved since is beside it."
+					}
+				]
+			},
+			{
+				"key": "in",
+				"text": [
+					{
+						"text": "2 payments, "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on 5 Jan 2026 to "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on 1 Jul 2026."
+					}
+				]
+			},
+			{
+				"key": "out",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " was withdrawn 2 times"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " of it fees"
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "gain",
+				"text": [
+					{
+						"text": "What is there now and what left, less what went in: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP",
+							"pre": "▼ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "now",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on Mon 21 Dec 2026"
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "payments",
+				"text": [
+					{
+						"text": "4 payments: a dot for each, a ring for money withdrawn."
+					}
+				]
+			},
+			{
+				"key": "balances",
+				"text": [
+					{
+						"text": "2 balances on record, a dot at each. The line only joins them."
+					}
+				]
+			},
+			{
+				"key": "rest:6m",
+				"text": [
+					{
+						"text": "From "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on 30 Jun 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " in"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " out"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP",
+							"pre": "▼ "
+						}
+					},
+					{
+						"text": " lost."
+					}
+				]
+			},
+			{
+				"key": "rest:1y",
+				"text": [
+					{
+						"text": "From "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on 30 Jun 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " in"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " out"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP",
+							"pre": "▼ "
+						}
+					},
+					{
+						"text": " lost."
+					}
+				]
+			},
+			{
+				"key": "rest:tax",
+				"text": [
+					{
+						"text": "From "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on 30 Jun 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " in"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " out"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP",
+							"pre": "▼ "
+						}
+					},
+					{
+						"text": " lost."
+					}
+				]
+			},
+			{
+				"key": "rest:all",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " in"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " out"
+					},
+					{
+						"text": ". What stayed in has fallen to "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "at:2026-06-30",
+				"text": [
+					{
+						"text": "Tue 30 Jun 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " in, net. "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP",
+							"pre": "▼ "
+						}
+					},
+					{
+						"text": ", 4.0%."
+					}
+				]
+			},
+			{
+				"key": "at:2026-12-21",
+				"text": [
+					{
+						"text": "Mon 21 Dec 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " in, net. "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP",
+							"pre": "▼ "
+						}
+					},
+					{
+						"text": ", 6.7%."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "payments",
+				"label": "Payments",
+				"text": "4",
+				"lights": [
+					"payments"
+				],
+				"drawn": true
+			},
+			{
+				"id": "balances",
+				"label": "Balances",
+				"text": "2",
+				"lights": [
+					"balances"
+				],
+				"drawn": true
+			}
+		],
+		"draw": {
+			"kind": "graph",
+			"of": "account",
+			"reads": []
+		}
+	},
+	"graph.pension": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "Since Mon 6 Jan 2025: "
+			},
+			{
+				"fig": {
+					"amount": "0",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": " more, paid in and growth together."
+			},
+			{
+				"text": " This view does not start at zero."
+			}
+		],
+		"says": [
+			{
+				"key": "then",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " was there on Mon 6 Jan 2025."
+					}
+				]
+			},
+			{
+				"key": "gain",
+				"text": [
+					{
+						"text": "What was paid in is not on record, so growth is not split out."
+					}
+				]
+			},
+			{
+				"key": "now",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on Wed 2 Sep 2026."
+					}
+				]
+			},
+			{
+				"key": "values",
+				"text": [
+					{
+						"text": "A dot at each of the 2 values on record."
+					}
+				]
+			},
+			{
+				"key": "growth",
+				"text": [
+					{
+						"text": "Not worked out: what was paid in is not on record."
+					}
+				]
+			},
+			{
+				"key": "rest:all",
+				"text": [
+					{
+						"text": "Since Mon 6 Jan 2025: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " more, paid in and growth together."
+					},
+					{
+						"text": " This view does not start at zero."
+					}
+				]
+			},
+			{
+				"key": "at:2025-01-06",
+				"text": [
+					{
+						"text": "Mon 6 Jan 2025: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "at:2026-09-02",
+				"text": [
+					{
+						"text": "Wed 2 Sep 2026: "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "values",
+				"label": "Values",
+				"text": "2",
+				"lights": [
+					"values"
+				],
+				"drawn": true
+			},
+			{
+				"id": "growth",
+				"label": "Yearly growth",
+				"text": "Not worked out",
+				"sub": [
+					{
+						"text": "what was paid in is not on record"
+					}
+				],
+				"lights": [
+					"growth",
+					"gain"
+				]
+			}
+		],
+		"notes": [
+			{
+				"label": "About the graph",
+				"title": "How it grew",
+				"text": [
+					{
+						"text": "How much of this was paid in is not on record for these dates, so growth is not split out."
+					},
+					{
+						"text": " "
+					},
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", a figure with no date, is on record and left out."
+					}
+				]
+			}
+		],
+		"draw": {
+			"kind": "graph",
+			"of": "pension",
+			"reads": []
+		}
+	}
+}

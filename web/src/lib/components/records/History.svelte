@@ -20,6 +20,8 @@
 		onEdit,
 		editor,
 		after,
+		label = history.open,
+		testid = TestIDs.historyOpen,
 		open = $bindable(false)
 	}: {
 		history: History;
@@ -28,6 +30,9 @@
 		onEdit?: (field: string) => void;
 		editor?: Snippet<[RecordEdit]>;
 		after?: Snippet<[readonly string[]]>;
+		/** The button's words, when they are not the api's. */
+		label?: string | undefined;
+		testid?: string;
 		open?: boolean;
 	} = $props();
 
@@ -52,9 +57,9 @@
 </script>
 
 <Popup
-	label={history.open}
+	{label}
 	title={history.title}
-	testid={TestIDs.historyOpen}
+	{testid}
 	wide={pane?.isOpen === true}
 	bind:open
 	onEscape={() => {

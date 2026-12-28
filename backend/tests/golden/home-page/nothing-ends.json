@@ -19,7 +19,21 @@
 			"stats": [
 				{"id": "ready", "label": "Ready to spend", "note": "cash and investments", "fig": {"amount": "197766", "currency": "GBP"}},
 				{"id": "maturity", "label": "At maturity", "note": "once every deposit pays out", "fig": {"amount": "1204329", "currency": "GBP"}},
-				{"id": "to_come", "label": "Still to come", "note": "from deposits", "fig": {"amount": "25802", "currency": "GBP"}}
+				{
+					"id": "to_come",
+					"label": "Still to come",
+					"note": "from deposits",
+					"fig": {"amount": "25802", "currency": "GBP"},
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {"amount": "25802", "currency": "GBP"},
+						"pct": "2.2%",
+						"size": "small",
+						"words": "by Nov 2029",
+						"note": [{"text": "2.2% more than today’s "}, {"fig": {"amount": "1178527", "currency": "GBP"}}, {"text": ", once every deposit has paid out by Nov 2029"}]
+					}
+				}
 			]
 		},
 		"owedLabel": "Owed",

@@ -122,7 +122,49 @@
 						"currency": "GBP"
 					}
 				}
-			]
+			],
+			"change": {
+				"way": "down",
+				"good": false,
+				"fig": {
+					"amount": "202.50",
+					"currency": "GBP"
+				},
+				"pct": "6.7%",
+				"size": "small",
+				"note": [
+					{
+						"fig": {
+							"amount": "202.50",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " less than the "
+					},
+					{
+						"fig": {
+							"amount": "3000.25",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " put in"
+					},
+					{
+						"text": ", counting the "
+					},
+					{
+						"fig": {
+							"amount": "212.35",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " withdrawn"
+					}
+				]
+			}
 		},
 		{
 			"way": "now",
@@ -169,7 +211,8 @@
 							"amount": "978",
 							"currency": "GBP"
 						},
-						"up": false
+						"up": false,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -183,7 +226,13 @@
 				"now": {
 					"amount": "1810",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.513,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -199,7 +248,8 @@
 							"amount": "898",
 							"currency": "GBP"
 						},
-						"up": false
+						"up": false,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -213,7 +263,13 @@
 				"now": {
 					"amount": "1890",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.5357,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -229,7 +285,8 @@
 							"amount": "828",
 							"currency": "GBP"
 						},
-						"up": false
+						"up": false,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -243,7 +300,13 @@
 				"now": {
 					"amount": "1960",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.5556,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -259,7 +322,8 @@
 							"amount": "748",
 							"currency": "GBP"
 						},
-						"up": false
+						"up": false,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -273,7 +337,13 @@
 				"now": {
 					"amount": "2040",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.5782,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -289,7 +359,8 @@
 							"amount": "668",
 							"currency": "GBP"
 						},
-						"up": false
+						"up": false,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -303,7 +374,13 @@
 				"now": {
 					"amount": "2120",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.6009,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -319,7 +396,8 @@
 							"amount": "588",
 							"currency": "GBP"
 						},
-						"up": false
+						"up": false,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -333,7 +411,13 @@
 				"now": {
 					"amount": "2200",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.6236,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -349,7 +433,8 @@
 							"amount": "508",
 							"currency": "GBP"
 						},
-						"up": false
+						"up": false,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -363,7 +448,13 @@
 				"now": {
 					"amount": "2280",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.6463,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -379,7 +470,8 @@
 							"amount": "438",
 							"currency": "GBP"
 						},
-						"up": false
+						"up": false,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -393,7 +485,13 @@
 				"now": {
 					"amount": "2350",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.6661,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -409,7 +507,8 @@
 							"amount": "358",
 							"currency": "GBP"
 						},
-						"up": false
+						"up": false,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -423,7 +522,13 @@
 				"now": {
 					"amount": "2430",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.6888,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -439,7 +544,8 @@
 							"amount": "278",
 							"currency": "GBP"
 						},
-						"up": false
+						"up": false,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -453,7 +559,13 @@
 				"now": {
 					"amount": "2510",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.7115,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -469,7 +581,8 @@
 							"amount": "203",
 							"currency": "GBP"
 						},
-						"up": false
+						"up": false,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -483,7 +596,13 @@
 				"now": {
 					"amount": "2585.40",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.7328,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -499,7 +618,8 @@
 							"amount": "128",
 							"currency": "GBP"
 						},
-						"up": false
+						"up": false,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -513,7 +633,13 @@
 				"now": {
 					"amount": "2660",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.754,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -529,7 +655,8 @@
 							"amount": "48",
 							"currency": "GBP"
 						},
-						"up": false
+						"up": false,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -543,7 +670,13 @@
 				"now": {
 					"amount": "2740",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.7766,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -559,7 +692,8 @@
 							"amount": "32",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -573,7 +707,13 @@
 				"now": {
 					"amount": "2820",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.7993,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -589,7 +729,8 @@
 							"amount": "112",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -603,7 +744,13 @@
 				"now": {
 					"amount": "2900",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.822,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -619,7 +766,8 @@
 							"amount": "182",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -633,7 +781,13 @@
 				"now": {
 					"amount": "2970",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.8418,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -649,7 +803,8 @@
 							"amount": "262",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -663,7 +818,13 @@
 				"now": {
 					"amount": "3050",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.8645,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -679,7 +840,8 @@
 							"amount": "342",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -693,7 +855,13 @@
 				"now": {
 					"amount": "3130",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.8872,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -709,7 +877,8 @@
 							"amount": "422",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -723,7 +892,13 @@
 				"now": {
 					"amount": "3210",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.9099,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -739,7 +914,8 @@
 							"amount": "492",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -753,7 +929,13 @@
 				"now": {
 					"amount": "3280",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.9297,
+					0.9184
+				]
 			},
 			{
 				"say": {
@@ -769,7 +951,8 @@
 							"amount": "572",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					},
 					{
 						"label": "Of what went in",
@@ -783,7 +966,13 @@
 				"now": {
 					"amount": "3360",
 					"currency": "GBP"
-				}
+				},
+				"heights": [
+					0.8504,
+					0.7902,
+					0.9524,
+					0.9184
+				]
 			}
 		]
 	}

@@ -1859,7 +1859,8 @@ proved before the maths arrives.
   left off), just above Files. Picked 21 Dec 2026 ("Build it as drawn"). The account number
   is kept on the record in full and shown in full to everyone who can open it; privacy mode
   hides it and its Copy ("Full number always"); the PAN and the address stay out of every
-  record. An admin fills a Not applicable row in place, on the sheet; it saves through
+  record. Since MA-489 an asset's page shows the details it has and counts the rest on
+  one tile, which opens the list; a debt keeps its rows. An admin fills a Not applicable row in place, on the sheet; it saves through
   the general save route, `PATCH /v1/records/{id}` (built, MA-459).
   Every kind gains `account_number`, `held_with`, `scheme`, `holders`, `nominee` and
   `details_from`. Left for later, with the chat's evals (`ARCHITECTURE.md` §21.3): a document-reading eval set
@@ -1886,16 +1887,19 @@ proved before the maths arrives.
   filed 22 Dec 2026). Built in the browser.
 - **Payments, withdrawals and fees each have a colour (MA-468,
   `ARCHITECTURE.md` §8.3):** money put in, withdrawn and paid as a fee each
-  carry their own name, mark and colour; a fee counts as withdrawn; a rise is
-  green and a fall or a loss is red, on every screen (Arun, 22 Dec 2026).
-  Built in the browser.
+  carry their own name, mark and colour; a fee counts as withdrawn (Arun, 22 Dec
+  2026). On every screen:
+  The arrow is which way a figure went and the colour what that means for the
+  household, so an asset up is green ▲, an asset down red ▼, and a debt coming
+  down green ▼ (Arun, 28 Dec 2026, MA-492). An amount owed that has not moved
+  is neither. Built in the browser.
 - **A visual, interactive Assets page (MA-469, `ARCHITECTURE.md` §8.3):**
   one picture for investments and deposits, together, apart and for each
   record, shows how the money got to today: put in, withdrawn, fees, rose,
   fell, now; property, pensions and cash have none
   (Arun, 22 Dec 2026: "Make this assets page, extremely illustrative and
   interactive for all different assets"). Picked 1c, the money trail. Built in
-  the browser.
+  the browser; since MA-489 a record's own page draws its picture in its place.
 - **A pension has its own page (MA-471, `ARCHITECTURE.md` §8.3):** a graph of
   its value over the years with what was paid in told apart from growth, its
   own details and none of a deposit's, and the picture each figure came from;
@@ -1906,8 +1910,8 @@ proved before the maths arrives.
   an asset, a loan, a run, a change or a file gives it the whole page, with no
   list beside it; the way back returns to the list
   as it was left (Arun, 23 Dec 2026). Picked 1a, Two sides: what it did at the
-  left, what it is at the right. Built in the browser the same day; the iOS
-  app's comes with its own screens.
+  left, what it is at the right (an asset's page is one picture since MA-489).
+  Built in the browser the same day; the iOS app's comes with its own screens.
 - **The head's pills fit the page (MA-475, bug):** Hide amounts was cut off at
   the right on every page in a window of 600 to about 1,200 px. The Ask
   button's name gives way first, down to the word Ask; from 600 to 759 px of
@@ -1979,6 +1983,39 @@ proved before the maths arrives.
   Follow the money"): a piece lifts out of its bar, travels to what explains it
   and settles, and gathers back. Built in the browser; the iPhone follows the
   same boards when Arun says.
+- **A record's page is compact and full (MA-489, `ARCHITECTURE.md` §8.3, §8.4):**
+  an asset's details page has no blank side, on a laptop, in a phone's browser and
+  on the iPhone: a detail that does not apply takes no row of its own, and the
+  page moves to show what it says, legible at 25% brightness (Arun, 27 Dec 2026).
+  Picked 1a, One picture, everything round it: one drawing for each kind of asset,
+  with its figures, its details and its files in full rows round it, in place of
+  MA-473's two sides, which a loan's page keeps. Built in the browser; the iPhone
+  follows its boards when Arun says.
+- **Every asset is tagged (MA-491, `ARCHITECTURE.md` §8.3, §8.4):** immovable or
+  movable, and how near it is to cash: Liquid, Marketable, Fixed term, Locked in
+  or Illiquid (Arun, 27 Dec 2026). The tag follows from the asset's kind and its
+  own dates, and its meaning is one press away. Picked 2a, States of matter. The
+  totals of Liquid now, Fixed term and Locked follow the tags, so a PPF and a life
+  policy count as Locked, not Fixed term (Arun, 28 Dec 2026); what is owned does
+  not change. A key over the kinds keeps the list to one word. Built in the
+  browser; the iPhone follows its boards when Arun says.
+- **A rise or a fall catches the eye (MA-492, `ARCHITECTURE.md` §8.3, §8.4):** on
+  Home and Assets every figure that moved is drawn in one shared style, larger
+  for a larger move. The arrow says which way, the colour what it means for the
+  household (a debt coming down is good news), and the words say it too. Picked
+  3a, Lit figures (Arun, 28 Dec 2026: "Yes, build 3a"): a solid badge, its size
+  from the per cent and never from the amount. Built in the browser; the iPhone
+  follows its boards when Arun says.
+- **An asset's sheet is right in three rare cases (MA-493, `ARCHITECTURE.md`
+  §8.3, §12.1, bug):** a home whose loan is in another currency shows no wrong
+  equity, a fund that fell points down, and a valuation with no day on record is
+  not dated today.
+- **The Mac's household copied to dev (MA-490, `ARCHITECTURE.md` §17.1):** one
+  command, by the owner's own hand, brings dev's records up to the Mac's, kept
+  files and the change log included; it saves dev's table to a file first, leaves
+  dev's sign-in as it is, and can be undone from that file. It would be a third
+  way to write dev's data, beside the seed and the app, so it waits for Arun's
+  answer on that before it starts.
 - **Long lists stay short (MA-465, `ARCHITECTURE.md` §8.3):** a list of more
   than five rows shows its first three and "Show all", which opens MA-464's
   pop-up, a sheet from the bottom on a phone, its rows arriving a dozen at a
@@ -2059,8 +2096,9 @@ rupees, dollars or euros.
   the US or the euro area is added as data (its kinds and priors) when it is
   needed.
 - **A compounding deposit's chart fits its own size (MA-458, bug):** its sheet
-  draws on a fixed scale of about five lakh rupees; until this is fixed such
-  deposits show on the plain sheet (found 21 Dec 2026).
+  draws on a fixed scale of about five lakh rupees (found 21 Dec 2026).
+  Since MA-489 the browser draws an asset's own picture on its own scale; what
+  is left is the old `chart` sections the api still sends.
 - **What a maturity does (MA-202):** a check-in before and on the maturity
   date asks whether the deposit was renewed, paid out or moved; a renewal,
   with or without the interest, starts a successor record linked to the old
@@ -2979,20 +3017,20 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 83.75 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 127.25 (and 0.5 of yours) | 102 | Fri 12 Feb 2027 | Fri 9 Jul 2027 |
-| 2 The first record: one dynamic structure, one write path | 120.5 | 97 | Mon 12 Jul 2027 | Wed 24 Nov 2027 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Thu 25 Nov 2027 | Wed 15 Dec 2027 |
-| 4 Debts and check-ins | 19 | 16 | Thu 16 Dec 2027 | Mon 17 Jan 2028 |
-| 5 Investments, priced | 35.5 | 29 | Tue 18 Jan 2028 | Fri 25 Feb 2028 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Mon 28 Feb 2028 | Fri 10 Mar 2028 |
-| 7 Projection | 36.5 | 30 | Mon 13 Mar 2028 | Tue 25 Apr 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Wed 26 Apr 2028 | Wed 31 May 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Thu 1 Jun 2028 | Mon 3 Jul 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Tue 4 Jul 2028 | Wed 19 Jul 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Thu 20 Jul 2028 | Mon 31 Jul 2028 |
+| 2 The first record: one dynamic structure, one write path | 130 | 104 | Mon 12 Jul 2027 | Fri 3 Dec 2027 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Mon 6 Dec 2027 | Tue 4 Jan 2028 |
+| 4 Debts and check-ins | 19 | 16 | Wed 5 Jan 2028 | Wed 26 Jan 2028 |
+| 5 Investments, priced | 35.5 | 29 | Thu 27 Jan 2028 | Tue 7 Mar 2028 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Wed 8 Mar 2028 | Tue 21 Mar 2028 |
+| 7 Projection | 36.5 | 30 | Wed 22 Mar 2028 | Fri 5 May 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Mon 8 May 2028 | Fri 9 Jun 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Mon 12 Jun 2028 | Wed 12 Jul 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Thu 13 Jul 2028 | Fri 28 Jul 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Mon 31 Jul 2028 | Wed 9 Aug 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Tue 1 Aug 2028 | Tue 22 Aug 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Wed 23 Aug 2028 | Tue 5 Sep 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Wed 6 Sep 2028 | Fri 15 Sep 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Thu 10 Aug 2028 | Fri 1 Sep 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Mon 4 Sep 2028 | Thu 14 Sep 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Fri 15 Sep 2028 | Tue 26 Sep 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you

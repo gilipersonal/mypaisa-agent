@@ -30,14 +30,25 @@
   --mp-hero-ink-2: #B7C2D6;  /* 9.0:1 on hero */
   --mp-hero-up: #8BE8AC;     /* a gain on the hero: 10.9:1, 4.0:1 at 25% */
   --mp-hero-down: #FFB3C1;   /* a fall on the hero: 9.5:1, 3.6:1 at 25% (MA-468) */
+  --mp-hero-lit-up: #35E07A;
+  --mp-hero-lit-up-on: #04210F;
+  --mp-hero-lit-down: #D9113C;
+  --mp-hero-lit-down-on: #FFFFFF;
   /* accent */
   --mp-coral: #FF6B4F;       /* fills, lines and marks on the hero; never small text on light */
   --mp-accent: #C2381F;      /* text, links and filled buttons on light: 5.4:1 */
   --mp-on-accent: #FFFFFF;
   /* meaning */
   --mp-up: #1D7A3E;          /* gains: green with ▲ */
-  --mp-down: #B5123F;        /* a fall or a loss: red with ▼ (Arun, 22 Dec 2026, MA-468); green and red mean only rise and fall */
+  --mp-down: #B5123F;        /* The arrow is which way a figure went and the colour what that means for the
+                                household, so an asset up is green ▲, an asset down red ▼, and a debt coming
+                                down green ▼ (Arun, 28 Dec 2026, MA-492). An amount owed that has not moved is
+                                neither. */
   --mp-down-quiet: #4E5462;  /* what is owed, on a chart: a quiet ink, no fall */
+  --mp-lit-up: #00803C;      /* a rise or a fall lit up: the badge's fill, its ink on it (MA-492) */
+  --mp-lit-up-on: #FFFFFF;
+  --mp-lit-down: #D9113C;
+  --mp-lit-down-on: #FFFFFF;
   --mp-alert: #B5123F;       /* red tier alerts and destructive actions only: a crimson, clearly apart from the coral accent; 6.7:1 */
   --mp-alert-bg: #FCE4EA;
   --mp-on-alert: #FFFFFF;    /* a count badge on the crimson */
@@ -97,6 +108,10 @@
   --mp-hero-ink-2: #B7C2D6;
   --mp-hero-up: #A6F0C2;     /* 11.0:1, 4.2:1 at 25% */
   --mp-hero-down: #FFB3C1;   /* 8.6:1, 3.5:1 at 25% */
+  --mp-hero-lit-up: #35E07A;
+  --mp-hero-lit-up-on: #04210F;
+  --mp-hero-lit-down: #D9113C;
+  --mp-hero-lit-down-on: #FFFFFF;
   --mp-coral: #FF7A5E;
   --mp-accent: #FFAF9B;      /* lighter than the coral marks, so links and labels hold at 25% brightness, on a selected tab, a sheet's
                                 header and a tint too (MA-181, MA-240) */
@@ -104,6 +119,10 @@
   --mp-up: #44D17A;
   --mp-down: #FF9AAE;
   --mp-down-quiet: #C5CCD7;
+  --mp-lit-up: #35E07A;
+  --mp-lit-up-on: #04210F;
+  --mp-lit-down: #D9113C;
+  --mp-lit-down-on: #FFFFFF;
   --mp-alert: #FF9AAE;       /* raised for 25% brightness (MA-181): 3.2:1 dimmed on surface, still apart from the coral accent */
   --mp-alert-bg: #3A1724;
   --mp-on-alert: #2A0710;    /* dark ink on the lifted crimson: 9.2:1, 3.3:1 at 25% */
@@ -161,12 +180,20 @@
     --mp-hero-ink-2: #B7C2D6;
     --mp-hero-up: #A6F0C2;
     --mp-hero-down: #FFB3C1;
+    --mp-hero-lit-up: #35E07A;
+    --mp-hero-lit-up-on: #04210F;
+    --mp-hero-lit-down: #D9113C;
+    --mp-hero-lit-down-on: #FFFFFF;
     --mp-coral: #FF7A5E;
     --mp-accent: #FFAF9B;
     --mp-on-accent: #1A0B06;
     --mp-up: #44D17A;
     --mp-down: #FF9AAE;
     --mp-down-quiet: #C5CCD7;
+    --mp-lit-up: #35E07A;
+    --mp-lit-up-on: #04210F;
+    --mp-lit-down: #D9113C;
+    --mp-lit-down-on: #FFFFFF;
     --mp-alert: #FF9AAE;
     --mp-alert-bg: #3A1724;
     --mp-on-alert: #2A0710;

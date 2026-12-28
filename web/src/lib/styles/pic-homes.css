@@ -1,0 +1,847 @@
+/* A flat being built, a finished home, and a record's slice of its kind (MA-489, 1a). Each fits the box it is put in, from
+   320 to 700 px: the home by the width it is told, the other two by their own container. A part that is lit moves and is
+   outlined; every colour is a token, so it reads the same in the dark. */
+
+.hom-part,
+.hom-sign,
+.fl-part,
+.sl-part,
+.fl-who {
+	/* a part inside a part starts from its own place, not from where the one round it went */
+	--x: 0px;
+	--y: 0px;
+	transform: translate(var(--x), var(--y));
+}
+.fl-part.on,
+.sl-part.on,
+.fl-bar.on {
+	outline: 2px solid var(--mp-ink);
+	outline-offset: 1px;
+	z-index: 2;
+}
+
+/* a finished home: one front drawn three ways, in outline, solid and green, each seen between its own two heights */
+.hom {
+	position: relative;
+	font: 400 13px/18px var(--mp-font);
+	color: var(--mp-ink);
+}
+.hom-old,
+.hom-now,
+.hom-half,
+.hom-piece {
+	position: absolute;
+}
+.hom-now {
+	z-index: 2;
+}
+.hom-half {
+	top: 0;
+	height: 100%;
+}
+.hom-piece {
+	inset: 0;
+}
+.hom-back {
+	position: absolute;
+	inset: 0;
+	background: var(--mp-surface);
+	transform-origin: 50% 100%;
+}
+.hom-top {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 100%;
+	height: 0;
+}
+.hom-art {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	display: block;
+}
+.hom-art.turned {
+	transform: scaleX(-1);
+}
+.hom-roof {
+	position: absolute;
+	bottom: 0;
+	display: block;
+	max-width: none;
+	overflow: visible;
+}
+.hom-art :is(.bar, .floor) {
+	fill: none;
+}
+.hom-art.own .wall {
+	fill: var(--mp-chart-2);
+}
+.hom-art.up .wall {
+	fill: var(--mp-chart-3);
+}
+.hom-art:is(.own, .up) :is(.win, .sill, .door) {
+	fill: var(--mp-surface);
+}
+.hom-art.own .bar {
+	stroke: var(--mp-chart-2);
+	stroke-width: 1.5;
+}
+.hom-art:is(.own, .up) .floor {
+	stroke: var(--mp-surface);
+	stroke-width: 1.5;
+}
+.hom-art.own :is(.knob, .light) {
+	fill: var(--mp-chart-2);
+}
+.hom-art.up .bar {
+	stroke: var(--mp-chart-3);
+	stroke-width: 1.5;
+}
+.hom-art.up :is(.knob, .light) {
+	fill: var(--mp-chart-3);
+}
+/* owed: the same front, only its lines */
+.hom-art.owed .wall {
+	fill: var(--mp-surface);
+	stroke: var(--mp-chart-4);
+	stroke-width: 1.5;
+}
+.hom-art.owed .win {
+	fill: none;
+	stroke: var(--mp-chart-4);
+	stroke-width: 1.5;
+}
+.hom-art.owed :is(.bar, .floor) {
+	stroke: var(--mp-chart-4);
+	stroke-width: 1;
+}
+.hom-art.owed :is(.sill, .door) {
+	fill: var(--mp-chart-4);
+}
+.hom-art.owed :is(.knob, .light) {
+	fill: var(--mp-surface);
+}
+/* as it stood: pale, its lines in the same blue */
+.hom-art.then .wall {
+	fill: var(--mp-hold-bg);
+	stroke: var(--mp-chart-2);
+	stroke-width: 1.5;
+}
+.hom-art.then .win {
+	fill: var(--mp-surface);
+	stroke: var(--mp-chart-2);
+	stroke-width: 1.25;
+}
+.hom-art.then :is(.bar, .floor) {
+	stroke: var(--mp-chart-2);
+	stroke-width: 1;
+}
+.hom-art.then .sill {
+	fill: var(--mp-chart-2);
+}
+.hom-roof .slate {
+	fill: var(--mp-ink);
+}
+.hom-roof :is(.pots, .legs) {
+	fill: none;
+	stroke: var(--mp-ink);
+	stroke-width: 4;
+}
+.hom-roof .legs {
+	stroke-width: 2.5;
+}
+.hom-roof .tiles {
+	fill: none;
+	stroke: var(--mp-surface);
+	stroke-width: 1;
+	opacity: 0.35;
+}
+.hom-roof.then .slate {
+	fill: var(--mp-hold-bg);
+	stroke: var(--mp-chart-2);
+	stroke-width: 1.5;
+}
+.hom-roof.then .legs {
+	stroke: var(--mp-chart-2);
+}
+.hom-was {
+	pointer-events: none;
+	position: absolute;
+	left: 0;
+	text-align: center;
+	pointer-events: none;
+	font-weight: 600;
+	white-space: nowrap;
+}
+.hom-edge {
+	position: absolute;
+	left: 0;
+	right: 0;
+	outline: 2px solid var(--mp-ink);
+	outline-offset: 1px;
+	pointer-events: none;
+	z-index: 3;
+}
+.hom-line {
+	position: absolute;
+	z-index: 3;
+	height: 0;
+	margin-top: -1px;
+	border-top: 2px dashed var(--mp-surface);
+}
+.hom-line.is-lit {
+	border-top-color: var(--mp-ink);
+}
+.hom-ground {
+	position: absolute;
+	left: 0;
+	right: 0;
+	height: 2px;
+	background: var(--mp-ink);
+	z-index: 3;
+}
+.hom-who {
+	position: absolute;
+	left: 14px;
+	max-width: calc(100% - 28px);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	background: var(--mp-surface);
+	border-radius: 6px;
+	padding: 1px 5px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+.hom-who.end {
+	left: auto;
+	right: 14px;
+}
+.hom-who.mid {
+	left: 50%;
+	transform: translateX(-50%);
+}
+.hom.small .hom-who {
+	max-width: calc(100% - 6px);
+}
+.hom.small .hom-who:not(.mid, .end) {
+	left: 3px;
+}
+.hom.small .hom-who.end {
+	right: 3px;
+}
+.hom-at {
+	position: absolute;
+	width: 0;
+	height: 0;
+	z-index: 4;
+}
+.hom-sign {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	transform: translate(calc(-50% + var(--x)), calc(50% + var(--y)));
+	background: var(--mp-surface);
+	border-radius: 8px;
+	padding: 3px 9px;
+	line-height: 20px;
+	white-space: nowrap;
+	text-align: center;
+}
+.hom-sign b {
+	font: 700 17px/20px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+}
+.hom-sign.two {
+	padding: 4px 9px;
+}
+.hom-sign.two b {
+	display: block;
+}
+.hom-gain {
+	padding: 1px 8px;
+}
+/* one bracket round the blue and the green: both are owned */
+.hom-both {
+	position: absolute;
+	z-index: 4;
+	width: 6px;
+	border: 2px solid var(--mp-surface);
+	border-right: 0;
+	border-radius: 3px 0 0 3px;
+	pointer-events: none;
+}
+.hom-both.off {
+	opacity: 0;
+}
+.hom-day {
+	position: absolute;
+	white-space: nowrap;
+}
+.hom-day b {
+	display: block;
+	font-weight: 600;
+}
+.hom-day.end {
+	right: 0;
+	text-align: right;
+}
+
+/* a flat being built: a floor to each owner, the borrowed end still in scaffolding, its loan in the ground under it */
+.fl-box,
+.sl-box {
+	container-type: inline-size;
+}
+.fl-pic {
+	--fl-top: 20px;
+	position: relative;
+	padding-top: var(--fl-top);
+	font: 400 13px/18px var(--mp-font);
+	color: var(--mp-ink);
+}
+.fl-flat {
+	position: relative;
+	height: var(--fl-h);
+}
+.fl-floor {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+.fl-wall {
+	position: absolute;
+	inset: 0;
+}
+.fl-lent.first {
+	top: -14px;
+}
+.fl-frame {
+	position: absolute;
+	inset: 0;
+}
+.fl-lent.first .fl-frame {
+	top: 14px;
+}
+.fl-wall svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+.fl-wall .wall {
+	fill: var(--mp-chart-2);
+}
+.fl-wall .win {
+	fill: var(--mp-surface);
+}
+.fl-wall .pole {
+	fill: none;
+	stroke: var(--mp-chart-4);
+	stroke-width: 2;
+	vector-effect: non-scaling-stroke;
+}
+.fl-wall .thin {
+	stroke-width: 1.25;
+}
+/* the pole where the building stops, wherever that is */
+.fl-end {
+	position: absolute;
+	inset: 0;
+	border-left: 2px solid var(--mp-chart-4);
+}
+.fl-who {
+	position: absolute;
+	left: 10px;
+	top: calc(50% - 12px);
+	max-width: 40%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	background: var(--mp-surface);
+	border-radius: 8px;
+	padding: 3px 9px;
+	font-weight: 600;
+	white-space: nowrap;
+	box-shadow: 0 0 0 5px var(--mp-chart-2);
+}
+.fl-who.right {
+	left: auto;
+	right: 10px;
+	box-shadow: none;
+}
+.fl-at {
+	position: absolute;
+	left: 0;
+	top: calc(50% - 23px);
+	width: 0;
+	height: 0;
+	z-index: 3;
+}
+.fl-sign {
+	position: absolute;
+	transform: translate(-50%, var(--y));
+	background: var(--mp-surface);
+	border-radius: 8px;
+	padding: 4px 9px;
+	text-align: center;
+	white-space: nowrap;
+}
+.fl-sign b {
+	display: block;
+	font: 700 17px/20px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+}
+.fl-own {
+	box-shadow: 0 0 0 5px var(--mp-chart-2);
+}
+.fl-own.on {
+	box-shadow: none;
+}
+.fl-done {
+	position: absolute;
+	left: 50%;
+	top: calc(50% - 15px);
+	z-index: 4;
+	padding: 4px 12px;
+	border: 2px solid var(--mp-ink);
+	border-radius: 8px;
+	background: var(--mp-surface);
+	font: 600 13px/18px var(--mp-font);
+	white-space: nowrap;
+	opacity: 0;
+	transform: translate(-50%, 8px);
+	pointer-events: none;
+}
+.fl-done.on {
+	opacity: 1;
+	transform: translate(-50%, 0);
+}
+.fl-sign.off {
+	opacity: 0;
+}
+.fl-ground {
+	display: block;
+	height: 2px;
+	background: var(--mp-ink);
+}
+.fl-loan {
+	position: relative;
+	height: 54px;
+}
+/* the whole loan is named beside its bar where there is room, else on a line of its own */
+.fl-loan.deep {
+	height: 74px;
+}
+.fl-loan.deep .fl-lab {
+	bottom: 20px;
+}
+.fl-sum {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	white-space: nowrap;
+}
+.fl-sum.beside {
+	top: 10px;
+	bottom: auto;
+}
+.fl-sum b {
+	font-weight: 600;
+}
+.fl-sum.beside b {
+	display: block;
+}
+.fl-drop {
+	position: absolute;
+	inset: 0 0 auto;
+	width: 100%;
+	height: 10px;
+	overflow: visible;
+}
+.fl-drop path {
+	fill: none;
+	stroke: var(--mp-chart-4);
+	stroke-width: 1.5;
+	stroke-dasharray: 4 3;
+	vector-effect: non-scaling-stroke;
+}
+.fl-drop.off {
+	opacity: 0;
+}
+.fl-bar {
+	position: absolute;
+	top: 10px;
+	height: 20px;
+	border-radius: 4px;
+	transform-origin: 100% 50%;
+}
+.fl-drawn {
+	right: 0;
+	background: var(--mp-chart-4);
+}
+.fl-rest {
+	border: 1.5px dashed var(--mp-chart-4);
+}
+/* a word at the start, in the middle or at the end of what it is under */
+.fl-lab {
+	position: absolute;
+	bottom: 0;
+	white-space: nowrap;
+}
+.fl-lab b {
+	font-weight: 600;
+}
+.fl-lab.near {
+	left: 0;
+}
+.fl-lab.mid {
+	left: 50%;
+	transform: translateX(-50%);
+}
+.fl-lab.far {
+	right: 0;
+}
+.fl-hid {
+	margin: 12px 0 0;
+}
+.fl-when {
+	position: relative;
+	height: 44px;
+	margin-top: 12px;
+}
+.fl-months {
+	position: absolute;
+	left: 0;
+	right: 30px;
+	top: 6px;
+	height: 10px;
+	display: flex;
+	gap: 2px;
+}
+.fl-months i {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	border: 1.5px solid var(--mp-ink-2);
+	border-radius: 2px;
+}
+.fl-months i.unset {
+	border-style: dashed;
+}
+.fl-months i.yr {
+	margin-right: 4px;
+}
+.fl-months i::after {
+	content: '';
+	position: absolute;
+	inset: -2px;
+	background: var(--mp-ink);
+	transform: scaleX(0);
+	transform-origin: 0 50%;
+}
+.fl-when.on .fl-months i::after {
+	transform: none;
+}
+.fl-months i.unset::after {
+	display: none;
+}
+.fl-when.on .fl-months i.unset {
+	border-color: var(--mp-ink);
+	border-style: solid;
+}
+.fl-pic .fl-key {
+	position: absolute;
+	right: 0;
+	top: 0;
+	width: 20px;
+	height: 20px;
+}
+@container (max-width: 480px) {
+	.fl-months i.yr {
+		margin-right: 2px;
+	}
+}
+
+/* one figure: its slice of the whole, drawn out, the months since it was taken, and the pieces that are missing */
+.sl {
+	--in: -9px;
+	position: relative;
+	font: 400 13px/18px var(--mp-font);
+	color: var(--mp-ink);
+}
+.sl-of {
+	margin: 0 0 6px;
+}
+.sl-of b {
+	font-weight: 600;
+}
+.sl-all {
+	position: relative;
+	height: 38px;
+}
+.sl-me,
+.sl-rest {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	display: flex;
+	align-items: center;
+	padding: 0 10px;
+	border-radius: 4px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+.sl-me {
+	left: 0;
+	padding: 0;
+	justify-content: center;
+	color: var(--mp-surface);
+}
+.sl-rest {
+	right: 0;
+}
+.sl-fill {
+	position: absolute;
+	inset: 0;
+	border-radius: 4px;
+	transform-origin: 0 50%;
+}
+.sl-me .sl-fill {
+	background: var(--mp-chart-2);
+}
+.sl-rest .sl-fill {
+	background: var(--mp-hold-bg);
+	border: 1.5px solid var(--mp-chart-2);
+}
+.sl-word {
+	position: relative;
+}
+.sl-fan {
+	display: block;
+	width: 100%;
+	height: 26px;
+	margin: 2px 0;
+}
+.sl-fan polygon {
+	fill: var(--mp-hold-bg);
+}
+.sl-fan line {
+	stroke: var(--mp-chart-2);
+	stroke-width: 1.5;
+	vector-effect: non-scaling-stroke;
+}
+.sl-all:not(:has(+ .sl-fan)) {
+	margin-bottom: 12px;
+}
+.sl-whose {
+	display: flex;
+	gap: 2px;
+}
+.sl-block {
+	position: relative;
+	flex: 1 1 0;
+	min-width: 0;
+	padding: 7px 12px;
+	border-radius: 4px;
+	background: var(--mp-chart-2);
+	color: var(--mp-surface);
+}
+.sl-block > span {
+	overflow-wrap: anywhere;
+}
+.sl-block b {
+	display: block;
+	font: 700 17px/22px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+}
+.sl-one {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 10px;
+	padding: 14px;
+}
+.sl-one b {
+	font: 700 19px/24px var(--mp-font-round);
+}
+.sl-one:has(> .sl-notch) {
+	padding: 10px 14px 18px;
+}
+.sl-notch {
+	position: absolute;
+	bottom: 0;
+	width: 40px;
+	height: 10px;
+	border-radius: 4px 4px 0 0;
+	background: var(--mp-surface);
+}
+.sl-asks {
+	display: flex;
+	gap: 8px;
+	margin-top: 11px;
+}
+.sl-ask {
+	position: relative;
+	flex: 1 1 0;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	min-height: 64px;
+	padding: 8px 0 8px 14px;
+	border: 1.5px dashed var(--mp-chart-2);
+	border-radius: 4px;
+	background: var(--mp-hold-bg);
+}
+.sl-tab {
+	position: absolute;
+	left: 22px;
+	top: -9.5px;
+	width: 36px;
+	height: 9.5px;
+	border: 1.5px dashed var(--mp-chart-2);
+	border-bottom: 0;
+	border-radius: 4px 4px 0 0;
+	background: var(--mp-hold-bg);
+}
+.sl-tab::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 100%;
+	height: 2px;
+	background: var(--mp-hold-bg);
+}
+.sl-ask:nth-child(n + 2) .sl-tab {
+	left: 18px;
+}
+.sl-ask.on,
+.sl-ask.on .sl-tab {
+	border-style: solid;
+}
+.sl-w {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+.sl-w b {
+	font: 600 15px/20px var(--mp-font);
+}
+.sl-say {
+	position: relative;
+	z-index: 6;
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 44px;
+	margin-right: 4px;
+	padding: 0 10px;
+	border: 0;
+	border-radius: 12px;
+	background: none;
+	color: var(--mp-accent);
+	font: 600 15px/20px var(--mp-font);
+	cursor: pointer;
+}
+.sl-age {
+	position: relative;
+	height: 78px;
+	margin-top: 20px;
+}
+.sl-leaves {
+	display: flex;
+	gap: 4px;
+	perspective: 500px;
+}
+.sl-leaf {
+	flex: 1 1 0;
+	min-width: 0;
+	height: 52px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	border: 1.5px solid var(--mp-ink-2);
+	border-top-width: 6px;
+	border-radius: 5px;
+	background: var(--mp-surface);
+	text-align: center;
+	transform-origin: 50% 0;
+}
+.sl-leaf:only-child {
+	max-width: 96px;
+}
+.sl-leaf b {
+	font: 700 15px/18px var(--mp-font-round);
+}
+.sl-leaf i {
+	height: 1.5px;
+	width: 10px;
+	margin: 8px auto;
+	background: var(--mp-ink-2);
+}
+.sl-leaf.folded {
+	flex-grow: 2;
+	border-style: dashed;
+	border-top-style: solid;
+}
+.sl-leaf.then {
+	border-color: var(--mp-chart-2);
+	background: var(--mp-hold-bg);
+}
+.sl-leaf.now {
+	border-color: var(--mp-ink);
+}
+@container (max-width: 480px) {
+	.sl-leaves {
+		gap: 3px;
+	}
+	.sl-asks {
+		flex-direction: column;
+		gap: 11px;
+	}
+	.sl-ask {
+		flex: none;
+	}
+	.sl-ask:nth-child(n + 2) .sl-tab {
+		left: 22px;
+	}
+	.sl-notch:nth-of-type(n + 2) {
+		display: none;
+	}
+	/* one over another, each has the notch for the next */
+	.sl-ask:not(:last-child)::after {
+		content: '';
+		position: absolute;
+		left: 20px;
+		bottom: -2px;
+		width: 40px;
+		height: 9px;
+		border-radius: 4px 4px 0 0;
+		background: var(--mp-surface);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.hom-part,
+	.fl-part,
+	.sl-part,
+	.fl-who,
+	.hom-top,
+	.hom-back,
+	.hom-at,
+	.hom-sign,
+	.fl-at,
+	.fl-end,
+	.fl-done,
+	.fl-sign {
+		transition:
+			transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 200ms ease;
+	}
+	.fl-months i::after {
+		transition: transform 90ms linear;
+		transition-delay: calc(var(--i) * 14ms);
+	}
+}

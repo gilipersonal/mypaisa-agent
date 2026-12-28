@@ -1,5 +1,5 @@
 <script lang="ts">
-	// One record while it is read (MA-390 1c, t4: "what the app already knows shows at once"): the way back and the
+	// One loan while it is read (an asset's is picture/PageShape.svelte, MA-489; MA-390 1c, t4: "what the app already knows shows at once"): the way back and the
 	// record's name from the row that was tapped are there from the start; its value, the line it draws, its events
 	// and its files are their own shapes until the sheet is read, at their own heights, so the sheet does not jump when
 	// it lands, on two sides where the page has room (MA-473). The shapes are hidden from a screen reader, which hears the
@@ -15,7 +15,7 @@
 		name,
 		wide = false
 	}: {
-		back: { href: '/assets' | '/debts'; label: string };
+		back: { href: '/debts'; label: string };
 		/** The record's name, from the list row that opened it; unknown on a link opened cold. */
 		name?: string | undefined;
 		/** The page has room for two sides. */

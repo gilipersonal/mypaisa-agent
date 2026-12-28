@@ -1,6 +1,43 @@
 {
   "admin": true,
   "adminName": "Akash",
+  "change": {
+    "fig": {
+      "amount": "6040",
+      "currency": "GBP"
+    },
+    "good": true,
+    "note": [
+      {
+        "fig": {
+          "amount": "7280",
+          "currency": "GBP"
+        }
+      },
+      {
+        "text": " up"
+      },
+      {
+        "text": " and "
+      },
+      {
+        "fig": {
+          "amount": "1240",
+          "currency": "GBP"
+        }
+      },
+      {
+        "text": " down"
+      },
+      {
+        "text": ", on the 5 records that say what went in. The other 1 does not, so nothing here counts them."
+      }
+    ],
+    "pct": "11.5%",
+    "size": "medium",
+    "way": "up",
+    "words": "gained, on record"
+  },
   "currency": "GBP",
   "empty": false,
   "few": {
@@ -32,6 +69,56 @@
         },
         "up": 0.1206
       },
+      "changes": [
+        {
+          "fig": {
+            "amount": "7280",
+            "currency": "GBP"
+          },
+          "good": true,
+          "note": [
+            {
+              "text": "13.8% of the "
+            },
+            {
+              "fig": {
+                "amount": "52600",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " put in, gained on 3 records"
+            }
+          ],
+          "pct": "13.8%",
+          "size": "medium",
+          "way": "up"
+        },
+        {
+          "fig": {
+            "amount": "1240",
+            "currency": "GBP"
+          },
+          "good": false,
+          "note": [
+            {
+              "text": "2.4% of the "
+            },
+            {
+              "fig": {
+                "amount": "52600",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " put in, lost on 2 records"
+            }
+          ],
+          "pct": "2.4%",
+          "size": "small",
+          "way": "down"
+        }
+      ],
       "count": 6,
       "id": "investments",
       "label": "Investments · 6",
@@ -51,6 +138,49 @@
       },
       "rows": [
         {
+          "about": "Akash · UK",
+          "change": {
+            "fig": {
+              "amount": "4560",
+              "currency": "GBP"
+            },
+            "good": true,
+            "note": [
+              {
+                "fig": {
+                  "amount": "4560",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " more than the "
+              },
+              {
+                "fig": {
+                  "amount": "24000",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " put in"
+              },
+              {
+                "text": ", counting the "
+              },
+              {
+                "fig": {
+                  "amount": "1500",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " withdrawn"
+              }
+            ],
+            "pct": "19.0%",
+            "size": "medium",
+            "way": "up"
+          },
           "fig": {
             "amount": "27060",
             "currency": "GBP"
@@ -111,6 +241,10 @@
             ],
             "up": true
           },
+          "tags": {
+            "liquidity": "marketable",
+            "nature": "movable"
+          },
           "xirr": {
             "method": "xirr",
             "text": "XIRR 9.4% · From pay-ins",
@@ -118,9 +252,40 @@
           }
         },
         {
+          "about": "Akash · India",
           "alt": {
             "amount": "10000",
             "currency": "GBP"
+          },
+          "change": {
+            "fig": {
+              "amount": "220000",
+              "currency": "INR"
+            },
+            "good": true,
+            "note": [
+              {
+                "fig": {
+                  "amount": "220000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " more than the "
+              },
+              {
+                "fig": {
+                  "amount": "880000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " put in"
+              }
+            ],
+            "pct": "25.0%",
+            "size": "medium",
+            "way": "up"
           },
           "fig": {
             "amount": "1100000",
@@ -173,6 +338,10 @@
             ],
             "up": true
           },
+          "tags": {
+            "liquidity": "marketable",
+            "nature": "movable"
+          },
           "xirr": {
             "method": "xirr",
             "text": "XIRR 10.8% · From pay-ins",
@@ -180,6 +349,37 @@
           }
         },
         {
+          "about": "Mashu · UK",
+          "change": {
+            "fig": {
+              "amount": "360",
+              "currency": "GBP"
+            },
+            "good": false,
+            "note": [
+              {
+                "fig": {
+                  "amount": "360",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " less than the "
+              },
+              {
+                "fig": {
+                  "amount": "9000",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " put in"
+              }
+            ],
+            "pct": "4.0%",
+            "size": "small",
+            "way": "down"
+          },
           "fig": {
             "amount": "8640",
             "currency": "GBP"
@@ -215,6 +415,10 @@
             "share": 0.96,
             "up": false
           },
+          "tags": {
+            "liquidity": "marketable",
+            "nature": "movable"
+          },
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -222,6 +426,37 @@
           }
         },
         {
+          "about": "Akash · UK",
+          "change": {
+            "fig": {
+              "amount": "880",
+              "currency": "GBP"
+            },
+            "good": false,
+            "note": [
+              {
+                "fig": {
+                  "amount": "880",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " less than the "
+              },
+              {
+                "fig": {
+                  "amount": "8000",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " put in"
+              }
+            ],
+            "pct": "11.0%",
+            "size": "medium",
+            "way": "down"
+          },
           "fig": {
             "amount": "7120",
             "currency": "GBP"
@@ -279,6 +514,10 @@
               "currency": "GBP"
             }
           },
+          "tags": {
+            "liquidity": "marketable",
+            "nature": "movable"
+          },
           "xirr": {
             "method": "xirr",
             "text": "XIRR −5.4% · From pay-ins",
@@ -286,9 +525,40 @@
           }
         },
         {
+          "about": "Mashu · India",
           "alt": {
             "amount": "4320",
             "currency": "GBP"
+          },
+          "change": {
+            "fig": {
+              "amount": "79200",
+              "currency": "INR"
+            },
+            "good": true,
+            "note": [
+              {
+                "fig": {
+                  "amount": "79200",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " more than the "
+              },
+              {
+                "fig": {
+                  "amount": "396000",
+                  "currency": "INR"
+                }
+              },
+              {
+                "text": " put in"
+              }
+            ],
+            "pct": "20.0%",
+            "size": "medium",
+            "way": "up"
           },
           "fig": {
             "amount": "475200",
@@ -347,6 +617,10 @@
               "currency": "GBP"
             }
           },
+          "tags": {
+            "liquidity": "marketable",
+            "nature": "movable"
+          },
           "xirr": {
             "method": "xirr",
             "text": "XIRR 12.6% · From pay-ins",
@@ -354,6 +628,7 @@
           }
         },
         {
+          "about": "Mani · India",
           "alt": {
             "amount": "2000",
             "currency": "GBP"
@@ -388,6 +663,10 @@
               "currency": "GBP"
             }
           },
+          "tags": {
+            "liquidity": "marketable",
+            "nature": "movable"
+          },
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -397,6 +676,17 @@
       ],
       "share": 1.0,
       "shareText": "100.0%",
+      "split": [
+        {
+          "count": 6,
+          "fig": {
+            "amount": "59140",
+            "currency": "GBP"
+          },
+          "id": "marketable",
+          "share": 1.0
+        }
+      ],
       "tone": "c4",
       "total": {
         "amount": "59140",
@@ -436,6 +726,30 @@
             "way": "out"
           },
           {
+            "change": {
+              "fig": {
+                "amount": "7280",
+                "currency": "GBP"
+              },
+              "good": true,
+              "note": [
+                {
+                  "text": "13.8% of the "
+                },
+                {
+                  "fig": {
+                    "amount": "52600",
+                    "currency": "GBP"
+                  }
+                },
+                {
+                  "text": " put in, gained on 3 records"
+                }
+              ],
+              "pct": "13.8%",
+              "size": "medium",
+              "way": "up"
+            },
             "fig": {
               "amount": "7280",
               "currency": "GBP"
@@ -451,6 +765,30 @@
             "way": "up"
           },
           {
+            "change": {
+              "fig": {
+                "amount": "1240",
+                "currency": "GBP"
+              },
+              "good": false,
+              "note": [
+                {
+                  "text": "2.4% of the "
+                },
+                {
+                  "fig": {
+                    "amount": "52600",
+                    "currency": "GBP"
+                  }
+                },
+                {
+                  "text": " put in, lost on 2 records"
+                }
+              ],
+              "pct": "2.4%",
+              "size": "small",
+              "way": "down"
+            },
             "fig": {
               "amount": "1240",
               "currency": "GBP"
@@ -1002,6 +1340,24 @@
       "title": "Whose and where"
     }
   },
+  "tags": [
+    {
+      "count": 6,
+      "id": "movable",
+      "total": {
+        "amount": "59140",
+        "currency": "GBP"
+      }
+    },
+    {
+      "count": 6,
+      "id": "marketable",
+      "total": {
+        "amount": "59140",
+        "currency": "GBP"
+      }
+    }
+  ],
   "trail": {
     "aside": "at today’s exchange rate",
     "steps": [
@@ -1036,6 +1392,30 @@
         "way": "out"
       },
       {
+        "change": {
+          "fig": {
+            "amount": "7280",
+            "currency": "GBP"
+          },
+          "good": true,
+          "note": [
+            {
+              "text": "13.8% of the "
+            },
+            {
+              "fig": {
+                "amount": "52600",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " put in, gained on 3 records"
+            }
+          ],
+          "pct": "13.8%",
+          "size": "medium",
+          "way": "up"
+        },
         "fig": {
           "amount": "7280",
           "currency": "GBP"
@@ -1051,6 +1431,30 @@
         "way": "up"
       },
       {
+        "change": {
+          "fig": {
+            "amount": "1240",
+            "currency": "GBP"
+          },
+          "good": false,
+          "note": [
+            {
+              "text": "2.4% of the "
+            },
+            {
+              "fig": {
+                "amount": "52600",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " put in, lost on 2 records"
+            }
+          ],
+          "pct": "2.4%",
+          "size": "small",
+          "way": "down"
+        },
         "fig": {
           "amount": "1240",
           "currency": "GBP"

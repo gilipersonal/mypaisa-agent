@@ -1,6 +1,7 @@
 /** How the list of kinds moves (MA-484, the pick 2a "Follow the money"): an opened kind's bar goes off in pieces, each to
  * the record it stands for; closed, they go home to the bar; and what is below slides. The list itself is drawn as it
- * already is, and this lays the motion over it, so `rest` at any moment leaves the truth. */
+ * already is, and this lays the motion over it, so `rest` at any moment leaves the truth. Kept to a word (MA-491), what
+ * stays travels to its new place and what comes back opens in its own. */
 import { flushSync } from 'svelte';
 import { Player, browserLeavesEnv, type LeavesEnv } from '#lib/components/home/month/leaves-motion.ts';
 import {
@@ -17,6 +18,9 @@ import {
 const SLIDE_MS = 420;
 const FADE_MS = 140;
 const HOME_STEP = 20;
+/** A line that comes back, and the wait between one and the next. */
+const COME_MS = 260;
+const COME_STEP = 30;
 /** Room over a kind brought back into view. */
 const ROOM = 60;
 
@@ -35,19 +39,30 @@ export function barOf(head: Element): Place | undefined {
 	return first && last ? { ...first, width: last.left + last.width - first.left } : undefined;
 }
 
+/** A node with a box of its own, or one with none (`display: contents`), whose children have theirs. */
+function addDrawn(node: Element, all: HTMLElement[]): void {
+	if (node.getBoundingClientRect().height > 0) all.push(node as HTMLElement);
+	else for (const child of node.children) addDrawn(child, all);
+}
+
 /** What may move when the list grows or shrinks: its own lines, and all that stands after it on the page. */
 export function movesWith(nav: HTMLElement): HTMLElement[] {
 	const all: HTMLElement[] = [];
-	const add = (node: Element) => {
-		// a box of its own, or one with none (`display: contents`), whose children have theirs
-		if (node.getBoundingClientRect().height > 0) all.push(node as HTMLElement);
-		else for (const child of node.children) add(child);
-	};
-	for (const line of nav.children) add(line);
+	for (const line of nav.children) addDrawn(line, all);
+	return [...all, ...standsAfter(nav)];
+}
+
+/** What stands after the list on the page. */
+function standsAfter(nav: HTMLElement): HTMLElement[] {
+	const all: HTMLElement[] = [];
 	for (let up: Element | null = nav; up && up.id !== 'main'; up = up.parentElement)
-		for (let after = up.nextElementSibling; after; after = after.nextElementSibling) add(after);
+		for (let after = up.nextElementSibling; after; after = after.nextElementSibling) addDrawn(after, all);
 	return all;
 }
+
+/** The list's own lines by name: each kind's, the open one's records and what stands under them. */
+const linesOf = (nav: HTMLElement): Map<string, HTMLElement> =>
+	new Map([...nav.querySelectorAll<HTMLElement>('[data-line]')].map((line) => [line.dataset.line ?? '', line]));
 
 export class KindsShow {
 	/** The kind just closed, whose pieces are still on their way home. */
@@ -114,12 +129,47 @@ export class KindsShow {
 				player.move(body, [{ transform: `translateY(${String(down)}px)` }, { transform: 'none' }], SLIDE_MS);
 		}
 		this.#gather(headOf(closing));
-		// A card that closed up shrinks with the lines that slide on it, never ahead of them.
-		if (card && tall > card.offsetHeight) {
-			const from = { transform: `scaleY(${String(tall / card.offsetHeight)})` };
-			player.move(card, [from, { transform: 'none' }], SLIDE_MS, { pseudoElement: '::before' });
-		}
+		this.#closeUp(card, tall);
 		slide();
+	}
+
+	/** The list kept to a word, or whole again (MA-491): what is gone is gone at once, what stays travels from where it is
+	 * seen now, and what is new opens downwards, one after another. */
+	keep(nav: HTMLElement | undefined, turn: () => void): void {
+		if (!nav || this.#env.reduced()) {
+			this.rest();
+			flushSync(turn);
+			return;
+		}
+		const were = [...linesOf(nav)].map(([name, line]) => ({ name, top: placeOf(line).top }));
+		const slide = slideFrom(this.#player, standsAfter(nav), SLIDE_MS);
+		const card = nav.parentElement;
+		const tall = card?.offsetHeight ?? 0;
+		this.rest();
+		flushSync(turn);
+
+		const wasAt = (name: string) => were.find((line) => line.name === name)?.top;
+		const lines = [...linesOf(nav)].map(([name, line]) => ({ line, was: wasAt(name), now: placeOf(line).top }));
+		let fresh = 0;
+		for (const { line, was, now } of lines) {
+			if (was === undefined) {
+				const shut = { clipPath: 'inset(0 0 100% 0)' };
+				const delay = waitOf(fresh++, COME_STEP);
+				this.#player.move(line, [shut, { clipPath: 'inset(0 0 0 0)' }], COME_MS, { delay });
+			} else if (Math.abs(was - now) >= 0.5) {
+				const from = { transform: `translateY(${String(was - now)}px)` };
+				this.#player.move(line, [from, { transform: 'none' }], SLIDE_MS);
+			}
+		}
+		this.#closeUp(card, tall);
+		slide();
+	}
+
+	/** A card that closed up shrinks with the lines that slide on it, never ahead of them. */
+	#closeUp(card: HTMLElement | null, tall: number): void {
+		if (!card || tall <= card.offsetHeight) return;
+		const from = { transform: `scaleY(${String(tall / card.offsetHeight)})` };
+		this.#player.move(card, [from, { transform: 'none' }], SLIDE_MS, { pseudoElement: '::before' });
 	}
 
 	/** The list stays where it is read when something above it changed height, and an opened kind never ends up over the

@@ -1,0 +1,15 @@
+{
+ "home": [
+  ["press", "[data-testid='mp.home.later']", 60], ["wait", 170], ["shot", "1-year-moving"], ["wait", 800], ["shot", "2-year"], ["contrast", "a year on"],
+  ["press", ".hm-ends button[data-month='226']", 60], ["wait", 150], ["shot", "3-oct2045-moving"], ["contrast", "to Oct 2045, moving"], ["wait", 900], ["shot", "4-oct2045"], ["contrast", "Oct 2045"],
+  ["press", ".rf-figs .rf-hit", 700], ["shot", "5-pressed"], ["contrast", "was and is"], ["key", "Escape", 200],
+  ["press", "[data-testid='mp.head.hide']", 400], ["shot", "6-hidden"], ["contrast", "hidden"], ["press", "[data-testid='mp.head.hide']", 300],
+  ["press", ".hm-loan .hm-pill >> nth=2", 900], ["shot", "7-loans"], ["contrast", "loans at Feb 2029"]
+ ],
+ "assets": [
+  ["press", ".l5-kth[data-kind='investments']", 60], ["wait", 260], ["shot", "1-open-moving"], ["contrast", "opening"], ["wait", 1200], ["shot", "2-open"], ["contrast", "open"],
+  ["press", ".l5-kbody .rf-hit >> nth=1", 700], ["shot", "3-pressed"], ["contrast", "was and is"], ["key", "Escape", 200],
+  ["press", ".trl-step[data-way='down']", 1100], ["shot", "4-fell"], ["contrast", "fell"], ["press", ".trl-rows .rf-hit", 700], ["shot", "5-fell-pressed"], ["contrast", "fell, was and is"], ["key", "Escape", 200],
+  ["press", "[data-testid='mp.head.hide']", 400], ["shot", "6-hidden"], ["contrast", "hidden"]
+ ]
+}

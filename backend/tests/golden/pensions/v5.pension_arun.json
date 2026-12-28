@@ -539,5 +539,67 @@
 	},
 	"admin": true,
 	"ask": "Ask about Workplace pension · Aviva",
-	"update": "Update Workplace pension · Aviva"
+	"update": "Update Workplace pension · Aviva",
+	"tags": {
+		"nature": "movable",
+		"liquidity": "locked_in",
+		"when": "until 57",
+		"says": "Opens at 57."
+	},
+	"picture": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"fig": {
+					"amount": "86400",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": " on Wed 30 Sep 2026 is the one value so far, so there is no line yet."
+			}
+		],
+		"says": [
+			{
+				"key": "now",
+				"text": [
+					{
+						"fig": {
+							"amount": "86400",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on Wed 30 Sep 2026."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "now",
+				"label": "Now",
+				"fig": {
+					"amount": "86400",
+					"currency": "GBP"
+				},
+				"sub": [
+					{
+						"text": "on Wed 30 Sep 2026"
+					}
+				],
+				"lights": [
+					"now"
+				],
+				"drawn": true
+			}
+		],
+		"asks": [
+			{
+				"title": "Send a picture of its graph",
+				"note": "Send a picture of the provider’s own graph, or an older statement. The line, what was paid in and the growth are drawn from it.",
+				"ask": "Send a picture of the graph for Workplace pension · Aviva"
+			}
+		]
+	}
 }

@@ -3,11 +3,13 @@
 	// withdrawn, taken in fees, what it rose and fell by, and what is there now, each bar starting where the last one
 	// ended. Side by side where each has room, else a row each. A press, or the arrow keys, picks a step: its name, its
 	// amount in full and what it is made of. The mouse over one reads it without moving the page. Rises are green with ▲,
-	// falls red and striped with ▼, so colour is never the only sign. With amounts hidden the shape stays.
+	// falls red and striped with ▼, so colour is never the only sign; one the api sends with its change is lit in its place,
+	// and the reading's says what it is measured against (MA-492). With amounts hidden the shape stays.
 	import type { Snippet } from 'svelte';
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { TrailStep } from '#lib/wealth/trail.ts';
 	import Bits from './Bits.svelte';
+	import Lit from './change/Lit.svelte';
 	import Money from './Money.svelte';
 	import ShortMoney from './ShortMoney.svelte';
 	import WayMark from './WayMark.svelte';
@@ -62,13 +64,15 @@
 
 <div class="moneytrail">
 	{#if read}
-		<div class="trl-read" data-testid={TestIDs.trailReading} aria-hidden="true">
-			{@render mark(read, false)}
-			<span class="trl-t">
+		<div class="trl-read" data-testid={TestIDs.trailReading}>
+			{#if !read.change}{@render mark(read, false)}{/if}
+			<span class="trl-t" aria-hidden="true">
 				<b class="mp-sub mp-w6">{read.name}</b>
 				<span class="mp-foot mp-ink2"><Bits bits={read.note} /></span>
 			</span>
-			<b class="trl-f {toneOf(read.way)}">{preOf(read.way)}<Money fig={read.fig} /></b>
+			{#if read.change}<Lit change={read.change} />{:else}
+				<b class="trl-f {toneOf(read.way)}" aria-hidden="true">{preOf(read.way)}<Money fig={read.fig} /></b>
+			{/if}
 		</div>
 	{/if}
 
@@ -109,7 +113,9 @@
 				>
 					{#if drawn.wide}
 						<span class="trl-a {toneOf(b.step.way)}" style:top="{(b.top - 22).toFixed(1)}px">
-							{preOf(b.step.way)}<ShortMoney fig={b.step.fig} />
+							{#if b.step.change}<Lit change={b.step.change} lead="short" plain />{:else}
+								{preOf(b.step.way)}<ShortMoney fig={b.step.fig} />
+							{/if}
 						</span>
 						<i
 							class="trl-b b-{b.step.way}"
@@ -131,7 +137,11 @@
 						<span class="trl-n">{@render mark(b.step, true)}{b.step.label}</span>
 					{:else}
 						<span class="trl-n">{@render mark(b.step, true)}{b.step.label}</span>
-						<span class="trl-a {toneOf(b.step.way)}">{preOf(b.step.way)}<Money fig={b.step.fig} /></span>
+						<span class="trl-a {toneOf(b.step.way)}">
+							{#if b.step.change}<Lit change={b.step.change} plain />{:else}
+								{preOf(b.step.way)}<Money fig={b.step.fig} />
+							{/if}
+						</span>
 						<span class="trl-k" aria-hidden="true">
 							<i class="trl-b b-{b.step.way}" style:left="{b.left.toFixed(2)}%" style:width="{b.width.toFixed(2)}%"></i>
 						</span>

@@ -141,5 +141,101 @@
 	],
 	"admin": true,
 	"ask": "Ask about Riverside Council pension",
-	"update": "Update Riverside Council pension"
+	"update": "Update Riverside Council pension",
+	"tags": {
+		"nature": "movable",
+		"liquidity": "locked_in",
+		"when": "until 65",
+		"says": "Opens at 65."
+	},
+	"picture": {
+		"today": "2026-12-23",
+		"rest": [
+			{
+				"text": "It pays nothing yet, and "
+			},
+			{
+				"fig": {
+					"amount": "540",
+					"currency": "GBP",
+					"post": " a month"
+				}
+			},
+			{
+				"text": " from 65, for life."
+			}
+		],
+		"says": [
+			{
+				"key": "now",
+				"text": [
+					{
+						"text": "It pays nothing yet."
+					}
+				]
+			},
+			{
+				"key": "later",
+				"text": [
+					{
+						"text": "It will pay "
+					},
+					{
+						"fig": {
+							"amount": "540",
+							"currency": "GBP",
+							"post": " a month"
+						}
+					},
+					{
+						"text": " from 65, for life."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "now",
+				"label": "Now",
+				"text": "Nothing yet",
+				"lights": [
+					"now"
+				]
+			},
+			{
+				"id": "later",
+				"label": "From 65",
+				"fig": {
+					"amount": "540",
+					"currency": "GBP",
+					"post": " a month"
+				},
+				"sub": [
+					{
+						"text": "for life"
+					}
+				],
+				"lights": [
+					"later"
+				],
+				"source": {
+					"kind": "file",
+					"file": "9b2914f5d684ec3ac75f06fc5d85e58c",
+					"n": 1,
+					"mark": "income_year"
+				}
+			}
+		],
+		"notes": [
+			{
+				"label": "Why there is no graph",
+				"title": "What it will pay",
+				"text": [
+					{
+						"text": "There is no pot, so there is no growth graph and it is not added to what we own. It is listed with the pensions, and counts as income later."
+					}
+				]
+			}
+		]
+	}
 }

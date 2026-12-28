@@ -1,0 +1,280 @@
+{
+	"tags": [
+		{
+			"id": "immovable",
+			"count": 5,
+			"total": {
+				"amount": "654913",
+				"currency": "GBP"
+			}
+		},
+		{
+			"id": "movable",
+			"count": 82,
+			"total": {
+				"amount": "523614",
+				"currency": "GBP"
+			}
+		},
+		{
+			"id": "liquid",
+			"count": 17,
+			"total": {
+				"amount": "21708",
+				"currency": "GBP"
+			}
+		},
+		{
+			"id": "marketable",
+			"count": 30,
+			"total": {
+				"amount": "176058",
+				"currency": "GBP"
+			}
+		},
+		{
+			"id": "fixed_term",
+			"count": 20,
+			"total": {
+				"amount": "78877",
+				"currency": "GBP"
+			}
+		},
+		{
+			"id": "locked_in",
+			"count": 15,
+			"total": {
+				"amount": "246971",
+				"currency": "GBP"
+			}
+		},
+		{
+			"id": "illiquid",
+			"count": 5,
+			"total": {
+				"amount": "654913",
+				"currency": "GBP"
+			}
+		}
+	],
+	"change": {
+		"way": "up",
+		"good": true,
+		"fig": {
+			"amount": "177169",
+			"currency": "GBP"
+		},
+		"pct": "32.2%",
+		"size": "medium",
+		"words": "gained, on record",
+		"note": [
+			{
+				"fig": {
+					"amount": "181762",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": " up"
+			},
+			{
+				"text": " and "
+			},
+			{
+				"fig": {
+					"amount": "4593",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": " down"
+			},
+			{
+				"text": ", on the 44 records that say what went in. The other 43 do not, so nothing here counts them."
+			}
+		]
+	},
+	"groups": [
+		{
+			"id": "property",
+			"split": [
+				{
+					"id": "illiquid",
+					"count": 5,
+					"fig": {
+						"amount": "654913",
+						"currency": "GBP"
+					},
+					"share": 1.0
+				}
+			],
+			"changes": [
+				{
+					"way": "up",
+					"good": true,
+					"fig": {
+						"amount": "125842",
+						"currency": "GBP"
+					},
+					"pct": "32.4%",
+					"size": "medium",
+					"note": [
+						{
+							"text": "32.4% of the "
+						},
+						{
+							"fig": {
+								"amount": "388994",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " paid for the homes with a price on record, gained on 2 records"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "pensions",
+			"split": [
+				{
+					"id": "locked_in",
+					"count": 5,
+					"fig": {
+						"amount": "202962",
+						"currency": "GBP"
+					},
+					"share": 1.0
+				}
+			]
+		},
+		{
+			"id": "investments",
+			"split": [
+				{
+					"id": "marketable",
+					"count": 30,
+					"fig": {
+						"amount": "176058",
+						"currency": "GBP"
+					},
+					"share": 1.0
+				}
+			],
+			"changes": [
+				{
+					"way": "up",
+					"good": true,
+					"fig": {
+						"amount": "53640",
+						"currency": "GBP"
+					},
+					"pct": "58.2%",
+					"size": "large",
+					"note": [
+						{
+							"text": "58.2% of the "
+						},
+						{
+							"fig": {
+								"amount": "92184",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " put in, gained on 21 records"
+						}
+					]
+				},
+				{
+					"way": "down",
+					"good": false,
+					"fig": {
+						"amount": "4593",
+						"currency": "GBP"
+					},
+					"pct": "5.0%",
+					"size": "small",
+					"note": [
+						{
+							"text": "5.0% of the "
+						},
+						{
+							"fig": {
+								"amount": "92184",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " put in, lost on 2 records"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "deposits",
+			"split": [
+				{
+					"id": "fixed_term",
+					"count": 20,
+					"fig": {
+						"amount": "78877",
+						"currency": "GBP"
+					},
+					"share": 0.6419
+				},
+				{
+					"id": "locked_in",
+					"count": 10,
+					"fig": {
+						"amount": "44009",
+						"currency": "GBP"
+					},
+					"share": 0.3581
+				}
+			],
+			"changes": [
+				{
+					"way": "up",
+					"good": true,
+					"fig": {
+						"amount": "2280",
+						"currency": "GBP"
+					},
+					"pct": "3.3%",
+					"size": "small",
+					"note": [
+						{
+							"text": "3.3% of the "
+						},
+						{
+							"fig": {
+								"amount": "68715",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " put in, gained on 4 records"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "cash",
+			"split": [
+				{
+					"id": "liquid",
+					"count": 17,
+					"fig": {
+						"amount": "21708",
+						"currency": "GBP"
+					},
+					"share": 1.0
+				}
+			]
+		}
+	]
+}

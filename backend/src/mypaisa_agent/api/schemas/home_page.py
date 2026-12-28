@@ -17,6 +17,7 @@ from typing import Literal
 from pydantic.json_schema import SkipJsonSchema
 
 from mypaisa_agent.api.schemas.assets import ChartTick
+from mypaisa_agent.api.schemas.bits import Change, changed
 from mypaisa_agent.api.schemas.wealth import Fig, ViewOption, Wire, fig_out
 from mypaisa_agent.domain import asset_sheet
 from mypaisa_agent.domain import home_page as d
@@ -37,6 +38,7 @@ class HomeStat(Wire):
     label: str
     note: str
     fig: Fig
+    change: Change | SkipJsonSchema[None] = None
 
 
 class HomeTotal(Wire):
@@ -56,6 +58,8 @@ class HomeMonthRead(Wire):
     owed_share: float | SkipJsonSchema[None] = None
     owed_pct: str | SkipJsonSchema[None] = None
     ours_pct: str | SkipJsonSchema[None] = None
+    owed_change: Change | SkipJsonSchema[None] = None
+    net_change: Change | SkipJsonSchema[None] = None
 
 
 class HomeLine(Wire):
@@ -71,6 +75,7 @@ class HomeLine(Wire):
 class HomeLoanLeft(Wire):
     fig: Fig
     share: float
+    change: Change | SkipJsonSchema[None] = None
 
 
 class HomeLoan(Wire):
@@ -87,6 +92,7 @@ class HomeLoan(Wire):
     at_month: int | SkipJsonSchema[None] = None
     left: list[HomeLoanLeft]
     part: float | SkipJsonSchema[None] = None
+    cleared: Change | SkipJsonSchema[None] = None
 
 
 class HomePayoutStory(Wire):
@@ -239,7 +245,9 @@ def _total(t: d.Total) -> HomeTotal:
         label=t.label,
         kept=t.kept,
         figs=[HomeTotalFig(currency=f.currency, fig=fig_out(f.fig), rate=f.rate) for f in t.figs],
-        stats=[HomeStat(id=s.id, label=s.label, note=s.note, fig=fig_out(s.fig)) for s in t.stats],
+        stats=[
+            HomeStat(id=s.id, label=s.label, note=s.note, fig=fig_out(s.fig), change=changed(s.change)) for s in t.stats
+        ],
     )
 
 
@@ -252,6 +260,8 @@ def _month(m: d.Month) -> HomeMonthRead:
         owed_share=None if m.owed_share is None else _place(m.owed_share),
         owed_pct=m.owed_pct,
         ours_pct=m.ours_pct,
+        owed_change=changed(m.owed_change),
+        net_change=changed(m.net_change),
     )
 
 
@@ -278,8 +288,9 @@ def _loan(loan: d.HomeLoan) -> HomeLoan:
         ends=loan.ends,
         end_label=loan.end_label,
         at_month=loan.at_month,
-        left=[HomeLoanLeft(fig=fig_out(left.fig), share=_place(left.share)) for left in loan.left],
+        left=[HomeLoanLeft(fig=fig_out(x.fig), share=_place(x.share), change=changed(x.change)) for x in loan.left],
         part=None if loan.part is None else _place(loan.part),
+        cleared=changed(loan.cleared),
     )
 
 

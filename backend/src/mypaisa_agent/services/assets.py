@@ -51,7 +51,7 @@ from mypaisa_agent.services.home import (
     ordered_members,
 )
 from mypaisa_agent.services.masking import mask_asset, mask_assets
-from mypaisa_agent.wealth.asset_sheet import compose_asset
+from mypaisa_agent.wealth.asset_page import compose_asset_page
 from mypaisa_agent.wealth.assets import compose_assets
 
 NO_SETTINGS = "The household has no settings to work out its growth from yet."
@@ -176,12 +176,12 @@ class AssetsService:
         files the reader may open. Masked for a viewer."""
         reader, figures = await self._reader.read(principal)
         if self._documents is None:
-            doc = compose_asset(figures, reader, record_id, currency)
+            doc = compose_asset_page(figures, reader, record_id, currency)
         else:
             files, links = await asyncio.gather(
                 self._documents.of_record(principal.portfolio_id, record_id),
                 self._documents.sources_of(principal.portfolio_id, record_id),
             )
             mine = tuple(f for f in files if can_open(reader.member, f.sent_by))
-            doc = compose_asset(figures, reader, record_id, currency, mine, links)
+            doc = compose_asset_page(figures, reader, record_id, currency, mine, links)
         return mask_asset(doc) if masks(reader) else doc

@@ -57,9 +57,9 @@
         "scripts/boards_page/viewer.html"
       ],
       "note": "index.html is built by scripts/boards_page/build.py from the three board folders; see its docstring for the publish. Retired by MA-296 on 30 Oct 2026 and kept in sync again since MA-324.",
-      "sources_sha256": "e1d9ac65ffb464b3aacb623730fb9f978ec4babb2ccb2e207c341a35ef569ee9",
-      "version": "1798219386-9b52",
-      "published_at": "2026-12-25"
+      "sources_sha256": "b00982ee2a6c60dae90e48094f6426bfa8a6043828427a092585edb6d801441a",
+      "version": "1798461286-9f0a",
+      "published_at": "2026-12-28"
     },
     {
       "name": "MyPaisa Agent Journey",
@@ -344,6 +344,12 @@
       "url": "https://claude.ai/artifact/AaAbp1MaxT6oKdN6VQDUum",
       "status": "record",
       "note": "MA-483's and MA-484's six live options, 25 Dec 2026: what a pressed payout does (1a to 1c) and how Home, Assets and Debts move (2a to 2c); a dated record. Arun picked 1a and 2a. Its page is docs/design/reviews/MA-484/options.html, published with root docs/design as index.html, and its decision is docs/design/reviews/MA-484/."
+    },
+    {
+      "name": "MA-489 design review",
+      "url": "https://claude.ai/artifact/LfN3tjEcMJg1qDc3xNyUPc",
+      "status": "record",
+      "note": "MA-489, MA-491 and MA-492, 28 Dec 2026: three live options for figures that rise or fall (3a to 3c), of which Arun picked 3a, Lit figures, on 28 Dec 2026, then the picked details page (1a) on fifteen kinds of asset and the picked tags (2a) on Assets. Its page is docs/design/reviews/MA-489/all.html, published with root docs/design as index.html; the six options of 27 Dec 2026 stay at round1.html, from options.html. Its files are what docs/design/reviews/MA-489/kit/files.py lists. Version 1798396844-5fc0."
     }
   ]
 }

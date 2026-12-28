@@ -186,4 +186,14 @@ describe('the helpers', () => {
 		expect(liquidityOf(by('home'))).toBe('locked');
 		expect(liquidityOf(by('pension_arun'))).toBe('locked');
 	});
+
+	it('MA-491 AC1: a PPF, an endowment and a ULIP are locked, whatever day they pay on, until they have matured', () => {
+		const saver = new StubHousehold().assets.find((a) => a.id === 'saver') ?? FIRST;
+		for (const kind of ['ppf', 'endowment', 'ulip']) {
+			expect(liquidityOf({ ...saver, kind })).toBe('locked');
+			expect(liquidityOf({ ...saver, kind, liquidity: 'matured' })).toBe('liquid');
+		}
+		for (const kind of ['fixed_deposit', 'mis', 'kvp', 'fixed_saver'])
+			expect(liquidityOf({ ...saver, kind })).toBe('fixed');
+	});
 });

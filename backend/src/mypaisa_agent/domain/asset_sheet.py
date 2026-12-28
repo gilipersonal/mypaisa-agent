@@ -12,9 +12,20 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from mypaisa_agent.domain.assets import Bit, DatedRow, PaymentWay, RecChip, RowSource, SheetTrail, Stat, XirrChip
+from mypaisa_agent.domain.assets import (
+    Bit,
+    DatedRow,
+    PaymentWay,
+    RecChip,
+    RowSource,
+    SheetTrail,
+    Stat,
+    Tags,
+    XirrChip,
+)
 from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.overview import Fig, RecordEdit
+from mypaisa_agent.domain.pictures import Picture
 
 # ---------- the chart ----------
 
@@ -564,7 +575,8 @@ class AssetSheet(DomainModel):
     working, for a record that takes an XIRR; `lock` the line a member who is not an admin reads in place of the pencil;
     `ask` and `update` what the chat opens with;
     `trail` how its money got to what it is now (MA-469), absent on a record that is closed; `masked` when the api hid
-    the amounts from a viewer (MA-396)."""
+    the amounts from a viewer (MA-396). `tags` are its two (MA-491) and `picture` its page as one picture (MA-489), both
+    absent only on the missing sheet: a door that draws the picture leaves out the sections it says again."""
 
     id: str
     kind: Literal["asset"] = "asset"
@@ -588,3 +600,5 @@ class AssetSheet(DomainModel):
     ask: str
     update: str
     masked: bool = False
+    tags: Tags | None = None
+    picture: Picture | None = None

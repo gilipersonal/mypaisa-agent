@@ -60,11 +60,34 @@ export function largestRemainder(parts: readonly number[], total: number): numbe
 	return floors;
 }
 
-/** Liquid now (a deposit that has matured is: MA-378), paying out on a day (a fixed term), or locked: a home, or a
- * pension until an age. */
+const POLICIES: ReadonlySet<string> = new Set(['endowment', 'ulip']);
+const PPF = 'ppf';
+/** The fixed terms, counted: "20 pay out at maturity". */
+export const fixedWords = (n: number): string => `${String(n)} ${n === 1 ? 'pays' : 'pay'} out at maturity`;
+
+/** Liquid now (a deposit that has matured is: MA-378), paying out on a day (a fixed term), or locked: a home, a pension
+ * until an age, or a PPF or a policy, whose money is held to its day by its own rules (MA-491, the backend's
+ * `side_of`). */
 export function liquidityOf(asset: StubAsset): Liquidity {
 	if (asset.liquidity === 'liquid' || asset.liquidity === 'matured') return 'liquid';
-	return asset.matures ? 'fixed' : 'locked';
+	return asset.matures && asset.kind !== PPF && !POLICIES.has(asset.kind) ? 'fixed' : 'locked';
+}
+
+/** How many of the locked records are of each sort the cards name; a flat being built is none of them, nor is a deposit
+ * with no day on record. */
+export function namedOf(locked: readonly StubAsset[]): {
+	homes: number;
+	pensions: number;
+	policies: number;
+	ppfs: number;
+} {
+	const n = (is: (a: StubAsset) => boolean) => locked.filter(is).length;
+	return {
+		homes: n((a) => a.kind === 'property'),
+		pensions: n((a) => a.unlocks_at !== undefined),
+		policies: n((a) => POLICIES.has(a.kind)),
+		ppfs: n((a) => a.kind === PPF)
+	};
 }
 
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);

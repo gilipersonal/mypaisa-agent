@@ -514,7 +514,7 @@ describe('records the figure set does not have', () => {
 		expect(rows[2]).toMatchObject({ lead: 'CA', note: ADMIN.name });
 		expect(buildOverview(h, HOUSEHOLD, 'GBP').hero.line).toContain('in India');
 		const stack = part(card(h, 'liquidity'), 'stack');
-		expect(stack.items[1]?.note).toBe('1 pay out at maturity');
+		expect(stack.items[1]?.note).toBe('1 pays out at maturity');
 		expect(stack.items[2]?.note).toBe('nothing locked');
 		expect(part(card(h, 'maturing'), 'due').items[0]?.chip.text).toBe('GOLD');
 		expect(part(card(h, 'runoff'), 'runoff')).toMatchObject({ items: [], axis: [] });
@@ -527,8 +527,20 @@ describe('records the figure set does not have', () => {
 		h.add({ ...odd, id: 'h', kind: 'property', country: 'UK', ccy: 'GBP', liquidity: 'locked' }, AT, 'x');
 		h.add({ ...odd, id: 'p', country: 'UK', ccy: 'GBP', liquidity: 'locked until 57', unlocks_at: 57 }, AT, 'x');
 		h.lastChange = undefined;
-		expect(part(card(h, 'liquidity'), 'stack').items[2]?.note).toBe('one home, and one pension that unlocks at 57');
+		const locked = () => part(card(h, 'liquidity'), 'stack').items[2]?.note;
+		expect(locked()).toBe('one home, and one pension that unlocks at 57');
+		// MA-491: a PPF and a policy are named too, and are never the next to pay out.
+		const held = { ...odd, matures: '2027-01-01', at_maturity: 900, liquidity: 'locked until 1 Jan 2027' };
+		h.add({ ...held, id: 'plan', name: 'Lotus endowment', kind: 'endowment' }, AT, 'x');
+		h.add({ ...held, id: 'ppf_1', name: 'PPF', kind: 'ppf' }, AT, 'x');
+		h.lastChange = undefined;
+		expect(locked()).toBe('one home, one pension that unlocks at 57, one policy, and one PPF');
+		expect(part(card(h, 'liquidity'), 'stack').items[1]?.note).toBe('0 pay out at maturity');
 		expect(buildOverview(h, HOUSEHOLD, 'GBP').hero.line).toContain('in the UK');
+		// MA-491 (R1-f111): two pensions that unlock at two ages have both named.
+		h.add({ ...odd, id: 'p2', country: 'UK', ccy: 'GBP', liquidity: 'locked until 60', unlocks_at: 60 }, AT, 'x');
+		h.lastChange = undefined;
+		expect(locked()).toContain('two pensions that unlock at 57 and 60');
 	});
 });
 

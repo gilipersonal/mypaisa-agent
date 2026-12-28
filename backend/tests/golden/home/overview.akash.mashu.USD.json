@@ -82,11 +82,11 @@
         ],
         [
           {
-            "aside": "91% is locked",
+            "aside": "92% is locked",
             "id": "liquidity",
             "parts": [
               {
-                "aria": "Liquid now 5.5%, fixed term 3.4%, locked 91.1% of what we own",
+                "aria": "Liquid now 5.5%, fixed term 2.6%, locked 91.9% of what we own",
                 "items": [
                   {
                     "fig": {
@@ -100,27 +100,27 @@
                   },
                   {
                     "fig": {
-                      "amount": "16338",
+                      "amount": "12485",
                       "currency": "USD"
                     },
                     "label": "Fixed term",
-                    "note": "2 pay out at maturity; next the saver,",
+                    "note": "1 pays out at maturity; next the saver,",
                     "noteAfter": "on Mon 14 Dec",
                     "noteFig": {
                       "amount": "10460",
                       "currency": "GBP"
                     },
-                    "share": 0.03449803071764129,
+                    "share": 0.026362548309369776,
                     "tone": "chart-5"
                   },
                   {
                     "fig": {
-                      "amount": "431322",
+                      "amount": "435175",
                       "currency": "USD"
                     },
                     "label": "Locked",
-                    "note": "three homes, and three pensions that unlock at 57",
-                    "share": 0.9107522289534595,
+                    "note": "three homes, three pensions that unlock at 57 and 60, and one policy",
+                    "share": 0.9188877113617311,
                     "tone": "chart-4"
                   }
                 ],

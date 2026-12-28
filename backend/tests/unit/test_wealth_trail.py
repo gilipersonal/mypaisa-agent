@@ -384,7 +384,9 @@ def test_ma469_ac5_a_cash_account_with_a_rate_says_a_years_interest_and_low_rate
     assert pot is not None
     wi = what_if(pot)
     assert (wi.stops[wi.at].say.text, said(wi.stops[wi.at].outs[0].fig)) == ("4.2%", "8 GBP")
-    low = compose_asset(changed(a, "sbi_fd", attrs={"rate": Decimal(1)}), reader, "sbi_fd", "GBP").trail
+    low = compose_asset(
+        changed(a, "sbi_fd", attrs={"rate": Decimal(1), "at_maturity": None}), reader, "sbi_fd", "GBP"
+    ).trail
     assert low is not None
     assert [s.say.text for s in what_if(low).stops[:2]] == ["0.25%", "0.5%"]
     held = Accounts({"x": account("2026-12-21:0", "2026-01-01:1000 2026-06-01:-1000")})

@@ -1,0 +1,2492 @@
+{
+	"tags": {
+		"nature": "movable",
+		"liquidity": "marketable"
+	},
+	"picture": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "Each step is a payment. The line is what they are worth."
+			}
+		],
+		"says": [
+			{
+				"key": "put",
+				"text": [
+					{
+						"fig": {
+							"amount": "460000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " went in: "
+					},
+					{
+						"text": "46 SIPs since Jan 2023"
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "gain",
+				"text": [
+					{
+						"fig": {
+							"amount": "101995",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": ", 22.2% of what went in"
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "value",
+				"text": [
+					{
+						"text": "All of them at "
+					},
+					{
+						"fig": {
+							"amount": "87.30",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " come to "
+					},
+					{
+						"fig": {
+							"amount": "561995",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "whose",
+				"text": [
+					{
+						"text": "All of it is Mashu’s."
+					}
+				]
+			},
+			{
+				"key": "month:0",
+				"text": [
+					{
+						"text": "Jan 2023: "
+					},
+					{
+						"fig": {
+							"amount": "10000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "10000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"text": "No gain yet."
+					}
+				]
+			},
+			{
+				"key": "month:1",
+				"text": [
+					{
+						"text": "Feb 2023: "
+					},
+					{
+						"fig": {
+							"amount": "20000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "20087",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "87",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:2",
+				"text": [
+					{
+						"text": "Mar 2023: "
+					},
+					{
+						"fig": {
+							"amount": "30000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "30244",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "244",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:3",
+				"text": [
+					{
+						"text": "Apr 2023: "
+					},
+					{
+						"fig": {
+							"amount": "40000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "40505",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "505",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:4",
+				"text": [
+					{
+						"text": "May 2023: "
+					},
+					{
+						"fig": {
+							"amount": "50000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "50844",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "844",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:5",
+				"text": [
+					{
+						"text": "Jun 2023: "
+					},
+					{
+						"fig": {
+							"amount": "60000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "61285",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "1285",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:6",
+				"text": [
+					{
+						"text": "Jul 2023: "
+					},
+					{
+						"fig": {
+							"amount": "70000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "71798",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "1798",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:7",
+				"text": [
+					{
+						"text": "Aug 2023: "
+					},
+					{
+						"fig": {
+							"amount": "80000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "82419",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "2419",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:8",
+				"text": [
+					{
+						"text": "Sep 2023: "
+					},
+					{
+						"fig": {
+							"amount": "90000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "93132",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "3132",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:9",
+				"text": [
+					{
+						"text": "Oct 2023: "
+					},
+					{
+						"fig": {
+							"amount": "100000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "103912",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "3912",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:10",
+				"text": [
+					{
+						"text": "Nov 2023: "
+					},
+					{
+						"fig": {
+							"amount": "110000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "114812",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "4812",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:11",
+				"text": [
+					{
+						"text": "Dec 2023: "
+					},
+					{
+						"fig": {
+							"amount": "120000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "125773",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "5773",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:12",
+				"text": [
+					{
+						"text": "Jan 2024: "
+					},
+					{
+						"fig": {
+							"amount": "130000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "136862",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "6862",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:13",
+				"text": [
+					{
+						"text": "Feb 2024: "
+					},
+					{
+						"fig": {
+							"amount": "140000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "148046",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "8046",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:14",
+				"text": [
+					{
+						"text": "Mar 2024: "
+					},
+					{
+						"fig": {
+							"amount": "150000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "159245",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "9245",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:15",
+				"text": [
+					{
+						"text": "Apr 2024: "
+					},
+					{
+						"fig": {
+							"amount": "160000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "170623",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "10623",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:16",
+				"text": [
+					{
+						"text": "May 2024: "
+					},
+					{
+						"fig": {
+							"amount": "170000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "182052",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "12052",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:17",
+				"text": [
+					{
+						"text": "Jun 2024: "
+					},
+					{
+						"fig": {
+							"amount": "180000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "193627",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "13627",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:18",
+				"text": [
+					{
+						"text": "Jul 2024: "
+					},
+					{
+						"fig": {
+							"amount": "190000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "205249",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "15249",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:19",
+				"text": [
+					{
+						"text": "Aug 2024: "
+					},
+					{
+						"fig": {
+							"amount": "200000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "217025",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "17025",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:20",
+				"text": [
+					{
+						"text": "Sep 2024: "
+					},
+					{
+						"fig": {
+							"amount": "210000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "228904",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "18904",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:21",
+				"text": [
+					{
+						"text": "Oct 2024: "
+					},
+					{
+						"fig": {
+							"amount": "220000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "240821",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "20821",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:22",
+				"text": [
+					{
+						"text": "Nov 2024: "
+					},
+					{
+						"fig": {
+							"amount": "230000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "252905",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "22905",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:23",
+				"text": [
+					{
+						"text": "Dec 2024: "
+					},
+					{
+						"fig": {
+							"amount": "240000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "265023",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "25023",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:24",
+				"text": [
+					{
+						"text": "Jan 2025: "
+					},
+					{
+						"fig": {
+							"amount": "250000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "277317",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "27317",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:25",
+				"text": [
+					{
+						"text": "Feb 2025: "
+					},
+					{
+						"fig": {
+							"amount": "260000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "289717",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "29717",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:26",
+				"text": [
+					{
+						"text": "Mar 2025: "
+					},
+					{
+						"fig": {
+							"amount": "270000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "301981",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "31981",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:27",
+				"text": [
+					{
+						"text": "Apr 2025: "
+					},
+					{
+						"fig": {
+							"amount": "280000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "314594",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "34594",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:28",
+				"text": [
+					{
+						"text": "May 2025: "
+					},
+					{
+						"fig": {
+							"amount": "290000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "327229",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "37229",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:29",
+				"text": [
+					{
+						"text": "Jun 2025: "
+					},
+					{
+						"fig": {
+							"amount": "300000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "340061",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "40061",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:30",
+				"text": [
+					{
+						"text": "Jul 2025: "
+					},
+					{
+						"fig": {
+							"amount": "310000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "352909",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "42909",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:31",
+				"text": [
+					{
+						"text": "Aug 2025: "
+					},
+					{
+						"fig": {
+							"amount": "320000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "365963",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "45963",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:32",
+				"text": [
+					{
+						"text": "Sep 2025: "
+					},
+					{
+						"fig": {
+							"amount": "330000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "379130",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "49130",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:33",
+				"text": [
+					{
+						"text": "Oct 2025: "
+					},
+					{
+						"fig": {
+							"amount": "340000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "392305",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "52305",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:34",
+				"text": [
+					{
+						"text": "Nov 2025: "
+					},
+					{
+						"fig": {
+							"amount": "350000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "405701",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "55701",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:35",
+				"text": [
+					{
+						"text": "Dec 2025: "
+					},
+					{
+						"fig": {
+							"amount": "360000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "419098",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "59098",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:36",
+				"text": [
+					{
+						"text": "Jan 2026: "
+					},
+					{
+						"fig": {
+							"amount": "370000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "432726",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "62726",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:37",
+				"text": [
+					{
+						"text": "Feb 2026: "
+					},
+					{
+						"fig": {
+							"amount": "380000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "446471",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "66471",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:38",
+				"text": [
+					{
+						"text": "Mar 2026: "
+					},
+					{
+						"fig": {
+							"amount": "390000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "459960",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "69960",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:39",
+				"text": [
+					{
+						"text": "Apr 2026: "
+					},
+					{
+						"fig": {
+							"amount": "400000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "473940",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "73940",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:40",
+				"text": [
+					{
+						"text": "May 2026: "
+					},
+					{
+						"fig": {
+							"amount": "410000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "487909",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "77909",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:41",
+				"text": [
+					{
+						"text": "Jun 2026: "
+					},
+					{
+						"fig": {
+							"amount": "420000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "502132",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "82132",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:42",
+				"text": [
+					{
+						"text": "Jul 2026: "
+					},
+					{
+						"fig": {
+							"amount": "430000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "516337",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "86337",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:43",
+				"text": [
+					{
+						"text": "Aug 2026: "
+					},
+					{
+						"fig": {
+							"amount": "440000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "530806",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "90806",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:44",
+				"text": [
+					{
+						"text": "Sep 2026: "
+					},
+					{
+						"fig": {
+							"amount": "450000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth about "
+					},
+					{
+						"fig": {
+							"amount": "545400",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "95400",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month:45",
+				"text": [
+					{
+						"text": "Oct 2026: "
+					},
+					{
+						"fig": {
+							"amount": "460000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in, worth "
+					},
+					{
+						"fig": {
+							"amount": "561995",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ". "
+					},
+					{
+						"fig": {
+							"amount": "101995",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "put",
+				"label": "Put in",
+				"fig": {
+					"amount": "460000",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "46 SIPs since Jan 2023"
+					}
+				],
+				"lights": [
+					"put"
+				]
+			},
+			{
+				"id": "gain",
+				"label": "Gain",
+				"change": {
+					"way": "up",
+					"good": true,
+					"fig": {
+						"amount": "101995",
+						"currency": "INR"
+					},
+					"pct": "22.2%",
+					"size": "medium",
+					"note": [
+						{
+							"fig": {
+								"amount": "101995",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " more than the "
+						},
+						{
+							"fig": {
+								"amount": "460000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " put in"
+						}
+					]
+				},
+				"sub": [
+					{
+						"text": "22.2% of what went in"
+					}
+				],
+				"lights": [
+					"gain"
+				]
+			},
+			{
+				"id": "units",
+				"label": "Units",
+				"text": "6,437.512",
+				"lights": [
+					"value"
+				],
+				"counts": true
+			},
+			{
+				"id": "price",
+				"label": "NAV",
+				"fig": {
+					"amount": "87.30",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "on Fri 23 Oct 2026"
+					}
+				],
+				"lights": [
+					"value"
+				]
+			},
+			{
+				"id": "whose",
+				"label": "Whose",
+				"text": "Mashu’s, all of it",
+				"lights": [
+					"whose"
+				]
+			}
+		],
+		"notes": [
+			{
+				"label": "How the line is drawn",
+				"title": "Only the last value is on record",
+				"text": [
+					{
+						"text": "Each payment is grown at the one yearly rate that brings them all to today’s value. The months between are worked out, not read from a statement."
+					}
+				]
+			}
+		],
+		"event": "put",
+		"draw": {
+			"kind": "plan",
+			"months": [
+				{
+					"day": "2023-01-10",
+					"label": "Jan 2023",
+					"paidIn": {
+						"amount": "10000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "10000",
+						"currency": "INR"
+					},
+					"inY": 0.0119,
+					"y": 0.0119
+				},
+				{
+					"day": "2023-02-10",
+					"label": "Feb 2023",
+					"paidIn": {
+						"amount": "20000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "20087",
+						"currency": "INR"
+					},
+					"inY": 0.0237,
+					"y": 0.0238
+				},
+				{
+					"day": "2023-03-10",
+					"label": "Mar 2023",
+					"paidIn": {
+						"amount": "30000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "30244",
+						"currency": "INR"
+					},
+					"inY": 0.0356,
+					"y": 0.0359
+				},
+				{
+					"day": "2023-04-10",
+					"label": "Apr 2023",
+					"paidIn": {
+						"amount": "40000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "40505",
+						"currency": "INR"
+					},
+					"inY": 0.0474,
+					"y": 0.048
+				},
+				{
+					"day": "2023-05-10",
+					"label": "May 2023",
+					"paidIn": {
+						"amount": "50000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "50844",
+						"currency": "INR"
+					},
+					"inY": 0.0593,
+					"y": 0.0603
+				},
+				{
+					"day": "2023-06-10",
+					"label": "Jun 2023",
+					"paidIn": {
+						"amount": "60000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "61285",
+						"currency": "INR"
+					},
+					"inY": 0.0712,
+					"y": 0.0727
+				},
+				{
+					"day": "2023-07-10",
+					"label": "Jul 2023",
+					"paidIn": {
+						"amount": "70000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "71798",
+						"currency": "INR"
+					},
+					"inY": 0.083,
+					"y": 0.0852
+				},
+				{
+					"day": "2023-08-10",
+					"label": "Aug 2023",
+					"paidIn": {
+						"amount": "80000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "82419",
+						"currency": "INR"
+					},
+					"inY": 0.0949,
+					"y": 0.0978
+				},
+				{
+					"day": "2023-09-10",
+					"label": "Sep 2023",
+					"paidIn": {
+						"amount": "90000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "93132",
+						"currency": "INR"
+					},
+					"inY": 0.1068,
+					"y": 0.1105
+				},
+				{
+					"day": "2023-10-10",
+					"label": "Oct 2023",
+					"paidIn": {
+						"amount": "100000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "103912",
+						"currency": "INR"
+					},
+					"inY": 0.1186,
+					"y": 0.1233
+				},
+				{
+					"day": "2023-11-10",
+					"label": "Nov 2023",
+					"paidIn": {
+						"amount": "110000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "114812",
+						"currency": "INR"
+					},
+					"inY": 0.1305,
+					"y": 0.1362
+				},
+				{
+					"day": "2023-12-10",
+					"label": "Dec 2023",
+					"paidIn": {
+						"amount": "120000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "125773",
+						"currency": "INR"
+					},
+					"inY": 0.1424,
+					"y": 0.1492
+				},
+				{
+					"day": "2024-01-10",
+					"label": "Jan 2024",
+					"paidIn": {
+						"amount": "130000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "136862",
+						"currency": "INR"
+					},
+					"inY": 0.1542,
+					"y": 0.1624
+				},
+				{
+					"day": "2024-02-10",
+					"label": "Feb 2024",
+					"paidIn": {
+						"amount": "140000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "148046",
+						"currency": "INR"
+					},
+					"inY": 0.1661,
+					"y": 0.1756
+				},
+				{
+					"day": "2024-03-10",
+					"label": "Mar 2024",
+					"paidIn": {
+						"amount": "150000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "159245",
+						"currency": "INR"
+					},
+					"inY": 0.1779,
+					"y": 0.1889
+				},
+				{
+					"day": "2024-04-10",
+					"label": "Apr 2024",
+					"paidIn": {
+						"amount": "160000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "170623",
+						"currency": "INR"
+					},
+					"inY": 0.1898,
+					"y": 0.2024
+				},
+				{
+					"day": "2024-05-10",
+					"label": "May 2024",
+					"paidIn": {
+						"amount": "170000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "182052",
+						"currency": "INR"
+					},
+					"inY": 0.2017,
+					"y": 0.216
+				},
+				{
+					"day": "2024-06-10",
+					"label": "Jun 2024",
+					"paidIn": {
+						"amount": "180000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "193627",
+						"currency": "INR"
+					},
+					"inY": 0.2135,
+					"y": 0.2297
+				},
+				{
+					"day": "2024-07-10",
+					"label": "Jul 2024",
+					"paidIn": {
+						"amount": "190000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "205249",
+						"currency": "INR"
+					},
+					"inY": 0.2254,
+					"y": 0.2435
+				},
+				{
+					"day": "2024-08-10",
+					"label": "Aug 2024",
+					"paidIn": {
+						"amount": "200000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "217025",
+						"currency": "INR"
+					},
+					"inY": 0.2372,
+					"y": 0.2574
+				},
+				{
+					"day": "2024-09-10",
+					"label": "Sep 2024",
+					"paidIn": {
+						"amount": "210000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "228904",
+						"currency": "INR"
+					},
+					"inY": 0.2491,
+					"y": 0.2715
+				},
+				{
+					"day": "2024-10-10",
+					"label": "Oct 2024",
+					"paidIn": {
+						"amount": "220000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "240821",
+						"currency": "INR"
+					},
+					"inY": 0.261,
+					"y": 0.2857
+				},
+				{
+					"day": "2024-11-10",
+					"label": "Nov 2024",
+					"paidIn": {
+						"amount": "230000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "252905",
+						"currency": "INR"
+					},
+					"inY": 0.2728,
+					"y": 0.3
+				},
+				{
+					"day": "2024-12-10",
+					"label": "Dec 2024",
+					"paidIn": {
+						"amount": "240000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "265023",
+						"currency": "INR"
+					},
+					"inY": 0.2847,
+					"y": 0.3144
+				},
+				{
+					"day": "2025-01-10",
+					"label": "Jan 2025",
+					"paidIn": {
+						"amount": "250000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "277317",
+						"currency": "INR"
+					},
+					"inY": 0.2966,
+					"y": 0.329
+				},
+				{
+					"day": "2025-02-10",
+					"label": "Feb 2025",
+					"paidIn": {
+						"amount": "260000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "289717",
+						"currency": "INR"
+					},
+					"inY": 0.3084,
+					"y": 0.3437
+				},
+				{
+					"day": "2025-03-10",
+					"label": "Mar 2025",
+					"paidIn": {
+						"amount": "270000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "301981",
+						"currency": "INR"
+					},
+					"inY": 0.3203,
+					"y": 0.3582
+				},
+				{
+					"day": "2025-04-10",
+					"label": "Apr 2025",
+					"paidIn": {
+						"amount": "280000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "314594",
+						"currency": "INR"
+					},
+					"inY": 0.3322,
+					"y": 0.3732
+				},
+				{
+					"day": "2025-05-10",
+					"label": "May 2025",
+					"paidIn": {
+						"amount": "290000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "327229",
+						"currency": "INR"
+					},
+					"inY": 0.344,
+					"y": 0.3882
+				},
+				{
+					"day": "2025-06-10",
+					"label": "Jun 2025",
+					"paidIn": {
+						"amount": "300000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "340061",
+						"currency": "INR"
+					},
+					"inY": 0.3559,
+					"y": 0.4034
+				},
+				{
+					"day": "2025-07-10",
+					"label": "Jul 2025",
+					"paidIn": {
+						"amount": "310000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "352909",
+						"currency": "INR"
+					},
+					"inY": 0.3677,
+					"y": 0.4186
+				},
+				{
+					"day": "2025-08-10",
+					"label": "Aug 2025",
+					"paidIn": {
+						"amount": "320000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "365963",
+						"currency": "INR"
+					},
+					"inY": 0.3796,
+					"y": 0.4341
+				},
+				{
+					"day": "2025-09-10",
+					"label": "Sep 2025",
+					"paidIn": {
+						"amount": "330000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "379130",
+						"currency": "INR"
+					},
+					"inY": 0.3915,
+					"y": 0.4497
+				},
+				{
+					"day": "2025-10-10",
+					"label": "Oct 2025",
+					"paidIn": {
+						"amount": "340000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "392305",
+						"currency": "INR"
+					},
+					"inY": 0.4033,
+					"y": 0.4654
+				},
+				{
+					"day": "2025-11-10",
+					"label": "Nov 2025",
+					"paidIn": {
+						"amount": "350000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "405701",
+						"currency": "INR"
+					},
+					"inY": 0.4152,
+					"y": 0.4813
+				},
+				{
+					"day": "2025-12-10",
+					"label": "Dec 2025",
+					"paidIn": {
+						"amount": "360000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "419098",
+						"currency": "INR"
+					},
+					"inY": 0.427,
+					"y": 0.4972
+				},
+				{
+					"day": "2026-01-10",
+					"label": "Jan 2026",
+					"paidIn": {
+						"amount": "370000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "432726",
+						"currency": "INR"
+					},
+					"inY": 0.4389,
+					"y": 0.5133
+				},
+				{
+					"day": "2026-02-10",
+					"label": "Feb 2026",
+					"paidIn": {
+						"amount": "380000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "446471",
+						"currency": "INR"
+					},
+					"inY": 0.4508,
+					"y": 0.5296
+				},
+				{
+					"day": "2026-03-10",
+					"label": "Mar 2026",
+					"paidIn": {
+						"amount": "390000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "459960",
+						"currency": "INR"
+					},
+					"inY": 0.4626,
+					"y": 0.5456
+				},
+				{
+					"day": "2026-04-10",
+					"label": "Apr 2026",
+					"paidIn": {
+						"amount": "400000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "473940",
+						"currency": "INR"
+					},
+					"inY": 0.4745,
+					"y": 0.5622
+				},
+				{
+					"day": "2026-05-10",
+					"label": "May 2026",
+					"paidIn": {
+						"amount": "410000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "487909",
+						"currency": "INR"
+					},
+					"inY": 0.4864,
+					"y": 0.5788
+				},
+				{
+					"day": "2026-06-10",
+					"label": "Jun 2026",
+					"paidIn": {
+						"amount": "420000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "502132",
+						"currency": "INR"
+					},
+					"inY": 0.4982,
+					"y": 0.5957
+				},
+				{
+					"day": "2026-07-10",
+					"label": "Jul 2026",
+					"paidIn": {
+						"amount": "430000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "516337",
+						"currency": "INR"
+					},
+					"inY": 0.5101,
+					"y": 0.6125
+				},
+				{
+					"day": "2026-08-10",
+					"label": "Aug 2026",
+					"paidIn": {
+						"amount": "440000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "530806",
+						"currency": "INR"
+					},
+					"inY": 0.522,
+					"y": 0.6297
+				},
+				{
+					"day": "2026-09-10",
+					"label": "Sep 2026",
+					"paidIn": {
+						"amount": "450000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "545400",
+						"currency": "INR"
+					},
+					"inY": 0.5338,
+					"y": 0.647
+				},
+				{
+					"day": "2026-10-23",
+					"label": "Oct 2026",
+					"paidIn": {
+						"amount": "460000",
+						"currency": "INR"
+					},
+					"worth": {
+						"amount": "561995",
+						"currency": "INR"
+					},
+					"inY": 0.5457,
+					"y": 0.6667
+				}
+			],
+			"count": 46
+		}
+	}
+}

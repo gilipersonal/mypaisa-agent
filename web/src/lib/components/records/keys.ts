@@ -3,8 +3,8 @@
 
 import { tick } from 'svelte';
 
-/** What the arrows move between: a record, a kind's head, and a kind's Show all. */
-export const KEY_STOPS = 'a.rr, button.l5-kth, button.ll-all';
+/** What the arrows move between: a record, by its row or its name (MA-491), a kind's head, and a kind's Show all. */
+export const KEY_STOPS = 'a.rr, a.lt-nm, button.l5-kth, button.ll-all';
 
 /** Where the arrows go from `at` among `count` stops; undefined for a key the list does not take. */
 export function stepTo(key: string, at: number, count: number): number | undefined {

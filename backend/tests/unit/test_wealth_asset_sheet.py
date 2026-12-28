@@ -7,7 +7,7 @@ the parity goldens (`tests/golden/`) hold every sheet whole against the stub's."
 import asyncio
 from collections import Counter
 from collections.abc import Iterator
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from functools import cache
 
@@ -34,7 +34,7 @@ from mypaisa_agent.domain.kinds import EventType, Liquidity
 from mypaisa_agent.domain.members import Member, Principal, Role
 from mypaisa_agent.domain.money import Currency, Money
 from mypaisa_agent.domain.overview import Fig
-from mypaisa_agent.domain.records import Event, EventSource, Owner
+from mypaisa_agent.domain.records import Event, EventSource, Owner, RecordStatus
 from mypaisa_agent.services.assets import AssetsReader
 from mypaisa_agent.wealth.asset_sheet import (
     asset_of,
@@ -55,6 +55,7 @@ from tests.fakes import FakeKinds, FakeMembers, FakeRates, FakeRecords, FakeSett
 from tests.golden.seeded import seeded
 from tests.seedkit import PORTFOLIO
 
+NOW = "2026-12-02"  # household-v5's day
 CURRENCIES: tuple[Currency, ...] = ("GBP", "INR", "USD", "EUR")
 AT = datetime(2026, 12, 2, 9, 0).astimezone()
 
@@ -422,7 +423,7 @@ def test_ma217_ac2_the_deposit_steps_each_quarter_to_its_maturity_value() -> Non
 
 def test_ma217_ac2_a_deposit_past_its_fourth_quarter_or_its_end() -> None:
     reader, a = read()
-    long_ago = changed(a, "sbi_fd", attrs={"opened": "2024-03-10", "maturity_date": "2026-09-10"})
+    long_ago = changed(a, "sbi_fd", attrs={"opened": "2024-03-10", "maturity_date": "2026-09-10", "at_maturity": None})
     s = compose_asset(long_ago, reader, "sbi_fd", "GBP")
     events = events_of(s)
     notes = [e.note for e in events.rows]
@@ -442,7 +443,7 @@ def test_ma217_ac2_a_deposit_past_its_fourth_quarter_or_its_end() -> None:
 
 def test_ma217_ac2_a_home_its_mortgage_its_halves_and_its_next_valuation() -> None:
     s = sheet("home")
-    assert s.sub == "Locked · valued Thu 30 Apr"
+    assert s.sub == "Valued Thu 30 Apr"
     assert s.value_note == "valued Thu 30 Apr"
     assert [c.text for c in s.chips] == ["Locked", "Valuation due Sun 6 Dec"]
     stats = stats_of(s, "The property")
@@ -810,15 +811,67 @@ def test_ma217_ac2_a_records_premium_rate_and_maturity_when_it_holds_less() -> N
 
 
 def test_ma217_ac2_the_liquid_chip_names_how_a_record_can_be_reached() -> None:
-    assert liquid_chip(holding("nasdaq")).text == "Liquid"
-    assert liquid_chip(holding("kvp_1")).text == "Matured"  # from its status, though the seed holds it liquid
-    assert liquid_chip(holding("nps_1")).text == "Locked until 60"
-    assert liquid_chip(holding("lic")).text == "Locked until Fri 28 Mar 2031"
-    assert liquid_chip(holding("home")).text == "Locked"
+    assert liquid_chip(holding("nasdaq"), NOW).text == "Liquid"
+    assert liquid_chip(holding("kvp_1"), NOW).text == "Matured"  # from its status, though the seed holds it liquid
+    assert liquid_chip(holding("nps_1"), NOW).text == "Locked until 60"
+    assert liquid_chip(holding("lic"), NOW).text == "Locked until Fri 28 Mar 2031"
+    assert liquid_chip(holding("home"), NOW).text == "Locked"
     locked = holding("nasdaq").model_copy(
         update={"record": holding("nasdaq").record.model_copy(update={"liquidity": Liquidity.LOCKED})}
     )
-    assert liquid_chip(locked).text == "Locked"
+    assert liquid_chip(locked, NOW).text == "Locked"
+    assert liquid_chip(holding("lic"), "2031-03-28").text == "Locked until Fri 28 Mar 2031"
+    assert liquid_chip(holding("lic"), "2031-03-29").text == "Was due Fri 28 Mar 2031"
+
+
+def over(a: AssetFigures, record_id: str, status: RecordStatus) -> AssetFigures:
+    """`a` with the record closed or sold, and out of the open ones, as the service reads an ended one."""
+    x = asset_of(a, record_id)
+    assert x is not None
+    done = x.model_copy(
+        update={
+            "state": x.state.model_copy(update={"status": status}),
+            "record": x.record.model_copy(update={"status": status}),
+        }
+    )
+    rest = tuple(h for h in a.figures.holdings if h.record.record_id != record_id)
+    figures = a.figures.model_copy(update={"holdings": rest})
+    return a.model_copy(update={"figures": figures, "others": (*a.others, done)})
+
+
+@pytest.mark.parametrize(
+    ("record_id", "status", "sub"),
+    [
+        ("sbi_fd", RecordStatus.CLOSED, "Closed · India"),
+        ("lic", RecordStatus.CLOSED, "Closed · India"),
+        ("mis_1", RecordStatus.CLOSED, "Monthly income · closed"),
+        ("nps_1", RecordStatus.CLOSED, "Closed · on "),
+        ("infosys", RecordStatus.SOLD, "Sold · "),
+        ("home", RecordStatus.SOLD, "Valued "),
+    ],
+)
+def test_ma491_the_line_under_the_title_of_a_record_that_is_over_names_no_day_to_come(
+    record_id: str, status: RecordStatus, sub: str
+) -> None:
+    reader, a = read()
+    s = compose_asset(over(a, record_id, status), reader, record_id, "GBP")
+    assert s.sub.startswith(sub)
+    assert [c.text for c in s.chips if any(w in c.text for w in ("Matures", "until", "Opens", "due"))] == []
+    assert not any(isinstance(x, CalloutSection) for x in s.sections)
+
+
+@pytest.mark.parametrize("record_id", ["sbi_fd", "saver"])
+def test_ma491_the_question_is_asked_until_the_day_and_not_after_it(record_id: str) -> None:
+    reader, a = read()
+    day = date.fromisoformat(str(holding(record_id).state.attrs["maturity_date"]))
+
+    def read_on(today: date) -> AssetSheet:
+        return compose_asset(on_day(a, today), reader, record_id, "GBP")
+
+    assert any(isinstance(x, CalloutSection) for x in read_on(day).sections)
+    after = read_on(day + timedelta(days=1))
+    assert not any(isinstance(x, CalloutSection) for x in after.sections)
+    assert after.sub.startswith("Was due ")
 
 
 def test_ma217_ac2_whose_a_record_is_with_its_real_split() -> None:

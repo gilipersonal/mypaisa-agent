@@ -27,10 +27,11 @@ import type {
 import { dayLabel, dayParts, monthsBetween, shortDay } from './dates.ts';
 import type { Change, RecordCurrency, Share, StubAsset, StubDebt, StubHousehold } from './household.ts';
 import { inDisplay, netWorth, totalOf, weighed } from './display.ts';
-import { HOUSEHOLD, liquidityOf, toGbp, totals, weight, type Totals, type View } from './sums.ts';
+import { fixedWords, HOUSEHOLD, liquidityOf, namedOf, toGbp, totals, weight, type Totals, type View } from './sums.ts';
 import { assetSaved, valueEditOf } from './asset-sheet.ts';
 import { CARD_NOV, EMI_NOV, emiFigures, monthBefore as monthBeforeDay, monthOf as monthOfDay } from './checkins.ts';
 import { inCurrency, MONEY_WORDS } from './rates.ts';
+import { listWords } from './record-parts.ts';
 import { buildMoved, type MovedScenario } from './attribution.ts';
 import { buildBudget } from './budget-page.ts';
 import { FIRST_MONTH, OPEN_MONTH } from './budget-plan.ts';
@@ -255,22 +256,32 @@ function byMember(h: StubHousehold, t: Totals, d: Totals, c: DisplayCurrency): W
 	};
 }
 
+/** What is locked, by name: "one home, and one pension that unlocks at 57". A count too large for a word puts them all
+ * in digits. */
+function lockedWords(locked: readonly StubAsset[]): string {
+	const n = namedOf(locked);
+	const said = Math.max(n.homes, n.pensions, n.policies, n.ppfs) >= WORDS.length ? String : word;
+	const ages = [...new Set(locked.flatMap((a) => (a.unlocks_at === undefined ? [] : [a.unlocks_at])))].sort(
+		(a, b) => a - b
+	);
+	const at = ages.length > 0 ? ` at ${listWords(ages.map(String))}` : '';
+	const parts = [
+		n.homes > 0 ? `${said(n.homes)} ${n.homes === 1 ? 'home' : 'homes'}` : '',
+		n.pensions > 0
+			? `${said(n.pensions)} ${n.pensions === 1 ? 'pension that unlocks' : 'pensions that unlock'}${at}`
+			: '',
+		n.policies > 0 ? `${said(n.policies)} ${n.policies === 1 ? 'policy' : 'policies'}` : '',
+		n.ppfs > 0 ? `${said(n.ppfs)} ${n.ppfs === 1 ? 'PPF' : 'PPFs'}` : ''
+	].filter(Boolean);
+	return [parts.slice(0, -1).join(', '), ...parts.slice(-1)].filter(Boolean).join(', and ');
+}
+
 function liquidity(h: StubHousehold, view: View, t: Totals, d: Totals, c: DisplayCurrency) {
 	const mine = h.assets.filter((a) => weight(a.owners, view) > 0);
-	const locked = mine.filter((a) => liquidityOf(a) === 'locked');
-	const homes = locked.filter((a) => a.kind === 'property').length;
-	const pensions = locked.filter((a) => a.unlocks_at !== undefined);
+	const lockedNote = lockedWords(mine.filter((a) => liquidityOf(a) === 'locked'));
 	const next = mine
-		.filter((a) => a.matures && a.at_maturity !== undefined)
+		.filter((a) => liquidityOf(a) === 'fixed' && a.at_maturity !== undefined)
 		.sort((a, b) => (a.matures ?? '').localeCompare(b.matures ?? ''))[0];
-	const lockedNote = [
-		homes > 0 ? `${word(homes)} ${homes === 1 ? 'home' : 'homes'}` : '',
-		pensions.length > 0
-			? `${word(pensions.length)} ${pensions.length === 1 ? 'pension that unlocks' : 'pensions that unlock'} at ${String(pensions[0]?.unlocks_at ?? '')}`
-			: ''
-	]
-		.filter(Boolean)
-		.join(', and ');
 	const pc = (n: number) => `${String(Math.round(share(n, t.own) * 1000) / 10)}%`;
 	const card: WealthCard = {
 		id: 'liquidity',
@@ -293,9 +304,7 @@ function liquidity(h: StubHousehold, view: View, t: Totals, d: Totals, c: Displa
 						fig: money(d.fixed, c),
 						share: share(t.fixed, t.own),
 						tone: 'chart-5',
-						note: next
-							? `${String(t.nFixed)} pay out at maturity; next ${SHORT_NAME[next.id] ?? next.name},`
-							: `${String(t.nFixed)} pay out at maturity`,
+						note: next ? `${fixedWords(t.nFixed)}; next ${SHORT_NAME[next.id] ?? next.name},` : fixedWords(t.nFixed),
 						...(next?.matures && next.at_maturity !== undefined
 							? { noteFig: money(next.at_maturity, next.ccy), noteAfter: `on ${dayLabel(next.matures)}` }
 							: {})

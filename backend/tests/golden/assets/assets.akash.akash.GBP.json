@@ -1882,21 +1882,21 @@
         },
         {
           "fig": {
-            "amount": "40415",
+            "amount": "4701",
             "currency": "GBP"
           },
           "id": "fixed",
           "label": "Fixed term",
-          "note": "8 pay out at maturity"
+          "note": "1 pays out at maturity"
         },
         {
           "fig": {
-            "amount": "481723",
+            "amount": "517437",
             "currency": "GBP"
           },
           "id": "locked",
           "label": "Locked",
-          "note": "4 homes, 2 pensions"
+          "note": "4 homes, 2 pensions, 6 policies, 1 PPF"
         }
       ],
       "total": {

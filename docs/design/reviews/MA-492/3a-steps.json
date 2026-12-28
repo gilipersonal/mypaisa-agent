@@ -1,0 +1,18 @@
+{
+ "home": [
+  ["press", ".rf-dd .rf-b", 320], ["shot", "a-owed-pressed"], ["contrast", "owed pressed"],
+  ["key", "Escape"],
+  ["press", "[data-testid='mp.home.later']"], ["wait", 130], ["shot", "b-year-moving"], ["contrast", "a year on, moving"], ["wait", 700], ["shot", "c-year"], ["contrast", "a year on"],
+  ["press", ".hm-ends button[data-month='226']"], ["wait", 160], ["shot", "d-2045-moving"], ["contrast", "Oct 2045, moving"], ["wait", 900], ["shot", "e-2045"], ["contrast", "Oct 2045"],
+  ["press", ".hm-loan .rf-b", 400], ["shot", "f-loan-pressed"], ["contrast", "a loan pressed"],
+  ["press", ".hm-back", 900], ["shot", "g-today"], ["contrast", "back to today"],
+  ["press", "[data-stat='to_come'] .rf-b", 320], ["shot", "h-tocome"], ["contrast", "still to come"]
+ ],
+ "assets": [
+  ["press", ".bigr .rf-b", 320], ["shot", "a-lead-pressed"], ["contrast", "the lead pressed"],
+  ["press", ".trl-step[data-way='down']"], ["wait", 120], ["shot", "b-fell-turning"], ["contrast", "turning to Fell"], ["wait", 700], ["shot", "c-fell"], ["contrast", "Fell"],
+  ["press", ".trl-step[data-way='up']", 900], ["press", ".trl-read .rf-b", 320], ["shot", "d-rose-pressed"], ["contrast", "Rose pressed"],
+  ["press", ".l5-kt:has([data-kind='investments']) .l5-ktn"], ["wait", 200], ["shot", "e-open-moving"], ["contrast", "Investments, opening"], ["wait", 700], ["shot", "f-open"], ["contrast", "Investments"],
+  ["press", ".l5-kbody .rf-b", 320], ["shot", "g-record-pressed"], ["contrast", "a record pressed"]
+ ]
+}

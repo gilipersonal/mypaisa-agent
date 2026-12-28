@@ -407,6 +407,7 @@ export interface components {
             admin: boolean;
             /** Adminname */
             adminName: string;
+            change?: components["schemas"]["Change"];
             /**
              * Currency
              * @enum {string}
@@ -434,6 +435,8 @@ export interface components {
             /** Periods */
             periods?: components["schemas"]["KindPeriod"][];
             summary: components["schemas"]["AssetsSummary"];
+            /** Tags */
+            tags?: components["schemas"]["TagTotal"][];
             trail?: components["schemas"]["Trail"];
         };
         /** AssetsSummary */
@@ -579,6 +582,32 @@ export interface components {
             text: string;
             /** Title */
             title: string;
+        };
+        /**
+         * Change
+         * @description MA-492: a figure that rose or fell. `good` is what that means for the household, never which way it went. For a
+         *     viewer `pct` and `size` are left out where they would give a hidden amount away.
+         */
+        Change: {
+            fig: components["schemas"]["Fig"];
+            /** Good */
+            good: boolean;
+            /** Note */
+            note: components["schemas"]["Bit"][];
+            /** Pct */
+            pct?: string;
+            /**
+             * Size
+             * @enum {string}
+             */
+            size?: "small" | "medium" | "large";
+            /**
+             * Way
+             * @enum {string}
+             */
+            way: "up" | "down";
+            /** Words */
+            words?: string;
         };
         /** ChartDot */
         ChartDot: {
@@ -1054,6 +1083,7 @@ export interface components {
             joint?: components["schemas"]["JointLoan"];
             runoff: components["schemas"]["RunoffChart"];
         };
+        Drawing: components["schemas"]["FlatDraw"] | components["schemas"]["HomeDraw"] | components["schemas"]["SliceDraw"] | components["schemas"]["StepsDraw"] | components["schemas"]["PayoutsDraw"] | components["schemas"]["TermDraw"] | components["schemas"]["HoldingDraw"] | components["schemas"]["PlanDraw"] | components["schemas"]["GraphDraw"];
         /** DueItem */
         DueItem: {
             chip: components["schemas"]["Chip"];
@@ -1203,6 +1233,28 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** FlatDraw */
+        FlatDraw: {
+            /** Done */
+            done?: components["schemas"]["Fig"];
+            /** Drawn */
+            drawn?: number;
+            /** Handover */
+            handover?: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "flat";
+            /** Months */
+            months?: number;
+            /** Owed */
+            owed?: number;
+            /** Owned */
+            owned?: number;
+            /** Owners */
+            owners: components["schemas"]["PicOwner"][];
+        };
         /** GainFig */
         GainFig: {
             fig: components["schemas"]["Fig"];
@@ -1248,6 +1300,57 @@ export interface components {
             claim?: string | null;
             /** Id Token */
             id_token: string;
+        };
+        /** GraphCol */
+        GraphCol: {
+            fig: components["schemas"]["Fig"];
+            /** Good */
+            good?: boolean;
+            /** High */
+            high: number;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "then" | "in" | "out" | "gain" | "now";
+            /** Label */
+            label: string;
+            /** Low */
+            low: number;
+        };
+        /** GraphDraw */
+        GraphDraw: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "graph";
+            /**
+             * Of
+             * @enum {string}
+             */
+            of: "account" | "pension";
+            /** Reads */
+            reads: components["schemas"]["GraphRead"][];
+            /** Years */
+            years?: components["schemas"]["GraphYear"][];
+        };
+        /** GraphRead */
+        GraphRead: {
+            /** Cols */
+            cols: components["schemas"]["GraphCol"][];
+            /** Day */
+            day?: string;
+            /** Range */
+            range: string;
+        };
+        /** GraphYear */
+        GraphYear: {
+            change: components["schemas"]["Change"];
+            /** Label */
+            label: string;
+            /** Y */
+            y: number;
         };
         /** GrewPart */
         GrewPart: {
@@ -1417,6 +1520,27 @@ export interface components {
             /** Said */
             said: components["schemas"]["Bit"][];
         };
+        /** HoldingDraw */
+        HoldingDraw: {
+            /** Held */
+            held: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "holding";
+            /** Noun */
+            noun: string;
+            price: components["schemas"]["Fig"];
+            /** Pricey */
+            priceY?: number;
+            /** Put */
+            put?: components["schemas"]["Fig"];
+            /** Puty */
+            putY?: number;
+            /** Up */
+            up?: boolean;
+        };
         /**
          * Home
          * @description Home, pick a month (GET /v1/home). `page` is left out for a household with no records; `masked` as on the
@@ -1460,6 +1584,26 @@ export interface components {
             /** Share */
             share: number;
         };
+        /** HomeDraw */
+        HomeDraw: {
+            /** Due */
+            due?: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "home";
+            /** Owed */
+            owed?: number;
+            /** Owned */
+            owned?: number;
+            /** Owners */
+            owners: components["schemas"]["PicOwner"][];
+            /** Puty */
+            putY?: number;
+            /** Values */
+            values: components["schemas"]["PicValue"][];
+        };
         /** HomeLargestCard */
         HomeLargestCard: {
             /** Rows */
@@ -1491,6 +1635,8 @@ export interface components {
         HomeLoan: {
             /** Atmonth */
             atMonth?: number;
+            /** Cleared */
+            cleared?: components["schemas"]["Change"];
             /** Endlabel */
             endLabel?: string;
             /** Ends */
@@ -1514,6 +1660,7 @@ export interface components {
         };
         /** HomeLoanLeft */
         HomeLoanLeft: {
+            change?: components["schemas"]["Change"];
             fig: components["schemas"]["Fig"];
             /** Share */
             share: number;
@@ -1526,9 +1673,13 @@ export interface components {
             /** Label */
             label: string;
             net: components["schemas"]["Fig"];
+            /** Netchange */
+            netChange?: components["schemas"]["Change"];
             /** Ourspct */
             oursPct?: string;
             owed: components["schemas"]["Fig"];
+            /** Owedchange */
+            owedChange?: components["schemas"]["Change"];
             /** Owedpct */
             owedPct?: string;
             /** Owedshare */
@@ -1695,6 +1846,7 @@ export interface components {
         };
         /** HomeStat */
         HomeStat: {
+            change?: components["schemas"]["Change"];
             fig: components["schemas"]["Fig"];
             /**
              * Id
@@ -2023,12 +2175,16 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** @enum {string} */
+        LiquidityId: "liquid" | "marketable" | "fixed_term" | "locked_in" | "illiquid";
         /** ListGroup */
         ListGroup: {
             /** All */
             all?: components["schemas"]["ShowAll"];
             /** Bar */
             bar?: components["schemas"]["KindTrail"];
+            /** Changes */
+            changes?: components["schemas"]["Change"][];
             /** Count */
             count: number;
             id: components["schemas"]["KindId"];
@@ -2047,6 +2203,8 @@ export interface components {
             share: number;
             /** Sharetext */
             shareText: string;
+            /** Split */
+            split?: components["schemas"]["TagPart"][];
             tone: components["schemas"]["GroupTone"];
             total: components["schemas"]["Fig"];
             trail?: components["schemas"]["Trail"];
@@ -2063,8 +2221,11 @@ export interface components {
         };
         /** ListRow */
         ListRow: {
+            /** About */
+            about?: string;
             /** Alt */
             alt?: components["schemas"]["Fig"];
+            change?: components["schemas"]["Change"];
             /** Chip */
             chip?: components["schemas"]["RecChip"];
             fig: components["schemas"]["Fig"];
@@ -2090,6 +2251,7 @@ export interface components {
             pic?: components["schemas"]["RowPic"];
             /** Restif */
             restIf?: components["schemas"]["GroupRest"];
+            tags?: components["schemas"]["Tags"];
             /** When */
             when?: string;
             /** Xirr */
@@ -2218,6 +2380,8 @@ export interface components {
         };
         /** @enum {string} */
         MimeOut: "image/jpeg" | "image/png" | "image/webp" | "image/heic" | "application/pdf";
+        /** @enum {string} */
+        NatureId: "immovable" | "movable";
         /** NoMatch */
         NoMatch: {
             /** Line */
@@ -2504,6 +2668,20 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** PayoutsDraw */
+        PayoutsDraw: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "payouts";
+            /** Leaves */
+            leaves: components["schemas"]["PicDay"][];
+            /** Next */
+            next?: number;
+            /** Paid */
+            paid: number;
+        };
         /**
          * PayoutsSection
          * @description MA-450: an MIS's payouts so far and to come, on a strip of one step a payout.
@@ -2548,6 +2726,187 @@ export interface components {
             INR: string;
             /** Usd */
             USD: string;
+        };
+        /** PicDay */
+        PicDay: {
+            /** Day */
+            day: string;
+            /**
+             * Done
+             * @constant
+             */
+            done?: true;
+            /** Label */
+            label: string;
+            /**
+             * What
+             * @enum {string}
+             */
+            what: "payout" | "premium" | "credit" | "year" | "end";
+        };
+        /** PicFact */
+        PicFact: {
+            /**
+             * Apart
+             * @constant
+             */
+            apart?: true;
+            change?: components["schemas"]["Change"];
+            /**
+             * Counts
+             * @constant
+             */
+            counts?: true;
+            /**
+             * Drawn
+             * @constant
+             */
+            drawn?: true;
+            /** Edit */
+            edit?: components["schemas"]["RecordEdit"];
+            fig?: components["schemas"]["Fig"];
+            /** Href */
+            href?: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Lights */
+            lights?: string[];
+            /**
+             * Rate
+             * @constant
+             */
+            rate?: true;
+            /** Source */
+            source?: components["schemas"]["RowSource"];
+            /** Sub */
+            sub?: components["schemas"]["Bit"][];
+            /** Text */
+            text?: string;
+        };
+        /** PicMonth */
+        PicMonth: {
+            /** Day */
+            day: string;
+            /** Iny */
+            inY: number;
+            /** Label */
+            label: string;
+            paidIn: components["schemas"]["Fig"];
+            worth: components["schemas"]["Fig"];
+            /** Y */
+            y: number;
+        };
+        /** PicNote */
+        PicNote: {
+            /** Label */
+            label: string;
+            /** Text */
+            text: components["schemas"]["Bit"][];
+            /** Title */
+            title: string;
+        };
+        /** PicOwner */
+        PicOwner: {
+            fig: components["schemas"]["Fig"];
+            /** Name */
+            name: string;
+            /** Share */
+            share: number;
+        };
+        /** PicSay */
+        PicSay: {
+            /**
+             * Apart
+             * @constant
+             */
+            apart?: true;
+            /** Key */
+            key: string;
+            /** Quiet */
+            quiet?: components["schemas"]["Bit"][];
+            /** Text */
+            text: components["schemas"]["Bit"][];
+        };
+        /** PicStep */
+        PicStep: {
+            added: components["schemas"]["Fig"];
+            /** Day */
+            day: string;
+            /**
+             * Done
+             * @constant
+             */
+            done?: true;
+            /** Label */
+            label: string;
+            value: components["schemas"]["Fig"];
+            /** Y */
+            y: number;
+        };
+        /** PicSum */
+        PicSum: {
+            fig: components["schemas"]["Fig"];
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Sign
+             * @enum {string}
+             */
+            sign?: "+" | "−" | "=";
+        };
+        /** PicValue */
+        PicValue: {
+            /**
+             * Bought
+             * @constant
+             */
+            bought?: true;
+            /** Day */
+            day: string;
+            fig: components["schemas"]["Fig"];
+            /** Label */
+            label: string;
+            /** Y */
+            y: number;
+        };
+        /** Picture */
+        Picture: {
+            /** Asks */
+            asks?: components["schemas"]["GapAsk"][];
+            /** Draw */
+            draw?: components["schemas"]["Drawing"];
+            /** Event */
+            event?: string;
+            /** Facts */
+            facts?: components["schemas"]["PicFact"][];
+            /** Notes */
+            notes?: components["schemas"]["PicNote"][];
+            /** Quiet */
+            quiet?: components["schemas"]["Bit"][];
+            /** Rest */
+            rest: components["schemas"]["Bit"][];
+            /** Says */
+            says?: components["schemas"]["PicSay"][];
+            /** Sums */
+            sums?: components["schemas"]["PicSum"][];
+            /** Today */
+            today: string;
+        };
+        /** PlanDraw */
+        PlanDraw: {
+            /** Count */
+            count: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "plan";
+            /** Months */
+            months: components["schemas"]["PicMonth"][];
         };
         /**
          * Rates
@@ -2671,12 +3030,14 @@ export interface components {
             missing?: true;
             /** Over */
             over: string;
+            picture?: components["schemas"]["Picture"];
             /** Secret */
             secret?: string;
             /** Sections */
             sections: components["schemas"]["SheetSection"][];
             /** Sub */
             sub: string;
+            tags?: components["schemas"]["Tags"];
             /** Title */
             title: string;
             /** Trail */
@@ -2976,6 +3337,31 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** SliceDraw */
+        SliceDraw: {
+            /** Count */
+            count: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "slice";
+            /** Of */
+            of: string;
+            /** Others */
+            others?: components["schemas"]["Fig"];
+            /** Owners */
+            owners: components["schemas"]["PicOwner"][];
+            /** Pieces */
+            pieces?: string[];
+            /** Share */
+            share: number;
+            /** Taken */
+            taken?: string;
+            /** Takenlabel */
+            takenLabel?: string;
+            total: components["schemas"]["Fig"];
+        };
         /** Split */
         Split: {
             fig: components["schemas"]["Fig"];
@@ -3069,6 +3455,24 @@ export interface components {
             /** Title */
             title?: string;
         };
+        /** StepsDraw */
+        StepsDraw: {
+            /** Days */
+            days: number;
+            /** Gone */
+            gone: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "steps";
+            /** Puty */
+            putY?: number;
+            /** Steps */
+            steps: components["schemas"]["PicStep"][];
+            /** Years */
+            years?: components["schemas"]["Fig"][];
+        };
         /** StripYear */
         StripYear: {
             /** Label */
@@ -3091,6 +3495,68 @@ export interface components {
             total: components["schemas"]["Fig"];
             /** Under */
             under?: string;
+        };
+        /**
+         * TagPart
+         * @description MA-491: a kind's part by how soon it is money, `share` of the kind's own total.
+         */
+        TagPart: {
+            /** Count */
+            count: number;
+            fig: components["schemas"]["Fig"];
+            id: components["schemas"]["LiquidityId"];
+            /** Share */
+            share: number;
+        };
+        /** TagTotal */
+        TagTotal: {
+            /** Count */
+            count: number;
+            /** Id */
+            id: components["schemas"]["NatureId"] | components["schemas"]["LiquidityId"];
+            total: components["schemas"]["Fig"];
+        };
+        /**
+         * Tags
+         * @description MA-491: whether a record can be moved, and how soon it is money; `when` stands after the second word.
+         */
+        Tags: {
+            liquidity: components["schemas"]["LiquidityId"];
+            nature: components["schemas"]["NatureId"];
+            /** Says */
+            says?: string;
+            /** When */
+            when?: string;
+        };
+        /** TermDraw */
+        TermDraw: {
+            /** Counted */
+            counted: boolean;
+            /** Covery */
+            coverY?: number;
+            /** Days */
+            days?: components["schemas"]["PicDay"][];
+            /** Endy */
+            endY?: number;
+            /**
+             * Givenup
+             * @constant
+             */
+            givenUp?: true;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "term";
+            /** Nowy */
+            nowY?: number;
+            /**
+             * Scheme
+             * @enum {string}
+             */
+            scheme: "endowment" | "ulip" | "ppf" | "certificate" | "other";
+            /** Since */
+            since?: number;
         };
         /** TextPart */
         TextPart: {
@@ -3152,6 +3618,7 @@ export interface components {
          * @description A step of the trail; the steps before `now` add up to it, `out`, `fee` and `down` taken away.
          */
         TrailStep: {
+            change?: components["schemas"]["Change"];
             fig: components["schemas"]["Fig"];
             /** Label */
             label: string;
@@ -3175,6 +3642,16 @@ export interface components {
             real: boolean;
             /** Stops */
             stops: components["schemas"]["WhatIfStop"][];
+        };
+        /**
+         * TriedStep
+         * @description MA-489: a quarter of a deposit at the rate tried.
+         */
+        TriedStep: {
+            added: components["schemas"]["Fig"];
+            value: components["schemas"]["Fig"];
+            /** Y */
+            y: number;
         };
         /** UserEntity */
         UserEntity: {
@@ -3265,6 +3742,8 @@ export interface components {
         /** WhatIfOut */
         WhatIfOut: {
             fig?: components["schemas"]["Fig"];
+            /** Key */
+            key?: string;
             /** Label */
             label: string;
             /** Text */
@@ -3276,11 +3755,15 @@ export interface components {
         WhatIfStop: {
             /** Down */
             down?: components["schemas"]["Fig"];
+            /** Heights */
+            heights?: number[];
             /** Now */
             now?: components["schemas"]["Fig"];
             /** Outs */
             outs: components["schemas"]["WhatIfOut"][];
             say: components["schemas"]["Bit"];
+            /** Steps */
+            steps?: components["schemas"]["TriedStep"][];
             /** Up */
             up?: components["schemas"]["Fig"];
         };

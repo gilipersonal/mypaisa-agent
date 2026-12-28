@@ -1,0 +1,88 @@
+[
+ {
+  "id": "r1-b1",
+  "round": 1,
+  "finding": "The design system, its tokens and the plan still said green is a rise and red a fall everywhere, the rule Arun replaced when he picked 3a.",
+  "fix": "One sentence, word for word, in every record that states the rule; the older phrasings are in none, the design system's own boards included.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-489/checks.py r1-b1"
+  }
+ },
+ {
+  "id": "r1-f101",
+  "round": 1,
+  "finding": "Once a deposit's, a PPF's or a policy's day had passed, its tag still said it pays on that day.",
+  "fix": "It says it was due, on every place Assets names the day, and keeps its card until someone says where the money went.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-489/checks.py r1-f101"
+  },
+  "slow": true
+ },
+ {
+  "id": "r1-f301",
+  "round": 1,
+  "finding": "A record two members own was drawn as all one owner's when a piece of it was not on record.",
+  "fix": "The block says whose it is in the api's own words, and only a record with one owner is called all of theirs.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-489/checks.py r1-f301"
+  },
+  "slow": true
+ },
+ {
+  "id": "r1-f401",
+  "round": 1,
+  "finding": "In a view of 12 records or fewer, a list kept to a word showed three of a kind's records and no way to the rest.",
+  "fix": "The three are followed by how many more there are and a Show all, which opens on the word's own records.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-489/checks.py r1-f401"
+  },
+  "slow": true
+ },
+ {
+  "id": "r1-f402",
+  "round": 1,
+  "finding": "On a 320 px phone the figure under what is owed ran off its green badge.",
+  "fix": "A badge under Home's two figures takes its size from its column and the length of its figure.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-489/checks.py r1-f402"
+  },
+  "slow": true
+ },
+ {
+  "id": "r1-f501",
+  "round": 1,
+  "finding": "A deposit that compounds in any way but quarterly, or whose record holds another amount at maturity, was drawn and added up in quarters (also R1-f103).",
+  "fix": "It is drawn by its own dates and amounts, and neither its picture, its What if nor its sheet adds up a quarter.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-489/checks.py r1-f501"
+  },
+  "slow": true
+ },
+ {
+  "id": "r1-f502",
+  "round": 1,
+  "finding": "An investment account's page dropped what the api says of its parts: the day they were read, what they fall short by, and their units.",
+  "fix": "The tile draws all three, and the units go when amounts are hidden.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-489/checks.py r1-f502"
+  },
+  "slow": true
+ },
+ {
+  "id": "o1",
+  "round": 1,
+  "finding": "Owner decision, Arun, 28 Dec 2026, \"Merge now\", told that loans keep the page they have (finding R1-b2: the acceptance had asked for a loan's drawing and none was made).",
+  "fix": "The row and decision.md say what was left out, and whose word it is.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-489/checks.py o1"
+  }
+ }
+]

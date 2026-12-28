@@ -2838,21 +2838,21 @@
         },
         {
           "fig": {
-            "amount": "12965708",
+            "amount": "8690708",
             "currency": "INR"
           },
           "id": "fixed",
           "label": "Fixed term",
-          "note": "28 pay out at maturity"
+          "note": "20 pay out at maturity"
         },
         {
           "fig": {
-            "amount": "95094586",
+            "amount": "99369586",
             "currency": "INR"
           },
           "id": "locked",
           "label": "Locked",
-          "note": "4 homes, 5 pensions"
+          "note": "4 homes, 5 pensions, 7 policies, 1 PPF"
         }
       ],
       "total": {

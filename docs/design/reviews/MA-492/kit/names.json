@@ -1,0 +1,90 @@
+[
+ [
+  "SBI \\(([^(),]+), pre-EMI\\)",
+  "Lotus Bank (Lake View, pre-EMI)"
+ ],
+ [
+  "SBI \\(([^(),]+)\\)",
+  "Lotus Bank (Park Road)"
+ ],
+ [
+  "Flat, [A-Z][a-z]+ [A-Z][a-z]+ \\(under",
+  "Flat, Lake View (under"
+ ],
+ [
+  "Flat, (?!Pune|Lake View|Park Road|Jaipur|Nashik)[A-Z][a-z]+(?: [A-Z][a-z]+)?",
+  "Flat, Park Road"
+ ],
+ [
+  "Post Office",
+  "Banyan Post"
+ ],
+ [
+  "Allahabad Bank",
+  "Lotus Bank"
+ ],
+ [
+  "Close Brothers",
+  "Willow Finance"
+ ],
+ [
+  "Barclaycard",
+  "Harbour card"
+ ],
+ [
+  "Monzo Flex",
+  "Phone plan"
+ ],
+ [
+  "Monzo",
+  "Harbour"
+ ],
+ [
+  "HSBC",
+  "Northgate"
+ ],
+ [
+  "Nationwide",
+  "Willow"
+ ],
+ [
+  "HDFC",
+  "Banyan Bank"
+ ],
+ [
+  "SBI",
+  "Lotus Bank"
+ ],
+ [
+  "BOI",
+  "Park Bank"
+ ],
+ [
+  "Aviva",
+  "Fernlea"
+ ],
+ [
+  "Parag Parikh Flexi Cap",
+  "Flexi Cap fund"
+ ],
+ [
+  "Jeevan Anand",
+  "Banyan Life"
+ ],
+ [
+  "Jeevan",
+  "Banyan"
+ ],
+ [
+  "LIC",
+  "Banyan Life"
+ ],
+ [
+  "Reading",
+  "Northgate"
+ ],
+ [
+  "Nashik",
+  "Lake View"
+ ]
+]

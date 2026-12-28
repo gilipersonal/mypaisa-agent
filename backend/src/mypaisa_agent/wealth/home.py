@@ -6,11 +6,10 @@ The cards the stub still draws from its own figures (`HELD_CARDS`) are held: the
 place (`held_card`), and the web fills it from the stub. Arun's answer D2 (11 Dec 2026, "Never show the words"): the
 head and the foot never say "Illustrative figures"."""
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from decimal import Decimal
 
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding, HouseholdFigures, Reader
-from mypaisa_agent.domain.kinds import Liquidity
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.domain.overview import (
@@ -41,7 +40,7 @@ from mypaisa_agent.domain.overview import (
 )
 from mypaisa_agent.domain.rates import POUND
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, MONEY_WORDS, convert, rate_pair
-from mypaisa_agent.wealth.record_words import BEING_BUILT, SHORT_NAMES, lead_of
+from mypaisa_agent.wealth.record_words import SHORT_NAMES, lead_of
 from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, clamp_share, js_round
 from mypaisa_agent.wealth.rows import (
     asset_note,
@@ -58,6 +57,7 @@ from mypaisa_agent.wealth.rows import (
     value_edit,
 )
 from mypaisa_agent.wealth.shares import weight
+from mypaisa_agent.wealth.tags import Named, named_of, side_of, was_due
 from mypaisa_agent.wealth.totals import (
     INDIA,
     RUPEE,
@@ -75,8 +75,10 @@ from mypaisa_agent.wealth.totals import (
 from mypaisa_agent.wealth.words import (
     COUNTRY_LONG,
     COUNTRY_SHORT,
+    NUMBER_WORDS,
     day_label,
     day_parts,
+    list_words,
     month_before,
     months_between,
     number_word,
@@ -97,7 +99,6 @@ LARGEST = 5
 # The board writes a curly apostrophe (U+2019) in its words; it is spelt as its escape here.
 SAVE_NOTE = "Save writes a correction with its audit row. Net worth follows, the engine\u2019s figure."
 CARD_CLASS = "cards"
-PROPERTY_CLASS = "property"
 AXIS_STEP = 5  # the run-off axis marks every fifth year
 TENTHS = Decimal(1000)
 TEN = Decimal(10)
@@ -257,35 +258,58 @@ def _matures(x: Holding) -> str:
     return text_attr(x, "maturity_date") or ""
 
 
+def due_words(n: int) -> str:
+    """The records whose day has gone by, as their tags say it (MA-491): "1 was due", "2 were due"."""
+    return f"{n} {'was' if n == 1 else 'were'} due"
+
+
+def fixed_words(n: int, due: int = 0) -> str:
+    """The fixed terms, counted: "20 pay out at maturity"; "18 pay out at maturity, 2 were due" when `due` of them have
+    seen their day go by."""
+    coming = n - due
+    paying = f"{coming} {'pays' if coming == 1 else 'pay'} out at maturity"
+    said = [paying] if coming or not due else []
+    return ", ".join([*said, due_words(due)] if due else said)
+
+
+def locked_words(n: Named, ages: Collection[Decimal]) -> str:
+    """What is locked, by name: "one home, and one pension that unlocks at 57", "two pensions that unlock at 57 and 60".
+    A count too large for a word puts them all in digits."""
+    count = str if max(n) >= len(NUMBER_WORDS) else number_word
+    at = f" at {list_words([decimal_text(age) for age in sorted(set(ages))])}" if ages else ""
+    said = [
+        f"{count(k)} {one if k == 1 else many}"
+        for k, one, many in (
+            (n.homes, "home", "homes"),
+            (n.pensions, f"pension that unlocks{at}", f"pensions that unlock{at}"),
+            (n.policies, "policy", "policies"),
+            (n.ppfs, "PPF", "PPFs"),
+        )
+        if k > 0
+    ]
+    return ", and ".join(part for part in (", ".join(said[:-1]), *said[-1:]) if part)
+
+
 def liquidity(h: HouseholdFigures, view: str, t: Totals, d: Totals, c: Currency) -> WealthCard:
-    """Liquid now, fixed term and locked, of what the view owns; the next deposit to pay out; the homes and pensions
-    that are locked."""
+    """Liquid now, fixed term and locked, of what the view owns, each record where its tag puts it (`tags.py`); the next
+    fixed term to pay out; the homes, pensions, policies and PPFs that are locked."""
+    today = h.today.isoformat()
     mine = [x for x in assets_of(h) if weight(x.record.owners, view) > 0]
-    locked = [x for x in mine if x.record.liquidity is Liquidity.LOCKED]
-    homes = sum(1 for x in locked if x.spec.grouping.class_name == PROPERTY_CLASS and x.record.kind not in BEING_BUILT)
-    ages = [age for x in locked if (age := number_attr(x, "unlocks_at")) is not None]
+    locked = [x for x in mine if side_of(x, today) == "locked"]
+    terms = [x for x in mine if side_of(x, today) == "fixed"]
     paying = [
-        (x, at_maturity) for x in mine if _matures(x) and (at_maturity := money_attr(x, "at_maturity")) is not None
+        (x, at_maturity)
+        for x in terms
+        if _matures(x) >= today and (at_maturity := money_attr(x, "at_maturity")) is not None
     ]
     paying.sort(key=lambda pair: _matures(pair[0]))  # stable: the first of a day is the one listed first
-    locked_note = ", and ".join(
-        part
-        for part in (
-            f"{number_word(homes)} {'home' if homes == 1 else 'homes'}" if homes > 0 else "",
-            (
-                f"{number_word(len(ages))} {'pension that unlocks' if len(ages) == 1 else 'pensions that unlock'} "
-                f"at {decimal_text(ages[0])}"
-            )
-            if ages
-            else "",
-        )
-        if part
-    )
+    ages = [age for x in locked if (age := number_attr(x, "unlocks_at")) is not None]
+    locked_note = locked_words(named_of(locked), ages)
 
     def pc(n: Decimal) -> str:
         return f"{decimal_text(WIDE.divide(js_round(WIDE.multiply(clamp_share(n, t.own), TENTHS)), TEN))}%"
 
-    fixed_note = f"{t.n_fixed} pay out at maturity"
+    fixed_note = fixed_words(t.n_fixed, sum(1 for x in terms if was_due(x, today)))
     if paying:
         after, at_maturity = paying[0]
         short = SHORT_NAMES.get(after.record.record_id)

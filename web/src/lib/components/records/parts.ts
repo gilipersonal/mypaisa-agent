@@ -36,11 +36,12 @@ export function monthsOf(chart: LineChart | RunoffChart): RunoffMonth[] {
 /** A list read together as one fact ("Whose Akash £325,719, Mashu £325,719"), or rows of their own. */
 export const isFact = (list: PartList): boolean => list.kind === 'fact';
 
-/** An amount as `Money` prints it: whole units, or its mask with amounts hidden; its words before and after stay. */
+/** An amount as `Money` prints it: its pence only where the api sent some, or its mask with amounts hidden; its words
+ * before and after stay. */
 export function figText(fig: Fig, hidden: boolean): string {
 	const body = hidden
 		? maskedMoney(fig.amount, fig.currency, true)
-		: formatMoney(fig.amount, fig.currency, { whole: true });
+		: formatMoney(fig.amount, fig.currency, { whole: !/\.\d*[1-9]/.test(fig.amount) });
 	return `${fig.pre ?? ''}${body}${fig.post ?? ''}`;
 }
 

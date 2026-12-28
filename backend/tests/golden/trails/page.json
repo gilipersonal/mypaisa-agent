@@ -56,7 +56,31 @@
 					"amount": "55920",
 					"currency": "GBP"
 				},
-				"rows": []
+				"rows": [],
+				"change": {
+					"way": "up",
+					"good": true,
+					"fig": {
+						"amount": "55920",
+						"currency": "GBP"
+					},
+					"pct": "34.8%",
+					"size": "medium",
+					"note": [
+						{
+							"text": "34.8% of the "
+						},
+						{
+							"fig": {
+								"amount": "160899",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " put in, gained on 25 records"
+						}
+					]
+				}
 			},
 			{
 				"way": "down",
@@ -71,7 +95,31 @@
 					"amount": "4593",
 					"currency": "GBP"
 				},
-				"rows": []
+				"rows": [],
+				"change": {
+					"way": "down",
+					"good": false,
+					"fig": {
+						"amount": "4593",
+						"currency": "GBP"
+					},
+					"pct": "2.9%",
+					"size": "small",
+					"note": [
+						{
+							"text": "2.9% of the "
+						},
+						{
+							"fig": {
+								"amount": "160899",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " put in, lost on 2 records"
+						}
+					]
+				}
 			},
 			{
 				"way": "rest",
@@ -105,6 +153,101 @@
 			}
 		]
 	},
+	"tags": [
+		{
+			"id": "immovable",
+			"count": 5,
+			"total": {
+				"amount": "654913",
+				"currency": "GBP"
+			}
+		},
+		{
+			"id": "movable",
+			"count": 82,
+			"total": {
+				"amount": "523614",
+				"currency": "GBP"
+			}
+		},
+		{
+			"id": "liquid",
+			"count": 17,
+			"total": {
+				"amount": "21708",
+				"currency": "GBP"
+			}
+		},
+		{
+			"id": "marketable",
+			"count": 30,
+			"total": {
+				"amount": "176058",
+				"currency": "GBP"
+			}
+		},
+		{
+			"id": "fixed_term",
+			"count": 20,
+			"total": {
+				"amount": "78877",
+				"currency": "GBP"
+			}
+		},
+		{
+			"id": "locked_in",
+			"count": 15,
+			"total": {
+				"amount": "246971",
+				"currency": "GBP"
+			}
+		},
+		{
+			"id": "illiquid",
+			"count": 5,
+			"total": {
+				"amount": "654913",
+				"currency": "GBP"
+			}
+		}
+	],
+	"change": {
+		"way": "up",
+		"good": true,
+		"fig": {
+			"amount": "177169",
+			"currency": "GBP"
+		},
+		"pct": "32.2%",
+		"size": "medium",
+		"words": "gained, on record",
+		"note": [
+			{
+				"fig": {
+					"amount": "181762",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": " up"
+			},
+			{
+				"text": " and "
+			},
+			{
+				"fig": {
+					"amount": "4593",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": " down"
+			},
+			{
+				"text": ", on the 44 records that say what went in. The other 43 do not, so nothing here counts them."
+			}
+		]
+	},
 	"groups": [
 		{
 			"id": "property",
@@ -118,6 +261,43 @@
 					"currency": "GBP"
 				}
 			},
+			"split": [
+				{
+					"id": "illiquid",
+					"count": 5,
+					"fig": {
+						"amount": "654913",
+						"currency": "GBP"
+					},
+					"share": 1.0
+				}
+			],
+			"changes": [
+				{
+					"way": "up",
+					"good": true,
+					"fig": {
+						"amount": "125842",
+						"currency": "GBP"
+					},
+					"pct": "32.4%",
+					"size": "medium",
+					"note": [
+						{
+							"text": "32.4% of the "
+						},
+						{
+							"fig": {
+								"amount": "388994",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " paid for the homes with a price on record, gained on 2 records"
+						}
+					]
+				}
+			],
 			"rows": [
 				{
 					"id": "home",
@@ -128,6 +308,41 @@
 					"pic": {
 						"kind": "house",
 						"share": 0.5375
+					},
+					"tags": {
+						"nature": "immovable",
+						"liquidity": "illiquid"
+					},
+					"about": "Joint · UK",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "85000",
+							"currency": "GBP"
+						},
+						"pct": "25.8%",
+						"size": "medium",
+						"note": [
+							{
+								"fig": {
+									"amount": "85000",
+									"currency": "GBP"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "330000",
+									"currency": "GBP"
+								}
+							},
+							{
+								"text": " paid for it"
+							}
+						]
 					}
 				},
 				{
@@ -139,6 +354,41 @@
 					"pic": {
 						"kind": "house",
 						"share": 0.135
+					},
+					"tags": {
+						"nature": "immovable",
+						"liquidity": "illiquid"
+					},
+					"about": "Joint · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "4500000",
+							"currency": "INR"
+						},
+						"pct": "69.2%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "4500000",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "6500000",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " paid for it"
+							}
+						]
 					}
 				},
 				{
@@ -146,21 +396,36 @@
 					"pic": {
 						"kind": "house",
 						"share": 0.3063
-					}
+					},
+					"tags": {
+						"nature": "immovable",
+						"liquidity": "illiquid"
+					},
+					"about": "Joint · India"
 				},
 				{
 					"id": "property_2",
 					"pic": {
 						"kind": "house",
 						"share": 0.0
-					}
+					},
+					"tags": {
+						"nature": "immovable",
+						"liquidity": "illiquid"
+					},
+					"about": "Akash · India"
 				},
 				{
 					"id": "property_under_construction_1",
 					"pic": {
 						"kind": "floors",
 						"share": 0.3238
-					}
+					},
+					"tags": {
+						"nature": "immovable",
+						"liquidity": "illiquid"
+					},
+					"about": "Being built · handover 2029"
 				}
 			]
 		},
@@ -172,12 +437,30 @@
 				"down": 0.0,
 				"rest": 0.3099
 			},
+			"split": [
+				{
+					"id": "locked_in",
+					"count": 5,
+					"fig": {
+						"amount": "202962",
+						"currency": "GBP"
+					},
+					"share": 1.0
+				}
+			],
 			"rows": [
 				{
 					"id": "pension_arun",
 					"pic": {
 						"kind": "pension"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "locked_in",
+						"when": "until 57",
+						"says": "Opens at 57."
+					},
+					"about": "Akash"
 				},
 				{
 					"id": "workplace_pension_1",
@@ -187,25 +470,53 @@
 							0.7522,
 							1.0
 						]
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "locked_in",
+						"when": "until 57",
+						"says": "Opens at 57."
+					},
+					"about": "Akash"
 				},
 				{
 					"id": "sipp_asha",
 					"pic": {
 						"kind": "pension"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "locked_in",
+						"when": "until 57",
+						"says": "Opens at 57."
+					},
+					"about": "Mashu"
 				},
 				{
 					"id": "workplace_pension_2",
 					"pic": {
 						"kind": "pension"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "locked_in",
+						"when": "until 57",
+						"says": "Opens at 57."
+					},
+					"about": "Mashu"
 				},
 				{
 					"id": "nps_1",
 					"pic": {
 						"kind": "pension"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "locked_in",
+						"when": "until 60",
+						"says": "Opens at 60."
+					},
+					"about": "Mashu · India"
 				}
 			]
 		},
@@ -267,7 +578,31 @@
 							"amount": "53640",
 							"currency": "GBP"
 						},
-						"rows": []
+						"rows": [],
+						"change": {
+							"way": "up",
+							"good": true,
+							"fig": {
+								"amount": "53640",
+								"currency": "GBP"
+							},
+							"pct": "58.2%",
+							"size": "large",
+							"note": [
+								{
+									"text": "58.2% of the "
+								},
+								{
+									"fig": {
+										"amount": "92184",
+										"currency": "GBP"
+									}
+								},
+								{
+									"text": " put in, gained on 21 records"
+								}
+							]
+						}
 					},
 					{
 						"way": "down",
@@ -282,7 +617,31 @@
 							"amount": "4593",
 							"currency": "GBP"
 						},
-						"rows": []
+						"rows": [],
+						"change": {
+							"way": "down",
+							"good": false,
+							"fig": {
+								"amount": "4593",
+								"currency": "GBP"
+							},
+							"pct": "5.0%",
+							"size": "small",
+							"note": [
+								{
+									"text": "5.0% of the "
+								},
+								{
+									"fig": {
+										"amount": "92184",
+										"currency": "GBP"
+									}
+								},
+								{
+									"text": " put in, lost on 2 records"
+								}
+							]
+						}
 					},
 					{
 						"way": "rest",
@@ -316,6 +675,67 @@
 					}
 				]
 			},
+			"split": [
+				{
+					"id": "marketable",
+					"count": 30,
+					"fig": {
+						"amount": "176058",
+						"currency": "GBP"
+					},
+					"share": 1.0
+				}
+			],
+			"changes": [
+				{
+					"way": "up",
+					"good": true,
+					"fig": {
+						"amount": "53640",
+						"currency": "GBP"
+					},
+					"pct": "58.2%",
+					"size": "large",
+					"note": [
+						{
+							"text": "58.2% of the "
+						},
+						{
+							"fig": {
+								"amount": "92184",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " put in, gained on 21 records"
+						}
+					]
+				},
+				{
+					"way": "down",
+					"good": false,
+					"fig": {
+						"amount": "4593",
+						"currency": "GBP"
+					},
+					"pct": "5.0%",
+					"size": "small",
+					"note": [
+						{
+							"text": "5.0% of the "
+						},
+						{
+							"fig": {
+								"amount": "92184",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " put in, lost on 2 records"
+						}
+					]
+				}
+			],
 			"rows": [
 				{
 					"id": "share_1",
@@ -343,7 +763,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · ISA",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "5293",
+							"currency": "GBP"
+						},
+						"pct": "16.7%",
+						"size": "medium",
+						"note": [
+							{
+								"fig": {
+									"amount": "5293",
+									"currency": "GBP"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "31772",
+									"currency": "GBP"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "balanced",
@@ -358,7 +813,12 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · ISA · Monzo"
 				},
 				{
 					"id": "share_14",
@@ -386,7 +846,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "877049",
+							"currency": "INR"
+						},
+						"pct": "99.6%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "877049",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "880224",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "share_11",
@@ -414,7 +909,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Joint · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "746663",
+							"currency": "INR"
+						},
+						"pct": "161.4%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "746663",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "462745",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "share_18",
@@ -442,7 +972,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "365821",
+							"currency": "INR"
+						},
+						"pct": "45.0%",
+						"size": "medium",
+						"note": [
+							{
+								"fig": {
+									"amount": "365821",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "813380",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "share_7",
@@ -470,7 +1035,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Joint · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "532310",
+							"currency": "INR"
+						},
+						"pct": "116.4%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "532310",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "457323",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "share_5",
@@ -498,7 +1098,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "446022",
+							"currency": "INR"
+						},
+						"pct": "114.7%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "446022",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "388852",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "share_17",
@@ -526,7 +1161,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Joint · India",
+					"change": {
+						"way": "down",
+						"good": false,
+						"fig": {
+							"amount": "36820",
+							"currency": "INR"
+						},
+						"pct": "4.6%",
+						"size": "small",
+						"note": [
+							{
+								"fig": {
+									"amount": "36820",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " less than the "
+							},
+							{
+								"fig": {
+									"amount": "793838",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "mutual_fund_1",
@@ -541,7 +1211,12 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · India"
 				},
 				{
 					"id": "ppfas",
@@ -569,7 +1244,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Mashu · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "101995",
+							"currency": "INR"
+						},
+						"pct": "22.2%",
+						"size": "medium",
+						"note": [
+							{
+								"fig": {
+									"amount": "101995",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "460000",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "share_3",
@@ -597,7 +1307,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "354628",
+							"currency": "INR"
+						},
+						"pct": "178.1%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "354628",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "199116",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "share_22",
@@ -625,7 +1370,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "294221",
+							"currency": "INR"
+						},
+						"pct": "116.1%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "294221",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "253468",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "share_2",
@@ -653,7 +1433,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Joint · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "310040",
+							"currency": "INR"
+						},
+						"pct": "165.3%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "310040",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "187602",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "share_4",
@@ -681,7 +1496,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "277107",
+							"currency": "INR"
+						},
+						"pct": "151.6%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "277107",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "182842",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "share_20",
@@ -709,7 +1559,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "240642",
+							"currency": "INR"
+						},
+						"pct": "146.2%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "240642",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "164609",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "mutual_fund_2",
@@ -724,7 +1609,12 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Mashu · India"
 				},
 				{
 					"id": "share_10",
@@ -752,7 +1642,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "156192",
+							"currency": "INR"
+						},
+						"pct": "82.9%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "156192",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "188379",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "share_9",
@@ -780,7 +1705,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Joint · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "158816",
+							"currency": "INR"
+						},
+						"pct": "88.3%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "158816",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "179923",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "share_8",
@@ -808,7 +1768,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "86126",
+							"currency": "INR"
+						},
+						"pct": "38.3%",
+						"size": "medium",
+						"note": [
+							{
+								"fig": {
+									"amount": "86126",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "224784",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "share_19",
@@ -836,7 +1831,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "122909",
+							"currency": "INR"
+						},
+						"pct": "77.6%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "122909",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "158439",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "share_6",
@@ -864,7 +1894,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Joint · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "163072",
+							"currency": "INR"
+						},
+						"pct": "171.3%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "163072",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "95219",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "infosys",
@@ -879,7 +1944,12 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · India"
 				},
 				{
 					"id": "share_15",
@@ -907,7 +1977,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "78799",
+							"currency": "INR"
+						},
+						"pct": "121.4%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "78799",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "64921",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "nasdaq",
@@ -922,7 +2027,12 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Mashu · ISA"
 				},
 				{
 					"id": "robotics",
@@ -937,7 +2047,12 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · GIA"
 				},
 				{
 					"id": "share_16",
@@ -965,7 +2080,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "967",
+							"currency": "INR"
+						},
+						"pct": "4.3%",
+						"size": "small",
+						"note": [
+							{
+								"fig": {
+									"amount": "967",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "22402",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "share_21",
@@ -993,7 +2143,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "13051",
+							"currency": "INR"
+						},
+						"pct": "165.9%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "13051",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "7867",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "silver",
@@ -1008,7 +2193,12 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · GIA"
 				},
 				{
 					"id": "share_13",
@@ -1036,7 +2226,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "500",
+							"currency": "INR"
+						},
+						"pct": "50.7%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "500",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "986",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "share_12",
@@ -1064,7 +2289,42 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "marketable"
+					},
+					"about": "Akash · India",
+					"change": {
+						"way": "down",
+						"good": false,
+						"fig": {
+							"amount": "469193",
+							"currency": "INR"
+						},
+						"pct": "100.0%",
+						"size": "large",
+						"note": [
+							{
+								"fig": {
+									"amount": "469193",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " less than the "
+							},
+							{
+								"fig": {
+									"amount": "469193",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				}
 			]
 		},
@@ -1137,7 +2397,31 @@
 							"amount": "2280",
 							"currency": "GBP"
 						},
-						"rows": []
+						"rows": [],
+						"change": {
+							"way": "up",
+							"good": true,
+							"fig": {
+								"amount": "2280",
+								"currency": "GBP"
+							},
+							"pct": "3.3%",
+							"size": "small",
+							"note": [
+								{
+									"text": "3.3% of the "
+								},
+								{
+									"fig": {
+										"amount": "68715",
+										"currency": "GBP"
+									}
+								},
+								{
+									"text": " put in, gained on 4 records"
+								}
+							]
+						}
 					},
 					{
 						"way": "rest",
@@ -1171,6 +2455,52 @@
 					}
 				]
 			},
+			"split": [
+				{
+					"id": "fixed_term",
+					"count": 20,
+					"fig": {
+						"amount": "78877",
+						"currency": "GBP"
+					},
+					"share": 0.6419
+				},
+				{
+					"id": "locked_in",
+					"count": 10,
+					"fig": {
+						"amount": "44009",
+						"currency": "GBP"
+					},
+					"share": 0.3581
+				}
+			],
+			"changes": [
+				{
+					"way": "up",
+					"good": true,
+					"fig": {
+						"amount": "2280",
+						"currency": "GBP"
+					},
+					"pct": "3.3%",
+					"size": "small",
+					"note": [
+						{
+							"text": "3.3% of the "
+						},
+						{
+							"fig": {
+								"amount": "68715",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " put in, gained on 4 records"
+						}
+					]
+				}
+			],
 			"rows": [
 				{
 					"id": "fixed_deposit_17",
@@ -1187,7 +2517,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "9 Apr 2028",
+						"says": "Pays on Sun 9 Apr 2028."
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "saver",
@@ -1204,7 +2541,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "14 Dec 2026",
+						"says": "Pays on Mon 14 Dec 2026."
+					},
+					"about": "Mashu"
 				},
 				{
 					"id": "mis_1",
@@ -1238,7 +2582,56 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "2 Apr 2030",
+						"says": "Pays on Tue 2 Apr 2030."
+					},
+					"about": "Mani · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "100375",
+							"currency": "INR"
+						},
+						"pct": "12.2%",
+						"size": "medium",
+						"note": [
+							{
+								"fig": {
+									"amount": "100375",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "825000",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							},
+							{
+								"text": ", counting the "
+							},
+							{
+								"fig": {
+									"amount": "100375",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " withdrawn"
+							}
+						]
+					}
 				},
 				{
 					"id": "ppf",
@@ -1253,7 +2646,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "locked_in",
+						"when": "until Mar 2031",
+						"says": "Pays on Mon 31 Mar 2031, not before."
+					},
+					"about": "Akash · India"
 				},
 				{
 					"id": "endowment_4",
@@ -1268,7 +2668,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "locked_in",
+						"when": "until Dec 2045",
+						"says": "Pays on Fri 22 Dec 2045, not before."
+					},
+					"about": "Akash · India"
 				},
 				{
 					"id": "endowment_2",
@@ -1283,7 +2690,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "locked_in",
+						"when": "until Mar 2041",
+						"says": "Pays on Wed 13 Mar 2041, not before."
+					},
+					"about": "Akash · India"
 				},
 				{
 					"id": "mis_2",
@@ -1317,7 +2731,56 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "2 Apr 2030",
+						"says": "Pays on Tue 2 Apr 2030."
+					},
+					"about": "Mani · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "70425",
+							"currency": "INR"
+						},
+						"pct": "11.3%",
+						"size": "medium",
+						"note": [
+							{
+								"fig": {
+									"amount": "70425",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "626000",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							},
+							{
+								"text": ", counting the "
+							},
+							{
+								"fig": {
+									"amount": "70425",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " withdrawn"
+							}
+						]
+					}
 				},
 				{
 					"id": "endowment_1",
@@ -1332,7 +2795,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "locked_in",
+						"when": "until Apr 2034",
+						"says": "Pays on Sat 29 Apr 2034, not before."
+					},
+					"about": "Akash · India"
 				},
 				{
 					"id": "mis_3",
@@ -1366,7 +2836,56 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "2 Apr 2030",
+						"says": "Pays on Tue 2 Apr 2030."
+					},
+					"about": "Mani · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "62550",
+							"currency": "INR"
+						},
+						"pct": "11.3%",
+						"size": "medium",
+						"note": [
+							{
+								"fig": {
+									"amount": "62550",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "556000",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							},
+							{
+								"text": ", counting the "
+							},
+							{
+								"fig": {
+									"amount": "62550",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " withdrawn"
+							}
+						]
+					}
 				},
 				{
 					"id": "endowment_3",
@@ -1381,7 +2900,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "locked_in",
+						"when": "until Sep 2041",
+						"says": "Pays on Mon 9 Sep 2041, not before."
+					},
+					"about": "Akash · India"
 				},
 				{
 					"id": "sbi_fd",
@@ -1409,7 +2935,44 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "10 Mar 2029",
+						"says": "Pays on Sat 10 Mar 2029."
+					},
+					"about": "Akash · India",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "17908",
+							"currency": "INR"
+						},
+						"pct": "3.6%",
+						"size": "small",
+						"note": [
+							{
+								"fig": {
+									"amount": "17908",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " more than the "
+							},
+							{
+								"fig": {
+									"amount": "500000",
+									"currency": "INR"
+								}
+							},
+							{
+								"text": " put in"
+							}
+						]
+					}
 				},
 				{
 					"id": "fixed_deposit_5",
@@ -1426,7 +2989,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "25 May 2027",
+						"says": "Pays on Tue 25 May 2027."
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "endowment_5",
@@ -1441,7 +3011,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "locked_in",
+						"when": "until Dec 2033",
+						"says": "Pays on Wed 7 Dec 2033, not before."
+					},
+					"about": "Akash · India"
 				},
 				{
 					"id": "fixed_deposit_18",
@@ -1458,7 +3035,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "22 Dec 2028",
+						"says": "Pays on Fri 22 Dec 2028."
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "fixed_deposit_3",
@@ -1475,7 +3059,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "10 Dec 2026",
+						"says": "Pays on Thu 10 Dec 2026."
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "ulip_1",
@@ -1490,7 +3081,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "locked_in",
+						"when": "until Oct 2035",
+						"says": "Pays on Mon 8 Oct 2035, not before."
+					},
+					"about": "Akash · India"
 				},
 				{
 					"id": "fixed_deposit_4",
@@ -1507,7 +3105,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "25 May 2027",
+						"says": "Pays on Tue 25 May 2027."
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "fixed_deposit_2",
@@ -1524,7 +3129,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "25 May 2027",
+						"says": "Pays on Tue 25 May 2027."
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "fixed_deposit_21",
@@ -1539,7 +3151,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "locked_in",
+						"when": "no date",
+						"says": "No date is on record, so it counts as locked."
+					},
+					"about": "Akash · India"
 				},
 				{
 					"id": "lic",
@@ -1554,7 +3173,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "locked_in",
+						"when": "until Mar 2031",
+						"says": "Pays on Fri 28 Mar 2031, not before."
+					},
+					"about": "Mashu · India"
 				},
 				{
 					"id": "fixed_deposit_16",
@@ -1571,7 +3197,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "24 Aug 2027",
+						"says": "Pays on Tue 24 Aug 2027."
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "fixed_deposit_6",
@@ -1588,7 +3221,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "25 May 2027",
+						"says": "Pays on Tue 25 May 2027."
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "fixed_deposit_7",
@@ -1605,7 +3245,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "25 May 2027",
+						"says": "Pays on Tue 25 May 2027."
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "fixed_deposit_8",
@@ -1622,7 +3269,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "25 May 2027",
+						"says": "Pays on Tue 25 May 2027."
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "rent_deposit_1",
@@ -1637,7 +3291,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "locked_in",
+						"when": "no date",
+						"says": "No date is on record, so it counts as locked."
+					},
+					"about": "Akash"
 				},
 				{
 					"id": "fixed_deposit_20",
@@ -1654,7 +3315,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "3 Mar 2028",
+						"says": "Pays on Fri 3 Mar 2028."
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "fixed_deposit_11",
@@ -1671,7 +3339,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "24 Aug 2027",
+						"says": "Pays on Tue 24 Aug 2027."
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "fixed_deposit_12",
@@ -1688,7 +3363,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "24 Mar 2028",
+						"says": "Pays on Fri 24 Mar 2028."
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "fixed_deposit_19",
@@ -1705,7 +3387,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "31 Aug 2028",
+						"says": "Pays on Thu 31 Aug 2028."
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "fixed_deposit_13",
@@ -1722,7 +3411,14 @@
 								"currency": "GBP"
 							}
 						}
-					]
+					],
+					"tags": {
+						"nature": "movable",
+						"liquidity": "fixed_term",
+						"when": "24 Aug 2027",
+						"says": "Pays on Tue 24 Aug 2027."
+					},
+					"about": "Mani · India"
 				}
 			]
 		},
@@ -1734,108 +3430,204 @@
 				"down": 0.0,
 				"rest": 0.0331
 			},
+			"split": [
+				{
+					"id": "liquid",
+					"count": 17,
+					"fig": {
+						"amount": "21708",
+						"currency": "GBP"
+					},
+					"share": 1.0
+				}
+			],
 			"rows": [
 				{
 					"id": "cash_2",
 					"pic": {
 						"kind": "cash"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "liquid"
+					},
+					"about": "Akash"
 				},
 				{
 					"id": "cash_1",
 					"pic": {
 						"kind": "cash"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "liquid"
+					},
+					"about": "Mashu"
 				},
 				{
 					"id": "nre",
 					"pic": {
 						"kind": "cash"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "liquid"
+					},
+					"about": "Akash · India"
 				},
 				{
 					"id": "savings_account_5",
 					"pic": {
 						"kind": "cash"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "liquid"
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "savings_account_4",
 					"pic": {
 						"kind": "cash"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "liquid"
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "savings_account_13",
 					"pic": {
 						"kind": "cash"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "liquid"
+					},
+					"about": "Akash"
 				},
 				{
 					"id": "savings_account_6",
 					"pic": {
 						"kind": "cash"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "liquid"
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "savings_account_8",
 					"pic": {
 						"kind": "cash"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "liquid"
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "savings_account_3",
 					"pic": {
 						"kind": "cash"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "liquid"
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "savings_account_9",
 					"pic": {
 						"kind": "cash"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "liquid"
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "savings_account_12",
 					"pic": {
 						"kind": "cash"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "liquid"
+					},
+					"about": "Joint · India"
 				},
 				{
 					"id": "savings_account_1",
 					"pic": {
 						"kind": "cash"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "liquid"
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "savings_account_2",
 					"pic": {
 						"kind": "cash"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "liquid"
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "savings_account_7",
 					"pic": {
 						"kind": "cash"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "liquid"
+					},
+					"about": "Mani · India"
 				},
 				{
 					"id": "savings_account_11",
 					"pic": {
 						"kind": "cash"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "liquid"
+					},
+					"about": "Akash · India"
 				},
 				{
 					"id": "pot",
 					"pic": {
 						"kind": "cash"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "liquid"
+					},
+					"about": "Joint"
 				},
 				{
 					"id": "savings_account_10",
 					"pic": {
 						"kind": "cash"
-					}
+					},
+					"tags": {
+						"nature": "movable",
+						"liquidity": "liquid"
+					},
+					"about": "Mani · India"
 				}
 			]
 		}

@@ -91,7 +91,7 @@ import {
 	viewWords
 } from './record-parts.ts';
 import { firstRows } from './folds.ts';
-import { HOUSEHOLD, liquidityOf, weight, type View } from './sums.ts';
+import { fixedWords, HOUSEHOLD, liquidityOf, namedOf, weight, type View } from './sums.ts';
 
 export const KINDS: readonly { id: KindId; label: string; tone: GroupTone }[] = [
 	{ id: 'property', label: 'Property', tone: 'c1' },
@@ -1080,10 +1080,14 @@ function heroParts(held: readonly Held[], total: bigint, head: DisplayCurrency, 
 	const n = (k: 'liquid' | 'fixed' | 'locked') => of(k).length;
 	const filteredNote = (k: number) => (k === 0 ? 'none' : k === held.length ? `all ${String(k)}` : count(k, 'record'));
 	const locked = of('locked');
-	const homes = locked.filter((x) => x.a.kind === 'property').length;
-	const pensions = locked.filter((x) => x.a.unlocks_at !== undefined).length;
+	const named = namedOf(locked.map((x) => x.a));
 	const lockedNote =
-		[homes > 0 ? count(homes, 'home') : '', pensions > 0 ? count(pensions, 'pension') : '']
+		[
+			named.homes > 0 ? count(named.homes, 'home') : '',
+			named.pensions > 0 ? count(named.pensions, 'pension') : '',
+			named.policies > 0 ? count(named.policies, 'policy', 'policies') : '',
+			named.ppfs > 0 ? count(named.ppfs, 'PPF') : ''
+		]
 			.filter(Boolean)
 			.join(', ') || count(locked.length, 'record');
 	return [
@@ -1097,7 +1101,7 @@ function heroParts(held: readonly Held[], total: bigint, head: DisplayCurrency, 
 			id: 'fixed',
 			label: 'Fixed term',
 			fig: figOf(fixed, head),
-			note: filtered ? filteredNote(n('fixed')) : `${String(n('fixed'))} pay out at maturity`
+			note: filtered ? filteredNote(n('fixed')) : fixedWords(n('fixed'))
 		},
 		{
 			id: 'locked',

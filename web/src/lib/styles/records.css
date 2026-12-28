@@ -1684,7 +1684,7 @@ button.mchip:focus-visible {
 	padding: 7px 0;
 }
 /* MA-468: a payment's colour and mark, one each for an investment, a withdrawal and a fee. Green and red are not among
-   them: those say a rise and a fall, and nothing else. */
+   them: those say whether a move is good news, and nothing else. */
 .way-in {
 	--way: var(--mp-chart-2);
 }

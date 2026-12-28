@@ -17,6 +17,8 @@
 	// leads with how it grew, or its one value, or the income it will pay, and sets its own details two across.
 	// From 900 px of page its parts stand on two sides under its head (MA-473, board Web v5 · An open asset 1a): what it
 	// did at the left, what it is at the right (sides.ts); under that they are one column, in the api's order.
+	// An asset the api sends a picture of is one picture with everything round it instead (MA-489, 1a: picture/Page.svelte);
+	// the editor, its saving, the kept files and the viewer are the same ones, held here.
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
 	import { onMount, tick } from 'svelte';
 	import { resolve } from '$app/paths';
@@ -74,6 +76,7 @@
 	import PayoutStrip from './PayoutStrip.svelte';
 	import PaysIncome from './PaysIncome.svelte';
 	import PensionDetails from './PensionDetails.svelte';
+	import Page from './picture/Page.svelte';
 	import RecChip from './RecChip.svelte';
 	import RecIcon from './RecIcon.svelte';
 	import Returns from './Returns.svelte';
@@ -131,7 +134,8 @@
 
 	const keyOf = (field: string) => `record:${sheet.id}:${field}`;
 
-	function open(field: string) {
+	function open(field: string, from?: HTMLElement) {
+		pencilOn = from;
 		correct.reset();
 		saveId.done();
 		corrections.forget(keyOf(field));
@@ -139,9 +143,15 @@
 		editing = field;
 	}
 
+	/** The pencil the editor was opened from, where a figure has one in two places. */
+	let pencilOn: HTMLElement | undefined;
+	const focusOn = (field: string) => {
+		(pencilOn?.isConnected ? pencilOn : document.getElementById(`${uid}-e-${field}`))?.focus();
+	};
+
 	async function focusBack(field: string) {
 		await tick();
-		document.getElementById(`${uid}-e-${field}`)?.focus();
+		focusOn(field);
 	}
 
 	function cancel() {
@@ -259,7 +269,7 @@
 
 {#snippet inPlace(edit: RecordEdit)}
 	<Editor
-		edit={fromRecord(edit, sheet.title)}
+		edit={fromRecord(edit, sheet.title, edit === sheet.valueEdit ? edit.sub : undefined)}
 		error={refused}
 		busy={correct.isPending}
 		onSave={(v: string) => void save(edit, v)}
@@ -646,7 +656,7 @@
 	{/each}
 {/snippet}
 
-<article class="rec" aria-labelledby="{uid}-t">
+{#snippet asItWas()}
 	<section class="sec">
 		<a class="backl" href={resolve(back.href)}><ChevronLeft class="lc" aria-hidden="true" />{back.label}</a>
 		<div class="rech">
@@ -721,6 +731,30 @@
 		</TwoSides>
 	{:else}
 		{@render drawn(column)}
+	{/if}
+{/snippet}
+
+<article class="rec" aria-labelledby="{uid}-t">
+	{#if sheet.picture}
+		<Page
+			{sheet}
+			picture={sheet.picture}
+			{uid}
+			{back}
+			{editing}
+			kept={kept?.field}
+			copy={copier}
+			onEdit={open}
+			onCancel={cancel}
+			onBack={focusOn}
+			onOpenFile={openFrom}
+			{value}
+			editor={inPlace}
+			after={rowsKeep}
+			files={fileRows}
+		/>
+	{:else}
+		{@render asItWas()}
 	{/if}
 </article>
 

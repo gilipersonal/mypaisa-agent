@@ -5968,15 +5968,22 @@
 							"fig": {
 								"amount": "21056",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
 							"fig": {
 								"amount": "0",
 								"currency": "GBP"
-							}
+							},
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.378,
+						0.4488
 					]
 				},
 				{
@@ -5989,7 +5996,8 @@
 							"fig": {
 								"amount": "22133",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -5997,8 +6005,14 @@
 								"amount": "1077",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.3973,
+						0.4488
 					]
 				},
 				{
@@ -6011,7 +6025,8 @@
 							"fig": {
 								"amount": "23259",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6019,8 +6034,14 @@
 								"amount": "2203",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.4175,
+						0.4488
 					]
 				},
 				{
@@ -6033,7 +6054,8 @@
 							"fig": {
 								"amount": "24436",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6041,8 +6063,14 @@
 								"amount": "3380",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.4387,
+						0.4488
 					]
 				},
 				{
@@ -6055,7 +6083,8 @@
 							"fig": {
 								"amount": "25667",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6063,8 +6092,14 @@
 								"amount": "4611",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.4608,
+						0.4488
 					]
 				},
 				{
@@ -6077,7 +6112,8 @@
 							"fig": {
 								"amount": "26953",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6085,8 +6121,14 @@
 								"amount": "5897",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.4838,
+						0.4488
 					]
 				},
 				{
@@ -6099,7 +6141,8 @@
 							"fig": {
 								"amount": "28298",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6107,8 +6150,14 @@
 								"amount": "7242",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.508,
+						0.4488
 					]
 				},
 				{
@@ -6121,7 +6170,8 @@
 							"fig": {
 								"amount": "29702",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6129,8 +6179,14 @@
 								"amount": "8646",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.5332,
+						0.4488
 					]
 				},
 				{
@@ -6143,7 +6199,8 @@
 							"fig": {
 								"amount": "31168",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6151,8 +6208,14 @@
 								"amount": "10112",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.5595,
+						0.4488
 					]
 				},
 				{
@@ -6165,7 +6228,8 @@
 							"fig": {
 								"amount": "32699",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6173,8 +6237,14 @@
 								"amount": "11643",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.587,
+						0.4488
 					]
 				},
 				{
@@ -6187,7 +6257,8 @@
 							"fig": {
 								"amount": "34298",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6195,8 +6266,14 @@
 								"amount": "13242",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.6157,
+						0.4488
 					]
 				},
 				{
@@ -6209,7 +6286,8 @@
 							"fig": {
 								"amount": "35967",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6217,8 +6295,14 @@
 								"amount": "14911",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.6457,
+						0.4488
 					]
 				},
 				{
@@ -6231,7 +6315,8 @@
 							"fig": {
 								"amount": "37708",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6239,8 +6324,14 @@
 								"amount": "16652",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.6769,
+						0.4488
 					]
 				},
 				{
@@ -6253,7 +6344,8 @@
 							"fig": {
 								"amount": "39525",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6261,8 +6353,14 @@
 								"amount": "18469",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.7095,
+						0.4488
 					]
 				},
 				{
@@ -6275,7 +6373,8 @@
 							"fig": {
 								"amount": "41420",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6283,8 +6382,14 @@
 								"amount": "20364",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.7435,
+						0.4488
 					]
 				},
 				{
@@ -6297,7 +6402,8 @@
 							"fig": {
 								"amount": "43397",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6305,8 +6411,14 @@
 								"amount": "22341",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.779,
+						0.4488
 					]
 				},
 				{
@@ -6319,7 +6431,8 @@
 							"fig": {
 								"amount": "45458",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6327,8 +6440,14 @@
 								"amount": "24402",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.816,
+						0.4488
 					]
 				},
 				{
@@ -6341,7 +6460,8 @@
 							"fig": {
 								"amount": "47607",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6349,8 +6469,14 @@
 								"amount": "26551",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.8546,
+						0.4488
 					]
 				},
 				{
@@ -6363,7 +6489,8 @@
 							"fig": {
 								"amount": "49847",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6371,8 +6498,14 @@
 								"amount": "28791",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.8948,
+						0.4488
 					]
 				},
 				{
@@ -6385,7 +6518,8 @@
 							"fig": {
 								"amount": "52182",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6393,8 +6527,14 @@
 								"amount": "31126",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.9367,
+						0.4488
 					]
 				},
 				{
@@ -6407,7 +6547,8 @@
 							"fig": {
 								"amount": "54614",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -6415,8 +6556,14 @@
 								"amount": "33558",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.9804,
+						0.4488
 					]
 				}
 			]
@@ -6424,5 +6571,7340 @@
 	},
 	"admin": true,
 	"ask": "Ask about Northgate workplace pension",
-	"update": "Update Northgate workplace pension"
+	"update": "Update Northgate workplace pension",
+	"tags": {
+		"nature": "movable",
+		"liquidity": "locked_in",
+		"when": "until 57",
+		"says": "Opens at 57."
+	},
+	"picture": {
+		"today": "2026-12-23",
+		"rest": [
+			{
+				"text": "In 5 years: "
+			},
+			{
+				"fig": {
+					"amount": "13800",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": " paid in, "
+			},
+			{
+				"fig": {
+					"amount": "4016",
+					"currency": "GBP",
+					"pre": "▲ "
+				}
+			},
+			{
+				"text": " gained."
+			}
+		],
+		"says": [
+			{
+				"key": "then",
+				"text": [
+					{
+						"fig": {
+							"amount": "3240",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " was there on Thu 23 Dec 2021."
+					}
+				]
+			},
+			{
+				"key": "in",
+				"text": [
+					{
+						"text": "In 5 years: "
+					},
+					{
+						"fig": {
+							"amount": "13800",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " paid in."
+					}
+				]
+			},
+			{
+				"key": "gain",
+				"text": [
+					{
+						"text": "In 5 years: "
+					},
+					{
+						"fig": {
+							"amount": "4016",
+							"currency": "GBP",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": " gained by investing."
+					}
+				]
+			},
+			{
+				"key": "now",
+				"text": [
+					{
+						"fig": {
+							"amount": "21056",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on Wed 23 Dec 2026."
+					}
+				]
+			},
+			{
+				"key": "values",
+				"text": [
+					{
+						"text": "A dot at each of the 61 values on record."
+					}
+				]
+			},
+			{
+				"key": "years",
+				"text": [
+					{
+						"text": "A dot at each 23 Dec, and what the year before it added."
+					}
+				]
+			},
+			{
+				"key": "growth",
+				"text": [
+					{
+						"text": "Grew about 7.4% a year: an estimate, from what is on record."
+					}
+				]
+			},
+			{
+				"key": "later",
+				"text": [
+					{
+						"text": "It may pay "
+					},
+					{
+						"fig": {
+							"amount": "5200",
+							"currency": "GBP",
+							"post": " a year"
+						}
+					},
+					{
+						"text": " from 57, the provider’s estimate."
+					}
+				]
+			},
+			{
+				"key": "rest:3m",
+				"text": [
+					{
+						"text": "In 3 months: "
+					},
+					{
+						"fig": {
+							"amount": "780",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " paid in, "
+					},
+					{
+						"fig": {
+							"amount": "245",
+							"currency": "GBP",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": " gained."
+					},
+					{
+						"text": " This view starts at "
+					},
+					{
+						"fig": {
+							"amount": "19500",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", not zero."
+					}
+				]
+			},
+			{
+				"key": "rest:1y",
+				"text": [
+					{
+						"text": "In 1 year: "
+					},
+					{
+						"fig": {
+							"amount": "3120",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " paid in, "
+					},
+					{
+						"fig": {
+							"amount": "2093",
+							"currency": "GBP",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": " gained."
+					},
+					{
+						"text": " This view starts at "
+					},
+					{
+						"fig": {
+							"amount": "14000",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", not zero."
+					}
+				]
+			},
+			{
+				"key": "rest:3y",
+				"text": [
+					{
+						"text": "In 3 years: "
+					},
+					{
+						"fig": {
+							"amount": "8820",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " paid in, "
+					},
+					{
+						"fig": {
+							"amount": "4367",
+							"currency": "GBP",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": " gained."
+					}
+				]
+			},
+			{
+				"key": "rest:5y",
+				"text": [
+					{
+						"text": "In 5 years: "
+					},
+					{
+						"fig": {
+							"amount": "13800",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " paid in, "
+					},
+					{
+						"fig": {
+							"amount": "4016",
+							"currency": "GBP",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": " gained."
+					}
+				]
+			},
+			{
+				"key": "at:2021-12-23",
+				"text": [
+					{
+						"text": "Thu 23 Dec 2021: "
+					},
+					{
+						"fig": {
+							"amount": "3240",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-01-23",
+				"text": [
+					{
+						"text": "Sun 23 Jan 2022: "
+					},
+					{
+						"fig": {
+							"amount": "3448",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-02-23",
+				"text": [
+					{
+						"text": "Wed 23 Feb 2022: "
+					},
+					{
+						"fig": {
+							"amount": "3650",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-03-23",
+				"text": [
+					{
+						"text": "Wed 23 Mar 2022: "
+					},
+					{
+						"fig": {
+							"amount": "3874",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-04-23",
+				"text": [
+					{
+						"text": "Sat 23 Apr 2022: "
+					},
+					{
+						"fig": {
+							"amount": "3966",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-05-23",
+				"text": [
+					{
+						"text": "Mon 23 May 2022: "
+					},
+					{
+						"fig": {
+							"amount": "4078",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-06-23",
+				"text": [
+					{
+						"text": "Thu 23 Jun 2022: "
+					},
+					{
+						"fig": {
+							"amount": "4179",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-07-23",
+				"text": [
+					{
+						"text": "Sat 23 Jul 2022: "
+					},
+					{
+						"fig": {
+							"amount": "4253",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-08-23",
+				"text": [
+					{
+						"text": "Tue 23 Aug 2022: "
+					},
+					{
+						"fig": {
+							"amount": "4349",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-09-23",
+				"text": [
+					{
+						"text": "Fri 23 Sep 2022: "
+					},
+					{
+						"fig": {
+							"amount": "4418",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-10-23",
+				"text": [
+					{
+						"text": "Sun 23 Oct 2022: "
+					},
+					{
+						"fig": {
+							"amount": "4582",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-11-23",
+				"text": [
+					{
+						"text": "Wed 23 Nov 2022: "
+					},
+					{
+						"fig": {
+							"amount": "4724",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2022-12-23",
+				"text": [
+					{
+						"text": "Fri 23 Dec 2022: "
+					},
+					{
+						"fig": {
+							"amount": "4866",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-01-23",
+				"text": [
+					{
+						"text": "Mon 23 Jan 2023: "
+					},
+					{
+						"fig": {
+							"amount": "5132",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-02-23",
+				"text": [
+					{
+						"text": "Thu 23 Feb 2023: "
+					},
+					{
+						"fig": {
+							"amount": "5426",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-03-23",
+				"text": [
+					{
+						"text": "Thu 23 Mar 2023: "
+					},
+					{
+						"fig": {
+							"amount": "5678",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-04-23",
+				"text": [
+					{
+						"text": "Sun 23 Apr 2023: "
+					},
+					{
+						"fig": {
+							"amount": "5923",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-05-23",
+				"text": [
+					{
+						"text": "Tue 23 May 2023: "
+					},
+					{
+						"fig": {
+							"amount": "6198",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-06-23",
+				"text": [
+					{
+						"text": "Fri 23 Jun 2023: "
+					},
+					{
+						"fig": {
+							"amount": "6500",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-07-23",
+				"text": [
+					{
+						"text": "Sun 23 Jul 2023: "
+					},
+					{
+						"fig": {
+							"amount": "6762",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-08-23",
+				"text": [
+					{
+						"text": "Wed 23 Aug 2023: "
+					},
+					{
+						"fig": {
+							"amount": "7012",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-09-23",
+				"text": [
+					{
+						"text": "Sat 23 Sep 2023: "
+					},
+					{
+						"fig": {
+							"amount": "7311",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-10-23",
+				"text": [
+					{
+						"text": "Mon 23 Oct 2023: "
+					},
+					{
+						"fig": {
+							"amount": "7467",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-11-23",
+				"text": [
+					{
+						"text": "Thu 23 Nov 2023: "
+					},
+					{
+						"fig": {
+							"amount": "7694",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2023-12-23",
+				"text": [
+					{
+						"text": "Sat 23 Dec 2023: "
+					},
+					{
+						"fig": {
+							"amount": "7869",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-01-23",
+				"text": [
+					{
+						"text": "Tue 23 Jan 2024: "
+					},
+					{
+						"fig": {
+							"amount": "8226",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-02-23",
+				"text": [
+					{
+						"text": "Fri 23 Feb 2024: "
+					},
+					{
+						"fig": {
+							"amount": "8585",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-03-23",
+				"text": [
+					{
+						"text": "Sat 23 Mar 2024: "
+					},
+					{
+						"fig": {
+							"amount": "8970",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-04-23",
+				"text": [
+					{
+						"text": "Tue 23 Apr 2024: "
+					},
+					{
+						"fig": {
+							"amount": "9366",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-05-23",
+				"text": [
+					{
+						"text": "Thu 23 May 2024: "
+					},
+					{
+						"fig": {
+							"amount": "9697",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-06-23",
+				"text": [
+					{
+						"text": "Sun 23 Jun 2024: "
+					},
+					{
+						"fig": {
+							"amount": "10079",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-07-23",
+				"text": [
+					{
+						"text": "Tue 23 Jul 2024: "
+					},
+					{
+						"fig": {
+							"amount": "10380",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-08-23",
+				"text": [
+					{
+						"text": "Fri 23 Aug 2024: "
+					},
+					{
+						"fig": {
+							"amount": "10649",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-09-23",
+				"text": [
+					{
+						"text": "Mon 23 Sep 2024: "
+					},
+					{
+						"fig": {
+							"amount": "10942",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-10-23",
+				"text": [
+					{
+						"text": "Wed 23 Oct 2024: "
+					},
+					{
+						"fig": {
+							"amount": "11220",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-11-23",
+				"text": [
+					{
+						"text": "Sat 23 Nov 2024: "
+					},
+					{
+						"fig": {
+							"amount": "11499",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2024-12-23",
+				"text": [
+					{
+						"text": "Mon 23 Dec 2024: "
+					},
+					{
+						"fig": {
+							"amount": "11800",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-01-23",
+				"text": [
+					{
+						"text": "Thu 23 Jan 2025: "
+					},
+					{
+						"fig": {
+							"amount": "12212",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-02-23",
+				"text": [
+					{
+						"text": "Sun 23 Feb 2025: "
+					},
+					{
+						"fig": {
+							"amount": "12593",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-03-23",
+				"text": [
+					{
+						"text": "Sun 23 Mar 2025: "
+					},
+					{
+						"fig": {
+							"amount": "12961",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-04-23",
+				"text": [
+					{
+						"text": "Wed 23 Apr 2025: "
+					},
+					{
+						"fig": {
+							"amount": "12921",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-05-23",
+				"text": [
+					{
+						"text": "Fri 23 May 2025: "
+					},
+					{
+						"fig": {
+							"amount": "12862",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-06-23",
+				"text": [
+					{
+						"text": "Mon 23 Jun 2025: "
+					},
+					{
+						"fig": {
+							"amount": "12780",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-07-23",
+				"text": [
+					{
+						"text": "Wed 23 Jul 2025: "
+					},
+					{
+						"fig": {
+							"amount": "13292",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-08-23",
+				"text": [
+					{
+						"text": "Sat 23 Aug 2025: "
+					},
+					{
+						"fig": {
+							"amount": "13799",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-09-23",
+				"text": [
+					{
+						"text": "Tue 23 Sep 2025: "
+					},
+					{
+						"fig": {
+							"amount": "14241",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-10-23",
+				"text": [
+					{
+						"text": "Thu 23 Oct 2025: "
+					},
+					{
+						"fig": {
+							"amount": "14750",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-11-23",
+				"text": [
+					{
+						"text": "Sun 23 Nov 2025: "
+					},
+					{
+						"fig": {
+							"amount": "15260",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2025-12-23",
+				"text": [
+					{
+						"text": "Tue 23 Dec 2025: "
+					},
+					{
+						"fig": {
+							"amount": "15843",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-01-23",
+				"text": [
+					{
+						"text": "Fri 23 Jan 2026: "
+					},
+					{
+						"fig": {
+							"amount": "16348",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-02-23",
+				"text": [
+					{
+						"text": "Mon 23 Feb 2026: "
+					},
+					{
+						"fig": {
+							"amount": "16773",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-03-23",
+				"text": [
+					{
+						"text": "Mon 23 Mar 2026: "
+					},
+					{
+						"fig": {
+							"amount": "17342",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-04-23",
+				"text": [
+					{
+						"text": "Thu 23 Apr 2026: "
+					},
+					{
+						"fig": {
+							"amount": "17650",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-05-23",
+				"text": [
+					{
+						"text": "Sat 23 May 2026: "
+					},
+					{
+						"fig": {
+							"amount": "18022",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-06-23",
+				"text": [
+					{
+						"text": "Tue 23 Jun 2026: "
+					},
+					{
+						"fig": {
+							"amount": "18470",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-07-23",
+				"text": [
+					{
+						"text": "Thu 23 Jul 2026: "
+					},
+					{
+						"fig": {
+							"amount": "18967",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-08-23",
+				"text": [
+					{
+						"text": "Sun 23 Aug 2026: "
+					},
+					{
+						"fig": {
+							"amount": "19547",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-09-23",
+				"text": [
+					{
+						"text": "Wed 23 Sep 2026: "
+					},
+					{
+						"fig": {
+							"amount": "20031",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-10-23",
+				"text": [
+					{
+						"text": "Fri 23 Oct 2026: "
+					},
+					{
+						"fig": {
+							"amount": "20371",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-11-23",
+				"text": [
+					{
+						"text": "Mon 23 Nov 2026: "
+					},
+					{
+						"fig": {
+							"amount": "20737",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", read off the picture."
+					}
+				]
+			},
+			{
+				"key": "at:2026-12-23",
+				"text": [
+					{
+						"text": "Wed 23 Dec 2026: "
+					},
+					{
+						"fig": {
+							"amount": "21056",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "values",
+				"label": "Values",
+				"text": "61",
+				"lights": [
+					"values"
+				],
+				"drawn": true
+			},
+			{
+				"id": "years",
+				"label": "Each year to 23 Dec",
+				"text": "5 years",
+				"lights": [
+					"years"
+				],
+				"drawn": true
+			},
+			{
+				"id": "growth",
+				"label": "Yearly growth",
+				"text": "Grew about 7.4% a year",
+				"sub": [
+					{
+						"text": "an estimate, from what is on record"
+					}
+				],
+				"lights": [
+					"growth",
+					"gain"
+				],
+				"rate": true
+			},
+			{
+				"id": "later",
+				"label": "May pay later",
+				"fig": {
+					"amount": "5200",
+					"currency": "GBP",
+					"post": " a year"
+				},
+				"sub": [
+					{
+						"text": "from 57, the provider’s estimate"
+					}
+				],
+				"lights": [
+					"later"
+				]
+			}
+		],
+		"draw": {
+			"kind": "graph",
+			"of": "pension",
+			"reads": [
+				{
+					"range": "3m",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "20031",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2655
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "780",
+								"currency": "GBP"
+							},
+							"low": 0.2655,
+							"high": 0.6555
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "245",
+								"currency": "GBP",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.6555,
+							"high": 0.778
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.778
+						}
+					]
+				},
+				{
+					"range": "3m",
+					"day": "2026-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "20031",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2655
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.2655,
+							"high": 0.2655
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.2655,
+							"high": 0.2655
+						},
+						{
+							"key": "now",
+							"label": "Sep 2026",
+							"fig": {
+								"amount": "20031",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2655
+						}
+					]
+				},
+				{
+					"range": "3m",
+					"day": "2026-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "20031",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2655
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "257",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.2655,
+							"high": 0.3941
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "83",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3941,
+							"high": 0.4355
+						},
+						{
+							"key": "now",
+							"label": "Oct 2026",
+							"fig": {
+								"amount": "20371",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.4355
+						}
+					]
+				},
+				{
+					"range": "3m",
+					"day": "2026-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "20031",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2655
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "523",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.2655,
+							"high": 0.5269
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "183",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5269,
+							"high": 0.6185
+						},
+						{
+							"key": "now",
+							"label": "Nov 2026",
+							"fig": {
+								"amount": "20737",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.6185
+						}
+					]
+				},
+				{
+					"range": "3m",
+					"day": "2026-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "20031",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2655
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "780",
+								"currency": "GBP"
+							},
+							"low": 0.2655,
+							"high": 0.6555
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "245",
+								"currency": "GBP",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.6555,
+							"high": 0.778
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.778
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2304
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "3120",
+								"currency": "GBP"
+							},
+							"low": 0.2304,
+							"high": 0.6204
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "2093",
+								"currency": "GBP",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.6204,
+							"high": 0.882
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.882
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2025-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2304
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.2304,
+							"high": 0.2304
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.2304,
+							"high": 0.2304
+						},
+						{
+							"key": "now",
+							"label": "Dec 2025",
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2304
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2304
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "265",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.2304,
+							"high": 0.2635
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "240",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.2635,
+							"high": 0.2935
+						},
+						{
+							"key": "now",
+							"label": "Jan 2026",
+							"fig": {
+								"amount": "16348",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2935
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2304
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "529",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.2304,
+							"high": 0.2966
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "401",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.2966,
+							"high": 0.3466
+						},
+						{
+							"key": "now",
+							"label": "Feb 2026",
+							"fig": {
+								"amount": "16773",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3466
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2304
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "769",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.2304,
+							"high": 0.3265
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "730",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3265,
+							"high": 0.4178
+						},
+						{
+							"key": "now",
+							"label": "Mar 2026",
+							"fig": {
+								"amount": "17342",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.4178
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2304
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "1033",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.2304,
+							"high": 0.3595
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "774",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3595,
+							"high": 0.4562
+						},
+						{
+							"key": "now",
+							"label": "Apr 2026",
+							"fig": {
+								"amount": "17650",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.4562
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2304
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "1290",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.2304,
+							"high": 0.3916
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "889",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3916,
+							"high": 0.5028
+						},
+						{
+							"key": "now",
+							"label": "May 2026",
+							"fig": {
+								"amount": "18022",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.5028
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2304
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "1554",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.2304,
+							"high": 0.4247
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1073",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4247,
+							"high": 0.5587
+						},
+						{
+							"key": "now",
+							"label": "Jun 2026",
+							"fig": {
+								"amount": "18470",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.5587
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2304
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "1811",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.2304,
+							"high": 0.4567
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1313",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4567,
+							"high": 0.6209
+						},
+						{
+							"key": "now",
+							"label": "Jul 2026",
+							"fig": {
+								"amount": "18967",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.6209
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2304
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "2075",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.2304,
+							"high": 0.4898
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1629",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4898,
+							"high": 0.6934
+						},
+						{
+							"key": "now",
+							"label": "Aug 2026",
+							"fig": {
+								"amount": "19547",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.6934
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2304
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "2340",
+								"currency": "GBP"
+							},
+							"low": 0.2304,
+							"high": 0.5229
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1848",
+								"currency": "GBP",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.5229,
+							"high": 0.7539
+						},
+						{
+							"key": "now",
+							"label": "Sep 2026",
+							"fig": {
+								"amount": "20031",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.7539
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2304
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "2597",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.2304,
+							"high": 0.555
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1931",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.555,
+							"high": 0.7964
+						},
+						{
+							"key": "now",
+							"label": "Oct 2026",
+							"fig": {
+								"amount": "20371",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.7964
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2304
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "2863",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.2304,
+							"high": 0.5882
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "2031",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5882,
+							"high": 0.8421
+						},
+						{
+							"key": "now",
+							"label": "Nov 2026",
+							"fig": {
+								"amount": "20737",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.8421
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2304
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "3120",
+								"currency": "GBP"
+							},
+							"low": 0.2304,
+							"high": 0.6204
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "2093",
+								"currency": "GBP",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.6204,
+							"high": 0.882
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.882
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "8820",
+								"currency": "GBP"
+							},
+							"low": 0.3148,
+							"high": 0.6676
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "4367",
+								"currency": "GBP",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.6676,
+							"high": 0.8422
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.8422
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2023-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.3148,
+							"high": 0.3148
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.3148,
+							"high": 0.3148
+						},
+						{
+							"key": "now",
+							"label": "Dec 2023",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "242",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.3244
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "115",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3244,
+							"high": 0.329
+						},
+						{
+							"key": "now",
+							"label": "Jan 2024",
+							"fig": {
+								"amount": "8226",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.329
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "483",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.3341
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "233",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3341,
+							"high": 0.3434
+						},
+						{
+							"key": "now",
+							"label": "Feb 2024",
+							"fig": {
+								"amount": "8585",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3434
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "710",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.3431
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "391",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3431,
+							"high": 0.3588
+						},
+						{
+							"key": "now",
+							"label": "Mar 2024",
+							"fig": {
+								"amount": "8970",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3588
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "951",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.3528
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "546",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3528,
+							"high": 0.3746
+						},
+						{
+							"key": "now",
+							"label": "Apr 2024",
+							"fig": {
+								"amount": "9366",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3746
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "1185",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.3622
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "643",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3622,
+							"high": 0.3879
+						},
+						{
+							"key": "now",
+							"label": "May 2024",
+							"fig": {
+								"amount": "9697",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3879
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "1427",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.3718
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "783",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3718,
+							"high": 0.4032
+						},
+						{
+							"key": "now",
+							"label": "Jun 2024",
+							"fig": {
+								"amount": "10079",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.4032
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "1661",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.3812
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "850",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3812,
+							"high": 0.4152
+						},
+						{
+							"key": "now",
+							"label": "Jul 2024",
+							"fig": {
+								"amount": "10380",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.4152
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "1903",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.3909
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "877",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3909,
+							"high": 0.426
+						},
+						{
+							"key": "now",
+							"label": "Aug 2024",
+							"fig": {
+								"amount": "10649",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.426
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "2144",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.4005
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "929",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4005,
+							"high": 0.4377
+						},
+						{
+							"key": "now",
+							"label": "Sep 2024",
+							"fig": {
+								"amount": "10942",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.4377
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "2378",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.4099
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "973",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4099,
+							"high": 0.4488
+						},
+						{
+							"key": "now",
+							"label": "Oct 2024",
+							"fig": {
+								"amount": "11220",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.4488
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "2620",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.4196
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1010",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4196,
+							"high": 0.46
+						},
+						{
+							"key": "now",
+							"label": "Nov 2024",
+							"fig": {
+								"amount": "11499",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.46
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2024-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "2854",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.4289
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1077",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4289,
+							"high": 0.472
+						},
+						{
+							"key": "now",
+							"label": "Dec 2024",
+							"fig": {
+								"amount": "11800",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.472
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "3096",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.4386
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1247",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4386,
+							"high": 0.4885
+						},
+						{
+							"key": "now",
+							"label": "Jan 2025",
+							"fig": {
+								"amount": "12212",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.4885
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "3337",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.4483
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1387",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4483,
+							"high": 0.5037
+						},
+						{
+							"key": "now",
+							"label": "Feb 2025",
+							"fig": {
+								"amount": "12593",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.5037
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "3556",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.457
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1536",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.457,
+							"high": 0.5184
+						},
+						{
+							"key": "now",
+							"label": "Mar 2025",
+							"fig": {
+								"amount": "12961",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.5184
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "3797",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.4667
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1255",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4667,
+							"high": 0.5168
+						},
+						{
+							"key": "now",
+							"label": "Apr 2025",
+							"fig": {
+								"amount": "12921",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.5168
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "4031",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.476
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "962",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.476,
+							"high": 0.5145
+						},
+						{
+							"key": "now",
+							"label": "May 2025",
+							"fig": {
+								"amount": "12862",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.5145
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "4273",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.4857
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "638",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4857,
+							"high": 0.5112
+						},
+						{
+							"key": "now",
+							"label": "Jun 2025",
+							"fig": {
+								"amount": "12780",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.5112
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "4507",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.495
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "916",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.495,
+							"high": 0.5317
+						},
+						{
+							"key": "now",
+							"label": "Jul 2025",
+							"fig": {
+								"amount": "13292",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.5317
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "4749",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.5047
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1181",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5047,
+							"high": 0.552
+						},
+						{
+							"key": "now",
+							"label": "Aug 2025",
+							"fig": {
+								"amount": "13799",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.552
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "4990",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.5144
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1382",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5144,
+							"high": 0.5696
+						},
+						{
+							"key": "now",
+							"label": "Sep 2025",
+							"fig": {
+								"amount": "14241",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.5696
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "5224",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.5237
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1657",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5237,
+							"high": 0.59
+						},
+						{
+							"key": "now",
+							"label": "Oct 2025",
+							"fig": {
+								"amount": "14750",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.59
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "5466",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.5334
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1925",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5334,
+							"high": 0.6104
+						},
+						{
+							"key": "now",
+							"label": "Nov 2025",
+							"fig": {
+								"amount": "15260",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.6104
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2025-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "5700",
+								"currency": "GBP"
+							},
+							"low": 0.3148,
+							"high": 0.5428
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "2274",
+								"currency": "GBP",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.5428,
+							"high": 0.6337
+						},
+						{
+							"key": "now",
+							"label": "Dec 2025",
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.6337
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "5965",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.5534
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "2514",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5534,
+							"high": 0.6539
+						},
+						{
+							"key": "now",
+							"label": "Jan 2026",
+							"fig": {
+								"amount": "16348",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.6539
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "6229",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.5639
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "2675",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5639,
+							"high": 0.6709
+						},
+						{
+							"key": "now",
+							"label": "Feb 2026",
+							"fig": {
+								"amount": "16773",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.6709
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "6469",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.5735
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "3004",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5735,
+							"high": 0.6937
+						},
+						{
+							"key": "now",
+							"label": "Mar 2026",
+							"fig": {
+								"amount": "17342",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.6937
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "6733",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.5841
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "3048",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5841,
+							"high": 0.706
+						},
+						{
+							"key": "now",
+							"label": "Apr 2026",
+							"fig": {
+								"amount": "17650",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.706
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "6990",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.5943
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "3163",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5943,
+							"high": 0.7209
+						},
+						{
+							"key": "now",
+							"label": "May 2026",
+							"fig": {
+								"amount": "18022",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.7209
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "7254",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.6049
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "3347",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.6049,
+							"high": 0.7388
+						},
+						{
+							"key": "now",
+							"label": "Jun 2026",
+							"fig": {
+								"amount": "18470",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.7388
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "7511",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.6152
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "3587",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.6152,
+							"high": 0.7587
+						},
+						{
+							"key": "now",
+							"label": "Jul 2026",
+							"fig": {
+								"amount": "18967",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.7587
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "7775",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.6258
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "3903",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.6258,
+							"high": 0.7819
+						},
+						{
+							"key": "now",
+							"label": "Aug 2026",
+							"fig": {
+								"amount": "19547",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.7819
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "8040",
+								"currency": "GBP"
+							},
+							"low": 0.3148,
+							"high": 0.6364
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "4122",
+								"currency": "GBP",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.6364,
+							"high": 0.8012
+						},
+						{
+							"key": "now",
+							"label": "Sep 2026",
+							"fig": {
+								"amount": "20031",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.8012
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "8297",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.6466
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "4205",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.6466,
+							"high": 0.8148
+						},
+						{
+							"key": "now",
+							"label": "Oct 2026",
+							"fig": {
+								"amount": "20371",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.8148
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "8563",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.3148,
+							"high": 0.6573
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "4305",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.6573,
+							"high": 0.8295
+						},
+						{
+							"key": "now",
+							"label": "Nov 2026",
+							"fig": {
+								"amount": "20737",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.8295
+						}
+					]
+				},
+				{
+					"range": "3y",
+					"day": "2026-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "8820",
+								"currency": "GBP"
+							},
+							"low": 0.3148,
+							"high": 0.6676
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "4367",
+								"currency": "GBP",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.6676,
+							"high": 0.8422
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.8422
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "13800",
+								"currency": "GBP"
+							},
+							"low": 0.1296,
+							"high": 0.6816
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "4016",
+								"currency": "GBP",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.6816,
+							"high": 0.8422
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.8422
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2021-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.1296,
+							"high": 0.1296
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.1296,
+							"high": 0.1296
+						},
+						{
+							"key": "now",
+							"label": "Dec 2021",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "211",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.1381
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "3",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.1379,
+							"high": 0.1381
+						},
+						{
+							"key": "now",
+							"label": "Jan 2022",
+							"fig": {
+								"amount": "3448",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1379
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "423",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.1465
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "13",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.146,
+							"high": 0.1465
+						},
+						{
+							"key": "now",
+							"label": "Feb 2022",
+							"fig": {
+								"amount": "3650",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.146
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "614",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.1542
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "20",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.1542,
+							"high": 0.155
+						},
+						{
+							"key": "now",
+							"label": "Mar 2022",
+							"fig": {
+								"amount": "3874",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.155
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "825",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.1626
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "99",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.1586,
+							"high": 0.1626
+						},
+						{
+							"key": "now",
+							"label": "Apr 2022",
+							"fig": {
+								"amount": "3966",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1586
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "1030",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.1708
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "192",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.1631,
+							"high": 0.1708
+						},
+						{
+							"key": "now",
+							"label": "May 2022",
+							"fig": {
+								"amount": "4078",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1631
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "1242",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.1793
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "303",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.1672,
+							"high": 0.1793
+						},
+						{
+							"key": "now",
+							"label": "Jun 2022",
+							"fig": {
+								"amount": "4179",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1672
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "1446",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.1875
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "433",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.1701,
+							"high": 0.1875
+						},
+						{
+							"key": "now",
+							"label": "Jul 2022",
+							"fig": {
+								"amount": "4253",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1701
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "1658",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.1959
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "549",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.174,
+							"high": 0.1959
+						},
+						{
+							"key": "now",
+							"label": "Aug 2022",
+							"fig": {
+								"amount": "4349",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.174
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "1869",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.2044
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "691",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.1767,
+							"high": 0.2044
+						},
+						{
+							"key": "now",
+							"label": "Sep 2022",
+							"fig": {
+								"amount": "4418",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1767
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "2074",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.2126
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "732",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.1833,
+							"high": 0.2126
+						},
+						{
+							"key": "now",
+							"label": "Oct 2022",
+							"fig": {
+								"amount": "4582",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1833
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "2285",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.221
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "801",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.189,
+							"high": 0.221
+						},
+						{
+							"key": "now",
+							"label": "Nov 2022",
+							"fig": {
+								"amount": "4724",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.189
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2022-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "2490",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.2292
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "864",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.1946,
+							"high": 0.2292
+						},
+						{
+							"key": "now",
+							"label": "Dec 2022",
+							"fig": {
+								"amount": "4866",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1946
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "2701",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.2377
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "809",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.2053,
+							"high": 0.2377
+						},
+						{
+							"key": "now",
+							"label": "Jan 2023",
+							"fig": {
+								"amount": "5132",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2053
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "2913",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.2461
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "727",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.217,
+							"high": 0.2461
+						},
+						{
+							"key": "now",
+							"label": "Feb 2023",
+							"fig": {
+								"amount": "5426",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.217
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "3104",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.2538
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "666",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.2271,
+							"high": 0.2538
+						},
+						{
+							"key": "now",
+							"label": "Mar 2023",
+							"fig": {
+								"amount": "5678",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2271
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "3315",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.2622
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "632",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.2369,
+							"high": 0.2622
+						},
+						{
+							"key": "now",
+							"label": "Apr 2023",
+							"fig": {
+								"amount": "5923",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2369
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "3520",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.2704
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "562",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.2479,
+							"high": 0.2704
+						},
+						{
+							"key": "now",
+							"label": "May 2023",
+							"fig": {
+								"amount": "6198",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2479
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "3732",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.2789
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "472",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.26,
+							"high": 0.2789
+						},
+						{
+							"key": "now",
+							"label": "Jun 2023",
+							"fig": {
+								"amount": "6500",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.26
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "3936",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.2871
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "414",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.2705,
+							"high": 0.2871
+						},
+						{
+							"key": "now",
+							"label": "Jul 2023",
+							"fig": {
+								"amount": "6762",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2705
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "4148",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.2955
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "376",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.2805,
+							"high": 0.2955
+						},
+						{
+							"key": "now",
+							"label": "Aug 2023",
+							"fig": {
+								"amount": "7012",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2805
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "4359",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.304
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "288",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.2924,
+							"high": 0.304
+						},
+						{
+							"key": "now",
+							"label": "Sep 2023",
+							"fig": {
+								"amount": "7311",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2924
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "4564",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.3122
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "337",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.2987,
+							"high": 0.3122
+						},
+						{
+							"key": "now",
+							"label": "Oct 2023",
+							"fig": {
+								"amount": "7467",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2987
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "4775",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.3206
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "321",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.3078,
+							"high": 0.3206
+						},
+						{
+							"key": "now",
+							"label": "Nov 2023",
+							"fig": {
+								"amount": "7694",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3078
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2023-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "4980",
+								"currency": "GBP"
+							},
+							"low": 0.1296,
+							"high": 0.3288
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "351",
+								"currency": "GBP",
+								"pre": "▼ "
+							},
+							"good": false,
+							"low": 0.3148,
+							"high": 0.3288
+						},
+						{
+							"key": "now",
+							"label": "Dec 2023",
+							"fig": {
+								"amount": "7869",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3148
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "5222",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.3385
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "236",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.329,
+							"high": 0.3385
+						},
+						{
+							"key": "now",
+							"label": "Jan 2024",
+							"fig": {
+								"amount": "8226",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.329
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "5463",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.3481
+						},
+						{
+							"key": "gain",
+							"label": "Lost",
+							"fig": {
+								"amount": "118",
+								"currency": "GBP",
+								"pre": "≈ ▼ "
+							},
+							"good": false,
+							"low": 0.3434,
+							"high": 0.3481
+						},
+						{
+							"key": "now",
+							"label": "Feb 2024",
+							"fig": {
+								"amount": "8585",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3434
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "5690",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.3572
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "40",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3572,
+							"high": 0.3588
+						},
+						{
+							"key": "now",
+							"label": "Mar 2024",
+							"fig": {
+								"amount": "8970",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3588
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "5931",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.3669
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "195",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3669,
+							"high": 0.3746
+						},
+						{
+							"key": "now",
+							"label": "Apr 2024",
+							"fig": {
+								"amount": "9366",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3746
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "6165",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.3762
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "292",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3762,
+							"high": 0.3879
+						},
+						{
+							"key": "now",
+							"label": "May 2024",
+							"fig": {
+								"amount": "9697",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3879
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "6407",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.3859
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "432",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3859,
+							"high": 0.4032
+						},
+						{
+							"key": "now",
+							"label": "Jun 2024",
+							"fig": {
+								"amount": "10079",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.4032
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "6641",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.3952
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "499",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.3952,
+							"high": 0.4152
+						},
+						{
+							"key": "now",
+							"label": "Jul 2024",
+							"fig": {
+								"amount": "10380",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.4152
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "6883",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.4049
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "526",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4049,
+							"high": 0.426
+						},
+						{
+							"key": "now",
+							"label": "Aug 2024",
+							"fig": {
+								"amount": "10649",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.426
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "7124",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.4146
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "578",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4146,
+							"high": 0.4377
+						},
+						{
+							"key": "now",
+							"label": "Sep 2024",
+							"fig": {
+								"amount": "10942",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.4377
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "7358",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.4239
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "622",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4239,
+							"high": 0.4488
+						},
+						{
+							"key": "now",
+							"label": "Oct 2024",
+							"fig": {
+								"amount": "11220",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.4488
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "7600",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.4336
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "659",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4336,
+							"high": 0.46
+						},
+						{
+							"key": "now",
+							"label": "Nov 2024",
+							"fig": {
+								"amount": "11499",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.46
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2024-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "7834",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.443
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "726",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.443,
+							"high": 0.472
+						},
+						{
+							"key": "now",
+							"label": "Dec 2024",
+							"fig": {
+								"amount": "11800",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.472
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "8076",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.4526
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "896",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4526,
+							"high": 0.4885
+						},
+						{
+							"key": "now",
+							"label": "Jan 2025",
+							"fig": {
+								"amount": "12212",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.4885
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "8317",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.4623
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1036",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4623,
+							"high": 0.5037
+						},
+						{
+							"key": "now",
+							"label": "Feb 2025",
+							"fig": {
+								"amount": "12593",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.5037
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "8536",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.471
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1185",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.471,
+							"high": 0.5184
+						},
+						{
+							"key": "now",
+							"label": "Mar 2025",
+							"fig": {
+								"amount": "12961",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.5184
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "8777",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.4807
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "904",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4807,
+							"high": 0.5168
+						},
+						{
+							"key": "now",
+							"label": "Apr 2025",
+							"fig": {
+								"amount": "12921",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.5168
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "9011",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.4901
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "611",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4901,
+							"high": 0.5145
+						},
+						{
+							"key": "now",
+							"label": "May 2025",
+							"fig": {
+								"amount": "12862",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.5145
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "9253",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.4997
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "287",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.4997,
+							"high": 0.5112
+						},
+						{
+							"key": "now",
+							"label": "Jun 2025",
+							"fig": {
+								"amount": "12780",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.5112
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "9487",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.5091
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "565",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5091,
+							"high": 0.5317
+						},
+						{
+							"key": "now",
+							"label": "Jul 2025",
+							"fig": {
+								"amount": "13292",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.5317
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "9729",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.5187
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "830",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5187,
+							"high": 0.552
+						},
+						{
+							"key": "now",
+							"label": "Aug 2025",
+							"fig": {
+								"amount": "13799",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.552
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "9970",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.5284
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1031",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5284,
+							"high": 0.5696
+						},
+						{
+							"key": "now",
+							"label": "Sep 2025",
+							"fig": {
+								"amount": "14241",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.5696
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "10204",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.5378
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1306",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5378,
+							"high": 0.59
+						},
+						{
+							"key": "now",
+							"label": "Oct 2025",
+							"fig": {
+								"amount": "14750",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.59
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "10446",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.5474
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1574",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5474,
+							"high": 0.6104
+						},
+						{
+							"key": "now",
+							"label": "Nov 2025",
+							"fig": {
+								"amount": "15260",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.6104
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2025-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "10680",
+								"currency": "GBP"
+							},
+							"low": 0.1296,
+							"high": 0.5568
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "1923",
+								"currency": "GBP",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.5568,
+							"high": 0.6337
+						},
+						{
+							"key": "now",
+							"label": "Dec 2025",
+							"fig": {
+								"amount": "15843",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.6337
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-01-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "10945",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.5674
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "2163",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5674,
+							"high": 0.6539
+						},
+						{
+							"key": "now",
+							"label": "Jan 2026",
+							"fig": {
+								"amount": "16348",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.6539
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-02-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "11209",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.578
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "2324",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.578,
+							"high": 0.6709
+						},
+						{
+							"key": "now",
+							"label": "Feb 2026",
+							"fig": {
+								"amount": "16773",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.6709
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-03-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "11449",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.5875
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "2653",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5875,
+							"high": 0.6937
+						},
+						{
+							"key": "now",
+							"label": "Mar 2026",
+							"fig": {
+								"amount": "17342",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.6937
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-04-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "11713",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.5981
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "2697",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.5981,
+							"high": 0.706
+						},
+						{
+							"key": "now",
+							"label": "Apr 2026",
+							"fig": {
+								"amount": "17650",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.706
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-05-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "11970",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.6084
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "2812",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.6084,
+							"high": 0.7209
+						},
+						{
+							"key": "now",
+							"label": "May 2026",
+							"fig": {
+								"amount": "18022",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.7209
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-06-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "12234",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.619
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "2996",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.619,
+							"high": 0.7388
+						},
+						{
+							"key": "now",
+							"label": "Jun 2026",
+							"fig": {
+								"amount": "18470",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.7388
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-07-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "12491",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.6292
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "3236",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.6292,
+							"high": 0.7587
+						},
+						{
+							"key": "now",
+							"label": "Jul 2026",
+							"fig": {
+								"amount": "18967",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.7587
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-08-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "12755",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.6398
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "3552",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.6398,
+							"high": 0.7819
+						},
+						{
+							"key": "now",
+							"label": "Aug 2026",
+							"fig": {
+								"amount": "19547",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.7819
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-09-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "13020",
+								"currency": "GBP"
+							},
+							"low": 0.1296,
+							"high": 0.6504
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "3771",
+								"currency": "GBP",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.6504,
+							"high": 0.8012
+						},
+						{
+							"key": "now",
+							"label": "Sep 2026",
+							"fig": {
+								"amount": "20031",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.8012
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-10-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "13277",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.6607
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "3854",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.6607,
+							"high": 0.8148
+						},
+						{
+							"key": "now",
+							"label": "Oct 2026",
+							"fig": {
+								"amount": "20371",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.8148
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-11-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "13543",
+								"currency": "GBP",
+								"pre": "≈ "
+							},
+							"low": 0.1296,
+							"high": 0.6713
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "3954",
+								"currency": "GBP",
+								"pre": "≈ ▲ "
+							},
+							"good": true,
+							"low": 0.6713,
+							"high": 0.8295
+						},
+						{
+							"key": "now",
+							"label": "Nov 2026",
+							"fig": {
+								"amount": "20737",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.8295
+						}
+					]
+				},
+				{
+					"range": "5y",
+					"day": "2026-12-23",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "3240",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1296
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "13800",
+								"currency": "GBP"
+							},
+							"low": 0.1296,
+							"high": 0.6816
+						},
+						{
+							"key": "gain",
+							"label": "Growth",
+							"fig": {
+								"amount": "4016",
+								"currency": "GBP",
+								"pre": "▲ "
+							},
+							"good": true,
+							"low": 0.6816,
+							"high": 0.8422
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "21056",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.8422
+						}
+					]
+				}
+			],
+			"years": [
+				{
+					"label": "2026",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "5213",
+							"currency": "GBP"
+						},
+						"words": "paid in and growth together",
+						"note": [
+							{
+								"fig": {
+									"amount": "15843",
+									"currency": "GBP"
+								}
+							},
+							{
+								"text": " on Tue 23 Dec 2025, and "
+							},
+							{
+								"fig": {
+									"amount": "21056",
+									"currency": "GBP"
+								}
+							},
+							{
+								"text": " on Wed 23 Dec 2026"
+							}
+						]
+					},
+					"y": 1.0
+				},
+				{
+					"label": "2025",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "4043",
+							"currency": "GBP"
+						},
+						"words": "paid in and growth together",
+						"note": [
+							{
+								"fig": {
+									"amount": "11800",
+									"currency": "GBP"
+								}
+							},
+							{
+								"text": " on Mon 23 Dec 2024, and "
+							},
+							{
+								"fig": {
+									"amount": "15843",
+									"currency": "GBP"
+								}
+							},
+							{
+								"text": " on Tue 23 Dec 2025"
+							}
+						]
+					},
+					"y": 0.7756
+				},
+				{
+					"label": "2024",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "3931",
+							"currency": "GBP"
+						},
+						"words": "paid in and growth together",
+						"note": [
+							{
+								"fig": {
+									"amount": "7869",
+									"currency": "GBP"
+								}
+							},
+							{
+								"text": " on Sat 23 Dec 2023, and "
+							},
+							{
+								"fig": {
+									"amount": "11800",
+									"currency": "GBP"
+								}
+							},
+							{
+								"text": " on Mon 23 Dec 2024"
+							}
+						]
+					},
+					"y": 0.7541
+				},
+				{
+					"label": "2023",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "3003",
+							"currency": "GBP"
+						},
+						"words": "paid in and growth together",
+						"note": [
+							{
+								"fig": {
+									"amount": "4866",
+									"currency": "GBP"
+								}
+							},
+							{
+								"text": " on Fri 23 Dec 2022, and "
+							},
+							{
+								"fig": {
+									"amount": "7869",
+									"currency": "GBP"
+								}
+							},
+							{
+								"text": " on Sat 23 Dec 2023"
+							}
+						]
+					},
+					"y": 0.5761
+				},
+				{
+					"label": "2022",
+					"change": {
+						"way": "up",
+						"good": true,
+						"fig": {
+							"amount": "1626",
+							"currency": "GBP"
+						},
+						"words": "paid in and growth together",
+						"note": [
+							{
+								"fig": {
+									"amount": "3240",
+									"currency": "GBP"
+								}
+							},
+							{
+								"text": " on Thu 23 Dec 2021, and "
+							},
+							{
+								"fig": {
+									"amount": "4866",
+									"currency": "GBP"
+								}
+							},
+							{
+								"text": " on Fri 23 Dec 2022"
+							}
+						]
+					},
+					"y": 0.3119
+				}
+			]
+		}
+	}
 }

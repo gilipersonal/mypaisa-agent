@@ -58,9 +58,18 @@ web/
   page numbers, and no scroll box in a card. A figure's pencil is in one place at a time: the page's rows have none
   while the list is open.
 - **A detail page** (MA-473): an open record, run, change or file has the page to itself, never beside its list, which
-  stays mounted and `hidden` so it comes back as it was left. From 900 px of page (`shell/page-width.svelte.ts`) it has
-  two sides (`shell/TwoSides.svelte`; a record's parts are placed by `records/sides.ts`). The page scrolls in `#main`,
+  stays mounted and `hidden` so it comes back as it was left. From 900 px of page (`shell/page-width.svelte.ts`) a loan,
+  a run, a change and a file have two sides (`shell/TwoSides.svelte`; a loan's parts are placed by `records/sides.ts`);
+  an asset is one picture with everything round it (next). The page scrolls in `#main`,
   which the router never moves: `shell/places.ts` keeps each page's place, so nothing else sets its scroll.
+- **An asset's page** (MA-489) is `components/records/picture/`: `Page.svelte` is the frame, `page.ts` says which part of
+  the sheet stands where, `Drawing.svelte` picks the drawing by its `kind`, and `pic.svelte.ts` holds what is lit and
+  what is tried. A part of the drawing and the figures it lights share a key the api sends. `records/Sheet.svelte` keeps
+  the one editor, the saving and the file viewer. Its styles are `styles/picture.css` and `styles/pic-*.css`.
+- **The two tags** (MA-491) are `components/records/tags/`: the words and their meanings are `#lib/wealth/tags.ts`, and
+  every total is the api's own, never added up here; a count is of the records it sent.
+- **A figure that rose or fell** (MA-492) is drawn by `components/records/change/Lit.svelte` from the api's `Change`,
+  on Home and Assets: the arrow is the direction, the colour what it means for the household, the size the api's.
 - **The page shell:** pages sit inside the shell in `components/shell/`; the design system's adaptive shell
   (`.mp-app`, `.mp-shell`, `.mp-cols`) arrives with the first real screens (MA-199, MA-183 to MA-185).
 

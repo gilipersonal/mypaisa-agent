@@ -9,6 +9,7 @@ from decimal import Decimal
 from typing import Literal
 
 from mypaisa_agent.domain.asset_sheet import ChartTick
+from mypaisa_agent.domain.assets import Change
 from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig, ViewOption
@@ -29,6 +30,7 @@ class Stat(DomainModel):
     label: str
     note: str
     fig: Fig
+    change: Change | None = None
 
 
 class Total(DomainModel):
@@ -42,9 +44,10 @@ class Total(DomainModel):
 
 
 class Month(DomainModel):
-    """The page at one month. `up` is how high the line stands; `owed_share` what is owed against what is owned, held to
-    1; the two percentages add up to 100 unless more is owed than owned. A viewer's copy has none of the three
-    (`services/home_page.py`)."""
+    """The page at one month. `owed_change` and `net_change` are how far each has come from today; today's own say what
+    is on its way, at the last month (MA-492). `up` is how high the line stands; `owed_share` what is owed against what
+    is owned, held to 1; the two percentages add up to 100 unless more is owed than owned. A viewer's copy has none of
+    the three (`services/home_page.py`)."""
 
     label: str
     owed: Fig
@@ -53,6 +56,8 @@ class Month(DomainModel):
     owed_share: Decimal | None = None
     owed_pct: str | None = None
     ours_pct: str | None = None
+    owed_change: Change | None = None
+    net_change: Change | None = None
 
 
 class Line(DomainModel):
@@ -69,15 +74,18 @@ class Line(DomainModel):
 
 
 class LoanLeft(DomainModel):
-    """What is left of a loan at a month, and that against what is owed on it today."""
+    """What is left of a loan at a month, and that against what is owed on it today; `change` how far it has come from
+    today, absent today itself (MA-492)."""
 
     fig: Fig
     share: Decimal
+    change: Change | None = None
 
 
 class HomeLoan(DomainModel):
     """A loan or a card with a balance. `left` runs from today to the month before it is paid off, `at_month`; one that
-    stays as it is has no `at_month` and a `left` for every month. `part` is its part of what is owed today, 0 to 1,
+    stays as it is has no `at_month` and a `left` for every month. `cleared` is all of it paid off, from `at_month` on
+    (MA-492). `part` is its part of what is owed today, 0 to 1,
     left out of a viewer's copy (MA-484)."""
 
     id: str
@@ -91,6 +99,7 @@ class HomeLoan(DomainModel):
     at_month: int | None = None
     left: tuple[LoanLeft, ...]
     part: Decimal | None = None
+    cleared: Change | None = None
 
 
 class PayoutStory(DomainModel):

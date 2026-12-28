@@ -36,13 +36,13 @@ from mypaisa_agent.api.schemas.assets import (
     chart_parts_out,
     chip_out,
     dated_out,
-    fig_out,
     line_out,
     part_out,
     rest_out,
     shared_section_out,
     stat_out,
 )
+from mypaisa_agent.api.schemas.bits import fig_out
 from mypaisa_agent.api.schemas.wealth import Fig, RecordEdit, Wire, edit_out
 from mypaisa_agent.domain import asset_sheet as sh
 from mypaisa_agent.domain import debt_sheet as s

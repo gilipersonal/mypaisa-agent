@@ -1,0 +1,1105 @@
+{
+	"tags": {
+		"nature": "movable",
+		"liquidity": "marketable"
+	},
+	"picture": {
+		"today": "2026-12-21",
+		"rest": [
+			{
+				"fig": {
+					"amount": "3000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": " in"
+			},
+			{
+				"text": ", "
+			},
+			{
+				"fig": {
+					"amount": "212",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": " out"
+			},
+			{
+				"text": ". What stayed in has fallen to "
+			},
+			{
+				"fig": {
+					"amount": "2585",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": "."
+			}
+		],
+		"says": [
+			{
+				"key": "then",
+				"text": [
+					{
+						"text": "The first balance in this view. What moved since is beside it."
+					}
+				]
+			},
+			{
+				"key": "in",
+				"text": [
+					{
+						"text": "2 payments, "
+					},
+					{
+						"fig": {
+							"amount": "2500",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on 5 Jan 2026 to "
+					},
+					{
+						"fig": {
+							"amount": "500.25",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on 1 Jul 2026."
+					}
+				]
+			},
+			{
+				"key": "out",
+				"text": [
+					{
+						"fig": {
+							"amount": "212",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " was withdrawn 2 times"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "12.35",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " of it fees"
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "gain",
+				"text": [
+					{
+						"text": "What is there now and what left, less what went in: "
+					},
+					{
+						"fig": {
+							"amount": "203",
+							"currency": "GBP",
+							"pre": "▼ "
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "now",
+				"text": [
+					{
+						"fig": {
+							"amount": "2585",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on Mon 21 Dec 2026"
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "payments",
+				"text": [
+					{
+						"text": "4 payments: a dot for each, a ring for money withdrawn."
+					}
+				]
+			},
+			{
+				"key": "balances",
+				"text": [
+					{
+						"text": "2 balances on record, a dot at each. The line only joins them."
+					}
+				]
+			},
+			{
+				"key": "rest:6m",
+				"text": [
+					{
+						"text": "From "
+					},
+					{
+						"fig": {
+							"amount": "2400",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on 30 Jun 2026: "
+					},
+					{
+						"fig": {
+							"amount": "500",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " in"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "212",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " out"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "103",
+							"currency": "GBP",
+							"pre": "▼ "
+						}
+					},
+					{
+						"text": " lost."
+					}
+				]
+			},
+			{
+				"key": "rest:1y",
+				"text": [
+					{
+						"text": "From "
+					},
+					{
+						"fig": {
+							"amount": "2400",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on 30 Jun 2026: "
+					},
+					{
+						"fig": {
+							"amount": "500",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " in"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "212",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " out"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "103",
+							"currency": "GBP",
+							"pre": "▼ "
+						}
+					},
+					{
+						"text": " lost."
+					}
+				]
+			},
+			{
+				"key": "rest:tax",
+				"text": [
+					{
+						"text": "From "
+					},
+					{
+						"fig": {
+							"amount": "2400",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on 30 Jun 2026: "
+					},
+					{
+						"fig": {
+							"amount": "500",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " in"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "212",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " out"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "103",
+							"currency": "GBP",
+							"pre": "▼ "
+						}
+					},
+					{
+						"text": " lost."
+					}
+				]
+			},
+			{
+				"key": "rest:all",
+				"text": [
+					{
+						"fig": {
+							"amount": "3000",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " in"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "212",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " out"
+					},
+					{
+						"text": ". What stayed in has fallen to "
+					},
+					{
+						"fig": {
+							"amount": "2585",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "at:2026-06-30",
+				"text": [
+					{
+						"text": "Tue 30 Jun 2026: "
+					},
+					{
+						"fig": {
+							"amount": "2400",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on "
+					},
+					{
+						"fig": {
+							"amount": "2500",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " in, net. "
+					},
+					{
+						"fig": {
+							"amount": "100",
+							"currency": "GBP",
+							"pre": "▼ "
+						}
+					},
+					{
+						"text": ", 4.0%."
+					}
+				]
+			},
+			{
+				"key": "at:2026-12-21",
+				"text": [
+					{
+						"text": "Mon 21 Dec 2026: "
+					},
+					{
+						"fig": {
+							"amount": "2585",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on "
+					},
+					{
+						"fig": {
+							"amount": "2788",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " in, net. "
+					},
+					{
+						"fig": {
+							"amount": "203",
+							"currency": "GBP",
+							"pre": "▼ "
+						}
+					},
+					{
+						"text": ", 6.7%."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "payments",
+				"label": "Payments",
+				"text": "4",
+				"lights": [
+					"payments"
+				],
+				"drawn": true
+			},
+			{
+				"id": "balances",
+				"label": "Balances",
+				"text": "2",
+				"lights": [
+					"balances"
+				],
+				"drawn": true
+			}
+		],
+		"draw": {
+			"kind": "graph",
+			"of": "account",
+			"reads": [
+				{
+					"range": "6m",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "2400",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "500.25",
+								"currency": "GBP"
+							},
+							"low": 0.1,
+							"high": 0.7945
+						},
+						{
+							"key": "out",
+							"label": "Withdrawn",
+							"fig": {
+								"amount": "212.35",
+								"currency": "GBP"
+							},
+							"low": 0.4997,
+							"high": 0.7945
+						},
+						{
+							"key": "gain",
+							"label": "Fell",
+							"fig": {
+								"amount": "102.50",
+								"currency": "GBP",
+								"pre": "▼ "
+							},
+							"good": false,
+							"low": 0.3574,
+							"high": 0.4997
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "2585.40",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3574
+						}
+					]
+				},
+				{
+					"range": "6m",
+					"day": "2026-06-30",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "2400",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.1,
+							"high": 0.1
+						},
+						{
+							"key": "out",
+							"label": "Withdrawn",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.1,
+							"high": 0.1
+						},
+						{
+							"key": "gain",
+							"label": "Rose",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.1,
+							"high": 0.1
+						},
+						{
+							"key": "now",
+							"label": "Jun 2026",
+							"fig": {
+								"amount": "2400",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1
+						}
+					]
+				},
+				{
+					"range": "6m",
+					"day": "2026-12-21",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "2400",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "500.25",
+								"currency": "GBP"
+							},
+							"low": 0.1,
+							"high": 0.7945
+						},
+						{
+							"key": "out",
+							"label": "Withdrawn",
+							"fig": {
+								"amount": "212.35",
+								"currency": "GBP"
+							},
+							"low": 0.4997,
+							"high": 0.7945
+						},
+						{
+							"key": "gain",
+							"label": "Fell",
+							"fig": {
+								"amount": "102.50",
+								"currency": "GBP",
+								"pre": "▼ "
+							},
+							"good": false,
+							"low": 0.3574,
+							"high": 0.4997
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "2585.40",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3574
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "2400",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "500.25",
+								"currency": "GBP"
+							},
+							"low": 0.1,
+							"high": 0.7945
+						},
+						{
+							"key": "out",
+							"label": "Withdrawn",
+							"fig": {
+								"amount": "212.35",
+								"currency": "GBP"
+							},
+							"low": 0.4997,
+							"high": 0.7945
+						},
+						{
+							"key": "gain",
+							"label": "Fell",
+							"fig": {
+								"amount": "102.50",
+								"currency": "GBP",
+								"pre": "▼ "
+							},
+							"good": false,
+							"low": 0.3574,
+							"high": 0.4997
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "2585.40",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3574
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-06-30",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "2400",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.1,
+							"high": 0.1
+						},
+						{
+							"key": "out",
+							"label": "Withdrawn",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.1,
+							"high": 0.1
+						},
+						{
+							"key": "gain",
+							"label": "Rose",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.1,
+							"high": 0.1
+						},
+						{
+							"key": "now",
+							"label": "Jun 2026",
+							"fig": {
+								"amount": "2400",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1
+						}
+					]
+				},
+				{
+					"range": "1y",
+					"day": "2026-12-21",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "2400",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "500.25",
+								"currency": "GBP"
+							},
+							"low": 0.1,
+							"high": 0.7945
+						},
+						{
+							"key": "out",
+							"label": "Withdrawn",
+							"fig": {
+								"amount": "212.35",
+								"currency": "GBP"
+							},
+							"low": 0.4997,
+							"high": 0.7945
+						},
+						{
+							"key": "gain",
+							"label": "Fell",
+							"fig": {
+								"amount": "102.50",
+								"currency": "GBP",
+								"pre": "▼ "
+							},
+							"good": false,
+							"low": 0.3574,
+							"high": 0.4997
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "2585.40",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3574
+						}
+					]
+				},
+				{
+					"range": "tax",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "2400",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "500.25",
+								"currency": "GBP"
+							},
+							"low": 0.1,
+							"high": 0.7945
+						},
+						{
+							"key": "out",
+							"label": "Withdrawn",
+							"fig": {
+								"amount": "212.35",
+								"currency": "GBP"
+							},
+							"low": 0.4997,
+							"high": 0.7945
+						},
+						{
+							"key": "gain",
+							"label": "Fell",
+							"fig": {
+								"amount": "102.50",
+								"currency": "GBP",
+								"pre": "▼ "
+							},
+							"good": false,
+							"low": 0.3574,
+							"high": 0.4997
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "2585.40",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3574
+						}
+					]
+				},
+				{
+					"range": "tax",
+					"day": "2026-06-30",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "2400",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.1,
+							"high": 0.1
+						},
+						{
+							"key": "out",
+							"label": "Withdrawn",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.1,
+							"high": 0.1
+						},
+						{
+							"key": "gain",
+							"label": "Rose",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.1,
+							"high": 0.1
+						},
+						{
+							"key": "now",
+							"label": "Jun 2026",
+							"fig": {
+								"amount": "2400",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1
+						}
+					]
+				},
+				{
+					"range": "tax",
+					"day": "2026-12-21",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Then",
+							"fig": {
+								"amount": "2400",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.1
+						},
+						{
+							"key": "in",
+							"label": "Paid in",
+							"fig": {
+								"amount": "500.25",
+								"currency": "GBP"
+							},
+							"low": 0.1,
+							"high": 0.7945
+						},
+						{
+							"key": "out",
+							"label": "Withdrawn",
+							"fig": {
+								"amount": "212.35",
+								"currency": "GBP"
+							},
+							"low": 0.4997,
+							"high": 0.7945
+						},
+						{
+							"key": "gain",
+							"label": "Fell",
+							"fig": {
+								"amount": "102.50",
+								"currency": "GBP",
+								"pre": "▼ "
+							},
+							"good": false,
+							"low": 0.3574,
+							"high": 0.4997
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "2585.40",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.3574
+						}
+					]
+				},
+				{
+					"range": "all",
+					"cols": [
+						{
+							"key": "in",
+							"label": "Put in",
+							"fig": {
+								"amount": "3000.25",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.9259
+						},
+						{
+							"key": "out",
+							"label": "Withdrawn",
+							"fig": {
+								"amount": "212.35",
+								"currency": "GBP"
+							},
+							"low": 0.8604,
+							"high": 0.9259
+						},
+						{
+							"key": "gain",
+							"label": "Fell 6.7%",
+							"fig": {
+								"amount": "202.50",
+								"currency": "GBP",
+								"pre": "▼ "
+							},
+							"good": false,
+							"low": 0.7979,
+							"high": 0.8604
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "2585.40",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.7979
+						}
+					]
+				},
+				{
+					"range": "all",
+					"day": "2026-06-30",
+					"cols": [
+						{
+							"key": "in",
+							"label": "Put in",
+							"fig": {
+								"amount": "2500",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.7715
+						},
+						{
+							"key": "out",
+							"label": "Withdrawn",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.7715,
+							"high": 0.7715
+						},
+						{
+							"key": "gain",
+							"label": "Fell 4.0%",
+							"fig": {
+								"amount": "100",
+								"currency": "GBP",
+								"pre": "▼ "
+							},
+							"good": false,
+							"low": 0.7407,
+							"high": 0.7715
+						},
+						{
+							"key": "now",
+							"label": "Jun 2026",
+							"fig": {
+								"amount": "2400",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.7407
+						}
+					]
+				},
+				{
+					"range": "all",
+					"day": "2026-12-21",
+					"cols": [
+						{
+							"key": "in",
+							"label": "Put in",
+							"fig": {
+								"amount": "3000.25",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.9259
+						},
+						{
+							"key": "out",
+							"label": "Withdrawn",
+							"fig": {
+								"amount": "212.35",
+								"currency": "GBP"
+							},
+							"low": 0.8604,
+							"high": 0.9259
+						},
+						{
+							"key": "gain",
+							"label": "Fell 6.7%",
+							"fig": {
+								"amount": "202.50",
+								"currency": "GBP",
+								"pre": "▼ "
+							},
+							"good": false,
+							"low": 0.7979,
+							"high": 0.8604
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "2585.40",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.7979
+						}
+					]
+				}
+			]
+		}
+	}
+}

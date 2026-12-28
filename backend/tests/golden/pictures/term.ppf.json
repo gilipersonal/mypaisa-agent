@@ -1,0 +1,208 @@
+{
+	"tags": {
+		"nature": "movable",
+		"liquidity": "locked_in",
+		"when": "until Mar 2031",
+		"says": "Pays on Mon 31 Mar 2031, not before."
+	},
+	"picture": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "Locked until Mon 31 Mar 2031. Interest goes in 5 more times, the last on that day."
+			}
+		],
+		"says": [
+			{
+				"key": "in",
+				"text": [
+					{
+						"fig": {
+							"amount": "680000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is in it today"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"fig": {
+							"amount": "6172",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ". What was put in, and when, is not on record."
+					}
+				]
+			},
+			{
+				"key": "rate",
+				"text": [
+					{
+						"text": "7.1% a year is the rate now. It can change, so no amount is drawn for the years ahead."
+					}
+				]
+			},
+			{
+				"key": "whose",
+				"text": [
+					{
+						"text": "All of it is Akash’s."
+					},
+					{
+						"text": " No nominee is on record."
+					}
+				]
+			},
+			{
+				"key": "day:0",
+				"text": [
+					{
+						"text": "Wed 31 Mar 2027: the first interest of 5 goes in. The amount is not known yet."
+					}
+				]
+			},
+			{
+				"key": "day:1",
+				"text": [
+					{
+						"text": "Fri 31 Mar 2028: the second interest of 5 goes in. The amount is not known yet."
+					}
+				]
+			},
+			{
+				"key": "day:2",
+				"text": [
+					{
+						"text": "Sat 31 Mar 2029: the third interest of 5 goes in. The amount is not known yet."
+					}
+				]
+			},
+			{
+				"key": "day:3",
+				"text": [
+					{
+						"text": "Sun 31 Mar 2030: the fourth interest of 5 goes in. The amount is not known yet."
+					}
+				]
+			},
+			{
+				"key": "day:4",
+				"text": [
+					{
+						"text": "Mon 31 Mar 2031: the last interest goes in, and it opens."
+					}
+				]
+			},
+			{
+				"key": "open",
+				"text": [
+					{
+						"text": "Mon 31 Mar 2031: the last interest goes in, and it opens."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "rate",
+				"label": "Rate",
+				"text": "7.1%",
+				"sub": [
+					{
+						"text": "a year, credited each 31 Mar"
+					}
+				],
+				"lights": [
+					"rate"
+				],
+				"rate": true
+			},
+			{
+				"id": "next",
+				"label": "Next interest",
+				"text": "Wed 31 Mar 2027",
+				"sub": [
+					{
+						"text": "the amount is not known yet"
+					}
+				],
+				"lights": [
+					"day:0"
+				]
+			},
+			{
+				"id": "matures",
+				"label": "Opens",
+				"text": "Mon 31 Mar 2031",
+				"sub": [
+					{
+						"text": "in 4 years and 3 months"
+					}
+				],
+				"lights": [
+					"open",
+					"day:4"
+				],
+				"drawn": true
+			},
+			{
+				"id": "whose",
+				"label": "Whose",
+				"text": "Akash’s, all of it",
+				"sub": [
+					{
+						"text": "no nominee on record"
+					}
+				],
+				"lights": [
+					"whose"
+				]
+			}
+		],
+		"asks": [
+			{
+				"title": "Say what was put in, and when",
+				"note": "Then it shows its gain or its loss.",
+				"ask": "Add what was put into PPF · SBI, and when"
+			}
+		],
+		"draw": {
+			"kind": "term",
+			"scheme": "ppf",
+			"nowY": 1.0,
+			"days": [
+				{
+					"day": "2027-03-31",
+					"label": "Wed 31 Mar 2027",
+					"what": "credit"
+				},
+				{
+					"day": "2028-03-31",
+					"label": "Fri 31 Mar 2028",
+					"what": "credit"
+				},
+				{
+					"day": "2029-03-31",
+					"label": "Sat 31 Mar 2029",
+					"what": "credit"
+				},
+				{
+					"day": "2030-03-31",
+					"label": "Sun 31 Mar 2030",
+					"what": "credit"
+				},
+				{
+					"day": "2031-03-31",
+					"label": "Mon 31 Mar 2031",
+					"what": "end"
+				}
+			],
+			"counted": true
+		}
+	}
+}

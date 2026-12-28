@@ -2,6 +2,7 @@
  * full list, and its words. The rows come largest first from the data; an order only reorders them, and works out no
  * figure. */
 import type { ListGroup, ListRow } from '#lib/wealth/records.ts';
+import { TAG_WORDS } from '#lib/wealth/tags.ts';
 
 export type RowOrder = 'largest' | 'soonest' | 'name';
 
@@ -34,9 +35,11 @@ export function inOrder(rows: readonly ListRow[], order: RowOrder): ListRow[] {
 	return [...rows];
 }
 
-/** What a search reads of a row: its name and the line under it. */
+/** What a search reads of a row: its name and the line under it, its tags' words with it (MA-491). */
 export function rowText(row: ListRow): string {
-	return `${row.name} ${row.note}`;
+	const { name, note, tags } = row;
+	if (!tags) return `${name} ${note}`;
+	return `${name} ${note} ${TAG_WORDS[tags.liquidity].word} ${tags.when ?? ''} ${TAG_WORDS[tags.nature].word}`;
 }
 
 /** The kind's name alone ("Deposits"), from its own field or its label ("Deposits · 34"). */

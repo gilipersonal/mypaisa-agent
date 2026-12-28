@@ -1,0 +1,244 @@
+{
+ "note": "Made up. today is Sun 27 Dec 2026; 121 rupees to the pound.",
+ "flat": {
+  "over": "Flat being built · India · Akash, Mashu and Mani, a third each",
+  "title": "Flat, Lake View (Park Road)",
+  "value": "₹84,00,000",
+  "alt": "£69,421",
+  "valued": "Wed 25 Nov 2026",
+  "line": "Akash’s valuation, 25 Nov 2026.",
+  "chips": [
+   "Being built",
+   "Handover May 2029"
+  ],
+  "loan": {
+   "left": "₹18,90,000",
+   "whose": "Lotus Bank, Akash’s",
+   "sanctioned": "₹63,00,000",
+   "drawn_pct": "30%",
+   "not_drawn": "₹44,10,000",
+   "opens": "the loan’s own page"
+  },
+  "equity": {
+   "value": "₹65,10,000",
+   "pct_of_value": "77.5%",
+   "loan_pct_of_value": "22.5%"
+  },
+  "each_third": "₹28,00,000",
+  "handover": "May 2029",
+  "handover_in": "about 2½ years",
+  "months_to_handover": 29,
+  "at_completion": {
+   "value": "₹72,00,000",
+   "note": "the price with its charges; not its value"
+  },
+  "events": [
+   {
+    "title": "Valuation",
+    "day": "Wed 25 Nov 2026",
+    "by": "Akash, in the chat",
+    "fig": "₹84,00,000"
+   }
+  ],
+  "details_on_record": [],
+  "details_not_on_record": [
+   "Account number",
+   "Held with",
+   "Scheme or type",
+   "In the names of",
+   "Opened",
+   "Matures or ends",
+   "Nominee",
+   "Read from"
+  ],
+  "files": [],
+  "files_empty": "No files yet. A demand letter sent in the chat is kept with this record, and opens from here.",
+  "editable": "nothing on it is corrected in place but its key details"
+ },
+ "savings": {
+  "over": "Savings account · India · Mani and Akash, half each",
+  "title": "Savings · Banyan Post, Park Road (…4417)",
+  "value": "₹64,250",
+  "alt": "£531",
+  "value_editable": true,
+  "as_of": "Thu 16 Apr 2026",
+  "as_of_age": "8 months ago",
+  "chips": [
+   "Liquid"
+  ],
+  "access": "Instant",
+  "whose": "Mani and Akash, half each",
+  "each_half": "₹32,125",
+  "events": [
+   {
+    "title": "Balance on record",
+    "day": "Thu 16 Apr 2026",
+    "by": "the passbook’s balance",
+    "fig": "₹64,250"
+   }
+  ],
+  "context": {
+   "what": "all the cash the household can use now",
+   "value": "₹2,14,250",
+   "accounts": 4,
+   "this_pct": "30%",
+   "rest": "₹1,50,000"
+  },
+  "details_on_record": [
+   [
+    "Account number",
+    "0100 2746 4417",
+    "copy, edit"
+   ],
+   [
+    "Held with",
+    "Banyan Post, Park Road",
+    "edit"
+   ],
+   [
+    "Scheme or type",
+    "Everyday savings, with a card",
+    "edit"
+   ],
+   [
+    "In the names of",
+    "Mani Rao and Akash Rao",
+    "edit"
+   ],
+   [
+    "Nominee",
+    "Registered; no name given",
+    "edit"
+   ]
+  ],
+  "details_not_on_record": [
+   "Opened",
+   "Matures or ends",
+   "Read from"
+  ],
+  "files": [],
+  "files_empty": "No files yet. A statement sent in the chat is kept with this record, and opens from here."
+ },
+ "deposit": {
+  "over": "Fixed deposit · India · Mani and Akash, half each",
+  "title": "TD 1 yr · Banyan Post, Park Road (…5820)",
+  "value": "₹4,00,000",
+  "alt": "£3,306",
+  "chips": [
+   "Locked until Wed 14 Apr 2027"
+  ],
+  "file_marks": "the amount, the opening day and the maturity day each came from the kept slip",
+  "put_in": "₹4,00,000",
+  "opened": "Tue 14 Apr 2026",
+  "matures": "Wed 14 Apr 2027",
+  "at_maturity": "₹4,28,322",
+  "at_maturity_alt": "£3,540",
+  "at_maturity_n": 428322,
+  "rate": "6.9%",
+  "rate_note": "a year, compounded quarterly",
+  "earns_in_all": "₹28,322",
+  "interest_so_far": "₹13,919",
+  "interest_so_far_note": "added on 14 Jul and 14 Oct; it is paid with the rest at maturity, and the record’s value stays the principal until then",
+  "days_in_all": 365,
+  "days_gone": 257,
+  "days_left": 108,
+  "quarters": [
+   {
+    "day": "Tue 14 Jul 2026",
+    "iso": "2026-07-14",
+    "added": "₹6,900",
+    "value": "₹4,06,900",
+    "n": 406900,
+    "added_n": 6900,
+    "done": true
+   },
+   {
+    "day": "Wed 14 Oct 2026",
+    "iso": "2026-10-14",
+    "added": "₹7,019",
+    "value": "₹4,13,919",
+    "n": 413919,
+    "added_n": 7019,
+    "done": true
+   },
+   {
+    "day": "Thu 14 Jan 2027",
+    "iso": "2027-01-14",
+    "added": "₹7,140",
+    "value": "₹4,21,059",
+    "n": 421059,
+    "added_n": 7140,
+    "done": false
+   },
+   {
+    "day": "Wed 14 Apr 2027",
+    "iso": "2027-04-14",
+    "added": "₹7,263",
+    "value": "₹4,28,322",
+    "n": 428322,
+    "added_n": 7263,
+    "done": false
+   }
+  ],
+  "each_half": "₹2,00,000",
+  "whose": "Mani and Akash, half each",
+  "events": [
+   {
+    "title": "Put in",
+    "day": "Tue 14 Apr 2026",
+    "by": "from the deposit slip",
+    "fig": "₹4,00,000"
+   }
+  ],
+  "details_on_record": [
+   [
+    "Account number",
+    "0202 3318 5820",
+    "copy, edit"
+   ],
+   [
+    "Held with",
+    "Banyan Post, Park Road",
+    "edit"
+   ],
+   [
+    "Scheme or type",
+    "One year term deposit",
+    "edit"
+   ],
+   [
+    "In the names of",
+    "Mani Rao and Akash Rao",
+    "edit"
+   ],
+   [
+    "Opened",
+    "Tue 14 Apr 2026",
+    "edit, 1 file"
+   ],
+   [
+    "Matures or ends",
+    "Wed 14 Apr 2027",
+    "edit, 1 file"
+   ],
+   [
+    "Nominee",
+    "Registered; no name on the slip",
+    "edit"
+   ],
+   [
+    "Read from",
+    "deposit-slip.jpg, sent Mon 14 Dec 2026",
+    "opens the kept file"
+   ]
+  ],
+  "details_not_on_record": [],
+  "files": [
+   {
+    "name": "deposit-slip.jpg",
+    "note": "Photo · the deposit slip",
+    "gave": "Gave the amount, the opening date and the maturity date."
+   }
+  ]
+ }
+}

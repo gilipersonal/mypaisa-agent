@@ -229,6 +229,59 @@ PicKind = Literal[
 ]
 
 
+# ---------- a rise or a fall, and a record's two tags (MA-492, MA-491; docs/backend/asset-page-design.md) ----------
+
+ChangeSize = Literal["small", "medium", "large"]
+NatureId = Literal["immovable", "movable"]
+LiquidityId = Literal["liquid", "marketable", "fixed_term", "locked_in", "illiquid"]
+
+
+class Change(DomainModel):
+    """A figure that rose or fell (MA-492). `way` is where the figure went and `good` what that means for the household:
+    a debt that came down is down and good. `fig` is by how much, its size alone; `pct` that of what it is measured
+    against ("12.4%") and `size` how big it is, from the per cent and never from the pounds: under 10% small, 10% up to
+    50% medium, 50% and over large. `words` stand beside it ("less owed by Oct 2045") and say by when, for anything that
+    has not happened yet; `note` is what a press on it says. A figure that did not move has no `Change` at all; one
+    with nothing on record to be measured against, as what a pension grew by, has one with no `pct` and no `size`."""
+
+    way: Literal["up", "down"]
+    good: bool
+    fig: Fig
+    pct: str | None = None
+    size: ChangeSize | None = None
+    words: str | None = None
+    note: tuple[Bit, ...] = ()
+
+
+class Tags(DomainModel):
+    """A record's two tags (MA-491): whether it can be moved, and how soon it is money. `when` stands after the second
+    word ("14 Apr 2027", "until 57", "until Apr 2034", "matured") and `says` is that in a sentence for this record
+    ("Pays on Wed 14 Apr 2027."); both absent when there is nothing to add. What the words mean is the door's copy."""
+
+    nature: NatureId
+    liquidity: LiquidityId
+    when: str | None = None
+    says: str | None = None
+
+
+class TagTotal(DomainModel):
+    """How many of the records on the page carry a word, and what they add up to in the page's currency. Those of
+    `nature` add up to the page's total, and so do those of `liquidity`."""
+
+    id: NatureId | LiquidityId
+    count: int
+    total: Fig
+
+
+class TagPart(DomainModel):
+    """A kind's part by how soon it is money: `share` is of the kind's own total, and the parts add up to it."""
+
+    id: LiquidityId
+    count: int
+    fig: Fig
+    share: Decimal
+
+
 class TrailRow(DomainModel):
     """One thing a step is made of: a payment, a valuation's change, a quarter's interest, the loan on a home. `fig` is
     never below nothing, `way` says which way it went (absent on a part of what is there now); `sub` is the figure it
@@ -253,6 +306,7 @@ class TrailStep(DomainModel):
     note: tuple[Bit, ...] = ()
     fig: Fig
     rows: tuple[TrailRow, ...] = ()
+    change: Change | None = None
 
 
 class Trail(DomainModel):
@@ -264,21 +318,36 @@ class Trail(DomainModel):
 
 
 class WhatIfOut(DomainModel):
+    """What follows. `key` names the figure of the picture it stands in for while it is tried (`PicSum.key`)."""
+
     label: str
     fig: Fig | None = None
     text: str | None = None
     up: bool | None = None
+    key: str | None = None
+
+
+class TriedStep(DomainModel):
+    """A quarter of a deposit at the rate tried: what it would add, what it would come to, and its height."""
+
+    added: Fig
+    value: Fig
+    y: Decimal
 
 
 class WhatIfStop(DomainModel):
     """One place of the slider: what is supposed (`say`), what follows, and the steps it changes, where it changes the
-    picture: `up` and `down` absent when there is none, `now` absent when the picture stays."""
+    picture: `up` and `down` absent when there is none, `now` absent when the picture stays. `heights` are the lengths
+    of the record's own picture at it (MA-489), in the order its drawing gives them, 0 to 1 of the largest the slider
+    reaches, so the scale stays put while it moves; `steps` a deposit's quarters in their place."""
 
     say: Bit
     outs: tuple[WhatIfOut, ...]
     up: Fig | None = None
     down: Fig | None = None
     now: Fig | None = None
+    heights: tuple[Decimal, ...] | None = None
+    steps: tuple[TriedStep, ...] | None = None
 
 
 class WhatIf(DomainModel):
@@ -382,7 +451,8 @@ class ListRow(DomainModel):
     """`lead` is the two letters that stand for the record until it has an icon (MA-241); `alt` the value in the other
     currency; `rest_if`, on a row past the first rows, the rest line its kind leaves when the row is chosen and shown
     above the fold: the door works out no figure (MA-217 S14). `part` is its part of its kind's total, 0 to 1
-    (MA-484)."""
+    (MA-484). `tags` are its two (MA-491), and `about` its note without the day or the age its tag already says;
+    `change` what it rose or fell by (MA-492), as `gain` says it for a door that draws no badge."""
 
     id: str
     href: str
@@ -400,6 +470,9 @@ class ListRow(DomainModel):
     pic: RowPic | None = None
     moved: tuple[TrailPart, ...] | None = None
     part: Decimal | None = None
+    tags: Tags | None = None
+    about: str | None = None
+    change: Change | None = None
 
 
 class KindNoun(DomainModel):
@@ -414,7 +487,9 @@ class ShowAll(DomainModel):
 
 class ListGroup(DomainModel):
     """A kind's rows. `share` is the kind's part of what the view owns, 0 to 1, and `share_text` it in words; `line`
-    the kind line ("1 from pay-ins · 29 at the default"); `rest` the line for the rows below the fold."""
+    the kind line ("1 from pay-ins · 29 at the default"); `rest` the line for the rows below the fold; `split` its total
+    by how soon it is money (MA-491); `changes` what its records rose by and what they fell by, in that order, each only
+    when there is one (MA-492)."""
 
     id: KindId
     label: str
@@ -431,6 +506,8 @@ class ListGroup(DomainModel):
     all: ShowAll | None = None
     bar: KindTrail | None = None
     trail: Trail | None = None
+    split: tuple[TagPart, ...] | None = None
+    changes: tuple[Change, ...] | None = None
 
 
 class FilterOption(DomainModel):
@@ -687,7 +764,8 @@ class AssetsPage(DomainModel):
     """`empty` while the household has no assets; `matching` the words over a filtered list, and `no_match` set when
     the filters match nothing; `few` set for a household with few records; `periods` set on a kind's page; `trail` how
     the money got to what it is (MA-469), absent while no record says what went in; `masked` when the api hid the
-    amounts from a viewer (MA-396)."""
+    amounts from a viewer (MA-396); `tags` how many records on the page carry each word and what they add up to, a word
+    no record carries left out (MA-491); `change` what the records that say what went in rose or fell by (MA-492)."""
 
     empty: bool
     head: str
@@ -704,6 +782,8 @@ class AssetsPage(DomainModel):
     periods: tuple[KindPeriod, ...] | None = None
     trail: Trail | None = None
     masked: bool = False
+    tags: tuple[TagTotal, ...] = ()
+    change: Change | None = None
 
 
 # ---------- what the page is composed from ----------

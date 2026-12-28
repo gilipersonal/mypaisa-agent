@@ -552,9 +552,9 @@
               ] }
             ] },
             { groups: [
-              { name: 'Meaning', hint: 'Gains green with ▲, falls quiet with ▼, red only to act', tokens: [
+              { name: 'Meaning', hint: '▲ ▼ which way, green or red what it means', tokens: [
                 T('--mp-up', 'Good: gains with ▲, and status-OK marks (done, verified, nothing to do)', txt('up'), ['#1D7A3E', '5.4:1', 'on surface'], ['#44D17A', '8.7:1', 'on surface']),
-                T('--mp-down-quiet', 'Everyday falls, always with ▼; never alarm red', txt('down-quiet'), ['#4E5462', '7.6:1', 'on surface'], ['#C5CCD7', '10.6:1', 'on surface']),
+                T('--mp-down-quiet', 'What is owed, on a chart: a quiet ink, no fall', txt('down-quiet'), ['#4E5462', '7.6:1', 'on surface'], ['#C5CCD7', '10.6:1', 'on surface']),
                 T('--mp-alert', 'Red-tier alerts that ask for action; rare. A crimson, kept apart from the coral accent so a destructive action never looks like the primary one', txt('alert'), ['#B5123F', '6.7:1', 'on surface; 6.1:1 on bg'], ['#FF9AAE', '8.5:1', 'on surface; 9.6:1 on bg, 7.3:1 on hero']),
                 T('--mp-alert-bg', 'Ground of the alert chip and banner', txt('alert', 'alert-bg'), ['#FCE4EA', '5.6:1', 'alert on it'], ['#3A1724', '7.9:1', 'alert on it'])
               ] },
@@ -724,7 +724,7 @@
             voice: [
               { yes: 'Nothing to do this week.', no: 'No actionable signals detected.', why: 'Say what it means for you, in the words you would use.' },
               { yes: 'Groceries came to £702 against a £650 plan. Ask why here; an admin can change the plan in the chat.', no: 'BUDGET_EXCEEDED: category GROCERIES +8%.', why: 'Plain facts about your own money. MyPaisa never trades and never advises.' },
-              { yes: 'NASDAQ 100 is down 3.1% this week. Falls like this are common.', no: 'Alert! NASDAQ 100 has dropped 3.1%.', why: 'Calm about losses: quiet ink and ▼. Red is kept for alerts that ask you to act.' },
+              { yes: 'NASDAQ 100 is down 3.1% this week. Falls like this are common.', no: 'Alert! NASDAQ 100 has dropped 3.1%.', why: 'Calm about losses: ▼ in red ink and plain words. An alert is kept for what asks you to act.' },
               { yes: '£25,800 at Friday’s close.', no: 'Our AI estimates your portfolio at £25,800.', why: 'Figures come from the ledger and the prices, never from the AI.' },
               { yes: 'NASDAQ 100 has returned 14.2% a year: every buy since 2021, on its own date.', no: 'IRR (money-weighted) = 0.142.', why: 'Returns in plain words: how much, from what, and since when.' },
               { yes: 'Friday’s prices are late, so you’re seeing Thursday’s. We’ll update when they land.', no: 'Error 503: upstream price feed unavailable.', why: 'An error says what happened, what it means for you and what happens next.' }

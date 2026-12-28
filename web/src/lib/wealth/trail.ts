@@ -3,6 +3,7 @@
  * (22 Dec 2026): what was put in, what was withdrawn, the fees, what it rose and fell by, and
  * what is there now. Every figure is the backend's; the door draws lengths from them and works out no amount. Types
  * only: no framework, no Intl. */
+import type { Change } from './change.ts';
 import type { Bit } from './curve.ts';
 import type { Fig } from './overview.ts';
 import type { RowSource } from './records.ts';
@@ -31,6 +32,8 @@ export interface TrailStep {
 	note: Bit[];
 	fig: Fig;
 	rows: TrailRow[];
+	/** MA-492: what it rose or fell by, on the step that says so. */
+	change?: Change;
 }
 
 /** How a kind, or everything owned, got to what it is. */
@@ -46,6 +49,15 @@ export interface WhatIfOut {
 	text?: string;
 	/** A gain or a loss; absent when it is neither. */
 	up?: boolean;
+	/** MA-489: the figure of the picture's sum it stands in for while it is tried (`PicSum.key`). */
+	key?: string;
+}
+
+/** A quarter of a deposit at the rate tried (MA-489). */
+export interface TriedStep {
+	added: Fig;
+	value: Fig;
+	y: number;
 }
 
 /** One place of the slider: what it says, what comes of it, and the picture's own steps at it. */
@@ -55,6 +67,10 @@ export interface WhatIfStop {
 	up?: Fig;
 	down?: Fig;
 	now?: Fig;
+	/** MA-489: the lengths of the record's own picture at it, in the order its drawing gives them, 0 to 1 of the largest
+	 * the slider reaches; a deposit has its quarters in their place. */
+	heights?: number[];
+	steps?: TriedStep[];
 }
 
 export interface WhatIf {

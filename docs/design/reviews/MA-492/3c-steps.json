@@ -1,0 +1,16 @@
+{
+	"home": [
+		["press", "[data-testid=\"mp.home.later\"]", 130], ["shot", "1-moving"], ["contrast", "a step, moving"], ["wait", 700], ["shot", "2-step"], ["contrast", "a step"],
+		["press", ".hm-ends button:last-child", 180], ["shot", "3-moving"], ["contrast", "Oct 2045, moving"], ["wait", 700], ["shot", "4-oct2045"], ["contrast", "Oct 2045"],
+		["press", ".hm-loan:nth-child(3) .hm-pill", 900], ["shot", "5-loans"], ["contrast", "Feb 2029, loans"],
+		["press", "[aria-label=\"Hide amounts\"]:visible", 300], ["shot", "6-hidden"]
+	],
+	"assets": [
+		["press", ".trl-step[data-way=\"down\"]", 700], ["shot", "1-fell"], ["contrast", "Fell"],
+		["press", ".trl-step[data-way=\"up\"]", 160], ["shot", "2-rose-moving"], ["wait", 800],
+		["press", "[data-kind=\"investments\"]", 220], ["shot", "3-open-moving"], ["contrast", "opening"], ["wait", 1000], ["shot", "4-open"], ["contrast", "open"],
+		["press", ".rf-end:first-child", 260], ["shot", "5-rise-moving"], ["contrast", "the list, moving"], ["wait", 1200], ["shot", "6-rise"], ["contrast", "the list"],
+		["press", ".hh .rf-end:last-child", 1000], ["shot", "7-fall"], ["contrast", "the fall"], ["key", "Escape", 300],
+		["press", "[aria-label=\"Hide amounts\"]:visible", 300], ["shot", "8-hidden"]
+	]
+}

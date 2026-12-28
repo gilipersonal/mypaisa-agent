@@ -18,7 +18,8 @@
 						"fig": {
 							"amount": "87920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Loss",
@@ -26,8 +27,13 @@
 							"amount": "19000",
 							"currency": "GBP"
 						},
-						"up": false
+						"up": false,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.5992,
+					0.1694
 				]
 			},
 			{
@@ -43,7 +49,8 @@
 						"fig": {
 							"amount": "98920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Loss",
@@ -51,8 +58,13 @@
 							"amount": "8000",
 							"currency": "GBP"
 						},
-						"up": false
+						"up": false,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.6204,
+					0.1906
 				]
 			},
 			{
@@ -68,7 +80,8 @@
 						"fig": {
 							"amount": "108920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -76,8 +89,13 @@
 							"amount": "2000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.6397,
+					0.2099
 				]
 			},
 			{
@@ -93,7 +111,8 @@
 						"fig": {
 							"amount": "118920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -101,8 +120,13 @@
 							"amount": "12000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.659,
+					0.2291
 				]
 			},
 			{
@@ -118,7 +142,8 @@
 						"fig": {
 							"amount": "129920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -126,8 +151,13 @@
 							"amount": "23000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.6802,
+					0.2503
 				]
 			},
 			{
@@ -143,7 +173,8 @@
 						"fig": {
 							"amount": "139920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -151,8 +182,13 @@
 							"amount": "33000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.6994,
+					0.2696
 				]
 			},
 			{
@@ -168,7 +204,8 @@
 						"fig": {
 							"amount": "150920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -176,8 +213,13 @@
 							"amount": "44000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.7206,
+					0.2908
 				]
 			},
 			{
@@ -193,7 +235,8 @@
 						"fig": {
 							"amount": "160920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -201,8 +244,13 @@
 							"amount": "54000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.7399,
+					0.3101
 				]
 			},
 			{
@@ -218,7 +266,8 @@
 						"fig": {
 							"amount": "170920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -226,8 +275,13 @@
 							"amount": "64000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.7592,
+					0.3293
 				]
 			},
 			{
@@ -243,7 +297,8 @@
 						"fig": {
 							"amount": "181920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -251,8 +306,13 @@
 							"amount": "75000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.7803,
+					0.3505
 				]
 			},
 			{
@@ -268,7 +328,8 @@
 						"fig": {
 							"amount": "191920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -276,8 +337,13 @@
 							"amount": "85000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.7996,
+					0.3698
 				]
 			},
 			{
@@ -293,7 +359,8 @@
 						"fig": {
 							"amount": "201920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -301,8 +368,13 @@
 							"amount": "95000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.8189,
+					0.3891
 				]
 			},
 			{
@@ -318,7 +390,8 @@
 						"fig": {
 							"amount": "212920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -326,8 +399,13 @@
 							"amount": "106000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.8401,
+					0.4103
 				]
 			},
 			{
@@ -343,7 +421,8 @@
 						"fig": {
 							"amount": "222920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -351,8 +430,13 @@
 							"amount": "116000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.8593,
+					0.4295
 				]
 			},
 			{
@@ -368,7 +452,8 @@
 						"fig": {
 							"amount": "233920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -376,8 +461,13 @@
 							"amount": "127000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.8805,
+					0.4507
 				]
 			},
 			{
@@ -393,7 +483,8 @@
 						"fig": {
 							"amount": "243920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -401,8 +492,13 @@
 							"amount": "137000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.8998,
+					0.47
 				]
 			},
 			{
@@ -418,7 +514,8 @@
 						"fig": {
 							"amount": "253920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -426,8 +523,13 @@
 							"amount": "147000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.9191,
+					0.4892
 				]
 			},
 			{
@@ -443,7 +545,8 @@
 						"fig": {
 							"amount": "264920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -451,8 +554,13 @@
 							"amount": "158000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.9403,
+					0.5104
 				]
 			},
 			{
@@ -468,7 +576,8 @@
 						"fig": {
 							"amount": "274920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -476,8 +585,13 @@
 							"amount": "168000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.9595,
+					0.5297
 				]
 			},
 			{
@@ -493,7 +607,8 @@
 						"fig": {
 							"amount": "284920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -501,8 +616,13 @@
 							"amount": "178000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					0.9788,
+					0.549
 				]
 			},
 			{
@@ -518,7 +638,8 @@
 						"fig": {
 							"amount": "295920",
 							"currency": "GBP"
-						}
+						},
+						"key": "own"
 					},
 					{
 						"label": "Gain",
@@ -526,8 +647,13 @@
 							"amount": "189000",
 							"currency": "GBP"
 						},
-						"up": true
+						"up": true,
+						"key": "gain"
 					}
+				],
+				"heights": [
+					1.0,
+					0.5702
 				]
 			}
 		]

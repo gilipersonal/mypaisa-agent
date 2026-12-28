@@ -26,13 +26,14 @@ from collections.abc import Callable, Mapping, Sequence
 from decimal import Decimal
 from typing import Final, NamedTuple
 
-from mypaisa_agent.domain.assets import KindTrail, RowGain, RowPic, Trail, TrailPart, TrailStep, TrailWay
+from mypaisa_agent.domain.assets import Change, KindTrail, RowGain, RowPic, Trail, TrailPart, TrailStep, TrailWay
 from mypaisa_agent.domain.home import Holding, HouseholdFigures
 from mypaisa_agent.domain.kinds import Side
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.records import Event
 from mypaisa_agent.wealth.accounts import read_account
+from mypaisa_agent.wealth.changes import PAID_FOR_IT, PUT_IN, of_pension, of_record, of_some
 from mypaisa_agent.wealth.curve import amount, gain_pct, whole, words
 from mypaisa_agent.wealth.deposits import payout_days
 from mypaisa_agent.wealth.own_owe import ring_class
@@ -41,6 +42,7 @@ from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, BEING_BUILT, LINKED
 from mypaisa_agent.wealth.returns import Growth, counted_flows, way_of
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, clamp_share, js_round, sum_of
 from mypaisa_agent.wealth.rows import is_pension, money_attr, number_attr, pays_income, text_attr
+from mypaisa_agent.wealth.tags import POLICIES, PROPERTY
 from mypaisa_agent.wealth.totals import amount_of
 from mypaisa_agent.wealth.valuations import dated_valuations
 from mypaisa_agent.wealth.words import CENTS, day_of
@@ -53,7 +55,6 @@ ADDS: Final[frozenset[TrailWay]] = frozenset({"in", "up", "rest"})
 MIS: Final = "mis"
 TAKES_MONEY: Final = frozenset({"investments", "deposits"})  # the kinds money is put into and taken out of
 CASH: Final = frozenset({"cash", "savings_account", "current_account", "rent_deposit"})
-POLICIES: Final = frozenset({"endowment", "ulip"})
 TWO_BALANCES: Final = 2
 POINTS_SHOWN: Final = 24  # a small picture's line needs no more points than this
 
@@ -101,6 +102,11 @@ class Moved(NamedTuple):
     @property
     def gain(self) -> Decimal:
         return WIDE.subtract(self.up, self.down)
+
+    @property
+    def left(self) -> Decimal:
+        """What has been withdrawn, the fees with it."""
+        return WIDE.add(self.out, self.fee)
 
     @property
     def ways(self) -> dict[TrailWay, Decimal]:
@@ -214,6 +220,19 @@ def row_gain(m: Moved | None) -> RowGain | None:
     if m is None or m.put_in <= 0 or js_round(m.gain).is_zero():
         return None
     return RowGain(up=m.gain > 0, pct=gain_pct(m.gain.copy_abs(), m.put_in))
+
+
+def row_change(holding: Holding, m: Moved | None, part: Decimal) -> Change | None:
+    """The same gain with its amount, at the view's `part` of the record, and how big it is (MA-492); a pension's an
+    amount alone, as `amount_gain`'s."""
+    if m is None:
+        return None
+    gain, ccy = WIDE.multiply(m.gain, part), holding.record.ccy
+    if is_pension(holding):
+        return of_pension(gain, ccy)
+    at_its_price = ring_class(holding) == PROPERTY and m.put_in == money_attr(holding, "bought_for")
+    put = PAID_FOR_IT if at_its_price else PUT_IN
+    return of_record(gain, WIDE.multiply(m.put_in, part), WIDE.multiply(m.left, part), ccy, put=put)
 
 
 # ---------- a record's small picture ----------
@@ -354,14 +373,49 @@ def known(ways: Mapping[TrailWay, Decimal]) -> bool:
     return any(ways.get(way, ZERO) > 0 for way in ORDER if way != "rest")
 
 
-def page_trail(
-    what: str, ways: Mapping[TrailWay, Decimal], total: Decimal, head: Currency, *, abroad: bool
+def moved_by(items: Sequence[Counted], way: TrailWay) -> int:
+    """How many of the records are in a step: those whose part of it the page shows (`parts_of`)."""
+    return sum(1 for c in items if js_round(c.ways.get(way, ZERO)) > 0)
+
+
+def exactly(items: Sequence[Counted], way: TrailWay) -> Decimal:
+    """What the records come to in a step before it is rounded."""
+    return sum_of([c.ways.get(way, ZERO) for c in items])
+
+
+def changes_of(
+    items: Sequence[Counted], ways: Mapping[TrailWay, Decimal], head: Currency, put: str = PUT_IN
+) -> dict[TrailWay, Change]:
+    """What the records rose by and what they fell by, each of what went into all of them; one that is nothing left
+    out."""
+    signed: dict[TrailWay, Decimal] = {"up": ways["up"], "down": -ways["down"]}
+    made: dict[TrailWay, Change] = {}
+    for way, n in signed.items():
+        exact = (exactly(items, way), exactly(items, "in"))
+        if (c := of_some(n, ways["in"], moved_by(items, way), head, put=put, exact=exact)) is not None:
+            made[way] = c
+    return made
+
+
+def page_trail(  # noqa: PLR0913 - whose money, its records and steps, and what they come to
+    what: str,
+    items: Sequence[Counted],
+    ways: Mapping[TrailWay, Decimal],
+    total: Decimal,
+    head: Currency,
+    *,
+    abroad: bool,
 ) -> Trail | None:
     """A kind's trail, or the page's: "How investments got to £77,431". With money held `abroad`, every step is at
     today's exchange rate, what went in years ago too, and it says so."""
     if not known(ways):
         return None
-    steps = [step(way, whole(ways[way], head), PAGE_NOTES[way]) for way in ORDER if way == "in" or ways[way] > 0]
+    changed = changes_of(items, ways, head)
+    steps = [
+        step(way, whole(ways[way], head), PAGE_NOTES[way]).model_copy(update={"change": changed.get(way)})
+        for way in ORDER
+        if way == "in" or ways[way] > 0
+    ]
     return Trail(
         title=(words(f"How {what} got to "), amount(total, head)),
         aside="at today\u2019s exchange rate" if abroad else "since the first record",

@@ -1,0 +1,157 @@
+/* 2c, a real tag. Immovable is a plate on two pins; movable is a luggage label on a string. One record carries one tag. */
+#rec { container: twc / inline-size; font-family: var(--mp-font); color: var(--mp-ink); }
+#rec :is(h2, h3, p) { margin: 0; }
+#rec button { font-family: var(--mp-font); color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; text-align: left; }
+.tw { display: grid; grid-template-columns: minmax(0, 1fr); }
+.tw-card { padding: 16px; display: flex; flex-direction: column; }
+.tw-head { gap: 2px; }
+.tw-ttl { text-wrap: balance; }
+.tw-fig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 4px 0 2px; }
+.tw-key { gap: 8px; border-top: 1px solid var(--mp-line); }
+.tw-key svg, .twg svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
+
+/* the tag: a 44 px button with a 28 px face in its middle (40 px at full size) */
+.twg { --h: 28px; --tap: 44px; --mid: calc(var(--h) / 2); --gap: calc((var(--tap) - var(--h)) / 2); --eye: 12px; --edge: var(--mp-ink-3); --face: var(--mp-surface); --hole: var(--mp-surface); position: relative; display: inline-block; font: 600 13px/18px var(--mp-font); color: var(--mp-ink); vertical-align: top; }
+.twg.big { --h: 40px; --tap: 48px; --eye: 15px; font: 600 16px/22px var(--mp-font); }
+.twg.plate { --face: var(--mp-surface-2); }
+.twg.label { margin-left: 14px; }
+.twg.big.label { margin-left: 18px; }
+.twg-b { display: flex; align-items: center; position: relative; min-height: var(--tap); border-radius: 8px; white-space: nowrap; }
+#rec .twg-b:focus-visible { outline: none; }
+.twg-b:focus-visible .twg-sw { outline: 3px solid var(--mp-focus); outline-offset: 2px; border-radius: 6px; }
+.twg-b:focus-visible + .twg-back { outline: 3px solid var(--mp-focus); outline-offset: 2px; }
+.twg-sw { display: block; position: relative; transform-origin: var(--eye) 50%; transition: scale 260ms var(--mp-ease), rotate 120ms var(--mp-ease); }
+/* an edge of true 1 px round any outline: the edge's colour, cut to the shape, with the face cut 1 px smaller on top */
+.twg-face, .twg-in { display: block; border-radius: 5px; }
+.twg-face { background: var(--edge); padding: 1px; }
+.twg-in { background: var(--face); border-radius: 4px; }
+.label .twg-face { --c: 9px; clip-path: polygon(var(--c) 0, 100% 0, 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)); }
+.label .twg-in { clip-path: polygon(calc(var(--c) - 0.6px) 0, 100% 0, 100% 100%, calc(var(--c) - 0.6px) 100%, 0 calc(100% - var(--c) + 0.6px), 0 calc(var(--c) - 0.6px)); }
+.twg-front .twg-in { display: flex; align-items: center; height: calc(var(--h) - 2px); }
+.label .twg-front .twg-in { padding: 0 10px 0 calc(var(--eye) + 9px); }
+.plate .twg-front .twg-in { padding: 0 22px; }
+.big.plate .twg-front .twg-in { padding: 0 28px; }
+.big.label .twg-front .twg-in { padding: 0 14px 0 30px; }
+.twg-rule { width: 1px; height: 14px; margin: 0 9px; background: var(--mp-ink-3); }
+.big .twg-rule { height: 20px; margin: 0 12px; }
+.twg-liq { display: inline-flex; align-items: center; gap: 5px; }
+.twg-liq svg { width: 14px; height: 14px; stroke-width: 2.2; }
+.big .twg-liq svg { width: 18px; height: 18px; }
+.twg-when { font-weight: 400; color: var(--mp-ink-2); font-variant-numeric: tabular-nums; }
+/* fittings: they stay where they are when the tag swings or turns */
+.twg-eye, .twg-pin, .twg-str { position: absolute; pointer-events: none; }
+.twg-eye { left: calc(var(--eye) - 5px); top: calc(var(--mid) - 5px); width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--mp-ink-2); background: var(--hole); }
+.big .twg-eye { width: 12px; height: 12px; left: calc(var(--eye) - 6px); top: calc(var(--mid) - 6px); }
+.twg-str { z-index: 7; left: calc(var(--eye) - 26px); top: calc(var(--gap) + var(--mid) - 14px); width: 28px; height: 20px; color: var(--mp-ink-2); stroke-width: 1.3; }
+.big .twg-str { left: calc(var(--eye) - 35px); top: calc(var(--gap) + var(--mid) - 19px); width: 38px; height: 27px; }
+.twg-pin { top: calc(var(--mid) - 5px); width: 10px; height: 10px; color: var(--mp-ink-2); stroke-width: 1.4; transition: scale 120ms var(--mp-ease); }
+.twg-pin.a { left: 6px; } .twg-pin.z { right: 6px; }
+.big .twg-pin { top: calc(var(--mid) - 6.5px); width: 13px; height: 13px; }
+.big .twg-pin.a { left: 8px; } .big .twg-pin.z { right: 8px; }
+.twg-pin circle { fill: currentColor; stroke: none; }
+.twg-pin path { stroke: var(--pin, var(--mp-surface)); }
+/* a finger down: the label gives a little, the plate does not and its pins take it */
+.label .twg-b:active .twg-sw { rotate: 1.4deg; }
+.plate .twg-b:active .twg-pin { scale: 0.8; }
+
+@media (hover: hover) { .twg-b:hover { --edge: var(--mp-ink); } }
+
+/* the other side */
+.twg-back { --up: 0px; position: absolute; z-index: 6; left: 0; top: calc(var(--gap) - var(--up)); visibility: hidden; cursor: pointer; border-radius: 6px; transform-origin: 50% var(--up); }
+.label > .twg-back { width: min(272px, calc(100cqw - 46px)); }
+.plate > .twg-back { width: 100%; }
+.big.label > .twg-back { width: 290px; }
+.twg.on { z-index: 8; }
+.twg.on > .twg-back { visibility: visible; }
+.twg.on .twg-sw { visibility: hidden; }
+.twg-back .twg-in { background: var(--mp-raised); font-weight: 400; white-space: normal; text-align: left; text-wrap: pretty; padding: 6px 12px 8px 27px; }
+.twg-back .twg-face { background: var(--mp-ink-2); }
+.twg-back b { font-weight: 600; }
+.twg-back .twg-eye, .twg-back .twg-pin { margin-top: var(--up); }
+.twg-back .twg-eye { background: var(--mp-surface); }
+.plate > .twg-back .twg-in { padding: 6px 22px 9px; }
+.big.plate > .twg-back .twg-in { padding: 10px 29px 12px; font-size: 15px; line-height: 20px; }
+.big.label > .twg-back .twg-in { padding: 9px 14px 11px 33px; font-size: 15px; line-height: 20px; }
+/* laid over the rows under it, it takes the app's own raised shadow, which a cut shape would lose */
+.twg-back::before { content: ""; position: absolute; inset: 2px 2px 2px 8px; border-radius: 6px; box-shadow: var(--mp-shadow-raised); }
+.plate > .twg-back::before { inset: 2px; }
+.twg-back .twg-face { position: relative; }
+
+/* the key */
+.tw-nat { display: flex; flex-wrap: wrap; gap: 0 14px; align-items: center; }
+.tw-nat .twg-front .twg-in { gap: 7px; }
+.tw-n { font-weight: 400; color: var(--mp-ink-2); font-variant-numeric: tabular-nums; }
+.tw-liq { display: flex; flex-wrap: wrap; gap: 0 4px; margin: -4px -8px 0; }
+.tw-l { display: block; padding: 6px 0; border-radius: 10px; }
+#rec .tw-l { padding: 6px 0; }
+.tw-li { display: flex; align-items: center; min-height: 32px; box-sizing: border-box; padding: 0 8px; gap: 5px; border-radius: 8px; font: 600 13px/18px var(--mp-font); }
+.tw-li svg { width: 16px; height: 16px; stroke-width: 2; color: var(--mp-ink-2); }
+.tw-li .far, .tw-li .tw-n { display: none; }
+#rec .tw-l:focus-visible { outline: none; }
+.tw-l:focus-visible .tw-li { outline: 3px solid var(--mp-focus); outline-offset: 1px; }
+.tw-l:active .tw-li { background: var(--mp-surface-2); }
+.tw-l[aria-pressed="true"] .tw-li { background: var(--mp-ink); color: var(--mp-surface); }
+.tw-l[aria-pressed="true"] :is(svg, .far, .tw-n) { color: inherit; }
+.twg-b[aria-pressed="true"] { --edge: var(--mp-ink); --face: var(--mp-ink); --hole: var(--mp-surface); }
+#rec .twg-b[aria-pressed="true"] { color: var(--mp-surface); }
+.twg-b[aria-pressed="true"] .tw-n { color: inherit; }
+.twg-b[aria-pressed="true"] .twg-pin { color: var(--mp-ink); }
+.tw-say { color: var(--mp-ink-2); min-height: 54px; text-wrap: pretty; }
+.tw-say b { font-weight: 600; color: var(--mp-ink); }
+
+/* the list */
+.tw-list { border-top: 1px solid var(--mp-line); padding: 0 16px 8px; min-width: 0; }
+.tw-kind { position: relative; }
+.tw-kn { padding: 14px 0 2px; font: 600 13px/18px var(--mp-font); color: var(--mp-ink-2); }
+.tw-rows { list-style: none; margin: 0; padding: 0; }
+.tw-r { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 9px 0 1px; }
+.tw-r + .tw-r { border-top: 1px solid var(--mp-line); }
+.tw-id .mp-sub { overflow-wrap: anywhere; }
+.tw-nw { white-space: nowrap; }
+.tw-id, .tw-am { display: flex; flex-direction: column; min-width: 0; }
+.tw-am { align-items: flex-end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tw-tag { grid-column: 1 / -1; margin-top: -2px; }
+/* one sort called: the others step back towards their own fastening, and stay readable */
+.tw.sort .tw-r:not(.fwd) .mp-w6 { color: var(--mp-ink-2); }
+.tw.sort .tw-r:not(.fwd) .twg { --edge: var(--mp-line); --face: var(--mp-surface); color: var(--mp-ink-2); }
+.tw.sort .tw-r:not(.fwd) .twg:not(.on) .twg-sw { scale: 0.92; }
+.tw.sort .tw-r:not(.fwd) .twg-b > .twg-sw .twg-rule { background: var(--mp-line); }
+.tw.sort .tw-r.fwd .twg { --edge: var(--mp-ink); }
+.tw.sort .tw-r.fwd .twg .twg-face { padding: 1.5px; }
+.tw.sort .tw-r.fwd .twg-front .twg-in { height: calc(var(--h) - 3px); }
+
+/* the narrowest phones: the date is on the back */
+@container twc (max-width: 340px) { .tw-list .twg-when { display: none; } }
+
+/* wide: the head and the key on one side, every row on one line on the other */
+@container twc (min-width: 900px) {
+	.tw { grid-template-columns: 340px minmax(0, 1fr); }
+	.tw-side { border-right: 1px solid var(--mp-line); }
+	.tw-card { padding: 18px 20px; }
+	.tw-key { position: sticky; top: 0; gap: 6px; }
+	.tw-list { border-top: 0; padding: 6px 20px 6px 20px; }
+	.tw-liq { flex-direction: column; margin: 0 -10px; gap: 0; }
+	#rec .tw-l { padding: 0; }
+	.tw-li { display: grid; grid-template-columns: 18px auto minmax(0, 1fr); gap: 0 8px; padding: 6px 10px; border-radius: 10px; font-size: 15px; line-height: 20px; }
+	.tw-li svg { width: 18px; height: 18px; }
+	.tw-li .tw-n { display: inline; }
+	.tw-li .far { display: block; grid-column: 2 / -1; font: 400 13px/18px var(--mp-font); color: var(--mp-ink-2); text-wrap: pretty; }
+	.tw-say { min-height: 36px; padding-top: 2px; }
+	.tw-say.of-liq .m { display: none; }
+}
+@container twc (min-width: 700px) {
+	.tw-kind { display: grid; grid-template-columns: 84px minmax(0, 1fr); }
+	.tw-kind + .tw-kind { border-top: 1px solid var(--mp-line); }
+	.tw-kn { padding: 9px 0 0; line-height: 20px; }
+	.tw-r { grid-template-columns: minmax(0, 1fr) auto 294px; column-gap: 14px; align-items: center; padding: 6px 0; min-height: 50px; box-sizing: border-box; }
+	.tw-tag { grid-column: auto; margin: -4px 0; }
+}
+/* the iPhone's own: inset cards on the screen's ground, a kind's name above its card */
+html[data-device="iphone"] .tw { gap: 12px; padding-bottom: 24px; }
+html[data-device="iphone"] .tw-side { display: grid; gap: 12px; }
+html[data-device="iphone"] .tw-card { background: var(--mp-surface); border-radius: var(--mp-r-card); border: 0; }
+html[data-device="iphone"] .tw-list { padding: 0; border: 0; }
+html[data-device="iphone"] .tw-kn { padding: 8px 16px 6px; }
+html[data-device="iphone"] .tw-kind:first-child .tw-kn { padding-top: 2px; }
+html[data-device="iphone"] .tw-rows { background: var(--mp-surface); border-radius: var(--mp-r-card); padding: 2px 16px; }
+html.tw-calm .tw * { transition: none !important; }

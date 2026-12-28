@@ -1,0 +1,73 @@
+/* the pictures of first.js */
+/* the deposit's steps: each quarter's interest is a slab laid on the last */
+.st { position: relative; height: 210px; }
+.st-b { position: absolute; right: 0; box-sizing: border-box; border-radius: 4px; font: 600 13px/18px var(--mp-font); display: flex; align-items: center; padding: 0 7px; white-space: nowrap; overflow: visible; }
+.st-in { left: 0; bottom: 54px; height: 34px; background: var(--mp-chart-2); color: var(--mp-surface); }
+.st-q { background: var(--mp-chart-3); color: var(--mp-surface); }
+.st-q.next { background: var(--mp-add-bg); color: var(--mp-ink); border: 1.5px dashed var(--mp-chart-3); }
+.st-cut { position: absolute; left: 44%; top: -1px; height: 36px; width: 16px; }
+.st-cut path { fill: none; stroke: var(--mp-surface); stroke-width: 2; }
+.st-land { position: absolute; right: 0; font: 700 19px/24px var(--mp-font-round); letter-spacing: -0.01em; white-space: nowrap; }
+.st-now { position: absolute; width: 0; }
+.st-now i { position: absolute; left: -1px; top: 20px; bottom: 0; width: 2px; background: var(--mp-ink); }
+.st-now b { position: absolute; top: 0; left: 0; transform: translateX(-50%); background: var(--mp-ink); color: var(--mp-surface); font: 600 13px/18px var(--mp-font); padding: 2px 8px; border-radius: 999px; }
+.st-day { bottom: 31px; border-radius: 6px; margin-left: -1px; }
+.st-day.on { background: var(--mp-ink); color: var(--mp-surface); padding: 0 6px; margin-left: -7px; }
+.st-day:first-of-type.on { margin-left: 0; }
+.st-rail { position: absolute; left: 0; height: 6px; bottom: 21px; border-radius: 3px; box-sizing: border-box; }
+.st-gone { background: var(--mp-ink); }
+.st-left { border: 1.5px solid var(--mp-ink-2); }
+.st-t { bottom: 0; }
+.st-scrub { position: absolute; inset: 0; z-index: 6; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; border-radius: 8px; }
+
+/* the flat: an elevation, a storey pair to each owner; the borrowed end still in scaffolding, and the loan in the ground under it */
+.fl { --e: 0px; position: relative; height: calc(246px + var(--e)); }
+/* each owner's third is a storey pair the whole way across; the loan is the same end of every one */
+.fl-floor { position: absolute; left: 0; right: 0; top: calc(20px + (120px + var(--e)) / 3 * var(--n)); height: calc((120px + var(--e)) / 3 - 2px); }
+.fl-who, .fl-sign:not(.loan) { box-shadow: 0 0 0 5px var(--mp-chart-2); }
+.fl-who { position: absolute; left: 10px; top: calc(50% - 12px); background: var(--mp-surface); color: var(--mp-ink); border-radius: 8px; padding: 3px 9px; font: 600 13px/18px var(--mp-font); }
+.fl-w { position: absolute; top: 0; height: 100%; }
+.fl-w svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fl-w .wall { fill: var(--mp-chart-2); }
+.fl-w .win { fill: var(--mp-surface); }
+.fl-w .pole { fill: none; stroke: var(--mp-chart-4); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.fl-w .thin { stroke-width: 1.25; }
+.fl-gnd { position: absolute; left: 0; right: 0; top: calc(140px + var(--e)); height: 2px; background: var(--mp-ink); }
+.fl-sign { position: absolute; z-index: 3; transform: translate(-50%, 0); top: calc(56px + var(--e) / 2); background: var(--mp-surface); color: var(--mp-ink); border-radius: 8px; padding: 4px 9px; text-align: center; font: 400 13px/18px var(--mp-font); white-space: nowrap; }
+.fl-sign b { display: block; font: 700 17px/20px var(--mp-font-round); }
+.fl-mv { position: absolute; z-index: 3; }
+.fl-loan { position: absolute; top: calc(152px + var(--e)); height: 20px; box-sizing: border-box; border-radius: 4px; }
+.fl-drawn { right: 0; background: var(--mp-chart-4); }
+.fl-rest { border: 1.5px dashed var(--mp-chart-4); }
+.fl-drop { position: absolute; top: calc(142px + var(--e)); height: 10px; width: 0; border-left: 1.5px dashed var(--mp-chart-4); }
+.fl-months { position: absolute; left: 0; right: 30px; top: calc(208px + var(--e)); height: 10px; display: flex; gap: 2px; }
+.fl-months i { flex: 1; border: 1.5px solid var(--mp-ink-2); border-radius: 2px; box-sizing: border-box; position: relative; overflow: hidden; }
+.fl-months i.yr { margin-right: 4px; }
+.fl-months i::after { content: ''; position: absolute; inset: -2px; background: var(--mp-ink); transform: scaleX(0); transform-origin: 0 50%; transition: transform 90ms linear; transition-delay: calc(var(--i) * 14ms); }
+.fl-months.on i::after { transform: none; }
+.fl-key { position: absolute; right: 0; top: calc(202px + var(--e)); color: var(--mp-ink); }
+.fl-price { position: absolute; left: 0; top: calc(67px + var(--e) / 2); height: 24px; z-index: 4; box-sizing: border-box; background: var(--mp-surface); border: 2px solid var(--mp-ink); border-left-width: 6px; border-right-width: 6px; display: grid; place-items: center; font: 600 13px/18px var(--mp-font); white-space: nowrap; clip-path: inset(0 100% 0 0); visibility: hidden; transition: clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 420ms; }
+.fl-price.is { clip-path: inset(0); visibility: visible; transition: clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+.fl-off { visibility: hidden; }
+
+/* the savings: all the cash, this account drawn out of it, and the months since anyone looked */
+.sv { position: relative; height: 246px; }
+.sv-all { position: absolute; left: 0; right: 0; top: 24px; height: 38px; }
+.sv-me, .sv-rest { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border-radius: 4px; display: flex; align-items: center; padding: 0 10px; font: 600 13px/18px var(--mp-font); white-space: nowrap; }
+.sv-me { left: 0; background: var(--mp-chart-2); color: var(--mp-surface); }
+.sv-rest { right: 0; background: var(--mp-hold-bg); border: 1.5px solid var(--mp-chart-2); color: var(--mp-ink); }
+.sv-fan { position: absolute; left: 0; width: 100%; top: 64px; height: 26px; }
+.sv-fan polygon { fill: var(--mp-hold-bg); }
+.sv-fan line { stroke: var(--mp-chart-2); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.sv-half { position: absolute; top: 92px; height: 54px; width: calc(50% - 1px); box-sizing: border-box; background: var(--mp-chart-2); color: var(--mp-surface); border-radius: 4px; padding: 7px 12px; font: 400 13px/18px var(--mp-font); }
+.sv-half b { display: block; font: 700 17px/22px var(--mp-font-round); }
+.sv-lv { position: absolute; left: 0; right: 0; top: 166px; display: flex; gap: 4px; perspective: 500px; }
+.lf { flex: 1; min-width: 0; height: 52px; box-sizing: border-box; border: 1.5px solid var(--mp-ink-2); border-top-width: 6px; border-radius: 5px; background: var(--mp-surface); text-align: center; font: 400 13px/18px var(--mp-font); display: flex; flex-direction: column; justify-content: center; transform-origin: 50% 0; }
+.lf b { font: 700 15px/18px var(--mp-font-round); }
+.lf.then { border-color: var(--mp-chart-2); background: var(--mp-hold-bg); }
+.lf.now { border-color: var(--mp-ink); }
+.lf .nil { height: 1.5px; width: 10px; margin: 8px auto; background: var(--mp-ink-2); }
+.sv-t { top: 224px; }
+
+@container rec1a (min-width: 860px) { .fl { --e: 44px; } }
+@container rec1a (max-width: 559px) { .st { height: 214px; } .fl-months i.yr { margin-right: 2px; } .sv-lv { gap: 3px; } .st-b { padding: 0 5px; } }

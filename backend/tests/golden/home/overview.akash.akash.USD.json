@@ -82,11 +82,11 @@
         ],
         [
           {
-            "aside": "70% is locked",
+            "aside": "75% is locked",
             "id": "liquidity",
             "parts": [
               {
-                "aria": "Liquid now 24.6%, fixed term 5.8%, locked 69.5% of what we own",
+                "aria": "Liquid now 24.6%, fixed term 0.7%, locked 74.7% of what we own",
                 "items": [
                   {
                     "fig": {
@@ -100,27 +100,27 @@
                   },
                   {
                     "fig": {
-                      "amount": "50458",
+                      "amount": "5869",
                       "currency": "USD"
                     },
                     "label": "Fixed term",
-                    "note": "8 pay out at maturity; next the SBI deposit,",
+                    "note": "1 pays out at maturity; next the SBI deposit,",
                     "noteAfter": "on Sat 10 Mar",
                     "noteFig": {
                       "amount": "617538",
                       "currency": "INR"
                     },
-                    "share": 0.05832841430132186,
+                    "share": 0.006784656083892468,
                     "tone": "chart-5"
                   },
                   {
                     "fig": {
-                      "amount": "601431",
+                      "amount": "646020",
                       "currency": "USD"
                     },
                     "label": "Locked",
-                    "note": "four homes, and two pensions that unlock at 57",
-                    "share": 0.6952403494364882,
+                    "note": "four homes, two pensions that unlock at 57, six policies, and one PPF",
+                    "share": 0.7467841076539176,
                     "tone": "chart-4"
                   }
                 ],
