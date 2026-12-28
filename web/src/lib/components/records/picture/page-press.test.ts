@@ -83,7 +83,7 @@ const queueOf = (): CorrectionQueue => {
 };
 const page = (sheet: RecordSheet & { picture: Picture }, queue = queueOf(), more: object = {}): string => {
 	const { body } = render(PageCases, { props: { sheet, queue, ...more } });
-	return body.replace(/<!--[^>]*-->/g, '');
+	return body.split(/<!--[^>]*-->/).join('');
 };
 const count = (html: string, part: string) => html.split(part).length - 1;
 /** What a pop-up holds, by its button's words. */
