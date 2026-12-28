@@ -55,7 +55,7 @@ Total
                                    door makes it a link to Assets
   kept: "kept at today's value"    said beside it while a month ahead is picked
   figs: { currency, fig, rate? }[] the same total in GBP, INR, USD, EUR; rate is "£1 = ₹110.18", left out for GBP
-  stats: { id, label, note, fig }[]
+  stats: { id, label, note, fig, change? }[]   `change` (MA-492) on "Still to come": what it adds to today's total, by when
       ready     "Ready to spend"   "cash and investments"
       maturity  "At maturity"      "once every deposit pays out"
       to_come   "Still to come"    "from deposits"
@@ -64,6 +64,8 @@ Total
 Month
   label: str                       "Today", then "Jan 2027"
   owed: Fig, net: Fig
+  owed_change: Change?, net_change: Change?   (MA-492) each against today, a debt that falls being good news; left out for
+                                   today and where nothing moved. A viewer's net_change is only which way it went
   up: share                        how high the line stands
   owed_share: share?               owed against owned, held to 0..1, for the ours and owed bar
   owed_pct: "27%"?, ours_pct: "73%"? they add up to 100, unless more is owed than owned: then "0%" and the true figure.
@@ -90,9 +92,11 @@ Loan
                                    it before the end on record, and "Was due to end Jun 2026" for an end gone by
   end_label: str?                  "Oct 2045", for a loan that clears
   at_month: int?                   the month it is paid off, for a loan that clears
-  left: { fig, share }[]           one a month from today up to and including the month before it is paid off;
+  left: { fig, share, change? }[]           one a month from today up to and including the month before it is paid off;
                                    for a loan that stays, one a month to the line's end. share is of what is owed on it
                                    today
+                                   each month but today has a change (MA-492): how much less is owed than today
+  cleared: Change?                 all of it, from the month it is paid off (MA-492); none for a loan that stays
   part: share?                     its part of what is owed today, 0 to 1; left out of a viewer's copy (MA-484)
 
 Payouts

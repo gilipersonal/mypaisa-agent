@@ -76,6 +76,7 @@ OURS_STAY = [
     "42.0% · 12 records",
     "3318.6% of what went in",
     "1,234 days, and 2,500 records",
+    "1,076 of its 1,827 days are gone. 751 to go.",
     "Worked out by MyPaisa\u2019s engine, not by the AI. A year is 365.25 days.",
     "2 mature this month · 9 in 2027",
     "Locked until Sat 10 Mar 2029 · India",

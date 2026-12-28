@@ -236,10 +236,12 @@ export interface GraphDraw {
 }
 
 /** `rest` is the sentence while nothing is lit, and `event` the key that the newest event lights. `today` is the
- * household's day, which every drawing counts from. */
+ * household's day, which every drawing counts from. `quiet` stands in for `rest` with amounts hidden, sent only where
+ * `rest` gives a share or sets what is owned against what is owed. */
 export interface Picture {
 	today: string;
 	rest: Bit[];
+	quiet?: Bit[];
 	says?: PicSay[];
 	facts?: PicFact[];
 	sums?: PicSum[];

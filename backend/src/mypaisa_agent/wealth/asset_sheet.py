@@ -361,6 +361,13 @@ def liquid_chip(holding: Holding) -> RecChip:
     return RecChip(tone="neutral", icon="lock", text="Locked")
 
 
+def under_title(chips: Sequence[RecChip]) -> str:
+    """What the line under a title takes from the first chip: when it matures, and never how soon it can be used, which
+    the record's tag says beside it (MA-491)."""
+    said = chips[0].text if chips else ""
+    return "" if said in {"Liquid", "Locked"} else said.replace("Locked until ", "Matures ")
+
+
 def called(h: HouseholdFigures, member_id: str, otherwise: str) -> str:
     """What the household calls a member, or `otherwise` for one it does not list (the stub's `h.member(id)?.name ??
     otherwise`)."""
@@ -1393,7 +1400,7 @@ def property_sections(s: Sheet) -> Built:
     return Built(
         chips=tuple(chips),
         value_note=f"valued {day_label(valued)}",
-        sub=f"Locked · valued {day_label(valued)}",
+        sub=f"Valued {day_label(valued)}",
         sections=(
             shown,
             StatsSection(kind="stats", title="The property", aside=aside(admin), cols=3, stats=tuple(stats)),
@@ -1896,11 +1903,7 @@ def compose_asset(  # noqa: PLR0913, PLR0917 - the sheet, who reads it, its file
     sub = (
         built.sub
         or long_sub
-        or " · ".join(
-            part
-            for part in ((built.chips[0].text if built.chips else ""), text_attr(holding, "account") or country)
-            if part
-        )
+        or " · ".join(part for part in (under_title(built.chips), text_attr(holding, "account") or country) if part)
     )
     line, secret = built.line, built.secret
     sources, sections = s.sources, built.sections

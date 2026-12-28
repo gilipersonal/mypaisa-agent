@@ -1204,21 +1204,21 @@
         },
         {
           "fig": {
-            "amount": "16338",
+            "amount": "12485",
             "currency": "USD"
           },
           "id": "fixed",
           "label": "Fixed term",
-          "note": "2 pay out at maturity"
+          "note": "1 pays out at maturity"
         },
         {
           "fig": {
-            "amount": "431322",
+            "amount": "435175",
             "currency": "USD"
           },
           "id": "locked",
           "label": "Locked",
-          "note": "3 homes, 3 pensions"
+          "note": "3 homes, 3 pensions, 1 policy"
         }
       ],
       "total": {

@@ -1,0 +1,317 @@
+{
+	"tags": {
+		"nature": "movable",
+		"liquidity": "locked_in",
+		"when": "until 57",
+		"says": "Opens at 57."
+	},
+	"picture": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "Since Mon 6 Jan 2025: "
+			},
+			{
+				"fig": {
+					"amount": "15956",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": " more, paid in and growth together."
+			},
+			{
+				"text": " This view starts at "
+			},
+			{
+				"fig": {
+					"amount": "40000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": ", not zero."
+			}
+		],
+		"says": [
+			{
+				"key": "then",
+				"text": [
+					{
+						"fig": {
+							"amount": "48440",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " was there on Mon 6 Jan 2025."
+					}
+				]
+			},
+			{
+				"key": "gain",
+				"text": [
+					{
+						"text": "What was paid in is not on record, so growth is not split out."
+					}
+				]
+			},
+			{
+				"key": "now",
+				"text": [
+					{
+						"fig": {
+							"amount": "64396",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on Wed 2 Sep 2026."
+					}
+				]
+			},
+			{
+				"key": "values",
+				"text": [
+					{
+						"text": "A dot at each of the 2 values on record."
+					}
+				]
+			},
+			{
+				"key": "growth",
+				"text": [
+					{
+						"text": "Not worked out: what was paid in is not on record."
+					}
+				]
+			},
+			{
+				"key": "rest:all",
+				"text": [
+					{
+						"text": "Since Mon 6 Jan 2025: "
+					},
+					{
+						"fig": {
+							"amount": "15956",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " more, paid in and growth together."
+					},
+					{
+						"text": " This view starts at "
+					},
+					{
+						"fig": {
+							"amount": "40000",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", not zero."
+					}
+				]
+			},
+			{
+				"key": "at:2025-01-06",
+				"text": [
+					{
+						"text": "Mon 6 Jan 2025: "
+					},
+					{
+						"fig": {
+							"amount": "48440",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "at:2026-09-02",
+				"text": [
+					{
+						"text": "Wed 2 Sep 2026: "
+					},
+					{
+						"fig": {
+							"amount": "64396",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "values",
+				"label": "Values",
+				"text": "2",
+				"lights": [
+					"values"
+				],
+				"drawn": true
+			},
+			{
+				"id": "growth",
+				"label": "Yearly growth",
+				"text": "Not worked out",
+				"sub": [
+					{
+						"text": "what was paid in is not on record"
+					}
+				],
+				"lights": [
+					"growth",
+					"gain"
+				]
+			}
+		],
+		"notes": [
+			{
+				"label": "About the graph",
+				"title": "How it grew",
+				"text": [
+					{
+						"text": "How much of this was paid in is not on record for these dates, so growth is not split out."
+					},
+					{
+						"text": " "
+					},
+					{
+						"fig": {
+							"amount": "38752",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", a figure with no date, is on record and left out."
+					}
+				]
+			}
+		],
+		"draw": {
+			"kind": "graph",
+			"of": "pension",
+			"reads": [
+				{
+					"range": "all",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Jan 2025",
+							"fig": {
+								"amount": "48440",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2813
+						},
+						{
+							"key": "gain",
+							"label": "More",
+							"fig": {
+								"amount": "15956",
+								"currency": "GBP",
+								"pre": "+"
+							},
+							"low": 0.2813,
+							"high": 0.8132
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "64396",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.8132
+						}
+					]
+				},
+				{
+					"range": "all",
+					"day": "2025-01-06",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Jan 2025",
+							"fig": {
+								"amount": "48440",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2813
+						},
+						{
+							"key": "gain",
+							"label": "More",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.2813,
+							"high": 0.2813
+						},
+						{
+							"key": "now",
+							"label": "Jan 2025",
+							"fig": {
+								"amount": "48440",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2813
+						}
+					]
+				},
+				{
+					"range": "all",
+					"day": "2026-09-02",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Jan 2025",
+							"fig": {
+								"amount": "48440",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2813
+						},
+						{
+							"key": "gain",
+							"label": "More",
+							"fig": {
+								"amount": "15956",
+								"currency": "GBP",
+								"pre": "+"
+							},
+							"low": 0.2813,
+							"high": 0.8132
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "64396",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.8132
+						}
+					]
+				}
+			]
+		}
+	}
+}

@@ -180,6 +180,7 @@ def test_ma396_the_rest_hold_no_amount(route: str) -> None:
 
 SIGNED = re.compile(r"[£₹$€]\s?\d")
 A_RATE = re.compile(r"[£₹$€]1 = [£₹$€]\d+(?:\.\d+)?")
+DAYS = re.compile(r"\b\d[\d,]* (?:of its \d[\d,]* )?days\b")  # how many days are gone or left, which is no amount
 A_THOUSAND = re.compile(
     r"(?<![\w.,-])(?!(?:19|20)\d\d(?!\d|,\d))(?:\d{1,3}(?:,\d{2,3})+|\d{4,})(?:\.\d+)?(?![\w%]|[.,]\d)"
 )
@@ -192,7 +193,7 @@ def holds_an_amount(path: str, value: str) -> bool:
     day's rate, a name and an id are none of them."""
     if path.endswith(".amount"):
         return value != "0"
-    said = A_RATE.sub("", value)
+    said = DAYS.sub("", A_RATE.sub("", value))
     if SIGNED.search(said) or UNITS.search(said):
         return True
     return not NAMES.search(path) and A_THOUSAND.search(said) is not None
@@ -242,7 +243,7 @@ def test_ma396_no_amount_the_owner_reads_is_in_a_viewers_copy(name: str) -> None
     for key, doc in documents(name).items():
         for path, value in text(doc):
             if not NAMES.search(path):
-                hits = set(re.findall(r"\d[\d,]*(?:\.\d+)?", A_RATE.sub("", value))) & written
+                hits = set(re.findall(r"\d[\d,]*(?:\.\d+)?", DAYS.sub("", A_RATE.sub("", value)))) & written
                 assert not [h for h in hits if not re.fullmatch(r"20\d\d", h)], (key, path)
 
 

@@ -14,6 +14,8 @@ export const HIDDEN_FOOT =
 	'Amounts are hidden, and the account number with them. The other details stay: none of them is money.';
 /** The same on a pension whose details hold an amount (what it may pay later, a lump sum; MA-471): it is hidden too. */
 export const HIDDEN_FOOT_MONEY = 'Amounts are hidden, and the account number with them. The other details stay.';
+/** That line whatever the number is called ("The pension number shows in full…"), its name in the first group. */
+const SHOWS = /The ([\w ]+) shows in full to everyone who can open this record; Hide amounts hides it\./;
 /** Under a hidden account number. */
 export const HIDDEN_NOTE = 'hidden while amounts are hidden';
 /** How long Copy reads "Copied". */
@@ -57,18 +59,19 @@ export function detailsAside(
 	return row ? `correcting the ${lowerFirst(row.label)}` : aside;
 }
 
-/** The line under the section and its icon: the eye while it speaks of the account number, else the note's. Under Hide
- * amounts, the account number's sentence becomes the one that says it is hidden. */
+/** The line under the section and its icon: the eye while it speaks of the record's number, else the note's. Under Hide
+ * amounts, the number's sentence becomes the one that says it is hidden, by the same name. */
 export function detailsFoot(
 	foot: string | undefined,
 	rows: readonly KeyDetail[],
 	privacy: boolean
 ): { text: string; icon: 'eye' | 'info' } | undefined {
 	if (foot === undefined || foot === '') return undefined;
-	const speaks = foot.includes(SHOWN_IN_FULL);
+	const name = SHOWS.exec(foot)?.[1];
+	const speaks = name !== undefined;
 	const hides = privacy && rows.some((r) => r.private === true);
 	const hidden = rows.some((r) => r.fig !== undefined) ? HIDDEN_FOOT_MONEY : HIDDEN_FOOT;
-	const text = speaks && hides ? foot.replace(SHOWN_IN_FULL, hidden) : foot;
+	const text = speaks && hides ? foot.replace(SHOWS, hidden.replace('account number', name)) : foot;
 	return { text, icon: speaks ? 'eye' : 'info' };
 }
 

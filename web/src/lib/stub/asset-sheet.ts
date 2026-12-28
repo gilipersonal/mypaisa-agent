@@ -120,6 +120,13 @@ function noFiles(what: string): SheetSection {
 	};
 }
 
+/** What the line under a title takes from the first chip, as the api's `under_title`: when it matures, never how soon it
+ * can be used, which the record's tag says beside it (MA-491). */
+function underTitle(chips: readonly RecChip[]): string {
+	const said = chips[0]?.text ?? '';
+	return said === 'Liquid' || said === 'Locked' ? '' : said.replace('Locked until ', 'Matures ');
+}
+
 function liquidChip(a: StubAsset): RecChip {
 	if (a.liquidity === 'liquid') return { tone: 'liquid', icon: 'droplet', text: 'Liquid' };
 	if (a.liquidity === 'matured') return { tone: 'liquid', icon: 'droplet', text: 'Matured' };
@@ -1054,7 +1061,7 @@ function propertySections(h: StubHousehold, a: StubAsset, admin: boolean) {
 	return {
 		chips,
 		valueNote: valueCorrection ? `your estimate, ${dayLabel(h.today)}` : `valued ${dayLabel(valued)}`,
-		sub: valueCorrection ? `Locked · your estimate, ${dayLabel(h.today)}` : `Locked · valued ${dayLabel(valued)}`,
+		sub: valueCorrection ? `Your estimate, ${dayLabel(h.today)}` : `Valued ${dayLabel(valued)}`,
 		sections: [
 			a.bought && dated.size >= 2 ? { kind: 'chart', chart: propertyChart(h, a, a.bought, valueCorrection) } : single(),
 			{ kind: 'stats', title: 'The property', aside: aside(admin, c !== undefined), cols: 3, stats },
@@ -1454,7 +1461,7 @@ export function buildAssetSheet(h: StubHousehold, id: string, head: DisplayCurre
 	const sub =
 		built.sub ??
 		LONG[a.id]?.sub ??
-		[built.chips[0]?.text, a.account ?? COUNTRY_WORD[a.country]].filter(Boolean).join(' · ');
+		[underTitle(built.chips), a.account ?? COUNTRY_WORD[a.country]].filter(Boolean).join(' · ');
 	let line = built.line;
 	if (a.sip && a.units !== undefined && a.nav !== undefined) {
 		// S15: the close of the record's figure day, the day its value is at.

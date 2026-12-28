@@ -6050,6 +6050,13 @@
             "title": "Notes",
             "type": "array"
           },
+          "quiet": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Quiet",
+            "type": "array"
+          },
           "rest": {
             "items": {
               "$ref": "#/components/schemas/Bit"

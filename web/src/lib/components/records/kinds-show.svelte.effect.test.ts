@@ -223,6 +223,98 @@ describe('the list stays where it is read', () => {
 	});
 });
 
+/** A list whose lines are 50 px each, one under another, and a card after it. */
+function lines(first: readonly string[], reduced = false) {
+	const plays: { name: string; frames: Keyframe[]; how: KeyframeAnimationOptions; live: boolean }[] = [];
+	const at = { lines: first };
+	const never = () => undefined;
+	const node = (name: string, top: () => number, more: object = {}): HTMLElement =>
+		({
+			dataset: { line: name },
+			children: [],
+			nextElementSibling: null,
+			getBoundingClientRect: () => ({ left: 0, top: top(), width: 400, height: 50 }),
+			animate: (frames: Keyframe[], how: KeyframeAnimationOptions) => {
+				const play = { name, frames, how, live: true };
+				plays.push(play);
+				return { cancel: () => (play.live = false) };
+			},
+			...more
+		}) as unknown as HTMLElement;
+	const made = new Map<string, HTMLElement>();
+	const lineOf = (name: string) => {
+		const had = made.get(name) ?? node(name, () => at.lines.indexOf(name) * 50);
+		made.set(name, had);
+		return had;
+	};
+	const after = node('after', () => at.lines.length * 50 + 20);
+	const card = node('card', () => 0, { nextElementSibling: after, parentElement: { id: 'main' } });
+	Object.defineProperty(card, 'offsetHeight', { get: () => at.lines.length * 50 });
+	const nav = node('nav', () => 0, { parentElement: card, querySelectorAll: () => at.lines.map(lineOf) });
+	const show = new KindsShow({
+		reduced: () => reduced,
+		curtained: () => false,
+		onLift: () => never,
+		seen: () => never,
+		frame: () => 0,
+		cancel: never,
+		later: () => never,
+		spring: () => 'ease'
+	});
+	return {
+		at,
+		plays,
+		show,
+		nav,
+		keep: (to: readonly string[]) => {
+			show.keep(nav, () => (at.lines = to));
+		},
+		live: () => plays.filter((p) => p.live).map((p) => [p.name, p.frames[0]])
+	};
+}
+
+describe('the list kept to a word', () => {
+	it('MA-491 AC8: what stays travels from where it was, and the card closes up with it', () => {
+		const l = lines(['a', 'b', 'b1', 'c']);
+		l.keep(['b', 'c']);
+		expect(l.live()).toEqual([
+			['b', { transform: 'translateY(50px)' }],
+			['c', { transform: 'translateY(100px)' }],
+			['card', { transform: 'scaleY(2)' }],
+			['after', { transform: 'translateY(100px)' }]
+		]);
+	});
+
+	it('MA-491 AC8: what comes back opens in its own place, one after another', () => {
+		const l = lines(['a', 'c']);
+		l.keep(['a', 'b1', 'b2', 'c']);
+		expect(l.live()).toEqual([
+			['b1', { clipPath: 'inset(0 0 100% 0)' }],
+			['b2', { clipPath: 'inset(0 0 100% 0)' }],
+			['c', { transform: 'translateY(-100px)' }],
+			['after', { transform: 'translateY(-100px)' }]
+		]);
+		expect(l.plays.slice(0, 2).map((p) => p.how.delay)).toEqual([0, 30]);
+	});
+
+	it('MA-491 AC8: pressed again in the middle, only the last press is moving', () => {
+		const l = lines(['a', 'b', 'c']);
+		l.keep(['c']);
+		l.keep(['a', 'b', 'c']);
+		expect(l.live().map(([name]) => name)).toEqual(['a', 'b', 'c', 'after']);
+		l.show.rest();
+		expect(l.live()).toEqual([]);
+	});
+
+	it('MA-491 AC8: under Reduce Motion, or before it is drawn, it is simply so', () => {
+		const l = lines(['a', 'b'], true);
+		l.keep(['b']);
+		expect([l.at.lines, l.plays]).toEqual([['b'], []]);
+		l.show.keep(undefined, () => (l.at.lines = ['a']));
+		expect([l.at.lines, l.plays]).toEqual([['a'], []]);
+	});
+});
+
 describe('what is measured', () => {
 	it('MA-484: a bar in parts is one bar from its first part to its last, and a kind with none has none', () => {
 		const part = (left: number, width: number) => ({

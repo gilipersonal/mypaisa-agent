@@ -1,0 +1,269 @@
+{
+	"tags": {
+		"nature": "movable",
+		"liquidity": "marketable"
+	},
+	"picture": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "Shares wide, price tall: the area is what they are worth."
+			}
+		],
+		"says": [
+			{
+				"key": "put",
+				"text": [
+					{
+						"fig": {
+							"amount": "187602",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " went in"
+					},
+					{
+						"text": ", "
+					},
+					{
+						"text": "as recorded"
+					},
+					{
+						"text": ": "
+					},
+					{
+						"fig": {
+							"amount": "1078.17",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " a share on average."
+					}
+				]
+			},
+			{
+				"key": "gain",
+				"text": [
+					{
+						"fig": {
+							"amount": "310040",
+							"currency": "INR",
+							"pre": "▲ "
+						}
+					},
+					{
+						"text": ", 165.3% of what went in"
+					},
+					{
+						"text": "."
+					},
+					{
+						"text": " Each share is "
+					},
+					{
+						"fig": {
+							"amount": "1781.84",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " over what was paid."
+					}
+				]
+			},
+			{
+				"key": "value",
+				"text": [
+					{
+						"text": "All of them at "
+					},
+					{
+						"fig": {
+							"amount": "2860.01",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " come to "
+					},
+					{
+						"fig": {
+							"amount": "497642",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "price",
+				"text": [
+					{
+						"fig": {
+							"amount": "2860.01",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " a share, at the Tue 1 Dec close."
+					}
+				]
+			},
+			{
+				"key": "whose",
+				"text": [
+					{
+						"text": "Akash holds 74.51%, "
+					},
+					{
+						"fig": {
+							"amount": "370793",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " and Mashu holds 25.49%, "
+					},
+					{
+						"fig": {
+							"amount": "126849",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", of its value today, in the Demat · HDFC Securities."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "put",
+				"label": "Put in",
+				"fig": {
+					"amount": "187602",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "as recorded"
+					}
+				],
+				"lights": [
+					"put"
+				]
+			},
+			{
+				"id": "gain",
+				"label": "Gain",
+				"change": {
+					"way": "up",
+					"good": true,
+					"fig": {
+						"amount": "310040",
+						"currency": "INR"
+					},
+					"pct": "165.3%",
+					"size": "large",
+					"note": [
+						{
+							"fig": {
+								"amount": "310040",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " more than the "
+						},
+						{
+							"fig": {
+								"amount": "187602",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " put in"
+						}
+					]
+				},
+				"sub": [
+					{
+						"text": "165.3% of what went in"
+					}
+				],
+				"lights": [
+					"gain"
+				]
+			},
+			{
+				"id": "units",
+				"label": "Shares",
+				"text": "174",
+				"sub": [
+					{
+						"text": "in the Demat · HDFC Securities"
+					}
+				],
+				"lights": [
+					"value"
+				],
+				"counts": true,
+				"edit": {
+					"recordId": "share_2",
+					"field": "units",
+					"kind": "shares",
+					"label": "Shares",
+					"current": "174",
+					"note": "Save writes a correction with its audit row. The value follows at the same price."
+				}
+			},
+			{
+				"id": "price",
+				"label": "Price",
+				"fig": {
+					"amount": "2860.01",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "the Tue 1 Dec close"
+					}
+				],
+				"lights": [
+					"price",
+					"value"
+				],
+				"drawn": true
+			},
+			{
+				"id": "whose",
+				"label": "Whose",
+				"text": "Akash 74.51% and Mashu 25.49%",
+				"lights": [
+					"whose"
+				]
+			}
+		],
+		"event": "value",
+		"draw": {
+			"kind": "holding",
+			"held": "174",
+			"noun": "shares",
+			"price": {
+				"amount": "2860.01",
+				"currency": "INR"
+			},
+			"priceY": 0.6667,
+			"put": {
+				"amount": "1078.17",
+				"currency": "INR"
+			},
+			"putY": 0.2513,
+			"up": true
+		}
+	}
+}

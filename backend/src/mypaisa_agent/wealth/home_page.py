@@ -43,6 +43,7 @@ from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.domain.rates import CURRENCY_ORDER, POUND
 from mypaisa_agent.wealth.assets import share_noun, shown
+from mypaisa_agent.wealth.changes import cleared, of_loan, of_month, to_come
 from mypaisa_agent.wealth.charts import THOUSAND, days_between, scale_label
 from mypaisa_agent.wealth.debts import Worked, debt_of, lefts_in, loan_of, month_year, name_shown, payment_in
 from mypaisa_agent.wealth.deposits import add_months, months_from
@@ -62,6 +63,7 @@ from mypaisa_agent.wealth.rows import (
     text_attr,
 )
 from mypaisa_agent.wealth.shares import weight
+from mypaisa_agent.wealth.tags import POLICIES
 from mypaisa_agent.wealth.totals import (
     Totals,
     amount_of,
@@ -72,7 +74,7 @@ from mypaisa_agent.wealth.totals import (
     share_held,
     share_out,
 )
-from mypaisa_agent.wealth.trail import MIS, POLICIES
+from mypaisa_agent.wealth.trail import MIS
 from mypaisa_agent.wealth.words import (
     COUNTRY_LONG,
     COUNTRY_SHORT,
@@ -172,6 +174,13 @@ def cuts(parts: Sequence[Decimal], total: Decimal, currency: Currency = POUND) -
 # ---------- the headline ----------
 
 
+def last_day(c: Ctx, growing: Sequence[Holding]) -> str | None:
+    """The month the last of the deposits pays out, "Nov 2029"; None when one of them has no day on record, or every day
+    has gone by: then nothing says by when."""
+    days = [text_attr(x, "maturity_date") or "" for x in growing]
+    return month_year(max(days)[:MONTH_TEXT]) if all(days) and max(days) >= c.today else None
+
+
 def headline(c: Ctx, t: Totals) -> Total:
     """The total in every currency, and what stands under it: what is ready to spend, and what every deposit with a
     maturity value on record brings it to. `t` is in the page's currency; the total in each of the others is Assets' own
@@ -186,13 +195,14 @@ def headline(c: Ctx, t: Totals) -> Total:
         )
     ]
     growing = [
-        c.counts(WIDE.subtract(gets, amount_of(x)), x)
+        (x, c.counts(WIDE.subtract(gets, amount_of(x)), x))
         for x in assets_of(c.h)
         if weight(x.record.owners, c.view) > 0 and (gets := money_attr(x, "at_maturity")) is not None
     ]
     if growing:
-        to_come = js_round(sum_of(growing))
-        at_maturity = WIDE.add(own[c.ccy], to_come)
+        coming = js_round(sum_of([n for _, n in growing]))
+        at_maturity = WIDE.add(own[c.ccy], coming)
+        by = last_day(c, [x for x, _ in growing])
         stats += [
             Stat(
                 id="maturity",
@@ -200,7 +210,13 @@ def headline(c: Ctx, t: Totals) -> Total:
                 note="once every deposit pays out",
                 fig=money(at_maturity, c.ccy),
             ),
-            Stat(id="to_come", label="Still to come", note="from deposits", fig=money(to_come, c.ccy)),
+            Stat(
+                id="to_come",
+                label="Still to come",
+                note="from deposits",
+                fig=money(coming, c.ccy),
+                change=None if by is None else to_come(coming, own[c.ccy], c.ccy, by),
+            ),
         ]
     return Total(
         label="Total wealth",
@@ -307,22 +323,35 @@ def lefts(c: Ctx, o: Owing, owed_today: Decimal) -> Lefts:
     )
 
 
-def month_of(c: Ctx, m: int, owed: Decimal, own: Decimal, top: Decimal) -> Month:
-    """The page at month `m`. More owed than owned has no part that is ours, and says how much more."""
+def label_of(c: Ctx, m: int) -> str:
+    """A month ahead, "May 2027"."""
+    return month_year(add_months(c.month, m))
+
+
+def month_of(c: Ctx, m: int, owes: Sequence[Decimal], own: Decimal, top: Decimal) -> Month:
+    """The page at month `m`, of what is owed at each (`owes`). More owed than owned has no part that is ours, and says
+    how much more. What is owed and net worth say how far each has come from today; today's own what is on its way, at
+    the last month (MA-492)."""
+    owed, to = owes[m], m or len(owes) - 1
+    by, ahead = label_of(c, to), m == 0
     if owed > own:
         owed_pct = WIDE.multiply(ratio(owed, own), HUNDRED) if own > 0 else HUNDRED
         ours, theirs = "0%", f"{decimal_text(js_round(owed_pct))}%"
     else:
-        mine, owes = (cut.pct for cut in cuts([own - owed, owed], own))
-        ours, theirs = ("100%" if own == 0 else mine), owes
+        mine, others = (cut.pct for cut in cuts([own - owed, owed], own))
+        ours, theirs = ("100%" if own == 0 else mine), others
     return Month(
-        label=month_year(add_months(c.month, m)) if m else "Today",
+        label=label_of(c, m) if m else "Today",
         owed=money(owed, c.ccy),
         net=money(WIDE.subtract(own, owed), c.ccy),
         up=clamp_share(owed, top),
         owed_share=ONE if owed > own else clamp_share(owed, own),
         owed_pct=theirs,
         ours_pct=ours,
+        owed_change=of_month(owes[to], owes[0], c.ccy, by, owed=True, ahead=ahead),
+        net_change=of_month(
+            WIDE.subtract(own, owes[to]), WIDE.subtract(own, owes[0]), c.ccy, by, owed=False, ahead=ahead
+        ),
     )
 
 
@@ -424,6 +453,14 @@ def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
 
     owed_now = sum_of([*left.fall_raw[0], *left.stay_raw[0]])
 
+    def left_at(m: int, shown_lefts: Months, raw: Months, i: int) -> LoanLeft:
+        now, today = shown_lefts[m][i], shown_lefts[0][i]
+        return LoanLeft(
+            fig=money(now, c.ccy),
+            share=clamp_share(raw[m][i], raw[0][i]),
+            change=of_loan(now, today, c.ccy, label_of(c, m)) if m else None,
+        )
+
     def loan(x: Worked, ends: str | None, at: int | None, lefts_shown: Sequence[LoanLeft], now: Decimal) -> HomeLoan:
         payment = c.counts(payment_in(x.d, max(x.loan.next, c.month)), x.d.holding)
         no_payment = "Stays as it is" if ends is None else "No payment on record"
@@ -439,6 +476,7 @@ def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
             at_month=at,
             left=tuple(lefts_shown),
             part=clamp_share(now, owed_now),
+            cleared=cleared(lefts_shown[0].fig.amount, c.ccy, month_year(ends)) if ends is not None else None,
         )
 
     falling = [
@@ -446,12 +484,7 @@ def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
             x,
             o.ends[i],
             o.at[i],
-            [
-                LoanLeft(
-                    fig=money(left.falls[m][i], c.ccy), share=clamp_share(left.fall_raw[m][i], left.fall_raw[0][i])
-                )
-                for m in range(o.at[i])
-            ],
+            [left_at(m, left.falls, left.fall_raw, i) for m in range(o.at[i])],
             left.fall_raw[0][i],
         )
         for i, x in enumerate(o.falls)
@@ -461,10 +494,7 @@ def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
             x,
             None,
             None,
-            [
-                LoanLeft(fig=money(shown_left[i], c.ccy), share=clamp_share(raw[i], left.stay_raw[0][i]))
-                for shown_left, raw in zip(left.stays, left.stay_raw, strict=True)
-            ],
+            [left_at(m, left.stays, left.stay_raw, i) for m in range(len(left.stays))],
             left.stay_raw[0][i],
         )
         for i, x in enumerate(o.stays)
@@ -796,7 +826,7 @@ def months_page(c: Ctx) -> HomeMonths:
         total=headline(c, t),
         owed_label="Owed",
         net_label="Net worth",
-        months=tuple(month_of(c, m, owed, own, top) for m, owed in enumerate(left.owed)),
+        months=tuple(month_of(c, m, left.owed, own, top) for m in range(len(left.owed))),
         debt="falls" if o.falls else "stays" if o.stays else "none",
         line=line_of(c, o, left, top, peak) if o.falls else None,
         stays_text=f"{o.lacks.stays}, so there is no line to follow yet." if o.stays and not o.falls else None,

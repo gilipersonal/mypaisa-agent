@@ -269,15 +269,22 @@
 							"fig": {
 								"amount": "64396",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
 							"fig": {
 								"amount": "0",
 								"currency": "GBP"
-							}
+							},
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.378,
+						0.1761
 					]
 				},
 				{
@@ -290,7 +297,8 @@
 							"fig": {
 								"amount": "67689",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -298,8 +306,14 @@
 								"amount": "3293",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.3973,
+						0.1761
 					]
 				},
 				{
@@ -312,7 +326,8 @@
 							"fig": {
 								"amount": "71133",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -320,8 +335,14 @@
 								"amount": "6737",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.4175,
+						0.1761
 					]
 				},
 				{
@@ -334,7 +355,8 @@
 							"fig": {
 								"amount": "74734",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -342,8 +364,14 @@
 								"amount": "10338",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.4387,
+						0.1761
 					]
 				},
 				{
@@ -356,7 +384,8 @@
 							"fig": {
 								"amount": "78498",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -364,8 +393,14 @@
 								"amount": "14102",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.4608,
+						0.1761
 					]
 				},
 				{
@@ -378,7 +413,8 @@
 							"fig": {
 								"amount": "82432",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -386,8 +422,14 @@
 								"amount": "18036",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.4838,
+						0.1761
 					]
 				},
 				{
@@ -400,7 +442,8 @@
 							"fig": {
 								"amount": "86543",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -408,8 +451,14 @@
 								"amount": "22147",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.508,
+						0.1761
 					]
 				},
 				{
@@ -422,7 +471,8 @@
 							"fig": {
 								"amount": "90837",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -430,8 +480,14 @@
 								"amount": "26441",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.5332,
+						0.1761
 					]
 				},
 				{
@@ -444,7 +500,8 @@
 							"fig": {
 								"amount": "95322",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -452,8 +509,14 @@
 								"amount": "30926",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.5595,
+						0.1761
 					]
 				},
 				{
@@ -466,7 +529,8 @@
 							"fig": {
 								"amount": "100005",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -474,8 +538,14 @@
 								"amount": "35609",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.587,
+						0.1761
 					]
 				},
 				{
@@ -488,7 +558,8 @@
 							"fig": {
 								"amount": "104894",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -496,8 +567,14 @@
 								"amount": "40498",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.6157,
+						0.1761
 					]
 				},
 				{
@@ -510,7 +587,8 @@
 							"fig": {
 								"amount": "109998",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -518,8 +596,14 @@
 								"amount": "45602",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.6457,
+						0.1761
 					]
 				},
 				{
@@ -532,7 +616,8 @@
 							"fig": {
 								"amount": "115323",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -540,8 +625,14 @@
 								"amount": "50927",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.6769,
+						0.1761
 					]
 				},
 				{
@@ -554,7 +645,8 @@
 							"fig": {
 								"amount": "120880",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -562,8 +654,14 @@
 								"amount": "56484",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.7095,
+						0.1761
 					]
 				},
 				{
@@ -576,7 +674,8 @@
 							"fig": {
 								"amount": "126677",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -584,8 +683,14 @@
 								"amount": "62281",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.7436,
+						0.1761
 					]
 				},
 				{
@@ -598,7 +703,8 @@
 							"fig": {
 								"amount": "132722",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -606,8 +712,14 @@
 								"amount": "68326",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.779,
+						0.1761
 					]
 				},
 				{
@@ -620,7 +732,8 @@
 							"fig": {
 								"amount": "139026",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -628,8 +741,14 @@
 								"amount": "74630",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.816,
+						0.1761
 					]
 				},
 				{
@@ -642,7 +761,8 @@
 							"fig": {
 								"amount": "145598",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -650,8 +770,14 @@
 								"amount": "81202",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.8546,
+						0.1761
 					]
 				},
 				{
@@ -664,7 +790,8 @@
 							"fig": {
 								"amount": "152449",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -672,8 +799,14 @@
 								"amount": "88053",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.8948,
+						0.1761
 					]
 				},
 				{
@@ -686,7 +819,8 @@
 							"fig": {
 								"amount": "159588",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -694,8 +828,14 @@
 								"amount": "95192",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.9367,
+						0.1761
 					]
 				},
 				{
@@ -708,7 +848,8 @@
 							"fig": {
 								"amount": "167027",
 								"currency": "GBP"
-							}
+							},
+							"key": "now"
 						},
 						{
 							"label": "Of it, growth",
@@ -716,8 +857,14 @@
 								"amount": "102631",
 								"currency": "GBP"
 							},
-							"up": true
+							"up": true,
+							"key": "gain"
 						}
+					],
+					"heights": [
+						0.378,
+						0.9804,
+						0.1761
 					]
 				}
 			]
@@ -725,5 +872,320 @@
 	},
 	"admin": true,
 	"ask": "Ask about Workplace pension · Aviva",
-	"update": "Update Workplace pension · Aviva"
+	"update": "Update Workplace pension · Aviva",
+	"tags": {
+		"nature": "movable",
+		"liquidity": "locked_in",
+		"when": "until 57",
+		"says": "Opens at 57."
+	},
+	"picture": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "Since Mon 6 Jan 2025: "
+			},
+			{
+				"fig": {
+					"amount": "15956",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": " more, paid in and growth together."
+			},
+			{
+				"text": " This view starts at "
+			},
+			{
+				"fig": {
+					"amount": "40000",
+					"currency": "GBP"
+				}
+			},
+			{
+				"text": ", not zero."
+			}
+		],
+		"says": [
+			{
+				"key": "then",
+				"text": [
+					{
+						"fig": {
+							"amount": "48440",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " was there on Mon 6 Jan 2025."
+					}
+				]
+			},
+			{
+				"key": "gain",
+				"text": [
+					{
+						"text": "What was paid in is not on record, so growth is not split out."
+					}
+				]
+			},
+			{
+				"key": "now",
+				"text": [
+					{
+						"fig": {
+							"amount": "64396",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " on Wed 2 Sep 2026."
+					}
+				]
+			},
+			{
+				"key": "values",
+				"text": [
+					{
+						"text": "A dot at each of the 2 values on record."
+					}
+				]
+			},
+			{
+				"key": "growth",
+				"text": [
+					{
+						"text": "Not worked out: what was paid in is not on record."
+					}
+				]
+			},
+			{
+				"key": "rest:all",
+				"text": [
+					{
+						"text": "Since Mon 6 Jan 2025: "
+					},
+					{
+						"fig": {
+							"amount": "15956",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " more, paid in and growth together."
+					},
+					{
+						"text": " This view starts at "
+					},
+					{
+						"fig": {
+							"amount": "40000",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", not zero."
+					}
+				]
+			},
+			{
+				"key": "at:2025-01-06",
+				"text": [
+					{
+						"text": "Mon 6 Jan 2025: "
+					},
+					{
+						"fig": {
+							"amount": "48440",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "at:2026-09-02",
+				"text": [
+					{
+						"text": "Wed 2 Sep 2026: "
+					},
+					{
+						"fig": {
+							"amount": "64396",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "values",
+				"label": "Values",
+				"text": "2",
+				"lights": [
+					"values"
+				],
+				"drawn": true
+			},
+			{
+				"id": "growth",
+				"label": "Yearly growth",
+				"text": "Not worked out",
+				"sub": [
+					{
+						"text": "what was paid in is not on record"
+					}
+				],
+				"lights": [
+					"growth",
+					"gain"
+				]
+			}
+		],
+		"notes": [
+			{
+				"label": "About the graph",
+				"title": "How it grew",
+				"text": [
+					{
+						"text": "How much of this was paid in is not on record for these dates, so growth is not split out."
+					},
+					{
+						"text": " "
+					},
+					{
+						"fig": {
+							"amount": "38752",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": ", a figure with no date, is on record and left out."
+					}
+				]
+			}
+		],
+		"draw": {
+			"kind": "graph",
+			"of": "pension",
+			"reads": [
+				{
+					"range": "all",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Jan 2025",
+							"fig": {
+								"amount": "48440",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2813
+						},
+						{
+							"key": "gain",
+							"label": "More",
+							"fig": {
+								"amount": "15956",
+								"currency": "GBP",
+								"pre": "+"
+							},
+							"low": 0.2813,
+							"high": 0.8132
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "64396",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.8132
+						}
+					]
+				},
+				{
+					"range": "all",
+					"day": "2025-01-06",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Jan 2025",
+							"fig": {
+								"amount": "48440",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2813
+						},
+						{
+							"key": "gain",
+							"label": "More",
+							"fig": {
+								"amount": "0",
+								"currency": "GBP"
+							},
+							"low": 0.2813,
+							"high": 0.2813
+						},
+						{
+							"key": "now",
+							"label": "Jan 2025",
+							"fig": {
+								"amount": "48440",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2813
+						}
+					]
+				},
+				{
+					"range": "all",
+					"day": "2026-09-02",
+					"cols": [
+						{
+							"key": "then",
+							"label": "Jan 2025",
+							"fig": {
+								"amount": "48440",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.2813
+						},
+						{
+							"key": "gain",
+							"label": "More",
+							"fig": {
+								"amount": "15956",
+								"currency": "GBP",
+								"pre": "+"
+							},
+							"low": 0.2813,
+							"high": 0.8132
+						},
+						{
+							"key": "now",
+							"label": "Now",
+							"fig": {
+								"amount": "64396",
+								"currency": "GBP"
+							},
+							"low": 0.0,
+							"high": 0.8132
+						}
+					]
+				}
+			]
+		}
+	}
 }

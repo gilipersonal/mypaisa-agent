@@ -19752,6 +19752,26 @@
       "notes": "Filed 27 Dec 2026, left by MA-486: Home adds up a member's own part of each record where Assets splits the household's total, Debts rounds a member's total two ways, and the chat's net worth card converts a rounded pound figure. A single unit each on Home, Assets and Debts; up to about 60 rupees on the chat's card. Related: MA-486, MA-406."
     },
     {
+      "key": "MA-493",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "An asset's sheet subtracts a loan in another currency, points a fund that fell upwards, and dates an undated valuation today",
+      "status": "To Do",
+      "labels": [
+        "backend",
+        "bug"
+      ],
+      "arch": [
+        "8.3",
+        "12.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [],
+      "notes": "Filed 28 Dec 2026 while building MA-489; each fault was there before it. Equity is the value less the loan's amount with no currency check; a fund's gain is always written with the up arrow; a property with no valuation day on record is said to be valued today. The page's own picture (MA-489) has none of the three. Related: MA-489."
+    },
+    {
       "key": "MA-483",
       "type": "Story",
       "epic": "MA-187",
@@ -20364,9 +20384,364 @@
         "8.4"
       ],
       "ui": true,
-      "design": "todo",
-      "boards": [],
-      "notes": "Filed 27 Dec 2026 from Arun's words on a flat being built, a savings account and a term deposit: \"Shows a lot of blank spaces. Can we think of a better design so that it's compact, dense, and have maybe some motion graphics and animations compatible with everything? iOS, iPhone.\" Its design round (docs/design/reviews/MA-489/) draws three options as moving pages; the picked one is drawn as boards, for every other record too, before any code. It replaces MA-473's two sides where he picks another layout."
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "1 · Laptop 1440 · Flat being built · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "1 · Laptop 1440 · Flat being built · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "2 · Phone 390 · Flat being built · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "3 · Laptop 1440 · Flat being built, the loan pressed · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "4 · Laptop 1440 · Home with a mortgage · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "4 · Laptop 1440 · Home with a mortgage · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "5 · Phone 390 · Home with a mortgage · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "7 · Laptop 1440 · Home, one valuation · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "7 · Laptop 1440 · Home, one valuation · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "10 · Laptop 1440 · Savings account · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "10 · Laptop 1440 · Savings account · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "11 · Phone 390 · Savings account · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "13 · Laptop 1440 · Matured certificate · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "13 · Laptop 1440 · Matured certificate · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "16 · Laptop 1440 · One year deposit · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "16 · Laptop 1440 · One year deposit · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "17 · Phone 390 · One year deposit · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "18 · Laptop 1440 · One year deposit, the interest pressed · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "19 · Laptop 1440 · Three year deposit · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "19 · Laptop 1440 · Three year deposit · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "22 · Laptop 1440 · Monthly income · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "22 · Laptop 1440 · Monthly income · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "25 · Laptop 1440 · Life policy · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "25 · Laptop 1440 · Life policy · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "26 · Phone 390 · Life policy · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "28 · Laptop 1440 · PPF · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "28 · Laptop 1440 · PPF · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "31 · Laptop 1440 · Shares · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "31 · Laptop 1440 · Shares · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "32 · Phone 390 · Shares · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "34 · Laptop 1440 · Monthly fund · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "34 · Laptop 1440 · Monthly fund · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "37 · Laptop 1440 · One figure only · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "37 · Laptop 1440 · One figure only · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "40 · Laptop 1440 · Investment account · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "40 · Laptop 1440 · Investment account · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "43 · Laptop 1440 · Pension · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "43 · Laptop 1440 · Pension · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a.dc.html",
+          "board": "44 · Phone 390 · Pension · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a states.dc.html",
+          "board": "1 · Laptop 1440 · Home with a mortgage, What if at its highest · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a states.dc.html",
+          "board": "5 · Laptop 1440 · One year deposit, a detail corrected · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a states.dc.html",
+          "board": "7 · Laptop 1440 · One year deposit, its kept slip open · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a states.dc.html",
+          "board": "8 · Phone 390 · Flat being built, what is not on record · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a states.dc.html",
+          "board": "9 · Laptop 1440 · Investment account, its payments open · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a states.dc.html",
+          "board": "13 · Phone 390 · A long name · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a states.dc.html",
+          "board": "16 · Phone 390 · Flat being built, amounts hidden · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a states.dc.html",
+          "board": "31 · Laptop 1440 · Flat being built, amounts hidden · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a states.dc.html",
+          "board": "32 · Laptop 1440 · One year deposit, amounts hidden · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · An asset page 1a states.dc.html",
+          "board": "33 · Laptop 1440 · Shares, amounts hidden · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · An asset page 1a.dc.html",
+          "board": "1 · iPhone · Flat being built · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · An asset page 1a.dc.html",
+          "board": "3 · iPhone · Flat being built, the loan pressed · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · An asset page 1a.dc.html",
+          "board": "4 · iPhone · Home with a mortgage · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · An asset page 1a.dc.html",
+          "board": "10 · iPhone · Savings account · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · An asset page 1a.dc.html",
+          "board": "16 · iPhone · One year deposit · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · An asset page 1a.dc.html",
+          "board": "25 · iPhone · Life policy · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · An asset page 1a.dc.html",
+          "board": "31 · iPhone · Shares · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · An asset page 1a.dc.html",
+          "board": "43 · iPhone · Pension · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · An asset page 1a states.dc.html",
+          "board": "1 · iPhone · Home with a mortgage, What if at its highest · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · An asset page 1a states.dc.html",
+          "board": "4 · iPhone · Savings account, the balance corrected · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · An asset page 1a states.dc.html",
+          "board": "8 · iPhone · Flat being built, amounts hidden · Dark"
+        }
+      ],
+      "notes": "Filed 27 Dec 2026 from Arun's words on a flat being built, a savings account and a term deposit: \"Shows a lot of blank spaces. Can we think of a better design so that it's compact, dense, and have maybe some motion graphics and animations compatible with everything? iOS, iPhone.\" Its design round (docs/design/reviews/MA-489/) draws three options as moving pages; the picked one is drawn as boards, for every other record too, before any code. It replaces MA-473's two sides where he picks another layout. Picked 1a, One picture, everything round it (Arun, 27 Dec 2026: \"1a and 2a\"; 28 Dec: \"Yes, build 3a\", which named the api's part too; docs/design/reviews/MA-489/decision.md, docs/backend/asset-page-design.md). One frame for every kind of asset: the head with its two tags, a line that says what is lit, one drawing of nine, and the figures round it; the api sends every sentence, sum and length (wealth/pictures/). It replaces MA-473's two sides on an asset; a loan keeps them. A record's money trail (MA-469) is no longer drawn on its own page, and the details not on record are counted on one tile, which opens the list, in place of Not applicable rows (MA-452). Built in the browser; the iPhone's boards are drawn and wait until he says.",
+      "code": [
+        "backend/CLAUDE.md",
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/api/schemas/bits.py",
+        "backend/src/mypaisa_agent/api/schemas/debts.py",
+        "backend/src/mypaisa_agent/api/schemas/pictures.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/domain/pictures.py",
+        "backend/src/mypaisa_agent/services/assets.py",
+        "backend/src/mypaisa_agent/services/masking.py",
+        "backend/src/mypaisa_agent/wealth/asset_page.py",
+        "backend/src/mypaisa_agent/wealth/pictures/**",
+        "backend/src/mypaisa_agent/wealth/trail_sheet.py",
+        "backend/tests/api/test_home_page.py",
+        "backend/tests/api/test_records_route.py",
+        "backend/tests/api/test_viewer_assets.py",
+        "backend/tests/golden/investments/**",
+        "backend/tests/golden/pensions/**",
+        "backend/tests/golden/pictures/**",
+        "backend/tests/golden/test_assets_parity.py",
+        "backend/tests/golden/test_investments_golden.py",
+        "backend/tests/golden/test_pensions_golden.py",
+        "backend/tests/golden/test_pictures_golden.py",
+        "backend/tests/golden/test_trail_golden.py",
+        "backend/tests/golden/trails/**",
+        "backend/tests/unit/test_assets_service.py",
+        "backend/tests/unit/test_masking*.py",
+        "backend/tests/unit/test_pictures_wire.py",
+        "backend/tests/unit/test_wealth_asset_page.py",
+        "backend/tests/unit/test_wealth_pictures_*.py",
+        "backend/tests/viewer.py",
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/CLAUDE.md",
+        "web/src/app.css",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/records/RecordShape.svelte",
+        "web/src/lib/components/records/Sheet.svelte",
+        "web/src/lib/components/records/investments-golden.test.ts",
+        "web/src/lib/components/records/key-details.svelte.ts",
+        "web/src/lib/components/records/key-details.test.ts",
+        "web/src/lib/components/records/parts.test.ts",
+        "web/src/lib/components/records/parts.ts",
+        "web/src/lib/components/records/pension-golden.test.ts",
+        "web/src/lib/components/records/picture/**",
+        "web/src/lib/components/shell/detail-pages.test.ts",
+        "web/src/lib/styles/pic-*.css",
+        "web/src/lib/styles/picture.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/picture.ts",
+        "web/src/lib/wealth/records.ts",
+        "web/src/lib/wealth/trail.ts"
+      ]
     },
     {
       "key": "MA-491",
@@ -20385,9 +20760,215 @@
         "8.4"
       ],
       "ui": true,
-      "design": "todo",
-      "boards": [],
-      "notes": "Filed 27 Dec 2026 from Arun's words: \"tag them somehow with a really good animation effects, whether they are immovable or movable, liquid or non-liquid, across all the categories that we have. For example, property is immovable.\" Two tags: nature (Immovable, Movable) and liquidity (Liquid, Marketable, Fixed term, Locked in, Illiquid), which split the three the app keeps without moving a total. Drawn as the second choice of MA-489's design round (docs/design/reviews/MA-489/); the picked one is drawn as boards before any code."
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "1 · Laptop 1440 · Assets, the key over the kinds · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "1 · Laptop 1440 · Assets, the key over the kinds · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "2 · Phone 390 · Assets, the key over the kinds · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "2 · Phone 390 · Assets, the key over the kinds · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "3 · Laptop 1440 · Assets, Investments open · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "3 · Laptop 1440 · Assets, Investments open · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "5 · Laptop 1440 · Assets, Locked in pressed · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "5 · Laptop 1440 · Assets, Locked in pressed · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "6 · Phone 390 · Assets, Locked in pressed · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "6 · Phone 390 · Assets, Locked in pressed · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "7 · Laptop 1440 · Assets, Liquid now pressed on the dark card · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "8 · Laptop 1440 · Assets, what a deposit’s tags mean · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "8 · Laptop 1440 · Assets, what a deposit’s tags mean · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "9 · Phone 390 · Assets, what a deposit’s tags mean · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "9 · Phone 390 · Assets, what a deposit’s tags mean · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "10 · Laptop 1440 · Assets, all 30 deposits · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "13 · Laptop 1440 · Assets, amounts hidden · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Asset tags 2a.dc.html",
+          "board": "14 · Phone 390 · Assets, amounts hidden · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Asset tags 2a.dc.html",
+          "board": "1 · iPhone · Assets, the dark card · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Asset tags 2a.dc.html",
+          "board": "1 · iPhone · Assets, the dark card · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Asset tags 2a.dc.html",
+          "board": "2 · iPhone · Assets, the key over the kinds · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Asset tags 2a.dc.html",
+          "board": "2 · iPhone · Assets, the key over the kinds · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Asset tags 2a.dc.html",
+          "board": "3 · iPhone · Assets, Investments open · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Asset tags 2a.dc.html",
+          "board": "3 · iPhone · Assets, Investments open · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Asset tags 2a.dc.html",
+          "board": "4 · iPhone · Assets, Locked in pressed · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Asset tags 2a.dc.html",
+          "board": "4 · iPhone · Assets, Locked in pressed · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Asset tags 2a.dc.html",
+          "board": "5 · iPhone · Assets, what a deposit’s tags mean · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Asset tags 2a.dc.html",
+          "board": "5 · iPhone · Assets, what a deposit’s tags mean · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Asset tags 2a.dc.html",
+          "board": "7 · iPhone · Assets, amounts hidden · Dark"
+        },
+        {
+          "project": "ds",
+          "file": "Tags and lit figures.dc.html",
+          "board": "1 · DS · The seven tag drawings · Light"
+        },
+        {
+          "project": "ds",
+          "file": "Tags and lit figures.dc.html",
+          "board": "1 · DS · The seven tag drawings · Dark"
+        },
+        {
+          "project": "ds",
+          "file": "Tags and lit figures.dc.html",
+          "board": "2 · DS · The tag in its places · Light"
+        },
+        {
+          "project": "ds",
+          "file": "Tags and lit figures.dc.html",
+          "board": "2 · DS · The tag in its places · Dark"
+        }
+      ],
+      "notes": "Filed 27 Dec 2026 from Arun's words: \"tag them somehow with a really good animation effects, whether they are immovable or movable, liquid or non-liquid, across all the categories that we have. For example, property is immovable.\" Two tags: nature (Immovable, Movable) and liquidity (Liquid, Marketable, Fixed term, Locked in, Illiquid), which split the three totals the app keeps. Drawn as the second choice of MA-489's design round (docs/design/reviews/MA-489/); the picked one is drawn as boards before any code. Picked 2a, States of matter (Arun, 27 Dec 2026: \"1a and 2a\"; docs/design/reviews/MA-489/decision.md). Settled on 28 Dec 2026: the three figures on Assets and on Home follow the tags, so a PPF and a life policy count as Locked, not Fixed term; what is owned does not change. A key over the kinds filters the page by a word, with the api's own totals. Built in the browser; the iPhone's boards are drawn and wait until he says.",
+      "code": [
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/api/schemas/bits.py",
+        "backend/src/mypaisa_agent/domain/asset_sheet.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/services/masking.py",
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/assets.py",
+        "backend/src/mypaisa_agent/wealth/home.py",
+        "backend/src/mypaisa_agent/wealth/tags.py",
+        "backend/src/mypaisa_agent/wealth/totals.py",
+        "backend/tests/golden/assets/**",
+        "backend/tests/golden/home/**",
+        "backend/tests/golden/pieces.py",
+        "backend/tests/golden/trails/page.json",
+        "backend/tests/unit/test_wealth_asset_sheet.py",
+        "backend/tests/unit/test_wealth_assets.py",
+        "backend/tests/unit/test_wealth_home.py",
+        "backend/tests/unit/test_wealth_tags.py",
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/src/app.css",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/records/AssetsScreen.svelte",
+        "web/src/lib/components/records/KindList.svelte",
+        "web/src/lib/components/records/KindRows.svelte",
+        "web/src/lib/components/records/KindsPane.svelte",
+        "web/src/lib/components/records/RecordRow.svelte",
+        "web/src/lib/components/records/SummaryHero.svelte",
+        "web/src/lib/components/records/keys.ts",
+        "web/src/lib/components/records/kinds-show.svelte.effect.test.ts",
+        "web/src/lib/components/records/kinds-show.svelte.ts",
+        "web/src/lib/components/records/kinds.ts",
+        "web/src/lib/components/records/tags/**",
+        "web/src/lib/stub/**",
+        "web/src/lib/styles/tags.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/records.ts",
+        "web/src/lib/wealth/tags.ts"
+      ]
     },
     {
       "key": "MA-492",
@@ -20397,6 +20978,7 @@
       "summary": "On Home and Assets, a figure that rises or falls catches the eye and says whether it is good news",
       "status": "In Progress",
       "labels": [
+        "backend",
         "design",
         "frontend"
       ],
@@ -20405,9 +20987,248 @@
         "8.4"
       ],
       "ui": true,
-      "design": "todo",
-      "boards": [],
-      "notes": "Filed 27 Dec 2026 from Arun's words: \"home assets and let's make all the numbers, the letters, like increasing or decreasing, those kind of facts. When the numbers increasing, make it more colorful and relevant. See how you can make them more eye-catching.\" The arrow is the direction, the colour what it means for the household (a debt coming down is good news), and the words say it. Three options are drawn on the real Home and Assets pages in docs/design/reviews/MA-492/; the picked one is drawn as boards before any code."
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "1 · Laptop 1440 · Home, today · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "1 · Laptop 1440 · Home, today · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "2 · Phone 390 · Home, today · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "2 · Phone 390 · Home, today · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "3 · Laptop 1440 · Home, a year on · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "3 · Laptop 1440 · Home, a year on · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "5 · Laptop 1440 · Home, the mortgage paid off in 2045 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "7 · Laptop 1440 · Assets, every rise and fall · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "7 · Laptop 1440 · Assets, every rise and fall · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "8 · Phone 390 · Assets, every rise and fall · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "8 · Phone 390 · Assets, every rise and fall · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "9 · Laptop 1440 · Assets, Fell chosen · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "9 · Laptop 1440 · Assets, Fell chosen · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "12 · Laptop 1440 · Home, less owed pressed · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "12 · Laptop 1440 · Home, less owed pressed · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "16 · Phone 390 · Assets, a record’s badge pressed · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "17 · Laptop 1440 · Home, amounts hidden · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "18 · Phone 390 · Home, amounts hidden · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "19 · Laptop 1440 · Assets, amounts hidden · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v6 · Lit figures 3a.dc.html",
+          "board": "20 · Phone 390 · Assets, amounts hidden · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Lit figures 3a.dc.html",
+          "board": "1 · iPhone · Home, today · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Lit figures 3a.dc.html",
+          "board": "1 · iPhone · Home, today · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Lit figures 3a.dc.html",
+          "board": "2 · iPhone · Home, owed and net worth · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Lit figures 3a.dc.html",
+          "board": "2 · iPhone · Home, owed and net worth · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Lit figures 3a.dc.html",
+          "board": "3 · iPhone · Home, each loan a year on · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Lit figures 3a.dc.html",
+          "board": "3 · iPhone · Home, each loan a year on · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Lit figures 3a.dc.html",
+          "board": "4 · iPhone · Assets, every rise and fall · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Lit figures 3a.dc.html",
+          "board": "4 · iPhone · Assets, every rise and fall · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Lit figures 3a.dc.html",
+          "board": "5 · iPhone · Assets, how it got there · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Lit figures 3a.dc.html",
+          "board": "5 · iPhone · Assets, how it got there · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Lit figures 3a.dc.html",
+          "board": "6 · iPhone · Assets, Investments open · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Lit figures 3a.dc.html",
+          "board": "6 · iPhone · Assets, Investments open · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Lit figures 3a.dc.html",
+          "board": "7 · iPhone · Home, less owed pressed · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Lit figures 3a.dc.html",
+          "board": "9 · iPhone · Home, amounts hidden · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v6 · Lit figures 3a.dc.html",
+          "board": "10 · iPhone · Assets, amounts hidden · Light"
+        },
+        {
+          "project": "ds",
+          "file": "Tags and lit figures.dc.html",
+          "board": "3 · DS · The lit badge · Light"
+        },
+        {
+          "project": "ds",
+          "file": "Tags and lit figures.dc.html",
+          "board": "3 · DS · The lit badge · Dark"
+        },
+        {
+          "project": "ds",
+          "file": "Tags and lit figures.dc.html",
+          "board": "4 · DS · The lit badge on the hero · Light"
+        },
+        {
+          "project": "ds",
+          "file": "Tags and lit figures.dc.html",
+          "board": "4 · DS · The lit badge on the hero · Dark"
+        }
+      ],
+      "notes": "Filed 27 Dec 2026 from Arun's words: \"home assets and let's make all the numbers, the letters, like increasing or decreasing, those kind of facts. When the numbers increasing, make it more colorful and relevant. See how you can make them more eye-catching.\" The arrow is the direction, the colour what it means for the household (a debt coming down is good news), and the words say it. Three options are drawn on the real Home and Assets pages in docs/design/reviews/MA-492/; the picked one is drawn as boards before any code. Picked 3a, Lit figures (Arun, 28 Dec 2026: \"Yes, build 3a\"; docs/design/reviews/MA-492/decision.md). A solid badge: the arrow is the way it went, the colour what that means for the household, its size how large the move is, by per cent and never by amount; a forecast says by when. A viewer's net worth change carries no per cent, size or note. DS v1 has its colours, --mp-lit-*. Built in the browser; the iPhone's boards are drawn and wait until he says.",
+      "code": [
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/api/schemas/bits.py",
+        "backend/src/mypaisa_agent/api/schemas/home_page.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/domain/home_page.py",
+        "backend/src/mypaisa_agent/services/home_page.py",
+        "backend/src/mypaisa_agent/services/masking.py",
+        "backend/src/mypaisa_agent/wealth/changes.py",
+        "backend/src/mypaisa_agent/wealth/home_page.py",
+        "backend/src/mypaisa_agent/wealth/trail.py",
+        "backend/src/mypaisa_agent/wealth/trail_sheet.py",
+        "backend/tests/golden/home-page/**",
+        "backend/tests/golden/test_home_page_golden.py",
+        "backend/tests/golden/test_trail_golden.py",
+        "backend/tests/golden/trails/**",
+        "backend/tests/unit/test_wealth_changes.py",
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Resources/Colors.xcassets/**",
+        "ios/Packages/MyPaisaUI/Sources/MyPaisaUI/Theme/MPColor.swift",
+        "web/src/app.css",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/home/month/Headline.svelte",
+        "web/src/lib/components/home/month/LoansCard.svelte",
+        "web/src/lib/components/home/month/OwedLine.svelte",
+        "web/src/lib/components/home/month/home-lit.test.ts",
+        "web/src/lib/components/home/month/roll.test.ts",
+        "web/src/lib/components/home/month/roll.ts",
+        "web/src/lib/components/home/month/rolled.svelte.effect.test.ts",
+        "web/src/lib/components/home/month/rolled.svelte.ts",
+        "web/src/lib/components/records/TrailChart.svelte",
+        "web/src/lib/components/records/change/**",
+        "web/src/lib/components/records/trail.test.ts",
+        "web/src/lib/styles/home-cards.css",
+        "web/src/lib/styles/home-panel.css",
+        "web/src/lib/styles/lit.css",
+        "web/src/lib/styles/tokens.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/change.ts",
+        "web/src/lib/wealth/home.ts",
+        "web/src/lib/wealth/records.ts"
+      ]
     },
     {
       "key": "MA-490",

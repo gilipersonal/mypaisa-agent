@@ -209,7 +209,7 @@ describe('every asset’s sheet', () => {
 		const whose = `${first?.name ?? ''} 60% and ${second?.name ?? ''} 40%`;
 		expect([s.over, s.sub, amount(s.alt)]).toEqual([
 			`Bond · UK · ${whose}`,
-			'Locked · UK',
+			'UK',
 			`GBP ${String(Math.round(2000 / SCENES.clock.usd_per_gbp))}`
 		]);
 		// Its kind is in no class of the growth policy, so it takes no XIRR: no chip, and no "XIRR Not yet" (§12).

@@ -1859,7 +1859,8 @@ proved before the maths arrives.
   left off), just above Files. Picked 21 Dec 2026 ("Build it as drawn"). The account number
   is kept on the record in full and shown in full to everyone who can open it; privacy mode
   hides it and its Copy ("Full number always"); the PAN and the address stay out of every
-  record. An admin fills a Not applicable row in place, on the sheet; it saves through
+  record. Since MA-489 an asset's page shows the details it has and counts the rest on
+  one tile, which opens the list; a debt keeps its rows. An admin fills a Not applicable row in place, on the sheet; it saves through
   the general save route, `PATCH /v1/records/{id}` (built, MA-459).
   Every kind gains `account_number`, `held_with`, `scheme`, `holders`, `nominee` and
   `details_from`. Left for later, with the chat's evals (`ARCHITECTURE.md` §21.3): a document-reading eval set
@@ -1895,7 +1896,7 @@ proved before the maths arrives.
   fell, now; property, pensions and cash have none
   (Arun, 22 Dec 2026: "Make this assets page, extremely illustrative and
   interactive for all different assets"). Picked 1c, the money trail. Built in
-  the browser.
+  the browser; since MA-489 a record's own page draws its picture in its place.
 - **A pension has its own page (MA-471, `ARCHITECTURE.md` §8.3):** a graph of
   its value over the years with what was paid in told apart from growth, its
   own details and none of a deposit's, and the picture each figure came from;
@@ -1906,8 +1907,8 @@ proved before the maths arrives.
   an asset, a loan, a run, a change or a file gives it the whole page, with no
   list beside it; the way back returns to the list
   as it was left (Arun, 23 Dec 2026). Picked 1a, Two sides: what it did at the
-  left, what it is at the right. Built in the browser the same day; the iOS
-  app's comes with its own screens.
+  left, what it is at the right (an asset's page is one picture since MA-489).
+  Built in the browser the same day; the iOS app's comes with its own screens.
 - **The head's pills fit the page (MA-475, bug):** Hide amounts was cut off at
   the right on every page in a window of 600 to about 1,200 px. The Ask
   button's name gives way first, down to the word Ask; from 600 to 759 px of
@@ -1983,17 +1984,29 @@ proved before the maths arrives.
   an asset's details page has no blank side, on a laptop, in a phone's browser and
   on the iPhone: a detail that does not apply takes no row of its own, and the
   page moves to show what it says, legible at 25% brightness (Arun, 27 Dec 2026).
-  Its options are drawn first; it covers every kind of record.
+  Picked 1a, One picture, everything round it: one drawing for each kind of asset,
+  with its figures, its details and its files in full rows round it, in place of
+  MA-473's two sides, which a loan's page keeps. Built in the browser; the iPhone
+  follows its boards when Arun says.
 - **Every asset is tagged (MA-491, `ARCHITECTURE.md` §8.3, §8.4):** immovable or
   movable, and how near it is to cash: Liquid, Marketable, Fixed term, Locked in
   or Illiquid (Arun, 27 Dec 2026). The tag follows from the asset's kind and its
-  own dates, its meaning is one press away, and the totals of Liquid now, Fixed
-  term and Locked do not move. Its options are drawn in MA-489's round.
+  own dates, and its meaning is one press away. Picked 2a, States of matter. The
+  totals of Liquid now, Fixed term and Locked follow the tags, so a PPF and a life
+  policy count as Locked, not Fixed term (Arun, 28 Dec 2026); what is owned does
+  not change. A key over the kinds keeps the list to one word. Built in the
+  browser; the iPhone follows its boards when Arun says.
 - **A rise or a fall catches the eye (MA-492, `ARCHITECTURE.md` §8.3, §8.4):** on
   Home and Assets every figure that moved is drawn in one shared style, larger
   for a larger move. The arrow says which way, the colour what it means for the
-  household (a debt coming down is good news), and the words say it too. Its
-  options are drawn on the real pages; Arun picks one.
+  household (a debt coming down is good news), and the words say it too. Picked
+  3a, Lit figures (Arun, 28 Dec 2026: "Yes, build 3a"): a solid badge, its size
+  from the per cent and never from the amount. Built in the browser; the iPhone
+  follows its boards when Arun says.
+- **An asset's sheet is right in three rare cases (MA-493, `ARCHITECTURE.md`
+  §8.3, §12.1, bug):** a home whose loan is in another currency shows no wrong
+  equity, a fund that fell points down, and a valuation with no day on record is
+  not dated today.
 - **The Mac's household copied to dev (MA-490, `ARCHITECTURE.md` §17.1):** one
   command, by the owner's own hand, brings dev's records up to the Mac's, kept
   files and the change log included; it saves dev's table to a file first, leaves
@@ -2998,7 +3011,7 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 83.75 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 127.25 (and 0.5 of yours) | 102 | Fri 12 Feb 2027 | Fri 9 Jul 2027 |
-| 2 The first record: one dynamic structure, one write path | 129.5 | 104 | Mon 12 Jul 2027 | Fri 3 Dec 2027 |
+| 2 The first record: one dynamic structure, one write path | 130 | 104 | Mon 12 Jul 2027 | Fri 3 Dec 2027 |
 | 3 Deposits, policies and four currencies | 18 | 15 | Mon 6 Dec 2027 | Tue 4 Jan 2028 |
 | 4 Debts and check-ins | 19 | 16 | Wed 5 Jan 2028 | Wed 26 Jan 2028 |
 | 5 Investments, priced | 35.5 | 29 | Thu 27 Jan 2028 | Tue 7 Mar 2028 |

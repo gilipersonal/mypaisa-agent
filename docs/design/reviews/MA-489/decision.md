@@ -36,7 +36,7 @@ Two questions, one answer each (`kit/tags.json`).
   before a date or an age) and Illiquid (has to be sold, which can take months). Fund regulators grade by days to cash in the same
   way (the SEC's rule 22e-4, from highly liquid to illiquid).
 
-The app keeps three answers today, liquid, fixed term and locked, one per record. The five split those and move no total: Liquid and Marketable
+The app keeps three answers today, liquid, fixed term and locked, one per record. The five split those and move no total (superseded by "Settled", below: a PPF and a life policy move to Locked): Liquid and Marketable
 are "Liquid now"; Fixed term stays; Locked in and Illiquid are "Locked".
 
 Sources, read as summaries on 27 Dec 2026 and not checked against the Acts themselves:
@@ -83,7 +83,7 @@ Measured by `kit/check.cjs`, against today's pages (`0x`, the record as it is, m
 
 - **Any of 1a to 1c:** the key details, events and files become one block that fills its rows; a detail not on record is counted on one line and opens to be filled in by an admin. The server may have to send each quarter's day, interest and running sum, interest so far, each owner's share, and all the cash the household can use now (not checked).
 - **1a** needs a drawing for each kind of record, **1b** an object for each kind, **1c** the dated facts of each kind.
-- **Any of 2a to 2c:** a nature and one of five grades for every asset, worked out from its kind and its own dates; the three totals stay.
+- **Any of 2a to 2c:** a nature and one of five grades for every asset, worked out from its kind and its own dates; the three totals stay (superseded by "Settled", below).
 - **Today's "What if the rate were" slider** on a deposit is on none of the six, because the made-up records hold no figures for it. It is kept: the picked option gives it a place before the build.
 - Hide amounts works in 1a, 1c, 2a and 2b, and in 1b on the laptop; 2c shows no amount in its tags. The picked ones get it at every size, with the rest of their states, before the build.
 - No option has been tried on a real iPhone or with a screen reader.

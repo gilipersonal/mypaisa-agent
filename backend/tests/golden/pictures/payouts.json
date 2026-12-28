@@ -1,0 +1,732 @@
+{
+	"tags": {
+		"nature": "movable",
+		"liquidity": "fixed_term",
+		"when": "2 Apr 2030",
+		"says": "Pays on Tue 2 Apr 2030."
+	},
+	"picture": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "20 of the 60 payouts are in. The next is on Sat 2 Jan 2027."
+			}
+		],
+		"says": [
+			{
+				"key": "paid",
+				"text": [
+					{
+						"fig": {
+							"amount": "100375",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is paid out: 20 payouts, the last on Wed 2 Dec 2026."
+					}
+				]
+			},
+			{
+				"key": "come",
+				"text": [
+					{
+						"fig": {
+							"amount": "200750",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is to come: 40 payouts, the last on Tue 2 Apr 2030."
+					}
+				]
+			},
+			{
+				"key": "all",
+				"text": [
+					{
+						"fig": {
+							"amount": "301125",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " in payouts over the five years, on top of the "
+					},
+					{
+						"fig": {
+							"amount": "825000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "month",
+				"text": [
+					{
+						"fig": {
+							"amount": "5018.75",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is paid out on the 2nd of every month. That is "
+					},
+					{
+						"fig": {
+							"amount": "60225",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " a year."
+					}
+				]
+			},
+			{
+				"key": "back",
+				"text": [
+					{
+						"text": "The whole "
+					},
+					{
+						"fig": {
+							"amount": "825000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " comes back on Tue 2 Apr 2030, with the last "
+					},
+					{
+						"fig": {
+							"amount": "5018.75",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "in",
+				"text": [
+					{
+						"fig": {
+							"amount": "825000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " was put in on Wed 2 Apr 2025. It stays whole to the end."
+					}
+				]
+			},
+			{
+				"key": "whose",
+				"text": [
+					{
+						"text": "All of it is Mani’s: the payouts, and the "
+					},
+					{
+						"fig": {
+							"amount": "825000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " when it comes back."
+					}
+				]
+			},
+			{
+				"key": "next",
+				"text": [
+					{
+						"text": "The next payout is "
+					},
+					{
+						"fig": {
+							"amount": "5018.75",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", on Sat 2 Jan 2027. It is number 21 of 60."
+					}
+				]
+			},
+			{
+				"key": "year:0",
+				"text": [
+					{
+						"text": "Year 1: "
+					},
+					{
+						"fig": {
+							"amount": "60225",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " was paid out, a payout a month to 2 Apr 2026."
+					}
+				]
+			},
+			{
+				"key": "year:1",
+				"text": [
+					{
+						"text": "Year 2: "
+					},
+					{
+						"fig": {
+							"amount": "40150",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is paid out, 8 of its 12. "
+					},
+					{
+						"fig": {
+							"amount": "20075",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is to come."
+					}
+				]
+			},
+			{
+				"key": "year:2",
+				"text": [
+					{
+						"text": "Year 3: 12 payouts to come, "
+					},
+					{
+						"fig": {
+							"amount": "60225",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", from 2 May 2027 to 2 Apr 2028."
+					}
+				]
+			},
+			{
+				"key": "year:3",
+				"text": [
+					{
+						"text": "Year 4: 12 payouts to come, "
+					},
+					{
+						"fig": {
+							"amount": "60225",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", from 2 May 2028 to 2 Apr 2029."
+					}
+				]
+			},
+			{
+				"key": "year:4",
+				"text": [
+					{
+						"text": "Year 5: 12 payouts to come, "
+					},
+					{
+						"fig": {
+							"amount": "60225",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": ", from 2 May 2029 to 2 Apr 2030."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "payout",
+				"label": "Each month",
+				"fig": {
+					"amount": "5018.75",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "on the 2nd, "
+					},
+					{
+						"fig": {
+							"amount": "60225",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " a year"
+					}
+				],
+				"lights": [
+					"month"
+				]
+			},
+			{
+				"id": "rate",
+				"label": "Rate",
+				"text": "7.3%",
+				"sub": [
+					{
+						"text": "a year, paid out each month"
+					}
+				],
+				"lights": [
+					"month"
+				],
+				"rate": true,
+				"edit": {
+					"recordId": "mis_1",
+					"field": "rate",
+					"kind": "rate",
+					"label": "Rate, a year",
+					"current": "7.3",
+					"unit": "%",
+					"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+				}
+			},
+			{
+				"id": "next",
+				"label": "Next payout",
+				"text": "Sat 2 Jan 2027",
+				"sub": [
+					{
+						"text": "number 21 of 60"
+					}
+				],
+				"lights": [
+					"next"
+				],
+				"drawn": true
+			},
+			{
+				"id": "back",
+				"label": "Comes back",
+				"fig": {
+					"amount": "825000",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "on Tue 2 Apr 2030"
+					}
+				],
+				"lights": [
+					"back",
+					"in"
+				],
+				"drawn": true
+			},
+			{
+				"id": "opened",
+				"label": "Opened",
+				"text": "Wed 2 Apr 2025",
+				"sub": [
+					{
+						"text": "the payouts fall on the 2nd"
+					}
+				],
+				"lights": [
+					"in"
+				],
+				"edit": {
+					"recordId": "mis_1",
+					"field": "opened",
+					"kind": "date",
+					"label": "Opened on",
+					"current": "2025-04-02",
+					"note": "Save writes a correction with its audit row. The payout days follow from it."
+				}
+			},
+			{
+				"id": "whose",
+				"label": "Whose",
+				"text": "Mani’s, all of it",
+				"sub": [
+					{
+						"text": "payouts and principal"
+					}
+				],
+				"lights": [
+					"whose"
+				]
+			}
+		],
+		"sums": [
+			{
+				"key": "paid",
+				"label": "paid out",
+				"fig": {
+					"amount": "100375",
+					"currency": "INR"
+				},
+				"sign": "+"
+			},
+			{
+				"key": "come",
+				"label": "to come",
+				"fig": {
+					"amount": "200750",
+					"currency": "INR"
+				},
+				"sign": "="
+			},
+			{
+				"key": "all",
+				"label": "in payouts",
+				"fig": {
+					"amount": "301125",
+					"currency": "INR"
+				}
+			}
+		],
+		"event": "paid",
+		"draw": {
+			"kind": "payouts",
+			"leaves": [
+				{
+					"day": "2025-05-02",
+					"label": "Fri 2 May 2025",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2025-06-02",
+					"label": "Mon 2 Jun 2025",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2025-07-02",
+					"label": "Wed 2 Jul 2025",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2025-08-02",
+					"label": "Sat 2 Aug 2025",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2025-09-02",
+					"label": "Tue 2 Sep 2025",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2025-10-02",
+					"label": "Thu 2 Oct 2025",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2025-11-02",
+					"label": "Sun 2 Nov 2025",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2025-12-02",
+					"label": "Tue 2 Dec 2025",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-01-02",
+					"label": "Fri 2 Jan 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-02-02",
+					"label": "Mon 2 Feb 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-03-02",
+					"label": "Mon 2 Mar 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-04-02",
+					"label": "Thu 2 Apr 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-05-02",
+					"label": "Sat 2 May 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-06-02",
+					"label": "Tue 2 Jun 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-07-02",
+					"label": "Thu 2 Jul 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-08-02",
+					"label": "Sun 2 Aug 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-09-02",
+					"label": "Wed 2 Sep 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-10-02",
+					"label": "Fri 2 Oct 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-11-02",
+					"label": "Mon 2 Nov 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2026-12-02",
+					"label": "Wed 2 Dec 2026",
+					"what": "payout",
+					"done": true
+				},
+				{
+					"day": "2027-01-02",
+					"label": "Sat 2 Jan 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-02-02",
+					"label": "Tue 2 Feb 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-03-02",
+					"label": "Tue 2 Mar 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-04-02",
+					"label": "Fri 2 Apr 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-05-02",
+					"label": "Sun 2 May 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-06-02",
+					"label": "Wed 2 Jun 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-07-02",
+					"label": "Fri 2 Jul 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-08-02",
+					"label": "Mon 2 Aug 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-09-02",
+					"label": "Thu 2 Sep 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-10-02",
+					"label": "Sat 2 Oct 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-11-02",
+					"label": "Tue 2 Nov 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2027-12-02",
+					"label": "Thu 2 Dec 2027",
+					"what": "payout"
+				},
+				{
+					"day": "2028-01-02",
+					"label": "Sun 2 Jan 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-02-02",
+					"label": "Wed 2 Feb 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-03-02",
+					"label": "Thu 2 Mar 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-04-02",
+					"label": "Sun 2 Apr 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-05-02",
+					"label": "Tue 2 May 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-06-02",
+					"label": "Fri 2 Jun 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-07-02",
+					"label": "Sun 2 Jul 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-08-02",
+					"label": "Wed 2 Aug 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-09-02",
+					"label": "Sat 2 Sep 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-10-02",
+					"label": "Mon 2 Oct 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-11-02",
+					"label": "Thu 2 Nov 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2028-12-02",
+					"label": "Sat 2 Dec 2028",
+					"what": "payout"
+				},
+				{
+					"day": "2029-01-02",
+					"label": "Tue 2 Jan 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-02-02",
+					"label": "Fri 2 Feb 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-03-02",
+					"label": "Fri 2 Mar 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-04-02",
+					"label": "Mon 2 Apr 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-05-02",
+					"label": "Wed 2 May 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-06-02",
+					"label": "Sat 2 Jun 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-07-02",
+					"label": "Mon 2 Jul 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-08-02",
+					"label": "Thu 2 Aug 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-09-02",
+					"label": "Sun 2 Sep 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-10-02",
+					"label": "Tue 2 Oct 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-11-02",
+					"label": "Fri 2 Nov 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2029-12-02",
+					"label": "Sun 2 Dec 2029",
+					"what": "payout"
+				},
+				{
+					"day": "2030-01-02",
+					"label": "Wed 2 Jan 2030",
+					"what": "payout"
+				},
+				{
+					"day": "2030-02-02",
+					"label": "Sat 2 Feb 2030",
+					"what": "payout"
+				},
+				{
+					"day": "2030-03-02",
+					"label": "Sat 2 Mar 2030",
+					"what": "payout"
+				},
+				{
+					"day": "2030-04-02",
+					"label": "Tue 2 Apr 2030",
+					"what": "end"
+				}
+			],
+			"paid": 20,
+			"next": 20
+		}
+	}
+}

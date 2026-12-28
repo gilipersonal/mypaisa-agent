@@ -2,7 +2,7 @@
 	// Every record of a kind, over the page (MA-465, the pick 1a; it takes the place of MA-381's page of one kind): a
 	// search, an order and, on Assets, the Country filter; under the periods they mature in while the order is Matures
 	// soonest, each with how many and how much. They change the view only, and start afresh each time it opens. Nothing
-	// is created here.
+	// is created here. MA-491 (2a): while the page is kept to a word it holds that word's records alone, and says so.
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { MediaQuery } from 'svelte/reactivity';
 	import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
@@ -30,6 +30,8 @@
 	import Money from './Money.svelte';
 	import RecordRow from './RecordRow.svelte';
 	import RowsShape from './RowsShape.svelte';
+	import { holds, keptIn, nameOf } from './tags/keep.ts';
+	import { tagsIfAny } from './tags/view.svelte.ts';
 
 	let {
 		group,
@@ -45,6 +47,8 @@
 
 	const source = useWealth();
 	const choice = useHeaderChoice();
+	const tags = tagsIfAny();
+	const word = $derived(base === '/assets' ? tags?.chosen : undefined);
 	const phone = new MediaQuery(`(max-width: ${String(NARROW_UNDER - 1)}px)`, false);
 
 	let country = $state<AssetFilters['country']>('all');
@@ -61,7 +65,14 @@
 		enabled: base === '/assets' && isAssetKind(group.id),
 		placeholderData: keepPreviousData
 	}));
-	const held = $derived(read.data ? read.data.groups.find((g) => g.id === group.id) : group);
+	const whole = $derived(read.data ? read.data.groups.find((g) => g.id === group.id) : group);
+	/** What is listed: the kind, or its records that carry the word, and what they come to. */
+	const held = $derived.by(() => {
+		if (!whole) return undefined;
+		const kept = word && keptIn(whole, word);
+		if (!kept) return { rows: whole.rows, count: kindCount(whole), figs: [whole.total] };
+		return kept.rows.length > 0 ? { rows: kept.rows, count: kept.rows.length, figs: kept.figs } : undefined;
+	});
 	const periods = $derived(read.data?.periods ?? []);
 	const menu = $derived(read.data?.menus.find((m) => m.id === 'country'));
 	const orders = $derived(ordersFor(group.rows));
@@ -81,14 +92,18 @@
 			: [{ id: 'all', rows: found }]
 	);
 	const noun = $derived(kindNoun(group));
-	const many = $derived(String(kindCount(group)));
+	const many = $derived(String(word ? group.rows.filter((r) => holds(r, word)).length : kindCount(group)));
 </script>
 
 <LongList title={kindName(group)} {groups} fresh="{query}|{order}|{country}" {onClose} {onFollow}>
 	{#snippet sub()}
-		{#if held}
-			{String(kindCount(held))}
-			{kindCount(held) === 1 ? noun.one : noun.many}&nbsp;· <Money fig={held.total} />
+		{#if held && whole}
+			{@const of = kindCount(whole)}
+			{word ? `${nameOf(word)} · ` : ''}{String(held.count)}
+			{held.count < of ? `of ${String(of)} ` : ''}{of === 1 ? noun.one : noun.many}{#each held.figs as fig, i (i)}{i ===
+				0
+					? '\u00a0· '
+					: ' + '}<Money {fig} />{/each}
 		{:else}
 			None in this country
 		{/if}
@@ -158,7 +173,7 @@
 	{/snippet}
 	{#snippet said(g: LongGroup<ListRow>)}
 		{@const p = periods.find((x) => x.id === g.id)}
-		{String(g.rows.length)}{#if p}&nbsp;· <Money fig={p.total} />{/if}
+		{String(g.rows.length)}{#if p?.count === g.rows.length}&nbsp;· <Money fig={p.total} />{/if}
 	{/snippet}
 	{#snippet none()}
 		{#if waiting}

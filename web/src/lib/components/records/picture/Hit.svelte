@@ -23,9 +23,16 @@
 <style>
 	.hit {
 		position: absolute;
+		z-index: 5;
+		padding: 0;
 		border: 0;
 		background: none;
-		border-radius: var(--mp-r-row, 14px);
+		border-radius: 10px;
 		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.hit:focus-visible {
+		outline: 3px solid var(--mp-focus);
+		outline-offset: -1px;
 	}
 </style>

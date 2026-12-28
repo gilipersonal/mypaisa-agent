@@ -83,7 +83,7 @@ describe('MA-473 AC5: a change, a run and a file have the page to themselves', (
 	it('MA-473 AC1: what stands while a detail is read has the same two sides', () => {
 		for (const wide of [true, false]) {
 			expect(render(DetailSkeleton, { props: { wide } }).body.includes(SIDES)).toBe(wide);
-			const shape = render(RecordShape, { props: { back: { href: '/assets', label: 'All assets' }, wide } });
+			const shape = render(RecordShape, { props: { back: { href: '/debts', label: 'All debts' }, wide } });
 			expect(shape.body.includes(SIDES)).toBe(wide);
 		}
 	});

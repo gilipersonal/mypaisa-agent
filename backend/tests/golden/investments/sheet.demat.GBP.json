@@ -9,6 +9,2389 @@
   "id": "demat",
   "kind": "asset",
   "over": "Akash · India · Tulsi Securities",
+  "picture": {
+    "draw": {
+      "kind": "graph",
+      "of": "account",
+      "reads": [
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "928400",
+                "currency": "INR"
+              },
+              "high": 0.4519,
+              "key": "then",
+              "label": "Then",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "77000",
+                "currency": "INR"
+              },
+              "high": 0.6679,
+              "key": "in",
+              "label": "Paid in",
+              "low": 0.4519
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.6679,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.6679
+            },
+            {
+              "fig": {
+                "amount": "94600",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.9333,
+              "key": "gain",
+              "label": "Rose",
+              "low": 0.6679
+            },
+            {
+              "fig": {
+                "amount": "1100000",
+                "currency": "INR"
+              },
+              "high": 0.9333,
+              "key": "now",
+              "label": "Now",
+              "low": 0.0
+            }
+          ],
+          "range": "6m"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "928400",
+                "currency": "INR"
+              },
+              "high": 0.4519,
+              "key": "then",
+              "label": "Then",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.4519,
+              "key": "in",
+              "label": "Paid in",
+              "low": 0.4519
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.4519,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.4519
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.4519,
+              "key": "gain",
+              "label": "Rose",
+              "low": 0.4519
+            },
+            {
+              "fig": {
+                "amount": "928400",
+                "currency": "INR"
+              },
+              "high": 0.4519,
+              "key": "now",
+              "label": "Jun 2026",
+              "low": 0.0
+            }
+          ],
+          "day": "2026-06-30",
+          "range": "6m"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "928400",
+                "currency": "INR"
+              },
+              "high": 0.4519,
+              "key": "then",
+              "label": "Then",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "77000",
+                "currency": "INR"
+              },
+              "high": 0.6679,
+              "key": "in",
+              "label": "Paid in",
+              "low": 0.4519
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.6679,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.6679
+            },
+            {
+              "fig": {
+                "amount": "36300",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.7698,
+              "key": "gain",
+              "label": "Rose",
+              "low": 0.6679
+            },
+            {
+              "fig": {
+                "amount": "1041700",
+                "currency": "INR"
+              },
+              "high": 0.7698,
+              "key": "now",
+              "label": "Sep 2026",
+              "low": 0.0
+            }
+          ],
+          "day": "2026-09-30",
+          "range": "6m"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "928400",
+                "currency": "INR"
+              },
+              "high": 0.4519,
+              "key": "then",
+              "label": "Then",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "77000",
+                "currency": "INR"
+              },
+              "high": 0.6679,
+              "key": "in",
+              "label": "Paid in",
+              "low": 0.4519
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.6679,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.6679
+            },
+            {
+              "fig": {
+                "amount": "94600",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.9333,
+              "key": "gain",
+              "label": "Rose",
+              "low": 0.6679
+            },
+            {
+              "fig": {
+                "amount": "1100000",
+                "currency": "INR"
+              },
+              "high": 0.9333,
+              "key": "now",
+              "label": "Now",
+              "low": 0.0
+            }
+          ],
+          "day": "2026-12-21",
+          "range": "6m"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "801900",
+                "currency": "INR"
+              },
+              "high": 0.2691,
+              "key": "then",
+              "label": "Then",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "154000",
+                "currency": "INR"
+              },
+              "high": 0.6123,
+              "key": "in",
+              "label": "Paid in",
+              "low": 0.2691
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.6123,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.6123
+            },
+            {
+              "fig": {
+                "amount": "144100",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.9333,
+              "key": "gain",
+              "label": "Rose",
+              "low": 0.6123
+            },
+            {
+              "fig": {
+                "amount": "1100000",
+                "currency": "INR"
+              },
+              "high": 0.9333,
+              "key": "now",
+              "label": "Now",
+              "low": 0.0
+            }
+          ],
+          "range": "1y"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "801900",
+                "currency": "INR"
+              },
+              "high": 0.2691,
+              "key": "then",
+              "label": "Then",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.2691,
+              "key": "in",
+              "label": "Paid in",
+              "low": 0.2691
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.2691,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.2691
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.2691,
+              "key": "gain",
+              "label": "Rose",
+              "low": 0.2691
+            },
+            {
+              "fig": {
+                "amount": "801900",
+                "currency": "INR"
+              },
+              "high": 0.2691,
+              "key": "now",
+              "label": "Dec 2025",
+              "low": 0.0
+            }
+          ],
+          "day": "2025-12-31",
+          "range": "1y"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "801900",
+                "currency": "INR"
+              },
+              "high": 0.2691,
+              "key": "then",
+              "label": "Then",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "77000",
+                "currency": "INR"
+              },
+              "high": 0.4407,
+              "key": "in",
+              "label": "Paid in",
+              "low": 0.2691
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.4407,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.4407
+            },
+            {
+              "fig": {
+                "amount": "25300",
+                "currency": "INR",
+                "pre": "▼ "
+              },
+              "good": false,
+              "high": 0.4407,
+              "key": "gain",
+              "label": "Fell",
+              "low": 0.3843
+            },
+            {
+              "fig": {
+                "amount": "853600",
+                "currency": "INR"
+              },
+              "high": 0.3843,
+              "key": "now",
+              "label": "Mar 2026",
+              "low": 0.0
+            }
+          ],
+          "day": "2026-03-31",
+          "range": "1y"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "801900",
+                "currency": "INR"
+              },
+              "high": 0.2691,
+              "key": "then",
+              "label": "Then",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "77000",
+                "currency": "INR"
+              },
+              "high": 0.4407,
+              "key": "in",
+              "label": "Paid in",
+              "low": 0.2691
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.4407,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.4407
+            },
+            {
+              "fig": {
+                "amount": "49500",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.551,
+              "key": "gain",
+              "label": "Rose",
+              "low": 0.4407
+            },
+            {
+              "fig": {
+                "amount": "928400",
+                "currency": "INR"
+              },
+              "high": 0.551,
+              "key": "now",
+              "label": "Jun 2026",
+              "low": 0.0
+            }
+          ],
+          "day": "2026-06-30",
+          "range": "1y"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "801900",
+                "currency": "INR"
+              },
+              "high": 0.2691,
+              "key": "then",
+              "label": "Then",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "154000",
+                "currency": "INR"
+              },
+              "high": 0.6123,
+              "key": "in",
+              "label": "Paid in",
+              "low": 0.2691
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.6123,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.6123
+            },
+            {
+              "fig": {
+                "amount": "85800",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.8034,
+              "key": "gain",
+              "label": "Rose",
+              "low": 0.6123
+            },
+            {
+              "fig": {
+                "amount": "1041700",
+                "currency": "INR"
+              },
+              "high": 0.8034,
+              "key": "now",
+              "label": "Sep 2026",
+              "low": 0.0
+            }
+          ],
+          "day": "2026-09-30",
+          "range": "1y"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "801900",
+                "currency": "INR"
+              },
+              "high": 0.2691,
+              "key": "then",
+              "label": "Then",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "154000",
+                "currency": "INR"
+              },
+              "high": 0.6123,
+              "key": "in",
+              "label": "Paid in",
+              "low": 0.2691
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.6123,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.6123
+            },
+            {
+              "fig": {
+                "amount": "144100",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.9333,
+              "key": "gain",
+              "label": "Rose",
+              "low": 0.6123
+            },
+            {
+              "fig": {
+                "amount": "1100000",
+                "currency": "INR"
+              },
+              "high": 0.9333,
+              "key": "now",
+              "label": "Now",
+              "low": 0.0
+            }
+          ],
+          "day": "2026-12-21",
+          "range": "1y"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "853600",
+                "currency": "INR"
+              },
+              "high": 0.242,
+              "key": "then",
+              "label": "Then",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "77000",
+                "currency": "INR"
+              },
+              "high": 0.458,
+              "key": "in",
+              "label": "Paid in",
+              "low": 0.242
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.458,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.458
+            },
+            {
+              "fig": {
+                "amount": "169400",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.9333,
+              "key": "gain",
+              "label": "Rose",
+              "low": 0.458
+            },
+            {
+              "fig": {
+                "amount": "1100000",
+                "currency": "INR"
+              },
+              "high": 0.9333,
+              "key": "now",
+              "label": "Now",
+              "low": 0.0
+            }
+          ],
+          "range": "tax"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "853600",
+                "currency": "INR"
+              },
+              "high": 0.242,
+              "key": "then",
+              "label": "Then",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.242,
+              "key": "in",
+              "label": "Paid in",
+              "low": 0.242
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.242,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.242
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.242,
+              "key": "gain",
+              "label": "Rose",
+              "low": 0.242
+            },
+            {
+              "fig": {
+                "amount": "853600",
+                "currency": "INR"
+              },
+              "high": 0.242,
+              "key": "now",
+              "label": "Mar 2026",
+              "low": 0.0
+            }
+          ],
+          "day": "2026-03-31",
+          "range": "tax"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "853600",
+                "currency": "INR"
+              },
+              "high": 0.242,
+              "key": "then",
+              "label": "Then",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.242,
+              "key": "in",
+              "label": "Paid in",
+              "low": 0.242
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.242,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.242
+            },
+            {
+              "fig": {
+                "amount": "74800",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.4519,
+              "key": "gain",
+              "label": "Rose",
+              "low": 0.242
+            },
+            {
+              "fig": {
+                "amount": "928400",
+                "currency": "INR"
+              },
+              "high": 0.4519,
+              "key": "now",
+              "label": "Jun 2026",
+              "low": 0.0
+            }
+          ],
+          "day": "2026-06-30",
+          "range": "tax"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "853600",
+                "currency": "INR"
+              },
+              "high": 0.242,
+              "key": "then",
+              "label": "Then",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "77000",
+                "currency": "INR"
+              },
+              "high": 0.458,
+              "key": "in",
+              "label": "Paid in",
+              "low": 0.242
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.458,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.458
+            },
+            {
+              "fig": {
+                "amount": "111100",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.7698,
+              "key": "gain",
+              "label": "Rose",
+              "low": 0.458
+            },
+            {
+              "fig": {
+                "amount": "1041700",
+                "currency": "INR"
+              },
+              "high": 0.7698,
+              "key": "now",
+              "label": "Sep 2026",
+              "low": 0.0
+            }
+          ],
+          "day": "2026-09-30",
+          "range": "tax"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "853600",
+                "currency": "INR"
+              },
+              "high": 0.242,
+              "key": "then",
+              "label": "Then",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "77000",
+                "currency": "INR"
+              },
+              "high": 0.458,
+              "key": "in",
+              "label": "Paid in",
+              "low": 0.242
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.458,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.458
+            },
+            {
+              "fig": {
+                "amount": "169400",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.9333,
+              "key": "gain",
+              "label": "Rose",
+              "low": 0.458
+            },
+            {
+              "fig": {
+                "amount": "1100000",
+                "currency": "INR"
+              },
+              "high": 0.9333,
+              "key": "now",
+              "label": "Now",
+              "low": 0.0
+            }
+          ],
+          "day": "2026-12-21",
+          "range": "tax"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "880000",
+                "currency": "INR"
+              },
+              "high": 0.7407,
+              "key": "in",
+              "label": "Put in",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.7407,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.7407
+            },
+            {
+              "fig": {
+                "amount": "220000",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.9259,
+              "key": "gain",
+              "label": "Rose 25.0%",
+              "low": 0.7407
+            },
+            {
+              "fig": {
+                "amount": "1100000",
+                "currency": "INR"
+              },
+              "high": 0.9259,
+              "key": "now",
+              "label": "Now",
+              "low": 0.0
+            }
+          ],
+          "range": "all"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "198000",
+                "currency": "INR"
+              },
+              "high": 0.1667,
+              "key": "in",
+              "label": "Put in",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.1667,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.1667
+            },
+            {
+              "fig": {
+                "amount": "8800",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.1741,
+              "key": "gain",
+              "label": "Rose 4.4%",
+              "low": 0.1667
+            },
+            {
+              "fig": {
+                "amount": "206800",
+                "currency": "INR"
+              },
+              "high": 0.1741,
+              "key": "now",
+              "label": "Sep 2023",
+              "low": 0.0
+            }
+          ],
+          "day": "2023-09-30",
+          "range": "all"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "198000",
+                "currency": "INR"
+              },
+              "high": 0.1667,
+              "key": "in",
+              "label": "Put in",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.1667,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.1667
+            },
+            {
+              "fig": {
+                "amount": "19800",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.1833,
+              "key": "gain",
+              "label": "Rose 10.0%",
+              "low": 0.1667
+            },
+            {
+              "fig": {
+                "amount": "217800",
+                "currency": "INR"
+              },
+              "high": 0.1833,
+              "key": "now",
+              "label": "Dec 2023",
+              "low": 0.0
+            }
+          ],
+          "day": "2023-12-31",
+          "range": "all"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "319000",
+                "currency": "INR"
+              },
+              "high": 0.2685,
+              "key": "in",
+              "label": "Put in",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.2685,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.2685
+            },
+            {
+              "fig": {
+                "amount": "27500",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.2917,
+              "key": "gain",
+              "label": "Rose 8.6%",
+              "low": 0.2685
+            },
+            {
+              "fig": {
+                "amount": "346500",
+                "currency": "INR"
+              },
+              "high": 0.2917,
+              "key": "now",
+              "label": "Mar 2024",
+              "low": 0.0
+            }
+          ],
+          "day": "2024-03-31",
+          "range": "all"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "319000",
+                "currency": "INR"
+              },
+              "high": 0.2685,
+              "key": "in",
+              "label": "Put in",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.2685,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.2685
+            },
+            {
+              "fig": {
+                "amount": "59400",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.3185,
+              "key": "gain",
+              "label": "Rose 18.6%",
+              "low": 0.2685
+            },
+            {
+              "fig": {
+                "amount": "378400",
+                "currency": "INR"
+              },
+              "high": 0.3185,
+              "key": "now",
+              "label": "Jun 2024",
+              "low": 0.0
+            }
+          ],
+          "day": "2024-06-30",
+          "range": "all"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "484000",
+                "currency": "INR"
+              },
+              "high": 0.4074,
+              "key": "in",
+              "label": "Put in",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.4074,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.4074
+            },
+            {
+              "fig": {
+                "amount": "67100",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.4639,
+              "key": "gain",
+              "label": "Rose 13.9%",
+              "low": 0.4074
+            },
+            {
+              "fig": {
+                "amount": "551100",
+                "currency": "INR"
+              },
+              "high": 0.4639,
+              "key": "now",
+              "label": "Sep 2024",
+              "low": 0.0
+            }
+          ],
+          "day": "2024-09-30",
+          "range": "all"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "484000",
+                "currency": "INR"
+              },
+              "high": 0.4074,
+              "key": "in",
+              "label": "Put in",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.4074,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.4074
+            },
+            {
+              "fig": {
+                "amount": "46200",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.4463,
+              "key": "gain",
+              "label": "Rose 9.5%",
+              "low": 0.4074
+            },
+            {
+              "fig": {
+                "amount": "530200",
+                "currency": "INR"
+              },
+              "high": 0.4463,
+              "key": "now",
+              "label": "Dec 2024",
+              "low": 0.0
+            }
+          ],
+          "day": "2024-12-31",
+          "range": "all"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "583000",
+                "currency": "INR"
+              },
+              "high": 0.4907,
+              "key": "in",
+              "label": "Put in",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.4907,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.4907
+            },
+            {
+              "fig": {
+                "amount": "1100",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.4917,
+              "key": "gain",
+              "label": "Rose 0.2%",
+              "low": 0.4907
+            },
+            {
+              "fig": {
+                "amount": "584100",
+                "currency": "INR"
+              },
+              "high": 0.4917,
+              "key": "now",
+              "label": "Mar 2025",
+              "low": 0.0
+            }
+          ],
+          "day": "2025-03-31",
+          "range": "all"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "583000",
+                "currency": "INR"
+              },
+              "high": 0.4907,
+              "key": "in",
+              "label": "Put in",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.4907,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.4907
+            },
+            {
+              "fig": {
+                "amount": "64900",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.5454,
+              "key": "gain",
+              "label": "Rose 11.1%",
+              "low": 0.4907
+            },
+            {
+              "fig": {
+                "amount": "647900",
+                "currency": "INR"
+              },
+              "high": 0.5454,
+              "key": "now",
+              "label": "Jun 2025",
+              "low": 0.0
+            }
+          ],
+          "day": "2025-06-30",
+          "range": "all"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "726000",
+                "currency": "INR"
+              },
+              "high": 0.6111,
+              "key": "in",
+              "label": "Put in",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.6111,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.6111
+            },
+            {
+              "fig": {
+                "amount": "49500",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.6528,
+              "key": "gain",
+              "label": "Rose 6.8%",
+              "low": 0.6111
+            },
+            {
+              "fig": {
+                "amount": "775500",
+                "currency": "INR"
+              },
+              "high": 0.6528,
+              "key": "now",
+              "label": "Sep 2025",
+              "low": 0.0
+            }
+          ],
+          "day": "2025-09-30",
+          "range": "all"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "726000",
+                "currency": "INR"
+              },
+              "high": 0.6111,
+              "key": "in",
+              "label": "Put in",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.6111,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.6111
+            },
+            {
+              "fig": {
+                "amount": "75900",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.675,
+              "key": "gain",
+              "label": "Rose 10.5%",
+              "low": 0.6111
+            },
+            {
+              "fig": {
+                "amount": "801900",
+                "currency": "INR"
+              },
+              "high": 0.675,
+              "key": "now",
+              "label": "Dec 2025",
+              "low": 0.0
+            }
+          ],
+          "day": "2025-12-31",
+          "range": "all"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "803000",
+                "currency": "INR"
+              },
+              "high": 0.6759,
+              "key": "in",
+              "label": "Put in",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.6759,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.6759
+            },
+            {
+              "fig": {
+                "amount": "50600",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.7185,
+              "key": "gain",
+              "label": "Rose 6.3%",
+              "low": 0.6759
+            },
+            {
+              "fig": {
+                "amount": "853600",
+                "currency": "INR"
+              },
+              "high": 0.7185,
+              "key": "now",
+              "label": "Mar 2026",
+              "low": 0.0
+            }
+          ],
+          "day": "2026-03-31",
+          "range": "all"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "803000",
+                "currency": "INR"
+              },
+              "high": 0.6759,
+              "key": "in",
+              "label": "Put in",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.6759,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.6759
+            },
+            {
+              "fig": {
+                "amount": "125400",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.7815,
+              "key": "gain",
+              "label": "Rose 15.6%",
+              "low": 0.6759
+            },
+            {
+              "fig": {
+                "amount": "928400",
+                "currency": "INR"
+              },
+              "high": 0.7815,
+              "key": "now",
+              "label": "Jun 2026",
+              "low": 0.0
+            }
+          ],
+          "day": "2026-06-30",
+          "range": "all"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "880000",
+                "currency": "INR"
+              },
+              "high": 0.7407,
+              "key": "in",
+              "label": "Put in",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.7407,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.7407
+            },
+            {
+              "fig": {
+                "amount": "161700",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.8769,
+              "key": "gain",
+              "label": "Rose 18.4%",
+              "low": 0.7407
+            },
+            {
+              "fig": {
+                "amount": "1041700",
+                "currency": "INR"
+              },
+              "high": 0.8769,
+              "key": "now",
+              "label": "Sep 2026",
+              "low": 0.0
+            }
+          ],
+          "day": "2026-09-30",
+          "range": "all"
+        },
+        {
+          "cols": [
+            {
+              "fig": {
+                "amount": "880000",
+                "currency": "INR"
+              },
+              "high": 0.7407,
+              "key": "in",
+              "label": "Put in",
+              "low": 0.0
+            },
+            {
+              "fig": {
+                "amount": "0",
+                "currency": "INR"
+              },
+              "high": 0.7407,
+              "key": "out",
+              "label": "Withdrawn",
+              "low": 0.7407
+            },
+            {
+              "fig": {
+                "amount": "220000",
+                "currency": "INR",
+                "pre": "▲ "
+              },
+              "good": true,
+              "high": 0.9259,
+              "key": "gain",
+              "label": "Rose 25.0%",
+              "low": 0.7407
+            },
+            {
+              "fig": {
+                "amount": "1100000",
+                "currency": "INR"
+              },
+              "high": 0.9259,
+              "key": "now",
+              "label": "Now",
+              "low": 0.0
+            }
+          ],
+          "day": "2026-12-21",
+          "range": "all"
+        }
+      ]
+    },
+    "facts": [
+      {
+        "drawn": true,
+        "id": "payments",
+        "label": "Payments",
+        "lights": [
+          "payments"
+        ],
+        "text": "7"
+      },
+      {
+        "drawn": true,
+        "id": "balances",
+        "label": "Balances",
+        "lights": [
+          "balances"
+        ],
+        "text": "14"
+      },
+      {
+        "drawn": true,
+        "id": "inside",
+        "label": "Inside this account",
+        "lights": [
+          "now"
+        ],
+        "text": "5 parts"
+      }
+    ],
+    "rest": [
+      {
+        "fig": {
+          "amount": "880000",
+          "currency": "INR"
+        }
+      },
+      {
+        "text": " in"
+      },
+      {
+        "text": ". What stayed in has grown to "
+      },
+      {
+        "fig": {
+          "amount": "1100000",
+          "currency": "INR"
+        }
+      },
+      {
+        "text": "."
+      }
+    ],
+    "says": [
+      {
+        "key": "then",
+        "text": [
+          {
+            "text": "The first balance in this view. What moved since is beside it."
+          }
+        ]
+      },
+      {
+        "key": "in",
+        "text": [
+          {
+            "text": "7 payments, "
+          },
+          {
+            "fig": {
+              "amount": "198000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on 10 Aug 2023 to "
+          },
+          {
+            "fig": {
+              "amount": "77000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on 10 Aug 2026."
+          }
+        ]
+      },
+      {
+        "key": "out",
+        "text": [
+          {
+            "text": "Nothing was withdrawn."
+          }
+        ]
+      },
+      {
+        "key": "gain",
+        "text": [
+          {
+            "text": "What is there now, less what went in: "
+          },
+          {
+            "fig": {
+              "amount": "220000",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": "."
+          }
+        ]
+      },
+      {
+        "key": "now",
+        "text": [
+          {
+            "fig": {
+              "amount": "1100000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on Mon 21 Dec 2026"
+          },
+          {
+            "text": ", in 5 parts that add up to it."
+          }
+        ]
+      },
+      {
+        "key": "payments",
+        "text": [
+          {
+            "text": "7 payments: a dot for each."
+          }
+        ]
+      },
+      {
+        "key": "balances",
+        "text": [
+          {
+            "text": "14 balances on record, a dot at each. The line only joins them."
+          }
+        ]
+      },
+      {
+        "key": "rest:6m",
+        "text": [
+          {
+            "text": "From "
+          },
+          {
+            "fig": {
+              "amount": "928400",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on 30 Jun 2026: "
+          },
+          {
+            "fig": {
+              "amount": "77000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "fig": {
+              "amount": "94600",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": " gained."
+          }
+        ]
+      },
+      {
+        "key": "rest:1y",
+        "text": [
+          {
+            "text": "From "
+          },
+          {
+            "fig": {
+              "amount": "801900",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on 31 Dec 2025: "
+          },
+          {
+            "fig": {
+              "amount": "154000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "fig": {
+              "amount": "144100",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": " gained."
+          }
+        ]
+      },
+      {
+        "key": "rest:tax",
+        "text": [
+          {
+            "text": "From "
+          },
+          {
+            "fig": {
+              "amount": "853600",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on 31 Mar 2026: "
+          },
+          {
+            "fig": {
+              "amount": "77000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in"
+          },
+          {
+            "text": ", "
+          },
+          {
+            "fig": {
+              "amount": "169400",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": " gained."
+          }
+        ]
+      },
+      {
+        "key": "rest:all",
+        "text": [
+          {
+            "fig": {
+              "amount": "880000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in"
+          },
+          {
+            "text": ". What stayed in has grown to "
+          },
+          {
+            "fig": {
+              "amount": "1100000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": "."
+          }
+        ]
+      },
+      {
+        "key": "at:2023-09-30",
+        "text": [
+          {
+            "text": "Sat 30 Sep 2023: "
+          },
+          {
+            "fig": {
+              "amount": "206800",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on "
+          },
+          {
+            "fig": {
+              "amount": "198000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in. "
+          },
+          {
+            "fig": {
+              "amount": "8800",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": ", 4.4%."
+          }
+        ]
+      },
+      {
+        "key": "at:2023-12-31",
+        "text": [
+          {
+            "text": "Sun 31 Dec 2023: "
+          },
+          {
+            "fig": {
+              "amount": "217800",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on "
+          },
+          {
+            "fig": {
+              "amount": "198000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in. "
+          },
+          {
+            "fig": {
+              "amount": "19800",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": ", 10.0%."
+          }
+        ]
+      },
+      {
+        "key": "at:2024-03-31",
+        "text": [
+          {
+            "text": "Sun 31 Mar 2024: "
+          },
+          {
+            "fig": {
+              "amount": "346500",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on "
+          },
+          {
+            "fig": {
+              "amount": "319000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in. "
+          },
+          {
+            "fig": {
+              "amount": "27500",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": ", 8.6%."
+          }
+        ]
+      },
+      {
+        "key": "at:2024-06-30",
+        "text": [
+          {
+            "text": "Sun 30 Jun 2024: "
+          },
+          {
+            "fig": {
+              "amount": "378400",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on "
+          },
+          {
+            "fig": {
+              "amount": "319000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in. "
+          },
+          {
+            "fig": {
+              "amount": "59400",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": ", 18.6%."
+          }
+        ]
+      },
+      {
+        "key": "at:2024-09-30",
+        "text": [
+          {
+            "text": "Mon 30 Sep 2024: "
+          },
+          {
+            "fig": {
+              "amount": "551100",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on "
+          },
+          {
+            "fig": {
+              "amount": "484000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in. "
+          },
+          {
+            "fig": {
+              "amount": "67100",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": ", 13.9%."
+          }
+        ]
+      },
+      {
+        "key": "at:2024-12-31",
+        "text": [
+          {
+            "text": "Tue 31 Dec 2024: "
+          },
+          {
+            "fig": {
+              "amount": "530200",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on "
+          },
+          {
+            "fig": {
+              "amount": "484000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in. "
+          },
+          {
+            "fig": {
+              "amount": "46200",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": ", 9.5%."
+          }
+        ]
+      },
+      {
+        "key": "at:2025-03-31",
+        "text": [
+          {
+            "text": "Mon 31 Mar 2025: "
+          },
+          {
+            "fig": {
+              "amount": "584100",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on "
+          },
+          {
+            "fig": {
+              "amount": "583000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in. "
+          },
+          {
+            "fig": {
+              "amount": "1100",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": ", 0.2%."
+          }
+        ]
+      },
+      {
+        "key": "at:2025-06-30",
+        "text": [
+          {
+            "text": "Mon 30 Jun 2025: "
+          },
+          {
+            "fig": {
+              "amount": "647900",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on "
+          },
+          {
+            "fig": {
+              "amount": "583000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in. "
+          },
+          {
+            "fig": {
+              "amount": "64900",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": ", 11.1%."
+          }
+        ]
+      },
+      {
+        "key": "at:2025-09-30",
+        "text": [
+          {
+            "text": "Tue 30 Sep 2025: "
+          },
+          {
+            "fig": {
+              "amount": "775500",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on "
+          },
+          {
+            "fig": {
+              "amount": "726000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in. "
+          },
+          {
+            "fig": {
+              "amount": "49500",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": ", 6.8%."
+          }
+        ]
+      },
+      {
+        "key": "at:2025-12-31",
+        "text": [
+          {
+            "text": "Wed 31 Dec 2025: "
+          },
+          {
+            "fig": {
+              "amount": "801900",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on "
+          },
+          {
+            "fig": {
+              "amount": "726000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in. "
+          },
+          {
+            "fig": {
+              "amount": "75900",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": ", 10.5%."
+          }
+        ]
+      },
+      {
+        "key": "at:2026-03-31",
+        "text": [
+          {
+            "text": "Tue 31 Mar 2026: "
+          },
+          {
+            "fig": {
+              "amount": "853600",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on "
+          },
+          {
+            "fig": {
+              "amount": "803000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in. "
+          },
+          {
+            "fig": {
+              "amount": "50600",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": ", 6.3%."
+          }
+        ]
+      },
+      {
+        "key": "at:2026-06-30",
+        "text": [
+          {
+            "text": "Tue 30 Jun 2026: "
+          },
+          {
+            "fig": {
+              "amount": "928400",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on "
+          },
+          {
+            "fig": {
+              "amount": "803000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in. "
+          },
+          {
+            "fig": {
+              "amount": "125400",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": ", 15.6%."
+          }
+        ]
+      },
+      {
+        "key": "at:2026-09-30",
+        "text": [
+          {
+            "text": "Wed 30 Sep 2026: "
+          },
+          {
+            "fig": {
+              "amount": "1041700",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on "
+          },
+          {
+            "fig": {
+              "amount": "880000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in. "
+          },
+          {
+            "fig": {
+              "amount": "161700",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": ", 18.4%."
+          }
+        ]
+      },
+      {
+        "key": "at:2026-12-21",
+        "text": [
+          {
+            "text": "Mon 21 Dec 2026: "
+          },
+          {
+            "fig": {
+              "amount": "1100000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " on "
+          },
+          {
+            "fig": {
+              "amount": "880000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " in. "
+          },
+          {
+            "fig": {
+              "amount": "220000",
+              "currency": "INR",
+              "pre": "▲ "
+            }
+          },
+          {
+            "text": ", 25.0%."
+          }
+        ]
+      }
+    ],
+    "today": "2026-12-21"
+  },
   "sections": [
     {
       "aria": "The balance against the money in, at 14 recorded balances from Sat 30 Sep 2023 to Mon 21 Dec 2026, up 25.0% by the last.",
@@ -2507,6 +4890,10 @@
     }
   ],
   "sub": "India",
+  "tags": {
+    "liquidity": "marketable",
+    "nature": "movable"
+  },
   "title": "Demat account",
   "trail": {
     "steps": [
@@ -2597,6 +4984,36 @@
         "way": "in"
       },
       {
+        "change": {
+          "fig": {
+            "amount": "220000",
+            "currency": "INR"
+          },
+          "good": true,
+          "note": [
+            {
+              "fig": {
+                "amount": "220000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " more than the "
+            },
+            {
+              "fig": {
+                "amount": "880000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " put in"
+            }
+          ],
+          "pct": "25.0%",
+          "size": "medium",
+          "way": "up"
+        },
         "fig": {
           "amount": "220000",
           "currency": "INR"
@@ -2659,6 +5076,12 @@
             "amount": "110000",
             "currency": "INR"
           },
+          "heights": [
+            0.5861,
+            0.5861,
+            0.5128,
+            0.7912
+          ],
           "now": {
             "amount": "770000",
             "currency": "INR"
@@ -2669,6 +5092,7 @@
                 "amount": "110000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Loss",
               "up": false
             },
@@ -2689,6 +5113,12 @@
             "amount": "80000",
             "currency": "INR"
           },
+          "heights": [
+            0.5861,
+            0.5861,
+            0.5328,
+            0.7912
+          ],
           "now": {
             "amount": "800000",
             "currency": "INR"
@@ -2699,6 +5129,7 @@
                 "amount": "80000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Loss",
               "up": false
             },
@@ -2719,6 +5150,12 @@
             "amount": "40000",
             "currency": "INR"
           },
+          "heights": [
+            0.5861,
+            0.5861,
+            0.5594,
+            0.7912
+          ],
           "now": {
             "amount": "840000",
             "currency": "INR"
@@ -2729,6 +5166,7 @@
                 "amount": "40000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Loss",
               "up": false
             },
@@ -2749,6 +5187,12 @@
             "amount": "10000",
             "currency": "INR"
           },
+          "heights": [
+            0.5861,
+            0.5861,
+            0.5794,
+            0.7912
+          ],
           "now": {
             "amount": "870000",
             "currency": "INR"
@@ -2759,6 +5203,7 @@
                 "amount": "10000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Loss",
               "up": false
             },
@@ -2775,6 +5220,12 @@
           }
         },
         {
+          "heights": [
+            0.5861,
+            0.5861,
+            0.5994,
+            0.7912
+          ],
           "now": {
             "amount": "900000",
             "currency": "INR"
@@ -2785,6 +5236,7 @@
                 "amount": "20000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -2805,6 +5257,12 @@
           }
         },
         {
+          "heights": [
+            0.5861,
+            0.5861,
+            0.626,
+            0.7912
+          ],
           "now": {
             "amount": "940000",
             "currency": "INR"
@@ -2815,6 +5273,7 @@
                 "amount": "60000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -2835,6 +5294,12 @@
           }
         },
         {
+          "heights": [
+            0.5861,
+            0.5861,
+            0.646,
+            0.7912
+          ],
           "now": {
             "amount": "970000",
             "currency": "INR"
@@ -2845,6 +5310,7 @@
                 "amount": "90000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -2865,6 +5331,12 @@
           }
         },
         {
+          "heights": [
+            0.5861,
+            0.5861,
+            0.666,
+            0.7912
+          ],
           "now": {
             "amount": "1000000",
             "currency": "INR"
@@ -2875,6 +5347,7 @@
                 "amount": "120000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -2895,6 +5368,12 @@
           }
         },
         {
+          "heights": [
+            0.5861,
+            0.5861,
+            0.686,
+            0.7912
+          ],
           "now": {
             "amount": "1030000",
             "currency": "INR"
@@ -2905,6 +5384,7 @@
                 "amount": "150000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -2925,6 +5405,12 @@
           }
         },
         {
+          "heights": [
+            0.5861,
+            0.5861,
+            0.7126,
+            0.7912
+          ],
           "now": {
             "amount": "1070000",
             "currency": "INR"
@@ -2935,6 +5421,7 @@
                 "amount": "190000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -2955,6 +5442,12 @@
           }
         },
         {
+          "heights": [
+            0.5861,
+            0.5861,
+            0.7326,
+            0.7912
+          ],
           "now": {
             "amount": "1100000",
             "currency": "INR"
@@ -2965,6 +5458,7 @@
                 "amount": "220000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -2985,6 +5479,12 @@
           }
         },
         {
+          "heights": [
+            0.5861,
+            0.5861,
+            0.7526,
+            0.7912
+          ],
           "now": {
             "amount": "1130000",
             "currency": "INR"
@@ -2995,6 +5495,7 @@
                 "amount": "250000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -3015,6 +5516,12 @@
           }
         },
         {
+          "heights": [
+            0.5861,
+            0.5861,
+            0.7792,
+            0.7912
+          ],
           "now": {
             "amount": "1170000",
             "currency": "INR"
@@ -3025,6 +5532,7 @@
                 "amount": "290000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -3045,6 +5553,12 @@
           }
         },
         {
+          "heights": [
+            0.5861,
+            0.5861,
+            0.7992,
+            0.7912
+          ],
           "now": {
             "amount": "1200000",
             "currency": "INR"
@@ -3055,6 +5569,7 @@
                 "amount": "320000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -3075,6 +5590,12 @@
           }
         },
         {
+          "heights": [
+            0.5861,
+            0.5861,
+            0.8192,
+            0.7912
+          ],
           "now": {
             "amount": "1230000",
             "currency": "INR"
@@ -3085,6 +5606,7 @@
                 "amount": "350000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -3105,6 +5627,12 @@
           }
         },
         {
+          "heights": [
+            0.5861,
+            0.5861,
+            0.8458,
+            0.7912
+          ],
           "now": {
             "amount": "1270000",
             "currency": "INR"
@@ -3115,6 +5643,7 @@
                 "amount": "390000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -3135,6 +5664,12 @@
           }
         },
         {
+          "heights": [
+            0.5861,
+            0.5861,
+            0.8658,
+            0.7912
+          ],
           "now": {
             "amount": "1300000",
             "currency": "INR"
@@ -3145,6 +5680,7 @@
                 "amount": "420000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -3165,6 +5701,12 @@
           }
         },
         {
+          "heights": [
+            0.5861,
+            0.5861,
+            0.8858,
+            0.7912
+          ],
           "now": {
             "amount": "1330000",
             "currency": "INR"
@@ -3175,6 +5717,7 @@
                 "amount": "450000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -3195,6 +5738,12 @@
           }
         },
         {
+          "heights": [
+            0.5861,
+            0.5861,
+            0.9058,
+            0.7912
+          ],
           "now": {
             "amount": "1360000",
             "currency": "INR"
@@ -3205,6 +5754,7 @@
                 "amount": "480000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -3225,6 +5775,12 @@
           }
         },
         {
+          "heights": [
+            0.5861,
+            0.5861,
+            0.9324,
+            0.7912
+          ],
           "now": {
             "amount": "1400000",
             "currency": "INR"
@@ -3235,6 +5791,7 @@
                 "amount": "520000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },
@@ -3255,6 +5812,12 @@
           }
         },
         {
+          "heights": [
+            0.5861,
+            0.5861,
+            0.9524,
+            0.7912
+          ],
           "now": {
             "amount": "1430000",
             "currency": "INR"
@@ -3265,6 +5828,7 @@
                 "amount": "550000",
                 "currency": "INR"
               },
+              "key": "gain",
               "label": "Gain",
               "up": true
             },

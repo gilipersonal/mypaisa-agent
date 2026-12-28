@@ -222,6 +222,7 @@ type Drawing = Annotated[
 class Picture(Wire):
     today: str
     rest: list[Bit]
+    quiet: list[Bit] | SkipJsonSchema[None] = None
     says: list[PicSay] | SkipJsonSchema[None] = None
     facts: list[PicFact] | SkipJsonSchema[None] = None
     sums: list[PicSum] | SkipJsonSchema[None] = None
@@ -259,6 +260,12 @@ WIRES: Mapping[type[DomainModel], type[Wire]] = {
 }
 
 
+def _is_unsaid(sent: object, unless_said: object) -> bool:
+    """An empty list, or a flag that is down as it is unless said. A nought is a value, and so is a "no" where nothing
+    could have been said."""
+    return sent == [] or (sent is False and unless_said is False)
+
+
 def _wire(value: object) -> object:  # noqa: PLR0911 - one return per kind of value
     match value:
         case o.Fig():
@@ -275,9 +282,12 @@ def _wire(value: object) -> object:  # noqa: PLR0911 - one return per kind of va
             return edit_out(value)
         case DomainModel():
             wire = WIRES[type(value)]
-            kept = {name: _wire(getattr(value, name)) for name in type(value).model_fields}
+            fields = type(value).model_fields
+            kept = {name: _wire(getattr(value, name)) for name in fields}
             optional = {n for n, f in wire.model_fields.items() if not f.is_required()}
-            return wire.model_validate({n: v for n, v in kept.items() if n not in optional or v not in (False, [])})
+            return wire.model_validate(
+                {n: v for n, v in kept.items() if n not in optional or not _is_unsaid(v, fields[n].default)}
+            )
         case Decimal():
             return place_out(value)
         case tuple():

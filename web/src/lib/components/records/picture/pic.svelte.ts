@@ -39,6 +39,13 @@ export class PicState {
 		this.scrub(undefined);
 	}
 
+	/** Opens the What if, or closes it: the picture goes back to the record either way, with nothing lit. */
+	ask(open: boolean): void {
+		this.clear();
+		this.stop = undefined;
+		this.trying = open;
+	}
+
 	is(key: string): boolean {
 		return this.lit === key;
 	}

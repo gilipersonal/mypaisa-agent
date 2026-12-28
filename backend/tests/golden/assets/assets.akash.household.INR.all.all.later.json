@@ -381,21 +381,21 @@
         },
         {
           "fig": {
-            "amount": "3255000",
+            "amount": "0",
             "currency": "INR"
           },
           "id": "fixed",
           "label": "Fixed term",
-          "note": "6 records"
+          "note": "none"
         },
         {
           "fig": {
-            "amount": "22362334",
+            "amount": "25617334",
             "currency": "INR"
           },
           "id": "locked",
           "label": "Locked",
-          "note": "5 records"
+          "note": "all 11"
         }
       ],
       "total": {

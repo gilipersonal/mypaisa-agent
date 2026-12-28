@@ -12,8 +12,9 @@ each drawing (its class says them). `owner:<n>`, `value:<n>`, `step:<n>`, `year:
 from 0 in the order their own tuple gives them; `ask:<n>` in the order of `asks`.
 
 **A viewer** (`services/masking.py`) is sent neither what sets a hidden amount against one they may read, so a sentence
-or a figure marked `apart` goes and so do `owned` and `owed`; nor a deposit's quarters, a holding's two sides, a plan's
-line, or a graph's columns, any two of which give the third back.
+or a figure marked `apart` goes and so do `owned` and `owed`; nor a holding's two sides or a graph's columns, any two of
+which give the third back. A deposit's quarters, a plan's months, a home's values and a policy's three heights keep
+their days and their labels, with every amount and height 0. With amounts hidden, `quiet` is the sentence at rest.
 
 Names are snake_case here; the wire (`api/schemas/pictures.py`) is the web's camelCase. Pure: no I/O."""
 
@@ -30,7 +31,8 @@ from mypaisa_agent.domain.overview import Fig, RecordEdit
 
 
 class PicSay(DomainModel):
-    """The sentence shown while the part `key` is lit. `apart` when it sets what is owned against what is owed."""
+    """The sentence shown while the part `key` is lit. `apart` when it sets what is owned against what is owed, or
+    says how large a part of a whole the record is: it goes with amounts hidden."""
 
     key: str
     text: tuple[Bit, ...]
@@ -284,10 +286,12 @@ type Drawing = Annotated[
 
 class Picture(DomainModel):
     """`rest` is the sentence while nothing is lit, and `event` the key that the newest event lights. `today` is the
-    household's day, which every drawing counts from."""
+    household's day, which every drawing counts from. `quiet` is what stands in for `rest` with amounts hidden, sent
+    only where `rest` gives a share or sets what is owned against what is owed."""
 
     today: str
     rest: tuple[Bit, ...]
+    quiet: tuple[Bit, ...] | None = None
     says: tuple[PicSay, ...] = ()
     facts: tuple[PicFact, ...] = ()
     sums: tuple[PicSum, ...] = ()

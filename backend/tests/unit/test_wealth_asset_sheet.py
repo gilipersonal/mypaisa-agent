@@ -442,7 +442,7 @@ def test_ma217_ac2_a_deposit_past_its_fourth_quarter_or_its_end() -> None:
 
 def test_ma217_ac2_a_home_its_mortgage_its_halves_and_its_next_valuation() -> None:
     s = sheet("home")
-    assert s.sub == "Locked · valued Thu 30 Apr"
+    assert s.sub == "Valued Thu 30 Apr"
     assert s.value_note == "valued Thu 30 Apr"
     assert [c.text for c in s.chips] == ["Locked", "Valuation due Sun 6 Dec"]
     stats = stats_of(s, "The property")

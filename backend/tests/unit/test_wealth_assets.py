@@ -232,8 +232,8 @@ def test_ma217_ac1_the_summary_is_the_boards() -> None:
     assert s.hero.line == "UK and India, in pounds at £1 = ₹110.18 (ECB, Tue 1 Dec)"
     assert [(p.label, p.fig, p.note) for p in s.hero.parts] == [
         ("Liquid now", gbp(197766), "47 records"),
-        ("Fixed term", gbp(117678), "28 pay out at maturity"),
-        ("Locked", gbp(863083), "4 homes, 5 pensions"),
+        ("Fixed term", gbp(78877), "20 pay out at maturity"),
+        ("Locked", gbp(901884), "4 homes, 5 pensions, 7 policies, 1 PPF"),
     ]
     assert s.by_kind is not None
     assert [(b.label, b.fig, b.share_text) for b in s.by_kind][1] == ("Pensions", gbp(202962), "17.2%")

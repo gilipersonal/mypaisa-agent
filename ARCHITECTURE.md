@@ -2286,7 +2286,8 @@ figure its kind marks editable in place; every other member views (§4.10):
   (`MethodsCard.svelte`). A return from payments is told in three steps, then
   payment by payment down to the balance (MA-462, Arun's pick 1a, 22 Dec
   2026; `XirrSteps.svelte`, `wealth/xirr_steps.py`), and on an account it
-  opens from an info icon beside the figure; the steps open with the formula, then
+  opens from the chip under its value (MA-489) and from an info icon beside the
+  figure in Returns; the steps open with the formula, then
   put one payment through it line by line (the first, the largest withdrawn or the
   newest, as the reader chooses), each line written with the digits that give the
   next (MA-467, Arun's pick 1a, 22 Dec 2026; `_example` in `wealth/xirr_steps.py`,
@@ -2332,12 +2333,15 @@ figure its kind marks editable in place; every other member views (§4.10):
   in the total and in the XIRR, and is still named a fee ("of it fees";
   `is_fee` in `wealth/ledger.py`). A rise or a gain is green with ▲ and a fall or a
   loss is red with ▼, a measured XIRR included, on every screen and on the hero
-  (`--mp-up`, `--mp-down`, `--mp-hero-down`); what is owed is neither. Colour is
+  (`--mp-up`, `--mp-down`, `--mp-hero-down`); an amount owed is neither, but on Home a
+  debt that comes down is a green ▼ (Lit figures, below, MA-492). Colour is
   never the only sign. The XIRR's pop-up stands on a raised surface with an edge and
   a shadow, as the drop-downs do (MA-467, `.xw-pop` in `records.css`).
 - **A detail page fills the screen** (built in the browser, MA-473; Arun picked 1a, Two
   sides, 23 Dec 2026, `docs/design/reviews/MA-473/decision.md`): an asset, a loan,
-  a run, a change and a file each have the page to themselves at every width, never beside their list. From 900 px of page a detail has
+  a run, a change and a file each have the page to themselves at every width, never beside their list. An asset's page
+  is one picture with everything round it since MA-489 (the next bullet); the two sides
+  are a loan's, a run's, a change's and a file's. From 900 px of page such a detail has
   two sides under its head: at the left what it did (its graph or money trail, its
   payments, payouts and events), at the right what it is (its figures, returns, details
   and files); one with nothing to draw yet has its figures at the left too. Under 900 px,
@@ -2347,6 +2351,52 @@ figure its kind marks editable in place; every other member views (§4.10):
   (`components/records/sides.ts`, `components/shell/TwoSides.svelte`, `places.ts` and
   `page-width.svelte.ts`). Activity keeps its runs beside the day's spend while no run
   is open.
+- **An asset's page is one picture, with everything round it** (built in the browser,
+  MA-489; Arun picked 1a, 27 Dec 2026: "1a and 2a", `docs/design/reviews/MA-489/decision.md`;
+  the rules in full: `docs/backend/asset-page-design.md`): the head, with the value, the two
+  tags and the XIRR's chip; beside it one drawing, with a line over it that says what is
+  lit; the figures round it; the key details that are on record; and a row of tiles for its
+  events, what is not on record yet and its files, each opening over the page. No row ends
+  short, so there is no blank side. Pressing a part of the drawing lights the figures it is
+  about, and pressing a figure lights its part. There are nine drawings: a flat being built,
+  a finished home, a record's slice of its kind, a deposit's stairs, an MIS's calendar, a
+  policy's, a PPF's or a certificate's term, shares or units at a price, a fund bought every
+  month, and the graph a pension or an investment account already led with. A record with
+  nothing more to draw is its slice, and a pension with no graph keeps its one value or its
+  income in the drawing's place. What if is closed at first; opened, it moves the drawing
+  itself, and saves nothing. What is not on record is not drawn. A figure is corrected over
+  the page, in the one editor. The api sends every sentence, amount, length and share
+  (`AssetSheet.picture`, `domain/pictures.py`, `wealth/asset_page.py`, `wealth/pictures/`;
+  `web/src/lib/components/records/picture/`; its documents are held by
+  `backend/tests/golden/pictures/`). A sheet sent with no picture, as every loan's is,
+  is drawn as before. The iPhone's boards are drawn; it follows them when Arun says.
+- **Two tags on every asset** (built in the browser, MA-491; Arun picked 2a, States of
+  matter, 27 Dec 2026, the same record): whether it can be moved, Immovable (a home, a flat
+  being built) or Movable (all else); and how near it is to cash, Liquid (cash, or a deposit
+  that has matured), Marketable (an investment), Fixed term (pays on an agreed day), Locked
+  in (a pension, a PPF, a life policy, or a locked record with no day) or Illiquid (what is
+  Immovable), with its day or age beside it. Nothing new is stored: the tags follow from the
+  kind, the status and the record's own dates. Each has a drawing and its word, and a press
+  says what it means. The cards' three totals follow the tags, on Assets and in the
+  overview (`GET /v1/overview`) alike, by one rule (`wealth/tags.py`): Liquid now is Liquid and Marketable, Fixed
+  term is itself, and Locked is Locked in and Illiquid. So a PPF and a life policy count as
+  Locked, not Fixed term (Arun, 28 Dec 2026); what is owned does not change. On Assets a key
+  over the kinds, or a press on one of the three totals, keeps the list to a word, with how
+  many records carry it and what they come to, both the api's
+  (`web/src/lib/components/records/tags/`).
+- **Lit figures** (built in the browser, MA-492; Arun picked 3a, 28 Dec 2026: "Yes, build
+  3a", `docs/design/reviews/MA-492/decision.md`): on Home and Assets a figure that rose or
+  fell is a solid badge with an arrow. The arrow is which way it went, the colour what that
+  means for the household, and the words say it, so a debt that comes down is a green ▼
+  "less owed". Its size is the per cent it moved by, never the amount: small under 10%,
+  medium from 10%, large from 50%. A press says what it is measured against. On Assets it
+  stands beside the total, on each kind, on the money trail's Rose and Fell, on each record
+  and in its picture; on Home, on what is still to come, on what is owed and net worth at
+  each month against today, and on each loan. What has not happened yet says by when. A
+  figure that did not move, or has nothing on record to be measured against, has no badge.
+  With amounts hidden the per cent stands in for the amount (`wealth/changes.py`,
+  `web/src/lib/components/records/change/Lit.svelte`; `--mp-lit-up`, `--mp-lit-down` and
+  their `--mp-hero-lit-*` pair on the dark card).
 - **A pension's own page** (built in the browser, MA-471; Arun picked 1a, How it grew, 23 Dec
   2026, `docs/design/reviews/MA-471/decision.md`; the rules in full:
   `docs/backend/pension-design.md`): a graph of its value over 3 months, 1, 3 and 5 years,
@@ -2364,7 +2414,8 @@ figure its kind marks editable in place; every other member views (§4.10):
   each is a row there (MA-474; Arun picked 1a, Rows in Pension details, 24 Dec 2026,
   `docs/design/reviews/MA-474/decision.md`): the forecast names the age it is for and whose
   estimate it is, and none of them is in a total, the graph or the yearly rate. With one value it says how to get a line; one that pays an income has no pot, is
-  listed with the pensions and adds nothing to what is owned (`wealth/pension.py`,
+  listed with the pensions and adds nothing to what is owned. Since MA-489 the graph is its
+  page's picture, with what each year added beside its values (`wealth/pension.py`,
   `wealth/pension_sheet.py`, `GrewCurve.svelte`; its documents are held by `backend/tests/golden/pensions/`).
 - **The money trail** (built in the browser, MA-469; Arun picked 1c, 22 Dec 2026: "I'll
   go with 1C actually.", `docs/design/reviews/MA-469/decision.md`): one picture for
@@ -2378,6 +2429,8 @@ figure its kind marks editable in place; every other member views (§4.10):
   the list has a thin bar of its value and what it rose and fell by, and each record a small picture of what
   it is and the percentage it rose or fell by. The api composes every step and holds
   that they add up to the figure shown (`wealth/trail.py`, `wealth/trail_sheet.py`);
+  since MA-489 a record's own page shows its picture in the trail's place, and lists the
+  steps only where one was read from a file nothing else on the page opens;
   money the records cannot explain is a step of its own, "Not known", never a rise. A
   record of either kind with one figure says what would fill it in, and only an admin has the button
   that opens the chat. What if, where a record has a figure to change, shows the
@@ -2390,9 +2443,10 @@ figure its kind marks editable in place; every other member views (§4.10):
   1a, the curve leads, 21 Dec 2026: "A: the curve first"): the account's sheet
   opens with its curve, the balance against the money in, a dot at each
   balance on record and never an invented one, with a reading and 1M, 6M, 1Y,
-  Tax year and All; then put in, withdrawn, gain or loss, XIRR and the first
-  and last payment; the payments and balances by date; the holdings inside;
-  Key details; and Files. With one balance and a known total put in it shows
+  Tax year and All; at its end, columns for what was there, put in, withdrawn,
+  gained or lost, and now, for the range and the point being read (MA-489); then
+  the payments, the balances and the holdings inside; Key details; and tiles for
+  Returns and Files. With one balance and a known total put in it shows
   the two amounts, and with one balance alone it says so. It opens straight
   from Assets, on a page of its own (`/assets/<id>`), as a deposit, a flat or
   cash does, and its way back is Assets (MA-476; Arun, 24 Dec 2026: "I see the
@@ -2420,7 +2474,10 @@ figure its kind marks editable in place; every other member views (§4.10):
   sheet, eight on an asset's (Account number, Held with, Scheme or type, In
   the names of, Opened, Matures or ends, Nominee, Read from) and seven on a
   debt's, Nominee left off ("Leave Nominee off debts"). A row the record has
-  no value for reads **Not applicable**, never left out. The account number is
+  no value for reads **Not applicable**, never left out. Since MA-489 that is a debt's
+  sheet: an asset's page shows the details on record in full rows, says once a detail
+  that a figure round the picture already says, and counts the rest on one tile
+  ("6 not on record"), which opens the list for an admin to fill in. The account number is
   kept and shown in full, with Copy, to everyone who can open the record
   ("Full number always"); privacy mode hides it and its Copy with it ("Hide
   Copy too"), and the api blanks it in a masked (viewer) document (§13).
@@ -2591,6 +2648,12 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   offline drops one only when the api answers a 4xx other than 401
   (`web/src/lib/wealth/correct-outbox.test.ts`,
   `web/src/lib/components/correct/queue.svelte.test.ts`).
+- **An asset's page, its tags and lit figures** (built, MA-489, MA-491, MA-492):
+  the browser draws the picture, the two tags and the badges of §8.3 from what the
+  api sends, and works out no amount, share or length. `records/Sheet.svelte` holds
+  the one editor, the saving and the file viewer, and gives an asset with a picture
+  to `records/picture/Page.svelte`; a loan's sheet is drawn as before. Under
+  Reduce Motion everything lands at once or fades.
 - **The stub household** (MA-378, 2 Dec 2026): until each phase's backend
   story brings the api, the pages run on a stub household in
   `web/src/lib/stub/`, its records copied from a design figure set and held
@@ -3492,7 +3555,7 @@ service layer"; `docs/backend/home-slice-design.md`).** Two packages join the fo
 
 | Package | Holds | May import |
 | --- | --- | --- |
-| `wealth/` | The pure maths: the valuation method library, FX conversion, owners' shares, the totals by member, kind, country and liquidity, largest remainder, and the composers that turn totals into the documents the doors render (Home's Overview, What we own and owe). Built (MA-27): the valuation methods and the fold (`valuation.py`). Built (MA-388): `rounding.py`, `fx.py`, `shares.py`, `totals.py`, `words.py`, `record_words.py` (household-v5's board words keyed to its record ids, ported from the stub as they are until they become record data), `rows.py`, and the composers `home.py` and `own_owe.py`. Built (MA-217): a record's growth, its XIRR over dated flows or dated valuations or the household's default (`returns.py`); the method chip, its working and the summary's methods card (`xirr_words.py`); money as words (`money_text.py`); the composers of the Assets page and one asset's sheet (`assets.py`, `asset_sheet.py`), with their charts (`charts.py`) and a deposit's quarters (`deposits.py`). Built (MA-477): Home's page, month by month (`home_page.py`), its line shared with Debts' (`debts.py`) | `domain` only |
+| `wealth/` | The pure maths: the valuation method library, FX conversion, owners' shares, the totals by member, kind, country and liquidity, largest remainder, and the composers that turn totals into the documents the doors render (Home's Overview, What we own and owe). Built (MA-27): the valuation methods and the fold (`valuation.py`). Built (MA-388): `rounding.py`, `fx.py`, `shares.py`, `totals.py`, `words.py`, `record_words.py` (household-v5's board words keyed to its record ids, ported from the stub as they are until they become record data), `rows.py`, and the composers `home.py` and `own_owe.py`. Built (MA-217): a record's growth, its XIRR over dated flows or dated valuations or the household's default (`returns.py`); the method chip, its working and the summary's methods card (`xirr_words.py`); money as words (`money_text.py`); the composers of the Assets page and one asset's sheet (`assets.py`, `asset_sheet.py`), with their charts (`charts.py`) and a deposit's quarters (`deposits.py`). Built (MA-477): Home's page, month by month (`home_page.py`), its line shared with Debts' (`debts.py`). Built (MA-489, MA-491, MA-492): an asset's sheet with its picture and its tags (`asset_page.py`), the drawings, a module a family (`pictures/`), the two tags and the cards' three totals (`tags.py`), and what rose or fell (`changes.py`) | `domain` only |
 | `registry/` | The adapters. Built (MA-270, §4.8): the DynamoDB single-table registry's keys, serde, the table that refuses a Scan, the unit of work with the hash-chained audit row, and signed cursors. Built (MA-27): one class per records port (kinds, members, records, the history's questions, the unit of work), in `registry/records.py`. Built (MA-110): the household's settings (`DynamoHousehold`) and the unit of work's `add_member` and `put_household`. Built (MA-388): the rates port (`DynamoRates`) and the unit of work's `put_rates`, every kind version and every record's view in one paged `Query` each (`DynamoKinds.all`, `DynamoRecords.states`). Built (MA-217): every event of every record in the household in one paged `Query` (`DynamoRecords.all_events`). Planned: S3 and SSM | `repositories`, `domain`, `core`, boto3, OpenTelemetry |
 
 Dependencies are injected by constructor, wired once. `api/container.py` is the composition root (built in

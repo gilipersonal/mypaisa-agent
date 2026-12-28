@@ -2881,6 +2881,8 @@ export interface components {
             facts?: components["schemas"]["PicFact"][];
             /** Notes */
             notes?: components["schemas"]["PicNote"][];
+            /** Quiet */
+            quiet?: components["schemas"]["Bit"][];
             /** Rest */
             rest: components["schemas"]["Bit"][];
             /** Says */

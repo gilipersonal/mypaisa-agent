@@ -148,6 +148,13 @@
 	white-space: nowrap;
 	font-variant-numeric: tabular-nums;
 }
+/* what is still to come is lit (MA-492): its label says it is not here yet, and by when is in its note until there is room */
+.hm-stats dd:has(.lit) {
+	line-height: 0;
+}
+.hm-stats .lit:not(.bare) .lit-t {
+	display: none;
+}
 /* rupees, and a large household's amounts: smaller, then a line each, never cut */
 .hm-stats.long {
 	gap: 6px;
@@ -272,6 +279,43 @@
 
 .hm-figs.long {
 	--cap: 21px;
+}
+/* how far each has come from today, lit under its figure (MA-492): two storeys, for its words are longer than its amount.
+   The columns are fixed, so the net worth never moves aside as the months go by. */
+.hm-figs.lit-on {
+	--cap: 24px;
+	grid-template-columns: minmax(0, 163px) minmax(0, 1fr);
+	gap: 8px;
+}
+.hm-figs.lit-on.long {
+	--cap: 21px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.hm-figs .hm-lit {
+	min-height: 53px;
+	padding-top: 5px;
+	font-size: 15px;
+	line-height: 0;
+	white-space: normal;
+}
+.hm-figs .lit {
+	display: inline-grid;
+	max-width: 100%;
+	grid-template-columns: auto minmax(0, 1fr);
+	row-gap: 2px;
+	padding-block: 7px 5px;
+}
+.hm-figs .lit-t {
+	grid-column: 1 / -1;
+	margin: 0;
+	text-wrap: balance;
+	white-space: normal;
+}
+/* half a phone holds a rupee amount at this size, and no larger */
+@container hm-panel (max-width: 599.9px) {
+	.hm-figs.long .lit:is([data-size='medium'], [data-size='large']) {
+		--lit-fs: 16px;
+	}
 }
 
 /* the line: a finger moving sideways slides along it, one moving up or down scrolls the page */
@@ -544,6 +588,16 @@
 
 /* a narrow phone, 320 to 360 */
 @container hm-panel (max-width: 345px) {
+	.hm-figs.lit-on {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.hm-figs .lit:is([data-size='medium'], [data-size='large']) {
+		--lit-fs: 16px;
+	}
+	.hm-figs.long .lit[data-size] {
+		--lit-fs: 13px;
+		--lit-px: 5px;
+	}
 	.hm-big {
 		--cap: 42px;
 	}
@@ -623,6 +677,11 @@
 	}
 	.hm-figs.long {
 		--cap: 26px;
+	}
+	.hm-figs.lit-on {
+		--cap: 26px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 12px;
 	}
 	.hm-plot {
 		height: 142px;
@@ -719,14 +778,19 @@
 	.hm-stats:is(.long, .rows) dd {
 		font-size: 20px;
 	}
+	.hm-stats .lit:not(.bare) .lit-t {
+		display: block;
+	}
 	.hm-owed {
 		padding: 14px 20px 8px;
 		gap: 10px;
 	}
-	.hm-figs {
+	.hm-figs,
+	.hm-figs.lit-on {
 		--cap: 32px;
 	}
-	.hm-figs.long {
+	.hm-figs.long,
+	.hm-figs.lit-on.long {
 		--cap: 28px;
 	}
 	.hm-figs dd {
@@ -759,6 +823,25 @@
 	}
 	.hm-ccy .hm-full + .hm-brief {
 		display: none;
+	}
+}
+/* room for the words of a change beside its amount, with the two figures under the headline or on a wide laptop, but not
+   beside a rupee one or a large household's */
+@container hm-panel ((min-width: 690px) and (max-width: 819.9px)) or (min-width: 1100px) {
+	.hm-figs.lit-on:not(.lit-tall) {
+		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+	}
+	.hm-figs:not(.lit-tall) .hm-lit {
+		min-height: 38px;
+	}
+	.hm-figs:not(.lit-tall) .lit {
+		display: inline-flex;
+		max-width: none;
+		padding-block: 0;
+	}
+	.hm-figs:not(.lit-tall) .lit-t {
+		margin-left: 2px;
+		white-space: nowrap;
 	}
 }
 

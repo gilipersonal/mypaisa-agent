@@ -131,11 +131,11 @@
         ],
         [
           {
-            "aside": "73% is locked",
+            "aside": "77% is locked",
             "id": "liquidity",
             "parts": [
               {
-                "aria": "Liquid now 16.8%, fixed term 10%, locked 73.2% of what we own",
+                "aria": "Liquid now 16.8%, fixed term 6.7%, locked 76.5% of what we own",
                 "items": [
                   {
                     "fig": {
@@ -149,27 +149,27 @@
                   },
                   {
                     "fig": {
-                      "amount": "137683",
+                      "amount": "92287",
                       "currency": "EUR"
                     },
                     "label": "Fixed term",
-                    "note": "28 pay out at maturity; next Term Deposit 2 yr (7.6%) · Post Office,",
+                    "note": "20 pay out at maturity; next Term Deposit 2 yr (7.6%) · Post Office,",
                     "noteAfter": "on Thu 10 Dec",
                     "noteFig": {
                       "amount": "490576",
                       "currency": "INR"
                     },
-                    "share": 0.09985176410892581,
+                    "share": 0.06692846239415813,
                     "tone": "chart-5"
                   },
                   {
                     "fig": {
-                      "amount": "1009808",
+                      "amount": "1055204",
                       "currency": "EUR"
                     },
                     "label": "Locked",
-                    "note": "four homes, and five pensions that unlock at 57",
-                    "share": 0.7323404555008074,
+                    "note": "4 homes, 5 pensions that unlock at 57, 7 policies, and 1 PPF",
+                    "share": 0.765263757215575,
                     "tone": "chart-4"
                   }
                 ],

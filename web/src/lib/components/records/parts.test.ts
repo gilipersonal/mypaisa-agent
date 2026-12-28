@@ -380,6 +380,13 @@ describe('MA-446 AC5: with amounts hidden, every figure is the mask and nothing 
 		expect(figText(gbp('202184', ' left'), true)).toBe(`£${MASK} left`);
 		expect(figText(gbp('202184', ' left'), false)).toBe('£202,184 left');
 	});
+
+	it('MA-489 AC1: an amount sent with pence is heard with them, as it is printed', () => {
+		expect(figText(gbp('6012.37'), false)).toBe('£6,012.37');
+		expect(figSaid(gbp('6012.37'), false)).toBe('£6,012.37');
+		expect(figText(gbp('6012.00'), false)).toBe('£6,012');
+		expect(figText(gbp('6012.37'), true)).toBe(`£${MASK}`);
+	});
 });
 
 /* ---------- the run-off, read month by month ---------- */

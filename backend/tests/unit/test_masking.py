@@ -296,8 +296,10 @@ def test_ma396_what_the_mask_leaves_as_sent_is_an_id_a_link_or_a_closed_word() -
     visit(AssetsPage, "", "")
     visit(AssetSheet, "", "")
     assert len(met) > 100
-    assert {field for _, field in kept} == {"id", "href", "icon", "kind", "record", "view"}
+    assert {field for _, field in kept} == {"id", "href", "icon", "key", "kind", "record", "view"}
     assert {model for model, field in kept if field in {"kind", "record", "view"}} == {"KindTo", "RecordTo", "ViewTo"}
+    # a part of an asset's picture, named by the drawing's own word for it (MA-489)
+    assert {model for model, field in kept if field == "key"} == {"PicSay", "PicSum", "WhatIfOut"}
 
 
 def test_ma396_the_documents_say_they_are_masked_and_the_composed_ones_stay_as_they_were() -> None:

@@ -24,6 +24,7 @@ from tests.golden.seeded import app_for, asking, seeded
 
 GOLDEN = Path(__file__).parent / "home-page"
 WRITE = os.environ.get("MP_WRITE_GOLDEN") == "1"
+MONTHLY = 24  # a list longer than this has a month for each of its items
 MADE_UP: dict[str, tuple[Callable[[], Accounts], str]] = {
     "board": (home_page.board, "akash"),
     "viewer": (home_page.board, home_page.VIEWER),
@@ -45,19 +46,20 @@ V5 = (
 
 
 def text_of(doc: Json) -> str:
-    """The file's text: indented, with whatever fits on a line kept on one, for a line of what is owed has a month for
-    each of twenty years."""
+    """The file's text: indented, with whatever fits on a line kept on one, and each month too, however long, for a line
+    of what is owed has a month for each of twenty years."""
 
-    def lines(value: Json, indent: str) -> str:
+    def lines(value: Json, indent: str, *, one: bool = False) -> str:
         flat = json.dumps(value, ensure_ascii=False)
-        if len(indent) + len(flat) <= 160 or not isinstance(value, dict | list):
+        if one or len(indent) + len(flat) <= 160 or not isinstance(value, dict | list):
             return flat
         inner = indent + "\t"
         if isinstance(value, dict):
             pairs = cast("dict[str, Json]", value).items()
             body = [f"{inner}{json.dumps(k, ensure_ascii=False)}: {lines(v, inner)}" for k, v in pairs]
             return "{\n" + ",\n".join(body) + f"\n{indent}}}"
-        return "[\n" + ",\n".join(inner + lines(v, inner) for v in cast("list[Json]", value)) + f"\n{indent}]"
+        items = cast("list[Json]", value)
+        return "[\n" + ",\n".join(inner + lines(v, inner, one=len(items) > MONTHLY) for v in items) + f"\n{indent}]"
 
     return lines(doc, "") + "\n"
 

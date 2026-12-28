@@ -452,4 +452,14 @@ describe('MA-452 AC5: Hide amounts hides the account number, with its Copy and i
 		expect(detailsFoot(FOOT, MIS, true)).toEqual({ text: HIDDEN_FOOT, icon: 'eye' });
 		expect(detailsFoot('No document was read.', FLAT, true)).toEqual({ text: 'No document was read.', icon: 'info' });
 	});
+
+	it('MA-489 AC1: a pension number hidden with the amounts is not said to show in full', () => {
+		const foot = 'The pension number shows in full to everyone who can open this record; Hide amounts hides it.';
+		const hidden = detailsFoot(`${foot} No document was read.`, MIS, true);
+		expect(hidden).toEqual({
+			text: 'Amounts are hidden, and the pension number with them. The other details stay: none of them is money. No document was read.',
+			icon: 'eye'
+		});
+		expect(detailsFoot(foot, MIS, false)).toEqual({ text: foot, icon: 'eye' });
+	});
 });

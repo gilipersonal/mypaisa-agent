@@ -4,7 +4,8 @@ Arun, 27 Dec 2026, picked **1a, One picture, everything round it** for an asset'
 (`docs/design/reviews/MA-489/decision.md`), and on 28 Dec **3a, Lit figures** for a rise or a fall (`docs/design/reviews/MA-492/decision.md`), with a PPF and a life policy counted as Locked.
 Every name and figure here is made up.
 
-**Status: approved (Arun, 28 Dec 2026: "Yes, build 3a") and being built.** The shapes are `domain/pictures.py` and `domain/assets.py` (`Change`, `Tags`), which win where this page differs.
+**Status: approved (Arun, 28 Dec 2026: "Yes, build 3a") and built in the browser and the api; the iPhone waits for his word.** The shapes are `domain/pictures.py` and `domain/assets.py` (`Change`, `Tags`), which win
+where this page differs. Where the build differs from the design as he approved it is in section 8.
 
 The api works out every figure, every share a picture is drawn from and every sentence with an amount in it. The door draws them.
 
@@ -27,19 +28,22 @@ The api works out every figure, every share a picture is drawn from and every se
 | It is liquid (cash, a savings account) | Movable | Liquid | |
 | A pension; a PPF; an endowment or a ULIP | Movable | Locked in | its age or its day, when on record |
 | It has a maturity day (a fixed deposit, MIS, KVP, a fixed saver) | Movable | Fixed term | its day |
-| Anything else locked (a tenancy deposit) | Movable | Locked in | nothing: no day is on record |
+| Anything else locked (a tenancy deposit) | Movable | Locked in | "no date" |
 
 ```python
 class Tags(DomainModel):
     nature: Literal["immovable", "movable"]
     liquidity: Literal["liquid", "marketable", "fixed_term", "locked_in", "illiquid"]
-    when: str | None = None      # "14 Apr 2027", "until 57", "matured"
+    when: str | None = None      # "14 Apr 2027", "until 57", "until Apr 2034", "matured", "no date"
+    says: str | None = None      # that in a sentence: "Pays on Wed 14 Apr 2027."
 ```
 
-`ListRow.tags` and `AssetSheet.tags` carry them. `AssetsPage.tag_totals` has, for each word, how many records in the view carry it and what they add up to, and `ListGroup.split` a kind's
+`ListRow.tags` and `AssetSheet.tags` carry them. `AssetsPage.tags` has, for each word, how many records in the view carry it and what they add up to, and `ListGroup.split` a kind's
 total by liquidity, so pressing a word filters the page with no sum in the door; each split adds up to its total by `largest_remainder`. The words and their meanings are the door's own copy, in `web/src/lib`, as the kinds' names are. A record's liquidity chip ("Locked until 57") goes, since the tag says it.
 
-### The card at the top of Assets: his to decide
+### The card at the top of Assets: settled, it follows the tags
+
+Arun, 28 Dec 2026: "Yes, build 3a", to "Build 3a, and count PPF and life policies as Locked?". So the first of the two below is built (`side_of`, `wealth/tags.py`).
 
 The options page told him that the three totals, Liquid now, Fixed term and Locked, would stay as they are. **That was wrong for one group.** The tags he picked call a PPF and
 a life policy *Locked in*, and the card counts them under *Fixed term*, because they have a maturity day.
@@ -48,9 +52,9 @@ a life policy *Locked in*, and the card counts them under *Fixed term*, because 
   change, only how it is split, and pressing a tag always finds the records its card counted. In the made-up household that is eight records and £38,800.
 - **The card stays, and the tag changes.** A PPF and a policy are tagged Fixed term, with their day. No figure moves, and the tag is less exact: a PPF cannot be closed at will as a fixed deposit can.
 
-Either way `hero_parts` (`wealth/assets.py`) and `liquidity` (`wealth/home.py`) read `tags_of`, so there is one rule and not three.
+`hero_parts` (`wealth/assets.py`), `liquidity` (`wealth/home.py`) and `totals` (`wealth/totals.py`) read `side_of`, which reads `tags_of`, so there is one rule and not three.
 
-## 3. The picture (`wealth/pictures.py`, new, pure)
+## 3. The picture (`wealth/pictures/`, new, pure)
 
 `AssetSheet.picture`: one of the shapes below, told apart by `kind`, or `None` for a record the picture has nothing to say of (the page then draws its slice).
 Every amount is a `Fig`; every length is a share, 0 to 1, of the picture's own scale, which starts at zero; every sentence is made of `Bit`s, so `services/masking.py`
@@ -97,24 +101,39 @@ class Moved(DomainModel):
 A viewer reads Assets with the amounts hidden, and may read what is owed (MA-396). So:
 
 - every new amount is a `Fig` or in a `Bit`, and is hidden by the walk that is there;
-- the shares of a picture go to three places, as every number on an asset's page does;
+- no length of a picture that an amount decides is sent: it is left out, or 0 where the shape must hold a number. An owner's share of the record stays;
 - **a number of shares or units goes with the amounts,** as it does now (`Secret`): a price is public, so a count gives the value. The same holds on the owner's own screen under Hide amounts, in the text
   and in what a screen reader hears; `docs/design/reviews/MA-489/kit/hidden.cjs` found both in the first drawings;
 - **a home's or a flat's mortgage share is not sent:** set against the loan, which a viewer may see, it gives the home's value away. The picture is drawn with no split;
-- a deposit's quarters, a holding's sides and a plan's line are not sent. Two of them give the third back, and a rate on record gives the principal;
-- **net worth's rise carries no per cent and no size.** It rises by exactly what the debt falls, which a viewer sees, so either one gives net worth away;
+- a holding's sides and a graph's columns are not sent: two of them give the third back. A deposit's quarters, a plan's months, a home's values and a policy's three heights keep their days and labels,
+  with every amount and height 0, because a rate on record and one height give the principal, and a height left out reads as "not on record";
+- the sentence over a picture at rest is `quiet`, which gives no share and does not say which of two amounts is more;
+- **net worth's rise carries no per cent, no size and no note.** It rises by exactly what the debt falls, which a viewer sees, so either one gives net worth away;
 - a What if is dropped, as now.
 
-`tests/unit/test_masking_*.py` holds it as MA-479 does: triple every hidden amount and nothing a viewer is sent may move, for each shape.
+`tests/unit/test_masking_pictures.py` holds it as MA-479 does: triple every hidden amount and nothing a viewer is sent may move, for each shape.
 
 ## 6. The tests
 
 - `tags_of`: a case for each row of the table and each kind in `kinds.json`, so a new kind with no tag fails.
 - The three totals add up to what the view owns, before and after, in each view and currency.
 - Each picture's shares add up, and its figures equal the page's own; a quarter's steps end on the value at maturity.
-- `Moved`: a debt that falls is down and good; a record with nothing paid in has none; a forecast always says by when.
-- The golden documents (`tests/golden/assets`, `trails`, `home-page`) are written again and drawn by the web's own golden tests.
+- `Change`: a debt that falls is down and good; a record with nothing paid in has none; a forecast always says by when.
+- The golden documents (`tests/golden/assets`, `trails`, `home-page`) are written again and drawn by the web's own golden tests. The new `tests/golden/pictures` holds each drawing, a viewer's copy of each, and the page's tags; the
+  backend's own test reads it.
 
 ## 7. In what order
 
-1. The tags and `Moved` (small, and both pages use them). 2. The pictures, kind by kind. 3. The door, which can start at once on the golden documents.
+1. The tags and `Change` (small, and both pages use them). 2. The pictures, kind by kind. 3. The door, which can start at once on the golden documents.
+
+## 8. Where the build differs
+
+- **`Moved` is `Change`** (`domain/assets.py`, made only by `wealth/changes.py`): `words` stands in place of `against` and `by` ("less owed by Oct 2045"), and `note` is what a press says. The amount is its size alone, with no sign.
+- **`account` and `pension` are one shape, `graph`,** with `of` saying which, so there are nine drawings. The graph itself stays its own section of the sheet; the drawing adds the columns at its end, and for a pension what each year added.
+- **`Picture` is what every kind shares** (`rest`, `quiet`, `says`, `facts`, `sums`, `asks`, `notes`, `event`), and `draw` is the drawing. A pension with one value, or one that pays an income, has no `draw`: the page leads with that section.
+- **Every asset has a picture:** a record no other drawing suits is its slice, a deposit with no day on record among them. A deposit whose terms are not all on record is a `term`, if it has a last day, and a monthly fund with no yearly rate a `holding`.
+- **There is no `not_on_record`.** The door counts the details the sheet marks blank on one tile, and `asks` are what an admin may say in the chat.
+- **A flat has a What if,** though it has no money trail. A stop that moves the drawing has `heights`, or `steps` for a deposit, and `WhatIfOut.key` names the figure it stands in for.
+- **A row's `about`** is its line without the day or the age its tag says.
+- **A viewer is sent no length of a drawing at all,** not one cut to three places (`UNDRAWN`, `services/masking.py`), and an account's or a pension's graph no columns.
+- **The money trail's steps** are on a record's own page only where one was read from a file nothing else there opens. They stay on Assets.

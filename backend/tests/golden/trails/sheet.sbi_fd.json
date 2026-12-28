@@ -69,7 +69,37 @@
 						"currency": "INR"
 					}
 				}
-			]
+			],
+			"change": {
+				"way": "up",
+				"good": true,
+				"fig": {
+					"amount": "17908",
+					"currency": "INR"
+				},
+				"pct": "3.6%",
+				"size": "small",
+				"note": [
+					{
+						"fig": {
+							"amount": "17908",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " more than the "
+					},
+					{
+						"fig": {
+							"amount": "500000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " put in"
+					}
+				]
+			}
 		},
 		{
 			"way": "now",
@@ -112,7 +142,8 @@
 						"fig": {
 							"amount": "573536",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -120,7 +151,8 @@
 							"amount": "73536",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -130,7 +162,141 @@
 				"now": {
 					"amount": "511566",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "5750",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "505750",
+							"currency": "INR"
+						},
+						"y": 0.761
+					},
+					{
+						"added": {
+							"amount": "5816",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "511566",
+							"currency": "INR"
+						},
+						"y": 0.7697
+					},
+					{
+						"added": {
+							"amount": "5883",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "517449",
+							"currency": "INR"
+						},
+						"y": 0.7786
+					},
+					{
+						"added": {
+							"amount": "5951",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "523400",
+							"currency": "INR"
+						},
+						"y": 0.7875
+					},
+					{
+						"added": {
+							"amount": "6019",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "529419",
+							"currency": "INR"
+						},
+						"y": 0.7966
+					},
+					{
+						"added": {
+							"amount": "6088",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "535507",
+							"currency": "INR"
+						},
+						"y": 0.8057
+					},
+					{
+						"added": {
+							"amount": "6158",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "541666",
+							"currency": "INR"
+						},
+						"y": 0.815
+					},
+					{
+						"added": {
+							"amount": "6229",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "547895",
+							"currency": "INR"
+						},
+						"y": 0.8244
+					},
+					{
+						"added": {
+							"amount": "6301",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "554195",
+							"currency": "INR"
+						},
+						"y": 0.8339
+					},
+					{
+						"added": {
+							"amount": "6373",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "560569",
+							"currency": "INR"
+						},
+						"y": 0.8435
+					},
+					{
+						"added": {
+							"amount": "6447",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "567015",
+							"currency": "INR"
+						},
+						"y": 0.8531
+					},
+					{
+						"added": {
+							"amount": "6521",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "573536",
+							"currency": "INR"
+						},
+						"y": 0.863
+					}
+				]
 			},
 			{
 				"say": {
@@ -142,7 +308,8 @@
 						"fig": {
 							"amount": "577803",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -150,7 +317,8 @@
 							"amount": "77803",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -160,7 +328,141 @@
 				"now": {
 					"amount": "512199",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "6063",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "506063",
+							"currency": "INR"
+						},
+						"y": 0.7614
+					},
+					{
+						"added": {
+							"amount": "6136",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "512199",
+							"currency": "INR"
+						},
+						"y": 0.7707
+					},
+					{
+						"added": {
+							"amount": "6210",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "518409",
+							"currency": "INR"
+						},
+						"y": 0.78
+					},
+					{
+						"added": {
+							"amount": "6286",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "524695",
+							"currency": "INR"
+						},
+						"y": 0.7895
+					},
+					{
+						"added": {
+							"amount": "6362",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "531057",
+							"currency": "INR"
+						},
+						"y": 0.799
+					},
+					{
+						"added": {
+							"amount": "6439",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "537496",
+							"currency": "INR"
+						},
+						"y": 0.8087
+					},
+					{
+						"added": {
+							"amount": "6517",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "544013",
+							"currency": "INR"
+						},
+						"y": 0.8185
+					},
+					{
+						"added": {
+							"amount": "6596",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "550609",
+							"currency": "INR"
+						},
+						"y": 0.8285
+					},
+					{
+						"added": {
+							"amount": "6676",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "557285",
+							"currency": "INR"
+						},
+						"y": 0.8385
+					},
+					{
+						"added": {
+							"amount": "6757",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "564042",
+							"currency": "INR"
+						},
+						"y": 0.8487
+					},
+					{
+						"added": {
+							"amount": "6839",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "570881",
+							"currency": "INR"
+						},
+						"y": 0.859
+					},
+					{
+						"added": {
+							"amount": "6922",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "577803",
+							"currency": "INR"
+						},
+						"y": 0.8694
+					}
+				]
 			},
 			{
 				"say": {
@@ -172,7 +474,8 @@
 						"fig": {
 							"amount": "582099",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -180,7 +483,8 @@
 							"amount": "82099",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -190,7 +494,141 @@
 				"now": {
 					"amount": "512831",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "6375",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "506375",
+							"currency": "INR"
+						},
+						"y": 0.7619
+					},
+					{
+						"added": {
+							"amount": "6456",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "512831",
+							"currency": "INR"
+						},
+						"y": 0.7716
+					},
+					{
+						"added": {
+							"amount": "6539",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "519370",
+							"currency": "INR"
+						},
+						"y": 0.7815
+					},
+					{
+						"added": {
+							"amount": "6622",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "525992",
+							"currency": "INR"
+						},
+						"y": 0.7914
+					},
+					{
+						"added": {
+							"amount": "6706",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "532698",
+							"currency": "INR"
+						},
+						"y": 0.8015
+					},
+					{
+						"added": {
+							"amount": "6792",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "539490",
+							"currency": "INR"
+						},
+						"y": 0.8117
+					},
+					{
+						"added": {
+							"amount": "6878",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "546369",
+							"currency": "INR"
+						},
+						"y": 0.8221
+					},
+					{
+						"added": {
+							"amount": "6966",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "553335",
+							"currency": "INR"
+						},
+						"y": 0.8326
+					},
+					{
+						"added": {
+							"amount": "7055",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "560390",
+							"currency": "INR"
+						},
+						"y": 0.8432
+					},
+					{
+						"added": {
+							"amount": "7145",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "567535",
+							"currency": "INR"
+						},
+						"y": 0.8539
+					},
+					{
+						"added": {
+							"amount": "7236",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "574771",
+							"currency": "INR"
+						},
+						"y": 0.8648
+					},
+					{
+						"added": {
+							"amount": "7328",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "582099",
+							"currency": "INR"
+						},
+						"y": 0.8758
+					}
+				]
 			},
 			{
 				"say": {
@@ -202,7 +640,8 @@
 						"fig": {
 							"amount": "586425",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -210,7 +649,8 @@
 							"amount": "86425",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -220,7 +660,141 @@
 				"now": {
 					"amount": "513464",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "6688",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "506688",
+							"currency": "INR"
+						},
+						"y": 0.7624
+					},
+					{
+						"added": {
+							"amount": "6777",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "513464",
+							"currency": "INR"
+						},
+						"y": 0.7726
+					},
+					{
+						"added": {
+							"amount": "6868",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "520332",
+							"currency": "INR"
+						},
+						"y": 0.7829
+					},
+					{
+						"added": {
+							"amount": "6959",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "527291",
+							"currency": "INR"
+						},
+						"y": 0.7934
+					},
+					{
+						"added": {
+							"amount": "7053",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "534344",
+							"currency": "INR"
+						},
+						"y": 0.804
+					},
+					{
+						"added": {
+							"amount": "7147",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "541491",
+							"currency": "INR"
+						},
+						"y": 0.8147
+					},
+					{
+						"added": {
+							"amount": "7242",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "548733",
+							"currency": "INR"
+						},
+						"y": 0.8256
+					},
+					{
+						"added": {
+							"amount": "7339",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "556073",
+							"currency": "INR"
+						},
+						"y": 0.8367
+					},
+					{
+						"added": {
+							"amount": "7437",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "563510",
+							"currency": "INR"
+						},
+						"y": 0.8479
+					},
+					{
+						"added": {
+							"amount": "7537",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "571047",
+							"currency": "INR"
+						},
+						"y": 0.8592
+					},
+					{
+						"added": {
+							"amount": "7638",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "578685",
+							"currency": "INR"
+						},
+						"y": 0.8707
+					},
+					{
+						"added": {
+							"amount": "7740",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "586425",
+							"currency": "INR"
+						},
+						"y": 0.8824
+					}
+				]
 			},
 			{
 				"say": {
@@ -232,7 +806,8 @@
 						"fig": {
 							"amount": "590780",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -240,7 +815,8 @@
 							"amount": "90780",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -250,7 +826,141 @@
 				"now": {
 					"amount": "514098",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "7000",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "507000",
+							"currency": "INR"
+						},
+						"y": 0.7628
+					},
+					{
+						"added": {
+							"amount": "7098",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "514098",
+							"currency": "INR"
+						},
+						"y": 0.7735
+					},
+					{
+						"added": {
+							"amount": "7197",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "521295",
+							"currency": "INR"
+						},
+						"y": 0.7844
+					},
+					{
+						"added": {
+							"amount": "7298",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "528594",
+							"currency": "INR"
+						},
+						"y": 0.7953
+					},
+					{
+						"added": {
+							"amount": "7400",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "535994",
+							"currency": "INR"
+						},
+						"y": 0.8065
+					},
+					{
+						"added": {
+							"amount": "7504",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "543498",
+							"currency": "INR"
+						},
+						"y": 0.8178
+					},
+					{
+						"added": {
+							"amount": "7609",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "551107",
+							"currency": "INR"
+						},
+						"y": 0.8292
+					},
+					{
+						"added": {
+							"amount": "7715",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "558822",
+							"currency": "INR"
+						},
+						"y": 0.8408
+					},
+					{
+						"added": {
+							"amount": "7824",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "566646",
+							"currency": "INR"
+						},
+						"y": 0.8526
+					},
+					{
+						"added": {
+							"amount": "7933",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "574579",
+							"currency": "INR"
+						},
+						"y": 0.8645
+					},
+					{
+						"added": {
+							"amount": "8044",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "582623",
+							"currency": "INR"
+						},
+						"y": 0.8766
+					},
+					{
+						"added": {
+							"amount": "8157",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "590780",
+							"currency": "INR"
+						},
+						"y": 0.8889
+					}
+				]
 			},
 			{
 				"say": {
@@ -262,7 +972,8 @@
 						"fig": {
 							"amount": "595164",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -270,7 +981,8 @@
 							"amount": "95164",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -280,7 +992,141 @@
 				"now": {
 					"amount": "514732",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "7313",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "507313",
+							"currency": "INR"
+						},
+						"y": 0.7633
+					},
+					{
+						"added": {
+							"amount": "7419",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "514732",
+							"currency": "INR"
+						},
+						"y": 0.7745
+					},
+					{
+						"added": {
+							"amount": "7528",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "522260",
+							"currency": "INR"
+						},
+						"y": 0.7858
+					},
+					{
+						"added": {
+							"amount": "7638",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "529898",
+							"currency": "INR"
+						},
+						"y": 0.7973
+					},
+					{
+						"added": {
+							"amount": "7750",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "537648",
+							"currency": "INR"
+						},
+						"y": 0.809
+					},
+					{
+						"added": {
+							"amount": "7863",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "545511",
+							"currency": "INR"
+						},
+						"y": 0.8208
+					},
+					{
+						"added": {
+							"amount": "7978",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "553489",
+							"currency": "INR"
+						},
+						"y": 0.8328
+					},
+					{
+						"added": {
+							"amount": "8095",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "561584",
+							"currency": "INR"
+						},
+						"y": 0.845
+					},
+					{
+						"added": {
+							"amount": "8213",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "569797",
+							"currency": "INR"
+						},
+						"y": 0.8573
+					},
+					{
+						"added": {
+							"amount": "8333",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "578130",
+							"currency": "INR"
+						},
+						"y": 0.8699
+					},
+					{
+						"added": {
+							"amount": "8455",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "586585",
+							"currency": "INR"
+						},
+						"y": 0.8826
+					},
+					{
+						"added": {
+							"amount": "8579",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "595164",
+							"currency": "INR"
+						},
+						"y": 0.8955
+					}
+				]
 			},
 			{
 				"say": {
@@ -292,7 +1138,8 @@
 						"fig": {
 							"amount": "599578",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -300,7 +1147,8 @@
 							"amount": "99578",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -310,7 +1158,141 @@
 				"now": {
 					"amount": "515366",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "7625",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "507625",
+							"currency": "INR"
+						},
+						"y": 0.7638
+					},
+					{
+						"added": {
+							"amount": "7741",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "515366",
+							"currency": "INR"
+						},
+						"y": 0.7754
+					},
+					{
+						"added": {
+							"amount": "7859",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "523226",
+							"currency": "INR"
+						},
+						"y": 0.7873
+					},
+					{
+						"added": {
+							"amount": "7979",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "531205",
+							"currency": "INR"
+						},
+						"y": 0.7993
+					},
+					{
+						"added": {
+							"amount": "8101",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "539306",
+							"currency": "INR"
+						},
+						"y": 0.8115
+					},
+					{
+						"added": {
+							"amount": "8224",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "547530",
+							"currency": "INR"
+						},
+						"y": 0.8238
+					},
+					{
+						"added": {
+							"amount": "8350",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "555880",
+							"currency": "INR"
+						},
+						"y": 0.8364
+					},
+					{
+						"added": {
+							"amount": "8477",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "564357",
+							"currency": "INR"
+						},
+						"y": 0.8492
+					},
+					{
+						"added": {
+							"amount": "8606",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "572964",
+							"currency": "INR"
+						},
+						"y": 0.8621
+					},
+					{
+						"added": {
+							"amount": "8738",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "581701",
+							"currency": "INR"
+						},
+						"y": 0.8752
+					},
+					{
+						"added": {
+							"amount": "8871",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "590572",
+							"currency": "INR"
+						},
+						"y": 0.8886
+					},
+					{
+						"added": {
+							"amount": "9006",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "599578",
+							"currency": "INR"
+						},
+						"y": 0.9021
+					}
+				]
 			},
 			{
 				"say": {
@@ -322,7 +1304,8 @@
 						"fig": {
 							"amount": "604023",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -330,7 +1313,8 @@
 							"amount": "104023",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -340,7 +1324,141 @@
 				"now": {
 					"amount": "516001",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "7938",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "507938",
+							"currency": "INR"
+						},
+						"y": 0.7643
+					},
+					{
+						"added": {
+							"amount": "8064",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "516001",
+							"currency": "INR"
+						},
+						"y": 0.7764
+					},
+					{
+						"added": {
+							"amount": "8192",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "524193",
+							"currency": "INR"
+						},
+						"y": 0.7887
+					},
+					{
+						"added": {
+							"amount": "8322",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "532514",
+							"currency": "INR"
+						},
+						"y": 0.8012
+					},
+					{
+						"added": {
+							"amount": "8454",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "540968",
+							"currency": "INR"
+						},
+						"y": 0.814
+					},
+					{
+						"added": {
+							"amount": "8588",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "549556",
+							"currency": "INR"
+						},
+						"y": 0.8269
+					},
+					{
+						"added": {
+							"amount": "8724",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "558280",
+							"currency": "INR"
+						},
+						"y": 0.84
+					},
+					{
+						"added": {
+							"amount": "8863",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "567142",
+							"currency": "INR"
+						},
+						"y": 0.8533
+					},
+					{
+						"added": {
+							"amount": "9003",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "576146",
+							"currency": "INR"
+						},
+						"y": 0.8669
+					},
+					{
+						"added": {
+							"amount": "9146",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "585292",
+							"currency": "INR"
+						},
+						"y": 0.8806
+					},
+					{
+						"added": {
+							"amount": "9292",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "594584",
+							"currency": "INR"
+						},
+						"y": 0.8946
+					},
+					{
+						"added": {
+							"amount": "9439",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "604023",
+							"currency": "INR"
+						},
+						"y": 0.9088
+					}
+				]
 			},
 			{
 				"say": {
@@ -352,7 +1470,8 @@
 						"fig": {
 							"amount": "608497",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -360,7 +1479,8 @@
 							"amount": "108497",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -370,7 +1490,141 @@
 				"now": {
 					"amount": "516636",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "8250",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "508250",
+							"currency": "INR"
+						},
+						"y": 0.7647
+					},
+					{
+						"added": {
+							"amount": "8386",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "516636",
+							"currency": "INR"
+						},
+						"y": 0.7773
+					},
+					{
+						"added": {
+							"amount": "8524",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "525161",
+							"currency": "INR"
+						},
+						"y": 0.7902
+					},
+					{
+						"added": {
+							"amount": "8665",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "533826",
+							"currency": "INR"
+						},
+						"y": 0.8032
+					},
+					{
+						"added": {
+							"amount": "8808",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "542634",
+							"currency": "INR"
+						},
+						"y": 0.8165
+					},
+					{
+						"added": {
+							"amount": "8953",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "551587",
+							"currency": "INR"
+						},
+						"y": 0.8299
+					},
+					{
+						"added": {
+							"amount": "9101",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "560689",
+							"currency": "INR"
+						},
+						"y": 0.8436
+					},
+					{
+						"added": {
+							"amount": "9251",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "569940",
+							"currency": "INR"
+						},
+						"y": 0.8576
+					},
+					{
+						"added": {
+							"amount": "9404",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "579344",
+							"currency": "INR"
+						},
+						"y": 0.8717
+					},
+					{
+						"added": {
+							"amount": "9559",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "588903",
+							"currency": "INR"
+						},
+						"y": 0.8861
+					},
+					{
+						"added": {
+							"amount": "9717",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "598620",
+							"currency": "INR"
+						},
+						"y": 0.9007
+					},
+					{
+						"added": {
+							"amount": "9877",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "608497",
+							"currency": "INR"
+						},
+						"y": 0.9156
+					}
+				]
 			},
 			{
 				"say": {
@@ -382,7 +1636,8 @@
 						"fig": {
 							"amount": "613002",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -390,7 +1645,8 @@
 							"amount": "113002",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -400,7 +1656,141 @@
 				"now": {
 					"amount": "517272",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "8563",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "508563",
+							"currency": "INR"
+						},
+						"y": 0.7652
+					},
+					{
+						"added": {
+							"amount": "8709",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "517272",
+							"currency": "INR"
+						},
+						"y": 0.7783
+					},
+					{
+						"added": {
+							"amount": "8858",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "526130",
+							"currency": "INR"
+						},
+						"y": 0.7916
+					},
+					{
+						"added": {
+							"amount": "9010",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "535140",
+							"currency": "INR"
+						},
+						"y": 0.8052
+					},
+					{
+						"added": {
+							"amount": "9164",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "544304",
+							"currency": "INR"
+						},
+						"y": 0.819
+					},
+					{
+						"added": {
+							"amount": "9321",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "553625",
+							"currency": "INR"
+						},
+						"y": 0.833
+					},
+					{
+						"added": {
+							"amount": "9481",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "563106",
+							"currency": "INR"
+						},
+						"y": 0.8473
+					},
+					{
+						"added": {
+							"amount": "9643",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "572749",
+							"currency": "INR"
+						},
+						"y": 0.8618
+					},
+					{
+						"added": {
+							"amount": "9808",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "582558",
+							"currency": "INR"
+						},
+						"y": 0.8765
+					},
+					{
+						"added": {
+							"amount": "9976",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "592534",
+							"currency": "INR"
+						},
+						"y": 0.8915
+					},
+					{
+						"added": {
+							"amount": "10147",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "602681",
+							"currency": "INR"
+						},
+						"y": 0.9068
+					},
+					{
+						"added": {
+							"amount": "10321",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "613002",
+							"currency": "INR"
+						},
+						"y": 0.9223
+					}
+				]
 			},
 			{
 				"say": {
@@ -412,7 +1802,8 @@
 						"fig": {
 							"amount": "617538",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -420,7 +1811,8 @@
 							"amount": "117538",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -430,7 +1822,141 @@
 				"now": {
 					"amount": "517908",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "8875",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "508875",
+							"currency": "INR"
+						},
+						"y": 0.7657
+					},
+					{
+						"added": {
+							"amount": "9033",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "517908",
+							"currency": "INR"
+						},
+						"y": 0.7793
+					},
+					{
+						"added": {
+							"amount": "9193",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "527100",
+							"currency": "INR"
+						},
+						"y": 0.7931
+					},
+					{
+						"added": {
+							"amount": "9356",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "536456",
+							"currency": "INR"
+						},
+						"y": 0.8072
+					},
+					{
+						"added": {
+							"amount": "9522",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "545979",
+							"currency": "INR"
+						},
+						"y": 0.8215
+					},
+					{
+						"added": {
+							"amount": "9691",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "555670",
+							"currency": "INR"
+						},
+						"y": 0.8361
+					},
+					{
+						"added": {
+							"amount": "9863",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "565533",
+							"currency": "INR"
+						},
+						"y": 0.8509
+					},
+					{
+						"added": {
+							"amount": "10038",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "575571",
+							"currency": "INR"
+						},
+						"y": 0.866
+					},
+					{
+						"added": {
+							"amount": "10216",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "585787",
+							"currency": "INR"
+						},
+						"y": 0.8814
+					},
+					{
+						"added": {
+							"amount": "10398",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "596185",
+							"currency": "INR"
+						},
+						"y": 0.897
+					},
+					{
+						"added": {
+							"amount": "10582",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "606767",
+							"currency": "INR"
+						},
+						"y": 0.913
+					},
+					{
+						"added": {
+							"amount": "10770",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "617538",
+							"currency": "INR"
+						},
+						"y": 0.9292
+					}
+				]
 			},
 			{
 				"say": {
@@ -442,7 +1968,8 @@
 						"fig": {
 							"amount": "622104",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -450,7 +1977,8 @@
 							"amount": "122104",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -460,7 +1988,141 @@
 				"now": {
 					"amount": "518544",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "9188",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "509188",
+							"currency": "INR"
+						},
+						"y": 0.7661
+					},
+					{
+						"added": {
+							"amount": "9356",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "518544",
+							"currency": "INR"
+						},
+						"y": 0.7802
+					},
+					{
+						"added": {
+							"amount": "9528",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "528072",
+							"currency": "INR"
+						},
+						"y": 0.7946
+					},
+					{
+						"added": {
+							"amount": "9703",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "537775",
+							"currency": "INR"
+						},
+						"y": 0.8092
+					},
+					{
+						"added": {
+							"amount": "9882",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "547657",
+							"currency": "INR"
+						},
+						"y": 0.824
+					},
+					{
+						"added": {
+							"amount": "10063",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "557720",
+							"currency": "INR"
+						},
+						"y": 0.8392
+					},
+					{
+						"added": {
+							"amount": "10248",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "567968",
+							"currency": "INR"
+						},
+						"y": 0.8546
+					},
+					{
+						"added": {
+							"amount": "10436",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "578405",
+							"currency": "INR"
+						},
+						"y": 0.8703
+					},
+					{
+						"added": {
+							"amount": "10628",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "589033",
+							"currency": "INR"
+						},
+						"y": 0.8863
+					},
+					{
+						"added": {
+							"amount": "10823",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "599856",
+							"currency": "INR"
+						},
+						"y": 0.9026
+					},
+					{
+						"added": {
+							"amount": "11022",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "610879",
+							"currency": "INR"
+						},
+						"y": 0.9191
+					},
+					{
+						"added": {
+							"amount": "11225",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "622104",
+							"currency": "INR"
+						},
+						"y": 0.936
+					}
+				]
 			},
 			{
 				"say": {
@@ -472,7 +2134,8 @@
 						"fig": {
 							"amount": "626701",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -480,7 +2143,8 @@
 							"amount": "126701",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -490,7 +2154,141 @@
 				"now": {
 					"amount": "519181",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "9500",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "509500",
+							"currency": "INR"
+						},
+						"y": 0.7666
+					},
+					{
+						"added": {
+							"amount": "9681",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "519181",
+							"currency": "INR"
+						},
+						"y": 0.7812
+					},
+					{
+						"added": {
+							"amount": "9864",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "529045",
+							"currency": "INR"
+						},
+						"y": 0.796
+					},
+					{
+						"added": {
+							"amount": "10052",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "539097",
+							"currency": "INR"
+						},
+						"y": 0.8111
+					},
+					{
+						"added": {
+							"amount": "10243",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "549340",
+							"currency": "INR"
+						},
+						"y": 0.8266
+					},
+					{
+						"added": {
+							"amount": "10437",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "559777",
+							"currency": "INR"
+						},
+						"y": 0.8423
+					},
+					{
+						"added": {
+							"amount": "10636",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "570413",
+							"currency": "INR"
+						},
+						"y": 0.8583
+					},
+					{
+						"added": {
+							"amount": "10838",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "581251",
+							"currency": "INR"
+						},
+						"y": 0.8746
+					},
+					{
+						"added": {
+							"amount": "11044",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "592294",
+							"currency": "INR"
+						},
+						"y": 0.8912
+					},
+					{
+						"added": {
+							"amount": "11254",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "603548",
+							"currency": "INR"
+						},
+						"y": 0.9081
+					},
+					{
+						"added": {
+							"amount": "11467",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "615015",
+							"currency": "INR"
+						},
+						"y": 0.9254
+					},
+					{
+						"added": {
+							"amount": "11685",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "626701",
+							"currency": "INR"
+						},
+						"y": 0.943
+					}
+				]
 			},
 			{
 				"say": {
@@ -502,7 +2300,8 @@
 						"fig": {
 							"amount": "631329",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -510,7 +2309,8 @@
 							"amount": "131329",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -520,7 +2320,141 @@
 				"now": {
 					"amount": "519818",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "9813",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "509813",
+							"currency": "INR"
+						},
+						"y": 0.7671
+					},
+					{
+						"added": {
+							"amount": "10005",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "519818",
+							"currency": "INR"
+						},
+						"y": 0.7821
+					},
+					{
+						"added": {
+							"amount": "10201",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "530019",
+							"currency": "INR"
+						},
+						"y": 0.7975
+					},
+					{
+						"added": {
+							"amount": "10402",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "540421",
+							"currency": "INR"
+						},
+						"y": 0.8131
+					},
+					{
+						"added": {
+							"amount": "10606",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "551026",
+							"currency": "INR"
+						},
+						"y": 0.8291
+					},
+					{
+						"added": {
+							"amount": "10814",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "561840",
+							"currency": "INR"
+						},
+						"y": 0.8454
+					},
+					{
+						"added": {
+							"amount": "11026",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "572866",
+							"currency": "INR"
+						},
+						"y": 0.862
+					},
+					{
+						"added": {
+							"amount": "11243",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "584109",
+							"currency": "INR"
+						},
+						"y": 0.8789
+					},
+					{
+						"added": {
+							"amount": "11463",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "595572",
+							"currency": "INR"
+						},
+						"y": 0.8961
+					},
+					{
+						"added": {
+							"amount": "11688",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "607260",
+							"currency": "INR"
+						},
+						"y": 0.9137
+					},
+					{
+						"added": {
+							"amount": "11917",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "619178",
+							"currency": "INR"
+						},
+						"y": 0.9316
+					},
+					{
+						"added": {
+							"amount": "12151",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "631329",
+							"currency": "INR"
+						},
+						"y": 0.9499
+					}
+				]
 			},
 			{
 				"say": {
@@ -532,7 +2466,8 @@
 						"fig": {
 							"amount": "635988",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -540,7 +2475,8 @@
 							"amount": "135988",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -550,7 +2486,141 @@
 				"now": {
 					"amount": "520455",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "10125",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "510125",
+							"currency": "INR"
+						},
+						"y": 0.7676
+					},
+					{
+						"added": {
+							"amount": "10330",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "520455",
+							"currency": "INR"
+						},
+						"y": 0.7831
+					},
+					{
+						"added": {
+							"amount": "10539",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "530994",
+							"currency": "INR"
+						},
+						"y": 0.799
+					},
+					{
+						"added": {
+							"amount": "10753",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "541747",
+							"currency": "INR"
+						},
+						"y": 0.8151
+					},
+					{
+						"added": {
+							"amount": "10970",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "552717",
+							"currency": "INR"
+						},
+						"y": 0.8316
+					},
+					{
+						"added": {
+							"amount": "11193",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "563910",
+							"currency": "INR"
+						},
+						"y": 0.8485
+					},
+					{
+						"added": {
+							"amount": "11419",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "575329",
+							"currency": "INR"
+						},
+						"y": 0.8657
+					},
+					{
+						"added": {
+							"amount": "11650",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "586979",
+							"currency": "INR"
+						},
+						"y": 0.8832
+					},
+					{
+						"added": {
+							"amount": "11886",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "598866",
+							"currency": "INR"
+						},
+						"y": 0.9011
+					},
+					{
+						"added": {
+							"amount": "12127",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "610993",
+							"currency": "INR"
+						},
+						"y": 0.9193
+					},
+					{
+						"added": {
+							"amount": "12373",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "623365",
+							"currency": "INR"
+						},
+						"y": 0.9379
+					},
+					{
+						"added": {
+							"amount": "12623",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "635988",
+							"currency": "INR"
+						},
+						"y": 0.9569
+					}
+				]
 			},
 			{
 				"say": {
@@ -562,7 +2632,8 @@
 						"fig": {
 							"amount": "640679",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -570,7 +2641,8 @@
 							"amount": "140679",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -580,7 +2652,141 @@
 				"now": {
 					"amount": "521093",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "10438",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "510438",
+							"currency": "INR"
+						},
+						"y": 0.768
+					},
+					{
+						"added": {
+							"amount": "10655",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "521093",
+							"currency": "INR"
+						},
+						"y": 0.7841
+					},
+					{
+						"added": {
+							"amount": "10878",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "531971",
+							"currency": "INR"
+						},
+						"y": 0.8004
+					},
+					{
+						"added": {
+							"amount": "11105",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "543076",
+							"currency": "INR"
+						},
+						"y": 0.8171
+					},
+					{
+						"added": {
+							"amount": "11337",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "554412",
+							"currency": "INR"
+						},
+						"y": 0.8342
+					},
+					{
+						"added": {
+							"amount": "11573",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "565986",
+							"currency": "INR"
+						},
+						"y": 0.8516
+					},
+					{
+						"added": {
+							"amount": "11815",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "577801",
+							"currency": "INR"
+						},
+						"y": 0.8694
+					},
+					{
+						"added": {
+							"amount": "12062",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "589862",
+							"currency": "INR"
+						},
+						"y": 0.8875
+					},
+					{
+						"added": {
+							"amount": "12313",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "602176",
+							"currency": "INR"
+						},
+						"y": 0.9061
+					},
+					{
+						"added": {
+							"amount": "12570",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "614746",
+							"currency": "INR"
+						},
+						"y": 0.925
+					},
+					{
+						"added": {
+							"amount": "12833",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "627579",
+							"currency": "INR"
+						},
+						"y": 0.9443
+					},
+					{
+						"added": {
+							"amount": "13101",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "640679",
+							"currency": "INR"
+						},
+						"y": 0.964
+					}
+				]
 			},
 			{
 				"say": {
@@ -592,7 +2798,8 @@
 						"fig": {
 							"amount": "645402",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -600,7 +2807,8 @@
 							"amount": "145402",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -610,7 +2818,141 @@
 				"now": {
 					"amount": "521731",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "10750",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "510750",
+							"currency": "INR"
+						},
+						"y": 0.7685
+					},
+					{
+						"added": {
+							"amount": "10981",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "521731",
+							"currency": "INR"
+						},
+						"y": 0.785
+					},
+					{
+						"added": {
+							"amount": "11217",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "532948",
+							"currency": "INR"
+						},
+						"y": 0.8019
+					},
+					{
+						"added": {
+							"amount": "11458",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "544407",
+							"currency": "INR"
+						},
+						"y": 0.8191
+					},
+					{
+						"added": {
+							"amount": "11705",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "556111",
+							"currency": "INR"
+						},
+						"y": 0.8367
+					},
+					{
+						"added": {
+							"amount": "11956",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "568068",
+							"currency": "INR"
+						},
+						"y": 0.8547
+					},
+					{
+						"added": {
+							"amount": "12213",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "580281",
+							"currency": "INR"
+						},
+						"y": 0.8731
+					},
+					{
+						"added": {
+							"amount": "12476",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "592757",
+							"currency": "INR"
+						},
+						"y": 0.8919
+					},
+					{
+						"added": {
+							"amount": "12744",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "605502",
+							"currency": "INR"
+						},
+						"y": 0.9111
+					},
+					{
+						"added": {
+							"amount": "13018",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "618520",
+							"currency": "INR"
+						},
+						"y": 0.9306
+					},
+					{
+						"added": {
+							"amount": "13298",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "631818",
+							"currency": "INR"
+						},
+						"y": 0.9507
+					},
+					{
+						"added": {
+							"amount": "13584",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "645402",
+							"currency": "INR"
+						},
+						"y": 0.9711
+					}
+				]
 			},
 			{
 				"say": {
@@ -622,7 +2964,8 @@
 						"fig": {
 							"amount": "650157",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -630,7 +2973,8 @@
 							"amount": "150157",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -640,7 +2984,141 @@
 				"now": {
 					"amount": "522370",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "11063",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "511063",
+							"currency": "INR"
+						},
+						"y": 0.769
+					},
+					{
+						"added": {
+							"amount": "11307",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "522370",
+							"currency": "INR"
+						},
+						"y": 0.786
+					},
+					{
+						"added": {
+							"amount": "11557",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "533927",
+							"currency": "INR"
+						},
+						"y": 0.8034
+					},
+					{
+						"added": {
+							"amount": "11813",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "545740",
+							"currency": "INR"
+						},
+						"y": 0.8211
+					},
+					{
+						"added": {
+							"amount": "12075",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "557815",
+							"currency": "INR"
+						},
+						"y": 0.8393
+					},
+					{
+						"added": {
+							"amount": "12342",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "570156",
+							"currency": "INR"
+						},
+						"y": 0.8579
+					},
+					{
+						"added": {
+							"amount": "12615",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "582771",
+							"currency": "INR"
+						},
+						"y": 0.8769
+					},
+					{
+						"added": {
+							"amount": "12894",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "595665",
+							"currency": "INR"
+						},
+						"y": 0.8963
+					},
+					{
+						"added": {
+							"amount": "13179",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "608844",
+							"currency": "INR"
+						},
+						"y": 0.9161
+					},
+					{
+						"added": {
+							"amount": "13471",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "622315",
+							"currency": "INR"
+						},
+						"y": 0.9364
+					},
+					{
+						"added": {
+							"amount": "13769",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "636083",
+							"currency": "INR"
+						},
+						"y": 0.9571
+					},
+					{
+						"added": {
+							"amount": "14073",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "650157",
+							"currency": "INR"
+						},
+						"y": 0.9782
+					}
+				]
 			},
 			{
 				"say": {
@@ -652,7 +3130,8 @@
 						"fig": {
 							"amount": "654944",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -660,7 +3139,8 @@
 							"amount": "154944",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -670,7 +3150,141 @@
 				"now": {
 					"amount": "523009",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "11375",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "511375",
+							"currency": "INR"
+						},
+						"y": 0.7694
+					},
+					{
+						"added": {
+							"amount": "11634",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "523009",
+							"currency": "INR"
+						},
+						"y": 0.7869
+					},
+					{
+						"added": {
+							"amount": "11898",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "534907",
+							"currency": "INR"
+						},
+						"y": 0.8048
+					},
+					{
+						"added": {
+							"amount": "12169",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "547076",
+							"currency": "INR"
+						},
+						"y": 0.8231
+					},
+					{
+						"added": {
+							"amount": "12446",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "559522",
+							"currency": "INR"
+						},
+						"y": 0.8419
+					},
+					{
+						"added": {
+							"amount": "12729",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "572251",
+							"currency": "INR"
+						},
+						"y": 0.861
+					},
+					{
+						"added": {
+							"amount": "13019",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "585270",
+							"currency": "INR"
+						},
+						"y": 0.8806
+					},
+					{
+						"added": {
+							"amount": "13315",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "598585",
+							"currency": "INR"
+						},
+						"y": 0.9007
+					},
+					{
+						"added": {
+							"amount": "13618",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "612203",
+							"currency": "INR"
+						},
+						"y": 0.9211
+					},
+					{
+						"added": {
+							"amount": "13928",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "626131",
+							"currency": "INR"
+						},
+						"y": 0.9421
+					},
+					{
+						"added": {
+							"amount": "14244",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "640375",
+							"currency": "INR"
+						},
+						"y": 0.9635
+					},
+					{
+						"added": {
+							"amount": "14569",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "654944",
+							"currency": "INR"
+						},
+						"y": 0.9854
+					}
+				]
 			},
 			{
 				"say": {
@@ -682,7 +3296,8 @@
 						"fig": {
 							"amount": "659763",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -690,7 +3305,8 @@
 							"amount": "159763",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -700,7 +3316,141 @@
 				"now": {
 					"amount": "523648",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "11688",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "511688",
+							"currency": "INR"
+						},
+						"y": 0.7699
+					},
+					{
+						"added": {
+							"amount": "11961",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "523648",
+							"currency": "INR"
+						},
+						"y": 0.7879
+					},
+					{
+						"added": {
+							"amount": "12240",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "535888",
+							"currency": "INR"
+						},
+						"y": 0.8063
+					},
+					{
+						"added": {
+							"amount": "12526",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "548415",
+							"currency": "INR"
+						},
+						"y": 0.8252
+					},
+					{
+						"added": {
+							"amount": "12819",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "561234",
+							"currency": "INR"
+						},
+						"y": 0.8445
+					},
+					{
+						"added": {
+							"amount": "13119",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "574353",
+							"currency": "INR"
+						},
+						"y": 0.8642
+					},
+					{
+						"added": {
+							"amount": "13425",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "587778",
+							"currency": "INR"
+						},
+						"y": 0.8844
+					},
+					{
+						"added": {
+							"amount": "13739",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "601518",
+							"currency": "INR"
+						},
+						"y": 0.9051
+					},
+					{
+						"added": {
+							"amount": "14060",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "615578",
+							"currency": "INR"
+						},
+						"y": 0.9262
+					},
+					{
+						"added": {
+							"amount": "14389",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "629967",
+							"currency": "INR"
+						},
+						"y": 0.9479
+					},
+					{
+						"added": {
+							"amount": "14725",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "644693",
+							"currency": "INR"
+						},
+						"y": 0.97
+					},
+					{
+						"added": {
+							"amount": "15070",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "659763",
+							"currency": "INR"
+						},
+						"y": 0.9927
+					}
+				]
 			},
 			{
 				"say": {
@@ -712,7 +3462,8 @@
 						"fig": {
 							"amount": "664614",
 							"currency": "INR"
-						}
+						},
+						"key": "land"
 					},
 					{
 						"label": "Interest in all",
@@ -720,7 +3471,8 @@
 							"amount": "164614",
 							"currency": "INR"
 						},
-						"up": true
+						"up": true,
+						"key": "interest"
 					}
 				],
 				"up": {
@@ -730,7 +3482,141 @@
 				"now": {
 					"amount": "524288",
 					"currency": "INR"
-				}
+				},
+				"steps": [
+					{
+						"added": {
+							"amount": "12000",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "512000",
+							"currency": "INR"
+						},
+						"y": 0.7704
+					},
+					{
+						"added": {
+							"amount": "12288",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "524288",
+							"currency": "INR"
+						},
+						"y": 0.7889
+					},
+					{
+						"added": {
+							"amount": "12583",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "536871",
+							"currency": "INR"
+						},
+						"y": 0.8078
+					},
+					{
+						"added": {
+							"amount": "12885",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "549756",
+							"currency": "INR"
+						},
+						"y": 0.8272
+					},
+					{
+						"added": {
+							"amount": "13194",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "562950",
+							"currency": "INR"
+						},
+						"y": 0.847
+					},
+					{
+						"added": {
+							"amount": "13511",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "576461",
+							"currency": "INR"
+						},
+						"y": 0.8674
+					},
+					{
+						"added": {
+							"amount": "13835",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "590296",
+							"currency": "INR"
+						},
+						"y": 0.8882
+					},
+					{
+						"added": {
+							"amount": "14167",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "604463",
+							"currency": "INR"
+						},
+						"y": 0.9095
+					},
+					{
+						"added": {
+							"amount": "14507",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "618970",
+							"currency": "INR"
+						},
+						"y": 0.9313
+					},
+					{
+						"added": {
+							"amount": "14855",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "633825",
+							"currency": "INR"
+						},
+						"y": 0.9537
+					},
+					{
+						"added": {
+							"amount": "15212",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "649037",
+							"currency": "INR"
+						},
+						"y": 0.9766
+					},
+					{
+						"added": {
+							"amount": "15577",
+							"currency": "INR"
+						},
+						"value": {
+							"amount": "664614",
+							"currency": "INR"
+						},
+						"y": 1.0
+					}
+				]
 			}
 		]
 	}

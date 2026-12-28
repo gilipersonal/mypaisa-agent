@@ -1,0 +1,810 @@
+{
+	"tags": {
+		"nature": "movable",
+		"liquidity": "fixed_term",
+		"when": "10 Mar 2029",
+		"says": "Pays on Sat 10 Mar 2029."
+	},
+	"picture": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"text": "Interest is added each quarter. Two of the twelve are in."
+			}
+		],
+		"says": [
+			{
+				"key": "in",
+				"text": [
+					{
+						"fig": {
+							"amount": "500000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " was put in on Tue 10 Mar 2026, for 3 years."
+					}
+				]
+			},
+			{
+				"key": "interest",
+				"text": [
+					{
+						"fig": {
+							"amount": "117538",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " interest in all, at 7.1% a year, compounded quarterly."
+					}
+				]
+			},
+			{
+				"key": "land",
+				"text": [
+					{
+						"fig": {
+							"amount": "617538",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " lands on 10 Mar 2029: "
+					},
+					{
+						"fig": {
+							"amount": "5605",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " at today’s rate."
+					}
+				]
+			},
+			{
+				"key": "sofar",
+				"text": [
+					{
+						"fig": {
+							"amount": "17908",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " of today’s value is interest, added on 10 Jun and 10 Sep."
+					}
+				]
+			},
+			{
+				"key": "days",
+				"text": [
+					{
+						"text": "267 of its 1,096 days are gone. 829 to go."
+					}
+				]
+			},
+			{
+				"key": "whose",
+				"text": [
+					{
+						"text": "All of it is Akash’s."
+					}
+				]
+			},
+			{
+				"key": "step:0",
+				"text": [
+					{
+						"text": "10 Jun 2026: "
+					},
+					{
+						"fig": {
+							"amount": "8875",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " added makes it "
+					},
+					{
+						"fig": {
+							"amount": "508875",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:1",
+				"text": [
+					{
+						"text": "10 Sep 2026: "
+					},
+					{
+						"fig": {
+							"amount": "9033",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " added makes it "
+					},
+					{
+						"fig": {
+							"amount": "517908",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:2",
+				"text": [
+					{
+						"text": "10 Dec 2026: "
+					},
+					{
+						"fig": {
+							"amount": "9193",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "527100",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:3",
+				"text": [
+					{
+						"text": "10 Mar 2027: "
+					},
+					{
+						"fig": {
+							"amount": "9356",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "536456",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:4",
+				"text": [
+					{
+						"text": "10 Jun 2027: "
+					},
+					{
+						"fig": {
+							"amount": "9522",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "545979",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:5",
+				"text": [
+					{
+						"text": "10 Sep 2027: "
+					},
+					{
+						"fig": {
+							"amount": "9691",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "555670",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:6",
+				"text": [
+					{
+						"text": "10 Dec 2027: "
+					},
+					{
+						"fig": {
+							"amount": "9863",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "565533",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:7",
+				"text": [
+					{
+						"text": "10 Mar 2028: "
+					},
+					{
+						"fig": {
+							"amount": "10038",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "575571",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:8",
+				"text": [
+					{
+						"text": "10 Jun 2028: "
+					},
+					{
+						"fig": {
+							"amount": "10216",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "585787",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:9",
+				"text": [
+					{
+						"text": "10 Sep 2028: "
+					},
+					{
+						"fig": {
+							"amount": "10398",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "596185",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:10",
+				"text": [
+					{
+						"text": "10 Dec 2028: "
+					},
+					{
+						"fig": {
+							"amount": "10582",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "606767",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "step:11",
+				"text": [
+					{
+						"text": "10 Mar 2029: "
+					},
+					{
+						"fig": {
+							"amount": "10770",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " to come makes it "
+					},
+					{
+						"fig": {
+							"amount": "617538",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": "."
+					}
+				]
+			},
+			{
+				"key": "year:0",
+				"text": [
+					{
+						"text": "Year 1 adds "
+					},
+					{
+						"fig": {
+							"amount": "36456",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " interest by 10 Mar 2027. 2 of 4 are in."
+					}
+				]
+			},
+			{
+				"key": "year:1",
+				"text": [
+					{
+						"text": "Year 2 adds "
+					},
+					{
+						"fig": {
+							"amount": "39115",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " interest by 10 Mar 2028."
+					}
+				]
+			},
+			{
+				"key": "year:2",
+				"text": [
+					{
+						"text": "Year 3 adds "
+					},
+					{
+						"fig": {
+							"amount": "41967",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " interest by 10 Mar 2029."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "rate",
+				"label": "Rate",
+				"text": "7.1%",
+				"sub": [
+					{
+						"text": "a year, compounded quarterly"
+					}
+				],
+				"lights": [
+					"interest"
+				],
+				"rate": true,
+				"edit": {
+					"recordId": "sbi_fd",
+					"field": "rate",
+					"kind": "rate",
+					"label": "Rate, a year",
+					"current": "7.1",
+					"unit": "%",
+					"note": "Save writes a correction with its audit row. The value today and at maturity follow from the rate."
+				}
+			},
+			{
+				"id": "sofar",
+				"label": "Interest so far",
+				"fig": {
+					"amount": "17908",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "in its value today"
+					}
+				],
+				"lights": [
+					"sofar",
+					"step:0",
+					"step:1"
+				]
+			},
+			{
+				"id": "next",
+				"label": "Next interest",
+				"fig": {
+					"amount": "9193",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "Thu 10 Dec 2026"
+					}
+				],
+				"lights": [
+					"step:2"
+				]
+			},
+			{
+				"id": "left",
+				"label": "Left to run",
+				"text": "829 days",
+				"sub": [
+					{
+						"text": "to Sat 10 Mar 2029"
+					}
+				],
+				"lights": [
+					"days"
+				],
+				"drawn": true
+			},
+			{
+				"id": "principal",
+				"label": "Put in",
+				"fig": {
+					"amount": "500000",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "the principal"
+					}
+				],
+				"lights": [
+					"in"
+				],
+				"edit": {
+					"recordId": "sbi_fd",
+					"field": "principal",
+					"kind": "amount",
+					"label": "Put in",
+					"current": "500000",
+					"lead": "₹",
+					"currency": "INR",
+					"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+				}
+			},
+			{
+				"id": "opened",
+				"label": "Opened",
+				"text": "Tue 10 Mar 2026",
+				"lights": [
+					"in"
+				],
+				"edit": {
+					"recordId": "sbi_fd",
+					"field": "opened",
+					"kind": "date",
+					"label": "Opened on",
+					"current": "2026-03-10",
+					"note": "Save writes a correction with its audit row. The term and the interest dates follow from it."
+				}
+			},
+			{
+				"id": "whose",
+				"label": "Whose",
+				"text": "Akash’s, all of it",
+				"sub": [
+					{
+						"text": "for 3 years"
+					}
+				],
+				"lights": [
+					"whose"
+				]
+			}
+		],
+		"sums": [
+			{
+				"key": "in",
+				"label": "put in",
+				"fig": {
+					"amount": "500000",
+					"currency": "INR"
+				},
+				"sign": "+"
+			},
+			{
+				"key": "interest",
+				"label": "interest in all",
+				"fig": {
+					"amount": "117538",
+					"currency": "INR"
+				},
+				"sign": "="
+			},
+			{
+				"key": "land",
+				"label": "at maturity",
+				"fig": {
+					"amount": "617538",
+					"currency": "INR"
+				}
+			}
+		],
+		"notes": [
+			{
+				"label": "When it matures",
+				"title": "Nothing is decided yet",
+				"text": [
+					{
+						"text": "Renew it, renew it with the interest, or pay it out. MyPaisa asks Akash on the day, Sat 10 Mar 2029, and a renewal starts a new deposit that follows this one."
+					}
+				]
+			}
+		],
+		"event": "step:1",
+		"draw": {
+			"kind": "steps",
+			"putY": 0.8097,
+			"steps": [
+				{
+					"day": "2026-06-10",
+					"label": "Wed 10 Jun 2026",
+					"added": {
+						"amount": "8875",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "508875",
+						"currency": "INR"
+					},
+					"y": 0.824,
+					"done": true
+				},
+				{
+					"day": "2026-09-10",
+					"label": "Thu 10 Sep 2026",
+					"added": {
+						"amount": "9033",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "517908",
+						"currency": "INR"
+					},
+					"y": 0.8387,
+					"done": true
+				},
+				{
+					"day": "2026-12-10",
+					"label": "Thu 10 Dec 2026",
+					"added": {
+						"amount": "9193",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "527100",
+						"currency": "INR"
+					},
+					"y": 0.8536
+				},
+				{
+					"day": "2027-03-10",
+					"label": "Wed 10 Mar 2027",
+					"added": {
+						"amount": "9356",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "536456",
+						"currency": "INR"
+					},
+					"y": 0.8687
+				},
+				{
+					"day": "2027-06-10",
+					"label": "Thu 10 Jun 2027",
+					"added": {
+						"amount": "9522",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "545979",
+						"currency": "INR"
+					},
+					"y": 0.8841
+				},
+				{
+					"day": "2027-09-10",
+					"label": "Fri 10 Sep 2027",
+					"added": {
+						"amount": "9691",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "555670",
+						"currency": "INR"
+					},
+					"y": 0.8998
+				},
+				{
+					"day": "2027-12-10",
+					"label": "Fri 10 Dec 2027",
+					"added": {
+						"amount": "9863",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "565533",
+						"currency": "INR"
+					},
+					"y": 0.9158
+				},
+				{
+					"day": "2028-03-10",
+					"label": "Fri 10 Mar 2028",
+					"added": {
+						"amount": "10038",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "575571",
+						"currency": "INR"
+					},
+					"y": 0.932
+				},
+				{
+					"day": "2028-06-10",
+					"label": "Sat 10 Jun 2028",
+					"added": {
+						"amount": "10216",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "585787",
+						"currency": "INR"
+					},
+					"y": 0.9486
+				},
+				{
+					"day": "2028-09-10",
+					"label": "Sun 10 Sep 2028",
+					"added": {
+						"amount": "10398",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "596185",
+						"currency": "INR"
+					},
+					"y": 0.9654
+				},
+				{
+					"day": "2028-12-10",
+					"label": "Sun 10 Dec 2028",
+					"added": {
+						"amount": "10582",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "606767",
+						"currency": "INR"
+					},
+					"y": 0.9826
+				},
+				{
+					"day": "2029-03-10",
+					"label": "Sat 10 Mar 2029",
+					"added": {
+						"amount": "10770",
+						"currency": "INR"
+					},
+					"value": {
+						"amount": "617538",
+						"currency": "INR"
+					},
+					"y": 1.0
+				}
+			],
+			"years": [
+				{
+					"amount": "36456",
+					"currency": "INR"
+				},
+				{
+					"amount": "39115",
+					"currency": "INR"
+				},
+				{
+					"amount": "41967",
+					"currency": "INR"
+				}
+			],
+			"gone": 267,
+			"days": 1096
+		}
+	}
+}

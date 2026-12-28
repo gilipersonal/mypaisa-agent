@@ -130,7 +130,7 @@ describe('one asset’s sheet', () => {
 		expect([s.over, s.valueNote, s.sub, s.valueEdit?.label]).toEqual([
 			`Property · UK · ${owners}, half each`,
 			`valued ${dayLabel(home.valued ?? '')}`,
-			`Locked · valued ${dayLabel(home.valued ?? '')}`,
+			`Valued ${dayLabel(home.valued ?? '')}`,
 			'Value of Home, Reading'
 		]);
 		const [boughtOn = '', boughtFor = 0] = home.bought ?? [];
@@ -479,7 +479,7 @@ describe('a correction in place', () => {
 		expect([amount(s.value), s.valueNote, s.sub]).toEqual([
 			`GBP ${String(correction.to)}`,
 			`your estimate, ${dayLabel(TODAY)}`,
-			`Locked · your estimate, ${dayLabel(TODAY)}`
+			`Your estimate, ${dayLabel(TODAY)}`
 		]);
 		expect([s.saved?.audit, s.saved?.follow]).toEqual([
 			`Audit · Home, Reading · value ${money(correction.from, 'GBP')} → ${money(correction.to, 'GBP')}, your estimate · ${ADMIN.name} · ${dayLabel(TODAY)} 09:52 · in place`,

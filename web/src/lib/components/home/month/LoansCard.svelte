@@ -1,16 +1,18 @@
 <script lang="ts">
 	// What is left on each loan at the month shown (MA-477, the pick 1a): its bar against what is owed on it today, "Paid
-	// off" from the month it ends, and its end as a way to that month. At today every bar is full, so it is a thin line;
-	// a loan that never clears is striped, so it is not read by colour alone. Past five loans the first three stay and the
-	// rest open over the page (MA-465). Over them what is owed stands in one bar, a piece for each loan: a press sends the
-	// pieces down to the loans' own bars, and another brings them home (MA-484). At a month ahead each piece has emptied as
-	// its loan's bar has, so it is as true there as today.
+	// off" from the month it ends, and its end as a way to that month. At a month ahead how much of it is gone is lit
+	// beside its payment (MA-492). At today every bar is full, so it is a thin line; a loan that never clears is striped,
+	// so it is not read by colour alone. Past five loans the first three stay and the rest open over the page (MA-465).
+	// Over them what is owed stands in one bar, a piece for each loan: a press sends the pieces down to the loans' own
+	// bars, and another brings them home (MA-484). At a month ahead each piece has emptied as its loan's bar has, so it is
+	// as true there as today.
 	import '#lib/styles/home-pieces.css';
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
 	import Check from '@lucide/svelte/icons/check';
 	import { keptCount } from '#lib/components/lists/paging.ts';
 	import ShowAll from '#lib/components/lists/ShowAll.svelte';
+	import Lit from '#lib/components/records/change/Lit.svelte';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
 	import { TestIDs } from '#lib/test-ids.ts';
@@ -28,6 +30,8 @@
 	const loans = $derived(choice.page.loans);
 	const first = $derived(loans.slice(0, keptCount(loans.length)));
 	const pieces = $derived(piecesOf(loans, choice.at, privacy.on));
+	/** Whether any month says how much of a loan is gone (MA-492): its place is then kept at every month. */
+	const lit = $derived(loans.some((l) => l.cleared !== undefined || l.left.some((x) => x.change !== undefined)));
 
 	const trip = new LoansTrip();
 	let card: HTMLElement | undefined = $state();
@@ -62,6 +66,7 @@
 	>
 		{#each some as loan (loan.id)}
 			{@const left = leftAt(loan, choice.at)}
+			{@const change = left ? left.change : loan.cleared}
 			<li class="hm-loan" class:done={!left} data-testid={TestIDs.homeLoan}>
 				<a class="hm-n hm-open" href={resolve(loan.href)} title={loan.name} data-testid={TestIDs.homeRecord}>
 					<span>{loan.name}</span>
@@ -82,7 +87,10 @@
 					></span>
 				{/if}
 				<span class="hm-s">
-					{#if loan.payment}<Amount fig={loan.payment} />{:else}{loan.stays ?? ''}{/if}
+					<span>
+						{#if loan.payment}<Amount fig={loan.payment} />{:else}{loan.stays ?? ''}{/if}
+					</span>
+					{#if change}<Lit {change} lead="pct" still={choice.reading !== undefined} />{/if}
 				</span>
 				<span class="hm-e"><MonthPill {choice} words={loan.ends} month={loan.atMonth} /></span>
 			</li>
@@ -90,7 +98,7 @@
 	</ul>
 {/snippet}
 
-<section class="mp-card hm-c hm-loans" aria-labelledby="{uid}-t" bind:this={card}>
+<section class="mp-card hm-c hm-loans" class:lit-on={lit} aria-labelledby="{uid}-t" bind:this={card}>
 	<CardHead id="{uid}-t" title="What is left on each loan" href="/debts" link="Debts">
 		{#snippet sub()}
 			{#if choice.ahead}

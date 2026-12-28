@@ -1931,21 +1931,21 @@
         },
         {
           "fig": {
-            "amount": "107678",
+            "amount": "68877",
             "currency": "GBP"
           },
           "id": "fixed",
           "label": "Fixed term",
-          "note": "27 records"
+          "note": "19 records"
         },
         {
           "fig": {
-            "amount": "247452",
+            "amount": "286253",
             "currency": "GBP"
           },
           "id": "locked",
           "label": "Locked",
-          "note": "6 records"
+          "note": "14 records"
         }
       ],
       "total": {

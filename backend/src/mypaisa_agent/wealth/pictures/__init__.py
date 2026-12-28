@@ -25,7 +25,7 @@ DRAWN: Mapping[str, Sequence[Maker]] = {
     "pension": (pension,),
     "cash": (one_slice,),
     "holding": (holding,),
-    "other": (term, holding),
+    "other": (steps, term, holding),
 }
 
 

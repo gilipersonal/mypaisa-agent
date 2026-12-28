@@ -10,6 +10,175 @@
   "kind": "asset",
   "lock": "Only an admin corrects a figure; Akash is one. Ask about any figure in the chat.",
   "over": "Mani · India · Tulsi Securities",
+  "picture": {
+    "draw": {
+      "count": 6,
+      "kind": "slice",
+      "of": "everything in Investments",
+      "others": {
+        "amount": "57140",
+        "currency": "GBP"
+      },
+      "owners": [
+        {
+          "fig": {
+            "amount": "220000",
+            "currency": "INR"
+          },
+          "name": "Mani",
+          "share": 1.0
+        }
+      ],
+      "share": 0.0338,
+      "taken": "2026-09-30",
+      "takenLabel": "Wed 30 Sep 2026",
+      "total": {
+        "amount": "59140",
+        "currency": "GBP"
+      }
+    },
+    "facts": [
+      {
+        "apart": true,
+        "drawn": true,
+        "id": "share",
+        "label": "Of everything in Investments",
+        "lights": [
+          "share",
+          "rest"
+        ],
+        "sub": [
+          {
+            "fig": {
+              "amount": "59140",
+              "currency": "GBP"
+            }
+          },
+          {
+            "text": " in 6 records"
+          }
+        ],
+        "text": "3.4%"
+      },
+      {
+        "id": "whose",
+        "label": "Whose",
+        "lights": [
+          "whose",
+          "each",
+          "owner:0"
+        ],
+        "sub": [
+          {
+            "text": "held in India"
+          }
+        ],
+        "text": "Mani’s"
+      },
+      {
+        "id": "taken",
+        "label": "Value as of",
+        "lights": [
+          "age"
+        ],
+        "sub": [
+          {
+            "text": "12 weeks ago"
+          }
+        ],
+        "text": "Wed 30 Sep 2026"
+      }
+    ],
+    "quiet": [
+      {
+        "text": "This is part of everything in Investments."
+      }
+    ],
+    "rest": [
+      {
+        "text": "This is 3.4% of everything in Investments."
+      }
+    ],
+    "says": [
+      {
+        "apart": true,
+        "key": "share",
+        "text": [
+          {
+            "fig": {
+              "amount": "220000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " is 3.4% of everything in Investments, "
+          },
+          {
+            "fig": {
+              "amount": "59140",
+              "currency": "GBP"
+            }
+          },
+          {
+            "text": "."
+          }
+        ]
+      },
+      {
+        "key": "rest",
+        "text": [
+          {
+            "fig": {
+              "amount": "57140",
+              "currency": "GBP"
+            }
+          },
+          {
+            "text": " is in the other 5."
+          }
+        ]
+      },
+      {
+        "key": "whose",
+        "text": [
+          {
+            "text": "It is Mani’s, all of it."
+          }
+        ]
+      },
+      {
+        "key": "each",
+        "text": [
+          {
+            "text": "It is Mani’s, all of it."
+          }
+        ]
+      },
+      {
+        "key": "owner:0",
+        "text": [
+          {
+            "text": "It is Mani’s, all of it."
+          }
+        ]
+      },
+      {
+        "key": "age",
+        "text": [
+          {
+            "fig": {
+              "amount": "220000",
+              "currency": "INR"
+            }
+          },
+          {
+            "text": " is its value on Wed 30 Sep 2026, 12 weeks ago."
+          }
+        ]
+      }
+    ],
+    "today": "2026-12-21"
+  },
   "sections": [
     {
       "kind": "single",
@@ -189,6 +358,10 @@
     }
   ],
   "sub": "India",
+  "tags": {
+    "liquidity": "marketable",
+    "nature": "movable"
+  },
   "title": "Demat account",
   "trail": {
     "gap": {

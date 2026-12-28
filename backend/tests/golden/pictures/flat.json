@@ -1,0 +1,1005 @@
+{
+	"tags": {
+		"nature": "immovable",
+		"liquidity": "illiquid"
+	},
+	"picture": {
+		"today": "2026-12-02",
+		"rest": [
+			{
+				"fig": {
+					"amount": "1101620",
+					"currency": "INR"
+				}
+			},
+			{
+				"text": " of its "
+			},
+			{
+				"fig": {
+					"amount": "3413684",
+					"currency": "INR"
+				}
+			},
+			{
+				"text": " is owned. The rest is the bank’s loan."
+			}
+		],
+		"quiet": [
+			{
+				"text": "It is valued at "
+			},
+			{
+				"fig": {
+					"amount": "3413684",
+					"currency": "INR"
+				}
+			},
+			{
+				"text": ", and "
+			},
+			{
+				"fig": {
+					"amount": "2312064",
+					"currency": "INR"
+				}
+			},
+			{
+				"text": " is owed on it."
+			}
+		],
+		"says": [
+			{
+				"key": "own",
+				"text": [
+					{
+						"fig": {
+							"amount": "1101620",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is owned: the valuation less the loan, 32.3% of the value."
+					}
+				],
+				"apart": true
+			},
+			{
+				"key": "loan",
+				"text": [
+					{
+						"fig": {
+							"amount": "2312064",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is borrowed, 67.7% of the value. SBI, Akash’s."
+					}
+				],
+				"apart": true
+			},
+			{
+				"key": "drawn",
+				"text": [
+					{
+						"text": "32.4% of the "
+					},
+					{
+						"fig": {
+							"amount": "7140000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " sanctioned is drawn. "
+					},
+					{
+						"fig": {
+							"amount": "4827936",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is not."
+					}
+				]
+			},
+			{
+				"key": "each",
+				"text": [
+					{
+						"text": "A third each is "
+					},
+					{
+						"fig": {
+							"amount": "1137895",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " of the valuation: Akash’s, Mashu’s and Mani’s."
+					}
+				]
+			},
+			{
+				"key": "owner:0",
+				"text": [
+					{
+						"text": "A third each is "
+					},
+					{
+						"fig": {
+							"amount": "1137895",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " of the valuation: Akash’s, Mashu’s and Mani’s."
+					}
+				]
+			},
+			{
+				"key": "owner:1",
+				"text": [
+					{
+						"text": "A third each is "
+					},
+					{
+						"fig": {
+							"amount": "1137895",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " of the valuation: Akash’s, Mashu’s and Mani’s."
+					}
+				]
+			},
+			{
+				"key": "owner:2",
+				"text": [
+					{
+						"text": "A third each is "
+					},
+					{
+						"fig": {
+							"amount": "1137895",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " of the valuation: Akash’s, Mashu’s and Mani’s."
+					}
+				]
+			},
+			{
+				"key": "handover",
+				"text": [
+					{
+						"text": "Handover is expected in 2029."
+					}
+				]
+			},
+			{
+				"key": "done",
+				"text": [
+					{
+						"fig": {
+							"amount": "9830000",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is the price with its charges. It is not the flat’s value."
+					}
+				]
+			},
+			{
+				"key": "value",
+				"text": [
+					{
+						"text": "Akash estimated the whole flat at "
+					},
+					{
+						"fig": {
+							"amount": "3413684",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " on Wed 2 Dec 2026."
+					}
+				]
+			}
+		],
+		"facts": [
+			{
+				"id": "loan",
+				"label": "Loan on it",
+				"fig": {
+					"amount": "2312064",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "SBI, Akash’s"
+					}
+				],
+				"lights": [
+					"loan",
+					"drawn"
+				],
+				"href": "/debts/home_loan_2"
+			},
+			{
+				"id": "sanctioned",
+				"label": "Sanctioned",
+				"fig": {
+					"amount": "7140000",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"fig": {
+							"amount": "4827936",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " not drawn"
+					}
+				],
+				"lights": [
+					"drawn"
+				],
+				"drawn": true
+			},
+			{
+				"id": "owned",
+				"label": "Owned",
+				"fig": {
+					"amount": "1101620",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "the valuation less the loan"
+					}
+				],
+				"lights": [
+					"own"
+				],
+				"drawn": true,
+				"apart": true
+			},
+			{
+				"id": "each",
+				"label": "Each third",
+				"fig": {
+					"amount": "1137895",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "Akash’s, Mashu’s and Mani’s"
+					}
+				],
+				"lights": [
+					"each",
+					"owner:0",
+					"owner:1",
+					"owner:2"
+				]
+			},
+			{
+				"id": "handover",
+				"label": "Handover",
+				"text": "2029",
+				"sub": [
+					{
+						"text": "expected"
+					}
+				],
+				"lights": [
+					"handover"
+				],
+				"drawn": true
+			},
+			{
+				"id": "done",
+				"label": "At completion",
+				"fig": {
+					"amount": "9830000",
+					"currency": "INR"
+				},
+				"sub": [
+					{
+						"text": "the price with its charges; not its value"
+					}
+				],
+				"lights": [
+					"done"
+				]
+			}
+		],
+		"event": "value",
+		"draw": {
+			"kind": "flat",
+			"owned": 0.3227,
+			"owed": 0.6773,
+			"owners": [
+				{
+					"name": "Akash",
+					"share": 0.3334,
+					"fig": {
+						"amount": "1137895",
+						"currency": "INR"
+					}
+				},
+				{
+					"name": "Mashu",
+					"share": 0.3333,
+					"fig": {
+						"amount": "1137895",
+						"currency": "INR"
+					}
+				},
+				{
+					"name": "Mani",
+					"share": 0.3333,
+					"fig": {
+						"amount": "1137895",
+						"currency": "INR"
+					}
+				}
+			],
+			"drawn": 0.3238,
+			"handover": "2029",
+			"done": {
+				"amount": "9830000",
+				"currency": "INR"
+			}
+		}
+	},
+	"trail": {
+		"title": "Try another figure",
+		"whatIf": {
+			"label": "If it were valued at",
+			"at": 10,
+			"real": true,
+			"stops": [
+				{
+					"say": {
+						"fig": {
+							"amount": "2560000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "247936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.5995,
+						0.0581
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "2650000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "337936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.6206,
+						0.0791
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "2730000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "417936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.6393,
+						0.0979
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "2820000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "507936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.6604,
+						0.119
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "2900000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "587936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.6792,
+						0.1377
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "2990000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "677936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.7002,
+						0.1588
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "3070000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "757936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.719,
+						0.1775
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "3160000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "847936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.74,
+						0.1986
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "3240000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "927936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.7588,
+						0.2173
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "3330000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "1017936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.7799,
+						0.2384
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "3413684",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "1101620",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.7995,
+						0.258
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "3500000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "1187936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.8197,
+						0.2782
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "3580000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "1267936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.8384,
+						0.2969
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "3670000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "1357936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.8595,
+						0.318
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "3760000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "1447936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.8806,
+						0.3391
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "3840000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "1527936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.8993,
+						0.3578
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "3930000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "1617936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.9204,
+						0.3789
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "4010000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "1697936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.9391,
+						0.3976
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "4100000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "1787936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.9602,
+						0.4187
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "4180000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "1867936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						0.9789,
+						0.4375
+					]
+				},
+				{
+					"say": {
+						"fig": {
+							"amount": "4270000",
+							"currency": "INR"
+						}
+					},
+					"outs": [
+						{
+							"label": "Owned",
+							"fig": {
+								"amount": "1957936",
+								"currency": "INR"
+							},
+							"key": "own"
+						},
+						{
+							"label": "Loan on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"key": "loan"
+						}
+					],
+					"heights": [
+						1.0,
+						0.4585
+					]
+				}
+			]
+		}
+	}
+}

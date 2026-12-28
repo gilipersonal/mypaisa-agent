@@ -287,7 +287,7 @@ def composed(monkeypatch: pytest.MonkeyPatch) -> Asked:
         return full_sheet()
 
     monkeypatch.setattr(assets, "compose_assets", page)
-    monkeypatch.setattr(assets, "compose_asset", sheet)
+    monkeypatch.setattr(assets, "compose_asset_page", sheet)
     return asked
 
 

@@ -30,6 +30,7 @@ from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.records import Event
 from mypaisa_agent.wealth.accounts import day_text
+from mypaisa_agent.wealth.changes import of_record
 from mypaisa_agent.wealth.curve import gain_pct, whole, words
 from mypaisa_agent.wealth.deposits import deposit_value, quarters
 from mypaisa_agent.wealth.parts import paise_fig
@@ -138,6 +139,7 @@ def steps_of(r: Read, m: Moved) -> tuple[TrailStep, ...]:
                 note=note_of(r, m, way),
                 fig=fig(n, r.ccy),
                 rows=rows_of(r, m, way),
+                change=of_record(m.gain, m.put_in, m.left, r.ccy, shown=fig) if way in {"up", "down"} else None,
             )
         )
     now = TrailStep(
@@ -355,7 +357,7 @@ def what_if_of(r: Read, m: Moved | None) -> WhatIf | None:  # noqa: PLR0911 - on
     if value <= 0:
         return None
     if (terms := terms_of(r)) is not None and m is not None:
-        return rate_stops(r, m, terms)
+        return rate_stops(r, m, terms) if terms[1] > 0 else None  # at no rate there is none to try round it
     if m is not None and r.kind in ACCOUNT_KINDS:
         return value_stops(r, m, "If the balance were", BALANCE_STEP)
     if r.is_home and m is not None:

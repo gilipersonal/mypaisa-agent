@@ -17,13 +17,14 @@ from decimal import Decimal
 from typing import NamedTuple
 
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding, HouseholdFigures
-from mypaisa_agent.domain.kinds import Liquidity, Side
+from mypaisa_agent.domain.kinds import Side
 from mypaisa_agent.domain.members import Member, Role
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.rates import POUND, DayRates
 from mypaisa_agent.wealth.fx import convert, in_head, to_gbp
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round, largest_remainder, sum_of
 from mypaisa_agent.wealth.shares import weight
+from mypaisa_agent.wealth.tags import CardTotal, side_of
 
 UK = "GB"
 INDIA = "IN"
@@ -142,11 +143,11 @@ def totals(h: HouseholdFigures, view: str) -> Totals:
         else ()
     )
 
-    def of(liquidity: Liquidity) -> list[Weighed]:
-        return [x for x in held if x.holding.record.liquidity is liquidity]
+    def of(side: CardTotal) -> list[Weighed]:
+        return [x for x in held if side_of(x.holding) == side]
 
-    liquid = js_round(sum_of([x.gbp for x in of(Liquidity.LIQUID)]))
-    fixed = js_round(sum_of([x.gbp for x in of(Liquidity.FIXED_TERM)]))
+    liquid = js_round(sum_of([x.gbp for x in of("liquid")]))
+    fixed = js_round(sum_of([x.gbp for x in of("fixed")]))
     return Totals(
         own=own,
         owe=WIDE.subtract(own, net),
@@ -158,8 +159,8 @@ def totals(h: HouseholdFigures, view: str) -> Totals:
         liquid=liquid,
         fixed=fixed,
         locked=WIDE.subtract(WIDE.subtract(own, liquid), fixed),
-        n_liquid=len(of(Liquidity.LIQUID)),
-        n_fixed=len(of(Liquidity.FIXED_TERM)),
+        n_liquid=len(of("liquid")),
+        n_fixed=len(of("fixed")),
         n_assets=len(held),
         n_debts=len(owing),
     )
@@ -217,11 +218,11 @@ def in_display(h: HouseholdFigures, view: str, currency: Currency) -> Totals:
         parts = [counted(rest, currency, rates), counted(there, currency, rates)]
         return share_held(parts, [False, currency == RUPEE], total, currency)[1]
 
-    def of(liquidity: Liquidity) -> Decimal:
-        return js_round(counted([x for x in held if x.holding.record.liquidity is liquidity], currency, rates))
+    def of(side: CardTotal) -> Decimal:
+        return js_round(counted([x for x in held if side_of(x.holding) == side], currency, rates))
 
     ind = WIDE.subtract(india_of(held, own), india_of(owing, owe))
-    liquid, fixed = of(Liquidity.LIQUID), of(Liquidity.FIXED_TERM)
+    liquid, fixed = of("liquid"), of("fixed")
     return t._replace(
         own=own,
         owe=owe,
