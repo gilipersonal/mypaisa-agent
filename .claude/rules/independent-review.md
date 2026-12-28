@@ -428,6 +428,19 @@ number, so a reference to it holds wherever it now sits.
     A share sent whole does it alone, since its simplest fraction is its two figures; the test of a masked document is
     that tripling what is hidden moves nothing the reader is sent (MA-479).
 
+72. **Words about a day to come are read again on the day after it:** a tag, a note, a count and a period each named a
+    past day as one still to come, because the made-up household's day stands before every such day (MA-489 round 1:
+    "Pays on 10 Dec 2026", read on 28 Dec). A test moves the household's day past the record's, and tries a closed and
+    a sold one.
+
+73. **A sum is drawn only where the record says how it was worked out:** a term the record gives another word for, or an
+    amount it holds that the sum does not reach, wins over the sum, in the picture, its What if and its sheet alike
+    (MA-489 round 1: a deposit compounding yearly drawn in quarters, against its own amount at maturity).
+
+74. **A second list of the same records gets every change the first one gets:** a view of 12 records or fewer has a list
+    of its own, and a change made to the list by kind left rows out and lost the keyboard's place there (MA-489 round 1,
+    twice). Each is tested on both.
+
 ## The lessons from the design-board era
 
 Lessons 1 (its board half), 9 to 11, 13, 19, 21 (its board half), 24 to 31

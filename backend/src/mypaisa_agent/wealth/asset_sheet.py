@@ -132,13 +132,15 @@ from mypaisa_agent.wealth.rows import (
     value_edit,
 )
 from mypaisa_agent.wealth.sources import Sources, read_sources
+from mypaisa_agent.wealth.tags import ended_of, was_due
 from mypaisa_agent.wealth.totals import amount_of, member_name
 from mypaisa_agent.wealth.trail import linked_ids, loan_against
-from mypaisa_agent.wealth.trail_sheet import Read, sheet_trail
+from mypaisa_agent.wealth.trail_sheet import Read, added_shown, sheet_trail, terms_of
 from mypaisa_agent.wealth.words import (
     CENTS,
     COUNTRY_SHORT,
     MONTH_NAMES,
+    capital,
     day_label,
     day_parts,
     grouped_units,
@@ -346,8 +348,12 @@ def lock_line(h: HouseholdFigures) -> str:
     return f"Only an admin corrects a figure; {who}. Ask about any figure in the chat."
 
 
-def liquid_chip(holding: Holding) -> RecChip:
-    """Liquid, Matured (from the record's status), locked until an age or a day, or locked."""
+def liquid_chip(holding: Holding, today: str) -> RecChip:
+    """Closed or sold, Matured (from the record's status), Liquid, locked until an age or a day, or locked; a day gone
+    by "was due", as the record's tag has it (MA-491)."""
+    ended = ended_of(holding)
+    if ended is not None:
+        return RecChip(tone="neutral", icon="lock", text=capital(ended))
     if holding.state.status is RecordStatus.MATURED:
         return RecChip(tone="liquid", icon="droplet", text="Matured")
     if holding.record.liquidity is Liquidity.LIQUID:
@@ -357,8 +363,14 @@ def liquid_chip(holding: Holding) -> RecChip:
         return RecChip(tone="neutral", icon="lock", text=f"Locked until {decimal_text(unlocks)}")
     matures = text_attr(holding, "maturity_date")
     if matures:
-        return RecChip(tone="neutral", icon="lock", text=f"Locked until {day_label(matures, with_year=True)}")
+        when = "Was due" if was_due(holding, today) else "Locked until"
+        return RecChip(tone="neutral", icon="lock", text=f"{when} {day_label(matures, with_year=True)}")
     return RecChip(tone="neutral", icon="lock", text="Locked")
+
+
+def asks_on(s: Sheet, matures: str) -> bool:
+    """Whether MyPaisa is still to ask on the record's day: it is open, and its day has not gone by."""
+    return s.holding.state.status is RecordStatus.OPEN and matures >= s.today
 
 
 def under_title(chips: Sequence[RecChip]) -> str:
@@ -573,6 +585,8 @@ def fund_sections(s: Sheet) -> Built:
             sub=beside_fig(amount, ccy, head, rates),
         )
     ]
+    if ended_of(s.holding) is not None:  # one that is over takes no more payments
+        events = []
     newest_first = days[::-1]
     if newest_first:
         events.append(
@@ -619,7 +633,7 @@ def fund_sections(s: Sheet) -> Built:
     on = ordinal(sip_day)
     return Built(
         chips=(
-            liquid_chip(s.holding),
+            liquid_chip(s.holding, s.today),
             RecChip(
                 tone="neutral",
                 icon="repeat",
@@ -666,47 +680,13 @@ def fund_history(s: Sheet) -> History | None:
 # ---------- a fixed deposit compounded each quarter ----------
 
 
-def deposit_sections(s: Sheet) -> Built:
-    """A fixed deposit compounded each quarter: a step each quarter from its principal to its maturity value, its
-    terms (an admin corrects them in place), the question asked on the day, and the interest added so far."""
-    ccy, head, today, admin = s.ccy, s.head, s.today, s.admin
-    principal = money_attr(s.holding, "principal") or s.value
-    opened = text_attr(s.holding, "opened") or today
-    matures = text_attr(s.holding, "maturity_date") or today
-    rate_pct = number_attr(s.holding, "rate") or ZERO
-    r = WIDE.divide(rate_pct, HUNDRED)
-    qs = quarters(principal, r, opened, matures)
-    at_maturity = qs[-1].value if qs else principal
-    now = deposit_value(principal, r, opened, matures, today)
-    low, high = DEPOSIT_LOW, max(DEPOSIT_HIGH, WIDE.multiply(at_maturity, DEPOSIT_HEADROOM))
-    if s.own_scale and principal > 0:
-        low, high = WIDE.multiply(principal, DEPOSIT_FOOTROOM), WIDE.multiply(at_maturity, DEPOSIT_HEADROOM)
-    axis = Axis(date.fromisoformat(opened), date.fromisoformat(matures), low, high)
-    steps = [(opened, principal), *[(q.day, q.value) for q in qs]]
-    years_term = int(js_round(WIDE.divide(Decimal(months_from(opened, matures)), Decimal(12))))
-    rate_text = rate_pct_text(rate_pct)
-    opened_year = int(opened[:4])
-    anniversaries = [day_in(f"{opened_year + k}-{opened[5:7]}", int(opened[8:10])) for k in range(years_term + 1)]
-    chart = LineChart(
-        kind="line",
-        steps=True,
-        value=points(axis, steps),
-        ys=y_ticks(axis, DEPOSIT_TICKS, ccy),
-        xs=x_ticks(axis, [(d, month_year(d)) for d in anniversaries]),
-        dots=(
-            dot(axis, today, now, fig(now, ccy), "Now ", below=True),
-            dot(axis, matures, at_maturity, fig(at_maturity, ccy)),
-        ),
-        legend=(LegendItem(key="line", text="Value, a step each quarter as interest is added"),),
-        aria=(
-            f"The value from {day_label(opened, with_year=True)} to {day_label(matures, with_year=True)}, a step each "
-            "quarter"
-        ),
-    )
+def deposit_terms(s: Sheet, principal: Decimal, rate_text: str, opened: str) -> tuple[Stat, ...]:
+    """What was put in, at what rate and since when, each corrected in place by an admin."""
+    ccy, admin = s.ccy, s.admin
     symbol = CURRENCY_SYMBOL[ccy]
     record_id = s.holding.record.record_id
     p = day_parts(opened)
-    terms = (
+    return (
         Stat(
             id="principal",
             label="Put in",
@@ -764,6 +744,70 @@ def deposit_sections(s: Sheet) -> Built:
                 ),
             ),
         ),
+    )
+
+
+def as_recorded(s: Sheet) -> Built:
+    """A deposit whose record does not say it is compounded each quarter, or holds another amount at maturity than that
+    comes to: what is on record alone, its terms corrected in place, and no quarter's interest (MA-489)."""
+    built = other_sections(s)
+    principal, opened = money_attr(s.holding, "principal"), text_attr(s.holding, "opened")
+    rate = number_attr(s.holding, "rate")
+    if principal is None or not opened or rate is None:
+        return built
+    terms = deposit_terms(s, principal, rate_pct_text(rate), opened)
+    return built._replace(
+        sections=tuple(
+            section.model_copy(update={"stats": (*terms, *(x for x in section.stats if x.id != "rate"))})
+            if isinstance(section, StatsSection)
+            else section
+            for section in built.sections
+        )
+    )
+
+
+def deposit_sections(s: Sheet) -> Built:
+    """A fixed deposit compounded each quarter: a step each quarter from its principal to its maturity value, its
+    terms (an admin corrects them in place), the question asked on the day, and the interest added so far. One that
+    compounds in another way, or pays another amount, is `as_recorded`."""
+    if terms_of(s.holding) is None:
+        return as_recorded(s)
+    ccy, head, today = s.ccy, s.head, s.today
+    principal = money_attr(s.holding, "principal") or s.value
+    opened = text_attr(s.holding, "opened") or today
+    matures = text_attr(s.holding, "maturity_date") or today
+    rate_pct = number_attr(s.holding, "rate") or ZERO
+    r = WIDE.divide(rate_pct, HUNDRED)
+    qs = quarters(principal, r, opened, matures)
+    at_maturity = qs[-1].value if qs else principal
+    now = deposit_value(principal, r, opened, matures, today)
+    low, high = DEPOSIT_LOW, max(DEPOSIT_HIGH, WIDE.multiply(at_maturity, DEPOSIT_HEADROOM))
+    if s.own_scale and principal > 0:
+        low, high = WIDE.multiply(principal, DEPOSIT_FOOTROOM), WIDE.multiply(at_maturity, DEPOSIT_HEADROOM)
+    axis = Axis(date.fromisoformat(opened), date.fromisoformat(matures), low, high)
+    steps = [(opened, principal), *[(q.day, q.value) for q in qs]]
+    years_term = int(js_round(WIDE.divide(Decimal(months_from(opened, matures)), Decimal(12))))
+    rate_text = rate_pct_text(rate_pct)
+    opened_year = int(opened[:4])
+    anniversaries = [day_in(f"{opened_year + k}-{opened[5:7]}", int(opened[8:10])) for k in range(years_term + 1)]
+    chart = LineChart(
+        kind="line",
+        steps=True,
+        value=points(axis, steps),
+        ys=y_ticks(axis, DEPOSIT_TICKS, ccy),
+        xs=x_ticks(axis, [(d, month_year(d)) for d in anniversaries]),
+        dots=(
+            dot(axis, today, now, fig(now, ccy), "Now ", below=True),
+            dot(axis, matures, at_maturity, fig(at_maturity, ccy)),
+        ),
+        legend=(LegendItem(key="line", text="Value, a step each quarter as interest is added"),),
+        aria=(
+            f"The value from {day_label(opened, with_year=True)} to {day_label(matures, with_year=True)}, a step each "
+            "quarter"
+        ),
+    )
+    terms = (
+        *deposit_terms(s, principal, rate_text, opened),
         Stat(id="term", label="Term", text=plural(years_term, "year"), note=f"to {day_label(matures, with_year=True)}"),
     )
     owners = s.holding.record.owners
@@ -775,10 +819,10 @@ def deposit_sections(s: Sheet) -> Built:
             icon="banknote",
             title=f"Interest added · {day_label(q.day, with_year=True)}",
             note=f"{QUARTER_WORDS[k]} quarter" if k < len(QUARTER_WORDS) else "a quarter",
-            fig=fig(q.added, ccy, "+"),
+            fig=fig(added, ccy, "+"),
             sub=fig(q.value, ccy),
         )
-        for k, q in reversed(list(enumerate(done)))
+        for k, (q, added) in reversed(list(enumerate(zip(done, added_shown(principal, done), strict=True))))
     ]
     events.append(
         DatedRow(
@@ -789,13 +833,23 @@ def deposit_sections(s: Sheet) -> Built:
             fig=fig(principal, ccy),
         )
     )
+    ask = CalloutSection(
+        kind="callout",
+        tone="ask",
+        title="Still to be asked",
+        text=(
+            "Renew it, renew it with the interest, or pay it out: nothing is decided yet. MyPaisa asks "
+            f"{asks} on the day, {day_label(matures, with_year=True)}, and a renewal starts a new deposit that "
+            "follows this one."
+        ),
+    )
     next_q = next((q for q in qs if q.day > today), None)
     beside = beside_fig(at_maturity, ccy, head, s.h.rates)
     last_added = (
         f" Interest was last added on {day_label(done[-1].day if done else opened)}." if len(events) > 1 else ""
     )
     return Built(
-        chips=(liquid_chip(s.holding),),
+        chips=(liquid_chip(s.holding, s.today),),
         line=(
             f"{money_words(principal, ccy)} at {rate_text}, compounded each quarter since "
             f"{day_label(opened, with_year=True)}.{last_added}"
@@ -833,7 +887,7 @@ def deposit_sections(s: Sheet) -> Built:
             StatsSection(
                 kind="stats",
                 title="Terms",
-                aside=aside(admin),
+                aside=aside(s.admin),
                 cols=4,
                 stats=terms,
                 note=(
@@ -842,16 +896,7 @@ def deposit_sections(s: Sheet) -> Built:
                 ),
                 note_icon="square-function",
             ),
-            CalloutSection(
-                kind="callout",
-                tone="ask",
-                title="Still to be asked",
-                text=(
-                    "Renew it, renew it with the interest, or pay it out: nothing is decided yet. MyPaisa asks "
-                    f"{asks} on the day, {day_label(matures, with_year=True)}, and a renewal starts a new deposit that "
-                    "follows this one."
-                ),
-            ),
+            *([ask] if asks_on(s, matures) else []),
             EventsSection(
                 kind="events",
                 title="Events",
@@ -1182,12 +1227,12 @@ def mis_sections(s: Sheet) -> Built:
         foot=f"Next payout: {day_label(nxt, with_year=True)}." if nxt is not None else None,
     )
 
-    matured = matures < today
-    ends = month_name_year(matures)
+    ended = ended_of(s.holding)
+    ends = ended or f"{'matured' if matures < today else 'matures'} {month_name_year(matures)}"
     return Built(
         chips=(
             RecChip(tone="neutral", icon="banknote", text="Monthly income"),
-            RecChip(tone="neutral", icon="calendar", text=f"{'Matured' if matured else 'Matures'} {ends}"),
+            RecChip(tone="neutral", icon="calendar", text=capital(ends)),
         ),
         value=principal,
         value_note="the principal",
@@ -1204,7 +1249,7 @@ def mis_sections(s: Sheet) -> Built:
                 note=SAVE_NOTE,
             ),
         ),
-        sub=f"Monthly income · {'matured' if matured else 'matures'} {ends}",
+        sub=f"Monthly income · {ends}",
         line=(
             f"Put in on {day_label(opened, with_year=True)} for {term}. The principal stays at "
             f"{money_words(principal, ccy)}: the interest is paid out each month, never added to it."
@@ -1385,7 +1430,7 @@ def property_sections(s: Sheet) -> Built:
 
     events = property_events(s, valued)
     chips = [RecChip(tone="neutral", icon="lock", text="Locked")]
-    if due:
+    if due and ended_of(s.holding) is None:  # one sold or closed is valued no more
         chips.append(
             RecChip(tone="pause", icon="clock", text=f"Valuation overdue since {short_day(due)}")
             if due < today
@@ -1554,7 +1599,7 @@ def holding_sections(s: Sheet) -> Built:
         whose_of(s),
     )
     return Built(
-        chips=(liquid_chip(s.holding),),
+        chips=(liquid_chip(s.holding, s.today),),
         line=f"{units_text} {word} \u00d7 {price_text}, the {'NAV' if word == 'units' else 'price'} at the "
         f"{day_label(iso(close))} close.",
         secret=units_text,
@@ -1610,6 +1655,7 @@ def pension_sections(s: Sheet) -> Built:
         }
     )
     details, age = details_section(s.h, s.holding, admin=admin), age_of(s.holding)
+    ended = capital(ended_of(s.holding) or "")
     if pays_income(s.holding):
         return Built(
             chips=(RecChip(tone="neutral", text="Pays an income, not a pot"),),
@@ -1617,13 +1663,13 @@ def pension_sections(s: Sheet) -> Built:
             alone=yearly_income(s.holding),
             value_source=sources.of_field("income_year"),
             value_note=f"from {age}, for life",
-            sub=f"Pays an income from {age}",
+            sub=ended or f"Pays an income from {age}",
             over=over,
         )
     newest = p.values[-1].day if p.values else s.holding.state.as_of
     grew = len(p.values) >= TWO_VALUES
     return Built(
-        chips=(RecChip(tone="neutral", icon="lock", text=f"Opens at {age}"),),
+        chips=(RecChip(tone="neutral", icon="lock", text=ended or f"Opens at {age}"),),
         sections=(
             grew_section(p, s.ccy, s.h.today, s.growth.undated, own_scale=s.own_scale)
             if grew
@@ -1633,7 +1679,7 @@ def pension_sections(s: Sheet) -> Built:
         ),
         value_source=value_source(sources),
         value_note=f"on {day_text(newest)}",
-        sub=f"Opens at {age} \u00b7 on {day_text(newest)}",
+        sub=f"{ended or f'Opens at {age}'} \u00b7 on {day_text(newest)}",
         over=over,
     )
 
@@ -1642,7 +1688,7 @@ def cash_sections(s: Sheet) -> Built:
     """A cash pot or an account: liquid now, its balance as the records hold it."""
     kind = s.holding.record.kind
     return Built(
-        chips=(liquid_chip(s.holding),),
+        chips=(liquid_chip(s.holding, s.today),),
         value_note="as recorded",
         sections=(
             single(),
@@ -1675,10 +1721,19 @@ def cash_sections(s: Sheet) -> Built:
     )
 
 
+def _matures_note(s: Sheet, matures: str) -> str:
+    ended = ended_of(s.holding)
+    if ended is not None:
+        return ended
+    if matures < s.today:
+        return "matured"
+    return "within the year" if matures_of(s.holding, s.today) == "year" else "MyPaisa asks on the day"
+
+
 def other_sections(s: Sheet) -> Built:
     """Any other record: the figures it holds (what it pays at maturity, the sum assured, the premium, the rate, when it
     matures, its value's note) and whose it is; the question asked on the day, where its maturity is to be asked."""
-    ccy, today = s.ccy, s.today
+    ccy = s.ccy
     stats: list[Stat] = []
     at_maturity = money_attr(s.holding, "at_maturity")
     if at_maturity is not None:
@@ -1723,13 +1778,8 @@ def other_sections(s: Sheet) -> Built:
         )
     matures = text_attr(s.holding, "maturity_date")
     if matures:
-        if matures < today:
-            when = "matured"
-        elif matures_of(s.holding, s.today) == "year":
-            when = "within the year"
-        else:
-            when = "MyPaisa asks on the day"
-        stats.append(Stat(id="matures", label="Matures", text=day_label(matures, with_year=True), note=when))
+        when = day_label(matures, with_year=True)
+        stats.append(Stat(id="matures", label="Matures", text=when, note=_matures_note(s, matures)))
     value_note = text_attr(s.holding, "value_note")
     if value_note:
         stats.append(Stat(id="value", label="Value", fig=fig(s.value, ccy), note=value_note))
@@ -1738,7 +1788,7 @@ def other_sections(s: Sheet) -> Built:
         single(),
         StatsSection(kind="stats", title="The record", aside="as recorded", cols=3, stats=tuple(stats)),
     ]
-    if matures and text_attr(s.holding, "on_maturity") == "ask":
+    if matures and asks_on(s, matures) and text_attr(s.holding, "on_maturity") == "ask":
         owners = s.holding.record.owners
         asks = called(s.h, owners[0].member, "an admin")
         sections.append(
@@ -1753,7 +1803,7 @@ def other_sections(s: Sheet) -> Built:
             )
         )
     sections.append(files_section("A statement", s))
-    return Built(chips=(liquid_chip(s.holding),), sections=tuple(sections))
+    return Built(chips=(liquid_chip(s.holding, s.today),), sections=tuple(sections))
 
 
 # ---------- the sheet ----------
@@ -1872,6 +1922,27 @@ def with_sources(sections: Sequence[SheetSection], sources: Sources) -> tuple[Sh
     return tuple(out)
 
 
+def read_sheet(  # noqa: PLR0913, PLR0917 - as compose_asset's
+    a: AssetFigures,
+    reader: Reader,
+    record_id: str,
+    currency: Currency,
+    files: Sequence[DocumentLink] = (),
+    links: Sequence[SourceLink] = (),
+) -> Sheet | None:
+    """The reading of the asset `record_id`, its growth solved; None when no asset has that id. What is drawn from it,
+    the sheet and the picture, shares it, so the growth is solved once. A file or a link of another record is a
+    fault."""
+    if any(f.record_id != record_id for f in (*files, *links)):
+        msg = "a sheet lists only its own record's files"
+        raise ValueError(msg)
+    holding = asset_of(a, record_id)
+    if holding is None:
+        return None
+    growth = growth_of(holding, a.history.get(record_id, ()), a.settings)
+    return Sheet(a, reader, holding, currency, growth, tuple(files), tuple(links))
+
+
 def compose_asset(  # noqa: PLR0913, PLR0917 - the sheet, who reads it, its files and what they gave
     a: AssetFigures,
     reader: Reader,
@@ -1884,17 +1955,14 @@ def compose_asset(  # noqa: PLR0913, PLR0917 - the sheet, who reads it, its file
     open, matured, closed or sold asset has that id. `files` are the record's kept files the reader may open (MA-148):
     the service chooses them; `links` say which figures each
     of its files gave (MA-463); a file or a link of another record is a fault."""
-    if any(f.record_id != record_id for f in (*files, *links)):
-        msg = "a sheet lists only its own record's files"
-        raise ValueError(msg)
-    admin = reader.member.writes
-    holding = asset_of(a, record_id)
-    if holding is None:
-        return missing_sheet(record_id, currency, admin)
-    h = a.figures
-    growth = growth_of(holding, a.history.get(record_id, ()), a.settings)
-    s = Sheet(a, reader, holding, currency, growth, tuple(files), tuple(links))
-    record = holding.record
+    s = read_sheet(a, reader, record_id, currency, files, links)
+    return missing_sheet(record_id, currency, reader.member.writes) if s is None else sheet_of(s)
+
+
+def sheet_of(s: Sheet) -> AssetSheet:
+    """The sheet as `compose_asset` sends it, of a record already read."""
+    a, reader, holding, currency, growth = s.a, s.reader, s.holding, s.head, s.growth
+    admin, h, record, record_id = s.admin, s.h, holding.record, holding.record.record_id
     built = BUILDERS[builder_of(holding)](s)
     name = shown_name(record_id, name_of(holding))
     value = built.value if built.value is not None else amount_of(holding)

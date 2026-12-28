@@ -32,7 +32,7 @@ from mypaisa_agent.domain.records import Event
 from mypaisa_agent.wealth.accounts import day_text
 from mypaisa_agent.wealth.changes import of_record
 from mypaisa_agent.wealth.curve import gain_pct, whole, words
-from mypaisa_agent.wealth.deposits import deposit_value, quarters
+from mypaisa_agent.wealth.deposits import Quarter, deposit_value, quarters
 from mypaisa_agent.wealth.parts import paise_fig
 from mypaisa_agent.wealth.record_words import ACCOUNT_KINDS, BEING_BUILT, shown_name
 from mypaisa_agent.wealth.returns import Growth, counted_flows, way_of
@@ -70,6 +70,8 @@ BALANCE_STEP: Final = Decimal("0.03")
 PRICE_STEP: Final = Decimal("0.05")
 RATE_STEP: Final = Decimal("0.25")
 HALF: Final = Decimal("0.5")
+QUARTERLY: Final = "quarterly"
+A_QUARTER_ROUNDED: Final = Decimal("0.005")  # what rounding one quarter's interest to the penny can move it by
 TEN_YEARS: Final = 10
 GROWTH_START: Final = 10  # the stop at 5% a year
 CASH_TOP: Final = 16  # the stop at 8% a year
@@ -239,7 +241,7 @@ def payout_rows(r: Read) -> tuple[TrailRow, ...]:
 
 def change_rows(r: Read, m: Moved, way: TrailWay) -> tuple[TrailRow, ...]:
     """What a rise or a fall is: each quarter's interest, or the one sum."""
-    terms = terms_of(r)
+    terms = terms_of(r.holding)
     if way == "up" and terms is not None:
         done = [q for q in quarters(*terms) if q.day <= r.today]
         if done and js_round(done[-1].value) == js_round(m.value):
@@ -249,10 +251,10 @@ def change_rows(r: Read, m: Moved, way: TrailWay) -> tuple[TrailRow, ...]:
                     title="Interest added",
                     note=long_day(q.day),
                     way="up",
-                    fig=whole(q.added, r.ccy),
+                    fig=whole(added, r.ccy),
                     sub=whole(q.value, r.ccy),
                 )
-                for q in reversed(done)
+                for q, added in reversed(list(zip(done, added_shown(terms[0], done), strict=True)))
             )
     return (
         TrailRow(
@@ -343,20 +345,53 @@ def asks_of(r: Read) -> tuple[GapAsk, ...]:
 # ---------- what if ----------
 
 
-def terms_of(r: Read) -> tuple[Decimal, Decimal, str, str] | None:
-    """A compounding deposit's principal, its rate as a fraction, and its two days."""
-    principal, rate = money_attr(r.holding, "principal"), number_attr(r.holding, "rate")
-    opened, matures = text_attr(r.holding, "opened"), text_attr(r.holding, "maturity_date")
-    if text_attr(r.holding, "compounding") is None or principal is None or rate is None or not opened or not matures:
+def terms_on_record(holding: Holding) -> tuple[Decimal, Decimal, str, str] | None:
+    """A deposit's principal, its rate as a fraction, and its two days, however its interest is added."""
+    principal, rate = money_attr(holding, "principal"), number_attr(holding, "rate")
+    opened, matures = text_attr(holding, "opened"), text_attr(holding, "maturity_date")
+    if principal is None or rate is None or not opened or not matures:
         return None
     return principal, WIDE.divide(rate, HUNDRED), opened, matures
+
+
+def terms_of(holding: Holding) -> tuple[Decimal, Decimal, str, str] | None:
+    """`terms_on_record` of a deposit that compounds each quarter: its record says "quarterly", and the amount at
+    maturity it holds, if it holds one, is what each quarter's interest comes to. Every sum here is a quarter's, so a
+    deposit that compounds in another way, or that pays another amount, has none of them."""
+    terms, word = terms_on_record(holding), text_attr(holding, "compounding")
+    if terms is None or word is None or word.strip().lower() != QUARTERLY:
+        return None
+    at = money_attr(holding, "at_maturity")
+    if at is None or comes_to(terms, at):
+        return terms
+    end = quarters(*terms)[-1:]
+    # "Quarterly" is on record, so an amount kept in whole rupees or pounds is held to the whole one.
+    return terms if end and at == js_round(at) == js_round(end[0].value) else None
+
+
+def comes_to(terms: tuple[Decimal, Decimal, str, str], at: Decimal) -> bool:
+    """Whether compounding each quarter comes to `at`, to the penny. It may be out by half a penny a quarter and no
+    more: that is what a bank that rounds each quarter's interest to the penny, where `quarters` rounds none, can make.
+    Whole pounds would not do: a small deposit's yearly interest is the same as its quarterly to the pound."""
+    qs = quarters(*terms)
+    if not qs:
+        return False
+    off = WIDE.subtract(qs[-1].value, at).copy_abs()
+    return off <= WIDE.multiply(A_QUARTER_ROUNDED, Decimal(len(qs)))
+
+
+def added_shown(principal: Decimal, qs: Sequence[Quarter]) -> tuple[Decimal, ...]:
+    """What each quarter adds, whole: what the values shown before and after it leave, so that a step's three figures
+    add up, and all the steps to the interest in all."""
+    values = [js_round(n) for n in (principal, *(q.value for q in qs))]
+    return tuple(WIDE.subtract(after, values[i]) for i, after in enumerate(values[1:]))
 
 
 def what_if_of(r: Read, m: Moved | None) -> WhatIf | None:  # noqa: PLR0911 - one return per what-if
     value = amount_of(r.holding)
     if value <= 0:
         return None
-    if (terms := terms_of(r)) is not None and m is not None:
+    if (terms := terms_of(r.holding)) is not None and m is not None:
         return rate_stops(r, m, terms) if terms[1] > 0 else None  # at no rate there is none to try round it
     if m is not None and r.kind in ACCOUNT_KINDS:
         return value_stops(r, m, "If the balance were", BALANCE_STEP)

@@ -1599,6 +1599,8 @@ export interface components {
             owned?: number;
             /** Owners */
             owners: components["schemas"]["PicOwner"][];
+            /** Puty */
+            putY?: number;
             /** Values */
             values: components["schemas"]["PicValue"][];
         };
@@ -2822,6 +2824,8 @@ export interface components {
             apart?: true;
             /** Key */
             key: string;
+            /** Quiet */
+            quiet?: components["schemas"]["Bit"][];
             /** Text */
             text: components["schemas"]["Bit"][];
         };
@@ -3534,6 +3538,11 @@ export interface components {
             days?: components["schemas"]["PicDay"][];
             /** Endy */
             endY?: number;
+            /**
+             * Givenup
+             * @constant
+             */
+            givenUp?: true;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}

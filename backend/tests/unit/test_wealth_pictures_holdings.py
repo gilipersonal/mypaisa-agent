@@ -19,7 +19,7 @@ from mypaisa_agent.wealth.rounding import WIDE
 from tests.unit.test_wealth_accounts import plain, said
 from tests.unit.test_wealth_asset_sheet import asset_ids, changed, event, gbp, read, with_history
 from tests.unit.test_wealth_asset_sheet import holding as record
-from tests.unit.test_wealth_pictures_homes import amounts_in_words, fact, ids, pencils, told, valued_at, view
+from tests.unit.test_wealth_pictures_homes import amounts_in_words, fact, ids, over, pencils, told, valued_at, view
 
 SHARE = "share_2"
 FUND = "ppfas"
@@ -158,6 +158,8 @@ def test_ma489_a_share_worth_nothing_has_no_height_and_no_price() -> None:
     assert draw.put_y > 0
     assert "price" not in ids(p)
     assert told(p, "price") == "No price is on record."
+    # With no price there is none to set against what each was bought at.
+    assert "Each share" not in told(p, "gain")
 
 
 def test_ma489_no_line_is_drawn_once_some_were_sold() -> None:
@@ -213,6 +215,14 @@ def test_ma489_a_share_with_no_number_or_a_closed_one() -> None:
     assert value is not None
     p, _, _ = block(valued_at(a, SHARE, value, RecordStatus.CLOSED))
     assert ids(p) == ["put", "gain", "units", "price", "whose"]
+
+
+@pytest.mark.parametrize(
+    ("status", "lead"), [(RecordStatus.SOLD, "It has been sold."), (RecordStatus.CLOSED, "It is closed.")]
+)
+def test_ma489_a_share_that_is_over_says_so_first(status: RecordStatus, lead: str) -> None:
+    p, _, _ = block(over(read()[1], SHARE, status))
+    assert plain(p.rest) == f"{lead} Shares wide, price tall: the area is what they were worth."
 
 
 # ---------- a fund bought every month ----------
@@ -283,6 +293,16 @@ def test_ma489_a_fund_with_no_payment_on_record_is_its_units_at_their_nav() -> N
     assert isinstance(made.draw, HoldingDraw)
     assert made.draw.noun == "units"
     assert fact(made, "price").label == "NAV"
+
+
+def test_ma489_a_fund_that_is_over_says_so_first_and_lights_no_next_payment() -> None:
+    p, _, _ = stairs(over(read()[1], FUND, RecordStatus.CLOSED))
+    assert plain(p.rest) == "It is closed. Each step is a payment. The line is what they were worth."
+    assert p.event == "value"
+    for status, has_next in ((RecordStatus.CLOSED, False), (RecordStatus.OPEN, True)):
+        page = compose_asset_page(over(read()[1], FUND, status), read()[0], FUND, "GBP")
+        rows = [r.id for x in page.sections if x.kind == "events" for r in x.rows]
+        assert ("next" in rows) is has_next
 
 
 def test_ma489_a_price_tried_moves_the_fund_and_not_what_went_in() -> None:

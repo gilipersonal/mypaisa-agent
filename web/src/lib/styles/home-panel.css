@@ -292,6 +292,7 @@
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .hm-figs .hm-lit {
+	container-type: inline-size;
 	min-height: 53px;
 	padding-top: 5px;
 	font-size: 15px;
@@ -305,17 +306,16 @@
 	row-gap: 2px;
 	padding-block: 7px 5px;
 }
+/* as large as its size asks, and no larger than its column holds: `--lit-len` characters and the arrow, between its
+   edges. With amounts hidden it is not said how long one is, and a per cent is six at most. */
+.hm-figs .hm-lit .lit {
+	font-size: clamp(13px, calc((100cqi - 2 * var(--lit-px) - 1px) / (var(--lit-len, 6) * 0.55 + 1)), var(--lit-fs));
+}
 .hm-figs .lit-t {
 	grid-column: 1 / -1;
 	margin: 0;
 	text-wrap: balance;
 	white-space: normal;
-}
-/* half a phone holds a rupee amount at this size, and no larger */
-@container hm-panel (max-width: 599.9px) {
-	.hm-figs.long .lit:is([data-size='medium'], [data-size='large']) {
-		--lit-fs: 16px;
-	}
 }
 
 /* the line: a finger moving sideways slides along it, one moving up or down scrolls the page */
@@ -591,11 +591,7 @@
 	.hm-figs.lit-on {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
-	.hm-figs .lit:is([data-size='medium'], [data-size='large']) {
-		--lit-fs: 16px;
-	}
 	.hm-figs.long .lit[data-size] {
-		--lit-fs: 13px;
 		--lit-px: 5px;
 	}
 	.hm-big {

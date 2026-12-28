@@ -4,6 +4,7 @@ the calendar tears off a leaf a payout, and nothing is drawn of a deposit whose 
 
 from collections.abc import Callable, Iterator, Sequence
 from decimal import Decimal
+from itertools import pairwise
 
 import pytest
 
@@ -11,12 +12,12 @@ from mypaisa_agent.domain.asset_sheet import AssetSheet, PayoutSection, PayoutsS
 from mypaisa_agent.domain.assets import AssetFigures, Bit
 from mypaisa_agent.domain.money import Currency, Money
 from mypaisa_agent.domain.overview import Fig, RecordEdit
-from mypaisa_agent.domain.pictures import PayoutsDraw, PicFact, Picture, StepsDraw
+from mypaisa_agent.domain.pictures import PayoutsDraw, PicFact, Picture, StepsDraw, TermDraw
 from mypaisa_agent.domain.records import Owner, RecordStatus
 from mypaisa_agent.wealth.asset_page import compose_asset_page
 from mypaisa_agent.wealth.asset_sheet import Sheet, asset_of, compose_asset
 from mypaisa_agent.wealth.pictures.common import Made, View
-from mypaisa_agent.wealth.pictures.deposits import payouts, steps
+from mypaisa_agent.wealth.pictures.deposits import each_held, payouts, steps
 from mypaisa_agent.wealth.returns import growth_of
 from mypaisa_agent.wealth.trail_sheet import Read
 from tests.unit.test_wealth_asset_sheet import changed, figs, read, stat, stats_of
@@ -122,6 +123,8 @@ def stairs(a: AssetFigures, record_id: str = "sbi_fd", currency: Currency = "GBP
     assert 0 < heights[0] <= 1
     assert 0 <= d.gone <= d.days
     put, interest, land = p.sums
+    values = [put.fig.amount, *(x.value.amount for x in d.steps)]
+    assert [x.added.amount for x in d.steps] == [b - a for a, b in pairwise(values)]  # as shown, they add up
     assert put.fig.amount + interest.fig.amount == land.fig.amount == d.steps[-1].value.amount
     assert not d.years or sum(x.amount for x in d.years) == interest.fig.amount
     return made, p, d
@@ -138,6 +141,11 @@ def calendar(a: AssetFigures, record_id: str = "mis_1") -> tuple[Picture, Payout
 
 def terms(opened: str | None, matures: str | None, **more: object) -> dict[str, object]:
     return {"opened": opened, "maturity_date": matures, **more}
+
+
+def open_ended(opened: str, matures: str, **more: object) -> dict[str, object]:
+    """Terms with no amount at maturity on record, for a deposit whose own would be another's."""
+    return terms(opened, matures, at_maturity=None, **more)
 
 
 # ---------- a deposit that compounds ----------
@@ -159,7 +167,7 @@ def test_ma489_a_three_year_deposit_climbs_to_the_value_at_maturity_the_page_sho
     assert say(p, "land") == "617538 INR lands on 10 Mar 2029: 5605 GBP at today\u2019s rate."
     assert say(p, "sofar") == "17908 INR of today\u2019s value is interest, added on 10 Jun and 10 Sep."
     assert say(p, "days") == "267 of its 1,096 days are gone. 829 to go."
-    assert say(p, "step:2") == "10 Dec 2026: 9193 INR to come makes it 527100 INR."
+    assert say(p, "step:2") == "10 Dec 2026: 9192 INR to come makes it 527100 INR."
     assert say(p, "year:0") == "Year 1 adds 36456 INR interest by 10 Mar 2027. 2 of 4 are in."
     assert [f.id for f in p.facts] == ["rate", "sofar", "next", "left", "principal", "opened", "whose"]
     assert fact(p, "rate").rate
@@ -222,7 +230,7 @@ def test_ma489_the_page_sends_the_stairs_and_their_what_if() -> None:
 )
 def test_ma489_a_one_year_deposit_from_its_first_day_to_its_last(today: str, done: int, rest: str) -> None:
     _, a = read()
-    attrs = terms("2026-04-14", "2027-04-14", principal=money(400000), rate=Decimal("6.9"))
+    attrs = open_ended("2026-04-14", "2027-04-14", principal=money(400000), rate=Decimal("6.9"))
     _, p, d = stairs(on_day(changed(a, "sbi_fd", attrs=attrs), today))
     assert sum(x.done for x in d.steps) == done
     assert words_of(p.rest) == f"Interest is added each quarter. {rest}"
@@ -237,10 +245,10 @@ def test_ma489_a_one_year_deposit_from_its_first_day_to_its_last(today: str, don
 
 def test_ma489_a_deposit_opened_on_a_months_last_day_or_a_leap_day_keeps_to_the_calendar() -> None:
     _, a = read()
-    month_end = changed(a, "sbi_fd", attrs=terms("2026-03-31", "2027-03-31"))
+    month_end = changed(a, "sbi_fd", attrs=open_ended("2026-03-31", "2027-03-31"))
     _, _, d = stairs(month_end)
     assert [x.day for x in d.steps] == ["2026-06-30", "2026-09-30", "2026-12-31", "2027-03-31"]
-    leap = on_day(changed(a, "sbi_fd", attrs=terms("2024-02-29", "2027-02-28")), "2024-05-28")
+    leap = on_day(changed(a, "sbi_fd", attrs=open_ended("2024-02-29", "2027-02-28")), "2024-05-28")
     _, _, d = stairs(leap)
     assert [x.day for x in d.steps[:4]] == ["2024-05-29", "2024-08-29", "2024-11-29", "2025-02-28"]
     assert d.days == 1095
@@ -249,7 +257,9 @@ def test_ma489_a_deposit_opened_on_a_months_last_day_or_a_leap_day_keeps_to_the_
 
 def test_ma489_a_term_that_is_no_whole_number_of_quarters_ends_on_its_day() -> None:
     _, a = read()
-    _, p, d = stairs(changed(a, "sbi_fd", attrs=terms("2026-03-10", "2027-05-01")))  # fourteen months: five quarters
+    _, p, d = stairs(
+        changed(a, "sbi_fd", attrs=open_ended("2026-03-10", "2027-05-01"))
+    )  # fourteen months: five quarters
     assert len(d.steps) == 5
     assert d.steps[-1].day == "2027-05-01"
     assert len(d.years) == 2
@@ -258,12 +268,12 @@ def test_ma489_a_term_that_is_no_whole_number_of_quarters_ends_on_its_day() -> N
 
 def test_ma489_ten_years_of_quarters_and_a_deposit_in_pounds() -> None:
     _, a = read()
-    long = changed(a, "sbi_fd", attrs=terms("2020-01-10", "2030-01-10"))
+    long = changed(a, "sbi_fd", attrs=open_ended("2020-01-10", "2030-01-10"))
     _, p, d = stairs(long)
     assert (len(d.steps), len(d.years)) == (40, 10)
     assert words_of(p.rest) == "Interest is added each quarter. 27 of the 40 are in."
     assert say(p, "sofar").endswith("added over 27 quarters, the last on 10 Oct, worked out from its rate.")
-    pounds = changed(a, "sbi_fd", attrs={"principal": money("1000.50", "GBP")}, ccy="GBP")
+    pounds = changed(a, "sbi_fd", attrs={"principal": money("1000.50", "GBP"), "at_maturity": None}, ccy="GBP")
     _, p, _ = stairs(pounds)
     assert say(p, "land").endswith("GBP lands on 10 Mar 2029.")  # nothing beside a figure in the page's own money
 
@@ -278,6 +288,93 @@ def test_ma489_a_deposit_is_climbed_when_its_maturity_value_proves_it_compounds(
     assert words_of(fact(p, "sofar").sub) == "paid at maturity"
     off = changed(a, "fixed_deposit_3", attrs={"at_maturity": money(490000)})
     assert steps(view_of(off, "fixed_deposit_3")) is None
+
+
+def saved(principal: str, rate: str, at: str | None, **more: object) -> AssetFigures:
+    """household-v5's saver, two years of it in pounds, with these terms."""
+    attrs = terms("2025-12-14", "2027-12-14", principal=money(principal, "GBP"), rate=Decimal(rate), **more)
+    return changed(read()[1], "saver", attrs={**attrs, "at_maturity": None if at is None else money(at, "GBP")})
+
+
+def a_term(a: AssetFigures, record_id: str) -> Picture:
+    """The record's picture, drawn as a term with the amount on its record, and no What if at a quarter's sums."""
+    page = compose_asset_page(a, read()[0], record_id, "GBP")
+    assert page.picture is not None
+    assert isinstance(page.picture.draw, TermDraw)
+    assert page.trail is None or page.trail.what_if is None
+    return page.picture
+
+
+@pytest.mark.parametrize("word", ["yearly", "monthly", "at maturity"])
+def test_ma489_a_deposit_that_compounds_in_another_way_is_never_drawn_in_quarters(word: str) -> None:
+    p = a_term(saved("10000", "10", "12100", compounding=word), "saver")  # 10,000 x 1.1 x 1.1
+    assert shown(fact(p, "at").fig) == "12100 GBP"
+    assert "12184" not in "".join(words_of(x.text) for x in p.says)
+    assert words_of(fact(p, "rate").sub) == f"a year, compounded {word}"
+    a_term(saved("10000", "10", None, compounding=word), "saver")
+    quarterly = saved("10000", "10", "12184.03", compounding=word)  # the sums agree and the record says otherwise
+    assert steps(view_of(quarterly, "saver")) is None
+    a_term(changed(read()[1], "sbi_fd", attrs={"compounding": word}), "sbi_fd")
+
+
+def test_ma489_the_sheet_of_a_deposit_that_is_not_quarterly_adds_up_no_quarters() -> None:
+    kept = {"principal", "rate", "opened"}
+    said_so: tuple[dict[str, object], ...] = ({"compounding": "yearly"}, {"at_maturity": money(617000)})
+    for attrs in said_so:
+        a = changed(read()[1], "sbi_fd", attrs=attrs)
+        page = compose_asset_page(a, read()[0], "sbi_fd", "GBP")
+        assert not [s for s in page.sections if s.kind in {"events", "chart"}]
+        # "compounded quarterly" is the record's own word
+        assert "quarter" not in page.model_dump_json().replace("compounded quarterly", "")
+        stats = {s.id: s for x in page.sections if x.kind == "stats" for s in x.stats}
+        assert kept <= set(stats)
+        assert all(stats[k].edit is not None for k in kept)  # an admin can still put it right
+
+
+def test_ma489_each_quarters_interest_in_events_is_the_steps_own() -> None:
+    page = compose_asset_page(read()[1], read()[0], "sbi_fd", "GBP")
+    assert page.picture is not None
+    assert isinstance(page.picture.draw, StepsDraw)
+    added = {s.day: s.added.amount for s in page.picture.draw.steps if s.done}
+    rows = [r for x in page.sections if x.kind == "events" for r in x.rows if r.id != "opened"]
+    assert added
+    assert {r.id: r.fig.amount for r in rows if r.fig is not None} == added
+
+
+def test_ma489_a_quarterly_deposit_whose_record_holds_another_amount_keeps_that_amount() -> None:
+    p = a_term(saved("10000", "10", "12100", compounding="quarterly"), "saver")
+    assert shown(fact(p, "at").fig) == "12100 GBP"
+    p = a_term(changed(read()[1], "sbi_fd", attrs={"at_maturity": money(617000)}), "sbi_fd")
+    assert shown(fact(p, "at").fig) == "617000 INR"
+
+
+@pytest.mark.parametrize(("word", "at"), [("quarterly", "12184.03"), ("Quarterly", None), ("quarterly", "12184")])
+def test_ma489_a_quarterly_deposit_whose_record_agrees_or_holds_no_amount_is_stairs(word: str, at: str | None) -> None:
+    made, p, _ = stairs(saved("10000", "10", at, compounding=word), "saver")
+    assert shown(p.sums[-1].fig) == "12184 GBP"
+    assert made.what_if is not None
+
+
+@pytest.mark.parametrize(
+    ("principal", "rate", "at"),
+    [
+        ("2000", "2.5", "2050"),  # a year of yearly interest: quarterly is 2050.47, the same to the pound
+        ("1000", "2", "1020"),
+        ("2000", "2.5", "2050.44"),  # three pence out, and rounding four quarters makes two at most
+    ],
+)
+def test_ma489_a_small_deposit_is_not_proved_quarterly_by_rounding(principal: str, rate: str, at: str) -> None:
+    a = changed(saved(principal, rate, at), "saver", attrs={"maturity_date": "2026-12-14"})
+    p = a_term(a, "saver")
+    assert say(p, "end").startswith(f"{at[:4]} GBP at maturity")
+    assert not any("quarter" in words_of(x.text) for x in p.says)
+
+
+@pytest.mark.parametrize("at", ["2050.47", "2050.46", "2050.49"])
+def test_ma489_a_quarters_interest_rounded_to_the_penny_is_still_its_proof(at: str) -> None:
+    a = changed(saved("2000", "2.5", at), "saver", attrs={"maturity_date": "2026-12-14"})
+    _, _, d = stairs(a, "saver")
+    assert [x.added.amount for x in d.steps] == [13, 12, 13, 12]
 
 
 @pytest.mark.parametrize(
@@ -318,6 +415,15 @@ def test_ma489_whose_a_shared_deposit_is_in_the_records_order() -> None:
     assert sum(f.amount for f in figs(whose)) == view_of(uneven, "sbi_fd").sheet.value.amount
     _, p, _ = stairs(changed(a, "sbi_fd", owners=THREE))
     assert say(p, "whose") == "Akash, Mashu and Mani each hold a third: 172636 INR of its value today."
+
+
+def test_ma489_equal_parts_of_an_odd_amount_add_up_to_it() -> None:
+    a = changed(read()[1], "sbi_fd", owners=HALVES)
+    parts = [part.amount for _, _, part in each_held(view_of(a, "sbi_fd"), Decimal(1001))]
+    assert parts == [Decimal("500.50")] * 2
+    assert [p.amount for _, _, p in each_held(view_of(a, "sbi_fd"), Decimal(1000))] == [500, 500]
+    thirds = changed(a, "sbi_fd", owners=THREE)  # no pence make three of them 1,000
+    assert [p.amount for _, _, p in each_held(view_of(thirds, "sbi_fd"), Decimal(1000))] == [333] * 3
 
 
 def test_ma489_a_reader_who_does_not_write_has_no_pencil() -> None:

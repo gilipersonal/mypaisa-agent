@@ -278,12 +278,46 @@ export function editsOf(sheet: RecordSheet, parts: Parts): RecordEdit[] {
 	);
 }
 
+/** The fields each list over the page corrects, by what opens it; the details on record are with those that are not. */
+export type Kept = Record<'missing' | 'returns' | 'others' | 'ledger', string[]>;
+
+/** A field in `above` has its line there already, and no field is in two lists. */
+export function keptIn(sheet: Pick<RecordSheet, 'sections'>, parts: Parts, above: readonly string[]): Kept {
+	const seen = new Set(above);
+	const once = (edits: readonly (RecordEdit | undefined)[]): string[] =>
+		edits.flatMap((e) => {
+			if (!e || seen.has(e.field)) return [];
+			seen.add(e.field);
+			return [e.field];
+		});
+	const book = find(sheet, 'ledger')?.section;
+	const rows = [
+		...(book?.payments?.runs ?? []),
+		...(book?.payments?.history?.years.flatMap((y) => y.rows) ?? []),
+		...(book?.balances.rows ?? [])
+	];
+	return {
+		missing: once([...(parts.details?.on ?? []), ...(parts.details?.off ?? [])].map((r) => r.edit)),
+		returns: once((parts.returns?.section.cells ?? []).map((c) => c.edit)),
+		others: once(parts.others.map((s) => s.edit)),
+		ledger: once(rows.flatMap((r) => (r.edits ? [r.edits.amount, r.edits.day] : [])))
+	};
+}
+
+/** The fields whose lines the page itself keeps, so that a correction that waits, or was refused, is never out of sight:
+ * all but those of the list that is `open`, which keeps its own. */
+export const leftOf = (kept: Kept, open: Over['kind'] | undefined): string[] =>
+	Object.entries(kept).flatMap(([list, fields]) => (list === open ? [] : fields));
+
 /** With amounts hidden, neither the sentence nor the figure that sets what is owned against what is owed, and the quiet
  * line where the one at rest would. */
 export function untold(picture: Picture): Picture {
 	const kept = <T extends { apart?: boolean }>(some: readonly T[] | undefined) => some?.filter((x) => x.apart !== true);
 	const { says, facts, quiet, ...rest } = picture;
-	return { ...rest, rest: quiet ?? rest.rest, says: kept(says) ?? [], facts: kept(facts) ?? [] };
+	const said = says?.flatMap(({ quiet: still, ...say }) =>
+		say.apart !== true ? [say] : still === undefined ? [] : [{ key: say.key, text: still }]
+	);
+	return { ...rest, rest: quiet ?? rest.rest, says: said ?? [], facts: kept(facts) ?? [] };
 }
 
 /* ---------- the foot ---------- */

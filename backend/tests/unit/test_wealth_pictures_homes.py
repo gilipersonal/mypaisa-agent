@@ -18,11 +18,12 @@ from mypaisa_agent.domain.records import Owner, RecordStatus
 from mypaisa_agent.wealth.asset_page import compose_asset_page
 from mypaisa_agent.wealth.asset_sheet import Sheet, asset_of, compose_asset
 from mypaisa_agent.wealth.pictures.common import Made, View
-from mypaisa_agent.wealth.pictures.homes import flat, home
+from mypaisa_agent.wealth.pictures.homes import flat, home, part_text
 from mypaisa_agent.wealth.returns import growth_of
+from mypaisa_agent.wealth.trail import read_moved, row_change
 from mypaisa_agent.wealth.trail_sheet import Read
 from tests.unit.test_wealth_accounts import A_SIGN, plain, walk
-from tests.unit.test_wealth_asset_sheet import changed, event, gbp, read, with_history
+from tests.unit.test_wealth_asset_sheet import asset_ids, changed, event, gbp, read, with_history
 
 FLAT = "property_under_construction_1"
 ONE = Decimal(1)
@@ -81,6 +82,14 @@ def told(p: Picture, key: str) -> str:
 def fact(p: Picture, fact_id: str) -> PicFact:
     (found,) = [x for x in p.facts if x.id == fact_id]
     return found
+
+
+def over(a: AssetFigures, record_id: str, status: RecordStatus) -> AssetFigures:
+    """`a` with a record that has ended, its last figure kept."""
+    held = asset_of(a, record_id)
+    assert held is not None
+    assert held.state.value is not None
+    return valued_at(changed(a, record_id, status=status), record_id, held.state.value, status)
 
 
 def ids(p: Picture) -> list[str]:
@@ -241,6 +250,65 @@ def test_ma489_a_valuation_that_is_late_says_since_when() -> None:
     assert "due" not in told(made_home(read()[1])[0], "value")
 
 
+def test_ma489_a_valuation_due_today_is_not_late_yet() -> None:
+    a = read()[1]
+    today = a.figures.today.isoformat()
+    due = made_home(changed(a, "home", attrs={"valuation_due": today}))[0]
+    assert "due" not in told(due, "value")
+    late = made_home(changed(a, "home", attrs={"valuation_due": "2026-01-01"}))[0]
+    assert told(late, "value").endswith("Its next valuation was due on Thu 1 Jan 2026.")
+
+
+def test_ma489_a_home_whose_loan_is_paid_off_says_so_and_not_that_it_has_none() -> None:
+    p, draw, _ = made_home(valued_at(read()[1], "mortgage", gbp("0")))
+    assert (draw.owned, draw.owed) == (ONE, None)
+    assert plain(fact(p, "owned").sub) == "all of it: nothing is left on the loan"
+    assert told(p, "own").endswith("Nothing is left to pay on the mortgage.")
+    assert told(p, "loan") == "Nothing is left to pay. Nationwide, joint."
+
+
+def test_ma489_a_home_with_a_little_still_owed_is_not_all_owned() -> None:
+    p, _, _ = made_home(valued_at(read()[1], "mortgage", gbp("100")))
+    assert told(p, "own").endswith("over 99.9% of the value.")
+    assert told(p, "loan").startswith("100 GBP is owed, under 0.1% of the value.")
+    # From where the words would round up to all of it, and not before.
+    shares = ("0.9994", "0.9995", "0.99999", "1", "1.115")
+    assert [part_text(Decimal(x)) for x in shares] == ["99.9%", "over 99.9%", "over 99.9%", "100%", "111.5%"]
+
+
+def test_ma489_a_home_with_more_put_in_has_one_gain_in_its_picture_its_what_if_and_its_row() -> None:
+    reader, a = read()
+    added = event("home", 9, EventType.CONTRIBUTION, date(2024, 5, 1), amount=gbp("40000"))
+    a = with_history(a, "home", (*a.history["home"], added))
+    p, draw, made = made_home(a)
+    assert plain(p.rest).endswith("It has gained 45000 GBP on paper.")
+    # Drawn on the house's own scale: the green is what is above all that was put in, not above the price.
+    assert draw.put_y is not None
+    assert draw.put_y.quantize(Decimal("0.001")) == Decimal("0.892")  # 370,000 of 415,000
+    assert made_home(read()[1])[1].put_y is None  # the price is all that was put in
+    assert told(p, "gain").startswith("45000 GBP more than the 370000 GBP put in.")
+    assert told(p, "bought").startswith("Bought for 330000 GBP")
+    gain = fact(p, "gain")
+    assert gain.change is not None
+    assert (gain.change.pct, plain(gain.sub)) == ("12.2%", "12.2% of what went in")
+    # The price is not said to be the larger sum.
+    assert plain(gain.change.note) == "45000 GBP more than the 370000 GBP put in"
+    assert made.what_if is not None
+    assert next(o.fig for o in made.what_if.stops[made.what_if.at].outs if o.key == "gain") == gain.change.fig
+    v = view(a, reader, "home")
+    row = row_change(v.s.holding, read_moved(v.r.holding, v.r.events, v.r.growth, v.r.today), ONE)
+    assert row is not None
+    assert (row.fig, row.pct, row.note) == (gain.change.fig, gain.change.pct, gain.change.note)
+
+
+def test_ma489_a_home_valued_at_all_that_was_put_in_has_neither_gained_nor_lost() -> None:
+    a = read()[1]
+    added = event("home", 9, EventType.CONTRIBUTION, date(2024, 5, 1), amount=gbp("85000"))
+    p, _, _ = made_home(with_history(a, "home", (*a.history["home"], added)))
+    assert "gain" not in ids(p)
+    assert told(p, "gain") == "It is valued at the 415000 GBP put in, so it has gained nothing and lost nothing."
+
+
 def test_ma489_a_home_that_was_sold_has_its_last_value_and_no_loan() -> None:
     p, draw, _ = made_home(valued_at(read()[1], "home", gbp("415000"), RecordStatus.SOLD))
     assert plain(p.rest) == "It has been sold. Its last value on record is 415000 GBP."
@@ -272,6 +340,17 @@ def test_ma489_a_homes_what_if_is_on_one_scale_for_every_stop() -> None:
     assert max(owed) - min(owed) <= Decimal("0.000002")  # the loan stays as high while the value moves
     assert made.what_if is not None
     assert {o.key for x in made.what_if.stops for o in x.outs} == {"own", "gain"}
+
+
+def test_ma489_a_home_tried_below_its_loan_says_what_is_owed_above_it() -> None:
+    _, _, made = made_home(valued_at(read()[1], "mortgage", gbp("380000")))
+    assert made.what_if is not None
+    own = [next(o for o in x.outs if o.key == "own") for x in made.what_if.stops]
+    assert [(o.label, o.fig and o.fig.amount, o.up) for o in (own[0], own[-1])] == [
+        ("Owed above its value", Decimal(69000), False),
+        ("Equity", Decimal(139000), None),
+    ]
+    assert all(o.fig is not None and o.fig.amount >= 0 for o in own)
 
 
 # ---------- a flat being built ----------
@@ -350,6 +429,30 @@ def test_ma489_a_flat_with_no_handover_and_no_price_at_completion_draws_neither(
 
 
 # ---------- every one of them ----------
+
+
+@pytest.mark.parametrize("record_id", ["home", "pune", "property_1", FLAT])
+def test_ma489_what_is_owed_is_still_said_with_amounts_hidden(record_id: str) -> None:
+    """A viewer may read the loan: its sentence has a quiet one that names no share of the value."""
+    p = compose_asset_page(read()[1], read()[0], record_id, "GBP").picture
+    assert p is not None
+    loan = say(p, "loan")
+    assert loan.apart
+    assert "of the value" in plain(loan.text)
+    assert loan.quiet is not None
+    assert "%" not in plain(loan.quiet)
+    assert "value" not in plain(loan.quiet)
+    assert [b.fig for b in loan.quiet if b.fig is not None] == [fact(p, "loan").fig]
+    assert plain(loan.quiet).endswith(plain(fact(p, "loan").sub) + ".")
+
+
+def test_ma489_every_figure_kept_with_amounts_hidden_lights_a_sentence_that_is_kept() -> None:
+    reader, a = read()
+    for record_id in asset_ids():
+        p = compose_asset_page(a, reader, record_id, "GBP").picture
+        assert p is not None, record_id
+        kept = {x.key for x in p.says if not x.apart or x.quiet is not None}
+        assert not [x.id for x in p.facts if not x.apart and x.lights and x.lights[0] not in kept], record_id
 
 
 @pytest.mark.parametrize("record_id", [*HOMES, FLAT])

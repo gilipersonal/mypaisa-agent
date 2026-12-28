@@ -18,25 +18,31 @@ The api works out every figure, every share a picture is drawn from and every se
 
 ## 2. The two tags (`wealth/tags.py`, new, pure)
 
-`tags_of(holding) -> Tags` reads the record's kind, its status, its stored liquidity and its dates, in this order:
+`tags_of(holding, today) -> Tags` reads the record's kind, its status, its stored liquidity and its dates, in this order:
 
 | Read | Nature | Liquidity | With |
 | --- | --- | --- | --- |
 | The kind's class is property (a home, a flat being built) | Immovable | Illiquid | |
 | Status is matured | Movable | Liquid | "matured" |
+| Status is closed or sold, of any kind | as its kind's | as its kind's | "closed", "sold"; no day |
+| Open, its maturity day before the household's day | Movable | as it was: Fixed term, or Locked in for a PPF or a policy | "was due 10 Dec 2026" |
 | The class is investments, and it is liquid | Movable | Marketable | |
 | It is liquid (cash, a savings account) | Movable | Liquid | |
 | A pension; a PPF; an endowment or a ULIP | Movable | Locked in | its age or its day, when on record |
 | It has a maturity day (a fixed deposit, MIS, KVP, a fixed saver) | Movable | Fixed term | its day |
+| It is stored as a fixed term, with no maturity day on record | Movable | Fixed term | "no date" |
 | Anything else locked (a tenancy deposit) | Movable | Locked in | "no date" |
 
 ```python
 class Tags(DomainModel):
     nature: Literal["immovable", "movable"]
     liquidity: Literal["liquid", "marketable", "fixed_term", "locked_in", "illiquid"]
-    when: str | None = None      # "14 Apr 2027", "until 57", "until Apr 2034", "matured", "no date"
+    when: str | None = None      # "14 Apr 2027", "until 57", "until Apr 2034", "was due 10 Dec 2026", "matured", "no date"
     says: str | None = None      # that in a sentence: "Pays on Wed 14 Apr 2027."
 ```
+
+**Once its day has passed.** A record whose day has passed with no word on its money keeps its tag and its card, with `when` "was due 10 Dec 2026" and `says` "Its day was Thu 10 Dec 2026. Nobody has said where the
+money went." It is Liquid only when its status is matured. A closed or sold record says so and names no day.
 
 `ListRow.tags` and `AssetSheet.tags` carry them. `AssetsPage.tags` has, for each word, how many records in the view carry it and what they add up to, and `ListGroup.split` a kind's
 total by liquidity, so pressing a word filters the page with no sum in the door; each split adds up to its total by `largest_remainder`. The words and their meanings are the door's own copy, in `web/src/lib`, as the kinds' names are. A record's liquidity chip ("Locked until 57") goes, since the tag says it.
@@ -48,8 +54,8 @@ Arun, 28 Dec 2026: "Yes, build 3a", to "Build 3a, and count PPF and life policie
 The options page told him that the three totals, Liquid now, Fixed term and Locked, would stay as they are. **That was wrong for one group.** The tags he picked call a PPF and
 a life policy *Locked in*, and the card counts them under *Fixed term*, because they have a maturity day.
 
-- **The card follows the tags (recommended, and drawn in `views/list-assets-*`).** A PPF and a policy move from Fixed term to Locked, on Assets and on Home's card alike. What he owns does not
-  change, only how it is split, and pressing a tag always finds the records its card counted. In the made-up household that is eight records and £38,800.
+- **The card follows the tags (recommended, and drawn in `views/list-assets-*`).** A PPF and a policy move from Fixed term to Locked, on Assets, and in `GET /v1/overview`'s liquidity figures; Home in the browser has no such
+  card since MA-477. What he owns does not change, only how it is split, and pressing a tag always finds the records its card counted. In the made-up household that is eight records and £38,800.
 - **The card stays, and the tag changes.** A PPF and a policy are tagged Fixed term, with their day. No figure moves, and the tag is less exact: a PPF cannot be closed at will as a fixed deposit can.
 
 `hero_parts` (`wealth/assets.py`), `liquidity` (`wealth/home.py`) and `totals` (`wealth/totals.py`) read `side_of`, which reads `tags_of`, so there is one rule and not three.
@@ -65,7 +71,7 @@ hides its amounts with the figures.
 | `flat` | A flat being built | paid for and still owed as shares of its value; each owner's share, their figure |
 | `home` | A finished home | the mortgage's share; each owner's; every value on record with its day and whether it was the purchase; the change since it was bought, only when what was paid is on record; the next check-in |
 | `slice` | Cash, a savings account, any record with one figure | its kind's total and how many records are in it, and this record's share |
-| `steps` | A deposit that compounds | each quarter's day, interest and running value; interest so far; the next quarter |
+| `steps` | A deposit that compounds each quarter (the stairs rule, below) | each quarter's day, interest and running value; interest so far; the next quarter |
 | `payouts` | An MIS | the day of each payout, how many are paid, the sum paid and to come, and the day the principal comes back |
 | `term` | An endowment, a ULIP, a PPF, a matured certificate | today's value, the sum assured and the value at maturity on one scale; the premiums still to pay, their days, and what is left to pay after each; each day interest is credited, with no amount: next year's rate is not known; how long ago a certificate matured |
 | `holding` | A share, an ETF, an ETC | the number held, the price today and the price paid |
@@ -74,6 +80,8 @@ hides its amounts with the figures.
 | `pension` | A pension | what each year added, and the value at each year of the What if |
 
 - **`steps` reads `wealth/deposits.py` as it is,** so the picture and the figures never disagree. No new sum.
+- **The stairs rule.** A deposit is drawn in quarterly steps only when its compounding is quarterly or not said, and any amount at maturity on its record agrees to the pence, or to the whole rupee or pound when the record says quarterly and holds a whole amount. Else it is drawn by its own dates and amounts
+  (`term`), so the page never says a sum its record does not.
 - **A fact not on record is not drawn.** It is counted in `not_on_record`, the one line the page opens to fill in; a guess is never drawn.
 - **What if** stays where it is today (`trail_sheet.py`): its stops gain the picture's shares, so the drawing moves with the slider and the door works nothing out.
 
@@ -94,14 +102,14 @@ class Moved(DomainModel):
 
 - **Assets:** each kind, the page's Rose and Fell steps, and each record: today's `RowGain` and trail steps, read again in this shape.
 - **Home:** each month's `owed` and `net` against today, each loan's figure at that month, the value at maturity against today. The door has the two figures and must not subtract them.
-- **Nothing moved, or the earlier figure is not on record:** no `Moved`. Never a rise of nothing.
+- **Nothing moved, or a record does not say what went in:** no `Moved`. Never a rise of nothing. A pension's gain, and net worth while more is owed than owned, have nothing to be measured against: they have one, with no `pct` and no `size`.
 
 ## 5. What a viewer is sent
 
 A viewer reads Assets with the amounts hidden, and may read what is owed (MA-396). So:
 
 - every new amount is a `Fig` or in a `Bit`, and is hidden by the walk that is there;
-- no length of a picture that an amount decides is sent: it is left out, or 0 where the shape must hold a number. An owner's share of the record stays;
+- no length of a drawing that gives a hidden amount away is sent; two shares stay: how much of a loan is drawn, which Debts tells a viewer, and each owner's share of the record (`TOLD`, `test_masking_pictures.py`). The rest are left out, or 0 where the shape must hold a number;
 - **a number of shares or units goes with the amounts,** as it does now (`Secret`): a price is public, so a count gives the value. The same holds on the owner's own screen under Hide amounts, in the text
   and in what a screen reader hears; `docs/design/reviews/MA-489/kit/hidden.cjs` found both in the first drawings;
 - **a home's or a flat's mortgage share is not sent:** set against the loan, which a viewer may see, it gives the home's value away. The picture is drawn with no split;
@@ -130,10 +138,12 @@ A viewer reads Assets with the amounts hidden, and may read what is owed (MA-396
 
 - **`Moved` is `Change`** (`domain/assets.py`, made only by `wealth/changes.py`): `words` stands in place of `against` and `by` ("less owed by Oct 2045"), and `note` is what a press says. The amount is its size alone, with no sign.
 - **`account` and `pension` are one shape, `graph`,** with `of` saying which, so there are nine drawings. The graph itself stays its own section of the sheet; the drawing adds the columns at its end, and for a pension what each year added.
-- **`Picture` is what every kind shares** (`rest`, `quiet`, `says`, `facts`, `sums`, `asks`, `notes`, `event`), and `draw` is the drawing. A pension with one value, or one that pays an income, has no `draw`: the page leads with that section.
-- **Every asset has a picture:** a record no other drawing suits is its slice, a deposit with no day on record among them. A deposit whose terms are not all on record is a `term`, if it has a last day, and a monthly fund with no yearly rate a `holding`.
+- **`Picture` is what every kind shares** (`rest`, `quiet`, `says`, `facts`, `sums`, `asks`, `notes`, `event`), and `draw` is the drawing. `Picture.quiet` is read in place of `rest` with amounts hidden, and `PicSay.quiet` in place
+  of a sentence marked `apart`; one with no `quiet` goes. A pension with one value, or one that pays an income, has no `draw`: the page leads with that section.
+- **Every asset has a picture:** a record no other drawing suits is its slice, a deposit with no day on record among them. A deposit whose terms are not all on record, or that the stairs rule refuses, is a `term`, if it has a last day, and a monthly fund with no yearly rate a `holding`.
 - **There is no `not_on_record`.** The door counts the details the sheet marks blank on one tile, and `asks` are what an admin may say in the chat.
+- **`TermDraw.given_up`** says that today's value is, on its record, what giving it up pays. Only then does the drawing say "if given up today"; a ULIP's fund value is its value today.
 - **A flat has a What if,** though it has no money trail. A stop that moves the drawing has `heights`, or `steps` for a deposit, and `WhatIfOut.key` names the figure it stands in for.
 - **A row's `about`** is its line without the day or the age its tag says.
-- **A viewer is sent no length of a drawing at all,** not one cut to three places (`UNDRAWN`, `services/masking.py`), and an account's or a pension's graph no columns.
+- **What a viewer is sent of a drawing.** No length of a drawing that gives a hidden amount away is sent; two shares stay: how much of a loan is drawn, which Debts tells a viewer, and each owner's share of the record (`TOLD`, `test_masking_pictures.py`). The rest are not sent even cut to three places (`UNDRAWN`, `services/masking.py`), nor are the columns of an account's or a pension's graph.
 - **The money trail's steps** are on a record's own page only where one was read from a file nothing else there opens. They stay on Assets.

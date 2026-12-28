@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Picture, TermDraw } from '#lib/wealth/picture.ts';
 import { partsOf } from './steps-common.ts';
-import { policy, ppf } from './steps-samples.ts';
-import { columnsOf, leavesOf, litLeaf, sameDay, sinceOf } from './term-days.ts';
+import { monthly, policy, ppf } from './steps-samples.ts';
+import { columnsOf, isDue, leavesOf, litLeaf, sameDay, sinceOf } from './term-days.ts';
 
 const of = ({ picture }: { picture: Picture & { draw: TermDraw } }) => leavesOf(picture.draw, picture);
 
@@ -74,11 +74,41 @@ describe('MA-489 1a: the columns are on one scale', () => {
 	});
 
 	it('keep a pile of premiums under the awning, however many', () => {
-		for (const n of [1, 7, 20, 25]) {
+		for (const n of [1, 7, 20, 25, 35]) {
 			const { slab, cover } = columnsOf(policy(n).picture.draw, n, false);
 			expect(slab * n).toBeLessThan(cover ?? 0);
 			expect(slab).toBeGreaterThanOrEqual(2);
 		}
+	});
+
+	it('MA-489: a premium a month for years is a slab a year, and stays under the awning (R1-f304)', () => {
+		for (const n of [36, 60, 84, 120, 240]) {
+			const { picture } = monthly(n);
+			const leaves = leavesOf(picture.draw, picture);
+			const slabs = leaves.filter(isDue);
+			expect(slabs.length).toBeLessThanOrEqual(Math.ceil(n / 12) + 1);
+			expect(
+				slabs.flatMap((l) => l.days),
+				'every premium is on a leaf, in its order'
+			).toEqual(Array.from({ length: n }, (_, i) => `day:${String(i)}`));
+			for (const coverY of [undefined, 0.3, 0.6, 1]) {
+				const { slab, cover = 100 } = columnsOf(
+					{ ...picture.draw, ...(coverY ? { coverY } : {}) },
+					slabs.length,
+					false
+				);
+				expect(slab * slabs.length).toBeLessThanOrEqual(cover - 16);
+			}
+		}
+		expect(leavesOf(monthly(35).picture.draw, undefined)).toHaveLength(36);
+	});
+
+	it('MA-489: a day inside a year’s leaf lights that leaf, which is lit by its last (R1-f304)', () => {
+		const leaves = of(monthly(60));
+		expect(leaves[0]).toMatchObject({ key: 'day:11', on: { y: 2027 } });
+		expect(litLeaf(leaves, 'day:0')).toBe(0);
+		expect(litLeaf(leaves, 'day:12')).toBe(1);
+		expect(litLeaf(leaves, 'end')).toBe(leaves.length - 1);
 	});
 });
 

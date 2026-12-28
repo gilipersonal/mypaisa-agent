@@ -2,7 +2,7 @@
  * amount is its own, so a figure the door added up would be one the page never sent. */
 import type { Change } from '#lib/wealth/change.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
-import type { ListGroup, ListRow, SummaryHero } from '#lib/wealth/records.ts';
+import type { AssetsPage, ListGroup, ListRow, SummaryHero } from '#lib/wealth/records.ts';
 import type { LiquidityId, TagTotal, Tags } from '#lib/wealth/tags.ts';
 import type { TrailPart } from '#lib/wealth/trail.ts';
 import type { Meaning } from './meaning.ts';
@@ -10,6 +10,8 @@ import type { TagView } from './view.svelte.ts';
 
 export type TagCase =
 	| { kind: 'list'; groups: readonly ListGroup[]; view?: TagView; open?: string; base?: '/assets' | '/debts' }
+	| { kind: 'few'; groups: readonly ListGroup[]; view: TagView }
+	| { kind: 'all'; group: ListGroup; view: TagView; page: AssetsPage; base?: '/assets' | '/debts' }
 	| { kind: 'hero'; hero: SummaryHero; view?: TagView; change?: Change }
 	| { kind: 'key'; view: TagView }
 	| { kind: 'row'; row: ListRow; view?: TagView; part?: TrailPart }

@@ -10,6 +10,7 @@
 		rest,
 		said,
 		at,
+		up = false,
 		style
 	}: {
 		pic: PicState;
@@ -19,8 +20,9 @@
 		/** What it says with nothing lit, and with a stop reached. */
 		rest: string;
 		said: (index: number) => string;
-		/** The stop at a place across it, 0 to 1. */
-		at: (across: number) => number;
+		/** The stop at a place across it, 0 to 1; from its foot when it runs `up`. */
+		at: (along: number) => number;
+		up?: boolean;
 		style?: string;
 	} = $props();
 
@@ -33,8 +35,9 @@
 	}
 
 	function point(e: PointerEvent & { currentTarget: HTMLElement }, tap = false): void {
-		const { left, width } = e.currentTarget.getBoundingClientRect();
-		const index = at(width > 0 ? (e.clientX - left) / width : 0);
+		const { left, width, bottom, height } = e.currentTarget.getBoundingClientRect();
+		const [gone, long] = up ? [bottom - e.clientY, height] : [e.clientX - left, width];
+		const index = at(long > 0 ? gone / long : 0);
 		if (tap && e.pointerType !== 'mouse' && index === now) pic.clear();
 		else to(index);
 	}
@@ -58,6 +61,7 @@
 	role="slider"
 	tabindex="0"
 	aria-label={label}
+	aria-orientation={up ? 'vertical' : 'horizontal'}
 	aria-valuemin="0"
 	aria-valuemax={keys.length}
 	aria-valuenow={now + 1}

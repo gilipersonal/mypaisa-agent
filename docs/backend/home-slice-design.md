@@ -467,6 +467,7 @@ value's `what` there. The workplace pension, the NPS, property and property unde
 whose `undated_value` and `undated_note` keep one earlier value with no date; a second is refused. A flat being built
 shows no payment stages until a story stores its schedule (MA-408); words that say who did something on records the
 seed wrote are ported as they are (MA-407); the sheets' chart scales are household-v5's until MA-409.
+Since MA-489 the browser draws an asset's own picture on its own scale; what is left is the old `chart` sections the api still sends.
 
 **Your own figures.** Nothing in this changes where they live: the same seed reads your file only on your laptop, from
 `stack.sh seed --owner`, which only you run, and refuses any endpoint that is not loopback and any environment but

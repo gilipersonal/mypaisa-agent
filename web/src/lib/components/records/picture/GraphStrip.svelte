@@ -1,7 +1,7 @@
 <script lang="ts">
 	// What stands round an account's or a pension's graph in place of the figures (MA-489): its payments, balances, parts,
-	// values and years, a few of each, and every one of them in a pop-up. `ledger` is the record's own list of payments and
-	// balances with its pencils, drawn by the page, which holds the one editor.
+	// values and years, a few of each, and every one of them in a pop-up. `ledger` is the button that opens every payment or
+	// every balance with its pencils, drawn by the page, which holds the one editor.
 	import type { Snippet } from 'svelte';
 	import X from '@lucide/svelte/icons/x';
 	import Popup from '#lib/components/lists/Popup.svelte';
@@ -15,8 +15,7 @@
 	import Money from '../Money.svelte';
 	import Words from '../Words.svelte';
 	import XirrWorking from '../XirrWorking.svelte';
-	import { wordsOf } from '../accounts.ts';
-	import All from './graph-all.svelte';
+	import { unitsText, wordsOf, type LedgerTab } from '../accounts.ts';
 	import { dayShort, runDays, runTitle, swatchOf, valuesOf } from './graph-rows.ts';
 	import Tile from './graph-tile.svelte';
 	import type { PicState } from './pic.svelte.ts';
@@ -26,7 +25,7 @@
 		sheet: RecordSheet;
 		pic: PicState;
 		masked: boolean;
-		ledger?: Snippet | undefined;
+		ledger?: Snippet<[tab: LedgerTab, opens: string]> | undefined;
 	}
 	let { draw, sheet, pic, masked, ledger }: Props = $props();
 
@@ -46,6 +45,8 @@
 	);
 	const inside = $derived(sheet.sections.find((s) => s.kind === 'inside'));
 
+	const partsIn = (n: number) => `${String(n)} ${n === 1 ? 'part' : 'parts'}`;
+
 	const grew = $derived(sheet.sections.find((s) => s.kind === 'grew'));
 	const values = $derived(grew ? [...valuesOf(grew)].reverse() : []);
 	/** Newest first, as they are sent. */
@@ -56,16 +57,22 @@
 	let why = $state(false);
 </script>
 
+{#snippet units(n: string)}
+	{#if masked}<span role="img" aria-label="hidden">{unitsText(n, true)}</span>{:else}{n}{/if} units
+{/snippet}
 {#snippet part(r: InsidePart, i: number)}
 	<span class="gx-r r4">
 		{#if !masked}<i class="gx-sw {swatchOf(r, i)}" aria-hidden="true"></i>{/if}
-		<span class="nm">{r.name}</span>
+		<span class="nm">
+			{r.name}
+			{#if r.fig && r.units}<span class="mp-ink2 nowrap">{@render units(r.units)}</span>{/if}
+		</span>
 		{#if !masked && r.share !== undefined}
 			<span class="gt" aria-hidden="true"><i style:width="{r.share * 100}%"></i></span>
 		{/if}
 		{#if !masked}<span class="q">{r.shareText ?? ''}</span>{/if}
 		<span class="n">
-			{#if r.fig}<Money fig={r.fig} />{/if}
+			{#if r.fig}<Money fig={r.fig} />{:else if r.units}{@render units(r.units)}{/if}
 		</span>
 	</span>
 {/snippet}
@@ -103,7 +110,7 @@
 	{#if draw.of === 'account'}
 		{#if book && paid.length > 0}
 			{#snippet all()}
-				{#if ledger}<All label="All {paid.length}" title={sheet.title} body={ledger} />{/if}
+				{@render ledger?.('payments', `All ${String(paid.length)}`)}
 			{/snippet}
 			<Tile {pic} key="payments" label="Payments" {all}>
 				<span class="wide-only">
@@ -126,7 +133,7 @@
 		{/if}
 		{#if book}
 			{#snippet all()}
-				{#if ledger}<All label="All {book.balances.rows.length}" title={sheet.title} body={ledger} />{/if}
+				{@render ledger?.('balances', `All ${String(book.balances.rows.length)}`)}
 			{/snippet}
 			<Tile {pic} key="balances" label="Balances" more=", and the gain by then" {all}>
 				<span class="wide-only">
@@ -161,14 +168,9 @@
 					/>
 				{/if}
 			{/snippet}
-			<Tile
-				{pic}
-				key="now"
-				label="{inside.title} · {inside.rows.length} {inside.rows.length === 1 ? 'part' : 'parts'}"
-				wide
-				{all}
-			>
+			<Tile {pic} key="now" label="{inside.title} · {inside.aside ?? partsIn(inside.rows.length)}" wide {all}>
 				{#each inside.rows.slice(0, inside.rows.length > 5 ? some : 5) as r, i (i)}{@render part(r, i)}{/each}
+				{#if inside.foot}<span class="gx-s"><Bits bits={inside.foot} /></span>{/if}
 			</Tile>
 		{/if}
 	{:else}

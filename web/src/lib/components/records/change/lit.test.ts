@@ -5,9 +5,10 @@ import type { ComponentProps } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import type { Change } from '#lib/wealth/change.ts';
+import { TestIDs } from '#lib/test-ids.ts';
 import type { Trail } from '#lib/wealth/trail.ts';
 import TrailCases from '../TrailCases.svelte';
-import { litSaid } from './lit.ts';
+import { TabOut, litSaid } from './lit.ts';
 import LitCase from './LitCase.svelte';
 
 const gbp = (amount: string) => ({ amount, currency: 'GBP' as const });
@@ -90,6 +91,32 @@ describe('MA-492: pressed', () => {
 		expect(draw({ change: DEBT, plain: true })).not.toContain('<button');
 		expect(draw({ change: { ...DEBT, note: [] } })).not.toContain('<button');
 		expect(heard(draw({ change: DEBT, plain: true }))).toEqual(['down £1,240, less owed than today']);
+	});
+
+	it('MA-492 AC2: the badge that is pressed and its note carry the ids a browser test finds them by', () => {
+		expect(draw({ change: DEBT })).toMatch(new RegExp(`<button[^>]*data-testid="${TestIDs.change}"`));
+		expect(draw({ change: DEBT, plain: true })).not.toContain(TestIDs.change);
+		const src = readFileSync(new URL('./Lit.svelte', import.meta.url), 'utf8');
+		expect(src.slice(src.indexOf('<Popover.Content'))).toContain('data-testid={TestIDs.changeNote}');
+	});
+
+	it('MA-492 AC2: Tab closes an open note and goes on from its badge; Escape gives the focus back to it', () => {
+		const done: string[] = [];
+		const tab = new TabOut(() => done.push('back to the badge, closed'));
+		const closing = { preventDefault: () => done.push('not given back') };
+		tab.key({ key: 'Escape' });
+		tab.closed(closing);
+		expect(done).toEqual([]);
+		tab.key({ key: 'Tab' });
+		tab.closed(closing);
+		expect(done).toEqual(['back to the badge, closed', 'not given back']);
+		tab.closed(closing);
+		expect(done, 'only the once').toHaveLength(2);
+		// held in the note, the focus could never go on
+		const src = readFileSync(new URL('./Lit.svelte', import.meta.url), 'utf8');
+		const note = src.slice(src.indexOf('<Popover.Content'), src.indexOf('<Bits'));
+		for (const said of ['trapFocus={false}', 'onkeydown={tabbed.key}', 'onCloseAutoFocus={tabbed.closed}'])
+			expect(note).toContain(said);
 	});
 });
 
@@ -174,8 +201,40 @@ describe('MA-492: how it looks', () => {
 
 	it('MA-492 AC1: every colour is a token, a rise’s and a fall’s, on a card and on the navy', () => {
 		expect(CSS).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
-		for (const token of ['--mp-up', '--mp-down', '--mp-hero-up', '--mp-hero-down'])
-			expect(CSS).toContain(`var(${token})`);
+		const tokens = readFileSync(new URL('../../../styles/tokens.css', import.meta.url), 'utf8');
+		for (const way of ['up', 'up-on', 'down', 'down-on'])
+			for (const token of [`--mp-lit-${way}`, `--mp-hero-lit-${way}`]) {
+				// with no other colour behind it, so one that is missing shows
+				expect(CSS).toContain(`var(${token})`);
+				expect(tokens).toContain(`${token}:`);
+			}
+	});
+
+	it('MA-492 AC4: under Home’s two figures it is as large as its column holds, so the amount ends inside it', () => {
+		const panel = readFileSync(new URL('../../../styles/home-panel.css', import.meta.url), 'utf8');
+		const rule =
+			/\.hm-figs \.hm-lit \.lit \{\s*font-size: clamp\(13px, calc\(\(100cqi - 2 \* var\(--lit-px\) - 1px\) \/ \(var\(--lit-len, 6\) \* ([\d.]+) \+ ([\d.]+)\)\), var\(--lit-fs\)\);/.exec(
+				panel
+			);
+		expect(rule, 'the size is worked out from the column').not.toBeNull();
+		expect(panel).toMatch(/\.hm-figs \.hm-lit \{\s*container-type: inline-size;/);
+		const [glyph, arrow] = [Number(rule?.[1]), Number(rule?.[2])];
+		// the round face's widths, in ems, as drawn: a digit, a comma, a sign, and the arrow with its gap
+		const inks = (figure: string) =>
+			Array.from(figure).reduce((n, c) => n + (c === ',' ? 0.26 : /\d/.test(c) ? 0.58 : 0.62), 0.98);
+		// a 320 px phone's column, and the padding of a large badge, and of a rupee one there
+		for (const [figure, px] of [
+			['£319,303', 9],
+			['£1,227,865', 9],
+			['₹17,59,03,950', 5]
+		] as const) {
+			const room = 117.5 - 2 * px - 1;
+			const size = Math.max(13, Math.min(22, room / (figure.length * glyph + arrow)));
+			expect(inks(figure) * size, figure).toBeLessThanOrEqual(room);
+		}
+		const long = { ...DEBT, fig: gbp('1227865') };
+		expect(draw({ change: long })).toContain('--lit-len: 10');
+		expect(draw({ change: long, hidden: true }), 'nor how long a hidden one is').not.toContain('--lit-len');
 	});
 
 	it('MA-492 AC2: a note opens over a list that is itself open over the page, for the list’s rows are lit too', () => {

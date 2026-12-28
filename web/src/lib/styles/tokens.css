@@ -40,7 +40,10 @@
   --mp-on-accent: #FFFFFF;
   /* meaning */
   --mp-up: #1D7A3E;          /* gains: green with ▲ */
-  --mp-down: #B5123F;        /* a fall or a loss: red with ▼ (Arun, 22 Dec 2026, MA-468); green and red mean only rise and fall */
+  --mp-down: #B5123F;        /* The arrow is which way a figure went and the colour what that means for the
+                                household, so an asset up is green ▲, an asset down red ▼, and a debt coming
+                                down green ▼ (Arun, 28 Dec 2026, MA-492). An amount owed that has not moved is
+                                neither. */
   --mp-down-quiet: #4E5462;  /* what is owed, on a chart: a quiet ink, no fall */
   --mp-lit-up: #00803C;      /* a rise or a fall lit up: the badge's fill, its ink on it (MA-492) */
   --mp-lit-up-on: #FFFFFF;

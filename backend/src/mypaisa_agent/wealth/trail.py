@@ -230,7 +230,8 @@ def row_change(holding: Holding, m: Moved | None, part: Decimal) -> Change | Non
     gain, ccy = WIDE.multiply(m.gain, part), holding.record.ccy
     if is_pension(holding):
         return of_pension(gain, ccy)
-    put = PAID_FOR_IT if ring_class(holding) == PROPERTY else PUT_IN
+    at_its_price = ring_class(holding) == PROPERTY and m.put_in == money_attr(holding, "bought_for")
+    put = PAID_FOR_IT if at_its_price else PUT_IN
     return of_record(gain, WIDE.multiply(m.put_in, part), WIDE.multiply(m.left, part), ccy, put=put)
 
 

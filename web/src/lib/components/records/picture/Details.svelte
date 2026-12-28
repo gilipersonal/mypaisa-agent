@@ -3,7 +3,6 @@
 	// is its own button; the number has its Copy beside it, and a detail read from a file its mark. On a phone the first
 	// one shows and the rest wait behind one press. What is not on record yet is a tile at the foot of the page. The rules
 	// of what hides with the amounts are every record's (key-details.svelte.ts).
-	import type { Snippet } from 'svelte';
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -24,8 +23,7 @@
 		claimed,
 		copy,
 		onEdit,
-		onOpenFile,
-		keeps
+		onOpenFile
 	}: {
 		details: Details;
 		uid: string;
@@ -34,8 +32,6 @@
 		copy: CopyState;
 		onEdit: (field: string, from: HTMLElement) => void;
 		onOpenFile: (documentId: string, row: KeyDetail, trigger: HTMLElement) => void;
-		/** What the cells keep once one is corrected. */
-		keeps: Snippet;
 	} = $props();
 
 	const privacy = usePrivacy();
@@ -128,5 +124,4 @@
 			</div>
 		{/each}
 	</div>
-	<div class="pg-keep">{@render keeps()}</div>
 </section>

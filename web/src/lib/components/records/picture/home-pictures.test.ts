@@ -13,7 +13,7 @@ import {
 	triedOf,
 	whenSeen
 } from './home-draw.ts';
-import { flatSigns, loanBar, monthBoxes, polesOf, storeysOf, windowsOf } from './home-flat.ts';
+import { flatSigns, loanBar, monthBoxes, polesOf, pressesOf, storeysOf, windowsOf } from './home-flat.ts';
 import { frontOf, roofOf } from './home-front.ts';
 import { beforeOf, levelsOf, signsOf, sizeOf } from './home-levels.ts';
 import { BARE, FLAT, HOME, PLOT, SAVINGS, type Sampled } from './home-samples.ts';
@@ -73,6 +73,28 @@ describe('MA-489 1a: a finished home stands as high as its value', () => {
 		};
 		expect(shareWords(0.4625)).toBe('46.3%');
 		expect(words(html(told))).toContain('Owned 46.2%');
+	});
+
+	it('MA-489: says how much is owed when it is more than the home is worth, never 100% (R1-f303)', () => {
+		const deep = (sheet: Sampled): Sampled => {
+			const over = having(sheet, { owned: 0, owed: 1 });
+			const says = [{ key: 'loan', text: [{ text: ' is owed, 148.7% of the value.' }], apart: true }];
+			return { ...over, picture: { ...over.picture, says } };
+		};
+		expect(words(html(deep(HOME)))).toContain('Mortgage 148.7%');
+		expect(labels(html(deep(HOME)))).toContain('The mortgage on it, 148.7% of the value');
+		expect(words(html(deep(FLAT)))).toContain('Loan 148.7%');
+		expect(labels(html(deep(FLAT)))).toContain('The loan on it, 148.7% of the value');
+	});
+
+	it('MA-489: two long names go to the foot of the house, clear of the words about its loan (R1-f308)', () => {
+		const named = (...names: string[]) =>
+			html(
+				having(HOME, { owners: names.map((name) => ({ name, share: 0.5, fig: { amount: '1', currency: 'GBP' } })) })
+			);
+		const foot = (body: string) => [...body.matchAll(/hom-who[^>]*bottom: ([\d.]+)px/g)].map((m) => Number(m[1]));
+		expect(foot(named('Venkatanarasimharajuvaripeta', 'Mashu'))).toEqual([6, 6]);
+		for (const at of foot(named('Akash', 'Mashu'))) expect(at).toBeGreaterThan(40);
 	});
 
 	it('moves to the figure a What if tries, in amounts, and says a loss as one', () => {
@@ -153,6 +175,13 @@ describe('MA-489 1a: a flat being built is solid as far as it is owned', () => {
 		expect(words(html(having(FLAT, { drawn: 1 })))).not.toContain('not drawn');
 	});
 
+	it('MA-489: counts the months to the handover in words that agree, and none once it is here (R1-f305)', () => {
+		const away = (months: number) => labels(html(having(FLAT, { months }))).find((l) => l?.startsWith('Handover'));
+		expect(away(2)).toBe('Handover May 2029, 2 months away');
+		expect(away(1)).toBe('Handover May 2029, 1 month away');
+		expect(away(0)).toBe('Handover May 2029');
+	});
+
 	it('moves what is owned to the figure tried, and the loan keeps its amount', () => {
 		const read = words(html(FLAT, { tried: 4 }));
 		expect(read).toContain('Owned ₹86,10,000');
@@ -187,6 +216,29 @@ describe('MA-489 1a: a record with one figure is its slice of what it belongs to
 		expect(words(body)).toContain('Say what was put in, and when');
 		expect(body.match(/Opens the chat/g)).toHaveLength(2);
 		expect(keys(body)).toEqual(expect.arrayContaining(['from', 'ask:0', 'ask:1']));
+	});
+
+	it('MA-489: with a piece missing, a shared record is never called one owner’s (R1-f301)', () => {
+		const { valueNote: _, ...bare } = BARE;
+		const owners = ['Akash', 'Mashu'].map((name) => ({
+			name,
+			share: 0.5,
+			fig: { amount: '98000', currency: 'INR' as const }
+		}));
+		const shared = having(bare, { owners });
+		const facts = [
+			{
+				id: 'whose',
+				label: 'Whose',
+				text: 'Akash and Mashu, half each',
+				lights: ['each', 'owner:0', 'owner:1', 'whose']
+			}
+		];
+		const sheet = { ...shared, picture: { ...shared.picture, facts } };
+		expect(words(html(sheet))).toContain('₹1,96,000 Akash and Mashu, half each');
+		expect(words(html(sheet))).not.toContain('all of it');
+		expect(html(sheet, { lit: 'each' }), 'the fact about whose it is lights the block').not.toBe(html(sheet));
+		expect(words(html(bare))).toContain('all of it Mashu’s');
 	});
 
 	it('says so when nothing else is in the whole', () => {
@@ -232,12 +284,7 @@ describe('MA-489 1a: with amounts hidden no picture gives one away', () => {
 
 describe('the words and openings the pictures share', () => {
 	it('writes a share, a part and a day', () => {
-		expect([shareWords(0.3), shareWords(0.0002), shareWords(0), shareWords(1)]).toEqual([
-			'30%',
-			'under 0.1%',
-			'0%',
-			'100%'
-		]);
+		expect([0.3, 0.0002, 0, 1, 0.9996].map(shareWords)).toEqual(['30%', 'under 0.1%', '0%', '100%', 'over 99.9%']);
 		expect([0.5, 0.3334, 0.25, 0.4].map(partWord)).toEqual(['half', 'third', 'quarter', 'part']);
 		expect(dayWords('Fri 18 Jun 2021')).toBe('18 Jun 2021');
 		expect(dayWords('Fri 18 Jun 2021', true)).toBe('Jun 2021');
@@ -255,6 +302,12 @@ describe('the words and openings the pictures share', () => {
 		expect(saidShare(sheet, 'own', 0.463)).toBe('46.3%');
 		const { picture: _, ...none } = HOME;
 		expect(saidShare(none, 'own', 0.463)).toBe('46.3%');
+	});
+
+	it('MA-489: keeps the api’s “under” and “over”, so a little owed is never none (R1-f109)', () => {
+		const text = [{ text: '414900 GBP is owned, over 99.9% of the value.' }];
+		const sheet: Sampled = { ...HOME, picture: { ...HOME.picture, says: [{ key: 'own', text }] } };
+		expect(saidShare(sheet, 'own', 0.99976)).toBe('over 99.9%');
 	});
 
 	it('slides an opening whose three moves add up to nothing', () => {
@@ -358,6 +411,12 @@ describe('where a home stands', () => {
 		expect(levelsOf({ ...draw, values: [] }, undefined, undefined, size).paid).toBeCloseTo(rest.top);
 	});
 
+	it('MA-489: draws the gain above all that was put in, where that is more than the price (R1-f105)', () => {
+		const more = levelsOf({ ...draw, putY: 0.892 }, what, undefined, size);
+		expect(more.paid / more.top).toBeCloseTo(0.892);
+		expect(more.owed).toBe(levelsOf(draw, what, undefined, size).owed);
+	});
+
 	it('keeps the words off one another', () => {
 		for (const [top, owed, paid] of [
 			[1, 0.5, 0.8],
@@ -425,6 +484,40 @@ describe('a flat’s floors, poles, loan and months', () => {
 		expect(polesOf(2, 0.4, false, true).thick).not.toContain(' -40V');
 		expect(polesOf(2, 0.4, false, true).thin.length).toBeLessThan(polesOf(2, 0.4, false, false).thin.length);
 		expect(polesOf(2, 0, true, false).thick).not.toContain('NaN');
+	});
+	it('MA-489: gives every owner 44 px to press, however little of it is theirs (R1-f307)', () => {
+		for (const parts of [
+			[6 / 7, 1 / 7],
+			[1 / 7, 6 / 7],
+			[1 / 7, 5 / 7, 1 / 7],
+			[0.25, 0.25, 0.25, 0.25]
+		]) {
+			const tall = Math.max(126, parts.length * 44);
+			const at = pressesOf(parts, 44 / tall);
+			for (const { part } of at) expect(part * tall).toBeGreaterThan(43.99);
+			at.slice(1).forEach(({ from }, i) => {
+				expect(from).toBeCloseTo((at[i]?.from ?? 0) + (at[i]?.part ?? 0));
+			});
+			expect((at.at(-1)?.from ?? 0) + (at.at(-1)?.part ?? 0)).toBeCloseTo(1);
+		}
+		expect(pressesOf([0.5, 0.5], 0.3)).toEqual([
+			{ from: 0, part: 0.5 },
+			{ from: 0.5, part: 0.5 }
+		]);
+		const thin = html(
+			having(FLAT, {
+				owners: [
+					{ name: 'Akash', share: 0.98, fig: { amount: '98', currency: 'INR' } },
+					{ name: 'Mashu', share: 0.02, fig: { amount: '2', currency: 'INR' } }
+				]
+			})
+		);
+		const tall = Number(/--fl-h: ?([\d.]+)px/.exec(thin)?.[1]);
+		const high = [...thin.matchAll(/\* ([\d.]+) \+ 2px\);z-index:5"[^>]*data-key="owner:/g)].map(
+			(m) => Number(m[1]) * tall
+		);
+		expect(high).toHaveLength(2);
+		for (const h of high) expect(h).toBeGreaterThan(43.99);
 	});
 	it('puts the loan under what it paid for, or across the whole width when it is larger than that', () => {
 		expect(loanBar(0.225, 0.3).drawn).toBe(0.225);

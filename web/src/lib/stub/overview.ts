@@ -31,6 +31,7 @@ import { fixedWords, HOUSEHOLD, liquidityOf, namedOf, toGbp, totals, weight, typ
 import { assetSaved, valueEditOf } from './asset-sheet.ts';
 import { CARD_NOV, EMI_NOV, emiFigures, monthBefore as monthBeforeDay, monthOf as monthOfDay } from './checkins.ts';
 import { inCurrency, MONEY_WORDS } from './rates.ts';
+import { listWords } from './record-parts.ts';
 import { buildMoved, type MovedScenario } from './attribution.ts';
 import { buildBudget } from './budget-page.ts';
 import { FIRST_MONTH, OPEN_MONTH } from './budget-plan.ts';
@@ -260,8 +261,10 @@ function byMember(h: StubHousehold, t: Totals, d: Totals, c: DisplayCurrency): W
 function lockedWords(locked: readonly StubAsset[]): string {
 	const n = namedOf(locked);
 	const said = Math.max(n.homes, n.pensions, n.policies, n.ppfs) >= WORDS.length ? String : word;
-	const age = locked.find((a) => a.unlocks_at !== undefined)?.unlocks_at;
-	const at = age === undefined ? '' : ` at ${String(age)}`;
+	const ages = [...new Set(locked.flatMap((a) => (a.unlocks_at === undefined ? [] : [a.unlocks_at])))].sort(
+		(a, b) => a - b
+	);
+	const at = ages.length > 0 ? ` at ${listWords(ages.map(String))}` : '';
 	const parts = [
 		n.homes > 0 ? `${said(n.homes)} ${n.homes === 1 ? 'home' : 'homes'}` : '',
 		n.pensions > 0

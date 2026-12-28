@@ -75,11 +75,18 @@
 		);
 		return flights.map((f, i) => ({ ...f, y: at[i] ?? f.y }));
 	});
+	/** The years have a button each while each can be 44 px tall; past that one place runs up through them all. */
 	const press = $derived.by(() => {
 		const from = stairs.foot - 6;
-		const each = Math.min(44, (stairs.height - from) / Math.max(1, stairs.flights));
-		return { from, each };
+		const room = stairs.height - from;
+		const top = (years.at(-1)?.y ?? 0) + 9;
+		return { from, room: Math.min(room, top - from), apart: room >= 44 * years.length };
 	});
+	/** The year whose words are the nearest to a place up the column. */
+	const yearAt = (part: number) => {
+		const off = years.map(({ y }) => Math.abs(y - press.from - part * press.room));
+		return off.indexOf(Math.min(...off));
+	};
 
 	const lands = $derived(tried?.at(-1)?.value ?? figOf(sheet.picture, 'land') ?? draw.steps.at(-1)?.value);
 	const put = $derived(figOf(sheet.picture, 'in'));
@@ -90,6 +97,7 @@
 	};
 	const said = (stop: number) =>
 		says(keys[stop] ?? '', stop === 0 ? 'What was put in' : (draw.steps[stop - 1]?.label ?? ''));
+	const saidYear = (year: number) => says(`year:${String(year)}`, `Year ${String(year + 1)} of the deposit`);
 	/** The last step whose day is at or before a place across. */
 	const at = (part: number) => xs.reduce((stop, x, i) => (part * 100 >= x ? i + 1 : stop), 0);
 
@@ -253,12 +261,26 @@
 						+<Money fig={adds} />
 					</b>{/if}
 			</div>
-			<Hit
-				{pic}
-				key="year:{year}"
-				label="Year {year + 1} of the deposit"
-				style="right:0;width:var(--yr);height:{press.each}px;bottom:{press.from + year * press.each}px"
-			/>
+			{#if press.apart}
+				<Hit
+					{pic}
+					key="year:{year}"
+					label="Year {year + 1} of the deposit"
+					style="right:0;width:var(--yr);height:44px;bottom:{press.from + year * 44}px"
+				/>
+			{/if}
 		{/each}
+		{#if !press.apart}
+			<StepsScrub
+				{pic}
+				keys={years.map(({ year }) => `year:${String(year)}`)}
+				up
+				at={yearAt}
+				label="The deposit, year by year"
+				rest={bitsSaid(sheet.picture?.rest ?? [], hidden)}
+				said={saidYear}
+				style="inset:auto 0 {press.from}px auto;width:var(--yr);height:{press.room}px"
+			/>
+		{/if}
 	</div>
 </div>

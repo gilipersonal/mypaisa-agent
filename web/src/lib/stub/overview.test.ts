@@ -537,6 +537,10 @@ describe('records the figure set does not have', () => {
 		expect(locked()).toBe('one home, one pension that unlocks at 57, one policy, and one PPF');
 		expect(part(card(h, 'liquidity'), 'stack').items[1]?.note).toBe('0 pay out at maturity');
 		expect(buildOverview(h, HOUSEHOLD, 'GBP').hero.line).toContain('in the UK');
+		// MA-491 (R1-f111): two pensions that unlock at two ages have both named.
+		h.add({ ...odd, id: 'p2', country: 'UK', ccy: 'GBP', liquidity: 'locked until 60', unlocks_at: 60 }, AT, 'x');
+		h.lastChange = undefined;
+		expect(locked()).toContain('two pensions that unlock at 57 and 60');
 	});
 });
 

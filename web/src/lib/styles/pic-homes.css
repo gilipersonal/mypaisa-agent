@@ -204,7 +204,7 @@
 .hom-who {
 	position: absolute;
 	left: 14px;
-	max-width: calc(100% - 6px);
+	max-width: calc(100% - 28px);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	background: var(--mp-surface);
@@ -220,6 +220,9 @@
 .hom-who.mid {
 	left: 50%;
 	transform: translateX(-50%);
+}
+.hom.small .hom-who {
+	max-width: calc(100% - 6px);
 }
 .hom.small .hom-who:not(.mid, .end) {
 	left: 3px;
@@ -289,9 +292,8 @@
 .sl-box {
 	container-type: inline-size;
 }
-.fl {
+.fl-pic {
 	--fl-top: 20px;
-	--fl-h: 126px;
 	position: relative;
 	padding-top: var(--fl-top);
 	font: 400 13px/18px var(--mp-font);
@@ -547,17 +549,12 @@
 	border-color: var(--mp-ink);
 	border-style: solid;
 }
-.fl .fl-key {
+.fl-pic .fl-key {
 	position: absolute;
 	right: 0;
 	top: 0;
 	width: 20px;
 	height: 20px;
-}
-@container (min-width: 600px) {
-	.fl {
-		--fl-h: 164px;
-	}
 }
 @container (max-width: 480px) {
 	.fl-months i.yr {

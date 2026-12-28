@@ -17,7 +17,7 @@ from mypaisa_agent.domain.pictures import FlatDraw, HomeDraw, PicFact, PicOwner,
 from mypaisa_agent.domain.records import RecordStatus
 from mypaisa_agent.wealth.asset_sheet import equal_share, lender_of, loan_on
 from mypaisa_agent.wealth.assets import admin_name, handover_of, possession_month, share_word, whose_split
-from mypaisa_agent.wealth.changes import PAID_FOR_IT, of_record, than
+from mypaisa_agent.wealth.changes import PAID_FOR_IT, PUT_IN, of_record, of_what_went_in, than
 from mypaisa_agent.wealth.curve import PLACES, whole
 from mypaisa_agent.wealth.fx import MONEY_WORDS
 from mypaisa_agent.wealth.home import money as fig
@@ -27,12 +27,14 @@ from mypaisa_agent.wealth.record_words import shown_name
 from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, clamp_share, ratio
 from mypaisa_agent.wealth.rows import money_attr, name_of, name_of_member, text_attr
 from mypaisa_agent.wealth.totals import RUPEE, amount_of
+from mypaisa_agent.wealth.trail import read_moved
 from mypaisa_agent.wealth.trail_sheet import HOME_STEP, SIDES, around, round_to
 from mypaisa_agent.wealth.trail_sheet import fig as exact_fig
 from mypaisa_agent.wealth.valuations import dated_valuations
 from mypaisa_agent.wealth.words import HUNDRED, capital, fixed_pct, list_words, months_between
 
 LEAST: Final = Decimal("0.0005")  # a smaller share would read "0%"
+MOST: Final = Decimal("0.9995")  # from here a share would read "100%"
 A_YEAR_TEXT: Final = 4  # "2029"
 WITH_A_DAY: Final = frozenset({EventType.VALUATION, EventType.BALANCE_CHECKPOINT})
 ENDED: Final = {
@@ -42,6 +44,7 @@ ENDED: Final = {
 }
 # What a What if's answers stand in for, by the name the trail gives them.
 KEYS: Final = {"Equity": "own", "Gain": "gain", "Loss": "gain"}
+OWED_ABOVE: Final = "Owed above its value"
 
 
 # ---------- small words and lengths, which `slices.py` reads too ----------
@@ -53,13 +56,20 @@ def place(n: Decimal) -> Decimal:
 
 
 def part_text(share: Decimal) -> str:
-    """A share as the drawing writes it: "46.3%", "30%"; the least of them is not nothing."""
-    return "under 0.1%" if ZERO < share < LEAST else fixed_pct(WIDE.multiply(share, HUNDRED), 1)
+    """A share as the drawing writes it: "46.3%", "30%"; the least of them is not nothing, nor the most all of it."""
+    if ZERO < share < LEAST:
+        return "under 0.1%"
+    return "over 99.9%" if MOST <= share < ONE else fixed_pct(WIDE.multiply(share, HUNDRED), 1)
 
 
 def ended(v: View) -> str | None:
     """That the record is over, in a sentence; None while it is open."""
     return ENDED.get(v.s.holding.state.status)
+
+
+def ended_first(v: View, text: tuple[Bit, ...]) -> tuple[Bit, ...]:
+    """A sentence, that the record is over said before it."""
+    return text if (over := ended(v)) is None else (*said(f"{over} "), *text)
 
 
 def owner_keys(v: View) -> tuple[str, ...]:
@@ -162,7 +172,7 @@ def owned_fact(g: Ground) -> tuple[PicFact, ...]:
     return (
         PicFact(
             id="owned",
-            label="Owed above its value" if over else "Owned",
+            label=OWED_ABOVE if over else "Owned",
             fig=g.fig(g.equity.copy_abs()),
             sub=said(f"the {g.noun} less the valuation" if over else f"the valuation less the {g.noun}"),
             lights=("own",),
@@ -194,7 +204,8 @@ def loan_says(g: Ground, word: str) -> tuple[PicSay, ...]:
         what = said(left, f" is {word} on it. {lender}.") if g.is_apart else said(f"Nothing is left to pay. {lender}.")
         return (PicSay(key="loan", text=what),)
     of = part_text(ratio(g.owed, g.value))
-    return (PicSay(key="loan", text=said(left, f" is {word}, {of} of the value. {lender}."), apart=True),)
+    text, quiet = said(left, f" is {word}, {of} of the value. {lender}."), said(left, f" is {word}. {lender}.")
+    return (PicSay(key="loan", text=text, apart=True, quiet=quiet),)
 
 
 def each_fact(v: View) -> tuple[PicFact, ...]:
@@ -241,13 +252,19 @@ def is_dated(v: View) -> bool:
 
 
 def tried(g: Ground, w: WhatIf, *, gain: bool) -> WhatIf:
-    """The What if with its value and what of it is owned at each stop, on the scale of the most it tries."""
+    """The What if with its value and what of it is owned at each stop, on the scale of the most it tries; below its
+    loan, by how much more is owed."""
     values = [stop.say.fig.amount if stop.say.fig is not None else g.value for stop in w.stops]
     top = max(values)
 
     def keyed(out: WhatIfOut) -> WhatIfOut:
         key = out.key or KEYS.get(out.label)
-        return out if key is None or (key == "gain" and not gain) else out.model_copy(update={"key": key})
+        if key is None or (key == "gain" and not gain):
+            return out
+        if key == "own" and out.fig is not None and out.fig.amount < 0:
+            size = out.fig.model_copy(update={"amount": out.fig.amount.copy_abs()})
+            return WhatIfOut(label=OWED_ABOVE, fig=size, up=False, key=key)
+        return out.model_copy(update={"key": key})
 
     def heights(value: Decimal) -> tuple[Decimal, ...]:
         owned = max(ZERO, WIDE.subtract(value, g.owed or ZERO))
@@ -396,7 +413,7 @@ def _flat_tried(g: Ground) -> WhatIf | None:
         left = WIDE.subtract(value, owed)
         own = WhatIfOut(label="Owned", fig=whole(left, ccy), key="own")
         if left < 0:
-            own = WhatIfOut(label="Owed above its value", fig=whole(left.copy_abs(), ccy), up=False, key="own")
+            own = WhatIfOut(label=OWED_ABOVE, fig=whole(left.copy_abs(), ccy), up=False, key="own")
         loan = WhatIfOut(label="Loan on it", fig=whole(owed, ccy), key="loan")
         return WhatIfStop(say=Bit(fig=exact_fig(value, ccy)), outs=(own, loan))
 
@@ -414,11 +431,17 @@ class Dated(NamedTuple):
 
 
 class Paid(NamedTuple):
-    """What was paid for a home, the day if it is on record, and what it has gained or lost since."""
+    """What was paid for a home, the day if it is on record, all that went into it, the price and each payment since,
+    and what it has gained or lost against that."""
 
     price: Decimal
     day: str | None
+    put_in: Decimal
     change: Change | None
+
+    @property
+    def has_more(self) -> bool:
+        return self.put_in != self.price
 
 
 def values_of(v: View) -> list[Dated]:
@@ -452,6 +475,7 @@ def home(v: View) -> Made | None:
     draw = HomeDraw(
         owned=owned,
         owed=owed,
+        put_y=place(ratio(paid.put_in, top)) if paid is not None and paid.has_more else None,
         owners=owners_of(v),
         values=tuple(
             PicValue(
@@ -488,11 +512,14 @@ def home(v: View) -> Made | None:
 
 
 def paid_of(g: Ground) -> Paid | None:
-    price = money_attr(g.v.s.holding, "bought_for")
-    if price is None:
+    """Its gain is the trail's, so the picture, the What if and its row on Assets say the same."""
+    r, price = g.v.r, money_attr(g.v.s.holding, "bought_for")
+    m = read_moved(r.holding, r.events, r.growth, r.today)
+    if price is None or m is None:
         return None
-    gained = of_record(WIDE.subtract(g.value, price), price, ZERO, g.v.s.ccy, put=PAID_FOR_IT)
-    return Paid(price, text_attr(g.v.s.holding, "bought_on") or None, gained)
+    put = PAID_FOR_IT if m.put_in == price else PUT_IN
+    gained = of_record(m.gain, m.put_in, m.left, g.v.s.ccy, put=put)
+    return Paid(price, text_attr(g.v.s.holding, "bought_on") or None, m.put_in, gained)
 
 
 def _home_rest(g: Ground, paid: Paid | None) -> tuple[Bit, ...]:
@@ -535,12 +562,12 @@ def _equity_said(g: Ground) -> tuple[Bit, ...]:
 def _paid_says(g: Ground, paid: Paid | None) -> tuple[PicSay, ...]:
     if paid is None:
         return ()
-    price = g.fig(paid.price)
+    put, how = g.fig(paid.put_in), "put in" if paid.has_more else "paid"
     if paid.change is None:
-        gained = said("It is valued at the ", price, " paid, so it has gained nothing and lost nothing.")
+        gained = said("It is valued at the ", put, f" {how}, so it has gained nothing and lost nothing.")
     else:
         end = "On paper: nothing is sold." if ended(g.v) is None else "That is by its last value on record."
-        gained = said(paid.change.fig, f" {than(paid.change)} the ", price, f" paid. {end}")
+        gained = said(paid.change.fig, f" {than(paid.change)} the ", put, f" {how}. {end}")
     return PicSay(key="bought", text=_bought_said(g, paid.price, paid.day)), PicSay(key="gain", text=gained)
 
 
@@ -579,8 +606,11 @@ def _paid_facts(g: Ground, paid: Paid | None, values: Sequence[Dated]) -> tuple[
     )
     if paid.change is None:
         return (bought,)
-    pct = f"{paid.change.pct} on the price paid" if paid.change.pct is not None else "on the price paid"
-    gain = PicFact(id="gain", label="Gain on paper", change=paid.change, sub=said(pct), lights=("gain",))
+    if paid.has_more:
+        of = of_what_went_in(paid.change)
+    else:
+        of = f"{paid.change.pct} on the price paid" if paid.change.pct is not None else "on the price paid"
+    gain = PicFact(id="gain", label="Gain on paper", change=paid.change, sub=said(of), lights=("gain",))
     return (gain if paid.change.way == "up" else gain.model_copy(update={"label": "Loss on paper"})), bought
 
 

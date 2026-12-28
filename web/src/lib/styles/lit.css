@@ -1,27 +1,26 @@
 /* A figure that rose or fell (MA-492, 3a; docs/design/reviews/MA-492/3a.css): a solid badge with a bold arrow as tall as
    its figure, on green or red. Its size says how large the move is, from the per cent and never the amount: under 10%
    small, 10% up to 50% medium, 50% and over large, each in proportion to the figure it stands beside. The navy hero is
-   dark in both themes, so it has its own pair. --mp-lit-* are the drawing's stronger greens and reds; until DS v1 has
-   them the badge wears the tokens for a rise and a fall, whose ink on them passes too. */
+   dark in both themes, so it has its own pair. */
 .lit,
 .lit-n {
-	--lit-fill: var(--mp-lit-up, var(--mp-up));
-	--lit-on: var(--mp-lit-up-on, var(--mp-surface));
+	--lit-fill: var(--mp-lit-up);
+	--lit-on: var(--mp-lit-up-on);
 }
 .lit.bad,
 .lit-n.bad {
-	--lit-fill: var(--mp-lit-down, var(--mp-down));
-	--lit-on: var(--mp-lit-down-on, var(--mp-surface));
+	--lit-fill: var(--mp-lit-down);
+	--lit-on: var(--mp-lit-down-on);
 }
 .mp-hero .lit,
 .lit-n.navy {
-	--lit-fill: var(--mp-hero-lit-up, var(--mp-hero-up));
-	--lit-on: var(--mp-hero-lit-up-on, var(--mp-hero));
+	--lit-fill: var(--mp-hero-lit-up);
+	--lit-on: var(--mp-hero-lit-up-on);
 }
 .mp-hero .lit.bad,
 .lit-n.navy.bad {
-	--lit-fill: var(--mp-hero-lit-down, var(--mp-hero-down));
-	--lit-on: var(--mp-hero-lit-down-on, var(--mp-hero));
+	--lit-fill: var(--mp-hero-lit-down);
+	--lit-on: var(--mp-hero-lit-down-on);
 }
 
 /* in a row or a list */
@@ -218,6 +217,13 @@
 	text-wrap: pretty;
 	outline: none;
 	box-shadow: var(--mp-shadow-raised);
+}
+.lit-n:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+.lit-n.navy:focus-visible {
+	outline-color: var(--mp-hero-ink);
 }
 
 /* over its bar, whatever its size: the foot of the badge is where the foot of the amount was */

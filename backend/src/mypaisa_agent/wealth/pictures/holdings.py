@@ -32,6 +32,7 @@ from mypaisa_agent.wealth.changes import of_record, of_what_went_in
 from mypaisa_agent.wealth.curve import arrow, place, whole
 from mypaisa_agent.wealth.pictures.common import Made, View
 from mypaisa_agent.wealth.pictures.deposits import said, stat_of, whose_fact, whose_said
+from mypaisa_agent.wealth.pictures.homes import ended, ended_first
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, clamp_share, js_round, sum_of
 from mypaisa_agent.wealth.rows import number_attr
 from mypaisa_agent.wealth.trail import Moved, read_moved
@@ -63,6 +64,10 @@ def _moved(v: View) -> Moved | None:
 
 def _noun(v: View) -> str:
     return "units" if v.s.holding.record.kind in UNIT_KINDS else "shares"
+
+
+def _are(v: View) -> str:
+    return "are" if ended(v) is None else "were"
 
 
 def _price_word(v: View) -> str:
@@ -224,7 +229,7 @@ def holding(v: View) -> Made | None:
     )
     picture = Picture(
         today=v.s.today,
-        rest=said(f"{noun.capitalize()} wide, price tall: the area is what they are worth."),
+        rest=ended_first(v, said(f"{noun.capitalize()} wide, price tall: the area is what they {_are(v)} worth.")),
         says=(
             PicSay(key="put", text=_put_said(v, m, paid)),
             PicSay(key="gain", text=(*_gain_said(v, m), *_over_said(v, price, paid))),
@@ -253,8 +258,8 @@ def _put_said(v: View, m: Moved | None, paid: Decimal | None) -> tuple[Bit, ...]
 
 
 def _over_said(v: View, price: Decimal, paid: Decimal | None) -> tuple[Bit, ...]:
-    """How far a share stands from what was paid for it, once that shows in its pence."""
-    if paid is None:
+    """How far a share stands from what was paid for it, once that shows in its pence; nothing without a price."""
+    if paid is None or price_of(v.s.holding) is None:
         return ()
     ccy = v.s.ccy
     apart = WIDE.subtract(exact(price, ccy).amount, exact(paid, ccy).amount)
@@ -329,7 +334,7 @@ def plan(v: View) -> Made | None:
     )
     picture = Picture(
         today=v.s.today,
-        rest=said("Each step is a payment. The line is what they are worth."),
+        rest=ended_first(v, said(f"Each step is a payment. The line is what they {_are(v)} worth.")),
         says=(
             PicSay(key="put", text=_paid_said(v, m)),
             PicSay(key="gain", text=_gain_said(v, m)),
@@ -365,5 +370,7 @@ def _month_said(x: PicMonth, *, is_last: bool) -> tuple[Bit, ...]:
 
 
 def _is_due(v: View) -> bool:
-    """Whether the newest event is the next payment."""
-    return any(x.rows and x.rows[0].id == NEXT for x in v.sheet.sections if isinstance(x, EventsSection))
+    """Whether the newest event is the next payment, which a fund that is over has none of."""
+    return ended(v) is None and any(
+        x.rows and x.rows[0].id == NEXT for x in v.sheet.sections if isinstance(x, EventsSection)
+    )

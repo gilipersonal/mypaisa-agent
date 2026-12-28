@@ -122,7 +122,7 @@
 		class="hm-figs"
 		class:long={month.owed.currency === 'INR'}
 		class:lit-on={lit}
-		class:lit-tall={longest > 20}
+		class:lit-tall={longest > 18}
 		style:--n={longest}
 	>
 		<div>

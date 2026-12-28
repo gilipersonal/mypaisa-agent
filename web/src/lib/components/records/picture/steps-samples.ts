@@ -3,6 +3,7 @@ import type { Fig } from '#lib/wealth/overview.ts';
 import type { PayoutsDraw, Picture, PicDay, PicSay, StepsDraw, TermDraw } from '#lib/wealth/picture.ts';
 import type { RecordSheet } from '#lib/wealth/records.ts';
 import type { SheetTrail } from '#lib/wealth/trail.ts';
+import { partsOf } from './steps-common.ts';
 
 export type TermSheet = RecordSheet & { picture: Picture & { draw: StepsDraw | PayoutsDraw | TermDraw } };
 
@@ -112,13 +113,25 @@ export function payouts(count: number, paid: number) {
 
 /** A policy with a premium each 29 Apr from 2027, and the day it matures the year after the last. */
 export function policy(premiums: number, more: Partial<TermDraw> = {}) {
-	const days: PicDay[] = Array.from({ length: premiums }, (_, i) => ({
-		day: iso(2027 + i, 3, 29),
-		label: `29 Apr ${String(2027 + i)}`,
-		what: 'premium'
-	}));
-	const last = 2027 + premiums;
-	days.push({ day: iso(last, 3, 29), label: `29 Apr ${String(last)}`, what: 'end' });
+	return insured(
+		Array.from({ length: premiums }, (_, i) => iso(2027 + i, 3, 29)),
+		iso(2027 + premiums, 3, 29),
+		more
+	);
+}
+
+/** A policy with a premium on the 5th of each month from January 2027. */
+export const monthly = (premiums: number) =>
+	insured(
+		Array.from({ length: premiums }, (_, i) => iso(2027, i, 5)),
+		iso(2027, premiums, 20)
+	);
+
+function insured(due: readonly string[], ends: string, more: Partial<TermDraw> = {}) {
+	const premiums = due.length;
+	const label = (day: string) => `${String(Number(day.slice(8)))} ${partsOf(day).month} ${day.slice(0, 4)}`;
+	const days: PicDay[] = due.map((day) => ({ day, label: label(day), what: 'premium' }));
+	days.push({ day: ends, label: label(ends), what: 'end' });
 	const says: PicSay[] = [
 		...days.slice(0, -1).map((d, i) => ({
 			key: `day:${String(i)}`,
@@ -163,9 +176,9 @@ export function ppf(count: number) {
 }
 
 /** A certificate whose day was 11 Jun 2025; `asked` while nobody has said where its money went. */
-export function matured(asked: boolean) {
-	const days: PicDay[] = [{ day: '2025-06-11', label: 'Wed 11 Jun 2025', what: 'end', done: true }];
-	const draw: TermDraw = { kind: 'term', scheme: 'certificate', days, since: 17, counted: false };
+export function matured(asked: boolean, day = '2025-06-11', since = 17) {
+	const days: PicDay[] = [{ day, label: day === '2025-06-11' ? 'Wed 11 Jun 2025' : day, what: 'end', done: true }];
+	const draw: TermDraw = { kind: 'term', scheme: 'certificate', days, since, counted: false };
 	const asks = [{ title: 'Say where the money went', note: 'Then this record can close.', ask: 'Say where it went' }];
 	return sheetOf(220_000, draw, asked ? { asks } : {});
 }

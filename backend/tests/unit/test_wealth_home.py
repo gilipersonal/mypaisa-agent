@@ -19,6 +19,7 @@ from mypaisa_agent.domain.overview import (
     Overview,
     RowsPart,
     RunoffPart,
+    StackItem,
     StackPart,
     TextPart,
     WealthCard,
@@ -262,11 +263,29 @@ def test_ma388_ac2_liquid_and_locked_names_the_next_payout_and_what_is_locked() 
     assert fixed.note == "20 pay out at maturity; next Term Deposit 2 yr (7.6%) · Post Office,"
     assert fixed.note_fig == Fig(amount=Decimal(490576), currency="INR")
     assert fixed.note_after == "on Thu 10 Dec"
-    assert locked.note == "4 homes, 5 pensions that unlock at 57, 7 policies, and 1 PPF"
+    assert locked.note == "4 homes, 5 pensions that unlock at 57 and 60, 7 policies, and 1 PPF"  # MA-491: an NPS at 60
     assert liquid.fig.amount + fixed.fig.amount + locked.fig.amount == 1178527
     mashus = card(overview("mashu"), "liquidity").parts[0]
     assert isinstance(mashus, StackPart)
     assert mashus.items[1].note == "1 pays out at maturity; next the saver,"  # household-v5's board words (D3)
+
+
+def test_ma491_the_next_to_pay_out_is_never_one_whose_day_has_gone() -> None:
+    on_the_day, after = (
+        H.model_copy(update={"today": date(2026, 12, 10)}),
+        H.model_copy(update={"today": date(2026, 12, 11)}),
+    )
+
+    def fixed(h: HouseholdFigures) -> StackItem:
+        (stack,) = card(compose_overview(h, AKASH, HOUSEHOLD_VIEW, "GBP"), "liquidity").parts
+        assert isinstance(stack, StackPart)
+        return stack.items[1]
+
+    assert fixed(on_the_day).note_after == "on Thu 10 Dec"
+    assert fixed(on_the_day).note.startswith("20 pay out at maturity; next ")
+    assert fixed(after).note_after == "on Mon 14 Dec"
+    assert fixed(after).note.startswith("19 pay out at maturity, 1 was due; next ")
+    assert fixed(after).fig == fixed(on_the_day).fig
 
 
 def test_ma388_ac2_liquid_and_locked_with_nothing_paying_out_or_locked() -> None:

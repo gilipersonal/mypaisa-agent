@@ -77,7 +77,18 @@
 						"text": " is borrowed, 67.7% of the value. SBI, Akash’s."
 					}
 				],
-				"apart": true
+				"apart": true,
+				"quiet": [
+					{
+						"fig": {
+							"amount": "2312064",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is borrowed. SBI, Akash’s."
+					}
+				]
 			},
 			{
 				"key": "drawn",

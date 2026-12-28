@@ -15,6 +15,8 @@ export interface PicSay {
 	key: string;
 	text: Bit[];
 	apart?: boolean;
+	/** What may still be said with amounts hidden, in place of an `apart` sentence. */
+	quiet?: Bit[];
 }
 
 /** A figure round the picture: `fig`, `text` or `change`, exactly one, and `sub`, a few words under it. `lights`
@@ -91,6 +93,8 @@ export interface HomeDraw {
 	kind: 'home';
 	owned?: number;
 	owed?: number;
+	/** How high all that was put in stands, when it is more than the price. */
+	putY?: number;
 	owners: PicOwner[];
 	values: PicValue[];
 	due?: string;
@@ -164,6 +168,8 @@ export interface TermDraw {
 	days?: PicDay[];
 	since?: number;
 	counted: boolean;
+	/** Today's value is, on its record, what giving it up pays. */
+	givenUp?: boolean;
 }
 
 /** Shares or units held at a price: as wide as the number and as tall as the price. `put_y` is the price paid on

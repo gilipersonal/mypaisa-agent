@@ -124,6 +124,8 @@ the six options stay there as `round1.html`. Heights in px, from `kit/check.cjs`
 Tags on Assets (`all/list-build.py`): every row, a key over the kinds that filters, and the dark card's three figures. A phone's rows move from 74 to 86 px for property, 88 to 95 for deposits, and get shorter for
 pensions, investments and cash.
 
-**Settled:** a PPF and a life policy are tagged Locked in, and the dark card counts them under Locked, on Assets and on Home alike (Arun, 28 Dec 2026: "Yes, build 3a", to "Build 3a, and count PPF and life policies as Locked?"). What is owned does not change.
+**Settled:** a PPF and a life policy are tagged Locked in, and the dark card counts them under Locked, on Assets, and in `GET /v1/overview`'s liquidity figures; Home in the browser has no such card since MA-477 (Arun, 28 Dec 2026: "Yes, build 3a", to "Build 3a, and count PPF and life policies as Locked?"). What is owned does not change.
+
+**Loans:** a loan's page keeps MA-473's two sides, as the options page told Arun on 28 Dec 2026 ("Loans keep the pages they have."), and it is put to him again at the merge question.
 
 **For the build:** at 1024 px the key's words nearly touch; "Movable" may leave a phone's deposit rows if they feel tall; the XIRR chip is 26 px tall with a larger press area; a pension's details have a pencil only where the app allows one.

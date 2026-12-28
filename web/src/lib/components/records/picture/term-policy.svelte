@@ -9,7 +9,7 @@
 	import type { DrawProps } from './draw.ts';
 	import Hit from './Hit.svelte';
 	import { arriveOnce, figOf, isLong, many, saysFigs } from './steps-common.ts';
-	import { columnsOf, GROUND, leavesOf, litLeaf, sameDay } from './term-days.ts';
+	import { columnsOf, GROUND, isDue, leavesOf, litLeaf, sameDay } from './term-days.ts';
 	import TermLeaves from './term-leaves.svelte';
 
 	let { draw, sheet, pic, masked }: DrawProps<TermDraw> = $props();
@@ -19,9 +19,15 @@
 
 	const leaves = $derived(leavesOf(draw, sheet.picture));
 	const lit = $derived(litLeaf(leaves, pic.lit));
-	/** The premiums still to pay, by their leaf. */
-	const due = $derived(leaves.flatMap((l, i) => (l.brings === 'premium' && !l.done ? [i] : [])));
-	const paid = $derived(due.filter((i) => i <= lit).length);
+	/** The leaves of the premiums still to pay, each with its slab; and every premium's own key. */
+	const due = $derived(leaves.flatMap((l, i) => (isDue(l) ? [i] : [])));
+	const premiums = $derived(due.flatMap((i) => leaves[i]?.days ?? []));
+	/** How many are paid by the day that is lit, which may be inside a year. */
+	const paid = $derived.by(() => {
+		const at = premiums.indexOf(pic.lit ?? '');
+		return at < 0 && lit >= 0 ? premiums.length : at + 1;
+	});
+	const folded = $derived(premiums.length > due.length);
 	const tall = $derived(columnsOf(draw, due.length, hidden));
 	const bare = $derived(due.length === 0 && tall.cover === undefined);
 	const low = $derived(tall.now < 46);
@@ -36,12 +42,11 @@
 	/** What is left to pay once the lit premium is: the last amount in its sentence, after the premium itself. */
 	const left = $derived.by(() => {
 		if (paid === 0) return figOf(sheet.picture, 'premiums') ?? saysFigs(sheet.picture, 'premiums').at(-1);
-		const figs = saysFigs(sheet.picture, leaves[due[paid - 1] ?? -1]?.key ?? '');
+		const figs = saysFigs(sheet.picture, premiums[paid - 1] ?? '');
 		return figs.length > 1 ? figs.at(-1) : undefined;
 	});
-	const each = $derived(sameDay(due.flatMap((i) => leaves[i] ?? [])));
+	const each = $derived(folded ? undefined : sameDay(due.flatMap((i) => leaves[i] ?? [])));
 	const last = $derived(leaves.at(-1));
-	const given = $derived(draw.scheme === 'endowment' || draw.scheme === 'ulip');
 
 	/** Where a premium goes when it is paid: from its place in the pile to its own leaf. */
 	const drop = (nth: number) => GROUND + 12 - (GROUND - 1 - (due.length - nth) * tall.slab);
@@ -114,7 +119,7 @@
 		<div class="term-w" style:bottom={low ? `${String(Math.max(tall.now, over ?? 0))}px` : undefined}>
 			<b class={{ long: isLong(sheet.value) }}><Money fig={sheet.value} /></b>
 			<span>
-				{#if given}<span class="st-wide">if given up</span>{/if}
+				{#if draw.givenUp}<span class="st-wide">if given up</span>{/if}
 				today
 			</span>
 		</div>
@@ -134,13 +139,13 @@
 						<Money fig={also} />
 					</span>{/if}
 			{:else}
-				<b>At maturity</b><span>amount not on record</span>
+				<b>At maturity</b><span>not on record</span>
 			{/if}
 		</div>
 	</div>
 	<i class="term-gnd"></i>
 	{#each due as leaf, nth (leaf)}
-		{@const gone = leaf <= lit}
+		{@const gone = premiums.indexOf(leaves[leaf]?.key ?? '') < paid}
 		<i
 			class="term-slab"
 			data-part="premium"
@@ -154,14 +159,14 @@
 	{/each}
 	{#if due.length > 0}
 		<div class={['term-due', { on: pic.is('premiums') }]} style:bottom="calc(100% - {GROUND - (over ?? 0)}px)">
-			{#if paid === due.length}
+			{#if paid === premiums.length}
 				<b>Nothing</b><span>left to pay</span>
 			{:else}
 				<b>
-					{#if left}<Money fig={left} />{:else}{many(due.length - paid, 'premium')}{/if}
+					{#if left}<Money fig={left} />{:else}{many(premiums.length - paid, 'premium')}{/if}
 				</b>
 				<span>
-					left to pay{#if left}<span class="st-wide">, {many(due.length - paid, 'premium')}</span>{/if}
+					left to pay{#if left}<span class="st-wide">, {many(premiums.length - paid, 'premium')}</span>{/if}
 				</span>
 			{/if}
 		</div>
@@ -178,7 +183,7 @@
 	/>
 	{#if due.length > 0}
 		<span class="st-lab" style="left:0;top:{GROUND + 62}px">
-			{each ? `A premium each ${each}` : 'The premiums to pay'}
+			{each ? `A premium each ${each}` : `The premiums to pay${folded ? ', by year' : ''}`}
 		</span>
 	{/if}
 	{#if due.length === 0 && leaves.length > 8}
@@ -206,7 +211,7 @@
 		<Hit
 			{pic}
 			key="premiums"
-			label="Still to pay: {many(due.length, 'premium')}"
+			label="Still to pay: {many(premiums.length, 'premium')}"
 			style="left:26%;width:47%;height:{high}px;top:{GROUND - high - (over ?? 0)}px"
 		/>
 	{/if}

@@ -15,7 +15,12 @@ export interface TermLeaf {
 	done: boolean;
 	label: string;
 	on: DayParts;
+	/** The key of each day on it: its own, or a year's premiums, which it lights by the last of them. */
+	days: readonly string[];
 }
+
+/** The most premiums that have a slab and a leaf each: past these a slab is a line, and a leaf has no inside. */
+const MOST = 35;
 
 /** A leaf a day. The last day lights the end of it all, and a premium or an interest of that same day is on its leaf. A
  * PPF's last interest goes in on the day it opens, so its last leaf has one when it falls on the interest's own day. */
@@ -25,30 +30,48 @@ export function leavesOf(draw: TermDraw, picture: Picture | undefined): TermLeaf
 	const credits = days.filter((d) => d.what === 'credit');
 	const opens =
 		draw.scheme === 'ppf' && credits.length > 0 && credits.every((c) => c.day.slice(4) === days[end]?.day.slice(4));
-	return days.flatMap((d, i) => {
+	const leaves = days.flatMap((d, i): TermLeaf[] => {
 		const twin = end >= 0 && i !== end && d.day === days[end]?.day;
 		if (twin) return [];
 		const own = `day:${String(i)}`;
 		const with_ = i === end ? days.find((o) => o !== d && o.day === d.day)?.what : d.what;
 		const brings = with_ === 'premium' || with_ === 'credit' ? with_ : i === end && opens ? 'credit' : undefined;
 		const names: [string, ...string[]] = draw.scheme === 'ppf' ? ['open', 'end', own] : ['end', 'open', own];
+		const key = i === end ? keyOf(picture, names) : own;
 		return [
 			{
-				key: i === end ? keyOf(picture, names) : own,
+				key,
 				what: d.what,
 				...(brings ? { brings } : {}),
 				done: d.done === true,
 				label: d.label,
-				on: partsOf(d.day)
+				on: partsOf(d.day),
+				days: [key]
 			}
 		];
 	});
+	return leaves.filter(isDue).length > MOST ? byYear(leaves) : leaves;
+}
+
+/** A premium still to pay. */
+export const isDue = (leaf: TermLeaf): boolean => leaf.brings === 'premium' && !leaf.done;
+
+/** The premiums of one year on one leaf, lit by the last of them. */
+function byYear(leaves: readonly TermLeaf[]): TermLeaf[] {
+	const out: TermLeaf[] = [];
+	for (const leaf of leaves) {
+		const before = out.at(-1);
+		if (before && isDue(before) && isDue(leaf) && leaf.what !== 'end' && before.on.y === leaf.on.y)
+			out[out.length - 1] = { ...leaf, days: [...before.days, ...leaf.days] };
+		else out.push(leaf);
+	}
+	return out;
 }
 
 /** The leaf a key lights: its own, and the last for either word that means the end. */
 export function litLeaf(leaves: readonly TermLeaf[], key: string | undefined): number {
 	if (key === undefined) return -1;
-	const at = leaves.findIndex((l) => l.key === key);
+	const at = leaves.findIndex((l) => l.days.includes(key));
 	return at < 0 && (key === 'end' || key === 'open') && leaves.at(-1)?.what === 'end' ? leaves.length - 1 : at;
 }
 
@@ -57,25 +80,26 @@ export interface Columns {
 	cover?: number;
 	/** What it pays at maturity; its column is open while that is not on record. */
 	end?: number;
-	/** A premium's own, all one height: the pile shows how many, never how much. */
+	/** A premium's own, or a year's of them, all one height: the pile shows how many, never how much. */
 	slab: number;
 }
 
 const HIDDEN = { now: 62, cover: 106, end: 148 };
 
 /** The columns' heights, px. Hidden, they stand at the same places on every record. */
-export function columnsOf(draw: TermDraw, premiums: number, masked: boolean): Columns {
+export function columnsOf(draw: TermDraw, slabs: number, masked: boolean): Columns {
 	const tall = draw.coverY === 1 ? 126 : 148;
 	const high = (y: number | undefined, at: number) =>
 		y === undefined ? undefined : masked ? at : Math.max(4, y * tall);
 	const cover = high(draw.coverY, HIDDEN.cover);
 	const end = high(draw.endY, HIDDEN.end);
-	const room = Math.min(74, (cover ?? 100) - 28);
+	// the pile stays under the awning: many slabs are thin ones
+	const room = Math.max(8, Math.min(74, (cover ?? 100) - 28));
 	return {
 		now: high(draw.nowY, HIDDEN.now) ?? HIDDEN.now,
 		...(cover === undefined ? {} : { cover }),
 		...(end === undefined ? {} : { end }),
-		slab: Math.min(8, Math.max(2, room / Math.max(1, premiums)))
+		slab: Math.min(8, room / Math.max(1, slabs))
 	};
 }
 

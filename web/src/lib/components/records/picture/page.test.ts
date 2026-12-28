@@ -15,6 +15,8 @@ import {
 	footSpans,
 	headChips,
 	hush,
+	keptIn,
+	leftOf,
 	leftOut,
 	named,
 	pageOf,
@@ -23,6 +25,7 @@ import {
 	untold,
 	xirrOf
 } from './page.ts';
+import { PicState } from './pic.svelte.ts';
 
 const edit = (field: string, label = field, current = '1'): RecordEdit => ({
 	recordId: 'fd',
@@ -269,6 +272,50 @@ describe('MA-489 1a: where each part of the record stands', () => {
 	});
 });
 
+describe('MA-489 1a: the lines a corrected figure leaves', () => {
+	const inr = { amount: '500', currency: 'INR' } as const;
+	const edits = (n: number) => ({ amount: edit(`event.${String(n)}.amount`), day: edit(`event.${String(n)}.day`) });
+	const paid = (n: number) => ({ id: String(n), title: [], note: [], fig: inr, edits: edits(n) });
+	const book: SheetSection = {
+		kind: 'ledger',
+		title: 'Payments and balances',
+		aside: '',
+		payments: {
+			label: 'Payments · 2',
+			runs: [paid(2)],
+			history: {
+				open: 'Show all 2 payments',
+				title: 'Every payment',
+				sub: [],
+				years: [
+					{
+						label: '2026',
+						said: [],
+						rows: [2, 1].map((n) => ({ id: String(n), day: '', on: '', what: '', fig: inr, edits: edits(n) }))
+					}
+				],
+				foot: []
+			}
+		},
+		balances: { label: 'Balances · 1', first: 3, rows: [paid(3)] }
+	};
+	const own = sheet([book, details([detail('held', 'Lotus Bank', { edit: edit('held_with') }), blank('nominee')])]);
+	const kept = keptIn(own, partsOf(own, picture()), ['value']);
+
+	it('every list’s own, each field once, and none that has its line above', () => {
+		expect(kept.missing).toEqual(['held_with', 'nominee']);
+		expect(kept.ledger).toEqual([2, 1, 3].flatMap((n) => [`event.${String(n)}.amount`, `event.${String(n)}.day`]));
+		expect(keptIn(own, partsOf(own, picture()), ['nominee']).missing).toEqual(['held_with']);
+	});
+
+	it('stand on the page, but for those of the list that is open', () => {
+		expect(leftOf(kept, undefined)).toEqual([...kept.missing, ...kept.ledger]);
+		expect(leftOf(kept, 'ledger')).toEqual(kept.missing);
+		expect(leftOf(kept, 'missing')).toEqual(kept.ledger);
+		expect(leftOf(kept, 'files')).toEqual([...kept.missing, ...kept.ledger]);
+	});
+});
+
 describe('MA-489 1a: the foot', () => {
 	const event = (title: string, more: object = {}) => ({ id: title, title, note: 'paid out', ...more });
 	const events = (rows: object[], aside: string, more: object = {}): SheetSection =>
@@ -398,6 +445,27 @@ describe('MA-489 1a: small words', () => {
 		const quiet = untold(whole);
 		expect([quiet.says?.map((s) => s.key), quiet.facts?.map((f) => f.id)]).toEqual([['bought'], ['paid']]);
 		expect(untold(picture())).toMatchObject({ says: [], facts: [] });
+	});
+
+	it('MA-489: with amounts hidden, a sentence that sets the two against each other says its quiet words', () => {
+		const loan = {
+			key: 'loan',
+			text: [{ text: 'Owed, 53% of the value. Northgate.' }],
+			apart: true,
+			quiet: [{ text: 'Owed. Northgate.' }]
+		};
+		const plain = { key: 'bought', text: [{ text: 'Bought in 2019.' }] };
+		const whole = picture({ says: [loan, { key: 'own', text: [{ text: '47% is owned.' }], apart: true }, plain] });
+		const quiet = untold(whole);
+		expect(quiet.says).toEqual([{ key: 'loan', text: loan.quiet }, plain]);
+		// pressed, its tile says those words, and not the line at rest
+		const pic = new PicState(() => quiet);
+		pic.press('loan');
+		expect(pic.says).toEqual(loan.quiet);
+		// shown, the page says the whole of it
+		const shown = new PicState(() => whole);
+		shown.press('loan');
+		expect(shown.says).toEqual(loan.text);
 	});
 
 	it('hides both halves of a price times a number of shares', () => {

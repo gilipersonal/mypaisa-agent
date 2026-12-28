@@ -1,6 +1,8 @@
 /** The calendar leaves between the day a figure was taken and today (MA-489, 1a): a month each, so how old it is can be
  * seen. The days are the record's own; this counts the months between them and folds the ones there is no room for. */
 
+import type { Player } from '#lib/components/home/month/leaves-motion.ts';
+
 export interface Leaf {
 	/** "Apr", or "+14" where months are folded together. */
 	month: string;
@@ -33,4 +35,13 @@ export function leavesOf(taken: string, today: string, room: number): Leaf[] {
 	const kept = most - 4;
 	const folded: Leaf = { month: `+${String(between.length - kept)}`, what: 'folded' };
 	return [then, folded, ...between.slice(between.length - kept), now];
+}
+
+/** The leaves flip past, one after another, from the day it was taken to today; never under Reduce Motion. */
+export function flipPast(player: Player, leaves: readonly HTMLElement[], step: number, wait: number): void {
+	if (player.env.reduced()) return;
+	const frames = [{ transform: 'none' }, { transform: 'rotateX(-86deg)', offset: 0.35 }, { transform: 'none' }];
+	leaves.slice(1).forEach((leaf, i) => {
+		player.move(leaf, frames, 380, { delay: wait + i * step, fill: 'none' });
+	});
 }

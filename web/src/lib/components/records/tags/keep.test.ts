@@ -7,6 +7,7 @@ import {
 	KEY,
 	countOf,
 	figOf,
+	hides,
 	holds,
 	keptGroups,
 	keptIn,
@@ -56,6 +57,15 @@ describe('a page kept to a word', () => {
 		expect([recordsText(1), recordsText(15)]).toEqual(['1 record', '15 records']);
 	});
 
+	it('MA-491 AC3: a figure of the dark card and the word it presses say the same, though the api rounds each by itself', () => {
+		for (const part of PARTS) {
+			const choice = totalOf(part);
+			expect(choice && figOf(choice, PAGE.tags, PARTS)).toEqual(part.fig);
+		}
+		expect(PAGE.tags.find((t) => t.id === 'fixed_term')?.total).not.toEqual(PARTS[1]?.fig);
+		expect(figOf('fixed_term', PAGE.tags, [])).toEqual(gbp('19554'));
+	});
+
 	it('MA-491 AC3: a kind is whole, or its records with the word and its split’s own figure, or none', () => {
 		expect(keptIn(group('property'), 'illiquid')).toMatchObject({ whole: true, figs: [gbp('540011')], moved: true });
 		const some = keptIn(group('deposits'), 'locked_in');
@@ -95,6 +105,15 @@ describe('a page kept to a word', () => {
 		expect(part && 'rest' in part).toBe(false);
 		const { split: _split, ...bare } = group('deposits');
 		expect(keptGroups([bare], 'fixed_term')).toEqual([]);
+	});
+
+	it('MA-491: gives way to a kind an address names that the word leaves out', () => {
+		const kept = keptGroups(PAGE.groups, 'fixed_term');
+		const [first] = PAGE.groups;
+		expect(first && hides('fixed_term', kept, first.id)).toBe(true);
+		expect(first && hides(undefined, PAGE.groups, first.id)).toBe(false); // no word, and every kind is there
+		expect(hides(undefined, PAGE.groups, 'no-such-kind')).toBe(false);
+		expect(hides('fixed_term', kept)).toBe(false); // no kind is asked for
 	});
 });
 

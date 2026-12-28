@@ -8,24 +8,26 @@ words say so.
 Every kind can land here, so each figure its sheet holds comes with it, with its pencil and its file."""
 
 from collections.abc import Mapping, Sequence
+from decimal import Decimal
 from typing import Final, NamedTuple
 
 from mypaisa_agent.domain.asset_sheet import CalloutSection, EventsSection, PayoutSection, PayoutsSection, StatsSection
 from mypaisa_agent.domain.assets import Bit, Stat
-from mypaisa_agent.domain.home import HOUSEHOLD_VIEW
+from mypaisa_agent.domain.home import HouseholdFigures
 from mypaisa_agent.domain.kinds import Liquidity
+from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.pictures import PicFact, PicNote, PicSay, Picture, SliceDraw
 from mypaisa_agent.wealth.asset_sheet import equal_share, whose_of
-from mypaisa_agent.wealth.assets import KINDS, Page, growths_of, kind_of, kind_total, share_word
+from mypaisa_agent.wealth.assets import KINDS, kind_of, share_word, total_in
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, in_head
 from mypaisa_agent.wealth.home import money as fig
 from mypaisa_agent.wealth.parts import beside_fig
 from mypaisa_agent.wealth.pictures.common import Made, View
 from mypaisa_agent.wealth.pictures.deposits import each_held, long_day, said, stat_of, whose_text
 from mypaisa_agent.wealth.pictures.homes import ended, owner_keys, owners_of, part_text, parts_said, place
-from mypaisa_agent.wealth.rounding import WIDE, clamp_share, js_round, sum_of
+from mypaisa_agent.wealth.rounding import WIDE, clamp_share, js_round, largest_remainder, sum_of
 from mypaisa_agent.wealth.rows import text_attr
-from mypaisa_agent.wealth.totals import assets_of, gbp_of
+from mypaisa_agent.wealth.totals import amount_of, assets_of, gbp_of
 from mypaisa_agent.wealth.words import capital, day_of, how_soon, number_word
 
 CASH: Final = "cash"
@@ -90,7 +92,7 @@ def whole_of(v: View) -> Whole:
     every = held if counted else [*held, own]
     ccy = s.ccy if all(x.record.ccy == s.ccy for x in every) else s.head
     this = js_round(in_head(s.value, s.ccy, ccy, s.h.rates))
-    _, total = kind_total(Page(s.a, s.reader, HOUSEHOLD_VIEW, ccy), kind, growths_of(s.a))
+    total = totals_of(s.h, ccy)[kind]
     if not counted:
         total = WIDE.add(total, this)
     usable = kind == CASH and all(x.record.liquidity is Liquidity.LIQUID for x in every)
@@ -114,6 +116,18 @@ def whole_of(v: View) -> Whole:
         ),
         counted=counted,
     )
+
+
+def totals_of(h: HouseholdFigures, ccy: Currency) -> dict[str, Decimal]:
+    """Each kind's total as its group on Assets shows it to the household, rounded together so they add up to the
+    head. Only what each record is worth is read: no growth is worked out for it."""
+    every = assets_of(h)
+    shown: dict[str, list[Decimal]] = {k.id: [] for k in KINDS}
+    for x in every:
+        shown[kind_of(x)].append(in_head(amount_of(x), x.record.ccy, ccy, h.rates))
+    sums = [sum_of(xs) for xs in shown.values()]
+    head = total_in(sum_of(sums), sum_of([gbp_of(x, h.rates) for x in every]), ccy, h.rates)
+    return dict(zip(shown, largest_remainder(sums, head), strict=True))
 
 
 def _missing(asked: int) -> str:
@@ -267,12 +281,14 @@ def _from_facts(note: str) -> tuple[PicFact, ...]:
 
 
 def carried_of(v: View) -> Sequence[Stat]:
+    """What is not said already; a record that is over has no next payout."""
+    gone = SAID_HERE if ended(v) is None else SAID_HERE | {"next"}
     return [
         stat
         for x in v.sheet.sections
         if isinstance(x, StatsSection | PayoutSection | PayoutsSection)
         for stat in x.stats
-        if stat.id not in SAID_HERE
+        if stat.id not in gone
     ]
 
 

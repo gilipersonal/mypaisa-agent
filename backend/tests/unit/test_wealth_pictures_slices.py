@@ -6,11 +6,15 @@ from decimal import Decimal
 
 import pytest
 
-from mypaisa_agent.domain.assets import AssetFigures
+from mypaisa_agent.domain.assets import AssetFigures, AssetFilters
+from mypaisa_agent.domain.home import HOUSEHOLD_VIEW
+from mypaisa_agent.domain.kinds import Side
+from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.pictures import Picture, SliceDraw
 from mypaisa_agent.domain.records import Owner, RecordStatus
 from mypaisa_agent.wealth.asset_page import compose_asset_page
-from mypaisa_agent.wealth.pictures.slices import ago, one_slice
+from mypaisa_agent.wealth.assets import compose_assets, kind_of
+from mypaisa_agent.wealth.pictures.slices import ago, one_slice, totals_of, whole_of
 from tests.unit.test_wealth_accounts import plain
 from tests.unit.test_wealth_asset_sheet import asset_ids, changed, gbp, holding, read
 from tests.unit.test_wealth_pictures_homes import amounts_in_words, fact, ids, pencils, told, valued_at, view
@@ -32,6 +36,14 @@ def only(a: AssetFigures, *kept: str) -> AssetFigures:
         update={"holdings": tuple(x for x in a.figures.holdings if x.record.record_id in kept)}
     )
     return a.model_copy(update={"figures": figures, "others": ()})
+
+
+def closed(a: AssetFigures, record_id: str) -> AssetFigures:
+    """The household with this record closed, so it is no longer counted."""
+    a = valued_at(a, record_id, holding(record_id).state.value, RecordStatus.CLOSED)
+    gone = tuple(x for x in a.figures.holdings if x.record.record_id == record_id)
+    kept = tuple(x for x in a.figures.holdings if x.record.record_id != record_id)
+    return a.model_copy(update={"figures": a.figures.model_copy(update={"holdings": kept}), "others": gone})
 
 
 def as_of(a: AssetFigures, record_id: str, day: date) -> AssetFigures:
@@ -56,7 +68,7 @@ def test_ma489_an_account_is_its_part_of_the_cash_that_can_be_used_now() -> None
     assert plain(p.rest) == "This pot is 0.8% of the cash the household can use now."
     assert told(p, "share") == "181 GBP of the household\u2019s 21708 GBP is here: 0.8%."
     assert told(p, "rest") == "21527 GBP is in the other 16 accounts."
-    assert told(p, "each") == "Half each: 91 GBP is Akash\u2019s and 91 GBP is Mashu\u2019s."
+    assert told(p, "each") == "Half each: 90.50 GBP is Akash\u2019s and 90.50 GBP is Mashu\u2019s."  # they add up
     assert told(p, "access") == "It can be taken out today, like the rest of the 21708 GBP."
     assert ids(p) == ["access", "whose", "share", "taken"]
     assert fact(p, "taken").edit is not None
@@ -118,14 +130,43 @@ def test_ma489_a_record_that_matured_is_set_beside_what_is_still_open() -> None:
 
 
 def test_ma489_a_closed_account_cannot_be_taken_out_today() -> None:
-    a = valued_at(read()[1], "savings_account_1", holding("savings_account_1").state.value, RecordStatus.CLOSED)
-    gone = tuple(x for x in a.figures.holdings if x.record.record_id == "savings_account_1")
-    kept = tuple(x for x in a.figures.holdings if x.record.record_id != "savings_account_1")
-    a = a.model_copy(update={"figures": a.figures.model_copy(update={"holdings": kept}), "others": gone})
-    p, _ = made(a, "savings_account_1")
+    p, _ = made(closed(read()[1], "savings_account_1"), "savings_account_1")
     assert plain(p.rest).startswith("It is closed. ")
     assert "access" not in {x.key for x in p.says}
     assert "access" not in ids(p)
+
+
+@pytest.mark.parametrize(("record_id", "gone"), [("sbi_fd", ""), ("saver", ""), ("mis_1", "next")])
+def test_ma491_a_closed_deposit_asks_nothing_on_its_day_and_pays_nothing_more(record_id: str, gone: str) -> None:
+    a = read()[1]
+    p, _ = made(a, record_id)
+    assert (len(p.notes), gone in ids(p)) == ((1, False) if not gone else (0, True))
+    p, _ = made(closed(a, record_id), record_id)
+    assert p.notes == ()
+    assert "next" not in ids(p)
+    assert plain(p.rest).startswith("It is closed. ")
+
+
+def test_ma489_a_whole_is_its_groups_own_total_on_assets_and_needs_no_growth(monkeypatch: pytest.MonkeyPatch) -> None:
+    reader, a = read()
+    kinds = {kind_of(x): x.record.record_id for x in a.figures.holdings if x.spec.side is Side.ASSET}
+    currencies: tuple[Currency, ...] = ("GBP", "INR", "USD", "EUR")
+    groups = {
+        (c, g.id): g.total.amount
+        for c in currencies
+        for g in compose_assets(a, reader, HOUSEHOLD_VIEW, c, AssetFilters()).groups
+    }
+    assert {(c, k) for c in currencies for k in kinds} == set(groups)
+    assert {(c, k): n for c in currencies for k, n in totals_of(a.figures, c).items() if k in kinds} == groups
+    views = [view(a, reader, i) for i in kinds.values()]
+
+    def solved(*_: object) -> None:
+        pytest.fail("a slice works out no growth")
+
+    monkeypatch.setattr("mypaisa_agent.wealth.assets.growth_of", solved)
+    for v in views:
+        whole = whole_of(v)
+        assert whole.draw.total.amount == groups[whole.draw.total.currency, kind_of(v.s.holding)]
 
 
 def test_ma489_a_record_worth_nothing_is_no_part_of_the_whole() -> None:
@@ -142,9 +183,11 @@ def test_ma489_five_owners_or_unequal_ones_each_have_their_part() -> None:
     assert sum(o.share for o in draw.owners) == ONE
     assert sum(o.fig.amount for o in draw.owners) == Decimal(37290)
     assert told(p, "each") == "27785 INR is Mashu\u2019s and 9505 INR is Akash\u2019s."
+    assert plain(fact(p, "whose").sub) == "shared"  # no one part is each one's
     five = tuple(Owner(member=m, share_pct=Decimal(20)) for m in ("akash", "mashu", "mani", "asha", "ravi"))
     p, draw = made(changed(read()[1], "savings_account_1", owners=five), "savings_account_1")
     assert [o.share for o in draw.owners] == [Decimal("0.2")] * 5
+    assert plain(fact(p, "whose").sub) == "shared, 7458 INR each"
     assert fact(p, "whose").lights == ("each", "owner:0", "owner:1", "owner:2", "owner:3", "owner:4", "whose")
 
 
@@ -172,6 +215,8 @@ def test_ma489_a_question_for_the_day_it_matures_is_a_note() -> None:
     p, _ = made(read()[1], "saver")
     (note,) = p.notes
     assert note.label == "When it matures"
+    assert fact(p, "rate").rate
+    assert [f.id for f in p.facts if f.rate] == ["rate"]
     assert "nothing is decided yet" in plain(note.text)
 
 

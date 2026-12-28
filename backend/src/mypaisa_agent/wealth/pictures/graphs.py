@@ -59,6 +59,7 @@ from mypaisa_agent.wealth.deposits import months_before
 from mypaisa_agent.wealth.parts import paise_fig
 from mypaisa_agent.wealth.pictures.common import Made, View
 from mypaisa_agent.wealth.pictures.deposits import said
+from mypaisa_agent.wealth.pictures.homes import ended, ended_first
 from mypaisa_agent.wealth.returns import MONEY_IN
 from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, clamp_share, ratio, sum_of
 from mypaisa_agent.wealth.words import day_of, day_parts, plural, short_day
@@ -176,7 +177,7 @@ def account(v: View) -> Made | None:
 def _curved(v: View, b: Balances) -> Made:
     ranges = [r for r in b.curve.ranges if r.off is None]
     draw = GraphDraw(of="account", reads=tuple(read for r in ranges for read in _balance_reads(b, r)))
-    rests = {r.id: _range_said(b, r) for r in ranges}
+    rests = {r.id: ended_first(v, _range_said(b, r)) for r in ranges}
     picture = Picture(
         today=b.today,
         rest=rests[ALL],
@@ -273,6 +274,8 @@ def _range_said(b: Balances, r: CurveRange) -> tuple[Bit, ...]:
         told = said(whole(now.paid, ccy), " in")
         if now.taken > 0:
             told = (*told, *said(", ", whole(now.taken, ccy), " out"))
+        if now.taken >= now.paid:  # nothing that was put in is still there
+            return (*told, *said(". There is ", whole(now.balance, ccy), " there now."))
         moved = "held at" if arrow(now.gain) is None else "grown to" if now.gain > 0 else "fallen to"
         return (*told, *said(f". What stayed in has {moved} ", whole(now.balance, ccy), "."))
     first = b.seen(r)[0]
@@ -301,7 +304,7 @@ def _point_said(b: Balances, p: CurvePoint) -> tuple[Bit, ...]:
     if p.money_in is None or p.gain is None:
         return (*told, *said(". No payment is on record by then." if b.is_dated else "."))
     net = ", net" if b.now.taken > 0 else ""
-    told = (*told, *said(" on ", p.money_in, f" in{net}. "))
+    told = (*told, *(said(". ") if p.money_in.amount < 0 else said(" on ", p.money_in, f" in{net}. ")))
     if p.gain.up is None:
         return (*told, *said("No gain yet."))
     pct = "" if p.gain.pct is None else f", {p.gain.pct.removeprefix(MINUS)}"
@@ -315,7 +318,8 @@ def _account_says(v: View, b: Balances) -> tuple[PicSay, ...]:
     now = said(whole(b.now.balance, b.ccy), f" on {day_text(b.now.day)}")
     inside = f", in {parts} parts that add up to it." if parts > 1 else "."
     drawn = "a dot for each, a ring for money withdrawn" if b.now.taken > 0 else "a dot for each"
-    later = f" {len(a.later)} of them came after the newest balance, and are not drawn." if a.later else ""
+    late, are = len(a.later), "is" if len(a.later) == 1 else "are"
+    later = f" {late} of them came after the newest balance, and {are} not drawn." if late else ""
     return (
         PicSay(key="then", text=said("The first balance in this view. What moved since is beside it.")),
         PicSay(key="in", text=_put_in_said(a)),
@@ -424,7 +428,7 @@ def _one_balance(v: View, s: WentInSection) -> Made | None:
     ]
     picture = Picture(
         today=v.r.today,
-        rest=(*rest, *said(now, " is there now.")),
+        rest=ended_first(v, (*rest, *said(now, " is there now."))),
         says=tuple(says),
         facts=tuple(facts),
         sums=_sums(a),
@@ -469,13 +473,13 @@ def _grown(v: View, s: GrewSection) -> Made:
     later = _later(v)
     picture = Picture(
         today=v.r.today,
-        rest=_stretch_said(wide),
+        rest=ended_first(v, _stretch_said(wide)),
         says=(
             *_pension_says(ranges, wide, reads),
             *((PicSay(key="years", text=_years_said(wide)),) if years else ()),
             *_growth_say(v),
             *(() if later is None else (_later_say(later),)),
-            *(PicSay(key=f"rest:{r.id}", text=_stretch_said(r)) for r in ranges),
+            *(PicSay(key=f"rest:{r.id}", text=ended_first(v, _stretch_said(r))) for r in ranges),
             *(PicSay(key=f"at:{p.day}", text=_value_said(p)) for p in wide.points),
         ),
         facts=(
@@ -718,9 +722,10 @@ def _pension_heights(wide: GrewRange, w: WhatIf) -> list[tuple[Decimal, ...]] | 
 def _one_value(v: View, s: OneValueSection) -> Picture:
     """Its one value, and what would draw a line."""
     later, fig, on = _later(v), v.sheet.value, v.sheet.value_note or ""
+    one = f"the one value so far, {s.text}" if ended(v) is None else "the one value on record"
     return Picture(
         today=v.r.today,
-        rest=said(fig, f" {on} is the one value so far, {s.text}."),
+        rest=ended_first(v, said(fig, f" {on} is {one}.")),
         says=(
             PicSay(key="now", text=said(fig, f" {on}.")),
             *(() if later is None else (_later_say(later),)),
@@ -736,9 +741,10 @@ def _one_value(v: View, s: OneValueSection) -> Picture:
 def _income(v: View, s: IncomeSection) -> Picture:
     """What it will pay: there is no pot, so nothing is worth anything yet."""
     begins = f"{s.begins[:1].lower()}{s.begins[1:]}"
+    lead = "It pays nothing yet, and " if ended(v) is None else "It was to pay "
     return Picture(
         today=v.r.today,
-        rest=said("It pays nothing yet, and ", s.fig, f" {begins}, for life."),
+        rest=ended_first(v, said(lead, s.fig, f" {begins}, for life.")),
         says=(
             PicSay(key="now", text=said("It pays nothing yet.")),
             PicSay(key="later", text=said("It will pay ", s.fig, f" {begins}, for life.")),

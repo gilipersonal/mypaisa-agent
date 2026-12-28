@@ -1,0 +1,12 @@
+[
+ "backend/**",
+ "web/**",
+ "DESIGN.md",
+ "PLAN.md",
+ "ARCHITECTURE.md",
+ ".impeccable/design.json",
+ "docs/design/ds-v1/**",
+ "docs/design/app-v1/tokens.css",
+ "docs/design/ios-v1/tokens.css",
+ "review/MA-37/check.sh"
+]

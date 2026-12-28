@@ -45,3 +45,5 @@ each one and refuses text under the limits of MA-181 at full brightness and at 2
 
 Arun, 28 Dec 2026: "Yes, build 3a". **3a, Lit figures**, with its meaning: the arrow is the direction, the colour is what it means for the household, and
 the words say it, so a debt coming down is a green ▼ "less owed". Not picked, and kept here as the record: 3b and 3c.
+
+28 Dec 2026: on a closed kind's row a press anywhere opens the kind, and the badge's note opens once the kind is open (found by the review: on a phone the badge covered the middle of the row).

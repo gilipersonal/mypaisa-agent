@@ -34,6 +34,7 @@ class PicSay(Wire):
     key: str
     text: list[Bit]
     apart: Literal[True] | SkipJsonSchema[None] = None
+    quiet: list[Bit] | SkipJsonSchema[None] = None
 
 
 class PicFact(Wire):
@@ -98,6 +99,7 @@ class HomeDraw(Wire):
     kind: Literal["home"]
     owned: float | SkipJsonSchema[None] = None
     owed: float | SkipJsonSchema[None] = None
+    put_y: float | SkipJsonSchema[None] = None
     owners: list[PicOwner]
     values: list[PicValue]
     due: str | SkipJsonSchema[None] = None
@@ -157,6 +159,7 @@ class TermDraw(Wire):
     days: list[PicDay] | SkipJsonSchema[None] = None
     since: int | SkipJsonSchema[None] = None
     counted: bool
+    given_up: Literal[True] | SkipJsonSchema[None] = None
 
 
 class HoldingDraw(Wire):

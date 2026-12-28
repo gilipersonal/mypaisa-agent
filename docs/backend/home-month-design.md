@@ -64,8 +64,9 @@ Total
 Month
   label: str                       "Today", then "Jan 2027"
   owed: Fig, net: Fig
-  owed_change: Change?, net_change: Change?   (MA-492) each against today, a debt that falls being good news; left out for
-                                   today and where nothing moved. A viewer's net_change is only which way it went
+  owed_change: Change?, net_change: Change?   (MA-492) each against today, a debt that falls being good news; today's own say
+                                   what is on its way, by the last month on the line; left out where nothing
+                                   moved. A viewer's net_change is only which way it went
   up: share                        how high the line stands
   owed_share: share?               owed against owned, held to 0..1, for the ours and owed bar
   owed_pct: "27%"?, ours_pct: "73%"? they add up to 100, unless more is owed than owned: then "0%" and the true figure.
@@ -95,7 +96,8 @@ Loan
   left: { fig, share, change? }[]           one a month from today up to and including the month before it is paid off;
                                    for a loan that stays, one a month to the line's end. share is of what is owed on it
                                    today
-                                   each month but today has a change (MA-492): how much less is owed than today
+                                   each month but today has a change where it moved (MA-492): how much less is
+                                   owed than today; so a loan that stays has none
   cleared: Change?                 all of it, from the month it is paid off (MA-492); none for a loan that stays
   part: share?                     its part of what is owed today, 0 to 1; left out of a viewer's copy (MA-484)
 

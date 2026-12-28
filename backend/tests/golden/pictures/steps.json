@@ -154,7 +154,7 @@
 					},
 					{
 						"fig": {
-							"amount": "9193",
+							"amount": "9192",
 							"currency": "INR"
 						}
 					},
@@ -206,7 +206,7 @@
 					},
 					{
 						"fig": {
-							"amount": "9522",
+							"amount": "9523",
 							"currency": "INR"
 						}
 					},
@@ -388,7 +388,7 @@
 					},
 					{
 						"fig": {
-							"amount": "10770",
+							"amount": "10771",
 							"currency": "INR"
 						}
 					},
@@ -504,7 +504,7 @@
 				"id": "next",
 				"label": "Next interest",
 				"fig": {
-					"amount": "9193",
+					"amount": "9192",
 					"currency": "INR"
 				},
 				"sub": [
@@ -662,7 +662,7 @@
 					"day": "2026-12-10",
 					"label": "Thu 10 Dec 2026",
 					"added": {
-						"amount": "9193",
+						"amount": "9192",
 						"currency": "INR"
 					},
 					"value": {
@@ -688,7 +688,7 @@
 					"day": "2027-06-10",
 					"label": "Thu 10 Jun 2027",
 					"added": {
-						"amount": "9522",
+						"amount": "9523",
 						"currency": "INR"
 					},
 					"value": {
@@ -779,7 +779,7 @@
 					"day": "2029-03-10",
 					"label": "Sat 10 Mar 2029",
 					"added": {
-						"amount": "10770",
+						"amount": "10771",
 						"currency": "INR"
 					},
 					"value": {

@@ -241,8 +241,8 @@ class Change(DomainModel):
     a debt that came down is down and good. `fig` is by how much, its size alone; `pct` that of what it is measured
     against ("12.4%") and `size` how big it is, from the per cent and never from the pounds: under 10% small, 10% up to
     50% medium, 50% and over large. `words` stand beside it ("less owed by Oct 2045") and say by when, for anything that
-    has not happened yet; `note` is what a press on it says. A figure that did not move, or has nothing on record to be
-    measured against, has no `Change` at all."""
+    has not happened yet; `note` is what a press on it says. A figure that did not move has no `Change` at all; one
+    with nothing on record to be measured against, as what a pension grew by, has one with no `pct` and no `size`."""
 
     way: Literal["up", "down"]
     good: bool

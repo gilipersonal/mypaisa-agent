@@ -56,8 +56,10 @@ The web app's browser boards live in MyPaisa app v1 (`docs/design/app-v1/`); the
 - Every figure comes from code, never from the model.
 - MyPaisa never offers to trade and never predicts a market: no stance and no buy, hold or sell call (MA-307).
 - Privacy mode hides pounds, keeps percentages.
-- Green means good: gains with ▲ and status-OK marks. Falls are quiet ink with ▼. Red only for alerts that ask
-  for action. Never green for a category, a progress bar or a meter.
+- The arrow is which way a figure went and the colour what that means for the household, so an asset up is green
+  ▲, an asset down red ▼, and a debt coming down green ▼ (Arun, 28 Dec 2026, MA-492). An amount owed that has
+  not moved is neither. Green also marks a status that is OK, and red an alert that asks for action. Never green
+  for a category, a progress bar or a meter.
 - WCAG 2.2 AA in both themes; 44 pt targets; colour never the only signal.
 - Legible at 25% screen brightness in light and dark (MA-181). `scripts/contrast_check.py` measured every pair on the boards until MA-303 stopped it (Arun, 2 Nov 2026); the floors are now measured on the built web app by MA-304, QA on request; iOS QA comes after MA-165, with no story yet.
 - Liquid Glass only on the layer of controls: content is never glass, and glass never sits on glass.

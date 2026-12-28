@@ -69,7 +69,15 @@
 
 	const owners = $derived(shown.owners);
 	const part = $derived(wide / Math.max(owners.length, 1));
-	const crowd = $derived(small && owners.length > 2 && !flat);
+	/** The place in the middle that the words and their presses have. */
+	const mid = $derived(small ? 88 : Math.min(260, wide * 0.4));
+	const longest = $derived(Math.max(0, ...owners.map((o) => o.name.length)) * 7.8);
+	/** Two names, one of them so long that it would run under the words about the loan, which stand between them. */
+	const covered = $derived(
+		owners.length === 2 && at.owed * size.height >= 50 && (small ? 8 : 19) + longest > part - 44
+	);
+	/** The names stand at the foot of the house, each with its owner's whole part, and nothing else is down there. */
+	const crowd = $derived(covered || (small && owners.length > 2 && !flat));
 	const signs = $derived(signsOf(at, size, { roof: roofH, tags: small ? 40 : 43, lift: crowd ? 14 : small ? 6 : 4 }));
 
 	const gain = $derived(factOf(sheet, 'gain')?.change);
@@ -153,7 +161,6 @@
 
 	const top = $derived(at.top * size.height);
 	const base = $derived(at.owed * size.height);
-	const mid = $derived(small ? 88 : Math.min(260, wide * 0.4));
 	const middle = $derived(left + wide / 2);
 	/** Where a press stops being on what is owed and is on what is owned: neither is too thin to touch. */
 	const halfway = $derived(within(base, 44, Math.max(top - 44, 44)));

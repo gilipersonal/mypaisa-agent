@@ -469,6 +469,14 @@
 	justify-content: flex-end;
 	gap: 4px;
 }
+/* a closed kind's line is one press, its badges with it */
+.lt-lit.lt-over {
+	pointer-events: none;
+}
+.lt-lit.lt-turned .lit::before,
+.lt-lit.lt-turned .lit > * {
+	animation: none;
+}
 
 /* a record's row: its name is the link and covers the row, and what else is pressed stands over it */
 .adp .rr.lt-row {

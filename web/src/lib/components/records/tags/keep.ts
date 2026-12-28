@@ -45,10 +45,10 @@ export function countOf(choice: Choice, totals: readonly TagTotal[]): number {
 	return totals.reduce((n, t) => (words.includes(t.id) ? n + t.count : n), 0);
 }
 
-/** What the records with it come to: the word's own total, or the dark card's figure for its two. */
+/** What the records with it come to: the dark card's own figure where it has one for it, since the two stand on one page
+ * and the api rounds each by itself, or the word's total. */
 export function figOf(choice: Choice, totals: readonly TagTotal[], parts: readonly Stat[]): Fig | undefined {
-	if (isTwo(choice)) return parts.find((p) => totalOf(p) === choice)?.fig;
-	return totals.find((t) => t.id === choice)?.total;
+	return parts.find((p) => totalOf(p) === choice)?.fig ?? totals.find((t) => t.id === choice)?.total;
 }
 
 /** A kind's records that carry the word. */
@@ -74,6 +74,11 @@ export function keptIn(group: ListGroup, choice: Choice): Kept {
 		moved: changed.length > 0 && changed.every((r) => rows.includes(r))
 	};
 }
+
+/** Whether the word kept to is why the kind an address names is not in the list: the word then gives way to it, so a
+ * link beside the list always finds its kind. */
+export const hides = (choice: Choice | undefined, groups: readonly Pick<ListGroup, 'id'>[], asked?: string): boolean =>
+	choice !== undefined && asked !== undefined && !groups.some((g) => g.id === asked);
 
 /** The smallest household's kinds, whose list has no lines to press, with the records that carry the word: a kind with
  * none is left out, and one that carries two words in part is listed under each, since each has its own figure. */

@@ -42,4 +42,14 @@ def test_ma489_a_column_that_lost_says_so(good: bool | None) -> None:  # noqa: F
 def test_ma489_a_flag_that_is_down_and_an_empty_list_are_left_out() -> None:
     sent = picture_out(Picture(today="2026-12-02", rest=REST, says=(PicSay(key="own", text=REST),)))
     assert "apart" not in sent.model_dump(exclude_none=True)["says"][0]
+    assert "quiet" not in sent.model_dump(exclude_none=True)["says"][0]
     assert "facts" not in sent.model_dump(exclude_none=True)
+
+
+def test_ma489_what_a_sentence_set_apart_gives_way_to_is_sent_with_it() -> None:
+    """The door reads it with amounts hidden (`untold` in its `picture/page.ts`)."""
+    say = PicSay(key="loan", text=(Bit(text="Half of it is owed."),), apart=True, quiet=(Bit(text="Some is owed."),))
+    sent = picture_out(Picture(today="2026-12-02", rest=REST, says=(say,))).model_dump(exclude_none=True)["says"]
+    assert sent == [
+        {"key": "loan", "text": [{"text": "Half of it is owed."}], "apart": True, "quiet": [{"text": "Some is owed."}]}
+    ]

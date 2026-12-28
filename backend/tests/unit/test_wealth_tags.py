@@ -2,11 +2,12 @@
 in `seed/kinds.json` open and matured, and what the cards count by them: the three totals move only by what a PPF and a
 policy come to, and each word finds the records its card counts. Every figure is household-v5's, made up."""
 
+from datetime import date
 from decimal import Decimal
 
 import pytest
 
-from mypaisa_agent.domain.assets import AssetFilters, AssetsPage, ListRow, SummaryHero, Tags
+from mypaisa_agent.domain.assets import AssetFigures, AssetFilters, AssetsPage, ListRow, SummaryHero, Tags
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding
 from mypaisa_agent.domain.kinds import DraftValue, Liquidity, Side
 from mypaisa_agent.domain.money import Currency
@@ -22,7 +23,9 @@ from tests.unit.test_wealth_assets import CURRENCIES, VIEWS, group, page
 from tests.unit.test_wealth_returns import holding_of, v5_assets
 
 SPECS = {s.kind: s for s in load_catalogue() if s.side is Side.ASSET}  # the newest version of each
+NOW = "2026-12-02"  # household-v5's day
 DAY = "2034-04-14"
+THE_DAY_AFTER = "2034-04-15"
 DATED: dict[str, DraftValue] = {"maturity_date": DAY}
 AGED: dict[str, DraftValue] = {"unlocks_at": Decimal(57)}
 # What a record of each kind reads with its day or its age on record: a kind the catalogue gains has no line here, so
@@ -64,6 +67,12 @@ def held(
     record = base.record.model_copy(update={"kind": kind, "liquidity": stored, "status": status, "attrs": attrs or {}})
     state = base.state.model_copy(update={"attrs": attrs or {}, "status": status})
     return Holding(record=record, state=state, spec=spec)
+
+
+def on(day: str) -> AssetFigures:
+    """household-v5 read on another day."""
+    a = v5_assets()
+    return a.model_copy(update={"figures": a.figures.model_copy(update={"today": date.fromisoformat(day)})})
 
 
 def own_terms(kind: str) -> dict[str, DraftValue]:
@@ -133,38 +142,101 @@ def own_terms(kind: str) -> dict[str, DraftValue]:
     ],
 )
 def test_ma491_each_row_of_the_designs_table(holding: Holding, tags: Tags) -> None:
-    assert tags_of(holding) == tags
+    assert tags_of(holding, NOW) == tags
 
 
 @pytest.mark.parametrize("kind", sorted(HELD_KINDS))
 def test_ma491_a_ppf_and_a_policy_are_locked_with_no_day_on_record(kind: str) -> None:
-    assert (tags_of(held(kind)).liquidity, side_of(held(kind))) == ("locked_in", "locked")
+    assert (tags_of(held(kind), NOW).liquidity, side_of(held(kind), NOW)) == ("locked_in", "locked")
 
 
 def test_ma491_every_kind_has_its_tag() -> None:
     assert OF_KIND.keys() == SPECS.keys(), "say what a new kind's tags are, in OF_KIND and in wealth/tags.py"
     for kind, expected in OF_KIND.items():
-        tags = tags_of(held(kind, own_terms(kind)))
+        tags = tags_of(held(kind, own_terms(kind)), NOW)
         assert (tags.nature, tags.liquidity, tags.when) == expected, kind
         assert (tags.when is None) == (tags.says is None), kind
         # The side is the stored one, but for what is held to its day by its own rules.
         stored = {Liquidity.LIQUID: "liquid", Liquidity.FIXED_TERM: "fixed", Liquidity.LOCKED: "locked"}
-        side = side_of(held(kind, own_terms(kind)))
+        side = side_of(held(kind, own_terms(kind)), NOW)
         assert side == ("locked" if kind in HELD_KINDS else stored[SPECS[kind].grouping.liquidity]), kind
 
 
 @pytest.mark.parametrize("kind", sorted(OF_KIND))
 def test_ma491_a_matured_record_is_money_now_and_a_home_never_is(kind: str) -> None:
-    tags = tags_of(held(kind, own_terms(kind), RecordStatus.MATURED))
+    tags = tags_of(held(kind, own_terms(kind), RecordStatus.MATURED), NOW)
     if OF_KIND[kind][0] == "immovable":
         assert (tags.liquidity, tags.when) == ("illiquid", None)
     else:
         assert (tags.nature, tags.liquidity, tags.when) == ("movable", "liquid", "matured")
-        assert side_of(held(kind, own_terms(kind), RecordStatus.MATURED)) == "liquid"
+        assert side_of(held(kind, own_terms(kind), RecordStatus.MATURED), NOW) == "liquid"
 
 
 def test_ma491_every_word_counts_in_one_card() -> None:
     assert tuple(SIDE_OF) == LIQUIDITIES
+
+
+# ---------- a day gone by, and a record that is over ----------
+
+
+@pytest.mark.parametrize("kind", sorted(k for k, s in SPECS.items() if s.field("maturity_date")))
+def test_ma491_a_day_gone_by_was_due_and_the_record_stays_in_its_card(kind: str) -> None:
+    """Nobody has said it matured, so nothing is moved: it neither pays on a past day nor is money now."""
+    record = held(kind, DATED)
+    before, after = tags_of(record, DAY), tags_of(record, THE_DAY_AFTER)
+    assert before == tags_of(record, NOW)
+    assert (before.says or "").startswith("Pays on Fri 14 Apr 2034")  # on the day itself it still pays that day
+    assert (after.when, after.says) == (
+        "was due 14 Apr 2034",
+        "Its day was Fri 14 Apr 2034. Nobody has said where the money went.",
+    )
+    assert (after.nature, after.liquidity) == (before.nature, before.liquidity)
+    assert side_of(record, THE_DAY_AFTER) == side_of(record, DAY)
+    matured = tags_of(held(kind, DATED, RecordStatus.MATURED), THE_DAY_AFTER)
+    assert (matured.liquidity, matured.when) == ("liquid", "matured")
+
+
+@pytest.mark.parametrize(
+    ("status", "when", "says"),
+    [(RecordStatus.CLOSED, "closed", "It is closed."), (RecordStatus.SOLD, "sold", "It was sold.")],
+)
+@pytest.mark.parametrize("kind", sorted(OF_KIND))
+def test_ma491_a_record_that_is_over_says_so_and_names_no_day_to_come(
+    kind: str, status: RecordStatus, when: str, says: str
+) -> None:
+    for today in (NOW, THE_DAY_AFTER):
+        tags = tags_of(held(kind, own_terms(kind), status), today)
+        assert (tags.nature, tags.liquidity) == OF_KIND[kind][:2]
+        assert (tags.when, tags.says) == (when, says)
+
+
+def test_ma491_nothing_on_assets_says_a_day_gone_by_is_to_come() -> None:
+    """On 20 Dec two deposits' days, the 10th and the 14th, have gone: the row, the card, the kind's line and what
+    matures next say so, as their tags do, and the totals are what they were."""
+    before, doc = page(), page(a=on("2026-12-20"))
+    by_id = {r.id: r for r in rows_of(doc)}
+    for record_id, day in (("fixed_deposit_3", "Thu 10 Dec 2026"), ("saver", "Mon 14 Dec 2026")):
+        row = by_id[record_id]
+        assert row.tags is not None
+        assert row.tags.when == f"was due {day[4:]}"
+        assert row.note.endswith(f"was due {day}")
+        assert "was due" not in (row.about or "")
+    totals_were, totals_are = cards_of(before.summary.hero), cards_of(doc.summary.hero)
+    assert [n for n, _ in totals_are] == [n for n, _ in totals_were]
+    assert totals_are[1][1] == "18 pay out at maturity, 2 were due"
+    assert group(doc, "deposits").line.startswith("2 were due · ")
+    assert "this month" not in group(doc, "deposits").line
+    nexts = {r.id: r.note for r in doc.summary.maturing.rows}
+    assert nexts["fixed_deposit_3"].startswith("Was due Thu 10 Dec 2026 · ")
+    assert nexts["fixed_deposit_3"].endswith(" · nobody has said where it went")
+
+
+def test_ma491_a_day_in_a_month_gone_by_is_not_under_this_month() -> None:
+    doc = page(filters=AssetFilters(kind="deposits"), a=on("2027-01-05"))
+    assert doc.periods is not None
+    first = doc.periods[0]
+    assert (first.id, first.label, first.count) == ("past", "Was due before January 2027", 2)
+    assert {r.id for r in rows_of(doc) if r.period == "past"} == {"fixed_deposit_3", "saver"}
 
 
 # ---------- the three totals ----------
@@ -199,7 +271,7 @@ def test_ma491_only_a_ppf_and_the_policies_move_and_what_is_owned_does_not(view:
     assert t.fixed == js_round(pounds(Liquidity.FIXED_TERM, held_kinds=False))
     assert t.fixed + t.locked == t.own - t.liquid
     assert pounds(Liquidity.LIQUID, held_kinds=True) == pounds(Liquidity.LOCKED, held_kinds=True) == 0
-    assert t.n_fixed + t.n_liquid + sum(1 for x in items if side_of(x.holding) == "locked") == t.n_assets
+    assert t.n_fixed + t.n_liquid + sum(1 for x in items if side_of(x.holding, NOW) == "locked") == t.n_assets
     assert d.liquid + d.fixed + d.locked == d.own
     hero = page(view, currency).summary.hero
     assert [n for n, _ in cards_of(hero)] == [d.liquid, d.fixed, d.locked]
@@ -220,14 +292,21 @@ def test_ma491_the_cards_words() -> None:
         "1 pays out at maturity",
         "20 pay out at maturity",
     )
-    age = Decimal(57)
-    assert locked_words(Named(0, 0, 0, 0), None) == ""
-    assert locked_words(Named(0, 0, 0, 1), None) == "one PPF"
+    assert (fixed_words(20, 2), fixed_words(2, 1), fixed_words(1, 1)) == (
+        "18 pay out at maturity, 2 were due",
+        "1 pays out at maturity, 1 was due",
+        "1 was due",
+    )
+    age = [Decimal(57)]
+    assert locked_words(Named(0, 0, 0, 0), ()) == ""
+    assert locked_words(Named(0, 0, 0, 1), ()) == "one PPF"
     assert locked_words(Named(1, 1, 0, 0), age) == "one home, and one pension that unlocks at 57"
     assert locked_words(Named(4, 5, 1, 1), age) == (
         "four homes, five pensions that unlock at 57, one policy, and one PPF"
     )
     assert locked_words(Named(4, 5, 7, 1), age) == "4 homes, 5 pensions that unlock at 57, 7 policies, and 1 PPF"
+    ages = [Decimal(60), Decimal(57), Decimal(57)]
+    assert locked_words(Named(0, 3, 0, 0), ages) == "three pensions that unlock at 57 and 60"
 
 
 # ---------- the page ----------
@@ -325,7 +404,7 @@ def test_ma491_the_deposits_are_fixed_terms_and_what_is_locked() -> None:
 def test_ma491_a_page_with_nothing_on_it_has_no_words_and_a_kind_worth_nothing_no_lengths() -> None:
     nothing = page(filters=AssetFilters(kind="cash", matures="year"))
     assert (nothing.tags, nothing.change, nothing.groups) == ((), None, ())
-    assert split_of([], Decimal(0), "GBP") == ()
+    assert split_of([], Decimal(0), "GBP", NOW) == ()
 
 
 def test_ma491_an_account_worth_nothing_draws_no_length() -> None:

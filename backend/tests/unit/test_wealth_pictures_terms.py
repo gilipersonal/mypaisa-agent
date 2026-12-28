@@ -125,6 +125,7 @@ def test_ma489_what_a_policy_is_worth_and_what_is_not_on_record() -> None:
     _, a = read()
     p, d = drawn(a, "lic")
     assert say(p, "now") == "340000 INR is what it is worth if it is given up today, 3086 GBP."
+    assert d.given_up
     assert say(p, "end") == "It matures on Fri 28 Mar 2031. What it pays then is not on record."
     assert say(p, "premiums") == "42000 INR goes in each year, next Sun 28 Mar 2027."
     assert words_of(p.rest) == "340000 INR today, and 1000000 INR of cover until Fri 28 Mar 2031."
@@ -135,6 +136,22 @@ def test_ma489_what_a_policy_is_worth_and_what_is_not_on_record() -> None:
     p, _ = drawn(named, "lic")
     assert say(p, "whose") == "All of it is Mashu\u2019s."
     assert words_of(p.rest) == "340000 INR today. It matures on Fri 28 Mar 2031."
+
+
+def test_ma489_a_value_is_what_giving_it_up_pays_only_when_the_record_says_so() -> None:
+    """The drawing's caption and its sentence are told by one test."""
+    _, a = read()
+    p, d = drawn(a, "ulip_1")  # the fund value on the last statement
+    assert not d.given_up
+    assert say(p, "now").startswith("374000 INR is its value today")
+    for record_id, note in (("ulip_1", "the Surrender value, from the app"), ("endowment_1", "surrender value")):
+        p, d = drawn(changed(a, record_id, attrs={"value_note": note}), record_id)
+        assert d.given_up
+        assert "is what it is worth if it is given up today" in say(p, "now")
+    for record_id in ("endowment_1", "ulip_1"):
+        assert not drawn(changed(a, record_id, attrs={"value_note": None}), record_id)[1].given_up
+    _, d = drawn(changed(a, "ppf", attrs={"value_note": "no surrender value"}), "ppf")
+    assert not d.given_up
 
 
 # ---------- a PPF ----------
@@ -150,7 +167,7 @@ def test_ma489_a_ppf_is_fed_each_31_march_and_says_no_amount() -> None:
         ("2030-03-31", "credit"),
         ("2031-03-31", "end"),
     ]
-    assert words_of(p.rest) == "Locked until Mon 31 Mar 2031. Interest goes in 5 more times before then."
+    assert words_of(p.rest) == "Locked until Mon 31 Mar 2031. Interest goes in 5 more times, the last on that day."
     assert say(p, "day:0") == ("Wed 31 Mar 2027: the first interest of 5 goes in. The amount is not known yet.")
     assert say(p, "open") == "Mon 31 Mar 2031: the last interest goes in, and it opens."
     assert [f.id for f in p.facts] == ["rate", "next", "matures", "whose"]
@@ -164,13 +181,14 @@ def test_ma489_a_ppf_on_the_day_it_is_fed_near_its_end_and_with_no_credit_on_rec
     assert (d.days[0].day, d.days[0].done) == ("2027-03-31", False)
     p, d = drawn(on_day(a, "2030-06-01"), "ppf")
     assert [x.what for x in d.days] == ["end"]
-    assert words_of(p.rest) == "Locked until Mon 31 Mar 2031. Interest goes in once more before then."
+    assert words_of(p.rest) == "Locked until Mon 31 Mar 2031. Interest goes in once more, on that day."
     p, d = drawn(changed(a, "ppf", attrs={"credited": None}), "ppf")
     assert {x.what for x in d.days} == {"year", "end"}
     assert words_of(p.rest) == "Locked until Mon 31 Mar 2031."
     assert say(p, "open") == "Mon 31 Mar 2031: it opens."
     p, d = drawn(changed(a, "ppf", attrs={"maturity_date": "2031-04-15"}), "ppf")
     assert [x.what for x in d.days] == [*["credit"] * 5, "end"]
+    assert words_of(p.rest) == "Locked until Tue 15 Apr 2031. Interest goes in 5 more times before then."
     assert say(p, "open") == "Tue 15 Apr 2031: it opens."
 
 
@@ -186,6 +204,15 @@ def test_ma489_a_deposit_counts_the_years_it_has_run() -> None:
     assert words_of(fact(p, "at").sub) == "Tue 25 May 2027, in 5 months"
     _, d = drawn(changed(a, "fixed_deposit_2", attrs=terms("2024-02-29", "2028-02-29")), "fixed_deposit_2")
     assert [x.day for x in d.days] == ["2025-02-28", "2026-02-28", "2027-02-28", "2028-02-29"]
+
+
+def test_ma489_what_it_pays_is_said_to_be_fixed_only_when_it_is_on_record() -> None:
+    _, a = read()
+    p, _ = drawn(a, "fixed_deposit_17")
+    assert say(p, "rate") == "7.3% a year is its rate. What it pays at maturity is fixed."
+    p, _ = drawn(changed(a, "fixed_deposit_17", attrs={"at_maturity": None}), "fixed_deposit_17")
+    assert say(p, "rate") == "7.3% a year is the rate now."
+    assert say(p, "end").endswith("What it pays then is not on record.")
 
 
 def test_ma489_what_is_still_to_be_asked_is_a_note_until_the_day_has_gone() -> None:

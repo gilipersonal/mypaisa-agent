@@ -37,7 +37,8 @@
 	const said = (i: number): string => {
 		const m = months[i];
 		if (!m) return '';
-		if (masked) return `${m.label}: payment ${String(i + 1)} of ${String(months.length)}`;
+		// a month may have no payment, or two: only the months are counted here
+		if (masked) return `${m.label}: month ${String(i + 1)} of ${String(months.length)}`;
 		const says = sheet.picture?.says?.find((s) => s.key === `month:${String(i)}`);
 		return says
 			? bitsSaid(says.text, false)

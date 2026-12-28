@@ -12,8 +12,9 @@
 	import type { DrawProps } from './draw.ts';
 	import Cut from './home-cut.svelte';
 	import { factOf, partWord, saidShare, spokenFig, triedOf, whenSeen, within } from './home-draw.ts';
-	import { flatSigns, loanBar, monthBoxes, polesOf, storeysOf, windowsOf } from './home-flat.ts';
+	import { flatSigns, loanBar, monthBoxes, polesOf, pressesOf, storeysOf, windowsOf } from './home-flat.ts';
 	import Hit from './Hit.svelte';
+	import { many } from './steps-common.ts';
 
 	let { draw, sheet, pic, masked }: DrawProps<FlatDraw> = $props();
 
@@ -54,6 +55,16 @@
 			part: f.storeys / storeys
 		}))
 	);
+	/** The flat's height, px: a taller one with more owners than have 44 px each, and then each has that to press. */
+	const tall = $derived(Math.max(width < 600 ? 126 : 164, floors.length * 44));
+	const presses = $derived(
+		pressesOf(
+			placed.map((p) => p.part),
+			44 / tall
+		)
+	);
+	/** How far off the handover is; nothing once its month is here. */
+	const away = $derived(draw.months ? many(draw.months, 'month') : undefined);
 	const longest = $derived(Math.max(...draw.owners.map((o) => o.name.length), 0));
 	const signs = $derived(flatSigns(width, own, { tags: 38 + longest * 7.5, half: stop ? 50 : 37 }));
 	const tried = $derived({ own: triedOf(stop, 'own') });
@@ -103,11 +114,11 @@
 			{ transform: 'translateY(-16px)', opacity: 0 },
 			{ transform: 'none', opacity: 1 }
 		];
-		const many = floors.length;
+		const count = floors.length;
 		all('.fl-floor').forEach((floor, i) => {
-			player.move(floor, drop, 320, { delay: (many - 1 - i) * 120 });
+			player.move(floor, drop, 320, { delay: (count - 1 - i) * 120 });
 		});
-		const then = many * 120;
+		const then = count * 120;
 		all('.fl-sign').forEach((sign, i) => {
 			player.move(sign, [{ opacity: 0 }, { opacity: 1 }], 280, { delay: then + i * 90 });
 		});
@@ -121,7 +132,7 @@
 </script>
 
 <div class="fl-box">
-	<div class="fl" data-draw={draw.kind} bind:clientWidth={width} bind:this={box}>
+	<div class="fl-pic" data-draw={draw.kind} style:--fl-h="{tall}px" bind:clientWidth={width} bind:this={box}>
 		<div class="fl-flat">
 			{#each floors as f, i (i)}
 				{@const spot = placed[i] ?? { from: 0, part: 1 }}
@@ -246,14 +257,12 @@
 				</div>
 				<KeyRound class="lc fl-key" aria-hidden="true" />
 				<span class="fl-lab near">Today</span>
-				{#if draw.months !== undefined}
-					<span class="fl-lab mid">{draw.months} {draw.months === 1 ? 'month' : 'months'}</span>
-				{/if}
+				{#if away}<span class="fl-lab mid">{away}</span>{/if}
 				<span class="fl-lab far"><b>{draw.handover}</b></span>
 				<Hit
 					{pic}
 					key="handover"
-					label="Handover {draw.handover}{draw.months === undefined ? '' : `, ${String(draw.months)} months away`}"
+					label="Handover {draw.handover}{away ? `, ${away} away` : ''}"
 					style="inset:-6px 0 0;z-index:5"
 				/>
 			</div>
@@ -261,7 +270,7 @@
 
 		<!-- What may be pressed: each owner's floor by its name, what is owned, what is lent, and the loan under it. -->
 		{#each draw.owners as o, i (i)}
-			{@const spot = placed[i] ?? { from: 0, part: 1 }}
+			{@const spot = presses[i] ?? { from: 0, part: 1 }}
 			<Hit
 				{pic}
 				key="owner:{i}"

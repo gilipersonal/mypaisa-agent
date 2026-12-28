@@ -409,7 +409,8 @@
 					"what": "end"
 				}
 			],
-			"counted": true
+			"counted": true,
+			"givenUp": true
 		}
 	}
 }

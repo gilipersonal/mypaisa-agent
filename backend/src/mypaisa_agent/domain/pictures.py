@@ -12,9 +12,10 @@ each drawing (its class says them). `owner:<n>`, `value:<n>`, `step:<n>`, `year:
 from 0 in the order their own tuple gives them; `ask:<n>` in the order of `asks`.
 
 **A viewer** (`services/masking.py`) is sent neither what sets a hidden amount against one they may read, so a sentence
-or a figure marked `apart` goes and so do `owned` and `owed`; nor a holding's two sides or a graph's columns, any two of
-which give the third back. A deposit's quarters, a plan's months, a home's values and a policy's three heights keep
-their days and their labels, with every amount and height 0. With amounts hidden, `quiet` is the sentence at rest.
+or a figure marked `apart` goes (its `quiet` is read instead, where a sentence has one) and so do `owned` and `owed`;
+nor a holding's two sides or a graph's columns, any two of which give the third back. A deposit's quarters, a plan's
+months, a home's values and a policy's three heights keep their days and their labels, with every amount and height 0.
+With amounts hidden, `quiet` is the sentence at rest.
 
 Names are snake_case here; the wire (`api/schemas/pictures.py`) is the web's camelCase. Pure: no I/O."""
 
@@ -32,11 +33,13 @@ from mypaisa_agent.domain.overview import Fig, RecordEdit
 
 class PicSay(DomainModel):
     """The sentence shown while the part `key` is lit. `apart` when it sets what is owned against what is owed, or
-    says how large a part of a whole the record is: it goes with amounts hidden."""
+    says how large a part of a whole the record is: it goes with amounts hidden, and `quiet`, what may still be said,
+    stands in its place."""
 
     key: str
     text: tuple[Bit, ...]
     apart: bool = False
+    quiet: tuple[Bit, ...] | None = None
 
 
 class PicFact(DomainModel):
@@ -117,12 +120,14 @@ class PicValue(DomainModel):
 
 class HomeDraw(DomainModel):
     """A finished home: the lender's part of it, each owner's, and every value on record, oldest first. `due` is when it
-    is next to be valued. A What if tries (its value, what of it is owned).
+    is next to be valued. `put_y` is how high all that was put in stands, when it is more than the price: its gain is
+    drawn above that. A What if tries (its value, what of it is owned).
     Keys: own loan each owner:<n> bought gain value value:<n>."""
 
     kind: Literal["home"] = "home"
     owned: Decimal | None = None
     owed: Decimal | None = None
+    put_y: Decimal | None = None
     owners: tuple[PicOwner, ...]
     values: tuple[PicValue, ...]
     due: str | None = None
@@ -190,7 +195,8 @@ class PayoutsDraw(DomainModel):
 
 class TermDraw(DomainModel):
     """A policy, a PPF or a certificate: today's value, the sum assured and what it pays at maturity on one scale, and
-    the days between. `since` is how many months ago it matured; `counted` whether it is still in the totals.
+    the days between. `since` is how many months ago it matured; `counted` whether it is still in the totals;
+    `given_up` whether today's value is, on its record, what giving it up pays.
     Keys: now cover end premiums rate open in whose day:<n>; once it has matured, end out where whose."""
 
     kind: Literal["term"] = "term"
@@ -201,6 +207,7 @@ class TermDraw(DomainModel):
     days: tuple[PicDay, ...] = ()
     since: int | None = None
     counted: bool = True
+    given_up: bool = False
 
 
 class HoldingDraw(DomainModel):

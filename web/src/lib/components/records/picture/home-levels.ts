@@ -61,7 +61,7 @@ export function levelsOf(
 	const last = draw.values.at(-1)?.y ?? 0;
 	const on = (y: number) => (last > 0 ? ((y / last) * tall) / height : 0);
 	const bought = draw.values.slice(0, -1).find((v) => v.bought);
-	const paid = bought ? on(bought.y) : undefined;
+	const paid = bought ? on(draw.putY ?? bought.y) : undefined;
 	const scale = scaleOf(whatIf, last);
 	const [value, owned] = stop?.heights ?? [];
 	if (value === undefined || owned === undefined || !scale) {

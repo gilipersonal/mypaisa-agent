@@ -28,3 +28,24 @@ export function litSaid(change: Change, lead: LitLead, hidden: boolean): LitSaid
 		heard: [full === undefined ? way : `${way} ${full}`, ...(words === undefined ? [] : [words])].join(', ')
 	};
 }
+
+/** Tab out of a badge's open note. The note holds nothing to press and stands at the end of the document, so Tab leaves
+ * from its badge: `back` puts the focus there and closes the note, and the browser, whose own step is not stopped, goes on
+ * to the next control. Closing then does not bring the focus back, as Escape does. */
+export class TabOut {
+	#gone = false;
+
+	constructor(private readonly back: () => void) {}
+
+	readonly key = (e: Pick<KeyboardEvent, 'key'>): void => {
+		if (e.key !== 'Tab') return;
+		this.#gone = true;
+		this.back();
+	};
+
+	/** The note has closed and would give the focus back. */
+	readonly closed = (e: Pick<Event, 'preventDefault'>): void => {
+		if (this.#gone) e.preventDefault();
+		this.#gone = false;
+	};
+}

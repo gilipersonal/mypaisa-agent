@@ -2296,7 +2296,9 @@ figure its kind marks editable in place; every other member views (§4.10):
   deposit's implied rate have no working yet (MA-410), the payment stages of
   a flat being built wait for a story that stores them (MA-408), and the
   sheets' chart scales are household-v5's until MA-409 works them out from
-  the figures. iOS reads them from the api when its phase starts.
+  the figures. Since MA-489 the browser draws an asset's own picture on its own scale;
+  what is left is the old `chart` sections the api still sends. iOS reads them from the
+  api when its phase starts.
 - **A record's history, and the file behind each figure** (built in the browser,
   MA-463 and MA-464; Arun picked 1a, one list, 22 Dec 2026,
   `docs/design/reviews/MA-463/decision.md`): every payout, payment or instalment
@@ -2331,12 +2333,13 @@ figure its kind marks editable in place; every other member views (§4.10):
   each with its own mark and its name, in the list, the chart, the XIRR's steps and
   the history. A fee is a withdrawal whose note begins "Fee": it counts as withdrawn,
   in the total and in the XIRR, and is still named a fee ("of it fees";
-  `is_fee` in `wealth/ledger.py`). A rise or a gain is green with ▲ and a fall or a
-  loss is red with ▼, a measured XIRR included, on every screen and on the hero
-  (`--mp-up`, `--mp-down`, `--mp-hero-down`); an amount owed is neither, but on Home a
-  debt that comes down is a green ▼ (Lit figures, below, MA-492). Colour is
-  never the only sign. The XIRR's pop-up stands on a raised surface with an edge and
-  a shadow, as the drop-downs do (MA-467, `.xw-pop` in `records.css`).
+  `is_fee` in `wealth/ledger.py`). The arrow is which way a figure went and the colour
+  what that means for the household, so an asset up is green ▲, an asset down red ▼, and
+  a debt coming down green ▼ (Arun, 28 Dec 2026, MA-492). An amount owed that has not
+  moved is neither. It holds on every screen and on the hero, for a measured XIRR too
+  (`--mp-up`, `--mp-down`, `--mp-hero-down`; Lit figures, below). Colour is never the
+  only sign. The XIRR's pop-up stands on a raised surface with an edge and a shadow, as
+  the drop-downs do (MA-467, `.xw-pop` in `records.css`).
 - **A detail page fills the screen** (built in the browser, MA-473; Arun picked 1a, Two
   sides, 23 Dec 2026, `docs/design/reviews/MA-473/decision.md`): an asset, a loan,
   a run, a change and a file each have the page to themselves at every width, never beside their list. An asset's page
@@ -2382,19 +2385,26 @@ figure its kind marks editable in place; every other member views (§4.10):
   term is itself, and Locked is Locked in and Illiquid. So a PPF and a life policy count as
   Locked, not Fixed term (Arun, 28 Dec 2026); what is owned does not change. On Assets a key
   over the kinds, or a press on one of the three totals, keeps the list to a word, with how
-  many records carry it and what they come to, both the api's
-  (`web/src/lib/components/records/tags/`).
+  many records carry it and what they come to: every total is the api's own, never added up
+  by the door, and a count is of the records it sent (`web/src/lib/components/records/tags/`).
+  A record whose day has passed with no word on its money keeps its tag and its card, with
+  "was due 10 Dec 2026" beside the word and "Its day was Thu 10 Dec 2026. Nobody has said
+  where the money went." when it is pressed; a closed or sold one says so and names no day.
 - **Lit figures** (built in the browser, MA-492; Arun picked 3a, 28 Dec 2026: "Yes, build
   3a", `docs/design/reviews/MA-492/decision.md`): on Home and Assets a figure that rose or
-  fell is a solid badge with an arrow. The arrow is which way it went, the colour what that
-  means for the household, and the words say it, so a debt that comes down is a green ▼
-  "less owed". Its size is the per cent it moved by, never the amount: small under 10%,
-  medium from 10%, large from 50%. A press says what it is measured against. On Assets it
-  stands beside the total, on each kind, on the money trail's Rose and Fell, on each record
-  and in its picture; on Home, on what is still to come, on what is owed and net worth at
-  each month against today, and on each loan. What has not happened yet says by when. A
-  figure that did not move, or has nothing on record to be measured against, has no badge.
-  With amounts hidden the per cent stands in for the amount (`wealth/changes.py`,
+  fell is a solid badge with an arrow. The arrow is which way a figure went and the
+  colour what that means for the household, so an asset up is green ▲, an asset down red
+  ▼, and a debt coming down green ▼ (Arun, 28 Dec 2026, MA-492). An amount owed that has
+  not moved is neither. The words say it too: "less owed". Its size is the per cent it
+  moved by, never the amount: small under 10%, medium from 10%, large from 50%. A press
+  says what it is measured against. On Assets it stands beside the total, on each kind,
+  on the money trail's Rose and Fell, on each record and in its picture; on Home, on
+  what is still to come, on what is owed and net worth at each month against today, and
+  on each loan. What has not happened yet says by when. A figure that did not move has
+  no badge, nor has a record that does not say what went in. One with nothing to be
+  measured against (a pension's gain, or net worth while more is owed than owned) has a
+  badge with no per cent and no size. With amounts hidden the per cent stands in for the
+  amount, or the words alone where there is none (`wealth/changes.py`,
   `web/src/lib/components/records/change/Lit.svelte`; `--mp-lit-up`, `--mp-lit-down` and
   their `--mp-hero-lit-*` pair on the dark card).
 - **A pension's own page** (built in the browser, MA-471; Arun picked 1a, How it grew, 23 Dec
@@ -3588,9 +3598,11 @@ their views and every record's events, all in the household's partition. Any mem
 (§4.5), a viewer only what is shared with them, masked (MA-396); a household with no settings is a 503
 (`no_settings`) (`backend/tests/api/test_assets_routes.py`, `backend/tests/unit/test_assets_service.py`). **The backend composes each screen's document (§8.3)**, so both doors render it as given and
 work out no figure. It composes the words too (Arun, 10 Dec 2026, MA-388): the labels, captions and sentences a
-screen shows come in its document, so both doors show the same text and a wording change ships once. The exception is
-`GET /v1/home` (MA-477): the api works out every figure and share, and the sentences about the loans; the door words some card
-titles and the lines that follow the month. A
+screen shows come in its document, so both doors show the same text and a wording change ships once. The exceptions are
+`GET /v1/home` (MA-477), where the api works out every figure and share, and the sentences about the loans, and the door words
+some card titles and the lines that follow the month; and, on Assets, what the two tags are called and mean (MA-491,
+`web/src/lib/wealth/tags.ts`, `web/src/lib/components/records/tags/keep.ts`) and the names of the tiles under an asset's picture
+(MA-489, `web/src/lib/components/records/picture/page.ts`), which the iPhone app has to carry itself. A
 golden test holds the backend's Home equal to the web stub's, figure for figure and word for word, on household-v5 in every view and currency, until the stub retires (MA-388: the stub writes the files in `backend/tests/golden/home/` from `web/src/lib/stub/golden-home.test.ts`, which the web gate runs against them, and `backend/tests/golden/test_home_parity.py` compares the api's documents with them). `GET /v1/home` has no second implementation in the stub (MA-477): the backend writes `backend/tests/golden/home-page/` and the web's tests draw those files. Assets is held the same way (MA-217): the stub writes `backend/tests/golden/assets/` from `web/src/lib/stub/golden-assets.test.ts`, every view and currency, the filters and every one of household-v5's assets' sheets, and `backend/tests/golden/test_assets_parity.py` compares the api's documents with them; where the stub's float maths split from exact Decimal, the stub was made exact (`web/src/lib/stub/exact.ts`), never the backend made to match it. An agent's tools (MA-271) call the
 same services through the same container, so a figure has one code path whether a screen or the chat states it.
 
@@ -4191,7 +4203,12 @@ seed's, so a reseed after a claim writes nothing (MA-401, MA-431). Nothing is
 wiped on the laptop (Arun, 11 Dec 2026): a reseed there is `stack.sh reset`,
 `up`, then `seed`. Dev is wiped only by the owner's `--replace` (MA-431, Arun's
 answer "Replace it"), which deletes every item in its table, audit rows
-included: an exception to §4.6 for dev's table alone, by his word, never prod's. Its guards (`seed/guards.py`,
+included: an exception to §4.6 for dev's table alone, by his word, never prod's.
+Planned (MA-490): a third way in, by the owner's own hand, one command that
+copies the Mac's records, kept files and change log to dev and can be undone
+from a saved file; whether it may write to dev beside the seed and the app is
+his to answer before it starts, and until then those two are the only ways.
+The seed's guards (`seed/guards.py`,
 `scripts/seed.sh`) run before anything is read or written: prod is refused as a
 target, an environment or a table name; `local` needs a loopback endpoint and a
 `mypaisa-local-*` or `mypaisa-test-*` table, with a dummy key pair; `dev` takes

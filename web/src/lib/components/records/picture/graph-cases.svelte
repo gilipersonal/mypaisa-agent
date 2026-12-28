@@ -3,6 +3,7 @@
 	// actions, so a test can draw one with a part lit or a figure tried, and read what a member sees and hears.
 	import { provideShell } from '#lib/components/shell/actions.ts';
 	import { PrivacyMode, providePrivacy } from '#lib/components/shell/privacy.svelte.ts';
+	import type { LedgerTab } from '../accounts.ts';
 	import type { HeldSheet } from './graph-samples.ts';
 	import Graph from './Graph.svelte';
 	import GraphStrip from './GraphStrip.svelte';
@@ -37,5 +38,7 @@
 	<Plan {draw} {sheet} {pic} {masked} />
 {:else}
 	<Graph {draw} {sheet} {pic} {masked} />
-	<GraphStrip {draw} {sheet} {pic} {masked}>{#snippet ledger()}<p>The page’s list</p>{/snippet}</GraphStrip>
+	<GraphStrip {draw} {sheet} {pic} {masked}>
+		{#snippet ledger(tab: LedgerTab, opens: string)}<button data-tab={tab}>{opens}</button>{/snippet}
+	</GraphStrip>
 {/if}

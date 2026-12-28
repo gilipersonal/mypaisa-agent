@@ -1,5 +1,6 @@
 """A policy, a PPF or a certificate, from today to its last day (MA-489; domain/pictures.py); and any deposit that
-`pictures/deposits.py` cannot draw: one whose day has passed, or whose terms are not all on record.
+`pictures/deposits.py` cannot draw: one whose day has passed, whose terms are not all on record, or whose interest is
+not added each quarter, which is drawn with the amount its record holds.
 
 The days between are only those the record gives:
 
@@ -187,7 +188,7 @@ def _to_come(x: Spell) -> Picture:
     gap = None if v.sheet.trail is None else v.sheet.trail.gap
     return Picture(
         today=v.r.today,
-        rest=_rest(x, premiums, len(goes_in)),
+        rest=_rest(x, premiums, goes_in),
         says=(*_says(x, premiums), *_day_says(x, days, premiums, goes_in)),
         facts=_facts(x, days, premiums),
         asks=() if gap is None else gap.asks,
@@ -198,16 +199,16 @@ def _to_come(x: Spell) -> Picture:
             cover_y=None if assured is None else ratio(assured, top),
             end_y=None if at is None else ratio(at, top),
             days=days,
+            given_up=_is_given_up(x),
         ),
     )
 
 
-def _rest(x: Spell, premiums: Premiums | None, goes_in: int) -> tuple[Bit, ...]:
+def _rest(x: Spell, premiums: Premiums | None, goes_in: Sequence[str]) -> tuple[Bit, ...]:
     on = long_day(x.matures)
     at, assured = x.money("at_maturity"), x.money("sum_assured")
     if x.scheme == "ppf":
-        times = "once more" if goes_in == 1 else f"{goes_in} more times"
-        return said(f"Locked until {on}.{f' Interest goes in {times} before then.' if goes_in else ''}")
+        return said(f"Locked until {on}.{_still_goes_in(x, goes_in)}")
     if premiums is not None:
         n = len(premiums.days)
         stand = f"{plural(n, 'premium')} {'stands' if n == 1 else 'stand'} between "
@@ -219,6 +220,17 @@ def _rest(x: Spell, premiums: Premiums | None, goes_in: int) -> tuple[Bit, ...]:
     if assured is not None:
         return said(x.now, " today, and ", x.fig(assured), f" of cover until {on}.")
     return said(x.now, f" today. It matures on {on}.")
+
+
+def _still_goes_in(x: Spell, goes_in: Sequence[str]) -> str:
+    """How many times a PPF's interest is still to go in: the last is on the day it opens when that is a credit's."""
+    if not goes_in:
+        return ""
+    once = len(goes_in) == 1
+    times = "once more" if once else f"{len(goes_in)} more times"
+    if x.matures not in goes_in:
+        return f" Interest goes in {times} before then."
+    return f" Interest goes in {times}, {'on that day' if once else 'the last on that day'}."
 
 
 def _says(x: Spell, premiums: Premiums | None) -> tuple[PicSay, ...]:
@@ -244,13 +256,18 @@ def _says(x: Spell, premiums: Premiums | None) -> tuple[PicSay, ...]:
     return tuple(out)
 
 
+def _is_given_up(x: Spell) -> bool:
+    """Whether its value today is, on its record, what giving the policy up pays."""
+    return x.scheme in POLICIES and SURRENDER in (x.text("value_note") or "").lower()
+
+
 def _now_said(x: Spell) -> tuple[Bit, ...]:
     v, note = x.v, x.text("value_note")
     also: tuple[str | Fig, ...] = () if v.sheet.alt is None else (", ", v.sheet.alt)
     if x.scheme == "ppf":
         gap = " What was put in, and when, is not on record." if x.money("principal") is None else ""
         return said(x.now, " is in it today", *also, f".{gap}")
-    if x.scheme in POLICIES and note and SURRENDER in note.lower():
+    if _is_given_up(x):
         return said(x.now, " is what it is worth if it is given up today", *also, ".")
     return said(x.now, " is its value today", *also, f". {capital(note)}." if note else ".")
 
@@ -467,8 +484,10 @@ def _terms_facts(x: Spell, *, lit: bool = True) -> tuple[PicFact, ...]:
     out: list[PicFact] = []
     rate, opened = stat_of(v, "rate"), stat_of(v, "opened")
     if number_attr(v.s.holding, "rate") is not None or (rate is not None and rate.edit is not None):
-        credited = x.text("credited")
-        note = f"a year, credited each {short_day(credited)}" if credited else "a year"
+        credited, compounding = x.text("credited"), x.text("compounding")
+        note = f"a year, compounded {compounding}" if compounding else "a year"
+        if credited:
+            note = f"a year, credited each {short_day(credited)}"
         out.append(rate_fact(v, note, *(("rate",) if lit and number_attr(v.s.holding, "rate") is not None else ())))
     own = ("in",) if lit and x.scheme != "ppf" else ()
     if _shows_principal(x):

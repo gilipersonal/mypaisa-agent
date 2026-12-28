@@ -2956,6 +2956,10 @@
             "title": "Owners",
             "type": "array"
           },
+          "putY": {
+            "title": "Puty",
+            "type": "number"
+          },
           "values": {
             "items": {
               "$ref": "#/components/schemas/PicValue"
@@ -5905,6 +5909,13 @@
             "title": "Key",
             "type": "string"
           },
+          "quiet": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Quiet",
+            "type": "array"
+          },
           "text": {
             "items": {
               "$ref": "#/components/schemas/Bit"
@@ -7664,6 +7675,11 @@
           "endY": {
             "title": "Endy",
             "type": "number"
+          },
+          "givenUp": {
+            "const": true,
+            "title": "Givenup",
+            "type": "boolean"
           },
           "kind": {
             "const": "term",

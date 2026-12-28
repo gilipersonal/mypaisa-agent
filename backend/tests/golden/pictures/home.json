@@ -98,7 +98,18 @@
 						"text": " is owed, 53.8% of the value. Nationwide, joint."
 					}
 				],
-				"apart": true
+				"apart": true,
+				"quiet": [
+					{
+						"fig": {
+							"amount": "223080",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " is owed. Nationwide, joint."
+					}
+				]
 			},
 			{
 				"key": "each",

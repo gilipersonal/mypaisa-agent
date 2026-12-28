@@ -90,8 +90,7 @@
 .pg-keep:not(:has(*)) {
 	display: none;
 }
-.pg > .pg-keep,
-.pg-det > .pg-keep {
+.pg > .pg-keep {
 	padding: 10px 20px 12px;
 	border-top: 1px solid var(--mp-line);
 }
@@ -307,6 +306,21 @@ button.pg-f {
 	}
 }
 
+/* a part of an account is named whole, on as many lines as it takes, and so is its tile */
+.gx-r > .nm {
+	overflow: visible;
+	overflow-wrap: anywhere;
+	padding-block: 2px;
+	line-height: 18px;
+	white-space: normal;
+}
+.gx .gx-l {
+	padding-bottom: 4px;
+}
+.gx-r + .gx-s {
+	padding-top: 4px;
+}
+
 /* ---------- the key details ---------- */
 .pg-det-h {
 	display: flex;
@@ -362,10 +376,6 @@ button.pg-f {
 	flex: 1;
 	min-width: 0;
 	background: none;
-}
-.pg-det.lone > .pg-keep {
-	flex: 1 0 100%;
-	box-sizing: border-box;
 }
 /* the file a detail came from: at the end of the line, clear of the pencil that stands before Copy */
 .pg-det .pg-src {
@@ -830,4 +840,15 @@ button.pg-li {
 	width: 96px;
 	height: 26px;
 	border-radius: 13px;
+}
+
+/* the narrowest phone: three tiles at the foot keep a word of six letters whole beside their chevrons */
+@container rec (max-width: 310px) {
+	.pg-foot .pg-f {
+		padding-left: 10px;
+	}
+	.pg-foot .pg-go {
+		width: 24px;
+		margin-right: 4px;
+	}
 }

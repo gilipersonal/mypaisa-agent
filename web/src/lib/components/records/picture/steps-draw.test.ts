@@ -1,10 +1,11 @@
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import StepsCases from './steps-cases.svelte';
-import { deposit, matured, payouts, policy, ppf, type TermSheet } from './steps-samples.ts';
+import { deposit, matured, monthly, payouts, policy, ppf, type TermSheet } from './steps-samples.ts';
 
 const draw = (sheet: TermSheet, more: { lit?: string; tried?: number; masked?: boolean } = {}): string =>
 	render(StepsCases, { props: { sheet, ...more } }).body;
+const labels = (html: string): (string | undefined)[] => [...html.matchAll(/aria-label="([^"]+)"/g)].map((m) => m[1]);
 const count = (html: string, part: string): number => html.split(part).length - 1;
 /** What is seen, with no tag in it. */
 const words = (html: string): string => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
@@ -37,6 +38,24 @@ describe('MA-489 1a: a deposit’s stairs', () => {
 	it('opens a thin step with what it adds', () => {
 		expect(draw(deposit(12))).not.toContain('stair-open');
 		expect(draw(deposit(12), { lit: 'step:5' })).toContain('stair-open');
+	});
+
+	it('MA-489: its years are buttons of 44 px, or one place up through them all (R1-f307)', () => {
+		for (const n of [8, 12]) {
+			const html = draw(deposit(n));
+			expect(count(html, 'data-key="year:')).toBe(n / 4);
+			expect(count(html, 'height:44px;bottom:')).toBe(n / 4);
+			expect(html).not.toContain('aria-orientation="vertical"');
+		}
+		for (const n of [16, 20, 60]) {
+			const html = draw(deposit(n), { lit: 'year:2' });
+			expect(html).not.toContain('data-key="year:');
+			const slider = /<div class="st-scrub"[^>]*aria-orientation="vertical"[^>]*>/.exec(html)?.[0] ?? '';
+			expect(slider).toContain('The deposit, year by year');
+			expect(slider).toContain(`aria-valuemax="${String(n / 4)}"`);
+			expect(slider).toContain('aria-valuenow="3" aria-valuetext="Year 3 of the deposit"');
+			expect(Number(/height:([\d.]+)px/.exec(slider)?.[1])).toBeGreaterThan(44);
+		}
 	});
 
 	it('keeps a line at the record’s own while a rate is tried', () => {
@@ -73,12 +92,46 @@ describe('MA-489 1a: a policy, a PPF and a matured certificate', () => {
 		expect(words(draw(policy(7), { lit: 'end' }))).toContain('Nothing left to pay');
 	});
 
+	it('MA-489: a premium a month is counted by the premium, on a slab and a leaf a year (R1-f304)', () => {
+		const html = draw(monthly(72));
+		expect(count(html, 'data-part="premium"')).toBe(6);
+		expect(count(html, 'class="term-lf')).toBe(7);
+		expect(words(html)).toContain('72 premiums');
+		expect(words(html)).toContain('The premiums to pay, by year');
+		expect(words(draw(monthly(72), { lit: 'day:11' }))).toContain('60 premiums');
+		// inside a year: the premium that is lit is paid, and its year's slab waits for the last
+		const one = draw(monthly(72), { lit: 'day:0' });
+		expect(words(one)).toContain('71 premiums');
+		expect(one).not.toContain('transform: translate(calc(');
+		expect(words(draw(monthly(72), { lit: 'end' }))).toContain('Nothing left to pay');
+	});
+
+	it('MA-489: says "if given up" only when the record does, whatever the policy is (R1-f302)', () => {
+		for (const scheme of ['endowment', 'ulip', 'other'] as const) {
+			expect(words(draw(policy(7, { scheme })))).not.toContain('given up');
+			expect(words(draw(policy(7, { scheme, givenUp: true })))).toContain('if given up today');
+		}
+	});
+
+	it('MA-489: says how long ago one matured in words that agree, the first month too (R1-f305)', () => {
+		const at = (day: string, since: number) => {
+			const html = draw(matured(true, day, since));
+			return [words(html), labels(html).find((l) => l?.startsWith('Matured'))];
+		};
+		expect(at('2026-11-28', 0)).toEqual([
+			expect.stringContaining('Less than a month ago'),
+			'Matured 2026-11-28, less than a month ago'
+		]);
+		expect(at('2026-11-02', 1)).toEqual([expect.stringContaining('1 month ago'), 'Matured 2026-11-02, 1 month ago']);
+		expect(at('2026-12-02', 0)).toEqual([expect.not.stringContaining('ago'), 'Matured 2026-12-02, today']);
+	});
+
 	it('says plainly when what it pays is not on record', () => {
 		const { draw: term, says, facts, ...picture } = policy(0).picture;
 		const { endY, ...open } = term;
 		expect([endY, says, facts]).not.toContain(undefined);
 		const text = words(draw({ ...policy(0), picture: { ...picture, draw: open } }));
-		expect(text).toContain('amount not on record');
+		expect(text).toContain('At maturity not on record');
 	});
 
 	it('shuts the trunk until its day, with an interest a year and no amount for one', () => {

@@ -1887,9 +1887,12 @@ proved before the maths arrives.
   filed 22 Dec 2026). Built in the browser.
 - **Payments, withdrawals and fees each have a colour (MA-468,
   `ARCHITECTURE.md` §8.3):** money put in, withdrawn and paid as a fee each
-  carry their own name, mark and colour; a fee counts as withdrawn; a rise is
-  green and a fall or a loss is red, on every screen (Arun, 22 Dec 2026).
-  Built in the browser.
+  carry their own name, mark and colour; a fee counts as withdrawn (Arun, 22 Dec
+  2026). On every screen:
+  The arrow is which way a figure went and the colour what that means for the
+  household, so an asset up is green ▲, an asset down red ▼, and a debt coming
+  down green ▼ (Arun, 28 Dec 2026, MA-492). An amount owed that has not moved
+  is neither. Built in the browser.
 - **A visual, interactive Assets page (MA-469, `ARCHITECTURE.md` §8.3):**
   one picture for investments and deposits, together, apart and for each
   record, shows how the money got to today: put in, withdrawn, fees, rose,
@@ -2010,7 +2013,9 @@ proved before the maths arrives.
 - **The Mac's household copied to dev (MA-490, `ARCHITECTURE.md` §17.1):** one
   command, by the owner's own hand, brings dev's records up to the Mac's, kept
   files and the change log included; it saves dev's table to a file first, leaves
-  dev's sign-in as it is, and can be undone from that file.
+  dev's sign-in as it is, and can be undone from that file. It would be a third
+  way to write dev's data, beside the seed and the app, so it waits for Arun's
+  answer on that before it starts.
 - **Long lists stay short (MA-465, `ARCHITECTURE.md` §8.3):** a list of more
   than five rows shows its first three and "Show all", which opens MA-464's
   pop-up, a sheet from the bottom on a phone, its rows arriving a dozen at a
@@ -2091,8 +2096,9 @@ rupees, dollars or euros.
   the US or the euro area is added as data (its kinds and priors) when it is
   needed.
 - **A compounding deposit's chart fits its own size (MA-458, bug):** its sheet
-  draws on a fixed scale of about five lakh rupees; until this is fixed such
-  deposits show on the plain sheet (found 21 Dec 2026).
+  draws on a fixed scale of about five lakh rupees (found 21 Dec 2026).
+  Since MA-489 the browser draws an asset's own picture on its own scale; what
+  is left is the old `chart` sections the api still sends.
 - **What a maturity does (MA-202):** a check-in before and on the maturity
   date asks whether the deposit was renewed, paid out or moved; a renewal,
   with or without the interest, starts a successor record linked to the old

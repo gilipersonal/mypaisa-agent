@@ -10,7 +10,7 @@ from mypaisa_agent.domain.asset_sheet import AssetSheet, CurveSection, GrewSecti
 from mypaisa_agent.domain.assets import WhatIf
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.pictures import GraphCol, GraphDraw, GraphRead, Picture
-from mypaisa_agent.domain.records import Owner
+from mypaisa_agent.domain.records import Owner, RecordStatus
 from mypaisa_agent.wealth.asset_page import compose_asset_page
 from mypaisa_agent.wealth.pictures.graphs import account, pension
 from tests.accounts import BOARD, Accounts, Board, balance, only, paid
@@ -19,7 +19,7 @@ from tests.pensions import BOARD as POTS
 from tests.pensions import Pot, board, pensions
 from tests.unit.test_wealth_accounts import plain, said, section
 from tests.unit.test_wealth_asset_sheet import read
-from tests.unit.test_wealth_pictures_homes import amounts_in_words, fact, ids, told, view
+from tests.unit.test_wealth_pictures_homes import amounts_in_words, fact, ids, over, told, view
 
 NEAR = Decimal("0.00001")
 DRAWN = ("isa", "demat", "gia", "folio")
@@ -30,6 +30,11 @@ HALVES = (Owner(member="mashu", share_pct=Decimal(50)), Owner(member="akash", sh
 def page(held: Accounts, record_id: str, currency: Currency = "GBP", member: str = "akash") -> AssetSheet:
     reader, a = held.read(member)
     return compose_asset_page(a, reader, record_id, currency)
+
+
+def closed(held: Accounts, record_id: str) -> Picture:
+    reader, a = held.read()
+    return picture(compose_asset_page(over(a, record_id, RecordStatus.CLOSED), reader, record_id, "GBP"))
 
 
 def picture(doc: AssetSheet) -> Picture:
@@ -187,8 +192,10 @@ def test_ma489_balances_with_no_payment_are_more_or_less_and_never_a_gain() -> N
     assert at(graph(doc), "all").cols[1].good is None
     assert "Mar 2026" not in told(picture(doc), "gain")
     assert told(picture(doc), "in") == "What went in is not on record."
-    less = graph(page(one(board_of("2026-03-31:3100 2026-11-30:3000")), "x"))
-    assert cols(at(less, "all"))[1] == ("gain", "Less", "\u2212100 GBP")
+    assert plain(picture(doc).rest) == "From 3100 GBP on 31 Mar 2026: 200 GBP more. What went in is not on record."
+    less = page(one(board_of("2026-03-31:3100 2026-11-30:3000")), "x")
+    assert cols(at(graph(less), "all"))[1] == ("gain", "Less", "\u2212100 GBP")
+    assert plain(picture(less).rest) == "From 3100 GBP on 31 Mar 2026: 100 GBP less. What went in is not on record."
 
 
 def test_ma489_one_balance_has_no_graph_but_says_whether_it_fell() -> None:
@@ -225,7 +232,32 @@ def test_ma489_a_payment_after_the_newest_balance_is_said_and_not_counted() -> N
     held = one(board_of("2026-03-31:3100 2026-11-30:3300", "2026-01-05:3000")).add("x", paid("2026-12-04", "500"))
     doc = page(held, "x")
     assert amounts(at(graph(doc), "all"))["in"] == 3000
-    assert "came after the newest balance" in told(picture(doc), "payments")
+    assert told(picture(doc), "payments").endswith("1 of them came after the newest balance, and is not drawn.")
+    held.add("x", paid("2026-12-05", "500"))
+    two = told(picture(page(held, "x")), "payments")
+    assert two.endswith("2 of them came after the newest balance, and are not drawn.")
+
+
+@pytest.mark.parametrize(
+    ("newest", "out", "rest"),
+    [
+        ("0", "1000", "900 GBP in, 1000 GBP out. There is 0 GBP there now."),
+        ("300", "1000", "900 GBP in, 1000 GBP out. There is 300 GBP there now."),
+        ("300", "900", "900 GBP in, 900 GBP out. There is 300 GBP there now."),
+        ("0", "800", "900 GBP in, 800 GBP out. What stayed in has fallen to 0 GBP."),
+    ],
+)
+def test_ma489_an_account_with_all_it_was_given_taken_out_has_nothing_that_stayed_in(
+    newest: str, out: str, rest: str
+) -> None:
+    p = picture(page(one(board_of(f"2026-03-31:1000 2026-11-30:{newest}", f"2025-01-06:900 2026-05-05:-{out}")), "x"))
+    assert plain(p.rest) == told(p, "rest:all") == rest
+
+
+def test_ma489_a_balance_with_more_out_than_in_is_not_said_to_stand_on_less_than_nothing() -> None:
+    p = picture(page(one(board_of("2026-03-31:1000 2026-11-30:300", "2025-01-06:900 2026-05-05:-1000")), "x"))
+    assert told(p, "at:2026-11-30") == "Mon 30 Nov 2026: 300 GBP. \u25b2 400 GBP, 44.4%."
+    assert told(p, "at:2026-03-31") == "Tue 31 Mar 2026: 1000 GBP on 900 GBP in, net. \u25b2 100 GBP, 11.1%."
 
 
 @pytest.mark.parametrize("record_id", DRAWN)
@@ -373,6 +405,25 @@ def test_ma489_every_rate_tried_is_on_one_scale_with_todays_value(record_id: str
 
 
 # ---------- both ----------
+
+
+@pytest.mark.parametrize("record_id", ["isa", "isa_m"])
+def test_ma489_an_account_that_is_over_says_so_first(record_id: str) -> None:
+    p = closed(Accounts(only(record_id)), record_id)
+    rests = [plain(p.rest), *(plain(s.text) for s in p.says if s.key.startswith("rest:"))]
+    assert all(x.startswith("It is closed. ") for x in rests)
+
+
+def test_ma489_a_pension_that_is_over_says_so_first_in_every_range() -> None:
+    p = closed(board("grew"), "grew")
+    assert plain(p.rest) == "It is closed. In 5 years: 13800 GBP paid in, \u25b2 4016 GBP gained."
+    ranges = [plain(s.text) for s in p.says if s.key.startswith("rest:")]
+    assert len(ranges) > 1
+    assert all(x.startswith("It is closed. ") for x in ranges)
+    one_value = plain(closed(board("one"), "one").rest)
+    assert one_value == "It is closed. 48200 GBP on Wed 23 Dec 2026 is the one value on record."
+    income = plain(closed(board("income"), "income").rest)
+    assert income == "It is closed. It was to pay 540 GBP from 65, for life."
 
 
 def _held() -> Iterable[tuple[Accounts, str]]:

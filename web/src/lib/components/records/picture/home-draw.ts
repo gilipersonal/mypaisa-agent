@@ -11,19 +11,27 @@ import type { WhatIfOut, WhatIfStop } from '#lib/wealth/trail.ts';
 /** A length kept inside its box. */
 export const within = (n: number, low = 0, high = 1): number => Math.min(Math.max(n, low), high);
 
-/** A share as it is read: "46.3%", "30%"; the least of them is not nothing. */
+/** A share as it is read: "46.3%", "30%"; the least of them is not nothing, nor the most all of it. */
 export function shareWords(share: number): string {
 	const tenths = Math.round(share * 1000) / 10;
-	return tenths === 0 && share > 0 ? 'under 0.1%' : `${String(tenths)}%`;
+	if (tenths === 0 && share > 0) return 'under 0.1%';
+	return tenths === 100 && share < 1 ? 'over 99.9%' : `${String(tenths)}%`;
 }
 
+const percentOf = (words: string): number => parseFloat(words.replace(/^\D+/, ''));
+
 /** A part's share in the api's own words, from its sentence about that part, so the picture never rounds a length the
- * other way; else the length's. */
+ * other way; else the length's. A length that fills its box may be cut short: more is owed than the value, and only the
+ * sentence says how much. */
 export function saidShare(sheet: RecordSheet, key: string, share: number): string {
 	const said = (sheet.picture?.says ?? [])
 		.filter((s) => s.key === key)
-		.flatMap((s) => s.text.flatMap((bit) => bit.text?.match(/\d+(?:\.\d+)?%/g) ?? []));
-	return said.find((pct) => Math.abs(parseFloat(pct) - share * 100) < 0.11) ?? shareWords(share);
+		.flatMap((s) => s.text.flatMap((bit) => bit.text?.match(/(?:under |over )?\d+(?:\.\d+)?%/g) ?? []));
+	const full = share >= 1;
+	return (
+		said.find((pct) => Math.abs(percentOf(pct) - share * 100) < 0.11 || (full && percentOf(pct) > 100)) ??
+		shareWords(share)
+	);
 }
 
 /** What an owner's share of a record is called: "half", "third". */

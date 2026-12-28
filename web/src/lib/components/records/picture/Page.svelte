@@ -15,6 +15,7 @@
 	import type { Bit } from '#lib/wealth/curve.ts';
 	import type { Picture } from '#lib/wealth/picture.ts';
 	import type { FileRow, KeyDetail, RecordEdit, RecordSheet } from '#lib/wealth/records.ts';
+	import type { LedgerTab } from '../accounts.ts';
 	import BalanceCurve from '../BalanceCurve.svelte';
 	import Bits from '../Bits.svelte';
 	import GrewCurve from '../GrewCurve.svelte';
@@ -31,7 +32,7 @@
 	import { Ghost } from './ghost.ts';
 	import GraphStrip from './GraphStrip.svelte';
 	import Head from './Head.svelte';
-	import { editsOf, editTitle, find, footOf, partsOf, untold, type Lead, type Over } from './page.ts';
+	import { editsOf, editTitle, find, footOf, keptIn, leftOf, partsOf, untold, type Lead, type Over } from './page.ts';
 	import Opened from './Opened.svelte';
 	import { PicState } from './pic.svelte.ts';
 	import Pop from './Pop.svelte';
@@ -82,10 +83,13 @@
 	const shell = useShell();
 	const privacy = usePrivacy();
 	const shown = $derived(privacy.on ? untold(picture) : picture);
-	const pic = new PicState(() => shown);
 	const parts = $derived(partsOf(sheet, shown));
 	const tiles = $derived(footOf(shown, parts, privacy.on));
 	const whatIf = $derived(privacy.on ? undefined : sheet.trail?.whatIf);
+	const pic = new PicState(
+		() => shown,
+		() => whatIf !== undefined
+	);
 
 	/** The line over the picture: what is tried, else what is lit, else the record at rest. */
 	const line = $derived<readonly Bit[]>(
@@ -105,11 +109,11 @@
 		parts.facts.flatMap((f) => (f.edit && f.edit.field !== sheet.valueEdit?.field ? [f.edit.field] : []))
 	);
 	const above = $derived([...(sheet.valueEdit ? [sheet.valueEdit.field] : []), ...factFields]);
-	const detailFields = $derived(
-		[...(parts.details?.on ?? []), ...(parts.details?.off ?? [])].flatMap((r) =>
-			r.edit && !above.includes(r.edit.field) ? [r.edit.field] : []
-		)
-	);
+	/** Which of an account's two lists the strip beside its graph has open over the page. */
+	let listed = $state<LedgerTab | undefined>();
+	const kepts = $derived(keptIn(sheet, parts, above));
+	/** What the page keeps, a list that is open keeping its own. */
+	const left = $derived(leftOf(kepts, over?.kind ?? (listed && 'ledger')));
 
 	function correct(field: string, from?: HTMLElement) {
 		corrected = field;
@@ -159,10 +163,6 @@
 			ghost?.go(root, pic.from, { width: innerWidth, height: innerHeight });
 		else ghost?.stop();
 	});
-	$effect(() => {
-		// amounts were hidden while a figure was tried: the picture goes back to the record
-		if (!whatIf && pic.trying) pic.ask(false);
-	});
 </script>
 
 {#snippet led({ section, index }: Lead)}
@@ -183,10 +183,22 @@
 	{/if}
 {/snippet}
 
-{#snippet ledger()}
+{#snippet ledger(tab?: LedgerTab, opens?: string)}
 	{@const own = find(sheet, 'ledger')}
 	{#if own}
-		<Ledger section={own.section} {uid} index={own.index} {editing} {kept} {onEdit} {editor} {after} />
+		<Ledger
+			section={own.section}
+			{uid}
+			index={own.index}
+			{editing}
+			{kept}
+			{onEdit}
+			{editor}
+			{after}
+			{tab}
+			{opens}
+			bind:open={() => tab !== undefined && listed === tab, (now) => (listed = now ? tab : undefined)}
+		/>
 	{/if}
 {/snippet}
 
@@ -196,7 +208,7 @@
 	bind:this={root}
 	data-testid={TestIDs.picture}
 	onkeydown={(e) => {
-		if (e.key === 'Escape' && pic.lit !== undefined) pic.clear();
+		pic.key(e.key);
 	}}
 >
 	<div class="pg-top">
@@ -247,10 +259,9 @@
 		<div class="pg-keep">{@render after(factFields)}</div>
 	{/if}
 	{#if parts.details && parts.details.on.length > 0}
-		<Details details={parts.details} {uid} claimed={above} {copy} onEdit={correct} {onOpenFile}>
-			{#snippet keeps()}{#if over?.kind !== 'missing'}{@render after(detailFields)}{/if}{/snippet}
-		</Details>
+		<Details details={parts.details} {uid} claimed={above} {copy} onEdit={correct} {onOpenFile} />
 	{/if}
+	<div class="pg-keep">{@render after(left)}</div>
 	<Foot {tiles} {pic} onOpen={open} />
 </div>
 
@@ -281,7 +292,7 @@
 			{uid}
 			{editing}
 			masked={privacy.on}
-			keeps={detailFields}
+			keeps={kepts.missing}
 			{onEdit}
 			onSay={say}
 			{editor}

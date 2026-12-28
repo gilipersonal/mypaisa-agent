@@ -67,7 +67,7 @@ web/
   what is tried. A part of the drawing and the figures it lights share a key the api sends. `records/Sheet.svelte` keeps
   the one editor, the saving and the file viewer. Its styles are `styles/picture.css` and `styles/pic-*.css`.
 - **The two tags** (MA-491) are `components/records/tags/`: the words and their meanings are `#lib/wealth/tags.ts`, and
-  every count and total is the api's.
+  every total is the api's own, never added up here; a count is of the records it sent.
 - **A figure that rose or fell** (MA-492) is drawn by `components/records/change/Lit.svelte` from the api's `Change`,
   on Home and Assets: the arrow is the direction, the colour what it means for the household, the size the api's.
 - **The page shell:** pages sit inside the shell in `components/shell/`; the design system's adaptive shell

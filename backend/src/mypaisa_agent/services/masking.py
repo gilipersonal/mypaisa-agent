@@ -42,8 +42,8 @@ as many digits as its payment needs; and a what-if, which has nothing to try onc
 plan's line, a graph's columns, nor a record's part of its kind. Any two of those give a third back, and a rate on
 record then gives the principal. The drawing's days stay, and how many there are of them, so it is still drawn: a height
 its shape cannot leave out is 0. A sentence or a figure that sets what is owned against what is owed, or a record
-against a whole, goes (`apart`), and `quiet` is read in place of a sentence at rest that does. How many shares or units
-are held goes with the amounts, as on every page: a price is public.
+against a whole, goes (`apart`), and `quiet`, where there is one, is read in place of a sentence that does. How many
+shares or units are held goes with the amounts, as on every page: a price is public.
 
 **Net worth rises by exactly what the debts fall by** (MA-492), and a viewer reads the debts. So Home's own mask
 (`services/home_page.py`) leaves that change no per cent and no size. A gain's per cent stays, as MA-396 has it: it sets
@@ -85,6 +85,7 @@ from mypaisa_agent.domain.pictures import (
     HomeDraw,
     PicFact,
     PicMonth,
+    PicSay,
     PicStep,
     Picture,
     PicValue,
@@ -128,7 +129,6 @@ _COUNTS: Final = (
     r"children"
 )
 _NOT_MONEY: Final = rf"(?!\s?%)(?!\s?(?:{_COUNTS}|{_MONTHS})\b)"
-_DAYS_GONE: Final = r"(?!\s+of\s+its\s+[\d,]+\s+days\b)"  # "1,076 of its 1,827 days are gone": a count, not an amount
 _YEAR: Final = rf"(?:19|20|21)\d\d{_END}"
 # In each, group 1 is what stands before the figure and group 2 the words hidden.
 _BARE: Final = (
@@ -142,13 +142,14 @@ _BARE: Final = (
     re.compile(rf"{_LEAD}({_FIG}){_END}(?=\s+in\s+[A-Z])(?!\s+in\s+(?:India|UK)\b)"),
     # Stricter than the web's: "sold for 415000", "415,000 or so"; then "500/-", "4.5L", "40 thousand".
     re.compile(
-        rf"{_LEAD}((?!{_YEAR})(?:\d{{1,3}}(?:,\d{{2,3}})+|\d{{4,}})(?:\.\d+)?){_END}{_NOT_MONEY}{_DAYS_GONE}",
+        rf"{_LEAD}((?!{_YEAR})(?:\d{{1,3}}(?:,\d{{2,3}})+|\d{{4,}})(?:\.\d+)?){_END}{_NOT_MONEY}",
         re.IGNORECASE,
     ),
     re.compile(rf"{_LEAD}({_FIG}(?=\s?/-)|{_FIG}\s?(?:L|mn|thousand)\b)"),
 )
-# A day's rate, "£1 = ₹110.18": the web keeps it readable too.
-_PAIR: Final = re.compile(rf"[£₹$€]1 = [£₹$€]{_FIG}")
+# No amount, however large: a day's rate, "£1 = ₹110.18", which the web keeps readable too, and a count of days, "267 of
+# its 1,826 days are gone. 1,559 to go." What is to go with no days before it may be money.
+_STAYS: Final = re.compile(rf"[£₹$€]1 = [£₹$€]{_FIG}|{_FIG} of its {_FIG} days\b(?: are gone\. {_FIG} to go\b)?")
 
 
 class _Cut(NamedTuple):
@@ -167,10 +168,10 @@ def _found(text: str) -> Iterator[_Cut]:
 
 def _cuts(text: str) -> list[_Cut]:
     """The stretches to hide, each with its mask, in order; overlaps are joined and the earlier one's mask kept."""
-    pairs = [m.span() for m in _PAIR.finditer(text)]
+    stays = [m.span() for m in _STAYS.finditer(text)]
     out: list[_Cut] = []
     for cut in sorted(_found(text), key=lambda c: (c.start, -c.end)):
-        if any(start <= cut.start and cut.end <= end for start, end in pairs):
+        if any(start <= cut.start and cut.end <= end for start, end in stays):
             continue
         if out and cut.start < out[-1].end:
             out[-1] = out[-1]._replace(end=max(out[-1].end, cut.end))
@@ -209,7 +210,7 @@ def mask_name(text: str) -> str:
 # split by how soon it is money goes the same way (MA-491), as a record's part of its kind does.
 UNDRAWN: Final[Mapping[type[DomainModel], Mapping[str, object]]] = {
     FlatDraw: {"owned": None, "owed": None},
-    HomeDraw: {"owned": None, "owed": None},
+    HomeDraw: {"owned": None, "owed": None, "put_y": None},
     PicValue: {"y": ZERO},
     SliceDraw: {"share": ZERO},
     StepsDraw: {"put_y": None, "years": ()},
@@ -242,6 +243,13 @@ def _hidden_text(value: object) -> str | None:
             return None
 
 
+def _quiet_say(say: PicSay) -> PicSay | None:
+    """A sentence as a viewer reads it: what is `apart` gives way to its `quiet`, or goes when it has none."""
+    if not say.apart:
+        return say
+    return None if say.quiet is None else PicSay(key=say.key, text=say.quiet)
+
+
 def _told_apart(value: DomainModel) -> dict[str, object]:  # noqa: PLR0911 - one return per kind of value
     """What a viewer reads of `value` in place of what sets the owned against the owed (MA-479): a bar without its share
     of net worth, a list that does not rank the two together, a home without the part its loan is (MA-396), and a
@@ -262,7 +270,7 @@ def _told_apart(value: DomainModel) -> dict[str, object]:  # noqa: PLR0911 - one
             return {
                 "rest": _masked_value(rest if quiet is None else quiet),
                 "quiet": None,
-                "says": tuple(_masked(s) for s in says if not s.apart),
+                "says": tuple(_masked(t) for s in says if (t := _quiet_say(s)) is not None),
                 "facts": tuple(_masked(f) for f in facts if not f.apart),
             }
         case _:

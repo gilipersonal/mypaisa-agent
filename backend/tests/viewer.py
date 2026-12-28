@@ -211,7 +211,7 @@ def filled(field: FieldSpec, ccy: Currency, n: int) -> DraftValue:
         FieldType.DECIMAL: Decimal("125.50") if field.name in PER_UNIT else Decimal("87.125"),
         FieldType.BOOL: True,
         FieldType.MONTH: "2029-03",
-        FieldType.DATE: "2024-03-15" if began else "2029-03-15",
+        FieldType.DATE: "2024-03-15" if began else "2031-03-15",
         FieldType.INSIDE: inside_text([Part("Made-up fund", amount, Decimal(12)), Part("Cash", Decimal(150), None)]),
         FieldType.TEXT: words.get(field.name, SAID),
     }
@@ -220,7 +220,7 @@ def filled(field: FieldSpec, ccy: Currency, n: int) -> DraftValue:
 
 def every_kind() -> World:
     """An open record and a closed one of every kind of asset, in rupees and in pounds, most of them another member's,
-    and one read from a kept file."""
+    one read from a kept file, and a deposit with over a thousand days to go that comes to what its terms do."""
     held = Accounts({})
     latest: dict[str, KindSpec] = {s.kind: s for s in load_catalogue() if s.side is not Side.DEBT}
 
@@ -252,6 +252,10 @@ def every_kind() -> World:
     states = held.store.of(PORTFOLIO).states
     read = states["mis_open"]
     states["mis_open"] = read.model_copy(update={"attrs": {**read.attrs, "details_from": receipt}})
+    long = states["fixed_deposit_open"]
+    exact = by_its_terms(long, str(long.attrs["maturity_date"]))
+    assert exact is not None
+    states["fixed_deposit_open"] = long.model_copy(update={"attrs": {**long.attrs, "at_maturity": exact}})
     return World("every kind", held.store, held.clock)
 
 

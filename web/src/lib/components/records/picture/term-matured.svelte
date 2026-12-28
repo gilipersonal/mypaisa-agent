@@ -8,7 +8,7 @@
 	import Money from '../Money.svelte';
 	import type { DrawProps } from './draw.ts';
 	import Hit from './Hit.svelte';
-	import { arriveOnce, counted, many, partsOf } from './steps-common.ts';
+	import { arriveOnce, many, partsOf } from './steps-common.ts';
 	import { sinceOf } from './term-days.ts';
 
 	let { draw, sheet, pic }: DrawProps<TermDraw> = $props();
@@ -19,7 +19,10 @@
 	const day = $derived(end && partsOf(end.day));
 	const today = $derived(sheet.picture?.today);
 	const since = $derived(day && today ? sinceOf(day, partsOf(today)) : undefined);
-	const ago = $derived((draw.since ?? 0) > 0 ? `${many(draw.since ?? 0, 'month')} ago` : 'This month');
+	/** How long since; nothing on the day itself, which is today's. */
+	const ago = $derived(
+		draw.since ? `${many(draw.since, 'month')} ago` : end?.day === today ? '' : 'Less than a month ago'
+	);
 	const ask = $derived(sheet.picture?.asks?.[0]);
 	/** What it is, as the page's own first line says it: "Kisan Vikas Patra". */
 	const scheme = $derived(sheet.over.split(' · ')[0] ?? '');
@@ -144,7 +147,7 @@
 		<Hit
 			{pic}
 			key="end"
-			label="Matured {end.label}, {counted(draw.since ?? 0)} months ago"
+			label="Matured {end.label}{ago ? `, ${ago.toLowerCase()}` : ', today'}"
 			style="left:0;width:100%;bottom:0;top:166px"
 		/>
 	{/if}

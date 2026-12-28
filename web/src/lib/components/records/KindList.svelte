@@ -55,6 +55,8 @@
 	let query = $state('');
 	let picked = $state<RowOrder | undefined>();
 
+	/** A kind Assets can be asked for: not one of Debts, nor a kind's records with a word in the smallest household's list. */
+	const own = $derived(base === '/assets' && isAssetKind(group.id));
 	// Assets' own reading of the kind: its periods and its countries. The page's rows stand in where it cannot be read.
 	const read = createQuery(() => ({
 		...assetsQuery(source, choice.view, choice.currency, {
@@ -62,10 +64,12 @@
 			country,
 			matures: 'any'
 		}),
-		enabled: base === '/assets' && isAssetKind(group.id),
+		enabled: own,
 		placeholderData: keepPreviousData
 	}));
-	const whole = $derived(read.data ? read.data.groups.find((g) => g.id === group.id) : group);
+	/** Never what is kept of the whole page, which a query that is not asked still answers with. */
+	const page = $derived(own ? read.data : undefined);
+	const whole = $derived(page ? page.groups.find((g) => g.id === group.id) : group);
 	/** What is listed: the kind, or its records that carry the word, and what they come to. */
 	const held = $derived.by(() => {
 		if (!whole) return undefined;
@@ -73,8 +77,8 @@
 		if (!kept) return { rows: whole.rows, count: kindCount(whole), figs: [whole.total] };
 		return kept.rows.length > 0 ? { rows: kept.rows, count: kept.rows.length, figs: kept.figs } : undefined;
 	});
-	const periods = $derived(read.data?.periods ?? []);
-	const menu = $derived(read.data?.menus.find((m) => m.id === 'country'));
+	const periods = $derived(page?.periods ?? []);
+	const menu = $derived(page?.menus.find((m) => m.id === 'country'));
 	const orders = $derived(ordersFor(group.rows));
 	const order = $derived<RowOrder>(picked ?? (orders.includes('soonest') ? 'soonest' : 'largest'));
 	/** The periods are still being read: the rows wait for them, so none moves once it is drawn. */

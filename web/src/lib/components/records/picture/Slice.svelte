@@ -12,7 +12,7 @@
 	import type { DrawProps } from './draw.ts';
 	import { factOf, partWord, shareWords, spokenFig, whenSeen, within } from './home-draw.ts';
 	import Hit from './Hit.svelte';
-	import { leavesOf } from './slice-leaves.ts';
+	import { flipPast, leavesOf } from './slice-leaves.ts';
 
 	let { draw, sheet, pic, masked }: DrawProps<SliceDraw> = $props();
 	const shell = shellIfAny();
@@ -48,8 +48,16 @@
 	});
 	/** The words the block under the slice answers to: where its one figure is from, else whose it is. */
 	const block = $derived(sheet.picture?.says?.some((s) => s.key === 'from') ? 'from' : 'whose');
+	/** Each owner has a block, unless the pieces that are missing fit into one. */
+	const blocks = $derived(draw.owners.length > 1 && pieces.length === 0);
 	const blockOn = $derived(
-		pic.is('from') || pic.is('whose') || (draw.owners.length < 2 && (pic.is('owner:0') || pic.is('each')))
+		pic.is('from') || pic.is('whose') || (!blocks && (pic.is('each') || pic.lit?.startsWith('owner:') === true))
+	);
+	/** Under the figure of the one block: what the figure is, else whose, as the figures round the picture say it. */
+	const under = $derived(
+		sheet.valueNote ??
+			(draw.owners.length === 1 ? `all of it ${draw.owners[0]?.name ?? ''}’s` : factOf(sheet, 'whose')?.text) ??
+			''
 	);
 	const mine = $derived(pic.is('share') || pic.is('access') || pic.is('from'));
 
@@ -69,19 +77,6 @@
 		});
 	});
 	const all = (node: HTMLElement, name: string) => [...node.querySelectorAll<HTMLElement>(name)];
-	/** The leaves flip past, one after another, from the day it was taken to today. */
-	function flip(node: HTMLElement, step: number, wait: number) {
-		all(node, '.sl-leaf')
-			.slice(1)
-			.forEach((leaf, i) => {
-				player.move(
-					leaf,
-					[{ transform: 'none' }, { transform: 'rotateX(-86deg)', offset: 0.35 }, { transform: 'none' }],
-					380,
-					{ delay: wait + i * step, fill: 'none' }
-				);
-			});
-	}
 	function play(node: HTMLElement) {
 		player.stop();
 		const wide = [{ transform: 'scaleX(0)' }, { transform: 'none' }];
@@ -102,12 +97,11 @@
 		all(node, '.sl-ask').forEach((part, i) => {
 			player.move(part, drop, 360, { delay: 460 + i * 90 });
 		});
-		flip(node, 55, 320);
+		flipPast(player, all(node, '.sl-leaf'), 55, 320);
 	}
 	// its age, when it is lit, is told by the leaves flipping past again
 	$effect(() => {
-		if (!pic.is('age') || !box || player.env.reduced()) return;
-		flip(box, 40, 0);
+		if (pic.is('age') && box) flipPast(player, all(box, '.sl-leaf'), 40, 0);
 	});
 </script>
 
@@ -173,7 +167,7 @@
 			</svg>
 		{/if}
 
-		{#if draw.owners.length > 1 && pieces.length === 0}
+		{#if blocks}
 			<div class="sl-whose">
 				{#each draw.owners as o, i (i)}
 					{@const on = pic.is(`owner:${String(i)}`) || pic.is('each') || pic.is('whose')}
@@ -197,7 +191,7 @@
 		{:else}
 			<div class="sl-block sl-one sl-part" class:on={blockOn} data-part={block}>
 				<b><Money fig={sheet.value} /></b>
-				<span>{sheet.valueNote ?? (draw.owners[0] ? `all of it ${draw.owners[0].name}’s` : '')}</span>
+				<span>{under}</span>
 				{#each pieces as p, i (p.title)}
 					<i class="sl-notch" style:left="calc({(100 * i) / pieces.length}% + 22px)"></i>
 				{/each}

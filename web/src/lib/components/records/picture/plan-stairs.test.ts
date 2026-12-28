@@ -69,6 +69,9 @@ describe('MA-489 1a: a monthly fund drawn', () => {
 		const html = draw(30, { masked: true, lit: 'month:4' });
 		expect(told(html)).not.toMatch(/3,?00,?000|3,?30,?000|50,?000|55,?000/);
 		expect(told(html)).toContain('Month 5');
+		// MA-489 (R1-f306): the months are counted, not the payments: one may have been missed
+		expect(html).toContain('aria-valuetext="Month 5: month 5 of 30"');
+		expect(told(html)).not.toContain('payment');
 		expect(words(html)).toContain('Month 5');
 	});
 });

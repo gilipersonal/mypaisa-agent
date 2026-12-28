@@ -1,0 +1,602 @@
+{
+ "story": "MA-489",
+ "rounds": 1,
+ "reviewed_sha": "89556c5716c9950accdab9b00f95de2fa1d13488",
+ "status": "round 1 found 8 blocking findings; 7 are fixed and R1-b2 waits for Arun",
+ "history": [
+  {
+   "round": 1,
+   "reviewed_sha": "89556c5716c9950accdab9b00f95de2fa1d13488",
+   "range": "dbaa74df..89556c57 (everything)",
+   "review_approval": "Review, then merge (Arun, 28 Dec 2026, to: Sync, scan, raise the PR and review it first, then merge?)",
+   "gate_results": [
+    {
+     "command": "the backend gate, in CI on 89556c57 (locally all but the integration and stack tests, his stack being up)",
+     "result": "PASS locally; CI's own job was stopped at its 10-minute limit on 89556c57 with no test failed, and had passed on 92df8191"
+    },
+    {
+     "command": "scripts/web_gates.sh",
+     "result": "PASS"
+    },
+    {
+     "command": "scripts/ios_gates.sh",
+     "result": "PASS, Xcode and the accessibility audit included"
+    },
+    {
+     "command": "scripts/security_scan.sh, every mode",
+     "result": "PASS: no findings"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py selftest && check && pr-files",
+     "result": "PASS: 0 wrong, 0 drift, 485 files, none unclaimed"
+    },
+    {
+     "command": "python3 scripts/review_regress.py MA-489",
+     "result": "PASS: no ledger yet"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "QA (crew:qa-web, crew:qa-ios)",
+     "reason": "offered in the merge question and not asked for"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R1-a1",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "web/src/lib/components/records/picture/asset-page.test.ts:202",
+     "evidence": "The test that says the number of shares goes with hidden amounts cannot fail: it passes when the page shows the number.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a2",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "web/src/lib/components/records/picture/graph-draw.test.ts:47",
+     "evidence": "No web test notices when a graph's line, dots, scale lines or moving columns are drawn in the wrong place, or when its columns move under Reduce Motion.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "backend/tests/unit/test_wealth_pictures_graphs.py:180",
+     "evidence": "Several sentences and figures round an asset's picture can say something untrue while every new server test and golden passes.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-a4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "web/src/lib/components/records/picture/Page.svelte:164",
+     "evidence": "No test holds five things the asset page does after a press: Escape, the focus after a correction, Hide amounts during a What if, the graph strip's hiding and the slice's still turn.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d1",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "backend/CLAUDE.md:168",
+     "evidence": "The rule that units in a new document are a `Secret` is no longer true: the picture sends the number held as a plain string.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-d2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "web/CLAUDE.md:70",
+     "evidence": "'Every count and total is the api's' is not true of the counts a tag shows on each kind.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "DESIGN.md:261",
+     "evidence": "The design system's rule file still says green means a rise and red a fall \"everywhere a figure moves\", which is the rule Arun replaced when he picked 3a.",
+     "status": "fixed",
+     "ledger": "r1-b1"
+    },
+    {
+     "id": "R1-b2",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:20690",
+     "evidence": "MA-489's acceptance asks for the picked option to be drawn for a loan before the build; no loan was drawn, and no record says that part of the line was dropped.",
+     "status": "open",
+     "note": "Put to Arun with the round's result: a loan's page keeps MA-473's two sides, as the options page told him on 28 Dec 2026. The row and decision.md now say what is left out; his answer closes it."
+    },
+    {
+     "id": "R1-b3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:16508",
+     "evidence": "The rows of the stories this pick replaces on an asset's page still state the old page as the picked spec, with no word that it was superseded.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:18412",
+     "evidence": "Two open stories (MA-409, MA-458) and the docs beside them describe fixed-scale charts that no asset's page in the browser draws any more.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:21244",
+     "evidence": "The code lists of MA-492 and MA-491 leave out files that build them, so MA-492's row names almost none of its Assets half.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "PLAN.md:2010",
+     "evidence": "MA-490's bullet and row cite ARCHITECTURE §17.1 as its design, but §17.1 does not mention it and says dev's data comes only from the seed or the app.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-b7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/jira-sync.json:1957",
+     "evidence": "This change moves the end dates of thirteen phases, but nothing records that their Jira epics' due dates were moved with them.",
+     "status": "open",
+     "note": "The thirteen due dates were set in Jira on 28 Dec 2026; docs/jira-sync.json records them at the next plan-sync, which waits for Arun's yes."
+    },
+    {
+     "id": "R1-b8",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/design/artifacts.json:352",
+     "evidence": "The published round's entry still says the lit-figures options are waiting for Arun's pick, which he made on 28 Dec.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c1",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/home-month-design.md:67",
+     "evidence": "The Home contract says today's month carries no change and that every later month of a loan has one, and the api does neither.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c2",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/security/threat-model.md:199",
+     "evidence": "The threat model and the asset page's design say a viewer is sent no length of a drawing at all, but two are sent on purpose.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "PLAN.md:1891",
+     "evidence": "The plan still says a fall is red on every screen, which MA-492 made false for a debt on Home.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2396",
+     "evidence": "The Lit figures rule says a figure with nothing to be measured against has no badge, but a pension's gain has one, with no per cent and no size.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:3591",
+     "evidence": "The architecture names Home as the one place where the door writes words, but the tags' words and meanings and some tiles on an asset's page are now the door's too.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/asset-page-design.md:51",
+     "evidence": "The design and the decision record say a PPF and a policy move to Locked on Home's card too, but the browser's Home has had no such card since MA-477.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-c7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/asset-page-design.md:31",
+     "evidence": "The table of tag rules has no row for a record on a fixed term with no day on record.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f101",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/tags.py:54",
+     "evidence": "Once a deposit's, PPF's or policy's day has passed, its tag still says \"Pays on\" that past day and it still counts as Fixed term or Locked, while the picture on the same page says it has matured.",
+     "status": "fixed",
+     "ledger": "r1-f101"
+    },
+    {
+     "id": "R1-f102",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/tags.py:44",
+     "evidence": "A closed or sold record keeps a live tag and live words: a closed deposit \"Pays on\" a future day and will be asked about, and a sold share, a closed fund or a closed pension never says it is over.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f103",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/deposits.py:237",
+     "evidence": "A deposit recorded as compounding yearly (or any word but quarterly) is drawn as quarterly stairs, and a worked-out maturity figure replaces the one on its record.",
+     "status": "fixed",
+     "ledger": "r1-f501"
+    },
+    {
+     "id": "R1-f104",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/deposits.py:249",
+     "evidence": "A small deposit that pays its interest once a year is \"proved\" to compound quarterly by rounding, and is given quarterly interest it never earned.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f105",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/homes.py:490",
+     "evidence": "A home with a payment on record says two different gains on one page, because its picture ignores the payment that its What if and its Assets row count.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f106",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/graphs.py:277",
+     "evidence": "An account emptied at a profit is headlined \"What stayed in has grown to £0\".",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f107",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/assets.py:1041",
+     "evidence": "The Fixed term card and the \"Fixed term\" word it presses can show amounts one unit apart on the same page.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f108",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/deposits.py:407",
+     "evidence": "Rounded parts said in one picture do not add up to the whole said beside them, in a deposit's steps and in equal owners' parts.",
+     "status": "fixed",
+     "note": "A step's sums and equal halves add up; thirds of an amount that does not divide by three cannot, and stay whole."
+    },
+    {
+     "id": "R1-f109",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/homes.py:55",
+     "evidence": "A home with a little still owed is said to be owned \"100% of the value\".",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f110",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/holdings.py:255",
+     "evidence": "A share with no price on record still says how far each share is under what was paid.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f111",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/home.py:294",
+     "evidence": "The overview's Locked line gives every pension the first one's age, so an NPS that opens at 60 is said to unlock at 57.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f112",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/homes.py:243",
+     "evidence": "A finished home's What if tried below its loan answers with a negative Equity, where a flat says \"Owed above its value\".",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f113",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/terms.py:209",
+     "evidence": "Two small sentences are wrong: a PPF counts the interest of its last day as going in \"before then\", and one late payment is said to \"are not drawn\".",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f201",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/services/masking.py:131",
+     "evidence": "A viewer reads \"•••• to go\" where a deposit has 1,000 days or more left, because the number of days is taken for an amount.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f202",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/homes.py:197",
+     "evidence": "For a viewer, pressing the mortgage or loan tile on a home or a flat says nothing, because its whole sentence is dropped although a viewer may read what is owed.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f203",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/slices.py:93",
+     "evidence": "Opening one cash or savings record now works out the yearly growth of every asset in the household, and every other page works out its own record's growth twice.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f301",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/picture/Slice.svelte:200",
+     "evidence": "A jointly owned record that has a missing piece is drawn as all one owner's.",
+     "status": "fixed",
+     "ledger": "r1-f301"
+    },
+    {
+     "id": "R1-f302",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/picture/term-policy.svelte:44",
+     "evidence": "Every ULIP and endowment is captioned 'if given up today', even when the record does not say its value is a surrender value.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f303",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/picture/Home.svelte:369",
+     "evidence": "A home worth less than its loan is drawn, and read out, as 'Mortgage 100%' of the value when the api says 148.7%.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f304",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/picture/term-days.ts:78",
+     "evidence": "A policy paid monthly for years has its pile of premiums run up through the awning and over the words, and past about 80 premiums out of the drawing.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f305",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/picture/term-matured.svelte:22",
+     "evidence": "A deposit that matured last month is captioned 'This month' and read out as '0 months ago'.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f306",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/picture/Plan.svelte:40",
+     "evidence": "With amounts hidden, a plan's slider says 'payment 46 of 46' when 42 payments were made.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f307",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/picture/Steps.svelte:80",
+     "evidence": "The year presses beside a deposit's stairs shrink under the 44 px the web rules ask for.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f308",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/picture/Home.svelte:323",
+     "evidence": "On a phone, two owners' long names are covered by the Mortgage sign.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f401",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/tags/keep.ts:80",
+     "evidence": "In a view of 12 records or fewer, keeping the list to a word that six or more of a kind's records carry shows only three of them, with no line for the rest and no way to open them.",
+     "status": "fixed",
+     "ledger": "r1-f401"
+    },
+    {
+     "id": "R1-f402",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/styles/home-panel.css:594",
+     "evidence": "On a 320 px phone Home's 'less owed' amount runs off its green badge, so its last digit is dark ink on navy and cannot be read.",
+     "status": "fixed",
+     "ledger": "r1-f402"
+    },
+    {
+     "id": "R1-f403",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/styles/pic-homes.css:292",
+     "evidence": "The flat picture's bare `.fl` rule also styles the chat's file card, pushing each label 20 px down so it sits beside the wrong line.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f404",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/change/Lit.svelte:70",
+     "evidence": "With a badge's note open, Tab drops the focus to the page body and never moves on; only Escape gets a keyboard reader out.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f405",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/tags/TagPop.svelte:46",
+     "evidence": "In a view of 12 records or fewer, 'Show only these' from a record's tag loses the keyboard's place: the focus falls to the page body.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f406",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/KindsPane.svelte:262",
+     "evidence": "On a phone, a tap on the middle of the Investments row opens the badge's note instead of the kind.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f407",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/styles/tokens.css:121",
+     "evidence": "The red badge's fill is too close to the dark cards and the navy to stand out as a mark at low brightness, though the words on it read well.",
+     "status": "open",
+     "note": "A colour of the design system, so it is his to choose: lighter, or with an edge."
+    },
+    {
+     "id": "R1-f408",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/change/Lit.svelte:68",
+     "evidence": "The test ids for the badge and its note are declared on both doors but no element on the web carries them.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f409",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/styles/lit.css:1",
+     "evidence": "The stylesheet's opening comment says the badge wears older colours until the design system has the new ones, which it now has.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f501",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/deposits.py:239",
+     "evidence": "A deposit that says it compounds in any way but quarterly is drawn with quarterly sums, so the page states a maturity amount and an interest total that contradict the record, and shows the record's own amount nowhere.",
+     "status": "fixed",
+     "ledger": "r1-f501",
+     "note": "R1-f103 is the same fault, found by another lane."
+    },
+    {
+     "id": "R1-f502",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/picture/GraphStrip.svelte:59",
+     "evidence": "An investment account's page drops what the api says about its parts: that they were read on another day or do not add up to the balance, and how many units each holds.",
+     "status": "fixed",
+     "ledger": "r1-f502"
+    },
+    {
+     "id": "R1-f503",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/picture/Page.svelte:249",
+     "evidence": "A correction made offline, waiting or later refused, is not shown on the page when the record has no key detail on record, or when it was made in an account's payments pop-up.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f504",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/picture/GraphStrip.svelte:129",
+     "evidence": "On an account's page, the 'All 16' button under Balances opens the payments, and 'All 43' under Payments opens a short list with another 'Show all 43 payments' button.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f505",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/picture/GraphStrip.svelte:62",
+     "evidence": "The name of a part inside an account is cut short at every width, with no way to read the whole of it.",
+     "status": "fixed"
+    },
+    {
+     "id": "R1-f506",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/test-ids.ts:222",
+     "evidence": "The two test ids added for a figure that rose or fell, mp.change and mp.change.note, are on no element at either door.",
+     "status": "fixed"
+    }
+   ]
+  }
+ ],
+ "next_round": "Round 2, on Arun's yes: the fixes of round 1 and their joins, git diff 89556c57..HEAD; lanes a, b, c, d and f"
+}

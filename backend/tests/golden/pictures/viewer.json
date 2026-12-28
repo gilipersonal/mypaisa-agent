@@ -26,6 +26,20 @@
 		],
 		"says": [
 			{
+				"key": "loan",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "INR"
+						}
+					},
+					{
+						"text": " is borrowed. SBI, Akash’s."
+					}
+				]
+			},
+			{
 				"key": "drawn",
 				"text": [
 					{
@@ -329,6 +343,20 @@
 			}
 		],
 		"says": [
+			{
+				"key": "loan",
+				"text": [
+					{
+						"fig": {
+							"amount": "0",
+							"currency": "GBP"
+						}
+					},
+					{
+						"text": " is owed. Nationwide, joint."
+					}
+				]
+			},
 			{
 				"key": "each",
 				"text": [
@@ -2634,7 +2662,7 @@
 		"today": "2026-12-02",
 		"rest": [
 			{
-				"text": "Locked until Mon 31 Mar 2031. Interest goes in 5 more times before then."
+				"text": "Locked until Mon 31 Mar 2031. Interest goes in 5 more times, the last on that day."
 			}
 		],
 		"says": [

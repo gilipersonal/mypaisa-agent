@@ -94,6 +94,13 @@ describe('MA-492: Home’s two figures', () => {
 		expect(heard(h)).toEqual([]);
 	});
 
+	it('MA-492 AC4: seven digits take two storeys on a laptop, since their words do not fit beside them', () => {
+		const five = (fig: Fig): Fig => ({ ...fig, amount: String(Number(fig.amount) * 5) });
+		const months = LIT.months.map((m) => ({ ...m, owed: five(m.owed), net: five(m.net) }));
+		expect(draw({ ...LIT, months })).toMatch(/class="hm-figs[^"]* lit-tall/);
+		expect(draw(LIT)).not.toMatch(/class="hm-figs[^"]* lit-tall/);
+	});
+
 	it('MA-492 AC1: what is still to come is lit in its amount’s place', () => {
 		const stat = between(draw(LIT), 'data-stat="to_come"', '</div>');
 		const fig = BARE.total.stats.find((s) => s.id === 'to_come')?.fig;

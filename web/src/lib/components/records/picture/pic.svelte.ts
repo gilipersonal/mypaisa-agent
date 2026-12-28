@@ -17,8 +17,14 @@ export class PicState {
 	/** The stop tried; none is the record's own figure. */
 	stop = $state.raw<WhatIfStop | undefined>();
 
-	constructor(picture: () => Picture) {
+	/** `asks` says whether there is a What if to try: once there is none (amounts were hidden while a figure was tried), the
+	 * picture goes back to the record. */
+	constructor(picture: () => Picture, asks?: () => boolean) {
 		this.#picture = picture;
+		if (asks)
+			$effect(() => {
+				if (!asks() && this.trying) this.ask(false);
+			});
 	}
 
 	/** Lights `key`, or puts it out when it is lit already. */
@@ -37,6 +43,11 @@ export class PicState {
 
 	clear(): void {
 		this.scrub(undefined);
+	}
+
+	/** Escape puts the light out, wherever the focus is on the page. */
+	key(name: string): void {
+		if (name === 'Escape' && this.lit !== undefined) this.clear();
 	}
 
 	/** Opens the What if, or closes it: the picture goes back to the record either way, with nothing lit. */

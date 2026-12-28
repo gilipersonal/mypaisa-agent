@@ -526,7 +526,7 @@ def test_ma217_ac1_a_share_of_the_total_keeps_its_tenth() -> None:
 def test_ma217_ac1_the_period_a_day_falls_in() -> None:
     today = "2026-12-02"
     assert period_of("2026-12-10", today) == ("m0", "This month, December 2026", "Dec 2026")
-    assert period_of("2026-11-30", today).id == "m0"
+    assert period_of("2026-11-30", today) == ("past", "Was due before December 2026", "Before Dec 2026")  # MA-491
     assert period_of("2027-01-15", today) == ("q2027-1", "Jan to Mar 2027", "Jan to Mar 2027")
     assert period_of("2027-11-15", today).label == "Oct to Dec 2027"
     assert period_of("2028-06-01", today) == ("y2028", "2028", "2028")

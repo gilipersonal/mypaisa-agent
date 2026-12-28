@@ -1,12 +1,13 @@
 // MA-491 (2a "States of matter", picked 27 Dec 2026): the two tags on a row and a record's page, the key over the kinds and
 // the dark card's three figures, as a member sees and hears them, on a made-up household.
+import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import { TestIDs } from '#lib/test-ids.ts';
 import type { Change } from '#lib/wealth/change.ts';
-import type { ListGroup, ListRow } from '#lib/wealth/records.ts';
+import type { AssetsPage, ListGroup, ListRow } from '#lib/wealth/records.ts';
 import { LIQUIDITIES, NATURES, TAG_WORDS } from '#lib/wealth/tags.ts';
-import type { Choice } from './keep.ts';
+import { keptGroups, type Choice } from './keep.ts';
 import { ofRow } from './meaning.ts';
 import { PAGE, gbp, type TagCase } from './tag-cases.ts';
 import TagCases from './TagCases.svelte';
@@ -227,5 +228,78 @@ describe('the kinds kept to a word', () => {
 		expect(count(h, 'class="kp-way"')).toBe(4);
 		expect(words(h)).toContain('The other 7 deposits · £21,027 Show all 10 deposits');
 		expect(html({ kind: 'list', groups: pieces, view: kept('fixed_term'), open: 'deposits' })).not.toContain('kp-way');
+	});
+});
+
+describe('the smallest household’s list kept to a word', () => {
+	const few = (choice: Choice) => html({ kind: 'few', groups: keptGroups(PAGE.groups, choice), view: kept(choice) });
+
+	it('MA-491 AC3: a word more than five of a kind’s records carry draws three, how many more, and Show all', () => {
+		const h = few('fixed_term');
+		expect(words(h)).toContain('Deposits · Fixed term · 6 of 10 £19,553');
+		expect(count(h, 'lt-row')).toBe(3);
+		expect(words(h)).toContain('The other 3 deposits Show all 6 deposits');
+		expect(count(h, `data-testid="${TestIDs.listShowAll}"`)).toBe(1);
+	});
+
+	it('MA-491 AC3: every record a word keeps is drawn or behind a Show all, and five or fewer need none', () => {
+		for (const choice of [...NATURES, ...LIQUIDITIES, 'now', 'locked'] as Choice[])
+			for (const group of keptGroups(PAGE.groups, choice)) {
+				const h = html({ kind: 'few', groups: [group], view: kept(choice) });
+				const all = count(h, 'lt-row') === group.rows.length;
+				expect([group.id, count(h, TestIDs.listShowAll)]).toEqual([group.id, all ? 0 : 1]);
+			}
+	});
+
+	const page = { groups: PAGE.groups, menus: [], summary: PAGE.summary } as unknown as AssetsPage;
+
+	it('MA-491 AC3: that Show all opens on the word’s own records, not on what is kept of the whole page', () => {
+		const [group] = keptGroups(PAGE.groups, 'fixed_term');
+		if (!group) throw new Error('fixed_term');
+		const h = html({ kind: 'all', group, view: kept('fixed_term'), page });
+		expect(count(h, 'lt-row')).toBe(6);
+		expect(words(h)).toContain('Deposits Fixed term · 6 deposits · £19,553');
+		expect(words(h)).not.toContain('None in this country');
+	});
+
+	it('MA-489: Show all on Debts holds its loans after Assets has been read, though none of them is on that page', () => {
+		const loans: ListGroup = {
+			...{ id: 'loans', label: 'Loans · 2', tone: 'c1', total: gbp('9107') },
+			rows: [rowOf('deposits', 'fd_1'), rowOf('deposits', 'fd_2')].map(({ tags: _tags, ...r }) => r)
+		};
+		const h = html({ kind: 'all', group: loans, view: kept(), page, base: '/debts' });
+		expect(count(h, 'class="rr"')).toBe(2);
+		expect(words(h)).toContain('£9,107');
+	});
+});
+
+describe('what a kind rose and fell by, on its line', () => {
+	const lit: ListGroup[] = PAGE.groups.map((g) =>
+		g.id === 'deposits'
+			? {
+					...g,
+					changes: [{ way: 'up', good: true, fig: gbp('911'), pct: '3%', size: 'small', note: [{ text: 'Rose' }] }]
+				}
+			: g
+	);
+	const line = (open?: string) => {
+		const h = html({ kind: 'list', groups: lit, view: kept(), ...(open ? { open } : {}) });
+		return h.slice(h.indexOf('data-line="deposits"'), h.indexOf('data-line="cash"'));
+	};
+
+	it('MA-492 AC2: a closed kind is one press, and its badge is read out; open, the badge is a press of its own', () => {
+		const shut = line();
+		expect(count(shut, '<button')).toBe(1);
+		expect(shut).not.toContain(TestIDs.change);
+		expect(words(shut)).toContain('up £911');
+		const open = line('deposits');
+		expect(count(open.slice(0, open.indexOf('l5-kbody')), `data-testid="${TestIDs.change}"`)).toBe(1);
+	});
+
+	it('MA-492 AC2: a press on a closed kind’s badge goes through to its line', () => {
+		expect(line()).toMatch(/class="lt-lit [^"]*lt-over/);
+		expect(line('deposits')).not.toContain('lt-over');
+		const css = readFileSync(new URL('../../../styles/tags.css', import.meta.url), 'utf8');
+		expect(css).toMatch(/\.lt-lit\.lt-over \{\s*pointer-events: none;/);
 	});
 });

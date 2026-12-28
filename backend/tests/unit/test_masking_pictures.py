@@ -45,6 +45,7 @@ from mypaisa_agent.domain.pictures import (
     TermDraw,
 )
 from mypaisa_agent.services.masking import HIDDEN, UNDRAWN, mask_asset, mask_document
+from mypaisa_agent.wealth.pictures import homes
 from tests.golden.seeded import asking
 from tests.unit.test_assets_service import full_sheet
 from tests.unit.test_masking import MASK, said_anything, strings
@@ -160,6 +161,8 @@ ALONE = {
         "share_2",
         "balanced",
         "property_under_construction_1",
+        "property_1",
+        "pune",
         "workplace_pension_1",
     ),
     "accounts": ("isa", "demat_m"),
@@ -172,6 +175,64 @@ def test_ma489_nor_when_one_record_alone_is_worth_three_times_as_much(name: str,
     """Its own page: its part of a whole moves here, and nowhere above."""
     after = read(scaled(worlds()[name], only=[record_id]), GUEST, record_id)
     assert moved(sent(name)[record_id], after[record_id], ONE_ROUNDING) == {}
+
+
+# ---------- what may still be said of a part that is set apart ----------
+
+THE_LOANS = frozenset({"home", "property_1", "property_under_construction_1", "pune"})  # each home with a loan on it
+OF_THE_OWNED = re.compile(r"%|\b(?:own\w*|worth|valu\w*|equity|more|less|part|half|all|above|below)\b", re.IGNORECASE)
+
+
+def still_said(docs: Docs) -> dict[tuple[str, str], str]:
+    """The words of every sentence that stands in place of one set apart, a figure in them a dash."""
+    return {
+        (record_id, cast("str", say["key"])): "".join(cast("str", b.get("text", "-")) for b in listed(say, "quiet"))
+        for record_id, picture in pictures(docs).items()
+        for say in listed(picture, "says")
+        if say.get("apart") and "quiet" in say
+    }
+
+
+def test_ma489_what_is_still_said_of_a_loan_is_no_share_and_says_nothing_of_what_is_owned() -> None:
+    said = {(name, *at): words for name in HOUSEHOLDS for at, words in still_said(sent(name, "akash")).items()}
+    assert {record_id for _, record_id, _ in said} == THE_LOANS
+    assert {at: words for at, words in said.items() if OF_THE_OWNED.search(words)} == {}
+
+
+@pytest.mark.parametrize("record_id", sorted(THE_LOANS))
+def test_ma489_a_viewer_reads_the_same_of_a_home_worth_less_than_its_loan(record_id: str) -> None:
+    less = scaled(worlds()["v5"], money=Decimal("0.1"), only=[record_id])
+    assert "more is owed on it than it is worth" in str(read(less, "akash", record_id)[record_id]["picture"])
+    assert moved(sent("v5")[record_id], read(less, GUEST, record_id)[record_id], ONE_ROUNDING) == {}
+
+
+LEAKS: dict[str, tuple[str, Callable[[PicSay], tuple[Bit, ...]]]] = {
+    "a loan's share of the value": ("loan_says", lambda say: say.text),
+    "whether more is owed than it is worth": (
+        "own_says",
+        lambda say: tuple(Bit(text=b.text) for b in say.text if b.text is not None and "%" not in b.text),
+    ),
+}
+
+
+@pytest.mark.parametrize("leak", LEAKS)
+def test_ma489_a_sentence_still_said_that_gives_the_value_away_is_caught(
+    leak: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Planted in the composer: the words are refused, and one home alone worth more, or less, moves them."""
+    composer, quiet = LEAKS[leak]
+    made = cast("Callable[..., tuple[PicSay, ...]]", getattr(homes, composer))
+
+    def leaking(*args: object) -> tuple[PicSay, ...]:
+        return tuple(s.model_copy(update={"quiet": quiet(s)}) if s.apart else s for s in made(*args))
+
+    monkeypatch.setattr(homes, composer, leaking)
+    whole = worlds()["v5"]
+    less = scaled(whole, money=Decimal("0.4"), only=["home"])
+    said = (still_said(read(w, "akash", "home")) for w in (whole, less))
+    assert any(OF_THE_OWNED.search(words) for one in said for words in one.values())
+    after = moved(read(whole, GUEST, "home"), read(less, GUEST, "home"), ONE_ROUNDING)
+    assert any(path.startswith("$.home.picture.says") for path in after)
 
 
 def test_ma491_a_part_of_a_whole_moves_in_a_members_copy_and_not_in_a_viewers() -> None:
@@ -276,13 +337,14 @@ def test_ma489_every_length_of_a_drawing_is_decided_on() -> None:
 
 @pytest.mark.parametrize("name", HOUSEHOLDS)
 def test_ma489_the_days_the_keys_and_the_names_are_a_members_own(name: str) -> None:
-    """So the drawing is still drawn, and pressing a part of it still finds its words: only what is `apart` is not."""
+    """So the drawing is still drawn, and pressing a part of it still finds its words: only what is `apart` is not,
+    unless it has a `quiet` to give way to."""
 
     def shape(picture: Doc) -> dict[str, Json]:
         draw = cast("Doc", picture.get("draw", {}))
         rows = {n: draw.get(n) for n in ("steps", "months", "leaves", "days", "values")}
         days = {n: [d["day"] for d in cast("list[Doc]", v)] for n, v in rows.items() if isinstance(v, list)}
-        says = [s["key"] for s in listed(picture, "says") if not s.get("apart")]
+        says = [s["key"] for s in listed(picture, "says") if "quiet" in s or not s.get("apart")]
         facts = [(f["id"], f["label"], f.get("lights")) for f in listed(picture, "facts") if not f.get("apart")]
         return {
             "today": picture["today"],
@@ -299,14 +361,23 @@ def test_ma489_the_days_the_keys_and_the_names_are_a_members_own(name: str) -> N
         assert shape(picture) == shape(members[record_id]), record_id
 
 
+def sentence_at_rest(picture: Doc) -> bool:
+    return "quiet" in picture
+
+
+def sentence_of_a_part(picture: Doc) -> bool:
+    return any("quiet" in s for s in listed(picture, "says"))
+
+
 def test_ma489_a_viewer_is_sent_no_sentence_or_figure_set_apart() -> None:
     before = [p for name in HOUSEHOLDS for p in pictures(sent(name, "akash")).values()]
     after = [p for name in HOUSEHOLDS for p in pictures(sent(name)).values()]
     for name in ("says", "facts"):
         assert any(x.get("apart") for p in before for x in listed(p, name))
         assert not any(x.get("apart") for p in after for x in listed(p, name))
-    assert any("quiet" in p for p in before)
-    assert not any("quiet" in p for p in after)
+    for has_quiet in (sentence_at_rest, sentence_of_a_part):
+        assert any(has_quiet(p) for p in before)
+        assert not any(has_quiet(p) for p in after)
 
 
 def test_ma489_the_newest_event_never_lights_a_sentence_that_went() -> None:
@@ -314,6 +385,20 @@ def test_ma489_the_newest_event_never_lights_a_sentence_that_went() -> None:
         for record_id, picture in pictures(sent(name)).items():
             if "event" in picture:
                 assert picture["event"] in {s["key"] for s in listed(picture, "says")}, record_id
+
+
+def dumb(picture: Doc) -> set[tuple[str, str]]:
+    """Each figure that lights a part no sentence is for: pressed, it would say nothing."""
+    keys = {s["key"] for s in listed(picture, "says")}
+    lit = [(cast("str", f["id"]), cast("list[str]", f["lights"])[0]) for f in listed(picture, "facts") if "lights" in f]
+    return {(fact, key) for fact, key in lit if key not in keys}
+
+
+@pytest.mark.parametrize("asker", ["akash", GUEST])
+def test_ma489_every_figure_that_can_be_pressed_says_something(asker: str) -> None:
+    found = {(name, r): dumb(p) for name in HOUSEHOLDS for r, p in pictures(sent(name, asker)).items()}
+    assert {at: facts for at, facts in found.items() if facts} == {}
+    assert all(("loan", "loan") in dumb({**pictures(sent("v5", asker))[r], "says": []}) for r in THE_LOANS)
 
 
 # ---------- each shape, by itself ----------
@@ -454,6 +539,12 @@ def test_ma489_what_is_apart_goes_and_the_quiet_sentence_is_read_at_rest() -> No
     assert masked.quiet is None
     assert [s.key for s in masked.says] == ["value"]
     assert [f.id for f in masked.facts] == ["units", "rate", "gain"]
+    loan = PicSay(
+        key="loan", text=bits(gbp(200), " is owed, 50.0% of it."), apart=True, quiet=bits(gbp(200), " is owed.")
+    )
+    assert seen(a_picture().model_copy(update={"says": (loan,)})).says == (
+        PicSay(key="loan", text=bits(gbp(0), " is owed.")),
+    )
     alone = a_picture().model_copy(update={"quiet": None, "rest": bits("Two of the twelve are in.")})
     assert seen(alone).rest == bits("Two of the twelve are in.")
 

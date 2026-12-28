@@ -104,7 +104,7 @@ def rupees(items: Sequence[Weighed]) -> Decimal:
 
 def totals(h: HouseholdFigures, view: str) -> Totals:
     """`view`'s sums in pounds, whole. `view` is the household or a member's id: a member who owns nothing has zeros."""
-    assets, debts = assets_of(h), debts_of(h)
+    assets, debts, today = assets_of(h), debts_of(h), h.today.isoformat()
     held, owing = weighed(assets, view, h.rates), weighed(debts, view, h.rates)
 
     # The household's split by member, rounded so it adds up; a member's own view shows the same figure for them.
@@ -144,7 +144,7 @@ def totals(h: HouseholdFigures, view: str) -> Totals:
     )
 
     def of(side: CardTotal) -> list[Weighed]:
-        return [x for x in held if side_of(x.holding) == side]
+        return [x for x in held if side_of(x.holding, today) == side]
 
     liquid = js_round(sum_of([x.gbp for x in of("liquid")]))
     fixed = js_round(sum_of([x.gbp for x in of("fixed")]))
@@ -205,7 +205,7 @@ def in_display(h: HouseholdFigures, view: str, currency: Currency) -> Totals:
     is locked is the rest of what is owned, and the United Kingdom and the last member the rest of net worth. A country
     or a member has their part of what is owned less their part of what is owed, each split as Assets and Debts split
     it. Counts and `ind_inr` are the same in every currency."""
-    t, rates = totals(h, view), h.rates
+    t, rates, today = totals(h, view), h.rates, h.today.isoformat()
     if currency == POUND:
         return t
     held, owing = weighed(assets_of(h), view, rates), weighed(debts_of(h), view, rates)
@@ -219,7 +219,7 @@ def in_display(h: HouseholdFigures, view: str, currency: Currency) -> Totals:
         return share_held(parts, [False, currency == RUPEE], total, currency)[1]
 
     def of(side: CardTotal) -> Decimal:
-        return js_round(counted([x for x in held if side_of(x.holding) == side], currency, rates))
+        return js_round(counted([x for x in held if side_of(x.holding, today) == side], currency, rates))
 
     ind = WIDE.subtract(india_of(held, own), india_of(owing, owe))
     liquid, fixed = of("liquid"), of("fixed")

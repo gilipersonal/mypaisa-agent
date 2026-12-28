@@ -6,6 +6,19 @@ import { within } from './home-draw.ts';
 /** The storeys of one owner's floor: six for the whole flat, and never fewer than one each. */
 export const storeysOf = (share: number): number => Math.max(1, Math.round(within(share) * 6));
 
+/** Where each floor is pressed, from the top: its own place, but never less than `least` of the flat, which a thin one
+ * takes from the floors beside it. */
+export function pressesOf(parts: readonly number[], least: number): { from: number; part: number }[] {
+	let from = 0;
+	let end = 0;
+	return parts.map((own, i) => {
+		const start = from;
+		end += own;
+		from = i === parts.length - 1 ? 1 : within(end, start + least, 1 - (parts.length - 1 - i) * least);
+		return { from: start, part: from - start };
+	});
+}
+
 export interface Window {
 	x: number;
 	y: number;

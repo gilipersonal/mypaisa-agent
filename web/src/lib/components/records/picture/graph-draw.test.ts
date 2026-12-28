@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { render } from 'svelte/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GraphCol } from '#lib/wealth/picture.ts';
 import Cases from './graph-cases.svelte';
 import { bareFig, endsOf, inOneRow, keysOf, longFigs, readOf, signOf, toneOf } from './graph-columns.ts';
@@ -9,6 +11,7 @@ import {
 	curveMove,
 	gone,
 	grewMove,
+	matrixOf,
 	movedTo,
 	pinned,
 	STILL,
@@ -16,6 +19,7 @@ import {
 	upBy,
 	veiled
 } from './graph-move.ts';
+import { travel } from './graph-travel.ts';
 import { dayShort, linesOn, onTheYear, runDays, runTitle, swatchOf, valuesOf, widestOf } from './graph-rows.ts';
 import { account, pension, type HeldSheet } from './graph-samples.ts';
 
@@ -58,6 +62,24 @@ describe('MA-489 1a: one drawing, moved from range to range', () => {
 		expect(pinned({ x: 0.5, y: 1 })).toBe('translate(50.000%, 0.000%)');
 	});
 
+	it('draws the line, its dots and the lines of the scale at one height', () => {
+		// twice as tall and half a plot down: what stood three quarters up stands at the top, and a half at the middle
+		const move = { sx: 1, dx: 0.25, sy: 2, dy: -0.5 };
+		const [, , , sy, dx, dy] = matrixOf(move)
+			.replace(/[^-\d., ]/g, '')
+			.split(', ')
+			.map(Number);
+		for (const y of [0.25, 0.5, 0.75]) {
+			const up = movedTo(move, { x: 0, y }).y;
+			// down a box 1000 tall, as an svg counts
+			expect((sy ?? 0) * 1000 * (1 - y) + (dy ?? 0)).toBeCloseTo(1000 * (1 - up), 6);
+			expect(upBy(move)(y)).toBeCloseTo(up, 9);
+		}
+		expect(dx).toBe(250);
+		expect(movedTo(move, { x: 0, y: 0.75 }).y).toBe(1);
+		expect(pinned({ x: 0.5, y: 0.25 })).toBe('translate(50.000%, 75.000%)');
+	});
+
 	it('finds a pension’s move from the values both ranges hold', () => {
 		const year = grew.ranges.find((r) => r.id === '1y')?.points ?? [];
 		const move = grewMove(valuesOf(grew), year);
@@ -83,6 +105,53 @@ describe('MA-489 1a: one drawing, moved from range to range', () => {
 		expect(way[0]).toEqual({ x: 0.2, y: 0.5 });
 		expect(way.at(-1)?.x).toBeCloseTo(1, 9);
 		expect(way.at(-1)?.y).toBeCloseTo(0.9, 9);
+	});
+});
+
+describe('MA-489 1a: a column that changes', () => {
+	const from = { from: 0.2, to: 0.6, still: false };
+	const column = (reduced = false, tall = 200) => {
+		vi.stubGlobal('window', { matchMedia: () => ({ matches: reduced }) });
+		const plays: [frames: Keyframe[], how: KeyframeAnimationOptions][] = [];
+		const node = {
+			parentElement: { clientHeight: tall },
+			animate: (frames: Keyframe[], how: KeyframeAnimationOptions) => plays.push([frames, how])
+		} as unknown as HTMLElement;
+		return { plays, at: travel(node, from) };
+	};
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	it('goes from where it stood to where it stands, once', () => {
+		const { plays, at } = column();
+		at.update({ from: 0.1, to: 0.9, still: false });
+		// its top was three tenths of 200 px lower, and it was half as tall
+		expect(plays[0]?.[0]).toEqual([{ transform: 'translateY(60.0px) scaleY(0.5000)' }, { transform: 'none' }]);
+		expect(plays[0]?.[1].duration).toBeGreaterThan(0);
+		at.update({ from: 0.1, to: 0.9, still: false });
+		expect(plays).toHaveLength(1);
+		at.update(from);
+		expect(plays[1]?.[0][0]).toEqual({ transform: 'translateY(-60.0px) scaleY(2.0000)' });
+	});
+
+	it('is simply there under a finger or Reduce Motion, and moves from there after', () => {
+		const calm = column(true);
+		calm.at.update({ from: 0.1, to: 0.9, still: false });
+		expect(calm.plays).toEqual([]);
+		const { plays, at } = column();
+		at.update({ from: 0, to: 0.5, still: true });
+		expect(plays).toEqual([]);
+		at.update({ from: 0, to: 1, still: false });
+		expect(plays[0]?.[0][0]).toEqual({ transform: 'translateY(100.0px) scaleY(0.5000)' });
+	});
+
+	it('has nothing to move while it has no height', () => {
+		const flat = column(false, 0);
+		flat.at.update({ from: 0, to: 1, still: false });
+		const { plays, at } = column();
+		at.update({ from: 0.5, to: 0.5, still: false });
+		expect([...flat.plays, ...plays]).toEqual([]);
 	});
 });
 
@@ -172,6 +241,15 @@ describe('MA-489 1a: the few rows round a graph', () => {
 });
 
 describe('MA-489 1a: an account’s graph drawn', () => {
+	it('names each part of an account whole, on as many lines as it takes', () => {
+		const css = readFileSync(fileURLToPath(new URL('../../../styles/picture.css', import.meta.url)), 'utf8');
+		const rule = /\n\.gx-r > \.nm \{([^}]*)\}/.exec(css)?.[1] ?? '';
+		// every other place in a row ends in an ellipsis
+		expect(rule).toContain('white-space: normal');
+		expect(rule).toContain('overflow: visible');
+		expect(draw(account())).toMatch(/class="gx-r r4">(?:(?!<\/span>).)*<span class="nm">/s);
+	});
+
 	it('has a dot a balance, a column a figure, and its three tiles', () => {
 		const text = words(draw(account()));
 		for (const said of [

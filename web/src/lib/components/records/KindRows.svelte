@@ -6,7 +6,8 @@
 	// MA-484 (2a): in the list of kinds each row has under it the piece of the kind's bar it stands for, and the rest line
 	// the last of them; with none to show it is drawn as it was.
 	// MA-491 (2a): kept to a word it holds that word's records alone, its first three and then all of them over the page;
-	// what the rest of those come to is not on record, so the rest line only counts them.
+	// what the rest of those come to is not on record, so the rest line only counts them. In the smallest household's list
+	// the group is already those records alone (`keptGroups`) and brings no Show all, so it is read the same way.
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -40,7 +41,7 @@
 		kept?: Kept | undefined;
 	} = $props();
 
-	const some = $derived(kept && !kept.whole ? kept.rows : undefined);
+	const some = $derived(kept && !kept.whole ? kept.rows : group.all ? undefined : group.rows);
 	const held = $derived(some ?? group.rows);
 	const rows = $derived(held.slice(0, keptCount(held.length)));
 	const rest = $derived(some ? undefined : group.rest);

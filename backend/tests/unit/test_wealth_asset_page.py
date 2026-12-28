@@ -1,12 +1,16 @@
 """MA-489: an asset's page is its sheet with its tags, its picture and the What if its picture draws."""
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
 
+from mypaisa_agent.wealth import returns
 from mypaisa_agent.wealth.asset_page import compose_asset_page
+from mypaisa_agent.wealth.asset_sheet import asset_of
+from mypaisa_agent.wealth.returns import Flow, Solve, xirr
 from tests.golden.seeded import app_for, asking, seeded
 from tests.unit.test_wealth_asset_sheet import changed, read
 
@@ -73,3 +77,33 @@ def test_ma489_a_gain_says_what_part_it_is_of_what_went_in(household: TestClient
     gains = {i: f for i, p in pictures.items() for f in p.get("facts", ()) if f["id"] == "gain" and f.get("change")}
     assert {"home", "ppfas"} <= set(gains)
     assert [i for i, f in gains.items() if not words_of(f["sub"]).startswith(f["change"]["pct"])] == []
+
+
+def test_ma489_a_records_growth_is_solved_once_for_its_sheet_and_its_picture(monkeypatch: pytest.MonkeyPatch) -> None:
+    solved: list[int] = []
+
+    def counting(flows: Sequence[Flow]) -> Solve:
+        solved.append(len(flows))
+        return xirr(flows)
+
+    monkeypatch.setattr(returns, "xirr", counting)
+    reader, a = read()
+    sheet = compose_asset_page(a, reader, "ppfas", "GBP")
+    assert sheet.picture is not None
+    assert len(solved) == 1
+
+
+@pytest.mark.parametrize("record_id", ["fixed_deposit_3", "saver", "ppf", "lic", "kvp_1"])
+def test_ma491_the_tag_and_the_picture_agree_the_day_after_the_records_own(record_id: str) -> None:
+    reader, a = read()
+    found = asset_of(a, record_id)
+    assert found is not None
+    after = date.fromisoformat(str(found.state.attrs["maturity_date"])) + timedelta(days=1)
+    figures = a.figures.model_copy(update={"today": max(after, a.figures.today)})
+    sheet = compose_asset_page(a.model_copy(update={"figures": figures}), reader, record_id, "GBP")
+    assert sheet.tags is not None
+    assert sheet.picture is not None
+    said = "".join(bit.text or "" for bit in sheet.picture.rest)
+    assert said.startswith("It matured ")
+    assert "Pays on" not in (sheet.tags.says or "")
+    assert (sheet.tags.when or "").startswith("matured" if record_id == "kvp_1" else "was due ")

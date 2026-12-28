@@ -1,6 +1,6 @@
 """A record's two tags (MA-491; docs/backend/asset-page-design.md §2): whether it can be moved, how soon it is money.
-The one rule for both: the page's three totals and Home's card read it too, so a tag always finds the records its card
-counts. Pure: imports only the domain and the words."""
+The one rule for both: the page's three totals and the overview's liquidity card read it too, so a tag always finds the
+records its card counts. Pure: imports only the domain and the words."""
 
 from collections.abc import Mapping, Sequence
 from decimal import Decimal
@@ -25,6 +25,11 @@ HELD_KINDS: Final = POLICIES | {PPF}
 NO_DATE: Final = "no date"
 NO_DAY: Final = "No date is on record, so it counts as locked."
 LIQUIDITIES: Final[tuple[LiquidityId, ...]] = ("liquid", "marketable", "fixed_term", "locked_in", "illiquid")
+# How a record that is over says so, on its tag and under its title.
+ENDED: Final[Mapping[RecordStatus, tuple[str, str]]] = {
+    RecordStatus.CLOSED: ("closed", "It is closed."),
+    RecordStatus.SOLD: ("sold", "It was sold."),
+}
 NATURES: Final[tuple[NatureId, ...]] = ("immovable", "movable")
 # The three totals the cards show, and the words each holds. A matured record is liquid: it is money now.
 SIDE_OF: Final[Mapping[LiquidityId, CardTotal]] = {
@@ -36,8 +41,29 @@ SIDE_OF: Final[Mapping[LiquidityId, CardTotal]] = {
 }
 
 
-def tags_of(holding: Holding) -> Tags:  # noqa: PLR0911 - one return per row of the design's table, in its order
-    """The record's nature and liquidity, with the day or the age it waits for when one is on record."""
+def ended_of(holding: Holding) -> str | None:
+    """How a record that is over is said, "closed" or "sold"; None for one that is open or has matured."""
+    return ENDED[holding.state.status][0] if holding.state.status in ENDED else None
+
+
+def was_due(holding: Holding, today: str) -> bool:
+    """Whether the record's day has gone by with nobody saying it matured, or that it was closed or sold: nothing is
+    moved until someone says where the money went. On the day itself it has not."""
+    day = holding.state.attrs.get("maturity_date")
+    return holding.state.status is RecordStatus.OPEN and isinstance(day, str) and day < today
+
+
+def tags_of(holding: Holding, today: str) -> Tags:
+    """The record's nature and liquidity on the household's day `today`, with the day or the age it waits for when one
+    is on record. One that is over keeps its two words and names no day to come."""
+    tags = _by_kind(holding, today)
+    if holding.state.status not in ENDED:
+        return tags
+    when, says = ENDED[holding.state.status]
+    return tags.model_copy(update={"when": when, "says": says})
+
+
+def _by_kind(holding: Holding, today: str) -> Tags:  # noqa: PLR0911 - one return per row of the design's table, in its order
     grouping, record = holding.spec.grouping.class_name, holding.record
     if grouping == PROPERTY:
         return Tags(nature="immovable", liquidity="illiquid")
@@ -57,6 +83,10 @@ def tags_of(holding: Holding) -> Tags:  # noqa: PLR0911 - one return per row of 
             return Tags(nature="movable", liquidity="locked_in", when=NO_DATE, says=NO_DAY)
         return Tags(nature="movable", liquidity="fixed_term", when=NO_DATE, says="No date is on record.")
     p = day_parts(day)
+    if was_due(holding, today):
+        liquidity = "locked_in" if record.kind in HELD_KINDS else "fixed_term"
+        says = f"Its day was {day_label(day, with_year=True)}. Nobody has said where the money went."
+        return Tags(nature="movable", liquidity=liquidity, when=f"was due {p.day} {p.month} {p.year}", says=says)
     says = f"Pays on {day_label(day, with_year=True)}"
     if record.kind in HELD_KINDS:
         until = f"until {p.month} {p.year}"
@@ -64,9 +94,9 @@ def tags_of(holding: Holding) -> Tags:  # noqa: PLR0911 - one return per row of 
     return Tags(nature="movable", liquidity="fixed_term", when=f"{p.day} {p.month} {p.year}", says=f"{says}.")
 
 
-def side_of(holding: Holding) -> CardTotal:
-    """Which of the cards' three totals the record counts in."""
-    return SIDE_OF[tags_of(holding).liquidity]
+def side_of(holding: Holding, today: str) -> CardTotal:
+    """Which of the cards' three totals the record counts in on the household's day `today`."""
+    return SIDE_OF[tags_of(holding, today).liquidity]
 
 
 class Named(NamedTuple):

@@ -11,6 +11,8 @@
 	// MA-491 (2a): over the kinds, the key to the words the records are tagged with. Kept to one, a kind holds only its
 	// records with it, says how many of its own they are and what they come to, and its bar, which is the whole kind's,
 	// stands down; a kind with none is a quiet line. The open kind stays open, or the first with the word opens.
+	// MA-492 (3a): what a kind rose and fell by stands over its line. A press anywhere on a closed kind's line opens the
+	// kind, so there the badge is only drawn and read out; in the open kind it is a press of its own.
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -28,10 +30,11 @@
 	import Lit from './change/Lit.svelte';
 	import Money from './Money.svelte';
 	import ShortMoney from './ShortMoney.svelte';
+	import { arrive } from './tags/arrive.ts';
 	import { keptIn, type Kept } from './tags/keep.ts';
 	import { moveTags } from './tags/move.ts';
 	import TagKey from './tags/TagKey.svelte';
-	import { tagsIfAny, type From } from './tags/view.svelte.ts';
+	import { tagsIfAny } from './tags/view.svelte.ts';
 	import Words from './Words.svelte';
 	import '#lib/styles/trail.css';
 	import '#lib/styles/kind-pieces.css';
@@ -86,30 +89,18 @@
 			said = '';
 			const body = pane?.querySelector('.l5-kbody');
 			if (choice && body) moveTags(body, { after: 200, step: 30 });
-			arrive(from, choice);
+			arrive(card, from, choice);
 		})
 	);
 
-	/** On a screen the list is out of sight of, a press elsewhere brings it into view; a tag's press goes to its word. */
-	function arrive(from: From | undefined, choice: string | undefined) {
-		if (!from || !card) return;
-		const { top } = card.getBoundingClientRect();
-		const away = top < 0 || top > window.innerHeight * 0.45;
-		if (away && (choice || from === 'record')) {
-			const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-			card.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
-		}
-		if (from === 'record') {
-			const key = choice ? `[data-word="${choice}"]` : '[data-word]:not(:disabled)';
-			card.querySelector<HTMLElement>(key)?.focus({ preventScroll: true });
-		} else if (away && choice) card.querySelector<HTMLElement>('#kinds-h')?.focus({ preventScroll: true });
-	}
-
 	// A kind opened from elsewhere, by the chat or a link beside the list, is shown whole whatever word was kept to.
 	let shown = untrack(() => view.open);
+	/** A kind has opened or closed: its badges are drawn again, and are there already, so they do not light again. */
+	let turned = $state(false);
 	$effect(() => {
 		if (view.open === shown) return;
 		shown = view.open;
+		turned = true;
 		const g = groups.find((x) => x.id === shown);
 		if (g && !isIn(g)) untrack(() => tags?.pick(undefined));
 	});
@@ -259,8 +250,8 @@
 						</button>
 					</h3>
 					{#if lit}
-						<span class="lt-lit">
-							{#each lit as change (change.way)}<Lit {change} lead="short" />{/each}
+						<span class="lt-lit" class:lt-over={!open} class:lt-turned={turned}>
+							{#each lit as change (change.way)}<Lit {change} lead="short" plain={!open} />{/each}
 						</span>
 					{/if}
 					{#if g.share !== undefined && !g.bar && !some}

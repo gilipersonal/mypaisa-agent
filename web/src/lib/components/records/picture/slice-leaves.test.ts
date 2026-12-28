@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { leavesOf } from './slice-leaves.ts';
+import { describe, expect, it, vi } from 'vitest';
+import { Player, type LeavesEnv } from '#lib/components/home/month/leaves-motion.ts';
+import { flipPast, leavesOf } from './slice-leaves.ts';
 
 const read = (taken: string, today: string, room = 13) =>
 	leavesOf(taken, today, room).map((l) => `${l.month}${l.day ? ` ${l.day}` : ''}`);
@@ -26,5 +27,20 @@ describe('MA-489 1a: how old a figure is, a leaf for each month', () => {
 		expect(read('2026-12-28', '2026-12-27')).toEqual([]);
 		expect(read('', '2026-12-27')).toEqual([]);
 		expect(read('2026-12-27', 'today')).toEqual([]);
+	});
+});
+
+describe('MA-489: its age, lit, is told by the leaves flipping past', () => {
+	const flip = (reduced: boolean) => {
+		const animate = vi.fn((_: Keyframe[], how: KeyframeAnimationOptions) => ({ cancel: () => undefined, how }));
+		const leaves = [0, 1, 2].map(() => ({ animate }) as unknown as HTMLElement);
+		flipPast(new Player({ reduced: () => reduced } as LeavesEnv), leaves, 40, 10);
+		return animate.mock.calls.map(([, how]) => how.delay);
+	};
+	it('one after another, all but the first', () => {
+		expect(flip(false)).toEqual([10, 50]);
+	});
+	it('MA-489: and none of them moves under Reduce Motion (R1-a4)', () => {
+		expect(flip(true)).toEqual([]);
 	});
 });

@@ -4,8 +4,10 @@ Both are of a deposit that is running: one whose day has passed, or that has end
 also takes a deposit that does not say enough to be drawn here. The quarters are `wealth/deposits.py`'s and the rates
 tried are the trail's, so the picture, the figures and the What if never disagree.
 
-**A deposit that does not say how it compounds** is still drawn as stairs when its own terms prove it: compounded each
-quarter from the day it opened, they come to the maturity value it holds, to the rupee. Any other is not guessed at.
+**Only a deposit that compounds each quarter is stairs:** its record says so and holds no other amount at maturity
+(`terms_of`), or it does not say how it compounds and its own terms prove it: compounded each quarter from the day it
+opened, they come to the maturity value it holds, to the penny (`comes_to`). Any other is not guessed at: it is a term,
+with the amount on its record.
 
 What the two families share, the sentences' pieces, whose a record is and the pencils its sheet has, is here too."""
 
@@ -41,7 +43,7 @@ from mypaisa_agent.wealth.pictures.common import Made, View
 from mypaisa_agent.wealth.rounding import WIDE, js_round, largest_remainder, ratio
 from mypaisa_agent.wealth.rows import money_attr, name_of_member, number_attr, text_attr
 from mypaisa_agent.wealth.trail import HUNDRED, MONTHS_A_YEAR, payouts_of
-from mypaisa_agent.wealth.trail_sheet import rates_tried, terms_of
+from mypaisa_agent.wealth.trail_sheet import QUARTERLY, added_shown, comes_to, rates_tried, terms_of, terms_on_record
 from mypaisa_agent.wealth.words import (
     capital,
     day_label,
@@ -58,7 +60,6 @@ from mypaisa_agent.wealth.words import (
 A_FLIGHT: Final = 4  # quarters in a year, one flight of the stairs
 A_ROW: Final = 12  # payouts in a year, one row of the calendar
 DAYS_NAMED: Final = 4  # so many days are named in a sentence; more are counted
-QUARTERLY: Final = "quarterly"
 MATURES: Final = "When it matures"
 UNDECIDED: Final = "Nothing is decided yet"
 SAID: Final = ": nothing is decided yet"  # the callout's own words for the note's title
@@ -115,17 +116,21 @@ def whose_text(v: View) -> str:
 
 
 def each_held(v: View, n: Decimal) -> list[tuple[str, str, Fig]]:
-    """Each owner in the record's order: their name, their share in words and their part of `n`, which they add up
-    to; held equally, each part is the same, as today's sheet writes it."""
-    owners, ccy = v.s.holding.record.owners, v.s.ccy
+    """Each owner in the record's order: their name, their share in words and their part of `n` as it is shown, which
+    they add up to. Held equally, each part is the same: with its pence when `n` is odd between two, and whole when no
+    pence make them add up, as in thirds."""
+    owners, ccy, whole = v.s.holding.record.owners, v.s.ccy, js_round(n)
     if equal_share(owners) is not None:
-        parts = [WIDE.divide(n, Decimal(len(owners)))] * len(owners)
+        count = Decimal(len(owners))
+        part = paise_fig(WIDE.divide(whole, count), ccy)
+        if WIDE.multiply(part.amount, count) != whole:
+            part = fig(part.amount, ccy)
+        parts = [part] * len(owners)
     else:
         wide = [WIDE.divide(WIDE.multiply(n, o.share_pct), HUNDRED) for o in owners]
-        parts = list(largest_remainder(wide, js_round(n)))
+        parts = [fig(x, ccy) for x in largest_remainder(wide, whole)]
     return [
-        (name_of_member(v.s.h, o.member), share_word(o.share_pct), fig(part, ccy))
-        for o, part in zip(owners, parts, strict=True)
+        (name_of_member(v.s.h, o.member), share_word(o.share_pct), part) for o, part in zip(owners, parts, strict=True)
     ]
 
 
@@ -235,18 +240,14 @@ class Terms(NamedTuple):
 
 
 def deposit_terms(v: View) -> Terms | None:
-    """The terms of a deposit that says it compounds, or whose maturity value proves that it does."""
-    if (terms := terms_of(v.r)) is not None:
-        return Terms(*terms)
-    holding = v.s.holding
-    principal, at_maturity = money_attr(holding, "principal"), money_attr(holding, "at_maturity")
-    rate = number_attr(holding, "rate")
-    opened, matures = text_attr(holding, "opened"), text_attr(holding, "maturity_date")
-    if principal is None or at_maturity is None or rate is None or rate <= 0 or not opened or not matures:
+    """The terms of a deposit that says it compounds each quarter, or whose maturity value proves that it does."""
+    if (said_so := terms_of(v.s.holding)) is not None:
+        return Terms(*said_so)
+    terms, at_maturity = terms_on_record(v.s.holding), money_attr(v.s.holding, "at_maturity")
+    if terms is None or at_maturity is None or text_attr(v.s.holding, "compounding") is not None:
         return None
-    proved = Terms(principal, WIDE.divide(rate, HUNDRED), opened, matures)
-    qs = proved.at(proved.pct)
-    return proved if qs and js_round(qs[-1].value) == js_round(at_maturity) else None
+    proved = Terms(*terms)
+    return proved if proved.rate > 0 and comes_to(terms, at_maturity) else None
 
 
 class Climb(NamedTuple):
@@ -259,6 +260,11 @@ class Climb(NamedTuple):
 
     def money(self, n: Decimal) -> Fig:
         return fig(n, self.v.s.ccy)
+
+    @property
+    def added(self) -> tuple[Fig, ...]:
+        """What each quarter adds."""
+        return tuple(self.money(n) for n in added_shown(self.terms.principal, self.qs))
 
     @property
     def end(self) -> Decimal:
@@ -327,12 +333,12 @@ def steps(v: View) -> Made | None:
             PicStep(
                 day=q.day,
                 label=long_day(q.day),
-                added=c.money(q.added),
+                added=added,
                 value=c.money(q.value),
                 y=ratio(q.value, c.end),
                 done=i < c.done,
             )
-            for i, q in enumerate(qs)
+            for i, (q, added) in enumerate(zip(qs, c.added, strict=True))
         ),
         years=tuple(c.added_in(k) for k in range(len(c.flights))),
         gone=days_from(terms.opened, v.r.today),
@@ -410,13 +416,13 @@ def _quarter_says(c: Climb) -> tuple[PicSay, ...]:
             key=f"step:{i}",
             text=said(
                 f"{plain_day(q.day)}: ",
-                c.money(q.added),
+                added,
                 f"{' added' if i < c.done else ' to come'} makes it ",
                 c.money(q.value),
                 ".",
             ),
         )
-        for i, q in enumerate(c.qs)
+        for i, (q, added) in enumerate(zip(c.qs, c.added, strict=True))
     )
 
 
@@ -455,7 +461,7 @@ def _steps_facts(c: Climb, draw: StepsDraw) -> tuple[PicFact, ...]:
             PicFact(
                 id="next",
                 label="Next interest",
-                fig=c.money(coming.added),
+                fig=c.added[c.done],
                 sub=said(long_day(coming.day)),
                 lights=(f"step:{c.done}",),
                 drawn=not c.flights,  # a short stair has each step's amount on it
@@ -465,7 +471,7 @@ def _steps_facts(c: Climb, draw: StepsDraw) -> tuple[PicFact, ...]:
         PicFact(
             id="left",
             label="Left to run",
-            text=plural(left, "day") if left else "Matures today",
+            text=f"{grouped_units(Decimal(left))} {'day' if left == 1 else 'days'}" if left else "Matures today",
             sub=said(f"to {long_day(terms.matures)}"),
             lights=("days",),
             drawn=True,
@@ -489,12 +495,13 @@ def _tried(c: Climb) -> WhatIf | None:
     top = c.terms.at(rates[-1])[-1].value
 
     def stop(was: WhatIfStop, pct: Decimal) -> WhatIfStop:
+        qs = c.terms.at(pct)
         return was.model_copy(
             update={
                 "outs": tuple(x.model_copy(update={"key": ANSWERS.get(x.label)}) for x in was.outs),
                 "steps": tuple(
-                    TriedStep(added=c.money(q.added), value=c.money(q.value), y=ratio(q.value, top))
-                    for q in c.terms.at(pct)
+                    TriedStep(added=c.money(added), value=c.money(q.value), y=ratio(q.value, top))
+                    for q, added in zip(qs, added_shown(c.terms.principal, qs), strict=True)
                 ),
             }
         )

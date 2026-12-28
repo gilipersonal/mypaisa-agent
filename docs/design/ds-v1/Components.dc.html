@@ -144,7 +144,7 @@
                     <span class="mp-chip mp-neutral">ISA</span><span class="mp-chip mp-neutral">GIA</span><span class="mp-chip mp-neutral">Thu close</span><span class="mp-chip mp-neutral"><svg class="lc lc-s" viewBox="0 0 24 24" aria-hidden="true"><path sc-camel-d="{{ LUC.lock }}"></path></svg>Audited</span>
                     <span class="mp-chip mp-alertchip"><svg class="lc lc-s" viewBox="0 0 24 24" aria-hidden="true"><path sc-camel-d="{{ LUC.warning }}"></path></svg>Past your Groceries alert</span>
                   </div>
-                  <span class="lbl">On the hero · .upchip 7.9:1 / 7.1:1 · .dnchip 7.6:1 / 6.8:1</span>
+                  <span class="lbl">On the hero · .upchip 7.9:1 / 7.1:1 · .dnchip 7.0:1 / 6.3:1</span>
                   <div class="mp-hero herostrip fx ac jb">
                     <span class="mp-over mp-hero-2">Household · Fri close</span>
                     <span class="fx ac gap8"><span class="mp-chip chip-s upchip">▲ 2.4% month</span><span class="mp-chip chip-s dnchip">▼ 0.6% week</span></span>
@@ -159,7 +159,7 @@
           <div class="note"><b>Contrast</b>Text on its own tint: Paid 4.6:1, Due 5.6:1, Over plan 5.5:1, Failed 5.0:1, Closed 5.8:1, Draft 6.4:1 in light; 6.6:1 or more in dark. Neutral 6.5:1 and 7.5:1; alert 5.4:1 and 6.2:1.</div>
           <div class="note"><b>The word is the signal</b>Always the status word, then the figure: "Over plan 108%". Colour only supports it, so the chip reads the same in greyscale and to a screen reader.</div>
           <div class="note"><b>Neutral</b>For facts: the wrapper (ISA, GIA), the price date, audited facts, a holding's XIRR. Never for a status.</div>
-          <div class="note"><b>Alert</b>Only the red tier, which asks you to act, and it always says why in words. An everyday fall is quiet ink with ▼, never this chip.</div>
+          <div class="note"><b>Alert</b>Only the red tier, which asks you to act, and it always says why in words. An everyday fall is ▼ in red ink, never this chip.</div>
           <div class="note"><b>Icons inside chips</b>Inherit the chip's text colour. Never put a status class on a bare icon: it brings its tint with it. Use <code>.c-pause</code> and friends for text-only colour.</div>
         </div>
       </section>
@@ -318,7 +318,7 @@
         <div class="notes">
           <div class="note"><b>Card</b><code>.mp-hero</code>: <code>--mp-hero</code> ground, radius 24, padding 20, 358 wide on a phone. It is navy in both themes: the one dark surface in light, a lifted navy in dark.</div>
           <div class="note"><b>Text</b>The label (a short sentence-case <code>.mp-over</code>) and sub-line in hero-ink-2 (9.0:1 and 8.1:1); the figure is <code>.mp-num-hero</code>, 44/48 rounded heavy, in white (16.1:1 and 14.5:1). It counts up once over 600 ms.</div>
-          <div class="note"><b>Month chip</b><code>.upchip</code>: green ▲ on a 16% green tint, 7.9:1 and 7.1:1. A falling month uses <code>.dnchip</code>, hero-ink-2 on hero-2 with ▼ (7.6:1 and 6.8:1), never red.</div>
+          <div class="note"><b>Month chip</b><code>.upchip</code>: green ▲ on a 16% green tint, 7.9:1 and 7.1:1. A falling month uses <code>.dnchip</code>: red ▼ on a 16% red tint, 7.0:1 and 6.3:1.</div>
           <div class="note"><b>Chart</b>Coral line 2.5 px with round joins over <code>--mp-hero-area</code>, in a <code>.mp-chartbox</code>: the SVG stretches (<code>preserveAspectRatio="none"</code>, non-scaling stroke) and past events (a buy, a statement) are <code>.mp-chartdot</code> spans placed by %, white ringed in coral. No axes: the figure above carries the number. Fades in over 200 ms; <code>.mp-draw</code> breaks under a non-scaling stroke.</div>
           <div class="note"><b>Period</b>The segmented control on the hero, 1M · 6M · 1Y · All, 6M by default.</div>
           <div class="note"><b>Split</b>Own, owe and liquid under the figure in <code>.mp-hairs</code>: three columns, 12 apart, ruled by 1 px hairlines in <code>--mp-hero-2</code>, a hairline above; labels in Footnote hero-ink-2, figures in Subhead semibold. The pulse chart sits on the hero itself, never in a tinted box (MA-301 d 1a).</div>

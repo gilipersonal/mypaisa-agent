@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The days between now and the end, a leaf each, and the finger that runs along them (MA-489). Past eight a leaf says
-	// its short year alone, and on a phone none does: the line under them names the last.
+	// its short year alone, and on a phone none does: the line under them names the last. A year's premiums have only it.
 	import { bitsSaid } from '../curve.ts';
 	import type { RecordSheet } from '#lib/wealth/records.ts';
 	import type { PicState } from './pic.svelte.ts';
@@ -48,7 +48,7 @@
 		style:--y="{i === lit ? lift : 0}px"
 		style:top="{top}px"
 	>
-		{#if !many}<span><span class="st-wide">{leaf.on.d}</span> {leaf.on.month}</span>{/if}
+		{#if !many && leaf.days.length === 1}<span><span class="st-wide">{leaf.on.d}</span> {leaf.on.month}</span>{/if}
 		<b class:crowd={leaves.length > 22}>
 			{#if !many}<span class={{ cent: leaves.length > 5 }}>{String(leaf.on.y).slice(0, 2)}</span>{:else}’{/if}{String(
 				leaf.on.y

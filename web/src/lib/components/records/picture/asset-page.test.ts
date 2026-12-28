@@ -195,11 +195,12 @@ describe('MA-489 1a: the figures round it, its sum and its What if', () => {
 	});
 
 	it('with amounts hidden the What if goes, and so do the shares count and what is owned; the rate stays', () => {
+		expect(words(html)).toContain('220');
 		const quiet = card(page(whole, true));
 		const said = words(quiet);
 		expect(quiet).not.toContain(TestIDs.pictureTry);
 		expect(said).toContain('7.1%');
-		expect(said).not.toMatch(/\b220\b|Owned/);
+		expect(said).not.toMatch(/220|Owned/);
 		expect(leaks(quiet)).toEqual([]);
 	});
 
@@ -222,5 +223,40 @@ describe('MA-489 1a: the figures round it, its sum and its What if', () => {
 		const tile = foot(sheet).find((t) => t.id === 'asks');
 		expect(tile?.title).toBe('What went in');
 		expect(words(opened(sheet, { kind: 'asks' }))).toContain('Each opens the chat. Nothing is added on this page.');
+	});
+});
+
+describe('MA-489 1a: what is inside an account, beside its graph', () => {
+	const dealing = pictured('investments/sheet.dealing.GBP.json');
+	const inside = dealing.sections.find((s) => s.kind === 'inside');
+	if (!inside?.foot) throw new Error('its parts were read on another day');
+
+	it('says the day its parts were read, that they do not add up to the balance, and how many units each holds', () => {
+		const said = words(card(page(dealing)));
+		expect(said).toContain('As read on Mon 30 Nov 2026. The parts come to £5,750, £250 less than the balance.');
+		expect(said).toContain('Example Ltd 1,250.5 units');
+		expect(said).toContain('Inside this account · 3 parts');
+		// and where they do add up, it says that
+		expect(words(card(page(pictured('investments/sheet.gia.GBP.json'))))).toContain(
+			'3 parts, adding up to the balance'
+		);
+	});
+
+	it('a part known only by its units says those in place of its amount', () => {
+		const rows = inside.rows.map(({ fig: _, share: __, shareText: ___, ...r }) => r);
+		const sheet = { ...dealing, sections: dealing.sections.map((s) => (s === inside ? { ...inside, rows } : s)) };
+		expect(card(page(sheet))).toMatch(/<span class="n">\s*1,250\.5\s*units/);
+	});
+
+	it('with amounts hidden, no part has a length, a share or a count of units', () => {
+		const parts = (html: string) =>
+			/data-key="now".*?<\/button>/s.exec(html.slice(html.indexOf('class="gx ')))?.[0] ?? '';
+		const shown = parts(card(page(dealing)));
+		expect(count(shown, 'class="gt"')).toBe(3);
+		expect(shown).toMatch(/68%.*1,250\.5/s);
+		const quiet = parts(card(page(dealing, true)));
+		expect(quiet).toContain('World Index Fund');
+		expect(words(quiet)).toContain('units');
+		expect(quiet).not.toMatch(/class="gt"|class="gx-sw|\d%|1,250/);
 	});
 });

@@ -4,6 +4,8 @@
 	// over the page (MA-464: History.svelte), and the balances' own button every balance under its year. A row read from a file carries its mark (MA-463). An admin's
 	// single row has two pencils, its amount and its date, each opening the one editor in the row's place; a run has none,
 	// and is opened by date first. While a list is open over the page its rows have the pencils and the page's have none.
+	// Where a page shows a few rows of its own (MA-489: the strip beside an account's graph), it is one button, `opens`, and
+	// that opens every row of `tab` over the page at once.
 	import type { Snippet } from 'svelte';
 	import EditFigure from '#lib/components/correct/EditFigure.svelte';
 	import ShowAll from '#lib/components/lists/ShowAll.svelte';
@@ -26,7 +28,9 @@
 		onEdit,
 		editor,
 		after,
-		tab = $bindable()
+		tab = $bindable(),
+		opens,
+		open = $bindable(false)
 	}: {
 		section: LedgerSection;
 		uid: string;
@@ -38,6 +42,10 @@
 		editor: Snippet<[RecordEdit]>;
 		after: Snippet<[readonly string[]]>;
 		tab?: LedgerTab | undefined;
+		/** The words of the one button drawn in place of the section. */
+		opens?: string | undefined;
+		/** What that button opens is open. */
+		open?: boolean;
 	} = $props();
 
 	const at = $derived(tabOf(section, tab));
@@ -120,54 +128,77 @@
 	</li>
 {/snippet}
 
-{#snippet everyBalance(some: readonly LedgerRow[])}
+{#snippet every(some: readonly LedgerRow[])}
 	<ul class="m-0 flex list-none flex-col p-0">
 		{#each some as r (r.id)}{@render line(r, true)}{/each}
 	</ul>
 {/snippet}
 
-<section class="sec" aria-labelledby="{uid}-s{index}">
-	<div class="ctl">
-		<h3 id="{uid}-s{index}" class="mp-hl m-0">{section.title}</h3>
-		<span class="mp-foot mp-ink2">{section.aside}</span>
-	</div>
-	{#if section.payments}
-		<div class="mp-seg iv-tabs" role="group" aria-label="Show">
-			{#each [{ id: 'payments' as const, label: section.payments.label }, { id: 'balances' as const, label: section.balances.label }] as t (t.id)}
-				<button
-					type="button"
-					class="mp-seg-i"
-					class:on={at === t.id}
-					aria-pressed={at === t.id}
-					data-testid={TestIDs.ledgerTab}
-					data-tab={t.id}
-					onclick={() => {
-						tab = t.id;
-					}}
-				>
-					{t.label}
-				</button>
-			{/each}
+{#if opens !== undefined && at === 'payments' && section.payments?.history}
+	<History
+		history={section.payments.history}
+		{uid}
+		{editing}
+		{onEdit}
+		{editor}
+		{after}
+		label={opens}
+		testid={TestIDs.longListOpen}
+		bind:open
+	/>
+{:else if opens !== undefined}
+	<ShowAll
+		title={at === 'payments' ? 'Payments' : 'Balances'}
+		noun={at}
+		label={opens}
+		groups={at === 'payments' ? [{ id: 'all', rows }] : headed(section.balances.rows, (r) => r.under)}
+		rows={every}
+		bind:open
+	/>
+{:else}
+	<section class="sec" aria-labelledby="{uid}-s{index}">
+		<div class="ctl">
+			<h3 id="{uid}-s{index}" class="mp-hl m-0">{section.title}</h3>
+			<span class="mp-foot mp-ink2">{section.aside}</span>
 		</div>
-	{/if}
-	<div class="iv-pane">
-		<ul class="m-0 flex list-none flex-col p-0">
-			{#each rows as r (r.id)}{@render line(r, !over)}{/each}
-		</ul>
-	</div>
-	{#if stray && kept && !over}{@render after([kept])}{/if}
-	{#if at === 'payments' && section.payments?.history}
-		<History history={section.payments.history} {uid} {editing} {onEdit} {editor} {after} bind:open={history} />
-	{/if}
-	{#if more}
-		<ShowAll
-			title="Balances"
-			noun="balances"
-			label={more}
-			groups={headed(section.balances.rows, (r) => r.under)}
-			rows={everyBalance}
-			testid={TestIDs.ledgerMore}
-			bind:open={balances}
-		/>
-	{/if}
-</section>
+		{#if section.payments}
+			<div class="mp-seg iv-tabs" role="group" aria-label="Show">
+				{#each [{ id: 'payments' as const, label: section.payments.label }, { id: 'balances' as const, label: section.balances.label }] as t (t.id)}
+					<button
+						type="button"
+						class="mp-seg-i"
+						class:on={at === t.id}
+						aria-pressed={at === t.id}
+						data-testid={TestIDs.ledgerTab}
+						data-tab={t.id}
+						onclick={() => {
+							tab = t.id;
+						}}
+					>
+						{t.label}
+					</button>
+				{/each}
+			</div>
+		{/if}
+		<div class="iv-pane">
+			<ul class="m-0 flex list-none flex-col p-0">
+				{#each rows as r (r.id)}{@render line(r, !over)}{/each}
+			</ul>
+		</div>
+		{#if stray && kept && !over}{@render after([kept])}{/if}
+		{#if at === 'payments' && section.payments?.history}
+			<History history={section.payments.history} {uid} {editing} {onEdit} {editor} {after} bind:open={history} />
+		{/if}
+		{#if more}
+			<ShowAll
+				title="Balances"
+				noun="balances"
+				label={more}
+				groups={headed(section.balances.rows, (r) => r.under)}
+				rows={every}
+				testid={TestIDs.ledgerMore}
+				bind:open={balances}
+			/>
+		{/if}
+	</section>
+{/if}
