@@ -1,0 +1,29 @@
+/* MA-496, option 1a: a home loan with one balance on record: a level plain, one cliff, a peak in outline, and mist where nothing is known. */
+/* alone on its page the loan needs no stripes to tell it from its brother; hatching here would say its terms are not known */
+.p-sheet > path[fill^="url"] { display: none; }
+.r-plq { width: 516px; } .r-plq .fig2 { color: inherit; }
+.sh-ahead { fill: color-mix(in oklab, var(--c) 86%, var(--mp-surface)); } .r-two .p-dls { flex: 1; } .p-dls .p-dl { flex: 1; }
+/* the peak that is drawn but not cut */
+.h-sheet { fill: color-mix(in oklab, var(--mp-chart-5) 20%, var(--mp-surface)); } .h-dark { fill: color-mix(in srgb, var(--mp-chart-5) 20%, transparent); } .h-edge { fill: none; stroke: var(--mp-ink); stroke-width: 2; stroke-dasharray: 7 5; stroke-linejoin: round; stroke-linecap: round; } .h-fold { fill: none; stroke: var(--mp-ink); stroke-width: 1.2; stroke-dasharray: 2 4; stroke-linejoin: round; } .h-lakh { stroke: color-mix(in oklab, var(--mp-chart-5) 78%, var(--mp-ink)); stroke-width: 1.3; stroke-dasharray: 1 5; stroke-linecap: round; }
+.t-dark .h-sheet { fill: color-mix(in oklab, var(--mp-chart-5) 24%, var(--mp-hero)); } .t-dark .h-dark { fill: color-mix(in srgb, var(--mp-bg) 34%, transparent); } .t-dark .h-lakh { stroke: var(--mp-chart-5); }
+.h-rod { position: absolute; width: 2px; margin-left: -1px; background: var(--mp-ink); transform-origin: 50% 100%; pointer-events: none; z-index: 1; } .h-rod::before, .h-rod::after { content: ''; position: absolute; left: -5px; width: 12px; height: 2px; background: var(--mp-ink); } .h-rod::before { top: 0; } .h-rod::after { bottom: 0; }
+.h-gap { z-index: 2; } .h-top { z-index: 2; } .h-top .fl-n { border-radius: 0 0 7px 0; }
+/* the lamps */
+.post { stroke: var(--mp-ink); stroke-width: 1.6; } .head { fill: var(--mp-surface); stroke: var(--mp-ink); stroke-width: 1.4; } .glow { fill: var(--sun); opacity: 0; transition: opacity 180ms linear; } .h-lamp.on .head { fill: var(--sun); } .h-lamp.on .glow { opacity: 0.42; }
+/* the mist */
+.h-mist { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; } .h-mist > svg { position: absolute; inset: 0; } .h-m1 { fill: color-mix(in oklab, var(--mp-surface) 52%, var(--sky-a)); } .h-m2 { fill: color-mix(in oklab, var(--mp-surface) 88%, var(--sky-a)); } .t-dark .h-m1 { fill: color-mix(in oklab, var(--mp-hero) 70%, var(--mp-hero-ink-2)); } .t-dark .h-m2 { fill: var(--mp-hero-2); }
+.h-one { position: absolute; left: 20px; bottom: 16px; width: 206px; display: flex; flex-direction: column; gap: 2px; background: color-mix(in oklab, var(--mp-surface) 88%, var(--sky-a)); color: var(--mp-ink); } .h-one b { font-weight: 600; } .t-dark .h-one { background: var(--mp-hero-2); color: var(--mp-hero-ink); }
+/* what the wait costs: a window in the plain */
+.h-cut { position: absolute; z-index: 1; background: color-mix(in oklab, var(--mp-chart-5) 40%, var(--mp-hero)); box-shadow: inset 0 3px 0 var(--shade); overflow: hidden; clip-path: inset(0); transition: clip-path 360ms var(--mp-ease); } .h-cut.shut { clip-path: inset(100% 0 0 0); visibility: hidden; transition: clip-path 240ms var(--mp-ease), visibility 0s 240ms; } .h-cut > svg { position: absolute; inset: 0; } .h-climb { fill: color-mix(in oklab, var(--mp-coral) 78%, var(--mp-surface)); }
+/* cleared: the plain is still there to look back on, in pale solid paper, so that nothing behind shows through it */
+.p-sheet.done { opacity: 1; } .p-sheet.done :is(.sh-f, .sh-ahead) { fill: color-mix(in oklab, var(--c) 42%, var(--mp-surface)); } .p-sheet.done .pk-d { fill: color-mix(in srgb, var(--mp-hero) 15%, transparent); } .t-dark .p-sheet.done :is(.sh-f, .sh-ahead) { fill: color-mix(in oklab, var(--c) 46%, var(--mp-hero)); }
+.looking .p-sheet > g { visibility: hidden; } #rec [data-host=stats][hidden] { display: none; } .r-say { min-height: 60px; }
+.t-dark .h-cut { background: var(--mp-hero); } .t-dark .h-climb { fill: var(--mp-coral); }
+.h-by { position: absolute; color: var(--mp-surface); font: 400 13px/18px var(--mp-font); display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; } .h-by b { font: 800 15px/18px var(--mp-font-round); } .t-dark .h-by { color: var(--mp-hero-ink); }
+.r-ev { justify-content: flex-start; padding-bottom: 8px !important; }
+@container rec1a (max-width: 699px) {
+	.r-plq { width: auto; }
+	.r-stats .p-st:last-child:nth-child(odd) { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 0 8px; padding-right: 16px; } .r-stats .p-st:last-child:nth-child(odd) b { grid-column: 3; grid-row: 1; }
+	.r-foot { display: grid; grid-template-columns: auto minmax(0, 1fr); } .r-say { grid-column: 1 / -1; grid-row: 1; min-height: 114px; } .r-btn { padding: 0 10px 0 8px; } .r-acts > [hidden] { display: none; }
+	.h-by { flex-direction: row; align-items: baseline; gap: 5px; } .figs { min-height: 64px; align-content: flex-start; }
+}

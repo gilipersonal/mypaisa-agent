@@ -99,20 +99,17 @@ def mortgage():
     out["original_plan"] = [{"month": month(i), "left": n} for i, n in enumerate(plan)]
     ahead = [{"month": m["month"], "left": m["mortgage"]} for m in ({"month": s["month"], "mortgage": s["loans"].get("mortgage", 0)} for s in debts()["schedule"])]
     out["ahead_from_the_schedule"] = ahead
-    r, left, interest, years = 0.0439 / 12, float(top), 0.0, {}
-    for i in range(66):
-        got, y = left * r, 2021 + (6 + i) // 12
-        off = 1456 - got + (5000 if month(i) == "2024-03" else 0)
-        left -= off
-        interest += got
-        a = years.setdefault(y, [0.0, 0.0])
-        a[0] += got
-        a[1] += off
-    assert abs(left - 223080) < 60, left
+    years, was = {}, top  # from the record's own balances, so the years add up to what is repaid
+    for i, now in enumerate(paid[:66]):
+        a = years.setdefault(2021 + (6 + i) // 12, [0, 0])
+        a[1] += was - now
+        a[0] += 1456 + (5000 if month(i) == "2024-03" else 0) - (was - now)
+        was = now
+    assert was == 223080, was
     repaid = top - 223080
     out["worked_out_here"] = {"note": "Not sent by the server today, but it can work these out from the loan's terms (it already does for the Banyan Bank home loan). Say so in your report if you use one.",
         "borrowed": "£265,000", "repaid_so_far": f"£{repaid:,}", "repaid_n": repaid, "repaid_share": "16% repaid", "paid_in_all": "£101,096", "of_it_interest": f"£{101096 - repaid:,}", "interest_n": 101096 - repaid,
-        "by_year": [{"year": y, "interest": round(a), "off_the_loan": round(b)} for y, (a, b) in years.items()]}
+        "by_year": [{"year": y, "interest": a, "off_the_loan": b} for y, (a, b) in years.items()]}
     return out
 
 

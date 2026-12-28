@@ -5468,33 +5468,33 @@
    "by_year": [
     {
      "year": 2021,
-     "interest": 5790,
-     "off_the_loan": 2946
+     "interest": 5787,
+     "off_the_loan": 2949
     },
     {
      "year": 2022,
-     "interest": 11383,
-     "off_the_loan": 6089
+     "interest": 11377,
+     "off_the_loan": 6095
     },
     {
      "year": 2023,
-     "interest": 11110,
-     "off_the_loan": 6362
+     "interest": 11104,
+     "off_the_loan": 6368
     },
     {
      "year": 2024,
-     "interest": 10658,
-     "off_the_loan": 11814
+     "interest": 10651,
+     "off_the_loan": 11821
     },
     {
      "year": 2025,
-     "interest": 10296,
-     "off_the_loan": 7176
+     "interest": 10289,
+     "off_the_loan": 7183
     },
     {
      "year": 2026,
-     "interest": 9974,
-     "off_the_loan": 7498
+     "interest": 9968,
+     "off_the_loan": 7504
     }
    ]
   }

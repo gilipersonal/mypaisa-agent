@@ -17,6 +17,9 @@ more colorful, detailed. The card should be more proper. Think about more beauti
 - What he disliked: circles or bubbles standing for money; things that look like checkboxes; blank space; rows whose label and figure sit far
   apart; long lists on the page (a few rows, the rest in a pop-up that scrolls).
 
+**He has since added to this: read `kit/steer.md` too. As eye-catching and colourful as Monzo, motion design used to the full, still true to Apple's guidelines. Where it
+and this page differ, it leads.**
+
 ## What is wrong today (look first: `kit/today/*.png`)
 
 | Page | Laptop | Phone's browser | What is wrong |
