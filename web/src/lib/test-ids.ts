@@ -201,6 +201,26 @@ export const TestIDs = {
 	keyDetailCopy: 'mp.details.copy',
 	keyDetailEdit: 'mp.details.edit',
 	keyDetailReadFrom: 'mp.details.readFrom',
+	// MA-489 An asset’s page as one picture: the picture, the line that says what is lit, a figure round it, a part of the sum, and the What if
+	picture: 'mp.picture',
+	pictureSay: 'mp.picture.say',
+	pictureHit: 'mp.picture.hit',
+	pictureFact: 'mp.picture.fact',
+	pictureSum: 'mp.picture.sum',
+	pictureTry: 'mp.picture.try',
+	pictureTryRange: 'mp.picture.try.range',
+	pictureEvents: 'mp.picture.events',
+	pictureAsks: 'mp.picture.asks',
+	pictureMissing: 'mp.picture.missing',
+	pictureFiles: 'mp.picture.files',
+	// MA-491 A record’s two tags, and the key over the list that filters by them
+	tag: 'mp.tag',
+	tagMeaning: 'mp.tag.meaning',
+	tagKey: 'mp.tag.key',
+	tagFilter: 'mp.tag.filter',
+	// MA-492 A figure that rose or fell
+	change: 'mp.change',
+	changeNote: 'mp.change.note',
 	// MA-459 An investment account's curve, and its payments and balances
 	curveScrub: 'mp.curve.scrub',
 	curveReading: 'mp.curve.reading',

@@ -16,18 +16,34 @@ from typing import Annotated, Literal
 from pydantic import Field
 from pydantic.json_schema import SkipJsonSchema
 
+from mypaisa_agent.api.schemas.bits import (
+    Bit,
+    Change,
+    GapAsk,
+    RowSource,
+    ask_out,
+    bit_out,
+    bits_or_none,
+    bits_out,
+    change_out,
+    changed,
+    fig_or_none,
+    fig_out,
+    place_out,
+    source_or_none,
+    true_or_none,
+)
+from mypaisa_agent.api.schemas.pictures import Picture, picture_out
 from mypaisa_agent.api.schemas.wealth import Fig, RecordEdit, Wire, edit_out
 from mypaisa_agent.domain import asset_sheet as s
 from mypaisa_agent.domain import assets as d
-from mypaisa_agent.domain import overview as o
 from mypaisa_agent.domain.money import Currency
-from mypaisa_agent.domain.numbers import decimal_text
-
-TWO_PLACES = -2
 
 type KindId = Literal["property", "pensions", "investments", "deposits", "cash"]
 type PaymentWay = Literal["in", "out", "fee"]
 type GroupTone = Literal["c1", "c2", "c3", "c4", "c5"]
+type NatureId = Literal["immovable", "movable"]
+type LiquidityId = Literal["liquid", "marketable", "fixed_term", "locked_in", "illiquid"]
 type XirrMethod = Literal["xirr", "valuation_xirr", "default"]
 
 
@@ -59,14 +75,6 @@ class XirrOffer(Wire):
     label: str
     note: str
     ask: str
-
-
-class Bit(Wire):
-    """MA-459: a piece of a sentence, words or an amount, exactly one of them."""
-
-    text: str | SkipJsonSchema[None] = None
-    fig: Fig | SkipJsonSchema[None] = None
-    strong: Literal[True] | SkipJsonSchema[None] = None
 
 
 class WorkingTry(Wire):
@@ -115,17 +123,6 @@ class WorkingStep(Wire):
     tries: list[WorkingTry] | SkipJsonSchema[None] = None
     formula: WorkingFormula | SkipJsonSchema[None] = None
     examples: list[WorkingExample] | SkipJsonSchema[None] = None
-
-
-class RowSource(Wire):
-    """MA-463: where a figure came from; `file` the kept file it opens and `n` its number, omitted when the reader may
-    not open it; `mark` a detail's name among what the file gave (MA-466); `changed` when it was corrected since."""
-
-    kind: Literal["file", "typed", "estimate"]
-    file: str | SkipJsonSchema[None] = None
-    n: int | SkipJsonSchema[None] = None
-    mark: str | SkipJsonSchema[None] = None
-    changed: Literal[True] | SkipJsonSchema[None] = None
 
 
 class WorkingPayment(Wire):
@@ -197,6 +194,7 @@ class TrailStep(Wire):
     note: list[Bit]
     fig: Fig
     rows: list[TrailRow]
+    change: Change | SkipJsonSchema[None] = None
 
 
 class Trail(Wire):
@@ -210,6 +208,15 @@ class WhatIfOut(Wire):
     fig: Fig | SkipJsonSchema[None] = None
     text: str | SkipJsonSchema[None] = None
     up: bool | SkipJsonSchema[None] = None
+    key: str | SkipJsonSchema[None] = None
+
+
+class TriedStep(Wire):
+    """MA-489: a quarter of a deposit at the rate tried."""
+
+    added: Fig
+    value: Fig
+    y: float
 
 
 class WhatIfStop(Wire):
@@ -218,6 +225,8 @@ class WhatIfStop(Wire):
     up: Fig | SkipJsonSchema[None] = None
     down: Fig | SkipJsonSchema[None] = None
     now: Fig | SkipJsonSchema[None] = None
+    heights: list[float] | SkipJsonSchema[None] = None
+    steps: list[TriedStep] | SkipJsonSchema[None] = None
 
 
 class TrailWhatIf(Wire):
@@ -225,12 +234,6 @@ class TrailWhatIf(Wire):
     at: int
     real: bool
     stops: list[WhatIfStop]
-
-
-class GapAsk(Wire):
-    title: str
-    note: str
-    ask: str
 
 
 class TrailGap(Wire):
@@ -259,6 +262,30 @@ class RowGain(Wire):
     up: bool
     pct: str | SkipJsonSchema[None] = None
     fig: Fig | SkipJsonSchema[None] = None
+
+
+class Tags(Wire):
+    """MA-491: whether a record can be moved, and how soon it is money; `when` stands after the second word."""
+
+    nature: NatureId
+    liquidity: LiquidityId
+    when: str | SkipJsonSchema[None] = None
+    says: str | SkipJsonSchema[None] = None
+
+
+class TagTotal(Wire):
+    id: NatureId | LiquidityId
+    count: int
+    total: Fig
+
+
+class TagPart(Wire):
+    """MA-491: a kind's part by how soon it is money, `share` of the kind's own total."""
+
+    id: LiquidityId
+    count: int
+    fig: Fig
+    share: float
 
 
 class RowPic(Wire):
@@ -303,6 +330,9 @@ class ListRow(Wire):
     pic: RowPic | SkipJsonSchema[None] = None
     moved: list[TrailPart] | SkipJsonSchema[None] = None
     part: float | SkipJsonSchema[None] = None
+    tags: Tags | SkipJsonSchema[None] = None
+    about: str | SkipJsonSchema[None] = None
+    change: Change | SkipJsonSchema[None] = None
 
 
 class KindNoun(Wire):
@@ -331,6 +361,8 @@ class ListGroup(Wire):
     all: ShowAll | SkipJsonSchema[None] = None
     bar: KindTrail | SkipJsonSchema[None] = None
     trail: Trail | SkipJsonSchema[None] = None
+    split: list[TagPart] | SkipJsonSchema[None] = None
+    changes: list[Change] | SkipJsonSchema[None] = None
 
 
 class AssetFilters(Wire):
@@ -566,6 +598,8 @@ class AssetsPage(Wire):
     periods: list[KindPeriod] | SkipJsonSchema[None] = None
     trail: Trail | SkipJsonSchema[None] = None
     masked: Literal[True] | SkipJsonSchema[None] = None
+    tags: list[TagTotal] | SkipJsonSchema[None] = None
+    change: Change | SkipJsonSchema[None] = None
 
 
 # ---------- the sheet ----------
@@ -1054,33 +1088,11 @@ class RecordSheet(Wire):
     ask: str
     update: str
     masked: Literal[True] | SkipJsonSchema[None] = None
+    tags: Tags | SkipJsonSchema[None] = None
+    picture: Picture | SkipJsonSchema[None] = None
 
 
 # ---------- from the domain's documents ----------
-
-
-def amount_text(amount: Decimal) -> str:
-    """An amount as the web reads it: whole as `decimal_text` writes it, a price or NAV to its 2 places ("87.30").
-    Any other amount is refused: the composers write no other, and the wire rounds nothing."""
-    exponent = amount.as_tuple().exponent
-    if exponent == TWO_PLACES:
-        return format(amount, "f")
-    if amount.is_finite() and amount != amount.to_integral_value():
-        msg = f"an amount on the wire is whole or to 2 places, not {amount!r}"
-        raise ValueError(msg)
-    return decimal_text(amount)
-
-
-def fig_out(f: o.Fig) -> Fig:
-    return Fig(amount=amount_text(f.amount), currency=f.currency, pre=f.pre, post=f.post)
-
-
-def _fig_or_none(f: o.Fig | None) -> Fig | None:
-    return None if f is None else fig_out(f)
-
-
-def _true_or_none(flag: bool) -> Literal[True] | None:  # noqa: FBT001 - a flag in, its wire form out
-    return True if flag else None
 
 
 def chip_out(c: d.RecChip) -> RecChip:
@@ -1092,21 +1104,7 @@ def mark_out(m: d.XirrMark) -> XirrMark:
 
 
 def _working_row(r: d.WorkingRow) -> WorkingRow:
-    return WorkingRow(
-        label=r.label, fig=_fig_or_none(r.fig), text=r.text, years=r.years, strong=_true_or_none(r.strong)
-    )
-
-
-def _bit(b: d.Bit) -> Bit:
-    return Bit(text=b.text, fig=_fig_or_none(b.fig), strong=True if b.strong else None)
-
-
-def bits_out(bits: tuple[d.Bit, ...]) -> list[Bit]:
-    return [_bit(b) for b in bits]
-
-
-def _bits_or_none(bits: tuple[d.Bit, ...] | None) -> list[Bit] | None:
-    return None if bits is None else bits_out(bits)
+    return WorkingRow(label=r.label, fig=fig_or_none(r.fig), text=r.text, years=r.years, strong=true_or_none(r.strong))
 
 
 def _working_example(x: d.WorkingExample) -> WorkingExample:
@@ -1123,7 +1121,7 @@ def _working_example(x: d.WorkingExample) -> WorkingExample:
         growth=x.growth,
         worth=fig_out(x.worth),
         kept=x.kept,
-        change=_fig_or_none(x.change),
+        change=fig_or_none(x.change),
         up=True if x.up else None,
         note=x.note,
     )
@@ -1134,7 +1132,7 @@ def _working_step(x: d.WorkingStep) -> WorkingStep:
         title=x.title,
         text=bits_out(x.text),
         missing=True if x.missing else None,
-        estimate=_bits_or_none(x.estimate),
+        estimate=bits_or_none(x.estimate),
         tries=None
         if x.tries is None
         else [
@@ -1142,7 +1140,7 @@ def _working_step(x: d.WorkingStep) -> WorkingStep:
                 rate=t.rate,
                 fig=fig_out(t.fig),
                 bar=t.bar,
-                note=_bit(t.note),
+                note=bit_out(t.note),
                 hidden=t.hidden,
                 fits=True if t.fits else None,
             )
@@ -1152,14 +1150,6 @@ def _working_step(x: d.WorkingStep) -> WorkingStep:
         if x.formula is None
         else WorkingFormula(worth=x.formula.worth, down=True if x.formula.down else None),
         examples=None if x.examples is None else [_working_example(e) for e in x.examples],
-    )
-
-
-def _source_or_none(x: d.RowSource | None) -> RowSource | None:
-    return (
-        None
-        if x is None
-        else RowSource(kind=x.kind, file=x.file, n=x.n, mark=x.mark, changed=True if x.changed else None)
     )
 
 
@@ -1177,11 +1167,12 @@ def _step(x: d.TrailStep) -> TrailStep:
                 note=r.note,
                 way=r.way,
                 fig=fig_out(r.fig),
-                sub=_fig_or_none(r.sub),
-                source=_source_or_none(r.source),
+                sub=fig_or_none(r.sub),
+                source=source_or_none(r.source),
             )
             for r in x.rows
         ],
+        change=changed(x.change),
     )
 
 
@@ -1196,11 +1187,15 @@ def _what_if(w: d.WhatIf | None) -> TrailWhatIf | None:
         return None
     stops = [
         WhatIfStop(
-            say=_bit(x.say),
-            outs=[WhatIfOut(label=n.label, fig=_fig_or_none(n.fig), text=n.text, up=n.up) for n in x.outs],
-            up=_fig_or_none(x.up),
-            down=_fig_or_none(x.down),
-            now=_fig_or_none(x.now),
+            say=bit_out(x.say),
+            outs=[WhatIfOut(label=n.label, fig=fig_or_none(n.fig), text=n.text, up=n.up, key=n.key) for n in x.outs],
+            up=fig_or_none(x.up),
+            down=fig_or_none(x.down),
+            now=fig_or_none(x.now),
+            heights=None if x.heights is None else [place_out(y) for y in x.heights],
+            steps=None
+            if x.steps is None
+            else [TriedStep(added=fig_out(q.added), value=fig_out(q.value), y=place_out(q.y)) for q in x.steps],
         )
         for x in w.stops
     ]
@@ -1216,7 +1211,7 @@ def _sheet_trail(t: d.SheetTrail | None) -> SheetTrail | None:
             fig=fig_out(t.gap.fig),
             day=t.gap.day,
             text=t.gap.text,
-            asks=[GapAsk(title=a.title, note=a.note, ask=a.ask) for a in t.gap.asks],
+            asks=[ask_out(a) for a in t.gap.asks],
             lock=t.gap.lock,
         )
     steps = None if t.steps is None else [_step(x) for x in t.steps]
@@ -1243,8 +1238,8 @@ def _kind_trail(b: d.KindTrail | None) -> KindTrail | None:
         up=round(float(b.up), 4),
         down=round(float(b.down), 4),
         rest=round(float(b.rest), 4),
-        rose=_fig_or_none(b.rose),
-        fell=_fig_or_none(b.fell),
+        rose=fig_or_none(b.rose),
+        fell=fig_or_none(b.fell),
     )
 
 
@@ -1261,7 +1256,7 @@ def _working_payments(p: d.WorkingPayments) -> WorkingPayments:
                 span=r.span,
                 paid=fig_out(r.paid),
                 worth=fig_out(r.worth),
-                source=_source_or_none(r.source),
+                source=source_or_none(r.source),
             )
             for r in p.rows
         ],
@@ -1273,7 +1268,7 @@ def working_out(w: d.XirrWorking) -> XirrWorking:
     return XirrWorking(
         title=w.title,
         intro=w.intro,
-        lead=_bits_or_none(w.lead),
+        lead=bits_or_none(w.lead),
         steps=None if w.steps is None else [_working_step(x) for x in w.steps],
         payments=None if w.payments is None else _working_payments(w.payments),
         heads=w.heads,
@@ -1298,6 +1293,10 @@ def rest_out(r: d.GroupRest | None) -> GroupRest | None:
     return None if r is None else GroupRest(label=r.label, total=fig_out(r.total), part=part_out(r.part))
 
 
+def _tags(t: d.Tags | None) -> Tags | None:
+    return None if t is None else Tags(nature=t.nature, liquidity=t.liquidity, when=t.when, says=t.says)
+
+
 def _list_row(r: d.ListRow) -> ListRow:
     return ListRow(
         id=r.id,
@@ -1308,14 +1307,17 @@ def _list_row(r: d.ListRow) -> ListRow:
         chip=None if r.chip is None else chip_out(r.chip),
         xirr=None if r.xirr is None else mark_out(r.xirr),
         fig=fig_out(r.fig),
-        alt=_fig_or_none(r.alt),
+        alt=fig_or_none(r.alt),
         when=r.when,
         period=r.period,
         rest_if=rest_out(r.rest_if),
-        gain=None if r.gain is None else RowGain(up=r.gain.up, pct=r.gain.pct, fig=_fig_or_none(r.gain.fig)),
+        gain=None if r.gain is None else RowGain(up=r.gain.up, pct=r.gain.pct, fig=fig_or_none(r.gain.fig)),
         pic=_pic(r.pic),
         moved=None if r.moved is None else [TrailPart(way=x.way, fig=fig_out(x.fig)) for x in r.moved],
         part=part_out(r.part),
+        tags=_tags(r.tags),
+        about=r.about,
+        change=changed(r.change),
     )
 
 
@@ -1336,6 +1338,10 @@ def _group(g: d.ListGroup) -> ListGroup:
         all=None if g.all is None else ShowAll(label=g.all.label, href=g.all.href),
         bar=_kind_trail(g.bar),
         trail=trail_out(g.trail),
+        split=None
+        if g.split is None
+        else [TagPart(id=p.id, count=p.count, fig=fig_out(p.fig), share=place_out(p.share)) for p in g.split],
+        changes=None if g.changes is None else [change_out(x) for x in g.changes],
     )
 
 
@@ -1355,12 +1361,12 @@ def stat_out(t: d.Stat) -> Stat:
     return Stat(
         id=t.id,
         label=t.label,
-        fig=_fig_or_none(t.fig),
+        fig=fig_or_none(t.fig),
         text=t.text,
         up=t.up,
         note=t.note,
         edit=None if t.edit is None else edit_out(t.edit),
-        source=_source_or_none(t.source),
+        source=source_or_none(t.source),
     )
 
 
@@ -1370,8 +1376,8 @@ def dated_out(r: d.DatedRow) -> DatedRow:
         icon=r.icon,
         title=r.title,
         note=r.note,
-        fig=_fig_or_none(r.fig),
-        sub=_fig_or_none(r.sub),
+        fig=fig_or_none(r.fig),
+        sub=fig_or_none(r.sub),
         sub_text=r.sub_text,
         text=r.text,
         chip=None if r.chip is None else DatedChip(tone=r.chip.tone, text=r.chip.text),
@@ -1391,8 +1397,8 @@ def _look(r: d.LookRow) -> LookRow:
 def line_out(x: d.PartLine) -> PartLine:
     return PartLine(
         label=x.label,
-        fig=_fig_or_none(x.fig),
-        alt=_fig_or_none(x.alt),
+        fig=fig_or_none(x.fig),
+        alt=fig_or_none(x.alt),
         text=x.text,
         note=x.note,
         to=None if x.to is None else RecordTo(record=x.to.record),
@@ -1419,7 +1425,7 @@ def _part(p: d.ChartPart) -> ChartPart:
         head=p.head,
         tone=p.tone,
         fig=fig_out(p.fig),
-        alt=_fig_or_none(p.alt),
+        alt=fig_or_none(p.alt),
         share=float(p.share),
         share_text=p.share_text,
         lists=[PartList(title=x.title, kind=x.kind, lines=[line_out(n) for n in x.lines]) for x in p.lists],
@@ -1460,7 +1466,7 @@ def _summary(m: d.AssetsSummary) -> AssetsSummary:
             aside=hero.aside,
             under=hero.under,
             total=fig_out(hero.total),
-            alt=_fig_or_none(hero.alt),
+            alt=fig_or_none(hero.alt),
             line=hero.line,
             parts=[stat_out(t) for t in hero.parts],
         ),
@@ -1511,7 +1517,9 @@ def assets_page_out(doc: d.AssetsPage) -> AssetsPage:
             for p in doc.periods
         ],
         trail=trail_out(doc.trail),
-        masked=_true_or_none(doc.masked),
+        masked=true_or_none(doc.masked),
+        tags=[TagTotal(id=t.id, count=t.count, total=fig_out(t.total)) for t in doc.tags] or None,
+        change=changed(doc.change),
     )
 
 
@@ -1524,7 +1532,7 @@ def _tick(t: s.ChartTick) -> ChartTick:
 
 
 def _dot(p: s.ChartDot) -> ChartDot:
-    return ChartDot(x=float(p.x), y=float(p.y), label=p.label, amount=_fig_or_none(p.amount), pre=p.pre, below=p.below)
+    return ChartDot(x=float(p.x), y=float(p.y), label=p.label, amount=fig_or_none(p.amount), pre=p.pre, below=p.below)
 
 
 def chart_out(c: s.LineChart) -> LineChart:
@@ -1561,13 +1569,13 @@ def key_detail_out(r: s.KeyDetail) -> KeyDetail:
         id=r.id,
         label=r.label,
         value=r.value,
-        fig=_fig_or_none(r.fig),
+        fig=fig_or_none(r.fig),
         note=r.note,
-        blank=_true_or_none(r.blank),
-        private=_true_or_none(r.private),
+        blank=true_or_none(r.blank),
+        private=true_or_none(r.private),
         document_id=r.document_id,
         edit=None if r.edit is None else edit_out(r.edit),
-        source=_source_or_none(r.source),
+        source=source_or_none(r.source),
     )
 
 
@@ -1583,7 +1591,7 @@ def _history_row(r: s.HistoryRow) -> HistoryRow:
         what=r.what,
         fig=fig_out(r.fig),
         way=r.way,
-        source=_source_or_none(r.source),
+        source=source_or_none(r.source),
         edits=_edits_or_none(r.edits),
     )
 
@@ -1599,7 +1607,7 @@ def history_out(x: s.History) -> History:
         ],
         worked=None
         if w is None
-        else HistoryFrom(title=w.title, text=bits_out(w.text), source=_source_or_none(w.source)),
+        else HistoryFrom(title=w.title, text=bits_out(w.text), source=source_or_none(w.source)),
         foot=bits_out(x.foot),
     )
 
@@ -1615,7 +1623,7 @@ def file_row_out(f: s.FileRow) -> FileRow:
             GaveMark(
                 id=m.id,
                 label=m.label,
-                fig=_fig_or_none(m.fig),
+                fig=fig_or_none(m.fig),
                 text=m.text,
                 top=None if m.top is None else float(m.top),
                 height=None if m.height is None else float(m.height),
@@ -1690,7 +1698,7 @@ def curve_out(x: s.CurveSection) -> CurveSection:
                 day=p.day,
                 label=p.label,
                 balance=fig_out(p.balance),
-                money_in=_fig_or_none(p.money_in),
+                money_in=fig_or_none(p.money_in),
                 gain=_gain_or_none(p.gain),
                 y=float(p.y),
                 in_y=None if p.in_y is None else float(p.in_y),
@@ -1710,7 +1718,7 @@ def curve_out(x: s.CurveSection) -> CurveSection:
                 high=float(r.high),
                 xs=[_tick(t) for t in r.xs],
                 ys=[_tick(t) for t in r.ys],
-                said=_bits_or_none(r.said),
+                said=bits_or_none(r.said),
             )
             for r in x.ranges
         ],
@@ -1729,7 +1737,7 @@ def returns_out(x: s.ReturnsSection) -> ReturnsSection:
             ReturnCell(
                 id=c.id,
                 label=c.label,
-                fig=_fig_or_none(c.fig),
+                fig=fig_or_none(c.fig),
                 text=c.text,
                 up=c.up,
                 pct=c.pct,
@@ -1750,10 +1758,10 @@ def _ledger_row(r: s.LedgerRow) -> LedgerRow:
         note=bits_out(r.note),
         fig=fig_out(r.fig),
         way=r.way,
-        alt=_fig_or_none(r.alt),
+        alt=fig_or_none(r.alt),
         gain=_gain_or_none(r.gain),
         edits=_edits_or_none(r.edits),
-        source=_source_or_none(r.source),
+        source=source_or_none(r.source),
         under=r.under,
     )
 
@@ -1785,7 +1793,7 @@ def _inside(x: s.InsideSection) -> InsideSection:
         rows=[
             InsidePart(
                 name=r.name,
-                fig=_fig_or_none(r.fig),
+                fig=fig_or_none(r.fig),
                 units=None if r.units is None else r.units.text,
                 share=None if r.share is None else float(r.share),
                 share_text=r.share_text,
@@ -1793,7 +1801,7 @@ def _inside(x: s.InsideSection) -> InsideSection:
             for r in x.rows
         ],
         empty=x.empty,
-        foot=_bits_or_none(x.foot),
+        foot=bits_or_none(x.foot),
     )
 
 
@@ -1843,7 +1851,7 @@ def _grew_range(r: s.GrewRange) -> GrewRange:
         label=r.label,
         off=r.off,
         over=r.over,
-        change=_fig_or_none(r.change),
+        change=fig_or_none(r.change),
         word=r.word,
         said=bits_out(r.said),
         base_y=None if r.base_y is None else float(r.base_y),
@@ -1915,15 +1923,15 @@ def record_sheet_out(doc: s.AssetSheet) -> RecordSheet:
     return RecordSheet(
         id=doc.id,
         kind=doc.kind,
-        missing=_true_or_none(doc.missing),
+        missing=true_or_none(doc.missing),
         over=doc.over,
         title=doc.title,
         sub=doc.sub,
         value=fig_out(doc.value),
-        alt=_fig_or_none(doc.alt),
+        alt=fig_or_none(doc.alt),
         value_note=doc.value_note,
         value_edit=None if doc.value_edit is None else edit_out(doc.value_edit),
-        value_source=_source_or_none(doc.value_source),
+        value_source=source_or_none(doc.value_source),
         line=doc.line,
         secret=doc.secret,
         chips=[chip_out(c) for c in doc.chips],
@@ -1934,5 +1942,7 @@ def record_sheet_out(doc: s.AssetSheet) -> RecordSheet:
         lock=doc.lock,
         ask=doc.ask,
         update=doc.update,
-        masked=_true_or_none(doc.masked),
+        masked=true_or_none(doc.masked),
+        tags=_tags(doc.tags),
+        picture=None if doc.picture is None else picture_out(doc.picture),
     )

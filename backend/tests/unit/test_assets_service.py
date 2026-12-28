@@ -21,7 +21,8 @@ from mypaisa_agent.api.app import create_app
 from mypaisa_agent.api.deps import get_current_member
 from mypaisa_agent.api.problems import status_of
 from mypaisa_agent.api.routers import assets as assets_router
-from mypaisa_agent.api.schemas.assets import amount_text, assets_page_out, record_sheet_out
+from mypaisa_agent.api.schemas.assets import assets_page_out, record_sheet_out
+from mypaisa_agent.api.schemas.bits import amount_text
 from mypaisa_agent.core.config import Settings
 from mypaisa_agent.core.errors import NoRatesError, NoSettingsError, NotAMemberError, RecordUnreadableError
 from mypaisa_agent.domain import asset_sheet as s

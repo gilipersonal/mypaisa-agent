@@ -439,6 +439,12 @@ def price_stops(r: Read, m: Moved | None, units: Decimal, price: Decimal) -> Wha
     return WhatIf(label="If the price were", at=SIDES, stops=around(price, PRICE_STEP, other, own))
 
 
+def rates_tried(own: Decimal) -> list[Decimal]:
+    """The rates a deposit's what-if tries, in per cent, lowest first: `own` and a quarter of a point apart round it."""
+    rates = [WIDE.add(own, WIDE.multiply(RATE_STEP, Decimal(k))) for k in range(-SIDES, SIDES + 1)]
+    return [pct for pct in rates if pct > 0]
+
+
 def rate_stops(r: Read, m: Moved, terms: tuple[Decimal, Decimal, str, str]) -> WhatIf:
     """A deposit at another rate: its interest so far, and what it pays at maturity."""
     principal, rate, opened, matures = terms
@@ -455,8 +461,7 @@ def rate_stops(r: Read, m: Moved, terms: tuple[Decimal, Decimal, str, str]) -> W
         )
         return drawn(moved_at(m, value), r.ccy, words(rate_pct_text(pct)), outs)
 
-    rates = [WIDE.add(own, WIDE.multiply(RATE_STEP, Decimal(k))) for k in range(-SIDES, SIDES + 1)]
-    kept = [pct for pct in rates if pct > 0]
+    kept = rates_tried(own)
     return WhatIf(label="If the rate were", at=kept.index(own), stops=tuple(stop(pct) for pct in kept))
 
 

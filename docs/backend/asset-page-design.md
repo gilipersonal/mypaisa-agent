@@ -1,10 +1,10 @@
 # A record's page as one picture, its two tags, and what rose or fell (MA-489, MA-491, MA-492)
 
 Arun, 27 Dec 2026, picked **1a, One picture, everything round it** for an asset's page and **2a, States of matter** for its tags
-(`docs/design/reviews/MA-489/decision.md`). How a rise or a fall looks is still his to pick (`docs/design/reviews/MA-492/`); what the server sends for it is the same
-for all three options. Every name and figure here is made up.
+(`docs/design/reviews/MA-489/decision.md`), and on 28 Dec **3a, Lit figures** for a rise or a fall (`docs/design/reviews/MA-492/decision.md`), with a PPF and a life policy counted as Locked.
+Every name and figure here is made up.
 
-**Status: a design, shown to him before any backend code (his rule of 10 Dec 2026). Nothing here is built.**
+**Status: approved (Arun, 28 Dec 2026: "Yes, build 3a") and being built.** The shapes are `domain/pictures.py` and `domain/assets.py` (`Change`, `Tags`), which win where this page differs.
 
 The api works out every figure, every share a picture is drawn from and every sentence with an amount in it. The door draws them.
 

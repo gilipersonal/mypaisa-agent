@@ -40,3 +40,8 @@ Shown to Arun with MA-489's pages, at https://claude.ai/artifact/LfN3tjEcMJg1qDc
 The app's own Home and Assets, lifted from the running web app with made-up names and figures (`kit/capture.cjs`; every call to the server is answered from
 `backend/tests/golden`), with each option's css and js over it (`kit/build.py`), on a laptop, in a phone's browser and inside the iPhone. `kit/check.cjs` plays
 each one and refuses text under the limits of MA-181 at full brightness and at 25%, at rest and while it moves.
+
+## The pick
+
+Arun, 28 Dec 2026: "Yes, build 3a". **3a, Lit figures**, with its meaning: the arrow is the direction, the colour is what it means for the household, and
+the words say it, so a debt coming down is a green ▼ "less owed". Not picked, and kept here as the record: 3b and 3c.

@@ -55,6 +55,9 @@
             "title": "Adminname",
             "type": "string"
           },
+          "change": {
+            "$ref": "#/components/schemas/Change"
+          },
           "currency": {
             "enum": [
               "GBP",
@@ -115,6 +118,13 @@
           },
           "summary": {
             "$ref": "#/components/schemas/AssetsSummary"
+          },
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/TagTotal"
+            },
+            "title": "Tags",
+            "type": "array"
           },
           "trail": {
             "$ref": "#/components/schemas/Trail"
@@ -473,6 +483,58 @@
           "foot"
         ],
         "title": "CardSummary",
+        "type": "object"
+      },
+      "Change": {
+        "description": "MA-492: a figure that rose or fell. `good` is what that means for the household, never which way it went. For a\nviewer `pct` and `size` are left out where they would give a hidden amount away.",
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "good": {
+            "title": "Good",
+            "type": "boolean"
+          },
+          "note": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Note",
+            "type": "array"
+          },
+          "pct": {
+            "title": "Pct",
+            "type": "string"
+          },
+          "size": {
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ],
+            "title": "Size",
+            "type": "string"
+          },
+          "way": {
+            "enum": [
+              "up",
+              "down"
+            ],
+            "title": "Way",
+            "type": "string"
+          },
+          "words": {
+            "title": "Words",
+            "type": "string"
+          }
+        },
+        "required": [
+          "way",
+          "good",
+          "fig",
+          "note"
+        ],
+        "title": "Change",
         "type": "object"
       },
       "ChartDot": {
@@ -1624,6 +1686,51 @@
         "title": "DebtsSummary",
         "type": "object"
       },
+      "Drawing": {
+        "discriminator": {
+          "mapping": {
+            "flat": "#/components/schemas/FlatDraw",
+            "graph": "#/components/schemas/GraphDraw",
+            "holding": "#/components/schemas/HoldingDraw",
+            "home": "#/components/schemas/HomeDraw",
+            "payouts": "#/components/schemas/PayoutsDraw",
+            "plan": "#/components/schemas/PlanDraw",
+            "slice": "#/components/schemas/SliceDraw",
+            "steps": "#/components/schemas/StepsDraw",
+            "term": "#/components/schemas/TermDraw"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/FlatDraw"
+          },
+          {
+            "$ref": "#/components/schemas/HomeDraw"
+          },
+          {
+            "$ref": "#/components/schemas/SliceDraw"
+          },
+          {
+            "$ref": "#/components/schemas/StepsDraw"
+          },
+          {
+            "$ref": "#/components/schemas/PayoutsDraw"
+          },
+          {
+            "$ref": "#/components/schemas/TermDraw"
+          },
+          {
+            "$ref": "#/components/schemas/HoldingDraw"
+          },
+          {
+            "$ref": "#/components/schemas/PlanDraw"
+          },
+          {
+            "$ref": "#/components/schemas/GraphDraw"
+          }
+        ]
+      },
       "DueItem": {
         "properties": {
           "chip": {
@@ -1965,6 +2072,52 @@
         "title": "FilterOption",
         "type": "object"
       },
+      "FlatDraw": {
+        "properties": {
+          "done": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Done"
+          },
+          "drawn": {
+            "title": "Drawn",
+            "type": "number"
+          },
+          "handover": {
+            "title": "Handover",
+            "type": "string"
+          },
+          "kind": {
+            "const": "flat",
+            "title": "Kind",
+            "type": "string"
+          },
+          "months": {
+            "title": "Months",
+            "type": "integer"
+          },
+          "owed": {
+            "title": "Owed",
+            "type": "number"
+          },
+          "owned": {
+            "title": "Owned",
+            "type": "number"
+          },
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/PicOwner"
+            },
+            "title": "Owners",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "owners"
+        ],
+        "title": "FlatDraw",
+        "type": "object"
+      },
       "GainFig": {
         "properties": {
           "fig": {
@@ -2078,6 +2231,134 @@
           "id_token"
         ],
         "title": "GoogleIn",
+        "type": "object"
+      },
+      "GraphCol": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "good": {
+            "title": "Good",
+            "type": "boolean"
+          },
+          "high": {
+            "title": "High",
+            "type": "number"
+          },
+          "key": {
+            "enum": [
+              "then",
+              "in",
+              "out",
+              "gain",
+              "now"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "low": {
+            "title": "Low",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "fig",
+          "low",
+          "high"
+        ],
+        "title": "GraphCol",
+        "type": "object"
+      },
+      "GraphDraw": {
+        "properties": {
+          "kind": {
+            "const": "graph",
+            "title": "Kind",
+            "type": "string"
+          },
+          "of": {
+            "enum": [
+              "account",
+              "pension"
+            ],
+            "title": "Of",
+            "type": "string"
+          },
+          "reads": {
+            "items": {
+              "$ref": "#/components/schemas/GraphRead"
+            },
+            "title": "Reads",
+            "type": "array"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/GraphYear"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "of",
+          "reads"
+        ],
+        "title": "GraphDraw",
+        "type": "object"
+      },
+      "GraphRead": {
+        "properties": {
+          "cols": {
+            "items": {
+              "$ref": "#/components/schemas/GraphCol"
+            },
+            "title": "Cols",
+            "type": "array"
+          },
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "range": {
+            "title": "Range",
+            "type": "string"
+          }
+        },
+        "required": [
+          "range",
+          "cols"
+        ],
+        "title": "GraphRead",
+        "type": "object"
+      },
+      "GraphYear": {
+        "properties": {
+          "change": {
+            "$ref": "#/components/schemas/Change"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "change",
+          "y"
+        ],
+        "title": "GraphYear",
         "type": "object"
       },
       "GrewPart": {
@@ -2511,6 +2792,50 @@
         "title": "HistoryYear",
         "type": "object"
       },
+      "HoldingDraw": {
+        "properties": {
+          "held": {
+            "title": "Held",
+            "type": "string"
+          },
+          "kind": {
+            "const": "holding",
+            "title": "Kind",
+            "type": "string"
+          },
+          "noun": {
+            "title": "Noun",
+            "type": "string"
+          },
+          "price": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "priceY": {
+            "title": "Pricey",
+            "type": "number"
+          },
+          "put": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Put"
+          },
+          "putY": {
+            "title": "Puty",
+            "type": "number"
+          },
+          "up": {
+            "title": "Up",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "held",
+          "noun",
+          "price"
+        ],
+        "title": "HoldingDraw",
+        "type": "object"
+      },
       "Home": {
         "description": "Home, pick a month (GET /v1/home). `page` is left out for a household with no records; `masked` as on the\nOverview.",
         "properties": {
@@ -2605,6 +2930,48 @@
         "title": "HomeBar",
         "type": "object"
       },
+      "HomeDraw": {
+        "properties": {
+          "due": {
+            "title": "Due",
+            "type": "string"
+          },
+          "kind": {
+            "const": "home",
+            "title": "Kind",
+            "type": "string"
+          },
+          "owed": {
+            "title": "Owed",
+            "type": "number"
+          },
+          "owned": {
+            "title": "Owned",
+            "type": "number"
+          },
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/PicOwner"
+            },
+            "title": "Owners",
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/PicValue"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "owners",
+          "values"
+        ],
+        "title": "HomeDraw",
+        "type": "object"
+      },
       "HomeLargestCard": {
         "properties": {
           "rows": {
@@ -2680,6 +3047,10 @@
             "title": "Atmonth",
             "type": "integer"
           },
+          "cleared": {
+            "$ref": "#/components/schemas/Change",
+            "title": "Cleared"
+          },
           "endLabel": {
             "title": "Endlabel",
             "type": "string"
@@ -2737,6 +3108,9 @@
       },
       "HomeLoanLeft": {
         "properties": {
+          "change": {
+            "$ref": "#/components/schemas/Change"
+          },
           "fig": {
             "$ref": "#/components/schemas/Fig"
           },
@@ -2762,12 +3136,20 @@
           "net": {
             "$ref": "#/components/schemas/Fig"
           },
+          "netChange": {
+            "$ref": "#/components/schemas/Change",
+            "title": "Netchange"
+          },
           "oursPct": {
             "title": "Ourspct",
             "type": "string"
           },
           "owed": {
             "$ref": "#/components/schemas/Fig"
+          },
+          "owedChange": {
+            "$ref": "#/components/schemas/Change",
+            "title": "Owedchange"
           },
           "owedPct": {
             "title": "Owedpct",
@@ -3188,6 +3570,9 @@
       },
       "HomeStat": {
         "properties": {
+          "change": {
+            "$ref": "#/components/schemas/Change"
+          },
           "fig": {
             "$ref": "#/components/schemas/Fig"
           },
@@ -3984,6 +4369,16 @@
         "title": "LinkPart",
         "type": "object"
       },
+      "LiquidityId": {
+        "enum": [
+          "liquid",
+          "marketable",
+          "fixed_term",
+          "locked_in",
+          "illiquid"
+        ],
+        "type": "string"
+      },
       "ListGroup": {
         "properties": {
           "all": {
@@ -3993,6 +4388,13 @@
           "bar": {
             "$ref": "#/components/schemas/KindTrail",
             "title": "Bar"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/Change"
+            },
+            "title": "Changes",
+            "type": "array"
           },
           "count": {
             "title": "Count",
@@ -4034,6 +4436,13 @@
           "shareText": {
             "title": "Sharetext",
             "type": "string"
+          },
+          "split": {
+            "items": {
+              "$ref": "#/components/schemas/TagPart"
+            },
+            "title": "Split",
+            "type": "array"
           },
           "tone": {
             "$ref": "#/components/schemas/GroupTone"
@@ -4085,9 +4494,16 @@
       },
       "ListRow": {
         "properties": {
+          "about": {
+            "title": "About",
+            "type": "string"
+          },
           "alt": {
             "$ref": "#/components/schemas/Fig",
             "title": "Alt"
+          },
+          "change": {
+            "$ref": "#/components/schemas/Change"
           },
           "chip": {
             "$ref": "#/components/schemas/RecChip",
@@ -4142,6 +4558,9 @@
           "restIf": {
             "$ref": "#/components/schemas/GroupRest",
             "title": "Restif"
+          },
+          "tags": {
+            "$ref": "#/components/schemas/Tags"
           },
           "when": {
             "title": "When",
@@ -4451,6 +4870,13 @@
           "image/webp",
           "image/heic",
           "application/pdf"
+        ],
+        "type": "string"
+      },
+      "NatureId": {
+        "enum": [
+          "immovable",
+          "movable"
         ],
         "type": "string"
       },
@@ -5141,6 +5567,37 @@
         "title": "PayoutSection",
         "type": "object"
       },
+      "PayoutsDraw": {
+        "properties": {
+          "kind": {
+            "const": "payouts",
+            "title": "Kind",
+            "type": "string"
+          },
+          "leaves": {
+            "items": {
+              "$ref": "#/components/schemas/PicDay"
+            },
+            "title": "Leaves",
+            "type": "array"
+          },
+          "next": {
+            "title": "Next",
+            "type": "integer"
+          },
+          "paid": {
+            "title": "Paid",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "leaves",
+          "paid"
+        ],
+        "title": "PayoutsDraw",
+        "type": "object"
+      },
       "PayoutsSection": {
         "description": "MA-450: an MIS's payouts so far and to come, on a strip of one step a payout.",
         "properties": {
@@ -5242,6 +5699,415 @@
           "EUR"
         ],
         "title": "PerPound",
+        "type": "object"
+      },
+      "PicDay": {
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "done": {
+            "const": true,
+            "title": "Done",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "what": {
+            "enum": [
+              "payout",
+              "premium",
+              "credit",
+              "year",
+              "end"
+            ],
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "label",
+          "what"
+        ],
+        "title": "PicDay",
+        "type": "object"
+      },
+      "PicFact": {
+        "properties": {
+          "apart": {
+            "const": true,
+            "title": "Apart",
+            "type": "boolean"
+          },
+          "change": {
+            "$ref": "#/components/schemas/Change"
+          },
+          "counts": {
+            "const": true,
+            "title": "Counts",
+            "type": "boolean"
+          },
+          "drawn": {
+            "const": true,
+            "title": "Drawn",
+            "type": "boolean"
+          },
+          "edit": {
+            "$ref": "#/components/schemas/RecordEdit",
+            "title": "Edit"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lights": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lights",
+            "type": "array"
+          },
+          "rate": {
+            "const": true,
+            "title": "Rate",
+            "type": "boolean"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RowSource",
+            "title": "Source"
+          },
+          "sub": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Sub",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "PicFact",
+        "type": "object"
+      },
+      "PicMonth": {
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "inY": {
+            "title": "Iny",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "paidIn": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "worth": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "day",
+          "label",
+          "paidIn",
+          "worth",
+          "inY",
+          "y"
+        ],
+        "title": "PicMonth",
+        "type": "object"
+      },
+      "PicNote": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Text",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "title",
+          "text"
+        ],
+        "title": "PicNote",
+        "type": "object"
+      },
+      "PicOwner": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "share",
+          "fig"
+        ],
+        "title": "PicOwner",
+        "type": "object"
+      },
+      "PicSay": {
+        "properties": {
+          "apart": {
+            "const": true,
+            "title": "Apart",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "text": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Text",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "text"
+        ],
+        "title": "PicSay",
+        "type": "object"
+      },
+      "PicStep": {
+        "properties": {
+          "added": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "done": {
+            "const": true,
+            "title": "Done",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "day",
+          "label",
+          "added",
+          "value",
+          "y"
+        ],
+        "title": "PicStep",
+        "type": "object"
+      },
+      "PicSum": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "sign": {
+            "enum": [
+              "+",
+              "\u2212",
+              "="
+            ],
+            "title": "Sign",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "fig"
+        ],
+        "title": "PicSum",
+        "type": "object"
+      },
+      "PicValue": {
+        "properties": {
+          "bought": {
+            "const": true,
+            "title": "Bought",
+            "type": "boolean"
+          },
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "day",
+          "label",
+          "fig",
+          "y"
+        ],
+        "title": "PicValue",
+        "type": "object"
+      },
+      "Picture": {
+        "properties": {
+          "asks": {
+            "items": {
+              "$ref": "#/components/schemas/GapAsk"
+            },
+            "title": "Asks",
+            "type": "array"
+          },
+          "draw": {
+            "$ref": "#/components/schemas/Drawing",
+            "title": "Draw"
+          },
+          "event": {
+            "title": "Event",
+            "type": "string"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/PicFact"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/PicNote"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "rest": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Rest",
+            "type": "array"
+          },
+          "says": {
+            "items": {
+              "$ref": "#/components/schemas/PicSay"
+            },
+            "title": "Says",
+            "type": "array"
+          },
+          "sums": {
+            "items": {
+              "$ref": "#/components/schemas/PicSum"
+            },
+            "title": "Sums",
+            "type": "array"
+          },
+          "today": {
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "today",
+          "rest"
+        ],
+        "title": "Picture",
+        "type": "object"
+      },
+      "PlanDraw": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "plan",
+            "title": "Kind",
+            "type": "string"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/PicMonth"
+            },
+            "title": "Months",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "months",
+          "count"
+        ],
+        "title": "PlanDraw",
         "type": "object"
       },
       "Rates": {
@@ -5490,6 +6356,9 @@
             "title": "Over",
             "type": "string"
           },
+          "picture": {
+            "$ref": "#/components/schemas/Picture"
+          },
           "secret": {
             "title": "Secret",
             "type": "string"
@@ -5504,6 +6373,9 @@
           "sub": {
             "title": "Sub",
             "type": "string"
+          },
+          "tags": {
+            "$ref": "#/components/schemas/Tags"
           },
           "title": {
             "title": "Title",
@@ -6303,6 +7175,66 @@
         "title": "SingleSection",
         "type": "object"
       },
+      "SliceDraw": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "slice",
+            "title": "Kind",
+            "type": "string"
+          },
+          "of": {
+            "title": "Of",
+            "type": "string"
+          },
+          "others": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Others"
+          },
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/PicOwner"
+            },
+            "title": "Owners",
+            "type": "array"
+          },
+          "pieces": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Pieces",
+            "type": "array"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          },
+          "taken": {
+            "title": "Taken",
+            "type": "string"
+          },
+          "takenLabel": {
+            "title": "Takenlabel",
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Fig"
+          }
+        },
+        "required": [
+          "kind",
+          "share",
+          "of",
+          "total",
+          "count",
+          "owners"
+        ],
+        "title": "SliceDraw",
+        "type": "object"
+      },
       "Split": {
         "properties": {
           "fig": {
@@ -6520,6 +7452,49 @@
         "title": "StatsSection",
         "type": "object"
       },
+      "StepsDraw": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "gone": {
+            "title": "Gone",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "steps",
+            "title": "Kind",
+            "type": "string"
+          },
+          "putY": {
+            "title": "Puty",
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/PicStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/Fig"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "steps",
+          "gone",
+          "days"
+        ],
+        "title": "StepsDraw",
+        "type": "object"
+      },
       "StripYear": {
         "properties": {
           "label": {
@@ -6579,6 +7554,141 @@
           "parts"
         ],
         "title": "SummaryHero",
+        "type": "object"
+      },
+      "TagPart": {
+        "description": "MA-491: a kind's part by how soon it is money, `share` of the kind's own total.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "$ref": "#/components/schemas/LiquidityId"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "count",
+          "fig",
+          "share"
+        ],
+        "title": "TagPart",
+        "type": "object"
+      },
+      "TagTotal": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NatureId"
+              },
+              {
+                "$ref": "#/components/schemas/LiquidityId"
+              }
+            ],
+            "title": "Id"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Fig"
+          }
+        },
+        "required": [
+          "id",
+          "count",
+          "total"
+        ],
+        "title": "TagTotal",
+        "type": "object"
+      },
+      "Tags": {
+        "description": "MA-491: whether a record can be moved, and how soon it is money; `when` stands after the second word.",
+        "properties": {
+          "liquidity": {
+            "$ref": "#/components/schemas/LiquidityId"
+          },
+          "nature": {
+            "$ref": "#/components/schemas/NatureId"
+          },
+          "says": {
+            "title": "Says",
+            "type": "string"
+          },
+          "when": {
+            "title": "When",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nature",
+          "liquidity"
+        ],
+        "title": "Tags",
+        "type": "object"
+      },
+      "TermDraw": {
+        "properties": {
+          "counted": {
+            "title": "Counted",
+            "type": "boolean"
+          },
+          "coverY": {
+            "title": "Covery",
+            "type": "number"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/PicDay"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "endY": {
+            "title": "Endy",
+            "type": "number"
+          },
+          "kind": {
+            "const": "term",
+            "title": "Kind",
+            "type": "string"
+          },
+          "nowY": {
+            "title": "Nowy",
+            "type": "number"
+          },
+          "scheme": {
+            "enum": [
+              "endowment",
+              "ulip",
+              "ppf",
+              "certificate",
+              "other"
+            ],
+            "title": "Scheme",
+            "type": "string"
+          },
+          "since": {
+            "title": "Since",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "scheme",
+          "counted"
+        ],
+        "title": "TermDraw",
         "type": "object"
       },
       "TextPart": {
@@ -6727,6 +7837,9 @@
       "TrailStep": {
         "description": "A step of the trail; the steps before `now` add up to it, `out`, `fee` and `down` taken away.",
         "properties": {
+          "change": {
+            "$ref": "#/components/schemas/Change"
+          },
           "fig": {
             "$ref": "#/components/schemas/Fig"
           },
@@ -6808,6 +7921,28 @@
           "stops"
         ],
         "title": "TrailWhatIf",
+        "type": "object"
+      },
+      "TriedStep": {
+        "description": "MA-489: a quarter of a deposit at the rate tried.",
+        "properties": {
+          "added": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "added",
+          "value",
+          "y"
+        ],
+        "title": "TriedStep",
         "type": "object"
       },
       "UserEntity": {
@@ -7041,6 +8176,10 @@
           "fig": {
             "$ref": "#/components/schemas/Fig"
           },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
           "label": {
             "title": "Label",
             "type": "string"
@@ -7066,6 +8205,13 @@
             "$ref": "#/components/schemas/Fig",
             "title": "Down"
           },
+          "heights": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Heights",
+            "type": "array"
+          },
           "now": {
             "$ref": "#/components/schemas/Fig",
             "title": "Now"
@@ -7079,6 +8225,13 @@
           },
           "say": {
             "$ref": "#/components/schemas/Bit"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TriedStep"
+            },
+            "title": "Steps",
+            "type": "array"
           },
           "up": {
             "$ref": "#/components/schemas/Fig",

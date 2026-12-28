@@ -1,6 +1,7 @@
 /** Home, pick a month (MA-477, docs/backend/home-month-design.md §2): the api's document as the door reads it. The api
  * works out every figure, share, place and sentence; the door draws them and adds nothing up. A share or a place is 0 to
  * 1, and `atMonth` points into `HomeMonths.months`. Types only: no framework, no Intl. */
+import type { Change } from './change.ts';
 import type { DisplayCurrency, Fig, ViewOption } from './overview.ts';
 import type { ChartTick } from './records.ts';
 
@@ -18,6 +19,8 @@ export interface Stat {
 	label: string;
 	note: string;
 	fig: Fig;
+	/** MA-492: on what is still to come, by when. */
+	change?: Change;
 }
 
 export interface Total {
@@ -39,6 +42,9 @@ export interface HomeMonthRead {
 	owedShare?: number;
 	owedPct?: string;
 	oursPct?: string;
+	/** MA-492: how far each has come from today; today's own say what is on its way, at the last month. */
+	owedChange?: Change;
+	netChange?: Change;
 }
 
 export interface HomeLine {
@@ -65,7 +71,9 @@ export interface HomeLoan {
 	/** The month it is paid off; left out for one that stays as it is. */
 	atMonth?: number;
 	/** From today to the month before it is paid off; past its end, it is paid off. */
-	left: { fig: Fig; share: number }[];
+	left: { fig: Fig; share: number; change?: Change }[];
+	/** MA-492: all of it paid off, from `atMonth` on. */
+	cleared?: Change;
 	/** Its part of what is owed today, 0 to 1 (MA-484); a viewer's copy has none. */
 	part?: number;
 }

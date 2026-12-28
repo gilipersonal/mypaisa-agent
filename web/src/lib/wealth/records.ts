@@ -2,10 +2,13 @@
  * grouped, beside a summary until a record is chosen, then that record on one sheet. Every amount is a decimal string
  * with its currency, formatted and hidden at the door; the door works out no figure. Words that carry an amount are
  * plain strings, hidden at the door by the amount they hold. Types only: no framework, no Intl. */
+import type { Change } from './change.ts';
 import type { Bit, CurveSection, GainFig, PaymentWay } from './curve.ts';
 import type { DisplayCurrency, Fig } from './overview.ts';
 import type { GrewSection, IncomeSection, OneValueSection } from './pension.ts';
+import type { Picture } from './picture.ts';
 import type { Saved } from './projection.ts';
+import type { TagPart, Tags, TagTotal } from './tags.ts';
 import type { KindTrail, RowGain, RowPic, SheetTrail, Trail, TrailPart } from './trail.ts';
 
 /** Home's five kinds, in Home's order (MA-359); a debt is a loan or a card. */
@@ -61,6 +64,11 @@ export interface ListRow {
 	moved?: TrailPart[];
 	/** MA-484: its part of its kind's total, 0 to 1; a viewer's copy has none. */
 	part?: number;
+	/** MA-491: its two tags, and its note without the day or the age its tag already says. */
+	tags?: Tags;
+	about?: string;
+	/** MA-492: what it rose or fell by. */
+	change?: Change;
 }
 
 /** MA-217 (2c): how an XIRR came. */
@@ -387,6 +395,10 @@ export interface ListGroup {
 	/** MA-469: its bar in the list, and its own money trail when a record in it says what went in. */
 	bar?: KindTrail;
 	trail?: Trail;
+	/** MA-491: its total by how soon it is money. */
+	split?: TagPart[];
+	/** MA-492: what its records rose by and what they fell by, in that order, each only when there is one. */
+	changes?: Change[];
 }
 
 /** One choice of a filter's menu, with how many records it holds. */
@@ -512,6 +524,10 @@ export interface AssetsPage {
 	periods?: KindPeriod[];
 	/** MA-469: how everything shown got to what it is. */
 	trail?: Trail;
+	/** MA-491: how many records on the page carry each word and what they add up to; a word none carries is left out. */
+	tags?: TagTotal[];
+	/** MA-492: what the records that say what went in rose or fell by. */
+	change?: Change;
 	/** The api masked it for a viewer (MA-396): every amount is "0", and it is drawn as amounts hidden. The stub never
 	 * sets it. */
 	masked?: boolean;
@@ -870,6 +886,9 @@ export interface RecordSheet {
 	saved?: SavedNote;
 	/** MA-469: an asset's money trail, first after its head. */
 	trail?: SheetTrail;
+	/** MA-491: an asset's two tags; MA-489: its page as one picture. Both absent only on the missing sheet, and on a debt. */
+	tags?: Tags;
+	picture?: Picture;
 	sections: SheetSection[];
 	admin: boolean;
 	/** For a member who is not an admin: who corrects a figure (MA-201), "Only an admin corrects a figure; <the admin> is one.
