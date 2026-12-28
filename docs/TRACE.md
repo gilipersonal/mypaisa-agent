@@ -337,6 +337,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-493 | An asset's sheet subtracts a loan in another currency, points a fund that fell upwards, and dates an undated valuation today | Done | §8.3, §12.1 | none |  |
 | MA-495 | An asset's page says a home was bought today when its purchase day is not on record, and two rarer cases read wrong | To Do | §8.3, §12.1 | none |  |
 | MA-496 | The Debts page and a debt's own page are colourful, detailed and beautiful, and show at a glance what is owed and how it falls | In Progress | §8.3, §8.4 | todo |  |
+| MA-497 | Home and Assets join the surreal world of Debts, in depth and in motion, with one switch between the two looks | In Progress | §8.3, §8.4 | todo |  |
 
 ## Phase 3: Deposits, policies and four currencies (MA-188)
 

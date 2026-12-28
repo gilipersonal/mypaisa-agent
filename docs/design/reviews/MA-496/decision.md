@@ -75,4 +75,13 @@ review was asked for.
 
 ## The pick
 
-Waiting for Arun.
+**1b, Floating islands, with a switch to 1c, Tickets out** (Arun, 28 Dec 2026): "I'll go with 1B, but I also need to have. Can we also have a switch which will turn the UI into 1C
+also? As and when needed, I will use that to switch the UI and see whatever view I like at that point. For all screens, UI, mobile, dashboard, laptops, everything."
+
+What follows from it:
+
+- Both designs are built, on the same document from the server: the Debts page and every debt's own page, on a laptop, a tablet and a phone.
+- The look is one choice for the whole app, Islands or Tickets, kept in this browser as the currency is. Islands is what opens first. A page that has only one look yet does not show the switch.
+- The same evening he asked for Home and Assets in the same world (MA-497). They are drawn in both looks, and the one switch turns them all.
+- The iPhone app has no Debts screens yet: its boards are drawn now, and the app is built when he says. "Mobile" is until then MyPaisa in a phone's browser.
+- 1a, Paper mountains, is not built.
