@@ -219,7 +219,7 @@ jobs:
       # role pushes nothing (MA-109 review R2-a2). ci-image trusts this job through its environment, dev, so any step of
       # this job could assume it (Planned: MA-421; threat model F-N).
       - name: Credentials to keep the image (mypaisa-ci-image)
-        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: arn:aws:iam::545595341442:role/mypaisa-ci-image
           role-session-name: mypaisa-release-dev-image-${{ github.run_id }}
@@ -236,7 +236,7 @@ jobs:
         run: python3 scripts/release.py image-keep --env dev --sha "$SHA" --digest "$LAMBDA_IMAGE_DIGEST"
       # ci-image's session is dropped and dev's role taken afresh: the plan, the apply and the aliases run as it.
       - name: Credentials for dev's plan and apply (mypaisa-ci-dev-deploy)
-        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: arn:aws:iam::545595341442:role/mypaisa-ci-dev-deploy
           role-session-name: mypaisa-release-dev-${{ github.run_id }}
@@ -323,7 +323,7 @@ jobs:
           terraform_wrapper: false
       # ci-plan reads configuration and never a value; the secrets root is planned after approval, under a rule
       # that lets it only create a parameter or change its tags.
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: arn:aws:iam::545595341442:role/mypaisa-ci-plan
           role-session-name: mypaisa-release-plan-${{ github.run_id }}
@@ -368,7 +368,7 @@ jobs:
         with:
           terraform_version: ${{ env.TF_VERSION }}
           terraform_wrapper: false
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: arn:aws:iam::545595341442:role/mypaisa-ci-prod-deploy
           role-session-name: mypaisa-release-prod-${{ github.run_id }}
