@@ -145,10 +145,10 @@ with no `Pick` is a plain row (§3, rule 9).
 
 ## 3. How each figure is worked out
 
-1. **Today is the Overview's.** `total` and month 0 are `in_display(...)`'s own, owe and net, but for a member who owes
-   nothing, whose net worth is the total, up to a pound from the Overview's. In rupees, dollars and euros these are the
-   totals Assets and Debts show, to the unit, and so is the total in each other currency beside it (MA-486); in pounds
-   one member's view can stand a pound from them (MA-488).
+1. **Today is the Overview's.** `total` and month 0 are `in_display(...)`'s own, owe and net: the figures Assets and
+   Debts show, to the unit, in every currency (MA-486) and in every view (MA-488). A member's figure is their part of
+   the household's total, shared out over every member (`totals.member_shares`), so their own view and their line in
+   every list by member say one figure on Home, Assets and Debts.
 2. **A month ahead agrees with Debts.** What is left of a loan in month `m` is what Debts' line reads for `m`: `loan_of`,
    `left_after`, the view's share, `in_head`. The two pages share one function for it, taken out of `wealth/debts.py`'s
    `runoff` with no change to what Debts answers.

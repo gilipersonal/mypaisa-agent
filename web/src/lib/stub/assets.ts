@@ -7,7 +7,7 @@
  * set's own `growth.rate` (MA-217 S11). Every figure is worked out exactly
  * (`./exact.ts`, MA-217 AC5), each split rounded so it adds up to the total shown, which is Home's ring total. This is
  * the reference the api's goldens are written from; the api's assets read replaces it, and the page does not change. */
-import { convert, ratePair } from '#lib/formatting/fx.ts';
+import { ratePair } from '#lib/formatting/fx.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
 import type { DisplayCurrency, Fig } from '#lib/wealth/overview.ts';
 import {
@@ -27,6 +27,7 @@ import {
 	type ListRow,
 	type LookRow,
 	type MaturesFilter,
+	type PartLine,
 	type PartList,
 	type PartsChart,
 	type RecChip,
@@ -45,7 +46,6 @@ import {
 	exactShareText,
 	exactWeight,
 	inHeadOf,
-	largestRemainderOf,
 	pctText,
 	poundsOf,
 	ratePctText,
@@ -56,6 +56,7 @@ import {
 	total,
 	type Exact
 } from './exact.ts';
+import { byLiquidity, figureIn, memberShares, partOf, shareOut, totalOf } from './display.ts';
 import { kindOf } from './home-charts.ts';
 import type { GrowthFlow as FigureFlow, Share, StubAsset, StubGrowthPolicy, StubHousehold } from './household.ts';
 import { xirr, type Solve } from './loans.ts';
@@ -605,6 +606,9 @@ export function valueOf(a: StubAsset, behind: boolean): number {
 	return behind && held?.listed ? Math.round(a.value - held.move) : a.value;
 }
 
+/** What a holding adds to a total, at the close it is priced at (`valueOf`). */
+const worthAt = (behind: boolean) => (a: StubAsset) => valueOf(a, behind);
+
 /** The household's records in this view, each with its share, its value in its own currency, in pounds and in the
  * head's (MA-217 AC5: exactly, as the backend's Decimal works them out; `value`, `gbp` and `shown` are the same as floats,
  * for what is drawn), and how it grows. */
@@ -634,18 +638,13 @@ type Held = ReturnType<typeof heldIn>[number];
 
 const sumOf = (items: readonly Held[], key: 'own' | 'pounds' | 'counted'): Exact => total(items.map((x) => x[key]));
 
-/** A whole total in the head's currency (`totalIn`, exactly): in pounds and rupees the records' own amounts added and
- * rounded once; in dollars and euros their pounds added, rounded once, then converted and rounded once, as Home's are. */
-function wholeIn(items: readonly Held[], head: DisplayCurrency, h: StubHousehold): bigint {
-	if (head === 'GBP' || head === 'INR') return roundOf(sumOf(items, 'counted'));
-	return BigInt(convert(String(roundOf(sumOf(items, 'pounds'))), 'GBP', head, h.rates));
-}
-
-/** MA-446: the view's whole in the currency beside the page's, pounds or rupees, the records' own amounts in it added
- * and rounded once (`total_in` in pounds and rupees). */
-function besideWholeIn(items: readonly Held[], alt: 'GBP' | 'INR', h: StubHousehold): bigint {
-	return roundOf(total(items.map((x) => inHeadOf(x.own, x.a.ccy, alt, h.rates))));
-}
+/** Each kind's part of `whole`, in whole units of the head's currency, adding up to it as Home's kinds do. */
+const kindTotals = (kinds: readonly { items: readonly Held[] }[], whole: bigint, head: DisplayCurrency): bigint[] =>
+	shareOut(
+		kinds.map((g) => sumOf(g.items, 'counted')),
+		whole,
+		head
+	);
 
 const figOf = (n: bigint, currency: DisplayCurrency): Fig => ({ amount: String(n), currency });
 /** `a` of `b` as the float a bar draws, and nothing of nothing. */
@@ -848,10 +847,7 @@ function groupsOf(
 	const kinds = KINDS.map((k) => ({ k, items: held.filter((x) => kindOf(x.a) === k.id) })).filter(
 		(g) => g.items.length > 0
 	);
-	const totals = largestRemainderOf(
-		kinds.map((g) => sumOf(g.items, 'counted')),
-		whole
-	);
+	const totals = kindTotals(kinds, whole, head);
 	return kinds.map((g, i): ListGroup => {
 		// Largest first in pounds, a tie in the records' order (the sort is stable).
 		const items = [...g.items].sort((a, b) => compare(b.pounds, a.pounds));
@@ -926,9 +922,10 @@ function periodsOf(h: StubHousehold, items: readonly Held[], total: bigint, head
 	const list = [...byId.entries()].sort((a, b) => a[1].first.localeCompare(b[1].first));
 	if (undated.length > 0)
 		list.push([NO_DAY.id, { label: NO_DAY.label, short: NO_DAY.short, first: '', items: undated }]);
-	const totals = largestRemainderOf(
+	const totals = shareOut(
 		list.map(([, p]) => sumOf(p.items, 'counted')),
-		total
+		total,
+		head
 	);
 	return list.map(([id, p], i) => ({
 		id,
@@ -1075,8 +1072,11 @@ function menus(h: StubHousehold, held: readonly Held[], f: AssetFilters): Filter
 
 function heroParts(held: readonly Held[], total: bigint, head: DisplayCurrency, filtered: boolean): Stat[] {
 	const of = (k: 'liquid' | 'fixed' | 'locked') => held.filter((x) => liquidityOf(x.a) === k);
-	const liquid = roundOf(sumOf(of('liquid'), 'counted'));
-	const fixed = roundOf(sumOf(of('fixed'), 'counted'));
+	const [liquid = 0n, fixed = 0n, kept = 0n] = byLiquidity(
+		[of('liquid'), of('fixed'), of('locked')].map((items) => sumOf(items, 'counted')),
+		total,
+		head
+	);
 	const n = (k: 'liquid' | 'fixed' | 'locked') => of(k).length;
 	const filteredNote = (k: number) => (k === 0 ? 'none' : k === held.length ? `all ${String(k)}` : count(k, 'record'));
 	const locked = of('locked');
@@ -1106,7 +1106,7 @@ function heroParts(held: readonly Held[], total: bigint, head: DisplayCurrency, 
 		{
 			id: 'locked',
 			label: 'Locked',
-			fig: figOf(total - liquid - fixed, head),
+			fig: figOf(kept, head),
 			note: filtered ? filteredNote(n('locked')) : lockedNote
 		}
 	];
@@ -1155,17 +1155,6 @@ function rateLine(h: StubHousehold, head: DisplayCurrency): string {
 	return `${ratePair(head === 'GBP' ? 'INR' : head, h.rates)} (ECB, ${dayLabel(h.rates.day)})`;
 }
 
-/** Each member's own records and their share of each joint one, in the head's currency, before they are rounded. */
-function memberRaw(h: StubHousehold, head: DisplayCurrency, behind: boolean): Exact[] {
-	return h.members.map((m) =>
-		total(
-			h.assets.map((a) =>
-				inHeadOf(times(exactOf(valueOf(a, behind)), exactWeight(a.owners, m.id)), a.ccy, head, h.rates)
-			)
-		)
-	);
-}
-
 function whose(
 	h: StubHousehold,
 	view: View,
@@ -1177,27 +1166,24 @@ function whose(
 	const members: Split[] = [];
 	const ofWhole = (n: bigint) => pctText(ratioOf(exactOf(String(n)), exactOf(String(whole))));
 	if (view === HOUSEHOLD) {
-		const split = largestRemainderOf(memberRaw(h, head, behind), whole);
-		h.members.forEach((m, i) => {
+		const parts = memberShares(h, h.assets, head, worthAt(behind));
+		for (const m of h.members) {
+			const part = parts.get(m.id) ?? 0n;
 			// "their", never a pronoun picked by a name (MA-380, Q9); a joint record at the member's own share of it.
 			members.push({
 				label: m.name,
-				fig: figOf(split[i] ?? 0n, head),
-				note: `${ofWhole(split[i] ?? 0n)} · their own, and their share of each joint record`
+				fig: figOf(part, head),
+				note: `${ofWhole(part)} · their own, and their share of each joint record`
 			});
-		});
+		}
 	}
 	const countries = (['UK', 'IN'] as const).map((c) => held.filter((x) => x.a.country === c));
-	const places = largestRemainderOf(
+	const places = shareOut(
 		countries.map((xs) => sumOf(xs, 'counted')),
-		whole
+		whole,
+		head
 	);
-	const inr = roundOf(
-		sumOf(
-			(countries[1] ?? []).filter((x) => x.a.ccy === 'INR'),
-			'own'
-		)
-	);
+	const inr = partOf(h, h.assets, view, 'INR', worthAt(behind), (a) => a.country === 'IN' && a.ccy === 'INR');
 	const placeSplits: Split[] = (['United Kingdom', 'India'] as const).map((label, i) => ({
 		label,
 		fig: figOf(places[i] ?? 0n, head),
@@ -1220,14 +1206,15 @@ function whose(
 
 /* ---------- the chart at the top (MA-446, option A; `wealth/assets.py` `assets_chart`) ---------- */
 
-/** The members who own: every one who is not a viewer, with their place in the household's list. */
-const ownersOf = (h: StubHousehold) => h.members.map((m, i) => ({ m, i })).filter(({ m }) => m.role !== 'viewer');
+/** The members who own: every one who is not a viewer. */
+const ownersOf = (h: StubHousehold) => h.members.filter((m) => m.role !== 'viewer');
 
 /** A record's own amount at a member's share of it, exactly. */
 const ownedBy = (x: Held, member: string, behind: boolean): Exact =>
 	times(exactOf(valueOf(x.a, behind)), exactWeight(x.a.owners, member));
 
-/** Whose a kind is, in the household's view: each member's own and their share of each joint record. */
+/** Whose a kind is, in the household's view: each member's own and their share of each joint record. What a viewer has
+ * is counted and not listed, so nobody else is given it. */
 function whoseFact(
 	h: StubHousehold,
 	head: DisplayCurrency,
@@ -1235,20 +1222,16 @@ function whoseFact(
 	part: bigint,
 	behind: boolean
 ): PartList {
-	const owners = ownersOf(h);
-	const amounts = owners.map(({ m }) =>
-		total(items.map((x) => inHeadOf(ownedBy(x, m.id, behind), x.a.ccy, head, h.rates)))
+	const figs = shareOut(
+		h.members.map((m) => total(items.map((x) => inHeadOf(ownedBy(x, m.id, behind), x.a.ccy, head, h.rates)))),
+		part,
+		head
 	);
-	return {
-		title: 'Whose',
-		kind: 'fact',
-		lines: figureLinesExact(
-			amounts,
-			part,
-			owners.map(({ m }) => m.name),
-			head
-		)
-	};
+	const lines = h.members.flatMap((m, i): PartLine[] => {
+		const n = at(figs, i);
+		return m.role === 'viewer' || n <= 0n ? [] : [{ label: m.name, fig: figOf(n, head) }];
+	});
+	return { title: 'Whose', kind: 'fact', lines };
 }
 
 /** Where a kind is held: the UK, then India, then any other country in the order the records come. */
@@ -1313,20 +1296,13 @@ function kindPart(
 
 /** Each owner's part, in the household's view: the same figures as Whose and where, each owner's kinds adding up to it,
  * and the button to their view when the asker has it. */
-function ownerParts(
-	h: StubHousehold,
-	every: readonly Held[],
-	whole: { head: bigint; alt: bigint },
-	head: DisplayCurrency,
-	behind: boolean
-): ChartPart[] {
+function ownerParts(h: StubHousehold, every: readonly Held[], head: DisplayCurrency, behind: boolean): ChartPart[] {
 	const alt = altOf(head);
-	const heads = largestRemainderOf(memberRaw(h, head, behind), whole.head);
-	const alts = largestRemainderOf(memberRaw(h, alt, behind), whole.alt);
+	const [heads, alts] = [head, alt].map((ccy) => memberShares(h, h.assets, ccy, worthAt(behind)));
 	const allGbp = sumOf(every, 'pounds');
 	const parts: ChartPart[] = [];
-	ownersOf(h).forEach(({ m, i }, tone) => {
-		const part = at(heads, i);
+	ownersOf(h).forEach((m, tone) => {
+		const part = heads?.get(m.id) ?? 0n;
 		if (part <= 0n) return;
 		const amounts = KINDS.map((k) =>
 			total(
@@ -1341,7 +1317,7 @@ function ownerParts(
 			head: OWNER_LINE,
 			tone: toneAt(tone),
 			fig: figOf(part, head),
-			alt: figOf(at(alts, i), alt),
+			alt: figOf(alts?.get(m.id) ?? 0n, alt),
 			share: toNumber(share),
 			shareText: exactShareText(share),
 			lists: [
@@ -1384,6 +1360,7 @@ function assetsChart(
 	const splits = splitExact(
 		kinds.map((g) => amounts(g.items)),
 		whole,
+		head,
 		sumOf(every, 'pounds')
 	);
 	const ctx = { view, head, of, behind };
@@ -1391,7 +1368,7 @@ function assetsChart(
 	const said = { total: whole.head, head, words: own };
 	const switches = [partSwitch('kind', 'Kind', said, 'kind', byKind)];
 	if (view === HOUSEHOLD && ownersOf(h).length > 1)
-		switches.push(partSwitch('owner', 'Owner', said, 'owner', ownerParts(h, every, whole, head, behind)));
+		switches.push(partSwitch('owner', 'Owner', said, 'owner', ownerParts(h, every, head, behind)));
 	return { title: 'What it is made of', of, switches };
 }
 
@@ -1431,13 +1408,20 @@ export function buildAssets(
 	const words = viewWords(h, known);
 	const all = heldIn(h, known, head, behind);
 	const allPounds = sumOf(all, 'pounds');
-	const total = known === HOUSEHOLD ? wholeIn(all, head, h) : memberTotal(h, known, head, behind);
+	const worth = worthAt(behind);
+	const total = figureIn(h, h.assets, known, head, worth);
 	// MA-446: the whole in the currency beside the page's, as the page would show it in that currency.
 	const alt = altOf(head);
-	const altTotal = known === HOUSEHOLD ? besideWholeIn(all, alt, h) : memberTotal(h, known, alt, behind);
+	const altTotal = figureIn(h, h.assets, known, alt, worth);
 	const filtered = filters.kind !== 'all' || filters.country !== 'all' || filters.matures !== 'any';
 	const shown = filtered ? all.filter((x) => matches(x, filters, h.today)) : all;
-	const shownTotal = filtered ? wholeIn(shown, head, h) : total;
+	const shownTotal = filtered
+		? totalOf(
+				shown.map((x) => ({ ccy: x.a.ccy, part: x.own })),
+				head,
+				h.rates
+			)
+		: total;
 	const places = [...new Set(all.map((x) => x.a.country))];
 	const where = places.length > 1 ? 'in the UK and India' : places[0] === 'IN' ? 'in India' : 'in the UK';
 	const who = known === HOUSEHOLD ? '' : `${words.who} · `;
@@ -1493,17 +1477,14 @@ export function buildAssets(
 	const kinds = KINDS.map((k) => ({ k, items: all.filter((x) => kindOf(x.a) === k.id) })).filter(
 		(g) => g.items.length > 0
 	);
-	const kindTotals = largestRemainderOf(
-		kinds.map((g) => sumOf(g.items, 'counted')),
-		total
-	);
+	const parts = kindTotals(kinds, total, head);
 	const byKind: KindBar[] = kinds.map((g, i) => {
 		const pounds = sumOf(g.items, 'pounds');
 		return {
 			id: g.k.id,
 			label: g.k.label,
 			tone: g.k.tone,
-			fig: figOf(kindTotals[i] ?? 0n, head),
+			fig: figOf(parts[i] ?? 0n, head),
 			share: shareOf(pounds, allPounds),
 			shareText: exactShareText(ratioOf(pounds, allPounds))
 		};
@@ -1557,12 +1538,4 @@ function staleWords(late: readonly StubAsset[]): { title: string; text: string }
 		title: `${what} a close behind`,
 		text: `${listWords(late.map(nameOf))} ${n === 1 ? 'is' : 'are'} valued at the ${dayLabel(BEHIND_DAY)} close: ${weekdayOf(PRICE_DAY)}’s London prices have not arrived. Every other price is the ${dayLabel(PRICE_DAY)} close. MyPaisa keeps asking its sources, and ${n === 1 ? 'it moves on its own' : 'these move on their own'} when the prices come.`
 	};
-}
-
-/** A member's total, the same figure as their share in the household's Whose and where: the household's total split by
- * largest remainder, so the members' views add up to it. */
-function memberTotal(h: StubHousehold, view: View, head: DisplayCurrency, behind: boolean): bigint {
-	const whole = wholeIn(heldIn(h, HOUSEHOLD, head, behind), head, h);
-	const split = largestRemainderOf(memberRaw(h, head, behind), whole);
-	return split[h.members.findIndex((m) => m.id === view)] ?? 0n;
 }

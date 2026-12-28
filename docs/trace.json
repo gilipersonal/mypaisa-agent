@@ -6540,7 +6540,7 @@
       "epic": "MA-10",
       "phase": 1,
       "summary": "The web app counts a headline figure up with one shared helper",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [],
       "arch": [
         "8.1",
@@ -17918,7 +17918,7 @@
       "epic": "MA-9",
       "phase": 0,
       "summary": "The nightly review run fails every night since 25 Dec on MA-194's refusals check",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "bug",
         "ci"
@@ -17932,6 +17932,27 @@
         "review/MA-194/check.sh"
       ],
       "notes": "Filed 27 Dec 2026: the nightly runs of 25, 26 and 27 Dec (51772794124, 51933367716, 52095035927) failed on one command, bash review/MA-194/check.sh refusals, which three ledger entries run; it last passed on 24 Dec. Placed by the taxonomy's path table under MA-9; estimate 0, as MA-470. Cause: since MA-477 the web tests run in named projects, and Vitest writes the name between FAIL and the file, so the check read no failed test. It reads each form now and refuses one it does not know (check.sh only-planted)."
+    },
+    {
+      "key": "MA-494",
+      "type": "Bug",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "On a slow GitHub machine the server's tests run past the 15 minute limit, and main's release to dev is skipped",
+      "status": "In Progress",
+      "labels": [
+        "bug",
+        "ci"
+      ],
+      "arch": [
+        "17.4"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [
+        ".github/workflows/ci.yml"
+      ],
+      "notes": "Filed 28 Dec 2026: main's first run after MA-489 (52298835839) was cancelled at 15 minutes, 97% through with no test failing, on a machine about twice as slow as the pull request's (8 min 36 s), so the release to dev was skipped; the rerun passed and dev followed. The limit is 25 minutes; no test is dropped. Placed as MA-485 under MA-9; estimate 0."
     },
     {
       "key": "MA-442",
@@ -19430,7 +19451,7 @@
      "epic": "MA-9",
      "phase": 0,
      "summary": "Once deployed, the app's figures reach a phone compressed",
-     "status": "In Progress",
+     "status": "Done",
      "labels": [],
      "arch": [
       "17.1"
@@ -19653,7 +19674,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A loan whose payment has changed still shows the old payment on its own page",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "backend",
         "bug"
@@ -19676,7 +19697,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "In rupees, Home's totals sit a few rupees away from Assets' and Debts' for the same records",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "backend",
         "bug"
@@ -19719,7 +19740,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "On a 320 px screen, the three rupee figures in Assets' summary run into each other",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "bug",
         "web"
@@ -19729,8 +19750,11 @@
       ],
       "ui": false,
       "design": "none",
-      "code": [],
-      "notes": "Filed 27 Dec 2026 from MA-391's pictures at 320 px, on made-up data; it was so before that work. By the layout's own numbers the figures fit from about 375 px. No design change: the summary keeps its picked look."
+      "code": [
+        "web/src/lib/components/records/summary-narrow.test.ts",
+        "web/src/lib/styles/records.css"
+      ],
+      "notes": "Filed 27 Dec 2026 from MA-391's pictures at 320 px, on made-up data; it was so before that work. By the layout's own numbers the figures fit from about 375 px. No design change: the summary keeps its picked look. Fixed 28 Dec 2026: under 375 px of page the three parts are rows, the figure at the right; from 375 px up nothing changes, so nine-digit rupee figures still touch there (MA-495)."
     },
     {
       "key": "MA-488",
@@ -19738,7 +19762,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "One member's totals can read a pound, a dollar or a euro apart on Home, Assets and Debts",
-      "status": "To Do",
+      "status": "In Progress",
       "labels": [
         "backend",
         "bug"
@@ -19748,8 +19772,54 @@
       ],
       "ui": false,
       "design": "none",
-      "code": [],
-      "notes": "Filed 27 Dec 2026, left by MA-486: Home adds up a member's own part of each record where Assets splits the household's total, Debts rounds a member's total two ways, and the chat's net worth card converts a rounded pound figure. A single unit each on Home, Assets and Debts; up to about 60 rupees on the chat's card. Related: MA-486, MA-406."
+      "code": [
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/assets.py",
+        "backend/src/mypaisa_agent/wealth/debts.py",
+        "backend/src/mypaisa_agent/wealth/home_page.py",
+        "backend/src/mypaisa_agent/wealth/own_owe.py",
+        "backend/src/mypaisa_agent/wealth/pictures/homes.py",
+        "backend/src/mypaisa_agent/wealth/pictures/slices.py",
+        "backend/src/mypaisa_agent/wealth/totals.py",
+        "backend/src/mypaisa_agent/wealth/valuations.py",
+        "backend/tests/golden/assets/",
+        "backend/tests/golden/debts/",
+        "backend/tests/golden/home/",
+        "backend/tests/unit/test_home_equals_assets_and_debts.py",
+        "backend/tests/unit/test_home_page_acceptance.py",
+        "backend/tests/unit/test_ma493_asset_details.py",
+        "backend/tests/unit/test_wealth_asset_sheet.py",
+        "backend/tests/unit/test_wealth_assets.py",
+        "backend/tests/unit/test_wealth_debts.py",
+        "backend/tests/unit/test_wealth_home_page.py",
+        "backend/tests/unit/test_wealth_totals.py",
+        "web/src/lib/cards/kinds.test.ts",
+        "web/src/lib/cards/kinds.ts",
+        "web/src/lib/chat/fake.test.ts",
+        "web/src/lib/chat/fake.ts",
+        "web/src/lib/components/chat/FigureCard.svelte",
+        "web/src/lib/components/chat/FigureCase.svelte",
+        "web/src/lib/components/chat/figure.test.ts",
+        "web/src/lib/components/records/summary-narrow.test.ts",
+        "web/src/lib/stub/asset-sheet.test.ts",
+        "web/src/lib/stub/asset-sheet.ts",
+        "web/src/lib/stub/asset-sheets.test.ts",
+        "web/src/lib/stub/assets.ts",
+        "web/src/lib/stub/debts.ts",
+        "web/src/lib/stub/display.test.ts",
+        "web/src/lib/stub/display.ts",
+        "web/src/lib/stub/home-charts.ts",
+        "web/src/lib/stub/overview.ts",
+        "web/src/lib/stub/parts.test.ts",
+        "web/src/lib/stub/parts.ts",
+        "web/src/lib/stub/portfolio.ts",
+        "web/src/lib/stub/record-parts.ts",
+        "web/src/lib/stub/record-shapes.test.ts",
+        "web/src/lib/stub/record-support.test.ts",
+        "web/src/lib/stub/sums.ts",
+        "web/src/lib/styles/records.css"
+      ],
+      "notes": "Filed 27 Dec 2026, left by MA-486: Home adds up a member's own part of each record where Assets splits the household's total, Debts rounds a member's total two ways, and the chat's net worth card converts a rounded pound figure. A single unit each on Home, Assets and Debts; up to about 60 rupees on the chat's card. Related: MA-486, MA-406. Fixed 28 Dec 2026: a member's figure is their part of the household's total, worked out in one place (totals.member_shares, the stub's memberShares) and shown on Home, the ring, Assets, Debts and every list by member, in every currency; net worth is what is owned less what is owed; no month ahead reads over today. The chat's card carries the figure Home shows in each currency. The household's own figures do not move, but for a dollar in one view that read Locked -1."
     },
     {
       "key": "MA-493",
@@ -19757,6 +19827,37 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "An asset's sheet subtracts a loan in another currency, points a fund that fell upwards, and dates an undated valuation today",
+      "status": "In Progress",
+      "labels": [
+        "backend",
+        "bug"
+      ],
+      "arch": [
+        "8.3",
+        "12.1"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
+        "backend/src/mypaisa_agent/wealth/pictures/homes.py",
+        "backend/src/mypaisa_agent/wealth/valuations.py",
+        "backend/tests/golden/assets/",
+        "backend/tests/unit/test_ma493_asset_details.py",
+        "backend/tests/unit/test_wealth_asset_sheet.py",
+        "web/src/lib/stub/asset-sheet.test.ts",
+        "web/src/lib/stub/asset-sheet.ts",
+        "web/src/lib/stub/asset-sheets.test.ts",
+        "web/src/lib/stub/record-shapes.test.ts"
+      ],
+      "notes": "Filed 28 Dec 2026 while building MA-489; each fault was there before it. Equity is the value less the loan's amount with no currency check; a fund's gain is always written with the up arrow; a property with no valuation day on record is said to be valued today. The page's own picture (MA-489) has none of the three. Related: MA-489. Fixed 28 Dec 2026: with a loan in another currency no equity is shown, and the loan reads its own currency; a fall says Loss, or Loss on paper, with a down arrow and no minus; an undated value says \"On record since\" and the day it went on record, as the picture does."
+    },
+    {
+      "key": "MA-495",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "An asset's page says a home was bought today when its purchase day is not on record, and two rarer cases read wrong",
       "status": "To Do",
       "labels": [
         "backend",
@@ -19769,7 +19870,7 @@
       "ui": false,
       "design": "none",
       "code": [],
-      "notes": "Filed 28 Dec 2026 while building MA-489; each fault was there before it. Equity is the value less the loan's amount with no currency check; a fund's gain is always written with the up arrow; a property with no valuation day on record is said to be valued today. The page's own picture (MA-489) has none of the three. Related: MA-489."
+      "notes": "Filed 28 Dec 2026, seen while fixing MA-493 and MA-487; each was there before them. A home with a price and no purchase day is said to be bought today; a fund with nothing paid in reads one way in its picture and another beside it; a later valuation does not move the day beside the picture; and from 375 px up, nine-digit rupee figures in the summary of Assets and Debts still touch. Estimate 0, as MA-478 and MA-485: a small bug the phase's buffer covers. Related: MA-493, MA-487."
     },
     {
       "key": "MA-483",
@@ -20373,7 +20474,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "An asset's details page is compact and full, with no blank side, and moves to show what it says",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "backend",
         "design",
@@ -20809,7 +20910,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Every asset says whether it is immovable or movable, and how near it is to cash",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "backend",
         "design",
@@ -21038,7 +21139,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "On Home and Assets, a figure that rises or falls catches the eye and says whether it is good news",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "backend",
         "design",

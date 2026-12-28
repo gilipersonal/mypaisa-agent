@@ -249,9 +249,9 @@ class Sums(NamedTuple):
 
     @property
     def loose(self) -> Decimal:
-        """How far a rounded figure may stand from the unrounded sum: more in one member's view, whose net worth is
-        their part of the household's, rounded so that the members add up."""
-        return self.pound + 1 if self.view == HOUSEHOLD_VIEW else 2 * self.pound + 1
+        """How far a rounded figure may stand from the unrounded sum, in a member's view too: theirs is their part of
+        the household's total, so it stands no further from their records than the total does from everyone's."""
+        return self.pound + 1
 
     def part(self, x: Holding, amount: Decimal) -> Decimal:
         counted = WIDE.multiply(amount, weight(x.record.owners, self.view))
@@ -316,8 +316,8 @@ def own_of(page: HomeMonths, s: Sums) -> Decimal:
 
 
 def today_agrees(page: HomeMonths, s: Sums) -> Faults:
-    """§3.1: today is the Overview's in every view and currency, and What we own and owe's, to the unit (MA-486). In
-    pounds alone a member's view may still stand a pound from the ring, which rounds what they owe on its own."""
+    """§3.1: today is the Overview's in every view and currency, and What we own and owe's, to the unit (MA-486), a
+    member's view as well (MA-488)."""
     t = in_display(s.h, s.view, s.currency)
     reader = reader_of(s.h)
     hero = compose_overview(s.h, reader, s.view, s.currency).hero.net
@@ -326,18 +326,16 @@ def today_agrees(page: HomeMonths, s: Sums) -> Faults:
     own = own_of(page, s)
     if first.label != "Today":
         yield f"month 0 is called {first.label!r}"
+    apart = s.loose if s.credit else 0  # What we own and owe leaves out what a card holds the other way
     if s.owes and t.owe >= 0:
         if (first.owed.amount, first.net.amount) != (t.owe, t.net):
             yield f"today owes {first.owed.amount} and is worth {first.net.amount}, not {t.owe} and {t.net}"
         if hero is None or first.net.amount != hero.amount:
             yield "today's net worth is not the Overview's"
-    # A member who owes nothing can be a pound out on the Overview, where the members' net worths are rounded to add up:
-    # Home says nothing is owed, so net worth is the whole of the total (§3.4 and §3.6 over §3.1). So it says when a
-    # card holds more than everything else owes, which the Overview adds to the net worth.
-    elif (first.owed.amount, first.net.amount) != (0, own) or not own - s.loose <= t.net <= own - s.credit + s.loose:
+    # Nothing is owed, so net worth is the whole of the total (§3.4 and §3.6 over §3.1), and the Overview says the same.
+    # So Home says too when a card holds more than everything else owes, which the Overview adds to the net worth.
+    elif (first.owed.amount, first.net.amount) != (0, own) or not own <= t.net <= own - s.credit + apart:
         yield f"nothing is owed: today owes {first.owed.amount} and is worth {first.net.amount} of {own}"
-    # What we own and owe leaves out what a card holds the other way.
-    apart = 0 if not s.credit and (s.view == HOUSEHOLD_VIEW or s.currency != "GBP") else s.loose
     if abs(own - ring.own.amount) > apart or abs(first.owed.amount - max(ZERO, ring.owe.amount + s.credit)) > apart:
         yield f"today is {own} and {first.owed.amount}, and What we own and owe {ring.own.amount} and {ring.owe.amount}"
     yield from total_agrees(page, s)
@@ -390,8 +388,7 @@ def months_agree(page: HomeMonths, s: Sums) -> Faults:
         else:
             yield from shares_agree(i, own, m.owed.amount, m.owed_share, m.owed_pct, m.ours_pct)
     for i, (a, b) in enumerate(pairwise(page.months)):
-        slack = s.loose if i == 0 else 0
-        if b.owed.amount > a.owed.amount + slack:
+        if b.owed.amount > a.owed.amount:
             yield f"what is owed rises from {a.owed.amount} to {b.owed.amount} in month {i + 1}"
         if i > 0 and b.up > a.up + NEAR:
             yield f"the line rises in month {i + 1}"

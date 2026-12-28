@@ -27,10 +27,10 @@ from mypaisa_agent.wealth.totals import (
     assets_of,
     counted,
     debts_of,
+    figure_in,
     owned_in,
     share_held,
     share_out,
-    total_of,
     weighed,
 )
 from mypaisa_agent.wealth.words import HUNDRED, capital, day_label, day_parts, plural, tenths_text
@@ -125,6 +125,12 @@ def _fig(n: Decimal, currency: Currency) -> Fig:
     return Fig(amount=js_round(n), currency=currency)
 
 
+def _owed(h: HouseholdFigures, view: str, currency: Currency) -> Decimal:
+    """What the view owes, as Debts says it; but a card it has in credit is left out, for the ring has no arc for it."""
+    credit = {x.holding.record.record_id for x in weighed(debts_of(h), view, h.rates) if amount_of(x.holding) < 0}
+    return figure_in(h, [x for x in debts_of(h) if x.record.record_id not in credit], view, currency)
+
+
 def compose_own_owe(h: HouseholdFigures, reader: Reader, view: str, currency: Currency) -> OwnOwe:
     """What we own and owe for `reader`, in `view` (the household when the reader has no tab for it) and `currency`."""
     known = resolve_view(reader, view)
@@ -134,7 +140,7 @@ def compose_own_owe(h: HouseholdFigures, reader: Reader, view: str, currency: Cu
     live = [x for x in owing if amount_of(x.holding) > 0]
     own_gbp = sum_of([x.gbp for x in held])
     owe_gbp = sum_of([x.gbp for x in live])
-    own_shown, owe_shown = owned_in(h, known, currency), total_of(live, currency, h.rates)
+    own_shown, owe_shown = owned_in(h, known, currency), _owed(h, known, currency)
 
     if not held and not owing:
         return OwnOwe(

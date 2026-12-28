@@ -490,7 +490,7 @@ def test_ma477_ac6_nothing_owed_has_no_line_and_says_whose_wealth_it_is() -> Non
 
 
 def test_ma477_ac6_a_member_who_owes_nothing_is_never_shown_a_pound_owed() -> None:
-    """A member's net worth is rounded with everyone's, so in the totals it can sit a pound from what they own."""
+    """What is owed is shared among those who owe, so no rounding gives a pound of it to one who does not (MA-488)."""
     held = household(
         {
             "a": Item("Savings A", "savings_account", "100.40", "akash"),
@@ -499,7 +499,7 @@ def test_ma477_ac6_a_member_who_owes_nothing_is_never_shown_a_pound_owed() -> No
         }
     )
     h, _ = homes.figures(held)
-    assert {totals(h, view).owe for view in VIEWS[1:]} != {Decimal(0)}
+    assert {totals(h, view).owe for view in VIEWS} == {Decimal(0)}
     for view in VIEWS:
         month = page(held, view).months[0]
         assert month.owed.amount == 0

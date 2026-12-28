@@ -70,4 +70,18 @@ describe('the chat boards’ cards', () => {
 		expect(isFigureCard(env('figure', { ...figure, was: { why: 'x' } }))).toBe(false);
 		expect(isFigureCard(env('confirm', figure))).toBe(false);
 	});
+
+	it('MA-488: a figure may say itself in each currency, now and before; an older card without them is read as it was', () => {
+		const each = [
+			{ amount: '100', currency: 'GBP' },
+			{ amount: '11018', currency: 'INR' }
+		];
+		const was = { ...figure.was, each };
+		expect(isFigureCard(env('figure', { ...figure, each, was }))).toBe(true);
+		expect(isFigureCard(env('figure', { ...figure, each: [] }))).toBe(true);
+		for (const wrong of ['11018', { amount: '1', currency: 'INR' }, [{ amount: 11018, currency: 'INR' }]]) {
+			expect(isFigureCard(env('figure', { ...figure, each: wrong }))).toBe(false);
+			expect(isFigureCard(env('figure', { ...figure, was: { ...figure.was, each: wrong } }))).toBe(false);
+		}
+	});
 });

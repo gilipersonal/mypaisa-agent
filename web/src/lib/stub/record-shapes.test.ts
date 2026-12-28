@@ -175,10 +175,10 @@ describe('assets shaped unlike the figure set’s', () => {
 		expect(stats(s)).toEqual([
 			['Mortgage on it', 'USD 0', 'none on record'],
 			['Equity', 'USD 415000', 'value less the mortgage'],
-			['Last valued', dayLabel(TODAY), 'the one valuation on record']
+			['On record since', dayLabel(TODAY), 'when it was valued is not on record']
 		]);
 		expect(s.sections.map((x) => x.kind)).toEqual(['single', 'stats', 'events', 'details']);
-		expect(section(s, 'events')?.rows.map((r) => r.title)).toEqual([`Valuation · ${dayLabel(TODAY, true)}`]);
+		expect(section(s, 'events')?.rows.map((r) => r.title)).toEqual([`Went on record · ${dayLabel(TODAY, true)}`]);
 		// No owner holds an equal share, so there is no "Each" figure.
 		expect(stats(s)?.some((x) => String(x[0]).startsWith('Each'))).toBe(false);
 		expect(buildAssetSheet(new Shapes([{ ...flat, ccy: 'EUR' }], []), 'flat', 'GBP').valueEdit?.lead).toBe('€');

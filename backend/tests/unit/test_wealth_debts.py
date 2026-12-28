@@ -26,6 +26,8 @@ from mypaisa_agent.wealth.debts import (
     debt_of,
     debts_in,
     loan_of,
+    months_ahead,
+    never_over,
     parts,
     pay_words,
     their_words,
@@ -610,6 +612,43 @@ def test_ma446_with_nothing_owed_the_runoff_has_its_one_reading(v5: AssetFigures
     assert len(chart.months) == len(chart.value) == 1
     (only,) = chart.months
     assert (only.left, only.loans, only.kinds, only.note) == (gbp(0), (), (), None)
+
+
+def test_ma488_a_month_held_to_todays_total_takes_the_unit_off_a_loan_that_is_being_paid() -> None:
+    """A member's part of what is owed can be the unit below their loans' own sum, 303 of 303.6, and a month ahead is
+    never read over it. The unit comes off the loan that is paid down by the month after: off the other, which stays as
+    it is, that loan would read 101 this month and 102 the next."""
+    raws = [[Decimal("101.4"), Decimal("202.2")], [Decimal("101.4"), Decimal("151.2")], [Decimal("101.4"), Decimal(0)]]
+    assert months_ahead(raws, Decimal(303), "GBP") == [[102, 201], [102, 151], [101, 0]]
+    assert months_ahead(raws, Decimal(304), "GBP")[0] == [102, 202]  # not held: the parts as they were
+
+
+def test_ma488_a_month_two_units_over_takes_each_off_a_loan_that_falls() -> None:
+    raws = [[Decimal(100), Decimal(50), Decimal(50)], [Decimal(100), Decimal(49), Decimal(49)]]
+    assert months_ahead(raws, Decimal(198), "USD") == [[100, 49, 49], [100, 49, 49]]
+
+
+def test_ma488_a_months_reading_never_goes_over_what_is_owed_today() -> None:
+    assert never_over(Decimal("303.6"), Decimal(303)) == 303
+    assert never_over(Decimal("302.6"), Decimal(303)) == 303
+    assert never_over(Decimal("302.4"), Decimal(303)) == 302
+
+
+def test_ma488_what_a_card_holds_the_other_way_is_not_taken_off_a_loans_part() -> None:
+    """300 owed on a loan beside a card 50 in credit: 250 is owed in all, and the loan is still the 300 it is."""
+    held = household(
+        {
+            "loan": loan("Car loan", 300, "car_loan", rate="5", pays=20, ends="2028-06-01"),
+            "phone": loan("Phone", 60, "bnpl", rate="0", pays=20, ends="2027-03"),
+            "card": Item("Credit card", "credit_card", -50),
+        }
+    )
+    h, reader = homes.figures(held)
+    a = AssetFigures(figures=h, settings=v5_assets().settings, history={}, others=())
+    doc = compose_debts(a, reader, HOUSEHOLD_VIEW, "GBP")
+    assert doc.summary.hero.total.amount == 310
+    assert doc.summary.chart is not None
+    assert [(p.id, p.fig.amount) for p in doc.summary.chart.switches[0].parts] == [("loan", 300), ("phone", 60)]
 
 
 # ---------- MA-480: a planned payoff is kept, and only what is still to come is taken off today's balance ----------

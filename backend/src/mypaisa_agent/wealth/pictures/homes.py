@@ -11,11 +11,10 @@ from typing import Final, Literal, NamedTuple
 
 from mypaisa_agent.domain.assets import Bit, Change, GapAsk, WhatIf, WhatIfOut, WhatIfStop
 from mypaisa_agent.domain.home import Holding
-from mypaisa_agent.domain.kinds import EventType
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.pictures import FlatDraw, HomeDraw, PicFact, PicOwner, PicSay, Picture, PicValue
 from mypaisa_agent.domain.records import RecordStatus
-from mypaisa_agent.wealth.asset_sheet import equal_share, lender_of, loan_on
+from mypaisa_agent.wealth.asset_sheet import NO_DAY, ON_RECORD, equal_share, lender_of, loan_on
 from mypaisa_agent.wealth.assets import admin_name, handover_of, possession_month, share_word, whose_split
 from mypaisa_agent.wealth.changes import PAID_FOR_IT, PUT_IN, of_record, of_what_went_in, than
 from mypaisa_agent.wealth.curve import PLACES, whole
@@ -30,13 +29,12 @@ from mypaisa_agent.wealth.totals import RUPEE, amount_of
 from mypaisa_agent.wealth.trail import read_moved
 from mypaisa_agent.wealth.trail_sheet import HOME_STEP, SIDES, around, round_to
 from mypaisa_agent.wealth.trail_sheet import fig as exact_fig
-from mypaisa_agent.wealth.valuations import dated_valuations
+from mypaisa_agent.wealth.valuations import dated_valuations, figure_day, is_dated
 from mypaisa_agent.wealth.words import HUNDRED, capital, fixed_pct, list_words, months_between
 
 LEAST: Final = Decimal("0.0005")  # a smaller share would read "0%"
 MOST: Final = Decimal("0.9995")  # from here a share would read "100%"
 A_YEAR_TEXT: Final = 4  # "2029"
-WITH_A_DAY: Final = frozenset({EventType.VALUATION, EventType.BALANCE_CHECKPOINT})
 ENDED: Final = {
     RecordStatus.MATURED: "It has matured.",
     RecordStatus.SOLD: "It has been sold.",
@@ -246,11 +244,6 @@ def due_said(v: View) -> str:
     return f" Its next valuation was due on {long_day(due)}." if due and late else ""
 
 
-def is_dated(v: View) -> bool:
-    """Whether the record says when it was valued, and not only when its figure was put on record."""
-    return bool(text_attr(v.s.holding, "valued")) or any(e.type in WITH_A_DAY for e in v.r.events)
-
-
 def tried(g: Ground, w: WhatIf, *, gain: bool) -> WhatIf:
     """The What if with its value and what of it is owned at each stop, on the scale of the most it tries; below its
     loan, by how much more is owed."""
@@ -395,7 +388,7 @@ def _done_fact(done: Fig | None) -> tuple[PicFact, ...]:
 
 def _flat_valued(g: Ground) -> tuple[Bit, ...]:
     v, day = g.v, long_day(values_of(g.v)[-1].day)
-    if not is_dated(v):
+    if not is_dated(v.s.holding, v.r.events):
         return said("The whole flat went on record at ", g.fig(g.value), f" on {day}.{due_said(v)}")
     how = "estimated" if v.s.holding.state.attrs.get("estimate") is True else "valued"
     return said(f"{admin_name(v.s.a)} {how} the whole flat at ", g.fig(g.value), f" on {day}.{due_said(v)}")
@@ -447,11 +440,9 @@ class Paid(NamedTuple):
 def values_of(v: View) -> list[Dated]:
     """Every value on record, oldest first, the last of them today's: what was paid stands on its own day, in the place
     of a value entered for that day, and is left out when the newest value is from before it."""
-    held = [
-        Dated(x.day.isoformat(), x.amount) for x in dated_valuations(v.s.holding, v.r.events) if x.day is not None
-    ] or [Dated(v.s.holding.state.as_of.isoformat(), v.s.value)]
-    *before, last = held
-    now = Dated(last.day, v.s.value)
+    held = dated_valuations(v.s.holding, v.r.events)
+    before = [Dated(x.day.isoformat(), x.amount) for x in held[:-1] if x.day is not None]
+    now = Dated(figure_day(v.s.holding, v.r.events).isoformat(), v.s.value)
     price, day = money_attr(v.s.holding, "bought_for"), text_attr(v.s.holding, "bought_on")
     if price is None or not day or day > now.day:
         return [*before, now]
@@ -577,7 +568,7 @@ def _bought_said(g: Ground, price: Decimal, day: str | None) -> tuple[Bit, ...]:
 
 def _home_valued(g: Ground, now: Dated) -> tuple[Bit, ...]:
     end = f" on {long_day(now.day)}.{due_said(g.v)}"
-    if not is_dated(g.v):
+    if not is_dated(g.v.s.holding, g.v.r.events):
         return said("It went on record at ", g.fig(now.amount), end)
     return said(f"{admin_name(g.v.s.a)} gave its value as ", g.fig(now.amount), end)
 
@@ -615,12 +606,12 @@ def _paid_facts(g: Ground, paid: Paid | None, values: Sequence[Dated]) -> tuple[
 
 
 def _valued_facts(g: Ground, now: Dated) -> tuple[PicFact, ...]:
-    dated = is_dated(g.v)
+    dated = is_dated(g.v.s.holding, g.v.r.events)
     valued = PicFact(
         id="valued",
-        label="Last valued" if dated else "On record since",
+        label="Last valued" if dated else ON_RECORD,
         text=long_day(now.day),
-        sub=said(f"by {admin_name(g.v.s.a)}" if dated else "when it was valued is not on record"),
+        sub=said(f"by {admin_name(g.v.s.a)}" if dated else NO_DAY),
         lights=("value",),
     )
     beside = g.v.sheet.alt

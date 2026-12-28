@@ -7,23 +7,16 @@
 import type { StreamFrame } from '#lib/api/stream.ts';
 import type { AddressCard, ConfirmCard, FigureCard } from '#lib/cards/kinds.ts';
 import { CARD_SCHEMA_VERSION } from '#lib/cards/types.ts';
-import { formatMoney } from '#lib/formatting/money.ts';
+import { CURRENCIES, formatMoney, type Currency } from '#lib/formatting/money.ts';
 import { spansOf } from '#lib/privacy/mask.ts';
 import { dayLabel, shortDay } from '#lib/stub/dates.ts';
+import { inDisplay } from '#lib/stub/display.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
 import { monzoSavings } from '#lib/stub/records.ts';
 import { whoseSplit } from '#lib/stub/assets.ts';
 import { COUNTRY_WORD, count, kindWord, listWords, nameOf } from '#lib/stub/record-parts.ts';
-import {
-	HOLDINGS,
-	dayFrom,
-	flowScenarioOf,
-	holdingNamed,
-	ownersOf,
-	totalsWithout,
-	type FlowScenario
-} from '#lib/stub/flows.ts';
-import { HOUSEHOLD, liquidityOf, totals, type Totals } from '#lib/stub/sums.ts';
+import { HOLDINGS, dayFrom, flowScenarioOf, holdingNamed, ownersOf, type FlowScenario } from '#lib/stub/flows.ts';
+import { HOUSEHOLD, liquidityOf } from '#lib/stub/sums.ts';
 import { HouseholdClock } from '#lib/stub/clock.ts';
 import { StubPause } from '#lib/stub/pause.ts';
 import { StubAuditSource, type FileLedger } from '#lib/stub/audit.ts';
@@ -754,27 +747,30 @@ export class FakeTransport implements ChatTransport {
 		};
 	}
 
-	/** The household's totals now and, once the chat has added the scenes' first record, before it. */
-	#figures(): { now: Totals; before?: Totals } {
-		const h = this.#h();
-		const now = totals(h, HOUSEHOLD);
-		const first = h.scenes.first_record.record.id;
-		return h.assets.some((a) => a.id === first) ? { now, before: totalsWithout(h, first) } : { now };
-	}
-
-	#figure(id: string, over: string, now: number, before?: number): FigureCard {
-		const pounds = (n: number) => formatMoney(String(n), 'GBP', { whole: true });
+	/** One of the household's figures as Home says it in each currency (MA-488), now and, once the chat has added the
+	 * scenes' first record, before it. */
+	#figure(id: string, over: string, what: 'net' | 'liquid'): FigureCard {
+		const { assets, debts, members, rates, scenes } = this.#h();
+		const said = (held: typeof assets) => {
+			const at = (currency: Currency) => ({
+				amount: String(inDisplay({ assets: held, debts, members, rates }, HOUSEHOLD, currency)[what]),
+				currency
+			});
+			return { value: at('GBP'), each: CURRENCIES.map(at) };
+		};
+		const now = said(assets);
+		const first = scenes.first_record.record.id;
 		return {
 			type: 'figure',
 			version: CARD_SCHEMA_VERSION,
 			id,
-			fallback: `${over}, household: ${pounds(now)}.`,
+			fallback: `${over}, household: ${formatMoney(now.value.amount, 'GBP', { whole: true })}.`,
 			body: {
 				over: `${over} · household`,
-				value: { amount: String(now), currency: 'GBP' },
-				...(before === undefined
-					? {}
-					: { was: { value: { amount: String(before), currency: 'GBP' }, why: 'before the new savings' } }),
+				...now,
+				...(assets.some((a) => a.id === first)
+					? { was: { ...said(assets.filter((a) => a.id !== first)), why: 'before the new savings' } }
+					: {}),
 				source: 'Figures: the engine',
 				link: { label: 'Open it on Home', page: 'home' }
 			}
@@ -782,13 +778,11 @@ export class FakeTransport implements ChatTransport {
 	}
 
 	#netWorth(id: string): FigureCard {
-		const { now, before } = this.#figures();
-		return this.#figure(`${id}.networth`, 'Net worth', now.net, before?.net);
+		return this.#figure(`${id}.networth`, 'Net worth', 'net');
 	}
 
 	#liquid(id: string): FigureCard {
-		const { now, before } = this.#figures();
-		return this.#figure(`${id}.liquid`, 'Liquid now', now.liquid, before?.liquid);
+		return this.#figure(`${id}.liquid`, 'Liquid now', 'liquid');
 	}
 }
 

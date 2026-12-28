@@ -26,7 +26,7 @@ import type {
 } from '#lib/wealth/overview.ts';
 import { dayLabel, dayParts, monthsBetween, shortDay } from './dates.ts';
 import type { Change, RecordCurrency, Share, StubAsset, StubDebt, StubHousehold } from './household.ts';
-import { inDisplay, netWorth, totalOf, weighed } from './display.ts';
+import { inDisplay, netWorth, owedIn, totalOf, weighed } from './display.ts';
 import { fixedWords, HOUSEHOLD, liquidityOf, namedOf, toGbp, totals, weight, type Totals, type View } from './sums.ts';
 import { assetSaved, valueEditOf } from './asset-sheet.ts';
 import { CARD_NOV, EMI_NOV, emiFigures, monthBefore as monthBeforeDay, monthOf as monthOfDay } from './checkins.ts';
@@ -104,12 +104,12 @@ function checkInChange(h: StubHousehold, view: View, change: Change) {
 	if (change.line === undefined) return undefined;
 	const debt = [...h.debts, ...h.closed].find((d) => d.id === change.recordId);
 	if (!debt) return undefined;
-	const now = h.closed.includes(debt) ? 0 : debt.balance;
-	const moved =
-		change.before === undefined ? 0 : toGbp(change.before - now, debt.ccy, h.rates) * weight(debt.owners, view);
-	// What is owed is rounded once, so the total moves by the change in that rounded sum.
-	const owed = h.debts.reduce((all, d) => all + toGbp(d.balance, d.ccy, h.rates) * weight(d.owners, view), 0);
-	return { added: Math.round(owed + moved) - Math.round(owed), at: change.at, line: change.line };
+	const said = { at: change.at, line: change.line };
+	if (change.before === undefined || weight(debt.owners, view) === 0) return { added: 0, ...said };
+	// What the view owed less what it owes now, each the figure Debts shows (MA-488).
+	const debts = [...h.debts.filter((d) => d.id !== debt.id), { ...debt, balance: change.before }];
+	const owed = owedIn({ debts, members: h.members, rates: h.rates }, view, 'GBP');
+	return { added: Number(owed - owedIn(h, view, 'GBP')), ...said };
 }
 
 /** The hero: net worth in the member's currency, `netWorth`'s own figure (MA-380 AC4: the Projection's year 0 is the same

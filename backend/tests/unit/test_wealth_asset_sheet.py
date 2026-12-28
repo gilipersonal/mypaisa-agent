@@ -473,7 +473,8 @@ def test_ma217_ac2_a_property_overdue_its_loan_and_one_bought_unrecorded() -> No
     assert stat(stats, "valued").note == "overdue since Wed 15 Jul"
     tattvam = stats_of(sheet("property_1"), "The property")
     assert stat(tattvam, "mortgage").note == "SBI, Akash\u2019s"
-    assert stat(tattvam, "valued").note == "the one valuation on record"
+    assert stat(tattvam, "valued").label == "On record since"  # MA-493: nobody gave the day it was valued
+    assert stat(tattvam, "valued").note == "when it was valued is not on record"
     assert stat(stats_of(sheet("property_2"), "The property"), "mortgage").note == "none on record"
 
 
@@ -519,7 +520,8 @@ def test_ma445_item1_a_purchase_and_a_valuation_on_one_day_are_one_point_but_the
 
 def test_ma445_item1_a_price_with_no_valuation_day_is_one_point() -> None:
     reader, a = read()
-    s = compose_asset(changed(a, "home", attrs={"valued": None}), reader, "home", "GBP")
+    bare = with_history(changed(a, "home", attrs={"valued": None}), "home", a.history["home"][:1])  # no valuation's day
+    s = compose_asset(bare, reader, "home", "GBP")
     assert s.sections[0].kind == "single"
 
 
@@ -533,7 +535,8 @@ def test_ma217_ac2_a_property_below_its_price_shows_the_loss() -> None:
     s = compose_asset(changed(a, "home", attrs={"bought_for": gbp("500000")}), reader, "home", "GBP")
     gain = stat(stats_of(s, "The property"), "gain")
     assert gain.up is False
-    assert gain.fig == Fig(amount=Decimal(-85_000), currency="GBP", pre="▼ ")
+    assert gain.label == "Loss on paper"
+    assert gain.fig == Fig(amount=Decimal(85_000), currency="GBP", pre="▼ ")  # MA-493: the arrow says it, no minus
     assert gain.note == "▼ 17.0% on the price"
 
 
@@ -582,7 +585,12 @@ def test_ma445_item2_a_flat_being_built_has_events_after_its_stats_and_before_it
 def test_ma445_item2_a_flat_being_built_builds_its_events_as_a_property_does() -> None:
     reader, a = read()
     inr = Money(amount=Decimal(6_500_000), currency="INR")
-    attrs: dict[str, object] = {"valuation_due": "2100-01-04", "bought_on": "2019-07-01", "bought_for": inr}
+    attrs: dict[str, object] = {
+        "valued": "2026-12-02",
+        "valuation_due": "2100-01-04",
+        "bought_on": "2019-07-01",
+        "bought_for": inr,
+    }
     flat = events_of(compose_asset(changed(a, FLAT, attrs=attrs), reader, FLAT, "INR"))
     house = events_of(compose_asset(changed(a, "property_1", attrs=attrs), reader, "property_1", "INR"))
     assert [r.id for r in flat.rows] == ["checkin", "valued", "bought"]
@@ -704,7 +712,7 @@ def test_ma444_a_flat_being_built_with_little_on_record() -> None:
     )
     s = compose_asset(alone, reader, FLAT, "INR")
     assert s.line is None
-    assert s.value_note == "valued Wed 2 Dec 2026"  # no valued day on record: today's
+    assert s.value_note == "on record since Wed 2 Dec 2026"  # MA-493: no day it was valued, and never today's
     stats = stats_of(s, "The flat")
     assert [x.id for x in stats.stats] == ["valued"]  # no loan, so no equity; one owner, so no share
     assert stat(stats, "valued").note == "due again Mon 1 Mar"

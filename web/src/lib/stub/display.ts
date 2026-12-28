@@ -1,17 +1,21 @@
-/** The stub household's sums in the currency the member reads them in, and the splits that add up to them (MA-486): the
- * twin of the second half of the backend's `wealth/totals.py`. In pounds they are `totals` (`sums.ts`). In any other
- * currency each total is the one Assets and Debts show of the same records, to the unit, never the rounded pounds
- * converted, which put a rupee total up to about 60 rupees out. Worked out exactly (`exact.ts`): only whole figures
- * leave here. */
+/** The stub household's sums in the currency the member reads them in, the one rule for a figure that more than one page
+ * shows (MA-488), and the splits that add up to it (MA-486): the twin of the backend's `wealth/totals.py`. The
+ * household's total of what is owned, or owed, is `totalOf` its records: never the rounded pounds converted, which put a
+ * rupee total up to about 60 rupees out. A member's is their part of that total (`memberShares`), so their own view, and
+ * their line in every list by member, say one figure on Home, Assets and Debts, in every currency. Net worth is what is
+ * owned less what is owed. Worked out exactly (`exact.ts`): only whole figures leave here. */
 import { convert, type Rates } from '#lib/formatting/fx.ts';
 import type { DisplayCurrency } from '#lib/wealth/overview.ts';
-import type { RecordCurrency, Share, StubHousehold } from './household.ts';
+import type { RecordCurrency, Share, StubAsset, StubDebt, StubHousehold } from './household.ts';
 import {
 	ZERO,
+	exact,
 	exactOf,
 	exactWeight,
 	inHeadOf,
 	largestRemainderOf,
+	minus,
+	plus,
 	poundsOf,
 	ratioOf,
 	roundOf,
@@ -20,7 +24,7 @@ import {
 	wholeOf,
 	type Exact
 } from './exact.ts';
-import { HOUSEHOLD, liquidityOf, totals, type Liquidity, type MemberNet, type Totals, type View } from './sums.ts';
+import { HOUSEHOLD, liquidityOf, weight, type Liquidity, type MemberNet, type Totals, type View } from './sums.ts';
 
 /** The view's part of one record: an exact amount of the record's own currency. */
 export interface Weighed {
@@ -40,101 +44,163 @@ const sumOf = (values: readonly bigint[]) => values.reduce((a, b) => a + b, 0n);
 export const countedOf = (items: readonly Weighed[], currency: DisplayCurrency, rates: Rates): Exact =>
 	total(items.map((x) => inHeadOf(x.part, x.ccy, currency, rates)));
 
-/** `items` as one whole figure, as Assets and Debts total them (`totalIn`): in pounds and rupees the records' own sum,
- * rounded once; in dollars and euros their pound sum, rounded once, then converted, rounded once. */
+/** `items` as one whole figure, the one rule for a total: in pounds and rupees the records' own sum, rounded once; in
+ * dollars and euros their pound sum, rounded once, then converted, rounded once. */
 export function totalOf(items: readonly Weighed[], currency: DisplayCurrency, rates: Rates): bigint {
 	if (currency === 'GBP' || currency === 'INR') return roundOf(countedOf(items, currency, rates));
 	const pounds = roundOf(total(items.map((x) => poundsOf(x.part, x.ccy, rates))));
 	return BigInt(convert(String(pounds), 'GBP', currency, rates));
 }
 
-const assetsIn = (h: StubHousehold, view: View) => h.assets.map((a) => weighed(a.value, a.ccy, a.owners, view));
-const debtsIn = (h: StubHousehold, view: View) => h.debts.map((d) => weighed(d.balance, d.ccy, d.owners, view));
+/* ---------- one figure, wherever it is shown (MA-488) ---------- */
 
-/** What `view` owns, in `currency`, as the Assets page says it (`memberTotal`): the household's total, or a member's
- * part of it, split over every member by largest remainder. In pounds a member's is their records' own sum, as `totals`
- * has it. */
-export function ownedIn(h: StubHousehold, view: View, currency: DisplayCurrency): bigint {
-	if (view === HOUSEHOLD || currency === 'GBP') return totalOf(assetsIn(h, view), currency, h.rates);
-	const split = largestRemainderOf(
-		h.members.map((m) => countedOf(assetsIn(h, m.id), currency, h.rates)),
-		ownedIn(h, HOUSEHOLD, currency)
-	);
-	return split[h.members.findIndex((m) => m.id === view)] ?? 0n;
-}
+/** What a sum reads of a record, and of the household it is in. */
+type Owned = Pick<StubAsset | StubDebt, 'ccy' | 'owners'>;
+type Household = Pick<StubHousehold, 'members' | 'rates'>;
+/** A household and its records, whole or as it was before one of them changed. */
+type Owning = Household & Pick<StubHousehold, 'assets'>;
+type Owing = Household & Pick<StubHousehold, 'debts'>;
 
-/** Net worth by member in `currency`: each one's part of `own`, as Assets says it, less their part of `owe`, as Debts
- * does. The last takes the unit a split in dollars or euros can leave, so they add up to net worth. */
-function membersIn(
-	h: StubHousehold,
-	listed: readonly MemberNet[],
+/** The `records` that count in `view`, each at the view's part of its `worth`. */
+const weighIn = <T extends Owned>(records: readonly T[], view: View, worth: (record: T) => number): Weighed[] =>
+	records.filter((r) => weight(r.owners, view) > 0).map((r) => weighed(worth(r), r.ccy, r.owners, view));
+
+/** Each member's part of the household's total of `records`, by their id: the one figure that is theirs on every page,
+ * in their own view and in every list by member. The household's total is shared out over every member in their order, a
+ * viewer too, so the parts add up to it, nobody is given a unit of someone else's, and one who has nothing reads
+ * nothing. An owner the household no longer lists has their part as well, or the rest would be given it. `worth` is what
+ * is added up of a record, in its own currency: its value, its balance, its payment. */
+export function memberShares<T extends Owned>(
+	h: Household,
+	records: readonly T[],
 	currency: DisplayCurrency,
-	own: bigint,
-	owe: bigint
-): MemberNet[] {
-	const split = (of: typeof assetsIn, whole: bigint) =>
-		largestRemainderOf(
-			listed.map((m) => countedOf(of(h, m.id), currency, h.rates)),
-			whole
-		);
-	const owes = split(debtsIn, owe);
-	const nets = split(assetsIn, own).map((n, i) => n - (owes[i] ?? 0n));
-	const left = own - owe - sumOf(nets);
-	return listed.map((m, i) => ({ ...m, net: Number((nets[i] ?? 0n) + (i === listed.length - 1 ? left : 0n)) }));
+	worth: (record: T) => number
+): Map<string, bigint> {
+	const ids = [...new Set([...h.members.map((m) => m.id), ...records.flatMap((r) => r.owners.map(([id]) => id))])];
+	const parts = shareOut(
+		ids.map((id) => countedOf(weighIn(records, id, worth), currency, h.rates)),
+		totalOf(weighIn(records, HOUSEHOLD, worth), currency, h.rates),
+		currency
+	);
+	return new Map(ids.map((id, i) => [id, parts[i] ?? 0n]));
 }
 
-/** `view`'s sums in the currency the member reads them in, whole. In pounds they are `totals`. In any other, each total
- * is worked out from the records, as Assets and Debts work out theirs, and each split still adds up to it: what is locked
- * is the rest of what is owned, and the United Kingdom and the last member the rest of net worth. A country or a member
- * has their part of what is owned less their part of what is owed. Counts and `indInr` are the same in every currency. */
-export function inDisplay(h: StubHousehold, view: View, currency: DisplayCurrency): Totals {
-	const t = totals(h, view);
-	if (currency === 'GBP') return t;
-	const { rates } = h;
-	const own = ownedIn(h, view, currency);
-	const owe = totalOf(debtsIn(h, view), currency, rates);
+/** What `view` has of `records`, whole: the household's total, or the member's part of it. */
+export function figureIn<T extends Owned>(
+	h: Household,
+	records: readonly T[],
+	view: View,
+	currency: DisplayCurrency,
+	worth: (record: T) => number
+): bigint {
+	if (view === HOUSEHOLD) return totalOf(weighIn(records, view, worth), currency, h.rates);
+	return memberShares(h, records, currency, worth).get(view) ?? 0n;
+}
+
+const valueOf = (a: StubAsset) => a.value;
+const balanceOf = (d: StubDebt) => d.balance;
+
+/** What `view` owns, in `currency`, on every page. */
+export const ownedIn = (h: Owning, view: View, currency: DisplayCurrency): bigint =>
+	figureIn(h, h.assets, view, currency, valueOf);
+
+/** What `view` owes, in `currency`, on every page. */
+export const owedIn = (h: Owing, view: View, currency: DisplayCurrency): bigint =>
+	figureIn(h, h.debts, view, currency, balanceOf);
+
+/** What the `records` that are `there` have of `view`'s figure of them all, the others having the rest; in rupees theirs
+ * is rounded on its own. */
+export function partOf<T extends Owned>(
+	h: Household,
+	records: readonly T[],
+	view: View,
+	currency: DisplayCurrency,
+	worth: (record: T) => number,
+	there: (record: T) => boolean
+): bigint {
+	const parts = [false, true].map((kept) => {
+		const those = records.filter((r) => there(r) === kept);
+		return countedOf(weighIn(those, view, worth), currency, h.rates);
+	});
+	return shareHeld(parts, [false, currency === 'INR'], figureIn(h, records, view, currency, worth), currency)[1] ?? 0n;
+}
+
+/** What is liquid, on a fixed term and locked, of `whole`: the first two each rounded on its own, and what is locked the
+ * rest. With nothing locked there is no rest to take the unit, so the two share the total. */
+export const byLiquidity = (parts: readonly Exact[], whole: bigint, currency: DisplayCurrency): bigint[] =>
+	shareHeld(parts, [true, true, false], whole, currency);
+
+/** `view`'s sums in the currency the member reads them in, whole. What is owned and owed are the figures Assets and
+ * Debts show, and net worth the one less the other. Each split adds up: what is locked is the rest of what is owned, and
+ * the United Kingdom the rest of net worth. A country has its part of what is owned less its part of what is owed, and
+ * so has a member. Counts and `indInr`, India's own rupee sum, are the same in every currency. */
+export function inDisplay(h: Owning & Owing, view: View, currency: DisplayCurrency): Totals {
+	const [own, owe] = [ownedIn(h, view, currency), owedIn(h, view, currency)];
 	const net = own - owe;
+	const counted = <T extends Owned>(records: readonly T[], worth: (r: T) => number) =>
+		countedOf(weighIn(records, view, worth), currency, h.rates);
 
-	const indiaOf = (records: readonly { country: string }[], items: readonly Weighed[], whole: bigint): bigint => {
-		const from = (india: boolean) => items.filter((_, i) => (records[i]?.country === 'IN') === india);
-		const parts = [countedOf(from(false), currency, rates), countedOf(from(true), currency, rates)];
-		return shareHeld(parts, [false, currency === 'INR'], whole, currency)[1] ?? 0n;
-	};
-	const ind = indiaOf(h.assets, assetsIn(h, view), own) - indiaOf(h.debts, debtsIn(h, view), owe);
-
-	const of = (kind: Liquidity) =>
-		roundOf(
-			countedOf(
-				h.assets.filter((a) => liquidityOf(a) === kind).map((a) => weighed(a.value, a.ccy, a.owners, view)),
-				currency,
-				rates
+	const netOf = (there: (r: StubAsset | StubDebt) => boolean, ccy: DisplayCurrency) =>
+		partOf(h, h.assets, view, ccy, valueOf, there) - partOf(h, h.debts, view, ccy, balanceOf, there);
+	/** What a country is worth net, in pounds, unrounded. */
+	const netIn = (country: string) =>
+		minus(
+			counted(
+				h.assets.filter((a) => a.country === country),
+				valueOf
+			),
+			counted(
+				h.debts.filter((d) => d.country === country),
+				balanceOf
 			)
 		);
-	const [liquid, fixed] = [of('liquid'), of('fixed')];
+	// In pounds net worth itself is what is split, as it was before there was another currency to read it in.
+	const ind =
+		currency === 'GBP'
+			? (shareOut([netIn('UK'), netIn('IN')], net, currency)[1] ?? 0n)
+			: netOf((r) => r.country === 'IN', currency);
+
+	const held = h.assets.filter((a) => weight(a.owners, view) > 0);
+	const of = (kind: Liquidity) => held.filter((a) => liquidityOf(a) === kind);
+	const [liquid = 0n, fixed = 0n, locked = 0n] = byLiquidity(
+		[of('liquid'), of('fixed'), of('locked')].map((records) => counted(records, valueOf)),
+		own,
+		currency
+	);
+	const members = (): MemberNet[] => {
+		const owns = memberShares(h, h.assets, currency, valueOf);
+		const owes = memberShares(h, h.debts, currency, balanceOf);
+		return h.members.map(({ id, name }) => ({ id, name, net: Number((owns.get(id) ?? 0n) - (owes.get(id) ?? 0n)) }));
+	};
 	return {
-		...t,
 		own: Number(own),
 		owe: Number(owe),
 		net: Number(net),
-		ind: Number(ind),
 		uk: Number(net - ind),
+		ind: Number(ind),
+		indInr: Number(netOf((r) => r.ccy === 'INR', 'INR')),
+		members: view === HOUSEHOLD ? members() : [],
 		liquid: Number(liquid),
 		fixed: Number(fixed),
-		locked: Number(own - liquid - fixed),
-		members: membersIn(h, t.members, currency, own, owe)
+		locked: Number(locked),
+		nLiquid: of('liquid').length,
+		nFixed: of('fixed').length,
+		nAssets: held.length,
+		nDebts: h.debts.filter((d) => weight(d.owners, view) > 0).length
 	};
 }
 
 /** Net worth as Home's hero shows it (MA-380 AC4, MA-365), in `currency`: what is owned less what is owed. The
  * Projection's year 0 is this same figure. */
-export function netWorth(h: StubHousehold, currency: DisplayCurrency, view: View = HOUSEHOLD): number {
+export function netWorth(h: Owning & Owing, currency: DisplayCurrency, view: View = HOUSEHOLD): number {
 	return inDisplay(h, view, currency).net;
 }
 
-/** `parts` as whole numbers that add up to `whole`, by largest remainder, as Assets and Debts split theirs. When `whole`
- * is too far from the parts' own sum for that (a total in dollars is its rounded pounds converted), each part first takes
- * its share of it, so what is left over is never given to a part that has nothing. In pounds each part takes its share as
- * soon as `whole` is not their sum rounded, as the backend's `share_out`. */
+/** `parts` as whole numbers that add up to `whole`, by largest remainder. When `whole` is too far from the parts' own sum
+ * for that (a total in dollars is its rounded pounds converted), what is between them is first shared by the size of each
+ * part, so it is never given to one that has nothing, and one held the other way (an overdraft, a card in credit) moves
+ * no further than the rest. In pounds it is shared as soon as `whole` is not their sum rounded, as the backend's
+ * `share_out`. */
 export function shareOut(parts: readonly Exact[], whole: bigint, currency: DisplayCurrency): bigint[] {
 	const all = total(parts);
 	const near = largestRemainderOf(parts, whole);
@@ -142,9 +208,12 @@ export function shareOut(parts: readonly Exact[], whole: bigint, currency: Displ
 		currency === 'GBP'
 			? roundOf(all) === whole
 			: sumOf(near) === whole && !parts.some((p, i) => p.n === 0n && near[i] !== 0n);
-	if (all.n === 0n || addsUp) return near;
+	const sizes = parts.map((p) => (p.n < 0n ? exact(-p.n, p.d) : p));
+	const size = total(sizes);
+	if (size.n === 0n || addsUp) return near;
+	const between = ratioOf(minus(wholeOf(whole), all), size);
 	return largestRemainderOf(
-		parts.map((p) => ratioOf(times(p, wholeOf(whole)), all)),
+		parts.map((p, i) => plus(p, times(between, sizes[i] ?? ZERO))),
 		whole
 	);
 }

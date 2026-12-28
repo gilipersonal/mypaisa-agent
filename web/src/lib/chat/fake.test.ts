@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { StreamFrame } from '#lib/api/stream.ts';
-import { formatMoney } from '#lib/formatting/money.ts';
+import { isFigureCard } from '#lib/cards/kinds.ts';
+import { convert } from '#lib/formatting/fx.ts';
+import { CURRENCIES, formatMoney } from '#lib/formatting/money.ts';
 import { dayLabel, shortDay } from '#lib/stub/dates.ts';
+import { inDisplay } from '#lib/stub/display.ts';
 import { SCENES } from '#lib/stub/figures-v5.ts';
 import { StubHousehold } from '#lib/stub/household.ts';
 import { MEMBERS, V5, adminOf, assetOf, expectAt, figuresWith, nameOf, scenesWith } from '#lib/stub/oracle.ts';
+import { buildOverview } from '#lib/stub/overview.ts';
+import { HOUSEHOLD } from '#lib/stub/sums.ts';
 import {
 	DONE_REPLY,
 	FakeTransport,
@@ -230,6 +235,47 @@ describe('the fake transport', () => {
 			was: { value: { amount: String(start.liquid_gbp) } }
 		});
 		expect(replies[1]?.text).toMatch(/, the new savings among them, /);
+	});
+
+	it('MA-488: net worth and liquid are Home’s own figures in every currency, before and after a saved record', async () => {
+		const household = new StubHousehold();
+		const r = rig(household);
+		const home = () =>
+			(['net', 'liquid'] as const).map((what) =>
+				CURRENCIES.map((currency) => ({
+					amount: String(inDisplay(household, HOUSEHOLD, currency)[what]),
+					currency
+				}))
+			);
+		const asked = async (id: string) => {
+			await r.fake.send({ id: `n${id}`, text: "What's our net worth?" });
+			await r.fake.send({ id: `q${id}`, text: 'What can we get at quickly now?' });
+			r.clock.run();
+			return ['n', 'q'].map((x) => {
+				const card = r.timeline.messages.find((m) => m.role === 'agent' && m.id === x + id)?.cards?.[0];
+				if (!card || !isFigureCard(card)) throw new Error('no figure was sent');
+				return card.body;
+			});
+		};
+		const start = home();
+		// Home's net worth in rupees is its records' own sum, and the pounds converted are not
+		expect(start[0]?.[1]?.amount).not.toBe(convert(start[0]?.[0]?.amount ?? '', 'GBP', 'INR', household.rates));
+		expect(buildOverview(household, HOUSEHOLD, 'INR').hero.net).toMatchObject(start[0]?.[1] ?? {});
+		const before = await asked('1');
+		expect(before.map((b) => b.each)).toEqual(start);
+		expect(before.map((b) => b.was)).toEqual([undefined, undefined]);
+
+		await r.fake.send({ id: 'm1', text: '£5,000 in Monzo savings' });
+		r.clock.run();
+		await r.fake.choose('m1', ADMIN.id);
+		r.clock.run();
+		await r.fake.tap('m1.draft', 'confirm');
+		r.clock.run();
+		const after = await asked('2');
+		expect(after.map((b) => b.each)).toEqual(home());
+		expect(after.map((b) => b.was?.each)).toEqual(start);
+		// the pounds the card has always sent are the same figure
+		expect(after.map((b) => b.value)).toEqual(after.map((b) => b.each?.[0]));
 	});
 
 	it('MA-380 AC2: words what is due this week and what unlocks next from the scenes and the records', () => {

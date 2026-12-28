@@ -14,9 +14,12 @@ from mypaisa_agent.wealth.ledger import NOTE, amount_of, is_read_off, target_of
 
 # The events whose figure is a dated valuation: an opening with a figure, a valuation, a balance checkpoint.
 DATED_FIGURES: Final = frozenset({EventType.OPENING, EventType.VALUATION, EventType.BALANCE_CHECKPOINT})
+# Of those, the ones someone dated themselves: an opening's day is only when the record was made.
+WITH_A_DAY: Final = frozenset({EventType.VALUATION, EventType.BALANCE_CHECKPOINT})
 A_VALUATION: Final = "a valuation"  # a valuation's note when neither the event nor the record names it
 NO_DATE: Final = "a figure with no date"  # the undated figure's note when the record names none
 VALUE_NOTE: Final = "value_note"
+VALUED: Final = "valued"
 UNDATED_VALUE: Final = "undated_value"
 UNDATED_NOTE: Final = "undated_note"
 
@@ -69,6 +72,18 @@ def dated_valuations(holding: Holding, events: Sequence[Event]) -> tuple[Valuati
         said = (newest_note or note) if newest else note
         out.append(Valuation(day, amount, said or A_VALUATION, read_off))
     return tuple(out)
+
+
+def is_dated(holding: Holding, events: Sequence[Event]) -> bool:
+    """Whether the record says when it was valued, and not only when its figure was put on record."""
+    return _text(holding.state.attrs.get(VALUED)) is not None or any(e.type in WITH_A_DAY for e in events)
+
+
+def figure_day(holding: Holding, events: Sequence[Event]) -> date:
+    """The day the figure in force went on record: its newest dated figure's, else the day the record is as of."""
+    dated = dated_valuations(holding, events)
+    day = dated[-1].day if dated else None
+    return holding.state.as_of if day is None else day
 
 
 def undated_valuation(holding: Holding) -> Valuation | None:
