@@ -87,8 +87,8 @@
    "id": "294942",
    "title": "Phase 0 · Foundations at every door",
    "version": 189,
-   "sha256": "ffbe7b3b5035e80ba2241ffd8497dab9593b58e96a3231f0d99c7befe8a4e58f",
-   "source_sha256": "ffbe7b3b5035e80ba2241ffd8497dab9593b58e96a3231f0d99c7befe8a4e58f",
+   "sha256": "dc7e455a83aa6875ef862727f5e5478fc173d3f4d92a0f89f28d106a3f0e1cde",
+   "source_sha256": "dc7e455a83aa6875ef862727f5e5478fc173d3f4d92a0f89f28d106a3f0e1cde",
    "readback_sha256": "01b582c84cc2a29f4065688f14b8388c7305c4dd4746f29bfe3528f6a1ae09b9",
    "readback_source_sha256": "5de6da8dbb33c0ba310f0e3203b4593af0bffeb1d5f42875987b2ec16c65a318",
    "readback_ok": true,
@@ -108,9 +108,9 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 112,
-   "sha256": "f759ecd7703bb79537f5761c0d55988450d13b6871d99f30a52157e22a5b99bd",
-   "source_sha256": "f759ecd7703bb79537f5761c0d55988450d13b6871d99f30a52157e22a5b99bd",
+   "version": 113,
+   "sha256": "3af43f3a031e50c7ed8714cd87540638476de16a20c2dea98d77eb4355e90dc6",
+   "source_sha256": "3af43f3a031e50c7ed8714cd87540638476de16a20c2dea98d77eb4355e90dc6",
    "readback_sha256": "840af791eb4cc5be431bd43b3c3b115d3d108c06235af09a16eeb375249e2db9",
    "readback_source_sha256": "ae940afbf4bab54255362c29375d95683a9610ce6e3a939b7171f8010c40cf95",
    "readback_ok": true,
@@ -119,9 +119,9 @@
   "phase-03": {
    "id": "327959",
    "title": "Phase 3 · Deposits, policies and four currencies",
-   "version": 66,
-   "sha256": "823d95f567fdb355ddf3994ee68e592accf4115aa52522d8afe301ec8262f261",
-   "source_sha256": "823d95f567fdb355ddf3994ee68e592accf4115aa52522d8afe301ec8262f261",
+   "version": 67,
+   "sha256": "ba56892f4febf4932b1792d01916b230748ec1f2dc90f9ab11a327a0ac06ad75",
+   "source_sha256": "ba56892f4febf4932b1792d01916b230748ec1f2dc90f9ab11a327a0ac06ad75",
    "readback_sha256": "cc765f81d558074c705ed65dfdee8df30d4ebd030a8c35cba3da2abda2c94546",
    "readback_source_sha256": "d45c66e9ee893d2988b1689ef49306827d8f1f00ebad7ff643ad1ee176a8094c",
    "readback_ok": true,
@@ -175,8 +175,8 @@
    "id": "294962",
    "title": "Phase 8 · Audit, search and the Admin center at every door",
    "version": 74,
-   "sha256": "ee879bec54649eefcd8ac9b85473ddf4e8b9d771673fb2b69aff43ec9b2c0fcb",
-   "source_sha256": "ee879bec54649eefcd8ac9b85473ddf4e8b9d771673fb2b69aff43ec9b2c0fcb",
+   "sha256": "509324fd1b20d054d544e9c1ffba645ee668411146f4f12293ca0c5180e11be9",
+   "source_sha256": "509324fd1b20d054d544e9c1ffba645ee668411146f4f12293ca0c5180e11be9",
    "readback_sha256": "41b2b6742ec5dfba6997847e786bd2d4d928ca7f1ba7a068b12cd1b87efb2d95",
    "readback_source_sha256": "0c623601a7eb191b841428bc3230f95f5dc730b00a5ab3977987ae7f793ee100",
    "readback_ok": true,
@@ -386,8 +386,8 @@
    "id": "197353",
    "title": "Screens · The design system, the mark and the iOS kit",
    "version": 20,
-   "sha256": "c8a4518dfa8f1c99445fab8e91d38b71a16def8418649870ac94507b6b093331",
-   "source_sha256": "c8a4518dfa8f1c99445fab8e91d38b71a16def8418649870ac94507b6b093331",
+   "sha256": "6dbefe68ecd863c362324c3027e8f26fbf8ab3ec09bb6e120f5e25385691911c",
+   "source_sha256": "6dbefe68ecd863c362324c3027e8f26fbf8ab3ec09bb6e120f5e25385691911c",
    "readback_sha256": "3c929c8ef2f60166859090cc1210027eb1b7d21274e20cc7fac860f970c3f010",
    "readback_source_sha256": "e38a660bccc04939e53182744b9d1905d18b0bc630b550e7b30095e5cad7168c",
    "readback_ok": true,
@@ -539,9 +539,9 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 138,
-   "sha256": "af2e1ba54102f7c0e115c20024ded8f487a61bb97a04732669da50b44314dafe",
-   "source_sha256": "af2e1ba54102f7c0e115c20024ded8f487a61bb97a04732669da50b44314dafe",
+   "version": 139,
+   "sha256": "ef18bb961f0f5f709bd4ceb79ea2349831204207d45a6f47df9d937435ece192",
+   "source_sha256": "ef18bb961f0f5f709bd4ceb79ea2349831204207d45a6f47df9d937435ece192",
    "readback_sha256": "b18294f7b6bf755356ae1c3061ca8d3943eeba9d9837f8abb940095bb7ca670a",
    "readback_source_sha256": "8761cceccce95346b1d3304ade59093aa0565d16b2fb1c188914935c193a6781",
    "readback_ok": true,
@@ -561,9 +561,9 @@
   "rec-a-notify": {
    "id": "1703997",
    "title": "🔔 §10 to §12 · Notifications, the road from the wealth tracker, and the stack",
-   "version": 57,
-   "sha256": "7eaff6decfafae7e7679bc2ee3c1f1b91653167030c33a4e1868d2b383cb35d2",
-   "source_sha256": "7eaff6decfafae7e7679bc2ee3c1f1b91653167030c33a4e1868d2b383cb35d2",
+   "version": 58,
+   "sha256": "981afba9f06f84324b07b9c00c00bc296efcca68e0baf28f7f9249638b7da9f4",
+   "source_sha256": "981afba9f06f84324b07b9c00c00bc296efcca68e0baf28f7f9249638b7da9f4",
    "readback_sha256": "7f6814d59ca373688c42a001b36f37ce535d971973fe49c08a69c86f912ff80c",
    "readback_source_sha256": "9dde705d19220e73b0a10e9fccbbbf3976a102c24372ac9323636fd28920611c",
    "readback_ok": true,
@@ -605,9 +605,9 @@
   "rec-a-delivery": {
    "id": "1540302",
    "title": "🚀 §17 · Environments, domains and delivery",
-   "version": 106,
-   "sha256": "b0fb7b12baf8b64302849dd252be7d13662ed74cefd475618940a07174ccd182",
-   "source_sha256": "b0fb7b12baf8b64302849dd252be7d13662ed74cefd475618940a07174ccd182",
+   "version": 107,
+   "sha256": "c4291abacf61a03b9fd580bf0a526377179e313d0077cf6b91a00380207520c6",
+   "source_sha256": "c4291abacf61a03b9fd580bf0a526377179e313d0077cf6b91a00380207520c6",
    "readback_sha256": "fa322900bba49b2d83ee5a4bc3be9522c1cb633ef6851152c3c589680e6ec673",
    "readback_source_sha256": "bbb4473e311c2f0d12aec72db23db79d18d3c873ab89b5783e7f3a0a34672b23",
    "readback_ok": true,
@@ -901,9 +901,9 @@
   },
   "phase-00-system.jpg": {
    "page": "phase-00",
-   "media": "bae3c634-8b00-4418-b669-a7a7316727da",
+   "media": "07b2121b-ca4a-47e7-aea6-3e45fd3572f5",
    "collection": "contentId-294942",
-   "source": "87043c39166fe0261d2b3a37ebacdfd5b73c24467d69ef79a2c8e8123833bd5b"
+   "source": "cd9402eb5c0c64f39e80e749a0b052815daecf7bce8042e39ddab0c056709f4c"
   },
   "phase-01-web.jpg": {
    "page": "phase-01",
@@ -1015,9 +1015,9 @@
   },
   "phase-08-system.jpg": {
    "page": "phase-08",
-   "media": "c04cbfcc-2185-43b5-a237-7e6435e3595d",
+   "media": "3e580717-df88-4013-abe6-83de4872c821",
    "collection": "contentId-294962",
-   "source": "00fe14d8c5bbfd189922bd77f681881b0cee55ffc1273eab0badc203518d7959"
+   "source": "ef6f510cbb997f4f35350c259f7c9543d874ee23283a56c7136c8f1d4a64ec76"
   },
   "phase-09-web.jpg": {
    "page": "phase-09",
@@ -1279,15 +1279,15 @@
   },
   "screens-system-foundations.jpg": {
    "page": "screens-system",
-   "media": "99ccda30-6280-42df-af48-b6d8749b6256",
+   "media": "e71371aa-c192-4d41-87e6-6e82e63234fb",
    "collection": "contentId-197353",
-   "source": "39330deaf3e7b369124c9d221d79942b8dd3c8615a232e057880ecefe357710c"
+   "source": "4da3dc4ff7090bd975546a9ab1641d4aa0671fb3ae963a26900b5802e9e67b9b"
   },
   "screens-system-components.jpg": {
    "page": "screens-system",
-   "media": "a3301b90-2971-4e67-8ddb-f70879843c41",
+   "media": "36c123c0-6e15-461d-9547-20aad00e3d8e",
    "collection": "contentId-197353",
-   "source": "ce1ce92b6461d59f98a4f99e434b0043b11d07df11c649d08b93601e6b0cd893"
+   "source": "cb88906408c4fa558760acfe25501dbbe3aae50b8f7efa9f7b2d5f3204a9c547"
   },
   "screens-system-components-2.jpg": {
    "page": "screens-system",
@@ -1297,9 +1297,9 @@
   },
   "screens-system-mypaisa-ds-v1.jpg": {
    "page": "screens-system",
-   "media": "87eb8835-c466-416d-9771-2b15d44bb680",
+   "media": "f9886698-deb1-4500-bf28-53a5d75f8035",
    "collection": "contentId-197353",
-   "source": "f6862a2867dc9840efeb70781c042ceae944365615b1e766f966a0392aa137dd"
+   "source": "f375e303bcc091cf0420c5179fe68da0a1d7e7ed0230cc6eecf7e7a4fe2baf9d"
   },
   "screens-system-ios-kit.jpg": {
    "page": "screens-system",

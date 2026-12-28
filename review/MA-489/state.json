@@ -2,7 +2,7 @@
  "story": "MA-489",
  "rounds": 1,
  "reviewed_sha": "89556c5716c9950accdab9b00f95de2fa1d13488",
- "status": "round 1 found 8 blocking findings; 7 are fixed and R1-b2 waits for Arun",
+ "status": "round 1's fixes merged on Arun's word (28 Dec 2026: \"Merge now\"); no round 2",
  "history": [
   {
    "round": 1,
@@ -113,8 +113,9 @@
      "lane": "b",
      "anchor": "docs/trace.json:20690",
      "evidence": "MA-489's acceptance asks for the picked option to be drawn for a loan before the build; no loan was drawn, and no record says that part of the line was dropped.",
-     "status": "open",
-     "note": "Put to Arun with the round's result: a loan's page keeps MA-473's two sides, as the options page told him on 28 Dec 2026. The row and decision.md now say what is left out; his answer closes it."
+     "status": "fixed",
+     "note": "Settled by Arun, 28 Dec 2026: told that loans keep the page they have unless he says otherwise, he answered \"Merge now\". The acceptance in Jira, the row and decision.md say what was left out.",
+     "ledger": "o1"
     },
     {
      "id": "R1-b3",
@@ -517,8 +518,8 @@
      "lane": "f",
      "anchor": "web/src/lib/styles/tokens.css:121",
      "evidence": "The red badge's fill is too close to the dark cards and the navy to stand out as a mark at low brightness, though the words on it read well.",
-     "status": "open",
-     "note": "A colour of the design system, so it is his to choose: lighter, or with an edge."
+     "status": "wontfix",
+     "note": "Left as it is by Arun, 28 Dec 2026: told the badge looks faint on dark cards though its figure reads well, and that it stays unless he says otherwise, he answered \"Merge now\"."
     },
     {
      "id": "R1-f408",
@@ -595,7 +596,8 @@
      "evidence": "The two test ids added for a figure that rose or fell, mp.change and mp.change.note, are on no element at either door.",
      "status": "fixed"
     }
-   ]
+   ],
+   "next_round": "None: Arun said \"Merge now\" (28 Dec 2026) to round 2 on round 1's fixes, then merge, or merge now"
   }
  ],
  "next_round": "Round 2, on Arun's yes: the fixes of round 1 and their joins, git diff 89556c57..HEAD; lanes a, b, c, d and f"

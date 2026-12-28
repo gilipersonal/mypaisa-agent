@@ -1,8 +1,17 @@
 {
  "version": 1,
  "about": "Jira read incrementally by /plan-sync (MA-303): the last sync's time, the keys still drifting, the trace keys Jira does not have (missing, kept out of the query and reported), the last query printed (its JQL, kind, the keys it names and its time), and per key a short hash of what Jira said (summary, parent, labels, status, due date) and of the trace's row. Written only by `python3 scripts/plan_sync.py jira-sync query` and `record`: `record <file> --for-query` moves last_sync to the query's time only when the file answers that query whole; `record <file> --keys MA-n` records those keys and never moves it. `/plan-sync --all` reads everything again.",
- "last_sync": "2026-12-27T15:29:15+00:00",
- "pending": [],
+ "last_sync": "2026-12-28T12:35:14+00:00",
+ "pending": [
+  "MA-391",
+  "MA-478",
+  "MA-482",
+  "MA-485",
+  "MA-486",
+  "MA-489",
+  "MA-491",
+  "MA-492"
+ ],
  "missing": [],
  "query": null,
  "issues": {
@@ -51,16 +60,16 @@
    "repo": "5501d81425b4"
   },
   "MA-12": {
-   "jira": "4ac266201d2d",
-   "repo": "e1d15f2ad7b9"
-  },
-  "MA-13": {
-   "jira": "631265dea36b",
+   "jira": "edfc3c6f4e76",
    "repo": "b05e616c7787"
   },
+  "MA-13": {
+   "jira": "5b55dcc2a846",
+   "repo": "d0e644d8cf51"
+  },
   "MA-14": {
-   "jira": "b1b81970ed45",
-   "repo": "a54cf2b61d43"
+   "jira": "3c1da2dbe7a6",
+   "repo": "1af0fcbd98a0"
   },
   "MA-15": {
    "jira": "6039b3b77308",
@@ -75,8 +84,8 @@
    "repo": "80c0cc5a3eb8"
   },
   "MA-18": {
-   "jira": "3f4869403375",
-   "repo": "39440c6bdc27"
+   "jira": "b9b9db734497",
+   "repo": "e37a4bfc917c"
   },
   "MA-19": {
    "jira": "2492daf037e8",
@@ -511,8 +520,8 @@
    "repo": "e341a1fc7b7a"
   },
   "MA-127": {
-   "jira": "c25ac1c43db2",
-   "repo": "2d463d7648d5"
+   "jira": "adb55164e728",
+   "repo": "414d0151532d"
   },
   "MA-128": {
    "jira": "c98ccdfd1d81",
@@ -591,8 +600,8 @@
    "repo": "95dc826e8df3"
   },
   "MA-147": {
-   "jira": "c95be483c919",
-   "repo": "80a2ff7e58ec"
+   "jira": "615cdeb462ae",
+   "repo": "56026aa2968f"
   },
   "MA-148": {
    "jira": "47999fc0537c",
@@ -703,8 +712,8 @@
    "repo": "0e32425cbb74"
   },
   "MA-175": {
-   "jira": "3d0ee21d2475",
-   "repo": "56026aa2968f"
+   "jira": "a156404ea6cd",
+   "repo": "aa1a7015b1a8"
   },
   "MA-176": {
    "jira": "68f96852bf15",
@@ -751,28 +760,28 @@
    "repo": "068db28c1a5e"
   },
   "MA-187": {
-   "jira": "da5d76629002",
-   "repo": "38844e598143"
+   "jira": "49f10a3338f0",
+   "repo": "f7d73b7e81e4"
   },
   "MA-188": {
-   "jira": "640a4acf7d8a",
-   "repo": "61070caf3274"
+   "jira": "d3c60fbeccf1",
+   "repo": "ce97430b6715"
   },
   "MA-189": {
-   "jira": "c14a1b6ea858",
-   "repo": "bdff5323a3ad"
+   "jira": "b7b58ab11764",
+   "repo": "5c5f66bafccb"
   },
   "MA-190": {
-   "jira": "e882b8b89028",
-   "repo": "e24dcc0de9dd"
+   "jira": "5fd73ff9e0bd",
+   "repo": "4ddec164ce25"
   },
   "MA-191": {
-   "jira": "d6d47e99da21",
-   "repo": "15dffc9ad6d3"
+   "jira": "c72fabe69ec6",
+   "repo": "ca0db00b4481"
   },
   "MA-192": {
-   "jira": "8864da5cc64f",
-   "repo": "8577ac419f22"
+   "jira": "1daff64856c7",
+   "repo": "b4e9d0180c7e"
   },
   "MA-193": {
    "jira": "ce10ace664d1",
@@ -1973,6 +1982,10 @@
   "MA-493": {
    "jira": "38759705ffcb",
    "repo": "656335348f14"
+  },
+  "MA-488": {
+   "jira": "ff2ccaa33485",
+   "repo": "4c79011b1c45"
   }
  }
 }

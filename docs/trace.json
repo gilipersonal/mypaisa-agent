@@ -20687,7 +20687,7 @@
           "board": "8 · iPhone · Flat being built, amounts hidden · Dark"
         }
       ],
-      "notes": "Filed 27 Dec 2026 from Arun's words on a flat being built, a savings account and a term deposit: \"Shows a lot of blank spaces. Can we think of a better design so that it's compact, dense, and have maybe some motion graphics and animations compatible with everything? iOS, iPhone.\" Its design round (docs/design/reviews/MA-489/) draws three options as moving pages; the picked one is drawn as boards, for every other record too, before any code. It replaces MA-473's two sides where he picks another layout. Picked 1a, One picture, everything round it (Arun, 27 Dec 2026: \"1a and 2a\"; 28 Dec: \"Yes, build 3a\", which named the api's part too; docs/design/reviews/MA-489/decision.md, docs/backend/asset-page-design.md). One frame for every kind of asset: the head with its two tags, a line that says what is lit, one drawing of nine, and the figures round it; the api sends every sentence, sum and length (wealth/pictures/). It replaces MA-473's two sides on an asset; a loan keeps them. A record's money trail (MA-469) is no longer drawn on its own page, and the details not on record are counted on one tile, which opens the list, in place of Not applicable rows (MA-452). Built in the browser; the iPhone's boards are drawn and wait until he says. Left: a loan's page keeps MA-473's two sides; the acceptance names a loan, the options page told Arun \"Loans keep the pages they have.\" (28 Dec 2026), and it is put to him again at the merge question.",
+      "notes": "Filed 27 Dec 2026 from Arun's words on a flat being built, a savings account and a term deposit: \"Shows a lot of blank spaces. Can we think of a better design so that it's compact, dense, and have maybe some motion graphics and animations compatible with everything? iOS, iPhone.\" Its design round (docs/design/reviews/MA-489/) draws three options as moving pages; the picked one is drawn as boards, for every other record too, before any code. It replaces MA-473's two sides where he picks another layout. Picked 1a, One picture, everything round it (Arun, 27 Dec 2026: \"1a and 2a\"; 28 Dec: \"Yes, build 3a\", which named the api's part too; docs/design/reviews/MA-489/decision.md, docs/backend/asset-page-design.md). One frame for every kind of asset: the head with its two tags, a line that says what is lit, one drawing of nine, and the figures round it; the api sends every sentence, sum and length (wealth/pictures/). It replaces MA-473's two sides on an asset; a loan keeps them. A record's money trail (MA-469) is no longer drawn on its own page, and the details not on record are counted on one tile, which opens the list, in place of Not applicable rows (MA-452). Built in the browser; the iPhone's boards are drawn and wait until he says. Left: a loan's page keeps MA-473's two sides (Arun, 28 Dec 2026): the acceptance named a loan, he was told none was drawn, and he answered \"Merge now\".",
       "code": [
         "backend/CLAUDE.md",
         "backend/openapi.json",
@@ -20795,7 +20795,12 @@
         "web/src/lib/wealth/picture.ts",
         "web/src/lib/wealth/records.ts",
         "web/src/lib/wealth/tags.ts",
-        "web/src/lib/wealth/trail.ts"
+        "web/src/lib/wealth/trail.ts",
+        "backend/tests/unit/test_wealth_trail.py",
+        "web/src/lib/components/records/History.svelte",
+        "web/src/lib/components/records/Ledger.svelte",
+        "web/src/lib/components/records/ListPane.svelte",
+        "web/src/lib/styles/records.css"
       ]
     },
     {

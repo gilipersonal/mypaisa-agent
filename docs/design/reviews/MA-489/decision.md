@@ -126,6 +126,6 @@ pensions, investments and cash.
 
 **Settled:** a PPF and a life policy are tagged Locked in, and the dark card counts them under Locked, on Assets, and in `GET /v1/overview`'s liquidity figures; Home in the browser has no such card since MA-477 (Arun, 28 Dec 2026: "Yes, build 3a", to "Build 3a, and count PPF and life policies as Locked?"). What is owned does not change.
 
-**Loans:** a loan's page keeps MA-473's two sides, as the options page told Arun on 28 Dec 2026 ("Loans keep the pages they have."), and it is put to him again at the merge question.
+**Loans:** Left: a loan's page keeps MA-473's two sides (Arun, 28 Dec 2026). The options page had said so ("Loans keep the pages they have."); he was told again before the merge that the story had asked for a drawing and none was made, and answered "Merge now".
 
 **For the build:** at 1024 px the key's words nearly touch; "Movable" may leave a phone's deposit rows if they feel tall; the XIRR chip is 26 px tall with a larger press area; a pension's details have a pencil only where the app allows one.

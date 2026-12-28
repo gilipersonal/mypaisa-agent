@@ -78,7 +78,15 @@ def r1_f502() -> None:
     vitest(f"{RECORDS}/picture/asset-page.test.ts", "what is inside an account, beside its graph", 3)
 
 
-CHECKS = {f.__name__.replace("_", "-"): f for f in (r1_b1, r1_f101, r1_f301, r1_f401, r1_f402, r1_f501, r1_f502)}
+def o1() -> None:
+    """What the story left out is said where its pick is recorded."""
+    for path in ("docs/trace.json", "docs/design/reviews/MA-489/decision.md"):
+        said = " ".join((ROOT / path).read_text(encoding="utf-8").split())
+        if "Left: a loan's page keeps MA-473's two sides (Arun, 28 Dec 2026)" not in said:
+            sys.exit(f"{path} does not say that a loan keeps its page")
+
+
+CHECKS = {f.__name__.replace("_", "-"): f for f in (r1_b1, r1_f101, r1_f301, r1_f401, r1_f402, r1_f501, r1_f502, o1)}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or CHECKS:
