@@ -19,7 +19,7 @@
 	var pts = [now].concat(D.schedule), t = pts.map(function (p, i) { return i ? P.month(p.month) + 1 : P.month(D.schedule[0].month) + 0.06; });
 	var ends = {}, stops = []; loans.forEach(function (d) { var m = P.month(d.last_month_owed) + 1; (ends[m] = ends[m] || []).push(d); });
 	Object.keys(ends).map(Number).sort(function (a, b) { return a - b; }).forEach(function (m) { var i = t.indexOf(m + 1); if (i < 0) i = t.length - 1; stops.push({ i: i, t: t[i], month: pts[i].say, who: ends[m] }); });
-	function names(list) { var n = list.map(function (d) { return P.phone() ? P.short(d.name) : d.name; }); if (n.length > 3) n = n.slice(0, 2).concat([(n.length - 2) + ' more']); return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0]; }
+	function names(list) { var n = list.map(function (d) { return d.tone === 'c2' ? 'the mortgage' : P.short(d.name); }); if (n.length > 3) n = n.slice(0, 2).concat([(n.length - 2) + ' more']); return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0]; }
 	function ended(i) { return stops.filter(function (s) { return s.i === i; })[0]; }
 	function told(i) { var s = ended(i), left = i ? pts[i].left : D.total.n; if (!i) return 'Today: ' + D.total.say + ' owed.'; return pts[i].say + ': ' + (s ? names(s.who) + (s.who.length > 1 ? ' are' : ' is') + ' paid off. ' : '') + (left ? K.pounds(left) + ' left.' : 'Debt-free.'); }
 
@@ -30,11 +30,11 @@
 		if (!loans.length) return none(wideW, big);
 		var many = stops.length > 9;
 		land = P.land({
-			host: P.host('land'), t: t, sheets: sheets, tall: big ? 254 : 172, height: big ? 412 : 398, ground: 42, left: big ? 26 : 20, shore: big ? wideW - 164 : wideW - 58, tagLow: !big, sun: big ? 58 : 32, marks: [50, 100, 150].map(function (v) { return { v: v * 1000, say: '£' + v + 'k' }; }).filter(function (m) { return m.v < D.total.n * 0.75; }), near: split, label: 'Walk through the months to debt-free', roof: big ? 8 : 104, keep: [P.host('plaque')],
+			host: P.host('land'), t: t, sheets: sheets, tall: big ? 254 : 160, height: big ? 412 : wideW < 345 ? 410 : 392, ground: 42, left: big ? 26 : 20, shore: big ? wideW - 164 : wideW - 58, tagLow: !big, sun: big ? 58 : 32, marks: [50, 100, 150].map(function (v) { return { v: v * 1000, say: '£' + v + 'k' }; }).filter(function (m) { return m.v < D.total.n * 0.75; }), near: split, label: 'Walk through the months to debt-free', roof: big ? 8 : 100, keep: [P.host('plaque')],
 			say: told, pill: function (i) { return i ? pts[i].say : 'Today'; }, move: move, pick: pick, tag: tag,
-			flags: stops.map(function (s) { var free = s === last; return { t: s.t, small: !big && !free, month: free ? 'Debt-free' : s.month, pole: free ? (big ? 74 : 44) : 14, say: s.month + ': ' + names(s.who) + ' paid off. Walk there', names: free ? [{ text: s.month }] : s.who.slice(0, many ? 1 : 3).map(function (d) { return { text: P.short(d.name), tone: d.tone, nth: P.nth[d.id] }; }), go: function () { land.walk(s.i, 700); } }; })
+			flags: stops.map(function (s) { var free = s === last; return { t: s.t, small: !big && !free, month: free ? 'Debt-free' : s.month, pole: free ? (big ? 78 : 44) : 14, say: s.month + ': ' + names(s.who) + ' paid off. Walk there', names: free ? [{ text: s.month }] : s.who.slice(0, many ? 1 : 3).map(function (d) { return { text: P.short(d.name), tone: d.tone, nth: P.nth[d.id] }; }), go: function () { land.walk(s.i, 700); } }; })
 		});
-		var st = P.empty(P.host('stops')); calm = P.stops(function () { return land; }, [{ i: 0 }].concat(stops)); st.appendChild(calm); line(0);
+		line.key = false; line.says = ''; var st = P.empty(P.host('stops')); calm = P.stops(function () { return land; }, [{ i: 0 }].concat(stops)); st.appendChild(calm); line(0);
 	});
 	function none(w, big) { var y = P.month(D.schedule[0].month); land = P.land({ host: P.host('land'), t: [y, y + 36], sheets: [], tall: 10, height: big ? 300 : 300, shore: Math.round(w * 0.42), left: 0, sun: big ? 60 : 44, at: 1, pill: function () { return 'Today'; }, say: function () { return 'Nothing is owed.'; } }); P.host('line').textContent = 'Nothing is owed. A loan or a card you add starts the range.'; P.empty(P.host('key')); }
 
@@ -44,22 +44,23 @@
 		var h = P.empty(P.host('plaque')); h.appendChild(plq.over); h.appendChild(el('div', 'figs', [plq.fig, plq.alt])); h.appendChild(plq.why);
 	}
 	function set(n, text) { P.words(P.empty(n), text); }
+	/* told on every step, with the month the walker is in: the figure, the words and the cards all go with that month */
 	function move(i, done, v) {
 		if (P.hidden) { set(plq.fig, i && !pts[i].left ? '£0' : D.total.say); } else plq.fig.textContent = done ? (i ? K.pounds(pts[i].left) : D.total.say) : K.pounds(v);
-		if (move.at !== i) {
-			move.at = i; plq.over.textContent = i ? 'Left after ' + pts[i].say : 'What we owe'; set(plq.alt, i ? '' : D.total_alt ? D.total_alt.say : ''); plq.alt.hidden = !!i;
-			var gone = loans.filter(function (d) { return i && t[i] > P.month(d.last_month_owed) + 1; }).length; set(plq.why, i ? (P.hidden ? '' : K.pounds(D.total.n - pts[i].left) + ' less than today. ') + (gone ? gone + ' of ' + loans.length + ' loans paid off.' : 'All ' + loans.length + ' loans still running.') : D.line);
-		}
-		if (done) line(i);
+		if (move.at === i) return; var was = move.at || 0; move.at = i;
+		set(plq.over, i ? 'Left after ' + pts[i].say : 'What we owe'); set(plq.alt, i ? '' : D.total_alt ? D.total_alt.say : ''); plq.alt.hidden = !!i;
+		var gone = loans.filter(function (d) { return i && t[i] > P.month(d.last_month_owed) + 1; }).length; set(plq.why, i ? (P.hidden ? '' : K.pounds(D.total.n - pts[i].left) + ' less than today. ') + (gone ? gone + ' of ' + loans.length + ' loans paid off.' : 'All ' + loans.length + ' loans still running.') : D.line);
+		if (stops.some(function (s) { return s.i > was && s.i <= i; })) K.play(plq.fig, [{ transform: 'none' }, { transform: 'translateY(5px) scale(0.97)', offset: 0.35 }, { transform: 'none' }], 320);
+		line(i, was);
 	}
 	function gives(who) { var f = P.frees(who); return !f ? '' : who.length > 1 ? '. Together they ' + f.replace('frees', 'free') : '. It ' + f; }
-	function line(i) {
-		var s = ended(i), next = stops.filter(function (q) { return q.i > i; })[0], n = P.host('line'); move.at = i;
-		set(n, s ? (s === stops[stops.length - 1] ? 'Debt-free: ' + names(s.who) + ' ends, ' + s.month : s.month + ': ' + names(s.who) + (s.who.length > 1 ? ' are' : ' is') + ' paid off' + gives(s.who)) : 'Next to end: ' + names(next.who) + ', ' + next.month + gives(next.who));
-		K.play(n, [{ transform: 'translateY(5px)' }, { transform: 'none' }], 200);
-		var wide = split ? stops[stops.length - 2].month.split(' ')[1] : '';
-		set(P.host('key'), P.hidden ? 'Heights are even while amounts are hidden; only the dates are true.' : i ? (P.phone() ? 'Drag the walker, or use the arrows.' : 'Drag the walker, or press a flag.') : (P.phone() ? 'Height is what is owed. A peak and a band of sky are a year' : 'Height is what is owed after each month. A peak and a band of sky are a year') + (P.phone() ? '.' : wide ? '; the years to ' + wide + ' are drawn wider.' : '.'));
-		loans.forEach(function (d) { var r = rows[d.id]; if (!r) return; var over = i > 0 && t[i] > P.month(d.last_month_owed) + 1; r.classList.toggle('over', over); r.classList.toggle('p-on', !!s && s.who.indexOf(d) >= 0); }); calm && calm.show();
+	function line(i, was) {
+		/* the end just passed is said until the walker is a month or two on; then the next one to come */
+		var last = stops[stops.length - 1], s = ended(i) || stops.filter(function (q) { return q.i <= i && t[i] - q.t <= 2 && i < last.i && was != null && was < i; }).pop(), next = stops.filter(function (q) { return q.i > i; })[0], n = P.host('line'); move.at = i;
+		var says = s ? (s === last ? 'Debt-free in ' + s.month + ': ' + names(s.who) + ' is the last to end' : s.month + ': ' + names(s.who) + (s.who.length > 1 ? ' are' : ' is') + ' paid off' + gives(s.who)) : 'Next to end: ' + names(next.who) + ', ' + next.month + gives(next.who);
+		if (line.says !== says) { line.says = says; set(n, says + (/[.)]$/.test(says) ? '' : '.')); K.play(n, [{ transform: 'translateY(5px)' }, { transform: 'none' }], 200); }
+		if (!line.key) { line.key = true; var wide = split ? stops[stops.length - 2].month.split(' ')[1] : ''; set(P.host('key'), P.hidden ? 'Heights are even while amounts are hidden; only the dates are true.' : P.phone() ? 'Height is what is owed after each month. Drag the walker.' : 'Height is what is owed' + (wide ? '; the years to ' + wide + ' are drawn wider' : '') + '. Drag the walker.'); }
+		loans.forEach(function (d) { var r = rows[d.id]; if (!r) return; var over = i > 0 && t[i] >= P.month(d.last_month_owed) + 2; r.classList.toggle('over', over); r.classList.toggle('p-on', !!s && s.who.indexOf(d) >= 0); }); calm && calm.show();
 	}
 	/* ---- a sheet touched: it lifts, its tag stands over it, its row lights ---- */
 	function pick(id) { Object.keys(rows).forEach(function (k) { rows[k].classList.toggle('p-on', k === id); }); }
@@ -67,34 +68,36 @@
 
 	function facts() { var h = P.empty(P.host('facts')); D.facts.forEach(function (f) { h.appendChild(P.stat(f)); }); }
 
-	/* ---- the debts: a hill each, or a range for each member ---- */
-	function pic(d, big) { var was = d.repaid ? d.in_pounds.n / (1 - d.repaid.share) : 0; return d.last_month_owed ? P.hill(P.sheets([d], pts), t, { was: was, w: big || 100, h: big ? big === 256 ? 112 : 150 : 56 }) : P.creditCard({ small: true }); }
-	function ground(d) { return d.last_month_owed ? P.paint(d.tone, P.nth[d.id]) : 'var(--mp-hero)'; }
-	/* a debt is a card in its kind's colour, whole; pressed, it grows into its pop-up and goes back where it was */
-	function row(d, inPop, span) {
-		var card = !d.last_month_owed, a = d.name.split(' · '), n = el('li', 'd-row' + (card ? ' cc' : '') + (span > 1 ? ' wide' : ''), el('button', 'd-card p-fld' + (card ? ' navy' : ''), [el('span', 'd-nm', [el('span', a[1] ? 'k two' : 'k', a[1] ? a[0] : d.kind), el('b', '', a[1] || a[0])]), el('b', 'd-fig', d.in_pounds.say), el('span', 'd-note', [el('span', 'd-n', d.note), el('span', 'd-over', 'Paid off by then')]), el('span', 'd-pic', pic(d, span > 1 ? 256 : 0))], { type: 'button', 'aria-haspopup': 'dialog', css: '--c:' + ground(d), go: function (e) { open(d, e.currentTarget); } }), { 'data-row': d.id, css: '--sp:' + (span || 1) });
-		if (!inPop && !card) rows[d.id] = n; return n;
+	/* ---- the debts: one scene each. A debt's own hill runs along its card's foot and falls to its end; the words stand on the clear field over it ---- */
+	function hill(d, w, h, foot) { return P.hill(P.sheets([d], pts), t, { was: h > 60 && d.repaid ? d.in_pounds.n / (1 - d.repaid.share) : 0, w: w, h: h, foot: foot }); }
+	function ground(d) { return P.paint(d.tone, P.nth[d.id]); }
+	/* pressed, the card grows into its pop-up and goes back where it was */
+	function row(d, w) {
+		var a = d.name.split(' · '), n = el('li', 'd-row', el('button', 'd-card p-fld', [el('span', 'd-nm', [el('span', a[1] ? 'k two' : 'k', a[1] ? a[0] : d.kind), el('b', '', a[1] || a[0])]), el('b', 'd-fig', d.in_pounds.say), el('span', 'd-note', [P.parts(d.note, 'd-n'), el('span', 'd-over', 'Paid off by then')]), hill(d, w, P.phone() ? 28 : 44, true)], { type: 'button', 'aria-haspopup': 'dialog', css: '--c:' + ground(d), go: function (e) { open(d, e.currentTarget); } }), { 'data-row': d.id });
+		return n;
 	}
 	function open(d, from) {
-		var owed = d.last_month_owed, m = /(?:ends|paid off) (\w+ \d{4})/.exec(d.note), free = owed ? 'You’ll be free of this in ' + (m ? m[1] : P.sayMonth(P.month(owed) + 1)) + '.' : 'Nothing is owed on this today.', back = P.frees([d]);
+		var owed = d.last_month_owed, card = !owed, m = /(?:ends|paid off) (\w+ \d{4})/.exec(d.note), free = owed ? 'You’ll be free of this in ' + (m ? m[1] : P.sayMonth(P.month(owed) + 1)) + '.' : 'Nothing is owed on this today.', back = P.frees([d]);
 		var facts = [['In rupees', d.in_rupees && d.in_rupees.say], ['Share of all we owe', d.share], ['Paid back so far', d.repaid && d.repaid.text.replace(' repaid', '')], ['Each month', P.monthly(d)]].filter(function (q) { return q[1]; });
-		P.pop(d.name, d.note, [el('div', 'd-big p-fld' + (owed ? '' : ' navy'), [el('b', 'd-fig', d.in_pounds.say), el('p', '', free + (back ? ' It ' + back + '.' : '')), el('div', 'd-pic', pic(d, P.phone() ? 390 : 520))]), el('div', 'd-facts2', facts.map(function (q) { return el('div', '', [el('span', 'mp-foot mp-ink2', q[0]), el('b', '', q[1])]); })),
+		P.pop(d.name, d.note, [el('div', 'd-big p-fld', [el('b', 'd-fig', d.in_pounds.say), el('p', '', free + (back ? ' It ' + back + '.' : '')), card ? null : el('div', 'd-pic', hill(d, P.phone() ? 390 : 520, 150, true))]), el('div', 'd-facts2', facts.map(function (q) { return el('div', '', [el('span', 'mp-foot mp-ink2', q[0]), el('b', '', q[1])]); })),
 			el('div', 'p-acts', [owed ? el('button', 'mp-btn mp-btn-tinted d-lift', 'Lift it out', { type: 'button', go: function () { P.close(); show(d.id); } }) : null, el('a', 'mp-btn p-save', 'Open its page', { href: '#' })])], from, ground(d));
 	}
 	function show(id) { var s = land.stage.getBoundingClientRect(); if (s.top < 0 || s.top > innerHeight * 0.5) land.stage.scrollIntoView({ block: 'start', behavior: K.reduced() ? 'auto' : 'smooth' }); land.lift(land.lifted() === id ? null : id); }
 	function list() {
-		var h = P.empty(P.host('list')), big = !P.phone(), sum = D.debts.length; rows = {};
+		var h = P.empty(P.host('list')), big = !P.phone(), all = loans.slice(), sum = all.length; rows = {};
 		var seg = el('div', 'mp-seg', [['loan', 'By loan'], ['member', 'By member']].map(function (q) { return el('button', 'mp-seg-i' + (mode === q[0] ? ' on' : ''), q[1], { type: 'button', 'aria-pressed': mode === q[0], go: function () { if (mode === q[0]) return; mode = q[0]; list(); land && loans.length && land.quiet(null); var b = K.$('.mp-seg-i.on', h); b.focus(); K.play(K.$('.d-rows,.d-mem', h), [{ transform: 'translateY(10px)' }, { transform: 'none' }], 220); } }); }), { role: 'group', 'aria-label': 'Split what we owe by' });
-		h.appendChild(P.head(sum ? loans.length + (loans.length === 1 ? ' loan' : ' loans') + (sum > loans.length ? ' and a card' : '') : 'No debts', sum && D.by_member && !P.trial ? seg : '', 'd-h1')); if (!sum) { h.appendChild(el('p', 'p-note', 'Nothing is owed by this member.')); return; }
+		h.appendChild(P.head(sum ? sum + (sum === 1 ? ' loan' : ' loans') : D.card ? 'No loans' : 'No debts', sum && D.by_member && !P.trial ? seg : '', 'd-h1')); if (!sum) { h.appendChild(el('p', 'p-note', 'Nothing is owed by this member.')); return; }
 		if (mode === 'member') return members(h);
-		var max = big ? 10 : 3, box = el('ul', 'd-rows'), some = D.debts.slice(0, sum > max ? max : sum); var spare = big ? (4 - (some.length + 1) % 4) % 4 : 0; some.forEach(function (d, i) { box.appendChild(row(d, false, big ? (i ? (i === some.length - 1 ? 1 + spare : 1) : 2) : 1)); }); h.appendChild(box);
-		if (sum > some.length) { var rest = D.debts.slice(some.length), n = rest.reduce(function (a, d) { return a + d.in_pounds.n; }, 0); h.appendChild(P.more('Show all ' + sum + ' · the other ' + rest.length + ' come to ' + K.pounds(n), function (e) { P.pop(loans.length + ' loans' + (sum > loans.length ? ' and a card' : ''), D.total.say + ' in all', el('ul', 'd-rows one', D.debts.map(function (d) { return row(d, true); })), e.currentTarget); })); }
+		/* the largest leads at double width; the cards always fill their rows */
+		var w = rec.clientWidth, cols = big ? Math.max(3, Math.min(5, Math.floor((w + 10) / 212))) : 1, max = big ? cols * 2 - 1 : 3, some = all.slice(0, sum > max ? max : sum), cell = (w - 10 * (cols - 1)) / cols, box = el('ul', 'd-rows', null, { css: '--n:' + cols }), spare = big ? (cols - (some.length + 1) % cols) % cols : 0, lead = big ? Math.min(cols, 2 + spare) : 1, tail = big ? 1 + Math.max(0, 2 + spare - cols) : 1;
+		some.forEach(function (d, i) { var span = i ? (i === some.length - 1 ? tail : 1) : some.length === 1 ? cols : lead, n = rows[d.id] = row(d, Math.round(cell * span + 10 * (span - 1))); n.style.setProperty('--sp', span); if (span > 1) n.classList.add('wide'); box.appendChild(n); }); h.appendChild(box);
+		if (sum > some.length) { var rest = all.slice(some.length), n = rest.reduce(function (a, d) { return a + d.in_pounds.n; }, 0); h.appendChild(P.more('Show all ' + sum + '. The other ' + rest.length + ' come to ' + K.pounds(n), function (e) { P.pop(sum + ' loans', K.pounds(all.reduce(function (a, d) { return a + d.in_pounds.n; }, 0)) + ' in all', el('ul', 'd-rows one', all.map(function (d) { return row(d, P.phone() ? 350 : 480); })), e.currentTarget); })); }
 	}
 	function members(h) {
 		var box = el('div', 'd-mem'); D.by_member.filter(function (m) { return !m.total; }).forEach(function (m) {
 			var mine = D.member_debts[m.who] || [], part = {}; mine.forEach(function (q) { var half = / \(half\)$/.test(q.label), d = loans.filter(function (x) { return x.name === q.label.replace(/ \(half\)$/, ''); })[0]; if (d) part[d.id] = half ? 0.5 : 1; });
 			var sh = P.sheets(loans, pts, part);
-			box.appendChild(el('section', 'd-m', [el('header', '', [el('h3', '', m.who), el('b', '', m.owes.say)]), sh.length ? P.hill(sh, t, { w: 330, h: 92 }) : calmSea(), el('dl', '', [['Each month', m.month.say], ['Interest left', m.interest_left.say]].map(function (q) { return el('div', '', [el('dt', 'mp-foot mp-ink2', q[0]), el('dd', '', q[1])]); })),
+			box.appendChild(el('section', 'd-m', [el('header', '', [el('h3', '', m.who), el('b', '', m.owes.say)]), sh.length ? P.hill(sh, t, { w: Math.round(P.phone() ? rec.clientWidth : rec.clientWidth / 3), h: 96 }) : calmSea(), el('dl', '', [['Each month', m.month.say], ['Interest left', m.interest_left.say]].map(function (q) { return el('div', '', [el('dt', 'mp-foot mp-ink2', q[0]), el('dd', '', q[1])]); })),
 				mine.length ? P.more(mine.length + (mine.length === 1 ? ' debt' : ' debts') + ', one by one', function (e) { land.quiet(Object.keys(part)); P.pop(m.who + ' owes ' + m.owes.say, 'Each month ' + m.month.say + ' · interest left ' + m.interest_left.say, el('ul', 'p-list', mine.map(function (q) { return el('li', 'p-ev', [el('div', 'p-ev-t', [el('b', 'mp-sub', q.label), el('span', 'mp-foot mp-ink2', q.note)]), el('b', 'mp-sub', q.say)]); })), e.currentTarget); }) : el('p', 'mp-foot mp-ink2 d-nil', 'No debts: calm water.')], { 'aria-label': m.who }));
 		}); h.appendChild(box);
 		var tot = D.by_member.filter(function (m) { return m.total; })[0]; h.appendChild(P.more(tot.who + ' ' + tot.owes.say + ' · how the shares are worked out', function (e) { P.pop('How the shares are worked out', 'The joint mortgage counts half to each', el('p', 'd-how', D.by_member_note), e.currentTarget); }));
@@ -111,10 +114,10 @@
 	/* ---- the card, as a card ---- */
 	function card() {
 		var h = P.empty(P.host('card')), C = D.card; h.hidden = !C; if (!C) return; var i = C.text.indexOf(', so '), d = byId.card;
-		h.appendChild(P.head(C.title, C.aside, 'd-h3')); h.appendChild(el('div', 'd-cb', [P.creditCard({ name: C.title, who: d.note.split(' · ')[0] }), el('div', '', [el('div', 'zz', [el('b', 'z', d.owes.say), P.chip(C.lead.replace('.', ''), 'add', 'check')]), el('p', 'mp-foot mp-ink2', 'N' + C.text.slice(i + 6)), el('p', 'mp-foot mp-ink2', C.foot)])]));
+		h.appendChild(P.head(C.title, el('button', 'd-open', [el('span', '', 'Open'), P.icon('right')], { type: 'button', 'aria-label': 'Open ' + C.title, 'aria-haspopup': 'dialog', go: function (e) { open(d, K.$('.p-cc', h) || e.currentTarget); } }), 'd-h3')); h.appendChild(el('div', 'd-cb', [P.creditCard({ name: C.title, who: d.note.split(' · ')[0] }), el('div', '', [el('div', 'zz', [el('b', 'z', d.owes.say), P.chip(C.lead.replace('.', ''), 'add', 'check'), el('span', 'mp-foot mp-ink2', C.aside)]), el('p', 'mp-foot mp-ink2', 'N' + C.text.slice(i + 6)), el('p', 'mp-foot mp-ink2', C.foot)])]));
 		h.appendChild(el('ol', 'd-st', C.rows.map(function (r) { var a = r.title.split(' · '); return el('li', '', [el('span', 'mp-foot', [el('b', 'n', a[0]), el('span', 'mp-ink2', a[1])]), el('b', '', r.say), el('span', 'mp-foot mp-ink2', r.note)]); })));
 	}
 
-	function play() { if (!loans.length) return; land.play(); plq.over.textContent = 'What we owe'; line(0); set(plq.why, D.line); if (!P.hidden) { K.roll(plq.fig, D.total.n * 0.9, D.total.n, K.pounds, 620); } plq.alt.hidden = false; set(plq.alt, D.total_alt ? D.total_alt.say : ''); }
+	function play() { if (!loans.length) return; land.play(); move.at = 0; set(plq.over, 'What we owe'); line(0); set(plq.why, D.line); if (!P.hidden) { K.roll(plq.fig, D.total.n * 0.9, D.total.n, K.pounds, 620); } plq.alt.hidden = false; set(plq.alt, D.total_alt ? D.total_alt.say : ''); }
 	K.onPlay(play); play();
 })();

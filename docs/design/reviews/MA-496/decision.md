@@ -6,6 +6,15 @@ Arun, 28 Dec 2026: "I need you to think about a debt screen UI, the debt screen 
 that great. Make it more colorful, detailed. The card should be more proper. Think about more beautiful designs which are eye-catching,
 surreal, accessible. In parallel, think of this design in debt screen."
 
+And the same evening, while the first pass was being drawn: "As with other screens, you have now the motion graphics and Claude motion skills, right?
+Use them as needed in the debt screen also. Make it like real eye catching, like Monzo like a UI, colorful at the same time conforming to Apple's human
+interface guidelines. Use the best of all worlds." What that asks of the drawings is in `kit/steer.md`.
+
+## Where to look
+
+The round is a private Claude Artifact, "Debts, three designs": https://claude.ai/artifact/W8kjEkGVGpQZcdvvNCWQTQ (created 28 Dec 2026, version
+1798475213-a6cd). It is `options.html` with every view under `views/`; both are made here, by `python3 kit/build.py <option>` and `python3 kit/options.py`.
+
 ## What is wrong today
 
 Measured on the running web app with the made-up household (`kit/capture.cjs`, pictures in `kit/today/`):
@@ -25,6 +34,45 @@ a mortgage.
 Each is four live pages (Debts, a mortgage, a home loan, a credit card) on a laptop at 1440, in a phone's browser at 390 and on an iPhone at 402, light and
 dark. The page itself is the web app's own, lifted by the kit; every name and figure is made up (`kit/records.py`, `kit/records.json`).
 
-- **1a, Paper mountains.** What is owed is a mountain range cut from paper, and you walk down it to the sea.
-- **1b, Floating islands.** Every debt is the thing it bought, on an island in the sky, held down by a stone the size of what is owed.
-- **1c, Tickets out.** Every debt is an engraved ticket to a day without it, and the page is the station.
+- **1b, Floating islands (recommended).** Every debt is the thing it bought, on an island in the sky, chained to a stone the size of what is owed. The
+  longer the chain, the longer it has to run. A debt that ends drops its chain and floats away; in October 2045 the ground is clear and the sun comes up.
+- **1c, Tickets out.** Every debt is an engraved ticket to the month without it. One railway line runs to October 2045; drag the train and the one total
+  falls, and a loan the train passes has its ticket stamped paid.
+- **1a, Paper mountains.** What is owed is a range cut from paper that slopes down to the sea. Drag the walker along the top; a debt that ends folds flat.
+
+| | 1b islands | 1c tickets | 1a mountains |
+| --- | --- | --- | --- |
+| Best at | which debts are big, which end soon, and how being free will feel; the most surreal | the most detail in the least space, and the best proper cards | the truest graph; colour cards the most like Monzo's |
+| Gives up | the full lists sit below the picture | one ticket open at a time | small debts are thin strips, read on their cards |
+| Debts, laptop / phone | 1,249 / 1,669 px | 1,246 / 1,702 px | 1,249 / 1,696 px |
+| Mortgage | 699 / 1,360 px | 694 / 1,236 px | 722 / 1,423 px |
+| Home loan | 680 / 1,060 px | 680 / 1,057 px | 700 / 1,088 px |
+| Credit card | 691 / 999 px | 550 / 886 px | 649 / 965 px |
+
+**Why 1b.** It is the only one where the size, the end and the kind of every debt are read at one look with no key, and where a debt ending is something a
+member will want to see again. A mix is possible: 1c's engraved credit card stands well inside either of the others.
+
+**How they were checked.** `kit/check.cjs` on every page, on a laptop, in a phone's browser and on an iPhone, light and dark, at rest and while moving:
+text contrast at full and 25% brightness, nothing wider than the screen, no error. The made page was then opened at 1520 and 390 px and all twelve pages
+pressed: no fault, each moves on Play again, and under Reduce Motion nothing travels. Not tried: a real phone, Safari, a screen reader. No independent
+review was asked for.
+
+## What the build would touch, whichever is picked
+
+- **The server sends what the drawings worked out here:** the mortgage's split of each year into interest and what came off the loan, its totals so far, the
+  count of payments, what is not drawn yet, and a home loan's payoff month as dates and numbers, not words. The debts' month-by-month schedule is sent
+  already. Its design is shown to Arun before any code.
+- **Hidden amounts:** every length is a figure. Stones, chains, heights and widths become one size for a reader who may not see the amounts, as the asset
+  pictures do (MA-489).
+- **The web's Debts page and a debt's page** (`web/`), then the same at the app's door when Arun says so.
+- **Two small faults in the app's own frame:** the Ask button cuts a long loan name, and a line under a page's title can begin with a dot.
+
+## Open, for the build
+
+- The made-up phone plan's record says it ends in May 2027, while its own schedule makes the last payment in March 2027. The same two sources exist for a real
+  record: one of them has to win.
+- The made-up day is Wed 2 Dec, yet the card's Tue 1 Dec statement is "to come".
+
+## The pick
+
+Waiting for Arun.

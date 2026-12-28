@@ -17,14 +17,15 @@
 		bell: ['M10.268 21a2 2 0 0 0 3.464 0', 'M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326'],
 		calendar: ['M8 2v4', 'M16 2v4', 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z', 'M3 10h18'],
 		clip: ['m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551'],
-		list: ['M8 6h13', 'M8 12h13', 'M8 18h13', 'M3 6h.01', 'M3 12h.01', 'M3 18h.01'], link: ['M9 17H7A5 5 0 0 1 7 7h2', 'M15 7h2a5 5 0 1 1 0 10h-2', 'M8 12h8'],
+		today: ['M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.740L3 8', 'M3 3v5h5'], list: ['M8 6h13', 'M8 12h13', 'M8 18h13', 'M3 6h.01', 'M3 12h.01', 'M3 18h.01'], link: ['M9 17H7A5 5 0 0 1 7 7h2', 'M15 7h2a5 5 0 1 1 0 10h-2', 'M8 12h8'],
 		grip: ['m9 7-5 5 5 5', 'm15 7 5 5-5 5'], rise: ['m5 12 7-7 7 7', 'M12 19V5'], overpaid: ['M12 17V3', 'm6 11 6 6 6-6', 'M19 21H5'], flag: ['M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528']
 	};
 	I.icon = function (name, cls) { return sv('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', 'class': 'i-ic ' + (cls || '') }, IC[name].map(function (d) { return sv('path', { d: d }); })); };
 	/* words into a node: while amounts are hidden every amount and share in them goes behind the app's own mask */
 	var MONEY = /([₹£][\d,]+k?|\d+(?:\.\d+)?%)/;
+	I.dots = function (t) { return String(t).replace(/ · /g, '\u00a0· ').replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (?=\d)/g, '$1\u00a0').replace(/(\d) (?=(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b)/g, '$1\u00a0'); };
 	I.words = function (n, t) {
-		String(t).split(MONEY).forEach(function (w, i) {
+		I.dots(t).split(MONEY).forEach(function (w, i) {
 			if (i % 2 && I.hidden) { var m = document.createElement('span'); m.className = 'mp-mask'; m.dataset.ccy = w[0] === '₹' ? 'INR' : w[0] === '£' ? 'GBP' : 'none'; n.appendChild(m); }
 			else if (w) n.appendChild(document.createTextNode(w));
 		}); return n;
@@ -44,6 +45,8 @@
 	I.eye = function (go) { hides.push(go); };
 	var eye = document.querySelector('[data-testid="mp.head.hide"]') || (inside && inside.shadowRoot && inside.shadowRoot.querySelector('[aria-label="Hide amounts"]'));
 	if (eye) eye.addEventListener('click', function () { I.hidden = !I.hidden; eye.setAttribute('aria-pressed', I.hidden); K.stop(); hides.forEach(function (go) { go(); }); });
+	/* the page's own heading, too */
+	Array.prototype.forEach.call(document.querySelectorAll('.mp-pagehead h1, .mp-pagehead p'), function (h) { Array.prototype.forEach.call(h.childNodes, function (n) { if (n.nodeType === 3) n.textContent = I.dots(n.textContent); }); });
 	function calm() { document.documentElement.classList.toggle('i-calm', K.reduced()); } addEventListener('hashchange', calm); calm();
 
 	/* ---- what a debt is: its colour, its drawing, its short name ---- */
@@ -230,6 +233,29 @@
 		s.links.forEach(function (g, i) { if (i % 2) s.appendChild(g); }); s.links.forEach(function (g, i) { if (!(i % 2)) s.appendChild(g); }); s.pitch = pitch; return s;
 	};
 
+	/* what comes loose falls: faster the further it has to go, one small bounce, then it lies there. a and b are {x, y, r}; b is where it is drawn at rest */
+	I.G = 'cubic-bezier(0.45, 0, 0.85, 0.55)';
+	I.tof = function (y) { return 110 + 17 * Math.sqrt(Math.abs(y)); };
+	I.at = function (q) { return 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px) rotate(' + (q.r || 0) + 'deg) scale(' + (q.s || 1) + ')'; };
+	I.fall = function (n, a, b, delay) {
+		var t = I.tof(b.y - a.y), up = Math.min(7, Math.abs(b.y - a.y) * 0.07), all = t + 150, at = function (q, dy) { return I.at({ x: q.x, y: q.y - (dy || 0), r: q.r, s: q.s }); };
+		return K.play(n, [{ transform: at(a), easing: I.G }, { transform: at(b), offset: t / all, easing: 'cubic-bezier(0.2, 0.7, 0.6, 1)' }, { transform: at(b, up), offset: (t + 70) / all, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' }, { transform: at(b) }], all, { delay: delay || 0, easing: 'linear' });
+	};
+	/* let go: it starts up, settles once, and stands where it is to stay (up is how far, tilt how it leans) */
+	I.lift = function (n, up, tilt, delay, z) { var t = function (y, r) { return 'translateY(' + y + 'px) rotate(' + r + 'deg)'; }; return K.play(n, [{ transform: z || t(0, 0), easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)' }, { transform: t(-up - 12, tilt * 1.6), offset: 0.36, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' }, { transform: t(-up + 4, tilt * 0.6), offset: 0.68, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' }, { transform: t(-up, tilt) }], 780, { delay: delay || 0, easing: 'linear' }); };
+	/* one debt paid off, on its own page. S: links, lie(i) where each ends up, isle, up, lock and lockTo. The stone goes, the lock or the last link gives, the
+	   chain comes down, the island bobs up. Back again, everything goes home the way it came */
+	I.loose = function (S, free, play) {
+		if (!!S.free === !!free) return; S.free = free; if (!free) S.links.concat(S.isle, S.lock || []).forEach(function (n) { n.getAnimations().forEach(function (a) { a.cancel(); }); });
+		S.links.forEach(function (g, i) { var b = S.lie(i); g.style.transform = free ? I.at(b) : ''; if (free && play) I.fall(g, { x: 0, y: 0, r: 0 }, b, 130 + (S.links.length - 1 - i) * 6); });
+		if (S.lock) { S.lock.style.transform = free ? I.at(S.lockTo) : ''; if (free && play) I.fall(S.lock, { x: 0, y: 0, r: 0 }, S.lockTo, 150); }
+		S.isle.style.transform = free ? 'translateY(' + -S.up + 'px) rotate(0deg)' : ''; if (free && play) I.lift(S.isle, S.up, 0.01, 120);
+	};
+	/* one line on the ground that says how to read the picture: [[mark, words], ...] */
+	I.key = function (marks) { return el('p', 'm-key mp-foot', marks.map(function (m) { return el('span', '', [el('i', m[0], null, { 'aria-hidden': 'true' }), m[1]]); })); };
+	/* the page is drawn, then its arrival plays: once the type is in, or a tenth of a second later without it */
+	I.ready = function (go) { var done = false, run = function () { if (!done) { done = true; go(); } }; if (!document.fonts || document.fonts.status === 'loaded') return run(); document.fonts.ready.then(run); setTimeout(run, 100); };
+
 	/* I.stone({left, of, scale, tone}) -> the block. The area of its face is `left`, at `scale` square pixels a pound. When the record knows
 	   what was borrowed (`of`), the block is drawn that size in outline and what is repaid is gone from its top. .level(left) wears it down. */
 	I.RATIO = 1.6;
@@ -274,7 +300,10 @@
 	};
 
 	/* ---- the pop-up: from the bottom on a phone, in the middle on a laptop; Esc, the cross and the ground close it ---- */
-	var dlg = null, from = null, box = null, fly = null;
+	var dlg = null, from = null, box = null, fly = null, last = null, out = null;
+	document.addEventListener('click', function (e) { last = e.target.closest && e.target.closest('button, a, [data-row]'); }, true); document.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') last = document.activeElement; }, true);
+	/* n as it is when it is only as big as what was pressed, there, and as itself: moved and clipped, so no word is ever squashed */
+	I.grow = function (n, r, round) { var b = n.getBoundingClientRect(), y = Math.max(0, (b.height - r.height) / 2), x = Math.max(0, (b.width - r.width) / 2); return [{ transform: 'translate(' + (r.left + r.width / 2 - b.left - b.width / 2) + 'px,' + (r.top + r.height / 2 - b.top - b.height / 2) + 'px)', clipPath: 'inset(' + y + 'px ' + x + 'px round 14px)' }, { transform: 'none', clipPath: 'inset(-1px round ' + (round || 24) + 'px)' }]; };
 	/* the picture that was pressed becomes the picture of what opens: a copy goes from one to the other, over everything */
 	function travel(a, node, back) {
 		if (!a || !a.width || K.reduced() || !node) return Promise.resolve(); var b = node.getBoundingClientRect(), c = node.cloneNode(true), at = function (r) { return 'translate(' + r.left + 'px,' + r.top + 'px) scale(' + r.width / b.width + ')'; };
@@ -288,17 +317,18 @@
 			dlg.addEventListener('cancel', function (e) { e.preventDefault(); I.shut(); }); dlg.addEventListener('click', function (e) { if (e.target === dlg) I.shut(); });
 			dlg.addEventListener('close', function () { var f = from; from = null; if (dlg.over) { var go = dlg.over; dlg.over = null; go(); } if (f && f.isConnected) f.focus({ preventScroll: true }); });
 		}
-		var was = o.fly && o.fly.getBoundingClientRect(), pic = o.pic ? I.isle(o.pic, { w: 158, tone: o.tone }) : o.art || null; fly = o.fly || null; if (pic) pic.classList.add('dl-p');
+		var was = o.fly && o.fly.getBoundingClientRect(), first = !dlg.open; if (first) out = last && last.isConnected && !dlg.contains(last) ? last : null; var pic = o.pic ? I.isle(o.pic, { w: 158, tone: o.tone }) : o.art || null; fly = o.fly || null; if (pic) pic.classList.add('dl-p');
 		if (!dlg.open) from = document.activeElement; dlg.over = o.over || null; dlg.classList.toggle('clear', !!o.clear);
 		I.empty(box).appendChild(el('div', 'dl-h' + (o.tone ? ' i-field on-k i-k ' + o.tone : ''), [el('div', 'tt', [el('h2', 'mp-t3', title, { id: 'i-dt' }), o.sub ? el('p', 'mp-foot', o.sub) : null, o.big ? el('p', 'dl-n', [el('b', '', o.big), o.alt ? el('span', 'mp-sub', o.alt) : null]) : null]), pic, el('button', 'i-icb', I.icon('x'), { type: 'button', 'aria-label': 'Close', go: I.shut })])); box.appendChild(el('div', 'dl-b', body, { tabindex: '-1' }));
-		if (!dlg.open) { dlg.showModal(); var low = I.low(); K.play(box, low ? [{ transform: 'translateY(100%)' }, { transform: 'none' }] : [{ transform: 'translateY(18px) scale(0.97)' }, { transform: 'none' }], low ? 340 : 240, { easing: low ? K.ease.sheet : K.ease.smooth }); if (!low) K.play(box, [{ opacity: 0 }, { opacity: 1 }], 90); }
+		if (first) { dlg.showModal(); if (I.low()) K.play(box, [{ transform: 'translateY(100%)' }, { transform: 'none' }], 340, { easing: K.ease.sheet }); else { var r0 = out && out.getBoundingClientRect(); K.play(box, r0 && r0.width ? I.grow(box, r0) : [{ transform: 'translateY(18px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 320, { easing: K.ease.sheet }); } }
 		if (was && pic) { var t = box.getAnimations(); t.forEach(function (x) { x.pause(); }); var now = box.style.transform; t.forEach(function (x) { x.currentTime = x.effect.getComputedTiming().endTime; }); box.style.transform = now; travel(was, pic); t.forEach(function (x) { x.currentTime = 0; x.play(); }); }
 		var f = o.focus || K.$('button', dlg); f.focus({ preventScroll: true }); if (f.select) f.select(); return dlg;
 	};
 	I.shut = function () {
 		if (!dlg || !dlg.open) return; var low = I.low(), over = function () { if (dlg.open) dlg.close(); }, pic = K.$('.dl-p', box); if (K.reduced()) return over();
 		if (fly && fly.isConnected && pic) travel(fly.getBoundingClientRect(), pic, true);
-		K.play(box, low ? [{ transform: 'none' }, { transform: 'translateY(100%)' }] : [{ opacity: 1 }, { opacity: 0 }], low ? 240 : 200, { easing: K.ease.out, fill: 'forwards' }).then(function () { over(); box.getAnimations().forEach(function (a) { a.cancel(); }); K.$$('.k-over', dlg).forEach(function (n) { n.remove(); }); });
+		var r0 = !low && out && out.isConnected ? out.getBoundingClientRect() : null, seen = r0 && r0.width && r0.bottom > 0 && r0.top < innerHeight;
+		K.play(box, low ? [{ transform: 'none' }, { transform: 'translateY(100%)' }] : seen ? I.grow(box, r0).reverse() : [{ opacity: 1 }, { opacity: 0 }], low || seen ? 240 : 200, { easing: seen ? K.ease.sheet : K.ease.out, fill: 'forwards' }).then(function () { over(); box.getAnimations().forEach(function (a) { a.cancel(); }); K.$$('.k-over', dlg).forEach(function (n) { n.remove(); }); });
 	};
 	I.shutNow = function () { if (dlg && dlg.open) dlg.close(); };
 	I.edit = function (label, was) {
@@ -317,12 +347,14 @@
 	/* one row of what happened or is to come: mark is a leaf, an icon's name or a node */
 	I.event = function (o) { var m = typeof o.mark === 'string' ? el('span', 'i-mark', I.icon(o.mark)) : o.mark, kids = [m, el('span', 'tx', [el('span', 'mp-sub', o.title), el('span', 'mp-foot mp-ink2', o.note)]), el('span', 'am', [o.tag ? el('span', 'i-tag', o.tag) : null, el('b', '', o.say)])]; return el(o.go ? 'button' : 'div', 'i-row', kids, o.go ? { type: 'button', go: o.go } : {}); };
 	/* the two lines under a record: details (how many are on record, how many are not), files */
-	I.details = function (D) {
-		var on = D.details_on_record, off = D.details_not_on_record, line = function (d, say) { return el(d.edit ? 'button' : 'div', 'i-line', [el('span', '', d.label), say ? el('b', '', say) : el('span', 'mp-ink2', d.edit ? 'Add' : 'not on record'), d.edit ? I.icon('pencil', 's') : el('span', 'gap')], d.edit ? { type: 'button', 'aria-label': (say ? 'Correct ' : 'Add ') + d.label.toLowerCase(), go: function () { I.edit(d.label, say); } } : {}); };
-		function all() { I.sheet('Key details', [el('div', 'i-lines', on.map(function (d) { return line(d, d.say); }).concat(off.map(function (d) { return line(d); }))), el('p', 'mp-foot mp-ink2 i-note', D.details_note)]); }
+	/* o.events: {n, go} makes the events a third door, for a phone; o.say: a last word on the record itself */
+	I.details = function (D, o) {
+		o = o || {}; var on = D.details_on_record, off = D.details_not_on_record, line = function (d, say) { return el(d.edit ? 'button' : 'div', 'i-line', [el('span', '', d.label), say ? el('b', '', say) : el('span', 'mp-ink2', d.edit ? 'Add' : 'not on record'), d.edit ? I.icon('pencil', 's') : el('span', 'gap')], d.edit ? { type: 'button', 'aria-label': (say ? 'Correct ' : 'Add ') + d.label.toLowerCase(), go: function () { I.edit(d.label, say); } } : {}); };
+		function all() { I.sheet('Key details', [el('div', 'i-lines', on.map(function (d) { return line(d, d.say); }).concat(off.map(function (d) { return line(d); }))), el('p', 'mp-foot mp-ink2 i-note', D.details_note), o.say ? el('p', 'mp-foot mp-ink2', o.say) : null]); }
 		function files() { I.sheet('Files', [el('p', 'mp-sub', D.files.empty)]); }
-		return el('div', 'i-two', [el('button', 'i-door', [I.icon('list'), el('span', 'tx', [el('b', '', 'Key details'), el('span', 'mp-foot mp-ink2', (on.length ? on.length + ' on record, ' : '') + off.length + ' not'+ (on.length ? '' : ' on record'))]), I.icon('right')], { type: 'button', go: all }),
-			el('button', 'i-door', [I.icon('clip'), el('span', 'tx', [el('b', '', 'Files'), el('span', 'mp-foot mp-ink2', D.files.rows.length ? D.files.rows.length + ' kept' : 'none yet')]), I.icon('right')], { type: 'button', go: files })]);
+		function door(icon, name, say, go) { return el('button', 'i-door', [I.icon(icon), el('span', 'tx', [el('b', '', name), el('span', 'mp-foot mp-ink2', say)]), I.icon('right')], { type: 'button', go: go }); }
+		var short = I.low(), none = off.length + (short ? ' empty' : ' not' + (on.length ? '' : ' on record')), kept = D.files.rows.length;
+		return el('div', 'i-two' + (short ? ' i-three' : ''), [short && o.events ? door('flag', 'Events', String(o.events.n), o.events.go) : null, door('list', short ? 'Details' : 'Key details', (on.length ? on.length + (short ? ' kept, ' : ' on record, ') : '') + none, all), door('clip', 'Files', kept ? kept + ' kept' : 'none yet', files)]);
 	};
 	/* a slider that answers a finger, a mouse and the arrow keys. o: {max, marks: [{at, tone}], label, say(v), on(v, how)} -> node with .set(v) */
 	I.slider = function (o) {

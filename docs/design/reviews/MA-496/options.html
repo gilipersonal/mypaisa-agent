@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Debts, three designs</title>
+<meta name="claude:search" content="A design round for a personal finance app: three ways to draw the Debts page and one debt’s own page. One is a mountain range you walk down, one a sky of floating islands held down by what is owed, one a set of engraved tickets with a departures board. Each option is a live page on a laptop, a phone and an iPhone, with dark, low brightness and reduce motion switches. Every name and figure is made up.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Warm ledger tokens (MyPaisa DS v1), as the last rounds' pages. Each option is its live page first, then what to press, what it is best at and what it gives up. */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7; --accent: #FFAF9B; --on-accent: #1A0B06;
+  --hero: #1A2944; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7; --accent: #FFAF9B; --on-accent: #1A0B06;
+  --hero: #1A2944; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 84px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); overflow-x: clip; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 28px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.top h1 { margin: 0; font: 800 clamp(28px, 4.4vw, 40px)/1.1 var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 76ch; color: var(--hero-ink2); } .top q { color: var(--hero-ink); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; background: var(--bg); }
+.group { display: flex; background: var(--fill); border-radius: 12px; padding: 3px; }
+.bar button, .pages button, .play { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: 600 15px/20px var(--ui); cursor: pointer; }
+.group [aria-pressed="true"], .pages [aria-pressed="true"] { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.group [aria-pressed="true"]::before, .pages [aria-pressed="true"]::before, .one[aria-pressed="true"]::before { content: "\2713\00a0"; }
+.one { background: var(--fill) !important; border-radius: 12px !important; }
+.one[aria-pressed="true"] { background: var(--ink) !important; color: var(--bg) !important; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+h2 { margin: 8px 0 0; font: 800 clamp(24px, 3vw, 30px)/1.15 var(--round); letter-spacing: -0.015em; text-wrap: balance; }
+.intro { margin: 6px 0 0; max-width: 76ch; color: var(--ink2); }
+.opt { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
+h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
+.key { display: inline-grid; place-items: center; min-width: 40px; height: 34px; margin-right: 10px; border-radius: 10px; background: var(--hero); color: var(--hero-ink); font: 800 18px/1 var(--round); }
+.rec { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); font: 700 13px/18px var(--ui); vertical-align: 3px; }
+.lead { margin: 6px 0 0; max-width: 78ch; }
+.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pages .play { background: var(--accent); color: var(--on-accent); margin-left: auto; }
+.try { margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); max-width: 92ch; }
+.stage { width: min(1440px, 100vw - 32px); margin-inline: calc(50% - min(720px, 50vw - 16px)); display: flex; justify-content: center; }
+.frame { overflow: hidden; background: var(--fill); border-radius: 18px; box-shadow: 0 0 0 1px var(--line); }
+.frame.iphone { border-radius: 56px; box-shadow: 0 0 0 10px #10131A, 0 0 0 11px var(--line); margin: 11px; background: #10131A; }
+.frame iframe { display: block; border: 0; transform-origin: 0 0; }
+/* a quarter of the light: 25% of the luminance is 53% of each colour value */
+.dim .frame iframe { filter: brightness(0.53); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.two div { background: var(--surface); border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); padding: 12px 16px; } .two p { margin: 2px 0 0; } .two b { font-weight: 600; color: var(--ink2); font-size: 14px; }
+.own { margin: 0; font-size: 15px; } .own a { color: var(--accent); }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; max-width: 92ch; }
+@media (max-width: 640px) { html { scroll-padding-top: 140px; } .two { grid-template-columns: minmax(0, 1fr); } .pages .play { margin-left: 0; } .bar button { padding: 0 11px; font-size: 14px; } }
+</style>
+<div class="wrap" id="wrap">
+  <header class="top">
+    <h1>Pick how Debts should look</h1>
+    <p>You asked for the Debts page and a debt’s own page to be <q>more colorful, detailed</q>, with cards that are <q>more proper</q>, and <q>eye-catching, surreal, accessible</q>.</p>
+    <p>Three designs, each on four live pages. Press them, drag them, or press Play again. Every name and figure is made up.</p>
+  </header>
+  <div class="bar" id="bar" role="toolbar" aria-label="How to show every option"></div>
+  <div id="one"></div>
+  <p class="foot">You can mix them: say so when you pick, for example the islands with the engraved credit card. In every design a figure with a pencil is still corrected where it stands, Update opens the chat, and nothing is added or deleted on the page. The text was checked for contrast at full brightness and at a quarter of it, in light and dark. With Reduce Motion on, things land in place instead of travelling.</p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var OPTIONS = /*OPTIONS*/[{"k": "1b", "name": "Floating islands", "first": true, "lead": "Every debt is the thing it bought, on its own little island in the sky, chained to a block of stone. The bigger the stone, the more you owe; the longer the chain, the longer it has to run. When a debt ends, its chain drops and its island floats away, until October 2045, when the ground is clear and the sun comes up.", "press": {"debts": "Press the dark button that says Phone plan frees £125 a month, and keep pressing it until October 2045. Then press Start again, and press any island.", "mortgage": "Press Oct 2045, last payment, and watch the chain fall. Then press 2024 on the ground to see the year with the extra payment.", "homeloan": "Press the small arrow to step through the half years. Then press Jan 2030, the planned payoff, and watch the lock open.", "card": "Press 1 Nov to see the card held down by the £1,458 bill. Then press 20 Nov to see it paid and floating free."}, "best": "One look tells you which debts are big, which end soon, and what being free of them will feel like. It is also the closest to surreal.", "cost": "The picture takes the top of every page, so the full lists sit below it, and on a phone some of them are one press away."}, {"k": "1c", "name": "Tickets out", "lead": "Every debt is an engraved travel ticket, and all of them run along one railway line to the month you are debt-free. Drag the train and the total falls month by month. When it passes the end of a loan, that loan’s ticket is stamped paid.", "press": {"debts": "Press See it paid off on the open ticket. Then drag the train along the line to the house, and press another coloured edge to bring that ticket out.", "mortgage": "Drag the train down to the house and watch the loan reach zero. Then press 2024 to see that year’s payments.", "homeloan": "Press Sanctioned to see the whole tower rise. Then press Planned payoff to see the loan cleared in one go.", "card": "Press Sun 1 Nov to bring the bill back, then Today to see it paid. Then press Back to turn the card over."}, "best": "The most detail in the least space, and the best proper cards. Paying a loan off feels like something that happened.", "cost": "One ticket is open at a time, so you compare debts on the departures board, not card beside card."}, {"k": "1a", "name": "Paper mountains", "lead": "Everything you owe is a range of cut-paper mountains that slopes down to the sea, where the sun rises on the month you are debt-free. Drag the walker along the top and the amount falls month by month. When a debt ends, its layer folds flat and its flag opens.", "press": {"debts": "Drag the walker slowly to the right, past February 2029, then all the way to the sun. Then press the Mortgage card.", "mortgage": "Press Look inside to see what each year’s payments did. Then drag the walker to the sun at October 2045.", "homeloan": "Press See the interest, then close it. Press the right arrow twice to watch the lamps light and the loan fold flat in January 2030.", "card": "Press the Statement box to send the boat back to the top of the wave. Then press Paid in full and watch the wave go out."}, "best": "The clearest true graph of the three: how much is left, which debt ends next, and when you are free of all of them. The colour cards are the most like Monzo’s.", "cost": "Small debts are thin strips in the mountain, so you read them on their cards below."}];
+  var SIZE = { desk: [1440, 1000], phone: [390, 844], iphone: [402, 874] }, NAMES = { debts: "Debts", mortgage: "A mortgage", homeloan: "A home loan", card: "The credit card" };
+  // published, the page sits at the root of docs/design; shown from the repo, it sits in reviews/MA-496
+  var base = /\/reviews\/MA-496\/options\.html$/.test(location.pathname) ? "views/" : "reviews/MA-496/views/";
+  var set = { device: innerWidth < 760 ? "phone" : "desk", dark: false, dim: false, calm: false }, shown = [], plays = 0;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function button(text, on, go) { var b = el("button", null, text); b.type = "button"; if (on !== null) b.setAttribute("aria-pressed", on ? "true" : "false"); b.addEventListener("click", go); return b; }
+  function hash(o) { return "#" + (set.dark ? "dark" : "light") + (set.calm ? "-calm" : "") + (o.play ? "-play" + o.play : ""); }
+  function draw(o) {
+    var s = SIZE[set.device], room = Math.min(1440, innerWidth - 32) - (set.device === "iphone" ? 22 : 0), k = Math.min(1, room / s[0]);
+    var file = base + o.k + "-" + o.page + "-" + set.device + ".html";
+    o.frame.className = "frame " + set.device;
+    o.view.width = s[0]; o.view.height = s[1]; o.view.style.transform = "scale(" + k + ")";
+    o.frame.style.width = s[0] * k + "px"; o.frame.style.height = s[1] * k + "px";
+    if (o.file !== file) { o.file = file; o.play = 0; o.view.src = file + hash(o); o.view.title = o.name + ", " + NAMES[o.page]; }
+    else if (o.at !== hash(o)) o.view.src = file + hash(o);
+    o.at = hash(o); o.link.href = file + hash(o);
+    Object.keys(o.tabs).forEach(function (p) { o.tabs[p].setAttribute("aria-pressed", p === o.page ? "true" : "false"); });
+    o.say.textContent = o.press[o.page];
+  }
+  function all() { document.getElementById("wrap").classList.toggle("dim", set.dim); shown.forEach(draw); }
+  function bar() {
+    var at = document.getElementById("bar"), group = el("div", "group"), devices = {};
+    [["desk", "Laptop"], ["phone", "Phone"], ["iphone", "iPhone"]].forEach(function (d) {
+      devices[d[0]] = button(d[1], set.device === d[0], function () { set.device = d[0]; Object.keys(devices).forEach(function (x) { devices[x].setAttribute("aria-pressed", x === d[0] ? "true" : "false"); }); all(); });
+      group.appendChild(devices[d[0]]);
+    });
+    at.appendChild(group);
+    [["dark", "Dark"], ["dim", "25% brightness"], ["calm", "Reduce Motion"]].forEach(function (w) {
+      var b = button(w[1], set[w[0]], function () { set[w[0]] = !set[w[0]]; b.setAttribute("aria-pressed", set[w[0]] ? "true" : "false"); all(); });
+      b.className = "one"; at.appendChild(b);
+    });
+  }
+  OPTIONS.forEach(function (o) {
+    var sec = el("section", "opt"), h = el("h3"), head = el("div"), pages = el("div", "pages"), stage = el("div", "stage"), two = el("div", "two"), own = el("p", "own"), tip = el("p", "try"), list = Object.keys(o.press);
+    sec.id = o.k;
+    h.appendChild(el("span", "key", o.k)); h.appendChild(document.createTextNode(o.name)); if (o.first) h.appendChild(el("span", "rec", "Recommended"));
+    head.appendChild(h); head.appendChild(el("p", "lead", o.lead)); sec.appendChild(head);
+    o.page = list[0]; o.tabs = {}; o.play = 0;
+    if (list.length > 1) list.forEach(function (p) { o.tabs[p] = button(NAMES[p], false, function () { o.page = p; draw(o); }); pages.appendChild(o.tabs[p]); });
+    var again = button("Play again", null, function () { o.play = ++plays; draw(o); }); again.className = "play"; pages.appendChild(again);
+    sec.appendChild(pages);
+    o.say = el("span"); tip.appendChild(el("b", null, "Try it: ")); tip.appendChild(o.say); sec.appendChild(tip);
+    o.frame = el("div", "frame"); o.view = document.createElement("iframe"); o.view.loading = "lazy"; o.frame.appendChild(o.view); stage.appendChild(o.frame); sec.appendChild(stage);
+    o.link = el("a", null, "Open this one full screen"); o.link.target = "_blank"; o.link.rel = "noopener"; own.appendChild(o.link); own.appendChild(document.createTextNode(", best on your phone.")); sec.appendChild(own);
+    [["Best at", o.best], ["Gives up", o.cost]].forEach(function (c) { var d = el("div"); d.appendChild(el("b", null, c[0])); d.appendChild(el("p", null, c[1])); two.appendChild(d); });
+    sec.appendChild(two);
+    document.getElementById("one").appendChild(sec);
+    shown.push(o);
+  });
+  bar(); all(); addEventListener("resize", all);
+})();
+</script>
+</html>

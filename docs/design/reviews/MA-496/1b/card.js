@@ -47,9 +47,9 @@
 
 	/* ---- the picture ---- */
 	function draw() {
-		var wide = K.$('.m-top').offsetWidth >= 760, W = pic.offsetWidth, hid = I.hidden; S = { wide: wide }; I.empty(scene); scene.className = 'm-scene' + (wide ? ' wide' : ''); scene.appendChild(I.night(W, 420, wide ? 34 : 330, wide ? 30 : 230));
-		var h = wide ? Math.max(690, Math.ceil(K.$('.m-rest').lastElementChild.getBoundingClientRect().bottom - K.$('.m-head').getBoundingClientRect().top) + 16) : 560, cw = wide ? 286 : 222, ch = cw / 1.586, axis = h - (wide ? 70 : 66), base = h - (wide ? 112 : 104), cx = wide ? W * 0.56 : W * 0.56, u = Math.min((W - (wide ? 110 : 44)) / ALL, wide ? 8.2 : 6.5), ax = (W - u * ALL) / 2;
-		var sw = wide ? 124 : 112, sh = sw / I.RATIO, scale = sw * sh / BILL, stoneTop = base - sh, len = N1 * u, rock1 = wide ? 42 : 36, up = wide ? 20 : 16, ringHeld = stoneTop - len, cardTop = ringHeld - rock1 - ch; S.u = u; S.up = up; S.stoneTop = stoneTop; S.cx = cx; scene.style.height = h + 'px';
+		var wide = K.$('.m-top').offsetWidth >= 940, W = pic.offsetWidth, o0 = wide ? 0 : Math.max(0, Math.round((W - 460) / 2)), hid = I.hidden; S = { wide: wide }; I.empty(scene); scene.className = 'm-scene' + (wide ? ' wide' : ''); scene.appendChild(I.night(W, 420, wide ? 34 : W - 26, wide ? 30 : 118));
+		var h = wide ? Math.max(690, Math.ceil(K.$('.m-rest').lastElementChild.getBoundingClientRect().bottom - K.$('.m-head').getBoundingClientRect().top) + 16) : 0, cw = wide ? 268 : 172, ch = cw / 1.586, q = wide ? 1 : 0.66, cx = W / 2 + Math.min(W, wide ? 9999 : 460) * 0.06, u = Math.min((W - (wide ? 110 : 44)) / ALL, wide ? 8 : 5.9), ax = (W - u * ALL) / 2;
+		var sw = wide ? 124 : 108, sh = sw / I.RATIO, scale = sw * sh / BILL, len = N1 * u * q, rock1 = wide ? 42 : 27, up = wide ? 14 : 8; if (!wide) h = Math.round(up + 7 + 90 * cw / 302 + ch + rock1 + len + sh + 118); var axis = h - (wide ? 90 : 82), base = h - (wide ? 130 : 118), stoneTop = base - sh, ringHeld = stoneTop - len, cardTop = ringHeld - rock1 - ch; S.u = u; S.q = q; S.axis = axis; S.up = up; S.stoneTop = stoneTop; S.cx = cx; scene.style.height = h + 'px';
 		(wide ? [[0.02, 0.13, 0, 150], [0.82, 0.05, 1, 130], [0.7, 0.47, 0, 200], [-0.05, 0.4, 1, 120]] : [[-0.1, 0.13, 0, 110], [0.8, 0.03, 2, 86], [0.02, 0.5, 1, 90], [0.8, 0.44, 2, 90]]).forEach(function (c) { var k = I.cloud(c[2], c[3]); k.style.left = c[0] * W + 'px'; k.style.top = c[1] * h + 'px'; scene.appendChild(k); });
 		[[base - (wide ? 40 : 34), 'a', 1], [base + 12, 'b', -0.6]].forEach(function (l) { var g = I.land(W, h - l[0], l[1], l[2]); g.style.top = l[0] - 8 + 'px'; scene.appendChild(g); });
 		/* the days: a path with a notch a day, a pin at each date */
@@ -73,32 +73,34 @@
 		/* the tags */
 		var lines = sv('svg', { 'class': 'm-ties', width: W, height: h, 'aria-hidden': 'true' }); scene.appendChild(lines);
 		function tag(o) { var b = el('div', 'm-tag c-tie', [el('b', '', o.a), el('span', '', o.b)], { css: (o.right != null ? 'right:' + o.right : 'left:' + o.x) + 'px;top:' + o.y + 'px' }); scene.appendChild(b); var bx = b.offsetLeft, bw = b.offsetWidth, l = bx + bw / 2 < o.to[0], g = sv('g', { 'class': 'c-tie' }, [sv('path', { d: 'M' + (l ? bx + bw : bx) + ' ' + (o.y + 22) + 'L' + o.to[0] + ' ' + o.to[1] }), sv('circle', { cx: o.to[0], cy: o.to[1], r: 3 })]); lines.appendChild(g); return [b, g]; }
-		if (!hid) tag({ a: st.minimum.say + ' minimum', b: 'the least to pay', x: wide ? 14 : 8, y: base - (wide ? 58 : 50), to: [cx - sw / 2 + ms[0] / 2, base - ms[1] / 2] }).forEach(function (n) { n.classList.add('c-m'); });
-		S.paid = tag({ a: st.paid.say + ' paid', b: 'in full, ' + P.say, right: wide ? 20 : 8, y: stoneTop - (wide ? 34 : 40), to: [cx + sw / 2 - 8, stoneTop + 1] });
+		if (!hid) tag({ a: st.minimum.say + ' minimum', b: 'the least to pay', x: wide ? 14 : 8 + o0, y: base - (wide ? 36 : 50), to: [cx - sw / 2 + ms[0] / 2, base - ms[1] / 2] }).forEach(function (n) { n.classList.add('c-m'); });
+		S.paid = tag({ a: st.paid.say + ' paid', b: 'in full, ' + P.say, right: wide ? 20 : 8 + o0, y: stoneTop - (wide ? 34 : 46), to: [cx + sw / 2 - 8, stoneTop + 1] });
 		/* the dates are the buttons */
 		S.dates = [[0, at(0), at(N1 * 0.5), [[at(0), A.say, 'statement', true]]], [1, at(N1 * 0.5), (at(N1) + at(gap(A, C))) / 2, [[at(N1), P.say, 'paid', true]]], [2, (at(N1) + at(gap(A, C))) / 2, at(ALL), [[at(gap(A, C)), C.say, 'statement', true], [at(ALL), E.say, 'due', false]]]].map(function (o) {
-			var l = o[0] ? o[1] : 0, r2 = o[0] === 2 ? W : o[2], b = el('button', 'c-date', null, { type: 'button', 'data-date': o[0], 'aria-label': I.plain(tell(o[0]).join(': ')), css: 'left:' + l + 'px;width:' + (r2 - l) + 'px;top:' + (axis - 14) + 'px;height:' + (h - axis + 14) + 'px', go: function () { choose(o[0]); } }); scene.appendChild(b);
+			var l = o[0] ? o[1] : 0, r2 = o[0] === 2 ? W : o[2], b = el('button', 'c-date', null, { type: 'button', 'data-date': o[0], 'aria-label': I.plain(tell(o[0]).join(': ')), css: 'left:' + l + 'px;width:' + (r2 - l) + 'px;top:' + (axis - 14) + 'px;height:' + (h - axis - 8) + 'px', go: function () { choose(o[0]); } }); scene.appendChild(b);
 			o[3].forEach(function (x) { var n = el('span', x[3] ? 'k' : '', [el('b', '', x[1]), x[2]]); b.appendChild(n); var w = n.offsetWidth; n.style.left = Math.max(4, Math.min(W - 4 - w, x[0] - w / 2)) - l + 'px'; }); return b;
 		});
+		scene.appendChild(I.key([['kl', 'A link: a day'], ['kd', 'Dotted: the next one']]));
 		scene.setAttribute('role', 'group'); scene.setAttribute('aria-label', I.plain('The ' + D.title + ', as wide as an island, with a harbour along its top edge. ' + (OWES ? 'A chain of ' + N1 + ' links, one a day to ' + B.say + ', holds it to a stone of ' + D.value.say + '.' : 'It floats free: ' + D.value.say + ' is owed. The chain of the ' + A.say + ' statement, ' + N1 + ' links for ' + N1 + ' days, lies broken on the ground. The next one, from ' + C.say + ' to ' + E.say + ', is only dotted.')));
-		H('read').style.top = wide ? ringHeld + 4 + 'px' : ''; read(); mark();
+		var tall = 0, was = step; for (step = 0; step < 3; step++) { read(); tall = Math.max(tall, H('read').offsetHeight); } step = was; read(); mark(); H('read').style.top = wide ? Math.min(ringHeld + 4, base - 48 - tall) + 'px' : '';
 	}
 
 	/* ---- the three days ---- */
-	function lie(c, down, y) { c.links.forEach(function (g, i) { var n = c.links.length; g.style.setProperty('--w', (down ? (n - 1 - i) * 12 : i * 8) + 'ms'); g.style.setProperty('--e', down ? 'cubic-bezier(0.5, 0, 0.5, 1)' : 'cubic-bezier(0.22, 1, 0.36, 1)'); g.style.transform = down ? 'translate(' + (c.from + (i + 0.5) * S.u - S.cx).toFixed(1) + 'px,' + (y - S.stoneTop + (i + 0.5) * S.u).toFixed(1) + 'px) rotate(90deg)' : 'translateY(' + c.lift + 'px)'; }); }
-	function choose(i) { K.stop(); step = i; mark(); read(); }
-	function mark() {
-		var held = step === 0, axis = scene.offsetHeight - (S.wide ? 70 : 66); scene.classList.toggle('free', !held); S.isle.style.transform = held ? '' : 'translateY(' + -S.up + 'px) rotate(' + (S.wide ? -3 : -2.5) + 'deg)';
-		S.old.lift = 0; S.next.lift = -S.up; lie(S.old, !held, axis); lie(S.next, step !== 2, axis); S.next.box.classList.toggle('up', step === 2); S.st.level(held ? BILL : 0);
+	/* a chain on the ground along its own days, or standing (closer together on a phone, where there is less sky) */
+	function lie(c, down, y, drop) { c.links.forEach(function (g, i) { var n = c.links.length, b = down ? { x: c.from + (i + 0.5) * S.u - S.cx, y: y - S.stoneTop + (i + 0.5) * S.u, r: 90 } : { x: 0, y: c.lift + (i + 0.5) * S.u * (1 - S.q), s: S.q }; g.style.setProperty('--w', (down ? (n - 1 - i) * 10 : i * 8) + 'ms'); g.style.transform = I.at(b); if (drop) I.fall(g, { x: 0, y: (i + 0.5) * S.u * (1 - S.q), r: 0, s: S.q }, b, drop + (n - 1 - i) * 7); }); }
+	function choose(i) { K.stop(); step = i; mark(true); read(); }
+	function mark(play, wait) {
+		var held = step === 0, snap = play && !held && !S.off && !K.reduced(), tilt = S.wide ? -3 : -2.5; wait = wait || 60; S.off = !held; if (held) S.isle.getAnimations().forEach(function (a) { a.cancel(); }); scene.classList.toggle('free', !held); S.isle.style.transform = held ? '' : 'translateY(' + -S.up + 'px) rotate(' + tilt + 'deg)'; if (snap) I.lift(S.isle, S.up, tilt, wait);
+		S.old.lift = 0; S.next.lift = -S.up; lie(S.old, !held, S.axis, snap ? wait : 0); lie(S.next, step !== 2, S.axis); S.next.box.classList.toggle('up', step === 2); S.st.level(held ? BILL : 0);
 		K.$$('.c-m', scene).forEach(function (n) { n.classList.toggle('c-hide', step === 2); }); S.paid.forEach(function (n) { n.classList.toggle('c-hide', step !== 1); }); S.was.classList.toggle('c-hide', step === 2); K.$$('.c-min', scene).forEach(function (n) { n.classList.toggle('c-hide', step === 2); });
 		I.empty(S.plate); (held ? [el('b', '', st.statement.say), el('span', '', 'owed on ' + A.say)] : step === 1 ? [el('b', '', D.value.say), el('span', '', D.valueNote)] : [el('b', '', 'to come'), el('span', '', C.say + ' statement')]).forEach(function (n) { S.plate.appendChild(n); });
 		I.put(K.$('.amt', S.face), (held ? st.statement.say : D.value.say) + ' owed');
 		S.dates.concat(K.$$('.c-step', H('steps'))).forEach(function (b) { b.setAttribute('aria-pressed', +(b.dataset.date || b.dataset.go) === step); });
 	}
 	function tell(i) {
-		return [[A.say + ': the statement', 'A stone of ' + st.statement.say + ', and a link for each of the ' + N1 + ' days to ' + B.say + '.'],
-			[P.say + ': paid in full', 'The chain snaps and the card floats free. The links lie along the days they stood for.'],
-			[C.say + ': the next one', N2 + ' dotted links, a day each, to ' + E.say + '. The amount comes with the statement.']][i];
+		return [[st.statement.say + ' owed on ' + A.say, 'To pay by ' + B.say + ', ' + N1 + ' days on: a link for each. ' + st.minimum.say + ' was the least to pay.'],
+			[st.paid.say + ' paid in full on ' + P.say, 'Nothing is owed and no interest is charged. The next statement comes on ' + D.stats.rows[3].say + ', due ' + st.next.note.replace(/^due /, '') + '.'],
+			['Next statement on ' + C.say, 'Due ' + E.say + ', ' + N2 + ' days on. MyPaisa asks then: in full, the minimum, or part?']][i];
 	}
 	function read() {
 		var t = tell(step), r = I.empty(H('read')), go = function (d, label, key) { return el('button', 'i-icb', I.icon(d < 0 ? 'left' : 'right'), { type: 'button', 'aria-label': label, 'data-step': key, go: function () { choose(step + d); } }); }, prev = go(-1, 'The step before', 'prev'), next = go(1, 'The step after', 'next'); prev.disabled = step === 0; next.disabled = step === 2;
@@ -108,18 +110,16 @@
 	H('read').addEventListener('click', function (e) { var b = e.target.closest('button'); read.key = b && b.dataset.step; }, true);
 
 	function show() {
-		H('over').textContent = D.over; H('title').textContent = D.title; I.put(H('value'), D.value.say); I.put(H('vnote'), D.valueNote); I.put(H('line'), OWES ? D.line : 'Nothing is owed and no interest is charged.');
+		H('over').textContent = I.dots(D.over); H('title').textContent = I.dots(D.title); I.put(H('value'), D.value.say); I.put(H('vnote'), D.valueNote); I.put(H('line'), OWES ? D.line : 'Nothing is owed and no interest is charged.');
 		var c = I.empty(H('chips')); D.chips.filter(function (x) { return x.text.indexOf('Next statement') < 0; }).forEach(function (x) { c.appendChild(el('span', 'mp-chip mp-' + x.tone, [I.icon(x.tone === 'add' ? 'done' : 'calendar', 's'), x.text])); });
-		var box = I.empty(H('steps')); [['statement', A], ['paid', P], ['next', C]].forEach(function (o, i) { var e = ev[o[0]]; if (!e) return; box.appendChild(el('button', 'c-step', [I.leaf(o[1].d, o[1].m, TONE), el('span', 'tx', [el('b', '', e.title), el('span', 'mp-foot mp-ink2', e.note)]), el('span', 'am', [e.next ? el('span', 'i-tag', 'Next') : null, el(e.next ? 'span' : 'b', e.next ? 'mp-sub' : '', e.say)])], { type: 'button', 'data-go': i, go: function () { choose(i); } })); });
-		H('note').textContent = D.stats.note; I.empty(H('details')).appendChild(I.details(D)); draw();
+		var box = I.empty(H('steps')); [['statement', A], ['paid', P], ['next', C]].forEach(function (o, i) { var e = ev[o[0]]; if (!e) return; box.appendChild(el('button', 'c-step', [I.leaf(o[1].d, o[1].m, TONE), el('span', 'tx', [el('b', '', I.low() ? e.title.split(' · ')[0] : e.title), el('span', 'mp-foot mp-ink2', I.low() ? e.note.split('; ')[0] : e.note)]), el('span', 'am', [e.next ? el('span', 'i-tag', 'Next') : null, el(e.next ? 'span' : 'b', e.next ? 'mp-sub' : '', e.say)])], { type: 'button', 'data-go': i, go: function () { choose(i); } })); });
+		H('note').textContent = D.stats.note; H('note').hidden = I.low(); I.empty(H('details')).appendChild(I.details(D, { say: I.low() ? D.stats.note : '' })); draw();
 	}
 	/* the arrival: the card is held for a breath as the statement left it, then the chain snaps and it floats free */
 	function arrive() {
-		if (K.reduced() || OWES) return; document.documentElement.classList.add('i-calm'); step = 0; mark(); void scene.offsetWidth; document.documentElement.classList.remove('i-calm'); step = REST; mark();
-		if (!I.hidden) K.roll(H('value'), BILL, D.value.n, function (n) { return n === D.value.n ? D.value.say : K.pounds(n); }, 760);
+		if (K.reduced() || OWES) return; document.documentElement.classList.add('i-calm'); step = 0; mark(); void scene.offsetWidth; document.documentElement.classList.remove('i-calm'); step = REST; mark(true, 170);
 	}
-	I.eye(show); show(); K.seen(scene, arrive);
-	if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(function () { K.stop(); draw(); });
+	I.eye(show); show(); I.ready(function () { K.stop(); draw(); arrive(); });
 	var w = pic.offsetWidth; new ResizeObserver(function () { if (Math.abs(pic.offsetWidth - w) > 1) { w = pic.offsetWidth; K.stop(); draw(); } }).observe(pic);
 	K.onPlay(function () { I.shutNow(); step = REST; mark(); read(); K.scroller.scrollTop = 0; arrive(); });
 })();

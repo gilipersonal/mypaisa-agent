@@ -1,6 +1,6 @@
 /* MA-496, option 1a: the mortgage's own page: one mountain, close up. */
 .gr-c { fill: color-mix(in oklab, var(--mp-surface-2) 92%, var(--mp-ink-3)); } .t-dark .gr-c { fill: color-mix(in oklab, var(--mp-surface-2) 80%, var(--mp-ink-3)); }
-.mt-st { stroke: var(--cut); stroke-width: 1.5; } .mt-st.y { stroke-width: 2.2; }
+.mt-st { stroke: var(--cut); stroke-width: 1.4; }
 /* the cut in the mountain: a window of paper opens and shows a column for each year */
 .m-cut { position: absolute; z-index: 1; background: color-mix(in oklab, var(--mp-chart-2) 46%, var(--mp-hero)); box-shadow: inset 0 3px 0 var(--shade); display: flex; align-items: flex-end; clip-path: inset(0); transition: clip-path 420ms var(--mp-ease); } .m-cut.shut { clip-path: inset(100% 0 0 0); visibility: hidden; transition: clip-path 260ms var(--mp-ease), visibility 0s 260ms; }
 .t-dark .m-cut { background: var(--mp-hero); }

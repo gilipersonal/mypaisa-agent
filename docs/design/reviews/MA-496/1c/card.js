@@ -30,7 +30,7 @@
 	function tide(move) { var to = now || TK.hidden ? 0 : -L.lift, from = now ? -L.lift : 0; L.sea.style.transform = 'translateY(' + f1(to) + 'px)'; if (move && !TK.hidden) { K.play(L.sea, [{ transform: 'translateY(' + f1(from) + 'px)' }, { transform: 'translateY(' + f1(to) + 'px)' }], 760, { easing: K.ease.sheet }); K.play(L.boat, [{ transform: 'none' }, { transform: 'rotate(' + (now ? 7 : -7) + 'deg)', offset: 0.35 }, { transform: 'rotate(' + (now ? -3 : 3) + 'deg)', offset: 0.75 }, { transform: 'none' }], 860); } TK.empty(L.owed); TK.words(L.owed, (now ? D.value.say : st.statement.say) + ' owed'); }
 	function day(y, move) {
 		var same = now === y; now = y; K.$$('button', seg).forEach(function (b, i) { b.setAttribute('aria-pressed', (i === 1) === now); }); slip.classList.toggle('then', !now); tide(move && !same);
-		if (move && !same && now) TK.stamp(L.stamp, 'rotate(-4deg)', 260); if (move && !same) TK.empty(host.status).textContent = TK.plain(now ? 'Today: ' + D.value.say + ' owed, paid in full.' : st.statement.note + ': ' + st.statement.say + ' owed.');
+		if (move && !same && now) { TK.land(L.stamp, 'rotate(-4deg)', 220, 1.4); TK.give(slip, { delay: 220, rest: rec.clientWidth < 700 ? '' : 'rotate(3deg)' }); } if (move && !same) TK.empty(host.status).textContent = TK.plain(now ? 'Today: ' + D.value.say + ' owed, paid in full.' : st.statement.note + ': ' + st.statement.say + ' owed.');
 	}
 	/* the card in the hand: it follows the finger round, and rests on whichever side is nearer */
 	function hold(a) { deg = a; L.turn.style.transform = 'rotateY(' + f1(a) + 'deg)'; if (L.r2) L.r2.setAttribute('transform', 'rotate(' + f1(a * 0.5) + ')'); }
@@ -56,13 +56,13 @@
 		front(L.f, fa); back(L.b, ba); bg(b); hold(side() ? 180 : 0); faces(); day(now, false);
 		var from = 0, held = false; TK.drag(hand, function (x, y, dx) { if (!held) { K.stop(); held = true; from = deg; } hold(from + dx / hand.clientWidth * 180); }, function (moved, x, y, dx) { held = false; if (!moved) { turn(); return; } var to = Math.round((deg + (Math.abs(dx) > 40 ? Math.sign(dx) * 40 : 0)) / 180) * 180; settle(to, 340); });
 	}
-	function facts() { var n = TK.empty(host.facts); n.appendChild(TK.fact({ label: 'Ends', say: 'No end date', note: C.foot.replace(/^A card has no end date: its/, 'Its').replace(/\.$/, '') + ', sent in the chat.' })); D.details_on_record.forEach(function (r) { n.appendChild(TK.fact(r)); }); n.appendChild(TK.missing(D.details_not_on_record, D.details_note)); n.appendChild(TK.files(D.files)); }
+	function facts() { var ends = { label: 'Ends', say: 'No end date', note: C.foot.replace(/^A card has no end date: its/, 'Its').replace(/\.$/, '') + ', sent in the chat.' }; TK.small(host.facts, [[ends.label, 'no end date', null, function () { TK.sheet(ends.say, null, h('p', 'mp-sub', ends.note)); }]].concat(TK.smallprint(D))); }
 	function all() { top(); facts(); }
 	TK.onDraw(all); TK.onWidth(rec, all);
 	/* the arrival: the statement's day, the sea at its mark; the stamp comes down, the sea goes out, and the figure goes with it */
 	function arrive() {
-		hold(0); faces(); day(true, false); if (K.reduced() || TK.hidden) return; K.roll(K.$('.rc-val b', host.top), OWED, D.value.n, K.pounds, 760); now = false; day(true, true);
-		K.play(L.turn, [{ transform: 'translateY(16px) rotateY(-16deg)' }, { transform: 'rotateY(0deg)' }], 620); K.play(slip, [{ transform: rec.clientWidth < 700 ? 'translateY(14px)' : 'translateX(18px) rotate(4deg)' }, { transform: rec.clientWidth < 700 ? 'none' : 'rotate(2deg)' }], 520, { delay: 45 });
+		hold(0); faces(); day(true, false); if (K.reduced() || TK.hidden) return; TK.count(K.$('.rc-val b', host.top), OWED, D.value.n, K.pounds, 760); now = false; day(true, true);
+		K.play(L.turn, [{ transform: 'translateY(16px) rotateY(-16deg)' }, { transform: 'rotateY(0deg)' }], 620); 
 	}
 	K.onPlay(arrive); arrive();
 })();

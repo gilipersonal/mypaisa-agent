@@ -15,6 +15,7 @@
 		'car': [["path",{"d":"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"}],["circle",{"cx":"7","cy":"17","r":"2"}],["path",{"d":"M9 17h6"}],["circle",{"cx":"17","cy":"17","r":"2"}]],
 		'hand-coins': [["path",{"d":"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"}],["path",{"d":"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"}],["path",{"d":"m2 16 6 6"}],["circle",{"cx":"16","cy":"9","r":"2.9"}],["circle",{"cx":"6","cy":"5","r":"3"}]],
 		'smartphone': [["rect",{"x":"6","y":"2","width":"12","height":"20","rx":"2","ry":"2"}],["path",{"d":"M12 18h.01"}]],
+		'check': [["path",{"d":"M20 6 9 17l-5-5"}]],
 		'info': [["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 16v-4"}],["path",{"d":"M12 8h.01"}]],
 		'repeat-2': [["path",{"d":"m2 9 3-3 3 3"}],["path",{"d":"M13 18H7a2 2 0 0 1-2-2V6"}],["path",{"d":"m22 15-3 3-3-3"}],["path",{"d":"M11 6h6a2 2 0 0 1 2 2v10"}]],
 		'credit-card': [["rect",{"width":"20","height":"14","x":"2","y":"5","rx":"2"}],["line",{"x1":"2","x2":"22","y1":"10","y2":"10"}],["path",{"d":"M6 14h2"}]],
@@ -29,7 +30,7 @@
 	function words(n, t) {
 		String(t).split(/([₹£]\d[\d,]*(?:\.\d+)?(?<!,)|\d+(?:\.\d+)?%)/).forEach(function (w, i) {
 			if (i % 2 && TK.hidden) { var m = document.createElement('span'); m.className = 'mp-mask'; m.dataset.ccy = w[0] === '₹' ? 'INR' : w[0] === '£' ? 'GBP' : 'none'; n.appendChild(m); }
-			else if (w) n.appendChild(document.createTextNode(w));
+			else if (w) n.appendChild(document.createTextNode(w.replace(/ · /g, '\u00a0· ')));
 		}); return n;
 	}
 	function plain(t) { return TK.hidden ? String(t).replace(/[₹£]\d[\d,]*(?:\.\d+)?(?<!,)|\d+(?:\.\d+)?%/g, 'hidden') : String(t); }
@@ -208,6 +209,7 @@
 	TK.scene = function (name, w, hh, seed) { var g = s('svg', { width: w, height: hh, viewBox: '0 0 ' + w + ' ' + hh, preserveAspectRatio: 'xMidYMax slice', 'aria-hidden': 'true' }); (SC[name] || SC.train)(g, w, hh, seed); return g; };
 
 	/* ---------- letters that turn over ---------- */
+	TK.setFlap = function (n, t) { setFlap(n, t); };
 	TK.flap = function (t, cls) { var n = h('span', 'tk-flap ' + (cls || '')); setFlap(n, t); return n; };
 	function setFlap(n, t) { empty(n); n.dataset.t = t; n.appendChild(sr(t)); t.split(' ').forEach(function (w) { var g = h('span', 'tk-fw', null, { 'aria-hidden': 'true' }); w.split('').forEach(function (c) { g.appendChild(h('i', '', c)); }); n.appendChild(g); }); }
 	/* turns a board's letters to new words (or once, in place, as it arrives) */
@@ -216,24 +218,49 @@
 		K.$$('i', n).forEach(function (c, i) { if (t != null && was && was.replace(/ /g, '')[i] === c.textContent && !delay) return; K.play(c, [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-88deg)', offset: 0.5 }, { transform: 'rotateX(0deg)' }], 220, { delay: (delay || 0) + i * 16, fill: 'none' }); });
 	};
 
+	/* turns a name's letters over, one after the other, and leaves it as it was */
+	TK.spell = function (n, delay) { if (K.reduced()) return; var t = n.textContent; if (n.dataset.busy) return; n.dataset.busy = 1; empty(n); var all = t.split('').map(function (c, i) { var x = h('i', 'tk-sp', c === ' ' ? '\u00a0' : c); n.appendChild(x); return K.play(x, [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-88deg)', offset: 0.5 }, { transform: 'rotateX(0deg)' }], 220, { delay: (delay || 0) + i * 14, fill: 'none' }); }); Promise.all(all).then(function () { delete n.dataset.busy; empty(n).appendChild(document.createTextNode(t)); }); };
+
+	/* the paid mark: TK.mark(words, under) makes it, TK.thud(mark, give, o) brings it down. It falls, lands past its size, the thing it lands on gives,
+	   the ink runs out from under it, and it stays. o: delay, then(): called as it lands */
+	TK.mark = function (big, small) {
+		var w = s('svg', { 'class': 'pm-w', width: 92, height: 52, viewBox: '0 0 92 52', 'aria-hidden': 'true' }), i; for (i = 0; i < 4; i++) w.appendChild(s('path', { d: 'M92 ' + (8 + i * 12) + 'q-11.500 -9 -23 0t-23 0t-23 0t-21 0', pathLength: 1, 'stroke-dasharray': '1 1' }));
+		return h('span', 'pm', [w, h('i', 'pm-s'), h('span', 'pm-p', [h('b', '', big), h('span', '', small)])], { 'aria-hidden': 'true' });
+	};
+	/* a mark falls on to `n`'s place, lands past its size and stays; r is how it rests. What it lands on gives: `o.rest` is that thing's own transform, `o.soft` for a big one */
+	TK.land = function (n, r, d, from) { r = r || ''; K.play(n, [{ transform: 'translateY(-54px) ' + r + ' rotate(12deg) scale(' + (from || 2.3) + ')', opacity: 0, easing: 'cubic-bezier(0.5,0,0.95,0.5)' }, { opacity: 1, offset: 0.015 }, { transform: r + ' scale(0.88)', opacity: 1, offset: 0.36, easing: 'cubic-bezier(0.2,0.7,0.3,1)' }, { transform: r + ' scale(1.05)', opacity: 1, offset: 0.66, easing: 'ease-in-out' }, { transform: r || 'none', opacity: 1 }], 420, { delay: d || 0, easing: 'linear' }); };
+	TK.give = function (n, o) { var t = o.rest ? o.rest + ' ' : ''; K.play(n, [{ transform: o.rest || 'none', easing: 'cubic-bezier(0.1,0.8,0.3,1)' }, { transform: t + (o.soft ? 'translateY(7px) scale(0.995,0.988)' : 'translateY(9px) scale(0.982,0.968)'), offset: 0.22, easing: 'cubic-bezier(0.4,0,0.4,1)' }, { transform: t + 'translateY(-3px) scale(1.002)', offset: 0.6 }, { transform: o.rest || 'none' }], 380, { delay: (o.delay || 0) + 150, easing: 'linear', fill: 'none' }); };
+	TK.thud = function (m, give, o) {
+		o = o || {}; var d = o.delay || 0; TK.land(K.$('.pm-p', m), 'rotate(-7deg)', d);
+		K.play(K.$('.pm-s', m), [{ opacity: 0, transform: 'translate(8px,34px) rotate(-7deg) scale(1.5)' }, { opacity: 0.5, transform: 'rotate(-7deg) scale(1)', offset: 0.36 }, { opacity: 0, transform: 'rotate(-7deg)' }], 420, { delay: d, easing: 'linear' });
+		K.$$('.pm-w path', m).forEach(function (w, i) { K.play(w, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 260, { delay: d + 150 + i * 22 }); });
+		if (give) TK.give(give, o);
+	};
+	/* the words on a picture: what happens next, or then, and the way back to today */
+	TK.say = function (home) { var b = h('b', '', ''), n = h('span', '', ''), go = h('button', 'tk-home', 'Back to today', { type: 'button', go: home }), box = h('div', 'tk-say', [h('div', '', [b, n]), go]); box.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); return { node: box, set: function (a, c, back) { empty(b); words(b, a); empty(n); words(n, c || ''); go.hidden = !back; } }; };
+	/* a count that a finger can take over: TK.uncount() lets go of it where it stands */
+	var counting = null; TK.uncount = function () { if (counting) { counting.off = true; counting = null; } };
+	TK.count = function (n, from, to, say, ms) { TK.uncount(); if (K.reduced() || TK.hidden) { empty(n); words(n, say(to)); return; } var c = (counting = { off: false, land: function () { n.textContent = say(to); } }), t0 = performance.now(); n.textContent = say(from); (function step(t) { if (c.off) return; var p = Math.min(1, Math.max(0, (t - t0) / ms)); n.textContent = say(p === 1 ? to : from + (to - from) * (1 - Math.pow(1 - p, 4))); if (p < 1) requestAnimationFrame(step); else if (counting === c) counting = null; })(t0); };
+
 	/* ---------- the ticket ----------
-	   TK.ticket(t, o): t from TK.debts(). o: strip (the edge is a button that opens it), pick(id), half (what one member's part is, with whose).
-	   A ticket is an edge (its month, name and amount), then a body that turns over: the front is the journey, with the stub; the back is every other fact. */
+	   TK.ticket(t, o): t from TK.debts(). o: pick(id), ride(id) (the train goes to where it ends), half (what one member's part is, with whose).
+	   An edge at each end is what shows of it in the wallet; the body turns over: the front is the journey, with the stub; the back is every other fact. */
 	TK.ticket = function (t, o) {
 		o = o || {}; var D = ALL.debts, d = t.d, n = dress(h('div', 'tkt', null, { 'data-id': t.id }), t), inn = h('div', 'tkt-in');
 		var one = o.half ? o.half.say : d.in_pounds.say, head = t.name.length > 30 && t.name.indexOf(' · ') > 0 ? t.name.split(' · ').slice(1).join(' · ') : t.name;
-		var edge = h('button', 'tkt-edge', [sr(plain(t.name + ', ' + one + ', ends ' + t.end)), TK.flap(t.end || 'No end', 'tkt-m'), h('span', 'tkt-en', [icon(t.ic, 16), h('span', '', t.short)], { 'aria-hidden': 'true' }), h('b', 'tkt-ea' + (one.length > 7 ? ' long' : ''), one, { 'aria-hidden': 'true' }), h('span', 'tkt-sp', 'Paid', { 'aria-hidden': 'true' })], { type: 'button', 'aria-expanded': 'false', go: function () { if (o.pick) o.pick(t.id, n); } });
-		var ew = h('span', 'tkt-ew', null, { 'aria-hidden': 'true' }); edge.insertBefore(ew, edge.firstChild);
+		function edge(cls, kids) { return h('button', 'tkt-edge' + cls, [h('span', 'tkt-ew', null, { 'aria-hidden': 'true' }), sr(plain(t.name + ', ' + one + ', ends ' + t.end)), icon(t.ic, 18)].concat(kids || [], h('span', 'tkt-ck', icon('check', 16), { 'aria-hidden': 'true' })), { type: 'button', title: t.short, 'aria-expanded': 'false', go: function () { if (o.pick) o.pick(t.id, n); } }); }
+		var ea = h('b', 'tkt-ea', one, { 'aria-hidden': 'true' }), lft = edge('', [TK.flap(t.end || 'No end', 'tkt-m'), h('span', 'tkt-en', [icon(t.ic, 16), h('span', '', t.short)], { 'aria-hidden': 'true' }), ea]), rgt = edge(' r');
 		/* the front */
 		var pic = h('div', 'tkt-pic', null, { role: 'img', 'aria-label': WHAT[t.scene] }), share = d.repaid ? d.repaid.share : null, tr = h('div', 'tkt-trk');
 		tr.style.setProperty('--p', share == null || TK.hidden ? 0 : share); tr.appendChild(h('i', 'a')); if (share != null && !TK.hidden) { tr.appendChild(h('i', 'b')); var sv = s('svg', { width: 40, height: 18, viewBox: '-39 -23 40 24', 'aria-hidden': 'true' }); train(sv, 0, 0, 1, 0); tr.appendChild(sv); }
 		var from = h('div', 'tkt-jr', [
-			h('div', 'tkt-end', [h('span', 'mp-foot', o.half ? o.half.who + '’s half' : 'From, owed today'), h('b', 'tkt-big', one)]),
+			h('div', 'tkt-end', [h('span', 'mp-foot', o.half ? o.half.who + '’s half' : 'Owed today'), h('b', 'tkt-big', one)]),
 			h('div', 'tkt-mid', [tr, h('span', 'mp-foot', d.repaid ? d.repaid.text : 'No start date')]),
 			h('div', 'tkt-end r', [h('span', 'mp-foot', t.end ? 'Free in ' + t.end : 'No end date'), h('b', 'tkt-big', TK.hidden ? 'Clear' : '£0')])]);
 		var who = t.who === 'Joint' ? 'Joint, half each' : t.who, facts = h('div', 'tkt-fs', [cell('Each month', t.pay ? t.pay.replace(/^pre-EMI /, '').replace(' a month', '') : 'None on record'), cell('Class', t.kind), cell('Held by', who)]);
 		var stub = t.up ? [h('span', 'mp-foot', 'Next payment'), h('b', 'tkt-day', t.up.title.split(' · ')[0]), h('span', 'mp-sub', t.up.say || 'to come'), h('span', 'mp-foot', /asks/.test(t.up.note) ? 'MyPaisa asks' : 'autopay')] : [h('span', 'mp-foot', 'One payment'), h('b', 'tkt-day', t.end), h('span', 'mp-sub', 'All of it'), h('span', 'mp-foot', 'as planned')];
-		var rz = h('span', 'tkt-rz', null, { 'aria-hidden': 'true' }), front = h('div', 'tkt-face tkt-front', [h('div', 'tkt-body', [pic, h('div', 'tkt-paper', [h('div', 'tkt-nm', [h('h3', '', head), h('button', 'tkt-tb', [icon('repeat-2'), 'Back'], { type: 'button', 'aria-label': 'Turn over ' + t.name, go: function () { flip(); } })]), from, facts])]), h('div', 'tkt-stub', [rz, h('div', 'tkt-st', stub)])]);
+		var go = t.endAt == null || !o.ride ? null : h('button', 'tkt-ride', 'See it paid off', { type: 'button', go: function () { o.ride(t.id); } });
+		var rz = h('span', 'tkt-rz', null, { 'aria-hidden': 'true' }), front = h('div', 'tkt-face tkt-front', [h('div', 'tkt-body', [pic, h('div', 'tkt-paper', [h('div', 'tkt-nm', [h('h3', '', head), go, h('button', 'tkt-tb', [icon('repeat-2'), 'Back'], { type: 'button', 'aria-label': 'Turn over ' + t.name, go: function () { flip(); } })]), from, facts])]), h('div', 'tkt-stub', [rz, h('div', 'tkt-st', stub)])]);
 		/* the back */
 		var S = D.schedule, pts = [], i, own = t.endAt == null ? 0 : t.endAt; for (i = 0; i < own; i++) if (own <= 14 || S[i].month.slice(5) === '12') pts.push([S[i].say, S[i].loans[t.id]]);
 		var most = Math.max.apply(null, pts.map(function (p) { return p[1]; }).concat(1)), bars = h('div', 'tkt-bars', pts.map(function (p) { return h('i', '', null, { css: 'height:' + (TK.hidden ? 60 : Math.max(2, 100 * p[1] / most)) + '%' }); }), { 'aria-hidden': 'true' });
@@ -244,29 +271,28 @@
 			h('dl', 'tkt-dl', [row('In pounds', d.in_pounds.say), row('In rupees', d.in_rupees ? d.in_rupees.say : 'none'), row('Of the total', d.share), row('Repaid', d.repaid ? d.repaid.text.replace(' repaid', '') : 'not on record'), row(t.whole ? 'Planned payoff' : 'Ends', date || t.end), row('Country', d.country), t.pay && /pre-EMI|from/.test(t.pay) ? row('Payment', t.pay) : null]),
 			odd ? h('p', 'mp-foot', 'On record it ends ' + date + '; its payments clear it in ' + t.end + '.') : null]),
 			h('div', 'tkt-br', [h('p', 'mp-foot', fall), bars, h('div', 'tkt-bx', [h('span', 'mp-foot', pts.length ? [pts[0][0].replace(/^Dec /, ''), ' ', h('b', '', '£' + Math.round(pts[0][1]).toLocaleString('en-GB'))] : ''), h('span', 'mp-foot', t.end)])]), h('div', 'tkt-act', h('a', 'tkt-go', ['Open this loan', icon('chevron-right', 16)], { href: '#' }))], { hidden: '' });
-		var turn = h('div', 'tkt-turn', [front, back]); inn.appendChild(edge); inn.appendChild(turn); n.appendChild(inn);
+		var turn = h('div', 'tkt-turn', [front, back]), pm = TK.mark('PAID', t.end || ''); [lft, turn, rgt].forEach(function (x) { inn.appendChild(x); }); n.appendChild(inn); n.appendChild(pm);
 		function row(a, b) { return h('div', '', [h('dt', 'mp-foot', a), h('dd', 'mp-sub', b)]); }
 		function cell(a, b) { return h('div', '', [h('span', 'mp-foot', a), h('b', 'mp-sub', b)]); }
-		function show(b) { back.hidden = !b; front.hidden = b; }
+		function show(b) { back.hidden = !b; front.hidden = b; pm.style.display = b ? 'none' : ''; }
 		var turned = false; [front, back].forEach(function (f) { f.addEventListener('click', function (e) { if (!e.target.closest('button,a') && !(o.busy && o.busy())) flip(); }); });
 		function flip(to) {
 			turned = to == null ? !turned : to; var b = turned; if (K.reduced() || to != null) { show(b); return; }
 			show(!b); K.play(turn, [{ transform: 'perspective(1500px) rotateY(0deg)' }, { transform: 'perspective(1500px) rotateY(' + (b ? 88 : -88) + 'deg)' }], 150, { easing: 'cubic-bezier(0.5,0,1,0.6)', fill: 'none' }).then(function () { if (turned !== b) return; show(b); (b ? back : front).querySelector('.tkt-tb').focus({ preventScroll: true }); K.play(turn, [{ transform: 'perspective(1500px) rotateY(' + (b ? -88 : 88) + 'deg)' }, { transform: 'perspective(1500px) rotateY(0deg)' }], 230, { easing: K.ease.smooth, fill: 'none' }); });
 		}
+		var drawn = '';
 		n.tk = {
-			t: t, flip: flip, get turned() { return turned; },
-			/* open: its body can be read and pressed; shut: only its edge */
-			open: function (y) { n.classList.toggle('on', y); turn.inert = !y; edge.setAttribute('aria-expanded', y); if (!y && turned) flip(false); },
+			t: t, flip: flip, mark: pm, inn: inn, lft: lft, rgt: rgt, get turned() { return turned; },
+			/* open: its body can be read and pressed; shut: only the edge that shows (`right`: the one on its right) */
+			open: function (y, right) { n.classList.toggle('on', y); turn.inert = !y; lft.inert = !!right && !y; rgt.inert = y || !right; [lft, rgt].forEach(function (e) { e.setAttribute('aria-expanded', y); }); if (!y && turned) flip(false); },
+			paid: function (y) { n.classList.toggle('paid', y); empty(ea); words(ea, y ? 'Paid' : one); if (go) { empty(go); words(go, y ? 'Back to today' : 'See it paid off'); } },
 			/* draws the engraving at the size it now has */
-			draw: function () { var w = pic.clientWidth, y = pic.clientHeight; empty(pic); if (w) pic.appendChild(TK.scene(t.scene, w, y, t.seed)); empty(rz); var g = s('svg', { width: 150, height: 150, viewBox: '0 0 150 150' }); rosette(g, 75, 75, 74, t.seed, 't3', 0.7); rz.appendChild(g); empty(ew); var W = edge.clientWidth, H = edge.clientHeight, e = s('svg', { width: W, height: H }); if (H > W) weave(e, -4, H, W / 2, W * 0.5, t.seed, 't2', 0.8, true); else weave(e, -4, W, H / 2, H * 0.52, t.seed, 't2', 0.8); ew.appendChild(e); }
+			draw: function () { var w = pic.clientWidth, y = pic.clientHeight, H = lft.clientHeight; if (!w || drawn === w + 'x' + y) return; drawn = w + 'x' + y; empty(pic); pic.appendChild(TK.scene(t.scene, w, y, t.seed)); empty(rz); var g = s('svg', { width: 150, height: 150, viewBox: '0 0 150 150' }); rosette(g, 75, 75, 74, t.seed, 't3', 0.7); rz.appendChild(g); if (rgt.clientWidth) [lft, rgt].forEach(function (b) { var ew = K.$('.tkt-ew', b), e = s('svg', { width: 30, height: H }); empty(ew); weave(e, -4, H, 15, 15, t.seed, 't2', 0.8, true); ew.appendChild(e); }); }
 		};
 		n.tk.open(false); return n;
 	};
 	var WHAT = { train: 'An engraving of a night train crossing the clouds to a house', viaduct: 'An engraving of a viaduct that ends in the sky beside a block of flats', lake: 'An engraving of a half-built tower whose reflection in the lake is finished', banyan: 'An engraving of a banyan tree with a house in its branches', river: 'An engraving of a road that turns into a river', sky: 'An engraving of a road that climbs to the moon', gate: 'An engraving of an open door standing in the hills', light: 'An engraving of a lighthouse above a sea of cloud', phone: 'An engraving of a telephone standing in the hills, with wires going in', harbour: 'An engraving of harbour waves under the moon' };
 	TK.WHAT = WHAT;
-	/* TK.stamp(node, x): a mark comes down once, as a rubber stamp does; x is the transform it rests at */
-	TK.stamp = function (n, x, delay) { x = x || ''; K.play(n, [{ transform: x + ' scale(1.9) rotate(9deg)', opacity: 0 }, { transform: x + ' scale(0.94)', opacity: 1, offset: 0.55 }, { transform: x + ' scale(1)', opacity: 1 }], 300, { delay: delay || 0, easing: K.ease.sheet }); };
-
 	/* a credit card, drawn as one: harbour waves and a rosette from its own last statement, a chip, its holder. draw() engraves it at its size */
 	TK.plastic = function (t) {
 		var art = h('span', 'pl-art', null, { 'aria-hidden': 'true' }), n = dress(h('span', 'pl', [art, h('b', 'pl-n', t.name), h('span', 'pl-h', t.who), h('b', 'pl-o', t.d.owes.say + ' owed')]), t);
@@ -295,7 +321,7 @@
 
 	/* ---------- things that move by themselves ride here, so K.stop() lands them ---------- */
 	var riding = null, stop = K.stop;
-	K.stop = function () { stop(); if (riding) { var r = riding; riding = null; r.off = true; r.go(1); } };
+	K.stop = function () { stop(); if (counting) { var c = counting; TK.uncount(); c.land(); } if (riding) { var r = riding; riding = null; r.off = true; r.go(1); } };
 	/* TK.ride(go, ms): calls go(0..1), eased; a new ride lands the old one first */
 	TK.ride = function (go, ms, linear) {
 		if (riding) { riding.off = true; } if (K.reduced()) { riding = null; go(1); return; } var r = (riding = { off: false, go: go }), t0 = performance.now();
@@ -316,7 +342,7 @@
 		all.forEach(function (p) { by[p.i] = p.left; }); function x(i) { return L + (w - L - Rr) * i / o.months; } function y(v) { return base - H * v / o.top; }
 		function left(i) { var a = Math.floor(i), b = Math.ceil(i), va = by[a] == null ? (a < 1 ? o.top : 0) : by[a], vb = by[b] == null ? 0 : by[b]; return va + (vb - va) * (i - a); }
 		sky(g, w, hh, o.seed || 7, o.moon || [w * 0.8, hh * 0.24, Math.min(34, hh * 0.13)], { step: 4.6 }); clouds(g, base - 16, w * 0.3, w + 10, 15, 11, { fill: 't2', line: 't3', to: hh });
-		function part(a, b, fill, ln, open) {
+		function part(a, b, fill, ln, open, g) {
 			var top = [], i; for (i = a; i <= b; i++) top.push([x(i), y(left(i))]); 
 			var d = line(top) + 'L' + f1(x(b)) + ' ' + f1(base + 20) + 'L' + f1(x(a)) + ' ' + f1(base + 20) + 'Z', tiers = '', sh = '', tier = H * o.storey / o.top;
 			for (var k = o.firstYear || 0; k < o.months; k += 12) { var x0 = x(k), x1 = x(k + 12), ww = x1 - x0, l = x0 + ww * 0.2, r = x1 - ww * 0.2, rad = (r - l) / 2; if (k < a - 0.5 || k + 12 > b + 0.5) continue; var deck = Math.max(y(left(k)), y(left(k + 12)));
@@ -324,23 +350,39 @@
 			for (t = 1; t * tier < H; t++) { var run = null; for (i = a; i <= b; i++) { if (left(i) > t * o.storey) run = i; } if (run != null && run > a) tiers += 'M' + f1(x(a)) + ' ' + f1(base - t * tier) + 'H' + f1(x(run)); }
 			P(g, d, fill, open ? 't4' : null, open ? 1 : 0, { 'fill-rule': 'evenodd' }); P(g, sh, null, ln, 1); P(g, tiers, null, ln, open ? 0.9 : 1.6); var cut = open && o.sign ? Math.max(0, o.sign - a) : top.length; P(g, line(top.slice(0, cut + 1)), null, open ? 't4' : 't5', open ? 3 : 5, { 'stroke-linejoin': 'round' }); if (cut < top.length) P(g, line(top.slice(cut)), null, 't4', 3, { 'stroke-dasharray': '7 4' }); if (!open) P(g, line(top.map(function (p) { return [p[0], p[1] + 4]; })), null, 't3', 1);
 		}
-		part(o.at, o.ends, 't1', 't3', true); if (o.at > 0) part(0, o.at, 't5', 't3', false);
+		/* the whole of it in outline, and over that the whole of it built: a clip lets the built one stand as far as the train has come */
+		part(0, o.ends, 't1', 't3', true, g); var cid = 'aq' + (o.seed || 7), rect = s('rect', { x: -20, y: -20, width: x(o.at) + 20, height: hh + 40 }); g.appendChild(s('clipPath', { id: cid }, rect)); part(0, o.ends, 't5', 't3', false, G(g, { 'clip-path': 'url(#' + cid + ')' }));
 		if (o.plan) P(g, line(o.plan.map(function (p) { return [x(p.i), y(p.left)]; })), null, 't4', 1.4, { 'stroke-dasharray': '4 4' });
 		house(g, x(o.ends) + 1, base + 1, o.house || 1.1); clouds(g, base + 14, -8, w + 10, 13, 23, { to: hh }); clouds(g, base + 28, -8, w + 10, 17, 29, { to: hh });
-		return { x: x, y: y, left: left, base: base, slope: function (i) { return Math.atan2(y(left(Math.min(o.ends, i + 3))) - y(left(Math.max(0, i - 3))), x(3) * 2 - 2 * x(0)) * 57.3; } };
+		return { build: function (i) { rect.setAttribute('width', Math.max(0, x(i) + 20)); }, x: x, y: y, left: left, base: base, slope: function (i) { return Math.atan2(y(left(Math.min(o.ends, i + 3))) - y(left(Math.max(0, i - 3))), x(3) * 2 - 2 * x(0)) * 57.3; } };
 	};
 
 	/* ---------- a record's page: the parts every details page has ---------- */
 	/* TK.head(D, upd): the back link, whose, the name, the figure, the line, the chips and Update. D is the page's record */
 	TK.head = function (D) {
-		return h('header', 'rc-head', [h('a', 'rc-back', [icon('chevron-left', 18), 'All debts'], { href: '#' }), h('div', 'rc-name', [h('span', 'mp-foot mp-ink2', D.over), h('h2', 'mp-t2', D.title)]), h('p', 'rc-val', [h('b', 'mp-num-l', D.value.say), h('span', 'mp-sub mp-ink2', D.valueNote), D.alt ? h('span', 'mp-sub mp-ink2', D.alt.say) : null]), h('p', 'mp-sub rc-line', D.line), h('div', 'rc-chips', D.chips.map(function (c) { return h('span', 'mp-chip mp-' + (c.tone === 'pause' ? 'pause' : c.tone === 'add' ? 'add' : 'neutral'), c.text); })), h('button', 'mp-btn mp-btn-tinted rc-upd', [icon('square-pen'), 'Update', sr(' ' + D.title)], { type: 'button' })]);
+		return h('header', 'rc-head', [h('a', 'rc-back', [icon('chevron-left', 18), 'All debts'], { href: '#' }), h('div', 'rc-name', [h('span', 'mp-foot mp-ink2', D.over), h('h2', 'mp-t2', D.title)]), h('p', 'rc-val', h('b', 'mp-num-l', D.value.say)), h('p', 'rc-then mp-sub', [D.today ? TK.flap(D.today, 'rc-mon') : null, h('span', '', D.valueNote), D.alt && !D.today ? h('span', '', D.alt.say) : null]), h('p', 'mp-sub rc-line', D.line), h('div', 'rc-chips', D.chips.map(function (c) { return h('span', 'mp-chip mp-' + (c.tone === 'pause' ? 'pause' : c.tone === 'add' ? 'add' : 'neutral'), c.text); })), h('button', 'mp-btn mp-btn-tinted rc-upd', [icon('square-pen'), 'Update', sr(' ' + D.title)], { type: 'button' })]);
 	};
 	/* TK.stub(seed, [label, day, amount, note]): the tear-off, with its rosette; draw() engraves it */
 	TK.stub = function (seed, t) { var rz = h('span', 'tkt-rz', null, { 'aria-hidden': 'true' }), n = h('aside', 'tkt-stub rc-stub', [rz, h('div', 'tkt-st', [h('span', 'mp-foot', t[0]), h('b', 'tkt-day', t[1]), h('span', 'mp-sub', t[2]), h('span', 'mp-foot', t[3])])], { 'aria-label': t[0] }); n.draw = function () { empty(rz); var g = s('svg', { width: 150, height: 150, viewBox: '0 0 150 150' }); rosette(g, 75, 75, 74, seed, 't3', 0.7); rz.appendChild(g); }; return n; };
 	/* TK.files(F): the record's files, or what to do for one */
 	TK.files = function (F) { return h('div', 'tk-f tk-files', [h('span', 'tk-fl', 'Files'), h('span', 'tk-fv', F.rows.length ? F.rows.length + ' on record' : 'None yet'), h('span', 'tk-fn', F.rows.length ? '' : F.empty.replace(/^No files yet\. /, ''))]); };
 
+	/* the page's one figure: set(amount, month, words) moves it. TK.figure finds its parts in the head */
+	TK.figure = function (head) { var b = K.$('.rc-val b', head), m = K.$('.rc-mon', head), t = m.nextSibling; return { b: b, m: m, set: function (say, month, under, quiet) { TK.uncount(); empty(b); words(b, say); if (m.dataset.t !== month) { if (quiet) setFlap(m, month); else TK.turnOver(m, month); } empty(t); words(t, under); } }; };
+	/* what a picture's words and key leave of it to draw in */
+	TK.room = function (pic, say) { return pic.clientHeight - pic.lastChild.offsetHeight - (getComputedStyle(say).position === 'relative' ? say.offsetHeight : 0); };
+	/* the stations under a picture: list of [id, name, when]; go(id) rides there */
+	TK.stops = function (n, list, go) { empty(n); list.forEach(function (x) { n.appendChild(h('button', 'rc-stop', [h('b', '', x[1]), h('span', '', x[2])], { type: 'button', 'data-id': x[0], 'aria-pressed': 'false', go: function () { go(x[0]); } })); }); };
+
 	/* ---------- the small print ---------- */
+	/* one quiet line at the foot: list of [label, value, icon, press] */
+	TK.small = function (n, list) { empty(n); n.className = 'rc-small'; list.forEach(function (x) { n.appendChild(h('button', '', [h('span', '', x[0]), x[1] ? h('b', '', x[1]) : null, icon(x[2] || 'chevron-right', 16)], { type: 'button', 'aria-haspopup': 'dialog', go: x[3] })); }); };
+	/* what every record's small print has: the details it holds, how many it does not, its files */
+	TK.smallprint = function (D) { /* the files come second, so a narrow phone sets these two to a line */
+		var out = D.details_on_record.map(function (r) { return [r.label, r.say, r.edit ? 'pencil' : null, function () { if (r.edit) TK.correct(r); else TK.sheet(r.label, null, h('p', 'mp-sub', r.say)); }]; });
+		out.push(['Files', D.files.rows.length ? String(D.files.rows.length) : 'none yet', null, function () { TK.sheet('Files', null, D.files.rows.length ? TK.rows(D.files.rows.map(function (f) { return [f.title || f.name, f.note]; })) : h('p', 'mp-sub', D.files.empty)); }]);
+		if (D.details_not_on_record.length) out.push(['Not on record', D.details_not_on_record.length + ' details', null, function () { TK.gaps(D.details_not_on_record, D.details_note); }]); return out;
+	};
 	/* a fact: label, figure, note; `edit` gives it its pencil and makes the whole cell the button */
 	TK.fact = function (r, more) {
 		var kids = [h('span', 'tk-fl', [r.label, r.edit ? icon('pencil', 16) : null]), h('span', 'tk-fv', r.say), r.note ? h('span', 'tk-fn', r.note) : null, more || null];
@@ -349,9 +391,10 @@
 	TK.correct = function (r) { var i = h('input', 'tk-in', null, { value: r.say || '', 'aria-label': r.label, placeholder: 'Not on record' }), sh = TK.sheet(r.label, r.say ? r.say + ' on record' : 'Not on record yet', [h('label', 'mp-foot mp-ink2', 'The right ' + r.label.toLowerCase()), i], h('button', 'mp-btn mp-btn-tinted', 'Save', { type: 'button', go: function () { sh.close(); } })); i.focus(); };
 	/* details with nothing on record: one cell says how many, a press shows them, each with its pencil */
 	TK.missing = function (list, note) {
-		return h('button', 'tk-f', [h('span', 'tk-fl', ['Not on record', icon('chevron-right', 16)]), h('span', 'tk-fv', list.length + (list.length === 1 ? ' detail' : ' details')), h('span', 'tk-fn', list.map(function (x) { return x.label; }).slice(0, 2).join(', ') + ' and more')], { type: 'button', 'aria-haspopup': 'dialog', go: function () {
+		return h('button', 'tk-f', [h('span', 'tk-fl', ['Not on record', icon('chevron-right', 16)]), h('span', 'tk-fv', list.length + (list.length === 1 ? ' detail' : ' details')), h('span', 'tk-fn', list.map(function (x) { return x.label; }).slice(0, 2).join(', ') + ' and more')], { type: 'button', 'aria-haspopup': 'dialog', go: function () { TK.gaps(list, note); } });
+	};
+	TK.gaps = function (list, note) {
 			TK.sheet('Not on record', note, [h('ul', 'tk-rows', list.map(function (x) { return h('li', '', x.edit ? h('button', 'tk-add', [x.label, h('span', '', [icon('pencil', 16), 'Add'])], { type: 'button', go: function () { TK.correct({ label: x.label, say: '' }); } }) : [h('span', 'mp-sub', x.label), h('span', 'mp-foot mp-ink2', 'Not on record')]); }))]);
-		} });
 	};
 	TK.info = function (label, title, text) { return h('button', 'tk-i', icon('info', 18), { type: 'button', 'aria-label': label, 'aria-haspopup': 'dialog', go: function () { TK.sheet(title, null, [].concat(text).map(function (t) { return h('p', 'mp-sub', t); })); } }); };
 	TK.seg = function (label, list, on, go) { var g = h('div', 'tk-seg', null, { role: 'group', 'aria-label': label }); list.forEach(function (x) { g.appendChild(h('button', '', x[1], { type: 'button', 'aria-pressed': x[0] === on, go: function () { K.$$('button', g).forEach(function (b, i) { b.setAttribute('aria-pressed', list[i] === x); }); go(x[0]); } })); }); return g; };
@@ -361,4 +404,6 @@
 	/* draws again when the record's width changes, never while it is only scrolled */
 	TK.onWidth = function (n, go) { var was = n.clientWidth; new ResizeObserver(function () { if (Math.abs(n.clientWidth - was) > 1) { was = n.clientWidth; K.stop(); go(); } }).observe(n); };
 	Object.assign(TK, { h: h, s: s, P: P, R: R, G: G, icon: icon, sr: sr, words: words, plain: plain, empty: empty, dress: dress, rng: rng, ring: ring, line: line, relief: relief, sky: sky, clouds: clouds, rosette: rosette, weave: weave, arcade: arcade, train: train, steam: steam, house: house, car: car, f1: f1, MIN: MIN });
+	/* the page's own title and line are the app's: only their space before a dot is changed, so no line starts with one */
+	document.querySelectorAll('.ttl, .pp').forEach(function (n) { n.textContent = n.textContent.replace(/ \u00b7/g, '\u00a0\u00b7'); });
 })();
