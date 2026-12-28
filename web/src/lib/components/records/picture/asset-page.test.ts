@@ -109,7 +109,7 @@ describe('MA-489 1a: what the page draws', () => {
 			const sheet = pictured(file);
 			const said = words([card(page(sheet)), ...foot(sheet).map((t) => opened(sheet, t.over))].join(' '));
 			expect(said, file).not.toMatch(/undefined|NaN|\[object|Infinity/);
-			expect(said, file).toContain(sheet.title.replace('&', '&amp;'));
+			expect(said, file).toContain(sheet.title.replaceAll('&', '&amp;'));
 		}
 	});
 

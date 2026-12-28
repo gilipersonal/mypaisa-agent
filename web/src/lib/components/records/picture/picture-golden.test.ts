@@ -47,7 +47,8 @@ function page(of: Partial<Wire>, hidden = false): string {
 /** The words of a sentence that are not an amount, longest first: what the page must say, however it writes the amounts. */
 const saidIn = (bits: readonly Bit[]) =>
 	bits.flatMap((b) => (b.text === undefined ? [] : [b.text.trim()])).filter((t) => t.length > 8);
-const text = (s: string) => s.replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('\u2019', "'");
+/** What a reader sees of the page's escaped text: each escape read once, in one pass, and a curly apostrophe as a plain one. */
+const text = (s: string) => s.replace(/&amp;|&#39;|\u2019/g, (m) => (m === '&amp;' ? '&' : "'"));
 const BROKEN = /undefined|NaN|\[object|Infinity/;
 
 describe('MA-489: every drawing the api makes is drawn', () => {
