@@ -1953,6 +1953,26 @@
   "MA-487": {
    "jira": "836d04c707c4",
    "repo": "2eb9e51f1eb0"
+  },
+  "MA-489": {
+   "jira": "d0cb754f5ae4",
+   "repo": "99c92c83d1e6"
+  },
+  "MA-490": {
+   "jira": "ea088bffd8da",
+   "repo": "099d1ec7b7f2"
+  },
+  "MA-491": {
+   "jira": "e4aef79f6710",
+   "repo": "7be901075f86"
+  },
+  "MA-492": {
+   "jira": "fc5f1d511a07",
+   "repo": "68e8d242ae5f"
+  },
+  "MA-493": {
+   "jira": "38759705ffcb",
+   "repo": "656335348f14"
   }
  }
 }

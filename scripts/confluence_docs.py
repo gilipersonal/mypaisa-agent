@@ -183,8 +183,8 @@ AREAS = [
      "The admins' controls, behind the second check: people, their roles and their devices, the Claude and AWS caps, alerts and replay.",
      ["Web v4 · Admin center.dc.html", "iPhone v4 · Admin center.dc.html", "Web v4 · Admin center 1a.dc.html"]),
     ("system", "The design system, the mark and the iOS kit",
-     "Warm ledger (MA-101): the tokens, the components, the chart style and its three redesign options (MA-295), the mark (MA-103), the iOS kit on Liquid Glass (MA-161) and the options for a colourful icon for each kind of holding, asset and debt (MA-241).",
-     ["Foundations.dc.html", "Components.dc.html", "Components 2.dc.html", "Chart options.dc.html", "MyPaisa DS v1.dc.html", "iOS kit.dc.html",
+     "Warm ledger (MA-101): the tokens, the components, the chart style and its three redesign options (MA-295), the mark (MA-103), the iOS kit on Liquid Glass (MA-161), the options for a colourful icon for each kind of holding, asset and debt (MA-241), and the tag drawings and lit badges (MA-491, MA-492).",
+     ["Foundations.dc.html", "Components.dc.html", "Components 2.dc.html", "Chart options.dc.html", "MyPaisa DS v1.dc.html", "Tags and lit figures.dc.html", "iOS kit.dc.html",
       "Logo.dc.html", "Kind icons.dc.html"]),
 ]
 SUPERSEDED_FILES: set[str] = set()
