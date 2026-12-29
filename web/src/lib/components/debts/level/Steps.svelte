@@ -11,6 +11,7 @@
 	let {
 		at,
 		t,
+		home,
 		step = 'month',
 		there,
 		back,
@@ -21,6 +22,8 @@
 		at: MonthNo;
 		/** The months of the walk, from its first to its last. */
 		t: readonly MonthNo[];
+		/** Where the way back leads; its first month where none is given. */
+		home?: MonthNo;
 		step?: 'month' | 'year';
 		/** "Walk to Jan 2030" and "Back to today"; `short` is what stands where there is little room. */
 		there: string;
@@ -31,7 +34,7 @@
 	} = $props();
 
 	const month = $derived(Math.round(at));
-	const from = $derived(t[0] ?? month);
+	const from = $derived(home ?? t[0] ?? month);
 	const to = $derived(t.at(-1) ?? month);
 	const before = $derived(t.findLast((m) => m < month));
 	const after = $derived(t.find((m) => m > month));

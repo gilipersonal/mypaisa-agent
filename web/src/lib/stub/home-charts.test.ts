@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { investedOwedQuery, ownOweQuery, wealthKeys } from '#lib/api/queries.ts';
 import { convert } from '#lib/formatting/fx.ts';
 import type { InvestedHorizon, InvestedOwed, RingPart } from '#lib/wealth/overview.ts';
-import { dayLabel } from './dates.ts';
 import { PLANS, SCENES } from './figures-v5.ts';
 import { StubHousehold, type StubAsset } from './household.ts';
 import {
@@ -82,7 +81,7 @@ describe('What we own and owe, as the board draws it', () => {
 			{
 				id: card.id,
 				label: card.name,
-				note: `Paid ${card.statement?.paid ?? ''} on ${dayLabel(card.statement?.due ?? '')}`,
+				note: 'Paid in full', // the day it was due is not the day it was paid (MA-496)
 				fig: { amount: '0', currency: 'GBP' }
 			}
 		]);

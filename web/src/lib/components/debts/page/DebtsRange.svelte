@@ -27,7 +27,9 @@
 	import type { MonthNo, RidgeView, SkyIsle } from '../parts.ts';
 	import Ridge from '../ridge/Ridge.svelte';
 	import Sky from '../sky/Sky.svelte';
+	import { saidOf } from '../card/credit.ts';
 	import CardPaper from './CardPaper.svelte';
+	import Cards from './Cards.svelte';
 	import Coming from './Coming.svelte';
 	import DebtsList from './DebtsList.svelte';
 	import Every from './Every.svelte';
@@ -35,7 +37,7 @@
 	import FrontHead from './FrontHead.svelte';
 	import HowTo from './HowTo.svelte';
 	import Labels from './Labels.svelte';
-	import type { Box } from './labels.ts';
+	import { chainBoxes, isleBox, type Box } from './labels.ts';
 	import { membersOf, owes } from './members.ts';
 	import { fullName, namesOf, sayMonth, type Loan } from './months.ts';
 	import Person from './Person.svelte';
@@ -72,7 +74,10 @@
 	const drawn = $derived(privacy.on ? hidePage(page.drawn) : page.drawn);
 	const walk = new Walk(() => ({ ...page, drawn }));
 	const front = $derived(walk.front);
-	const card = $derived(walk.cards[0]);
+	/** The one card. Of several, the page's summary is about one alone, so each has a line of its own (`Cards`). */
+	const card = $derived(walk.cards.length === 1 ? walk.cards[0] : undefined);
+	/** One loan has nothing to be picked from, and no other to go to. */
+	const several = $derived(walk.loans.length > 1);
 	const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	/** Does it when what it is asked after changes; what it reads on the way is no reason to do it again. */
@@ -141,7 +146,13 @@
 	const land = $derived(
 		phone
 			? { top: Math.round(tall * 0.43), right: 0, bottom: 34, left: 0 }
-			: { top: Math.max(size.top + 112, Math.round(tall * 0.455)), right: size.side + 28, bottom: 106, left: 0 }
+			: {
+					top: Math.max(size.top + 112, Math.round(tall * 0.455)),
+					right: size.side + 28,
+					// the dock's room; with no loan to pick the ground is a strip, and the raft stands up out of the sea
+					bottom: several || (card && !front) ? 106 : 62,
+					left: 0
+				}
 	);
 	const air = $derived(
 		phone
@@ -179,11 +190,29 @@
 		];
 	}
 
+	/** The islands there are to see and the chain of the one in front, which a label that stands still keeps clear of too. */
+	function hung(): Box[] {
+		const at = pic?.getBoundingClientRect();
+		if (!at || !pic) return [];
+		const seen = [...pic.querySelectorAll<HTMLElement>('.debt-sky-one')].flatMap((node) => {
+			const r = node.lastElementChild?.getBoundingClientRect();
+			if (!r?.width || Number(node.style.opacity) < 0.2 || node.style.visibility === 'hidden') return [];
+			const middle = { x: r.left + r.width / 2 - at.left, y: r.top + r.height / 2 - at.top };
+			return [{ middle, square: r.width, depth: Number(node.style.zIndex) }];
+		});
+		const first = seen.toSorted((a, b) => b.depth - a.depth)[0];
+		const foot = front && !walk.free(front) && front.ends !== null ? view?.foot(front.id) : undefined;
+		return [
+			...seen.map(({ middle, square }) => isleBox(middle, square)),
+			...(first && foot ? chainBoxes(foot, { x: first.middle.x, y: first.middle.y + first.square * 0.42 }) : [])
+		];
+	}
+
 	/* ---------- the islands' words ---------- */
 
 	const tag = (loan: Loan): string => {
 		if (walk.near && loan.id === front?.id) return 'Open its page';
-		if (loan.ends === null) return 'no end date';
+		if (loan.ends === null) return loan.end.recorded ? `end date ${loan.end.recorded}` : 'no end date';
 		if (walk.free(loan)) return `free since ${loan.end.label ?? sayMonth(loan.ends)}`;
 		return `until ${loan.end.label ?? sayMonth(loan.ends)}`;
 	};
@@ -196,6 +225,8 @@
 	let away: HTMLButtonElement | undefined = $state();
 	let onward: HTMLButtonElement | undefined = $state();
 	let backward: HTMLButtonElement | undefined = $state();
+	/** The way on, or where there is no other loan the walker himself. */
+	const ahead = () => onward ?? pic?.querySelector<HTMLElement>('[role="slider"]') ?? undefined;
 
 	/** The keyboard's place is never left on a button that has gone. */
 	async function kept(to: () => HTMLElement | undefined) {
@@ -224,7 +255,7 @@
 	}
 	function back() {
 		walk.away();
-		void kept(() => onward);
+		void kept(ahead);
 	}
 	function step(by: 1 | -1) {
 		walk.step(by);
@@ -251,7 +282,7 @@
 		if (walk.near) back();
 		else if (walk.n > 0) {
 			walk.home();
-			void kept(() => onward);
+			void kept(ahead);
 		} else return;
 		e.preventDefault();
 		e.stopPropagation();
@@ -298,7 +329,7 @@
 
 	/* ---------- over the page ---------- */
 
-	type Sheet = 'list' | 'card' | 'read' | 'shares' | 'person';
+	type Sheet = 'list' | 'cards' | 'card' | 'read' | 'shares' | 'person';
 	let over = $state<Sheet | undefined>();
 	/** What it shows stays until it has gone from the page. */
 	let shown = $state<Sheet>('read');
@@ -314,6 +345,9 @@
 			else if (over === 'list') over = undefined;
 		}
 	);
+	function allCards() {
+		over = 'cards';
+	}
 	function shut() {
 		over = undefined;
 		if (kind !== undefined && id === undefined) void goto(resolve('/debts'), { replace: true, reset: false });
@@ -321,9 +355,12 @@
 	const members = $derived(membersOf(walk.page, walk));
 	const member = $derived(members.find((m) => m.row.label === whose));
 	const listed = $derived(kind === undefined ? undefined : page.groups.find((g) => g.id === kind));
+	/** What the cards come to: the api says it of its own list of them. */
+	const cardsOwe = $derived(page.groups.find((g) => g.rows.some((r) => r.id === walk.cards[0]?.id))?.total);
 	const title = $derived(
 		{
 			list: listed?.name ?? `${String(page.groups.reduce((n, g) => n + g.rows.length, 0))} debts`,
+			cards: `${String(walk.cards.length)} cards`,
 			card: page.summary.card?.title ?? card?.title ?? 'The card',
 			read: 'How to read this',
 			shares: 'How the shares are worked out',
@@ -337,6 +374,7 @@
 			list: listed
 				? `${spoken(listed.total, privacy.on)} owed`
 				: `${spoken(page.summary.hero.total, privacy.on)} owed${page.summary.hero.alt && !privacy.on ? ` · ${spoken(page.summary.hero.alt, false)}` : ''}`,
+			cards: cardsOwe ? `${spoken(cardsOwe, privacy.on)} owed` : undefined,
 			card: card ? card.who : undefined,
 			read: 'The range is a true graph',
 			shares: 'A joint loan counts by each one’s share',
@@ -372,16 +410,9 @@
 {/snippet}
 {#snippet harbour()}
 	{#if card}
-		<CardPaper
-			{card}
-			facts={page.summary.card}
-			more={walk.cards.length - 1}
-			paper
-			{phone}
-			onall={() => {
-				over = 'list';
-			}}
-		/>
+		<CardPaper {card} facts={page.summary.card} paper {phone} />
+	{:else if walk.cards.length > 0}
+		<Cards cards={walk.cards} as="paper" {phone} onall={allCards} />
 	{/if}
 {/snippet}
 
@@ -455,28 +486,33 @@
 					onpress={near}
 				/>
 				{#if view}
-					<Labels {walk} {view} {times} {phone} side={land.right} bend={bend?.t} avoid={taken} />
+					<Labels {walk} {view} {times} {phone} side={land.right} bend={bend?.t} avoid={taken} {hung} />
 				{/if}
 			{/if}
 		{/if}
-		{#if card}
+		{#if walk.cards[0]}
 			<button
 				type="button"
 				class="dr-raft"
 				aria-haspopup="dialog"
 				data-testid={TestIDs.debtsCard}
 				onclick={() => {
-					over = walk.cards.length > 1 ? 'list' : 'card';
+					over = card ? 'card' : 'cards';
 				}}
 			>
-				<Isle what="raft" tone={card.tone} nth={0} size={phone ? 58 : 116} />
+				<span class="dr-fleet" style:--dr-raft="{phone ? 58 : 116}px">
+					{#each walk.cards.slice(1, 3) as { id }, i (id)}<i class="fan" class:two={i > 0}></i>{/each}
+					<Isle what="raft" tone={walk.cards[0].tone} nth={0} size={phone ? 58 : 116} />
+				</span>
 				<span class="tx" class:sr-only={phone}>
-					<b>
-						{walk.cards.length > 1 ? `${String(walk.cards.length)} cards` : (page.summary.card?.title ?? card.title)}
-					</b>
-					<span>
-						{walk.cards.length > 1 ? 'on a raft of their own' : (page.summary.card?.lead.replace('.', '') ?? 'a card')}
-					</span>
+					{#if card}
+						<b>{page.summary.card?.title ?? card.title}</b>
+						<span>
+							{saidOf(card.now).credit ? 'In credit' : (page.summary.card?.lead.replace('.', '') ?? 'a card')}
+						</span>
+					{:else}
+						<b>{String(walk.cards.length)} cards</b><span>on a raft of their own</span>
+					{/if}
 				</span>
 			</button>
 		{/if}
@@ -519,14 +555,14 @@
 				<ChevronLeft class="lc" aria-hidden="true" /><span>Every loan</span>
 			</button>
 		{/if}
-		{#if phone && front}{@render turnBack()}{@render turnOn()}{/if}
+		{#if phone && several}{@render turnBack()}{@render turnOn()}{/if}
 		{#if !walk.near && walk.n > 0}
 			<button
 				type="button"
 				class="dr-pill now"
 				onclick={() => {
 					walk.home();
-					void kept(() => onward);
+					void kept(ahead);
 				}}
 			>
 				<RotateCcw class="lc" aria-hidden="true" /><span>Today</span>
@@ -546,7 +582,7 @@
 		</button>
 	</div>
 
-	{#if !phone && front}
+	{#if !phone && several}
 		<div class="dr-dock">
 			{@render turnBack()}
 			<Row {walk} size={46} panel="{uid}-card" onpick={picked} />
@@ -593,17 +629,19 @@
 						{#key front.id}<div class="dr-in"><FrontBody {walk} loan={front} /></div>{/key}
 					{:else if card && !phone}
 						<CardPaper {card} facts={page.summary.card} />
+					{:else if walk.cards.length > 1}
+						{#if phone}{@render harbour()}{:else}<Cards cards={walk.cards} as="few" onall={allCards} />{/if}
 					{:else if !card}
 						<p class="dr-say">A loan or a card you add starts the range.</p>
 					{/if}
 					{#if phone}
-						{#if front}
+						{#if several}
 							<div class="dr-row-of"><Row {walk} size={56} panel="{uid}-card" onpick={picked} /></div>
 						{/if}
 						{@render every()}
 						<Coming {walk} {phone} />
 						{@render whoseOf()}
-						{@render harbour()}
+						{#if front !== undefined || card !== undefined}{@render harbour()}{/if}
 					{/if}
 				</div>
 			{/snippet}
@@ -614,9 +652,15 @@
 
 {#if !phone}
 	<div class="dr dr-under">
-		{@render every()}
-		<div class="dr-trio">
-			<Coming {walk} {phone} />
+		{#if several}{@render every()}{/if}
+		<!-- one loan's tile is a paper among the others, with what is coming up under it -->
+		<div class="dr-trio" class:short={front !== undefined && !several}>
+			{#if several || front === undefined}<Coming {walk} {phone} />{:else}
+				<div class="dr-single">
+					{@render every()}
+					<Coming {walk} {phone} />
+				</div>
+			{/if}
 			{@render whoseOf()}
 			{#if front}{@render harbour()}{/if}
 		</div>
@@ -637,6 +681,8 @@
 	<div class="dr dr-pop" class:phone>
 		{#if shown === 'list'}
 			<DebtsList {walk} kind={listed ? kind : undefined} />
+		{:else if shown === 'cards'}
+			<Cards cards={walk.cards} as="all" />
 		{:else if shown === 'card' && card}
 			<CardPaper {card} facts={page.summary.card} />
 		{:else if shown === 'read'}

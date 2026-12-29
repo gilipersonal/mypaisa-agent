@@ -22,6 +22,10 @@ DASHED = "55-66-77 001234"
 OTHER = "998877665544"  # typed in a note, and in no record's own field
 SHEETS = ("mortgage", "home_loan_2", "personal_loan_2", "car", "hdfc", "card")
 PAGE = "/v1/debts"
+ASSET = "saver"  # an account of household-v5's, given the same number: a debt's sheet does as its does
+ROLES = {"akash": "admin", "mashu": "member", "mani": "member", "guest": "viewer"}
+SHOWN = "The account number shows in full to everyone who can open this record; Hide amounts hides it."
+KEPT = "The account number is not shown to a viewer."
 PATHS = (PAGE, f"{PAGE}?currency=INR", *(f"{PAGE}/{i}" for i in SHEETS))
 
 
@@ -45,10 +49,14 @@ def answers() -> dict[str, dict[str, str]]:
         }
         held.states[record_id] = state.model_copy(update={"attrs": {**state.attrs, **typed}})
         held.records[record_id] = record.model_copy(update={"attrs": {**record.attrs, **typed}})
+    account, kept = held.states[ASSET], held.records[ASSET]
+    held.states[ASSET] = account.model_copy(update={"attrs": {**account.attrs, "account_number": NUMBER}})
+    held.records[ASSET] = kept.model_copy(update={"attrs": {**kept.attrs, "account_number": NUMBER}})
+    held.members["mashu"] = held.members["mashu"].model_copy(update={"share_detail": True})  # a viewer opens hers
     app, out = app_for(store, clock), dict[str, dict[str, str]]()
-    for who in ("akash", "guest"):
+    for who in ROLES:
         with asking(app, who) as client:
-            out[who] = {path: read(client, path) for path in PATHS}
+            out[who] = {path: read(client, path) for path in (*PATHS, f"/v1/assets/{ASSET}")}
     return out
 
 
@@ -63,10 +71,13 @@ def digits_in(text: str) -> str:
     return re.sub(r"[\s-]", "", text)
 
 
-def detail(text: str) -> Doc:
+def details(text: str) -> Doc:
     sections = cast("list[Doc]", cast("Doc", json.loads(text))["sections"])
-    rows = next(cast("list[Doc]", s["rows"]) for s in sections if s["kind"] == "details")
-    return next(r for r in rows if r["id"] == "account_number")
+    return next(s for s in sections if s["kind"] == "details")
+
+
+def detail(text: str) -> Doc:
+    return next(r for r in cast("list[Doc]", details(text)["rows"]) if r["id"] == "account_number")
 
 
 @pytest.mark.parametrize("path", PATHS)
@@ -91,6 +102,32 @@ def test_ma499_the_key_detail_is_masked_as_an_assets_sheet_masks_it(
     admin, viewer = (detail(answers[who][f"{PAGE}/{record_id}"]) for who in ("akash", "guest"))
     assert (admin["value"], admin["private"]) == (SPACED, True)
     assert (viewer["value"], viewer["private"], "edit" in viewer) == (HIDDEN, True, False)
+
+
+@pytest.mark.parametrize("record_id", SHEETS)
+@pytest.mark.parametrize("who", ROLES)
+def test_ma499_each_role_reads_a_debts_number_as_it_reads_an_assets(
+    answers: dict[str, dict[str, str]], who: str, record_id: str
+) -> None:
+    """MA-452, the owner's: shown in full to everyone who can open the record, which a member can; corrected by an admin
+    alone; and never sent to a viewer. A debt's own row is an asset's, role by role, but for its pencil's record."""
+    asset, debt = detail(answers[who][f"/v1/assets/{ASSET}"]), detail(answers[who][f"{PAGE}/{record_id}"])
+    assert {k: v for k, v in debt.items() if k != "edit"} == {k: v for k, v in asset.items() if k != "edit"}
+    assert ("edit" in debt, "edit" in asset) == (ROLES[who] == "admin", ROLES[who] == "admin")
+    assert debt["value"] == (HIDDEN if ROLES[who] == "viewer" else SPACED)
+
+
+@pytest.mark.parametrize("record_id", SHEETS)
+@pytest.mark.parametrize("who", ROLES)
+def test_ma499_a_viewer_is_never_told_the_number_shows_in_full(
+    answers: dict[str, dict[str, str]], who: str, record_id: str
+) -> None:
+    """An asset's page tells a viewer the number is hidden with the amounts. A debt's amounts are not, so the api says
+    what is true of the number alone."""
+    foot = str(details(answers[who][f"{PAGE}/{record_id}"])["foot"])
+    said, never = (KEPT, SHOWN) if ROLES[who] == "viewer" else (SHOWN, KEPT)
+    assert foot.startswith(said)
+    assert never not in foot
 
 
 def test_ma499_the_amounts_of_a_debt_stay_shown_to_a_viewer(answers: dict[str, dict[str, str]]) -> None:

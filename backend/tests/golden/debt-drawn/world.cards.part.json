@@ -6,7 +6,7 @@
 	"sub": "Owed today · next statement Mon 4 Jan",
 	"value": {"amount": "900", "currency": "GBP"},
 	"valueNote": "owed today",
-	"line": "Owed today. £900 is on the statement.",
+	"line": "Owed today. £900 is owed. The Fri 4 Dec statement’s balance was £1,300.",
 	"chips": [{"tone": "neutral", "icon": "calendar", "text": "Next statement Mon 4 Jan"}],
 	"admin": true,
 	"ask": "Ask about Travel card",

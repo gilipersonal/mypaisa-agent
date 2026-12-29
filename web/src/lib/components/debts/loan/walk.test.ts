@@ -3,7 +3,7 @@ import { SAMPLES } from '../samples/samples.ts';
 import type { LoanDraw } from '#lib/wealth/debt-drawn.ts';
 import { carLoan } from './made-up.ts';
 import type { DrawnSheet } from './picture.ts';
-import { monthNo, opened, placeOf, sayingsOf, wayOf } from './walk.ts';
+import { linesOf, monthNo, opened, placeOf, sayingsOf, wayOf } from './walk.ts';
 
 const loan = (sheet: DrawnSheet) => sheet as DrawnSheet & { drawn: { draw: LoanDraw } };
 const mortgage = loan(SAMPLES.mortgage);
@@ -113,6 +113,13 @@ describe('MA-496: what a month says', () => {
 	it('MA-496: an overpayment says what it did, and the end of the fixed rate what comes then', () => {
 		expect(words(says(monthNo('2024-03')).line)).toMatch(/^Overpaid · Fri 1 Mar 2024, 5000: /);
 		expect(words(says(monthNo('2028-06')).line)).toMatch(/^Fixed rate ends · Fri 30 Jun 2028\. Then variable: /);
+	});
+
+	it('MA-496: the card keeps the lines its longest sentence takes, three at most, and no empty ones', () => {
+		expect(linesOf([[{ text: 'Its last payment is in Apr 2027.' }]])).toBe(1);
+		expect(linesOf([[{ text: 'a'.repeat(40) }, { fig: { amount: '1', currency: 'GBP' } }], []])).toBe(2);
+		expect(linesOf([[{ text: 'a'.repeat(400) }]])).toBe(3);
+		expect(linesOf([])).toBe(1);
 	});
 
 	it('MA-496: the cut before the first payment is all still to come', () => {

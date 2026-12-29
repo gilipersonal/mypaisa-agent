@@ -186,6 +186,22 @@ Every one is worked out here because the page never adds, divides or subtracts m
 
 ## 12. An account number (MA-499)
 
-A debt's whole account number goes to an admin alone. A viewer's `GET /v1/debts` and `GET /v1/debts/{id}` carry no `private` value, only the
-masked form an asset's sheet already sends them (`services/masking.py`). A test signs in as a viewer and looks for the whole number anywhere in
-both documents, history and details included; another holds that an admin still gets it.
+A debt's whole account number goes to every member who can open the record, as an asset's does (MA-452: "Full number always"), and
+never to a viewer. A viewer's `GET /v1/debts` and `GET /v1/debts/{id}` carry the system's dots in its place, wherever the number stands
+(details, history, notes), and the line under the details says the number is not shown to a viewer (`services/masking.py`). The page
+offers no Copy beside the dots. `backend/tests/api/test_ma499_debt_account_numbers.py` signs in as an admin, as each member and as a
+viewer, and looks for the whole number anywhere in the documents of a debt and of an asset.
+
+## 13. What the build settled
+
+- **A paid-off or closed loan** says so with the month its record gives, and sends nothing to come: no next payment, interest left, plan or
+  payoff.
+- **A planned payoff whose month has gone** with money still owed is said to have passed. The run-off still takes the loan as cleared next
+  month, since a total needs an end, and every place says that it is only taken, Home included.
+- **An end date alone** is said as the record's own; how the loan is paid off is said not to be on record. With any loan that has no
+  end, "Debt-free" names no month.
+- **A card's statement still to pay** comes before the next one in Coming up, with what is left of it. "Paid in full" needs a statement
+  that asked for something, and carries a day only from a dated payment, on Home and in Own and owe too.
+- **A short name** takes the place in a loan's brackets, never how it is paid: "Banyan (pre-EMI)" is "Banyan".
+- **One pound apart:** the list shares out its rounding so that it adds up to the total, so a loan can read £1 more or less there than on its
+  own page, which rounds that loan alone.

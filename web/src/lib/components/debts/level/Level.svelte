@@ -7,8 +7,9 @@
 
 <script lang="ts">
 	// A loan that is as high at its end as it is today (MA-496, option 1d): interest only, or with no payment on record. The
-	// walk goes along its level top to the month it is cleared, all at once, and there its island is let go. What the wait
-	// costs is drawn inside the hill, on the loan's own scale. Every figure is the api's, month by month.
+	// walk goes along its level top to the month it is cleared, all at once, and there its island is let go. It begins today;
+	// where the payments made are on record it goes back over them too. What the wait costs is drawn inside the hill, on the
+	// loan's own scale. Every figure is the api's, month by month.
 	import { untrack } from 'svelte';
 	import Layers from '@lucide/svelte/icons/layers';
 	import type { LoanDraw } from '#lib/wealth/debt-drawn.ts';
@@ -21,8 +22,9 @@
 	import Say from './Say.svelte';
 	import Steps from './Steps.svelte';
 	import Top from './Top.svelte';
-	import { gatheredOf, monthWords, walkOf } from './walk.ts';
-	import { lineAt, lineSpoken, type Line } from './words.ts';
+	import { statOf } from '../facts.ts';
+	import { gatheredOf, monthWords, rowAt, walkOf } from './walk.ts';
+	import { costOf, lineAt, lineSpoken } from './words.ts';
 
 	let {
 		sheet,
@@ -44,7 +46,10 @@
 	const end = $derived(walk.end ?? walk.now);
 	const ends = $derived(drawn.end.label ?? monthWords(end));
 
-	const monthOf = (from: number): number => Math.min(end, Math.max(walk.now, walk.now + from));
+	const pays = $derived(statOf(sheet, 'payment')?.fig);
+	const lineOf = (m: number) => lineAt(drawn, walk, m, pays);
+
+	const monthOf = (from: number): number => Math.min(end, Math.max(walk.first, walk.now + from));
 	let at = $state(untrack(() => monthOf(reading.at)));
 	// another document: the walk is kept, as far as it still goes
 	$effect(() => {
@@ -56,7 +61,7 @@
 	/** Where the walker is on the way there: everything that is read goes with them. */
 	let here = $state(untrack(() => at));
 	const month = $derived(Math.min(end, here));
-	const line = $derived(lineAt(drawn, walk, month));
+	const line = $derived(lineOf(month));
 
 	/* ---------- the interest, inside the hill ---------- */
 
@@ -66,10 +71,7 @@
 	);
 	let open = $state(false);
 	const opened = $derived(open && costs && month === walk.now);
-	const cost = $derived<Line>({
-		title: total ? [{ fig: { amount: total.amount, currency: total.currency } }, { text: ' of interest to come' }] : [],
-		say: [{ text: 'Drawn to the same scale as the loan. None of it comes off the loan itself.' }]
-	});
+	const cost = $derived(costOf(walk));
 	function inside() {
 		const to = !opened;
 		if (to) {
@@ -86,7 +88,7 @@
 		at = to;
 		reading.at = to - walk.now;
 		if (to !== walk.now) open = false;
-		if (aloud) frame.say(lineSpoken(lineAt(drawn, walk, to), hidden));
+		if (aloud) frame.say(lineSpoken(lineOf(to), hidden));
 	}
 	function go(to: number) {
 		open = false;
@@ -99,8 +101,9 @@
 	});
 
 	const then = $derived.by(() => {
-		if (month <= walk.now) return undefined;
-		const after = walk.months[month - walk.now - 1];
+		if (month === walk.now) return undefined;
+		const after = rowAt(walk, month);
+		if (month < walk.now && !after && drawn.draw.topIs === 'borrowed') return { fig: drawn.draw.top, note: 'borrowed' };
 		const fig = month >= end ? { amount: '0', currency: sheet.value.currency } : (after?.left ?? sheet.value);
 		return { fig, note: `left in ${after?.label ?? monthWords(month)}` };
 	});
@@ -112,6 +115,7 @@
 	<Steps
 		{at}
 		t={walk.t}
+		home={walk.now}
 		there="Walk to {ends}"
 		back="Back to today"
 		short={wide ? undefined : { there: `To ${ends}`, back: 'Today' }}
@@ -141,7 +145,7 @@
 	bind:here
 	interest={opened}
 	label="Walk through the loan, month by month"
-	valuetext={(m: number) => lineSpoken(lineAt(drawn, walk, Math.round(m)), hidden)}
+	valuetext={(m: number) => lineSpoken(lineOf(Math.round(m)), hidden)}
 	onsettle={settle}
 	onhold={(held: boolean) => {
 		if (held) open = false;

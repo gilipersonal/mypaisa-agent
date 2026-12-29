@@ -12,7 +12,7 @@
 
 	const uid = $props.id();
 	const s = $derived(smallOf({ t, sheets, width, height, most, hidden, sun }));
-	const prints = $derived(s.sheets.some((q, j) => j > 0 && printOf(q.nth) > 0));
+	const prints = $derived(s.sheets.some((q, j) => j > 0 && !q.folds && printOf(q.nth) > 0));
 </script>
 
 <span class="rz-top">
@@ -26,12 +26,12 @@
 				{/if}
 				<path d={s.shore} class="rz-shore" />
 				{#each s.sheets as q, j (q.id)}
-					<g style={dye(q.tone, q.nth)}>
+					<g class={q.folds ? 'land' : undefined} style={dye(q.tone, q.nth)}>
 						<path d={q.edge.body} class="rz-paper" />
-						{#if j && printOf(q.nth)}<path d={q.edge.body} fill="url(#{uid}-print-{printOf(q.nth)})" />{/if}
+						{#if j && !q.folds && printOf(q.nth)}<path d={q.edge.body} fill="url(#{uid}-print-{printOf(q.nth)})" />{/if}
 						{#if q.folds}
-							<clipPath id="{uid}-in"><path d={q.edge.body} /></clipPath>
-							<g clip-path="url(#{uid}-in)"><Folds folds={q.folds} /></g>
+							<clipPath id="{uid}-in{j}"><path d={q.edge.body} /></clipPath>
+							<g clip-path="url(#{uid}-in{j})"><Folds folds={q.folds} /></g>
 						{/if}
 						<path d={q.edge.up} class="rz-edge" />
 					</g>

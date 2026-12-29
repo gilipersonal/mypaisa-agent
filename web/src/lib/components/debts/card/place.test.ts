@@ -5,7 +5,7 @@ import { dayStyle } from './day.ts';
 import { swellsOf } from './days.ts';
 import { CASES, type CaseName } from './made-up.ts';
 import { Parts } from './parts.ts';
-import { dayUnder, marked, placeOf, waveBox, type Place, type Room } from './place.ts';
+import { dayUnder, marked, placeOf, sinceSigns, waveBox, type Place, type Room } from './place.ts';
 import { beds, glints, lap, octagon, rings, stars } from './water.ts';
 import { BOX, crest, FOAM, HUMPS, sheet, SHEETS, WATER } from './wave.ts';
 
@@ -59,6 +59,32 @@ describe('MA-496: the card and its wave are in the room there is', () => {
 		const line = (b: typeof whole) => b.top + (b.height * (WATER - BOX.y)) / BOX.height;
 		expect(line(whole)).toBeCloseTo(at.water + (10 / WATER) * at.tall, 5);
 	});
+
+	it.each(['390', '768', '1024', '1440'])(
+		'MA-496: at %s, paid and spent since: the flag and the plate of today stand clear, wherever the two days are',
+		(name) => {
+			const room = ROOMS[name];
+			const [w] = swells('spentSince');
+			if (!w || !room) throw new Error('no wave');
+			for (const falls of [0, 1, 5, 10, 17, 18])
+				for (const rest of [18, 40]) {
+					const one = { ...w, falls, rest, long: Math.max(5, falls), last: Math.max(19, rest) };
+					const at = placeOf(room, [one]);
+					const signs = sinceSigns(at, one, { flag: 128, now: 104 }, 91);
+					const flag = { from: signs.flag.left, to: signs.flag.left + 128, top: at.water - (at.big ? 134 : 118) };
+					const now = { from: signs.now.x - 52, to: signs.now.x + 52, top: signs.now.top };
+					const apart = now.from >= flag.to + 8 || now.top + 48 <= flag.top || now.top >= flag.top + 48;
+					expect(apart, `${String(falls)} ${String(rest)}`).toBe(true);
+					for (const s of [flag, now]) {
+						expect(s.from).toBeGreaterThanOrEqual(at.big ? at.card.x + at.card.width : 8);
+						expect(s.to).toBeLessThanOrEqual(at.free - 8);
+						expect(s.top).toBeGreaterThanOrEqual(8);
+					}
+					expect(signs.flag.pole).toBeGreaterThan(flag.from);
+					expect(signs.flag.pole).toBeLessThan(flag.to);
+				}
+		}
+	);
 
 	it('MA-496: a press finds the day under it, with the view along too', () => {
 		const all = swells('owed');

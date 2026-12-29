@@ -120,6 +120,9 @@ export function openSky(o: SkyOptions): OpenSky {
 	let frame = 0;
 	let was = 0;
 	let dirty = false;
+	/** The row as it was last drawn, and whether the walker has gone on since: only the plate minds where they are. */
+	let laid: Row | null = null;
+	let gone = false;
 	let dead = false;
 	let seen = true;
 	let arrived = false;
@@ -127,7 +130,7 @@ export function openSky(o: SkyOptions): OpenSky {
 	const turn = new Turn();
 	turn.put(front);
 	const swing = new Swing();
-	const dials = new Dials({ near: o.near ? 1 : 0, here: 1, beside: 1, ...o.pad });
+	const dials = new Dials({ near: o.near ? 1 : 0, here: 1, beside: 1, down: 0, ...o.pad });
 	for (const isle of o.isles) dials.set(freeName(isle.id), ended(isle, at) ? 1 : 0);
 
 	const all: One[] = o.isles.map((isle) => {
@@ -283,8 +286,12 @@ export function openSky(o: SkyOptions): OpenSky {
 			beside = side;
 			move('beside', side === 'left' ? 0 : 1, much < 0.05 ? 0 : 420);
 		}
+		const down = (side === 'left' ? left : right).down ? 1 : 0;
+		if (dials.goal('down') !== down) move('down', down, much < 0.05 ? 0 : 420);
 		const g = dials.get('beside');
-		plate.style.transform = `translate3d(${mix(left.x, right.x, g).toFixed(1)}px,${mix(left.y, right.y, g).toFixed(1)}px,0)`;
+		const d = dials.get('down');
+		const y = mix(mix(left.y, left.low, d), mix(right.y, right.low, d), g);
+		plate.style.transform = `translate3d(${mix(left.x, right.x, g).toFixed(1)}px,${y.toFixed(1)}px,0)`;
 		plate.style.opacity = much.toFixed(3);
 		// never `visibility`: the keyboard would lose its place on it at every turn
 		plate.style.pointerEvents = much < 0.3 ? 'none' : '';
@@ -319,6 +326,8 @@ export function openSky(o: SkyOptions): OpenSky {
 			pen.shadows(ground.land, CELL, shadows, ink);
 			for (const one of there) if (one.pose) chainOf(one, row, one.pose, pen, ink);
 		}
+		laid = row;
+		gone = false;
 		placePlate(row);
 	}
 
@@ -375,6 +384,10 @@ export function openSky(o: SkyOptions): OpenSky {
 		if (moves.changed || turning || swing.q !== hung) dirty = true;
 		face();
 		if (dirty) draw();
+		else if (gone && laid) {
+			gone = false;
+			placePlate(laid);
+		}
 		const warms = warm();
 		if (moves.live || spins || swings || warms || hand.holds || dirty) wake();
 		else {
@@ -490,6 +503,7 @@ export function openSky(o: SkyOptions): OpenSky {
 			move('near', on ? 1 : 0, NEAR_MS);
 		},
 		walk(to) {
+			gone ||= to !== at;
 			at = to;
 			for (const isle of o.isles) {
 				const name = freeName(isle.id);

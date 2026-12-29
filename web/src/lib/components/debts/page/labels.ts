@@ -69,6 +69,88 @@ export function place(
 	return out;
 }
 
+/* ---------- what the plates keep clear of ---------- */
+
+type At = Readonly<{ x: number; y: number }>;
+
+/** A flag as `ridge/Mark.svelte` draws it from its foot: its ring, its pole and its cloth. Each can be pressed, and says
+ * which loan ends there, so no plate may lie on one. */
+export function flagBox(foot: At, phone: boolean): Box {
+	const s = phone ? 0.82 : 1;
+	return { l: foot.x - 6 * s, r: foot.x + 20 * s, t: foot.y - 37 * s, b: foot.y + 4 * s };
+}
+/** The walker, with the lamp at arm's length. */
+export const walkerBox = (at: At, tall: number): Box => ({ l: at.x - 22, r: at.x + 26, t: at.y - tall, b: at.y });
+/** An island as it is seen in its square, whose corners are empty. */
+export const isleBox = (middle: At, square: number): Box => ({
+	l: middle.x - square * 0.43,
+	r: middle.x + square * 0.43,
+	t: middle.y - square * 0.5,
+	b: middle.y + square * 0.42
+});
+/** A chain from its flag up to its island, as a string of boxes: one box round it all would be mostly air. */
+export function chainBoxes(foot: At, hook: At): Box[] {
+	const n = Math.max(1, Math.ceil(Math.hypot(hook.x - foot.x, hook.y - foot.y) / 24));
+	return Array.from({ length: n + 1 }, (_, i) => {
+		const x = foot.x + ((hook.x - foot.x) * i) / n;
+		const y = foot.y + ((hook.y - foot.y) * i) / n;
+		return { l: x - 14, r: x + 14, t: y - 12, b: y + 12 };
+	});
+}
+
+export interface Spots {
+	/** The walker's feet, and how tall they are drawn. */
+	at: At;
+	man: number;
+	/** The foot of the flag the last loan ends at, where the page says it is the last; the picture ends at `far`. */
+	last?: At | null | undefined;
+	far: number;
+	now: { w: number; h: number };
+	sun: { w: number; h: number };
+	/** The foot of every flag there is. */
+	flags: readonly At[];
+	phone: boolean;
+	room: { width: number; height: number; ground: number };
+	/** Plates, buttons and cards, for both; the islands and the chain in front, for the one that stands still. */
+	taken: readonly Box[];
+	hung: readonly Box[];
+}
+
+/** Where the month walked to and the day the last loan ends are said. The first goes with the walker and may pass before an
+ * island; the second stands still, and is left out where it would lie on anything at all. */
+export function spotsOf(o: Spots): Map<string, Placed> {
+	const flags = o.flags.map((f) => flagBox(f, o.phone));
+	const taken = [...o.taken, ...flags, { l: 0, r: o.room.width, t: o.room.ground + 4, b: o.room.height }];
+	const { at, man, last } = o;
+	const out = place(
+		[{ id: 'now', x: at.x, y: at.y - man / 2, reach: man / 2, ...o.now, sides: ['up', 'right', 'left'] }],
+		o.room,
+		taken
+	);
+	if (!last) return out;
+	const now = out.get('now');
+	const sun = place(
+		[
+			{
+				id: 'sun',
+				x: Math.min(o.far, last.x),
+				y: last.y - 30,
+				reach: 30,
+				...o.sun,
+				sides: o.phone ? ['up', 'left', 'right'] : ['left', 'up', 'right']
+			}
+		],
+		o.room,
+		[
+			...taken,
+			...o.hung,
+			walkerBox(at, man),
+			...(now ? [{ l: now.x, t: now.y, r: now.x + o.now.w, b: now.y + o.now.h }] : [])
+		]
+	);
+	return new Map([...out, ...sun]);
+}
+
 /** Two years on the ground, so that the walk has a scale: the one the paper folds at, or one a third of the way; and a round
  * one far on. */
 export function yearsOf(from: number, to: number, bend: number | undefined): [number, number] | undefined {

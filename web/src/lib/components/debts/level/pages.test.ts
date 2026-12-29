@@ -81,7 +81,7 @@ describe('MA-496: the pages of a level, an open and a cleared loan', () => {
 		expect(html).not.toMatch(/A month (back|on)|lvl-year/);
 		expect(words(html)).toContain('No end date is on record');
 		expect(words(html).match(/Not on record/g)).toHaveLength(2);
-		expect(words(html)).toContain('The line gets its end once there is one');
+		expect(words(html)).toContain('The line gets its end from a payment or a planned payoff');
 		expect(html, 'an admin can add it').toMatch(/aria-haspopup="dialog"/);
 	});
 
@@ -91,7 +91,7 @@ describe('MA-496: the pages of a level, an open and a cleared loan', () => {
 		);
 		const html = draw({ ...OPEN, admin: false, sections });
 		expect(html).not.toContain('Add the end date');
-		expect(words(html)).toContain('The line gets its end once there is one');
+		expect(words(html)).toContain('The line gets its end from a payment or a planned payoff');
 	});
 
 	it('MA-496: a cleared loan owes nothing; its past is walked a year at a time where it is known', () => {

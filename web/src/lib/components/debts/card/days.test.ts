@@ -134,8 +134,52 @@ describe('MA-496: the waves of each state', () => {
 	it('MA-496: in credit nothing is to pay, and nobody is told it was paid', () => {
 		const { draw, w } = first('credit');
 		expect(stands(w, w.rest)).toBe(false);
-		expect(flagOf(draw, w, w.rest)?.head).toBe('Nothing to pay');
+		// its due day is still to come, so it is not said to have been
+		expect(flagOf(draw, w, w.rest)).toEqual({ at: 20, head: 'Nothing to pay', paid: true });
 		expect(lineOf(draw, w, w.rest)).toBe('Nothing to pay');
+		// nor is a least it asks, or a day it is due, said of a statement with nothing left on it
+		const now = { amount: '40', currency: 'GBP' } as const;
+		expect(leavesOf(draw, w, w.rest, now)).toEqual([
+			{ name: 'To pay', big: 'Nothing', foot: 'is owed' },
+			{ name: 'Days left', big: 'None', foot: 'it is paid' },
+			{ name: 'In credit', fig: now, foot: 'today' }
+		]);
+	});
+
+	it('MA-496: a statement that was paid is down, though something has been spent since', () => {
+		const { draw, w } = first('spentSince');
+		expect(w).toMatchObject({ falls: 10, rest: 18, today: 18, due: 19, last: 19, since: true, high: 1 });
+		expect(w.unknown).toBeUndefined();
+		expect([stands(w, 9), stands(w, 10), stands(w, w.rest)]).toEqual([true, false, false]);
+		expect(plateAt(w, w.rest)).toBe('Today, 2 Dec');
+		expect(flagOf(draw, w, w.rest)).toEqual({ at: 10, head: 'Paid in full', foot: 'Tue 24 Nov', paid: true });
+		expect(lineOf(draw, w, w.rest)).toBe('Statement paid in full, Tue 24 Nov');
+		expect(tellAt(draw, w, w.rest, true)).toEqual(draw.say);
+		expect(askedAt(draw, w, w.rest)).toBeUndefined();
+	});
+
+	it('MA-496: what was spent since is never under the paid statement’s due day', () => {
+		const { draw, w } = first('spentSince');
+		const now = { amount: '85', currency: 'GBP' } as const;
+		expect(leavesOf(draw, w, w.rest, now)).toEqual([
+			{ name: 'Paid', big: '24 Nov', foot: 'Tuesday' },
+			{ name: 'Days left', big: 'None', foot: 'it is paid' },
+			{ name: 'Spent since', fig: now, foot: 'owed today' }
+		]);
+		// before the day it was paid it is the statement as it stood
+		expect(askedAt(draw, w, 4)?.amount).toBe('1458');
+		expect(leavesOf(draw, w, 4, now).map((l) => l.name)).toEqual(['Minimum', 'Due', 'Days left']);
+		expect(spoken(tellAt(draw, w, 4, true), false)).toBe(
+			'On Wed 18 Nov: £1,458 to pay, or £25 at the least, by Thu 3 Dec.'
+		);
+		expect(lineOf(draw, w, 4)).toBe('15 days left, due Thu 3 Dec');
+	});
+
+	it('MA-496: with amounts hidden it is down all the same: every length is gone, and the day it was paid stays', () => {
+		const draw = structuredClone(drawOf('spentSince'));
+		delete draw.statement?.leftY;
+		delete draw.statement?.minY;
+		expect(swellsOf(draw, TODAY, true)[0]).toMatchObject({ falls: 10, rest: 18, since: true });
 	});
 
 	it('MA-496: with no statement at all there is no wave, and the api’s words stand', () => {
@@ -174,7 +218,9 @@ describe('MA-496: the next statement', () => {
 
 describe('MA-496: hidden amounts', () => {
 	it('MA-496: the wave is the same whatever is owed, and no length of it is an amount', () => {
-		const heights = (['owed', 'part', 'late', 'balance'] as const).map((n) => swellsOf(drawOf(n), TODAY, true)[0]);
+		const heights = (['owed', 'part', 'late', 'balance', 'spentSince'] as const).map(
+			(n) => swellsOf(drawOf(n), TODAY, true)[0]
+		);
 		for (const w of heights) {
 			expect(w?.high).toBe(1);
 			expect(w?.part).toBeUndefined();

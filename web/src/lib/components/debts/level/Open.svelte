@@ -18,7 +18,7 @@
 	import Say from './Say.svelte';
 	import Top from './Top.svelte';
 	import Unknown from './Unknown.svelte';
-	import { missingOf } from './missing.ts';
+	import { endField, missingOf } from './missing.ts';
 	import { walkOf } from './walk.ts';
 	import { lineAt, lineSpoken } from './words.ts';
 
@@ -27,7 +27,7 @@
 	const walk = $derived(walkOf(drawn, hidden));
 	const line = $derived(lineAt(drawn, walk, walk.now));
 	const missing = $derived(missingOf(sheet));
-	const endEdit = $derived(missing.find((m) => m.id === 'ends')?.field);
+	const endEdit = $derived(endField(sheet));
 </script>
 
 {#snippet head()}<Top {sheet} {frame} {wide} tight={width < 360} />{/snippet}

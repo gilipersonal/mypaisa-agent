@@ -20,7 +20,7 @@ from mypaisa_agent.wealth.own_owe import (
 )
 from mypaisa_agent.wealth.rounding import WIDE, sum_of
 from mypaisa_agent.wealth.totals import Weighed
-from tests.unit.test_wealth_totals import emptied, v5_figures
+from tests.unit.test_wealth_totals import emptied, v5_figures, without_its_bill
 
 H = v5_figures()
 
@@ -121,7 +121,7 @@ def test_ma388_ac2_a_card_paid_in_full_is_listed_never_a_segment() -> None:
         {
             "id": "card",
             "label": "Barclaycard",
-            "note": "Paid in full on Fri 20 Nov",
+            "note": "Paid in full",  # the day it was due is not the day it was paid (MA-496)
             "fig": {"amount": Decimal(0), "currency": "GBP", "pre": None, "post": None},
         }
     ]
@@ -137,6 +137,11 @@ def test_ma388_ac2_a_card_paid_in_full_is_listed_never_a_segment() -> None:
         }
     )
     assert compose_own_owe(bare, AKASH, HOUSEHOLD_VIEW, "GBP").paid[0].note == "Nothing owed"
+
+
+def test_ma496_a_card_whose_statement_asked_for_nothing_was_not_paid_in_full() -> None:
+    nothing = without_its_bill(H)
+    assert compose_own_owe(nothing, AKASH, HOUSEHOLD_VIEW, "GBP").paid[0].note == "Nothing owed"
 
 
 def test_ma388_ac3_whose_it_is_in_each_tab() -> None:

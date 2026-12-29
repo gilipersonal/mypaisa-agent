@@ -27,7 +27,7 @@ describe('MA-496: the credit card’s own page', () => {
 	});
 
 	it('MA-496: hidden, no amount is in the page, and the wave is the same whatever is left', () => {
-		for (const name of NAMES) expect(draw(name, { hidden: true }), name).not.toMatch(/1,?458|£458|£25\b|£40\b/);
+		for (const name of NAMES) expect(draw(name, { hidden: true }), name).not.toMatch(/1,?458|£458|£25\b|£40\b|£85\b/);
 		const waves = (name: CaseName, hidden: boolean) =>
 			[...draw(name, { hidden }).matchAll(/class="cd-wave"[^>]*style="[^"]*"/g)].map((m) => m[0]);
 		expect(waves('part', true)).toHaveLength(3);
@@ -55,6 +55,23 @@ describe('MA-496: the credit card’s own page', () => {
 		expect(draw('paidDay')).toContain('Wed 18 Nov');
 		expect(draw('clear')).toContain('was due Fri 20 Nov');
 		expect(draw('credit')).toContain('Nothing to pay');
+	});
+
+	it('MA-496: a card in credit is so much in credit, never less than nothing owed', () => {
+		const html = draw('credit');
+		expect(html).not.toMatch(/[-−]£40|owed today/i);
+		expect(html).toMatch(/£40[\s\S]*in credit/);
+	});
+
+	it('MA-496: paid, and spent since: the picture and its leaves say both, each of its own day', () => {
+		for (const room of ROOMS.slice(0, 3)) {
+			const html = draw('spentSince', room);
+			const seen = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+			expect(seen).toContain('Paid in full Tue 24 Nov');
+			expect(seen).toMatch(/£85 spent since/);
+			expect(seen).not.toMatch(/days? left, due|from today/);
+		}
+		expect(draw('owed')).not.toContain('spent since');
 	});
 
 	it('MA-496: a figure an admin may correct keeps its row; otherwise the leaves say it once', () => {

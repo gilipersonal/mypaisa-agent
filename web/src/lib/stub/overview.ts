@@ -531,7 +531,7 @@ function runoff(h: StubHousehold, view: View, d: Totals, c: DisplayCurrency): We
 		axis.push({ label: `${last.month} ${last.year}`, at: 1 });
 	}
 	const cleared = h.debts.find(
-		(x) => x.kind === 'credit_card' && x.balance === 0 && x.statement && weight(x.owners, view) > 0
+		(x) => x.kind === 'credit_card' && x.balance === 0 && (x.statement?.balance ?? 0) > 0 && weight(x.owners, view) > 0
 	);
 	return {
 		id: 'runoff',
@@ -545,7 +545,7 @@ function runoff(h: StubHousehold, view: View, d: Totals, c: DisplayCurrency): We
 						kind: 'text',
 						text: `${cleared.name}: nothing owed; ${monthBeforeDay(cleared.statement.date ?? cleared.statement.due)}'s`,
 						fig: money(cleared.statement.balance, cleared.ccy),
-						after: `was paid in full on ${dayLabel(cleared.statement.due)}. Each loan frees its payment when it ends.`
+						after: 'was paid in full. Each loan frees its payment when it ends.' // no day: when it was due is not when it was paid
 					}
 				: { kind: 'text', text: 'Each loan frees its payment when it ends.' }
 		]

@@ -37,13 +37,11 @@ from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.records import Event
 from mypaisa_agent.wealth.assets import APOSTROPHE, fig, whose_split
 from mypaisa_agent.wealth.debt_drawn import (
-    CLOSED_WORDS,
     a_day,
     being_built,
     end_of,
-    is_clear,
-    is_closed,
     named_apart,
+    over_words,
     pays_interest_only,
     said,
     some,
@@ -58,8 +56,12 @@ from mypaisa_agent.wealth.debts import (
     day_label,
     debt_of,
     end_day,
+    is_clear,
+    is_closed,
     loan_of,
     month_year,
+    next_statement,
+    not_in_yet,
     overpaid_in,
     paid_since,
     payment_in,
@@ -224,7 +226,7 @@ def read_loan(today: str, d: Debt, events: Sequence[Event]) -> Read:
 
 def lump_of(r: Read, today: str) -> Decimal:
     """What is cleared at once in the last month, as shown: 0 for a loan its payments clear."""
-    return js_round(end_of(today, r.d, r.loan).lump) if r.way == "repays" else ZERO
+    return js_round(end_of(today, r.d, r.loan, fig(r.d.balance, r.d.ccy)).lump) if r.way == "repays" else ZERO
 
 
 def years_of(r: Read, today: str) -> tuple[LoanYear, ...]:
@@ -379,12 +381,11 @@ def days_between(first: str, last: str) -> int:
 
 
 def card_next(today: str, d: Debt) -> CardNext | None:
-    """The next statement's day, once and until it is in: `late` from that day on. One that is in is the last
-    statement, and there is no next on record."""
-    nxt, last = d.next_statement, d.statement.day if d.statement is not None else None
-    if nxt is None or (last is not None and last >= nxt.day):
+    """The next statement's day, once and until it is in: `late` from that day on."""
+    nxt = next_statement(d)
+    if nxt is None:
         return None
-    return CardNext(day=nxt.day, due=nxt.due, days=days_between(nxt.day, nxt.due), late=nxt.day <= today)
+    return CardNext(day=nxt.day, due=nxt.due, days=days_between(nxt.day, nxt.due), late=not_in_yet(today, nxt))
 
 
 def next_words(today: str, nxt: CardNext | None) -> tuple[Bit, ...]:
@@ -460,7 +461,7 @@ def card_draw(today: str, d: Debt, events: Sequence[Event]) -> CardDraw:
     paid = paid_since(d.statement, events)
     part = d.balance > 0 and paid.amount > 0 and paid.day is None
     if is_closed(d):
-        return CardDraw(state="clear", say=said(CLOSED_WORDS), statement=card_statement(d, paid))
+        return CardDraw(state="clear", say=over_words(today, d), statement=card_statement(d, paid))
     if d.balance != 0:
         state = "credit" if d.balance < 0 else ("part" if part else "owed")
     else:
@@ -479,7 +480,7 @@ def card_draw(today: str, d: Debt, events: Sequence[Event]) -> CardDraw:
 
 def end_out(today: str, d: Debt, loan: Loan | None) -> DebtEnd:
     """How it ends, its amounts whole and in its own currency."""
-    end, lump = end_of(today, d, loan)
+    end, lump = end_of(today, d, loan, fig(d.balance, d.ccy))
     if end.month is None:
         return end
     return end.model_copy(update={"lump": some(lump, d.ccy), "frees": some(payment_in(d, end.month), d.ccy)})

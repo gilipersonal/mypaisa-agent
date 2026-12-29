@@ -33,7 +33,7 @@ from mypaisa_agent.wealth.totals import (
     share_out,
     weighed,
 )
-from mypaisa_agent.wealth.words import HUNDRED, capital, day_label, day_parts, plural, tenths_text
+from mypaisa_agent.wealth.words import HUNDRED, capital, day_parts, plural, tenths_text
 
 type RingTone = Literal["c1", "c2", "c3", "c4", "c5"]
 KEY = "Outer ring: what is owned, by kind. Inner ring: what is owed, on the same scale."
@@ -293,12 +293,13 @@ def _loans(
 
 
 def _paid(holding: Holding, currency: Currency) -> PaidRow:
-    """A card with nothing owed on it, listed so the list is whole."""
+    """A card with nothing owed on it, listed so the list is whole. Only a statement that asked for something was paid
+    in full, and no day is said: the day it was due is not the day it was paid (MA-496)."""
     statement = statement_of(holding)
     return PaidRow(
         id=holding.record.record_id,
         label=short_name(name_of(holding)),
-        note=f"Paid {statement.paid} on {day_label(statement.due)}" if statement is not None else "Nothing owed",
+        note="Paid in full" if statement is not None and statement.balance > 0 else "Nothing owed",
         fig=_fig(ZERO, currency),
     )
 

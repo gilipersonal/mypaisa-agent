@@ -346,6 +346,11 @@ def test_ma477_ac2_a_planned_payoff_clears_a_loan_with_no_payment() -> None:
     assert p.months[-1].owed.amount == 0
 
 
+def test_ma496_a_planned_payoff_that_has_gone_is_only_taken_as_cleared_as_on_debts() -> None:
+    (x,) = owing(held=loan("Bridging loan", 9000, planned_payoff="2026-10")).loans
+    assert (x.ends, x.at_month) == ("Taken as cleared Jan 2027", 1)
+
+
 def test_ma480_a_planned_payoff_clears_a_loan_that_pays_a_little_over_its_interest() -> None:
     p = owing(
         x=loan("Home loan", 100_000, "home_loan", rate="5", pays=417, planned_payoff="2027-09", ends="2045-06-01")
@@ -416,6 +421,15 @@ def test_ma477_ac2_two_loans_of_one_short_name_are_told_apart_by_what_differs() 
         (
             ("Home loan · Fern Bank (Elm Court, interest only)", "Home loan · Fern Bank (Oak House)"),
             ["Elm Court home loan", "Oak House home loan"],
+        ),
+        # how it is paid is not what tells it apart: the place, else the lender (MA-496)
+        (
+            ("Home loan · Banyan (pre-EMI)", "Home loan · Lotus (pre-EMI, Lake View)"),
+            ["Banyan home loan", "Lake View home loan"],
+        ),
+        (
+            ("Home loan · Banyan (pre-EMI)", "Home loan · Banyan (fixed)"),
+            ["Home loan · Banyan (pre-EMI)", "Home loan · Banyan (fixed)"],
         ),
         (("Home loan, Pune flat", "Home loan, Jaipur flat"), ["Pune flat home loan", "Jaipur flat home loan"]),
         (("HDFC loan · old", "HDFC loan · new"), ["old HDFC loan", "new HDFC loan"]),

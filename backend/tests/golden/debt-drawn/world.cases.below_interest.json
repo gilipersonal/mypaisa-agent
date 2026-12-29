@@ -35,7 +35,7 @@
 						"note": "Save writes a correction with its audit row. The end date and the interest left follow from the rate; the payment stays as recorded."
 					}
 				},
-				{"id": "ends", "label": "Ends", "text": "Not on record", "note": "no payment or payoff on record"}
+				{"id": "ends", "label": "Ends", "text": "Not on record", "note": "its payment does not clear it"}
 			]
 		},
 		{

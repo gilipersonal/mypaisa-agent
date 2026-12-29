@@ -131,7 +131,7 @@ describe('MA-446: the Debts card in the cases household-v5 does not reach', () =
 		const chart = buildDebts(h, HOUSEHOLD, 'GBP').summary.chart;
 		const card = partOf(chart, 'loan', 'card');
 		expect(card?.tone).toBe('owed');
-		expect(card?.sub).toBe('revolving · next statement Tue 1 Dec');
+		expect(card?.sub).toBe('revolving · Tue 1 Dec statement not in yet');
 		expect(card?.head).toBe('UK · cards');
 		expect(card?.open).toBe('Open the card');
 		expect(facts(card).Statement).toEqual(['minimum £25, due Fri 20 Nov']);

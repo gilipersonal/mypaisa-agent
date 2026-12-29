@@ -26,11 +26,13 @@ export function dayWords(day: string): string {
 export interface Walk {
 	/** Today's month: where a walk begins, and where that of a cleared loan has ended. */
 	now: MonthNo;
+	/** The month before its first payment, where its past is on record; else today's. */
+	first: MonthNo;
 	/** The month it is cleared in; null where none is on record. */
 	end: MonthNo | null;
 	t: readonly MonthNo[];
 	v: readonly number[];
-	/** `months[i]` is `t[i + 1]`; empty where the api sends none. */
+	/** Those after `first`, each by its own month (`rowAt`); empty where the api sends none. */
 	months: readonly LoanMonth[];
 }
 
@@ -45,33 +47,43 @@ export function walkOf(drawn: LoanDrawn, hidden = false): Walk {
 	const today = monthNo(drawn.today);
 	const months = draw.months ?? [];
 	if (draw.way === 'clear') return cleared(draw, months, today, hidden);
-	const first = months[0] ? monthNo(months[0].month) : undefined;
-	// a payment still to come this month is a step of the walk, so the walk begins the month before it
-	const now = first === undefined ? today : Math.min(today, first - 1);
+	const paid = draw.since === 'first' ? (draw.soFar?.payments ?? 0) : 0;
+	const before = months[0] ? monthNo(months[0].month) - 1 : today;
+	// today is its last payment made; one still to come this month is a step of the walk, so then it is the month before
+	const now =
+		paid > 0 ? monthNo(months.findLast((m) => (m.n ?? 0) <= paid)?.month ?? drawn.today) : Math.min(today, before);
+	const first = Math.min(before, now);
 	const high = hidden ? 1 : draw.leftY;
 	const end = drawn.end.month === undefined ? undefined : Math.max(now + 1, monthNo(drawn.end.month));
 	const last = draw.way === 'open' ? undefined : (end ?? (months.at(-1) && monthNo(months.at(-1)?.month ?? '')));
-	if (last === undefined) return { now, end: null, months: [], ...level(now, now + NO_END, high) };
+	if (last === undefined) return { now, first: now, end: null, months: [], ...level(now, now + NO_END, high) };
 	if (months.length > 0 && !hidden) {
-		const t = [now, ...months.map((m) => monthNo(m.month))];
-		return { now, end: t.at(-1) ?? last, t, v: [high, ...months.map((m) => m.leftY)], months };
+		const t = [first, ...months.map((m) => monthNo(m.month))];
+		const start = paid > 0 && draw.topIs === 'borrowed' ? 1 : high;
+		return { now, first, end: t.at(-1) ?? last, t, v: [start, ...months.map((m) => m.leftY)], months };
 	}
-	const { t, v } = level(now, last, high);
-	return { now, end: last, months, t, v: v.map((y, i) => (i === v.length - 1 ? 0 : y)) };
+	const { t, v } = level(first, last, high);
+	return { now, first, end: last, months, t, v: v.map((y, i) => (i === v.length - 1 ? 0 : y)) };
 }
 
 /** A loan that is cleared: the mountain that was walked down where its past is known, else flat ground. The walk is over,
  * so today is its last month. */
 function cleared(draw: LoanDraw, months: readonly LoanMonth[], today: MonthNo, hidden: boolean): Walk {
-	const flat = { now: today, end: today, months: [], ...level(today - FLAT, today, 0) };
+	const flat = { now: today, first: today - FLAT, end: today, months: [], ...level(today - FLAT, today, 0) };
 	if (hidden) return flat;
 	const known = months.length > 0 ? months.map((m) => [monthNo(m.month), m.leftY] as const) : yearly(draw, today);
-	const first = known[0];
-	if (!first || known.length < 2) return flat;
-	const start = draw.topIs === 'borrowed' ? 1 : first[1];
-	const t = [first[0] - (months.length > 0 ? 1 : 12), ...known.map(([m]) => m)];
-	return { now: t.at(-1) ?? today, end: t.at(-1) ?? today, months, t, v: [start, ...known.map(([, y]) => y)] };
+	const one = known[0];
+	if (!one || known.length < 2) return flat;
+	const start = draw.topIs === 'borrowed' ? 1 : one[1];
+	const first = one[0] - (months.length > 0 ? 1 : 12);
+	const t = [first, ...known.map(([m]) => m)];
+	const now = t.at(-1) ?? today;
+	return { now, first, end: now, months, t, v: [start, ...known.map(([, y]) => y)] };
 }
+
+/** A month's own row; none before the first payment. */
+export const rowAt = (walk: Pick<Walk, 'months'>, at: MonthNo): LoanMonth | undefined =>
+	walk.months.find((m) => monthNo(m.month) === at);
 /** The end of each year, to the one it was cleared in. */
 function yearly(draw: LoanDraw, today: MonthNo): (readonly [MonthNo, number])[] {
 	const years = draw.years ?? [];

@@ -426,7 +426,7 @@ circle.rz-sk {
 
 /* ---------- the inside of a mountain ----------
    the furthest fold is the palest, the next is the loan's own colour, each one nearer is darker, all lit from the sun's side */
-.rz :is(.rz-sheet.base, .rz-own) .rz-paper {
+.rz :is(.rz-sheet.land, .rz-own) .rz-paper {
 	fill: color-mix(in oklab, var(--c) 80%, var(--lit));
 }
 .rz-f0 {
@@ -467,6 +467,27 @@ circle.rz-sk {
 }
 .rz-fold-shade.soft {
 	fill: color-mix(in srgb, var(--dim) 40%, transparent);
+}
+.rz-beds {
+	fill: none;
+	stroke: color-mix(in srgb, var(--cut) 34%, transparent);
+	stroke-width: 1;
+	stroke-linecap: round;
+}
+/* the leaves behind a torn edge: the outermost has the most of the sun */
+.rz-leaf {
+	stroke: color-mix(in srgb, var(--cut) 70%, transparent);
+	stroke-width: 0.9;
+	stroke-linejoin: round;
+}
+.rz-leaf0 {
+	fill: color-mix(in oklab, var(--c) 78%, var(--dim));
+}
+.rz-leaf1 {
+	fill: color-mix(in oklab, var(--c) 92%, var(--lit));
+}
+.rz-leaf2 {
+	fill: color-mix(in oklab, var(--c) 58%, var(--lit));
 }
 .rz-pines {
 	fill: color-mix(in oklab, var(--c) 30%, var(--dim));
@@ -860,6 +881,12 @@ button.rz-mark {
 }
 .rz-small .rz-paper {
 	fill: color-mix(in oklab, var(--c) 74%, var(--rz-shade));
+}
+.rz-small .land .rz-paper {
+	fill: color-mix(in oklab, var(--c) 84%, var(--lit));
+}
+.rz-small .land .rz-fold-edge {
+	stroke-width: 0.8;
 }
 .rz-small .rz-edge {
 	stroke-width: 1.5;

@@ -302,7 +302,7 @@ describe('the Overview after the scenes’ first record', () => {
 		expect(part(c, 'text')).toMatchObject({
 			text: `Barclaycard: nothing owed; ${monthOf(`2026-${String(Number((paid?.date ?? '').slice(5, 7)) - 1).padStart(2, '0')}-01`)}'s`,
 			fig: { amount: String(paid?.balance) },
-			after: `was paid in full on ${dayLabel(paid?.due ?? '')}. Each loan frees its payment when it ends.`
+			after: 'was paid in full. Each loan frees its payment when it ends.' // the due day is not the day it was paid (MA-496)
 		});
 	});
 

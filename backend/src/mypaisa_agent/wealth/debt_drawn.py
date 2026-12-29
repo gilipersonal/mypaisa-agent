@@ -28,7 +28,6 @@ from mypaisa_agent.domain.debts import DebtsPage
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Reader
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
-from mypaisa_agent.domain.records import RecordStatus
 from mypaisa_agent.wealth.assets import fig
 from mypaisa_agent.wealth.debt_sheet import asset_under
 from mypaisa_agent.wealth.debts import (
@@ -38,21 +37,28 @@ from mypaisa_agent.wealth.debts import (
     MONTH_TEXT,
     MONTHS_A_YEAR,
     STEPS,
+    Bill,
     Ctx,
     Debt,
     Loan,
     Worked,
+    bill_to_pay,
     capital,
     debt_figs,
     debts_in,
     end_day,
     first_owner,
+    has_gone,
+    is_clear,
+    is_closed,
     lefts_in,
     loan_of,
     month_year,
     name_shown,
     number_word,
+    over_of,
     payment_in,
+    payoff_gone,
 )
 from mypaisa_agent.wealth.deposits import day_in, months_from
 from mypaisa_agent.wealth.fx import in_head, to_gbp
@@ -105,13 +111,12 @@ def said(text: str) -> tuple[Bit, ...]:
     return (Bit(text=text),)
 
 
-def is_closed(d: Debt) -> bool:
-    return d.holding.state.status is not RecordStatus.OPEN
-
-
-def is_clear(d: Debt) -> bool:
-    """Whether nothing is left of a debt: closed, or its balance gone."""
-    return is_closed(d) or d.balance <= 0
+def over_words(today: str, d: Debt) -> tuple[Bit, ...]:
+    """What a debt that is over says of itself, with its month where its record gives one."""
+    over = over_of(today, d)
+    if over is None or over.month is None:
+        return said(CLOSED_WORDS if is_closed(d) else NOTHING_LEFT)
+    return said(f"It was {over.word.lower()} in {over.month}.")
 
 
 def pays_interest_only(d: Debt, loan: Loan) -> bool:
@@ -145,22 +150,18 @@ class Ends(NamedTuple):
 def _with_no_end(today: str, d: Debt, loan: Loan) -> DebtEnd:
     """No end is worked out; a date on record is said beside it, whether it is to come or gone."""
     ends = None if d.ends is None else month_year(d.ends)
-    its = (
-        ""
-        if ends is None
-        else f" Its end date {'was' if (d.ends or '') < today[: len(d.ends or '')] else 'is'} {ends}."
-    )
+    its = "" if ends is None else f" Its end date {'was' if has_gone(today, d.ends or '') else 'is'} {ends}."
     if payment_in(d, loan.next) <= 0:
         if ends is None:
             return DebtEnd(how="none", say=said("No payment and no end on record."))
-        return DebtEnd(how="none", say=said(f"No payment on record.{its}"), recorded=ends)
+        return DebtEnd(how="none", say=said(f"No payment and no payoff on record.{its}"), recorded=ends)
     why = "It pays interest only" if pays_interest_only(d, loan) else "Its payment does not cover the interest"
     return DebtEnd(how="none", say=said(f"{why}, and no payoff is planned.{its}"), recorded=ends)
 
 
-def _at_payoff(d: Debt, loan: Loan, label: str) -> DebtEnd:
-    """What is left cleared on its planned payoff. One whose month has gone is cleared with the next payment, and says
-    when it was to be."""
+def _at_payoff(today: str, d: Debt, loan: Loan, label: str, owed: Fig) -> DebtEnd:
+    """What is left cleared on its planned payoff. One whose month has gone with money still `owed` is only taken as
+    cleared with the next payment, so that the run-off has an end, and says so."""
     planned = month_year(d.planned_payoff or loan.last_month)
     if payment_in(d, loan.next) <= 0:
         first, what = "No payment on record.", "What is left"
@@ -170,16 +171,17 @@ def _at_payoff(d: Debt, loan: Loan, label: str) -> DebtEnd:
         first, what = "It pays interest only.", "All of it"
     else:
         first, what = "Its payment does not cover the interest.", "What is left"
-    gone = planned != label
-    then = f"Its planned payoff was {planned}. {what} is taken as" if gone else f"{what} is"
-    last = f"cleared in {label}." if gone else f"cleared in {label}, the planned payoff."
-    return DebtEnd(
-        how="payoff",
-        month=loan.last_month,
-        label=label,
-        recorded=planned if gone else None,
-        say=said(" ".join(x for x in (first, then, last) if x)),
+    lead = f"{first} " if first else ""
+    if planned == label:
+        words = said(f"{lead}{what} is cleared in {label}, the planned payoff.")
+        return DebtEnd(how="payoff", month=loan.last_month, label=label, say=words)
+    when = "has passed" if payoff_gone(today, d) else "is this month"
+    say = (
+        Bit(text=f"{lead}Its planned payoff, {planned}, {when} and "),
+        Bit(fig=owed),
+        Bit(text=f" is still owed. {what} is taken as cleared in {label} until a new payoff is recorded."),
     )
+    return DebtEnd(how="payoff", month=loan.last_month, label=label, recorded=planned, say=say)
 
 
 def _by_payments(today: str, d: Debt, loan: Loan, label: str) -> DebtEnd:
@@ -187,13 +189,15 @@ def _by_payments(today: str, d: Debt, loan: Loan, label: str) -> DebtEnd:
     said."""
     recorded = None if d.ends is None else month_year(d.ends)
     if recorded is not None and recorded != label:
-        ended = "was to end in" if (d.ends or "") < today[: len(d.ends or "")] else "ends"
+        ended = "was to end in" if has_gone(today, d.ends or "") else "ends"
         words = f"Its payments clear it in {label}. On record it {ended} {recorded}."
     elif d.ends is None and d.planned_payoff is not None:
         recorded = month_year(d.planned_payoff)
         words = f"Its payments clear it in {label}, before its planned payoff in {recorded}."
         if recorded == label:
             words = f"Its last payment is in {label}, the month of its planned payoff."
+        elif payoff_gone(today, d):
+            words = f"Its last payment is in {label}. Its planned payoff was {recorded}."
     elif d.ends is None and (d.first_payment is None or d.principal is None):
         words = f"No end on record. Its payments clear it in {label}."
     else:
@@ -207,22 +211,22 @@ def _by_payments(today: str, d: Debt, loan: Loan, label: str) -> DebtEnd:
     )
 
 
-def end_of(today: str, d: Debt, loan: Loan | None) -> Ends:  # noqa: PLR0911 - one return per way of ending
+def end_of(today: str, d: Debt, loan: Loan | None, owed: Fig) -> Ends:  # noqa: PLR0911 - one return per way of ending
     """How a debt ends: a card never does, a loan by its payments unless its end date or its planned payoff comes
-    sooner, and one with neither has no end on record."""
+    sooner, and one with neither has no end on record. `owed` is what is owed on it as the page it is said on has it."""
     if is_closed(d):
-        return Ends(DebtEnd(how="clear", say=said(CLOSED_WORDS)), ZERO)
+        return Ends(DebtEnd(how="clear", say=over_words(today, d)), ZERO)
     if loan is None:
         return Ends(DebtEnd(how="revolving", say=said("A card has no end date.")), ZERO)
     if d.balance <= 0:
-        return Ends(DebtEnd(how="clear", say=said(NOTHING_LEFT)), ZERO)
+        return Ends(DebtEnd(how="clear", say=over_words(today, d)), ZERO)
     if loan.open or not loan.left:
         return Ends(_with_no_end(today, d, loan), ZERO)
     label, last = month_year(loan.last_month), loan.left[-1]
     pays = payment_in(d, loan.last_month) if loan.amortises else last.interest
     lump = WIDE.subtract(WIDE.add(last.interest, last.principal), pays)
     if loan.by_payoff:
-        return Ends(_at_payoff(d, loan, label), max(lump, ZERO))
+        return Ends(_at_payoff(today, d, loan, label, owed), max(lump, ZERO))
     if d.ends is not None and d.ends[:MONTH_TEXT] == loan.last_month and lump >= ONE:
         words = said(f"What its payments leave is cleared in {label}, its end date.")
         return Ends(DebtEnd(how="date", month=loan.last_month, label=label, say=words), lump)
@@ -297,7 +301,7 @@ def ended(page: Page, r: Row, pays: Fig | None) -> DebtEnd:
     """How a debt ends, its amounts at the view's share. All of a balance cleared at once is the figure it has now, and
     a payment freed is the figure it is paid, so the page's sums are of figures it shows."""
     today, head = page.c.today, page.c.head
-    end, lump = end_of(today, r.d, r.loan)
+    end, lump = end_of(today, r.d, r.loan, fig(r.now, head))
     if r.loan is None or end.month is None:
         return end
     frees = payment_in(r.d, end.month)
@@ -368,16 +372,17 @@ def on_page(  # noqa: PLR0913, PLR0917 - a debt, and each thing the page has sai
         end=end,
         at=at,
         pay=None if pays is None else DebtPay(fig=pays, own=own, interest_only=interest_only),
-        next=next_of(c.today, d, r.loan, words),
+        next=next_of(c.today, d, r.loan, words, bill_to_pay(c.today, d, c.a.history.get(d.id, ()))),
     )
 
 
-def next_of(today: str, d: Debt, loan: Loan | None, words: Words) -> DebtNext | None:
-    """The day of the next payment or bill, under the name Coming up gives it; none once that day has gone."""
+def next_of(today: str, d: Debt, loan: Loan | None, words: Words, bill: Bill | None) -> DebtNext | None:
+    """The day of the next payment or bill, under the name Coming up gives it; none once that day has gone. A card's is
+    the `bill` still to pay, else the next statement's."""
     what = words.coming.get(d.id)
     if what is None:
         return None
-    due = d.next_statement.due if d.next_statement is not None else ""
+    due = bill.due if bill is not None else (d.next_statement.due if d.next_statement is not None else "")
     day = a_day(end_day(d, loan.next)) if loan is not None else due
     return DebtNext(day=day, what=what) if day >= today else None
 

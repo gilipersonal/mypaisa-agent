@@ -6,8 +6,8 @@
 	"sub": "Ends Jun 2029",
 	"value": {"amount": "5200", "currency": "GBP"},
 	"valueNote": "left to pay",
-	"line": "Of £10,000 borrowed at 5.5% over 5 years, payments from Wed 12 Jun 2024. 31 payments made, 30 to go.",
-	"chips": [{"tone": "neutral", "icon": "calendar", "text": "Ends Tue 12 Jun 2029"}],
+	"line": "Of £10,000 borrowed at 5.5% over 5 years, payments from Fri 14 Jun 2024. 31 payments made, 30 to go.",
+	"chips": [{"tone": "neutral", "icon": "calendar", "text": "Ends Thu 14 Jun 2029"}],
 	"admin": true,
 	"ask": "Ask about Car loan · Banyan",
 	"update": "Update Car loan · Banyan",
@@ -104,7 +104,7 @@
 			"aside": "tap the rate to correct it",
 			"cols": 4,
 			"stats": [
-				{"id": "payment", "label": "Payment", "fig": {"amount": "191", "currency": "GBP"}, "note": "on the 12th · not autopay"},
+				{"id": "payment", "label": "Payment", "fig": {"amount": "191", "currency": "GBP"}, "note": "on the 14th · not autopay"},
 				{
 					"id": "rate",
 					"label": "Rate",
@@ -134,7 +134,7 @@
 				{
 					"id": "next",
 					"icon": "bell",
-					"title": "Next: Tue 12 Jan",
+					"title": "Next: Thu 14 Jan",
 					"note": "MyPaisa asks: was January’s EMI paid?",
 					"fig": {"amount": "191", "currency": "GBP"},
 					"chip": {"tone": "info", "text": "Due"}
@@ -142,11 +142,11 @@
 				{
 					"id": "last",
 					"icon": "calendar-check",
-					"title": "Payment · Sat 12 Dec 2026",
+					"title": "Payment · Mon 14 Dec 2026",
 					"note": "autopay, in this week’s digest",
 					"fig": {"amount": "191", "currency": "GBP"}
 				},
-				{"id": "first", "icon": "flag", "title": "First payment · Wed 12 Jun 2024", "note": "5 years at 5.5%", "fig": {"amount": "10000", "currency": "GBP"}}
+				{"id": "first", "icon": "flag", "title": "First payment · Fri 14 Jun 2024", "note": "5 years at 5.5%", "fig": {"amount": "10000", "currency": "GBP"}}
 			],
 			"history": {
 				"open": "Show all 31 payments",
@@ -157,49 +157,49 @@
 						"label": "2026",
 						"said": [{"fig": {"amount": "2292", "currency": "GBP"}}, {"text": " paid"}],
 						"rows": [
-							{"id": "2026-12-12.payment", "day": "Sat 12 Dec", "on": "Sat 12 Dec 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2026-11-12.payment", "day": "Thu 12 Nov", "on": "Thu 12 Nov 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2026-10-12.payment", "day": "Mon 12 Oct", "on": "Mon 12 Oct 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2026-09-12.payment", "day": "Sat 12 Sep", "on": "Sat 12 Sep 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2026-08-12.payment", "day": "Wed 12 Aug", "on": "Wed 12 Aug 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2026-07-12.payment", "day": "Sun 12 Jul", "on": "Sun 12 Jul 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2026-06-12.payment", "day": "Fri 12 Jun", "on": "Fri 12 Jun 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2026-05-12.payment", "day": "Tue 12 May", "on": "Tue 12 May 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2026-04-12.payment", "day": "Sun 12 Apr", "on": "Sun 12 Apr 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2026-03-12.payment", "day": "Thu 12 Mar", "on": "Thu 12 Mar 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2026-02-12.payment", "day": "Thu 12 Feb", "on": "Thu 12 Feb 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2026-01-12.payment", "day": "Mon 12 Jan", "on": "Mon 12 Jan 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}}
+							{"id": "2026-12-14.payment", "day": "Mon 14 Dec", "on": "Mon 14 Dec 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2026-11-14.payment", "day": "Sat 14 Nov", "on": "Sat 14 Nov 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2026-10-14.payment", "day": "Wed 14 Oct", "on": "Wed 14 Oct 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2026-09-14.payment", "day": "Mon 14 Sep", "on": "Mon 14 Sep 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2026-08-14.payment", "day": "Fri 14 Aug", "on": "Fri 14 Aug 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2026-07-14.payment", "day": "Tue 14 Jul", "on": "Tue 14 Jul 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2026-06-14.payment", "day": "Sun 14 Jun", "on": "Sun 14 Jun 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2026-05-14.payment", "day": "Thu 14 May", "on": "Thu 14 May 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2026-04-14.payment", "day": "Tue 14 Apr", "on": "Tue 14 Apr 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2026-03-14.payment", "day": "Sat 14 Mar", "on": "Sat 14 Mar 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2026-02-14.payment", "day": "Sat 14 Feb", "on": "Sat 14 Feb 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2026-01-14.payment", "day": "Wed 14 Jan", "on": "Wed 14 Jan 2026", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}}
 						]
 					},
 					{
 						"label": "2025",
 						"said": [{"fig": {"amount": "2292", "currency": "GBP"}}, {"text": " paid"}],
 						"rows": [
-							{"id": "2025-12-12.payment", "day": "Fri 12 Dec", "on": "Fri 12 Dec 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2025-11-12.payment", "day": "Wed 12 Nov", "on": "Wed 12 Nov 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2025-10-12.payment", "day": "Sun 12 Oct", "on": "Sun 12 Oct 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2025-09-12.payment", "day": "Fri 12 Sep", "on": "Fri 12 Sep 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2025-08-12.payment", "day": "Tue 12 Aug", "on": "Tue 12 Aug 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2025-07-12.payment", "day": "Sat 12 Jul", "on": "Sat 12 Jul 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2025-06-12.payment", "day": "Thu 12 Jun", "on": "Thu 12 Jun 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2025-05-12.payment", "day": "Mon 12 May", "on": "Mon 12 May 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2025-04-12.payment", "day": "Sat 12 Apr", "on": "Sat 12 Apr 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2025-03-12.payment", "day": "Wed 12 Mar", "on": "Wed 12 Mar 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2025-02-12.payment", "day": "Wed 12 Feb", "on": "Wed 12 Feb 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2025-01-12.payment", "day": "Sun 12 Jan", "on": "Sun 12 Jan 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}}
+							{"id": "2025-12-14.payment", "day": "Sun 14 Dec", "on": "Sun 14 Dec 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2025-11-14.payment", "day": "Fri 14 Nov", "on": "Fri 14 Nov 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2025-10-14.payment", "day": "Tue 14 Oct", "on": "Tue 14 Oct 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2025-09-14.payment", "day": "Sun 14 Sep", "on": "Sun 14 Sep 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2025-08-14.payment", "day": "Thu 14 Aug", "on": "Thu 14 Aug 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2025-07-14.payment", "day": "Mon 14 Jul", "on": "Mon 14 Jul 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2025-06-14.payment", "day": "Sat 14 Jun", "on": "Sat 14 Jun 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2025-05-14.payment", "day": "Wed 14 May", "on": "Wed 14 May 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2025-04-14.payment", "day": "Mon 14 Apr", "on": "Mon 14 Apr 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2025-03-14.payment", "day": "Fri 14 Mar", "on": "Fri 14 Mar 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2025-02-14.payment", "day": "Fri 14 Feb", "on": "Fri 14 Feb 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2025-01-14.payment", "day": "Tue 14 Jan", "on": "Tue 14 Jan 2025", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}}
 						]
 					},
 					{
 						"label": "2024",
 						"said": [{"fig": {"amount": "1337", "currency": "GBP"}}, {"text": " paid"}],
 						"rows": [
-							{"id": "2024-12-12.payment", "day": "Thu 12 Dec", "on": "Thu 12 Dec 2024", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2024-11-12.payment", "day": "Tue 12 Nov", "on": "Tue 12 Nov 2024", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2024-10-12.payment", "day": "Sat 12 Oct", "on": "Sat 12 Oct 2024", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2024-09-12.payment", "day": "Thu 12 Sep", "on": "Thu 12 Sep 2024", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2024-08-12.payment", "day": "Mon 12 Aug", "on": "Mon 12 Aug 2024", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2024-07-12.payment", "day": "Fri 12 Jul", "on": "Fri 12 Jul 2024", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
-							{"id": "2024-06-12.payment", "day": "Wed 12 Jun", "on": "Wed 12 Jun 2024", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}}
+							{"id": "2024-12-14.payment", "day": "Sat 14 Dec", "on": "Sat 14 Dec 2024", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2024-11-14.payment", "day": "Thu 14 Nov", "on": "Thu 14 Nov 2024", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2024-10-14.payment", "day": "Mon 14 Oct", "on": "Mon 14 Oct 2024", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2024-09-14.payment", "day": "Sat 14 Sep", "on": "Sat 14 Sep 2024", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2024-08-14.payment", "day": "Wed 14 Aug", "on": "Wed 14 Aug 2024", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2024-07-14.payment", "day": "Sun 14 Jul", "on": "Sun 14 Jul 2024", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}},
+							{"id": "2024-06-14.payment", "day": "Fri 14 Jun", "on": "Fri 14 Jun 2024", "what": "Payment", "fig": {"amount": "191", "currency": "GBP"}}
 						]
 					}
 				],
@@ -384,7 +384,7 @@
 				{"month": "2029-05", "label": "May 2029", "left": {"amount": "28", "currency": "GBP"}, "leftY": 0.0028, "n": 29, "paid": {"amount": "5539", "currency": "GBP"}, "interest": {"amount": "367", "currency": "GBP"}, "off": {"amount": "5172", "currency": "GBP"}, "interestLeft": {"amount": "0", "currency": "GBP"}, "still": {"amount": "28", "currency": "GBP"}, "cut": {"off": 0.929, "interest": 0.0659, "interestLeft": 0.0, "left": 0.0051}},
 				{"month": "2029-06", "label": "Jun 2029", "left": {"amount": "0", "currency": "GBP"}, "leftY": 0.0, "n": 30, "paid": {"amount": "5567", "currency": "GBP"}, "interest": {"amount": "367", "currency": "GBP"}, "off": {"amount": "5200", "currency": "GBP"}, "interestLeft": {"amount": "0", "currency": "GBP"}, "still": {"amount": "0", "currency": "GBP"}, "cut": {"off": 0.9341, "interest": 0.0659, "interestLeft": 0.0, "left": 0.0}}
 			],
-			"marks": [{"id": "first", "day": "2024-06-12"}, {"id": "last", "day": "2026-12-12"}, {"id": "next", "day": "2027-01-12"}]
+			"marks": [{"id": "first", "day": "2024-06-14"}, {"id": "last", "day": "2026-12-14"}, {"id": "next", "day": "2027-01-14"}]
 		}
 	}
 }

@@ -160,8 +160,9 @@ export class Sail {
 		if (!w || w.id === 'next' || this.front !== 0 || this.#with.calm()) return () => undefined;
 		const paid = !stands(w, w.rest);
 		if (paid) {
-			this.springs.put('day', w.rest * 0.42);
-			this.day = Math.round(w.rest * 0.42);
+			const from = (w.falls ?? w.rest) * 0.42;
+			this.springs.put('day', from);
+			this.day = Math.round(from);
 		}
 		this.springs.put('up', 0.2);
 		this.springs.send('up', 1, 4);

@@ -31,7 +31,14 @@
 	const privacy = usePrivacy();
 	const front = $derived(walk.front?.id);
 	let list: HTMLElement | undefined = $state();
-	let long = $state(false);
+	/** Whether there is more of the row to its left and to its right. */
+	let before = $state(false);
+	let after = $state(false);
+	function sides() {
+		if (!list) return;
+		before = list.scrollLeft > 2;
+		after = list.scrollLeft + list.clientWidth < list.scrollWidth - 2;
+	}
 
 	const tab = (id: string) => list?.querySelector<HTMLElement>(`[data-debt="${CSS.escape(id)}"]`);
 	const said = (loan: Loan) =>
@@ -55,9 +62,9 @@
 		const row = list;
 		if (!row) return;
 		const seen = new ResizeObserver(() => {
-			long = row.scrollWidth > row.clientWidth + 2;
 			const to = tab(untrack(() => front) ?? '');
 			if (to) row.scrollLeft = to.offsetLeft - (row.clientWidth - to.offsetWidth) / 2;
+			sides();
 		});
 		seen.observe(row);
 		return () => {
@@ -81,12 +88,14 @@
 
 <div
 	class="dr-pick"
-	class:long
+	class:before
+	class:after
 	role="tablist"
 	tabindex="-1"
 	aria-label="The loans, in the order they end"
 	bind:this={list}
 	onkeydown={key}
+	onscroll={sides}
 >
 	{#each walk.loans as loan (loan.id)}
 		{@const free = walk.free(loan)}

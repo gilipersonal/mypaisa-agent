@@ -6,7 +6,7 @@
 	interface Props {
 		folds: readonly FoldPaths[];
 		/** A filter that softens the shades; without one they are a thin hard line, as on a card. */
-		blur?: string;
+		blur?: string | undefined;
 		mist?: string;
 	}
 	let { folds, blur, mist }: Props = $props();
@@ -23,6 +23,7 @@
 	{#if f.lit}<path d={f.lit} class="rz-lit{f.n}" />{/if}
 	{#if f.dark}<path d={f.dark} class="rz-f{f.n}" />{/if}
 	{#if f.glint}<path d={f.glint} class="rz-glint" />{/if}
+	{#if f.beds}<path d={f.beds} class="rz-beds" />{/if}
 	{#if f.snowDark}
 		<path d={f.snowDark} class="rz-snow-shade" />
 		<path d={f.snowLit} class="rz-snow" />

@@ -114,7 +114,7 @@
 					"href": "/debts/payoff_gone",
 					"lead": "FA",
 					"name": "Family loan",
-					"note": "Akash · to be paid off Oct 2026",
+					"note": "Akash · was to be paid off Oct 2026",
 					"fig": {"amount": "3000", "currency": "GBP"},
 					"restIf": {"label": "The other 9 loans", "total": {"amount": "51416", "currency": "GBP"}, "part": 0.1884},
 					"part": 0.011
@@ -144,7 +144,7 @@
 					"href": "/debts/nothing_left",
 					"lead": "SO",
 					"name": "Sofa plan · Willow",
-					"note": "Akash · £100 a month",
+					"note": "Akash · paid off Oct 2026",
 					"fig": {"amount": "0", "currency": "GBP"},
 					"repaid": {"share": 1.0, "text": "100% repaid"},
 					"restIf": {"label": "The other 9 loans", "total": {"amount": "54416", "currency": "GBP"}, "part": 0.1994},
@@ -215,7 +215,7 @@
 		{
 			"id": "off_its_terms",
 			"icon": "bell",
-			"title": "Tue 12 Jan · Car loan",
+			"title": "Thu 14 Jan · Car loan",
 			"note": "MyPaisa asks Akash: was January’s EMI paid?",
 			"fig": {"amount": "191", "currency": "GBP"},
 			"under": "January 2027"
@@ -239,7 +239,7 @@
 			"parts": [
 				{"id": "month", "label": "Each month", "fig": {"amount": "2359", "currency": "GBP"}, "note": "9 loans"},
 				{"id": "interest", "label": "Interest left", "fig": {"amount": "53565", "currency": "GBP"}, "note": "at today’s rates"},
-				{"id": "free", "label": "Debt-free", "text": "Jun 2037", "note": "the Home loan · Lotus ends"}
+				{"id": "free", "label": "Debt-free", "text": "No end date", "note": "no end is on record"}
 			]
 		},
 		"runoff": {
@@ -390,13 +390,13 @@
 				{"key": "line", "text": "What we owe, from each loan’s schedule, in pounds"},
 				{
 					"key": "dot",
-					"text": "The Family loan ends, Jan 2027; then Personal loan · Lotus, Mar 2028; then Kitchen loan, Jun 2028; then Car loan · Harbour, Sep 2028; then Roof loan, Apr 2029; then Car loan · Banyan, Jun 2029; then Home loan · Banyan (pre-EMI), Sep 2029; then Mortgage · Willow, Jun 2031"
+					"text": "The Family loan is taken as cleared, Jan 2027; then Personal loan · Lotus, Mar 2028; then Kitchen loan, Jun 2028; then Car loan · Harbour, Sep 2028; then Roof loan, Apr 2029; then Car loan · Banyan, Jun 2029; then Home loan · Banyan (pre-EMI), Sep 2029; then Mortgage · Willow, Jun 2031"
 				}
 			],
 			"aria": "What is owed from Dec 2026 to Jun 2037, falling as each loan is paid",
 			"months": [
 				{"month": "2026-12", "label": "Dec 2026", "left": {"amount": "272864", "currency": "GBP"}, "alt": {"amount": "30064113", "currency": "INR"}, "kinds": [{"label": "Mortgage", "fig": {"amount": "180000", "currency": "GBP"}}, {"label": "Home loans", "fig": {"amount": "31155", "currency": "GBP"}}, {"label": "Car loans", "fig": {"amount": "9772", "currency": "GBP"}}, {"label": "Personal loans", "fig": {"amount": "51937", "currency": "GBP"}}], "loans": [{"id": "interest_only", "fig": {"amount": "180000", "currency": "GBP"}}, {"id": "overpaid", "fig": {"amount": "4572", "currency": "GBP"}}, {"id": "payoff_sooner", "fig": {"amount": "9637", "currency": "GBP"}}, {"id": "date_sooner", "fig": {"amount": "9000", "currency": "GBP"}}, {"id": "off_its_terms", "fig": {"amount": "5200", "currency": "GBP"}}, {"id": "rate_changed", "fig": {"amount": "18448", "currency": "GBP"}}, {"id": "pre_emi", "fig": {"amount": "12707", "currency": "GBP"}}, {"id": "payoff_gone", "fig": {"amount": "3000", "currency": "GBP"}}, {"id": "date_alone", "fig": {"amount": "1200", "currency": "GBP"}}, {"id": "nothing_known", "fig": {"amount": "2100", "currency": "GBP"}}, {"id": "below_interest", "fig": {"amount": "20000", "currency": "GBP"}}, {"id": "three_owners", "fig": {"amount": "7000", "currency": "GBP"}}]},
-				{"month": "2027-01", "label": "Jan 2027", "left": {"amount": "268750", "currency": "GBP"}, "alt": {"amount": "29610863", "currency": "INR"}, "kinds": [{"label": "Mortgage", "fig": {"amount": "180000", "currency": "GBP"}}, {"label": "Home loans", "fig": {"amount": "31064", "currency": "GBP"}}, {"label": "Car loans", "fig": {"amount": "9395", "currency": "GBP"}}, {"label": "Personal loans", "fig": {"amount": "48291", "currency": "GBP"}}], "loans": [{"id": "interest_only", "fig": {"amount": "180000", "currency": "GBP"}}, {"id": "overpaid", "fig": {"amount": "4362", "currency": "GBP"}}, {"id": "payoff_sooner", "fig": {"amount": "9396", "currency": "GBP"}}, {"id": "date_sooner", "fig": {"amount": "8845", "currency": "GBP"}}, {"id": "off_its_terms", "fig": {"amount": "5033", "currency": "GBP"}}, {"id": "rate_changed", "fig": {"amount": "18357", "currency": "GBP"}}, {"id": "pre_emi", "fig": {"amount": "12707", "currency": "GBP"}}, {"id": "date_alone", "fig": {"amount": "1200", "currency": "GBP"}}, {"id": "nothing_known", "fig": {"amount": "2100", "currency": "GBP"}}, {"id": "below_interest", "fig": {"amount": "20000", "currency": "GBP"}}, {"id": "three_owners", "fig": {"amount": "6750", "currency": "GBP"}}], "note": "Family loan cleared at its planned payoff"},
+				{"month": "2027-01", "label": "Jan 2027", "left": {"amount": "268750", "currency": "GBP"}, "alt": {"amount": "29610863", "currency": "INR"}, "kinds": [{"label": "Mortgage", "fig": {"amount": "180000", "currency": "GBP"}}, {"label": "Home loans", "fig": {"amount": "31064", "currency": "GBP"}}, {"label": "Car loans", "fig": {"amount": "9395", "currency": "GBP"}}, {"label": "Personal loans", "fig": {"amount": "48291", "currency": "GBP"}}], "loans": [{"id": "interest_only", "fig": {"amount": "180000", "currency": "GBP"}}, {"id": "overpaid", "fig": {"amount": "4362", "currency": "GBP"}}, {"id": "payoff_sooner", "fig": {"amount": "9396", "currency": "GBP"}}, {"id": "date_sooner", "fig": {"amount": "8845", "currency": "GBP"}}, {"id": "off_its_terms", "fig": {"amount": "5033", "currency": "GBP"}}, {"id": "rate_changed", "fig": {"amount": "18357", "currency": "GBP"}}, {"id": "pre_emi", "fig": {"amount": "12707", "currency": "GBP"}}, {"id": "date_alone", "fig": {"amount": "1200", "currency": "GBP"}}, {"id": "nothing_known", "fig": {"amount": "2100", "currency": "GBP"}}, {"id": "below_interest", "fig": {"amount": "20000", "currency": "GBP"}}, {"id": "three_owners", "fig": {"amount": "6750", "currency": "GBP"}}], "note": "Family loan taken as cleared: its planned payoff has passed"},
 				{"month": "2027-02", "label": "Feb 2027", "left": {"amount": "267631", "currency": "GBP"}, "alt": {"amount": "29487627", "currency": "INR"}, "kinds": [{"label": "Mortgage", "fig": {"amount": "180000", "currency": "GBP"}}, {"label": "Home loans", "fig": {"amount": "30972", "currency": "GBP"}}, {"label": "Car loans", "fig": {"amount": "9016", "currency": "GBP"}}, {"label": "Personal loans", "fig": {"amount": "47643", "currency": "GBP"}}], "loans": [{"id": "interest_only", "fig": {"amount": "180000", "currency": "GBP"}}, {"id": "overpaid", "fig": {"amount": "4151", "currency": "GBP"}}, {"id": "payoff_sooner", "fig": {"amount": "9154", "currency": "GBP"}}, {"id": "date_sooner", "fig": {"amount": "8689", "currency": "GBP"}}, {"id": "off_its_terms", "fig": {"amount": "4865", "currency": "GBP"}}, {"id": "rate_changed", "fig": {"amount": "18266", "currency": "GBP"}}, {"id": "pre_emi", "fig": {"amount": "12706", "currency": "GBP"}}, {"id": "date_alone", "fig": {"amount": "1200", "currency": "GBP"}}, {"id": "nothing_known", "fig": {"amount": "2100", "currency": "GBP"}}, {"id": "below_interest", "fig": {"amount": "20000", "currency": "GBP"}}, {"id": "three_owners", "fig": {"amount": "6500", "currency": "GBP"}}]},
 				{"month": "2027-03", "label": "Mar 2027", "left": {"amount": "266508", "currency": "GBP"}, "alt": {"amount": "29363862", "currency": "INR"}, "kinds": [{"label": "Mortgage", "fig": {"amount": "180000", "currency": "GBP"}}, {"label": "Home loans", "fig": {"amount": "30880", "currency": "GBP"}}, {"label": "Car loans", "fig": {"amount": "8634", "currency": "GBP"}}, {"label": "Personal loans", "fig": {"amount": "46994", "currency": "GBP"}}], "loans": [{"id": "interest_only", "fig": {"amount": "180000", "currency": "GBP"}}, {"id": "overpaid", "fig": {"amount": "3938", "currency": "GBP"}}, {"id": "payoff_sooner", "fig": {"amount": "8911", "currency": "GBP"}}, {"id": "date_sooner", "fig": {"amount": "8533", "currency": "GBP"}}, {"id": "off_its_terms", "fig": {"amount": "4696", "currency": "GBP"}}, {"id": "rate_changed", "fig": {"amount": "18174", "currency": "GBP"}}, {"id": "pre_emi", "fig": {"amount": "12706", "currency": "GBP"}}, {"id": "date_alone", "fig": {"amount": "1200", "currency": "GBP"}}, {"id": "nothing_known", "fig": {"amount": "2100", "currency": "GBP"}}, {"id": "below_interest", "fig": {"amount": "20000", "currency": "GBP"}}, {"id": "three_owners", "fig": {"amount": "6250", "currency": "GBP"}}]},
 				{"month": "2027-04", "label": "Apr 2027", "left": {"amount": "265380", "currency": "GBP"}, "alt": {"amount": "29239565", "currency": "INR"}, "kinds": [{"label": "Mortgage", "fig": {"amount": "180000", "currency": "GBP"}}, {"label": "Home loans", "fig": {"amount": "30787", "currency": "GBP"}}, {"label": "Car loans", "fig": {"amount": "8252", "currency": "GBP"}}, {"label": "Personal loans", "fig": {"amount": "46341", "currency": "GBP"}}], "loans": [{"id": "interest_only", "fig": {"amount": "180000", "currency": "GBP"}}, {"id": "overpaid", "fig": {"amount": "3725", "currency": "GBP"}}, {"id": "payoff_sooner", "fig": {"amount": "8666", "currency": "GBP"}}, {"id": "date_sooner", "fig": {"amount": "8375", "currency": "GBP"}}, {"id": "off_its_terms", "fig": {"amount": "4527", "currency": "GBP"}}, {"id": "rate_changed", "fig": {"amount": "18081", "currency": "GBP"}}, {"id": "pre_emi", "fig": {"amount": "12706", "currency": "GBP"}}, {"id": "date_alone", "fig": {"amount": "1200", "currency": "GBP"}}, {"id": "nothing_known", "fig": {"amount": "2100", "currency": "GBP"}}, {"id": "below_interest", "fig": {"amount": "20000", "currency": "GBP"}}, {"id": "three_owners", "fig": {"amount": "6000", "currency": "GBP"}}]},
@@ -722,7 +722,7 @@
 						{
 							"id": "payoff_gone",
 							"label": "Family loan",
-							"sub": "planned payoff Oct 2026",
+							"sub": "planned payoff was Oct 2026",
 							"head": "UK · personal loans",
 							"tone": "c3",
 							"fig": {"amount": "3000", "currency": "GBP"},
@@ -731,7 +731,7 @@
 							"shareText": "1.1%",
 							"lists": [
 								{"title": "Whose", "kind": "fact", "lines": [{"label": "Akash"}]},
-								{"title": "Payment", "kind": "fact", "lines": [{"label": "planned payoff Oct 2026"}]}
+								{"title": "Payment", "kind": "fact", "lines": [{"label": "planned payoff was Oct 2026"}]}
 							],
 							"to": {"record": "payoff_gone"},
 							"open": "Open the loan"
@@ -804,7 +804,7 @@
 										{"label": "Roof loan (half)", "fig": {"amount": "3500", "currency": "GBP"}, "note": "£250 a month", "to": {"record": "three_owners"}},
 										{"label": "Car loan · Banyan", "fig": {"amount": "5200", "currency": "GBP"}, "note": "£191 a month", "to": {"record": "off_its_terms"}},
 										{"label": "Car loan · Harbour", "fig": {"amount": "4572", "currency": "GBP"}, "note": "£235 a month", "to": {"record": "overpaid"}},
-										{"label": "Family loan", "fig": {"amount": "3000", "currency": "GBP"}, "note": "planned payoff Oct 2026", "to": {"record": "payoff_gone"}},
+										{"label": "Family loan", "fig": {"amount": "3000", "currency": "GBP"}, "note": "planned payoff was Oct 2026", "to": {"record": "payoff_gone"}},
 										{"label": "Old loan", "fig": {"amount": "2100", "currency": "GBP"}, "note": "no payment on record", "to": {"record": "nothing_known"}}
 									]
 								}
@@ -1496,7 +1496,7 @@
 				},
 				"at": 30,
 				"pay": {"fig": {"amount": "191", "currency": "GBP"}},
-				"next": {"day": "2027-01-12", "what": "Car loan"}
+				"next": {"day": "2027-01-14", "what": "Car loan"}
 			},
 			{
 				"id": "overpaid",
@@ -1560,7 +1560,11 @@
 				"lefts": [0.0167, 0.0],
 				"end": {
 					"how": "payoff",
-					"say": [{"text": "No payment on record. Its planned payoff was Oct 2026. What is left is taken as cleared in Jan 2027."}],
+					"say": [
+						{"text": "No payment on record. Its planned payoff, Oct 2026, has passed and "},
+						{"fig": {"amount": "3000", "currency": "GBP"}},
+						{"text": " is still owed. What is left is taken as cleared in Jan 2027 until a new payoff is recorded."}
+					],
 					"month": "2027-01",
 					"label": "Jan 2027",
 					"recorded": "Oct 2026",
@@ -1849,7 +1853,7 @@
 					0.0067,
 					0.0067
 				],
-				"end": {"how": "none", "say": [{"text": "No payment on record. Its end date is May 2027."}], "recorded": "May 2027"}
+				"end": {"how": "none", "say": [{"text": "No payment and no payoff on record. Its end date is May 2027."}], "recorded": "May 2027"}
 			},
 			{
 				"id": "nothing_left",
@@ -1862,7 +1866,7 @@
 				"now": {"amount": "0", "currency": "GBP"},
 				"size": 0.0,
 				"was": 0.0067,
-				"end": {"how": "clear", "say": [{"text": "Nothing is left to pay."}]}
+				"end": {"how": "clear", "say": [{"text": "It was paid off in Oct 2026."}]}
 			}
 		],
 		"ends": [

@@ -165,6 +165,14 @@ describe('MA-496: what a loan is called and when it is said to end', () => {
 		expect(shortName({ kind: 'mortgage', title: 'Mortgage', by: 'Willow' })).toBe('Mortgage');
 	});
 
+	it('MA-496: brackets that only say how it is paid are not its place, as on Home’s stones', () => {
+		const loan = (by: string) => shortName({ kind: 'home_loan', title: 'Home loan', by });
+		expect(loan('Banyan (pre-EMI)')).toBe('Banyan');
+		expect(loan('Banyan (5-year fixed, interest-only)')).toBe('Banyan');
+		expect(loan('Lotus (interest only, Lake View)')).toBe('Lake View');
+		expect(loan('Lotus (Fixedby Lane)')).toBe('Fixedby Lane');
+	});
+
 	it('MA-496: a payoff is a plan, a schedule ends, and past its month it is paid off', () => {
 		const { loans } = setOut(WHOLE);
 		const of = (id: string) => loans.find((l) => l.id === id);

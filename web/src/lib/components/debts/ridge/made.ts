@@ -46,3 +46,19 @@ export function straight(more: Partial<LayInput> = {}): LayInput {
 		more
 	);
 }
+
+/** Paid off, not paid down: two of one kind and one of another stand level to the same month and are gone in it, over a
+ * thin one that is paid by the month and ends later. */
+export function payoffs(more: Partial<LayInput> = {}): LayInput {
+	const level = (v: number): number[] => Array.from({ length: 61 }, (_, i) => (i < 51 ? v : 0));
+	return input(
+		[
+			{ id: 'car', tone: 'c4', nth: 0, v: Array.from({ length: 61 }, (_, i) => 0.07 * (1 - i / 60)) },
+			{ id: 'jaipur', tone: 'c5', nth: 0, v: level(0.5) },
+			{ id: 'lotus', tone: 'c5', nth: 1, v: level(0.26) },
+			{ id: 'willow', tone: 'c3', nth: 0, v: level(0.1) }
+		],
+		61,
+		more
+	);
+}

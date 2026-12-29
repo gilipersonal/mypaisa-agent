@@ -3,8 +3,10 @@
 	// month that is read.
 	import Money from '#lib/components/records/Money.svelte';
 	import RecChip from '#lib/components/records/RecChip.svelte';
+	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import type { Fig } from '#lib/wealth/overview.ts';
 	import Head from '../bits/Head.svelte';
+	import { noteOf } from '../loan/page.ts';
 	import type { DrawnSheet, Frame } from '../loan/picture.ts';
 
 	let {
@@ -23,6 +25,8 @@
 		then?: { fig: Fig; note: string } | undefined;
 	} = $props();
 
+	const privacy = usePrivacy();
+	const over = $derived(sheet.drawn.draw.kind === 'loan' && sheet.drawn.draw.way === 'clear');
 	const parts = $derived(sheet.over.split(' · '));
 	/** What it is and whose; where there is little room, whose. */
 	const whose = $derived(
@@ -40,9 +44,11 @@
 
 {#snippet figure()}{#if then}<Money fig={then.fig} />{:else}{@render frame.value()}{/if}{/snippet}
 
-<!-- when it ends is among the figures, and in what is said of a loan with no end -->
+<!-- when it ends is among the figures, and in what is said of a loan with no end; one that is paid off is on no plan -->
 {#snippet chips()}
-	{#each sheet.chips as chip (chip.text)}{#if chip.tone !== 'neutral'}<RecChip {chip} />{/if}{/each}
+	{#each sheet.chips as chip (chip.text)}
+		{#if chip.tone !== 'neutral' && !(over && chip.text.endsWith(' plan'))}<RecChip {chip} />{/if}
+	{/each}
 {/snippet}
 
 <div class="lvl-top">
@@ -51,7 +57,7 @@
 		name={wide ? sheet.title : short}
 		{figure}
 		{alt}
-		note={then?.note ?? sheet.valueNote}
+		note={then?.note ?? noteOf(sheet, privacy.on)}
 		sub={[{ text: whose }]}
 		{wide}
 		{chips}

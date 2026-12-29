@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest';
 import type { DebtDrawn, LoanDraw } from '#lib/wealth/debt-drawn.ts';
 import type { RecordSheet, SheetSection } from '#lib/wealth/records.ts';
 import type { RidgeView } from '../parts.ts';
+import { caseOf } from '../loan/golden.ts';
 import { SAMPLES } from '../samples/samples.ts';
 import { laidOf, lampsOf, namedOf, padsOf, plateBy, plateOn, sameLay, TIGHT, wedgeOf, type Room } from './lay.ts';
-import { missingOf } from './missing.ts';
+import { endField, missingOf } from './missing.ts';
 import { bank, veil } from './mist.ts';
 import { CLEARED, PLANNED, WALKED } from './samples.ts';
 import { dayWords, gatheredOf, monthNo, monthWords, peakOf, walkOf, yearsOn, type LoanDrawn } from './walk.ts';
@@ -186,8 +187,8 @@ describe('MA-496: what is said on the way', () => {
 		expect(at(OPEN)).toBe('Personal loan: no end date on record');
 		expect(at(cleared)).toBe('The car: all yours');
 		expect(at(walked, -12)).toBe('The car: yours in 2026');
-		expect(at({ ...cleared, kind: 'personal_loan' })).toBe('Car loan: paid off');
-		expect(at({ ...walked, kind: 'personal_loan' }, -12)).toBe('Car loan: paid off in 2026');
+		expect(at({ ...cleared, kind: 'personal_loan' })).toBe('Car loan: nothing owed');
+		expect(at({ ...walked, kind: 'personal_loan' }, -12)).toBe('Car loan: nothing owed from 2026');
 	});
 
 	it('MA-496: hidden, no amount is read aloud', () => {
@@ -199,8 +200,28 @@ describe('MA-496: what is said on the way', () => {
 });
 
 describe('MA-496: where things stand', () => {
-	const DESK: Room = { width: 1116, height: 624, side: 370, foot: 0, phone: false, strip: 84, peak: true, ends: true };
-	const PHONE: Room = { width: 390, height: 560, side: 0, foot: 84, phone: true, strip: 0, peak: true, ends: true };
+	const DESK: Room = {
+		width: 1116,
+		height: 624,
+		side: 370,
+		foot: 0,
+		phone: false,
+		pill: false,
+		strip: 84,
+		peak: true,
+		ends: true
+	};
+	const PHONE: Room = {
+		width: 390,
+		height: 560,
+		side: 0,
+		foot: 84,
+		phone: true,
+		pill: true,
+		strip: 0,
+		peak: true,
+		ends: true
+	};
 	const SHORT: Room = { ...PHONE, width: 320, height: 300 };
 	const view = (more: Partial<RidgeView> = {}): RidgeView =>
 		({
@@ -233,6 +254,14 @@ describe('MA-496: where things stand', () => {
 			const { ridge } = padsOf({ ...room, ends: false, peak: false });
 			expect(ridge.right).toBeLessThan(0);
 			expect(ridge.left).toBe(0);
+		}
+	});
+
+	it('MA-496: no room is kept for a button that is not there', () => {
+		for (const ends of [true, false]) {
+			const bare = padsOf({ ...PHONE, ends, pill: false }).ridge.bottom;
+			expect(bare).toBeLessThan(padsOf({ ...PHONE, ends }).ridge.bottom);
+			expect(bare, 'but for the years').toBeGreaterThan(PHONE.foot + 30);
 		}
 	});
 
@@ -322,14 +351,25 @@ describe('MA-496: what an open loan’s record does not say', () => {
 		cols: 2,
 		stats: ids.map((id) => ({ id, label: id, text: '', note: '' }))
 	});
-	it('MA-496: only what is missing is named, with its pencil where there is one', () => {
+	it('MA-496: only what is missing is named', () => {
 		const open = SAMPLES.balance as unknown as RecordSheet;
 		expect(missingOf(open)).toEqual([
-			{ id: 'ends', label: 'Ends', say: 'The line gets its end once there is one', field: 'ends' },
+			{ id: 'ends', label: 'Ends', say: 'The line gets its end from a payment or a planned payoff' },
 			{ id: 'payment', label: 'Next payment', say: 'Add it with Update' }
 		]);
-		expect(missingOf({ sections: [stats('payment')] }).map((m) => m.id)).toEqual(['ends']);
-		expect(missingOf({ sections: [stats('payment')] })[0]).not.toHaveProperty('field');
-		expect(missingOf({ sections: [stats('ends', 'payment')] })).toEqual([]);
+		const says = (admin: boolean) => missingOf({ ...open, admin }).at(-1)?.say;
+		expect([says(true), says(false)], 'only an admin has Update').toEqual([
+			'Add it with Update',
+			'An admin can add it'
+		]);
+		expect(missingOf({ admin: true, sections: [stats('payment')] }).map((m) => m.id)).toEqual(['ends']);
+		expect(missingOf({ admin: true, sections: [stats('ends', 'payment')] })).toEqual([]);
+	});
+
+	it('MA-496: an end date can be added wherever none is on record, also where the api says so among the figures', () => {
+		expect(endField(SAMPLES.balance)).toBe('ends');
+		expect(endField(caseOf('nothing_known'))).toBe('ends');
+		expect(endField(caseOf('date_alone')), 'one is on record').toBeUndefined();
+		expect(endField({ ...SAMPLES.balance, sections: [stats('payment')] })).toBeUndefined();
 	});
 });

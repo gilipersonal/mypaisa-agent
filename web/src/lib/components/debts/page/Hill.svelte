@@ -1,6 +1,7 @@
 <script lang="ts">
 	// One debt's own small range, before all that is owed and on one scale with it (MA-496, 1d), so that a card says how much
-	// of the whole it is with no figure read. Drawn over the page's whole walk; the pale shape behind it is all the loans.
+	// of the whole it is with no figure read. Drawn over the page's whole walk, from the same paper as the picture: the range
+	// behind is all the loans in the card's own colour, and the lit one before it is this loan's.
 	import type { MonthNo, RidgeSheet } from '../parts.ts';
 	import Small from '../ridge/Small.svelte';
 	import { heightsOf } from './months.ts';
@@ -22,17 +23,17 @@
 		hidden: boolean;
 	} = $props();
 
-	const whole = $derived(all && !hidden ? heightsOf(all, t) : undefined);
-	const most = $derived(hidden ? 1 : Math.max(...(whole ?? heightsOf(sheets, t)), 0) || 1);
-	const shape = $derived.by(() => {
-		if (!whole || whole.length < 2) return undefined;
-		const x = (i: number) => ((i / (whole.length - 1)) * width).toFixed(1);
-		const y = (v: number) => (height - (v / most) * (height - 4)).toFixed(1);
-		return `M0 ${String(height)}${whole.map((v, i) => `L${x(i)} ${y(v)}`).join('')}L${String(width)} ${String(height)}Z`;
-	});
+	/** Hidden, every sheet that comes here is as thick as the next, and only its end is told: a card's own is drawn half as
+	 * high as the rest together, the same on each, since its part of a stack would only count them. */
+	const HALF = 2;
+	const top = (some: readonly RidgeSheet[]) => Math.max(...heightsOf(some, t), 0) || 1;
+	const most = $derived(top(all ?? sheets));
+	const own = $derived(hidden ? top(sheets) * (all ? HALF : 1) : most);
 </script>
 
 <span class="dr-hill" style:height="{height}px" aria-hidden="true">
-	{#if shape}<svg {width} {height} viewBox="0 0 {width} {height}"><path class="dr-all" d={shape} /></svg>{/if}
-	{#if width > 0}<Small {t} {sheets} {width} {height} {most} {hidden} sun={false} />{/if}
+	{#if width > 0}
+		{#if all}<span class="dr-all"><Small {t} sheets={all} {width} {height} {most} {hidden} sun={false} /></span>{/if}
+		<Small {t} {sheets} {width} {height} most={own} {hidden} sun={false} />
+	{/if}
 </span>

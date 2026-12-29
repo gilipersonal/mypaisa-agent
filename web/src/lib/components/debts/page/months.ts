@@ -1,7 +1,8 @@
 /** The months of Debts and what stands at each (MA-496, 1d): the walk from today to debt-free, which loans end where, and
  * the paper their lengths are cut from. Pure: every length and month is the api's; nothing here is an amount. */
-import type { DebtOnPage, DebtsDrawn } from '#lib/wealth/debt-drawn.ts';
+import type { DebtEnd, DebtOnPage, DebtsDrawn } from '#lib/wealth/debt-drawn.ts';
 import type { RunoffMonth } from '#lib/wealth/records.ts';
+import { goneBy } from '../bits/ends.ts';
 import { looksOf } from '../isle/look.ts';
 import type { DebtLook, MonthNo, RidgeMark, RidgeSheet } from '../parts.ts';
 
@@ -23,6 +24,12 @@ export function leafOf(day: string): { month: string; day: string; weekday: stri
 	};
 }
 
+/** "Fri 29 Jan" */
+export function sayDay(day: string): string {
+	const leaf = leafOf(day);
+	return `${leaf.weekday} ${leaf.day} ${leaf.month}`;
+}
+
 /** One loan of the range: the api's own, with its island, the name there is room for, and the month it ends. */
 export interface Loan extends DebtOnPage {
 	look: DebtLook;
@@ -36,10 +43,20 @@ export interface Stop {
 	who: Loan[];
 }
 
+/** What brackets may say of how a loan is paid, which is not what tells it from another: the api's own words (`HOW_PAID` in
+ * `backend/src/mypaisa_agent/wealth/rows.py`). */
+const HOW_PAID =
+	/(?:^|[^\p{L}\p{N}])(?:pre[^\p{L}\p{N}]*emi|emi|interest[^\p{L}\p{N}]+only|fixed|variable|floating|tracker|repayment|offset)(?![\p{L}\p{N}])/iu;
+
 /** What it is called where there is room for a word or two: its place, else who it is with, as the record names them. */
 export function shortName({ kind, title, by }: Pick<DebtOnPage, 'kind' | 'title' | 'by'>): string {
 	if (kind === 'mortgage' || kind === 'car_loan' || by === undefined) return title;
-	return /\(([^,)]+)/.exec(by)?.[1] ?? by;
+	const [who = by, inside] = by.split(/ *\(([^)]*)\)/);
+	const place = inside
+		?.split(',')
+		.map((part) => part.trim())
+		.find((part) => part && !HOW_PAID.test(part));
+	return place ?? (who || by);
 }
 export const fullName = ({ title, by }: Pick<DebtOnPage, 'title' | 'by'>): string =>
 	by === undefined ? title : `${title} · ${by}`;
@@ -158,12 +175,20 @@ export function namesOf(loans: readonly Loan[]): string {
 	return some.length > 1 ? `${some.slice(0, -1).join(', ')} and ${last}` : last;
 }
 export const namesFirst = (loans: readonly Loan[]) => capital(namesOf(loans));
-export const endsWord = (who: readonly Loan[]) => `${namesFirst(who)} ${who.length > 1 ? 'are' : 'is'} paid off`;
+export const endsWord = (who: readonly Loan[]) =>
+	`${namesFirst(who)} ${who.length > 1 ? 'are' : 'is'} ${who.every((l) => goneBy(l.end)) ? 'taken as cleared' : 'paid off'}`;
 
-/** When it ends, in a few words, seen from a month. A debt cleared by hand on its day is a plan, not a payment. */
+/** A debt's end in a few words, as its own page has it. One cleared by hand on its day is a plan, not a payment; a plan
+ * whose month has gone by is one that is only taken; and an end date with no payment to lead to it is a date alone. */
+export function endWord(end: DebtEnd, label = end.label): string {
+	if (label === undefined) return end.recorded === undefined ? 'No end date on record' : `End date ${end.recorded}`;
+	if (goneBy(end)) return `Taken as cleared in ${label}`;
+	return end.how === 'payoff' ? `To be paid off ${label}` : `Ends ${label}`;
+}
+
+/** The same, seen from a month of the walk. */
 export function untilWord(loan: Loan, at: MonthNo): string {
-	if (loan.ends === null) return 'No end date on record';
+	if (loan.ends === null) return endWord(loan.end);
 	const label = loan.end.label ?? sayMonth(loan.ends);
-	if (at >= loan.ends) return `Paid off ${label}`;
-	return loan.end.how === 'payoff' ? `To be paid off ${label}` : `Ends ${label}`;
+	return at >= loan.ends && !goneBy(loan.end) ? `Paid off ${label}` : endWord(loan.end, label);
 }

@@ -119,6 +119,7 @@ from mypaisa_agent.domain.pictures import (
     StepsDraw,
     TermDraw,
 )
+from mypaisa_agent.wealth.key_details import NUMBER, not_shown, shown_in_full
 from mypaisa_agent.wealth.own_owe import apart
 from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO
 from mypaisa_agent.wealth.xirr_steps import FOOT
@@ -442,11 +443,11 @@ _LONG_NUMBER: Final = r"(?<![\d,.])(?:\d{8,}|\d{4}(?: \d{4})+(?: \d{1,3})?)(?![\
 
 def _number_out(numbers: Collection[str]) -> Callable[[str], str]:
     """Words with every one of `numbers` behind the dots, however its digits are set apart, and with any other run of
-    digits as long as an account number's."""
+    digits as long as an account number's; and the line that says one shows in full saying that it does not."""
     held = {"".join(c for c in n if c.isalnum()) for n in numbers}
     known = [r"[\s./-]*".join(map(re.escape, n)) for n in sorted(held, key=len, reverse=True) if len(n) >= LEAST_NUMBER]
     found = re.compile("|".join([*known, _LONG_NUMBER]), re.IGNORECASE)
-    return lambda text: found.sub(HIDDEN, text)
+    return lambda text: found.sub(HIDDEN, text).replace(shown_in_full(NUMBER), not_shown(NUMBER))
 
 
 def _unnumbered_value(value: object, said: Callable[[str], str]) -> object:

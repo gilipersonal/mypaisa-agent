@@ -3,7 +3,7 @@
 	// ground, and near to one loan how much larger it is drawn. For the eye alone: the slider and the total say the same.
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import type { RidgeView } from '../parts.ts';
-	import { place, scaleWord, yearsOf, type Box, type Named } from './labels.ts';
+	import { scaleWord, spotsOf, yearsOf, type Box } from './labels.ts';
 	import { sayMonth } from './months.ts';
 	import type { Walk } from './walk.svelte.ts';
 
@@ -14,7 +14,8 @@
 		phone,
 		side,
 		bend,
-		avoid
+		avoid,
+		hung
 	}: {
 		walk: Walk;
 		view: RidgeView;
@@ -26,6 +27,8 @@
 		bend: number | undefined;
 		/** What else stands on the picture now. */
 		avoid: () => Box[];
+		/** The islands and the chain in front. */
+		hung: () => Box[];
 	} = $props();
 	const privacy = usePrivacy();
 	const man = $derived(phone ? 50 : 58);
@@ -34,32 +37,50 @@
 
 	const last = $derived(walk.loans.every((l) => l.ends !== null) ? walk.last : undefined);
 	const far = $derived(last && !walk.near && walk.month < last.t - 8 ? last : undefined);
-	const spots = $derived.by(() => {
-		const list: Named[] = [
-			{
-				id: 'now',
-				x: view.x(walk.at),
-				y: view.y(walk.at) - man / 2,
-				reach: man / 2,
-				...now,
-				sides: ['up', 'right', 'left']
-			}
-		];
-		const foot = far && view.foot(far.who[0]?.id ?? '');
-		if (foot)
-			list.push({
-				id: 'sun',
-				x: Math.min(view.width - side + 40, foot.x),
-				y: foot.y - 30,
-				reach: 30,
-				...sun,
-				sides: [phone ? 'up' : 'left']
-			});
-		return place(list, { width: view.width, height: view.height }, [
-			...avoid(),
-			{ l: 0, r: view.width, t: view.ground + 4, b: view.height }
-		]);
+	/** Near to one loan the others' flags lie down with their paper. */
+	const flags = $derived.by(() => {
+		const some = walk.near ? walk.stops.filter((s) => s.who.some((l) => l.id === walk.front?.id)) : walk.stops;
+		return some.flatMap(({ who }) => {
+			const foot = view.foot(who[0]?.id ?? '');
+			return foot ? [foot] : [];
+		});
 	});
+	/** The islands and their plate come to rest after the walker does: the places are looked for again then. */
+	let rested = $state(0);
+	let box: HTMLElement | undefined = $state();
+	$effect(() => {
+		const picture = box?.parentElement;
+		if (!picture) return;
+		let wait: ReturnType<typeof setTimeout> | undefined;
+		const seen = new MutationObserver(() => {
+			clearTimeout(wait);
+			wait = setTimeout(() => {
+				rested += 1;
+			}, 120);
+		});
+		seen.observe(picture, { subtree: true, attributes: true, attributeFilter: ['style'] });
+		return () => {
+			clearTimeout(wait);
+			seen.disconnect();
+		};
+	});
+	/** A box that is measured tells no one when it changes, so they are read again at each step and at each rest. */
+	const stand = $derived({ step: walk.at + rested, taken: avoid(), hung: far ? hung() : [] });
+	const spots = $derived(
+		spotsOf({
+			at: { x: view.x(walk.at), y: view.y(walk.at) },
+			man,
+			last: far && view.foot(far.who[0]?.id ?? ''),
+			far: view.width - side + 40,
+			now,
+			sun,
+			flags,
+			phone,
+			room: view,
+			taken: stand.taken,
+			hung: stand.hung
+		})
+	);
 	const scale = $derived(walk.lifted !== null && !privacy.on ? scaleWord(times, phone) : '');
 	let said = $state(0);
 	const years = $derived.by(() => {
@@ -107,7 +128,7 @@
 	{/if}
 {/snippet}
 
-<div class="dr-labels" aria-hidden="true">
+<div class="dr-labels" aria-hidden="true" bind:this={box}>
 	{@render plate('now', walk.n > 0 ? sayMonth(walk.month) : 'Today')}
 	{#if far}{@render plate('sun', 'Debt-free', sayMonth(far.t))}{/if}
 	{#each years as y (y.year)}

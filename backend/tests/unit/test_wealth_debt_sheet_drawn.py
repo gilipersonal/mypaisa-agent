@@ -18,7 +18,21 @@ from mypaisa_agent.wealth.debt_sheet_drawn import Paid as PaidMonth
 from mypaisa_agent.wealth.debt_sheet_drawn import cut_of, shown_of
 from mypaisa_agent.wealth.debts_page import compose_debt_page, compose_debts_page
 from tests.accounts import Accounts
-from tests.debt_worlds import CARDS, CASES, Owed, card, cards, cases, closed, dated, on_terms, owing, repaid
+from tests.debt_worlds import (
+    CARDS,
+    CASES,
+    PAYOFFS,
+    Owed,
+    card,
+    cards,
+    cases,
+    closed,
+    dated,
+    on_terms,
+    owing,
+    payoffs,
+    repaid,
+)
 from tests.unit.test_wealth_assets import reader_for
 from tests.unit.test_wealth_debt_drawn import of, read_on, shown
 from tests.unit.test_wealth_returns import v5_assets
@@ -66,6 +80,7 @@ def n(fig: Fig | None) -> Decimal:
 LOANS = {
     **{i: v5_sheet(i) for i in HOUSE},
     **{i: sheet_in(cases(), i) for i in CASES},
+    **{f"payoffs: {i}": sheet_in(payoffs(), i) for i in PAYOFFS},
 }
 each_loan = pytest.mark.parametrize("sheet", LOANS.values(), ids=LOANS)
 
@@ -368,7 +383,7 @@ def test_ma496_a_loan_cleared_early_has_no_past_made_up_for_it() -> None:
 def test_ma496_a_loan_closed_with_a_balance_on_record_does_not_say_it_was_repaid() -> None:
     sheet = sheet_of(closed(on_terms("Loan", principal=5000, rate="6", pays=200, first="2026-02-01", made=5)))
     assert (loan(sheet).way, loan(sheet).off, loan(sheet).left_y) == ("clear", None, 0)
-    assert shown(drawn_of(sheet).end.say) == "It is closed."
+    assert shown(drawn_of(sheet).end.say) == "It was closed in Dec 2026."
 
 
 def test_ma496_a_loan_that_grew_past_what_was_borrowed_is_on_the_scale_of_today() -> None:
@@ -555,7 +570,7 @@ def test_ma496_a_statement_for_nothing_and_one_with_no_day() -> None:
 def test_ma496_a_closed_card_is_clear() -> None:
     drawn = drawn_of(sheet_of(closed(card("Card", 0, statement=("2026-12-04", 60, 5, "2026-12-29")))))
     assert (drawn.end.how, card_of(sheet_of(closed(card("Card", 0)))).state) == ("clear", "clear")
-    assert shown(drawn.end.say) == "It is closed."
+    assert shown(drawn.end.say) == "It was closed in Dec 2026."
 
 
 # ---------- the sheet it is on ----------

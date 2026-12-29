@@ -3,11 +3,11 @@
 	"kind": "debt",
 	"over": "Personal loan · UK · Akash’s",
 	"title": "Bike loan · Harbour",
-	"sub": "Ends Sep 2026",
+	"sub": "Closed Sep 2026",
 	"value": {"amount": "0", "currency": "GBP"},
 	"valueNote": "left to pay",
-	"line": "Of £2,400 borrowed at 5% over 1 years, payments from Mon 1 Sep 2025. 12 payments made, 0 to go.",
-	"chips": [{"tone": "add", "icon": "circle-check", "text": "On its original plan"}, {"tone": "neutral", "icon": "calendar", "text": "Ends Tue 1 Sep 2026"}],
+	"line": "Of £2,400 borrowed at 5% over 1 year, payments from Mon 1 Sep 2025. 12 payments made. Closed Sep 2026.",
+	"chips": [{"tone": "neutral", "icon": "circle-check", "text": "Closed Sep 2026"}],
 	"admin": true,
 	"ask": "Ask about Bike loan · Harbour",
 	"update": "Update Bike loan · Harbour",
@@ -19,34 +19,33 @@
 				"value": [
 					[0.0, 1.0],
 					[0.0, 0.9185583333333334],
-					[0.0821917808219178, 0.8367773263888889],
-					[0.16712328767123288, 0.7546555652488426],
-					[0.2493150684931507, 0.6721916301040461],
-					[0.33424657534246577, 0.5893840952294797],
-					[0.4191780821917808, 0.5062315289596024],
-					[0.4958904109589041, 0.42273249366360083],
-					[0.5808219178082191, 0.3388855457205325],
-					[0.663013698630137, 0.254689235494368],
-					[0.7479452054794521, 0.1701421073089279],
-					[0.8301369863013699, 0.08524269942271509],
-					[0.915068493150685, 0.0]
+					[0.08982035928143713, 0.8367773263888889],
+					[0.18263473053892215, 0.7546555652488426],
+					[0.27245508982035926, 0.6721916301040461],
+					[0.3652694610778443, 0.5893840952294797],
+					[0.45808383233532934, 0.5062315289596024],
+					[0.5419161676646707, 0.42273249366360083],
+					[0.6347305389221557, 0.3388855457205325],
+					[0.7245508982035929, 0.254689235494368],
+					[0.8173652694610778, 0.1701421073089279],
+					[0.907185628742515, 0.08524269942271509],
+					[1.0, 0.0]
 				],
-				"dashed": [[1.0, 0.0]],
 				"ys": [],
-				"xs": [{"label": "Sep 2025", "at": 0.0}, {"label": "Sep 2026", "at": 1.0}],
+				"xs": [{"label": "Sep 2025", "at": 0.0}, {"label": "Aug 2026", "at": 1.0}],
 				"scaleRight": true,
-				"dots": [{"x": 0.915068493150685, "y": 0.0, "amount": {"amount": "0", "currency": "GBP"}, "pre": "Now "}],
-				"legend": [{"key": "line", "text": "Paid down"}, {"key": "dash", "text": "The schedule ahead"}],
-				"aria": "The balance from Sep 2025, as paid, against the plan to Sep 2026"
+				"dots": [{"x": 1.0, "y": 0.0, "amount": {"amount": "0", "currency": "GBP"}, "pre": "Now "}],
+				"legend": [{"key": "line", "text": "Paid down"}],
+				"aria": "The balance from Sep 2025, as paid, to Aug 2026"
 			}
 		},
 		{
 			"kind": "stats",
 			"title": "The loan",
 			"aside": "tap the rate to correct it",
-			"cols": 4,
+			"cols": 3,
 			"stats": [
-				{"id": "payment", "label": "Payment", "fig": {"amount": "205", "currency": "GBP"}, "note": "on the 1st · not autopay"},
+				{"id": "payment", "label": "Payment", "fig": {"amount": "205", "currency": "GBP"}, "note": "a month, while it ran"},
 				{
 					"id": "rate",
 					"label": "Rate",
@@ -62,32 +61,15 @@
 						"note": "Save writes a correction with its audit row. The end date and the interest left follow from the rate; the EMI stays as recorded."
 					}
 				},
-				{"id": "interest", "label": "Interest left", "fig": {"amount": "0", "currency": "GBP"}, "note": "over 0 payments"},
-				{"id": "frees", "label": "Then frees", "fig": {"amount": "205", "currency": "GBP"}, "note": "a month, from Oct 2026"}
-			],
-			"note": "The payment and the end date are worked out from the terms, so they are not edited themselves: correct the rate and they follow.",
-			"noteIcon": "square-function"
+				{"id": "ends", "label": "Closed", "text": "Sep 2026", "note": "nothing more is due on it"}
+			]
 		},
 		{
 			"kind": "events",
 			"title": "Events",
 			"aside": "12 payments made",
 			"rows": [
-				{
-					"id": "next",
-					"icon": "bell",
-					"title": "Next: Tue 1 Sep",
-					"note": "MyPaisa asks: was September’s EMI paid?",
-					"fig": {"amount": "205", "currency": "GBP"},
-					"chip": {"tone": "info", "text": "Due"}
-				},
-				{
-					"id": "last",
-					"icon": "calendar-check",
-					"title": "Payment · Sat 1 Aug 2026",
-					"note": "autopay, in this week’s digest",
-					"fig": {"amount": "205", "currency": "GBP"}
-				},
+				{"id": "last", "icon": "calendar-check", "title": "Payment · Sat 1 Aug 2026", "note": "the last on record", "fig": {"amount": "205", "currency": "GBP"}},
 				{"id": "first", "icon": "flag", "title": "First payment · Mon 1 Sep 2025", "note": "1 year at 5%", "fig": {"amount": "2400", "currency": "GBP"}}
 			],
 			"history": {
@@ -213,7 +195,7 @@
 		"by": "Harbour",
 		"tone": "c3",
 		"who": "Akash’s",
-		"end": {"how": "clear", "say": [{"text": "It is closed."}]},
+		"end": {"how": "clear", "say": [{"text": "It was closed in Sep 2026."}]},
 		"draw": {
 			"kind": "loan",
 			"way": "clear",

@@ -7,6 +7,7 @@
 	import Money from '#lib/components/records/Money.svelte';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { TestIDs } from '#lib/test-ids.ts';
+	import { goneBy, recordSays } from '../bits/ends.ts';
 	import { rowOf } from '../facts.ts';
 	import { sayMonth, type Loan } from './months.ts';
 	import type { Walk } from './walk.svelte.ts';
@@ -29,13 +30,16 @@
 		</dd>
 	</div>
 	<div>
-		<dt>{end.how === 'payoff' ? 'Planned payoff' : 'Ends'}</dt>
+		<dt>{end.how === 'payoff' && !goneBy(end) ? 'Planned payoff' : 'Ends'}</dt>
 		<dd>
-			{#if loan.ends === null}
-				<b>Not known</b><span>no date on record</span>
-			{:else}
+			{#if loan.ends !== null}
 				<b>{end.label ?? sayMonth(loan.ends)}</b>
-				{#if end.recorded}<span>its record says {end.recorded}</span>{/if}
+				{#if goneBy(end)}<span>taken as cleared; planned for {end.recorded}</span>
+				{:else if end.recorded}<span>{recordSays(end)}</span>{/if}
+			{:else if end.recorded}
+				<b>{end.recorded}</b><span>its end date on record</span>
+			{:else}
+				<b>Not known</b><span>no date on record</span>
 			{/if}
 		</dd>
 	</div>

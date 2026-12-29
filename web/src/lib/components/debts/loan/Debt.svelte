@@ -14,6 +14,7 @@
 	import SquarePen from '@lucide/svelte/icons/square-pen';
 	import { resolve } from '$app/paths';
 	import Bars from '#lib/components/records/Bars.svelte';
+	import Bits from '#lib/components/records/Bits.svelte';
 	import type { CopyState } from '#lib/components/records/key-details.svelte.ts';
 	import Money from '#lib/components/records/Money.svelte';
 	import RecChip from '#lib/components/records/RecChip.svelte';
@@ -43,7 +44,7 @@
 	import { lookOf } from '../isle/look.ts';
 	import type { DebtLook } from '../parts.ts';
 	import { Reading } from '../reading.svelte.ts';
-	import { editTitle, partsOf, splitYears } from './page.ts';
+	import { editTitle, noteOf, partsOf, splitYears, toldOf } from './page.ts';
 	import type { DrawnSheet, Frame, Part, PictureModule, StandAs } from './picture.ts';
 	import { FLOATS_FROM, roomOf, SIDE } from './room.ts';
 
@@ -91,7 +92,7 @@
 	$effect(() => page.follow(main()));
 
 	const drawn = $derived(privacy.on ? hideDebt(sheet.drawn) : sheet.drawn);
-	const parts = $derived(partsOf(sheet));
+	const parts = $derived(toldOf(partsOf(sheet), drawn));
 	const history = $derived(splitYears(parts.events?.history, sheet.drawn));
 	const reading = new Reading();
 
@@ -410,7 +411,8 @@
 	<div class="sr-only">
 		<h2 id="{uid}-t">{sheet.title}</h2>
 		<p>{sheet.over}. {sheet.sub}.</p>
-		<p><Money fig={sheet.value} /> {sheet.valueNote ?? ''}.</p>
+		<p><Money fig={sheet.value} /> {noteOf(sheet, privacy.on)}.</p>
+		{#if drawn.end.recorded}<p><Bits bits={drawn.end.say} /></p>{/if}
 		{#if sheet.line}<p><Words text={sheet.line} secrets={sheet.secret ? [sheet.secret] : []} /></p>{/if}
 	</div>
 	<div

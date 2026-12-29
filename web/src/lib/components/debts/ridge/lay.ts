@@ -135,6 +135,20 @@ function lastOf(v: readonly number[]): number {
 	return Math.min(v.length - 1, last + 1);
 }
 
+/** The sheets on each other, from the ground up. How flat each can be folded is the picture's to say. */
+export function pileOf(sheets: readonly RidgeSheet[], t: readonly MonthNo[], marks: readonly RidgeMark[] = []): Laid[] {
+	let under: readonly number[] = t.map(() => 0);
+	return sheets.map((s) => {
+		const lies = under;
+		const over = lies.map((u, i) => u + pick(s.v, i));
+		const last = lastOf(s.v);
+		const mark = marks.find((m) => m.kind === 'end' && m.id === s.id);
+		const end = mark ? mark.t : pick(s.v, t.length - 1) > 0 ? null : pick(t, last, pick(t, t.length - 1));
+		under = over;
+		return { id: s.id, tone: s.tone, nth: s.nth, v: s.v, under: lies, over, last, end, flat: 1 };
+	});
+}
+
 /** Hidden: every sheet as thick as the next, and level to its last month. Only the dates are true. */
 export function even(sheets: readonly RidgeSheet[]): RidgeSheet[] {
 	const share = 1 / Math.max(1, sheets.length);
@@ -168,19 +182,10 @@ export function layOut(o: LayInput): Lay {
 	const tall = Math.max(40, Math.min(ground - roof - 34 * man, o.roof === undefined ? ground - sky * height : height));
 
 	const some = o.sheets.filter((s) => s.v.some((q) => q > 0));
-	const drawn = o.hidden ? even(some) : some;
 	const ghost = o.hidden ? undefined : o.ghost;
-	const sheets: Laid[] = [];
-	let under: readonly number[] = t.map(() => 0);
-	for (const s of drawn) {
-		const over: number[] = under.map((u, i) => u + pick(s.v, i));
-		const last = lastOf(s.v);
-		const mark = o.marks?.find((m) => m.kind === 'end' && m.id === s.id);
-		const end = mark ? mark.t : pick(s.v, t.length - 1) > 0 ? null : pick(t, last, final);
-		sheets.push({ id: s.id, tone: s.tone, nth: s.nth, v: s.v, under, over, last, end, flat: 1 });
-		under = over;
-	}
-	const k = tall / (Math.max(top(under), ghost ? top(ghost.v) : 0) || 1);
+	const sheets = pileOf(o.hidden ? even(some) : some, t, o.marks);
+	const whole = top(sheets.at(-1)?.over ?? []);
+	const k = tall / (Math.max(whole, ghost ? top(ghost.v) : 0) || 1);
 	for (const s of sheets) s.flat = Math.min(0.6, 3.4 / Math.max(1, pick(s.v, 0) * k));
 
 	const near = o.near && o.near.t > first && o.near.t < final ? o.near : undefined;

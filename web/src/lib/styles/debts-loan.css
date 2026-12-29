@@ -209,8 +209,29 @@
 	text-align: right;
 }
 .dl-hd.low .dl-sb {
+	--gap: 0.8em;
 	grid-column: 1;
 	grid-row: 2;
+	overflow-x: clip;
+}
+/* its phrases in a row, or each on a line of its own: the dot before one stands in the gap, which a line's start has none of */
+.dl-sb > span {
+	display: flex;
+	flex-wrap: wrap;
+	margin-left: calc(-1 * var(--gap));
+}
+.dl-sb .dl-ph {
+	text-wrap: balance;
+	position: relative;
+	min-width: 0;
+	padding-left: var(--gap);
+}
+.dl-sb .dl-ph::before {
+	content: '·';
+	position: absolute;
+	left: 0;
+	width: var(--gap);
+	text-align: center;
 }
 .dl-hd.low .dl-nt {
 	grid-column: 2;
@@ -736,9 +757,9 @@
 .sht-stand .dl-line {
 	font: 400 var(--dl-nm) / var(--dl-nmh) var(--mp-font);
 }
-/* three lines are kept for it, so the card does not jump as the walker goes */
+/* as many lines are kept for it as it has at its longest, so the card does not jump as the walker goes */
 .dl-page.floats .dl-line {
-	min-height: 54px;
+	min-height: calc(var(--dl-lines, 3) * var(--dl-lbh));
 }
 .dl-acts {
 	display: flex;

@@ -13,7 +13,7 @@
     },
     {
       "icon": "calendar",
-      "text": "Next statement Tue 1 Dec",
+      "text": "Tue 1 Dec statement not in yet",
       "tone": "neutral"
     }
   ],
@@ -59,7 +59,7 @@
         {
           "id": "next",
           "label": "Next statement",
-          "note": "due Sun 20 Dec",
+          "note": "not in yet; due Sun 20 Dec",
           "text": "Tue 1 Dec"
         }
       ],
@@ -70,14 +70,10 @@
       "kind": "events",
       "rows": [
         {
-          "chip": {
-            "text": "Next",
-            "tone": "info"
-          },
           "icon": "calendar-clock",
           "id": "next",
           "note": "due Sun 20 Dec; MyPaisa asks then: in full, the minimum, or part?",
-          "text": "to come",
+          "text": "not in yet",
           "title": "Next statement · Tue 1 Dec"
         },
         {
@@ -193,7 +189,7 @@
       "rows": []
     }
   ],
-  "sub": "Clear today · next statement Tue 1 Dec",
+  "sub": "Clear today · Tue 1 Dec statement not in yet",
   "title": "Barclaycard",
   "update": "Update Barclaycard",
   "value": {

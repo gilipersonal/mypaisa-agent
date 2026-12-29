@@ -135,14 +135,14 @@ describe('loans and cards shaped unlike the figure set’s', () => {
 		const p = buildDebts(h, HOUSEHOLD, 'GBP');
 		expect(p.head).toBe(`2 cards · ${dayLabel(TODAY)}`);
 		expect(p.comingUp).toEqual([]);
-		expect([p.summary.card?.rows, p.summary.card?.text]).toEqual([[], '£0 is on the statement.']);
+		expect([p.summary.card?.rows, p.summary.card?.text]).toEqual([[], 'No statement is on record.']);
 		const s = buildDebtSheet(h, 'a', 'GBP');
 		expect([s.sub, s.chips.map((c) => c.text), section(s, 'stats')?.stats]).toEqual([
 			'Clear today',
-			['Paid in full'],
+			['Nothing owed'],
 			[]
 		]);
-		expect(p.groups[0]?.rows[0]?.note).toBe(`${ADMIN.name} · paid in full`);
+		expect(p.groups[0]?.rows[0]?.note).toBe(`${ADMIN.name} · nothing owed`);
 	});
 
 	it('MA-214 AC2: the HDFC loan with no savings or deposit to put in has no what-ifs to offer from them', () => {

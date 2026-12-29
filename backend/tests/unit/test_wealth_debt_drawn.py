@@ -18,7 +18,7 @@ from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.wealth.debt_drawn import a_day, rail_of
 from mypaisa_agent.wealth.debts_page import compose_debts_page
 from tests.accounts import Accounts
-from tests.debt_worlds import Owed, card, cards, cases, many, on_terms, one, overpaid, owing, owing_world
+from tests.debt_worlds import Owed, card, cards, cases, many, on_terms, one, overpaid, owing, owing_world, payoffs
 from tests.fakes import TickingClock
 from tests.unit.test_wealth_assets import reader_for
 from tests.unit.test_wealth_returns import v5_assets
@@ -71,6 +71,8 @@ PAGES: Mapping[str, tuple[DebtsPage, DebtsDrawn]] = {
     "one": page_of(one()),
     "many": page_of(many()),
     "many, a member's": page_of(many(), "akash", "INR"),
+    "payoffs": page_of(payoffs()),
+    "payoffs, a member's": page_of(payoffs(), "mashu"),
 }
 
 
@@ -325,11 +327,14 @@ def test_ma496_one_debt_and_twenty_five_have_the_same_shapes_and_none_has_nothin
         ("three_owners", "No end on record. Its payments clear it in Apr 2029."),
         ("below_interest", "Its payment does not cover the interest, and no payoff is planned."),
         ("nothing_known", "No payment and no end on record."),
-        ("date_alone", "No payment on record. Its end date is May 2027."),
-        ("nothing_left", "Nothing is left to pay."),
+        ("date_alone", "No payment and no payoff on record. Its end date is May 2027."),
+        ("nothing_left", "It was paid off in Oct 2026."),
         (
             "payoff_gone",
-            "No payment on record. Its planned payoff was Oct 2026. What is left is taken as cleared in Jan 2027.",
+            (
+                "No payment on record. Its planned payoff, Oct 2026, has passed and 3000 is still owed. What is left "
+                "is taken as cleared in Jan 2027 until a new payoff is recorded."
+            ),
         ),
     ],
 )
@@ -367,10 +372,11 @@ def test_ma496_a_planned_payoff_the_payments_beat_is_said_beside_the_month_they_
 def test_ma496_a_planned_payoff_that_has_gone_clears_what_is_left_with_the_next_payment() -> None:
     owed = on_terms("Loan", principal=5000, rate="6", pays=100, first="2026-01-10", made=12, planned_payoff="2027-03")
     assert end_of(owed).label == "Mar 2027"
-    late = end_of(owed, day="2027-04-20")
+    late = end_of(owed, day="2027-04-23")
     assert (late.how, late.label, late.recorded) == ("payoff", "May 2027", "Mar 2027")
     assert shown(late.say) == (
-        "Its planned payoff was Mar 2027. What its payments leave is taken as cleared in May 2027."
+        "Its planned payoff, Mar 2027, has passed and 4075 is still owed. What its payments leave is taken as cleared "
+        "in May 2027 until a new payoff is recorded."
     )
 
 

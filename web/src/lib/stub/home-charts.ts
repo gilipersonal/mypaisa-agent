@@ -20,7 +20,7 @@ import type {
 	RingTone,
 	YearRow
 } from '#lib/wealth/overview.ts';
-import { dayLabel, dayParts } from './dates.ts';
+import { dayParts } from './dates.ts';
 import type { HomeCharts } from './figures-v5.ts';
 import type { RecordCurrency, Share, StubAsset, StubDebt, StubHousehold } from './household.ts';
 import {
@@ -279,7 +279,8 @@ export function buildOwnOwe(h: StubHousehold, view: View, currency: DisplayCurre
 				.map(({ d }) => ({
 					id: d.id,
 					label: shortName(d.name),
-					note: d.statement ? `Paid ${d.statement.paid} on ${dayLabel(d.statement.due)}` : 'Nothing owed',
+					// no day: the day it was due is not the day it was paid (MA-496)
+					note: (d.statement?.balance ?? 0) > 0 ? 'Paid in full' : 'Nothing owed',
 					fig: fig(0, currency)
 				}));
 	const oweShare = ratio(oweGbp, ownGbp);

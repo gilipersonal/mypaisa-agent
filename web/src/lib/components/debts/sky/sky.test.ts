@@ -402,6 +402,29 @@ describe('MA-496: what the page says', () => {
 			expect(x()).not.toBe(was);
 		}
 	});
+
+	it('MA-496: the walker comes under the plate and it makes way, though no island has moved and none is drawn for it', () => {
+		// flat land close under the rock, so that the walk passes through where the words are
+		const low = (m: number): number => 20 + (m - NOW) * 6;
+		const { sky, lead, seen } = open(
+			{ isles: [isle('house', 200)], front: 'house', pad: { top: 100, right: 60, bottom: 40, left: 0 } },
+			range({ x: low, y: () => 330, foot: () => ({ x: 20, y: 330 }) })
+		);
+		const plate = Object.assign(new FakeNode('button'), { offsetWidth: 120, offsetHeight: 46, dataset: { side: '' } });
+		sky.plate(plate as unknown as HTMLElement);
+		page.run(900);
+		expect(plate.dataset.side).toBe('right');
+		const { drawn } = seen;
+		const { x } = lead();
+		sky.walk(NOW + 1);
+		page.run(48);
+		expect(seen.drawn).toBe(drawn);
+		const there = plate.style.transform;
+		sky.walk(NOW + Math.round((x + 70 - 20) / 6));
+		page.run(900);
+		expect(plate.style.transform).not.toBe(there);
+		expect(page.waiting()).toBe(false);
+	});
 });
 
 describe('MA-496: calm, out of sight, and gone', () => {

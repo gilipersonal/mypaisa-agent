@@ -55,7 +55,7 @@ from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.parts import alt_of
 from mypaisa_agent.wealth.record_words import BEING_BUILT, kind_word
 from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, clamp_share
-from mypaisa_agent.wealth.rows import money_attr, name_of, text_attr
+from mypaisa_agent.wealth.rows import money_attr, name_of, place_in, text_attr
 from mypaisa_agent.wealth.shares import weight
 from mypaisa_agent.wealth.tags import NO_DATE
 from mypaisa_agent.wealth.totals import RUPEE, amount_of, assets_of, debts_of, owned_in
@@ -358,13 +358,13 @@ def shares_of(
 
 def stone_short(x: Holding, loan: HomeLoan) -> str:
     """What a small label can say of a debt: what a mortgage or a car loan is, and for the rest what tells it apart, the
-    place in its brackets, or its lender."""
+    place in its brackets, or its lender where they say only how it is paid."""
     name, kind = name_of(x), x.record.kind
     what, _, place = name.partition(" · ")
     if kind in BY_WHAT or not place:
         return first_of(name) or bare(loan.short) or kind_word(kind)
     _, _, inside = name.partition("(")
-    home = bare(inside.partition(")")[0].partition(",")[0]) if kind in UNDER_A_HOME else ""
+    home = bare(place_in(inside.partition(")")[0])) if kind in UNDER_A_HOME else ""
     return home or bare(place) or bare(what) or kind_word(kind)
 
 

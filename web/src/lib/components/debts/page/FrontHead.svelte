@@ -2,6 +2,7 @@
 	// The loan in front, in one glance (MA-496, 1d): the head of the card beside the picture, and on a phone the first line of
 	// the sheet that stands on it. At a month walked to it says what is left of it then, or that it is free.
 	import Money from '#lib/components/records/Money.svelte';
+	import { goneBy } from '../bits/ends.ts';
 	import { owedAt } from '../facts.ts';
 	import { fullName, sayMonth, untilWord, type Loan } from './months.ts';
 	import type { Walk } from './walk.svelte.ts';
@@ -34,6 +35,6 @@
 		<h3 class="nm">{loan.short === loan.title ? fullName(loan) : loan.by}</h3>
 		{@render figure()}
 		{@render beside()}
-		<span class="no">{free ? 'You are free of this' : until}</span>
+		<span class="no">{free && !goneBy(loan.end) ? 'You are free of this' : until}</span>
 	{/if}
 </div>

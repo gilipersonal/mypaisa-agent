@@ -1,6 +1,6 @@
 /** The orders the list of every debt takes (MA-496). They arrange what the api sent and work out no figure. */
 import type { DebtOnPage } from '#lib/wealth/debt-drawn.ts';
-import { fullName, isCard } from './months.ts';
+import { endWord, fullName, isCard } from './months.ts';
 
 export type ListOrder = 'largest' | 'ends' | 'name';
 
@@ -27,6 +27,5 @@ export function orderBy(debts: readonly DebtOnPage[], order: ListOrder): DebtOnP
 export function untilOf(debt: DebtOnPage): string {
 	if (isCard(debt)) return 'A card has no end date';
 	if (debt.end.how === 'clear') return 'Cleared';
-	if (debt.end.label === undefined) return 'No end date on record';
-	return `${debt.end.how === 'payoff' ? 'To be paid off' : 'Ends'} ${debt.end.label}`;
+	return endWord(debt.end);
 }

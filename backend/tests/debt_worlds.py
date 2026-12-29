@@ -219,7 +219,7 @@ CASES: Mapping[str, Owed] = {
         principal=10000,
         rate="5.5",
         pays="191.01",
-        first="2024-06-12",
+        first="2024-06-14",
         made=31,
         left=5200,
     ),
@@ -311,6 +311,22 @@ CARDS: Mapping[str, Owed] = {
     "no_statement": card("New card", 0),
     "owed_no_statement": card("Shop card", 210),
 }
+PAYOFFS: Mapping[str, Owed] = {
+    "being_built": owing(
+        "Home loan · Banyan (Jaipur, pre-EMI)",
+        8400000,
+        "home_loan",
+        ccy="INR",
+        rate=9,
+        payment=64000,
+        planned_payoff="2031-03",
+    ),
+    "flat_loan": owing("Home loan · Lotus", 4100000, "home_loan", ccy="INR", planned_payoff="2031-03"),
+    "personal": owing("Personal loan · Willow", 12600, planned_payoff="2031-03"),
+    "small": owing("Personal loan · Harbour", 3900, whose="mashu", planned_payoff="2028-05"),
+    "plan": owing("Phone plan", 2400, "bnpl", payment=300, payment_day=3, whose="mashu"),
+    "car": owing("Car finance", 10800, "car_loan", payment=180, payment_day=17),
+}
 MANY: Mapping[str, Owed] = {
     f"loan_{i:02d}": owing(
         f"Loan {i} · {('Willow', 'Harbour', 'Lotus', 'Banyan')[i % 4]}",
@@ -347,4 +363,11 @@ def many() -> Accounts:
     return owing_world(MANY)
 
 
-WORLDS = {"cases": cases, "cards": cards, "one": one, "many": many}
+@cache
+def payoffs() -> Accounts:
+    """A household whose large loans stand level until the month they are planned to be paid off, three of them the same
+    one, over a small loan that repays and ends last: most of its paper is thick, flat bands."""
+    return owing_world(PAYOFFS)
+
+
+WORLDS = {"cases": cases, "cards": cards, "one": one, "many": many, "payoffs": payoffs}

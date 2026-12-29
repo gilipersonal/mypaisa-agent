@@ -2,7 +2,7 @@
 // another side to stand on.
 import { describe, expect, it } from 'vitest';
 import { plateAt, type PlateRoom } from './plate.ts';
-import type { Pose } from './row.ts';
+import { HOOK, type Pose } from './row.ts';
 
 const pose = (x: number, y: number, square: number, more: Partial<Pose> = {}): Pose => ({
 	d: 0,
@@ -52,6 +52,47 @@ describe('MA-496: where the front one’s words stand', () => {
 	it('MA-496: never on the walker while the other side is clear', () => {
 		expect(plateAt(room({ walker: { x: 420, y: 300 } }), 'right').side).toBe('left');
 		expect(plateAt(room({ walker: { x: 240, y: 300 } }), 'left').side).toBe('right');
+	});
+
+	it('MA-496: with the walker on one side and its chain on the other, it stands past the chain', () => {
+		// a long chain to a month well to the right, and the walker just to the left of the rock
+		const foot = { x: 480, y: 400 };
+		const { side, right } = plateAt(room({ foot, walker: { x: 255, y: 285 } }), 'left');
+		expect(side).toBe('right');
+		const hook = 160 + HOOK * 140;
+		const chain = (y: number): number => 340 + ((480 - 340) * (y - hook)) / (400 - hook);
+		expect(right.x).toBeGreaterThan(chain(right.y + 54));
+		// as the chain lets go it comes back under its rock, without a jump
+		const at = (free: number): number => plateAt(room({ foot, free }), 'right').right.x;
+		expect(at(1)).toBe(plateAt(room(), 'right').right.x);
+		expect(at(0.5)).toBeGreaterThan(at(1));
+		expect(at(0.5)).toBeLessThan(at(0));
+		// one that leans far out along the ground is not followed all the way
+		expect(plateAt(room({ foot: { x: 740, y: 330 } }), 'left').side).toBe('left');
+	});
+
+	it('MA-496: with the walker right under the rock, a phone’s words go down onto the paper, under their feet', () => {
+		const phone = {
+			w: 390,
+			h: 437,
+			pad: { top: 8, right: 0, bottom: 180, left: 0 },
+			size: { w: 118, h: 48 },
+			own: pose(282, 110, 130),
+			foot: { x: 283, y: 358 }
+		};
+		for (const x of [262, 275, 282, 290]) {
+			const { left, right, side } = plateAt(room({ ...phone, walker: { x, y: 230 } }), 'right');
+			const it = side === 'left' ? left : right;
+			const y = it.down ? it.low : it.y;
+			const beside = it.x > x + 22 || it.x + 118 < x - 22;
+			expect(beside || y >= 230).toBe(true);
+			expect(y + 48).toBeLessThanOrEqual(437);
+		}
+		// away from there they are where they always were
+		const free = plateAt(room({ ...phone, walker: { x: 120, y: 230 } }), 'right');
+		expect([free.left.down, free.right.down]).toEqual([false, false]);
+		// no room under them: then they stay up
+		expect(plateAt(room({ ...phone, h: 260, walker: { x: 282, y: 230 } }), 'right').right.down).toBe(false);
 	});
 
 	it('MA-496: another loan’s flag stays in sight: the plate goes a little higher, or to the other side', () => {

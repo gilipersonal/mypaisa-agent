@@ -28,7 +28,8 @@
 		HIDDEN_NOTE,
 		opensFrom,
 		pencilOf,
-		type CopyState
+		type CopyState,
+		withheld
 	} from './key-details.svelte.ts';
 
 	let {
@@ -107,6 +108,8 @@
 						{:else}
 							{#if r.blank}
 								<span class="mp-sub mp-ink2">{r.value}</span>
+							{:else if withheld(r)}
+								<span class="mp-hl kd-num"><span role="img" aria-label="hidden">{MASK}</span></span>
 							{:else if r.private}
 								<span class="mp-hl kd-num">{r.value}</span>
 							{:else}

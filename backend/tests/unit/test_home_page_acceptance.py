@@ -481,8 +481,10 @@ def left_agrees(loan: HomeLoan, last: int) -> Faults:
 
 def ends_agree(page: HomeMonths, loan: HomeLoan, s: Sums) -> Faults:
     """A loan that clears says the month a tap on it opens; one cleared by the end of this month opens month 1. One paid
-    off before its end on record says so, and one that never clears says that end, and whether it has gone by."""
-    held = next(x.state.attrs.get("ends") for x in s.h.holdings if x.record.record_id == loan.id)
+    off before its end on record says so, one whose planned payoff has gone by with money still owed is only taken as
+    cleared, and one that never clears says that end, and whether it has gone by."""
+    attrs = next(x.state.attrs for x in s.h.holdings if x.record.record_id == loan.id)
+    held = attrs.get("ends")
     on_record = "" if held is None else str(held)[:7]
     at, label = loan.at_month, loan.end_label
 
@@ -496,8 +498,12 @@ def ends_agree(page: HomeMonths, loan: HomeLoan, s: Sums) -> Faults:
             yield f"{loan.id} never clears, says {loan.ends!r} for {on_record!r}, and has the button {label!r}"
         return
     month, year = (label or "").split()
-    early = on_record > f"{year}-{MONTHS.index(month) + 1:02d}"
-    if loan.ends != f"{'Paid off' if early else 'Ends'} {label}":
+    clears = f"{year}-{MONTHS.index(month) + 1:02d}"
+    if str(attrs.get("planned_payoff") or clears)[:7] < clears:
+        want = "Taken as cleared"
+    else:
+        want = "Paid off" if on_record > clears else "Ends"
+    if loan.ends != f"{want} {label}":
         yield f"{loan.id} says {loan.ends!r} beside {label!r}, with {on_record!r} on record"
     if at < len(page.months) and at > 1 and label != page.months[at].label:
         yield f"{loan.id} ends in {label}, and picks {page.months[at].label}"

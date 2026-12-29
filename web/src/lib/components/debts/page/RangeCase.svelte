@@ -8,6 +8,7 @@
 	import { PrivacyMode, providePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { provideWealth } from '#lib/components/wealth/context.ts';
 	import { hidePage } from '../hide.ts';
+	import Cards from './Cards.svelte';
 	import Coming from './Coming.svelte';
 	import DebtsList from './DebtsList.svelte';
 	import DebtsRange from './DebtsRange.svelte';
@@ -33,7 +34,7 @@
 		id?: string;
 		kind?: string;
 		hidden?: boolean;
-		show?: 'page' | 'list' | 'front' | 'read' | 'shares' | 'person' | 'coming';
+		show?: 'page' | 'list' | 'cards' | 'front' | 'read' | 'shares' | 'person' | 'coming';
 		/** The loan in front, and how many months are walked. */
 		front?: string;
 		month?: number;
@@ -59,6 +60,8 @@
 	<DebtsRange {page} {id} {kind} onview={nothing} />
 {:else if show === 'list'}
 	<DebtsList {walk} {kind} />
+{:else if show === 'cards'}
+	<Cards cards={walk.cards} as="all" />
 {:else if show === 'front' && walk.front}
 	<FrontHead {walk} loan={walk.front} phone={false} head="UK" />
 	<FrontBody {walk} loan={walk.front} />

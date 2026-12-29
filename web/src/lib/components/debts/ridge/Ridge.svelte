@@ -616,7 +616,7 @@
 							{#if cut}
 								<div
 									class="rz-sheet"
-									class:base={j === 0}
+									class:land={cut.inside !== null}
 									style="left:{cut.box.x}px;top:{cut.box.y}px;width:{cut.box.width}px;height:{cut.box
 										.height}px;transform-origin:{-cut.box.x}px {-cut.box.y}px;{dye(s.tone, s.nth)}"
 									data-sheet={s.id}

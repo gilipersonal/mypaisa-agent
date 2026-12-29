@@ -198,6 +198,19 @@ describe('MA-496: the arrival, and none of it for a reader who wants none', () =
 		vi.useRealTimers();
 	});
 
+	it('MA-496: paid and spent since, the wave stands as the page opens and goes down on the day it was paid', () => {
+		vi.useFakeTimers();
+		const { sail, styles, run } = set('spentSince');
+		sail.arrive();
+		// before the day it was paid, though today is well past it
+		expect(sail.day).toBe(4);
+		vi.advanceTimersByTime(500);
+		run();
+		expect([sail.day, sail.springs.at('up'), sail.landed]).toEqual([18, 0, 1]);
+		expect(styles.get('wave-up')?.visibility).toBe('hidden');
+		vi.useRealTimers();
+	});
+
 	it('MA-496: calm, everything is there at once and no frame is asked for', () => {
 		const { sail, styles, frames } = set('clear', { calm: true });
 		sail.arrive();

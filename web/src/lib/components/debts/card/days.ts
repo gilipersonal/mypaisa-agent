@@ -52,6 +52,8 @@ export interface Swell {
 	today?: number;
 	/** How high it stands: a part of the picture's full height. */
 	high: number;
+	/** It was paid, on a day of record, and something new has been spent since: it is down, and the boat is at today. */
+	since?: boolean;
 	/** Part of it has been paid: the whole of what it asked stands behind it. */
 	part?: boolean;
 	/** The least it asks, on the same scale. */
@@ -64,7 +66,10 @@ export interface Swell {
 export function swellsOf(draw: CardDraw, today: Day, hidden: boolean): Swell[] {
 	const out: Swell[] = [];
 	const s = draw.statement;
-	const standing = draw.state === 'owed' || draw.state === 'part';
+	const owes = draw.state === 'owed' || draw.state === 'part';
+	// the day it was paid says so, never what is left of it: that is 0 of every statement while amounts are hidden
+	const since = owes && s?.paidDay !== undefined;
+	const standing = owes && !since;
 	if (s) {
 		const gone = Math.max(0, between(s.day, today));
 		const due = s.days ?? (s.due === undefined ? undefined : between(s.day, s.due));
@@ -86,13 +91,15 @@ export function swellsOf(draw: CardDraw, today: Day, hidden: boolean): Swell[] {
 			const paid = s.paidDay === undefined ? undefined : Math.max(0, between(s.day, s.paidDay));
 			const long = Math.max(LEAST, paid ?? due ?? Math.min(gone, USUAL));
 			const falls = paid ?? Math.max(due ?? 0, long) + 1;
+			const rest = since ? Math.max(falls, gone) : falls;
 			out.push({
 				...base,
 				long,
 				falls,
-				last: Math.max(due ?? 0, falls),
-				rest: falls,
+				last: Math.max(due ?? 0, rest),
+				rest,
 				high: 1,
+				...(since && { since }),
 				...(paid === undefined && { unknown: true }),
 				...(!hidden && s.minY !== undefined && { least: s.minY })
 			});
@@ -193,9 +200,26 @@ export interface Leaf {
 	foot: string;
 }
 
-/** The three leaves at a place: the least it asks, the day it is due, and the days there are left. */
-export function leavesOf(draw: CardDraw, w: Swell, at: number): Leaf[] {
+/** The three leaves at a place: the least it asks, the day it is due, and the days there are left. Once it is paid and
+ * something new is spent, or it is in credit, what there is today (`now`) is not that statement's: no due day stands beside
+ * it. */
+export function leavesOf(draw: CardDraw, w: Swell, at: number, now?: Fig): Leaf[] {
 	const s = draw.statement;
+	if (w.id === 'last' && now && !stands(w, at)) {
+		const none: Leaf = { name: 'Days left', big: 'None', foot: 'it is paid' };
+		if (w.since && s?.paidDay !== undefined)
+			return [
+				{ name: 'Paid', big: shortDay(s.paidDay), foot: weekday(s.paidDay) },
+				none,
+				{ name: 'Spent since', fig: now, foot: 'owed today' }
+			];
+		if (draw.state === 'credit')
+			return [
+				{ name: 'To pay', big: 'Nothing', foot: 'is owed' },
+				none,
+				{ name: 'In credit', fig: now, foot: 'today' }
+			];
+	}
 	const least: Leaf =
 		w.id === 'next'
 			? { name: 'Minimum', big: 'Not yet', foot: 'known' }
@@ -233,6 +257,8 @@ export function lineOf(draw: CardDraw, w: Swell | undefined, at: number): string
 		return at > w.due ? `Was due ${due}` : `${daysOf(w.due - at)} left, due ${due}`;
 	}
 	if (draw.state === 'credit') return 'Nothing to pay';
+	if (w.since && draw.statement?.paidDay !== undefined)
+		return `Statement paid in full, ${dayName(draw.statement.paidDay)}`;
 	return draw.statement?.paidDay === undefined ? 'Paid in full' : `Paid in full, ${dayName(draw.statement.paidDay)}`;
 }
 
@@ -258,8 +284,9 @@ export function flagOf(draw: CardDraw, w: Swell, at: number): Flag | undefined {
 	const head = draw.state === 'credit' ? 'Nothing to pay' : 'Paid in full';
 	if (draw.statement?.paidDay !== undefined && w.falls !== undefined)
 		return { at: w.falls, head, foot: dayName(draw.statement.paidDay), paid: true };
-	// no day on record: it stands past the last of them, where the boat is
-	return { at: w.falls ?? w.long, head, paid: true, ...(due !== undefined && { foot: `was due ${due}` }) };
+	// no day on record: it stands past the last of them, where the boat is. A due day still to come is not one that was
+	const gone = w.today === undefined || w.due === undefined || w.today > w.due;
+	return { at: w.falls ?? w.long, head, paid: true, ...(due !== undefined && gone && { foot: `was due ${due}` }) };
 }
 
 /** A sentence as it is heard: each amount written out, or "hidden". */

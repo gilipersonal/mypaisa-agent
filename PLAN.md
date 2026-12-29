@@ -2029,8 +2029,8 @@ proved before the maths arrives.
   not the tickets"), and picked: 1d, The range and the islands (Arun, 29 Dec 2026:
   "Build debts"). The iPhone follows its boards when Arun says.
 - **A debt's account number is hidden from a viewer (MA-499, `ARCHITECTURE.md`
-  §8.3, §13, bug):** a debt's documents carry the whole number for an admin alone,
-  as an asset's do; its amounts stay shown to every member.
+  §8.3, §13, bug):** a debt's documents carry the whole number for every member but
+  a viewer, as an asset's do; its amounts stay shown to a viewer too.
 - **Home and Assets join that world, in depth and in motion (MA-497, `ARCHITECTURE.md`
   §8.3, §8.4):** both pages are redrawn as places in the islands' sky, with real
   depth: five islands on a ring that turns under the finger, with sheets from the

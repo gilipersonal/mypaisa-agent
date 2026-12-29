@@ -5,6 +5,7 @@
 	import Money from '#lib/components/records/Money.svelte';
 	import type { Bit } from '#lib/wealth/curve.ts';
 	import type { CardDraw } from '#lib/wealth/debt-drawn.ts';
+	import type { Fig } from '#lib/wealth/overview.ts';
 	import { dayStyle } from './day.ts';
 	import { leavesOf, monthName, type Swell } from './days.ts';
 	import { BOX, FOAM, SHEETS } from './wave.ts';
@@ -15,6 +16,7 @@
 		front,
 		day,
 		tell,
+		now,
 		uid,
 		onpick
 	}: {
@@ -23,12 +25,14 @@
 		front: number;
 		day: number;
 		tell: readonly Bit[];
+		/** What is owed today. */
+		now: Fig;
 		uid: string;
 		onpick: (i: number) => void;
 	} = $props();
 
 	const w = $derived(swells[front]);
-	const leaves = $derived(w && w.id !== 'balance' ? leavesOf(draw, w, day) : []);
+	const leaves = $derived(w && w.id !== 'balance' ? leavesOf(draw, w, day, now) : []);
 
 	let tabs = $state<HTMLElement>();
 	function key(e: KeyboardEvent) {
@@ -78,8 +82,8 @@
 					<span>
 						<span>{each.day ? `${monthName(each.day)} statement` : 'Owed today'}</span>
 						<b>
-							{#if each.id === 'last' && draw.statement}<Money fig={draw.statement.fig} />{:else if each.late}not in yet{:else}to
-								come{/if}
+							{#if each.id === 'last' && draw.statement}<Money fig={draw.statement.fig} />{#if each.since}, paid{/if}{:else if each.late}not
+								in yet{:else}to come{/if}
 						</b>
 					</span>
 				</button>

@@ -132,6 +132,30 @@ export function dayUnder(at: Place, w: Swell, pan: number, x: number): number {
 	return Math.round((x - at.x0) / at.step - (w.from - pan * at.span));
 }
 
+/** A statement that was paid before today, with something spent since: its flag hangs to the left of the pole on the day it
+ * was paid, over the wave that went down, and what was spent since stands over the boat at today, clear of the flag. */
+export function sinceSigns(
+	at: Place,
+	w: Swell,
+	size: { flag: number; now: number },
+	over: number
+): { flag: { left: number; pole: number }; now: { x: number; top: number } } {
+	const least = at.big ? at.card.x + at.card.width + 14 : 8;
+	const x = (place: number) => at.x0 + (w.from + place) * at.step;
+	const pole = x(w.falls ?? w.long);
+	const left = within(least, pole + 6 - size.flag, Math.max(least, at.free - 8 - size.flag));
+	const half = size.now / 2;
+	const clear = left + size.flag + 10 + half;
+	const middle = within(least + half, Math.max(x(w.rest), clear), at.free - 8 - half);
+	const top = at.water - over - 56;
+	// no room at its side: over the flag, whose top is the higher of the two
+	const row = middle < clear ? Math.min(top, at.water - (at.big ? 86 : 70) - 48 - 56) : top;
+	return {
+		flag: { left, pole: within(left + 5, pole, left + size.flag - 6) },
+		now: { x: middle, top: Math.max(8, row) }
+	};
+}
+
 /** Which days have a mark: all of them, or where they would run together one in so many; the first, the last, its due day
  * and today always do. */
 export function marked(at: Place, w: Swell): { day: number; big: boolean }[] {

@@ -34,7 +34,7 @@ from mypaisa_agent.wealth.home import (
     views_of,
 )
 from mypaisa_agent.wealth.rounding import WIDE
-from tests.unit.test_wealth_totals import emptied, v5_figures
+from tests.unit.test_wealth_totals import emptied, v5_figures, without_its_bill
 
 H = v5_figures()
 CURRENCIES: tuple[Currency, ...] = ("GBP", "INR", "USD", "EUR")
@@ -327,7 +327,7 @@ def test_ma388_ac2_the_runoff_orders_the_loans_by_when_they_end() -> None:
     assert isinstance(cleared, TextPart)
     assert (cleared.text, cleared.after) == (
         "Barclaycard: nothing owed; October's",
-        "was paid in full on Fri 20 Nov. Each loan frees its payment when it ends.",
+        "was paid in full. Each loan frees its payment when it ends.",  # on no day: it was due then (MA-496)
     )
     assert cleared.fig == Fig(amount=Decimal(1458), currency="GBP")
     halves = card(overview("mashu"), "runoff").parts[0]
@@ -346,6 +346,12 @@ def test_ma388_ac2_the_runoff_with_no_loans_and_no_cleared_card() -> None:
     mine = card(compose_overview(none, MASHU, "mashu", "GBP"), "runoff").parts[1]  # the card is Akash's alone
     assert isinstance(mine, TextPart)
     assert (mine.text, mine.fig) == ("Each loan frees its payment when it ends.", None)
+
+
+def test_ma496_a_card_whose_statement_asked_for_nothing_was_not_paid_in_full() -> None:
+    words = card(compose_overview(without_its_bill(H), AKASH, HOUSEHOLD_VIEW, "GBP"), "runoff").parts[1]
+    assert isinstance(words, TextPart)
+    assert (words.text, words.fig) == ("Each loan frees its payment when it ends.", None)
 
 
 def test_ma388_ac2_maturing_next_lists_each_term_by_its_day() -> None:

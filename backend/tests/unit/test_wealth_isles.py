@@ -481,6 +481,26 @@ def test_ma497_what_a_stones_label_says() -> None:
     }
 
 
+@pytest.mark.parametrize(
+    ("name", "short"),
+    [
+        ("Home loan · Banyan (pre-EMI)", "Banyan"),
+        ("Home loan · Banyan (interest only)", "Banyan"),
+        ("Home loan · Banyan (Fixed rate)", "Banyan"),
+        ("Home loan · Banyan (variable, pre EMI)", "Banyan"),
+        ("Home loan · Banyan (Lake View, pre-EMI)", "Lake View"),
+        ("Home loan · Banyan (pre-EMI, Lake View)", "Lake View"),
+        ("Home loan · Banyan (Lake View)", "Lake View"),
+        # a place whose name only starts as one of those words does
+        ("Home loan · Banyan (Eminence Court)", "Eminence Court"),
+        ("Home loan · Banyan (Fixedale, pre-EMI)", "Fixedale"),
+    ],
+)
+def test_ma496_how_a_loan_is_paid_is_not_what_it_is_called(name: str, short: str) -> None:
+    read = of_items({"home": OWNED["home"], "a": loan(name, 900, "home_loan")})
+    assert read.stone("a").short == short
+
+
 def test_ma497_two_debts_a_label_would_call_the_same_are_told_apart() -> None:
     owed = {
         "one": loan("Mortgage · Willow and Harbour", 90000, "mortgage"),

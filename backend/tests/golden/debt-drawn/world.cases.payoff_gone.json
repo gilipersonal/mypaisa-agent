@@ -3,11 +3,11 @@
 	"kind": "debt",
 	"over": "Personal loan · UK · Akash’s",
 	"title": "Family loan",
-	"sub": "Ends Jan 2027",
+	"sub": "Planned payoff Oct 2026 has passed",
 	"value": {"amount": "3000", "currency": "GBP"},
 	"valueNote": "left to pay",
 	"line": "£3,000 left to pay.",
-	"chips": [{"tone": "neutral", "icon": "calendar", "text": "Ends Jan 2027"}],
+	"chips": [{"tone": "pause", "icon": "clock", "text": "Planned payoff Oct 2026 has passed"}],
 	"admin": true,
 	"ask": "Ask about Family loan",
 	"update": "Update Family loan",
@@ -18,7 +18,7 @@
 			"title": "The loan",
 			"aside": "as recorded",
 			"cols": 3,
-			"stats": [{"id": "ends", "label": "Ends", "text": "Jan 2027", "note": "the planned payoff"}]
+			"stats": [{"id": "ends", "label": "Ends", "text": "Jan 2027", "note": "taken as cleared; planned for Oct 2026"}]
 		},
 		{
 			"kind": "events",
@@ -29,8 +29,8 @@
 					"id": "payoff",
 					"icon": "calendar-range",
 					"title": "Planned payoff · Oct 2026",
-					"note": "what is left is cleared then; on the Projection as a milestone",
-					"text": "to come"
+					"note": "its month has gone and the loan is still owed; no new one is on record",
+					"text": "passed"
 				}
 			]
 		},
@@ -124,7 +124,11 @@
 		"who": "Akash’s",
 		"end": {
 			"how": "payoff",
-			"say": [{"text": "No payment on record. Its planned payoff was Oct 2026. What is left is taken as cleared in Jan 2027."}],
+			"say": [
+				{"text": "No payment on record. Its planned payoff, Oct 2026, has passed and "},
+				{"fig": {"amount": "3000", "currency": "GBP"}},
+				{"text": " is still owed. What is left is taken as cleared in Jan 2027 until a new payoff is recorded."}
+			],
 			"month": "2027-01",
 			"label": "Jan 2027",
 			"recorded": "Oct 2026",

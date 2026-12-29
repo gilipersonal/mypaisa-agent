@@ -1,5 +1,6 @@
 /** The way through a loan that repays (MA-496): its months, the moments that matter on it, and what each month says. The
  * api worked out every figure and length; here they are only looked up by month. Pure. */
+import { goneBy, recordSays } from '../bits/ends.ts';
 import { eventOf, statOf } from '../facts.ts';
 import type { MonthNo } from '../parts.ts';
 import type { SplitPart } from '../bits/split.ts';
@@ -159,6 +160,13 @@ export function sayingsOf(sheet: RecordSheet, drawn: DebtDrawn & { draw: LoanDra
 	const stats = { then: statOf(sheet, 'then') };
 	const next = eventOf(sheet, 'next');
 	const chip = sheet.chips.find((c) => c.tone === 'add')?.text.replace(' of plan', '');
+	/** A phone's second line at today's month: when it ends, with the record's own month or how it goes by its plan. */
+	const ends = [
+		end.label === undefined ? '' : goneBy(end) ? `Taken as cleared in ${end.label}` : `Ends ${end.label}`,
+		recordSays(end) ?? chip ?? ''
+	]
+		.filter(Boolean)
+		.join(' · ');
 	const interest = way.months.at(-1)?.interest;
 
 	/** Before any payment: all there is to pay. */
@@ -219,13 +227,15 @@ export function sayingsOf(sheet: RecordSheet, drawn: DebtDrawn & { draw: LoanDra
 		if (stop?.id === 'today')
 			return [
 				...(next ? told(next, true) : []),
-				...(made === undefined || made === 0 ? [] : [text(` ${String(made)} payments made.`)])
+				...(made === undefined || made === 0 ? [] : [text(` ${String(made)} payments made.`)]),
+				// the record's own end is another month: both are said, in the api's words
+				...(end.recorded === undefined ? [] : [text(' '), ...end.say])
 			];
 		if (stop?.id === 'end')
 			return [
 				...end.say,
 				...(draw.planEnd ? [text(` The first plan said ${draw.planEnd.label}.`)] : []),
-				...(drawn.on === undefined ? [] : [text(` ${drawn.on} is all yours.`)])
+				...(drawn.on === undefined || goneBy(end) ? [] : [text(` ${drawn.on} is all yours.`)])
 			];
 		if (stop?.id === 'start') return stop.event ? told(stop.event, false) : [];
 		if (stop?.id === 'fixed' && stop.event && stats.then)
@@ -263,7 +273,7 @@ export function sayingsOf(sheet: RecordSheet, drawn: DebtDrawn & { draw: LoanDra
 					: 'borrowed',
 			sub:
 				today || !m?.paid
-					? [text([end.label === undefined ? '' : `Ends ${end.label}`, chip ?? ''].filter(Boolean).join(' · '))]
+					? [text(ends)]
 					: m.interest
 						? [{ fig: m.paid }, text(' paid · '), { fig: m.interest }, text(' interest')]
 						: [{ fig: m.paid }, text(' paid')],
@@ -278,4 +288,14 @@ export function sayingsOf(sheet: RecordSheet, drawn: DebtDrawn & { draw: LoanDra
 /** The cut before the first payment: nothing is paid, so what the first took is still to come. */
 export function opened(cut: NonNullable<LoanMonth['cut']>): { left: number; toCome: number } {
 	return { left: cut.off + cut.left, toCome: cut.interest + cut.interestLeft };
+}
+
+/** The letters a line of the card beside the picture holds, a few short of what it could. */
+const LINE = 46;
+/** An amount is drawn with its currency and its commas. */
+const FIGURE = 10;
+/** How many lines the longest of these takes there, three at most: the card keeps as many, and no empty ones. */
+export function linesOf(says: readonly (readonly Bit[])[]): number {
+	const long = says.map((bits) => bits.reduce((n, b) => n + (b.fig ? FIGURE : (b.text ?? '').length), 0));
+	return Math.max(1, Math.min(3, Math.ceil(Math.max(0, ...long) / LINE)));
 }

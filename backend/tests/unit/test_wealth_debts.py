@@ -107,7 +107,7 @@ def test_the_loans_are_largest_first_with_what_each_repays_and_when_it_ends(v5: 
     assert by_id["car_loan_1"].note == "Akash · £357 a month"  # the payment from its change, December 2026
     assert by_id["car_loan_1"].repaid is None  # no principal on record
     assert (cards.label, cards.total, cards.line) == ("Cards · 1", gbp(0), "In the UK")
-    assert cards.rows[0].note == "Akash · paid in full · next statement Tue 1 Dec"
+    assert cards.rows[0].note == "Akash · paid in full · Tue 1 Dec statement not in yet"
 
 
 def test_coming_up_is_soonest_first_with_a_bill_after_a_payment_on_its_day(v5: AssetFigures) -> None:
@@ -498,7 +498,7 @@ def test_ma446_a_card_with_a_balance_is_a_part_with_its_statement(v5: AssetFigur
         "Open the card",
         RecordTo(record="card"),
     )
-    assert card.sub.startswith("revolving · next statement ")
+    assert card.sub == "revolving · Tue 1 Dec statement not in yet"
     assert [x.title for x in card.lists] == ["Whose", "Statement"]
     assert said(card.lists[1])[0][0].startswith("minimum ")
     assert page.summary.chart.foot is not None

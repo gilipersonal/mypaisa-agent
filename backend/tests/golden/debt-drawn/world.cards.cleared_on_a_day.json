@@ -3,11 +3,11 @@
 	"kind": "debt",
 	"over": "Credit card · UK · Akash’s",
 	"title": "Harbour card",
-	"sub": "Clear today · next statement Thu 24 Dec",
+	"sub": "Clear today · Thu 24 Dec statement not in yet",
 	"value": {"amount": "0", "currency": "GBP"},
 	"valueNote": "owed today",
 	"line": "Clear today. The Thu 26 Nov statement’s £412 was paid in full on Sat 19 Dec, so nothing is owed and no interest is charged.",
-	"chips": [{"tone": "add", "icon": "circle-check", "text": "Paid in full"}, {"tone": "neutral", "icon": "calendar", "text": "Next statement Thu 24 Dec"}],
+	"chips": [{"tone": "add", "icon": "circle-check", "text": "Paid in full"}, {"tone": "neutral", "icon": "calendar", "text": "Thu 24 Dec statement not in yet"}],
 	"admin": true,
 	"ask": "Ask about Harbour card",
 	"update": "Update Harbour card",
@@ -21,7 +21,7 @@
 				{"id": "statement", "label": "Statement", "fig": {"amount": "412", "currency": "GBP"}, "note": "Thu 26 Nov"},
 				{"id": "minimum", "label": "Minimum", "fig": {"amount": "25", "currency": "GBP"}, "note": "due Mon 21 Dec"},
 				{"id": "paid", "label": "Paid", "fig": {"amount": "412", "currency": "GBP"}, "note": "in full, Sat 19 Dec"},
-				{"id": "next", "label": "Next statement", "text": "Thu 24 Dec", "note": "due Mon 18 Jan"}
+				{"id": "next", "label": "Next statement", "text": "Thu 24 Dec", "note": "not in yet; due Mon 18 Jan"}
 			],
 			"note": "A card has no end date and no pencil: its balance, due date and minimum come from each statement, sent in the chat.",
 			"noteIcon": "info"
@@ -36,8 +36,7 @@
 					"icon": "calendar-clock",
 					"title": "Next statement · Thu 24 Dec",
 					"note": "due Mon 18 Jan; MyPaisa asks then: in full, the minimum, or part?",
-					"text": "to come",
-					"chip": {"tone": "info", "text": "Next"}
+					"text": "not in yet"
 				},
 				{
 					"id": "paid",

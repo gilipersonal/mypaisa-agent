@@ -17,16 +17,18 @@
 	import type { LoanDraw } from '#lib/wealth/debt-drawn.ts';
 	import type { Fig } from '#lib/wealth/overview.ts';
 	import type { Box, Spot } from '#lib/world/types.ts';
+	import { goneBy } from '../bits/ends.ts';
 	import Head from '../bits/Head.svelte';
 	import Split from '../bits/Split.svelte';
 	import Steps from '../bits/Steps.svelte';
+	import { topOf } from '../isle/lens.ts';
 	import type { MonthNo, RidgeMark, RidgeView } from '../parts.ts';
 	import Ridge from '../ridge/Ridge.svelte';
 	import Sky from '../sky/Sky.svelte';
 	import Cut from './Cut.svelte';
 	import { nearOf, yearsOf } from './ground.ts';
 	import type { PictureProps } from './picture.ts';
-	import { sayingsOf, wayOf } from './walk.ts';
+	import { linesOf, sayingsOf, wayOf } from './walk.ts';
 
 	let {
 		sheet,
@@ -47,9 +49,13 @@
 
 	/** The one sheet of the range, and the island over it. */
 	const LOAN = 'loan';
+	/** What holds it, which no label lies on. */
+	const CHAIN = 'chain';
 
 	const way = $derived(wayOf(sheet, drawn, hidden));
 	const says = $derived(sayingsOf(sheet, drawn, way));
+	/** How many lines its longest sentence takes beside the picture. */
+	const lines = $derived(linesOf(way.t.map((t) => says(t).line)));
 
 	/* ---------- where the walker stands ---------- */
 
@@ -123,18 +129,17 @@
 	});
 	const pad = $derived({ top: wide ? 70 : 64, right: side, bottom: foot, left: 0 });
 	const near = $derived(nearOf(way));
+	/** What it says under its name until its last month. */
+	const gone = $derived(goneBy(drawn.end));
+	const until = $derived(
+		gone ? `taken as cleared in ${end}` : drawn.on === undefined ? `ends ${end}` : `yours in ${end}`
+	);
 	const isles = $derived([
 		{
 			...look,
 			id: LOAN,
 			name: drawn.on ?? sheet.title,
-			say: last
-				? drawn.on === undefined
-					? 'It is yours'
-					: 'All yours'
-				: drawn.on === undefined
-					? `ends ${end}`
-					: `yours in ${end}`,
+			say: last && !gone ? (drawn.on === undefined ? 'It is yours' : 'All yours') : until,
 			end: way.last
 		}
 	]);
@@ -149,17 +154,19 @@
 
 	/* ---------- the labels over it ---------- */
 
-	const yours = $derived(drawn.on === undefined ? 'It is yours' : `${drawn.on} is yours`);
+	const yours = $derived(
+		gone ? (drawn.on ?? sheet.title) : drawn.on === undefined ? 'It is yours' : `${drawn.on} is yours`
+	);
 	const labels = $derived.by((): Plate[] => {
 		if (open) return [];
 		const home: Plate = {
 			id: LOAN,
 			name: last ? yours : (drawn.on ?? sheet.title),
-			note: last ? end : drawn.on === undefined ? `ends ${end}` : `yours in ${end}`,
+			note: last && !gone ? end : until,
 			tone,
 			small: true,
 			like: 'over',
-			up: -4,
+			up: 5,
 			say: last ? `${yours}. Back to today` : `${sheet.title}, its last payment ${end}. Walk there`,
 			go: () => {
 				go(last ? way.now : way.last);
@@ -217,13 +224,21 @@
 			if (!isle) return null;
 			const b = boxOf(isle, scene.getBoundingClientRect());
 			const [w, h] = [b.r - b.l, b.b - b.t];
-			// the thing on its island fills the middle of its square
+			// the thing on its island fills the middle of its square, up to its own roof, which the label keeps clear of
 			return near((b.l + b.r) / 2, (b.t + b.b) / 2, {
 				l: b.l + w * 0.1,
 				r: b.r - w * 0.06,
-				t: b.t + h * 0.1,
+				t: b.t + h * (0.5 - topOf(look.what)),
 				b: b.b - h * 0.14
 			});
+		}
+		if (id === CHAIN) {
+			const isle = scene.querySelector('.debt-sky-one > :not(.debt-sky-lamp)');
+			if (!isle) return null;
+			const b = boxOf(isle, scene.getBoundingClientRect());
+			const [top, foot] = [(b.l + b.r) / 2, view.x(way.last)];
+			const box = { l: Math.min(top, foot) - 8, r: Math.max(top, foot) + 8, t: b.b - 20, b: view.ground };
+			return box.b > box.t ? near(foot, view.ground, box) : null;
 		}
 		if (id === 'walker')
 			return near(man.x, man.y, { l: man.x - 12, r: man.x + 12, t: man.y - (wide ? 58 : 44), b: man.y });
@@ -261,7 +276,8 @@
 
 	let open = $state(false);
 	let button = $state<HTMLButtonElement>();
-	const cuts = $derived(!hidden && way.months.some((m) => m?.cut));
+	/** There is something inside: the loan and its interest. With none there is only what is seen already. */
+	const cuts = $derived(!hidden && way.months.some((m) => m?.cut && m.cut.interest + m.cut.interestLeft > 0));
 	$effect.pre(() => {
 		if (!cuts) open = false;
 	});
@@ -343,7 +359,7 @@
 		{#if said.paid}<Split {...said.paid} bar={!hidden} />{/if}
 		{#if open && said.still}<div class="dl-still"><Split {...said.still} bar={false} /></div>{/if}
 		{#if !open || !wide}
-			<p class="dl-line">
+			<p class="dl-line" style:--dl-lines={lines}>
 				{#each said.line as b, i (i)}{#if b.fig}<span class="nowrap"><Money fig={b.fig} /></span>{:else if b.strong}<b>
 							{b.text}
 						</b>{:else}<Words text={b.text ?? ''} />{/if}{/each}
@@ -416,7 +432,7 @@
 	{#if open && view}
 		<Cut {way} {view} at={shown} parts={inside} {wide} room={width - side} />
 	{/if}
-	<Plates bind:this={plates} items={labels} at={spot} {room} {keep} off={[LOAN]} hide={open} />
+	<Plates bind:this={plates} items={labels} at={spot} {room} {keep} off={[LOAN, CHAIN]} hide={open} />
 	{#if !wide}{@render lookInside(true)}{/if}
 </div>
 {@render frame.stand({ label: `${sheet.title}, month by month`, head, body })}

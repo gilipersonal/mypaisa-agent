@@ -280,6 +280,121 @@ function endDay(d: StubDebt, month: string): string {
 	return `${month}-${String(d.payment_day ?? 1).padStart(2, '0')}`;
 }
 
+/* ---------- what is over, what has gone, and what is only taken (MA-496; `wealth/debts.py`) ---------- */
+
+/** Whether a day, or a month, is over: the 5th on the 6th, October in November (`has_gone`). */
+const hasGone = (today: string, day: string): boolean => day < today.slice(0, day.length);
+
+const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+const uncapital = (text: string) => `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
+
+/** How a loan with nothing left is said: "Paid off Oct 2026", the month of its last payment on record where its payments
+ * lead to nothing by its terms, else "Paid off" alone (`over_of`; the stub closes no debt). */
+function overOf(h: StubHousehold, d: StubDebt): { word: string; month?: string; text: string } | undefined {
+	if (!isLoan(d) || d.balance > 0) return undefined;
+	const word = 'Paid off';
+	const last = loanOf(h, d).asPaid.at(-1);
+	if (d.rate === undefined || !last || last.balance > 1) return { word, text: word };
+	const month = monthYear(`${last.month}-01`);
+	return { word, month, text: `${word} ${month}` };
+}
+
+/** Whether the month a loan was to be paid off in is over with money still owed on it (`payoff_gone`). */
+const payoffGone = (today: string, d: StubDebt): boolean =>
+	d.planned_payoff !== undefined && hasGone(today, d.planned_payoff.slice(0, 7)) && d.balance > 0;
+
+/** Whether a loan's last month is only taken, its planned payoff having come before it with money still owed
+ * (`taken`). */
+const isTaken = (h: StubHousehold, d: StubDebt): boolean =>
+	clearedAtPayoff(h, d) && (d.planned_payoff ?? '').slice(0, 7) < loanOf(h, d).lastMonth;
+
+/** The end a loan's words give: paid off, its planned payoff or its end date, each said as gone once it is; '' where
+ * none is on record (`ends_words`). */
+function endsWords(h: StubHousehold, d: StubDebt): string {
+	const over = overOf(h, d);
+	if (over) return uncapital(over.text);
+	if (d.planned_payoff && clearedAtPayoff(h, d))
+		return `${payoffGone(h.today, d) ? 'was to be' : 'to be'} paid off ${monthYear(d.planned_payoff)}`;
+	return d.ends ? `${hasGone(h.today, d.ends) ? 'was to end' : 'ends'} ${monthYear(d.ends)}` : '';
+}
+
+/** A card's last statement while any of it is still to pay and its day has not gone (`bill_to_pay`); this household has no
+ * dated payment. */
+function billToPay(today: string, d: StubDebt): { due: string; left: number } | undefined {
+	const s = d.statement;
+	if (!s || hasGone(today, s.due)) return undefined;
+	const left = Math.min(s.balance, d.balance);
+	return left > 0 ? { due: s.due, left } : undefined;
+}
+
+type NextStatement = NonNullable<StubDebt['next_statement']>;
+
+/** A card's next statement, once and until it is in: one that is in is the last statement (`next_statement`). */
+function nextStatement(d: StubDebt): NextStatement | undefined {
+	const [next, last] = [d.next_statement, d.statement?.date];
+	return next && !(last !== undefined && last >= next.date) ? next : undefined;
+}
+
+/** From its own day on, a statement that is not on record is not in yet (`not_in_yet`). */
+const notInYet = (today: string, next: NextStatement): boolean => next.date <= today;
+
+/** "next statement Tue 1 Dec", or "Tue 1 Dec statement not in yet"; '' with none (`next_said`). */
+function nextSaid(today: string, d: StubDebt): string {
+	const next = nextStatement(d);
+	if (!next) return '';
+	const day = dayLabel(next.date);
+	return notInYet(today, next) ? `${day} statement not in yet` : `next statement ${day}`;
+}
+
+const dueSaid = (today: string, next: NextStatement): string =>
+	`${hasGone(today, next.due) ? 'was due' : 'due'} ${dayLabel(next.due)}`;
+
+/** Whether a card's last statement was paid in full. Only one that asked for something can be (`paid_in_full`). */
+const paidInFull = (d: StubDebt): boolean => (d.statement?.balance ?? 0) > 0 && d.balance <= 0;
+
+/** What is owed on a card in a few words, against its statement where it has one (`card_owes`). */
+function cardOwes(d: StubDebt): string {
+	if (d.balance < 0) return `${money(-d.balance, d.ccy)} in credit`;
+	if (d.balance === 0) return paidInFull(d) ? 'paid in full' : 'nothing owed';
+	const owed = money(d.balance, d.ccy);
+	if (!d.statement) return `${owed} owed, no statement on record`;
+	return owed === money(d.statement.balance, d.ccy) ? `${owed} on the statement` : `${owed} owed`;
+}
+
+/** A card's last statement and what became of it, in a sentence (`card_text`); this household has no dated payment. */
+function cardText(d: StubDebt): string {
+	const s = d.statement;
+	if (!s)
+		return d.balance <= 0
+			? 'No statement is on record.'
+			: `${money(d.balance, d.ccy)} is owed, and no statement is on record.`;
+	const whose = s.date ? `The ${dayLabel(s.date)} statement’s` : 'The last statement’s';
+	if (d.balance > 0) {
+		const [owed, asked] = [money(d.balance, d.ccy), money(s.balance, d.ccy)];
+		return owed === asked ? `${owed} is on the statement.` : `${owed} is owed. ${whose} balance was ${asked}.`;
+	}
+	if (s.balance <= 0) return `${whose} balance was nothing.`;
+	const was = `${whose} ${money(s.balance, d.ccy)} was paid in full`;
+	if (d.balance < 0) return `${money(-d.balance, d.ccy)} is in credit, and ${uncapital(was)}.`;
+	return `${was}, so nothing is owed and no interest is charged.`;
+}
+
+/** What a card's next statement will ask, said while its bill is still to pay. */
+const ASKS = '; MyPaisa asks then';
+
+/** A card's next statement among its events (`next_row`). */
+function nextRow(today: string, next: NextStatement): DatedRow {
+	const late = notInYet(today, next);
+	return {
+		id: 'next',
+		icon: 'calendar-clock',
+		title: `Next statement · ${dayLabel(next.date)}`,
+		note: `${dueSaid(today, next)}${hasGone(today, next.due) ? '' : ASKS}`,
+		...(late ? {} : { chip: { tone: 'info' as const, text: 'Next' } }),
+		text: late ? 'not in yet' : 'to come'
+	};
+}
+
 /* ---------- the page ---------- */
 
 function noteOf(h: StubHousehold, d: StubDebt, view: View): string {
@@ -294,18 +409,12 @@ function noteOf(h: StubHousehold, d: StubDebt, view: View): string {
 				? viewShare(h, view, d.owners)
 				: '';
 	if (!isLoan(d)) {
-		const paid = d.balance === 0 ? 'paid in full' : `${money(d.balance, d.ccy)} on the statement`;
-		const next = d.next_statement ? ` · next statement ${dayLabel(d.next_statement.date)}` : '';
-		const line = [who, paid].filter(Boolean).join(' · ');
-		return `${line.charAt(0).toUpperCase()}${line.slice(1)}${next}`;
+		const line = capital([who, cardOwes(d)].filter(Boolean).join(' · '));
+		return [line, nextSaid(h.today, d)].filter(Boolean).join(' · ');
 	}
-	const pay = d.payment === undefined ? '' : `${money(paymentIn(d, h.today.slice(0, 7)) * w, d.ccy)} a month`;
-	const ends = d.ends
-		? `ends ${monthYear(d.ends)}`
-		: d.planned_payoff
-			? `to be paid off ${monthYear(d.planned_payoff)}`
-			: '';
-	return [who, pay, ends].filter(Boolean).join(' · ');
+	const pay =
+		d.payment === undefined || d.balance <= 0 ? '' : `${money(paymentIn(d, h.today.slice(0, 7)) * w, d.ccy)} a month`;
+	return [who, pay, endsWords(h, d)].filter(Boolean).join(' · ');
 }
 
 function rowOf(h: StubHousehold, d: StubDebt, view: View, head: DisplayCurrency): ListRow {
@@ -349,15 +458,31 @@ function comingUp(h: StubHousehold, view: View): DatedRow[] {
 					under: monthOf(day)
 				}
 			});
-		} else if (d.next_statement) {
+		}
+		const bill = isLoan(d) ? undefined : billToPay(h.today, d);
+		if (bill) {
 			rows.push({
-				day: `${d.next_statement.due}~`,
+				day: `${bill.due}~`,
 				row: {
 					id: d.id,
 					icon: 'bell',
-					title: `${dayLabel(d.next_statement.due)} · ${nameOf(d)} bill`,
-					note: `MyPaisa asks: in full, the minimum, or part? The amount comes from the ${dayLabel(d.next_statement.date)} statement`,
-					under: monthOf(d.next_statement.due)
+					title: `${dayLabel(bill.due)} · ${nameOf(d)} bill`,
+					note: 'MyPaisa asks: in full, the minimum, or part?',
+					fig: fig(bill.left * w, d.ccy),
+					under: monthOf(bill.due)
+				}
+			});
+		}
+		const next = isLoan(d) || bill ? undefined : nextStatement(d);
+		if (next && !hasGone(h.today, next.due)) {
+			rows.push({
+				day: `${next.due}~`,
+				row: {
+					id: d.id,
+					icon: 'bell',
+					title: `${dayLabel(next.due)} · ${nameOf(d)} bill`,
+					note: `MyPaisa asks: in full, the minimum, or part? The amount comes from the ${dayLabel(next.date)} statement${notInYet(h.today, next) ? ', which is not in yet' : ''}`,
+					under: monthOf(next.due)
 				}
 			});
 		}
@@ -377,7 +502,7 @@ function cardSection(h: StubHousehold, d: StubDebt): NonNullable<DebtsPage['summ
 			fig: fig(s.balance, d.ccy)
 		});
 	}
-	if (s && d.balance === 0) {
+	if (s && paidInFull(d)) {
 		rows.push({
 			id: 'paid',
 			icon: 'circle-check',
@@ -386,24 +511,13 @@ function cardSection(h: StubHousehold, d: StubDebt): NonNullable<DebtsPage['summ
 			fig: fig(s.balance, d.ccy, '−')
 		});
 	}
-	if (d.next_statement) {
-		rows.push({
-			id: 'next',
-			icon: 'calendar-clock',
-			title: `Next statement · ${dayLabel(d.next_statement.date)}`,
-			note: `due ${dayLabel(d.next_statement.due)}; MyPaisa asks then`,
-			chip: { tone: 'info', text: 'Next' },
-			text: 'to come'
-		});
-	}
+	const next = nextStatement(d);
+	if (next) rows.push(nextRow(h.today, next));
 	return {
 		title: nameOf(d),
 		aside: 'revolving',
-		lead: d.balance === 0 ? 'Clear today.' : 'Owed today.',
-		text:
-			s && d.balance === 0 && s.date
-				? `The ${dayLabel(s.date)} statement’s ${money(s.balance, d.ccy)} was paid in full, so nothing is owed and no interest is charged.`
-				: `${money(d.balance, d.ccy)} is on the statement.`,
+		lead: d.balance < 0 ? 'Nothing owed today.' : d.balance === 0 ? 'Clear today.' : 'Owed today.',
+		text: cardText(d),
 		rows,
 		foot: 'A card has no end date: its balance, due date and minimum come from each statement.'
 	};
@@ -512,10 +626,15 @@ function runoff(
 	const years: [string, string][] = [];
 	for (let y = startYear; y <= lastYear; y += 6)
 		years.push([y === startYear ? h.today : `${String(y)}-01-01`, String(y)]);
-	const said = ends.map(
-		(x, i) =>
-			`${i === 0 ? `The ${SHORT[x.d.id] ?? nameOf(x.d)} ends` : `then ${SHORT[x.d.id] ?? nameOf(x.d)}`}, ${monthYear(`${x.l.lastMonth}-01`)}`
-	);
+	const said = ends.map((x, i) => {
+		const what = SHORT[x.d.id] ?? nameOf(x.d);
+		const taken = isTaken(h, x.d);
+		const words =
+			i === 0
+				? `The ${what} ${taken ? 'is taken as cleared' : 'ends'}`
+				: `then ${what}${taken ? ', taken as cleared' : ''}`;
+		return `${words}, ${monthYear(`${x.l.lastMonth}-01`)}`;
+	});
 	const ys: number[] = [];
 	for (let v = step; v < top; v += step) ys.push(v);
 	return {
@@ -541,14 +660,16 @@ function clearedAtPayoff(h: StubHousehold, d: StubDebt): boolean {
 }
 
 /** The loans whose last payment falls in `month`, in words: "last payment of the HDFC loan", "Personal loan · HSBC and
- * Personal loan · Monzo cleared at their planned payoff"; none when no loan ends that month. */
+ * Personal loan · Monzo cleared at their planned payoff", or taken as cleared where that has passed; none when no loan
+ * ends that month. */
 function endingNote(
 	h: StubHousehold,
 	month: string,
 	worked: readonly { d: StubDebt; l: ReturnType<typeof loanOf> }[]
 ): string | undefined {
 	const ending = worked.filter((x) => !x.l.open && x.l.lastMonth === month).map((x) => x.d);
-	const held = ending.filter((d) => clearedAtPayoff(h, d));
+	const held = ending.filter((d) => clearedAtPayoff(h, d) && !isTaken(h, d));
+	const passed = ending.filter((d) => isTaken(h, d));
 	const paid = ending.filter((d) => !clearedAtPayoff(h, d));
 	const named = (d: StubDebt) => {
 		const short = OWN_SHORT[d.id];
@@ -558,6 +679,10 @@ function endingNote(
 	if (paid.length > 0) said.push(`last payment of ${listWords(paid.map(named))}`);
 	if (held.length > 0)
 		said.push(`${listWords(held.map(named))} cleared at ${held.length === 1 ? 'its' : 'their'} planned payoff`);
+	if (passed.length > 0)
+		said.push(
+			`${listWords(passed.map(named))} taken as cleared: ${passed.length === 1 ? 'its planned payoff has' : 'their planned payoffs have'} passed`
+		);
 	return said.join('; ') || undefined;
 }
 
@@ -567,13 +692,11 @@ function endingNote(
  * month from Dec", "pre-EMI ₹16,473 a month · planned payoff Jan 2030", "planned payoff Sep 2027"; a card, "revolving"
  * with its next statement. The loan's own payment, whole, whoever's share is shown. */
 function payWords(h: StubHousehold, d: StubDebt): string {
-	if (!isLoan(d))
-		return d.next_statement ? `revolving · next statement ${dayLabel(d.next_statement.date)}` : 'revolving';
-	const ends = d.ends
-		? `ends ${monthYear(d.ends)}`
-		: d.planned_payoff
-			? `planned payoff ${monthYear(d.planned_payoff)}`
-			: '';
+	if (!isLoan(d)) return ['revolving', nextSaid(h.today, d)].filter(Boolean).join(' · ');
+	const ends =
+		d.balance > 0 && d.planned_payoff && clearedAtPayoff(h, d)
+			? `planned payoff ${payoffGone(h.today, d) ? 'was ' : ''}${monthYear(d.planned_payoff)}`
+			: endsWords(h, d);
 	if (d.payment === undefined) return ends || 'no payment on record';
 	const month = h.today.slice(0, 7);
 	const change = d.payment_change;
@@ -809,11 +932,13 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 	const cost = (d: StubDebt) => costs.get(d.id) ?? 0;
 	const monthly = Number(figureIn(h, running, known, head, pays));
 	const interest = Number(figureIn(h, running, known, head, cost));
-	// A loan with no end on record never ends here, so it is not the one the household is debt-free after.
+	// A loan with no end on record never ends here: it is not the one the household is debt-free after, and while there is
+	// one, no month is (MA-496).
 	const longest = worked
 		.filter((x) => !x.l.open)
 		.sort((a, b) => a.l.lastMonth.localeCompare(b.l.lastMonth))
 		.at(-1);
+	const freed = worked.some((x) => x.l.open) ? undefined : longest;
 	// Words from the records (MA-380): the card by its name, the joint debts by theirs, each at the view's own share.
 	const clear =
 		cards.length === 0 || cards.some((d) => d.balance > 0)
@@ -828,7 +953,7 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 	const conversion = head === 'INR' ? 'Pounds in rupees' : `Rupees in ${money_}`;
 	const line = onlyJoint
 		? `After the ${SHORT[longest?.d.id ?? ''] ?? 'loan'}’s last payment, at ${jointShare(h, known, mine)}. No other debt is ${known === h.me ? 'yours' : 'theirs'}.`
-		: `After each loan’s last payment${clear}.${jointLine} ${conversion} at ${ratePairText(h)}.`;
+		: `${worked.length > 0 ? 'After each loan’s last payment' : 'No loan is owed'}${clear}.${jointLine} ${conversion} at ${ratePairText(h)}.`;
 
 	const summary: DebtsPage['summary'] = {
 		hero: {
@@ -844,9 +969,9 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 					id: 'free',
 					label: 'Debt-free',
 					// a card has no end, nor has a loan whose record gives none: neither is free of debt today
-					text: longest ? monthYear(`${longest.l.lastMonth}-01`) : total > 0 ? 'No end date' : 'Today',
-					note: longest
-						? `the ${SHORT[longest.d.id] ?? nameOf(longest.d)} ends`
+					text: freed ? monthYear(`${freed.l.lastMonth}-01`) : total > 0 ? 'No end date' : 'Today',
+					note: freed
+						? `the ${SHORT[freed.d.id] ?? nameOf(freed.d)} ${isTaken(h, freed.d) ? 'is taken as cleared' : 'ends'}`
 						: total > 0
 							? 'no end is on record'
 							: 'nothing is owed'
@@ -939,8 +1064,12 @@ function last(h: StubHousehold, id: string): StubRecordCorrection | undefined {
 
 function balanceChart(h: StubHousehold, d: StubDebt, l: ReturnType<typeof loanOf>): LineChart {
 	const overpaid = (d.overpaid ?? []).length > 0;
+	// one that is over, or that its payments do not clear, has no schedule ahead
+	const over = d.balance <= 0 || l.open;
+	const alone = over && !overpaid;
 	const planEnd = l.plan.at(-1)?.month ?? l.lastMonth;
-	const to = overpaid ? planEnd : l.lastMonth;
+	const now = l.asPaid.at(-1)?.month ?? l.first;
+	const to = overpaid ? planEnd : over ? now : l.lastMonth;
 	const principal = d.principal ?? d.balance;
 	const axis: Axis = { from: `${l.first}-01`, to: `${to}-01`, min: 0, max: principal };
 	const at = (p: Payment): [string, number] => [`${p.month}-01`, p.balance];
@@ -963,33 +1092,33 @@ function balanceChart(h: StubHousehold, d: StubDebt, l: ReturnType<typeof loanOf
 	const step = principal > 1_000_000 ? 1_000_000 : principal > 100_000 ? 100_000 : 5_000;
 	const ys: number[] = [];
 	for (let v = step; v < principal; v += step) ys.push(v);
-	const now = l.asPaid.at(-1)?.month ?? l.first;
+	const legend: LineChart['legend'] = overpaid
+		? [
+				{
+					key: 'line',
+					text: `Balance, as paid, with the ${money((d.overpaid ?? [])[0]?.[1] ?? 0, d.ccy)} overpaid in ${monthYear((d.overpaid ?? [])[0]?.[0] ?? h.today)}`
+				},
+				{ key: 'dash', text: `The original plan, to ${monthYear(`${planEnd}-01`)}` }
+			]
+		: d.ccy === 'INR'
+			? [
+					{ key: 'line', text: 'Balance, as paid' },
+					{ key: 'dash', text: 'The original plan' }
+				]
+			: [
+					{ key: 'line', text: 'Paid down' },
+					{ key: 'dash', text: 'The schedule ahead' }
+				];
 	return {
 		kind: 'line',
 		value: points(axis, past),
-		dashed: points(axis, ahead),
+		...(alone ? {} : { dashed: points(axis, ahead) }),
 		ys: yTicks(axis, ys, d.ccy),
 		scaleRight: true,
 		xs: xTicks(axis, xs),
 		dots: [dot(axis, `${now}-01`, d.balance, fig(d.balance, d.ccy), 'Now ')],
-		legend: overpaid
-			? [
-					{
-						key: 'line',
-						text: `Balance, as paid, with the ${money((d.overpaid ?? [])[0]?.[1] ?? 0, d.ccy)} overpaid in ${monthYear((d.overpaid ?? [])[0]?.[0] ?? h.today)}`
-					},
-					{ key: 'dash', text: `The original plan, to ${monthYear(`${planEnd}-01`)}` }
-				]
-			: d.ccy === 'INR'
-				? [
-						{ key: 'line', text: 'Balance, as paid' },
-						{ key: 'dash', text: 'The original plan' }
-					]
-				: [
-						{ key: 'line', text: 'Paid down' },
-						{ key: 'dash', text: 'The schedule ahead' }
-					],
-		aria: `The balance from ${monthYear(`${l.first}-01`)}, as paid, against the plan to ${monthYear(`${to}-01`)}`
+		legend: alone ? legend.slice(0, 1) : legend,
+		aria: `The balance from ${monthYear(`${l.first}-01`)}, as paid, ${alone ? 'to' : 'against the plan to'} ${monthYear(`${to}-01`)}`
 	};
 }
 
@@ -1141,6 +1270,58 @@ function onWords(h: StubHousehold, d: StubDebt): string {
 /** A loan the records hold with no history (MA-380: household-v5's own loans, a balance from the last statement): what
  * is left, its payment and rate where they are on record, and when it ends: by its schedule, on its planned payoff, or
  * not on record. Its rate, where it has one, is corrected in place as any loan's is. */
+/** The payment of a loan that is over. */
+const RAN = 'a month, while it ran';
+
+/** A loan's planned payoff, a month, among its events: to come, or gone by with money still owed (`payoff_row`). */
+function payoffRow(today: string, d: StubDebt, payoff: string): DatedRow {
+	const gone = payoffGone(today, d);
+	return {
+		id: 'payoff',
+		icon: 'calendar-range',
+		title: `Planned payoff · ${monthYear(payoff)}`,
+		note: gone
+			? 'its month has gone and the loan is still owed; no new one is on record'
+			: 'what is left is cleared then; on the Projection as a milestone',
+		text: gone ? 'passed' : payoff.slice(0, 7) === today.slice(0, 7) ? 'this month' : 'to come'
+	};
+}
+
+/** When a loan ends, the same in every place its sheet says it: its chip, its line under the title and its figure
+ * (`end_said`). `note` is how it gets there by its payments, or why it does not, and `day` its last payment's, for the
+ * chip. A planned payoff that has gone is said to have, and the month taken for it is said to be taken. */
+function endSaid(
+	h: StubHousehold,
+	d: StubDebt,
+	l: ReturnType<typeof loanOf>,
+	note: string,
+	day?: string
+): { chip: RecChip; sub: string; stat?: Stat } {
+	const calendar = (text: string): RecChip => ({ tone: 'neutral', icon: 'calendar', text });
+	const stat = (text: string, why: string, label = 'Ends'): Stat => ({ id: 'ends', label, text, note: why });
+	const over = overOf(h, d);
+	if (over)
+		return {
+			chip: { tone: 'add', icon: 'circle-check', text: over.text },
+			sub: over.text,
+			...(over.month ? { stat: stat(over.month, 'with its last payment', over.word) } : {})
+		};
+	if (l.open) {
+		if (!d.ends) return { chip: calendar('No end on record'), sub: '', stat: stat('Not on record', note) };
+		const text = capital(endsWords(h, d));
+		const gone = hasGone(h.today, d.ends) ? ', which has gone' : '';
+		return { chip: calendar(text), sub: text, stat: stat(monthYear(d.ends), `its end date on record${gone}`) };
+	}
+	const label = monthYear(`${l.lastMonth}-01`);
+	if (!isTaken(h, d)) return { chip: calendar(`Ends ${day ?? label}`), sub: `Ends ${label}`, stat: stat(label, note) };
+	const planned = monthYear(d.planned_payoff ?? l.lastMonth);
+	const taken = stat(label, `taken as cleared; planned for ${planned}`);
+	if (!payoffGone(h.today, d))
+		return { chip: calendar(`Planned payoff ${planned}`), sub: `Planned payoff ${planned}`, stat: taken };
+	const text = `Planned payoff ${planned} has passed`;
+	return { chip: { tone: 'pause', icon: 'clock', text }, sub: text, stat: taken };
+}
+
 function undatedSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admin: boolean) {
 	const l = loanOf(h, d);
 	const c = last(h, d.id);
@@ -1148,8 +1329,20 @@ function undatedSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, a
 	const pay = paymentIn(d, l.next);
 	const nextDay = endDay(d, l.next);
 	const payoff = d.planned_payoff;
-	const byPayoff = !l.open && !repays(d.balance, d.rate ?? 0, pay);
-	const endText = l.open ? 'Not on record' : monthYear(`${l.lastMonth}-01`);
+	const over = overOf(h, d);
+	const byPayoff = !over && !l.open && !repays(d.balance, d.rate ?? 0, pay);
+	const end = endSaid(
+		h,
+		d,
+		l,
+		l.open
+			? pay > 0
+				? 'its payment does not clear it'
+				: 'no payment or payoff on record'
+			: byPayoff
+				? 'the planned payoff'
+				: `after ${count(l.left.length, 'payment')}`
+	);
 	const stats: Stat[] = [];
 	if (pay > 0) {
 		const beside = besideFig(pay, d.ccy, head, h.rates);
@@ -1158,7 +1351,9 @@ function undatedSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, a
 			id: 'payment',
 			label: inr ? 'EMI' : 'Payment',
 			fig: fig(pay, d.ccy),
-			note: `${change && l.next >= change.from ? `from ${monthYear(`${change.from}-01`)}` : 'a month'}${beside ? ` · ${formatMoney(beside.amount, head, { whole: true })}` : ''} · ${d.autopay ? 'autopay' : 'not autopay'}`
+			note: over
+				? RAN
+				: `${change && l.next >= change.from ? `from ${monthYear(`${change.from}-01`)}` : 'a month'}${beside ? ` · ${formatMoney(beside.amount, head, { whole: true })}` : ''} · ${d.autopay ? 'autopay' : 'not autopay'}`
 		});
 	}
 	if (d.rate !== undefined) {
@@ -1182,7 +1377,7 @@ function undatedSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, a
 				: {})
 		});
 	}
-	if (d.sanctioned !== undefined) {
+	if (d.sanctioned !== undefined && !over) {
 		stats.push({
 			id: 'sanctioned',
 			label: 'Sanctioned',
@@ -1190,17 +1385,8 @@ function undatedSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, a
 			note: `${money(d.balance, d.ccy)} drawn so far`
 		});
 	}
-	stats.push({
-		id: 'ends',
-		label: 'Ends',
-		text: endText,
-		note: l.open
-			? 'no payment or payoff on record'
-			: byPayoff
-				? 'the planned payoff'
-				: `after ${count(l.left.length, 'payment')}`
-	});
-	if ((d.rate ?? 0) > 0 && !l.open) {
+	if (end.stat) stats.push(end.stat);
+	if ((d.rate ?? 0) > 0 && !l.open && !over) {
 		stats.push({
 			id: 'interest',
 			label: 'Interest left',
@@ -1209,7 +1395,7 @@ function undatedSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, a
 		});
 	}
 	const events: DatedRow[] = [];
-	if (pay > 0 && d.balance > 0) {
+	if (pay > 0 && !over) {
 		events.push({
 			id: 'next',
 			icon: d.autopay ? 'calendar-clock' : 'bell',
@@ -1219,15 +1405,7 @@ function undatedSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, a
 			fig: fig(pay, d.ccy)
 		});
 	}
-	if (payoff) {
-		events.push({
-			id: 'payoff',
-			icon: 'calendar-range',
-			title: `Planned payoff · ${monthYear(`${payoff}-01`)}`,
-			note: 'what is left is cleared then; on the Projection as a milestone',
-			text: 'to come'
-		});
-	}
+	if (payoff && !over) events.push(payoffRow(h.today, d, payoff));
 	const said = [
 		d.rate_note,
 		d.estimate ? `an estimate: ${d.estimate_basis ?? 'the last figure on record'}` : d.value_note
@@ -1235,32 +1413,44 @@ function undatedSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, a
 		.filter((x): x is string => Boolean(x))
 		.map((x) => `${x.charAt(0).toUpperCase()}${x.slice(1)}.`);
 	const on = onWords(h, d);
+	const lead = over
+		? `${money(d.balance, d.ccy)} left to pay. ${over.text}.`
+		: `${money(d.balance, d.ccy)} left to pay${d.rate !== undefined ? ` at ${rate(d.rate)}` : ''}${pay > 0 ? `, ${money(pay, d.ccy)} a month` : ''}.${
+				d.ends && l.open
+					? ` Its record says it ${hasGone(h.today, d.ends) ? 'was to end' : 'ends'} in ${monthYear(d.ends)}; how it gets paid off is not on record.`
+					: ''
+			}`;
 	return {
-		line: [
-			`${money(d.balance, d.ccy)} left to pay${d.rate !== undefined ? ` at ${rate(d.rate)}` : ''}${pay > 0 ? `, ${money(pay, d.ccy)} a month` : ''}.`,
-			...said
-		].join(' '),
+		line: [lead, ...said].join(' '),
 		chips: [
-			{ tone: 'neutral' as const, icon: 'calendar', text: l.open ? 'No end on record' : `Ends ${endText}` },
+			end.chip,
 			...(d.estimate ? [{ tone: 'pause' as const, icon: 'circle-question-mark', text: 'An estimate' }] : [])
 		],
 		sections: [
-			{
-				kind: 'single',
-				title: 'One balance on record',
-				text: 'A line needs two. The chart starts with the next statement.'
-			},
-			{
-				kind: 'stats',
-				title: 'The loan',
-				aside: c
-					? 'after the correction'
-					: admin && d.rate !== undefined
-						? 'tap the rate to correct it'
-						: 'as recorded',
-				cols: stats.length === 4 ? 4 : 3,
-				stats
-			},
+			...(over
+				? []
+				: [
+						{
+							kind: 'single' as const,
+							title: 'One balance on record',
+							text: 'A line needs two. The chart starts with the next statement.'
+						}
+					]),
+			...(stats.length > 0
+				? [
+						{
+							kind: 'stats' as const,
+							title: 'The loan',
+							aside: c
+								? 'after the correction'
+								: admin && d.rate !== undefined
+									? 'tap the rate to correct it'
+									: 'as recorded',
+							cols: stats.length === 4 ? (4 as const) : (3 as const),
+							stats
+						}
+					]
+				: []),
 			...(events.length > 0
 				? [{ kind: 'events' as const, title: 'Events', aside: count(events.length, 'event'), rows: events }]
 				: []),
@@ -1271,7 +1461,7 @@ function undatedSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, a
 				empty: 'No files yet. A loan statement sent in the chat is kept with this record, and opens from here.'
 			}
 		] satisfies SheetSection[],
-		sub: [on, l.open ? '' : `${on ? 'ends' : 'Ends'} ${endText}`].filter(Boolean).join(' · '),
+		sub: [on, on ? uncapital(end.sub) : end.sub].filter(Boolean).join(' · '),
 		savedText: savedOf(h, d, c)
 	};
 }
@@ -1338,14 +1528,33 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 				}
 			}
 		: {};
-	const fixed = FIXED_UNTIL[d.id];
+	const over = overOf(h, d);
+	const taken = isTaken(h, d);
+	const fixed = over ? undefined : FIXED_UNTIL[d.id];
+	const near = ends <= `${String(Number(h.today.slice(0, 4)) + 3)}${h.today.slice(4)}`;
+	const end = endSaid(
+		h,
+		d,
+		l,
+		l.open
+			? 'its payment does not clear it, and no payoff is on record'
+			: fixed
+				? `the plan said ${monthYear(`${l.plan.at(-1)?.month ?? l.lastMonth}-01`)}`
+				: clearedAtPayoff(h, d)
+					? 'the planned payoff'
+					: `the ${ordinal(made + l.left.length)} ${inr ? 'EMI' : 'payment'}, ${dayLabel(ends, true)}`,
+		near ? dayLabel(ends, true) : undefined
+	);
+	const endStat = end.stat ? [end.stat] : [];
 	const stats: Stat[] = [];
 	const payBeside = beside(pay);
 	stats.push({
 		id: 'payment',
 		label: inr ? 'EMI' : 'Payment',
 		fig: fig(pay, d.ccy),
-		note: `on the ${ordinal(d.payment_day ?? 1)}${payBeside ? ` · ${formatMoney(payBeside.amount, head, { whole: true })}` : ''} · ${d.autopay ? 'autopay' : 'not autopay'}`
+		note: over
+			? RAN
+			: `on the ${ordinal(d.payment_day ?? 1)}${payBeside ? ` · ${formatMoney(payBeside.amount, head, { whole: true })}` : ''} · ${d.autopay ? 'autopay' : 'not autopay'}`
 	});
 	stats.push({
 		id: 'rate',
@@ -1355,15 +1564,11 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 		...rateEdit
 	});
 	const ilBeside = beside(l.interestLeft);
-	if (fixed) {
+	if (over || l.open) stats.push(...endStat);
+	else if (fixed) {
 		stats.push(
 			{ id: 'then', label: 'Then', text: 'Variable', note: 'the lender’s rate, not known yet' },
-			{
-				id: 'ends',
-				label: 'Ends',
-				text: monthYear(ends),
-				note: `the plan said ${monthYear(`${l.plan.at(-1)?.month ?? l.lastMonth}-01`)}`
-			},
+			...endStat,
 			{
 				id: 'below',
 				label: 'Below plan',
@@ -1379,12 +1584,7 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 		);
 	} else if (inr) {
 		stats.push(
-			{
-				id: 'ends',
-				label: 'Ends',
-				text: monthYear(ends),
-				note: `the ${ordinal(made + l.left.length)} EMI, ${dayLabel(ends, true)}`
-			},
+			...endStat,
 			{
 				id: 'interest',
 				label: 'Interest left',
@@ -1399,6 +1599,13 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 				note: `of ${money(d.principal ?? 0, d.ccy)}`
 			}
 		);
+	} else if (taken) {
+		stats.push(...endStat, {
+			id: 'interest',
+			label: 'Interest left',
+			fig: fig(l.interestLeft, d.ccy),
+			note: `if it is cleared in ${monthYear(ends)}`
+		});
 	} else {
 		stats.push(
 			{
@@ -1416,23 +1623,34 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 		);
 	}
 	const overpaid = d.overpaid?.[0];
-	const line = inr
-		? `Of ${money(d.principal ?? 0, d.ccy)} borrowed at ${rate(d.rate ?? 0)} over ${String(years)} years, EMIs from ${dayLabel(firstDay, true)}. ${String(made)} EMIs paid, ${overpaid ? 'with prepayments' : 'no prepayments'}.`
-		: `Of ${money(d.principal ?? 0, d.ccy)} borrowed at ${rate(d.rate ?? 0)} over ${String(years)} years, payments from ${dayLabel(firstDay, true)}. ${count(made, 'payment')} made, ${
-				overpaid
-					? `and ${money(overpaid[1], d.ccy)} overpaid on ${dayLabel(overpaid[0], true)}`
-					: `${String(l.left.length)} to go`
-			}.`;
-	const near = ends <= `${String(Number(h.today.slice(0, 4)) + 3)}${h.today.slice(4)}`;
+	const borrowed = `Of ${money(d.principal, d.ccy)} borrowed at ${rate(d.rate ?? 0)} over ${count(years, 'year')}`;
+	const then = overpaid
+		? `, and ${money(overpaid[1], d.ccy)} overpaid on ${dayLabel(overpaid[0], true)}`
+		: over || l.open || taken
+			? ''
+			: `, ${String(l.left.length)} to go`;
+	const line = [
+		inr
+			? `${borrowed}, EMIs from ${dayLabel(firstDay, true)}. ${String(made)} EMIs paid, ${overpaid ? 'with prepayments' : 'no prepayments'}.`
+			: `${borrowed}, payments from ${dayLabel(firstDay, true)}. ${count(made, 'payment')} made${then}.`,
+		...(over ? [`${over.text}.`] : [])
+	].join(' ');
 	const chips: RecChip[] = [
-		l.ahead > 0
-			? { tone: 'add', icon: 'circle-check', text: `${count(l.ahead, 'month')} ahead of plan` }
-			: { tone: 'add', icon: 'circle-check', text: 'On its original plan' },
-		{ tone: 'neutral', icon: 'calendar', text: `Ends ${near ? dayLabel(ends, true) : monthYear(ends)}` }
+		...(over || l.open || taken
+			? []
+			: [
+					{
+						tone: 'add' as const,
+						icon: 'circle-check',
+						text: l.ahead > 0 ? `${count(l.ahead, 'month')} ahead of plan` : 'On its original plan'
+					}
+				]),
+		end.chip
 	];
 	const nextDay = endDay(d, l.next);
-	const events: DatedRow[] = [
-		{
+	const events: DatedRow[] = [];
+	if (!over)
+		events.push({
 			id: 'next',
 			icon: d.autopay ? 'calendar-clock' : 'bell',
 			title: `Next: ${dayLabel(nextDay)}`,
@@ -1443,18 +1661,19 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 				: `MyPaisa asks: was ${monthName(nextDay)}’s EMI paid?`,
 			chip: d.autopay ? { tone: 'info', text: 'Next' } : { tone: 'info', text: 'Due' },
 			fig: fig(pay, d.ccy)
-		}
-	];
+		});
 	const lastPaid = endDay(d, l.asPaid.at(-1)?.month ?? l.first);
 	events.push({
 		id: 'last',
 		icon: 'calendar-check',
 		title: `${inr ? 'EMI' : 'Payment'} · ${dayLabel(lastPaid, true)}`,
-		note: inr
-			? `paid, ${h.member(d.owners[0]?.[0] ?? '')?.name ?? 'an admin'} tapped Paid on the check-in`
-			: d.kind === 'mortgage'
-				? 'autopay, in the weekly digest'
-				: 'autopay, in this week’s digest',
+		note: over
+			? 'the last on record'
+			: inr
+				? `paid, ${h.member(d.owners[0]?.[0] ?? '')?.name ?? 'an admin'} tapped Paid on the check-in`
+				: d.kind === 'mortgage'
+					? 'autopay, in the weekly digest'
+					: 'autopay, in this week’s digest',
 		fig: fig(pay, d.ccy)
 	});
 	if (inr) {
@@ -1486,15 +1705,31 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 			text: 'to come'
 		});
 	}
+	if (d.planned_payoff && clearedAtPayoff(h, d) && !over) events.push(payoffRow(h.today, d, d.planned_payoff));
 	events.push({
 		id: 'first',
 		icon: 'flag',
 		title: inr ? `Borrowed · first EMI ${dayLabel(firstDay, true)}` : `First payment · ${dayLabel(firstDay, true)}`,
 		note: inr
-			? `at ${rate(d.rate ?? 0)} over ${String(years)} years`
+			? `at ${rate(d.rate ?? 0)} over ${count(years, 'year')}`
 			: `${count(years, 'year')} at ${rate(d.rate ?? 0)}`,
 		fig: fig(d.principal ?? 0, d.ccy)
 	});
+	const pays = inr ? 'EMI' : 'payment';
+	/** What the figures are worked out from, and what is only taken. */
+	const statsNote = (): string => {
+		const fixedNote = fixed
+			? ` Interest left counts ${rate(d.rate ?? 0)} after the fixed rate ends, since the lender’s variable rate is not known yet.`
+			: '';
+		if (l.open) return `The ${pays} is worked out from the terms, so it is not edited itself.`;
+		if (taken)
+			return `The ${pays} is worked out from the terms, so it is not edited itself. The planned payoff on record, ${monthYear(d.planned_payoff ?? ends)}, ${payoffGone(h.today, d) ? 'has passed' : 'is this month'}: what is left is taken as cleared in ${monthYear(ends)} until a new one is recorded.${fixedNote}`;
+		if (clearedAtPayoff(h, d))
+			return `The ${pays} is worked out from the terms, so it is not edited itself, and the end is the planned payoff on record: what is left is cleared then.${fixedNote}`;
+		const both = `The ${pays} and the end date are worked out from the terms, so they are not edited themselves`;
+		if (fixed) return `${both}.${fixedNote}`;
+		return `${both}: correct the rate ${inr ? 'or the balance ' : ''}and they follow.`;
+	};
 	const sections: SheetSection[] = [
 		{ kind: 'chart', chart: balanceChart(h, d, l) },
 		{
@@ -1503,12 +1738,7 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 			aside: asideWords,
 			cols: stats.length === 4 ? 4 : 3,
 			stats,
-			note: fixed
-				? `The payment and the end date are worked out from the terms, so they are not edited themselves. Interest left counts ${rate(d.rate ?? 0)} after the fixed rate ends, since the lender’s variable rate is not known yet.`
-				: inr
-					? 'The EMI and the end date are worked out from the terms, so they are not edited themselves: correct the rate or the balance and they follow.'
-					: 'The payment and the end date are worked out from the terms, so they are not edited themselves: correct the rate and they follow.',
-			noteIcon: 'square-function'
+			...(over ? {} : { note: statsNote(), noteIcon: 'square-function' })
 		}
 	];
 	if (inr) {
@@ -1521,7 +1751,7 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 			stats: split.stats,
 			note: split.note
 		});
-		const ifs = whatIfs(h, d, l);
+		const ifs = over ? undefined : whatIfs(h, d, l);
 		if (ifs) sections.push(ifs);
 	}
 	sections.push({
@@ -1555,7 +1785,7 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 		line,
 		chips,
 		sections,
-		sub: [on, `${on ? 'ends' : 'Ends'} ${monthYear(ends)}`].filter(Boolean).join(' · '),
+		sub: [on, on ? uncapital(end.sub) : end.sub].filter(Boolean).join(' · '),
 		savedText: savedOf(h, d, c)
 	};
 }
@@ -1563,6 +1793,9 @@ function loanSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, admi
 function cardSheet(h: StubHousehold, d: StubDebt) {
 	const s = d.statement;
 	const card = cardSection(h, d);
+	const next = nextStatement(d);
+	const [clear, soon] = [d.balance <= 0, nextSaid(h.today, d)];
+	const done = (text: string): RecChip => ({ tone: 'add', icon: 'circle-check', text });
 	const stats: Stat[] = s
 		? [
 				{ id: 'statement', label: 'Statement', fig: fig(s.balance, d.ccy), note: s.date ? dayLabel(s.date) : '' },
@@ -1570,16 +1803,16 @@ function cardSheet(h: StubHousehold, d: StubDebt) {
 				{
 					id: 'paid',
 					label: 'Paid',
-					fig: fig(d.balance === 0 ? s.balance : 0, d.ccy),
-					note: d.balance === 0 ? 'in full' : 'not yet'
+					fig: fig(clear ? Math.max(0, s.balance) : 0, d.ccy),
+					note: s.balance <= 0 ? 'nothing to pay' : clear ? 'in full' : 'not yet'
 				},
-				...(d.next_statement
+				...(next
 					? [
 							{
 								id: 'next',
 								label: 'Next statement',
-								text: dayLabel(d.next_statement.date),
-								note: `due ${dayLabel(d.next_statement.due)}`
+								text: dayLabel(next.date),
+								note: `${notInYet(h.today, next) ? 'not in yet; ' : ''}${dueSaid(h.today, next)}`
 							}
 						]
 					: [])
@@ -1587,14 +1820,13 @@ function cardSheet(h: StubHousehold, d: StubDebt) {
 		: [];
 	const events = [...card.rows]
 		.reverse()
-		.map((r) => (r.id === 'next' ? { ...r, note: `${r.note}: in full, the minimum, or part?` } : r));
+		.map((r) => (r.note.endsWith(ASKS) ? { ...r, note: `${r.note}: in full, the minimum, or part?` } : r));
 	return {
 		line: `${card.lead} ${card.text}`,
 		chips: [
-			...(d.balance === 0 ? [{ tone: 'add' as const, icon: 'circle-check', text: 'Paid in full' }] : []),
-			...(d.next_statement
-				? [{ tone: 'neutral' as const, icon: 'calendar', text: `Next statement ${dayLabel(d.next_statement.date)}` }]
-				: [])
+			...(d.balance < 0 ? [done('In credit')] : []),
+			...(paidInFull(d) ? [done('Paid in full')] : d.balance === 0 ? [done('Nothing owed')] : []),
+			...(soon ? [{ tone: 'neutral' as const, icon: 'calendar', text: capital(soon) }] : [])
 		],
 		sections: [
 			{
@@ -1614,7 +1846,7 @@ function cardSheet(h: StubHousehold, d: StubDebt) {
 				empty: 'No files yet. A card statement sent in the chat is kept with this record, and opens from here.'
 			}
 		] satisfies SheetSection[],
-		sub: `${d.balance === 0 ? 'Clear today' : 'Owed today'}${d.next_statement ? ` · next statement ${dayLabel(d.next_statement.date)}` : ''}`
+		sub: [d.balance < 0 ? 'In credit today' : clear ? 'Clear today' : 'Owed today', soon].filter(Boolean).join(' · ')
 	};
 }
 
@@ -1650,7 +1882,7 @@ export function buildDebtSheet(h: StubHousehold, id: string, head: DisplayCurren
 		sub: built.sub,
 		value: fig(d.balance, d.ccy),
 		...(beside ? { alt: beside } : {}),
-		valueNote: isLoan(d) ? 'left to pay' : 'owed today',
+		valueNote: isLoan(d) ? 'left to pay' : d.balance < 0 ? 'in credit' : 'owed today',
 		line: built.line,
 		chips: built.chips,
 		...(built.savedText ? { saved: { ...built.savedText, at: 'section' as const, section: statsAt } } : {}),

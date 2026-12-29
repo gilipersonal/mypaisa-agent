@@ -4,6 +4,7 @@
  * and answers "Copied" for a moment; Hide amounts, which hides a `private` row's value behind the system's dots and its
  * Copy and pencil with it (the owner: "Hide Copy too"), and swaps the line under the section that says the number shows in
  * full; and the aside while a row is being corrected. No door's framework but Svelte's runes for Copy's state. */
+import { MASK } from '#lib/privacy/mask.ts';
 import type { KeyDetail } from '#lib/wealth/records.ts';
 
 /** What the api writes under the section while the record holds an account number (`wealth/key_details.py`). */
@@ -31,14 +32,19 @@ export function hiddenRow(row: Pick<KeyDetail, 'private'>, privacy: boolean): bo
 	return privacy && row.private === true;
 }
 
+/** The api did not send the value: a viewer gets the system's dots in its place, Hide amounts on or off (MA-499). */
+export function withheld(row: Pick<KeyDetail, 'private' | 'value'>): boolean {
+	return row.private === true && row.value === MASK;
+}
+
 /** The pencil a row shows: its edit, unless the row is hidden. */
 export function pencilOf(row: KeyDetail, privacy: boolean): KeyDetail['edit'] {
 	return hiddenRow(row, privacy) ? undefined : row.edit;
 }
 
-/** Copy shows beside a private value on record (an account number), unless it is hidden. */
+/** Copy shows beside a private value on record (an account number), unless it is hidden or was never sent. */
 export function copies(row: KeyDetail, privacy: boolean): boolean {
-	return row.private === true && row.blank !== true && !hiddenRow(row, privacy);
+	return row.private === true && row.blank !== true && !hiddenRow(row, privacy) && !withheld(row);
 }
 
 /** Read from opens its kept file when the api names one. */

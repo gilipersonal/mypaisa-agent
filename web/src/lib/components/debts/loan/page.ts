@@ -3,6 +3,8 @@
 import type { DebtDrawn, LoanYear } from '#lib/wealth/debt-drawn.ts';
 import type { FileRow, History, RecordEdit, RecordSheet, SheetSection } from '#lib/wealth/records.ts';
 import { editTitle } from '#lib/components/records/picture/page.ts';
+import { endsStat } from '../bits/ends.ts';
+import type { DrawnSheet } from './picture.ts';
 
 export { editTitle };
 
@@ -74,6 +76,40 @@ export function partsOf(sheet: Pick<RecordSheet, 'sections' | 'valueEdit'>): Deb
 			...stats.flatMap((s) => s.stats.map((x) => x.edit)),
 			...(details?.rows ?? []).map((r) => r.edit)
 		].filter((e) => e !== undefined)
+	};
+}
+
+/** What the record's own figure is. One of a loan that is over is not left to pay: it may be the last on a record that
+ * was closed. Hidden, neither is told from the other. */
+export function noteOf(sheet: Pick<DrawnSheet, 'value' | 'valueNote' | 'drawn'>, hidden: boolean): string {
+	const { draw } = sheet.drawn;
+	const note = sheet.valueNote ?? '';
+	if (draw.kind !== 'loan' || draw.way !== 'clear') return note;
+	if (hidden) return 'on its record';
+	return Number(sheet.value.amount) === 0 ? note : 'the last figure on record';
+}
+
+/** What is said only of a loan that has something left: the interest to come, what its end will free, the payment that is
+ * next and a payoff that is planned. */
+const TO_COME = new Set(['interest', 'frees', 'next', 'payoff']);
+
+/** The parts as the picture has the loan: one that is paid off speaks of nothing to come, whether the api still does or
+ * not, and its end is said as the drawing has it. Whatever may be corrected stays. */
+export function toldOf(parts: DebtParts, { draw, end }: Pick<DebtDrawn, 'draw' | 'end'>): DebtParts {
+	const over = draw.kind === 'loan' && draw.way === 'clear';
+	const stays = (row: { id: string; edit?: RecordEdit | undefined }) =>
+		!over || row.edit !== undefined || !TO_COME.has(row.id);
+	const rows = parts.events?.rows.filter(stays) ?? [];
+	const all = rows.length === parts.events?.rows.length;
+	return {
+		...parts,
+		stats: parts.stats
+			.map((s) => ({ ...s, stats: s.stats.filter(stays).map((stat) => endsStat(stat, end)) }))
+			.filter((s) => s.stats.length > 0),
+		events:
+			parts.events && (rows.length > 0 || parts.events.history !== undefined)
+				? { ...parts.events, rows, aside: all ? parts.events.aside : count(rows.length, 'event') }
+				: undefined
 	};
 }
 

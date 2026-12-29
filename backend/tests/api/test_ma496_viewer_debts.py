@@ -15,13 +15,13 @@ from mypaisa_agent.domain.home import HOUSEHOLD_VIEW
 from mypaisa_agent.services.masking import mask_debt, mask_document
 from mypaisa_agent.wealth.debts_page import compose_debt_page, compose_debts_page
 from tests.accounts import Accounts
-from tests.debt_worlds import CARDS, CASES, WORLDS
+from tests.debt_worlds import CARDS, CASES, PAYOFFS, WORLDS
 from tests.golden.seeded import asking
 from tests.golden.test_debt_drawn_golden import DEBTS, composed
 from tests.viewer import GUEST, Doc, Json, World, get, leaves, moved, scaled, worlds
 
 PAGE = "/v1/debts"
-MADE_UP = {"cases": CASES, "cards": CARDS}
+MADE_UP = {"cases": CASES, "cards": CARDS, "payoffs": PAYOFFS}
 
 
 def debts_of(world: World, who: str, ids: tuple[str, ...]) -> dict[str, Json]:

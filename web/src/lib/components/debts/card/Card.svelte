@@ -27,6 +27,7 @@
 	import Head from '../bits/Head.svelte';
 	import type { PictureProps } from '../loan/picture.ts';
 	import Boat from './Boat.svelte';
+	import { saidOf } from './credit.ts';
 	import { dayStyle } from './day.ts';
 	import {
 		askedAt,
@@ -44,7 +45,7 @@
 		type Swell
 	} from './days.ts';
 	import { Parts } from './parts.ts';
-	import { marked, placeOf, waveBox, type Box } from './place.ts';
+	import { marked, placeOf, sinceSigns, waveBox, type Box } from './place.ts';
 	import Raft from './Raft.svelte';
 	import { boatOf, Sail } from './sail.svelte.ts';
 	import Sea from './Sea.svelte';
@@ -109,6 +110,10 @@
 	const asked = $derived(w && day !== w.rest ? askedAt(draw, w, day) : undefined);
 	const owes = $derived(w !== undefined && stands(w, day));
 	const boat = $derived(boatOf(at));
+	/** What is owed today, or that it is in credit. */
+	const now = $derived(saidOf(sheet.value, sheet.valueNote, draw.state === 'credit'));
+	/** The boat is at today, its statement paid, and this much has been spent since. */
+	const since = $derived(w?.since === true && day === w.rest);
 	/** The figure counts up once, as the page is shown, and not again when the boat comes back to today. */
 	const counted = { once: false };
 	onMount(() => {
@@ -137,6 +142,7 @@
 	/* ---------- the plates ---------- */
 	let asks = $state(120);
 	let flagWidth = $state(110);
+	let nowWidth = $state(104);
 	const flag = $derived(w ? flagOf(draw, w, day) : undefined);
 	const x = (each: Swell, place: number) => at.x0 + (each.from + place) * at.step;
 	/** What it asks, on the wave. A low wave would leave the boat behind it: then it stands over the boat. */
@@ -156,9 +162,13 @@
 		if (by + apart + half <= x(w, w.long) + 12) return { x: by + apart, y: low };
 		return { x: middle, y: above < 8 ? low : above };
 	});
+	const signs = $derived(
+		w?.since && !at.low ? sinceSigns(at, w, { flag: flagWidth, now: nowWidth }, boat.over) : undefined
+	);
 	const pole = $derived.by(() => {
 		if (!w || !flag || at.low) return undefined;
 		const lift = at.big ? 86 : 70;
+		if (signs && flag.paid) return { ...signs.flag, top: at.water - lift - 48, lift, under: false };
 		const by = x(w, flag.at) + (at.big ? 34 : 26);
 		const left = Math.min(by, at.free - 8 - flagWidth + front * at.span * at.step);
 		return {
@@ -262,8 +272,8 @@
 </script>
 
 {#snippet figure()}
-	{#if asked}<Money fig={asked} />{:else}<CountUp fig={sheet.value} count={!counted.once}>
-			<Money fig={sheet.value} />
+	{#if asked}<Money fig={asked} />{:else}<CountUp fig={now.fig} count={!counted.once}>
+			<Money fig={now.fig} />
 		</CountUp>{/if}
 {/snippet}
 {#snippet chips()}
@@ -277,7 +287,7 @@
 		name={sheet.title}
 		{figure}
 		alt={asked ? undefined : sheet.alt}
-		note={asked ? 'to pay' : sheet.valueNote}
+		note={asked ? 'to pay' : now.note}
 		sub={[{ text: lineOf(draw, w, day) }]}
 		{wide}
 		{chips}
@@ -285,7 +295,7 @@
 	/>
 {/snippet}
 {#snippet body()}
-	<Told {draw} {swells} {front} {day} {tell} uid={frame.uid} onpick={pick} />
+	<Told {draw} {swells} {front} {day} {tell} now={now.fig} uid={frame.uid} onpick={pick} />
 	{#if pencilled}{@render frame.stats()}{/if}
 	{#if !wide}{@render frame.update()}{/if}
 {/snippet}
@@ -421,13 +431,24 @@
 									)}{/if}
 							</span>
 						{:else if w.id === 'balance'}
-							<b><Money fig={sheet.value} /></b><span>{sheet.valueNote ?? 'owed today'}</span>
+							<b><Money fig={now.fig} /></b><span>{now.note}</span>
 						{:else}
 							<b>{w.late ? 'Not in yet' : 'To come'}</b><span>{w.day ? dayName(w.day) : ''}</span>
 						{/if}
 					</button>
 				{/if}
 			{/key}
+			{#if signs && since}
+				<!-- it is where the boat stands already, so it is no button -->
+				<p
+					class="cd-plate on is-now"
+					style:left="{signs.now.x}px"
+					style:top="{signs.now.top}px"
+					bind:clientWidth={nowWidth}
+				>
+					<b><Money fig={now.fig} /></b><span>spent since</span>
+				</p>
+			{/if}
 			{#if flag && pole}
 				<i
 					class="cd-pole"
@@ -444,7 +465,7 @@
 					style:top="{pole.top}px"
 					bind:offsetWidth={flagWidth}
 					onclick={() => {
-						pick(front, flag.paid ? w.rest : w.due);
+						pick(front, flag.paid ? (w.falls ?? w.rest) : w.due);
 					}}
 				>
 					{#if flag.paid && at.big}<span class="cd-tick" aria-hidden="true"><Check /></span>{/if}

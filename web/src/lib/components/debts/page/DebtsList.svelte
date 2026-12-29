@@ -11,6 +11,7 @@
 	import { TestIDs } from '#lib/test-ids.ts';
 	import type { DebtOnPage } from '#lib/wealth/debt-drawn.ts';
 	import type { ListGroup } from '#lib/wealth/records.ts';
+	import { saidOf } from '../card/credit.ts';
 	import { inOrder, rowOf } from '../facts.ts';
 	import Isle from '../isle/Isle.svelte';
 	import { looksOf } from '../isle/look.ts';
@@ -111,6 +112,7 @@
 				{#each debts as d (d.id)}
 					{@const look = looks.get(d.id)}
 					{@const row = rowOf(walk.page, d.id)}
+					{@const now = saidOf(d.now, '')}
 					<li>
 						<a class="dr-row {look ? tint(look) : ''}" href={resolve('/debts/[id]', { id: d.id })}>
 							<span class="ic">
@@ -121,8 +123,9 @@
 								<span><Terms debt={d} until={untilOf(d)} more={privacy.on ? undefined : row?.repaid?.text} /></span>
 							</span>
 							<span class="am">
-								<b><Money fig={d.now} /></b>
-								{#if row?.alt}<span><Money fig={row.fig} /></span>{/if}
+								<b><Money fig={now.fig} /></b>
+								{#if row?.alt}<span><Money fig={saidOf(row.fig).fig} /></span>{/if}
+								{#if now.credit}<span>{now.note}</span>{/if}
 								{#if d.pct}<span>{d.pct}</span>{/if}
 							</span>
 						</a>

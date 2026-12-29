@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { RecordSheet, SheetSection } from '#lib/wealth/records.ts';
 import { SAMPLES } from '../samples/samples.ts';
 import { openDebt } from './open.ts';
-import { partsOf, splitYears } from './page.ts';
+import { caseOf, LOANS, ownOf } from './golden.ts';
+import { noteOf, partsOf, splitYears, toldOf } from './page.ts';
 import { roomOf, TALL, TUCKED } from './room.ts';
 
 const { mortgage, homeloan, balance, card } = SAMPLES;
@@ -66,6 +67,74 @@ describe('MA-496: what stands round a debt’s picture', () => {
 		expect(split?.years.map((y) => y.rows.length)).toEqual(history?.years.map((y) => y.rows.length));
 		expect(splitYears(undefined, mortgage.drawn)).toBeUndefined();
 		expect(splitYears(history, card.drawn)).toBe(history);
+	});
+});
+
+describe('MA-496: a loan that is paid off speaks of nothing to come', () => {
+	const paid = LOANS.filter(([, s]) => s.drawn.draw.way === 'clear');
+	const stat = (id: string) => ({ id, label: id, text: '1', note: '' });
+	const row = (id: string) => ({ id, icon: 'calendar', title: id, note: '' });
+	/** The rows the api has sent of one, whether or not it still does. */
+	const sections = [
+		{ kind: 'stats', title: 'The loan', aside: '', cols: 4, stats: ['payment', 'rate', 'interest', 'frees'].map(stat) },
+		{ kind: 'events', title: 'Events', aside: '4 events', rows: ['next', 'last', 'payoff', 'first'].map(row) }
+	] as unknown as RecordSheet['sections'];
+	const ids = (rows: readonly { id: string }[] | undefined) => rows?.map((r) => r.id);
+
+	it('MA-496: there are such loans to hold it to', () => {
+		expect(paid.length).toBeGreaterThan(1);
+	});
+
+	it.each(paid)('MA-496: %s: no payment that is next, no interest left, nothing it will free', (_, sheet) => {
+		const told = toldOf(partsOf({ sections }), sheet.drawn);
+		expect(ids(told.stats[0]?.stats)).toEqual(['payment', 'rate']);
+		expect(ids(told.events?.rows)).toEqual(['last', 'first']);
+		expect(told.events?.aside).toBe('2 events');
+		const own = toldOf(partsOf(sheet), sheet.drawn);
+		for (const id of ['interest', 'frees', 'next', 'payoff'])
+			expect([...(ids(own.stats[0]?.stats) ?? []), ...(ids(own.events?.rows) ?? [])]).not.toContain(id);
+	});
+
+	it('MA-496: a list or a strip with nothing else in it goes, and what may be corrected stays', () => {
+		const { drawn } = caseOf('closed');
+		const bare = partsOf({ sections });
+		const alone = {
+			...bare,
+			stats: bare.stats.map((s) => ({ ...s, stats: s.stats.filter((x) => x.id === 'frees') })),
+			events: bare.events && { ...bare.events, rows: bare.events.rows.filter((r) => r.id === 'next') }
+		};
+		expect(toldOf(alone, drawn)).toMatchObject({ stats: [], events: undefined });
+		const edited = {
+			...bare,
+			stats: bare.stats.map((s) => ({ ...s, stats: s.stats.map((x) => ({ ...x, edit: { field: x.id } as never })) }))
+		};
+		expect(ids(toldOf(edited, drawn).stats[0]?.stats)).toHaveLength(4);
+	});
+
+	it('MA-496: the last figure of a record that was closed is not “left to pay”, and hidden no two are told apart', () => {
+		const nothing = caseOf('closed');
+		const some = { ...nothing, value: { amount: '300', currency: 'GBP' as const } };
+		expect([noteOf(nothing, false), noteOf(some, false)]).toEqual(['left to pay', 'the last figure on record']);
+		expect(noteOf(some, true)).toBe(noteOf(nothing, true));
+		expect(noteOf(mortgage, true)).toBe('left to pay');
+	});
+
+	it('MA-496: every other loan keeps all it was sent', () => {
+		for (const [name, sheet] of LOANS.filter(([, s]) => s.drawn.draw.way !== 'clear')) {
+			const [parts, told] = [partsOf(sheet), toldOf(partsOf(sheet), sheet.drawn)];
+			expect(
+				told.stats.map((s) => ids(s.stats)),
+				name
+			).toEqual(parts.stats.map((s) => ids(s.stats)));
+			expect(told.events, name).toEqual(parts.events);
+		}
+	});
+
+	it('MA-496: “Ends” is said as the picture has it', () => {
+		const ends = (sheet: (typeof LOANS)[number][1]) =>
+			toldOf(partsOf(sheet), sheet.drawn).stats.flatMap((s) => s.stats.filter((x) => x.id === 'ends'))[0];
+		expect(ends(caseOf('date_alone'))).toMatchObject({ text: 'May 2027', note: 'its end date on record' });
+		expect(ends(ownOf('bnpl_1'))?.note).toMatch(/; its record says May 2027$/);
 	});
 });
 

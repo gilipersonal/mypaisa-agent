@@ -3,11 +3,11 @@
 	"kind": "debt",
 	"over": "Personal loan · UK · Mashu’s",
 	"title": "Loan from a friend",
-	"sub": "",
+	"sub": "Ends May 2027",
 	"value": {"amount": "1200", "currency": "GBP"},
 	"valueNote": "left to pay",
-	"line": "£1,200 left to pay.",
-	"chips": [{"tone": "neutral", "icon": "calendar", "text": "No end on record"}],
+	"line": "£1,200 left to pay. Its record says it ends in May 2027; how it gets paid off is not on record.",
+	"chips": [{"tone": "neutral", "icon": "calendar", "text": "Ends May 2027"}],
 	"admin": true,
 	"ask": "Ask about Loan from a friend",
 	"update": "Update Loan from a friend",
@@ -18,7 +18,7 @@
 			"title": "The loan",
 			"aside": "as recorded",
 			"cols": 3,
-			"stats": [{"id": "ends", "label": "Ends", "text": "Not on record", "note": "no payment or payoff on record"}]
+			"stats": [{"id": "ends", "label": "Ends", "text": "May 2027", "note": "its end date on record"}]
 		},
 		{
 			"kind": "details",
@@ -107,7 +107,7 @@
 		"title": "Loan from a friend",
 		"tone": "c3",
 		"who": "Mashu’s",
-		"end": {"how": "none", "say": [{"text": "No payment on record. Its end date is May 2027."}], "recorded": "May 2027"},
+		"end": {"how": "none", "say": [{"text": "No payment and no payoff on record. Its end date is May 2027."}], "recorded": "May 2027"},
 		"draw": {"kind": "loan", "way": "open", "top": {"amount": "1200", "currency": "GBP"}, "topIs": "today", "leftY": 1.0, "toCome": 0}
 	}
 }

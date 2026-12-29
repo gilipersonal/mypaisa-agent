@@ -6,7 +6,7 @@
 	"sub": "Owed today · next statement Fri 1 Jan",
 	"value": {"amount": "85", "currency": "GBP"},
 	"valueNote": "owed today",
-	"line": "Owed today. £85 is on the statement.",
+	"line": "Owed today. £85 is owed. The Tue 1 Dec statement’s £300 was paid in full on Tue 15 Dec.",
 	"chips": [{"tone": "neutral", "icon": "calendar", "text": "Next statement Fri 1 Jan"}],
 	"admin": true,
 	"ask": "Ask about Willow card",
@@ -29,7 +29,7 @@
 		{
 			"kind": "events",
 			"title": "Events",
-			"aside": "2 events",
+			"aside": "3 events",
 			"rows": [
 				{
 					"id": "next",
@@ -38,6 +38,13 @@
 					"note": "due Tue 26 Jan; MyPaisa asks then: in full, the minimum, or part?",
 					"text": "to come",
 					"chip": {"tone": "info", "text": "Next"}
+				},
+				{
+					"id": "paid",
+					"icon": "circle-check",
+					"title": "Paid in full · Tue 15 Dec",
+					"note": "a transfer, not spending",
+					"fig": {"amount": "300", "currency": "GBP", "pre": "−"}
 				},
 				{"id": "statement", "icon": "receipt", "title": "Statement · Tue 1 Dec", "note": "minimum £25, due Sat 26 Dec", "fig": {"amount": "300", "currency": "GBP"}}
 			]

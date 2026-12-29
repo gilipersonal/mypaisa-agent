@@ -3,11 +3,11 @@
 	"kind": "debt",
 	"over": "Credit card · UK · Mashu’s",
 	"title": "Lotus card",
-	"sub": "Owed today",
+	"sub": "In credit today",
 	"value": {"amount": "-35", "currency": "GBP"},
-	"valueNote": "owed today",
-	"line": "Owed today. -£35 is on the statement.",
-	"chips": [],
+	"valueNote": "in credit",
+	"line": "Nothing owed today. £35 is in credit, and the Wed 2 Dec statement’s £120 was paid in full.",
+	"chips": [{"tone": "add", "icon": "circle-check", "text": "In credit"}, {"tone": "add", "icon": "circle-check", "text": "Paid in full"}],
 	"admin": true,
 	"ask": "Ask about Lotus card",
 	"update": "Update Lotus card",
@@ -28,8 +28,9 @@
 		{
 			"kind": "events",
 			"title": "Events",
-			"aside": "1 event",
+			"aside": "2 events",
 			"rows": [
+				{"id": "paid", "icon": "circle-check", "title": "Paid in full", "note": "a transfer, not spending", "fig": {"amount": "120", "currency": "GBP", "pre": "−"}},
 				{"id": "statement", "icon": "receipt", "title": "Statement · Wed 2 Dec", "note": "minimum £25, due Sun 27 Dec", "fig": {"amount": "120", "currency": "GBP"}}
 			]
 		},

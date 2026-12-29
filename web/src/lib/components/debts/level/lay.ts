@@ -18,6 +18,8 @@ export interface Room {
 	foot: number;
 	/** A phone's picture, from edge to edge. */
 	phone: boolean;
+	/** A phone's one button stands over its foot. */
+	pill: boolean;
 	/** How high the strip with the walk's words is, on a wide page. */
 	strip: number;
 	/** The dashed peak stands over the hill, so the hill may be lower. */
@@ -42,11 +44,11 @@ export interface Pads {
 	sky: Pad;
 }
 export function padsOf(room: Room): Pads {
-	const { width, height, side, foot, phone, strip, peak, ends } = room;
+	const { width, height, side, foot, phone, pill, strip, peak, ends } = room;
 	const free = width - side;
 	const seen = height - foot;
 	const tight = phone && seen < TIGHT;
-	const bottom = phone ? foot + (tight ? 42 : 60) : strip + 26;
+	const bottom = phone ? foot + (tight || !pill ? 42 : 60) : strip + 26;
 	const deep = height - bottom;
 	const isle = phone
 		? clamp(tight ? 130 : 168, Math.min(width * 0.56, seen * 0.56), 250)
@@ -58,7 +60,7 @@ export function padsOf(room: Room): Pads {
 	const cliff = free - (phone ? isle * 0.74 : Math.min(200, free * 0.3));
 	const low = !phone && height < LOW;
 	// with no chain the island hangs over the hill itself, so a short picture's hill is lower
-	const sky = !ends && tight ? 0.68 : !ends && !phone ? 0.6 : phone ? 0.52 : 0.5;
+	const sky = !ends && (tight || !phone) ? 0.68 : phone ? 0.52 : 0.5;
 	const over = peak ? (phone ? (tight ? 58 : 74) : low ? 34 : 92) : deep * sky;
 	return {
 		isle,
@@ -82,7 +84,8 @@ export interface Laid {
 
 export function laidOf(view: RidgeView, walk: Walk, was?: Laid): Laid {
 	const ground = view.ground;
-	const from = walk.t[0] ?? walk.now;
+	// today's height, which its lights and its interest are drawn to; a cleared loan has none left
+	const from = walk.now === walk.t.at(-1) ? walk.first : walk.now;
 	const top = view.y(from);
 	// once it is cleared the sheet lies flat: the hill is where it was, on the new ground
 	const flat = ground - top < 6 && was !== undefined && was.ground > 0;
@@ -114,13 +117,17 @@ export interface Lamp {
 	w: number;
 }
 /** A light in the paper under the path for each payment, dark until the walker has passed it. The last has none: the flag
- * stands there. Where the hill is too low to hold one there are none. */
+ * stands there. Where the hill is too low to hold one there are none, and where the months stand too close there is one for
+ * every few. */
 export function lampsOf(laid: Laid, walk: Walk, phone: boolean): Lamp[] {
 	const gap = (laid.xs[2] ?? 0) - (laid.xs[1] ?? 0);
 	const w = clamp(2.6, gap * 0.52, 7);
 	const y = laid.top + (phone ? 8 : 13);
 	if (walk.end === null || y + w * 1.5 > laid.ground - 2) return [];
-	return walk.t.slice(1, -1).map((month, i) => ({ month, x: laid.xs[i + 1] ?? 0, y, w }));
+	const every = gap > 0 ? Math.max(1, Math.ceil((w + 1.2) / gap)) : 1;
+	return walk.t
+		.map((month, i) => ({ month, x: laid.xs[i] ?? 0, y, w }))
+		.filter(({ month }) => month > walk.now && month < (walk.t.at(-1) ?? 0) && (month - walk.now) % every === 0);
 }
 
 export interface Wedge {
@@ -146,11 +153,22 @@ export function wedgeOf(laid: Laid, gathered: readonly number[], high: number): 
 	return { x, y: laid.ground - h, w, h, path: `M0 ${h.toFixed(1)} ${steps} H${w.toFixed(1)} V${h.toFixed(1)} Z`, at };
 }
 
-/** Which of the interest's months are named: each December that has room, and the last. On a phone the last alone. */
-export function namedOf(walk: Walk, phone: boolean): number[] {
+/** Two of the interest's sums side by side, in px. */
+const SUM = 90;
+
+/** Which of the interest's months are named: each December that has room, and the last. On a phone the last alone. `xs` is
+ * where each month of the walk is. */
+export function namedOf(walk: Walk, phone: boolean, xs?: readonly number[]): number[] {
 	const last = walk.months.length - 1;
-	const ends = walk.months.flatMap((m, i) => (!phone && m.month.endsWith('-12') && i < last - 5 ? [i] : []));
-	return last < 0 ? [] : [...ends.slice(-3), last];
+	if (last < 0) return [];
+	const named = [last];
+	if (phone) return named;
+	const x = (i: number) => xs?.[i + 1] ?? 0;
+	for (let i = last - 6; i >= 0 && named.length < 4; i--) {
+		const room = !xs || (x(named[0] ?? last) - x(i) >= SUM && x(i) - (xs[0] ?? 0) >= SUM - 12);
+		if (walk.months[i]?.month.endsWith('-12') && room) named.unshift(i);
+	}
+	return named;
 }
 
 export interface Hung {

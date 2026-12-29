@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TestIDs } from '#lib/test-ids.ts';
 import { SAMPLES } from '../samples/samples.ts';
 import DebtCase from './DebtCase.svelte';
+import { caseOf } from './golden.ts';
 import { carLoan } from './made-up.ts';
 import { openDebt } from './open.ts';
 import { partsOf } from './page.ts';
@@ -104,6 +105,15 @@ describe('MA-496: a loan that repays', () => {
 		expect(words).toContain('Height is what is left.');
 		expect(words).not.toContain('Each notch is a payment.');
 		expect(words).toContain('To pay in all, to Apr 2027');
+	});
+
+	it('MA-496: one with no interest has nothing to look into: it would open on what is seen already', async () => {
+		const sheet = caseOf('three_owners');
+		expect(
+			sheet.drawn.draw.months?.some((m) => m.cut),
+			'the case is cut'
+		).toBe(true);
+		expect(read(await drawn(sheet))).not.toContain('Look inside');
 	});
 
 	it('MA-496: one that knows its rate says all there is to pay as the loan and its interest', async () => {

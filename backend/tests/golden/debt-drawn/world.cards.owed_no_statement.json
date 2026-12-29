@@ -6,7 +6,7 @@
 	"sub": "Owed today",
 	"value": {"amount": "210", "currency": "GBP"},
 	"valueNote": "owed today",
-	"line": "Owed today. £210 is on the statement.",
+	"line": "Owed today. £210 is owed, and no statement is on record.",
 	"chips": [],
 	"admin": true,
 	"ask": "Ask about Shop card",

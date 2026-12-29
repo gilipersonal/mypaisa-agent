@@ -54,6 +54,7 @@ from mypaisa_agent.wealth.debts import (
     name_shown,
     never_over,
     payment_in,
+    taken,
 )
 from mypaisa_agent.wealth.deposits import add_months, months_from
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL, in_head, rate_pair
@@ -68,6 +69,7 @@ from mypaisa_agent.wealth.rows import (
     name_of_member,
     number_attr,
     owner_names,
+    place_in,
     short_name,
     text_attr,
 )
@@ -442,10 +444,11 @@ def short_loan(x: Worked) -> str:
 def told_apart(x: Worked, short: str) -> str:
     """The button of a loan whose short name another shares, what tells it apart first, so it is still there when the
     button is too narrow for the rest: the place in its brackets, or its lender or its place after the name. "Home loan
-    · Fern Bank" says "Fern Bank home loan"."""
+    · Fern Bank" says "Fern Bank home loan", and so does "Home loan · Fern Bank (pre-EMI)"."""
     name = name_of(x.d.holding)
-    _, bracket, inside = name.removesuffix(")").rpartition(" (")
-    own = inside.partition(",")[0] if bracket and name.endswith(")") else name[len(short) :].lstrip(" ·,")
+    before, bracket, inside = name.removesuffix(")").rpartition(" (")
+    in_brackets = bool(bracket) and name.endswith(")")
+    own = (place_in(inside) if in_brackets else "") or (before if in_brackets else name)[len(short) :].lstrip(" ·,")
     if not own or not name.startswith(short):
         return name_shown(x.d)
     kind = short if short[1:2].isupper() else short[:1].lower() + short[1:]
@@ -460,9 +463,12 @@ def buttons_of(debts: Sequence[Worked]) -> Mapping[str, str]:
 
 
 def end_words(c: Ctx, x: Worked, ends: str | None) -> str:
-    """When a debt ends, in words: the month it clears, told apart from an end on record that comes after it; or, for
-    one that never clears, the end on record, and whether that has gone by."""
+    """When a debt ends, in words: the month it clears, told apart from an end on record that comes after it and from a
+    month that is only taken, its planned payoff having gone; or, for one that never clears, the end on record, and
+    whether that has gone by."""
     on_record = (x.d.ends or "")[:MONTH_TEXT]
+    if ends is not None and taken(x):
+        return f"Taken as cleared {month_year(ends)}"
     if ends is not None:
         return f"{'Paid off' if on_record > ends else 'Ends'} {month_year(ends)}"
     if not on_record:

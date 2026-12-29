@@ -1,10 +1,13 @@
 // MA-496: what the range is without a mouse, a screen or an eye on it.
 import { render } from 'svelte/server';
 import { describe, expect, it, vi } from 'vitest';
-import { household, TODAY } from './made.ts';
+import { cutSheet } from './cut.ts';
+import { layOut } from './lay.ts';
+import { household, payoffs, TODAY } from './made.ts';
 import Mark from './Mark.svelte';
 import type { RangeProps } from './props.ts';
 import Ridge from './Ridge.svelte';
+import Sheet from './Sheet.svelte';
 import Small from './Small.svelte';
 
 const { t, sheets, marks = [] } = household();
@@ -58,6 +61,34 @@ describe('MA-496: the range for a keyboard and a screen reader', () => {
 			expect(body).toContain(kind);
 			expect(body).toContain('aria-label="Overpaid"');
 		}
+	});
+});
+
+describe('MA-496: a sheet of the range', () => {
+	const lay = layOut(payoffs({ width: 1156, height: 632 }));
+	const drawn = (j: number, nth: number): string => {
+		const cut = cutSheet(lay, j);
+		if (!cut) throw new Error('no sheet');
+		return render(Sheet, { props: { id: 's', cut, nth, ground: lay.ground, shared: 'x', on: j > 0 } }).body;
+	};
+
+	it('MA-496: its land and its torn leaves are drawn inside its own edge, and its edge over them', () => {
+		const body = drawn(1, 0);
+		const inside = body.indexOf('<g clip-path="url(#s-in)">');
+		expect(inside).toBeGreaterThan(0);
+		expect(body.indexOf('rz-fold')).toBeGreaterThan(inside);
+		expect(body.match(/rz-leaf\d/g)).toHaveLength(3);
+		expect(body.indexOf('rz-edge')).toBeGreaterThan(body.lastIndexOf('rz-leaf'));
+	});
+
+	it('MA-496: a print is only for one with no land to tell it by', () => {
+		expect(drawn(2, 1)).not.toContain('x-print');
+		const thin = layOut(household());
+		const j = thin.sheets.findIndex((s, i) => i > 0 && s.nth > 0 && cutSheet(thin, i)?.inside === null);
+		const cut = cutSheet(thin, j);
+		if (!cut) throw new Error('none is thin');
+		const props = { id: 's', cut, nth: 1, ground: thin.ground, shared: 'x', on: true };
+		expect(render(Sheet, { props }).body).toContain('x-print-1');
 	});
 });
 

@@ -72,14 +72,38 @@ export const CASES = {
 	),
 	/** A balance with no statement. */
 	balance: card({ state: 'owed', say: [{ fig: gbp('1458') }, { text: ' is owed. No statement is on record.' }] }, owed),
+	/** Its statement was paid, before it was due, and something new has been spent. */
+	spentSince: card(
+		{
+			state: 'owed',
+			say: [
+				{ fig: gbp('85') },
+				{ text: ' is owed today. The Sat 14 Nov statement’s ' },
+				{ fig: gbp('1458') },
+				{ text: ' was paid in full on Tue 24 Nov.' }
+			],
+			statement: {
+				day: '2026-11-14',
+				due: '2026-12-03',
+				days: 19,
+				paidDay: '2026-11-24',
+				...asked,
+				left: gbp('0'),
+				leftY: 0
+			},
+			next: { day: '2026-12-14', due: '2027-01-02', days: 19 }
+		},
+		{ value: gbp('85'), chips: [], sub: 'Owed today' }
+	),
+	/** What the api sends of a card in credit: its own amount is under nothing, and its due day may be still to come. */
 	credit: card(
 		{
 			state: 'credit',
-			say: [{ text: 'The card owes you ' }, { fig: gbp('40') }, { text: '. Nothing is to pay.' }],
-			statement: { day: '2026-11-01', due: '2026-11-20', days: 19, ...asked, left: gbp('0'), leftY: 0 },
+			say: [{ fig: gbp('40') }, { text: ' is in credit, so nothing is owed.' }],
+			statement: { day: '2026-11-20', due: '2026-12-09', days: 19, ...asked, left: gbp('0'), leftY: 0 },
 			next: toCome
 		},
-		{ value: gbp('-40'), valueNote: 'in credit', chips: [], sub: 'In credit' }
+		{ value: gbp('-40'), chips: [], sub: 'Owed today' }
 	),
 	none: card(
 		{ state: 'none', say: [{ text: 'Nothing is owed, and no statement is on record yet.' }] },

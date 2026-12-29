@@ -4,6 +4,9 @@
 	import { resolve } from '$app/paths';
 	import Money from '#lib/components/records/Money.svelte';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
+	import type { DebtOnPage } from '#lib/wealth/debt-drawn.ts';
+	import type { Fig } from '#lib/wealth/overview.ts';
+	import { inCredit, saidOf } from '../card/credit.ts';
 	import Isle from '../isle/Isle.svelte';
 	import Small from '../ridge/Small.svelte';
 	import { highest, type Member } from './members.ts';
@@ -17,7 +20,15 @@
 	let wide = $state(0);
 	const lines = $derived(member.part?.lists.flatMap((l) => (l.kind === 'rows' ? l.lines : [])) ?? []);
 	const loanOf = (to: (typeof lines)[number]['to']) => (to && 'record' in to ? walk.find(to.record) : undefined);
+	/** A card is no loan, but it is theirs, and has a page. */
+	const cardOf = (to: (typeof lines)[number]['to']) =>
+		to && 'record' in to ? walk.cards.find((c) => c.id === to.record) : undefined;
+	/** The api's lines are of what is owed. A card in credit is not, and is why they come to less than the lines do. */
+	const credits = $derived(
+		walk.cards.filter((c) => inCredit(c.now) && c.owners.length === 1 && c.owners[0] === member.part?.id)
+	);
 	const to = $derived(member.part?.to);
+	const lower = (words: string) => words.charAt(0).toLowerCase() + words.slice(1);
 </script>
 
 <p class="dr-say first">
@@ -37,9 +48,21 @@
 			/>
 		{/if}
 	</div>
+{/if}
+{#snippet carded(card: DebtOnPage, name: string, fig: Fig | undefined, note?: string)}
+	<a class="dr-row" href={resolve('/debts/[id]', { id: card.id })}>
+		<span class="ic"><Isle what="raft" tone={card.tone} nth={0} size={52} /></span>
+		<span class="tx"><b>{name}</b><span>{card.who}&nbsp;· {lower(untilOf(card))}</span></span>
+		<span class="am">
+			{#if fig}<b><Money {fig} /></b>{/if}{#if note}<span>{note}</span>{/if}
+		</span>
+	</a>
+{/snippet}
+{#if lines.length + credits.length > 0}
 	<ul class="dr-rows">
-		{#each lines as line (line.label)}
+		{#each lines as line, i (`${line.label} ${String(i)}`)}
 			{@const loan = loanOf(line.to)}
+			{@const card = cardOf(line.to)}
 			<li>
 				{#if loan}
 					<a class="dr-row {tint(loan.look)}" href={resolve('/debts/[id]', { id: loan.id })}>
@@ -49,6 +72,8 @@
 							{#if line.fig}<b><Money fig={line.fig} /></b>{/if}
 						</span>
 					</a>
+				{:else if card}
+					{@render carded(card, line.label, line.fig)}
 				{:else}
 					<div class="dr-row">
 						<span class="ic"></span>
@@ -60,8 +85,12 @@
 				{/if}
 			</li>
 		{/each}
+		{#each credits as card (card.id)}
+			{@const now = saidOf(card.now)}
+			<li>{@render carded(card, card.title, now.fig, now.note)}</li>
+		{/each}
 	</ul>
-{:else}
+{:else if member.sheets.length === 0}
 	<p class="dr-say">No debt is in {member.row.label}’s name.</p>
 {/if}
 {#if member.part?.open && to && 'view' in to}

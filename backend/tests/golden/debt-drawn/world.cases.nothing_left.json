@@ -3,11 +3,11 @@
 	"kind": "debt",
 	"over": "Buy now, pay later · UK · Akash’s",
 	"title": "Sofa plan · Willow",
-	"sub": "Ends Nov 2026",
+	"sub": "Paid off Oct 2026",
 	"value": {"amount": "0", "currency": "GBP"},
 	"valueNote": "left to pay",
-	"line": "Of £1,200 borrowed at 0% over 1 years, payments from Sun 2 Nov 2025. 12 payments made, 0 to go.",
-	"chips": [{"tone": "add", "icon": "circle-check", "text": "On its original plan"}, {"tone": "neutral", "icon": "calendar", "text": "Ends Mon 2 Nov 2026"}],
+	"line": "Of £1,200 borrowed at 0% over 1 year, payments from Sun 2 Nov 2025. 12 payments made. Paid off Oct 2026.",
+	"chips": [{"tone": "add", "icon": "circle-check", "text": "Paid off Oct 2026"}],
 	"admin": true,
 	"ask": "Ask about Sofa plan · Willow",
 	"update": "Update Sofa plan · Willow",
@@ -19,34 +19,33 @@
 				"value": [
 					[0.0, 1.0],
 					[0.0, 0.9166666666666666],
-					[0.0821917808219178, 0.8333333333333334],
-					[0.16712328767123288, 0.75],
-					[0.25205479452054796, 0.6666666666666666],
-					[0.3287671232876712, 0.5833333333333334],
-					[0.4136986301369863, 0.5],
-					[0.4958904109589041, 0.4166666666666667],
-					[0.5808219178082191, 0.3333333333333333],
-					[0.663013698630137, 0.25],
-					[0.7479452054794521, 0.16666666666666666],
-					[0.8328767123287671, 0.08333333333333333],
-					[0.915068493150685, 0.0]
+					[0.08982035928143713, 0.8333333333333334],
+					[0.18263473053892215, 0.75],
+					[0.2754491017964072, 0.6666666666666666],
+					[0.3592814371257485, 0.5833333333333334],
+					[0.45209580838323354, 0.5],
+					[0.5419161676646707, 0.4166666666666667],
+					[0.6347305389221557, 0.3333333333333333],
+					[0.7245508982035929, 0.25],
+					[0.8173652694610778, 0.16666666666666666],
+					[0.9101796407185628, 0.08333333333333333],
+					[1.0, 0.0]
 				],
-				"dashed": [[1.0, 0.0]],
 				"ys": [],
-				"xs": [{"label": "Nov 2025", "at": 0.0}, {"label": "Nov 2026", "at": 1.0}],
+				"xs": [{"label": "Nov 2025", "at": 0.0}, {"label": "Oct 2026", "at": 1.0}],
 				"scaleRight": true,
-				"dots": [{"x": 0.915068493150685, "y": 0.0, "amount": {"amount": "0", "currency": "GBP"}, "pre": "Now "}],
-				"legend": [{"key": "line", "text": "Paid down"}, {"key": "dash", "text": "The schedule ahead"}],
-				"aria": "The balance from Nov 2025, as paid, against the plan to Nov 2026"
+				"dots": [{"x": 1.0, "y": 0.0, "amount": {"amount": "0", "currency": "GBP"}, "pre": "Now "}],
+				"legend": [{"key": "line", "text": "Paid down"}],
+				"aria": "The balance from Nov 2025, as paid, to Oct 2026"
 			}
 		},
 		{
 			"kind": "stats",
 			"title": "The loan",
 			"aside": "tap the rate to correct it",
-			"cols": 4,
+			"cols": 3,
 			"stats": [
-				{"id": "payment", "label": "Payment", "fig": {"amount": "100", "currency": "GBP"}, "note": "on the 2nd · not autopay"},
+				{"id": "payment", "label": "Payment", "fig": {"amount": "100", "currency": "GBP"}, "note": "a month, while it ran"},
 				{
 					"id": "rate",
 					"label": "Rate",
@@ -62,32 +61,15 @@
 						"note": "Save writes a correction with its audit row. The end date and the interest left follow from the rate; the EMI stays as recorded."
 					}
 				},
-				{"id": "interest", "label": "Interest left", "fig": {"amount": "0", "currency": "GBP"}, "note": "over 0 payments"},
-				{"id": "frees", "label": "Then frees", "fig": {"amount": "100", "currency": "GBP"}, "note": "a month, from Dec 2026"}
-			],
-			"note": "The payment and the end date are worked out from the terms, so they are not edited themselves: correct the rate and they follow.",
-			"noteIcon": "square-function"
+				{"id": "ends", "label": "Paid off", "text": "Oct 2026", "note": "with its last payment"}
+			]
 		},
 		{
 			"kind": "events",
 			"title": "Events",
 			"aside": "12 payments made",
 			"rows": [
-				{
-					"id": "next",
-					"icon": "bell",
-					"title": "Next: Mon 2 Nov",
-					"note": "MyPaisa asks: was November’s EMI paid?",
-					"fig": {"amount": "100", "currency": "GBP"},
-					"chip": {"tone": "info", "text": "Due"}
-				},
-				{
-					"id": "last",
-					"icon": "calendar-check",
-					"title": "Payment · Fri 2 Oct 2026",
-					"note": "autopay, in this week’s digest",
-					"fig": {"amount": "100", "currency": "GBP"}
-				},
+				{"id": "last", "icon": "calendar-check", "title": "Payment · Fri 2 Oct 2026", "note": "the last on record", "fig": {"amount": "100", "currency": "GBP"}},
 				{"id": "first", "icon": "flag", "title": "First payment · Sun 2 Nov 2025", "note": "1 year at 0%", "fig": {"amount": "1200", "currency": "GBP"}}
 			],
 			"history": {
@@ -200,7 +182,7 @@
 		"by": "Willow",
 		"tone": "c1",
 		"who": "Akash’s",
-		"end": {"how": "clear", "say": [{"text": "Nothing is left to pay."}]},
+		"end": {"how": "clear", "say": [{"text": "It was paid off in Oct 2026."}]},
 		"draw": {
 			"kind": "loan",
 			"way": "clear",

@@ -28,6 +28,9 @@ const PAGES: Record<string, RangePage> = {
 	'a card alone': only((d) => d.id === 'card'),
 	'thirty debts': threefold()
 };
+const WORLDS = ['cards', 'cases', 'many', 'one', 'payoffs'] as const;
+const world = (name: (typeof WORLDS)[number]): RangePage => read(`debt-drawn/world.${name}.json`) as RangePage;
+for (const name of WORLDS) PAGES[`the world of ${name}`] = world(name);
 const WIDTHS = [320, 390, 768, 1024, 1440, 1920];
 const at = (width: number) => {
 	vi.stubGlobal('window', { innerWidth: width });
@@ -113,6 +116,144 @@ describe('MA-496: the page of Debts', () => {
 		expect(words(html)).toContain('No loan is owed');
 		expect(html).not.toContain('role="tab"');
 		expect(words(draw(only(() => false)))).toContain('A loan or a card you add starts the range.');
+	});
+
+	it('MA-496: several cards: each is named with its own amount and holder, and each is one press from its page', () => {
+		const page = world('cards');
+		for (const width of [390, 1440]) {
+			at(width);
+			const html = draw(page);
+			const rows = [...html.matchAll(/<a class="dr-one[^>]*href="[^"]*\/debts\/(\w+)"[\s\S]*?<\/a>/g)];
+			expect(rows.map((r) => r[1])).toEqual(['part', 'owed', 'owed_no_statement']);
+			const said = rows.map((r) => words(r[0]));
+			expect(said[0]).toMatch(/Travel card.*Mashu.*£900/);
+			expect(said[1]).toMatch(/Everyday card.*Akash.*£640/);
+			// the page's own summary is of one card, whichever came first: it is not said over another's amount
+			expect(words(html)).not.toMatch(/£640 is on the statement|Statement · Thu 10 Dec/);
+			expect(words(html)).toContain('Show all 7 cards');
+		}
+	});
+
+	it('MA-496: every card is in the list over the page, what each owes said as it is', () => {
+		const html = draw(world('cards'), { show: 'cards' });
+		const rows = new Map(
+			[...html.matchAll(/<a class="dr-one[^>]*href="[^"]*\/debts\/(\w+)"[\s\S]*?<\/a>/g)].map((r) => [
+				r[1],
+				words(r[0])
+			])
+		);
+		expect([...rows.keys()].toSorted()).toEqual(
+			world('cards')
+				.drawn.debts.map((d) => d.id)
+				.toSorted()
+		);
+		expect(rows.get('credit')).toMatch(/Lotus card.*£35 in credit/);
+		expect(rows.get('credit')).not.toMatch(/[-−]£35/);
+		expect(rows.get('cleared_on_a_day')).toMatch(/Harbour card.*Akash.*£0 owed/);
+		expect(rows.get('part')).toContain('next bill Tue 29 Dec');
+		const hidden = words(draw(world('cards'), { show: 'cards', hidden: true }));
+		expect(hidden).not.toMatch(/in credit|owed/);
+	});
+
+	it('MA-496: two or three cards are all on the page, and one card is told of whole, as it was', () => {
+		at(1440);
+		const page = world('cards');
+		const two = { ...page, drawn: { ...page.drawn, debts: page.drawn.debts.slice(0, 2) } };
+		expect(draw(two).match(/<a class="dr-one/g)).toHaveLength(2);
+		expect(words(draw(two))).not.toMatch(/Show all \d+ cards/);
+		const one = draw(PAGES['one loan and a card'] ?? WHOLE);
+		expect(one).not.toContain('dr-one');
+		expect(words(one)).toContain('Open its page');
+	});
+
+	it('MA-496: one that is paid off is counted on the way to the list that has it', () => {
+		at(1440);
+		const page = world('cases');
+		expect(page.drawn.debts).toHaveLength(13);
+		expect(words(draw(page))).toMatch(/Show all 13 ?\. The other 10 come to £/);
+		// one still owed and one that is not: the second is in the list, and comes to nothing
+		const [open, clear] = [page.drawn.debts[0], page.drawn.debts.find((d) => d.end.how === 'clear')];
+		if (!open || !clear) throw new Error('none paid off');
+		const two = { ...open, after: clear.now };
+		const said = words(draw({ ...page, drawn: { ...page.drawn, debts: [two, clear] } }));
+		expect(said).toContain('Show all 2');
+		expect(said).not.toMatch(/The one loan|other 1 comes/);
+	});
+
+	it('MA-496: an end the record alone gives is said as it is on the loan’s own page', () => {
+		const page = world('cases');
+		at(1440);
+		const friend = words(draw(page, { show: 'front', front: 'date_alone' }));
+		expect(friend).toContain('Ends May 2027 its end date on record');
+		expect(friend).toContain('End date May 2027');
+		expect(friend).not.toMatch(/Not known|no date on record|No end date/i);
+		// planned for a month that has gone by: what is taken is said as taken, and no payoff as still to come
+		const family = words(draw(page, { show: 'front', front: 'payoff_gone' }));
+		expect(family).toContain('Ends Jan 2027 taken as cleared; planned for Oct 2026');
+		expect(family).toContain('Taken as cleared in Jan 2027');
+		expect(family).not.toMatch(/To be paid off|Planned payoff [A-Z]/);
+		const list = words(draw(page, { show: 'list' }));
+		expect(list).toContain('end date May 2027');
+		expect(list).toContain('taken as cleared in Jan 2027');
+	});
+
+	it('MA-496: a card in credit is so much in credit wherever Debts names it', () => {
+		const page = world('cards');
+		const [lotus] = page.drawn.debts.filter((d) => d.id === 'credit');
+		const { card } = page.summary;
+		if (!lotus || !card) throw new Error('no card in credit');
+		const alone: RangePage = {
+			...page,
+			drawn: { ...page.drawn, debts: [lotus] },
+			groups: page.groups.map((g) => ({ ...g, rows: g.rows.filter((r) => r.id === 'credit') })),
+			summary: {
+				...page.summary,
+				card: { ...card, title: lotus.title, lead: 'Owed today.', text: '-£35 is on the statement.' }
+			}
+		};
+		for (const width of [390, 1440]) {
+			at(width);
+			const said = words(draw(alone));
+			expect(said).toMatch(/£35 in credit/);
+			expect(said).not.toMatch(/[-−]£35|Owed today/);
+		}
+		expect(words(draw(page, { show: 'list' }))).not.toMatch(/[-−]£35/);
+	});
+
+	it('MA-496: what the loans not shown come to is not said where a card’s balance is in it', () => {
+		at(1440);
+		const page: RangePage = {
+			...WHOLE,
+			drawn: {
+				...WHOLE.drawn,
+				debts: WHOLE.drawn.debts.map((d) => (d.id === 'card' ? { ...d, now: { ...d.now, amount: '900' } } : d))
+			}
+		};
+		expect(words(draw(page))).toContain('Show all 9');
+		expect(words(draw(page))).not.toContain('The other');
+	});
+
+	it('MA-496: one loan has no row to pick from, no way to a next one, and no list of itself', () => {
+		for (const width of [390, 1440]) {
+			at(width);
+			for (const page of [world('one'), PAGES['one loan'] ?? WHOLE]) {
+				const html = draw(page);
+				expect(html).not.toMatch(/role="tab"|dr-dock|dr-go [lr]/);
+				expect(words(html)).not.toContain('Show all');
+				expect(words(html)).toContain('The one loan');
+			}
+		}
+	});
+
+	it('MA-496: a member who owes on a card alone is not told that no debt is in their name', () => {
+		const said = words(draw(world('cards'), { show: 'person', who: 'Mashu' }));
+		expect(said).toMatch(/Travel card.*£900/);
+		expect(said).not.toContain('No debt is in');
+		// one in credit is why £865 is owed and not £900; hidden, nothing says that one is
+		expect(said).toMatch(/Lotus card.*£35 in credit/);
+		expect(words(draw(world('cards'), { show: 'person', who: 'Mashu', hidden: true }))).not.toMatch(
+			/in credit|Lotus card/
+		);
 	});
 
 	it('MA-496: while it is being read there is only its shape, said once', () => {

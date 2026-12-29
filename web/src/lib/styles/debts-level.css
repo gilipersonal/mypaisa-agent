@@ -241,6 +241,12 @@
 	box-shadow: var(--mp-shadow-raised);
 	color: var(--mp-ink);
 }
+/* with no walk there is nothing to press, and it is as wide as its words */
+.lvl-strip:not(:has(.lvl-acts)) {
+	right: auto;
+	max-width: calc(100% - 16px - max(16px, var(--lvl-side)));
+	padding-right: 18px;
+}
 .lvl-pill {
 	position: absolute;
 	z-index: 7;
@@ -348,6 +354,9 @@
 	margin: 0;
 	padding: 0;
 	list-style: none;
+}
+.lvl-unknown li:last-child:nth-child(odd) {
+	grid-column: 1 / -1;
 }
 .lvl-unknown li {
 	display: flex;

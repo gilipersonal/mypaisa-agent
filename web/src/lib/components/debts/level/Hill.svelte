@@ -73,7 +73,15 @@
 	/** Nothing is known of the way it comes down, so mist lies along the path. */
 	const veiled = $derived(draw.way === 'level' && draw.toCome === 0 && !hidden);
 	/** What was before the picture's first month is on record: then no mist comes in from the left. */
-	const past = $derived(paid && walk.v.some((y) => y > 0));
+	const past = $derived(walk.first < walk.now && walk.v.some((y) => y > 0));
+	/** Each payment made has its notch, as on a loan that repays; the walk of a cleared one is a year at a time or none. */
+	const notches = $derived(
+		past && !paid
+			? walk.t
+					.filter((t) => t > walk.first && t <= walk.now)
+					.map((t) => ({ id: `n${String(t)}`, t, kind: 'notch' as const, say: '' }))
+			: []
+	);
 
 	let stripHigh = $state(84);
 	const pads = $derived(
@@ -83,6 +91,7 @@
 			side,
 			foot,
 			phone: !wide,
+			pill: pill !== undefined,
 			strip: strip && wide ? stripHigh : 0,
 			peak: peak !== undefined,
 			ends: walk.end !== null
@@ -142,7 +151,8 @@
 		if (!past && !(paid && tall < s))
 			all.push({ ...bank(0, top - s * 0.9, from - (wide ? 8 : 5), tall + s * 0.8, s, 3), kind: 'near' });
 		if (walk.end === null) {
-			const w = wide ? (width - side) * 0.3 + side : width * 0.34;
+			// on a phone a wider one is a white wall
+			const w = wide ? (width - side) * 0.3 + side : width * 0.25;
 			all.push({ ...bank(width - w, top - s * 1.8, w, tall + s * 2.4, s, 4), kind: 'far' });
 		} else if (veiled) {
 			const span = (xs.at(-1) ?? from) - from;
@@ -164,7 +174,7 @@
 
 	const gathered = $derived(interest && !hidden ? gatheredOf(draw, walk) : undefined);
 	const wedge = $derived(laid && gathered ? wedgeOf(laid, gathered, draw.leftY) : undefined);
-	const marked = $derived(namedOf(walk, !wide));
+	const marked = $derived(namedOf(walk, !wide, laid?.xs));
 	/** The chain hangs before the hill's edge on a wide page, so the last sum keeps this far from it. */
 	const CHAIN = 18;
 
@@ -177,7 +187,7 @@
 	const gap = $derived.by(() => {
 		if (!laid || !peak || draw.leftY <= 0) return undefined;
 		const { xs, ground, top } = laid;
-		const [first, last] = [xs[0] ?? 0, xs.at(-1) ?? 0];
+		const [first, last] = [xs[walk.now - walk.first] ?? xs[0] ?? 0, xs.at(-1) ?? 0];
 		const part = (peak.top - walk.now) / ((walk.end ?? peak.top) - walk.now);
 		const summit = { x: first + (last - first) * part, y: ground - (ground - top) / draw.leftY };
 		return plateBy(summit, { w: plateWide, h: plateHigh }, { width, phone: !wide, man: { x: first, y: top } });
@@ -256,6 +266,7 @@
 			marks={walk.end === null || paid
 				? []
 				: [
+						...notches,
 						{
 							id: ID,
 							t: walk.end,
