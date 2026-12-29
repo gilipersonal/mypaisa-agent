@@ -341,6 +341,8 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-498 | The made-up household gets a fresh set of invented names, everywhere it is used | To Do | §13 | none |  |
 | MA-499 | A viewer is sent a debt's account number, which an asset's page hides from them | In Review | §8.3, §13 | none |  |
 | MA-500 | On Debts, a home loan's next payment does not say which home, and three rarer cases read wrong | To Do | §8.3 | none |  |
+| MA-501 | An asset's own page joins the world of the islands, illustrated and in motion, as a debt's page is | In Progress | §8.3, §8.4 | todo |  |
+| MA-502 | Assets and Debts have a search that finds one record or a whole type and goes straight to it | In Progress | §8.3, §8.4 | todo |  |
 
 ## Phase 3: Deposits, policies and four currencies (MA-188)
 

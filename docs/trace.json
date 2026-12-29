@@ -20479,6 +20479,47 @@
       "notes": "Filed 28 Dec 2026, seen while planning MA-496. A debt's documents go to a viewer as they are, account number included, while an asset's sheet masks it. Debts' amounts stay shown to viewers (Arun, 20 Dec 2026); only the whole number goes. Built with MA-496's server part, on the same yes (Arun, 29 Dec 2026: \"Build debts\"): docs/backend/debts-page-design.md, section 12. Estimate 0, as MA-495: a small bug the phase's buffer covers. Related: MA-496, MA-396."
     },
     {
+      "key": "MA-501",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "An asset's own page joins the world of the islands, illustrated and in motion, as a debt's page is",
+      "status": "In Progress",
+      "labels": [
+        "backend",
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "todo",
+      "notes": "Arun, 29 Dec 2026: \"I want you to work on the asset details page. Make it illustrative with motion graphics and animations like you did for the debt details page.\" Its options round, docs/design/reviews/MA-501/, draws its boards. Every fact of MA-489's page stays. Estimate 5 days, as MA-496's own-page half and MA-489 together. Related: MA-489, MA-491, MA-496, MA-497, MA-471, MA-459.",
+      "code": []
+    },
+    {
+      "key": "MA-502",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Assets and Debts have a search that finds one record or a whole type and goes straight to it",
+      "status": "In Progress",
+      "labels": [
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "todo",
+      "notes": "Arun, 29 Dec 2026: \"There should be a search option for both assets, summary and debt summary page, so that I can search for a particular asset or asset type or debt type and drill down into it directly.\" Read as the summary page of Assets and the summary page of Debts. Drawn as the second pick of MA-501's round, docs/design/reviews/MA-501/, which draws its boards. The app-wide Search page (MA-180, phase 8) stays its own story. Related: MA-497, MA-496, MA-501, MA-353.",
+      "code": []
+    },
+    {
       "key": "MA-500",
       "type": "Bug",
       "epic": "MA-187",
