@@ -131,7 +131,7 @@ async def test_the_page_on_the_wire_is_camel_case_with_nothing_null(v5: FakeStor
     service = DebtsService(reader_over(v5))
     page = debts_page_out(await service.debts(as_v5("akash"), "household", "GBP"))
     doc = cast("Doc", json.loads(page.model_dump_json(by_alias=True, exclude_none=True)))
-    assert set(doc) == {"empty", "head", "admin", "groups", "comingUp", "summary", "currency", "few"}
+    assert set(doc) == {"empty", "head", "admin", "groups", "comingUp", "summary", "currency", "few", "drawn"}
     assert doc["few"] is True
     summary = cast("Doc", doc["summary"])
     assert set(summary) == {"hero", "runoff", "byMember", "card", "chart"}

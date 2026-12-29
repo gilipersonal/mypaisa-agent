@@ -426,6 +426,14 @@ def payment_in(d: Debt, month: str) -> Decimal:
     return d.payment if d.payment is not None else ZERO
 
 
+def overpaid_in(d: Debt) -> dict[str, Decimal]:
+    """What was overpaid in each month, two in one month added up (MA-496)."""
+    out: dict[str, Decimal] = {}
+    for day, amount in d.overpaid:
+        out[day[:MONTH_TEXT]] = WIDE.add(out.get(day[:MONTH_TEXT], ZERO), amount)
+    return out
+
+
 class Loan(NamedTuple):
     """A loan worked out from its terms (`loanOf`): its first month, its next payment's, its history as paid, what is
     left from today and its original plan; `open` when no end is on record. `past` is its history by its terms up to the
@@ -482,7 +490,7 @@ def loan_of(today: str, d: Debt) -> Loan:
     plans run it); with neither it has no end on record, `open`."""
     made = d.payments_made or 0
     first = (d.first_payment or today)[:MONTH_TEXT]
-    extra = {day[:MONTH_TEXT]: amount for day, amount in d.overpaid}
+    extra = overpaid_in(d)
     r = d.fraction
     payment = d.payment if d.payment is not None else ZERO
     nxt = next_month_of(today, d, first)
@@ -706,9 +714,37 @@ def coming_up(c: Ctx, debts: Sequence[Debt], view: str) -> tuple[DatedRow, ...]:
     return tuple(row for _, row in sorted(rows, key=lambda x: x[0]))
 
 
+class PaidSince(NamedTuple):
+    """What a card's dated payments since its statement come to, and the day they reached all of it."""
+
+    amount: Decimal
+    day: str | None
+
+
+def paid_since(s: Statement | None, events: Sequence[Event]) -> PaidSince:
+    """Only what is dated after the statement: a payment on its own day is taken as one it already counts."""
+    if s is None:
+        return PaidSince(ZERO, None)
+    made = sorted(
+        (e.effective_date.isoformat(), amount.amount)
+        for e in events
+        if e.type is EventType.REPAYMENT
+        and isinstance(amount := e.payload.get("amount"), Money)
+        and (s.day is None or e.effective_date.isoformat() > s.day)
+    )
+    total = ZERO
+    for day, amount in made:
+        total = WIDE.add(total, amount)
+        if total >= s.balance > 0:
+            return PaidSince(total, day)
+    return PaidSince(total, None)
+
+
 def card_section(a: AssetFigures, d: Debt) -> CardSummary:
-    """A card in words, with its statement, how it was paid and its next statement (`cardSection`)."""
+    """A card in words, with its statement, how it was paid and its next statement (`cardSection`). The day it was paid
+    is said only where a dated payment gives one, never the day it was due (the owner, 29 Dec 2026, MA-496)."""
     s = d.statement
+    paid = paid_since(s, a.history.get(d.id, ())).day
     rows: list[DatedRow] = []
     if s is not None and s.day:
         rows.append(
@@ -727,7 +763,7 @@ def card_section(a: AssetFigures, d: Debt) -> CardSummary:
             DatedRow(
                 id="paid",
                 icon="circle-check",
-                title=f"Paid in full · {day_label(s.due)}",
+                title="Paid in full" if paid is None else f"Paid in full · {day_label(paid)}",
                 note=f"{source}a transfer, not spending",
                 fig=fig(s.balance, d.ccy, MINUS),
             )
@@ -745,8 +781,8 @@ def card_section(a: AssetFigures, d: Debt) -> CardSummary:
         )
     if s is not None and d.balance == 0 and s.day:
         text = (
-            f"The {day_label(s.day)} statement{APOSTROPHE}s {money(s.balance, d.ccy)} was paid in full on "
-            f"{day_label(s.due)}, so nothing is owed and no interest is charged."
+            f"The {day_label(s.day)} statement{APOSTROPHE}s {money(s.balance, d.ccy)} was paid in full"
+            f"{'' if paid is None else f' on {day_label(paid)}'}, so nothing is owed and no interest is charged."
         )
     else:
         text = f"{money(d.balance, d.ccy)} is on the statement."
@@ -1328,10 +1364,12 @@ def compose_debts(a: AssetFigures, reader: Reader, view: str, currency: Currency
             Stat(
                 id="free",
                 label="Debt-free",
-                text=month_year(f"{longest.loan.last_month}-01") if longest is not None else "Today",
+                text=month_year(f"{longest.loan.last_month}-01")
+                if longest is not None
+                else ("No end date" if total > 0 else "Today"),
                 note=f"the {SHORT.get(longest.d.id) or name_shown(longest.d)} ends"
                 if longest is not None
-                else "nothing is owed",
+                else ("no end is on record" if total > 0 else "nothing is owed"),
             ),
         ),
     )

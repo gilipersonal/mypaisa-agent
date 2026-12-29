@@ -1,0 +1,39 @@
+{
+	"drawn": {
+		"today": "2026-12-02",
+		"kind": "personal_loan",
+		"title": "Personal loan",
+		"by": "HSBC",
+		"tone": "c3",
+		"who": "Mashu’s",
+		"end": {
+			"how": "payoff",
+			"say": [{"text": "No payment on record. What is left is cleared in Sep 2027, the planned payoff."}],
+			"month": "2027-09",
+			"label": "Sep 2027",
+			"lump": {"amount": "7381", "currency": "GBP"}
+		},
+		"draw": {
+			"kind": "loan",
+			"way": "level",
+			"top": {"amount": "7381", "currency": "GBP"},
+			"topIs": "today",
+			"leftY": 1.0,
+			"toCome": 0,
+			"toGo": 9,
+			"since": "today",
+			"months": [
+				{"month": "2027-01", "label": "Jan 2027", "left": {"amount": "7381", "currency": "GBP"}, "leftY": 1.0},
+				{"month": "2027-02", "label": "Feb 2027", "left": {"amount": "7381", "currency": "GBP"}, "leftY": 1.0},
+				{"month": "2027-03", "label": "Mar 2027", "left": {"amount": "7381", "currency": "GBP"}, "leftY": 1.0},
+				{"month": "2027-04", "label": "Apr 2027", "left": {"amount": "7381", "currency": "GBP"}, "leftY": 1.0},
+				{"month": "2027-05", "label": "May 2027", "left": {"amount": "7381", "currency": "GBP"}, "leftY": 1.0},
+				{"month": "2027-06", "label": "Jun 2027", "left": {"amount": "7381", "currency": "GBP"}, "leftY": 1.0},
+				{"month": "2027-07", "label": "Jul 2027", "left": {"amount": "7381", "currency": "GBP"}, "leftY": 1.0},
+				{"month": "2027-08", "label": "Aug 2027", "left": {"amount": "7381", "currency": "GBP"}, "leftY": 1.0},
+				{"month": "2027-09", "label": "Sep 2027", "left": {"amount": "0", "currency": "GBP"}, "leftY": 0.0}
+			],
+			"marks": [{"id": "payoff", "day": "2027-09"}]
+		}
+	}
+}

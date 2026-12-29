@@ -1,4 +1,4 @@
-/** Look-ups by id over the two debt documents (MA-496), for both looks: a fact is read where the api wrote it, and never
+/** Look-ups by id over the two debt documents (MA-496): a fact is read where the api wrote it, and never
  * repeated in `drawn`. No sum of money is made here, and no figure or date is read out of words. */
 import type { DebtOnPage, DebtsDrawn, MonthEnds } from '#lib/wealth/debt-drawn.ts';
 import type { Fig } from '#lib/wealth/overview.ts';

@@ -20428,6 +20428,30 @@
       "notes": "Asked for on 28 Dec 2026, on the Debts pick (Arun: \"think of revolutionizing the home screen and asset screen also based on the concepts that you have used in the [debt] screen ... surreal looks, and 3D motion graphics, animations ... At the same time, is to be accessible\"). Its options round, docs/design/reviews/MA-497/, drew both pages in three ways of the islands and once as tickets. He chose no single one (28 Dec 2026: \"For home and assets, I need a blend of 2A and 2B ... I like the way how things can be moved around as a carousel\", with \"the sheets that come out from the bottom\" on the iPhone): the blend is 3a, The turning islands, with sheets on a phone, picked on 29 Dec 2026 (\"Yes build it\", to \"Shall I build Home and Assets like this?\"); its boards are set down from the live drawing, and the loading state on them was added there. The tickets and the switch went on 29 Dec 2026 with those of Debts (\"Tickets doesn't look good\"). An asset's own page keeps MA-489's picture. Under phase 2 with the other Home and Assets stories built early. The iPhone follows its boards when Arun says. Depends on MA-496. Related: MA-477, MA-489, MA-491, MA-492."
     },
     {
+      "key": "MA-499",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A viewer is sent a debt's account number, which an asset's page hides from them",
+      "status": "In Progress",
+      "labels": [
+        "backend",
+        "bug",
+        "security"
+      ],
+      "arch": [
+        "8.3",
+        "13"
+      ],
+      "ui": false,
+      "design": "none",
+      "code": [
+        "backend/src/mypaisa_agent/services/debts.py",
+        "backend/src/mypaisa_agent/services/masking.py"
+      ],
+      "notes": "Filed 28 Dec 2026, seen while planning MA-496. A debt's documents go to a viewer as they are, account number included, while an asset's sheet masks it. Debts' amounts stay shown to viewers (Arun, 20 Dec 2026); only the whole number goes. Built with MA-496's server part, on the same yes (Arun, 29 Dec 2026: \"Build debts\"): docs/backend/debts-page-design.md, section 12. Estimate 0, as MA-495: a small bug the phase's buffer covers. Related: MA-496, MA-396."
+    },
+    {
       "key": "MA-496",
       "type": "Story",
       "epic": "MA-187",
@@ -20453,7 +20477,7 @@
         "web/src/lib/wealth/debt-drawn.ts",
         "web/src/lib/wealth/records.ts"
       ],
-      "notes": "Asked for on 28 Dec 2026 (Arun: \"Make it more colorful, detailed. The card should be more proper. Think about more beautiful designs which are eye-catching, surreal, accessible.\"). Its options round, docs/design/reviews/MA-496/, drew three designs of both pages. He first picked 1b, Floating islands, with a switch to 1c, Tickets out (28 Dec 2026), and changed it on 29 Dec 2026: \"I need a blend between paper mountain and floating islands, not the tickets. Tickets doesn't look good.\" So 1c and the switch are gone, and 1a and 1b are blended as 1d, The range and the islands (docs/design/reviews/MA-496/kit/blend.md): the paper range is what is owed, month by month, and each loan's island is chained to the month it ends. It is drawn for his OK; its boards follow it, before any code. The v7 board files draw 1b and 1c as first picked and are superseded; no row cites them, and they go when the blend's boards are drawn. The api's part, the field drawn on the two debt documents (docs/backend/debts-page-design.md), and what the browser builds (docs/design/reviews/MA-496/web-plan.md) wait on Arun's yes for the server, and the browser's part on the blend. A loan's page keeps MA-473's two sides until then. Under phase 2 with the other Debts pages built early (MA-446, MA-447, MA-473). The iPhone follows its boards when Arun says. Related: MA-489, MA-446."
+      "notes": "Asked for on 28 Dec 2026 (Arun: \"Make it more colorful, detailed. The card should be more proper. Think about more beautiful designs which are eye-catching, surreal, accessible.\"). Its options round, docs/design/reviews/MA-496/, drew three designs of both pages. He first picked 1b, Floating islands, with a switch to 1c, Tickets out (28 Dec 2026), and changed it on 29 Dec 2026: \"I need a blend between paper mountain and floating islands, not the tickets. Tickets doesn't look good.\" So 1c and the switch are gone, and 1a and 1b are blended as 1d, The range and the islands (docs/design/reviews/MA-496/kit/blend.md): the paper range is what is owed, month by month, and each loan's island is chained to the month it ends. He picked it the same day: \"Build debts\", to all four pages, the server's part and MA-499. The api's part is the field drawn on the two debt documents (docs/backend/debts-page-design.md, its three questions answered yes); what the browser builds is docs/design/reviews/MA-496/build-plan.md. A loan's page keeps MA-473's two sides until then. Under phase 2 with the other Debts pages built early (MA-446, MA-447, MA-473). The iPhone follows its boards when Arun says. Related: MA-489, MA-446."
     },
     {
       "key": "MA-495",

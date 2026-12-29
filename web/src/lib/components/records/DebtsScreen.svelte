@@ -24,6 +24,8 @@
 	import { useShell } from '#lib/components/shell/actions.ts';
 	import { PageWidth } from '#lib/components/shell/page-width.svelte.ts';
 	import { useWealth } from '#lib/components/wealth/context.ts';
+	import { looksOf } from '#lib/components/debts/isle/look.ts';
+	import { CARD_FROM } from '#lib/components/sheets/drag.ts';
 	import type { Overview } from '#lib/wealth/overview.ts';
 	import DatedList from './DatedList.svelte';
 	import { debtsView } from './filters.svelte.ts';
@@ -94,6 +96,20 @@
 	});
 	const reveal = $derived(data !== undefined && !settled);
 	const parts = $derived(data ? partsOf(data.summary) : undefined);
+	/** The document drawn as the range and the islands, where it is one (MA-496). */
+	const drawn = $derived(data?.drawn ? { ...data, drawn: data.drawn } : undefined);
+	const ranged = $derived(drawn !== undefined);
+	/** Read once, the first time there is a range to draw. */
+	const reading = $derived(ranged ? import('#lib/components/debts/page/DebtsRange.svelte') : undefined);
+	/** On a phone the picture is the whole page, and its sky goes up behind the heading. Said here, not asked by `:has()`:
+	 * that would be asked again at every step of the walk. */
+	const phone = $derived(width.width < CARD_FROM);
+	const drawnOne = $derived(record.data !== undefined && !record.data.missing && !!record.data.drawn);
+	/** A debt has the thing and the shade on its own page that it has on this one. */
+	const look = $derived(drawn && id !== undefined ? looksOf(drawn.drawn.debts).get(id) : undefined);
+	/** Its place while it is read, fetched when it is first drawn: a page with no range never asks for it. */
+	let shape: Promise<typeof import('#lib/components/debts/page/RangeShape.svelte')> | undefined;
+	const place = () => (shape ??= import('#lib/components/debts/page/RangeShape.svelte'));
 </script>
 
 {#snippet partsCard()}
@@ -123,7 +139,7 @@
 			</div>
 		</Msg>
 	{:else if record.data}
-		<Sheet sheet={record.data} back={{ href: '/debts', label: 'All debts' }} wide={width.wide} />
+		<Sheet sheet={record.data} back={{ href: '/debts', label: 'All debts' }} wide={width.wide} {look} />
 	{:else if record.isError}
 		<Msg
 			icon="refresh-cw"
@@ -142,6 +158,31 @@
 	{:else}
 		<RecordShape back={{ href: '/debts', label: 'All debts' }} name={chosenRow?.name} wide={width.wide} />
 		<p class="sr-only" aria-live="polite">Reading the record…</p>
+	{/if}
+{/snippet}
+
+<!-- MA-496 (1d): the range and the islands, where the document can be drawn; until then the page as it was -->
+{#snippet waiting()}
+	{#await place() then read}<read.default />{/await}
+{/snippet}
+{#snippet range()}
+	{#if drawn}
+		{#await reading}
+			{@render waiting()}
+		{:then read}
+			{#if read}
+				<read.default
+					page={drawn}
+					{id}
+					{kind}
+					onview={(v: string) => {
+						choice.setView(v);
+					}}
+				/>
+			{/if}
+		{/await}
+	{:else}
+		{@render waiting()}
 	{/if}
 {/snippet}
 
@@ -244,7 +285,11 @@
 	</div>
 {/snippet}
 
-<div class="mp-pagepad adp">
+<div
+	class="mp-pagepad adp"
+	class:dr-under-sky={phone && id === undefined && (ranged || (!data && !page.isError)) && !data?.empty}
+	class:dl-under-sky={phone && id !== undefined && drawnOne}
+>
 	<header class="mp-pagehead">
 		<div class="hd-t">
 			{#if solo && id}
@@ -312,6 +357,8 @@
 		</div>
 	{:else}
 		{#if id !== undefined}<div class="rp" class:mp-reveal={record.data !== undefined}>{@render recordPane()}</div>{/if}
-		{#if id === undefined || listed}<div class="contents" hidden={id !== undefined}>{@render list()}</div>{/if}
+		{#if id === undefined || listed}<div class="contents" hidden={id !== undefined}>
+				{#if drawn !== undefined || !data}{@render range()}{:else}{@render list()}{/if}
+			</div>{/if}
 	{/if}
 </div>

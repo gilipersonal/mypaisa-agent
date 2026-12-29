@@ -1,0 +1,1055 @@
+/* The credit card's own page (MA-496, option 1d, picked 29 Dec 2026), ported from the round's 1d/card.css: the sea at the
+   foot of the range, the paper sky round a low sun, the statement's wave, the card on its raft. Every colour is made from
+   the tokens; --cd-blue, --cd-gold and --cd-plum are the light theme's own, by night too (day.ts). The sheet beside it is
+   the frame's (debts-loan.css); what this page puts in it is at the end, by its own names, for on a phone it stands in the
+   shell. */
+.cd-scene {
+	--blue: var(--cd-blue, var(--mp-chart-2));
+	--brown: var(--cd-gold, var(--mp-chart-4));
+	--plum: var(--cd-plum, var(--mp-chart-5));
+	--sky-a: color-mix(in srgb, var(--blue) 40%, var(--mp-hero-ink));
+	--sky-b: color-mix(in oklab, var(--mp-coral) 34%, var(--mp-pause-bg));
+	--sky-c: color-mix(in oklab, var(--mp-coral) 10%, var(--mp-pause-bg));
+	--sun: var(--mp-coral);
+	--glow: color-mix(in oklab, var(--mp-coral) 34%, var(--mp-pause-bg));
+	--cut: var(--mp-hero-ink);
+	--line: var(--mp-hero);
+	--sea-0: color-mix(in oklab, var(--blue) 42%, var(--mp-hero-ink));
+	--sea-1: color-mix(in oklab, var(--blue) 66%, var(--mp-hero-ink));
+	--sea-2: color-mix(in oklab, var(--blue) 92%, var(--mp-hero));
+	--sea-3: color-mix(in oklab, var(--blue) 58%, var(--mp-hero));
+	--wood: color-mix(in oklab, var(--brown) 58%, var(--mp-hero-ink));
+	--wood-l: color-mix(in oklab, var(--brown) 34%, var(--mp-hero-ink));
+	--wood-d: color-mix(in oklab, var(--brown) 86%, var(--mp-hero));
+	--navy: var(--mp-hero);
+	--gold: color-mix(in oklab, var(--brown) 34%, var(--mp-hero-ink));
+	--far: color-mix(in oklab, var(--blue) 52%, var(--sky-a));
+	--shade: color-mix(in srgb, var(--mp-hero) 30%, transparent);
+	overflow: clip;
+	isolation: isolate;
+	background: var(--sky-b);
+	color: var(--mp-ink);
+	cursor: grab;
+	touch-action: pan-y;
+	-webkit-user-select: none;
+	user-select: none;
+}
+.t-dark .cd-scene {
+	--sky-a: color-mix(in oklab, var(--blue) 24%, var(--mp-bg));
+	--sky-b: color-mix(in oklab, var(--plum) 60%, var(--mp-bg));
+	--sky-c: color-mix(in oklab, var(--mp-coral) 48%, var(--plum));
+	--sun: color-mix(in oklab, var(--mp-chart-4) 34%, var(--mp-hero-ink));
+	--glow: color-mix(in oklab, var(--mp-chart-4) 46%, var(--plum));
+	--cut: color-mix(in oklab, var(--mp-hero-ink-2) 90%, var(--mp-hero));
+	--line: var(--mp-hero-ink-2);
+	--sea-0: color-mix(in oklab, var(--blue) 54%, var(--mp-hero));
+	--sea-1: color-mix(in oklab, var(--blue) 38%, var(--mp-hero));
+	--sea-2: color-mix(in oklab, var(--blue) 22%, var(--mp-bg));
+	--sea-3: color-mix(in oklab, var(--blue) 10%, var(--mp-bg));
+	--wood: color-mix(in oklab, var(--brown) 44%, var(--mp-hero-2));
+	--wood-l: color-mix(in oklab, var(--brown) 40%, var(--mp-hero-ink-2));
+	--wood-d: color-mix(in oklab, var(--brown) 26%, var(--mp-bg));
+	--navy: var(--mp-hero-2);
+	--gold: var(--mp-chart-4);
+	--far: color-mix(in oklab, var(--blue) 40%, var(--mp-hero));
+	--shade: color-mix(in srgb, var(--mp-bg) 55%, transparent);
+}
+.cd-scene.drag {
+	cursor: grabbing;
+}
+.cd-scene svg {
+	display: block;
+	overflow: visible;
+}
+:is(.cd-sky, .cd-far, .cd-strip, .cd-sea, .cd-rail, .cd-raft, .cd-tags) {
+	position: absolute;
+	left: 0;
+	pointer-events: none;
+}
+:is(.cd-strip, .cd-tags) {
+	top: 0;
+}
+:is(.cd-far, .cd-strip, .cd-rail, .cd-tags, .cd-raft, .cd-bed, .cd-boat, .cd-bank) {
+	will-change: transform;
+}
+
+/* ================= the sky ================= */
+.cd-sky {
+	inset: 0;
+}
+.cd-sky > svg {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+.cd-ring {
+	fill: color-mix(in oklab, var(--sky-b) var(--p), var(--sky-a));
+	stroke: color-mix(in srgb, var(--cut) 34%, transparent);
+	stroke-width: 1.2;
+}
+.cd-ring.warm {
+	fill: color-mix(in oklab, var(--sky-c) calc((var(--p) - 60%) * 1.9), var(--sky-b));
+}
+.t-dark .cd-ring {
+	stroke: color-mix(in srgb, var(--mp-ink) 12%, transparent);
+}
+.cd-glow {
+	fill: var(--glow);
+}
+.cd-sun,
+.cd-glint rect {
+	fill: var(--sun);
+}
+.cd-cloud {
+	fill: color-mix(in srgb, var(--cut) 62%, transparent);
+}
+.t-dark .cd-cloud {
+	fill: color-mix(in srgb, var(--mp-ink) 9%, transparent);
+}
+.cd-gull {
+	fill: var(--line);
+}
+.cd-stars {
+	fill: var(--mp-hero-ink);
+	opacity: 0;
+}
+.t-dark .cd-stars {
+	opacity: 0.8;
+}
+/* it cools while a wave stands */
+.cd-cool {
+	position: absolute;
+	inset: 0;
+	background: color-mix(in srgb, var(--blue) 17%, transparent);
+	opacity: 0;
+}
+.t-dark .cd-cool {
+	background: color-mix(in srgb, var(--mp-bg) 40%, transparent);
+}
+/* on a phone it comes out of the plain sky behind the page's heading */
+.dl.phone .cd-sky::after {
+	content: '';
+	position: absolute;
+	inset: 0 0 auto;
+	height: 110px;
+	background: linear-gradient(var(--sky-a), transparent);
+}
+/* the frame's own lies over the boat at the top of its wave, and this sky has one already */
+.dl-page.phone .cd-scene::after {
+	content: none;
+}
+.cd-far .r0 {
+	fill: color-mix(in oklab, var(--far) 80%, var(--cut));
+}
+.t-dark .cd-far .r0 {
+	fill: color-mix(in oklab, var(--far) 82%, var(--mp-hero-ink-2));
+}
+.cd-far .s0 {
+	fill: var(--mp-hero-ink);
+}
+.t-dark .cd-far .s0 {
+	fill: var(--mp-hero-ink-2);
+}
+.cd-far .r1 {
+	fill: var(--far);
+}
+.cd-far .r2 {
+	fill: color-mix(in oklab, var(--far) 80%, var(--blue));
+}
+.cd-far .e0 {
+	fill: none;
+	stroke: var(--cut);
+	stroke-width: 1.4;
+	stroke-linejoin: round;
+	vector-effect: non-scaling-stroke;
+}
+
+/* ================= the wave ================= */
+.cd-wave {
+	position: absolute;
+	will-change: transform, opacity;
+}
+.cd-wave svg {
+	width: 100%;
+	height: 100%;
+}
+.cd-wave path {
+	vector-effect: non-scaling-stroke;
+}
+.cd-w-up path {
+	stroke: color-mix(in srgb, var(--mp-hero-ink) 46%, transparent);
+	stroke-width: 1;
+}
+.cd-w-up .b0 {
+	fill: var(--mp-hero);
+}
+.cd-w-up .b1 {
+	fill: color-mix(in oklab, var(--blue) 70%, var(--mp-hero));
+}
+.cd-w-up .b2 {
+	fill: color-mix(in oklab, var(--blue) 54%, var(--mp-hero-ink));
+}
+.cd-w-up .b3 {
+	fill: var(--blue);
+}
+.cd-w-up .b4 {
+	fill: color-mix(in oklab, var(--blue) 34%, var(--mp-hero-ink));
+}
+.t-dark .cd-w-up .b4 {
+	fill: color-mix(in oklab, var(--blue) 52%, var(--mp-hero-ink));
+}
+.cd-w-up .b5 {
+	fill: color-mix(in oklab, var(--blue) 78%, var(--mp-hero-ink));
+}
+.cd-w-up .b6 {
+	fill: color-mix(in oklab, var(--blue) 60%, var(--mp-hero));
+}
+.cd-w-up .b7 {
+	fill: color-mix(in oklab, var(--mp-coral) 58%, var(--mp-hero-ink));
+}
+.t-dark .cd-w-up .b7 {
+	fill: color-mix(in oklab, var(--mp-coral) 52%, var(--plum));
+}
+.cd-w-up .fo {
+	fill: var(--mp-hero-ink);
+	stroke: var(--mp-hero);
+	stroke-width: 1.3;
+	stroke-linejoin: round;
+}
+.t-dark .cd-w-up .fo {
+	fill: color-mix(in oklab, var(--mp-hero-ink) 86%, var(--blue));
+	stroke: var(--mp-bg);
+}
+.cd-w-up .dr {
+	fill: var(--mp-hero-ink);
+}
+.cd-w-up .least {
+	fill: none;
+	stroke: var(--mp-coral);
+	stroke-width: 3;
+	stroke-dasharray: 1 7;
+	stroke-linecap: round;
+}
+/* the thin paper it leaves behind */
+.cd-w-was .wf {
+	fill: color-mix(in srgb, var(--cut) 34%, transparent);
+}
+.cd-w-was .wi {
+	fill: color-mix(in srgb, var(--cut) 26%, transparent);
+}
+.t-dark .cd-w-was :is(.wf, .wi) {
+	fill: color-mix(in srgb, var(--mp-ink) 9%, transparent);
+}
+.cd-w-was .wc {
+	fill: color-mix(in srgb, var(--cut) 58%, transparent);
+}
+.t-dark .cd-w-was .wc {
+	fill: color-mix(in srgb, var(--mp-ink) 22%, transparent);
+}
+.cd-w-was .wl {
+	fill: none;
+	stroke: var(--line);
+	stroke-width: 1.6;
+	stroke-dasharray: 5 5;
+	stroke-linecap: round;
+}
+.cd-w-to path {
+	fill: color-mix(in srgb, var(--cut) 26%, transparent);
+	stroke: var(--line);
+	stroke-width: 2;
+	stroke-dasharray: 6 6;
+	stroke-linecap: round;
+}
+.t-dark .cd-w-to path {
+	fill: color-mix(in srgb, var(--mp-ink) 8%, transparent);
+}
+.cd-w-to .t0 {
+	stroke-opacity: 0.5;
+}
+.cd-w-to .t1 {
+	stroke-opacity: 0.75;
+}
+
+/* ================= the sea, and the days on it ================= */
+.cd-sea {
+	right: 0;
+	bottom: 0;
+	overflow: clip;
+	overflow-clip-margin: 16px;
+}
+.cd-bed {
+	position: absolute;
+}
+.cd-bed path {
+	fill: var(--sea-3);
+	stroke: color-mix(in srgb, var(--cut) 70%, transparent);
+	stroke-width: 1.6;
+}
+.cd-bed.b0 path {
+	fill: var(--sea-0);
+	stroke: var(--cut);
+	stroke-width: 2.2;
+}
+.cd-bed.b1 path {
+	fill: var(--sea-1);
+}
+.cd-bed.b2 path {
+	fill: var(--sea-2);
+}
+.t-dark .cd-bed path {
+	stroke: color-mix(in srgb, var(--mp-ink) 30%, transparent);
+}
+.cd-glint {
+	position: absolute;
+}
+.cd-rail {
+	width: 100%;
+	height: 0;
+}
+/* on a small phone the boat's day may stand over the mooring post */
+.cd-scene.low .cd-rail {
+	z-index: 1;
+}
+.cd-rail i {
+	position: absolute;
+	top: 9px;
+	width: 6px;
+	height: 6px;
+	margin-left: -3px;
+	border-radius: 3px;
+	background: var(--mp-hero-ink);
+	box-shadow: 0 0 0 1.5px var(--mp-hero);
+}
+.cd-rail i.to {
+	box-shadow: 0 0 0 1.5px var(--mp-hero-2);
+}
+.cd-rail i.big {
+	top: 6px;
+	width: 8px;
+	height: 12px;
+	margin-left: -4px;
+}
+.cd-rail i.done {
+	background: var(--mp-hero);
+	box-shadow: 0 0 0 1.5px var(--mp-hero-ink);
+}
+.t-dark .cd-rail i.done {
+	background: var(--mp-coral);
+	box-shadow: 0 0 0 1.5px var(--mp-bg);
+}
+.cd-pill {
+	position: absolute;
+	top: 11px;
+	left: 0;
+	padding: 4px 11px;
+	border-radius: 13px;
+	background: var(--mp-ink);
+	box-shadow: 0 0 0 2px var(--mp-surface);
+	color: var(--mp-surface);
+	font: 600 13px/18px var(--mp-font);
+	white-space: nowrap;
+}
+/* it has come down: two rings go out over the water, once */
+.cd-rings {
+	position: absolute;
+	z-index: 1;
+	pointer-events: none;
+}
+.cd-rings ellipse {
+	fill: none;
+	stroke: var(--mp-hero-ink);
+	stroke-width: 2.4;
+	opacity: 0;
+	animation: cd-ring 900ms 170ms ease-out;
+}
+.cd-rings ellipse + ellipse {
+	animation-delay: 320ms;
+}
+@keyframes cd-ring {
+	from {
+		transform: scale(0.3);
+		opacity: 0;
+	}
+	25% {
+		opacity: 1;
+	}
+	to {
+		transform: none;
+		opacity: 0;
+	}
+}
+
+/* ================= the boat of paper ================= */
+.cd-boat {
+	position: absolute;
+	top: 0;
+	left: 0;
+	transform-origin: 50% 82%;
+	cursor: grab;
+	touch-action: pan-y;
+}
+.cd-boat.still {
+	pointer-events: none;
+}
+.dl .cd-boat:focus-visible {
+	outline-offset: 0;
+	border-radius: 20px;
+}
+.cd-boat :is(.v-b0, .v-b1, .v-b2) {
+	stroke: var(--mp-hero);
+	stroke-width: 1.7;
+	stroke-linejoin: round;
+}
+.t-dark .cd-boat :is(.v-b0, .v-b1, .v-b2) {
+	stroke: var(--mp-bg);
+}
+.v-b0 {
+	fill: var(--mp-hero-ink);
+}
+.v-b1 {
+	fill: color-mix(in oklab, var(--mp-hero-ink) 84%, var(--blue));
+}
+.v-b2 {
+	fill: color-mix(in oklab, var(--mp-hero-ink) 80%, var(--mp-coral));
+}
+.t-dark .v-b2 {
+	fill: color-mix(in oklab, var(--mp-hero-ink) 78%, var(--mp-chart-4));
+}
+.v-cr {
+	fill: none;
+	stroke: var(--mp-hero);
+	stroke-width: 1;
+	opacity: 0.5;
+}
+.v-co {
+	fill: var(--mp-hero);
+}
+.v-fo {
+	fill: color-mix(in oklab, var(--mp-hero) 74%, var(--mp-hero-ink-2));
+}
+.v-ar {
+	fill: color-mix(in oklab, var(--mp-hero) 82%, var(--mp-hero-ink-2));
+}
+.v-ha {
+	fill: color-mix(in oklab, var(--mp-hero) 60%, black);
+}
+.t-dark .v-co {
+	fill: color-mix(in oklab, var(--mp-hero-ink-2) 74%, var(--blue));
+}
+.t-dark .v-fo {
+	fill: color-mix(in oklab, var(--mp-hero-ink-2) 44%, var(--blue));
+}
+.t-dark :is(.v-ar, .v-ha) {
+	fill: var(--mp-hero-ink-2);
+}
+.v-sk {
+	fill: color-mix(in oklab, var(--mp-coral) 40%, var(--mp-hero-ink));
+}
+.v-sc,
+.v-fi {
+	fill: var(--mp-coral);
+}
+.v-wi {
+	stroke: var(--line);
+	stroke-width: 1.4;
+}
+.v-pa {
+	fill: var(--mp-pause-bg);
+}
+.t-dark .v-pa {
+	fill: var(--mp-chart-4);
+}
+.v-gl {
+	fill: color-mix(in srgb, var(--mp-chart-4) 30%, transparent);
+	opacity: 0;
+}
+.t-dark .v-gl {
+	opacity: 1;
+}
+
+/* ================= the bank card: 85.6 by 54, its corners 3.18 ================= */
+.cd-raft {
+	transform-origin: 50% 110%;
+}
+.cd-raft > svg {
+	position: absolute;
+}
+.cd-stand {
+	position: absolute;
+	inset: 0;
+	perspective: 1100px;
+}
+.cd-bank {
+	position: absolute;
+	top: 0;
+	left: 0;
+	transform: rotateX(3deg) rotateY(-9deg);
+	transform-origin: 50% 96%;
+	transform-style: preserve-3d;
+	cursor: pointer;
+	pointer-events: auto;
+	touch-action: pan-y;
+	-webkit-tap-highlight-color: transparent;
+}
+.dl .cd-bank:focus-visible {
+	outline-offset: 5px;
+	border-radius: 16px;
+}
+.cd-face {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-radius: calc(12.3px * var(--s));
+	background: var(--navy);
+	box-shadow: inset 0 0 0 1.2px color-mix(in srgb, var(--mp-hero-ink) 34%, transparent);
+	color: var(--mp-hero-ink);
+	text-align: left;
+	backface-visibility: hidden;
+}
+.cd-face .cd-art {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.cd-edge {
+	position: absolute;
+	inset: 0;
+	border-radius: calc(12.3px * var(--s));
+	background: color-mix(in oklab, var(--navy) 58%, var(--mp-hero-ink-2));
+	transform: translateZ(-2px);
+}
+.cd-edge.e2 {
+	background: color-mix(in oklab, var(--navy) 78%, black);
+	transform: translateZ(-4px);
+}
+.cd-face.back {
+	background: color-mix(in oklab, var(--navy) 90%, var(--blue));
+	transform: rotateY(180deg) translateZ(6px);
+}
+.cd-foil path {
+	fill: none;
+	stroke: var(--mp-hero-ink);
+	stroke-width: 1.6;
+	opacity: 0.15;
+}
+.cd-art .a1 {
+	fill: color-mix(in oklab, var(--navy) 80%, var(--blue));
+}
+.cd-art .a2 {
+	fill: color-mix(in oklab, var(--navy) 50%, var(--blue));
+}
+.cd-art .a3 {
+	fill: var(--mp-coral);
+}
+.t-dark .cd-art .a3 {
+	fill: color-mix(in oklab, var(--mp-coral) 84%, var(--mp-hero));
+}
+.cd-art .a4 {
+	fill: color-mix(in oklab, var(--mp-coral) 72%, var(--mp-hero));
+}
+.cd-art .m0 {
+	fill: var(--mp-coral);
+}
+.cd-art .m1 {
+	fill: none;
+	stroke: var(--mp-hero-ink);
+	stroke-width: 7;
+	stroke-linecap: round;
+}
+.cd-name {
+	position: absolute;
+	top: 8%;
+	left: 6.6%;
+	display: -webkit-box;
+	overflow: hidden;
+	max-width: 74%;
+	font: 700 calc(23px * var(--s)) / calc(27px * var(--s)) var(--mp-font-round);
+	letter-spacing: -0.01em;
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+.cd-who {
+	position: absolute;
+	bottom: 25.5%;
+	left: 6.6%;
+	overflow: hidden;
+	max-width: 62%;
+	font: 600 max(14px, calc(16px * var(--s))) / 1.25 var(--mp-font);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.cd-chip {
+	position: absolute;
+	top: 37%;
+	left: 6.6%;
+	width: 14.2%;
+}
+.cd-chip .c0 {
+	fill: var(--gold);
+}
+.cd-chip .c1 {
+	fill: none;
+	stroke: color-mix(in oklab, var(--mp-hero) 78%, var(--gold));
+	stroke-width: 1.5;
+}
+.cd-chip .c2 {
+	fill: color-mix(in srgb, var(--mp-hero-ink) 34%, transparent);
+}
+.cd-near {
+	position: absolute;
+	top: 8.6%;
+	right: 6.4%;
+	width: 7.4%;
+}
+.cd-near path {
+	fill: none;
+	stroke: var(--mp-hero-ink);
+	stroke-width: 2.6;
+	stroke-linecap: round;
+}
+/* the light that slides over it */
+.cd-shine {
+	position: absolute;
+	top: -30%;
+	left: -60%;
+	width: 90%;
+	height: 160%;
+	background: linear-gradient(
+		104deg,
+		transparent 32%,
+		color-mix(in srgb, var(--mp-hero-ink) 13%, transparent) 44%,
+		color-mix(in srgb, var(--mp-hero-ink) 20%, transparent) 50%,
+		color-mix(in srgb, var(--mp-hero-ink) 13%, transparent) 56%,
+		transparent 68%
+	);
+	pointer-events: none;
+}
+.cd-stripe {
+	position: absolute;
+	inset: 9% 0 auto;
+	height: 18%;
+	background: color-mix(in oklab, var(--mp-hero) 40%, black);
+}
+.cd-sign {
+	position: absolute;
+	top: 34%;
+	left: 6.6%;
+	display: flex;
+	box-sizing: border-box;
+	align-items: center;
+	width: 52%;
+	height: 15%;
+	padding: 0 10px;
+	overflow: hidden;
+	border-radius: 3px;
+	background: var(--mp-hero-ink);
+	color: var(--mp-hero);
+	font: italic 600 max(14px, calc(17px * var(--s))) / 1 var(--mp-font-round);
+	white-space: nowrap;
+}
+.cd-fine {
+	position: absolute;
+	inset: 55% 6% auto 6.6%;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	font: 400 max(14px, calc(15px * var(--s))) / 1.32 var(--mp-font);
+	overflow-wrap: anywhere;
+	text-wrap: pretty;
+}
+
+/* ---------- its raft, its post, and the water that gives them back ---------- */
+.cd-logs .l0 {
+	fill: var(--wood);
+}
+.cd-logs .l1 {
+	fill: none;
+	stroke: var(--wood-d);
+	stroke-width: 1.6;
+}
+.cd-logs .lsh {
+	fill: color-mix(in srgb, var(--mp-hero) 34%, transparent);
+}
+.cd-logs :is(.e2, .beam, .w1) {
+	fill: var(--wood-d);
+}
+.cd-logs :is(.e0, .w2) {
+	fill: var(--wood-l);
+}
+.cd-logs .e1 {
+	fill: color-mix(in oklab, var(--wood-l) 68%, var(--wood));
+}
+.cd-logs .e3 {
+	fill: var(--wood);
+}
+.cd-logs .e4 {
+	fill: color-mix(in oklab, var(--wood-d) 66%, var(--wood));
+}
+.cd-logs .w0 {
+	fill: color-mix(in srgb, var(--mp-hero) 30%, transparent);
+}
+.cd-logs .rope {
+	fill: none;
+	stroke: var(--mp-hero-ink);
+	stroke-width: 3.2;
+	stroke-linecap: round;
+}
+.cd-post .q0 {
+	fill: var(--wood);
+}
+.cd-post .q1 {
+	fill: var(--wood-d);
+}
+.cd-post .q2 {
+	fill: var(--mp-coral);
+}
+.cd-post .q3 {
+	fill: none;
+	stroke: var(--mp-hero-ink);
+	stroke-width: 2.6;
+}
+.cd-post .q4 {
+	fill: none;
+	stroke: var(--mp-hero-ink);
+	stroke-width: 3;
+}
+.cd-post .q5 {
+	fill: none;
+	stroke: var(--line);
+	stroke-width: 2.4;
+}
+.cd-post .q6 {
+	fill: var(--line);
+}
+.cd-post .lamp {
+	fill: var(--mp-pause-bg);
+}
+.t-dark :is(.cd-logs .rope, .cd-post .q3, .cd-post .q4) {
+	stroke: var(--mp-hero-ink-2);
+}
+.t-dark .cd-post .lamp {
+	fill: var(--mp-chart-4);
+	filter: drop-shadow(0 0 7px var(--mp-chart-4));
+}
+.cd-lap path {
+	fill: none;
+	stroke: var(--mp-hero-ink);
+	stroke-width: 2.4;
+	stroke-linecap: round;
+}
+.t-dark .cd-lap path {
+	stroke: color-mix(in oklab, var(--blue) 60%, var(--mp-hero-ink));
+}
+.cd-again {
+	position: absolute;
+	right: 4px;
+	left: 4px;
+	overflow: hidden;
+	opacity: 0.3;
+}
+.t-dark .cd-again {
+	opacity: 0.22;
+}
+.cd-again .cd-face {
+	inset: 0 0 auto;
+	box-shadow: none;
+	transform: scaleY(-1);
+}
+
+/* ================= the plates ================= */
+.cd-plate {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 44px;
+	padding: 4px 11px 5px;
+	border-radius: 13px;
+	background: var(--mp-surface);
+	box-shadow:
+		0 1px 2px var(--shade),
+		0 6px 16px -6px var(--shade);
+	color: var(--mp-ink);
+	font: 400 13px/18px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+	text-align: left;
+	white-space: nowrap;
+	cursor: pointer;
+	pointer-events: auto;
+	transition:
+		opacity 200ms linear,
+		visibility 200ms,
+		left 260ms var(--mp-ease),
+		top 260ms var(--mp-ease);
+}
+.cd-plate.on {
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	gap: 0;
+	transform: translateX(-50%);
+}
+.cd-plate > span:last-child {
+	display: flex;
+	flex-direction: column;
+}
+.cd-plate.on > span:last-child {
+	display: block;
+}
+.cd-plate b {
+	font: 700 15px/19px var(--mp-font);
+}
+.cd-plate.on b {
+	font: 800 18px/21px var(--mp-font-round);
+}
+.cd-tick {
+	display: grid;
+	place-items: center;
+	width: 20px;
+	height: 20px;
+	border-radius: 10px;
+	background: var(--mp-add);
+	color: var(--mp-surface);
+	animation: cd-tick 460ms 180ms var(--mp-ease-spring, ease-out) backwards;
+}
+.cd-tick svg {
+	width: 14px;
+	height: 14px;
+	stroke-width: 3.4;
+}
+@keyframes cd-tick {
+	from {
+		transform: scale(0.2);
+	}
+}
+.cd-pole {
+	position: absolute;
+	width: 2.5px;
+	margin-left: -1px;
+	background: var(--line);
+	transition: opacity 200ms linear;
+}
+:is(.cd-plate, .cd-pole).mute {
+	opacity: 0;
+	visibility: hidden;
+}
+
+/* ================= from one statement to the next ================= */
+.cd-turn {
+	position: absolute;
+	z-index: 7;
+	top: var(--turn);
+	right: var(--side, 0);
+	left: 0;
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 0 5px;
+	pointer-events: none;
+}
+.cd-scene.big .cd-turn {
+	top: auto;
+	right: calc(var(--side, 0px) + 16px);
+	bottom: 16px;
+	left: auto;
+	padding: 0;
+}
+.cd-go {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 22px;
+	background: var(--mp-surface);
+	box-shadow: var(--mp-shadow-raised);
+	color: var(--mp-ink);
+	cursor: pointer;
+	pointer-events: auto;
+	transition: transform 120ms var(--mp-ease);
+}
+.dl .cd-go:focus-visible {
+	border-radius: 22px;
+}
+.cd-go[aria-disabled='true'] {
+	opacity: 0.42;
+	cursor: default;
+}
+.cd-go:active:not([aria-disabled='true']) {
+	transform: scale(0.93);
+}
+.cd-go svg {
+	width: 20px;
+	height: 20px;
+}
+.dl .cd-key {
+	position: absolute;
+	z-index: 6;
+	bottom: 16px;
+	left: 16px;
+	max-width: calc(100% - var(--side, 0px) - 160px);
+	padding: 4px 11px 5px;
+	border-radius: 11px;
+	background: var(--mp-surface);
+	color: var(--mp-ink);
+	font: 400 13px/18px var(--mp-font);
+	text-wrap: balance;
+	pointer-events: none;
+}
+
+/* ================= in the sheet ================= */
+.cd-told {
+	--blue: var(--cd-blue, var(--mp-chart-2));
+	display: flex;
+	flex-direction: column;
+}
+.cd-told .cd-tell {
+	min-height: calc(var(--dl-nmh) * 2);
+	margin: 4px 0 10px;
+	font: 400 var(--dl-nm) / var(--dl-nmh) var(--mp-font);
+	text-wrap: pretty;
+}
+.cd-tabs {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 4px;
+	padding: 4px;
+	border-radius: 16px;
+	background: var(--mp-surface-2);
+}
+.cd-tab {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	min-height: 48px;
+	padding: 4px 8px 5px;
+	border-radius: 12px;
+	color: var(--mp-ink);
+	font: 400 var(--dl-lb) / 17px var(--mp-font);
+	text-align: left;
+	cursor: pointer;
+	transition: transform 120ms var(--mp-ease);
+}
+.cd-tab > span {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.cd-tab b {
+	font: 800 var(--dl-nm) / 19px var(--mp-font-round);
+}
+.cd-tab[aria-selected='true'] {
+	background: var(--mp-surface);
+	box-shadow:
+		inset 0 0 0 2.5px var(--mp-ink),
+		0 1px 3px color-mix(in srgb, var(--mp-hero) 30%, transparent);
+}
+.cd-tab:active {
+	transform: scale(0.98);
+}
+.cd-mini {
+	flex: none;
+	width: 36px;
+	height: 28px;
+}
+.cd-mini .mb {
+	fill: var(--blue);
+}
+.cd-mini .mc {
+	fill: color-mix(in oklab, var(--blue) 40%, var(--mp-hero-ink));
+}
+.cd-mini .mf {
+	fill: var(--mp-hero);
+}
+.t-dark .cd-mini .mf {
+	fill: var(--mp-hero-ink);
+}
+.cd-mini .ms {
+	fill: color-mix(in oklab, var(--blue) 60%, var(--mp-hero));
+}
+.cd-mini .mt {
+	fill: none;
+	stroke: var(--mp-ink);
+	stroke-width: 1.8;
+	stroke-dasharray: 3 3;
+	stroke-linecap: round;
+}
+.cd-told .cd-leaves {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+	margin: 12px 0 0;
+}
+.cd-leaf {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	padding-bottom: 7px;
+	border-radius: 13px;
+	background: var(--mp-surface);
+	box-shadow:
+		inset 0 0 0 1.5px var(--mp-line),
+		0 2px 0 -0.5px var(--mp-line);
+	text-align: center;
+}
+.cd-leaf dt {
+	border-bottom: 3px solid var(--mp-coral);
+	background: var(--mp-hero);
+	color: var(--mp-hero-ink);
+	font: 600 var(--dl-lb) / 22px var(--mp-font);
+}
+.t-dark .cd-leaf dt {
+	background: var(--mp-hero-2);
+}
+.cd-leaf dd {
+	display: flex;
+	flex-direction: column;
+	padding: 4px 4px 0;
+}
+.cd-leaf dd b {
+	font: 800 20px/25px var(--mp-font-round);
+	white-space: nowrap;
+	animation: cd-leaf 200ms var(--mp-ease);
+}
+.cd-leaf dd span {
+	color: var(--mp-ink-2);
+	font: 400 var(--dl-lb) / 17px var(--mp-font);
+}
+.cd-leaf dd b span {
+	color: inherit;
+	font: inherit;
+}
+@keyframes cd-leaf {
+	from {
+		transform: perspective(200px) rotateX(-72deg);
+		transform-origin: 50% 0;
+	}
+	to {
+		transform: none;
+		transform-origin: 50% 0;
+	}
+}
+.sht-stand .cd-leaf dd b {
+	font-size: 21px;
+	line-height: 27px;
+}
+.dl.phone :is(.cd-plate, .cd-pill) {
+	font-size: 14px;
+}
+.dl.phone .cd-plate {
+	padding: 4px 9px 5px;
+}
+@media (prefers-reduced-motion: reduce) {
+	.cd-rings {
+		display: none;
+	}
+	:is(.cd-tick, .cd-leaf dd b) {
+		animation: none;
+	}
+	:is(.cd-plate, .cd-pole, .cd-go, .cd-tab) {
+		transition: none;
+	}
+}

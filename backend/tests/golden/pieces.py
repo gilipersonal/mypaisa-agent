@@ -16,6 +16,7 @@ def _group(group: dict[str, object]) -> None:
 
 def without_pieces(api: Json) -> Json:
     doc = copy.deepcopy(cast("dict[str, object]", api))
+    doc.pop("drawn", None)  # what Debts is drawn from is the api's alone too (MA-496, `test_debt_drawn_golden.py`)
     summary = cast("dict[str, object]", doc.get("summary") or {})
     cast("dict[str, object]", summary.get("chart") or {}).pop("cross", None)
     for group in cast("list[dict[str, object]]", doc.get("groups") or []):

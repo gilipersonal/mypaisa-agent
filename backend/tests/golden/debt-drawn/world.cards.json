@@ -1,0 +1,426 @@
+{
+	"empty": false,
+	"head": "7 cards · Thu 24 Dec",
+	"admin": true,
+	"groups": [
+		{
+			"id": "cards",
+			"label": "Cards · 7",
+			"name": "Cards",
+			"noun": {"one": "card", "many": "cards"},
+			"tone": "owed",
+			"total": {"amount": "1800", "currency": "GBP"},
+			"count": 7,
+			"share": 1.0,
+			"shareText": "100.0%",
+			"line": "All in the UK",
+			"rows": [
+				{
+					"id": "owed",
+					"href": "/debts/owed",
+					"lead": "EV",
+					"name": "Everyday card",
+					"note": "Akash · £640 on the statement · next statement Sun 10 Jan",
+					"fig": {"amount": "640", "currency": "GBP"},
+					"part": 0.3488
+				},
+				{
+					"id": "part",
+					"href": "/debts/part",
+					"lead": "TR",
+					"name": "Travel card",
+					"note": "Mashu · £900 on the statement · next statement Mon 4 Jan",
+					"fig": {"amount": "900", "currency": "GBP"},
+					"part": 0.4905
+				},
+				{
+					"id": "cleared_on_a_day",
+					"href": "/debts/cleared_on_a_day",
+					"lead": "HA",
+					"name": "Harbour card",
+					"note": "Akash · paid in full · next statement Thu 24 Dec",
+					"fig": {"amount": "0", "currency": "GBP"},
+					"part": 0.0
+				},
+				{
+					"id": "spent_since",
+					"href": "/debts/spent_since",
+					"lead": "WI",
+					"name": "Willow card",
+					"note": "Akash · £85 on the statement · next statement Fri 1 Jan",
+					"fig": {"amount": "85", "currency": "GBP"},
+					"restIf": {"label": "The other 3 cards", "total": {"amount": "175", "currency": "GBP"}, "part": 0.1144},
+					"part": 0.0463
+				},
+				{
+					"id": "credit",
+					"href": "/debts/credit",
+					"lead": "LO",
+					"name": "Lotus card",
+					"note": "Mashu · -£35 on the statement",
+					"fig": {"amount": "-35", "currency": "GBP"},
+					"restIf": {"label": "The other 3 cards", "total": {"amount": "295", "currency": "GBP"}, "part": 0.1608},
+					"part": 0.0
+				},
+				{
+					"id": "no_statement",
+					"href": "/debts/no_statement",
+					"lead": "NE",
+					"name": "New card",
+					"note": "Akash · paid in full",
+					"fig": {"amount": "0", "currency": "GBP"},
+					"restIf": {"label": "The other 3 cards", "total": {"amount": "260", "currency": "GBP"}, "part": 0.1608},
+					"part": 0.0
+				},
+				{
+					"id": "owed_no_statement",
+					"href": "/debts/owed_no_statement",
+					"lead": "SH",
+					"name": "Shop card",
+					"note": "Akash · £210 on the statement",
+					"fig": {"amount": "210", "currency": "GBP"},
+					"restIf": {"label": "The other 3 cards", "total": {"amount": "50", "currency": "GBP"}, "part": 0.0463},
+					"part": 0.1144
+				}
+			],
+			"rest": {"label": "The other 4 cards", "total": {"amount": "260", "currency": "GBP"}, "part": 0.1608},
+			"all": {"label": "Show all 7 cards", "href": "/debts/kind/cards"}
+		}
+	],
+	"comingUp": [
+		{
+			"id": "cleared_on_a_day",
+			"icon": "bell",
+			"title": "Mon 18 Jan · Harbour card bill",
+			"note": "MyPaisa asks: in full, the minimum, or part? The amount comes from the Thu 24 Dec statement",
+			"under": "January 2027"
+		},
+		{
+			"id": "spent_since",
+			"icon": "bell",
+			"title": "Tue 26 Jan · Willow card bill",
+			"note": "MyPaisa asks: in full, the minimum, or part? The amount comes from the Fri 1 Jan statement",
+			"under": "January 2027"
+		},
+		{
+			"id": "part",
+			"icon": "bell",
+			"title": "Fri 29 Jan · Travel card bill",
+			"note": "MyPaisa asks: in full, the minimum, or part? The amount comes from the Mon 4 Jan statement",
+			"under": "January 2027"
+		},
+		{
+			"id": "owed",
+			"icon": "bell",
+			"title": "Thu 4 Feb · Everyday card bill",
+			"note": "MyPaisa asks: in full, the minimum, or part? The amount comes from the Sun 10 Jan statement",
+			"under": "February 2027"
+		}
+	],
+	"summary": {
+		"hero": {
+			"over": "What we owe · Household",
+			"aside": "7 debts",
+			"total": {"amount": "1800", "currency": "GBP"},
+			"alt": {"amount": "198324", "currency": "INR"},
+			"line": "After each loan’s last payment. Rupees in pounds at £1 = ₹110.18.",
+			"parts": [
+				{"id": "month", "label": "Each month", "fig": {"amount": "0", "currency": "GBP"}, "note": "0 loans"},
+				{"id": "interest", "label": "Interest left", "fig": {"amount": "0", "currency": "GBP"}, "note": "at today’s rates"},
+				{"id": "free", "label": "Debt-free", "text": "No end date", "note": "no end is on record"}
+			]
+		},
+		"runoff": {
+			"kind": "runoff",
+			"value": [[0.0, 0.0]],
+			"ys": [],
+			"xs": [{"label": "2026", "at": 0.0}],
+			"scaleRight": true,
+			"dots": [],
+			"legend": [{"key": "line", "text": "What we owe, from each loan’s schedule, in pounds"}],
+			"aria": "What is owed from Dec 2026 to Dec 2026, falling as each loan is paid",
+			"months": [{"month": "2026-12", "label": "Dec 2026", "left": {"amount": "0", "currency": "GBP"}, "alt": {"amount": "0", "currency": "INR"}, "kinds": [], "loans": []}]
+		},
+		"byMember": {
+			"rows": [
+				{
+					"label": "Akash",
+					"owes": {"amount": "935", "currency": "GBP"},
+					"month": {"amount": "0", "currency": "GBP"},
+					"interest": {"amount": "0", "currency": "GBP"}
+				},
+				{
+					"label": "Mashu",
+					"owes": {"amount": "865", "currency": "GBP"},
+					"month": {"amount": "0", "currency": "GBP"},
+					"interest": {"amount": "0", "currency": "GBP"}
+				},
+				{"label": "Mani", "owes": {"amount": "0", "currency": "GBP"}, "month": {"amount": "0", "currency": "GBP"}, "interest": {"amount": "0", "currency": "GBP"}},
+				{
+					"label": "Household",
+					"owes": {"amount": "1800", "currency": "GBP"},
+					"month": {"amount": "0", "currency": "GBP"},
+					"interest": {"amount": "0", "currency": "GBP"},
+					"total": true
+				}
+			],
+			"note": "Akash has none; Mashu has none; Mani has none. Each figure is rounded so the three members add to the household."
+		},
+		"card": {
+			"title": "Everyday card",
+			"aside": "revolving",
+			"lead": "Owed today.",
+			"text": "£640 is on the statement.",
+			"rows": [
+				{"id": "statement", "icon": "receipt", "title": "Statement · Thu 10 Dec", "note": "minimum £25, due Mon 4 Jan", "fig": {"amount": "610", "currency": "GBP"}},
+				{
+					"id": "next",
+					"icon": "calendar-clock",
+					"title": "Next statement · Sun 10 Jan",
+					"note": "due Thu 4 Feb; MyPaisa asks then",
+					"text": "to come",
+					"chip": {"tone": "info", "text": "Next"}
+				}
+			],
+			"foot": "A card has no end date: its balance, due date and minimum come from each statement."
+		},
+		"chart": {
+			"title": "What we owe, part by part",
+			"of": "of what we owe",
+			"switches": [
+				{
+					"id": "loan",
+					"label": "Loan",
+					"line": "£1,800, by loan.",
+					"hidden": "What we owe, by loan.",
+					"parts": [
+						{
+							"id": "part",
+							"label": "Travel card",
+							"sub": "revolving · next statement Mon 4 Jan",
+							"head": "UK · cards",
+							"tone": "owed",
+							"fig": {"amount": "900", "currency": "GBP"},
+							"alt": {"amount": "99162", "currency": "INR"},
+							"share": 0.4904632152588556,
+							"shareText": "49.0%",
+							"lists": [
+								{"title": "Whose", "kind": "fact", "lines": [{"label": "Mashu"}]},
+								{"title": "Statement", "kind": "fact", "lines": [{"label": "minimum £40, due Tue 29 Dec"}]}
+							],
+							"to": {"record": "part"},
+							"open": "Open the card"
+						},
+						{
+							"id": "owed",
+							"label": "Everyday card",
+							"sub": "revolving · next statement Sun 10 Jan",
+							"head": "UK · cards",
+							"tone": "owed",
+							"fig": {"amount": "640", "currency": "GBP"},
+							"alt": {"amount": "70515", "currency": "INR"},
+							"share": 0.34877384196185285,
+							"shareText": "34.9%",
+							"lists": [
+								{"title": "Whose", "kind": "fact", "lines": [{"label": "Akash"}]},
+								{"title": "Statement", "kind": "fact", "lines": [{"label": "minimum £25, due Mon 4 Jan"}]}
+							],
+							"to": {"record": "owed"},
+							"open": "Open the card"
+						},
+						{
+							"id": "owed_no_statement",
+							"label": "Shop card",
+							"sub": "revolving",
+							"head": "UK · cards",
+							"tone": "owed",
+							"fig": {"amount": "210", "currency": "GBP"},
+							"alt": {"amount": "23138", "currency": "INR"},
+							"share": 0.11444141689373297,
+							"shareText": "11.4%",
+							"lists": [{"title": "Whose", "kind": "fact", "lines": [{"label": "Akash"}]}],
+							"to": {"record": "owed_no_statement"},
+							"open": "Open the card"
+						},
+						{
+							"id": "spent_since",
+							"label": "Willow card",
+							"sub": "revolving · next statement Fri 1 Jan",
+							"head": "UK · cards",
+							"tone": "owed",
+							"fig": {"amount": "85", "currency": "GBP"},
+							"alt": {"amount": "9365", "currency": "INR"},
+							"share": 0.04632152588555858,
+							"shareText": "4.6%",
+							"lists": [
+								{"title": "Whose", "kind": "fact", "lines": [{"label": "Akash"}]},
+								{"title": "Statement", "kind": "fact", "lines": [{"label": "minimum £25, due Sat 26 Dec"}]}
+							],
+							"to": {"record": "spent_since"},
+							"open": "Open the card"
+						}
+					]
+				},
+				{
+					"id": "member",
+					"label": "Member",
+					"line": "£1,800, by member.",
+					"hidden": "What we owe, by member.",
+					"parts": [
+						{
+							"id": "akash",
+							"label": "Akash",
+							"sub": "their Everyday card, Shop card and Willow card",
+							"head": "their Everyday card, Shop card and Willow card",
+							"tone": "c1",
+							"fig": {"amount": "935", "currency": "GBP"},
+							"alt": {"amount": "103018", "currency": "INR"},
+							"share": 0.5095367847411444,
+							"shareText": "51.0%",
+							"lists": [
+								{
+									"title": "Their debts",
+									"kind": "rows",
+									"lines": [
+										{"label": "Everyday card", "fig": {"amount": "640", "currency": "GBP"}, "note": "revolving · next statement Sun 10 Jan", "to": {"record": "owed"}},
+										{"label": "Shop card", "fig": {"amount": "210", "currency": "GBP"}, "note": "revolving", "to": {"record": "owed_no_statement"}},
+										{"label": "Willow card", "fig": {"amount": "85", "currency": "GBP"}, "note": "revolving · next statement Fri 1 Jan", "to": {"record": "spent_since"}}
+									]
+								}
+							],
+							"to": {"view": "akash"},
+							"open": "See Akash’s view"
+						},
+						{
+							"id": "mashu",
+							"label": "Mashu",
+							"sub": "their Travel card",
+							"head": "their Travel card",
+							"tone": "c2",
+							"fig": {"amount": "865", "currency": "GBP"},
+							"alt": {"amount": "95306", "currency": "INR"},
+							"share": 0.4904632152588556,
+							"shareText": "49.0%",
+							"lists": [
+								{
+									"title": "Their debts",
+									"kind": "rows",
+									"lines": [{"label": "Travel card", "fig": {"amount": "900", "currency": "GBP"}, "note": "revolving · next statement Mon 4 Jan", "to": {"record": "part"}}]
+								}
+							],
+							"to": {"view": "mashu"},
+							"open": "See Mashu’s view"
+						}
+					]
+				}
+			],
+			"foot": "Colour is the kind of loan (cards); each loan is its own part, named in the list.",
+			"cross": [
+				{"a": "part", "b": "mashu", "share": 0.490463},
+				{"a": "owed", "b": "akash", "share": 0.348774},
+				{"a": "owed_no_statement", "b": "akash", "share": 0.114441},
+				{"a": "spent_since", "b": "akash", "share": 0.046322}
+			]
+		}
+	},
+	"currency": "GBP",
+	"few": true,
+	"drawn": {
+		"today": "2026-12-24",
+		"debts": [
+			{
+				"id": "part",
+				"kind": "credit_card",
+				"title": "Travel card",
+				"tone": "owed",
+				"owners": ["mashu"],
+				"who": "Mashu",
+				"now": {"amount": "900", "currency": "GBP"},
+				"size": 1.0,
+				"pct": "49.0%",
+				"after": {"amount": "900", "currency": "GBP"},
+				"end": {"how": "revolving", "say": [{"text": "A card has no end date."}]},
+				"next": {"day": "2027-01-29", "what": "Travel card bill"}
+			},
+			{
+				"id": "owed",
+				"kind": "credit_card",
+				"title": "Everyday card",
+				"tone": "owed",
+				"owners": ["akash"],
+				"who": "Akash",
+				"now": {"amount": "640", "currency": "GBP"},
+				"size": 0.7111,
+				"pct": "34.9%",
+				"after": {"amount": "260", "currency": "GBP"},
+				"end": {"how": "revolving", "say": [{"text": "A card has no end date."}]},
+				"next": {"day": "2027-02-04", "what": "Everyday card bill"}
+			},
+			{
+				"id": "owed_no_statement",
+				"kind": "credit_card",
+				"title": "Shop card",
+				"tone": "owed",
+				"owners": ["akash"],
+				"who": "Akash",
+				"now": {"amount": "210", "currency": "GBP"},
+				"size": 0.2333,
+				"pct": "11.4%",
+				"after": {"amount": "50", "currency": "GBP"},
+				"end": {"how": "revolving", "say": [{"text": "A card has no end date."}]}
+			},
+			{
+				"id": "spent_since",
+				"kind": "credit_card",
+				"title": "Willow card",
+				"tone": "owed",
+				"owners": ["akash"],
+				"who": "Akash",
+				"now": {"amount": "85", "currency": "GBP"},
+				"size": 0.0944,
+				"pct": "4.6%",
+				"after": {"amount": "-35", "currency": "GBP"},
+				"end": {"how": "revolving", "say": [{"text": "A card has no end date."}]},
+				"next": {"day": "2027-01-26", "what": "Willow card bill"}
+			},
+			{
+				"id": "cleared_on_a_day",
+				"kind": "credit_card",
+				"title": "Harbour card",
+				"tone": "owed",
+				"owners": ["akash"],
+				"who": "Akash",
+				"now": {"amount": "0", "currency": "GBP"},
+				"size": 0.0,
+				"after": {"amount": "-35", "currency": "GBP"},
+				"end": {"how": "revolving", "say": [{"text": "A card has no end date."}]},
+				"next": {"day": "2027-01-18", "what": "Harbour card bill"}
+			},
+			{
+				"id": "no_statement",
+				"kind": "credit_card",
+				"title": "New card",
+				"tone": "owed",
+				"owners": ["akash"],
+				"who": "Akash",
+				"now": {"amount": "0", "currency": "GBP"},
+				"size": 0.0,
+				"after": {"amount": "-35", "currency": "GBP"},
+				"end": {"how": "revolving", "say": [{"text": "A card has no end date."}]}
+			},
+			{
+				"id": "credit",
+				"kind": "credit_card",
+				"title": "Lotus card",
+				"tone": "owed",
+				"owners": ["mashu"],
+				"who": "Mashu",
+				"now": {"amount": "-35", "currency": "GBP"},
+				"size": 0.0,
+				"end": {"how": "revolving", "say": [{"text": "A card has no end date."}]}
+			}
+		],
+		"months": [{"less": {"amount": "1800", "currency": "GBP"}}],
+		"loans": 0
+	}
+}

@@ -15,7 +15,7 @@
   ],
   "id": "card",
   "kind": "debt",
-  "line": "Clear today. The Sun 1 Nov statement’s £1,458 was paid in full on Fri 20 Nov, so nothing is owed and no interest is charged.",
+  "line": "Clear today. The Sun 1 Nov statement’s £1,458 was paid in full, so nothing is owed and no interest is charged.",
   "over": "Credit card · UK · Akash’s",
   "sections": [
     {
@@ -50,7 +50,7 @@
           },
           "id": "paid",
           "label": "Paid",
-          "note": "in full, Fri 20 Nov"
+          "note": "in full"
         },
         {
           "id": "next",
@@ -85,7 +85,7 @@
           "icon": "circle-check",
           "id": "paid",
           "note": "a transfer, not spending",
-          "title": "Paid in full · Fri 20 Nov"
+          "title": "Paid in full"
         },
         {
           "fig": {

@@ -559,6 +559,39 @@ export interface components {
              */
             tone: "ask" | "warn";
         };
+        /** CardDraw */
+        CardDraw: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "card";
+            /** Next */
+            next?: components["schemas"]["CardNext"];
+            /** Say */
+            say: components["schemas"]["Bit"][];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "clear" | "owed" | "part" | "credit" | "none";
+            /** Statement */
+            statement?: components["schemas"]["CardStatement"];
+        };
+        /** CardNext */
+        CardNext: {
+            /** Day */
+            day: string;
+            /** Days */
+            days?: number;
+            /** Due */
+            due?: string;
+            /**
+             * Late
+             * @constant
+             */
+            late?: true;
+        };
         /** CardRow */
         CardRow: {
             /** Columns */
@@ -568,6 +601,26 @@ export interface components {
              * @enum {string}
              */
             layout: "two" | "one";
+        };
+        /** CardStatement */
+        CardStatement: {
+            /** Day */
+            day: string;
+            /** Days */
+            days?: number;
+            /** Due */
+            due?: string;
+            fig: components["schemas"]["Fig"];
+            /** Left */
+            left?: components["schemas"]["Fig"];
+            /** Lefty */
+            leftY?: number;
+            /** Miny */
+            minY?: number;
+            /** Minimum */
+            minimum?: components["schemas"]["Fig"];
+            /** Paidday */
+            paidDay?: string;
         };
         /** CardSummary */
         CardSummary: {
@@ -943,6 +996,52 @@ export interface components {
             /** Under */
             under?: string;
         };
+        /**
+         * DebtDrawn
+         * @description What the drawing of one debt's own page is drawn from.
+         */
+        DebtDrawn: {
+            /**
+             * Beingbuilt
+             * @constant
+             */
+            beingBuilt?: true;
+            /** By */
+            by?: string;
+            /** Draw */
+            draw: components["schemas"]["LoanDraw"] | components["schemas"]["CardDraw"];
+            end: components["schemas"]["DebtEnd"];
+            kind: components["schemas"]["DebtThing"];
+            /** On */
+            on?: string;
+            /** Title */
+            title: string;
+            /** Today */
+            today: string;
+            tone: components["schemas"]["PartTone"];
+            /** Who */
+            who: string;
+        };
+        /** DebtEnd */
+        DebtEnd: {
+            /** Frees */
+            frees?: components["schemas"]["Fig"];
+            /**
+             * How
+             * @enum {string}
+             */
+            how: "payments" | "date" | "payoff" | "none" | "revolving" | "clear";
+            /** Label */
+            label?: string;
+            /** Lump */
+            lump?: components["schemas"]["Fig"];
+            /** Month */
+            month?: string;
+            /** Recorded */
+            recorded?: string;
+            /** Say */
+            say: components["schemas"]["Bit"][];
+        };
         /** DebtGroup */
         DebtGroup: {
             /** All */
@@ -976,6 +1075,68 @@ export interface components {
             tone: "owed";
             total: components["schemas"]["Fig"];
         };
+        /** DebtNext */
+        DebtNext: {
+            /** Day */
+            day: string;
+            /** What */
+            what: string;
+        };
+        /**
+         * DebtOnPage
+         * @description One debt of the page. `size`, `was` and `lefts` are on the page's one scale; `lefts[i]` goes with
+         *     `summary.runoff.months[i]`, to the month it ends, whose place is `at`.
+         */
+        DebtOnPage: {
+            /** After */
+            after?: components["schemas"]["Fig"];
+            /** At */
+            at?: number;
+            /**
+             * Beingbuilt
+             * @constant
+             */
+            beingBuilt?: true;
+            /** By */
+            by?: string;
+            end: components["schemas"]["DebtEnd"];
+            /** Id */
+            id: string;
+            kind: components["schemas"]["DebtThing"];
+            /** Lefts */
+            lefts?: number[];
+            /** Next */
+            next?: components["schemas"]["DebtNext"];
+            now: components["schemas"]["Fig"];
+            /** Owners */
+            owners: string[];
+            /** Pay */
+            pay?: components["schemas"]["DebtPay"];
+            /** Pct */
+            pct?: string;
+            /** Shares */
+            shares?: components["schemas"]["DebtShare"][];
+            /** Size */
+            size: number;
+            /** Title */
+            title: string;
+            tone: components["schemas"]["PartTone"];
+            /** Was */
+            was?: number;
+            /** Who */
+            who: string;
+        };
+        /** DebtPay */
+        DebtPay: {
+            fig: components["schemas"]["Fig"];
+            /**
+             * Interestonly
+             * @constant
+             */
+            interestOnly?: true;
+            /** Own */
+            own?: components["schemas"]["Fig"];
+        };
         /** DebtRow */
         DebtRow: {
             /** Alt */
@@ -998,6 +1159,13 @@ export interface components {
             restIf?: components["schemas"]["GroupRest"];
         };
         DebtSection: components["schemas"]["ChartSection"] | components["schemas"]["SingleSection"] | components["schemas"]["StatsSection"] | components["schemas"]["CalloutSection"] | components["schemas"]["BarsSection"] | components["schemas"]["WhatIfsSection"] | components["schemas"]["EventsSection"] | components["schemas"]["KeyDetailsSection"] | components["schemas"]["FilesSection"];
+        /** DebtShare */
+        DebtShare: {
+            /** Id */
+            id: string;
+            /** Part */
+            part: number;
+        };
         /**
          * DebtSheet
          * @description One debt's sheet (GET /v1/debts/{record_id}). `missing` is present, and true, only for an id with no debt on
@@ -1012,6 +1180,8 @@ export interface components {
             ask: string;
             /** Chips */
             chips: components["schemas"]["RecChip"][];
+            /** Drawn */
+            drawn?: components["schemas"]["DebtDrawn"];
             /** Id */
             id: string;
             /**
@@ -1044,6 +1214,27 @@ export interface components {
             /** Valuenote */
             valueNote?: string;
         };
+        /** @enum {string} */
+        DebtThing: "mortgage" | "home_loan" | "car_loan" | "personal_loan" | "bnpl" | "credit_card" | "other";
+        /**
+         * DebtsDrawn
+         * @description What the drawing of the Debts page is drawn from.
+         */
+        DebtsDrawn: {
+            /** Debts */
+            debts: components["schemas"]["DebtOnPage"][];
+            /** Ends */
+            ends?: components["schemas"]["MonthEnds"][];
+            /** Loans */
+            loans: number;
+            /** Months */
+            months?: components["schemas"]["MonthLess"][];
+            rail?: components["schemas"]["Rail"];
+            /** Ratenote */
+            rateNote?: string;
+            /** Today */
+            today: string;
+        };
         /**
          * DebtsPage
          * @description The Debts page (GET /v1/debts).
@@ -1058,6 +1249,8 @@ export interface components {
              * @enum {string}
              */
             currency: "GBP" | "INR" | "USD" | "EUR";
+            /** Drawn */
+            drawn?: components["schemas"]["DebtsDrawn"];
             /** Empty */
             empty: boolean;
             /**
@@ -2454,11 +2647,131 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** LoanCut */
+        LoanCut: {
+            /** Interest */
+            interest: number;
+            /** Interestleft */
+            interestLeft: number;
+            /** Left */
+            left: number;
+            /** Off */
+            off: number;
+        };
+        /**
+         * LoanDraw
+         * @description A loan's drawing; `top` is what a length of 1 stands for.
+         */
+        LoanDraw: {
+            /** All */
+            all?: components["schemas"]["Fig"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "loan";
+            /** Lefty */
+            leftY: number;
+            /** Marks */
+            marks?: components["schemas"]["LoanMark"][];
+            /** Months */
+            months?: components["schemas"]["LoanMonth"][];
+            /** Off */
+            off?: components["schemas"]["Fig"];
+            /** Planend */
+            planEnd?: components["schemas"]["PlanEnd"];
+            /**
+             * Since
+             * @enum {string}
+             */
+            since?: "first" | "today";
+            /** Sofar */
+            soFar?: components["schemas"]["SoFar"];
+            /** Tocome */
+            toCome: number;
+            /** Togo */
+            toGo?: number;
+            top: components["schemas"]["Fig"];
+            /**
+             * Topis
+             * @enum {string}
+             */
+            topIs: "borrowed" | "sanctioned" | "today";
+            /** Undrawn */
+            undrawn?: components["schemas"]["Fig"];
+            /**
+             * Way
+             * @enum {string}
+             */
+            way: "repays" | "level" | "open" | "clear";
+            /** Years */
+            years?: components["schemas"]["LoanYear"][];
+        };
         /** LoanLeft */
         LoanLeft: {
             fig: components["schemas"]["Fig"];
             /** Id */
             id: string;
+        };
+        /** LoanMark */
+        LoanMark: {
+            /** Day */
+            day: string;
+            /** Id */
+            id: string;
+        };
+        /**
+         * LoanMonth
+         * @description A loan after one month's payment; `n`, `paid`, `interest` and `off` are counted from the drawing's `since`.
+         */
+        LoanMonth: {
+            /** Below */
+            below?: components["schemas"]["Fig"];
+            /** Cut */
+            cut?: components["schemas"]["LoanCut"];
+            /** Interest */
+            interest?: components["schemas"]["Fig"];
+            /** Interestleft */
+            interestLeft?: components["schemas"]["Fig"];
+            /** Label */
+            label: string;
+            left: components["schemas"]["Fig"];
+            /** Lefty */
+            leftY: number;
+            /** Month */
+            month: string;
+            /** N */
+            n?: number;
+            /** Off */
+            off?: components["schemas"]["Fig"];
+            /** Paid */
+            paid?: components["schemas"]["Fig"];
+            /** Plany */
+            planY?: number;
+            /** Still */
+            still?: components["schemas"]["Fig"];
+        };
+        /** LoanYear */
+        LoanYear: {
+            /** Interest */
+            interest?: components["schemas"]["Fig"];
+            /** Interesty */
+            interestY?: number;
+            left: components["schemas"]["Fig"];
+            /** Lefty */
+            leftY: number;
+            /** Made */
+            made: number;
+            off: components["schemas"]["Fig"];
+            /** Offy */
+            offY: number;
+            /** Over */
+            over?: components["schemas"]["Fig"];
+            paid: components["schemas"]["Fig"];
+            /** Payments */
+            payments: number;
+            /** Year */
+            year: number;
         };
         /** LookRow */
         LookRow: {
@@ -2565,6 +2878,23 @@ export interface components {
         };
         /** @enum {string} */
         MimeOut: "image/jpeg" | "image/png" | "image/webp" | "image/heic" | "application/pdf";
+        /** MonthEnds */
+        MonthEnds: {
+            /** At */
+            at: number;
+            /** Frees */
+            frees?: components["schemas"]["Fig"];
+            /** Gone */
+            gone: number;
+            /** Ids */
+            ids: string[];
+            /** Lump */
+            lump?: components["schemas"]["Fig"];
+        };
+        /** MonthLess */
+        MonthLess: {
+            less: components["schemas"]["Fig"];
+        };
         /** @enum {string} */
         NatureId: "immovable" | "movable";
         /** NoMatch */
@@ -2809,6 +3139,8 @@ export interface components {
             /** Parts */
             parts: components["schemas"]["ChartPart"][];
         };
+        /** @enum {string} */
+        PartTone: "c1" | "c2" | "c3" | "c4" | "c5" | "owed";
         /** PartsChart */
         PartsChart: {
             /** Cross */
@@ -3092,6 +3424,19 @@ export interface components {
             kind: "plan";
             /** Months */
             months: components["schemas"]["PicMonth"][];
+        };
+        /** PlanEnd */
+        PlanEnd: {
+            /** Label */
+            label: string;
+            /** Month */
+            month: string;
+        };
+        /** Rail */
+        Rail: {
+            fig: components["schemas"]["Fig"];
+            /** Y */
+            y: number;
         };
         /**
          * Rates
@@ -3546,6 +3891,13 @@ export interface components {
             /** Takenlabel */
             takenLabel?: string;
             total: components["schemas"]["Fig"];
+        };
+        /** SoFar */
+        SoFar: {
+            interest: components["schemas"]["Fig"];
+            paid: components["schemas"]["Fig"];
+            /** Payments */
+            payments: number;
         };
         /** Split */
         Split: {

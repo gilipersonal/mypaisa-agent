@@ -1,0 +1,123 @@
+/* The islands in the sky over Debts' range (MA-496, 1d): the row, the lamp behind one that is free, and the front one's
+   plate. The chains are on the canvas, whose colours `sky/ink.ts` asks of the page. */
+.debt-sky {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	overflow: clip;
+	border-radius: inherit;
+	contain: layout style;
+	/* the range under it keeps its own hand: only `.debt-sky-reach` and the plate are taken hold of */
+	pointer-events: none;
+	--sky-lamp: color-mix(in oklab, var(--mp-chart-4) 14%, white);
+	--sky-plate: var(--mp-surface);
+}
+.t-dark .debt-sky {
+	--sky-lamp: color-mix(in oklab, var(--mp-chart-4) 82%, white);
+	--sky-plate: var(--mp-raised);
+}
+.debt-sky > canvas {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+}
+.debt-sky-one {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 0;
+	height: 0;
+	will-change: transform, opacity;
+}
+.debt-sky-one > * {
+	position: absolute;
+}
+.debt-sky-lamp {
+	width: calc(var(--size) * 1.24);
+	height: calc(var(--size) * 1.24);
+	left: calc(var(--size) * -0.62);
+	top: calc(var(--size) * -0.66);
+	border-radius: 50%;
+	opacity: 0;
+	background: radial-gradient(
+		closest-side,
+		color-mix(in oklab, var(--sky-lamp) 74%, transparent),
+		color-mix(in oklab, var(--sky-lamp) 34%, transparent) 46%,
+		transparent
+	);
+}
+/* sideways is the row's; up and down stays the page's */
+.debt-sky-reach {
+	position: absolute;
+	inset: 0;
+	z-index: 50;
+	pointer-events: auto;
+	touch-action: pan-y;
+	cursor: grab;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
+}
+.debt-sky.is-over .debt-sky-reach {
+	cursor: pointer;
+}
+.debt-sky.is-held :is(.debt-sky-reach, .debt-sky-plate) {
+	cursor: grabbing;
+}
+
+/* the front one's name and when it ends, beside its rock on the side where it covers least (sky/plate.ts) */
+.debt-sky-plate {
+	position: absolute;
+	left: 0;
+	top: 0;
+	z-index: 60;
+	box-sizing: border-box;
+	min-height: 44px;
+	max-width: 236px;
+	padding: 5px 14px 6px 15px;
+	border: 0;
+	border-radius: 3px 13px 13px 13px;
+	background: linear-gradient(90deg, var(--tone) 5px, var(--sky-plate) 5px);
+	color: var(--mp-ink);
+	box-shadow:
+		0 1px 2px color-mix(in srgb, var(--mp-hero) 18%, transparent),
+		0 6px 16px color-mix(in srgb, var(--mp-hero) 18%, transparent);
+	font: 400 14px/18px var(--mp-font);
+	text-align: left;
+	cursor: pointer;
+	pointer-events: auto;
+	touch-action: pan-y;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-tap-highlight-color: transparent;
+	will-change: transform, opacity;
+}
+.debt-sky-plate[data-side='left'] {
+	border-radius: 13px 3px 13px 13px;
+	padding: 5px 15px 6px 14px;
+	background: linear-gradient(270deg, var(--tone) 5px, var(--sky-plate) 5px);
+}
+.debt-sky-plate b {
+	display: block;
+	font: 600 16px/20px var(--mp-font);
+	letter-spacing: -0.01em;
+}
+.debt-sky-plate span {
+	display: block;
+	color: var(--mp-ink-2);
+}
+.debt-sky-plate:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+@media (min-width: 760px) {
+	.debt-sky-plate b {
+		font-size: 15px;
+	}
+	.debt-sky-plate span {
+		font-size: 13.5px;
+	}
+}

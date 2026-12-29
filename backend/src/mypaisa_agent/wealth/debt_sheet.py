@@ -47,6 +47,8 @@ from mypaisa_agent.wealth.debts import (
     MORTGAGE_KIND,
     Debt,
     Loan,
+    PaidSince,
+    Statement,
     asked_about,
     capital,
     card_section,
@@ -61,6 +63,7 @@ from mypaisa_agent.wealth.debts import (
     name_shown,
     number_word,
     ordinal,
+    paid_since,
     parts,
     payment_day_of,
     payment_in,
@@ -149,17 +152,22 @@ def linked_ids(d: Debt) -> list[str]:
     return [x.strip() for x in (d.text("linked") or "").split(",") if x.strip()]
 
 
-def on_words(c: SheetCtx, d: Debt) -> str:
-    """The asset a loan is on, in words: "On the Pune flat", "On Flat, Pune" (`onWords`)."""
+def asset_under(a: AssetFigures, d: Debt) -> Holding | None:
+    """The asset a debt is held against: the first of those it is linked to, or a mortgage's home."""
     ids = linked_ids(d)
-    linked = next(
+    return next(
         (
             h
-            for h in assets_of(c.a.figures)
+            for h in assets_of(a.figures)
             if h.record.record_id in ids or (d.kind == MORTGAGE_KIND and h.record.record_id == "home")
         ),
         None,
     )
+
+
+def on_words(c: SheetCtx, d: Debt) -> str:
+    """The asset a loan is on, in words: "On the Pune flat", "On Flat, Pune" (`onWords`)."""
+    linked = asset_under(c.a, d)
     if linked is None:
         return ""
     return "On the Pune flat" if linked.record.record_id == "pune" else f"On {name_of(linked)}"
@@ -543,33 +551,45 @@ def undated_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901 - the stub's 
 
 def loan_history(d: Debt, loan: Loan, terms: str) -> History | None:
     """Every payment made, newest first, an overpayment on its own day, and the terms they were worked out from: no
-    payment of a loan is read one by one (MA-464)."""
+    payment of a loan is read one by one (MA-464). What they come to is the exact payments added up, then rounded, and
+    a year is what its last payment brings that to less what the year before left it at, so the years make the whole
+    and both are the drawing's (MA-496)."""
     word = "EMI" if d.ccy == "INR" else "Payment"
-    lumps = {day[:7]: (day, amount) for day, amount in d.overpaid}
+    lumps: dict[str, list[tuple[str, Decimal]]] = {}
+    for day, amount in d.overpaid:
+        lumps.setdefault(day[:7], []).append((day, amount))
     paid: list[tuple[str, str, Decimal]] = []
     for p in loan.as_paid:
         whole = WIDE.add(p.interest, p.principal)
-        lump = lumps.get(p.month)
-        if lump is not None:
-            whole = WIDE.subtract(whole, lump[1])
-            paid.append((lump[0], "Overpaid", lump[1]))
+        for day, amount in lumps.get(p.month, ()):
+            whole = WIDE.subtract(whole, amount)
+            paid.append((day, "Overpaid", amount))
         paid.append((end_day(d, p.month), word, whole))
     paid.sort(key=lambda x: x[0], reverse=True)
     n = plural(len(loan.as_paid), "EMI" if word == "EMI" else "payment")
 
-    def came_to(rows: Sequence[HistoryRow]) -> tuple[Bit, ...]:
-        return (Bit(fig=fig(sum_of([r.fig.amount for r in rows]), d.ccy)), Bit(text=" paid"))
-
-    rows = [
-        HistoryRow(
-            id=f"{day}.{what.lower()}",
+    rows: list[HistoryRow] = []
+    by_then: dict[str, tuple[Decimal, Decimal]] = {}  # what had been paid before each row, and with it
+    so_far = ZERO
+    for i, (day, what, amount) in reversed(list(enumerate(paid))):
+        same = sum(1 for x in paid[i + 1 :] if x[:2] == (day, what))
+        row = HistoryRow(
+            id=f"{day}.{what.lower()}{f'.{same + 1}' if same else ''}",
             day=day_label(day),
             on=day_label(day, with_year=True),
             what=what,
             fig=fig(amount, d.ccy),
         )
-        for day, what, amount in paid
-    ]
+        before, so_far = so_far, WIDE.add(so_far, amount)
+        by_then[row.id] = before, so_far
+        rows.insert(0, row)
+
+    def came_to(of: Sequence[HistoryRow]) -> tuple[Bit, ...]:
+        before, after = by_then[of[-1].id][0], by_then[of[0].id][1]
+        return (Bit(fig=fig(WIDE.subtract(js_round(after), js_round(before)), d.ccy)), Bit(text=" paid"))
+
+    if not rows:
+        return None
     return history_of_rows(
         rows,
         open_label=f"Show all {n}",
@@ -872,6 +892,16 @@ def loan_sections(c: SheetCtx, d: Debt) -> Built:  # noqa: C901, PLR0912, PLR091
 # ---------- a card ----------
 
 
+def card_paid(d: Debt, s: Statement, paid: PaidSince) -> Stat:
+    """What of a statement is paid: all of it where the card is clear or its dated payments came to it, with the day
+    they did; else what they come to so far. A card with none has no day, and the day it was due is not one."""
+    if d.balance <= 0 or paid.day is not None:
+        note = "in full" if paid.day is None else f"in full, {day_label(paid.day)}"
+        return Stat(id="paid", label="Paid", fig=fig(s.balance, d.ccy), note=note)
+    note = "so far" if paid.amount > 0 else "not yet"
+    return Stat(id="paid", label="Paid", fig=fig(paid.amount, d.ccy), note=note)
+
+
 def card_sheet(c: SheetCtx, d: Debt) -> Built:
     """A card's sheet (`cardSheet`): its last statement, its events newest first, and its files."""
     s = d.statement
@@ -881,12 +911,7 @@ def card_sheet(c: SheetCtx, d: Debt) -> Built:
         stats = [
             Stat(id="statement", label="Statement", fig=fig(s.balance, d.ccy), note=day_label(s.day) if s.day else ""),
             Stat(id="minimum", label="Minimum", fig=fig(s.minimum or ZERO, d.ccy), note=f"due {day_label(s.due)}"),
-            Stat(
-                id="paid",
-                label="Paid",
-                fig=fig(s.balance if d.balance == 0 else ZERO, d.ccy),
-                note=f"in full, {day_label(s.due)}" if d.balance == 0 else "not yet",
-            ),
+            card_paid(d, s, paid_since(s, c.a.history.get(d.id, ()))),
         ]
         if d.next_statement is not None:
             stats.append(

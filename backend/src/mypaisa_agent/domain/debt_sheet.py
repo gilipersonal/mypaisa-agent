@@ -23,6 +23,7 @@ from mypaisa_agent.domain.asset_sheet import (
 )
 from mypaisa_agent.domain.assets import RecChip, Stat
 from mypaisa_agent.domain.base import DomainModel
+from mypaisa_agent.domain.debt_drawn import DebtDrawn
 from mypaisa_agent.domain.overview import Fig, RecordEdit
 
 
@@ -80,7 +81,7 @@ type DebtSection = Annotated[
 class DebtSheet(DomainModel):
     """One debt's sheet. `missing` is set for an id with no debt on record (an asset's id, a deleted record's, or none
     at all); `lock` is the line a member who is not an admin reads in place of the pencil; `ask` and `update` what the
-    chat opens with."""
+    chat opens with; `drawn` what its drawing is drawn from (MA-496), on every sheet but the missing one."""
 
     id: str
     kind: Literal["debt"] = "debt"
@@ -99,3 +100,4 @@ class DebtSheet(DomainModel):
     ask: str
     update: str
     sections: tuple[DebtSection, ...]
+    drawn: DebtDrawn | None = None

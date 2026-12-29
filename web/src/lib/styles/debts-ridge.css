@@ -1,0 +1,897 @@
+/* The paper range of Debts (MA-496, 1d; docs/design/reviews/MA-496/1d/ridge.css): `components/debts/ridge/`. Cut paper: flat
+   fields of colour, a bright cut edge, soft shade where one sheet lies on another, and air between far and near.
+
+   Its paints are made from the tokens alone, but from both themes at once: by night the paper is the day's own colours in
+   deep shade, never the pastels made for a thin mark on navy, and by day the lantern and the sun are the night's gold. So
+   the picture stands in three boxes: the first keeps the page's theme, the second names the night and the third the day,
+   and each hands down what it is asked for. Inside them only --rz-* is read. */
+.rz-top {
+	--rz-ink: var(--mp-ink);
+	--rz-ink-2: var(--mp-ink-2);
+	--rz-halo: var(--mp-surface);
+	--rz-focus: var(--mp-focus);
+	--rz-shade: var(--mp-hero);
+	--rz-k1: var(--mp-chart-line);
+	--rz-k2: var(--mp-chart-2);
+	--rz-k3: var(--mp-chart-3);
+	--rz-k4: var(--mp-chart-4);
+	--rz-k5: var(--mp-chart-5);
+	--rz-white: var(--mp-hero-ink);
+	--rz-pale: var(--mp-hero-ink-2);
+}
+.rz-eve {
+	display: contents;
+	--rz-gold: var(--mp-chart-4);
+	--rz-night: var(--mp-bg);
+}
+.rz-day {
+	display: contents;
+	--rz-d1: var(--mp-chart-line);
+	--rz-d2: var(--mp-chart-2);
+	--rz-d3: var(--mp-chart-3);
+	--rz-d4: var(--mp-chart-4);
+	--rz-d5: var(--mp-chart-5);
+	--rz-cream: var(--mp-pause-bg);
+	--rz-ember: var(--mp-coral);
+	--rz-navy: var(--mp-hero);
+	--rz-navy-2: var(--mp-hero-2);
+}
+
+/* ---------- the paints ---------- */
+.rz,
+.rz-small {
+	--deep: var(--rz-ink);
+	--rz-c0: var(--rz-shade);
+	--rz-c1: var(--rz-k1);
+	--rz-c2: var(--rz-k2);
+	--rz-c3: var(--rz-k3);
+	--rz-c4: var(--rz-k4);
+	--rz-c5: var(--rz-k5);
+	--lit: var(--rz-white);
+	--dim: var(--rz-shade);
+	--rz-dim-warm: color-mix(in oklab, var(--rz-d1) 44%, var(--rz-shade));
+	--cut: var(--rz-white);
+	/* the same clear noon and the same evening as Home and Assets */
+	--noon-a: color-mix(in srgb, var(--rz-d2) 47%, var(--rz-white));
+	--noon-b: color-mix(in srgb, var(--rz-d2) 25%, var(--rz-white));
+	--noon-c: color-mix(in srgb, var(--rz-white) 34%, var(--rz-cream));
+	--gold-a: color-mix(in srgb, var(--rz-d5) 50%, var(--rz-white));
+	--gold-b: color-mix(in srgb, var(--rz-ember) 58%, var(--rz-cream));
+	--gold-c: color-mix(in srgb, var(--rz-gold) 46%, var(--rz-cream));
+	--sun: var(--rz-ember);
+	--sun-rim: color-mix(in oklab, var(--rz-ember) 42%, var(--rz-cream));
+	--water: color-mix(in oklab, var(--rz-d2) 36%, var(--rz-white));
+	--glass: var(--rz-cream);
+	--far: color-mix(in oklab, var(--rz-d5) 34%, var(--rz-d2));
+}
+.t-dark .rz-top :is(.rz, .rz-small) {
+	--deep: var(--rz-night);
+	--rz-c0: var(--rz-navy-2);
+	--rz-c1: color-mix(in oklab, var(--rz-d1) 92%, var(--rz-night));
+	--rz-c2: color-mix(in oklab, var(--rz-d2) 92%, var(--rz-night));
+	--rz-c3: color-mix(in oklab, var(--rz-d3) 90%, var(--rz-night));
+	--rz-c4: color-mix(in oklab, var(--rz-d4) 78%, var(--rz-ember));
+	--rz-c5: color-mix(in oklab, var(--rz-d5) 92%, var(--rz-night));
+	--lit: var(--rz-pale);
+	--dim: var(--rz-night);
+	--rz-dim-warm: color-mix(in oklab, var(--rz-d1) 26%, var(--rz-night));
+	--cut: color-mix(in oklab, var(--rz-pale) 90%, var(--rz-shade));
+	--noon-a: color-mix(in srgb, var(--rz-navy) 74%, var(--rz-night));
+	--noon-b: color-mix(in srgb, var(--rz-d2) 15%, var(--rz-navy));
+	--noon-c: color-mix(in srgb, var(--rz-d5) 46%, var(--rz-navy-2));
+	--gold-a: color-mix(in srgb, var(--rz-d5) 32%, var(--rz-navy));
+	--gold-b: color-mix(in srgb, var(--rz-ember) 30%, color-mix(in srgb, var(--rz-d5) 58%, var(--rz-navy-2)));
+	--gold-c: color-mix(in srgb, var(--rz-ember) 66%, var(--rz-d5));
+	--sun: var(--rz-gold);
+	--sun-rim: color-mix(in oklab, var(--rz-gold) 52%, var(--rz-ember));
+	--water: color-mix(in oklab, var(--rz-d2) 44%, var(--rz-night));
+	--glass: var(--rz-gold);
+	--far: color-mix(in oklab, var(--rz-d5) 40%, var(--rz-d2));
+}
+/* four shades of each kind, for the second, third and fourth loan of it */
+.rz-top :is(.rz, .rz-small) {
+	--rz-c1b: color-mix(in oklab, var(--rz-c1) 80%, var(--deep));
+	--rz-c2b: color-mix(in oklab, var(--rz-c2) 78%, var(--deep));
+	--rz-c3b: color-mix(in oklab, var(--rz-c3) 78%, var(--deep));
+	--rz-c4b: color-mix(in oklab, var(--rz-c4) 58%, var(--rz-c1));
+	--rz-c5b: color-mix(in oklab, var(--rz-c5) 78%, var(--deep));
+	--rz-c1c: color-mix(in oklab, var(--rz-c1) 62%, var(--deep));
+	--rz-c2c: color-mix(in oklab, var(--rz-c2) 60%, var(--deep));
+	--rz-c3c: color-mix(in oklab, var(--rz-c3) 60%, var(--deep));
+	--rz-c4c: color-mix(in oklab, var(--rz-c4) 66%, var(--deep));
+	--rz-c5c: color-mix(in oklab, var(--rz-c5) 60%, var(--deep));
+	--rz-c1d: color-mix(in oklab, var(--rz-c1) 90%, var(--deep));
+	--rz-c2d: color-mix(in oklab, var(--rz-c2) 88%, var(--deep));
+	--rz-c3d: color-mix(in oklab, var(--rz-c3) 88%, var(--deep));
+	--rz-c4d: color-mix(in oklab, var(--rz-c4) 86%, var(--deep));
+	--rz-c5d: color-mix(in oklab, var(--rz-c5) 88%, var(--deep));
+}
+
+/* ---------- the picture ---------- */
+.rz-top {
+	display: contents;
+}
+.rz {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+	isolation: isolate;
+	background: var(--noon-a);
+	cursor: grab;
+	touch-action: pan-y;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
+}
+.rz.still {
+	cursor: auto;
+	touch-action: auto;
+}
+.rz.is-held {
+	cursor: grabbing;
+}
+.rz-l {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: block;
+	pointer-events: none;
+}
+.rz :is(.rz-l.moves, .rz-orb, .rz-sheet, .rz-own, .rz-rest, .rz-post, .rz-glow, .rz-man) {
+	will-change: transform;
+}
+.rz :is(.rz-gold, .rz-warm) {
+	will-change: opacity;
+}
+
+/* ---------- the sky: rings of paper round the sun ---------- */
+.rz-sk {
+	fill: color-mix(in oklab, var(--b) var(--p), var(--a));
+}
+.rz-sk.two {
+	fill: color-mix(in oklab, var(--e) var(--p), var(--b));
+}
+.rz-noon {
+	--a: var(--noon-a);
+	--b: var(--noon-b);
+	--e: var(--noon-c);
+}
+.rz-gold {
+	--a: var(--gold-a);
+	--b: var(--gold-b);
+	--e: var(--gold-c);
+}
+circle.rz-sk {
+	stroke: color-mix(in srgb, var(--rz-white) 34%, transparent);
+	stroke-width: 1.2;
+}
+.rz-gold circle.rz-sk {
+	stroke: color-mix(in srgb, var(--rz-white) 50%, transparent);
+}
+.rz-sk-shade {
+	fill: color-mix(in srgb, var(--rz-shade) 7%, transparent);
+}
+.rz-gold .rz-sk-shade {
+	fill: color-mix(in srgb, var(--rz-shade) 11%, transparent);
+}
+.rz-stars {
+	display: none;
+	fill: var(--rz-white);
+	opacity: 0.8;
+}
+.t-dark .rz-top circle.rz-sk {
+	stroke: color-mix(in srgb, var(--rz-white) 11%, transparent);
+}
+.t-dark .rz-top .rz-sk-shade {
+	fill: color-mix(in srgb, var(--rz-night) 22%, transparent);
+}
+.t-dark .rz-top .rz-stars {
+	display: block;
+}
+
+/* the sun stands over the water and goes down into it; by night the moon, which the first light takes over.
+   --rise is how far that light has come, --noon how far the noon has gone */
+.rz-orbs {
+	width: 100%;
+	overflow: hidden;
+}
+.rz-orb {
+	position: absolute;
+	top: 0;
+}
+.rz-sun-haze {
+	fill: color-mix(in srgb, var(--rz-cream) 46%, transparent);
+}
+.rz-sun {
+	fill: var(--sun);
+}
+.rz-sun-rim {
+	fill: var(--sun-rim);
+}
+.rz-sun-noon {
+	opacity: calc(1 - var(--noon, 0));
+}
+.rz-sun-noon .rz-sun {
+	fill: color-mix(in oklab, var(--rz-gold) 58%, var(--rz-cream));
+}
+.rz-sun-noon .rz-sun-rim {
+	fill: color-mix(in oklab, var(--rz-gold) 20%, var(--rz-cream));
+}
+.rz-moon {
+	display: none;
+}
+.rz-moon-lit {
+	opacity: calc(1 - var(--rise, 0));
+}
+/* its dark side goes first, so the light comes up inside it and never through it */
+.rz-moon-dark {
+	opacity: calc(1 - 3 * var(--rise, 0));
+	fill: color-mix(in oklab, var(--rz-d5) 40%, var(--rz-navy-2));
+}
+.rz-moon-lit {
+	fill: color-mix(in oklab, var(--rz-cream) 88%, var(--rz-white));
+}
+.t-dark .rz-top .rz-sun-haze {
+	fill: color-mix(in srgb, var(--rz-white) 7%, transparent);
+}
+.t-dark .rz-top .rz-sun-noon {
+	display: none;
+}
+.t-dark .rz-top .rz-sun-gold {
+	opacity: var(--rise, 0);
+}
+.t-dark .rz-top .rz-moon {
+	display: block;
+}
+
+/* two far ranges in haze, so pale that nobody reads a height in them; the sky's own colour comes through */
+.rz-far.a {
+	opacity: 0.62;
+}
+.rz-far.b {
+	opacity: 0.72;
+}
+.rz-far-fill {
+	fill: color-mix(in oklab, var(--far) 42%, var(--rz-white));
+}
+.rz-far-lit {
+	fill: var(--rz-white);
+	opacity: 0.3;
+}
+.rz-far-edge {
+	fill: none;
+	stroke: var(--rz-white);
+	stroke-width: 1.2;
+	stroke-linejoin: round;
+	opacity: 0.38;
+}
+.rz-haze-0 {
+	stop-color: var(--rz-cream);
+	stop-opacity: 0;
+}
+.rz-haze-1 {
+	stop-color: color-mix(in srgb, var(--rz-cream) 80%, var(--rz-white));
+	stop-opacity: 0.92;
+}
+.t-dark .rz-top .rz-far.a {
+	opacity: 0.55;
+}
+.t-dark .rz-top .rz-far.b {
+	opacity: 0.8;
+}
+.t-dark .rz-top .rz-far-fill {
+	fill: color-mix(in oklab, var(--far) 48%, var(--rz-navy));
+}
+.t-dark .rz-top .rz-far-lit {
+	opacity: 0.07;
+}
+.t-dark .rz-top .rz-far-edge {
+	opacity: 0.16;
+}
+.t-dark .rz-top .rz-haze-0 {
+	stop-color: var(--rz-d5);
+}
+.t-dark .rz-top .rz-haze-1 {
+	stop-color: color-mix(in oklab, var(--rz-d5) 56%, var(--rz-navy-2));
+	stop-opacity: 0.9;
+}
+.rz-cloud {
+	fill: color-mix(in srgb, var(--rz-white) 62%, transparent);
+}
+.rz-gull {
+	fill: var(--rz-white);
+}
+.t-dark .rz-top .rz-cloud {
+	fill: color-mix(in srgb, var(--rz-pale) 13%, transparent);
+}
+.t-dark .rz-top .rz-gull {
+	fill: var(--rz-pale);
+	opacity: 0.7;
+}
+
+/* ---------- the sea, and the sun's road over it ---------- */
+.rz-w0 {
+	fill: color-mix(in oklab, var(--water) 88%, var(--rz-cream));
+}
+.rz-w {
+	stroke: color-mix(in srgb, var(--rz-white) 46%, transparent);
+	stroke-width: 1;
+}
+.rz-w1 {
+	fill: color-mix(in oklab, var(--water) 84%, var(--rz-d2));
+}
+.rz-w2 {
+	fill: color-mix(in oklab, var(--water) 64%, var(--rz-d2));
+}
+.rz-w3 {
+	fill: color-mix(in oklab, var(--water) 44%, var(--rz-d2));
+}
+.rz-road {
+	overflow: visible;
+	transform-origin: 50% 0;
+}
+.rz-road path {
+	fill: none;
+	stroke: color-mix(in oklab, var(--rz-gold) 34%, var(--rz-cream));
+	stroke-width: 2.6;
+	stroke-linecap: round;
+}
+.t-dark .rz-top .rz-w0 {
+	fill: var(--water);
+}
+.t-dark .rz-top .rz-w {
+	stroke: color-mix(in srgb, var(--rz-white) 18%, transparent);
+}
+.t-dark .rz-top .rz-w1 {
+	fill: color-mix(in oklab, var(--water) 88%, var(--rz-d2));
+}
+.t-dark .rz-top .rz-w2 {
+	fill: color-mix(in oklab, var(--water) 78%, var(--rz-d2));
+}
+.t-dark .rz-top .rz-w3 {
+	fill: color-mix(in oklab, var(--water) 68%, var(--rz-d2));
+}
+
+/* ---------- a sheet of paper ---------- */
+.rz-rest,
+.rz-own {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	transform-origin: 0 0;
+	pointer-events: none;
+}
+.rz-sheet {
+	position: absolute;
+	pointer-events: none;
+}
+.rz-paper {
+	fill: var(--c);
+}
+.rz-edge {
+	fill: none;
+	stroke: var(--cut);
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+/* the light along its upper edge, and the shade it throws on what is under it */
+.rz-light {
+	fill: none;
+	stroke: color-mix(in srgb, var(--lit) 26%, transparent);
+	stroke-width: 7;
+}
+.rz-cast {
+	fill: none;
+	stroke: var(--rz-shade);
+	stroke-width: 11;
+	stroke-linejoin: round;
+	opacity: 0.62;
+}
+/* a thin sheet throws a thin shade, or a pile of small loans would go black */
+.rz-cast.thin {
+	stroke-width: 3;
+	opacity: 0.4;
+}
+.t-dark .rz-top .rz-cast {
+	stroke: var(--rz-night);
+	opacity: 0.8;
+}
+.rz-stripe {
+	stroke: color-mix(in srgb, var(--rz-white) 40%, transparent);
+	stroke-width: 2;
+}
+.rz-dot {
+	fill: color-mix(in srgb, var(--rz-white) 58%, transparent);
+}
+/* the evening on the paper, from the sun's side: it comes with the walk */
+.rz-warm {
+	opacity: 0;
+}
+.rz-warm-0 {
+	stop-color: var(--rz-d5);
+	stop-opacity: 0;
+}
+.rz-warm-1 {
+	stop-color: var(--rz-d5);
+	stop-opacity: 0.4;
+}
+.rz-warm-2 {
+	stop-color: var(--rz-ember);
+	stop-opacity: 0.72;
+}
+
+/* ---------- the inside of a mountain ----------
+   the furthest fold is the palest, the next is the loan's own colour, each one nearer is darker, all lit from the sun's side */
+.rz :is(.rz-sheet.base, .rz-own) .rz-paper {
+	fill: color-mix(in oklab, var(--c) 80%, var(--lit));
+}
+.rz-f0 {
+	fill: var(--c);
+}
+.rz-f1 {
+	fill: color-mix(in oklab, var(--c) 86%, var(--dim));
+}
+.rz-f2 {
+	fill: color-mix(in oklab, var(--c) 68%, var(--dim));
+}
+.rz-f3 {
+	fill: color-mix(in oklab, var(--c) 52%, var(--dim));
+}
+.rz-f4 {
+	fill: color-mix(in oklab, var(--c) 36%, var(--dim));
+}
+.rz-lit1 {
+	fill: color-mix(in oklab, var(--c) 64%, var(--lit));
+}
+.rz-lit2 {
+	fill: color-mix(in oklab, var(--c) 86%, var(--lit));
+}
+.rz-lit3 {
+	fill: color-mix(in oklab, var(--c) 72%, var(--dim));
+}
+.rz-glint {
+	fill: color-mix(in srgb, var(--lit) 9%, transparent);
+}
+.rz-fold-edge {
+	fill: none;
+	stroke: color-mix(in srgb, var(--cut) 62%, transparent);
+	stroke-width: 1.1;
+	stroke-linejoin: round;
+}
+.rz-fold-shade {
+	fill: color-mix(in srgb, var(--dim) 26%, transparent);
+}
+.rz-fold-shade.soft {
+	fill: color-mix(in srgb, var(--dim) 40%, transparent);
+}
+.rz-pines {
+	fill: color-mix(in oklab, var(--c) 30%, var(--dim));
+}
+.rz-pines.near {
+	fill: color-mix(in oklab, var(--c) 18%, var(--dim));
+}
+.rz-snow {
+	fill: var(--rz-white);
+}
+.rz-snow-shade {
+	fill: color-mix(in oklab, var(--c) 30%, var(--rz-white));
+}
+.rz-mist-0 {
+	stop-color: color-mix(in oklab, var(--c) 40%, var(--lit));
+	stop-opacity: 0;
+}
+.rz-mist-1 {
+	stop-color: color-mix(in oklab, var(--c) 40%, var(--lit));
+	stop-opacity: 0.34;
+}
+.t-dark .rz-top .rz-lit1 {
+	fill: color-mix(in oklab, var(--c) 78%, var(--lit));
+}
+.t-dark .rz-top .rz-f4 {
+	fill: color-mix(in oklab, var(--c) 34%, var(--dim));
+}
+.t-dark .rz-top .rz-snow {
+	fill: color-mix(in oklab, var(--rz-white) 86%, var(--c));
+}
+.t-dark .rz-top .rz-snow-shade {
+	fill: color-mix(in oklab, var(--rz-pale) 70%, var(--c));
+}
+.t-dark .rz-top .rz-mist-1 {
+	stop-opacity: 0.16;
+}
+/* what has been walked already lies in a paler light, with the walker's steps in it */
+.rz-past {
+	fill: color-mix(in srgb, var(--lit) 46%, transparent);
+}
+.rz-past-edge {
+	stroke: var(--cut);
+	stroke-width: 1.4;
+}
+.rz-feet {
+	fill: color-mix(in srgb, var(--rz-shade) 62%, transparent);
+}
+.t-dark .rz-top .rz-past {
+	fill: color-mix(in srgb, var(--rz-pale) 26%, transparent);
+}
+.t-dark .rz-top .rz-feet {
+	fill: color-mix(in srgb, var(--rz-white) 74%, transparent);
+}
+/* the dashed ridge behind: a first plan, or a sum not drawn yet */
+.rz-ghost-fill {
+	fill: color-mix(in oklab, var(--rz-white) 74%, var(--c));
+	opacity: 0.8;
+}
+.rz-ghost-line {
+	fill: none;
+	stroke: var(--rz-ink);
+	stroke-width: 1.8;
+	stroke-dasharray: 5 4;
+}
+.t-dark .rz-top .rz-ghost-fill {
+	fill: color-mix(in oklab, var(--c) 28%, var(--rz-navy-2));
+}
+
+/* ---------- the ground: a page of plain paper, so that a year can be read on it ---------- */
+.rz-ground-a {
+	fill: color-mix(in oklab, var(--rz-d4) 13%, var(--rz-white));
+}
+.rz-ground-b {
+	fill: color-mix(in oklab, var(--rz-d4) 20%, var(--rz-white));
+}
+.rz-ground-shade {
+	fill: color-mix(in srgb, var(--rz-shade) 14%, transparent);
+}
+.rz-dune {
+	fill: color-mix(in oklab, var(--rz-d4) 9%, var(--rz-cream));
+	stroke: var(--rz-white);
+	stroke-width: 1.2;
+}
+.rz-ground-edge {
+	fill: none;
+	stroke: var(--cut);
+	stroke-width: 1.2;
+}
+.rz-ticks {
+	fill: none;
+	stroke: var(--rz-ink-2);
+	stroke-width: 1.6;
+}
+/* where the years are drawn closer the paper is folded */
+.rz-bend {
+	stroke: var(--rz-ink-2);
+	stroke-width: 1.2;
+	stroke-dasharray: 2 3;
+}
+.t-dark .rz-top .rz-ground-a {
+	fill: color-mix(in oklab, var(--rz-d5) 20%, var(--rz-navy));
+}
+.t-dark .rz-top .rz-ground-b {
+	fill: color-mix(in oklab, var(--rz-d5) 12%, var(--rz-navy));
+}
+.t-dark .rz-top .rz-ground-shade {
+	fill: color-mix(in srgb, var(--rz-night) 30%, transparent);
+}
+.t-dark .rz-top .rz-dune {
+	fill: color-mix(in oklab, var(--rz-d5) 8%, color-mix(in oklab, var(--rz-night) 62%, var(--rz-navy)));
+	stroke: color-mix(in srgb, var(--rz-white) 16%, transparent);
+}
+
+/* ---------- marks ----------
+   the box is what a finger or the keyboard's ring gets, 44 px and more; the drawing stands in it on the mark's foot */
+.rz-post {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 0;
+	height: 0;
+}
+.rz-mark {
+	position: absolute;
+	top: -46px;
+	left: -16px;
+	width: 44px;
+	height: 56px;
+	border-radius: 12px;
+	pointer-events: none;
+}
+.rz-mark.notch {
+	top: -22px;
+	left: -22px;
+	height: 44px;
+}
+button.rz-mark {
+	cursor: pointer;
+	pointer-events: auto;
+}
+.rz-mark:focus-visible {
+	z-index: 2;
+	outline: 3px solid var(--rz-focus);
+	outline-offset: -1px;
+}
+.rz-mark svg {
+	position: absolute;
+	display: block;
+	overflow: visible;
+	pointer-events: none;
+}
+.rz-pole-halo {
+	fill: none;
+	stroke: var(--rz-halo);
+	stroke-width: 4.6;
+	stroke-linecap: round;
+}
+.rz-pole {
+	fill: none;
+	stroke: var(--rz-ink);
+	stroke-width: 2;
+	stroke-linecap: round;
+}
+.rz-flag {
+	fill: var(--c);
+	stroke: var(--cut);
+	stroke-width: 1.3;
+	stroke-linejoin: round;
+	transform-origin: 0 var(--up);
+}
+/* furled until the walker has been there: then the wind takes it */
+.rz-post:not(.past) .rz-mark.end .rz-flag {
+	transform: scaleX(0.52) skewY(9deg);
+}
+.rz-flag {
+	transition: transform 420ms cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+@media (hover: hover) {
+	.rz-post:not(.past) button.rz-mark.end:hover .rz-flag {
+		transform: none;
+	}
+}
+/* they go up one after another when the book opens */
+.rz.arrives .rz-flag {
+	animation: rz-unfurl 320ms ease-out backwards;
+	animation-delay: calc(470ms + var(--i, 0) * 36ms);
+}
+@keyframes rz-unfurl {
+	from {
+		transform: scaleX(0.02) skewY(-14deg);
+	}
+	60% {
+		transform: scaleX(0.7) skewY(14deg);
+	}
+}
+.rz-notch {
+	fill: var(--noon-b);
+	stroke: var(--cut);
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.rz-notches path {
+	fill: none;
+	stroke: var(--rz-white);
+	stroke-width: 1.6;
+}
+.rz-lamp-glow {
+	fill: color-mix(in srgb, var(--rz-gold) 34%, transparent);
+}
+.rz-lamp {
+	fill: var(--glass);
+	stroke: var(--rz-ink);
+	stroke-width: 1.4;
+}
+.rz-lamp-cap {
+	fill: var(--rz-ink);
+}
+
+/* ---------- the walker, and the light they carry ---------- */
+.rz-glow {
+	position: absolute;
+	top: -90px;
+	left: -90px;
+	display: none;
+	width: 180px;
+	height: 180px;
+	background: radial-gradient(
+		closest-side,
+		color-mix(in srgb, color-mix(in oklab, var(--rz-gold) 62%, var(--rz-white)) 62%, transparent),
+		color-mix(in srgb, var(--rz-gold) 26%, transparent) 42%,
+		transparent
+	);
+	mix-blend-mode: screen;
+	pointer-events: none;
+}
+.rz-glow.big {
+	top: -130px;
+	left: -130px;
+	width: 260px;
+	height: 260px;
+}
+.t-dark .rz-top .rz-glow {
+	display: block;
+}
+.rz-man {
+	position: absolute;
+	/* over the flags, which come after it for the keyboard */
+	z-index: 1;
+	border-radius: 12px;
+	cursor: grab;
+	/* up and down is the page's, on the walker too */
+	touch-action: pan-y;
+}
+.rz-man:focus-visible {
+	outline: 3px solid var(--rz-focus);
+	outline-offset: -3px;
+}
+.rz-man svg {
+	display: block;
+	overflow: visible;
+}
+.rz-wk-halo {
+	fill: var(--rz-halo);
+	stroke: var(--rz-halo);
+	stroke-width: 3.4;
+	stroke-linejoin: round;
+}
+.rz-wk-coat {
+	fill: var(--rz-shade);
+}
+.rz-wk-fold {
+	fill: color-mix(in oklab, var(--rz-shade) 74%, var(--rz-pale));
+}
+.rz-wk-lapel {
+	fill: color-mix(in oklab, var(--rz-shade) 52%, var(--rz-pale));
+}
+.rz-wk-arm {
+	fill: color-mix(in oklab, var(--rz-shade) 84%, var(--rz-pale));
+	stroke: var(--rz-shade);
+	stroke-width: 0.8;
+	stroke-linejoin: round;
+}
+.rz-wk-leg {
+	fill: none;
+	stroke: color-mix(in oklab, var(--rz-shade) 60%, black);
+	stroke-width: 5.6;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.rz-wk-leg.far {
+	stroke: color-mix(in oklab, var(--rz-shade) 78%, var(--rz-pale));
+}
+.rz-wk-leg.halo {
+	stroke: var(--rz-halo);
+	stroke-width: 9;
+}
+.rz-wk-dark {
+	fill: color-mix(in oklab, var(--rz-shade) 60%, black);
+}
+.rz-wk-boot.far {
+	fill: color-mix(in oklab, var(--rz-shade) 78%, var(--rz-pale));
+}
+.rz-wk-skin {
+	fill: color-mix(in oklab, var(--rz-ember) 40%, var(--rz-cream));
+}
+.rz-wk-scarf {
+	fill: var(--rz-ember);
+}
+.rz-wk-wire {
+	fill: none;
+	stroke: color-mix(in oklab, var(--rz-shade) 60%, black);
+	stroke-width: 1.4;
+}
+.rz-wk-pane {
+	fill: var(--glass);
+}
+/* the light on the ground grows as the day goes */
+.rz-wk-shine {
+	opacity: calc(0.25 + 0.75 * var(--day, 0));
+}
+.rz-wk-ray {
+	fill: color-mix(in srgb, var(--rz-cream) 50%, transparent);
+}
+.rz-wk-pool-in {
+	fill: var(--rz-cream);
+}
+.rz-wk-pool {
+	fill: color-mix(in oklab, var(--rz-d4) 24%, var(--rz-cream));
+	opacity: 0.85;
+}
+.rz-wk-tail {
+	transform-origin: -4px -48px;
+}
+.rz-wk-lamp {
+	transform-origin: 18px -37px;
+}
+.rz-man:not(.goes) :is(.rz-wk-body, .rz-wk-tail, .rz-wk-lamp) {
+	transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.t-dark .rz-top .rz-wk-halo {
+	fill: var(--rz-night);
+	stroke: var(--rz-night);
+}
+.t-dark .rz-top .rz-wk-coat {
+	fill: color-mix(in oklab, var(--rz-pale) 74%, var(--rz-d2));
+}
+.t-dark .rz-top .rz-wk-fold {
+	fill: color-mix(in oklab, var(--rz-pale) 44%, var(--rz-d2));
+}
+.t-dark .rz-top :is(.rz-wk-lapel, .rz-wk-dark) {
+	fill: var(--rz-white);
+}
+.t-dark .rz-top .rz-wk-arm {
+	fill: var(--rz-pale);
+	stroke: color-mix(in oklab, var(--rz-pale) 44%, var(--rz-d2));
+}
+.t-dark .rz-top .rz-wk-wire {
+	stroke: var(--rz-white);
+}
+.t-dark .rz-top .rz-wk-leg {
+	stroke: var(--rz-pale);
+}
+.t-dark .rz-top .rz-wk-leg.far {
+	stroke: color-mix(in oklab, var(--rz-pale) 60%, var(--rz-shade));
+}
+.t-dark .rz-top .rz-wk-leg.halo {
+	stroke: var(--rz-night);
+}
+.t-dark .rz-top .rz-wk-boot.far {
+	fill: var(--rz-pale);
+}
+.t-dark .rz-top .rz-wk-shine {
+	opacity: 1;
+}
+.t-dark .rz-top .rz-wk-ray {
+	fill: color-mix(in srgb, var(--rz-gold) 38%, transparent);
+}
+.t-dark .rz-top .rz-wk-pool-in {
+	fill: var(--rz-gold);
+}
+.t-dark .rz-top .rz-wk-pool {
+	fill: color-mix(in oklab, var(--rz-gold) 62%, var(--rz-ember));
+	opacity: 0.6;
+}
+
+/* ---------- in small, on a card of its own colour or on white ---------- */
+.rz-small {
+	display: block;
+	overflow: hidden;
+}
+.rz-small .rz-paper {
+	fill: color-mix(in oklab, var(--c) 74%, var(--rz-shade));
+}
+.rz-small .rz-edge {
+	stroke-width: 1.5;
+}
+.rz-shore {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.6;
+	opacity: 0.4;
+}
+/* its sun is gold: it stands on a field of any kind's colour, the coral one too */
+.rz-small .rz-sun-rim {
+	fill: color-mix(in srgb, var(--rz-cream) 34%, transparent);
+}
+.rz-small .rz-sun {
+	fill: var(--rz-gold);
+}
+
+/* there at once: a short cross-fade in the place of a move */
+@media (prefers-reduced-motion: reduce) {
+	.rz :is(.rz-flag, .rz-wk-body, .rz-wk-tail, .rz-wk-lamp) {
+		transition: none;
+	}
+	.rz .rz-rest {
+		transition: opacity 200ms linear;
+	}
+	.rz .rz-own {
+		animation: rz-there 200ms linear;
+	}
+}
+@keyframes rz-there {
+	from {
+		opacity: 0;
+	}
+}

@@ -94,9 +94,9 @@ Arun, 29 Dec 2026, after trying the live designs: "Okay, for debts, I need **a b
 - **1c, Tickets out, is dropped, and with it the switch between looks,** here and on Home and Assets (MA-497). What the first pick says about a switch no longer holds; the rest of it does.
 - It feels as Home and Assets do (3a): the same sky and light, the same hand (swipe for the next, press to go nearer, back to go away), the same sheets from the bottom on a phone.
 - It is drawn for his OK before any code. The v7 boards (`app-v1/Web v7 · Debts …`, `ios-v1/iPhone v7 · Debts …`) draw the first pick and are superseded; the blend gets its own.
-- The server's part (`docs/backend/debts-page-design.md`, `contract.md`) serves the blend as it stands: it sends what is left of every loan month by month. `web-plan.md` was written for two looks and is rewritten after his OK.
+- The server's part (`docs/backend/debts-page-design.md`, `contract.md`) serves the blend as it stands: it sends what is left of every loan month by month. `build-plan.md` took the place of the plan written for two looks.
 - Shown live at https://claude.ai/artifact/W8kjEkGVGpQZcdvvNCWQTQ (private), version 1798523702-7bda, 29 Dec 2026: "Debts: the range and the islands", all four pages. It took the place of the two looks there; they stay in this folder and in the artifact's earlier versions.
-- **Waiting for Arun's OK.** Then its boards, then the code.
+- **Picked: 1d, 29 Dec 2026.** Arun, to "Shall I build Debts like this, including its server part and the account number fix?": "Build debts". The build is `build-plan.md`; the server's part is `docs/backend/debts-page-design.md`, whose three questions are answered yes with it. Its boards are drawn beside the code.
 
 ### What the build needs, found while drawing
 

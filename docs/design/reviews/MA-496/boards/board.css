@@ -16,20 +16,23 @@ html, body { margin: 0; background: var(--mp-surface-2); }
 .dv-cap { font: 600 12px/16px ui-monospace, Menlo, monospace; color: var(--mp-ink-2); margin: 0 0 8px; }
 .bnotes { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px 32px; max-width: 1480px; margin: 18px 0 0; font: 14px/20px var(--mp-font); text-wrap: pretty; }
 .bnotes p { margin: 0; }
-.fm-try { margin: 0 0 12px; }
-.fm-try button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--mp-ink); color: var(--mp-bg); font: 600 15px/20px var(--mp-font); cursor: pointer; }
-.fm-try button:focus-visible { outline: 3px solid var(--mp-focus); outline-offset: 2px; }
-.fm-words { width: 370px; box-sizing: border-box; padding: 20px; border-radius: 20px; background: var(--mp-surface); color: var(--mp-ink); font: 400 17px/24px var(--mp-font); box-shadow: 0 0 0 1px var(--mp-line), var(--mp-shadow); }
 /* a page in its window; what the window does not show is an empty box of its size */
 .fvw { position: relative; flex: none; overflow: hidden; border-radius: 20px; background: var(--mp-bg); box-shadow: 0 0 0 1px var(--mp-line), var(--mp-shadow); }
 .fvw > .fv { position: relative; overflow: hidden; transform: translateZ(0); }
 .fvx { flex: none !important; box-sizing: border-box !important; padding: 0 !important; border-color: transparent !important; min-height: 0 !important; max-width: none !important; }
 .fvx::before, .fvx::after { content: none !important; }
 [data-fvs] { overflow: hidden !important; }
-.dev [data-down] > :first-child, .fvw [data-down] > :first-child { margin-top: var(--down); }
 .dev.dev-iphone { margin: 0; }
-.fvc:not(.fvk) .mp-tabbar, .fvc:not(.fvk) .mp-shell-side { visibility: hidden; }
-/* what stands over the iPhone's own screen: a pop-up, a sheet */
-.dev .fv-over { position: absolute; inset: 0; z-index: 90; width: 402px; height: 874px; overflow: hidden; border-radius: 56px; background: none !important; transform: translateZ(0); pointer-events: none; }
-/* the card's own note in 1b's scene: the drawing has it in the page's grey on navy, about 2 to 1; here it is the navy panel's own second ink */
-.fv .d-facts > .mp-ink2.mp-ink2 { color: var(--mp-hero-ink-2) !important; }
+/* a page starts from the browser's own 16px, not from the canvas's words */
+.fvw, .dev.dev-iphone, .dev .fv { font: 400 16px/1.5 var(--mp-font); letter-spacing: normal; }
+.fvw.mp, .fvw > .fv, .dev .fv { letter-spacing: -0.16px; }
+/* scrolled: support.js drops an inline !important */
+.fv .fv-up, .dev .fv-up { margin-top: var(--fv-up) !important; }
+/* the range and its islands, as they stood at that moment: one still picture in the scene's own box; what fades over it is in the picture already */
+.fv .fvs.fvs::before, .fv .fvs.fvs::after, .dev .fvs.fvs::before, .dev .fvs.fvs::after { content: none !important; }
+.fvc { background-size: 100% 100%; background-repeat: no-repeat; }
+.fvp { position: absolute; background-size: 100% 100%; background-repeat: no-repeat; }
+/* a sheet is hung in the iPhone's own screen, not on the page, so its frame is only a name for the css */
+.dev .fv.fv-hung { display: contents; }
+/* loading: the words are not there yet, only their shapes (tokens.css, --mp-skel-fill) */
+.fv .fv-wait { display: inline-block; flex: none; height: 0.78em; max-width: 100%; border-radius: 6px; background: var(--mp-skel-fill); }

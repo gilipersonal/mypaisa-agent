@@ -8,11 +8,11 @@
 
 	/* ---------- the figures of every month ----------
 	   t: the months, from the one before the first payment; v: what is left after that month's payment; I: the interest paid by then; P: all that was paid by then.
-	   As paid: from the payments on record. Ahead: the schedule, and its interest at the record's own rate, which comes to the record's own "Interest left" */
-	var made = R.balance_as_paid, ahead = R.ahead_from_the_schedule.slice(1), borrowed = num(W.borrowed), N = made.length, RATE = parseFloat(st.rate.say) / 1200, bill = {}, plan = {};
+	   As paid: the record's own totals, the exact payments added up. Ahead: the schedule, and its interest at the record's own rate, which comes to the record's own "Interest left" */
+	var made = R.balance_as_paid, ahead = R.ahead_from_the_schedule.slice(1), borrowed = num(W.borrowed), N = made.length, RATE = parseFloat(st.rate.say) / 1200, plan = {};
 	var t = [D.month(made[0].month) - 1].concat(made.concat(ahead).map(function (p) { return D.month(p.month); })), v = [borrowed].concat(made.concat(ahead).map(function (p) { return p.left; })), P = [0], I = [0];
-	R.payments.years.forEach(function (y) { y.rows.forEach(function (r) { var m = D.readMonth(r.on); bill[m] = (bill[m] || 0) + num(r.say); }); }); R.original_plan.forEach(function (p) { plan[D.month(p.month)] = p.left; });
-	t.forEach(function (m, i) { if (!i) return; if (i <= N) { P[i] = P[i - 1] + (bill[m] || 0); I[i] = P[i] - (borrowed - v[i]); } else { I[i] = I[i - 1] + v[i - 1] * RATE; P[i] = I[i] + borrowed - v[i]; } });
+	R.original_plan.forEach(function (p) { plan[D.month(p.month)] = p.left; });
+	t.forEach(function (m, i) { if (!i) return; if (i <= N) { P[i] = made[i - 1].paid; I[i] = made[i - 1].interest; } else { I[i] = I[i - 1] + v[i - 1] * RATE; P[i] = I[i] + borrowed - v[i]; } });
 	var now = t[N], first = t[0], last = t[t.length - 1], over = D.readMonth(ev.overpaid.title), fix = D.readMonth(ev.fixed.title), planEnd = D.readMonth(st.ends.note), ALL = P[P.length - 1], sooner = R.chips[0].text.replace(' ahead of plan', ' sooner');
 	function at(m) { var i = Math.max(0, Math.min(t.length - 1, Math.round(m) - first)); return { i: i, m: t[i], left: v[i], paid: P[i], interest: I[i], off: borrowed - v[i], rest: ALL - P[i], due: I[I.length - 1] - I[i], below: (plan[t[i]] || 0) - v[i] }; }
 	var STOPS = [first, over, now, fix, last], here = now, open = false, phone = false, r = null, sky = null, L = null, sh = null, cut = null, busy = false;

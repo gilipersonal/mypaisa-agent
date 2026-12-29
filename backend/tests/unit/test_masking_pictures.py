@@ -20,6 +20,7 @@ import pytest
 from mypaisa_agent.domain.asset_sheet import AssetSheet
 from mypaisa_agent.domain.assets import Bit, Change, TagPart, Tags, TagTotal
 from mypaisa_agent.domain.base import DomainModel
+from mypaisa_agent.domain.debt_drawn import DebtDrawn, DebtsDrawn
 from mypaisa_agent.domain.isles import Isles
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.pictures import (
@@ -317,10 +318,10 @@ def held_in(kind: object) -> Iterator[type]:
 
 
 def test_ma489_every_length_of_a_drawing_is_decided_on() -> None:
-    """A number added to a shape, or to an island (MA-497), is either taken away in `UNDRAWN` or said here to give
-    nothing away."""
+    """A number added to a shape, to an island (MA-497) or to what Debts is drawn from (MA-496) is either taken away in
+    `UNDRAWN` or said here to give nothing away."""
     left = set[tuple[str, str]]()
-    met: list[type[DomainModel]] = [Picture, Tags, TagTotal, TagPart, Change, Isles]
+    met: list[type[DomainModel]] = [Picture, Tags, TagTotal, TagPart, Change, Isles, DebtsDrawn, DebtDrawn]
     for shape in met:  # grows as it is read
         gone = UNDRAWN.get(shape, {})
         for name, info in shape.model_fields.items():

@@ -43,6 +43,7 @@ from mypaisa_agent.api.schemas.assets import (
     stat_out,
 )
 from mypaisa_agent.api.schemas.bits import fig_out
+from mypaisa_agent.api.schemas.debt_drawn import DebtDrawn, DebtsDrawn, debt_drawn_out, debts_drawn_out
 from mypaisa_agent.api.schemas.wealth import Fig, RecordEdit, Wire, edit_out
 from mypaisa_agent.domain import asset_sheet as sh
 from mypaisa_agent.domain import debt_sheet as s
@@ -162,6 +163,7 @@ class DebtsPage(Wire):
     summary: DebtsSummary
     currency: Currency
     few: Literal[True] | SkipJsonSchema[None] = None
+    drawn: DebtsDrawn | SkipJsonSchema[None] = None
 
 
 # ---------- the sheet ----------
@@ -236,6 +238,7 @@ class DebtSheet(Wire):
     ask: str
     update: str
     sections: list[DebtSection]
+    drawn: DebtDrawn | SkipJsonSchema[None] = None
 
 
 # ---------- from the domain's documents ----------
@@ -370,6 +373,7 @@ def debts_page_out(doc: d.DebtsPage) -> DebtsPage:
         summary=_summary(doc.summary),
         currency=doc.currency,
         few=_true_or_none(doc.few),
+        drawn=debts_drawn_out(doc.drawn),
     )
 
 
@@ -425,4 +429,5 @@ def debt_sheet_out(doc: s.DebtSheet) -> DebtSheet:
         ask=doc.ask,
         update=doc.update,
         sections=[_section(x) for x in doc.sections],
+        drawn=debt_drawn_out(doc.drawn),
     )

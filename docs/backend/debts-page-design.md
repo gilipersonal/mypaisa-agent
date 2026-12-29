@@ -1,10 +1,11 @@
 
 # Debts, drawn: what the server sends (MA-496)
 
-Written for two looks, 1b, Floating islands, and 1c, Tickets out. On 29 Dec 2026 Arun asked for one design, a blend of 1a, Paper mountains,
-and 1b (`docs/design/reviews/MA-496/decision.md`). It reads the same document, designed here. Every name and figure is made up: the drawings' own household on Wed 2 Dec 2026, £1 = ₹110.18.
+Written for two looks; on 29 Dec 2026 Arun picked one design, 1d, The range and the islands (`docs/design/reviews/MA-496/decision.md`).
+It reads the same document, designed here, with the figures of section 11 added. Every name and figure is made up: the drawings' own household on Wed 2 Dec 2026, £1 = ₹110.18.
 
-**Status:** for Arun to read. No server code is written.
+**Status:** agreed ("Build debts", 29 Dec 2026), its three questions answered yes (section 10). The shapes are typed for the web in
+`web/src/lib/wealth/debt-drawn.ts`; where a list below lacks a field that file has, section 11 says what it is.
 
 The server works out every figure, share, count, date and sentence with an amount, in Decimal. The page draws them. A length is a number
 from 0 to 1 of a scale the server names, to four places.
@@ -154,3 +155,37 @@ drawing. A loan with two overpayments in one month gets a lower balance by its t
    end at your real balance would be invented.
 3. **The card says "paid in full on Fri 20 Nov", but that is its due day; no paid day is on record.** I recommend "paid in full", with a day only when a
    dated payment gives one.
+
+**Answered, 29 Dec 2026:** yes to all three. The payments' month wins and both are said; past years are not split where the terms do not lead
+to the real balance; "paid in full" carries a day only from a dated payment.
+
+## 11. What the picked design adds
+
+Every one is worked out here because the page never adds, divides or subtracts money.
+
+| Field | What it is | Rule |
+| --- | --- | --- |
+| `DebtsDrawn.debts` | the order | largest owed first, then by name; a card that owes nothing, last |
+| `DebtOnPage.pct` | its part of all owed today, "69.9%" | one place; none when it owes nothing |
+| `DebtOnPage.shares` | each owner's part of it, `{id, part}` | from the record's owners, in the household's view only, and only with more than one owner |
+| `DebtOnPage.after` | what every debt after it in the list comes to | as shown it is the total less the ones before, so the figures on the page add up; none when that is nothing |
+| `DebtsDrawn.months[i].less` | how much less is owed after `runoff.months[i]` than today | as shown: today's total less that month's |
+| `DebtOnPage.being_built`, `DebtDrawn.being_built` | the home is not finished | the asset the loan is held against says so, or the loan is pre-EMI on its record. Never read out of a title |
+| `LoanMonth.n`, `paid`, `interest`, `off` | by then, counted from `since` | as shown, `off` is the top less what is left, and `interest` is `paid` less `off` |
+| `LoanMonth.interest_left`, `still` | the interest to come after it, and that with what is left | as shown, `still` is their sum |
+| `LoanMonth.cut` | `off`, `interest`, `interest_left`, `left` as parts of `all` | the four make 1 to four places; only with a rate |
+| `LoanDraw.since` | `first`, where the past is known (the rule for `so_far`), else `today` | from `today`, `off` is today's balance less what is left |
+| `LoanDraw.all` | everything paid from `since` to its end | only where it `repays` and has a rate |
+| `LoanDraw.to_go` | months until it ends, payments or none | none with no end |
+| `LoanDraw.months` for a `level` loan | one for each month to its payoff | `n`, `paid`, `interest`, `interest_left`, `still` from its interest; `off` is 0; only `left` when it pays nothing |
+
+**The mortgage so far** is 66 payments, £101,126 paid, £59,206 of it interest: the exact payments added up, then rounded. The £101,096 and
+£59,176 in the live drawing added up rounded payments, and are wrong.
+
+**A statement's day that has come with no statement** is late, "not in yet" (`next.late`), on that day too.
+
+## 12. An account number (MA-499)
+
+A debt's whole account number goes to an admin alone. A viewer's `GET /v1/debts` and `GET /v1/debts/{id}` carry no `private` value, only the
+masked form an asset's sheet already sends them (`services/masking.py`). A test signs in as a viewer and looks for the whole number anywhere in
+both documents, history and details included; another holds that an admin still gets it.

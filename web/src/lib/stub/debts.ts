@@ -226,7 +226,8 @@ export function loanOf(h: StubHousehold, d: StubDebt) {
 	const made = d.payments_made ?? 0;
 	const dated = d.first_payment !== undefined;
 	const first = (d.first_payment ?? h.today).slice(0, 7);
-	const extra = new Map((d.overpaid ?? []).map(([day, amount]) => [day.slice(0, 7), amount]));
+	const extra = new Map<string, number>(); // two in one month are added up (MA-496)
+	for (const [day, amount] of d.overpaid ?? []) extra.set(day.slice(0, 7), (extra.get(day.slice(0, 7)) ?? 0) + amount);
 	const r = d.rate ?? 0;
 	const payment = d.payment ?? 0;
 	// The first payment still to come: after those made, or this month's unless its day has gone.
@@ -380,7 +381,7 @@ function cardSection(h: StubHousehold, d: StubDebt): NonNullable<DebtsPage['summ
 		rows.push({
 			id: 'paid',
 			icon: 'circle-check',
-			title: `Paid in full · ${dayLabel(s.due)}`,
+			title: 'Paid in full', // its day is a dated payment's, and this household has none (MA-496)
 			note: `${d.paid_from ? `from ${h.member(d.paid_from)?.name ?? d.paid_from}’s account, ` : ''}a transfer, not spending`,
 			fig: fig(s.balance, d.ccy, '−')
 		});
@@ -401,7 +402,7 @@ function cardSection(h: StubHousehold, d: StubDebt): NonNullable<DebtsPage['summ
 		lead: d.balance === 0 ? 'Clear today.' : 'Owed today.',
 		text:
 			s && d.balance === 0 && s.date
-				? `The ${dayLabel(s.date)} statement’s ${money(s.balance, d.ccy)} was paid in full on ${dayLabel(s.due)}, so nothing is owed and no interest is charged.`
+				? `The ${dayLabel(s.date)} statement’s ${money(s.balance, d.ccy)} was paid in full, so nothing is owed and no interest is charged.`
 				: `${money(d.balance, d.ccy)} is on the statement.`,
 		rows,
 		foot: 'A card has no end date: its balance, due date and minimum come from each statement.'
@@ -842,8 +843,13 @@ export function buildDebts(h: StubHousehold, view: View, head: DisplayCurrency):
 				{
 					id: 'free',
 					label: 'Debt-free',
-					text: longest ? monthYear(`${longest.l.lastMonth}-01`) : 'Today',
-					note: longest ? `the ${SHORT[longest.d.id] ?? nameOf(longest.d)} ends` : 'nothing is owed'
+					// a card has no end, nor has a loan whose record gives none: neither is free of debt today
+					text: longest ? monthYear(`${longest.l.lastMonth}-01`) : total > 0 ? 'No end date' : 'Today',
+					note: longest
+						? `the ${SHORT[longest.d.id] ?? nameOf(longest.d)} ends`
+						: total > 0
+							? 'no end is on record'
+							: 'nothing is owed'
 				}
 			]
 		},
@@ -1270,26 +1276,28 @@ function undatedSections(h: StubHousehold, d: StubDebt, head: DisplayCurrency, a
 	};
 }
 
-/** Every payment made, newest first, an overpayment on its own day (MA-464), worked out from the loan's terms. */
+/** Every payment made, newest first, an overpayment on its own day (MA-464), worked out from the loan's terms. What they
+ * come to is the exact payments added up, then rounded, and a year is what its last payment brings that to less what the
+ * year before left it at, so the years make the whole (MA-496). */
 function loanHistory(d: StubDebt, l: ReturnType<typeof loanOf>, terms: string): { history?: History } {
 	const word = d.ccy === 'INR' ? 'EMI' : 'Payment';
-	const lumps = new Map((d.overpaid ?? []).map((o) => [o[0].slice(0, 7), o]));
 	const paid: [day: string, what: string, amount: number][] = [];
 	for (const p of l.asPaid) {
-		const lump = lumps.get(p.month);
-		if (lump) paid.push([lump[0], 'Overpaid', lump[1]]);
-		paid.push([endDay(d, p.month), word, p.interest + p.principal - (lump?.[1] ?? 0)]);
+		const lumps = (d.overpaid ?? []).filter(([day]) => day.slice(0, 7) === p.month);
+		for (const [day, amount] of lumps) paid.push([day, 'Overpaid', amount]);
+		paid.push([endDay(d, p.month), word, p.interest + p.principal - sum(lumps.map(([, amount]) => amount))]);
 	}
 	if (paid.length === 0) return {};
 	paid.sort((a, b) => (a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : 0));
 	const n = count(l.asPaid.length, word === 'EMI' ? 'EMI' : 'payment');
-	const cameTo = (rows: readonly HistoryRow[]) => [
-		{ fig: fig(sum(rows.map((r) => Number(r.fig.amount))), d.ccy) },
-		{ text: ' paid' }
-	];
 	const rows = paid.map(([day, what, amount]) =>
 		historyRow(`${day}.${what.toLowerCase()}`, day, what, fig(amount, d.ccy))
 	);
+	const paidBy = (i: number) => Math.round(sum(paid.slice(i).map(([, , amount]) => amount)));
+	const cameTo = (of: readonly HistoryRow[]) => {
+		const at = rows.findIndex((r) => r === of[0]);
+		return [{ fig: fig(paidBy(at) - paidBy(at + of.length), d.ccy) }, { text: ' paid' }];
+	};
 	return {
 		history: historyOf(rows, cameTo, {
 			open: `Show all ${n}`,
@@ -1563,7 +1571,7 @@ function cardSheet(h: StubHousehold, d: StubDebt) {
 					id: 'paid',
 					label: 'Paid',
 					fig: fig(d.balance === 0 ? s.balance : 0, d.ccy),
-					note: d.balance === 0 ? `in full, ${dayLabel(s.due)}` : 'not yet'
+					note: d.balance === 0 ? 'in full' : 'not yet'
 				},
 				...(d.next_statement
 					? [

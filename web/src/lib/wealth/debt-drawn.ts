@@ -1,6 +1,6 @@
 /** MA-496: what the drawings of Debts are drawn from, the field `drawn` on the page's document and on a debt's sheet
- * (docs/backend/debts-page-design.md). The api works out every length, year and sentence; a page only places them. A look
- * reads nothing else of a debt's, and neither look ever divides or adds money. */
+ * (docs/backend/debts-page-design.md). The api works out every length, month, year and sentence; a page only places them,
+ * and never divides or adds money. A length is 0 to 1 of a scale the api names, to four places. */
 import type { Bit } from './curve.ts';
 import type { Fig } from './overview.ts';
 import type { PartTone } from './records.ts';
@@ -32,8 +32,15 @@ export interface DebtOnPage {
 	who: string;
 	beingBuilt?: boolean;
 	now: Fig;
+	/** Owed now, and borrowed, on the page's one scale. */
 	size: Y;
 	was?: Y;
+	/** Its part of all that is owed today: "69.9%". */
+	pct?: string;
+	/** What every debt after it in this list comes to, so that a page showing the first few can name the rest. */
+	after?: Fig;
+	/** Whose it is, part by part, where it is more than one member's; left out in a member's own view. */
+	shares?: { id: string; part: Y }[];
 	/** lefts[i] is what is left after runoff.months[i], to the month it ends (that value is 0). A debt that never ends has one for every month. */
 	lefts?: Y[];
 	end: DebtEnd;
@@ -51,8 +58,11 @@ export interface MonthEnds {
 }
 export interface DebtsDrawn {
 	today: Day;
+	/** Largest first; a card that owes nothing, last. */
 	debts: DebtOnPage[];
 	ends?: MonthEnds[];
+	/** months[i] goes with runoff.months[i]: how much less is owed after it than today. */
+	months?: { less: Fig }[];
 	loans: number;
 	rail?: { fig: Fig; y: Y };
 	rateNote?: string;
@@ -72,6 +82,7 @@ export interface LoanYear {
 	interestY?: Y; // absent: no rate on record
 	over?: Fig; // overpaid that year, already inside `off` and `paid`
 }
+/** One month of a loan, after its payment. */
 export interface LoanMonth {
 	month: Month;
 	label: string;
@@ -79,6 +90,18 @@ export interface LoanMonth {
 	leftY: Y;
 	planY?: Y;
 	below?: Fig;
+	/** By then, counted from `LoanDraw.since`: how many payments, what they come to, and what of it was interest and what
+	 * came off the loan. As shown, `off` and `interest` make `paid`. The last two are left out where the terms do not tell
+	 * them; `n` and `paid` can stand alone. */
+	n?: number;
+	paid?: Fig;
+	interest?: Fig;
+	off?: Fig;
+	/** Still to pay after it: the interest, and that with what is left of the loan. As shown, `still` is their sum. */
+	interestLeft?: Fig;
+	still?: Fig;
+	/** `LoanDraw.all` cut in four at that month; the four make 1. */
+	cut?: { off: Y; interest: Y; interestLeft: Y; left: Y };
 }
 export interface LoanDraw {
 	kind: 'loan';
@@ -89,7 +112,14 @@ export interface LoanDraw {
 	off?: Fig;
 	undrawn?: Fig;
 	soFar?: { payments: number; paid: Fig; interest: Fig };
+	/** Payments to come. */
 	toCome: number;
+	/** Months until it ends, payments or none; left out with no end. */
+	toGo?: number;
+	/** What the months' `n`, `paid`, `interest` and `off` are counted from. */
+	since?: 'first' | 'today';
+	/** Everything paid from `since` to its end, loan and interest together. */
+	all?: Fig;
 	years?: LoanYear[];
 	months?: LoanMonth[];
 	planEnd?: { month: Month; label: string };
