@@ -49,12 +49,15 @@ shares or units are held goes with the amounts, as on every page: a price is pub
 reads, it gives the amount away. So every island, thing and stone is sent the same size and says so (`even`), with no
 part of it risen, fallen or repaid. What a member or a country has of an island is all of it or none.
 
+**A debt's account number** (MA-499) goes to a viewer nowhere, though Debts are shown to them in figures: its key detail
+has the system's dots, as an asset's has, and so has the number wherever else a word holds it (`mask_debt`).
+
 **Net worth rises by exactly what the debts fall by** (MA-492), and a viewer reads the debts. So Home's own mask
 (`services/home_page.py`) leaves that change no per cent and no size. A gain's per cent stays, as MA-396 has it: it sets
 one hidden amount against another."""
 
 import re
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Collection, Iterator, Mapping
 from decimal import Decimal
 from typing import Final, NamedTuple, cast
 
@@ -81,6 +84,15 @@ from mypaisa_agent.domain.assets import (
     XirrWorking,
 )
 from mypaisa_agent.domain.base import DomainModel
+from mypaisa_agent.domain.debt_drawn import (
+    CardStatement,
+    DebtOnPage,
+    DebtsDrawn,
+    DebtShare,
+    LoanDraw,
+    LoanMonth,
+    LoanYear,
+)
 from mypaisa_agent.domain.isles import (
     Isle,
     IslePart,
@@ -107,6 +119,7 @@ from mypaisa_agent.domain.pictures import (
     StepsDraw,
     TermDraw,
 )
+from mypaisa_agent.wealth.key_details import NUMBER, not_shown, shown_in_full
 from mypaisa_agent.wealth.own_owe import apart
 from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO
 from mypaisa_agent.wealth.xirr_steps import FOOT
@@ -222,12 +235,19 @@ def mask_name(text: str) -> str:
 # What each drawing is drawn to, with the amounts hidden: gone, or 0 where its shape must hold a number, or where one
 # left out says that the amount is not on record, as a policy's does. One that was not on record is still not. A kind's
 # split by how soon it is money goes the same way (MA-491), as a record's part of its kind does. The islands are all the
-# one size (MA-497): even one worth nothing, for its size would say so.
+# one size (MA-497): even one worth nothing, for its size would say so. What Debts is drawn from (MA-496) goes to a
+# viewer whole, as every figure of a debt does; this is its hidden form, which the page's Hide amounts is held equal to
+# (`tests/golden/debt-drawn/hidden.json`): no length, no part of a whole and no month's fall, but every date and count.
 
 
 def _any(n: object) -> Decimal:
     """Whether there is some of it, as the longest length or none: how much of it there is is not said."""
     return ONE if isinstance(n, Decimal) and n > 0 else ZERO
+
+
+def _as_sent(n: object) -> object:
+    """An owner's part of a debt is no amount: it is said in words beside it, "half each"."""
+    return n
 
 
 UNDRAWN: Final[Mapping[type[DomainModel], Mapping[str, object]]] = {
@@ -250,6 +270,13 @@ UNDRAWN: Final[Mapping[type[DomainModel], Mapping[str, object]]] = {
     IsleStone: {"part": ONE, "repaid": None},
     IslesOf: {"share": ZERO},
     IslesOfKind: {"share": _any, "of_isle": _any, "brief": ""},
+    DebtsDrawn: {"months": (), "rail": None},
+    DebtOnPage: {"size": ZERO, "was": None, "pct": None, "lefts": ()},
+    DebtShare: {"part": _as_sent},
+    LoanDraw: {"left_y": ZERO},
+    LoanYear: {"off_y": ZERO, "left_y": ZERO, "interest_y": ZERO},
+    LoanMonth: {"left_y": ZERO, "plan_y": None, "cut": None},
+    CardStatement: {"min_y": None, "left_y": None},
 }
 
 
@@ -405,7 +432,50 @@ def _worded[M: DomainModel](model: M) -> M:
     )
 
 
+# ---------- a debt's account number (MA-499) ----------
+
+DAYS: Final = frozenset({"today", "day", "month", "paid_day", "due"})  # "2026-12-20", which reads as eight digits
+# Letters and digits: a shorter number is hidden in its own detail, and never looked for among the words.
+LEAST_NUMBER: Final = 6
+# One nobody put in its own field: digits in one run, or in fours. No amount is written so: theirs have commas.
+_LONG_NUMBER: Final = r"(?<![\d,.])(?:\d{8,}|\d{4}(?: \d{4})+(?: \d{1,3})?)(?![\d,])"
+
+
+def _number_out(numbers: Collection[str]) -> Callable[[str], str]:
+    """Words with every one of `numbers` behind the dots, however its digits are set apart, and with any other run of
+    digits as long as an account number's; and the line that says one shows in full saying that it does not."""
+    held = {"".join(c for c in n if c.isalnum()) for n in numbers}
+    known = [r"[\s./-]*".join(map(re.escape, n)) for n in sorted(held, key=len, reverse=True) if len(n) >= LEAST_NUMBER]
+    found = re.compile("|".join([*known, _LONG_NUMBER]), re.IGNORECASE)
+    return lambda text: found.sub(HIDDEN, text).replace(shown_in_full(NUMBER), not_shown(NUMBER))
+
+
+def _unnumbered_value(value: object, said: Callable[[str], str]) -> object:
+    match value:
+        case str():
+            return said(value)
+        case KeyDetail(private=True):
+            return _unnumbered(value, said).model_copy(update={"value": HIDDEN, "edit": None})
+        case DomainModel():
+            return _unnumbered(value, said)
+        case tuple():
+            return tuple(_unnumbered_value(v, said) for v in cast("tuple[object, ...]", value))
+        case _:
+            return value
+
+
+def _unnumbered[M: DomainModel](model: M, said: Callable[[str], str]) -> M:
+    fields = (name for name in type(model).model_fields if name not in AS_SENT | DAYS)
+    return model.model_copy(update={name: _unnumbered_value(getattr(model, name), said) for name in fields})
+
+
 # ---------- the documents ----------
+
+
+def mask_debt[M: DomainModel](doc: M, numbers: Collection[str]) -> M:
+    """Debts, or one debt's sheet, as a viewer reads it (MA-499): every figure as it is (the owner, 20 Dec 2026), and no
+    account number, `numbers` being every one on record."""
+    return _unnumbered(doc, _number_out(numbers))
 
 
 def mask_document[M: DomainModel](doc: M) -> M:

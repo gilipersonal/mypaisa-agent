@@ -222,7 +222,7 @@
                 "kind": "runoff"
               },
               {
-                "after": "was paid in full on Fri 20 Nov. Each loan frees its payment when it ends.",
+                "after": "was paid in full. Each loan frees its payment when it ends.",
                 "fig": {
                   "amount": "1458",
                   "currency": "GBP"

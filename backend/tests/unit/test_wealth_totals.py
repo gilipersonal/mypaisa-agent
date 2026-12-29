@@ -83,6 +83,17 @@ def emptied(h: HouseholdFigures) -> HouseholdFigures:
     return h.model_copy(update={"holdings": ()})
 
 
+def without_its_bill(h: HouseholdFigures) -> HouseholdFigures:
+    """The household with its card's last statement asking for nothing."""
+
+    def asked_nothing(x: Holding) -> Holding:
+        attrs = {**x.state.attrs, "statement_balance": Money(amount=Decimal(0), currency="GBP")}
+        return x.model_copy(update={"state": x.state.model_copy(update={"attrs": attrs})})
+
+    held = tuple(asked_nothing(x) if x.record.record_id == "card" else x for x in h.holdings)
+    return h.model_copy(update={"holdings": held})
+
+
 def expected() -> Json:
     scenes = cast("Json", json.loads(SCENES.read_text(encoding="utf-8")))
     return cast("Json", cast("Json", scenes["expect"])["start"])

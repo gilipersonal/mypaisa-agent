@@ -1,0 +1,1600 @@
+/* Debts as the range and the islands (MA-496, option 1d, picked 29 Dec 2026), ported from the round's 1d/debts.css: the
+   picture with what is owed on its plain sky, the loan in front as a card in it or a phone's sheet on it, and the rest of
+   the page under it. A kind's colours are isles.css's and its shades debts-tint.css's. A phone's sheet is drawn in the shell, so what goes in one is styled by its own names, under `.dr`. */
+
+/* what is written in the page, a sheet and a pop-up alike: figures 17 px or more, names 16 and notes 14 on a phone, a point
+   less on a wide page */
+.dr {
+	--dr-nm: 15px;
+	--dr-nmh: 20px;
+	--dr-lb: 13px;
+	--dr-lbh: 18px;
+	--dr-shade: color-mix(in srgb, var(--mp-hero) 30%, transparent);
+	color: var(--mp-ink);
+	font: 400 15px/20px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+}
+.dr.phone {
+	--dr-nm: 16px;
+	--dr-nmh: 21px;
+	--dr-lb: 14px;
+	--dr-lbh: 19px;
+}
+.t-dark :is(.dr, .dr-stage) {
+	--dr-shade: color-mix(in srgb, var(--mp-bg) 55%, transparent);
+}
+.dr :is(p, h2, h3, ul, dl, dd) {
+	margin: 0;
+	padding: 0;
+}
+.dr ul {
+	list-style: none;
+}
+.dr :is(button, a, summary) {
+	-webkit-tap-highlight-color: transparent;
+}
+.dr :focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+	border-radius: 10px;
+}
+.dr .nowrap,
+.dr-stage .nowrap {
+	white-space: nowrap;
+}
+
+/* ================= the picture ================= */
+.dr-stage {
+	--dr-air: var(--isl-sky-a);
+	--dr-shade: color-mix(in srgb, var(--mp-hero) 30%, transparent);
+	position: relative;
+	height: 608px;
+	border-radius: var(--mp-r-hero);
+	overflow: clip;
+	isolation: isolate;
+	background: var(--dr-air);
+	box-shadow: var(--mp-shadow);
+	color: var(--mp-ink);
+	font: 400 15px/20px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+}
+.dr-stage :is(h2, h3, p) {
+	margin: 0;
+}
+.dr-pic {
+	position: absolute;
+	inset: 0 0 auto;
+	height: var(--tall, 100%);
+}
+.dr-stage.phone .dr-pic {
+	top: var(--th, 0);
+}
+/* the words' plain sky goes on into the picture's own */
+.dr-stage:not(.phone) .dr-pic::after,
+.dr-stage.phone .dr-pic::after {
+	content: '';
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: 0;
+	height: 72px;
+	background: linear-gradient(var(--dr-air), color-mix(in srgb, var(--dr-air) 0%, transparent));
+	pointer-events: none;
+}
+.dr-stage:not(.phone) .dr-pic::after {
+	top: var(--th, 0);
+}
+
+/* what is owed, on a sky that never changes its colour */
+.dr-tot {
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: 7;
+	box-sizing: border-box;
+	display: flex;
+	align-items: flex-start;
+	gap: 26px;
+	padding: 14px calc(var(--right, 350px) + 16px) 6px 24px;
+	background: var(--dr-air);
+	pointer-events: none;
+}
+.dr-big {
+	flex: none;
+	min-width: 286px;
+}
+.dr-lab {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	white-space: nowrap;
+}
+.dr-lab h2 {
+	font: 600 15px/20px var(--mp-font);
+}
+.dr-sum {
+	margin-left: -1px !important;
+	font: 800 48px/50px var(--mp-font-round);
+	letter-spacing: -0.028em;
+	white-space: nowrap;
+	transform-origin: 0 60%;
+}
+.dr-three {
+	flex: 1;
+	display: grid;
+	grid-template-columns: repeat(3, auto);
+	justify-content: space-between;
+	gap: 0 14px;
+	max-width: 380px;
+	margin: 6px 0 0 auto;
+	padding: 9px 20px 10px;
+	border-radius: 16px;
+	background: color-mix(in oklab, var(--mp-surface) 82%, var(--dr-air));
+}
+.dr-three.even {
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+}
+.dr-three.even p {
+	text-wrap: pretty;
+}
+.dr-three > * {
+	min-width: 0;
+	font: 400 13px/18px var(--mp-font);
+}
+.dr-three > div {
+	display: flex;
+	flex-direction: column;
+	white-space: nowrap;
+}
+.dr-three b {
+	font: 800 17px/22px var(--mp-font-round);
+}
+
+/* ---------- the few words over the picture ---------- */
+.dr-labels {
+	position: absolute;
+	inset: 0;
+	z-index: 6;
+	overflow: hidden;
+	pointer-events: none;
+}
+.dr-plate {
+	position: absolute;
+	left: 0;
+	top: 0;
+	box-sizing: border-box;
+	min-height: 30px;
+	padding: 5px 11px 6px;
+	border-radius: 11px;
+	background: var(--mp-surface);
+	box-shadow:
+		0 1px 2px var(--dr-shade),
+		0 6px 16px -6px var(--dr-shade);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	white-space: nowrap;
+	font: 400 13px/18px var(--mp-font);
+	transition: opacity 140ms linear;
+}
+.dr-plate b {
+	font-weight: 600;
+}
+.dr-plate.off {
+	opacity: 0;
+}
+.dr-plate::after {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	width: 10px;
+	height: 10px;
+	border-radius: 0 0 2px;
+	background: inherit;
+	rotate: 45deg;
+}
+.dr-plate[data-side='up']::after {
+	left: calc(var(--tip) - 5px);
+	bottom: -4px;
+}
+.dr-plate[data-side='down']::after {
+	left: calc(var(--tip) - 5px);
+	top: -4px;
+}
+.dr-plate[data-side='left']::after {
+	right: -4px;
+	top: calc(var(--tip) - 5px);
+}
+.dr-plate[data-side='right']::after {
+	left: -4px;
+	top: calc(var(--tip) - 5px);
+}
+.dr-yr {
+	position: absolute;
+	left: 0;
+	top: 0;
+	font: 600 13px/18px var(--mp-font);
+}
+.dr-yr.scale {
+	left: 24px;
+}
+.dr-stage.phone :is(.dr-plate, .dr-yr) {
+	font-size: 14px;
+}
+.dr-stage.phone .dr-yr.scale {
+	left: 62px;
+}
+
+/* ---------- the buttons on it ---------- */
+.dr-ctl {
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: 8;
+	height: var(--tall, 100%);
+	pointer-events: none;
+}
+.dr-stage:not(.phone) .dr-ctl {
+	right: var(--right, 350px);
+}
+.dr-stage.phone .dr-ctl {
+	top: var(--th, 0);
+}
+.dr-ctl > * {
+	position: absolute;
+	pointer-events: auto;
+}
+.dr-stage :focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+.dr-go {
+	flex: none;
+	width: 44px;
+	height: 44px;
+	border: 0;
+	border-radius: 22px;
+	background: var(--mp-surface);
+	box-shadow: var(--mp-shadow-raised);
+	color: var(--mp-ink);
+	display: grid;
+	place-items: center;
+	cursor: pointer;
+	transition:
+		opacity 160ms linear,
+		visibility 160ms linear,
+		transform 120ms var(--mp-ease);
+}
+.dr-go .lc {
+	width: 20px;
+	height: 20px;
+}
+.dr-go:active:not([aria-disabled='true']) {
+	transform: scale(0.96);
+}
+.dr-go.i {
+	right: 14px;
+	bottom: 134px;
+}
+/* near to a loan its island, its chain and its plate have that corner */
+.dr-stage.near:not(.phone) .dr-go.i {
+	inset: 108px auto auto 152px;
+}
+.dr-ctl > .dr-go[aria-disabled='true'] {
+	opacity: 0;
+	visibility: hidden;
+}
+.dr-pill {
+	left: 14px;
+	top: 108px;
+	min-height: 44px;
+	padding: 0 16px 0 10px;
+	border: 0;
+	border-radius: 22px;
+	background: var(--mp-surface);
+	box-shadow: var(--mp-shadow-raised);
+	color: var(--mp-ink);
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	font: 600 15px/20px var(--mp-font);
+	cursor: pointer;
+	transition: transform 120ms var(--mp-ease);
+}
+.dr-pill .lc {
+	width: 18px;
+	height: 18px;
+}
+.dr-pill:active {
+	transform: scale(0.97);
+}
+.dr-pill.now {
+	inset: auto 64px 134px auto;
+	padding: 0 14px 0 11px;
+	font-size: 14px;
+}
+.dr-pill.now .lc {
+	width: 16px;
+	height: 16px;
+}
+.dr-stage.phone .dr-go.l {
+	right: 58px;
+	top: 8px;
+}
+.dr-stage.phone .dr-go.r {
+	right: 8px;
+	top: 8px;
+}
+.dr-stage.phone .dr-go.i {
+	right: auto;
+	left: 8px;
+	bottom: 34px;
+}
+.dr-stage.phone .dr-pill {
+	left: 8px;
+	top: 8px;
+}
+.dr-stage.phone .dr-pill.now {
+	inset: auto auto 34px 60px;
+}
+
+/* the card's raft lies in the sea, and is no part of the paper */
+.dr-raft {
+	position: absolute;
+	z-index: 5;
+	right: 34px;
+	bottom: 0;
+	min-height: 44px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--mp-ink);
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	text-align: left;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	transition: transform 160ms var(--mp-ease);
+}
+.dr-raft:active {
+	transform: translateY(2px);
+}
+.dr-raft:focus-visible {
+	border-radius: 18px;
+	outline-offset: -2px;
+}
+.dr-raft .tx:not(.sr-only) {
+	display: flex;
+	flex-direction: column;
+	padding: 5px 13px 6px;
+	border-radius: 13px;
+	background: var(--mp-surface);
+	box-shadow: 0 6px 16px -6px var(--dr-shade);
+	font: 400 13px/18px var(--mp-font);
+}
+.dr-raft .tx b {
+	font: 600 15px/20px var(--mp-font);
+}
+.dr-stage.phone .dr-raft {
+	right: 0;
+	bottom: 20px;
+}
+/* a card behind the one that stands on it, and one more for three and up */
+.dr-fleet {
+	position: relative;
+	display: block;
+	flex: none;
+}
+.dr-fleet .debt-isle {
+	position: relative;
+	display: block;
+}
+.dr-fleet .fan {
+	position: absolute;
+	left: calc(var(--dr-raft) * 0.21);
+	top: calc(var(--dr-raft) * 0.13);
+	width: calc(var(--dr-raft) * 0.64);
+	height: calc(var(--dr-raft) * 0.42);
+	border-radius: calc(var(--dr-raft) * 0.045);
+	background: linear-gradient(
+		var(--mp-hero) 52%,
+		var(--mp-chart-2) 52% 72%,
+		color-mix(in oklab, var(--mp-chart-4) 80%, var(--mp-hero)) 72%
+	);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mp-hero-ink) 40%, transparent);
+	transform: rotate(-15deg);
+	transform-origin: 50% 130%;
+}
+.dr-fleet .fan.two {
+	transform: rotate(9deg);
+}
+
+/* ---------- the islands small, side by side: in a dock at the picture's foot, or in a phone's sheet ---------- */
+.dr-dock {
+	position: absolute;
+	z-index: 8;
+	left: 14px;
+	bottom: 14px;
+	box-sizing: border-box;
+	width: max-content;
+	max-width: calc(100% - var(--right, 350px) - 14px);
+	display: flex;
+	align-items: center;
+	padding: 5px 2px;
+	border-radius: 20px;
+	background: var(--mp-surface);
+	box-shadow: var(--mp-shadow-raised);
+}
+.dr-dock > .dr-go {
+	box-shadow: none;
+}
+.dr-dock > .dr-go[aria-disabled='true'] {
+	opacity: 0.35;
+	cursor: default;
+}
+.dr-pick {
+	position: relative;
+	display: flex;
+	align-items: stretch;
+	gap: 2px;
+	padding: 2px;
+	overflow: auto hidden;
+	overscroll-behavior-x: contain;
+	scrollbar-width: none;
+	touch-action: pan-x;
+}
+.dr-pick::-webkit-scrollbar {
+	display: none;
+}
+/* a short row stands in the middle; a long one can be scrolled to its first */
+.dr-pick::before,
+.dr-pick::after {
+	content: '';
+	margin: auto;
+}
+.dr-tab {
+	flex: none;
+	min-width: 72px;
+	min-height: 44px;
+	padding: 4px 8px 7px;
+	border: 0;
+	border-radius: 14px;
+	background: transparent;
+	color: var(--mp-ink);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-end;
+	font: 400 14px/18px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+.dr-tab .debt-isle {
+	margin-bottom: 1px;
+	transition: transform 160ms var(--mp-ease);
+}
+.dr-tab > b {
+	font: 800 16px/21px var(--mp-font-round);
+}
+.dr-tab[aria-selected='true'] {
+	background: color-mix(in oklab, var(--c) 11%, var(--mp-surface));
+	box-shadow: inset 0 0 0 2.5px var(--c);
+}
+.t-dark .dr-tab[aria-selected='true'] {
+	background: color-mix(in oklab, var(--c) 42%, var(--mp-surface));
+	box-shadow: inset 0 0 0 2.5px color-mix(in oklab, var(--c) 40%, var(--mp-ink));
+}
+.dr-tab[aria-selected='true'] .nm {
+	font-weight: 600;
+}
+.dr-tab:active .debt-isle {
+	transform: scale(0.94);
+}
+.dr-tab.gone .debt-isle {
+	transform: translateY(-4px);
+}
+.dr-pick .dr-tab:focus-visible {
+	border-radius: 14px;
+	outline-offset: -5px;
+}
+.dr-dock .dr-pick {
+	flex: 1;
+	min-width: 0;
+	gap: 0;
+	padding: 0;
+}
+.dr-dock .dr-tab {
+	min-width: 56px;
+	padding: 7px 5px 5px;
+	font-size: 13px;
+}
+.dr-dock .dr-tab > b {
+	font-size: 14px;
+	line-height: 20px;
+}
+/* faded on a side only while there is more on it, so that the first name and the last are whole */
+.dr-dock .dr-pick {
+	--from: 0px;
+	--to: 0px;
+	-webkit-mask-image: linear-gradient(90deg, transparent, black var(--from), black calc(100% - var(--to)), transparent);
+	mask-image: linear-gradient(90deg, transparent, black var(--from), black calc(100% - var(--to)), transparent);
+}
+.dr-dock .dr-pick.before {
+	--from: 20px;
+}
+.dr-dock .dr-pick.after {
+	--to: 20px;
+}
+.dr-row-of {
+	margin: 14px -20px 0;
+}
+.dr-row-of .dr-pick {
+	padding: 2px 18px;
+	scroll-padding: 0 18px;
+}
+@media (hover: hover) {
+	.dr-tab:hover .debt-isle {
+		transform: translateY(-3px);
+	}
+	.dr-dock > .dr-go:not([aria-disabled='true']):hover {
+		background: var(--mp-surface-2);
+	}
+}
+
+/* ================= the loan in front: its own colour, with a sheet of paper on it ================= */
+.dr-side {
+	position: absolute;
+	z-index: 9;
+	right: 14px;
+	top: 14px;
+	width: 322px;
+}
+.dr-stage.phone .dr-side {
+	position: static;
+	width: auto;
+}
+.dr-side .dr-sheet {
+	border-radius: 22px;
+	box-shadow: 0 14px 34px color-mix(in srgb, var(--mp-hero) 28%, transparent);
+	transition: background-color 260ms linear;
+}
+.t-dark .dr-side .dr-sheet {
+	box-shadow:
+		0 16px 40px color-mix(in srgb, var(--mp-bg) 70%, transparent),
+		0 0 0 1px color-mix(in srgb, var(--mp-ink) 14%, transparent);
+}
+.dr-side .dr-sheet > .sht-in > .sht-head {
+	padding: 13px 18px 13px;
+}
+.dr-side .dr-sheet > .sht-body {
+	flex: 0 1 auto;
+	padding: 14px 16px 16px;
+	border-radius: 20px 20px 0 0;
+}
+.dr-sheet .sht-head > .dr {
+	color: inherit;
+}
+.dr-hd {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 10px;
+	font: 400 13px/18px var(--mp-font);
+}
+.dr-hd :is(.kd, .nm, .no) {
+	flex: 1 0 100%;
+	min-width: 0;
+}
+.dr-hd .nm {
+	font: 700 17px/22px var(--mp-font);
+	letter-spacing: -0.012em;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+}
+.dr-hd .fg {
+	font: 800 38px/43px var(--mp-font-round);
+	letter-spacing: -0.02em;
+}
+.dr-hd .al {
+	font: 600 15px/20px var(--mp-font);
+}
+.dr-hd.phone {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 1px 12px;
+	font: 400 14px/19px var(--mp-font);
+}
+.dr-hd.phone .nm {
+	font: 700 20px/26px var(--mp-font);
+}
+.dr-hd.phone .fg {
+	font: 800 27px/30px var(--mp-font-round);
+	text-align: right;
+}
+.dr-hd.phone .al {
+	font: inherit;
+	text-align: right;
+}
+.dr-in {
+	animation: dr-in 260ms var(--mp-ease);
+}
+@keyframes dr-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+.dr-facts {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+}
+.dr-pop .dr-facts {
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	padding-top: 12px;
+}
+.dr-facts > div {
+	min-width: 0;
+	padding: 8px 10px 9px;
+	border-radius: 13px;
+	background: var(--mp-surface-2);
+}
+.dr-facts :is(dt, dd > span) {
+	color: var(--mp-ink-2);
+	font: 400 var(--dr-lb) / var(--dr-lbh) var(--mp-font);
+	text-wrap: pretty;
+}
+/* one left over has the whole line */
+.dr-facts > :last-child:nth-child(odd) {
+	grid-column: 1 / -1;
+}
+.dr-facts dd {
+	display: flex;
+	flex-direction: column;
+}
+.dr-facts b {
+	font: 700 17px/22px var(--mp-font-round);
+}
+.dr .dr-say {
+	padding: 10px 2px 0;
+	font: 400 15px/21px var(--mp-font);
+	text-wrap: pretty;
+}
+.dr.phone .dr-say {
+	font-size: 16px;
+	line-height: 22px;
+}
+.dr .dr-say.first {
+	padding: 0 0 12px;
+}
+.dr .dr-foot {
+	padding: 10px 2px 0;
+	color: var(--mp-ink-2);
+	font: 400 var(--dr-lb) / var(--dr-lbh) var(--mp-font);
+	text-wrap: pretty;
+}
+.dr-open {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 48px;
+	margin-top: 12px;
+	border: 0;
+	border-radius: 15px;
+	background: var(--c, var(--mp-hero));
+	color: var(--mp-hero-ink);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	font: 600 16px/21px var(--mp-font);
+	text-decoration: none;
+	cursor: pointer;
+	transition: transform 120ms var(--mp-ease);
+}
+.dr-open .lc {
+	width: 18px;
+	height: 18px;
+}
+.t-dark .dr-pop .dr-open {
+	background: var(--mp-hero-2);
+}
+.dr-open:active {
+	transform: scale(0.98);
+}
+.dr .dr-open:focus-visible {
+	border-radius: 15px;
+}
+.dr-stage.near .dr-side .dr-open {
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 34%, transparent);
+}
+
+/* ================= under it ================= */
+.dr-under {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+.dr-sh {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0 16px;
+	padding: 0 2px 6px;
+	color: var(--mp-ink-2);
+	font: 400 var(--dr-lb) / var(--dr-lbh) var(--mp-font);
+}
+.dr-sh h2 {
+	color: var(--mp-ink);
+	font: 700 17px/22px var(--mp-font);
+}
+.dr-sh .ok {
+	color: var(--mp-ink);
+	font-weight: 600;
+}
+.dr-more {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 46px;
+	padding: 0 12px;
+	border: 0;
+	background: transparent;
+	color: var(--mp-accent);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	font: 600 15px/20px var(--mp-font);
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	transition: transform 120ms var(--mp-ease);
+}
+.dr-more .lc {
+	flex: none;
+	width: 16px;
+	height: 16px;
+}
+.dr-more:active {
+	transform: scale(0.98);
+}
+.dr .dr-more:focus-visible {
+	outline-offset: -4px;
+}
+
+/* ---------- every loan ---------- */
+.dr-sh:has(.dr-more) {
+	align-items: center;
+	justify-content: flex-start;
+	gap: 0 10px;
+}
+.dr-sh .dr-more {
+	width: auto;
+	min-height: 44px;
+	margin: -11px -12px -11px auto;
+	border-radius: 14px;
+}
+.dr .dr-cards {
+	display: grid;
+	grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+	gap: 12px;
+}
+.dr-cards > li {
+	display: flex;
+	min-width: 0;
+}
+.dr-card {
+	position: relative;
+	width: 100%;
+	padding: 10px 8px var(--dr-hill) 14px;
+	border: 0;
+	border-radius: 18px;
+	background: var(--c);
+	color: var(--on);
+	box-shadow: 0 1px 2px var(--dr-shade);
+	overflow: hidden;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-rows: auto auto auto 1fr;
+	align-content: start;
+	text-align: left;
+	font: 400 var(--dr-lb) / var(--dr-lbh) var(--mp-font);
+	cursor: pointer;
+	transition:
+		transform 180ms var(--mp-ease),
+		box-shadow 180ms linear;
+}
+.dr-card .kd {
+	grid-area: 1 / 1 / auto / -1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.dr-card .nm {
+	grid-area: 2 / 1;
+	font: 700 16px/20px var(--mp-font);
+	overflow-wrap: anywhere;
+}
+/* under the kind's words, which are as long as they are */
+.dr-card .ic {
+	grid-area: 1 / 2 / span 3 / auto;
+	margin: 14px 0 -8px;
+}
+.dr-card .fg {
+	grid-area: 3 / 1;
+	font: 800 22px/28px var(--mp-font-round);
+	letter-spacing: -0.015em;
+	white-space: nowrap;
+}
+.dr-card > .no {
+	grid-area: 4 / 1 / auto / -1;
+	min-height: calc(var(--dr-lbh) * 2);
+	padding-right: 6px;
+	text-wrap: pretty;
+}
+.dr-hill {
+	position: absolute;
+	inset: auto 0 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+.dr-hill svg {
+	position: absolute;
+	inset: 0 auto auto 0;
+	display: block;
+}
+/* all we owe behind it: the same paper in the card's own colour, further off */
+.dr-all {
+	mix-blend-mode: luminosity;
+	opacity: 0.42;
+}
+.dr-card:active {
+	transform: scale(0.985);
+}
+.dr .dr-card:focus-visible {
+	border-radius: 18px;
+}
+@media (hover: hover) {
+	.dr-card:hover {
+		transform: translateY(-3px);
+		box-shadow: 0 10px 22px -8px var(--dr-shade);
+	}
+	.dr-more:hover {
+		background: var(--mp-surface-2);
+		border-radius: 14px;
+	}
+}
+
+/* ---------- coming up, whose, and the card: three papers on one line ---------- */
+.dr-trio {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+	gap: 16px;
+	align-items: stretch;
+}
+.dr-trio .dr-paper {
+	box-sizing: border-box;
+	min-width: 0;
+	position: relative;
+	padding: 14px 18px 6px;
+	border-radius: var(--mp-r-card);
+	background: var(--mp-surface);
+	box-shadow: var(--mp-shadow);
+	display: flex;
+	flex-direction: column;
+}
+/* one loan: what stands beside what is short is no taller than what it says */
+.dr-trio.short {
+	align-items: start;
+}
+.dr-single {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+/* the way to the rest stands beside the title, so the paper is as tall as what it says */
+.dr-trio .dr-paper > .ll-all {
+	position: absolute;
+	top: 3px;
+	right: 6px;
+	width: auto;
+	padding: 0 12px;
+	background: transparent;
+	gap: 4px;
+}
+.dr-trio .dr-paper > .ll-all .lc {
+	width: 16px;
+	height: 16px;
+}
+.dr :is(.dr-cr, .dr-ws > li, .dr-st > li, .dr-rows > li) + :is(.dr-cr, li) {
+	border-top: 1px solid var(--mp-line);
+}
+.dr :is(.dr-cr, .dr-w, .dr-st > li) .tx {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	color: var(--mp-ink-2);
+	font: 400 var(--dr-lb) / var(--dr-lbh) var(--mp-font);
+	text-wrap: pretty;
+}
+.dr :is(.dr-cr, .dr-w, .dr-st > li) .tx b {
+	color: var(--mp-ink);
+	font: 600 var(--dr-nm) / var(--dr-nmh) var(--mp-font);
+}
+.dr :is(.dr-cr, .dr-w, .dr-st > li) > .fg {
+	font: 800 17px/22px var(--mp-font-round);
+	text-align: right;
+	white-space: nowrap;
+}
+.dr-cr {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	gap: 0 12px;
+	align-items: center;
+	min-height: 60px;
+	padding: 7px 0;
+}
+/* a leaf off the calendar */
+.dr-leaf {
+	--on: var(--mp-hero-ink);
+	width: 50px;
+	border-radius: 10px;
+	overflow: hidden;
+	background: var(--mp-surface);
+	box-shadow:
+		inset 0 0 0 1.5px var(--mp-line),
+		0 2px 0 -0.5px var(--mp-line);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding-bottom: 3px;
+}
+.dr-leaf i {
+	align-self: stretch;
+	background: var(--c, var(--mp-hero));
+	color: var(--on);
+	font: 600 var(--dr-lb) / 17px var(--mp-font);
+	text-align: center;
+}
+.dr-leaf b {
+	font: 800 18px/20px var(--mp-font-round);
+}
+.dr-leaf small {
+	color: var(--mp-ink-2);
+	font: 400 var(--dr-lb) / 15px var(--mp-font);
+}
+.dr-leaf.none {
+	height: 50px;
+	justify-content: center;
+	padding: 0;
+}
+.dr .dr-ws {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-evenly;
+}
+.dr-w {
+	width: 100%;
+	min-height: 72px;
+	padding: 8px 0;
+	border: 0;
+	background: transparent;
+	color: var(--mp-ink);
+	display: grid;
+	grid-template-columns: 112px minmax(0, 1fr) auto;
+	gap: 0 12px;
+	align-items: center;
+	text-align: left;
+	cursor: pointer;
+	transition: transform 160ms var(--mp-ease);
+}
+.dr-w:active {
+	transform: scale(0.985);
+}
+.dr.phone .dr-w {
+	grid-template-columns: 104px minmax(0, 1fr) auto;
+}
+.dr-w .pc {
+	height: 56px;
+	border-radius: 12px;
+	overflow: hidden;
+	background: var(--isl-sky-a);
+}
+.dr-w .pc svg {
+	display: block;
+}
+.dr-calm {
+	display: contents;
+	--sea: color-mix(in oklab, var(--mp-chart-2) 46%, var(--isl-sky-a));
+	--foam: color-mix(in srgb, var(--mp-hero-ink) 70%, transparent);
+	--haze: var(--isl-sky-a);
+}
+.dr-calm > .t-dark {
+	display: contents;
+}
+.dr-calm .s {
+	fill: var(--mp-chart-4);
+}
+.dr-calm .r {
+	fill: color-mix(in oklab, var(--mp-chart-4) 34%, var(--haze));
+}
+.dr-calm .w {
+	fill: var(--sea);
+}
+.dr-calm .l {
+	fill: none;
+	stroke: var(--foam);
+	stroke-width: 1.5;
+}
+
+/* by night the moon stands there, as it does over the range */
+.t-dark :is(.dr-w, .dr-mine) .rz-small .rz-sun,
+.t-dark .dr-calm .s {
+	fill: color-mix(in oklab, var(--mp-chart-4) 14%, var(--mp-hero-ink));
+}
+.t-dark :is(.dr-w, .dr-mine) .rz-small .rz-sun-rim,
+.t-dark .dr-calm .r {
+	fill: color-mix(in srgb, var(--mp-hero-ink) 14%, transparent);
+}
+
+/* ---------- the credit card ---------- */
+.dr-hb {
+	display: grid;
+	grid-template-columns: 132px minmax(0, 1fr);
+	gap: 0 14px;
+	align-items: center;
+	padding: 0 0 4px;
+}
+.dr.phone .dr-hb,
+.dr-pop .dr-hb {
+	grid-template-columns: 162px minmax(0, 1fr);
+}
+.dr-hb .tx {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	color: var(--mp-ink-2);
+	font: 400 var(--dr-lb) / var(--dr-lbh) var(--mp-font);
+}
+.dr-hb .big {
+	color: var(--mp-ink);
+	font: 800 26px/30px var(--mp-font-round);
+	letter-spacing: -0.02em;
+}
+.dr-hb .ok {
+	margin-top: 4px;
+	color: var(--mp-ink);
+	font: 600 var(--dr-nm) / var(--dr-nmh) var(--mp-font);
+}
+.dr-st > li {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 44px;
+	padding: 5px 0;
+}
+.dr-st > li .tx {
+	flex: 1;
+}
+.dr-pop .dr-st {
+	padding-top: 8px;
+}
+/* on the page its facts are the two lines under it; the words are in its sheet */
+.dr-harb > .dr-say {
+	display: none;
+}
+.dr-cc {
+	position: relative;
+	aspect-ratio: 1.586;
+	border-radius: 14px;
+	overflow: hidden;
+	background: var(--mp-hero);
+	color: var(--mp-hero-ink);
+	box-shadow:
+		0 1px 2px var(--dr-shade),
+		0 10px 22px -8px color-mix(in srgb, var(--mp-hero) 60%, transparent);
+}
+.dr-cc > svg:first-child {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.dr-cc :is(.cc-0, .cc-2) {
+	fill: var(--mp-hero);
+}
+.dr-cc .cc-r {
+	fill: color-mix(in oklab, var(--mp-coral) var(--p), var(--mp-hero));
+}
+.dr-cc .cc-sun {
+	fill: var(--mp-coral);
+}
+.dr-cc .cc-1 {
+	fill: color-mix(in oklab, var(--mp-hero-2) 70%, var(--mp-hero-ink-2));
+}
+.dr-cc .cc-1l {
+	fill: color-mix(in oklab, var(--mp-hero-2) 45%, var(--mp-hero-ink-2));
+}
+.dr-cc > :is(b, span) {
+	position: absolute;
+	left: 12px;
+	right: 8px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.dr-cc > b {
+	top: 9px;
+	font: 700 15px/20px var(--mp-font-round);
+}
+.dr-cc > span {
+	bottom: 7px;
+	font: 600 14px/19px var(--mp-font);
+}
+.dr-cc .cc-chip {
+	position: absolute;
+	left: 12px;
+	top: 38%;
+	width: 28px;
+}
+.dr-cc .cc-chip rect {
+	fill: color-mix(in srgb, var(--mp-chart-4) 34%, var(--mp-hero-ink));
+}
+.dr-cc .cc-chip path {
+	fill: none;
+	stroke: var(--mp-hero);
+	stroke-width: 1.2;
+}
+
+.dr-cc.small {
+	border-radius: 7px;
+	box-shadow: 0 1px 2px var(--dr-shade);
+}
+.dr-cc.small .cc-chip {
+	left: 6px;
+	top: 7px;
+	width: 12px;
+}
+
+/* ---------- several cards: a line for each, and each the way to its page ---------- */
+.dr-ones > li + li {
+	border-top: 1px solid var(--mp-line);
+}
+.dr-one {
+	min-height: 64px;
+	padding: 8px 0;
+	color: var(--mp-ink);
+	display: grid;
+	grid-template-columns: 62px minmax(0, 1fr) auto 16px;
+	gap: 0 10px;
+	align-items: center;
+	text-decoration: none;
+}
+.dr-one :is(.tx, .am) {
+	min-width: 0;
+	color: var(--mp-ink-2);
+	font: 400 var(--dr-lb) / var(--dr-lbh) var(--mp-font);
+}
+.dr-one :is(.tx, .am) > :is(b, span) {
+	display: block;
+	text-wrap: pretty;
+}
+/* the dot between the two is only seen where they share a line */
+.dr-one .tx > .ln {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 13px;
+	overflow: hidden;
+}
+.dr-one .ln > span {
+	position: relative;
+}
+.dr-one .ln > span + span::before {
+	content: '·' / '';
+	position: absolute;
+	left: -9px;
+}
+.dr-one b {
+	color: var(--mp-ink);
+	font: 600 var(--dr-nm) / var(--dr-nmh) var(--mp-font);
+	overflow-wrap: anywhere;
+}
+.dr-one .am {
+	text-align: right;
+	white-space: nowrap;
+}
+.dr-one .am b {
+	font: 800 17px/22px var(--mp-font-round);
+}
+.dr-one .lc {
+	width: 16px;
+	height: 16px;
+	color: var(--mp-ink-2);
+}
+
+/* ================= over the page ================= */
+.dr-pop {
+	container: dr-pop / inline-size;
+}
+.dr-tools {
+	position: sticky;
+	top: 0;
+	z-index: 3;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	padding: 2px 0 10px;
+	background: var(--sht-bg, var(--mp-surface));
+}
+.dr-search {
+	flex: 1 1 210px;
+	box-sizing: border-box;
+	min-height: 46px;
+	padding: 0 4px 0 13px;
+	border-radius: 14px;
+	background: var(--mp-surface-2);
+	display: flex;
+	align-items: center;
+	gap: 9px;
+}
+.dr-search .lc {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	color: var(--mp-ink-2);
+}
+.dr-search input {
+	flex: 1;
+	min-width: 0;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--mp-ink);
+	font: 400 16px/21px var(--mp-font);
+	outline: 0;
+	appearance: none;
+}
+.dr-search input::placeholder {
+	color: var(--mp-ink-2);
+	opacity: 1;
+}
+.dr-search input::-webkit-search-cancel-button {
+	display: none;
+}
+.dr-search:has(input:focus-visible) {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 1px;
+}
+.dr-search button {
+	width: 44px;
+	height: 44px;
+	border: 0;
+	background: transparent;
+	display: grid;
+	place-items: center;
+	cursor: pointer;
+}
+.dr-orders {
+	display: flex;
+	padding: 3px;
+	border-radius: 14px;
+	background: var(--mp-surface-2);
+}
+.dr.phone .dr-orders {
+	flex: 1 0 100%;
+}
+.dr-orders label {
+	position: relative;
+	flex: 1;
+	cursor: pointer;
+}
+.dr-orders input {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+.dr-orders span {
+	display: grid;
+	place-items: center;
+	min-height: 40px;
+	padding: 0 13px;
+	border-radius: 11px;
+	font: 600 14px/19px var(--mp-font);
+	white-space: nowrap;
+}
+.dr-orders input:checked + span {
+	background: var(--mp-ink);
+	color: var(--mp-surface);
+}
+.dr-orders input:focus-visible + span {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+.dr .dr-gh {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 0 6px;
+	border-bottom: 1px solid var(--mp-line);
+	font: 600 var(--dr-nm) / var(--dr-nmh) var(--mp-font);
+}
+.dr-gh > span {
+	display: flex;
+	flex-direction: column;
+}
+.dr-gh small {
+	color: var(--mp-ink-2);
+	font: 400 var(--dr-lb) / var(--dr-lbh) var(--mp-font);
+}
+.dr-row {
+	box-sizing: border-box;
+	min-height: 72px;
+	padding: 8px 0;
+	color: var(--mp-ink);
+	display: grid;
+	grid-template-columns: 56px minmax(0, 1fr) auto;
+	gap: 0 12px;
+	align-items: center;
+	text-decoration: none;
+}
+.dr-row .ic {
+	width: 56px;
+	height: 56px;
+	border-radius: 14px;
+	background: color-mix(in oklab, var(--c, var(--mp-hero)) 14%, var(--mp-surface));
+	overflow: hidden;
+	display: grid;
+	place-items: center;
+}
+.dr-row :is(.tx, .am) {
+	min-width: 0;
+	color: var(--mp-ink-2);
+	font: 400 var(--dr-lb) / var(--dr-lbh) var(--mp-font);
+}
+.dr-row :is(.tx, .am) > :is(b, span) {
+	display: block;
+	text-wrap: pretty;
+}
+.dr-row b {
+	color: var(--mp-ink);
+	font: 600 var(--dr-nm) / var(--dr-nmh) var(--mp-font);
+	overflow-wrap: anywhere;
+}
+.dr-row .am {
+	text-align: right;
+	white-space: nowrap;
+}
+.dr-row .am b {
+	font: 800 17px/22px var(--mp-font-round);
+}
+@media (hover: hover) {
+	a.dr-row:hover .tx b,
+	.dr-one:hover .tx b,
+	.dr-w:hover .tx b {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+	}
+}
+.dr .dr-none {
+	padding: 22px 0;
+	font: 400 15px/21px var(--mp-font);
+	text-wrap: pretty;
+}
+.dr-mine {
+	min-height: 128px;
+	margin-bottom: 6px;
+	border-radius: 16px;
+	overflow: hidden;
+	background: var(--isl-sky-a);
+}
+.dr-mine svg {
+	display: block;
+}
+.dr-read {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.dr-read li {
+	display: flex;
+	flex-direction: column;
+	font: 400 var(--dr-nm) / 1.4 var(--mp-font);
+	text-wrap: pretty;
+}
+.dr-read b {
+	font-weight: 600;
+}
+.dr-shares {
+	width: 100%;
+	border-collapse: collapse;
+	font: 400 var(--dr-nm) / var(--dr-nmh) var(--mp-font);
+}
+.dr-shares th,
+.dr-shares td {
+	padding: 9px 0 9px 8px;
+	text-align: right;
+	font-weight: 400;
+	white-space: nowrap;
+}
+.dr-shares th:first-child {
+	padding-left: 0;
+	text-align: left;
+}
+.dr-shares thead th {
+	color: var(--mp-ink-2);
+	font-size: var(--dr-lb);
+}
+.dr-shares tbody tr {
+	border-top: 1px solid var(--mp-line);
+}
+.dr-shares .total > * {
+	font-weight: 700;
+}
+
+/* ================= a phone: the picture is the screen under what is owed, and the sheet stands on it ================= */
+.dr-stage.phone {
+	margin-inline: -16px;
+	border-radius: 0;
+	box-shadow: none;
+}
+.dr-stage.phone .dr-tot {
+	display: block;
+	padding: 4px 16px 6px;
+}
+.dr-stage.phone .dr-big {
+	min-width: 0;
+}
+.dr-stage.phone .dr-sum {
+	font-size: 42px;
+	line-height: 46px;
+}
+.dr-stage.phone .dr-three {
+	max-width: none;
+	margin: 6px 0 0;
+	padding: 7px 14px 8px;
+	gap: 0 10px;
+}
+.dr-stage.phone .dr-three > * {
+	font-size: 14px;
+}
+.dr-stage.phone .dr-three b {
+	font-size: 17px;
+}
+/* the sheet is up: the picture has the room the facts had */
+.dr-stage.phone.tuck .dr-three {
+	display: none;
+}
+.dr-stage.phone :is(.dr-pic, .dr-ctl) {
+	transition: top 360ms var(--mp-ease);
+}
+.adp.dr-under-sky {
+	padding-bottom: 0;
+	background: var(--isl-sky-a);
+}
+.adp.dr-under-sky .mp-pagehead :is(h1, p) {
+	color: var(--mp-ink);
+}
+.dr-bd.phone .dr-sec {
+	padding-top: 22px;
+}
+.dr-bd.phone .dr-sh h2 {
+	font: 700 19px/25px var(--mp-font);
+}
+.dr.phone .dr-card {
+	padding: 10px 6px calc(var(--dr-hill) + 6px) 12px;
+}
+.dr.phone .dr-card .fg {
+	font-size: 21px;
+}
+/* a narrow card has no room for its kind beside the island: the island stands under it */
+.dr.phone .dr-card .ic {
+	grid-row: 2 / span 2;
+	margin: -3px 0 0;
+}
+/* half of a small phone has room for the figure or for the island, which stands in the row above too */
+@media (max-width: 379px) {
+	.dr.phone .dr-card.half .ic {
+		display: none;
+	}
+}
+.dr.phone .dr-card > .no {
+	min-height: var(--dr-lbh);
+}
+
+/* ================= narrower, and calmer ================= */
+@container page (max-width: 1000px) {
+	.dr-stage:not(.phone) {
+		height: 660px;
+	}
+	.dr-stage:not(.phone) .dr-side {
+		width: 288px;
+	}
+	.dr-stage:not(.phone) .dr-tot {
+		display: block;
+	}
+	.dr-stage:not(.phone) .dr-three {
+		margin: 6px 0 0;
+	}
+	/* two papers side by side, and the card's own under them: its picture at one side, its lines at the other */
+	.dr-trio > :nth-child(3) {
+		grid-column: 1 / -1;
+	}
+	.dr-trio > .dr-harb:nth-child(3) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+		gap: 0 28px;
+	}
+	.dr-trio > .dr-harb:nth-child(3) > .dr-sh {
+		grid-column: 1 / -1;
+	}
+	.dr-trio > .dr-harb:nth-child(3) > .dr-hb {
+		align-self: center;
+	}
+}
+@media (max-width: 379px) {
+	.dr-stage.phone .dr-sum {
+		font-size: 38px;
+	}
+	.dr-stage.phone .dr-three {
+		padding: 7px 10px 8px;
+	}
+	.dr-stage.phone .dr-three b {
+		font-size: 16px;
+	}
+	.dr.phone .dr-w {
+		grid-template-columns: 76px minmax(0, 1fr) auto;
+	}
+	.dr.phone .dr-hb {
+		grid-template-columns: 128px minmax(0, 1fr);
+	}
+	.dr.phone .dr-facts > div {
+		padding: 7px 8px 8px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	:is(.dr, .dr-stage) *,
+	.dr-stage.phone :is(.dr-pic, .dr-ctl) {
+		transition: none !important;
+		animation: none !important;
+	}
+}
+
+/* ================= while it is read ================= */
+.dr-wait .dr-w-land {
+	position: absolute;
+	inset: auto 0 0;
+	height: 106px;
+	background: color-mix(in oklab, var(--mp-pause-bg) 70%, var(--dr-air));
+}
+.dr-wait .skl {
+	display: block;
+}
+.dr-w-sum {
+	width: 220px;
+	height: 40px;
+	margin: 6px 0 4px;
+}
+.dr-w-card {
+	position: absolute;
+	right: 14px;
+	top: 14px;
+	box-sizing: border-box;
+	width: 322px;
+	height: 400px;
+	padding: 18px;
+	border-radius: 22px;
+	background: var(--mp-surface);
+	box-shadow: var(--mp-shadow);
+}
+.dr-stage.dr-wait.phone {
+	min-height: 100dvh;
+}

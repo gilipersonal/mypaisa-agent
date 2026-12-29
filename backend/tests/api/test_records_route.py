@@ -28,6 +28,7 @@ from mypaisa_agent.services.records import RecordWriteService
 from mypaisa_agent.wealth.asset_sheet import builder_of
 from mypaisa_agent.wealth.valuation import fold
 from tests.accounts import ACCOUNT, NOW
+from tests.debt_worlds import WORLDS
 from tests.fakes import CountingIds, FakeHousehold, FakeStore, TickingClock
 from tests.golden.seeded import asking, container, seeded, with_viewer
 from tests.golden.test_investments_golden import LISTED, Case
@@ -45,6 +46,7 @@ TRAILS = "trails"  # MA-469: parts of the Assets page and of sheets, which carry
 HOME_PAGE = "home-page"  # MA-477: Home, pick a month, whose rows open their records and carry no pencil
 PIECES = "pieces"
 ISLES = "isles"  # MA-497: the islands of Assets, whose records open their pages and carry no pencil
+DEBT_DRAWN = "debt-drawn"  # MA-496: what Debts is drawn from; a `world.*` file is a whole document, with its pencils
 PICTURES = "pictures"  # MA-489: household-v5's records as their page draws them, a pencil on each figure it says
 CURRENCY_THEN_DIGIT = re.compile(r"[£₹$€]\s?[0-9]")
 type Response = Any  # starlette's TestClient answers httpx2's Response, which this project does not import
@@ -184,7 +186,7 @@ def test_ma459_every_pencil_in_every_golden_document_saves_or_is_held_back_and_s
 
 def test_ma459_no_golden_folder_is_left_unread() -> None:
     folders = {p.name for p in GOLDEN.iterdir() if p.is_dir() and not p.name.startswith("__")}
-    assert folders == {*V5_DOCUMENTS, INVESTMENTS, PENSIONS, TRAILS, HOME_PAGE, PIECES, PICTURES, ISLES}
+    assert folders == {*V5_DOCUMENTS, INVESTMENTS, PENSIONS, TRAILS, HOME_PAGE, PIECES, PICTURES, ISLES, DEBT_DRAWN}
     assert golden_pencils(HOME_PAGE) == golden_pencils(PIECES) == golden_pencils(ISLES) == set()
 
 
@@ -221,6 +223,25 @@ def test_ma471_ac3_every_pencil_in_every_pension_golden_saves(world: World) -> N
                 r = patch(client, p.record_id, body(p.field, another(p), p.current))
                 if r.status_code != 200 or r.json()["changed"] is not True:
                     wrong.append(f"{p.record_id} {p.field}: {r.status_code} {r.text}")
+    assert wrong == []
+
+
+@pytest.mark.parametrize("name", ["cases", "cards"])
+def test_ma496_every_pencil_on_a_made_up_debt_saves(name: str) -> None:
+    """The hard cases of a debt's page: interest only, below its interest, off its terms, cleared and closed."""
+    held = WORLDS[name]()
+    ids = {i for i in held.store.of(PORTFOLIO).records if (GOLDEN / DEBT_DRAWN / f"world.{name}.{i}.json").exists()}
+    pencils = {p for i in ids for p in pencils_of(GOLDEN / DEBT_DRAWN / f"world.{name}.{i}.json")}
+    assert {p.record_id for p in pencils} == ids
+    wrong: list[str] = []
+    for p in sorted(pencils):
+        store = copy.deepcopy(held.store)
+        with asking(app_on(store, held.clock), "akash") as client:
+            r = patch(client, p.record_id, body(p.field, another(p), p.current))
+            if r.status_code != 200 or r.json()["changed"] is not True:
+                wrong.append(f"{p.record_id} {p.field}: {r.status_code} {r.text}")
+            elif client.get(f"/v1/debts/{p.record_id}").json().get("drawn") is None:
+                wrong.append(f"{p.record_id} {p.field}: saved, and nothing is drawn")
     assert wrong == []
 
 

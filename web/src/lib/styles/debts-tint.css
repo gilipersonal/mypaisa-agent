@@ -1,0 +1,28 @@
+/* A debt's own colour, on Debts and on its own page (MA-496, 1d): `--c` is the field its words stand on, isles.css's ground
+   of its kind, a shade deeper for the second and third of a kind, so that a loan has one colour wherever it is met. The
+   classes are `bits/tint.ts`'s. */
+.dr-k {
+	--c: var(--f);
+	--dr-deep: var(--mp-ink);
+	--sht-field: var(--c);
+	--sht-on: var(--mp-hero-ink);
+}
+.t-dark .dr-k {
+	--dr-deep: var(--mp-bg);
+}
+.dr-k.dr-n1 {
+	--c: color-mix(in oklab, var(--f) 78%, var(--dr-deep));
+}
+.dr-k.dr-n2 {
+	--c: color-mix(in oklab, var(--f) 60%, var(--dr-deep));
+}
+.dr-k.dr-n3 {
+	--c: color-mix(in oklab, var(--f) 88%, var(--dr-deep));
+}
+/* a brown goes to mud when it is only darkened: its second one leans to the red */
+.isl-c4.dr-k.dr-n1 {
+	--c: color-mix(in oklab, var(--f) 58%, var(--mp-chart-line));
+}
+.t-dark .isl-c4.dr-k.dr-n1 {
+	--c: color-mix(in oklab, var(--f) 74%, var(--mp-bg));
+}

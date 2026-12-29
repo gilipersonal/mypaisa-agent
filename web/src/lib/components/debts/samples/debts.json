@@ -10355,6 +10355,21 @@
 				"next": {
 					"day": "2027-01-01",
 					"what": "Mortgage"
+				},
+				"pct": "69.9%",
+				"shares": [
+					{
+						"id": "akash",
+						"part": 0.5
+					},
+					{
+						"id": "mashu",
+						"part": 0.5
+					}
+				],
+				"after": {
+					"amount": "96223",
+					"currency": "GBP"
 				}
 			},
 			{
@@ -10389,6 +10404,11 @@
 							"text": "No payment on record. What is left is cleared in Jan 2030, the planned payoff."
 						}
 					]
+				},
+				"pct": "7.4%",
+				"after": {
+					"amount": "72734",
+					"currency": "GBP"
 				}
 			},
 			{
@@ -10443,6 +10463,11 @@
 				"next": {
 					"day": "2027-01-01",
 					"what": "Home loan"
+				},
+				"pct": "6.6%",
+				"after": {
+					"amount": "51750",
+					"currency": "GBP"
 				}
 			},
 			{
@@ -10487,6 +10512,11 @@
 				"next": {
 					"day": "2027-01-01",
 					"what": "Car finance"
+				},
+				"pct": "4.7%",
+				"after": {
+					"amount": "36643",
+					"currency": "GBP"
 				}
 			},
 			{
@@ -10537,6 +10567,11 @@
 				"next": {
 					"day": "2026-12-05",
 					"what": "Banyan Bank EMI"
+				},
+				"pct": "4.2%",
+				"after": {
+					"amount": "23169",
+					"currency": "GBP"
 				}
 			},
 			{
@@ -10581,6 +10616,11 @@
 				"next": {
 					"day": "2026-12-20",
 					"what": "Car loan"
+				},
+				"pct": "2.7%",
+				"after": {
+					"amount": "14525",
+					"currency": "GBP"
 				}
 			},
 			{
@@ -10611,6 +10651,11 @@
 							"text": "No payment on record. What is left is cleared in Sep 2027, the planned payoff."
 						}
 					]
+				},
+				"pct": "2.3%",
+				"after": {
+					"amount": "7144",
+					"currency": "GBP"
 				}
 			},
 			{
@@ -10641,6 +10686,11 @@
 							"text": "No payment on record. What is left is cleared in Sep 2027, the planned payoff."
 						}
 					]
+				},
+				"pct": "2.1%",
+				"after": {
+					"amount": "375",
+					"currency": "GBP"
 				}
 			},
 			{
@@ -10681,7 +10731,8 @@
 				"next": {
 					"day": "2027-01-01",
 					"what": "Phone plan"
-				}
+				},
+				"pct": "0.1%"
 			},
 			{
 				"id": "card",
@@ -10765,6 +10816,1370 @@
 				"gone": 9,
 				"frees": {
 					"amount": "1456",
+					"currency": "GBP"
+				}
+			}
+		],
+		"months": [
+			{
+				"less": {
+					"amount": "559",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "2244",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "3936",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "5633",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "7211",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "8795",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "10385",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "11982",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "13584",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "29343",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "30958",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "32579",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "34206",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "35840",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "37480",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "39126",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "40779",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "42438",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "44103",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "45775",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "47454",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "49139",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "50831",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "52529",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "54234",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "55946",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "57664",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "59043",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "60426",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "61815",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "63208",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "64606",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "66009",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "67417",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "68830",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "70248",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "71671",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "117572",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "119006",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "120444",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "121887",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "123336",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "124790",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "125984",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "126733",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "127485",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "128240",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "128997",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "129758",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "130521",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "131286",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "132055",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "132827",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "133601",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "134378",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "135158",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "135941",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "136726",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "137515",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "138306",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "139101",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "139898",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "140698",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "141501",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "142307",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "143116",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "143928",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "144743",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "145561",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "146381",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "147205",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "148032",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "148862",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "149695",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "150531",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "151370",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "152212",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "153057",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "153906",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "154757",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "155611",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "156469",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "157330",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "158194",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "159061",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "159931",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "160804",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "161681",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "162561",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "163444",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "164330",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "165220",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "166112",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "167009",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "167908",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "168810",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "169716",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "170626",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "171538",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "172454",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "173373",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "174296",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "175222",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "176151",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "177084",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "178020",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "178960",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "179903",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "180849",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "181799",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "182753",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "183710",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "184670",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "185634",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "186601",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "187572",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "188547",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "189525",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "190507",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "191492",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "192481",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "193473",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "194469",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "195469",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "196473",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "197480",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "198491",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "199505",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "200523",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "201545",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "202571",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "203600",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "204633",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "205670",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "206711",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "207756",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "208804",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "209856",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "210912",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "211972",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "213036",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "214104",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "215175",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "216251",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "217330",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "218414",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "219501",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "220593",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "221688",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "222787",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "223891",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "224998",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "226110",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "227225",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "228345",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "229468",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "230596",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "231728",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "232864",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "234004",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "235149",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "236297",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "237450",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "238607",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "239769",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "240934",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "242104",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "243278",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "244456",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "245639",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "246826",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "248017",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "249213",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "250413",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "251617",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "252826",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "254039",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "255257",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "256479",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "257706",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "258937",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "260173",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "261413",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "262657",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "263907",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "265160",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "266419",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "267682",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "268949",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "270222",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "271499",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "272780",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "274066",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "275357",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "276653",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "277953",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "279259",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "280569",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "281883",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "283203",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "284527",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "285857",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "287191",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "288530",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "289874",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "291222",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "292576",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "293935",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "295298",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "296667",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "298041",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "299419",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "300803",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "302192",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "303586",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "304985",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "306389",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "307798",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "309212",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "310632",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "312057",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "313487",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "314922",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "316362",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "317808",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "319259",
+					"currency": "GBP"
+				}
+			},
+			{
+				"less": {
+					"amount": "319303",
 					"currency": "GBP"
 				}
 			}

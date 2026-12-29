@@ -188,6 +188,33 @@ def short_name(name: str) -> str:
     return name
 
 
+# What a loan's brackets may say of how it is paid, which is not what tells it apart from another: whole words, in small
+# letters.
+HOW_PAID = (
+    "pre emi",
+    "preemi",
+    "emi",
+    "interest only",
+    "fixed",
+    "variable",
+    "floating",
+    "tracker",
+    "repayment",
+    "offset",
+)
+
+
+def _is_how_paid(part: str) -> bool:
+    words = " ".join("".join(c if c.isalnum() else " " for c in part.lower()).split())
+    return any(f" {said} " in f" {words} " for said in HOW_PAID)
+
+
+def place_in(inside: str) -> str:
+    """What in a loan's brackets says which loan it is, "Lake View" of "Lake View, pre-EMI": its first part that is not
+    how it is paid; "" where every part is (MA-496)."""
+    return next((p for part in inside.split(",") if (p := part.strip()) and not _is_how_paid(p)), "")
+
+
 def runoff_name(name: str) -> str:
     """A loan's name as the run-off writes it, "X, the Y" for "X (Y)" (`name.replace(/ \\((.+)\\)$/, ', the $1')`):
     the leftmost " (" whose inside is not empty."""

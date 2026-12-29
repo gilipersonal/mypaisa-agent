@@ -1,0 +1,280 @@
+{
+	"empty": false,
+	"head": "1 loan · Thu 24 Dec",
+	"admin": true,
+	"groups": [
+		{
+			"id": "loans",
+			"label": "Loans · 1",
+			"name": "Loans",
+			"noun": {"one": "loan", "many": "loans"},
+			"tone": "owed",
+			"total": {"amount": "4200", "currency": "GBP"},
+			"count": 1,
+			"share": 1.0,
+			"shareText": "100.0%",
+			"line": "In the UK",
+			"rows": [
+				{
+					"id": "only",
+					"href": "/debts/only",
+					"lead": "CA",
+					"name": "Car finance",
+					"note": "Akash · £175 a month",
+					"fig": {"amount": "4200", "currency": "GBP"},
+					"part": 1.0
+				}
+			]
+		}
+	],
+	"comingUp": [
+		{
+			"id": "only",
+			"icon": "bell",
+			"title": "Sat 9 Jan · Car finance",
+			"note": "MyPaisa asks Akash: was January’s EMI paid?",
+			"fig": {"amount": "175", "currency": "GBP"},
+			"under": "January 2027"
+		}
+	],
+	"summary": {
+		"hero": {
+			"over": "What we owe · Household",
+			"aside": "1 debt",
+			"total": {"amount": "4200", "currency": "GBP"},
+			"alt": {"amount": "462756", "currency": "INR"},
+			"line": "After each loan’s last payment. Rupees in pounds at £1 = ₹110.18.",
+			"parts": [
+				{"id": "month", "label": "Each month", "fig": {"amount": "175", "currency": "GBP"}, "note": "1 loan"},
+				{"id": "interest", "label": "Interest left", "fig": {"amount": "0", "currency": "GBP"}, "note": "at today’s rates"},
+				{"id": "free", "label": "Debt-free", "text": "Dec 2028", "note": "the Car finance ends"}
+			]
+		},
+		"runoff": {
+			"kind": "runoff",
+			"value": [
+				[0.0, 1.0],
+				[0.011299435028248588, 0.9583333333333334],
+				[0.05508474576271186, 0.9166666666666666],
+				[0.09463276836158192, 0.875],
+				[0.1384180790960452, 0.8333333333333334],
+				[0.1807909604519774, 0.7916666666666666],
+				[0.2245762711864407, 0.75],
+				[0.2669491525423729, 0.7083333333333334],
+				[0.3107344632768362, 0.6666666666666666],
+				[0.3545197740112994, 0.625],
+				[0.3968926553672316, 0.5833333333333334],
+				[0.4406779661016949, 0.5416666666666666],
+				[0.4830508474576271, 0.5],
+				[0.5268361581920904, 0.4583333333333333],
+				[0.5706214689265536, 0.4166666666666667],
+				[0.6115819209039548, 0.375],
+				[0.655367231638418, 0.3333333333333333],
+				[0.6977401129943502, 0.2916666666666667],
+				[0.7415254237288136, 0.25],
+				[0.7838983050847458, 0.20833333333333334],
+				[0.827683615819209, 0.16666666666666666],
+				[0.8714689265536724, 0.125],
+				[0.9138418079096046, 0.08333333333333333],
+				[0.9576271186440678, 0.041666666666666664],
+				[1.0, 0.0]
+			],
+			"ys": [],
+			"xs": [{"label": "2026", "at": 0.0}],
+			"scaleRight": true,
+			"dots": [],
+			"legend": [{"key": "line", "text": "What we owe, from each loan’s schedule, in pounds"}],
+			"aria": "What is owed from Dec 2026 to Dec 2028, falling as each loan is paid",
+			"months": [
+				{"month": "2026-12", "label": "Dec 2026", "left": {"amount": "4200", "currency": "GBP"}, "alt": {"amount": "462756", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "4200", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "4200", "currency": "GBP"}}]},
+				{"month": "2027-01", "label": "Jan 2027", "left": {"amount": "4025", "currency": "GBP"}, "alt": {"amount": "443475", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "4025", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "4025", "currency": "GBP"}}]},
+				{"month": "2027-02", "label": "Feb 2027", "left": {"amount": "3850", "currency": "GBP"}, "alt": {"amount": "424193", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "3850", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "3850", "currency": "GBP"}}]},
+				{"month": "2027-03", "label": "Mar 2027", "left": {"amount": "3675", "currency": "GBP"}, "alt": {"amount": "404912", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "3675", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "3675", "currency": "GBP"}}]},
+				{"month": "2027-04", "label": "Apr 2027", "left": {"amount": "3500", "currency": "GBP"}, "alt": {"amount": "385630", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "3500", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "3500", "currency": "GBP"}}]},
+				{"month": "2027-05", "label": "May 2027", "left": {"amount": "3325", "currency": "GBP"}, "alt": {"amount": "366349", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "3325", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "3325", "currency": "GBP"}}]},
+				{"month": "2027-06", "label": "Jun 2027", "left": {"amount": "3150", "currency": "GBP"}, "alt": {"amount": "347067", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "3150", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "3150", "currency": "GBP"}}]},
+				{"month": "2027-07", "label": "Jul 2027", "left": {"amount": "2975", "currency": "GBP"}, "alt": {"amount": "327786", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "2975", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "2975", "currency": "GBP"}}]},
+				{"month": "2027-08", "label": "Aug 2027", "left": {"amount": "2800", "currency": "GBP"}, "alt": {"amount": "308504", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "2800", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "2800", "currency": "GBP"}}]},
+				{"month": "2027-09", "label": "Sep 2027", "left": {"amount": "2625", "currency": "GBP"}, "alt": {"amount": "289223", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "2625", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "2625", "currency": "GBP"}}]},
+				{"month": "2027-10", "label": "Oct 2027", "left": {"amount": "2450", "currency": "GBP"}, "alt": {"amount": "269941", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "2450", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "2450", "currency": "GBP"}}]},
+				{"month": "2027-11", "label": "Nov 2027", "left": {"amount": "2275", "currency": "GBP"}, "alt": {"amount": "250660", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "2275", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "2275", "currency": "GBP"}}]},
+				{"month": "2027-12", "label": "Dec 2027", "left": {"amount": "2100", "currency": "GBP"}, "alt": {"amount": "231378", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "2100", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "2100", "currency": "GBP"}}]},
+				{"month": "2028-01", "label": "Jan 2028", "left": {"amount": "1925", "currency": "GBP"}, "alt": {"amount": "212097", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "1925", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "1925", "currency": "GBP"}}]},
+				{"month": "2028-02", "label": "Feb 2028", "left": {"amount": "1750", "currency": "GBP"}, "alt": {"amount": "192815", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "1750", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "1750", "currency": "GBP"}}]},
+				{"month": "2028-03", "label": "Mar 2028", "left": {"amount": "1575", "currency": "GBP"}, "alt": {"amount": "173534", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "1575", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "1575", "currency": "GBP"}}]},
+				{"month": "2028-04", "label": "Apr 2028", "left": {"amount": "1400", "currency": "GBP"}, "alt": {"amount": "154252", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "1400", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "1400", "currency": "GBP"}}]},
+				{"month": "2028-05", "label": "May 2028", "left": {"amount": "1225", "currency": "GBP"}, "alt": {"amount": "134971", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "1225", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "1225", "currency": "GBP"}}]},
+				{"month": "2028-06", "label": "Jun 2028", "left": {"amount": "1050", "currency": "GBP"}, "alt": {"amount": "115689", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "1050", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "1050", "currency": "GBP"}}]},
+				{"month": "2028-07", "label": "Jul 2028", "left": {"amount": "875", "currency": "GBP"}, "alt": {"amount": "96408", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "875", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "875", "currency": "GBP"}}]},
+				{"month": "2028-08", "label": "Aug 2028", "left": {"amount": "700", "currency": "GBP"}, "alt": {"amount": "77126", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "700", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "700", "currency": "GBP"}}]},
+				{"month": "2028-09", "label": "Sep 2028", "left": {"amount": "525", "currency": "GBP"}, "alt": {"amount": "57845", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "525", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "525", "currency": "GBP"}}]},
+				{"month": "2028-10", "label": "Oct 2028", "left": {"amount": "350", "currency": "GBP"}, "alt": {"amount": "38563", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "350", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "350", "currency": "GBP"}}]},
+				{"month": "2028-11", "label": "Nov 2028", "left": {"amount": "175", "currency": "GBP"}, "alt": {"amount": "19282", "currency": "INR"}, "kinds": [{"label": "Car loans", "fig": {"amount": "175", "currency": "GBP"}}], "loans": [{"id": "only", "fig": {"amount": "175", "currency": "GBP"}}]},
+				{"month": "2028-12", "label": "Dec 2028", "left": {"amount": "0", "currency": "GBP"}, "alt": {"amount": "0", "currency": "INR"}, "kinds": [], "loans": [], "note": "last payment of Car finance"}
+			]
+		},
+		"byMember": {
+			"rows": [
+				{
+					"label": "Akash",
+					"owes": {"amount": "4200", "currency": "GBP"},
+					"month": {"amount": "175", "currency": "GBP"},
+					"interest": {"amount": "0", "currency": "GBP"}
+				},
+				{"label": "Mashu", "owes": {"amount": "0", "currency": "GBP"}, "month": {"amount": "0", "currency": "GBP"}, "interest": {"amount": "0", "currency": "GBP"}},
+				{"label": "Mani", "owes": {"amount": "0", "currency": "GBP"}, "month": {"amount": "0", "currency": "GBP"}, "interest": {"amount": "0", "currency": "GBP"}},
+				{
+					"label": "Household",
+					"owes": {"amount": "4200", "currency": "GBP"},
+					"month": {"amount": "175", "currency": "GBP"},
+					"interest": {"amount": "0", "currency": "GBP"},
+					"total": true
+				}
+			],
+			"note": "Akash’s are their Car finance; Mashu has none; Mani has none. Each figure is rounded so the three members add to the household."
+		},
+		"chart": {
+			"title": "What we owe, part by part",
+			"of": "of what we owe",
+			"switches": [
+				{
+					"id": "loan",
+					"label": "Loan",
+					"line": "£4,200, by loan.",
+					"hidden": "What we owe, by loan.",
+					"parts": [
+						{
+							"id": "only",
+							"label": "Car finance",
+							"sub": "£175 a month",
+							"head": "UK · car loans",
+							"tone": "c4",
+							"fig": {"amount": "4200", "currency": "GBP"},
+							"alt": {"amount": "462756", "currency": "INR"},
+							"share": 1.0,
+							"shareText": "100.0%",
+							"lists": [{"title": "Whose", "kind": "fact", "lines": [{"label": "Akash"}]}, {"title": "Payment", "kind": "fact", "lines": [{"label": "£175 a month"}]}],
+							"to": {"record": "only"},
+							"open": "Open the loan"
+						}
+					]
+				},
+				{
+					"id": "member",
+					"label": "Member",
+					"line": "£4,200, by member.",
+					"hidden": "What we owe, by member.",
+					"parts": [
+						{
+							"id": "akash",
+							"label": "Akash",
+							"sub": "their Car finance",
+							"head": "their Car finance",
+							"tone": "c1",
+							"fig": {"amount": "4200", "currency": "GBP"},
+							"alt": {"amount": "462756", "currency": "INR"},
+							"share": 1.0,
+							"shareText": "100.0%",
+							"lists": [
+								{
+									"title": "Their debts",
+									"kind": "rows",
+									"lines": [{"label": "Car finance", "fig": {"amount": "4200", "currency": "GBP"}, "note": "£175 a month", "to": {"record": "only"}}]
+								}
+							],
+							"to": {"view": "akash"},
+							"open": "See Akash’s view"
+						}
+					]
+				}
+			],
+			"foot": "Colour is the kind of loan (car loans); each loan is its own part, named in the list.",
+			"cross": [{"a": "only", "b": "akash", "share": 1.0}]
+		}
+	},
+	"currency": "GBP",
+	"few": true,
+	"drawn": {
+		"today": "2026-12-24",
+		"debts": [
+			{
+				"id": "only",
+				"kind": "car_loan",
+				"title": "Car finance",
+				"tone": "c4",
+				"owners": ["akash"],
+				"who": "Akash",
+				"now": {"amount": "4200", "currency": "GBP"},
+				"size": 1.0,
+				"pct": "100.0%",
+				"lefts": [
+					1.0,
+					0.9583,
+					0.9167,
+					0.875,
+					0.8333,
+					0.7917,
+					0.75,
+					0.7083,
+					0.6667,
+					0.625,
+					0.5833,
+					0.5417,
+					0.5,
+					0.4583,
+					0.4167,
+					0.375,
+					0.3333,
+					0.2917,
+					0.25,
+					0.2083,
+					0.1667,
+					0.125,
+					0.0833,
+					0.0417,
+					0.0
+				],
+				"end": {
+					"how": "payments",
+					"say": [{"text": "No end on record. Its payments clear it in Dec 2028."}],
+					"month": "2028-12",
+					"label": "Dec 2028",
+					"frees": {"amount": "175", "currency": "GBP"}
+				},
+				"at": 24,
+				"pay": {"fig": {"amount": "175", "currency": "GBP"}},
+				"next": {"day": "2027-01-09", "what": "Car finance"}
+			}
+		],
+		"ends": [{"at": 24, "ids": ["only"], "gone": 1, "frees": {"amount": "175", "currency": "GBP"}}],
+		"months": [
+			{"less": {"amount": "0", "currency": "GBP"}},
+			{"less": {"amount": "175", "currency": "GBP"}},
+			{"less": {"amount": "350", "currency": "GBP"}},
+			{"less": {"amount": "525", "currency": "GBP"}},
+			{"less": {"amount": "700", "currency": "GBP"}},
+			{"less": {"amount": "875", "currency": "GBP"}},
+			{"less": {"amount": "1050", "currency": "GBP"}},
+			{"less": {"amount": "1225", "currency": "GBP"}},
+			{"less": {"amount": "1400", "currency": "GBP"}},
+			{"less": {"amount": "1575", "currency": "GBP"}},
+			{"less": {"amount": "1750", "currency": "GBP"}},
+			{"less": {"amount": "1925", "currency": "GBP"}},
+			{"less": {"amount": "2100", "currency": "GBP"}},
+			{"less": {"amount": "2275", "currency": "GBP"}},
+			{"less": {"amount": "2450", "currency": "GBP"}},
+			{"less": {"amount": "2625", "currency": "GBP"}},
+			{"less": {"amount": "2800", "currency": "GBP"}},
+			{"less": {"amount": "2975", "currency": "GBP"}},
+			{"less": {"amount": "3150", "currency": "GBP"}},
+			{"less": {"amount": "3325", "currency": "GBP"}},
+			{"less": {"amount": "3500", "currency": "GBP"}},
+			{"less": {"amount": "3675", "currency": "GBP"}},
+			{"less": {"amount": "3850", "currency": "GBP"}},
+			{"less": {"amount": "4025", "currency": "GBP"}},
+			{"less": {"amount": "4200", "currency": "GBP"}}
+		],
+		"loans": 1,
+		"rateNote": "One loan has no rate on record, so it adds nothing to the interest left."
+	}
+}

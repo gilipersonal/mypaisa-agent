@@ -9,13 +9,13 @@
     },
     {
       "icon": "calendar",
-      "text": "Next statement Tue 1 Dec",
+      "text": "Tue 1 Dec statement not in yet",
       "tone": "neutral"
     }
   ],
   "id": "card",
   "kind": "debt",
-  "line": "Clear today. The Sun 1 Nov statement’s £1,458 was paid in full on Fri 20 Nov, so nothing is owed and no interest is charged.",
+  "line": "Clear today. The Sun 1 Nov statement’s £1,458 was paid in full, so nothing is owed and no interest is charged.",
   "lock": "Only an admin corrects a figure; Akash is one. Ask about any figure in the chat.",
   "over": "Credit card · UK · Akash’s",
   "sections": [
@@ -51,12 +51,12 @@
           },
           "id": "paid",
           "label": "Paid",
-          "note": "in full, Fri 20 Nov"
+          "note": "in full"
         },
         {
           "id": "next",
           "label": "Next statement",
-          "note": "due Sun 20 Dec",
+          "note": "not in yet; due Sun 20 Dec",
           "text": "Tue 1 Dec"
         }
       ],
@@ -67,14 +67,10 @@
       "kind": "events",
       "rows": [
         {
-          "chip": {
-            "text": "Next",
-            "tone": "info"
-          },
           "icon": "calendar-clock",
           "id": "next",
           "note": "due Sun 20 Dec; MyPaisa asks then: in full, the minimum, or part?",
-          "text": "to come",
+          "text": "not in yet",
           "title": "Next statement · Tue 1 Dec"
         },
         {
@@ -86,7 +82,7 @@
           "icon": "circle-check",
           "id": "paid",
           "note": "a transfer, not spending",
-          "title": "Paid in full · Fri 20 Nov"
+          "title": "Paid in full"
         },
         {
           "fig": {
@@ -158,7 +154,7 @@
       "rows": []
     }
   ],
-  "sub": "Clear today · next statement Tue 1 Dec",
+  "sub": "Clear today · Tue 1 Dec statement not in yet",
   "title": "Barclaycard",
   "update": "Update Barclaycard",
   "value": {

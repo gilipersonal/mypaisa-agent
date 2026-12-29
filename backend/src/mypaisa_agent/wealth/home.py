@@ -414,7 +414,8 @@ def runoff(h: HouseholdFigures, view: str, d: Totals, c: Currency) -> WealthCard
 
 
 def _cleared_card(h: HouseholdFigures, view: str) -> TextPart:
-    """A card paid in full, with its last statement; else the run-off's own line."""
+    """A card whose last statement was paid in full, with that statement; else the run-off's own line. No day is said:
+    the day it was due is not the day it was paid (MA-496)."""
     tail = "Each loan frees its payment when it ends."
     for x in debts_of(h):
         statement = statement_of(x)
@@ -422,13 +423,14 @@ def _cleared_card(h: HouseholdFigures, view: str) -> TextPart:
             x.spec.grouping.class_name == CARD_CLASS
             and amount_of(x) == 0
             and statement is not None
+            and statement.balance > 0
             and weight(x.record.owners, view) > 0
         ):
             return TextPart(
                 kind="text",
                 text=f"{name_of(x)}: nothing owed; {month_before(statement.day or statement.due)}'s",
                 fig=money(statement.balance, x.record.ccy),
-                after=f"was paid in full on {day_label(statement.due)}. {tail}",
+                after=f"was paid in full. {tail}",
             )
     return TextPart(kind="text", text=tail)
 

@@ -419,6 +419,74 @@
         "title": "CalloutSection",
         "type": "object"
       },
+      "CardDraw": {
+        "properties": {
+          "kind": {
+            "const": "card",
+            "title": "Kind",
+            "type": "string"
+          },
+          "next": {
+            "$ref": "#/components/schemas/CardNext",
+            "title": "Next"
+          },
+          "say": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Say",
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "clear",
+              "owed",
+              "part",
+              "credit",
+              "none"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "statement": {
+            "$ref": "#/components/schemas/CardStatement",
+            "title": "Statement"
+          }
+        },
+        "required": [
+          "kind",
+          "state",
+          "say"
+        ],
+        "title": "CardDraw",
+        "type": "object"
+      },
+      "CardNext": {
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "due": {
+            "title": "Due",
+            "type": "string"
+          },
+          "late": {
+            "const": true,
+            "title": "Late",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "day"
+        ],
+        "title": "CardNext",
+        "type": "object"
+      },
       "CardRow": {
         "properties": {
           "columns": {
@@ -445,6 +513,51 @@
           "columns"
         ],
         "title": "CardRow",
+        "type": "object"
+      },
+      "CardStatement": {
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "due": {
+            "title": "Due",
+            "type": "string"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "left": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Left"
+          },
+          "leftY": {
+            "title": "Lefty",
+            "type": "number"
+          },
+          "minY": {
+            "title": "Miny",
+            "type": "number"
+          },
+          "minimum": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Minimum"
+          },
+          "paidDay": {
+            "title": "Paidday",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "fig"
+        ],
+        "title": "CardStatement",
         "type": "object"
       },
       "CardSummary": {
@@ -1328,6 +1441,123 @@
         "title": "DatedRow",
         "type": "object"
       },
+      "DebtDrawn": {
+        "description": "What the drawing of one debt's own page is drawn from.",
+        "properties": {
+          "beingBuilt": {
+            "const": true,
+            "title": "Beingbuilt",
+            "type": "boolean"
+          },
+          "by": {
+            "title": "By",
+            "type": "string"
+          },
+          "draw": {
+            "discriminator": {
+              "mapping": {
+                "card": "#/components/schemas/CardDraw",
+                "loan": "#/components/schemas/LoanDraw"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LoanDraw"
+              },
+              {
+                "$ref": "#/components/schemas/CardDraw"
+              }
+            ],
+            "title": "Draw"
+          },
+          "end": {
+            "$ref": "#/components/schemas/DebtEnd"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DebtThing"
+          },
+          "on": {
+            "title": "On",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "today": {
+            "title": "Today",
+            "type": "string"
+          },
+          "tone": {
+            "$ref": "#/components/schemas/PartTone"
+          },
+          "who": {
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "today",
+          "kind",
+          "title",
+          "tone",
+          "who",
+          "end",
+          "draw"
+        ],
+        "title": "DebtDrawn",
+        "type": "object"
+      },
+      "DebtEnd": {
+        "properties": {
+          "frees": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Frees"
+          },
+          "how": {
+            "enum": [
+              "payments",
+              "date",
+              "payoff",
+              "none",
+              "revolving",
+              "clear"
+            ],
+            "title": "How",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lump": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Lump"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "recorded": {
+            "title": "Recorded",
+            "type": "string"
+          },
+          "say": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Say",
+            "type": "array"
+          }
+        },
+        "required": [
+          "how",
+          "say"
+        ],
+        "title": "DebtEnd",
+        "type": "object"
+      },
       "DebtGroup": {
         "properties": {
           "all": {
@@ -1403,6 +1633,145 @@
           "rows"
         ],
         "title": "DebtGroup",
+        "type": "object"
+      },
+      "DebtNext": {
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "what": {
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "what"
+        ],
+        "title": "DebtNext",
+        "type": "object"
+      },
+      "DebtOnPage": {
+        "description": "One debt of the page. `size`, `was` and `lefts` are on the page's one scale; `lefts[i]` goes with\n`summary.runoff.months[i]`, to the month it ends, whose place is `at`.",
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "After"
+          },
+          "at": {
+            "title": "At",
+            "type": "integer"
+          },
+          "beingBuilt": {
+            "const": true,
+            "title": "Beingbuilt",
+            "type": "boolean"
+          },
+          "by": {
+            "title": "By",
+            "type": "string"
+          },
+          "end": {
+            "$ref": "#/components/schemas/DebtEnd"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DebtThing"
+          },
+          "lefts": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Lefts",
+            "type": "array"
+          },
+          "next": {
+            "$ref": "#/components/schemas/DebtNext",
+            "title": "Next"
+          },
+          "now": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "owners": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Owners",
+            "type": "array"
+          },
+          "pay": {
+            "$ref": "#/components/schemas/DebtPay",
+            "title": "Pay"
+          },
+          "pct": {
+            "title": "Pct",
+            "type": "string"
+          },
+          "shares": {
+            "items": {
+              "$ref": "#/components/schemas/DebtShare"
+            },
+            "title": "Shares",
+            "type": "array"
+          },
+          "size": {
+            "title": "Size",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tone": {
+            "$ref": "#/components/schemas/PartTone"
+          },
+          "was": {
+            "title": "Was",
+            "type": "number"
+          },
+          "who": {
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "tone",
+          "owners",
+          "who",
+          "now",
+          "size",
+          "end"
+        ],
+        "title": "DebtOnPage",
+        "type": "object"
+      },
+      "DebtPay": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "interestOnly": {
+            "const": true,
+            "title": "Interestonly",
+            "type": "boolean"
+          },
+          "own": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Own"
+          }
+        },
+        "required": [
+          "fig"
+        ],
+        "title": "DebtPay",
         "type": "object"
       },
       "DebtRow": {
@@ -1502,6 +1871,24 @@
           }
         ]
       },
+      "DebtShare": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "part": {
+            "title": "Part",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "part"
+        ],
+        "title": "DebtShare",
+        "type": "object"
+      },
       "DebtSheet": {
         "description": "One debt's sheet (GET /v1/debts/{record_id}). `missing` is present, and true, only for an id with no debt on\nrecord: an asset's id, a deleted record's, or none at all.",
         "properties": {
@@ -1523,6 +1910,10 @@
             },
             "title": "Chips",
             "type": "array"
+          },
+          "drawn": {
+            "$ref": "#/components/schemas/DebtDrawn",
+            "title": "Drawn"
           },
           "id": {
             "title": "Id",
@@ -1597,6 +1988,66 @@
         "title": "DebtSheet",
         "type": "object"
       },
+      "DebtThing": {
+        "enum": [
+          "mortgage",
+          "home_loan",
+          "car_loan",
+          "personal_loan",
+          "bnpl",
+          "credit_card",
+          "other"
+        ],
+        "type": "string"
+      },
+      "DebtsDrawn": {
+        "description": "What the drawing of the Debts page is drawn from.",
+        "properties": {
+          "debts": {
+            "items": {
+              "$ref": "#/components/schemas/DebtOnPage"
+            },
+            "title": "Debts",
+            "type": "array"
+          },
+          "ends": {
+            "items": {
+              "$ref": "#/components/schemas/MonthEnds"
+            },
+            "title": "Ends",
+            "type": "array"
+          },
+          "loans": {
+            "title": "Loans",
+            "type": "integer"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthLess"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "rail": {
+            "$ref": "#/components/schemas/Rail"
+          },
+          "rateNote": {
+            "title": "Ratenote",
+            "type": "string"
+          },
+          "today": {
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "today",
+          "debts",
+          "loans"
+        ],
+        "title": "DebtsDrawn",
+        "type": "object"
+      },
       "DebtsPage": {
         "description": "The Debts page (GET /v1/debts).",
         "properties": {
@@ -1620,6 +2071,10 @@
             ],
             "title": "Currency",
             "type": "string"
+          },
+          "drawn": {
+            "$ref": "#/components/schemas/DebtsDrawn",
+            "title": "Drawn"
           },
           "empty": {
             "title": "Empty",
@@ -5040,6 +5495,137 @@
         "title": "LivenessOut",
         "type": "object"
       },
+      "LoanCut": {
+        "properties": {
+          "interest": {
+            "title": "Interest",
+            "type": "number"
+          },
+          "interestLeft": {
+            "title": "Interestleft",
+            "type": "number"
+          },
+          "left": {
+            "title": "Left",
+            "type": "number"
+          },
+          "off": {
+            "title": "Off",
+            "type": "number"
+          }
+        },
+        "required": [
+          "off",
+          "interest",
+          "interestLeft",
+          "left"
+        ],
+        "title": "LoanCut",
+        "type": "object"
+      },
+      "LoanDraw": {
+        "description": "A loan's drawing; `top` is what a length of 1 stands for.",
+        "properties": {
+          "all": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "All"
+          },
+          "kind": {
+            "const": "loan",
+            "title": "Kind",
+            "type": "string"
+          },
+          "leftY": {
+            "title": "Lefty",
+            "type": "number"
+          },
+          "marks": {
+            "items": {
+              "$ref": "#/components/schemas/LoanMark"
+            },
+            "title": "Marks",
+            "type": "array"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/LoanMonth"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "off": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Off"
+          },
+          "planEnd": {
+            "$ref": "#/components/schemas/PlanEnd",
+            "title": "Planend"
+          },
+          "since": {
+            "enum": [
+              "first",
+              "today"
+            ],
+            "title": "Since",
+            "type": "string"
+          },
+          "soFar": {
+            "$ref": "#/components/schemas/SoFar",
+            "title": "Sofar"
+          },
+          "toCome": {
+            "title": "Tocome",
+            "type": "integer"
+          },
+          "toGo": {
+            "title": "Togo",
+            "type": "integer"
+          },
+          "top": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "topIs": {
+            "enum": [
+              "borrowed",
+              "sanctioned",
+              "today"
+            ],
+            "title": "Topis",
+            "type": "string"
+          },
+          "undrawn": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Undrawn"
+          },
+          "way": {
+            "enum": [
+              "repays",
+              "level",
+              "open",
+              "clear"
+            ],
+            "title": "Way",
+            "type": "string"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/LoanYear"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "way",
+          "top",
+          "topIs",
+          "leftY",
+          "toCome"
+        ],
+        "title": "LoanDraw",
+        "type": "object"
+      },
       "LoanLeft": {
         "properties": {
           "fig": {
@@ -5055,6 +5641,145 @@
           "fig"
         ],
         "title": "LoanLeft",
+        "type": "object"
+      },
+      "LoanMark": {
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "day"
+        ],
+        "title": "LoanMark",
+        "type": "object"
+      },
+      "LoanMonth": {
+        "description": "A loan after one month's payment; `n`, `paid`, `interest` and `off` are counted from the drawing's `since`.",
+        "properties": {
+          "below": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Below"
+          },
+          "cut": {
+            "$ref": "#/components/schemas/LoanCut",
+            "title": "Cut"
+          },
+          "interest": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Interest"
+          },
+          "interestLeft": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Interestleft"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "left": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "leftY": {
+            "title": "Lefty",
+            "type": "number"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "off": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Off"
+          },
+          "paid": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Paid"
+          },
+          "planY": {
+            "title": "Plany",
+            "type": "number"
+          },
+          "still": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Still"
+          }
+        },
+        "required": [
+          "month",
+          "label",
+          "left",
+          "leftY"
+        ],
+        "title": "LoanMonth",
+        "type": "object"
+      },
+      "LoanYear": {
+        "properties": {
+          "interest": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Interest"
+          },
+          "interestY": {
+            "title": "Interesty",
+            "type": "number"
+          },
+          "left": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "leftY": {
+            "title": "Lefty",
+            "type": "number"
+          },
+          "made": {
+            "title": "Made",
+            "type": "integer"
+          },
+          "off": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "offY": {
+            "title": "Offy",
+            "type": "number"
+          },
+          "over": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Over"
+          },
+          "paid": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "payments": {
+            "title": "Payments",
+            "type": "integer"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "payments",
+          "made",
+          "paid",
+          "off",
+          "left",
+          "offY",
+          "leftY"
+        ],
+        "title": "LoanYear",
         "type": "object"
       },
       "LookRow": {
@@ -5307,6 +6032,52 @@
           "application/pdf"
         ],
         "type": "string"
+      },
+      "MonthEnds": {
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "integer"
+          },
+          "frees": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Frees"
+          },
+          "gone": {
+            "title": "Gone",
+            "type": "integer"
+          },
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ids",
+            "type": "array"
+          },
+          "lump": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Lump"
+          }
+        },
+        "required": [
+          "at",
+          "ids",
+          "gone"
+        ],
+        "title": "MonthEnds",
+        "type": "object"
+      },
+      "MonthLess": {
+        "properties": {
+          "less": {
+            "$ref": "#/components/schemas/Fig"
+          }
+        },
+        "required": [
+          "less"
+        ],
+        "title": "MonthLess",
+        "type": "object"
       },
       "NatureId": {
         "enum": [
@@ -5900,6 +6671,17 @@
         ],
         "title": "PartSwitch",
         "type": "object"
+      },
+      "PartTone": {
+        "enum": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "owed"
+        ],
+        "type": "string"
       },
       "PartsChart": {
         "properties": {
@@ -6557,6 +7339,41 @@
           "count"
         ],
         "title": "PlanDraw",
+        "type": "object"
+      },
+      "PlanEnd": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "label"
+        ],
+        "title": "PlanEnd",
+        "type": "object"
+      },
+      "Rail": {
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "fig",
+          "y"
+        ],
+        "title": "Rail",
         "type": "object"
       },
       "Rates": {
@@ -7682,6 +8499,27 @@
           "owners"
         ],
         "title": "SliceDraw",
+        "type": "object"
+      },
+      "SoFar": {
+        "properties": {
+          "interest": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "paid": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "payments": {
+            "title": "Payments",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "payments",
+          "paid",
+          "interest"
+        ],
+        "title": "SoFar",
         "type": "object"
       },
       "Split": {

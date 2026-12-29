@@ -191,12 +191,12 @@ def test_the_car_loan_frees_its_payment_once_paid(v5: AssetFigures) -> None:
 
 def test_the_card_is_its_last_statement(v5: AssetFigures) -> None:
     s = sheet(v5, "card")
-    assert (s.value_note, s.sub) == ("owed today", "Clear today · next statement Tue 1 Dec")
+    assert (s.value_note, s.sub) == ("owed today", "Clear today · Tue 1 Dec statement not in yet")
     assert s.line == (
-        "Clear today. The Sun 1 Nov statement\u2019s £1,458 was paid in full on Fri 20 Nov, so nothing is owed "
+        "Clear today. The Sun 1 Nov statement\u2019s £1,458 was paid in full, so nothing is owed "
         "and no interest is charged."
     )
-    assert [c.text for c in s.chips] == ["Paid in full", "Next statement Tue 1 Dec"]
+    assert [c.text for c in s.chips] == ["Paid in full", "Tue 1 Dec statement not in yet"]
     assert [x.kind for x in s.sections] == ["stats", "events", "details", "files"]
     assert [r.id for r in events_of(s).rows] == ["next", "paid", "statement"]
     assert events_of(s).rows[0].note == "due Sun 20 Dec; MyPaisa asks then: in full, the minimum, or part?"
@@ -288,7 +288,9 @@ def test_ma464_a_loans_history_adds_up_and_an_overpayment_stands_alone(v5: Asset
     (lump,) = [r for r in rows if r.what == "Overpaid"]
     assert len({r.fig.amount for r in rows if r is not lump}) == 1  # each payment is the same without the lump
     assert every.sub[1].fig is not None
-    assert every.sub[1].fig.amount == sum(r.fig.amount for r in rows)
+    # The exact payments, added up and then rounded (MA-496): 66 rounded ones and the lump come to £30 less.
+    assert (every.sub[1].fig.amount, sum(r.fig.amount for r in rows)) == (101126, 101096)
+    assert every.sub[1].fig.amount == sum(b.fig.amount for y in every.years for b in y.said[:1] if b.fig)
     assert [y.label for y in every.years] == sorted((y.label for y in every.years), reverse=True)
     assert every.worked is not None
     assert (every.worked.title, every.worked.source) == ("Worked out from the loan\u2019s terms", None)

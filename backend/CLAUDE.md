@@ -71,11 +71,15 @@ backend/src/mypaisa_agent/
                   figures round it (pictures/); its two tags and which of the cards' three totals it counts in
                   (tags.py, MA-491); what rose or fell, the one maker of a `Change` (changes.py, MA-492);
                   since MA-497 Home and Assets as islands, every length on one scale (isles.py,
-                  docs/backend/isles-design.md); pure, and imports only domain
+                  docs/backend/isles-design.md); since MA-496 Debts and one debt as a range: today's composers called
+                  unchanged and `drawn` beside them (debts_page.py, debt_drawn.py, debt_sheet_drawn.py,
+                  docs/backend/debts-page-design.md; no stub twin, so the backend writes tests/golden/debt-drawn/); pure,
+                  and imports only domain
   domain/         entities and value objects as frozen Pydantic models; pure, no I/O; what an investment account holds
                   inside it, as one field (inside.py), is MA-459's; which
                   figures a kept file gave (sources.py) is MA-463's; the shapes of an asset's picture (pictures.py)
-                  are MA-489's; the islands' (isles.py) and the sentences made of bits (bits.py) are MA-497's
+                  are MA-489's; the islands' (isles.py) and the sentences made of bits (bits.py) are MA-497's; the
+                  range's (debt_drawn.py) are MA-496's
   core/           settings (pydantic-settings, MYPAISA_*) and the error classes every layer raises
   seed/           the seed (MA-110): household-v5, or the owner's own figures on his laptop and, since MA-431, on
                   dev, written through the write service as the system; the kinds as data (kinds.json), a pure

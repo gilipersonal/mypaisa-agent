@@ -89,7 +89,7 @@ describe('the Debts page on stub data', () => {
 		// Largest first, in pounds.
 		const gbp = rows.map((r) => (r.fig.currency === 'GBP' ? n(r.fig) : n(r.alt)));
 		expect(gbp).toEqual([...gbp].sort((a, b) => b - a));
-		expect(p.groups[1]?.rows[0]?.note).toBe(`${ADMIN.name} · paid in full · next statement Tue 1 Dec`);
+		expect(p.groups[1]?.rows[0]?.note).toBe(`${ADMIN.name} · paid in full · Tue 1 Dec statement not in yet`);
 		const days = p.comingUp.map((r) => r.title.split(' · ')[0] ?? '');
 		expect(p.comingUp.map((r) => r.id).slice(0, 2)).toEqual(['hdfc', 'car']);
 		expect(p.comingUp.find((r) => r.id === 'hdfc')).toMatchObject({
@@ -241,8 +241,8 @@ describe('a loan’s sheet', () => {
 		const card = buildDebtSheet(new StubHousehold(), 'card', 'GBP');
 		expect([card.valueNote, card.sub, card.chips.map((c) => c.text)]).toEqual([
 			'owed today',
-			'Clear today · next statement Tue 1 Dec',
-			['Paid in full', 'Next statement Tue 1 Dec']
+			'Clear today · Tue 1 Dec statement not in yet',
+			['Paid in full', 'Tue 1 Dec statement not in yet']
 		]);
 		expect(card.sections.some((x) => x.kind === 'stats' && x.stats.some((st) => st.edit))).toBe(false);
 		expect(buildDebtSheet(new StubHousehold(), 'nowhere', 'GBP').missing).toBe(true);

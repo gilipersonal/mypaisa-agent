@@ -1,0 +1,103 @@
+{
+	"id": "owed_no_statement",
+	"kind": "debt",
+	"over": "Credit card · UK · Akash’s",
+	"title": "Shop card",
+	"sub": "Owed today",
+	"value": {"amount": "210", "currency": "GBP"},
+	"valueNote": "owed today",
+	"line": "Owed today. £210 is owed, and no statement is on record.",
+	"chips": [],
+	"admin": true,
+	"ask": "Ask about Shop card",
+	"update": "Update Shop card",
+	"sections": [
+		{
+			"kind": "stats",
+			"title": "The last statement",
+			"aside": "from the statement",
+			"cols": 4,
+			"stats": [],
+			"note": "A card has no end date and no pencil: its balance, due date and minimum come from each statement, sent in the chat.",
+			"noteIcon": "info"
+		},
+		{"kind": "events", "title": "Events", "aside": "0 events", "rows": []},
+		{
+			"kind": "details",
+			"title": "Key details",
+			"aside": "tap a detail to correct it",
+			"rows": [
+				{
+					"id": "account_number",
+					"label": "Account number",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "owed_no_statement",
+						"field": "account_number",
+						"kind": "text",
+						"label": "Account number",
+						"current": "",
+						"note": "Digits only; the spaces are put in for reading. Save writes a correction with its audit row; nothing else on the record changes."
+					}
+				},
+				{
+					"id": "held_with",
+					"label": "Held with",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "owed_no_statement",
+						"field": "held_with",
+						"kind": "text",
+						"label": "Held with",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "scheme",
+					"label": "Scheme or type",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "owed_no_statement",
+						"field": "scheme",
+						"kind": "text",
+						"label": "Scheme or type",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "holders",
+					"label": "In the names of",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "owed_no_statement",
+						"field": "holders",
+						"kind": "text",
+						"label": "In the names of",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{"id": "opened", "label": "Opened", "value": "Not applicable", "blank": true},
+				{"id": "matures", "label": "Matures or ends", "value": "Not applicable", "blank": true},
+				{"id": "read_from", "label": "Read from", "value": "Not applicable", "blank": true}
+			],
+			"foot": "No document was read for these details."
+		},
+		{"kind": "files", "aside": "none yet", "rows": [], "empty": "No files yet. A card statement sent in the chat is kept with this record, and opens from here."}
+	],
+	"drawn": {
+		"today": "2026-12-24",
+		"kind": "credit_card",
+		"title": "Shop card",
+		"tone": "owed",
+		"who": "Akash’s",
+		"end": {"how": "revolving", "say": [{"text": "A card has no end date."}]},
+		"draw": {"kind": "card", "state": "owed", "say": [{"fig": {"amount": "210", "currency": "GBP"}}, {"text": " is owed today. No statement is on record."}]}
+	}
+}

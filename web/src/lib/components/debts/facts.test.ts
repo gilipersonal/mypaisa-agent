@@ -71,9 +71,8 @@ describe('MA-496: what is being read outlives a turn and new data', () => {
 		const reading = new Reading();
 		reading.at = 300;
 		reading.picked = 'car';
-		reading.who = 'akash';
 		reading.settle(227, ['car']);
-		expect([reading.at, reading.picked, reading.who]).toEqual([227, 'car', 'akash']);
+		expect([reading.at, reading.picked]).toEqual([227, 'car']);
 		reading.settle(40, []);
 		expect([reading.at, reading.picked]).toEqual([40, undefined]);
 	});

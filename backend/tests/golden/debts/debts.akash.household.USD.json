@@ -26,7 +26,7 @@
     {
       "icon": "bell",
       "id": "card",
-      "note": "MyPaisa asks: in full, the minimum, or part? The amount comes from the Tue 1 Dec statement",
+      "note": "MyPaisa asks: in full, the minimum, or part? The amount comes from the Tue 1 Dec statement, which is not in yet",
       "title": "Sun 20 Dec · Barclaycard bill",
       "under": "December 2026"
     },
@@ -323,7 +323,7 @@
           "id": "card",
           "lead": "BC",
           "name": "Barclaycard",
-          "note": "Akash · paid in full · next statement Tue 1 Dec"
+          "note": "Akash · paid in full · Tue 1 Dec statement not in yet"
         }
       ],
       "share": 0,
@@ -427,21 +427,17 @@
           "icon": "circle-check",
           "id": "paid",
           "note": "a transfer, not spending",
-          "title": "Paid in full · Fri 20 Nov"
+          "title": "Paid in full"
         },
         {
-          "chip": {
-            "text": "Next",
-            "tone": "info"
-          },
           "icon": "calendar-clock",
           "id": "next",
           "note": "due Sun 20 Dec; MyPaisa asks then",
-          "text": "to come",
+          "text": "not in yet",
           "title": "Next statement · Tue 1 Dec"
         }
       ],
-      "text": "The Sun 1 Nov statement’s £1,458 was paid in full on Fri 20 Nov, so nothing is owed and no interest is charged.",
+      "text": "The Sun 1 Nov statement’s £1,458 was paid in full, so nothing is owed and no interest is charged.",
       "title": "Barclaycard"
     },
     "chart": {

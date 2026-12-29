@@ -76,6 +76,11 @@ web/
   read from the tokens (`stuff.ts`). `components/isles/` is what both pages share, `components/{home,records}/isles/` the
   pages, `components/sheets/` the sheet that stands at a phone's foot and the one over it, never a third. Every length is
   the api's (`#lib/wealth/isles.ts`); the picture is `aria-hidden`, and tabs, buttons and a slider say what it shows.
+- **The range** (MA-496): Debts and a debt whose document has `drawn` are `components/debts/`: `ridge/` is the cut paper,
+  `sky/` the islands and their chains over it, `isle/` one island in 3D or flat, `page/` Debts, `loan/` a loan that
+  repays, `level/` one that stands level or has no end, `card/` the card on its raft. `world/debts.ts` builds the things
+  on MA-497's islands. The shapes the api sends are `#lib/wealth/debt-drawn.ts`; a height is never worked out here, and
+  amounts hidden draw every loan at one height (`hide.ts`).
 - **The page shell:** pages sit inside the shell in `components/shell/`; the design system's adaptive shell
   (`.mp-app`, `.mp-shell`, `.mp-cols`) arrives with the first real screens (MA-199, MA-183 to MA-185).
 
@@ -102,7 +107,9 @@ job. In order:
    api's alone, so the backend writes `backend/tests/golden/pensions/` and `components/records/pension-golden.test.ts`
    draws those files, MA-471; Home's page is too, `backend/tests/golden/home-page/`, drawn by
    `components/home/month/home-golden.test.ts`, MA-477), and Debts and every
-   debt's sheet against `backend/tests/golden/debts/` (MA-447, `src/lib/stub/golden-debts.test.ts`, the same way);
+   debt's sheet against `backend/tests/golden/debts/` (MA-447, `src/lib/stub/golden-debts.test.ts`, the same way), but for
+   `drawn`, which is the api's alone: the backend writes `backend/tests/golden/debt-drawn/`, hard cases included, and the
+   tests beside `components/debts/` draw those files (MA-496);
 7. the build, which must emit the CSP and the service worker, and carry no stub sign-in: the gate fails on
    `/v1/auth/local`, `auth/local`, `mp_local_session`, `StubSession` or `mp.session` in the build, counting with `grep -c` after it
    reads a known string, and `scripts/web_gates_selftest.sh` plants each to prove it bites (MA-185, lesson 49);

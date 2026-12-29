@@ -1,0 +1,150 @@
+{
+	"id": "payoff_gone",
+	"kind": "debt",
+	"over": "Personal loan · UK · Akash’s",
+	"title": "Family loan",
+	"sub": "Planned payoff Oct 2026 has passed",
+	"value": {"amount": "3000", "currency": "GBP"},
+	"valueNote": "left to pay",
+	"line": "£3,000 left to pay.",
+	"chips": [{"tone": "pause", "icon": "clock", "text": "Planned payoff Oct 2026 has passed"}],
+	"admin": true,
+	"ask": "Ask about Family loan",
+	"update": "Update Family loan",
+	"sections": [
+		{"kind": "single", "title": "One balance on record", "text": "A line needs two. The chart starts with the next statement."},
+		{
+			"kind": "stats",
+			"title": "The loan",
+			"aside": "as recorded",
+			"cols": 3,
+			"stats": [{"id": "ends", "label": "Ends", "text": "Jan 2027", "note": "taken as cleared; planned for Oct 2026"}]
+		},
+		{
+			"kind": "events",
+			"title": "Events",
+			"aside": "1 event",
+			"rows": [
+				{
+					"id": "payoff",
+					"icon": "calendar-range",
+					"title": "Planned payoff · Oct 2026",
+					"note": "its month has gone and the loan is still owed; no new one is on record",
+					"text": "passed"
+				}
+			]
+		},
+		{
+			"kind": "details",
+			"title": "Key details",
+			"aside": "tap a detail to correct it",
+			"rows": [
+				{
+					"id": "account_number",
+					"label": "Account number",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "payoff_gone",
+						"field": "account_number",
+						"kind": "text",
+						"label": "Account number",
+						"current": "",
+						"note": "Digits only; the spaces are put in for reading. Save writes a correction with its audit row; nothing else on the record changes."
+					}
+				},
+				{
+					"id": "held_with",
+					"label": "Held with",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "payoff_gone",
+						"field": "held_with",
+						"kind": "text",
+						"label": "Held with",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "scheme",
+					"label": "Scheme or type",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "payoff_gone",
+						"field": "scheme",
+						"kind": "text",
+						"label": "Scheme or type",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "holders",
+					"label": "In the names of",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "payoff_gone",
+						"field": "holders",
+						"kind": "text",
+						"label": "In the names of",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{"id": "opened", "label": "Opened", "value": "Not applicable", "blank": true},
+				{
+					"id": "matures",
+					"label": "Matures or ends",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "payoff_gone",
+						"field": "ends",
+						"kind": "date",
+						"label": "Matures or ends",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Anything worked out from the date follows it."
+					}
+				},
+				{"id": "read_from", "label": "Read from", "value": "Not applicable", "blank": true}
+			],
+			"foot": "No document was read for these details."
+		},
+		{"kind": "files", "aside": "none yet", "rows": [], "empty": "No files yet. A loan statement sent in the chat is kept with this record, and opens from here."}
+	],
+	"drawn": {
+		"today": "2026-12-24",
+		"kind": "personal_loan",
+		"title": "Family loan",
+		"tone": "c3",
+		"who": "Akash’s",
+		"end": {
+			"how": "payoff",
+			"say": [
+				{"text": "No payment on record. Its planned payoff, Oct 2026, has passed and "},
+				{"fig": {"amount": "3000", "currency": "GBP"}},
+				{"text": " is still owed. What is left is taken as cleared in Jan 2027 until a new payoff is recorded."}
+			],
+			"month": "2027-01",
+			"label": "Jan 2027",
+			"recorded": "Oct 2026",
+			"lump": {"amount": "3000", "currency": "GBP"}
+		},
+		"draw": {
+			"kind": "loan",
+			"way": "level",
+			"top": {"amount": "3000", "currency": "GBP"},
+			"topIs": "today",
+			"leftY": 1.0,
+			"toCome": 0,
+			"toGo": 1,
+			"since": "today",
+			"months": [{"month": "2027-01", "label": "Jan 2027", "left": {"amount": "0", "currency": "GBP"}, "leftY": 0.0}],
+			"marks": [{"id": "payoff", "day": "2026-10"}]
+		}
+	}
+}

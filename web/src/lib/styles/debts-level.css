@@ -1,0 +1,392 @@
+/* A loan that does not fall, one with no end and one that is cleared (MA-496, option 1d, picked 29 Dec 2026), ported from
+   the round's 1d/homeloan.css: what lies over the paper range on their pages alone. Mist, the lights in the paper, the
+   years, the interest inside the hill, the plate at the dashed peak, and the walk's words. The frame's own (`dl-`) are in
+   debts-loan.css; --c is the loan's field (debts-tint.css) and --k its colour (isles.css). Every colour is made from the tokens. */
+
+.lvl {
+	overflow: clip;
+	isolation: isolate;
+	--lvl-lb: 13px;
+	--lvl-lbh: 18px;
+}
+.lvl.phone {
+	--lvl-lb: 14px;
+	--lvl-lbh: 19px;
+}
+:is(.lvl-part, .lvl-over) {
+	position: absolute;
+	inset: 0;
+}
+.lvl-over {
+	z-index: 3;
+	pointer-events: none;
+}
+/* all of it is cleared: what was never drawn of it is not to come any more */
+.lvl .rz-ghost {
+	transition: opacity 420ms linear;
+}
+.lvl.over .rz-ghost {
+	opacity: 0 !important;
+}
+/* the finished home takes the place of the one in its scaffolding, with no moment of neither */
+.lvl.over .di-come {
+	animation: none;
+}
+/* the island hangs over the lights and the mist; what a finger does not hold there goes through to the walker */
+.lvl-sky {
+	z-index: 4;
+	pointer-events: none;
+}
+
+/* "₹0" and what it is keep their two lines, or the card and the picture beside it would jump */
+.lvl-top .dl-hd:not(.low) .dl-fg {
+	flex: 1 0 100%;
+}
+/* the page's heading has its whole name: at the foot of a phone two lines of it are enough */
+.lvl-top .dl-hd.low .dl-nm {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+
+/* ================= paper mist, wherever nothing is on record ================= */
+.lvl-mist {
+	position: absolute;
+	overflow: visible;
+	animation: lvl-mist 760ms var(--mp-ease) backwards;
+}
+.lvl-mist .m1 {
+	fill: color-mix(in oklab, var(--mp-surface) 62%, var(--mp-hero-ink-2));
+}
+.lvl-mist .m2 {
+	fill: color-mix(in oklab, var(--mp-surface) 92%, var(--mp-hero-ink-2));
+}
+.t-dark .lvl-mist .m1 {
+	fill: color-mix(in oklab, var(--mp-hero-2) 80%, var(--mp-hero-ink-2));
+}
+.t-dark .lvl-mist .m2 {
+	fill: var(--mp-hero-2);
+}
+.lvl-mist.far {
+	--lvl-face: scaleX(-1);
+	transform: var(--lvl-face);
+}
+@keyframes lvl-mist {
+	from {
+		transform: var(--lvl-face, scaleX(1)) translateX(-70%);
+	}
+}
+
+/* ================= a light for each payment, and the years on the ground ================= */
+.lvl-lamps {
+	transition: opacity 260ms linear;
+	animation: lvl-in 300ms linear 620ms backwards;
+}
+.lvl-lamps.gone {
+	opacity: 0;
+}
+.lvl-lamps i {
+	position: absolute;
+	transform: translate(-50%, 0);
+	border-radius: 99px 99px 2px 2px;
+	background: color-mix(in oklab, var(--c) 62%, var(--mp-hero));
+	transition:
+		background-color 160ms linear,
+		box-shadow 160ms linear;
+}
+.lvl-lamps i.on {
+	background: color-mix(in oklab, var(--mp-chart-4) 62%, var(--mp-hero-ink));
+	box-shadow:
+		0 0 0 1px color-mix(in oklab, var(--mp-chart-4) 70%, var(--c)),
+		0 0 0 2.5px color-mix(in oklab, var(--mp-chart-4) 34%, transparent);
+}
+.lvl-year {
+	position: absolute;
+	transform: translateX(-50%);
+	color: var(--mp-ink);
+	font: 600 14px/18px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+}
+@keyframes lvl-in {
+	from {
+		opacity: 0;
+	}
+}
+
+/* ================= what the wait costs, inside the hill and on its scale ================= */
+.lvl-wedge {
+	position: absolute;
+}
+.lvl-wedge svg {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+}
+.lvl-wedge path {
+	fill: var(--mp-coral);
+	animation: lvl-climb 560ms var(--mp-ease) backwards;
+}
+@keyframes lvl-climb {
+	from {
+		transform: translateX(-100%);
+	}
+}
+.lvl-by {
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	padding: 3px 9px 4px;
+	border-radius: 9px;
+	background: var(--mp-surface);
+	box-shadow: var(--mp-shadow);
+	color: var(--mp-ink);
+	font: 400 var(--lvl-lb) / 17px var(--mp-font);
+	white-space: nowrap;
+	transform: translate(-100%, 0);
+	animation: lvl-by 260ms var(--mp-ease) calc(160ms + var(--n) * 110ms) backwards;
+}
+.lvl-by b {
+	font: 800 15px/18px var(--mp-font-round);
+}
+@keyframes lvl-by {
+	from {
+		opacity: 0;
+		transform: translate(-100%, 10px);
+	}
+}
+
+/* ================= the plate at the dashed peak ================= */
+.lvl-plate {
+	position: absolute;
+	z-index: 6;
+	display: flex;
+	flex-direction: column;
+	padding: 6px 12px 7px;
+	border-radius: 12px;
+	background: var(--mp-surface);
+	box-shadow: var(--mp-shadow-raised);
+	color: var(--mp-ink);
+	font: 400 var(--lvl-lb) / var(--lvl-lbh) var(--mp-font);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	pointer-events: none;
+	transition: opacity 260ms linear;
+	animation: lvl-in 300ms linear 500ms backwards;
+}
+/* a long name is written in lines, in the room the picture leaves it */
+.lvl-plate.isle {
+	width: max-content;
+	white-space: normal;
+	text-wrap: balance;
+	animation-delay: 0ms;
+}
+.lvl-plate b {
+	font-weight: 600;
+}
+.lvl-plate span {
+	color: var(--mp-ink-2);
+}
+.lvl-plate b span {
+	color: inherit;
+}
+.lvl-plate.gone {
+	opacity: 0;
+}
+.lvl-plate::after {
+	content: '';
+	position: absolute;
+	width: 11px;
+	height: 11px;
+	background: inherit;
+	transform: rotate(45deg);
+}
+.lvl-plate.up::after {
+	bottom: -4px;
+	left: calc(var(--tip) - 5px);
+}
+.lvl-plate.down::after {
+	top: -4px;
+	left: calc(var(--tip) - 5px);
+}
+/* let go: it wears the loan's own colour, as the end of the walk does */
+.lvl-plate.own,
+.lvl-plate.own span {
+	color: var(--mp-hero-ink);
+}
+.lvl-plate.own {
+	background: var(--c);
+}
+.lvl-plate.left::after {
+	top: calc(var(--tip) - 5px);
+	right: -4px;
+}
+.lvl-plate.right::after {
+	top: calc(var(--tip) - 5px);
+	left: -4px;
+}
+
+/* ================= the walk: its words and its buttons ================= */
+.lvl-strip {
+	position: absolute;
+	z-index: 7;
+	right: max(16px, var(--lvl-side));
+	bottom: 16px;
+	left: 16px;
+	padding: 12px 12px 12px 18px;
+	border-radius: 20px;
+	background: var(--mp-surface);
+	box-shadow: var(--mp-shadow-raised);
+	color: var(--mp-ink);
+}
+/* with no walk there is nothing to press, and it is as wide as its words */
+.lvl-strip:not(:has(.lvl-acts)) {
+	right: auto;
+	max-width: calc(100% - 16px - max(16px, var(--lvl-side)));
+	padding-right: 18px;
+}
+.lvl-pill {
+	position: absolute;
+	z-index: 7;
+	bottom: calc(var(--lvl-foot) + 12px);
+	left: 12px;
+}
+.lvl-pill .dl-btn {
+	box-shadow: var(--mp-shadow-raised);
+}
+.lvl-say {
+	display: flex;
+	align-items: center;
+	gap: 10px 16px;
+}
+.lvl-say > p {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	justify-content: center;
+	min-width: 0;
+	min-height: 57px;
+}
+.lvl-say > p > b {
+	font: 600 16px/21px var(--mp-font);
+}
+.lvl-say > p > span {
+	color: var(--mp-ink-2);
+	font: 400 13px/18px var(--mp-font);
+	text-wrap: pretty;
+}
+.lvl-acts {
+	display: flex;
+	flex: none;
+	gap: 8px;
+}
+.lvl-ic {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 22px;
+	background: var(--mp-surface-2);
+	color: var(--mp-ink);
+	cursor: pointer;
+	transition: transform 120ms var(--mp-ease);
+}
+.lvl-ic .lc {
+	width: 20px;
+	height: 20px;
+}
+.lvl-ic[aria-disabled='true'] {
+	color: var(--mp-ink-3);
+	cursor: default;
+}
+.lvl-ic:active:not([aria-disabled='true']) {
+	transform: scale(0.96);
+}
+.lvl-ic:focus-visible {
+	border-radius: 22px !important;
+}
+/* in a sheet the words are over their buttons */
+.dl-bd .lvl-say {
+	flex-direction: column;
+	align-items: stretch;
+}
+.dl-bd .lvl-say > p {
+	justify-content: flex-start;
+	min-height: 0;
+}
+.sht-stand .lvl-say > p {
+	min-height: 62px;
+}
+/* with nothing to press under it, it keeps no room for longer words */
+.sht-stand .lvl-say:not(:has(.lvl-acts)) > p {
+	min-height: 0;
+}
+.sht-stand .lvl-say > p > b {
+	font: 600 17px/22px var(--mp-font);
+}
+.sht-stand .lvl-say > p > span {
+	font: 400 14px/19px var(--mp-font);
+}
+.dl-bd .lvl-acts {
+	flex-wrap: wrap;
+}
+.sht-stand .lvl-ic {
+	width: 48px;
+	height: 48px;
+	border-radius: 14px;
+}
+.dl-bd .lvl-far {
+	flex: 1;
+}
+/* it fills the row it falls into */
+.dl-bd .lvl-more {
+	flex: 1 0 auto;
+}
+
+/* what is not on record, each a patch of the same mist */
+.lvl-unknown {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.lvl-unknown li:last-child:nth-child(odd) {
+	grid-column: 1 / -1;
+}
+.lvl-unknown li {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	min-width: 0;
+	padding: 8px 12px 9px;
+	border-radius: 14px;
+	background: repeating-linear-gradient(
+		color-mix(in oklab, var(--mp-hero-ink-2) 30%, var(--mp-surface)) 0 12px,
+		color-mix(in oklab, var(--mp-hero-ink-2) 18%, var(--mp-surface)) 12px 24px
+	);
+}
+.t-dark .lvl-unknown li {
+	background: repeating-linear-gradient(
+		var(--mp-hero-2) 0 12px,
+		color-mix(in oklab, var(--mp-hero-2) 70%, var(--mp-surface)) 12px 24px
+	);
+}
+.lvl-unknown b {
+	font: 800 17px/22px var(--mp-font-round);
+}
+
+@media (hover: hover) {
+	.lvl-ic:hover:not([aria-disabled='true']) {
+		background: color-mix(in srgb, var(--mp-ink) 6%, var(--mp-surface-2));
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	:is(.lvl, .lvl-say) :is(*, *::after) {
+		animation: none !important;
+	}
+}

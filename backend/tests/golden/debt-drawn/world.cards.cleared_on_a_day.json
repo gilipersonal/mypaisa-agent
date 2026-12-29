@@ -1,0 +1,155 @@
+{
+	"id": "cleared_on_a_day",
+	"kind": "debt",
+	"over": "Credit card · UK · Akash’s",
+	"title": "Harbour card",
+	"sub": "Clear today · Thu 24 Dec statement not in yet",
+	"value": {"amount": "0", "currency": "GBP"},
+	"valueNote": "owed today",
+	"line": "Clear today. The Thu 26 Nov statement’s £412 was paid in full on Sat 19 Dec, so nothing is owed and no interest is charged.",
+	"chips": [{"tone": "add", "icon": "circle-check", "text": "Paid in full"}, {"tone": "neutral", "icon": "calendar", "text": "Thu 24 Dec statement not in yet"}],
+	"admin": true,
+	"ask": "Ask about Harbour card",
+	"update": "Update Harbour card",
+	"sections": [
+		{
+			"kind": "stats",
+			"title": "The last statement",
+			"aside": "from the statement",
+			"cols": 4,
+			"stats": [
+				{"id": "statement", "label": "Statement", "fig": {"amount": "412", "currency": "GBP"}, "note": "Thu 26 Nov"},
+				{"id": "minimum", "label": "Minimum", "fig": {"amount": "25", "currency": "GBP"}, "note": "due Mon 21 Dec"},
+				{"id": "paid", "label": "Paid", "fig": {"amount": "412", "currency": "GBP"}, "note": "in full, Sat 19 Dec"},
+				{"id": "next", "label": "Next statement", "text": "Thu 24 Dec", "note": "not in yet; due Mon 18 Jan"}
+			],
+			"note": "A card has no end date and no pencil: its balance, due date and minimum come from each statement, sent in the chat.",
+			"noteIcon": "info"
+		},
+		{
+			"kind": "events",
+			"title": "Events",
+			"aside": "3 events",
+			"rows": [
+				{
+					"id": "next",
+					"icon": "calendar-clock",
+					"title": "Next statement · Thu 24 Dec",
+					"note": "due Mon 18 Jan; MyPaisa asks then: in full, the minimum, or part?",
+					"text": "not in yet"
+				},
+				{
+					"id": "paid",
+					"icon": "circle-check",
+					"title": "Paid in full · Sat 19 Dec",
+					"note": "a transfer, not spending",
+					"fig": {"amount": "412", "currency": "GBP", "pre": "−"}
+				},
+				{
+					"id": "statement",
+					"icon": "receipt",
+					"title": "Statement · Thu 26 Nov",
+					"note": "minimum £25, due Mon 21 Dec",
+					"fig": {"amount": "412", "currency": "GBP"}
+				}
+			]
+		},
+		{
+			"kind": "details",
+			"title": "Key details",
+			"aside": "tap a detail to correct it",
+			"rows": [
+				{
+					"id": "account_number",
+					"label": "Account number",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "cleared_on_a_day",
+						"field": "account_number",
+						"kind": "text",
+						"label": "Account number",
+						"current": "",
+						"note": "Digits only; the spaces are put in for reading. Save writes a correction with its audit row; nothing else on the record changes."
+					}
+				},
+				{
+					"id": "held_with",
+					"label": "Held with",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "cleared_on_a_day",
+						"field": "held_with",
+						"kind": "text",
+						"label": "Held with",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "scheme",
+					"label": "Scheme or type",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "cleared_on_a_day",
+						"field": "scheme",
+						"kind": "text",
+						"label": "Scheme or type",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "holders",
+					"label": "In the names of",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "cleared_on_a_day",
+						"field": "holders",
+						"kind": "text",
+						"label": "In the names of",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{"id": "opened", "label": "Opened", "value": "Not applicable", "blank": true},
+				{"id": "matures", "label": "Matures or ends", "value": "Not applicable", "blank": true},
+				{"id": "read_from", "label": "Read from", "value": "Not applicable", "blank": true}
+			],
+			"foot": "No document was read for these details."
+		},
+		{"kind": "files", "aside": "none yet", "rows": [], "empty": "No files yet. A card statement sent in the chat is kept with this record, and opens from here."}
+	],
+	"drawn": {
+		"today": "2026-12-24",
+		"kind": "credit_card",
+		"title": "Harbour card",
+		"tone": "owed",
+		"who": "Akash’s",
+		"end": {"how": "revolving", "say": [{"text": "A card has no end date."}]},
+		"draw": {
+			"kind": "card",
+			"state": "clear",
+			"say": [
+				{"text": "Nothing is owed. The Thu 26 Nov statement’s "},
+				{"fig": {"amount": "412", "currency": "GBP"}},
+				{"text": " was paid in full on Sat 19 Dec. The next statement’s day is today, Thu 24 Dec. It is not in yet."}
+			],
+			"statement": {
+				"day": "2026-11-26",
+				"fig": {"amount": "412", "currency": "GBP"},
+				"due": "2026-12-21",
+				"days": 25,
+				"minimum": {"amount": "25", "currency": "GBP"},
+				"minY": 0.0607,
+				"left": {"amount": "0", "currency": "GBP"},
+				"leftY": 0.0,
+				"paidDay": "2026-12-19"
+			},
+			"next": {"day": "2026-12-24", "due": "2027-01-18", "days": 25, "late": true}
+		}
+	}
+}

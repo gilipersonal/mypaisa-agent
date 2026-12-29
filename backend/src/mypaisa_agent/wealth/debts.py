@@ -63,7 +63,7 @@ from mypaisa_agent.domain.members import Member, Role
 from mypaisa_agent.domain.money import Currency, Money
 from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.domain.rates import DayRates
-from mypaisa_agent.domain.records import Event, Owner
+from mypaisa_agent.domain.records import Event, Owner, RecordStatus
 from mypaisa_agent.wealth.assets import (
     APOSTROPHE,
     COUNTRY_WORD,
@@ -256,6 +256,10 @@ def capital(text: str) -> str:
     return f"{text[:1].upper()}{text[1:]}"
 
 
+def uncapital(text: str) -> str:
+    return f"{text[:1].lower()}{text[1:]}"
+
+
 def rate_text(pct: Decimal) -> str:
     """A stored rate (a percentage) as the stub writes a fraction's: "4.39%", "8.5%" (`String(Number((r * 100)
     .toFixed(2)))`)."""
@@ -299,7 +303,8 @@ def _int_attr(holding: Holding, name: str) -> int | None:
 
 class Debt(NamedTuple):
     """A debt with its terms read from its view's attributes, each `None` where the record has none; `rate` is the
-    stored percentage; `overpaid` its prepayments, each (day, amount), in the order recorded."""
+    stored percentage; `overpaid` its prepayments, each (day, amount), in the order recorded; `closed` the day its
+    record was closed."""
 
     holding: Holding
     balance: Decimal
@@ -316,6 +321,7 @@ class Debt(NamedTuple):
     payment_change: PaymentChange | None
     statement: Statement | None
     next_statement: NextStatement | None
+    closed: str | None
 
     @property
     def id(self) -> str:
@@ -351,7 +357,7 @@ class Debt(NamedTuple):
 
 
 def debt_of(holding: Holding, events: Sequence[Event]) -> Debt:
-    """A debt's terms from its record, and its prepayments from its events."""
+    """A debt's terms from its record, and its prepayments and the day it was closed from its events."""
     statement = None
     s_balance, s_due = money_attr(holding, "statement_balance"), text_attr(holding, "statement_due")
     if s_balance is not None and s_due is not None:
@@ -365,6 +371,7 @@ def debt_of(holding: Holding, events: Sequence[Event]) -> Debt:
         amount = e.payload.get("amount")
         if e.type is EventType.PREPAYMENT and isinstance(amount, Money):
             overpaid.append((e.effective_date.isoformat(), amount.amount))
+    closing = [e.effective_date.isoformat() for e in events if e.type is EventType.CLOSURE]
     return Debt(
         holding=holding,
         balance=amount_of(holding),
@@ -381,6 +388,7 @@ def debt_of(holding: Holding, events: Sequence[Event]) -> Debt:
         payment_change=PaymentChange(c_from, c_amount) if c_from is not None and c_amount is not None else None,
         statement=statement,
         next_statement=NextStatement(n_day, n_due) if n_day is not None and n_due is not None else None,
+        closed=closing[-1] if closing else None,
     )
 
 
@@ -414,6 +422,20 @@ def first_owner(a: AssetFigures, d: Debt, otherwise: str = "") -> str:
     return called(a, d.owners[0].member, otherwise) if d.owners else otherwise
 
 
+def is_closed(d: Debt) -> bool:
+    return d.holding.state.status is not RecordStatus.OPEN
+
+
+def is_clear(d: Debt) -> bool:
+    """Whether nothing is left of a debt: closed, or its balance gone."""
+    return is_closed(d) or d.balance <= 0
+
+
+def has_gone(today: str, day: str) -> bool:
+    """Whether a day, or a month, is over: the 5th on the 6th, October in November."""
+    return day < today[: len(day)]
+
+
 # ---------- a loan, worked out ----------
 
 
@@ -424,6 +446,14 @@ def payment_in(d: Debt, month: str) -> Decimal:
     if change is not None and month >= change.start:
         return change.amount
     return d.payment if d.payment is not None else ZERO
+
+
+def overpaid_in(d: Debt) -> dict[str, Decimal]:
+    """What was overpaid in each month, two in one month added up (MA-496)."""
+    out: dict[str, Decimal] = {}
+    for day, amount in d.overpaid:
+        out[day[:MONTH_TEXT]] = WIDE.add(out.get(day[:MONTH_TEXT], ZERO), amount)
+    return out
 
 
 class Loan(NamedTuple):
@@ -482,7 +512,7 @@ def loan_of(today: str, d: Debt) -> Loan:
     plans run it); with neither it has no end on record, `open`."""
     made = d.payments_made or 0
     first = (d.first_payment or today)[:MONTH_TEXT]
-    extra = {day[:MONTH_TEXT]: amount for day, amount in d.overpaid}
+    extra = overpaid_in(d)
     r = d.fraction
     payment = d.payment if d.payment is not None else ZERO
     nxt = next_month_of(today, d, first)
@@ -533,6 +563,46 @@ def ends_at_payoff(today: str, d: Debt) -> bool:
     """Whether the end a debt's words give is its planned payoff: the one end on record, or, beside an end date, the one
     that clears it."""
     return d.planned_payoff is not None and (d.ends is None or loan_of(today, d).by_payoff)
+
+
+def payoff_gone(today: str, d: Debt) -> bool:
+    """Whether the month a loan was to be paid off in is over with money still owed on it."""
+    return d.planned_payoff is not None and has_gone(today, d.planned_payoff[:MONTH_TEXT]) and not is_clear(d)
+
+
+class Over(NamedTuple):
+    """How a debt that is over is said: `word`, "Closed" or "Paid off", and the month its record gives for it."""
+
+    word: str
+    month: str | None
+
+    @property
+    def text(self) -> str:
+        return f"{self.word} {self.month}" if self.month is not None else self.word
+
+
+def over_of(today: str, d: Debt) -> Over | None:
+    """How a debt that is over ended, None for one that is not: the month it was closed in, or of a loan's last payment
+    on record where its payments lead to nothing by its terms. Else no month, for nobody said."""
+    if is_closed(d):
+        return Over("Closed", None if d.closed is None else month_year(d.closed))
+    if not d.is_loan or d.balance > 0:
+        return None
+    paid = loan_of(today, d).as_paid
+    leads = d.rate is not None and bool(paid) and paid[-1].balance <= ONE
+    return Over("Paid off", month_year(paid[-1].month) if leads else None)
+
+
+def ends_words(today: str, d: Debt) -> str:
+    """The end a loan's words give: over, its planned payoff or its end date, each said as gone once it is; "" where
+    none is on record."""
+    over = over_of(today, d)
+    if over is not None:
+        return uncapital(over.text)
+    if d.planned_payoff is not None and ends_at_payoff(today, d):
+        was = "was to be" if payoff_gone(today, d) else "to be"
+        return f"{was} paid off {month_year(d.planned_payoff)}"
+    return "" if d.ends is None else f"{'was to end' if has_gone(today, d.ends) else 'ends'} {month_year(d.ends)}"
 
 
 def end_day(d: Debt, month: str) -> str:
@@ -622,15 +692,14 @@ def note_of(c: Ctx, d: Debt, view: str) -> str:
     else:
         who = view_share(c.a, c.reader, view, d.owners) if joint else ""
     if not d.is_loan:
-        paid = "paid in full" if d.balance == 0 else f"{money(d.balance, d.ccy)} on the statement"
-        nxt = f" · next statement {day_label(d.next_statement.day)}" if d.next_statement is not None else ""
-        return f"{capital(' · '.join(p for p in (who, paid) if p))}{nxt}"
-    pay = "" if d.payment is None else f"{money(WIDE.multiply(payment_in(d, c.today[:MONTH_TEXT]), w), d.ccy)} a month"
-    if d.planned_payoff is not None and ends_at_payoff(c.today, d):
-        ends = f"to be paid off {month_year(d.planned_payoff)}"
-    else:
-        ends = f"ends {month_year(d.ends)}" if d.ends is not None else ""
-    return " · ".join(p for p in (who, pay, ends) if p)
+        nxt = next_said(c.today, d)
+        return " · ".join(p for p in (capital(" · ".join(p for p in (who, card_owes(d)) if p)), nxt) if p)
+    pay = (
+        ""
+        if d.payment is None or is_clear(d)
+        else f"{money(WIDE.multiply(payment_in(d, c.today[:MONTH_TEXT]), w), d.ccy)} a month"
+    )
+    return " · ".join(p for p in (who, pay, ends_words(c.today, d)) if p)
 
 
 def row_of(c: Ctx, d: Debt, view: str) -> DebtRow:
@@ -688,8 +757,22 @@ def coming_up(c: Ctx, debts: Sequence[Debt], view: str) -> tuple[DatedRow, ...]:
                     ),
                 )
             )
-        elif d.next_statement is not None:
-            nxt = d.next_statement
+        elif (bill := bill_to_pay(c.today, d, c.a.history.get(d.id, ()))) is not None:
+            rows.append(
+                (
+                    f"{bill.due}~",
+                    DatedRow(
+                        id=d.id,
+                        icon="bell",
+                        title=f"{day_label(bill.due)} · {name_shown(d)} bill",
+                        note="MyPaisa asks: in full, the minimum, or part?",
+                        fig=fig(WIDE.multiply(bill.left, w), d.ccy),
+                        under=month_of(bill.due),
+                    ),
+                )
+            )
+        elif (nxt := next_statement(d)) is not None and not has_gone(c.today, nxt.due):
+            late = ", which is not in yet" if not_in_yet(c.today, nxt) else ""
             rows.append(
                 (
                     f"{nxt.due}~",
@@ -698,7 +781,7 @@ def coming_up(c: Ctx, debts: Sequence[Debt], view: str) -> tuple[DatedRow, ...]:
                         icon="bell",
                         title=f"{day_label(nxt.due)} · {name_shown(d)} bill",
                         note="MyPaisa asks: in full, the minimum, or part? The amount comes from the "
-                        f"{day_label(nxt.day)} statement",
+                        f"{day_label(nxt.day)} statement{late}",
                         under=month_of(nxt.due),
                     ),
                 )
@@ -706,9 +789,141 @@ def coming_up(c: Ctx, debts: Sequence[Debt], view: str) -> tuple[DatedRow, ...]:
     return tuple(row for _, row in sorted(rows, key=lambda x: x[0]))
 
 
-def card_section(a: AssetFigures, d: Debt) -> CardSummary:
-    """A card in words, with its statement, how it was paid and its next statement (`cardSection`)."""
+class PaidSince(NamedTuple):
+    """What a card's dated payments since its statement come to, and the day they reached all of it."""
+
+    amount: Decimal
+    day: str | None
+
+
+def paid_since(s: Statement | None, events: Sequence[Event]) -> PaidSince:
+    """Only what is dated after the statement: a payment on its own day is taken as one it already counts."""
+    if s is None:
+        return PaidSince(ZERO, None)
+    made = sorted(
+        (e.effective_date.isoformat(), amount.amount)
+        for e in events
+        if e.type is EventType.REPAYMENT
+        and isinstance(amount := e.payload.get("amount"), Money)
+        and (s.day is None or e.effective_date.isoformat() > s.day)
+    )
+    total = ZERO
+    for day, amount in made:
+        total = WIDE.add(total, amount)
+        if total >= s.balance > 0:
+            return PaidSince(total, day)
+    return PaidSince(total, None)
+
+
+class Bill(NamedTuple):
+    """A card's statement that is still to pay: the day it is due and what is left of it."""
+
+    due: str
+    left: Decimal
+
+
+def bill_to_pay(today: str, d: Debt, events: Sequence[Event]) -> Bill | None:
+    """A card's last statement while any of it is still to pay and its day has not gone: what its dated payments have
+    not covered, and never more than is owed. It comes before the next one, which nobody can pay yet (MA-496)."""
     s = d.statement
+    if s is None or is_closed(d) or has_gone(today, s.due):
+        return None
+    left = min(WIDE.subtract(s.balance, paid_since(s, events).amount), d.balance)
+    return Bill(s.due, left) if left > 0 else None
+
+
+def next_statement(d: Debt) -> NextStatement | None:
+    """A card's next statement, once and until it is in: one that is in is the last statement, and there is no next on
+    record. A closed card waits for none."""
+    nxt, last = d.next_statement, d.statement.day if d.statement is not None else None
+    if nxt is None or is_closed(d) or (last is not None and last >= nxt.day):
+        return None
+    return nxt
+
+
+def not_in_yet(today: str, nxt: NextStatement) -> bool:
+    """From its own day on, a statement that is not on record is not in yet."""
+    return nxt.day <= today
+
+
+def next_said(today: str, d: Debt) -> str:
+    """A card's next statement in a few words, "next statement Tue 1 Dec" or "Tue 1 Dec statement not in yet"; "" with
+    none."""
+    nxt = next_statement(d)
+    if nxt is None:
+        return ""
+    day = day_label(nxt.day)
+    return f"{day} statement not in yet" if not_in_yet(today, nxt) else f"next statement {day}"
+
+
+def due_said(today: str, nxt: NextStatement) -> str:
+    return f"{'was due' if has_gone(today, nxt.due) else 'due'} {day_label(nxt.due)}"
+
+
+def paid_in_full(d: Debt) -> bool:
+    """Whether a card's last statement was paid in full. Only a statement that asked for something can be."""
+    return d.statement is not None and d.statement.balance > 0 and d.balance <= 0
+
+
+def card_owes(d: Debt) -> str:
+    """What is owed on a card in a few words, against its statement where it has one."""
+    if d.balance < 0:
+        return f"{money(abs(d.balance), d.ccy)} in credit"
+    if d.balance == 0:
+        return "paid in full" if paid_in_full(d) else "nothing owed"
+    if d.statement is None:
+        return f"{money(d.balance, d.ccy)} owed, no statement on record"
+    owed = money(d.balance, d.ccy)
+    return f"{owed} on the statement" if owed == money(d.statement.balance, d.ccy) else f"{owed} owed"
+
+
+def card_text(d: Debt, paid: str | None) -> str:
+    """A card's last statement and what became of it, in a sentence; `paid` the day it was, where a payment says."""
+    s = d.statement
+    if s is None:
+        return (
+            "No statement is on record."
+            if d.balance <= 0
+            else (f"{money(d.balance, d.ccy)} is owed, and no statement is on record.")
+        )
+    owed, asked = money(d.balance, d.ccy), money(s.balance, d.ccy)
+    whose = f"The {day_label(s.day)} statement{APOSTROPHE}s" if s.day else f"The last statement{APOSTROPHE}s"
+    was = f"{whose} {asked} was paid in full{'' if paid is None else f' on {day_label(paid)}'}"
+    if d.balance > 0:
+        if paid is not None:
+            return f"{owed} is owed. {was}."
+        return f"{owed} is on the statement." if owed == asked else f"{owed} is owed. {whose} balance was {asked}."
+    if s.balance <= 0:
+        return f"{whose} balance was nothing."
+    if d.balance < 0:
+        return f"{money(abs(d.balance), d.ccy)} is in credit, and {uncapital(was)}."
+    return f"{was}, so nothing is owed and no interest is charged."
+
+
+ASKS = "; MyPaisa asks then"
+
+
+def next_row(today: str, nxt: NextStatement) -> DatedRow:
+    """A card's next statement among its events."""
+    late = not_in_yet(today, nxt)
+    return DatedRow(
+        id="next",
+        icon="calendar-clock",
+        title=f"Next statement · {day_label(nxt.day)}",
+        note=due_said(today, nxt) if has_gone(today, nxt.due) else f"{due_said(today, nxt)}{ASKS}",
+        chip=None if late else DatedChip(tone="info", text="Next"),
+        text="not in yet" if late else "to come",
+    )
+
+
+LEADS: Mapping[int, str] = {1: "Owed today.", 0: "Clear today.", -1: "Nothing owed today."}
+
+
+def card_section(a: AssetFigures, d: Debt) -> CardSummary:
+    """A card in words, with its statement, how it was paid and its next statement (`cardSection`). The day it was paid
+    is said only where a dated payment gives one, never the day it was due (the owner, 29 Dec 2026, MA-496)."""
+    s = d.statement
+    paid = paid_since(s, a.history.get(d.id, ())).day
     rows: list[DatedRow] = []
     if s is not None and s.day:
         rows.append(
@@ -720,41 +935,26 @@ def card_section(a: AssetFigures, d: Debt) -> CardSummary:
                 fig=fig(s.balance, d.ccy),
             )
         )
-    if s is not None and d.balance == 0:
+    if s is not None and (paid_in_full(d) or paid is not None):
         paid_from = d.text("paid_from")
         source = f"from {called(a, paid_from, paid_from)}{APOSTROPHE}s account, " if paid_from else ""
         rows.append(
             DatedRow(
                 id="paid",
                 icon="circle-check",
-                title=f"Paid in full · {day_label(s.due)}",
+                title="Paid in full" if paid is None else f"Paid in full · {day_label(paid)}",
                 note=f"{source}a transfer, not spending",
                 fig=fig(s.balance, d.ccy, MINUS),
             )
         )
-    if d.next_statement is not None:
-        rows.append(
-            DatedRow(
-                id="next",
-                icon="calendar-clock",
-                title=f"Next statement · {day_label(d.next_statement.day)}",
-                note=f"due {day_label(d.next_statement.due)}; MyPaisa asks then",
-                chip=DatedChip(tone="info", text="Next"),
-                text="to come",
-            )
-        )
-    if s is not None and d.balance == 0 and s.day:
-        text = (
-            f"The {day_label(s.day)} statement{APOSTROPHE}s {money(s.balance, d.ccy)} was paid in full on "
-            f"{day_label(s.due)}, so nothing is owed and no interest is charged."
-        )
-    else:
-        text = f"{money(d.balance, d.ccy)} is on the statement."
+    nxt = next_statement(d)
+    if nxt is not None:
+        rows.append(next_row(a.figures.today.isoformat(), nxt))
     return CardSummary(
         title=name_shown(d),
         aside="revolving",
-        lead="Clear today." if d.balance == 0 else "Owed today.",
-        text=text,
+        lead=LEADS[(d.balance > 0) - (d.balance < 0)],
+        text=card_text(d, paid),
         rows=tuple(rows),
         foot="A card has no end date: its balance, due date and minimum come from each statement.",
     )
@@ -785,11 +985,18 @@ def loan_kind(d: Debt) -> LoanKind:
     return found
 
 
+def taken(x: Worked) -> bool:
+    """Whether a loan's last month is only taken, its planned payoff having come before it with money still owed."""
+    return x.loan.by_payoff and (x.d.planned_payoff or "")[:MONTH_TEXT] < x.loan.last_month
+
+
 def ending_note(month: str, worked: Sequence[Worked]) -> str | None:
     """The loans whose last payment falls in `month`, in words: "last payment of the HDFC loan", "Personal loan · HSBC
-    and Personal loan · Monzo cleared at their planned payoff"; none when no loan ends that month."""
+    and Personal loan · Monzo cleared at their planned payoff", or taken as cleared where that has passed; none when no
+    loan ends that month."""
     ending = [x for x in worked if not x.loan.open and x.loan.last_month == month]
-    at_payoff = [x.d for x in ending if x.loan.by_payoff]
+    at_payoff = [x.d for x in ending if x.loan.by_payoff and not taken(x)]
+    passed = [x.d for x in ending if taken(x)]
     paid = [x.d for x in ending if not x.loan.by_payoff]
 
     def named(d: Debt) -> str:
@@ -801,6 +1008,9 @@ def ending_note(month: str, worked: Sequence[Worked]) -> str | None:
     if at_payoff:
         its = "its" if len(at_payoff) == 1 else "their"
         said.append(f"{list_words([named(d) for d in at_payoff])} cleared at {its} planned payoff")
+    if passed:
+        its, payoffs = ("its", "payoff has") if len(passed) == 1 else ("their", "payoffs have")
+        said.append(f"{list_words([named(d) for d in passed])} taken as cleared: {its} planned {payoffs} passed")
     return "; ".join(said) or None
 
 
@@ -888,7 +1098,11 @@ def runoff(c: Ctx, debts: Sequence[Debt], view: str, total: Decimal, today_left:
     said: list[str] = []
     for i, x in enumerate(ends):
         what = SHORT.get(x.d.id) or name_shown(x.d)
-        said.append(f"{f'The {what} ends' if i == 0 else f'then {what}'}, {month_year(f'{x.loan.last_month}-01')}")
+        if taken(x):
+            named = f"The {what} is taken as cleared" if i == 0 else f"then {what}, taken as cleared"
+        else:
+            named = f"The {what} ends" if i == 0 else f"then {what}"
+        said.append(f"{named}, {month_year(f'{x.loan.last_month}-01')}")
     ys: list[Decimal] = []
     v = step
     while v < top:
@@ -923,12 +1137,11 @@ def pay_words(today: str, d: Debt) -> str:
     "£357 a month from Dec", "pre-EMI ₹16,473 a month · planned payoff Jan 2030", "planned payoff Sep 2027"; a card,
     "revolving" with its next statement. The loan's own payment, whole, whoever's share is shown."""
     if not d.is_loan:
-        nxt = d.next_statement
-        return f"revolving · next statement {day_label(nxt.day)}" if nxt is not None else "revolving"
-    if d.planned_payoff is not None and ends_at_payoff(today, d):
-        ends = f"planned payoff {month_year(d.planned_payoff)}"
+        return " · ".join(p for p in ("revolving", next_said(today, d)) if p)
+    if not is_clear(d) and d.planned_payoff is not None and ends_at_payoff(today, d):
+        ends = f"planned payoff {'was ' if payoff_gone(today, d) else ''}{month_year(d.planned_payoff)}"
     else:
-        ends = f"ends {month_year(d.ends)}" if d.ends is not None else ""
+        ends = ends_words(today, d)
     if d.payment is None:
         return ends or "no payment on record"
     month = today[:MONTH_TEXT]
@@ -1289,9 +1502,12 @@ def compose_debts(a: AssetFigures, reader: Reader, view: str, currency: Currency
         return loan.loan.interest_left if loan is not None else ZERO
 
     monthly, interest = (figure_in(a.figures, debts_of(a.figures), known, head, worth) for worth in (pays, costs))
-    # A loan with no end on record never ends here, so it is not the one the household is debt-free after.
+    # A loan with no end on record never ends here: it is not the one the household is debt-free after, and while there
+    # is one, no month is (MA-496).
     ending = sorted((x for x in worked if not x.loan.open), key=lambda x: x.loan.last_month)
     longest = ending[-1] if ending else None
+    endless = [x for x in worked if x.loan.open]
+    freed = longest if not endless else None
     # Words from the records (MA-380): the card by its name, the joint debts by theirs, each at the view's own share.
     if not cards or any(d.balance > 0 for d in cards):
         clear = ""
@@ -1315,7 +1531,8 @@ def compose_debts(a: AssetFigures, reader: Reader, view: str, currency: Currency
             f"is {whose}."
         )
     else:
-        line = f"After each loan{APOSTROPHE}s last payment{clear}.{joint_line} {conversion} at {rate_pair_text(a)}."
+        first = f"After each loan{APOSTROPHE}s last payment" if worked else "No loan is owed"
+        line = f"{first}{clear}.{joint_line} {conversion} at {rate_pair_text(a)}."
     hero = SummaryHero(
         over=f"{owe} · Household" if known == HOUSEHOLD_VIEW else owe,
         aside=plural(len(mine), "debt"),
@@ -1328,10 +1545,13 @@ def compose_debts(a: AssetFigures, reader: Reader, view: str, currency: Currency
             Stat(
                 id="free",
                 label="Debt-free",
-                text=month_year(f"{longest.loan.last_month}-01") if longest is not None else "Today",
-                note=f"the {SHORT.get(longest.d.id) or name_shown(longest.d)} ends"
-                if longest is not None
-                else "nothing is owed",
+                text=month_year(f"{freed.loan.last_month}-01")
+                if freed is not None
+                else ("No end date" if total > 0 else "Today"),
+                note=f"the {SHORT.get(freed.d.id) or name_shown(freed.d)} "
+                f"{'is taken as cleared' if taken(freed) else 'ends'}"
+                if freed is not None
+                else ("no end is on record" if total > 0 else "nothing is owed"),
             ),
         ),
     )

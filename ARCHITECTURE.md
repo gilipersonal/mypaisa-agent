@@ -2676,6 +2676,21 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   saver, the same islands are drawn flat (`web/src/lib/world/`). A household with no
   islands, one that owns nothing or a viewer nobody shares with, keeps the pages
   drawn before them. Under Reduce Motion every move is there at once.
+- **Debts as the range and the islands** (built in the browser, MA-496; Arun, 29 Dec
+  2026: "Build debts", `docs/design/reviews/MA-496/decision.md`): what is owed is a
+  range of cut paper, a band a loan, its height what is left after each month, and
+  each loan's island floats over it in 3D, chained to the month it ends. A walker
+  dragged along the paper reads any month, and a chain lets go once its loan has
+  ended. A loan's own page is its mountain, with an inside that parts the loan from
+  its interest; a loan whose payments are not on record stands level under mist until
+  its planned payoff, and one with no end says so; a card is a raft on the sea its
+  statement makes. The api sends every length, figure, day and sentence in one field,
+  `drawn`, on the two debt documents (`docs/backend/debts-page-design.md`); a document
+  without it keeps the pages drawn before (MA-447, MA-473). When a loan's payments and
+  its recorded end differ, the payments' month is drawn and both are said; past years
+  are parted into loan and interest only where the loan's terms lead to its balance;
+  and a card is paid in full on a day only when a dated payment says so. Debts stay
+  shown to a viewer, without a whole account number (§13, MA-499).
 - **The stub household** (MA-378, 2 Dec 2026): until each phase's backend
   story brings the api, the pages run on a stub household in
   `web/src/lib/stub/`, its records copied from a design figure set and held
@@ -3641,7 +3656,9 @@ never keep a PAN or an address; an account number is kept on its record, in
 full, and shown in full to everyone who can open the record, hidden by
 privacy mode and blanked by the api in a masked (viewer) document
 (`services/masking.py`; Arun, 21 Dec 2026, MA-452: "Full number always";
-built, `backend/tests/unit/test_masking.py`, §8.3); a protected PDF's
+built, `backend/tests/unit/test_masking.py`, §8.3), and in a viewer's copy of
+a debt, whose amounts stay (built, MA-499,
+`backend/tests/api/test_ma499_debt_account_numbers.py`); a protected PDF's
 password is never stored; privacy mode hides pounds in every card, every
 screen and every notification, each amount shown as the same fixed text,
 `£••••` (or `₹••••`, `$••••`, `€••••`), so neither the figure nor its length

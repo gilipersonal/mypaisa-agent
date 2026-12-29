@@ -18,7 +18,9 @@
 	// From 900 px of page its parts stand on two sides under its head (MA-473, board Web v5 · An open asset 1a): what it
 	// did at the left, what it is at the right (sides.ts); under that they are one column, in the api's order.
 	// An asset the api sends a picture of is one picture with everything round it instead (MA-489, 1a: picture/Page.svelte);
-	// the editor, its saving, the kept files and the viewer are the same ones, held here.
+	// the editor, its saving, the kept files and the viewer are the same ones, held here. So is a debt the api sends a
+	// drawing of (MA-496: debts/loan/Debt.svelte), fetched with its picture; until both are here its shape stands, and
+	// where they cannot be fetched the sheet is the plain one.
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
 	import { onMount, tick } from 'svelte';
 	import { resolve } from '$app/paths';
@@ -35,6 +37,7 @@
 	import EditFigure from '#lib/components/correct/EditFigure.svelte';
 	import Editor from '#lib/components/correct/Editor.svelte';
 	import { useCorrections } from '#lib/components/correct/queue.svelte.ts';
+	import type { DebtLook } from '#lib/components/debts/parts.ts';
 	import { SaveId } from '#lib/components/correct/record-correcting.ts';
 	import SavedLine from '#lib/components/correct/SavedLine.svelte';
 	import Waiting from '#lib/components/correct/Waiting.svelte';
@@ -78,6 +81,7 @@
 	import PensionDetails from './PensionDetails.svelte';
 	import Page from './picture/Page.svelte';
 	import RecChip from './RecChip.svelte';
+	import RecordShape from './RecordShape.svelte';
 	import RecIcon from './RecIcon.svelte';
 	import Returns from './Returns.svelte';
 	import SheetTrail from './SheetTrail.svelte';
@@ -91,12 +95,15 @@
 	let {
 		sheet,
 		back,
-		wide = false
+		wide = false,
+		look
 	}: {
 		sheet: RecordSheet;
 		back: { href: '/assets' | '/debts'; label: string };
 		/** The page has room for two sides. */
 		wide?: boolean;
+		/** What stands for a debt on Debts, where that page has been read; its own drawing wears the same (MA-496). */
+		look?: DebtLook | undefined;
 	} = $props();
 
 	const source = useWealth();
@@ -236,6 +243,17 @@
 		);
 	}
 	const detailFields = (rows: readonly KeyDetail[]) => rows.flatMap((r) => (r.edit ? [r.edit.field] : []));
+
+	/** A debt's page as the range and the islands (MA-496). Asked for once for each way it can be drawn: a correction that
+	 * leaves the way as it was changes nothing that is open. */
+	const way = $derived.by(() => {
+		if (!sheet.drawn) return undefined;
+		const { draw } = sheet.drawn;
+		return draw.kind === 'card' ? draw.kind : draw.way;
+	});
+	const debt = $derived(
+		way === undefined ? undefined : import('#lib/components/debts/loan/open.ts').then((m) => m.openDebt(way))
+	);
 </script>
 
 {#snippet value()}
@@ -753,6 +771,30 @@
 			after={rowsKeep}
 			files={fileRows}
 		/>
+	{:else if debt && sheet.drawn}
+		{#await debt}
+			<RecordShape back={{ href: '/debts', label: back.label }} name={sheet.title} {wide} />
+		{:then { Debt, picture }}
+			<Debt
+				sheet={{ ...sheet, drawn: sheet.drawn }}
+				{picture}
+				{look}
+				{uid}
+				{back}
+				{editing}
+				copy={copier}
+				onEdit={open}
+				onCancel={cancel}
+				onBack={focusOn}
+				onOpenFile={openFrom}
+				{value}
+				editor={inPlace}
+				after={rowsKeep}
+				files={fileRows}
+			/>
+		{:catch}
+			{@render asItWas()}
+		{/await}
 	{:else}
 		{@render asItWas()}
 	{/if}

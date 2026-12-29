@@ -250,6 +250,7 @@ public enum TestIDs {
   public static let debtDrawing = "mp.debt.drawing"
   public static let debtYear = "mp.debt.year"
   public static let debtStops = "mp.debt.stops"
+  public static let debtInside = "mp.debt.inside"
   public static let debtDetails = "mp.debt.details"
   public static let debtFiles = "mp.debt.files"
   public static let isleTab = "mp.isle.tab"

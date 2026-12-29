@@ -1,0 +1,30 @@
+{
+	"drawn": {
+		"today": "2026-12-02",
+		"kind": "credit_card",
+		"title": "Barclaycard",
+		"tone": "owed",
+		"who": "Akash’s",
+		"end": {"how": "revolving", "say": [{"text": "A card has no end date."}]},
+		"draw": {
+			"kind": "card",
+			"state": "clear",
+			"say": [
+				{"text": "Nothing is owed. The Sun 1 Nov statement’s "},
+				{"fig": {"amount": "1458", "currency": "GBP"}},
+				{"text": " was paid in full. The next statement’s day was Tue 1 Dec. It is not in yet."}
+			],
+			"statement": {
+				"day": "2026-11-01",
+				"fig": {"amount": "1458", "currency": "GBP"},
+				"due": "2026-11-20",
+				"days": 19,
+				"minimum": {"amount": "25", "currency": "GBP"},
+				"minY": 0.0171,
+				"left": {"amount": "0", "currency": "GBP"},
+				"leftY": 0.0
+			},
+			"next": {"day": "2026-12-01", "due": "2026-12-20", "days": 19, "late": true}
+		}
+	}
+}

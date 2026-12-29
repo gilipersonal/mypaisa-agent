@@ -1,0 +1,69 @@
+{
+	"drawn": {
+		"today": "2026-12-02",
+		"kind": "bnpl",
+		"title": "Monzo Flex",
+		"tone": "c1",
+		"who": "Mashu’s",
+		"end": {
+			"how": "payments",
+			"say": [{"text": "Its payments clear it in Mar 2027. On record it ends May 2027."}],
+			"month": "2027-03",
+			"label": "Mar 2027",
+			"recorded": "May 2027",
+			"frees": {"amount": "125", "currency": "GBP"}
+		},
+		"draw": {
+			"kind": "loan",
+			"way": "repays",
+			"top": {"amount": "375", "currency": "GBP"},
+			"topIs": "today",
+			"leftY": 1.0,
+			"toCome": 3,
+			"toGo": 3,
+			"since": "today",
+			"years": [
+				{
+					"year": 2027,
+					"payments": 3,
+					"made": 0,
+					"paid": {"amount": "375", "currency": "GBP"},
+					"off": {"amount": "375", "currency": "GBP"},
+					"left": {"amount": "0", "currency": "GBP"},
+					"offY": 1.0,
+					"leftY": 0.0
+				}
+			],
+			"months": [
+				{
+					"month": "2027-01",
+					"label": "Jan 2027",
+					"left": {"amount": "250", "currency": "GBP"},
+					"leftY": 0.6667,
+					"n": 1,
+					"paid": {"amount": "125", "currency": "GBP"},
+					"off": {"amount": "125", "currency": "GBP"}
+				},
+				{
+					"month": "2027-02",
+					"label": "Feb 2027",
+					"left": {"amount": "125", "currency": "GBP"},
+					"leftY": 0.3333,
+					"n": 2,
+					"paid": {"amount": "250", "currency": "GBP"},
+					"off": {"amount": "250", "currency": "GBP"}
+				},
+				{
+					"month": "2027-03",
+					"label": "Mar 2027",
+					"left": {"amount": "0", "currency": "GBP"},
+					"leftY": 0.0,
+					"n": 3,
+					"paid": {"amount": "375", "currency": "GBP"},
+					"off": {"amount": "375", "currency": "GBP"}
+				}
+			],
+			"marks": [{"id": "next", "day": "2027-01-01"}]
+		}
+	}
+}

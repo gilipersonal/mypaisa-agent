@@ -8,6 +8,9 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import type { components } from '#lib/api-types.d.ts';
+import { hideDebt, hidePage } from '#lib/components/debts/hide.ts';
+import type { DebtDrawn, DebtsDrawn } from '#lib/wealth/debt-drawn.ts';
 import type { DisplayCurrency } from '#lib/wealth/overview.ts';
 import { buildDebts, buildDebtSheet } from './debts.ts';
 import { StubHousehold } from './household.ts';
@@ -272,5 +275,48 @@ describe('MA-447: the golden Debts documents are the stub’s own', () => {
 		expect(goldenText({ b: 1, a: { d: [{ z: 1, y: undefined, x: 2 }], c: 'x' } })).toBe(
 			'{\n  "a": {\n    "c": "x",\n    "d": [\n      {\n        "x": 2,\n        "z": 1\n      }\n    ]\n  },\n  "b": 1\n}\n'
 		);
+	});
+});
+
+// ---------- what Debts is drawn from (MA-496): the backend's own files, since the stub makes none ----------
+
+/** `true` where the two are one type, field for field: an optional field on one side alone, or one that is optional on
+ * one side alone, is not the same (each side's type parameter is what makes the compiler compare the two exactly). */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- the exact comparison needs both
+type Same<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+
+/** A flag is only ever sent as `true`, which the wire's type says and the door's writes `boolean`; nothing else differs. */
+type Flags<T> = T extends boolean
+	? boolean
+	: T extends string | number
+		? T
+		: T extends (infer U)[]
+			? Flags<U>[]
+			: { [K in keyof T]: Flags<T[K]> };
+
+/** The door's types (`debt-drawn.ts`) and the wire's (`backend/openapi.json`) are held as one: this fails the typecheck
+ * the day either of them moves alone. */
+const PAGE_IS_THE_WIRES: Same<Flags<DebtsDrawn>, Flags<components['schemas']['DebtsDrawn']>> = true;
+const DEBT_IS_THE_WIRES: Same<Flags<DebtDrawn>, Flags<components['schemas']['DebtDrawn']>> = true;
+
+const DRAWN_DIR = fileURLToPath(new URL('../../../../backend/tests/golden/debt-drawn/', import.meta.url));
+const HIDDEN = 'hidden.json';
+const drawnDoc = (file: string): Doc => JSON.parse(readFileSync(`${DRAWN_DIR}${file}`, 'utf8')) as Doc;
+const drawnFiles = readdirSync(DRAWN_DIR).filter((f) => f.endsWith('.json') && f !== HIDDEN);
+
+describe('MA-496: what Debts is drawn from', () => {
+	it('MA-496: the door’s types are the wire’s', () => {
+		expect([PAGE_IS_THE_WIRES, DEBT_IS_THE_WIRES]).toEqual([true, true]);
+	});
+
+	it('MA-496: every drawing the backend wrote has its hidden form, and no other has one', () => {
+		expect(drawnFiles.length).toBeGreaterThan(30);
+		expect(Object.keys(drawnDoc(HIDDEN)).sort()).toEqual(drawnFiles.map((f) => f.replace('.json', '')).sort());
+	});
+
+	it.each(drawnFiles)('MA-496: hiding %s here is what the api masks it to', (file) => {
+		const drawn = drawnDoc(file).drawn as DebtsDrawn | DebtDrawn;
+		const out = 'debts' in drawn ? hidePage(drawn) : hideDebt(drawn);
+		expect(sorted(out)).toEqual(drawnDoc(HIDDEN)[file.replace('.json', '')]);
 	});
 });

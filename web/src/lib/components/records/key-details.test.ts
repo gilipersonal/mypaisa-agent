@@ -437,6 +437,14 @@ describe('MA-452 AC5: Hide amounts hides the account number, with its Copy and i
 		expect(startsHidden(fromRecord(editOf(MIS[1]), 'MIS'), true)).toBe(false);
 	});
 
+	it('MA-499: a number a viewer was never sent is the dots, heard as hidden, with nothing to copy', () => {
+		const rows: KeyDetail[] = [{ id: 'account_number', label: 'Account number', value: '••••', private: true }];
+		const m = html({ on: false, rows });
+		expect(m).toContain('<span role="img" aria-label="hidden">••••</span>');
+		expect(m).not.toContain('kd-copy');
+		expect(copies(must(rows[0]), false)).toBe(false);
+	});
+
 	it('MA-452 AC5: the helpers: hidden, pencil, Copy and the foot', () => {
 		const acct = must(MIS[0]);
 		expect(hiddenRow(acct, true)).toBe(true);

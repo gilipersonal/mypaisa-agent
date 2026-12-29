@@ -256,6 +256,7 @@ export const TestIDs = {
 	debtDrawing: 'mp.debt.drawing',
 	debtYear: 'mp.debt.year',
 	debtStops: 'mp.debt.stops',
+	debtInside: 'mp.debt.inside',
 	debtDetails: 'mp.debt.details',
 	debtFiles: 'mp.debt.files',
 	// MA-497 The turning islands

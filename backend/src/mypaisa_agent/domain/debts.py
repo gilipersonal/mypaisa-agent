@@ -14,6 +14,7 @@ from typing import Literal
 from mypaisa_agent.domain.asset_sheet import ChartDot, ChartTick, LegendItem
 from mypaisa_agent.domain.assets import DatedRow, GroupRest, KindNoun, PartLine, PartsChart, ShowAll, SummaryHero
 from mypaisa_agent.domain.base import DomainModel
+from mypaisa_agent.domain.debt_drawn import DebtsDrawn
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
 
@@ -141,7 +142,8 @@ class DebtsSummary(DomainModel):
 
 
 class DebtsPage(DomainModel):
-    """`empty` while the view owes nothing; `few` set for twelve debts or fewer, which the page lists in full."""
+    """`empty` while the view owes nothing; `few` set for twelve debts or fewer, which the page lists in full; `drawn`
+    what its drawing is drawn from (MA-496), absent while the view has no debt."""
 
     empty: bool
     head: str
@@ -151,3 +153,4 @@ class DebtsPage(DomainModel):
     summary: DebtsSummary
     currency: Currency
     few: bool = False
+    drawn: DebtsDrawn | None = None

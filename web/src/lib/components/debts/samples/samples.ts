@@ -1,4 +1,4 @@
-/** The five sample documents the two looks are built and tested on (MA-496), made from the made-up household by
+/** The five sample documents Debts is built and tested on (MA-496), made from the made-up household by
  * docs/design/reviews/MA-496/kit/samples.py. For tests and the dev server's sample view; nothing that ships imports it. */
 import type { DebtDrawn, DebtsDrawn } from '#lib/wealth/debt-drawn.ts';
 import type { DebtsPage, RecordSheet } from '#lib/wealth/records.ts';

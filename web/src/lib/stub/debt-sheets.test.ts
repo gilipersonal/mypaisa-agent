@@ -97,13 +97,16 @@ describe('every debt’s sheet', () => {
 		h.setDebt({ ...card, balance: 300 });
 		const s = buildDebtSheet(h, 'card', 'GBP');
 		expect([s.sub, s.chips.map((c) => c.text)]).toEqual([
-			'Owed today · next statement Tue 1 Dec',
-			['Next statement Tue 1 Dec']
+			'Owed today · Tue 1 Dec statement not in yet',
+			['Tue 1 Dec statement not in yet']
 		]);
 		expect(section(s, 'stats')?.stats.find((x) => x.id === 'paid')).toMatchObject({ note: 'not yet' });
 		const page = buildDebts(h, HOUSEHOLD, 'GBP');
-		expect(page.groups[1]?.rows[0]?.note).toBe(`${ADMIN.name} · £300 on the statement · next statement Tue 1 Dec`);
-		expect([page.summary.card?.lead, page.summary.card?.text]).toEqual(['Owed today.', '£300 is on the statement.']);
+		expect(page.groups[1]?.rows[0]?.note).toBe(`${ADMIN.name} · £300 owed · Tue 1 Dec statement not in yet`);
+		expect([page.summary.card?.lead, page.summary.card?.text]).toEqual([
+			'Owed today.',
+			'£300 is owed. The Sun 1 Nov statement’s balance was £1,458.'
+		]);
 		// A card with a balance is not clear, so the line says nothing of it.
 		expect(page.summary.hero.line).toBe(`After each loan’s last payment. Rupees in pounds at ${RATE}.`);
 	});

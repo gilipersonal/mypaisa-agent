@@ -33,6 +33,7 @@ NOT_APPLICABLE = "Not applicable"
 ADMIN_ASIDE = "tap a detail to correct it"
 READER_ASIDE = "as the record holds them"
 GROUP = 4  # an account number is set in fours for reading
+NUMBER = "account number"  # what a section calls it but on a pension
 SAVE_NOTE = "Save writes a correction with its audit row. Nothing else on the record changes."
 ACCOUNT_NOTE = (
     "Digits only; the spaces are put in for reading. Save writes a correction with its audit row; nothing else on the "
@@ -48,6 +49,11 @@ MONTH_LENGTH = len("2026-12")
 def shown_in_full(number: str) -> str:
     """The foot of a section that holds a private number, `number` what it is called there."""
     return f"The {number} shows in full to everyone who can open this record; Hide amounts hides it."
+
+
+def not_shown(number: str) -> str:
+    """The same foot where the reader is a viewer, who is not sent the number and may read the rest (MA-499)."""
+    return f"The {number} is not shown to a viewer."
 
 
 def grouped(number: str) -> str:
@@ -187,7 +193,7 @@ def key_details(holding: Holding, admin: bool, files: Sequence[DocumentLink] = (
         rows.append(text_row(holding, admin, "nominee", "Nominee"))
     rows.append(read_from_row(source))
     foot = [
-        *([shown_in_full("account number")] if text_attr(holding, "account_number") is not None else []),
+        *([shown_in_full(NUMBER)] if text_attr(holding, "account_number") is not None else []),
         *([NOTHING_READ] if source is None else []),
     ]
     return KeyDetailsSection(

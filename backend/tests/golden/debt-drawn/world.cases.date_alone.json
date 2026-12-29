@@ -1,0 +1,113 @@
+{
+	"id": "date_alone",
+	"kind": "debt",
+	"over": "Personal loan · UK · Mashu’s",
+	"title": "Loan from a friend",
+	"sub": "Ends May 2027",
+	"value": {"amount": "1200", "currency": "GBP"},
+	"valueNote": "left to pay",
+	"line": "£1,200 left to pay. Its record says it ends in May 2027; how it gets paid off is not on record.",
+	"chips": [{"tone": "neutral", "icon": "calendar", "text": "Ends May 2027"}],
+	"admin": true,
+	"ask": "Ask about Loan from a friend",
+	"update": "Update Loan from a friend",
+	"sections": [
+		{"kind": "single", "title": "One balance on record", "text": "A line needs two. The chart starts with the next statement."},
+		{
+			"kind": "stats",
+			"title": "The loan",
+			"aside": "as recorded",
+			"cols": 3,
+			"stats": [{"id": "ends", "label": "Ends", "text": "May 2027", "note": "its end date on record"}]
+		},
+		{
+			"kind": "details",
+			"title": "Key details",
+			"aside": "tap a detail to correct it",
+			"rows": [
+				{
+					"id": "account_number",
+					"label": "Account number",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "date_alone",
+						"field": "account_number",
+						"kind": "text",
+						"label": "Account number",
+						"current": "",
+						"note": "Digits only; the spaces are put in for reading. Save writes a correction with its audit row; nothing else on the record changes."
+					}
+				},
+				{
+					"id": "held_with",
+					"label": "Held with",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "date_alone",
+						"field": "held_with",
+						"kind": "text",
+						"label": "Held with",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "scheme",
+					"label": "Scheme or type",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "date_alone",
+						"field": "scheme",
+						"kind": "text",
+						"label": "Scheme or type",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{
+					"id": "holders",
+					"label": "In the names of",
+					"value": "Not applicable",
+					"blank": true,
+					"edit": {
+						"recordId": "date_alone",
+						"field": "holders",
+						"kind": "text",
+						"label": "In the names of",
+						"current": "",
+						"note": "Save writes a correction with its audit row. Nothing else on the record changes."
+					}
+				},
+				{"id": "opened", "label": "Opened", "value": "Not applicable", "blank": true},
+				{
+					"id": "matures",
+					"label": "Matures or ends",
+					"value": "Mon 31 May 2027",
+					"edit": {
+						"recordId": "date_alone",
+						"field": "ends",
+						"kind": "date",
+						"label": "Matures or ends",
+						"current": "2027-05-31",
+						"note": "Save writes a correction with its audit row. Anything worked out from the date follows it."
+					}
+				},
+				{"id": "read_from", "label": "Read from", "value": "Not applicable", "blank": true}
+			],
+			"foot": "No document was read for these details."
+		},
+		{"kind": "files", "aside": "none yet", "rows": [], "empty": "No files yet. A loan statement sent in the chat is kept with this record, and opens from here."}
+	],
+	"drawn": {
+		"today": "2026-12-24",
+		"kind": "personal_loan",
+		"title": "Loan from a friend",
+		"tone": "c3",
+		"who": "Mashu’s",
+		"end": {"how": "none", "say": [{"text": "No payment and no payoff on record. Its end date is May 2027."}], "recorded": "May 2027"},
+		"draw": {"kind": "loan", "way": "open", "top": {"amount": "1200", "currency": "GBP"}, "topIs": "today", "leftY": 1.0, "toCome": 0}
+	}
+}
