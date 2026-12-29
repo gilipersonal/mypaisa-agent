@@ -130,4 +130,7 @@
 		rise(640); var to = 'translateY(' + f1(A.dh) + 'px)'; K.play(sink, [{ transform: to }, { transform: 'none' }], 640, { delay: 90 }); K.play(sinkR, [{ transform: 'translateY(' + f1(-A.dh) + 'px)' }, { transform: 'none' }], 640, { delay: 90 }); K.play(cars, [{ translate: '-40px 0' }, { translate: '0 0' }], 760, { delay: 90 }); TK.turnOver(fig.m, null, 0); if (tags.drawn) K.play(tags.drawn, [{ transform: tags.drawn.t + ' translateY(' + f1(A.dh) + 'px)' }, { transform: tags.drawn.t }], 640); if (est_) TK.land(est_, rec.clientWidth < 700 ? 'rotate(-3deg)' : 'rotate(6deg)', 480);
 	}
 	K.onPlay(arrive); arrive();
+	/* what the switch between the looks carries to the other one */
+	function stamp(i) { var t = name(i); return t.slice(4) + ('0' + (MON.indexOf(t.slice(0, 3)) + 1)).slice(-2); }
+	if (window.LOOK) LOOK.page({ get: function () { var n = Math.round(at); return n ? stamp(n) : ''; }, set: function (m) { for (var i = 1; i <= END; i++) if (stamp(i) === m) { on = i === END && ev.payoff ? 'end' : null; mark(); was = null; put(i); } }, parts: function () { return { sum: [fig.b] }; } });
 })();

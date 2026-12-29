@@ -31,7 +31,7 @@ html.t-dark { --sky-a: color-mix(in srgb, var(--mp-hero) 62%, var(--mp-bg)); --s
 .i-calm *, .i-calm { transition: none !important; }
 .i-ic { width: 18px; height: 18px; flex: none; } .i-ic.s { width: 16px; height: 16px; }
 
-#rec { container: rec / inline-size; color: var(--mp-ink); }
+#rec { isolation: isolate; container: rec / inline-size; color: var(--mp-ink); }
 #rec .nb, .i-dlg .nb { white-space: nowrap; }
 #rec p, #rec h2, #rec h3, .i-dlg p, .i-dlg h2, .i-dlg h3 { margin: 0; }
 #rec button, .i-dlg button { font-family: inherit; color: inherit; }

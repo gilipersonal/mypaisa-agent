@@ -244,4 +244,6 @@
 		TK.count(way.big, D.total.n * 0.8, D.total.n, pounds, 750); if (W && W.show) fan(560);
 	}
 	K.onPlay(function () { who = 'all'; picked = null; at = 0; sel = LOANS.length ? LOANS[0].id : null; station(); wallet(); arrive(); }); arrive();
+	/* what the switch between the looks carries to the other one */
+	if (window.LOOK) LOOK.page({ get: function () { var n = Math.round(at); return n ? S[n - 1].month.replace('-', '') : ''; }, debt: function () { return picked; }, set: function (m, id) { var n = S.findIndex(function (x) { return x.month.replace('-', '') === m; }) + 1; if (id && LOANS.some(function (t) { return t.id === id; })) { picked = id; if (W && W.nodes[id]) open(id); light(); } if (way) { way.was = null; put_(n, true); } }, parts: function () { var p = { sum: [way && way.big] }; LOANS.forEach(function (t) { p[t.id] = [board[t.id] && K.$('.bd-ic', board[t.id].row), W && W.nodes[t.id]]; }); if (CARD) p[CARD.id] = [K.$('.pl', host.card)]; return p; } });
 })();

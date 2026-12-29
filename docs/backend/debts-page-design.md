@@ -1,0 +1,156 @@
+
+# Debts, drawn: what the server sends (MA-496)
+
+Arun picked 1b, Floating islands, on 28 Dec 2026, with a switch that turns the same pages into 1c, Tickets out. Both looks read one
+document, designed here. Every name and figure is made up: the drawings' own household on Wed 2 Dec 2026, £1 = ₹110.18.
+
+**Status:** for Arun to read. No server code is written.
+
+The server works out every figure, share, count, date and sentence with an amount, in Decimal. The page draws them. A length is a number
+from 0 to 1 of a scale the server names, to four places.
+
+## 1. What does not change
+
+- **No new route, record field, kind, event or migration.** `GET /v1/debts` and `GET /v1/debts/{id}` each gain one optional field, `drawn`.
+  An older page ignores it. Without it, the new page shows today's layout.
+- **What is already sent is not sent twice.** What is left each month (`summary.runoff.months`), each member's debts, Coming up, the card,
+  and a debt's stats, events, history, details and files stay as they are. `drawn` points at them by id.
+- **Today's composers are called unchanged.** A second one adds `drawn`, as `wealth/asset_page.py` does for an asset.
+
+## 2. The Debts page
+
+```python
+# domain/debt_drawn.py (new). Y is a Decimal from 0 to 1, four places.
+class DebtEnd(DomainModel):
+    how: Literal["payments", "date", "payoff", "none", "revolving", "clear"]
+    say: tuple[Bit, ...]           # "Its payments clear it in Mar 2027. On record it ends May 2027."
+    month: str | None = None       # "2027-03"
+    label: str | None = None       # "Mar 2027"
+    recorded: str | None = None    # "May 2027", only when the record says another month
+    lump: Fig | None = None        # cleared at once that month, beyond its payment
+    frees: Fig | None = None       # what it gives back each month once it has ended
+
+class DebtPay(DomainModel):  fig: Fig; own: Fig | None = None; interest_only: bool = False
+class DebtNext(DomainModel): day: str; what: str       # its row in Coming up has the amount and the note
+
+class DebtOnPage(DomainModel):
+    id: str; kind: str; title: str; by: str | None     # "Home loan" and "Lotus Bank (Park Road)"
+    tone: PartTone; owners: tuple[str, ...]; who: str  # "Joint"
+    now: Fig; size: Y; was: Y | None                   # owed, and borrowed, on the page's scale
+    lefts: tuple[Y, ...]                               # after each month of the run-off, to the month it ends
+    end: DebtEnd; at: int | None                       # that month's place in the run-off
+    pay: DebtPay | None; next: DebtNext | None; being_built: bool = False
+
+class MonthEnds(DomainModel): at: int; ids: tuple[str, ...]; gone: int; frees: Fig | None; lump: Fig | None
+class Rail(DomainModel):      fig: Fig; y: Y           # "each rail is £50,000"
+class DebtsDrawn(DomainModel):
+    today: str; debts: tuple[DebtOnPage, ...]; ends: tuple[MonthEnds, ...]; loans: int
+    rail: Rail | None; rate_note: str | None
+```
+
+- **The scale** is the largest amount borrowed or owed in the view: £265,000, so the mortgage is 0.8418 now and was 1.
+- **`ends`** has one entry for each month in which something ends. Here: Mar 2027 (frees £125), Sep 2027 (£14,150 cleared at once),
+  Feb 2029 (£347), Jan 2030 (£150, and £44,473 at once), Jul 2030 (£715), Oct 2045 (£1,456). They free £2,793, today's monthly total.
+- **`rail`** is the first of today's chart steps that leaves seven rails or fewer. `kind` is one of the six debt kinds, or `other`.
+
+## 3. One debt
+
+```python
+class LoanYear(DomainModel):
+    year: int; payments: int; made: int; paid: Fig; off: Fig; left: Fig; off_y: Y; left_y: Y
+    interest: Fig | None; interest_y: Y | None; over: Fig | None    # `over`, overpaid, is inside `off`
+class LoanMonth(DomainModel): month: str; label: str; left: Fig; left_y: Y; plan_y: Y | None; below: Fig | None
+class LoanDraw(DomainModel):
+    kind: Literal["loan"]; way: Literal["repays", "level", "open", "clear"]
+    top: Fig; top_is: Literal["borrowed", "sanctioned", "today"]; left_y: Y   # `top` is what 1 stands for
+    off: Fig | None; undrawn: Fig | None; so_far: SoFar | None      # SoFar: payments, paid, interest
+    to_come: int; years: tuple[LoanYear, ...]; months: tuple[LoanMonth, ...]
+    plan_end: PlanEnd | None; marks: tuple[LoanMark, ...]           # month, label; an event's id, day
+
+class CardDraw(DomainModel):
+    kind: Literal["card"]; state: Literal["clear", "owed", "part", "credit", "none"]; say: tuple[Bit, ...]
+    statement: CardStatement | None  # day, fig, due, days, minimum, min_y, left, left_y, paid_day
+    next: CardNext | None            # day, due, days, late
+
+class DebtDrawn(DomainModel):
+    today: str; kind: str; title: str; by: str | None; tone: PartTone; who: str; on: str | None
+    being_built: bool; end: DebtEnd; draw: LoanDraw | CardDraw
+```
+
+The mortgage: 66 payments, £101,126 paid, of which £59,206 was interest and £41,920 came off the loan; 226 payments to come. A year's
+figures add up, and the years add up to the totals. Amounts here are the debt's own currency, as today.
+
+## 4. Where each is worked out
+
+| What | From |
+| --- | --- |
+| `lefts`, `at`, `ends` | the months `runoff` already works out in `wealth/debts.py`, before they are rounded |
+| `end`, `frees`, `lump` | `loan_of`, and `payment_in` for the month it ends |
+| years, months, plan, `so_far` | `loan_of`'s `as_paid`, `left` and `plan` |
+| card | the statement on record, today's balance, and repayments dated since the statement |
+| page maker, debt maker, second composer | `wealth/debt_drawn.py`, `wealth/debt_sheet_drawn.py`, `wealth/debts_page.py` (new) |
+
+## 5. The hard cases
+
+| Case | What is sent |
+| --- | --- |
+| No opening amount | No `was`, `off` or `so_far`. The scale is today's balance; only the years to come are drawn |
+| Opening terms that do not lead to today's balance (over 1 out), or a rate change on record | Borrowed, left and repaid; past years are not split |
+| No payment, with a planned payoff | `level`: "No payment on record. What is left is cleared in Jan 2030, the planned payoff." |
+| No payment and no payoff | `open`: no month, no years, never £0: "No payment and no end on record." An end date alone is said beside it |
+| No rate | No interest on its years. The page says "Five loans have no rate on record, so they add nothing to the interest left." |
+| Interest only | `level`: each year's interest, nothing off, and all of it cleared at the payoff |
+| Payment below the interest, no payoff | `open`: "Its payment does not cover the interest, and no payoff is planned." |
+| Planned payoff, or an end date, before the payments would finish | The schedule stops there; the rest is `lump`, in no year's `paid` or `off` |
+| Overpayments | In their year's `over`; `plan_y` and `below` on each month. Two in one month are added up (today the second replaces the first) |
+| A rate that ends | The `fixed` mark's day. Later months stay at today's rate and are drawn dashed |
+| Card with a balance owed | `owed`. It is on the page's scale and has no chain, ticket date or end |
+| Card part paid | `part`, with `left` of the statement, only from a dated repayment. Otherwise `owed` |
+| Card statement whose day has gone | `late`: "The next statement’s day was Tue 1 Dec. It is not in yet." |
+| Closed, or nothing left | On the page as today; its own page is `clear`, with its past if its terms give it |
+| Joint loan in a member's view | On the page, their share: £111,540 for Akash. Its own page is the whole loan |
+| Rupees and pounds | The page's scale is in the page's currency; a debt's own page is in its own |
+| 0, 1 or 25 debts | 0: no `drawn`, today's empty page. 1: the same shapes. 25: all are sent, and the page chooses how many to draw |
+
+## 6. Which end wins
+
+**The month the payments clear it.** The phone plan's record says May 2027, but £375 at £125 a month is gone in March 2027. The total by month,
+the debt-free date and Home all follow the payments already, so any other answer would leave two on one page. The page says both: "Its payments
+clear it in Mar 2027. On record it ends May 2027." The record keeps its date, with its pencil. An end date or planned payoff that comes sooner
+still wins, because the schedule stops there.
+
+## 7. What a viewer is sent
+
+Debts are shown to a viewer in full (Arun, 20 Dec 2026), so `drawn` goes whole. It holds no asset's value and no share of what is owned; `on` is
+a name. Each length still has its hidden form in `services/masking.py` (`UNDRAWN`), and Hide amounts on the page must match it:
+
+| Field | Hidden |
+| --- | --- |
+| `size`; a year's `interest_y`, `off_y`, `left_y`; the loan's `left_y` | 0: every stone, link and band is one size |
+| `was`, `rail`, `min_y`, the statement's `left_y` | left out |
+| `lefts`, `months` | empty: a loan is level until the month it ends |
+| dates, counts of payments, what ends when | stay |
+
+## 8. The tests
+
+- **Rules:** one test for each row of section 5, on made-up terms. The years add up to `so_far`, `off` and what is left. The `ends` free
+  exactly what is paid each month. Each month's `lefts` match the run-off's own figures.
+- **Goldens, written by the backend:** `tests/golden/debt-drawn/` holds the page in pounds, in rupees and for a member, every debt, made-up worlds
+  for the cases household-v5 lacks, and `hidden.json`. Goldens carry household-v5's own names. The web draws these files.
+- **Parity:** the old goldens are compared without `drawn`. **Hiding:** no length in the new shapes may be missing from `UNDRAWN`.
+- **A viewer:** tripling every asset still moves nothing on Debts.
+
+## 9. In what order
+
+1. The shapes, the wire and the masking. 2. The page. 3. A loan. 4. A card. 5. The goldens and `openapi.json`. The server goes out first.
+
+Two of today's figures change with it. The payments pop-up says £101,096 paid, the sum of rounded rows; it will say £101,126, the same as the
+drawing. A loan with two overpayments in one month gets a lower balance by its terms.
+
+## 10. Questions for Arun
+
+1. **Which end wins when the record and the payments disagree?** I recommend the payments' month, saying the record's date beside it.
+2. **When a loan's terms do not lead to the balance on record, may the past years stay undrawn?** I recommend yes: a split that does not
+   end at your real balance would be invented.
+3. **The card says "paid in full on Fri 20 Nov", but that is its due day; no paid day is on record.** I recommend "paid in full", with a day only when a
+   dated payment gives one.

@@ -83,4 +83,6 @@
 	/* the arrival: the train comes down from where it began to today, then the old end is struck and the new one printed */
 	function arrive() { on = null; mark(); if (K.reduced()) { put.was = null; put(NOW); return; } at = 0; coming = true; put.was = null; put(0); ride(NOW, 900); stamp(760); }
 	K.onPlay(arrive); arrive();
+	/* what the switch between the looks carries to the other one */
+	if (window.LOOK) LOOK.page({ get: function () { var n = Math.round(at); return n === NOW ? '' : D.original_plan[Math.max(1, n) - 1].month.replace('-', ''); }, set: function (m) { var i = D.original_plan.findIndex(function (x) { return x.month.replace('-', '') === m; }) + 1; if (i && i <= END) { on = Object.keys(AT).filter(function (k) { return ev[k] && AT[k] === i; })[0] || null; mark(); put.was = null; put(i); } }, parts: function () { return { sum: [fig.b] }; } });
 })();

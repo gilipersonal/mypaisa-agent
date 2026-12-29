@@ -1,0 +1,16 @@
+{
+"home": [
+["press", ".w-flag[data-kind=pensions]", 1600], ["shot", "kind"], ["contrast", "a quarter pressed"], ["key", "Escape", 1200],
+["press", "[data-pick=\"member:mani\"]", 1500], ["shot", "whose"], ["contrast", "whose"], ["key", "Escape", 1200],
+["press", "[data-next]", 1500], ["shot", "month1"], ["press", "[data-next]", 1600], ["press", "[data-next]", 1600], ["shot", "month3"], ["contrast", "months"],
+["press", ".u-slider", 300], ["key", "End", 1800], ["shot", "clear"], ["contrast", "all paid"],
+["press", "[data-next]", 1500], ["press", "[aria-label=\"See the island from above\"]", 1500], ["shot", "above"], ["contrast", "from above"], ["key", "Escape", 1200],
+["press", "[data-loans]", 700], ["shot", "loans"], ["contrast", "loans"], ["key", "Escape", 500],
+["press", "[data-pay]", 1400], ["shot", "leaf"], ["contrast", "leaf"]
+],
+"assets": [
+["press", ".w-flag[data-kind=investments]", 1700], ["shot", "kind"], ["contrast", "a kind open"], ["press", ".a-panel [data-rec]", 1300], ["shot", "record"], ["contrast", "a record"], ["key", "Escape", 700], ["key", "Escape", 1500],
+["press", "[data-soon=fixed]", 900], ["shot", "soon"], ["contrast", "how soon"], ["press", ".a-panel [data-all]", 800], ["shot", "found"], ["contrast", "found"], ["key", "Escape", 500], ["press", "[data-soon=fixed]", 700],
+["press", "[data-layer=in]", 700], ["shot", "layer"], ["contrast", "layer"]
+]
+}

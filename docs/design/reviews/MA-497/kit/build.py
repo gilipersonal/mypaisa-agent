@@ -31,6 +31,9 @@ def ios(page, inner):
 
 
 def build(option, page, device):
+    # an option may be made of parts: <option>/parts.json lists them in the order they load; one that is not there yet is left out
+    listed = ROUND / option / "parts.json"
+    parts = [x for x in json.loads(listed.read_text()) if (ROUND / x).is_file()] if listed.is_file() else []
     size = "desk" if device == "desk" else "phone"
     body = (KIT / f"pages/{page}-{size}.html").read_text()
     mine = (ROUND / option / f"{page}.html").read_text()
@@ -54,8 +57,10 @@ def build(option, page, device):
     out.write_text(f'<!DOCTYPE html>\n<html lang="en-GB" class="t-light" data-page="{page}" data-device="{device}" data-option="{option}">\n<meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>{option} {TITLE[page]}, {device}</title>\n'
         f'<link rel="stylesheet" href="../kit/pages/app.css"><link rel="stylesheet" href="../kit/kit.css"><link rel="stylesheet" href="../{option}.css">'
+        + "".join(f'<link rel="stylesheet" href="../{x}">' for x in parts if x.endswith(".css"))
         + (f'<link rel="stylesheet" href="../{option}/{page}.css">' if own["css"].is_file() else "") + "\n"
-        f'<body>{body}\n<script type="application/json" id="data">{data}</script>\n<script src="../kit/kit.js"></script>\n<script src="../{option}.js"></script>'
+        f'<body>{body}\n<script type="application/json" id="data">{data}</script>\n<script src="../kit/kit.js"></script>\n'
+        + "".join(f'<script src="../{x}"></script>' for x in parts if x.endswith(".js")) + f'<script src="../{option}.js"></script>'
         + (f'<script src="../{option}/{page}.js"></script>' if own["js"].is_file() else "") + "\n</body></html>\n")
     return out
 

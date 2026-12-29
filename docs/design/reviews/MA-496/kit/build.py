@@ -27,6 +27,21 @@ PAGES = ("debts", "mortgage", "homeloan", "card")
 TITLE = {"debts": "Debts", "mortgage": "A mortgage", "homeloan": "A home loan", "card": "A credit card"}
 
 
+
+LOOKS = ("1b", "1c")
+
+
+def switched(page):
+    """The page is not shown before it is whole (rel=expect), and a page that was turned to starts folded (look-in)."""
+    link = '<link rel="stylesheet" href="../switch.css">'
+    early = '<link rel="expect" href="#look-end" blocking="render"><script>if (/-from1[bc]/.test(location.hash)) document.documentElement.classList.add("look-in", "look-came");</script>'
+    page = page.replace('<link rel="stylesheet" href="../../../ios-v1/ios.css">', '<link rel="stylesheet" href="../../../ios-v1/ios.css">' + link, 1)
+    page = page.replace('<link rel="stylesheet" href="../kit/pages/app.css">', early + '<link rel="stylesheet" href="../kit/pages/app.css">', 1)
+    page = page.replace('<link rel="stylesheet" href="../kit/kit.css">', '<link rel="stylesheet" href="../kit/kit.css">' + link, 1)
+    page = page.replace('<script src="../kit/kit.js"></script>', '<script src="../kit/kit.js"></script>\n<script src="../switch.js"></script>', 1)
+    return page.replace("\n</body>", '\n<i id="look-end" hidden></i></body>', 1)
+
+
 def ios(inner):
     return (f'<div id="device"><template shadowrootmode="open"><link rel="stylesheet" href="../../../ios-v1/tokens.css"><link rel="stylesheet" href="../../../ios-v1/ios.css"><style>{IOS}\n'
             f':host{{display:block}}.dev-iphone{{margin:0!important;box-shadow:none!important;height:874px!important}}.kit-slot{{margin:0}}</style><div class="dev dev-iphone mp t-light" id="dev">{TOP}<main class="scroll"><div class="kit-slot"><slot></slot></div></main>'
@@ -66,6 +81,8 @@ def build(option, page, device):
         + (f'<link rel="stylesheet" href="../{option}/{page}.css">' if own["css"].is_file() else "") + "\n"
         f'<body>{body}\n<script type="application/json" id="data">{data}</script>\n<script src="../kit/kit.js"></script>\n<script src="../{option}.js"></script>'
         + (f'<script src="../{option}/{page}.js"></script>' if own["js"].is_file() else "") + "\n</body></html>\n")
+    if option in LOOKS:  # the switch between the two looks that were kept: switch.css and switch.js, in the page and in the iPhone's bar
+        out.write_text(switched(out.read_text()))
     return out
 
 

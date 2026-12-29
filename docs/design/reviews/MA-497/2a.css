@@ -1,0 +1,99 @@
+/* MA-497, option 2a, The archipelago: what both pages share. The colours, the cards' parts and the pop-up are the Floating islands' (MA-496, 1b.css). */
+/* one kind, one colour; five shades of it, all made from the app's own token */
+.k-c1 { --k: var(--mp-chart-line); } .k-c2 { --k: var(--mp-chart-2); } .k-c3 { --k: var(--mp-chart-3); } .k-c4 { --k: var(--mp-chart-4); } .k-c5 { --k: var(--mp-chart-5); } .k-hero { --k: var(--mp-hero-2); }
+.i-k { --i0: color-mix(in srgb, var(--k) 52%, var(--mp-hero)); --i1: var(--k); --i2: color-mix(in srgb, var(--k) 58%, var(--mp-hero-ink)); --i3: color-mix(in srgb, var(--k) 30%, var(--mp-hero-ink)); --i4: color-mix(in srgb, var(--k) 7%, var(--mp-hero-ink)); --iw: color-mix(in srgb, var(--k) 38%, var(--mp-hero-ink)); }
+.i-k.k-c4 { --i2: color-mix(in srgb, var(--k) 48%, var(--mp-pause-bg)); --i3: color-mix(in srgb, var(--k) 20%, var(--mp-pause-bg)); --i4: color-mix(in srgb, var(--mp-pause-bg) 55%, var(--mp-hero-ink)); --iw: var(--mp-pause-bg); }
+/* the night: each colour goes deeper, never paler. --n is a dark that has a depth and a strength but no hue of its own ("none"), so the mix keeps the debt's hue */
+.t-dark { --n: oklch(19% 0.24 none); } .t-dark .k-c3 { --n: oklch(20% 0.11 none); } .t-dark .k-c4 { --n: oklch(29% 0.1 none); } .t-dark .k-c1 { --n: oklch(29% 0.19 none); } .t-dark .k-c5 { --n: oklch(20% 0.25 none); }
+.t-dark .i-k, .t-dark .i-k.k-c4 { --i0: color-mix(in oklch, var(--k) 24%, oklch(20% 0.1 none)); --i1: color-mix(in oklch, var(--k) 60%, var(--n)); --i2: color-mix(in oklch, var(--k) 84%, var(--n)); --i3: color-mix(in srgb, var(--k) 78%, var(--mp-hero-ink)); --i4: color-mix(in srgb, var(--k) 34%, var(--mp-hero-ink)); --iw: var(--mp-chart-4); }
+.t-dark .i-k.k-hero { --i0: color-mix(in srgb, var(--mp-hero-2) 82%, var(--mp-hero-ink)); --i1: color-mix(in srgb, var(--mp-hero-2) 66%, var(--mp-hero-ink)); --i2: color-mix(in srgb, var(--mp-hero-2) 46%, var(--mp-hero-ink)); --i3: color-mix(in srgb, var(--mp-hero-2) 34%, var(--mp-hero-ink)); --i4: color-mix(in srgb, var(--mp-hero-2) 12%, var(--mp-hero-ink)); }
+.t-dark .i-k.k-c4 { --iw: color-mix(in srgb, var(--mp-chart-4) 25%, var(--mp-hero-ink)); }
+html { --sky-a: color-mix(in srgb, var(--mp-chart-2) 42%, var(--mp-hero-ink)); --sky-b: color-mix(in srgb, var(--mp-coral) 22%, var(--mp-hero-ink)); --land: color-mix(in srgb, var(--mp-chart-4) 20%, var(--mp-hero-ink)); --land-2: color-mix(in srgb, var(--mp-chart-4) 28%, var(--mp-hero-ink)); --land-3: color-mix(in srgb, var(--mp-chart-4) 36%, var(--mp-hero-ink)); --cl: var(--mp-hero-ink); --cs: color-mix(in srgb, var(--mp-chart-2) 14%, var(--mp-hero-ink)); --iron: var(--mp-hero); --shade: color-mix(in srgb, var(--mp-chart-4) 52%, var(--mp-hero)); }
+html.t-dark { --sky-a: color-mix(in srgb, var(--mp-hero) 62%, var(--mp-bg)); --sky-b: color-mix(in srgb, var(--mp-chart-5) 26%, var(--mp-hero)); --land: color-mix(in srgb, var(--mp-hero-2) 55%, var(--mp-bg)); --land-2: color-mix(in srgb, var(--mp-hero-2) 36%, var(--mp-bg)); --land-3: color-mix(in srgb, var(--mp-hero-2) 22%, var(--mp-bg)); --cl: color-mix(in srgb, var(--mp-chart-2) 24%, var(--mp-hero)); --cs: color-mix(in srgb, var(--mp-chart-2) 14%, var(--mp-hero)); --iron: var(--mp-hero-ink-2); --shade: var(--mp-bg); }
+/* a field: the kind's colour to the edge, white type on it by day and by night; an island on a field is drawn in its pale shades (.on-k) */
+.i-k { --f: var(--k); --on: var(--mp-hero-ink); } .t-dark .i-k { --f: color-mix(in oklch, var(--k) 45%, var(--n)); } .k-hero.i-k { --f: var(--mp-hero); --on: var(--mp-hero-ink); } .t-dark .k-hero.i-k { --f: var(--mp-hero-2); --on: var(--mp-hero-ink); }
+.i-field { background: var(--f); color: var(--on); }
+.i-night { position: absolute; left: 0; top: 0; display: none; } .t-dark .i-night { display: block; } .i-night path { fill: var(--mp-chart-4); } .i-night circle { fill: var(--mp-hero-ink-2); }
+.i-isle, .i-stone svg, .i-chain, .i-cloud { display: block; overflow: visible; }
+.i-k .i0 { fill: var(--i0); } .i-k .i1 { fill: var(--i1); } .i-k .i2 { fill: var(--i2); } .i-k .i3 { fill: var(--i3); } .i-k .i4 { fill: var(--i4); } .i-k .w { fill: var(--iw); } .i-k .ink { fill: var(--mp-hero); }
+.i-k [class^='l'] { fill: none; stroke-linejoin: round; stroke-linecap: round; } .i-k .l0 { stroke: var(--i0); } .i-k .l1 { stroke: var(--i1); } .i-k .l2 { stroke: var(--i2); } .i-k .l3 { stroke: var(--i4); } .i-k .lt { stroke: var(--i2); } .i-k .lk { stroke: var(--iron); }
+.i-isle .sky { fill: var(--sky-a); } .cl { fill: var(--cl); } .cs { fill: var(--cs); } .i-isle .cl { fill: var(--cl); }
+.i-chain .face { fill: none; stroke: var(--iron); } .i-chain .edge { fill: var(--iron); }
+.i-land path { fill: var(--land); } .i-land.b path { fill: var(--land-2); } .i-land.c path { fill: var(--land-3); }
+/* at night the phone and the door still open on the day */
+.t-dark .i-isle .sky { fill: color-mix(in srgb, var(--mp-chart-2) 88%, var(--mp-hero)); } .t-dark .i-isle .cl { fill: var(--mp-hero-ink); }
+.i-calm *, .i-calm { transition: none !important; }
+.i-ic { width: 18px; height: 18px; flex: none; } .i-ic.s { width: 16px; height: 16px; }
+
+#rec { isolation: isolate; container: rec / inline-size; color: var(--mp-ink); }
+#rec .nb, .i-dlg .nb { white-space: nowrap; }
+#rec p, #rec h2, #rec h3, .i-dlg p, .i-dlg h2, .i-dlg h3 { margin: 0; }
+#rec button, .i-dlg button { font-family: inherit; color: inherit; }
+#rec :focus-visible, .i-dlg :focus-visible { outline: 3px solid var(--mp-focus); outline-offset: 2px; border-radius: 10px; }
+#rec .i-field :focus-visible, .i-dlg .i-field :focus-visible { outline-color: var(--on); outline-offset: -3px; }
+#rec b, .i-dlg b { font-weight: 600; }
+
+/* cards: a head, a body, a foot */
+.i-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; } .i-head .mp-hl { flex: none; }
+.i-more { width: 100%; min-height: 44px; border: 0; border-radius: 12px; background: var(--mp-surface-2); display: flex; align-items: center; justify-content: center; gap: 6px; font: 600 15px/20px var(--mp-font); color: var(--mp-accent) !important; cursor: pointer; }
+.i-icb { width: 44px; height: 44px; flex: none; border: 0; background: transparent; display: inline-grid; place-items: center; border-radius: 12px; cursor: pointer; padding: 0; }
+.i-rows { display: flex; flex-direction: column; } .i-sub { font: 600 13px/18px var(--mp-font); color: var(--mp-ink-2); padding: 14px 0 2px; } .i-sub:first-child { padding-top: 0; }
+.i-row { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 7px 0; width: 100%; border: 0; background: transparent; text-align: left; box-sizing: border-box; }
+.i-rows > .i-row + .i-row { border-top: 1px solid var(--mp-line); } .i-row .tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; text-wrap: pretty; } .i-row .am { text-align: right; font: 600 15px/20px var(--mp-font); white-space: nowrap; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; } button.i-row { cursor: pointer; }
+.i-mark { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--mp-surface-2); color: var(--mp-ink-2); margin: 0 4px; }
+.i-tag { font: 600 13px/18px var(--mp-font); background: var(--mp-hold-bg); color: var(--mp-hold); border-radius: 999px; padding: 1px 8px; }
+.i-leaf { width: 46px; height: 48px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--f); color: var(--on); } .i-leaf b { font: 600 13px/16px var(--mp-font); } .i-leaf i { font: 800 21px/24px var(--mp-font-round); font-style: normal; }
+.i-lines { display: flex; flex-direction: column; } .i-line { min-height: 48px; padding: 6px 0; box-sizing: border-box; border: 0; border-bottom: 1px solid var(--mp-line); background: transparent; display: flex; align-items: center; gap: 10px; text-align: left; font: 400 15px/20px var(--mp-font); width: 100%; } .i-line > :first-child { flex: 1; min-width: 0; } .i-line .tx { display: flex; flex-direction: column; } .i-line .i-ic { color: var(--mp-accent); } .i-line .gap { width: 16px; } button.i-line { cursor: pointer; } .i-lines .i-line:last-child { border-bottom: 0; } .i-note { padding-top: 8px; }
+
+
+
+/* the pop-up */
+.i-dlg { border: 0; padding: 0; margin: auto; width: min(520px, calc(100vw - 32px)); max-height: none; max-width: none; background: transparent; color: var(--mp-ink); font: 400 15px/20px var(--mp-font); overflow: visible; }
+.i-dlg .box { display: flex; flex-direction: column; max-height: min(660px, calc(100dvh - 64px)); background: var(--mp-surface); border-radius: var(--mp-r-hero); box-shadow: var(--mp-shadow-raised); overflow: hidden; will-change: transform; } .i-dlg::backdrop { background: var(--mp-scrim); } .i-dlg.clear::backdrop { background: transparent; }
+.i-dlg .dl-h { display: flex; align-items: center; gap: 8px; padding: 10px 8px 8px 20px; flex: none; } .i-dlg .dl-h:not(.i-field) { border-bottom: 1px solid var(--mp-line); } .i-dlg .tt { min-width: 0; flex: 1; } .i-dlg .dl-h:not(.i-field) .mp-foot { color: var(--mp-ink-2); }
+.i-dlg .dl-h.i-field { align-items: flex-start; padding: 16px 8px 14px 20px; position: relative; min-height: 150px; box-sizing: border-box; } .i-dlg .i-field .tt { align-self: stretch; display: flex; flex-direction: column; } .i-dlg .i-field .i-icb { position: absolute; right: 6px; top: 6px; } .i-dlg .dl-p { flex: none; margin: 4px 26px -6px 0; } .dl-n { margin-top: auto !important; display: flex; flex-direction: column; } #rec ~ .i-dlg .dl-n b, .i-dlg .dl-n b { font: 800 38px/42px var(--mp-font-round); letter-spacing: -0.02em; }
+.i-dlg .dl-b { overflow-y: auto; padding: 14px 20px 20px; display: flex; flex-direction: column; gap: 12px; outline: none; overscroll-behavior: contain; }
+@media (max-width: 759px) { .i-dlg { margin: auto 0 0; width: 100%; } .i-dlg .box { max-height: 82dvh; border-radius: 24px 24px 0 0; } .i-dlg .dl-p { margin-right: 14px; width: 138px; height: auto; } .i-dlg .dl-b { padding-bottom: 34px; } }
+@media (hover: hover) { .i-door:hover, .i-more:hover { filter: brightness(0.97); } .i-line:is(button):hover, button.i-row:hover { background: var(--mp-surface-2); } .i-icb:not(:disabled):hover { background: color-mix(in srgb, currentColor 16%, transparent); } }
+/* what can be pressed lifts under the finger and goes back */
+.i-door, .i-more, .d-who, .d-tb, .d-go, .m-tag { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); } .i-door:active, .i-more:active, .d-who:active, .d-tb:active, .d-go:active, .m-tag:active { transform: scale(0.97); }
+
+/* ================= the islands ================= */
+/* --air is what lies between: a far island takes a little of it (--hz), never enough to lose its colour. --p is the hour of the page: 0 today, 1 the last month */
+html { --air: color-mix(in srgb, var(--sky-a) 55%, var(--sky-b)); --water: color-mix(in srgb, var(--mp-chart-2) 26%, color-mix(in srgb, var(--mp-chart-3) 24%, var(--mp-hero-ink))); --stone: color-mix(in srgb, var(--mp-hero-2) 80%, var(--mp-hero-ink)); }
+html.t-dark { --water: color-mix(in srgb, var(--mp-chart-3) 42%, var(--mp-hero)); }
+.isle, .isle .pl, .at, .ride, .grow, .world { transform-style: preserve-3d; }
+.isle .pl, .at { position: absolute; left: 0; top: 0; width: 0; height: 0; } .pl > svg, .blk { display: block; overflow: visible; position: absolute; left: 0; top: 0; }
+.isle, .ride, .grow { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.is-flat .isle, .is-flat .pl, .is-flat .at, .is-flat .world, .is-flat .ride, .is-flat .grow { transform-style: flat; } .is-flat .pl { transform: none !important; }
+.isle { --a0: color-mix(in srgb, var(--air) var(--hz, 0%), var(--i0)); --a1: color-mix(in srgb, var(--air) var(--hz, 0%), var(--i1)); --a2: color-mix(in srgb, var(--air) var(--hz, 0%), var(--i2)); --a3: color-mix(in srgb, var(--air) var(--hz, 0%), var(--i3)); }
+.isle .i0 { fill: var(--a0); } .isle .i1 { fill: var(--a1); } .isle .i2 { fill: var(--a2); } .isle .i3 { fill: var(--a3); } .isle .l0 { stroke: var(--a0); } .isle .l1 { stroke: var(--a1); } .isle .l2 { stroke: var(--a2); }
+.i-k .ia { fill: color-mix(in srgb, var(--i0) 52%, var(--i1)); } .i-k .ib { fill: color-mix(in srgb, var(--i1) 62%, var(--i2)); } .i-k .sd { fill: var(--mp-hero); opacity: 0.2; }
+.lA { opacity: calc(1 - var(--p, 0)); } .lB { opacity: var(--p, 0); }
+:is(.isle, .glyph) .wa { fill: var(--water); } :is(.isle, .glyph) .wl { fill: none; stroke: var(--cl); stroke-linecap: round; opacity: 0.8; } .t-dark :is(.isle, .glyph) .wl { stroke: var(--i3); opacity: 0.6; }
+:is(.isle, .glyph) .rose { fill: var(--mp-up); } :is(.isle, .glyph) .rose2 { fill: color-mix(in srgb, var(--mp-up) 70%, var(--mp-hero-ink)); } .t-dark :is(.isle, .glyph) .rose { fill: color-mix(in srgb, var(--mp-up) 72%, var(--mp-hero)); } .t-dark :is(.isle, .glyph) .rose2 { fill: var(--mp-up); } :is(.isle, .glyph) .lost { fill: none; stroke: var(--mp-down); stroke-width: 1.8; stroke-dasharray: 3.5 2.5; }
+.isle .bm { fill: var(--mp-chart-4); opacity: 0; } .t-dark .isle .bm { opacity: 0.2; }
+.k-stone { --k: var(--stone); --i0: color-mix(in srgb, var(--mp-hero-2) 96%, var(--mp-hero-ink)); --i1: var(--stone); --i2: color-mix(in srgb, var(--mp-hero-2) 52%, var(--mp-hero-ink)); --i3: color-mix(in srgb, var(--mp-hero-2) 34%, var(--mp-hero-ink)); --i4: var(--mp-hero-ink); --f: var(--mp-hero); --on: var(--mp-hero-ink); }
+.t-dark .k-stone.i-k { --i0: color-mix(in srgb, var(--mp-hero-2) 74%, var(--mp-hero-ink)); --i1: color-mix(in srgb, var(--mp-hero-2) 32%, var(--mp-hero-ink)); --i2: color-mix(in srgb, var(--mp-hero-2) 16%, var(--mp-hero-ink)); --i4: var(--mp-hero-ink); --f: var(--mp-hero-2); }
+
+/* the stage: what is on it slides, what is written on it stays readable */
+.stage { position: relative; overflow: clip; perspective: 1300px; background-color: var(--air); background-image: linear-gradient(var(--sky-a), var(--sky-b) 88%); touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; cursor: grab; } .stage.held { cursor: grabbing; }
+/* the world lies at the glass and would catch a press meant for what is behind it, so only the buttons in it answer */
+.world { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; } .at { transform-origin: 0 0; } .at > * { position: absolute; }
+.at.cloud, .at.stars, .at.land { pointer-events: none; }
+.at .i-cloud { left: 0; top: 0; } .at .i-land { left: 0; top: 0; }
+.hit { pointer-events: auto; position: absolute; border: 0; background: transparent; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lab { display: flex; flex-direction: column; align-items: center; text-align: center; background: var(--f); color: var(--on); border-radius: 12px; padding: 5px 12px 6px; font: 600 13px/17px var(--mp-font); white-space: nowrap; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+#rec .lab b { font: 800 18px/21px var(--mp-font-round); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; } .lab.big { padding: 7px 16px 8px; } #rec .lab.big b { font-size: 24px; line-height: 28px; }
+.lab i { font-style: normal; font-weight: 600; }
+.i-dlg .k-stone.i-field, #rec .k-stone.i-field { background: var(--f); }
+.i-dlg .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; } .i-dlg .facts > div { display: flex; flex-direction: column; min-width: 0; text-wrap: pretty; } .i-dlg .facts b { font: 600 17px/22px var(--mp-font); } .i-dlg .facts span { font: 400 13px/18px var(--mp-font); color: var(--mp-ink-2); }
+.i-dlg .art { flex: none; position: relative; width: 150px; height: 118px; margin: 26px 30px 0 0; pointer-events: none; }
+#rec .mp-btn:active, .i-more:active, .hit:active .lab { transform: scale(0.97); }
+.foot-n { color: var(--mp-ink-2); }
+/* a calendar leaf: a month over its day */
+.leaf { position: relative; display: flex; flex-direction: column; align-items: stretch; text-align: center; background: var(--mp-surface); color: var(--mp-ink); border-radius: 9px; overflow: hidden; box-shadow: 0 0 0 1.5px var(--k), 0 4px 10px color-mix(in srgb, var(--mp-hero) 22%, transparent); }
+.leaf .mo { background: var(--f); color: var(--on); font: 600 13px/19px var(--mp-font); } #rec .leaf .dy, .i-dlg .leaf .dy { font: 800 24px/30px var(--mp-font-round); font-variant-numeric: tabular-nums; } .leaf .yr { font: 600 13px/15px var(--mp-font); color: var(--mp-ink-2); padding-bottom: 4px; margin-top: -3px; }
+.k-rest.i-k { --k: var(--mp-ink-2); --i0: color-mix(in srgb, var(--mp-ink-2) 60%, var(--mp-hero)); --i1: color-mix(in srgb, var(--mp-ink-2) 78%, var(--mp-surface)); --i2: color-mix(in srgb, var(--mp-ink-2) 48%, var(--mp-surface)); --i3: color-mix(in srgb, var(--mp-ink-2) 30%, var(--mp-surface)); --f: var(--mp-ink-2); }
+.k-up { --k: var(--mp-up); } .k-down { --k: var(--mp-down); }
+.lit > :is(.lit-f, .lit-t) { background: var(--lit-fill); }

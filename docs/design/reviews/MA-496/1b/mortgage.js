@@ -108,4 +108,6 @@
 	I.eye(show); show(); I.ready(function () { K.stop(); draw(); arrive(); });
 	var w = pic.offsetWidth; new ResizeObserver(function () { if (Math.abs(pic.offsetWidth - w) > 1) { w = pic.offsetWidth; K.stop(); draw(); } }).observe(pic);
 	K.onPlay(function () { I.shutNow(); pick = now; mark(); read(); K.scroller.scrollTop = 0; arrive(); });
+	/* what the switch between the looks carries to the other one */
+	if (window.LOOK) LOOK.page({ get: function () { return pick === now ? '' : pick === last ? D.ahead_from_the_schedule[D.ahead_from_the_schedule.length - 1].month.replace('-', '') : pick + '12'; }, set: function (m) { var y = +m.slice(0, 4); if (y >= first && y <= last) { pick = y; mark(); read(); } }, parts: function () { return { sum: [H('value')] }; } });
 })();

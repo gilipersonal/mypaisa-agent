@@ -125,4 +125,7 @@
 	I.eye(show); show(); I.ready(function () { K.stop(); draw(); arrive(); });
 	var w = pic.offsetWidth; new ResizeObserver(function () { if (Math.abs(pic.offsetWidth - w) > 1) { w = pic.offsetWidth; K.stop(); draw(); } }).observe(pic);
 	K.onPlay(function () { I.shutNow(); pick = null; mark(); read(); K.scroller.scrollTop = 0; arrive(); });
+	/* what the switch between the looks carries to the other one */
+	function stamp(c) { return yr(c) + ('0' + ((c - 1) % 12 + 1)).slice(-2); }
+	if (window.LOOK) LOOK.page({ get: function () { return pick == null ? '' : stamp(pick === LOCK ? END : halves[pick].to); }, set: function (m) { var c = +m.slice(0, 4) * 12 + +m.slice(4), i = halves.findIndex(function (b) { return c >= b.from && c <= b.to; }); if (N && c >= END) i = LOCK; if (i >= 0) { pick = i; mark(); read(); } }, parts: function () { return { sum: [H('value')] }; } });
 })();

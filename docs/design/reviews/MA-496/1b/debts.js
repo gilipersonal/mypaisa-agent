@@ -210,4 +210,6 @@
 	show(); I.ready(function () { K.stop(); line(); arrive(); });
 	var w0 = sky.offsetWidth; new ResizeObserver(function () { var w = sky.offsetWidth; if (Math.abs(w - w0) > 1) { w0 = w; K.stop(); sel = null; facts = null; sky.classList.remove('one'); draw(); list(); coming(); harbour(); } }).observe(sky);
 	K.onPlay(function () { I.shutNow(); if (sel) pick(null); view = 'loan'; K.scroller.scrollTop = 0; if (slide) slide.set(0); set(0, 0); total(0); list(); arrive(); });
+	/* what the switch between the looks carries to the other one */
+	if (window.LOOK) LOOK.page({ get: function () { return now ? S[now - 1].month.replace('-', '') : ''; }, debt: function () { return sel; }, set: function (m, id) { var v = S.findIndex(function (s) { return s.month.replace('-', '') === m; }) + 1; if (v) { if (slide) slide.set(v); set(v, 0); total(v); } else if (id && wide) pick(id); }, parts: function () { var p = { sum: [H('sum')] }; Object.keys(N).forEach(function (id) { var o = N[id]; if (!o.free) p[id] = [o.card ? K.$('.i-card', o.hit) : o.pic]; }); return p; } });
 })();

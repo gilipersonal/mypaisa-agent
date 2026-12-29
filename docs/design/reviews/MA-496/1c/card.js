@@ -65,4 +65,6 @@
 		K.play(L.turn, [{ transform: 'translateY(16px) rotateY(-16deg)' }, { transform: 'rotateY(0deg)' }], 620); 
 	}
 	K.onPlay(arrive); arrive();
+	/* what the switch between the looks carries to the other one */
+	if (window.LOOK) LOOK.page({ get: function () { return now ? '' : '1'; }, set: function (m) { if (m === '1') day(false, false); }, parts: function () { return { sum: [K.$('.rc-val b', host.top)], card: [L.turn] }; } });
 })();
