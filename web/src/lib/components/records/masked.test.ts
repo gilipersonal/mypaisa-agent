@@ -55,7 +55,12 @@ function mask(value: unknown): unknown {
 	if (typeof was.admin === 'boolean') out.admin = false;
 	return out;
 }
-const masked = (file: string) => ({ ...(mask(read(file)) as { id?: string }), masked: true });
+/** Without its islands (MA-497), which are fetched and drawn after the figures: `isles/isles-golden.test.ts` draws a
+ * viewer's own, and holds that no amount and no length of one is left. */
+const masked = (file: string) => {
+	const { isles: _isles, ...doc } = mask(read(file)) as { id?: string; isles?: unknown };
+	return { ...doc, masked: true };
+};
 
 /** The Assets screen over the api's source, the page or one record's sheet, with Hide amounts off unless `hidden`. */
 async function screen(list: unknown, sheet?: { id?: string }, hidden = false): Promise<string> {

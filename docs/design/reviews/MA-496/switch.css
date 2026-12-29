@@ -1,0 +1,64 @@
+/* MA-496: the switch between the two looks, Islands (1b) and Tickets (1c). One control, the same on every page.
+   Laptop: at the foot of the side bar, over the account. Phone's browser: the head's last row. iPhone: the middle of the navigation bar.
+   This file is loaded twice in the iPhone's frame: in the page, and inside the device, where the bar is. */
+
+.look-sw { position: relative; display: grid; grid-template-columns: 1fr 1fr; box-sizing: border-box; padding: 3px; border-radius: 15px; background: var(--mp-surface-2); box-shadow: inset 0 0 0 1px var(--mp-line); flex: none; -webkit-tap-highlight-color: transparent; }
+.look-th { position: absolute; left: 3px; top: 3px; bottom: 3px; width: calc(50% - 3px); border-radius: 12px; background: var(--mp-surface); box-shadow: inset 0 0 0 2px var(--mp-ink); transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.look-sw[data-on="1c"] .look-th { transform: translateX(100%); }
+.look-o { position: relative; appearance: none; margin: 0; border: 0; padding: 0 8px; min-height: 44px; min-width: 60px; border-radius: 12px; background: none; color: var(--mp-ink-2); font: 500 15px/20px var(--mp-font); display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; }
+.look-o[aria-checked="true"] { color: var(--mp-ink); font-weight: 700; cursor: default; }
+.look-o:focus-visible { outline: 3px solid var(--mp-focus); outline-offset: 2px; }
+.look-o svg { display: block; width: 32px; height: 26px; flex: none; overflow: visible; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.look-o:active svg { transform: scale(0.92); }
+@media (hover: hover) { .look-o[aria-checked="false"]:hover { color: var(--mp-ink); } .look-o[aria-checked="false"]:hover svg { transform: translateY(-1px); } }
+/* a picture is an outline until it is chosen, then it is filled: shape and weight say it, not colour alone */
+.look-o svg * { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.look-o[aria-checked="true"] svg * { stroke: none; }
+.look-o[aria-checked="true"] svg .a { fill: var(--mp-chart-2); } .look-o[aria-checked="true"] svg .b { fill: color-mix(in srgb, var(--mp-chart-2) 58%, var(--mp-surface)); } .look-o[aria-checked="true"] svg .c { fill: var(--mp-chart-line); }
+.look-o[aria-checked="true"] svg .l { stroke: var(--mp-surface); stroke-width: 1.7; }
+.look-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* laptop: over the account, which it stays beside when the window is short and the pages above scroll */
+.look-side { position: sticky; bottom: 45px; z-index: 1; margin-top: auto; padding: 12px 0; background: var(--mp-bg); }
+.look-side + .side-foot { margin-top: 0; position: sticky; bottom: -20px; z-index: 1; background: var(--mp-bg); padding-bottom: 20px; margin-bottom: -20px; }
+@media (min-height: 840px) { .look-side .look-o { flex-direction: column; gap: 3px; padding: 9px 0 7px; } .look-side .look-o svg { width: 54px; height: 44px; } .look-side .look-o svg * { stroke-width: 1.3; } }
+/* a browser with no side bar: the last row of the head, right over the picture it changes */
+.look-head { flex: 1 1 100%; order: 9; } .look-head .look-sw { width: 100%; }
+/* a tablet: beside the title, so the head grows no taller */
+@media (min-width: 600px) { .look-head { flex: 0 0 320px; order: 1; } .mp-pagehead:has(> .look-head) > .vbar { order: 2; flex: 1 1 100%; } }
+/* iPhone: a choice of two in the navigation bar, picture over word, on the bar's own glass */
+.look-bar { display: contents; } .look-bar .look-sw { padding: 2px; border-radius: 16px; background: var(--lg-fill); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-edge), var(--lg-lift); }
+.look-bar .look-th { left: 2px; top: 2px; bottom: 2px; width: calc(50% - 2px); border-radius: 14px; } .look-bar .look-o { flex-direction: column; gap: 0; padding: 3px 4px; border-radius: 14px; font-size: 13px; line-height: 16px; } .look-bar .look-o svg { width: 27px; height: 22px; }
+
+/* ---- the change itself ----
+   The page's sheets fold down and the other look's unfold; what both looks have (the figure, each debt, the card) goes from its old place to its new one. */
+@view-transition { navigation: auto; }
+html.look-in #rec > * { visibility: hidden; }
+/* the app's own arrival of a card is not played again: the reader is already here */
+html.look-came #rec { animation: none !important; }
+html.look-vt { --look-in: 110ms; }
+html.look-vt::view-transition { pointer-events: none; }
+html.look-vt::view-transition-old(root) { display: none; } html.look-vt::view-transition-new(root) { animation: none; }
+html.look-vt::view-transition-group(*) { animation-duration: 330ms; animation-timing-function: cubic-bezier(0.4, 0, 0.15, 1); }
+html.look-vt::view-transition-image-pair(*) { isolation: auto; }
+html.look-vt::view-transition-old(.look-sheet) { animation: look-away 150ms cubic-bezier(0.5, 0, 0.9, 0.6) both; transform-origin: 50% 100%; mix-blend-mode: normal; }
+html.look-vt::view-transition-new(.look-sheet) { animation: look-open 220ms cubic-bezier(0.15, 0.75, 0.3, 1) var(--look-in) both; transform-origin: 50% 0; mix-blend-mode: normal; }
+html.look-vt.look-up::view-transition-old(.look-sheet) { transform-origin: 50% 0; animation-name: look-away-up; } html.look-vt.look-up::view-transition-new(.look-sheet) { transform-origin: 50% 100%; animation-name: look-open-up; }
+html.look-vt::view-transition-old(look-s1), html.look-vt::view-transition-old(look-s2), html.look-vt::view-transition-old(look-s3) { animation-delay: 15ms; } html.look-vt::view-transition-new(look-s1), html.look-vt::view-transition-new(look-s2), html.look-vt::view-transition-new(look-s3) { animation-delay: calc(var(--look-in) + 20ms); }
+html.look-vt::view-transition-group(.look-fly) { z-index: 5; } html.look-vt::view-transition-group(.look-sum) { z-index: 6; background: var(--look-ground); border-radius: 8px; } html.look-vt::view-transition-group(.look-front) { z-index: 9; animation: none; }
+html.look-vt::view-transition-old(.look-fly), html.look-vt::view-transition-new(.look-fly) { height: 100%; width: 100%; object-fit: contain; mix-blend-mode: normal; animation: look-gone 150ms linear 110ms both; } html.look-vt::view-transition-new(.look-fly) { animation: look-here 120ms linear 100ms both; }
+html.look-vt::view-transition-old(.look-fly):only-child { animation: look-fall 170ms cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+html.look-vt::view-transition-old(.look-sum) { display: none; } html.look-vt::view-transition-new(.look-sum) { animation: none; height: 100%; width: 100%; object-fit: contain; object-position: 0 50%; }
+#device::part(look-f0) { view-transition-name: look-f0; view-transition-class: look-front; } #device::part(look-f1) { view-transition-name: look-f1; view-transition-class: look-front; } #device::part(look-f2) { view-transition-name: look-f2; view-transition-class: look-front; } #device::part(look-f3) { view-transition-name: look-f3; view-transition-class: look-front; } #device::part(look-f4) { view-transition-name: look-f4; view-transition-class: look-front; } 
+html.look-vt::view-transition-old(.look-front) { display: none; } html.look-vt::view-transition-new(.look-front) { animation: none; }
+/* a sheet tips away from the reader, never at them: it can only get smaller, so nothing beside it is covered */
+@keyframes look-away { from { transform: perspective(1500px) rotateX(0deg); } 75% { opacity: 1; } to { transform: perspective(1500px) rotateX(84deg); opacity: 0; } }
+@keyframes look-open { from { transform: perspective(1500px) rotateX(-82deg); opacity: 0; } 18% { opacity: 1; } to { transform: perspective(1500px) rotateX(0deg); } }
+@keyframes look-away-up { from { transform: perspective(1500px) rotateX(0deg); } 75% { opacity: 1; } to { transform: perspective(1500px) rotateX(-84deg); opacity: 0; } }
+@keyframes look-open-up { from { transform: perspective(1500px) rotateX(82deg); opacity: 0; } 18% { opacity: 1; } to { transform: perspective(1500px) rotateX(0deg); } }
+@keyframes look-fall { to { transform: translateY(90px) scale(0.7); opacity: 0; } }
+@keyframes look-gone { to { opacity: 0; } } @keyframes look-here { from { opacity: 0; } }
+/* Reduce Motion: nothing travels, one look fades into the other */
+html.look-calm::view-transition-group(*), html.look-calm::view-transition-old(*), html.look-calm::view-transition-new(*) { animation-duration: 160ms; }
+@media (prefers-reduced-motion: reduce) { .look-th, .look-o svg { transition: none; } } .look-still .look-th, .look-still .look-o svg { transition: none; }
+@media (prefers-contrast: more) { .look-sw { box-shadow: inset 0 0 0 1.5px var(--mp-ink-2); } }

@@ -1,0 +1,377 @@
+/* The turning islands drawn on paper (MA-497, 3a): what is seen before the 3D, and where there is none. Every colour is
+   mixed from the tokens; every class is wf- something under .wf, so no page's rule can touch the picture. */
+
+.wf {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	contain: strict;
+	pointer-events: none;
+	user-select: none;
+	-webkit-user-select: none;
+	background: var(--sky-b);
+
+	--sky-a: color-mix(in srgb, var(--mp-chart-2) 42%, var(--mp-hero-ink));
+	--sky-b: color-mix(in srgb, var(--mp-coral) 22%, var(--mp-hero-ink));
+	--air: color-mix(in srgb, var(--sky-a) 55%, var(--sky-b));
+	--dusk-a: color-mix(in srgb, var(--mp-chart-5) 36%, var(--mp-hero-ink));
+	--dusk-b: color-mix(in srgb, var(--mp-coral) 48%, var(--mp-pause-bg));
+	--haze: var(--mp-coral);
+	--far-a: color-mix(in srgb, var(--mp-chart-2) 13%, var(--air));
+	--far-b: color-mix(in srgb, var(--mp-chart-2) 22%, var(--air));
+	--hill-a: color-mix(in srgb, var(--mp-coral) 12%, color-mix(in srgb, var(--mp-chart-5) 16%, var(--sky-b)));
+	--hill-b: color-mix(in srgb, var(--mp-coral) 16%, color-mix(in srgb, var(--mp-chart-5) 25%, var(--sky-b)));
+	--land-a: color-mix(in srgb, var(--mp-chart-4) 20%, var(--mp-hero-ink));
+	--land-b: color-mix(in srgb, var(--mp-chart-4) 28%, var(--mp-hero-ink));
+	--shade: color-mix(in srgb, var(--mp-chart-4) 52%, var(--mp-hero));
+	--cloud: var(--mp-hero-ink);
+	--cloud-2: color-mix(in srgb, var(--mp-chart-2) 14%, var(--mp-hero-ink));
+	--sun: color-mix(in srgb, var(--mp-chart-4) 30%, var(--mp-pause-bg));
+	--glow: var(--mp-hero-ink);
+	--iron: var(--mp-hero);
+	--stone: color-mix(in srgb, var(--mp-hero-2) 80%, var(--mp-hero-ink));
+	--water: color-mix(in srgb, var(--mp-chart-2) 26%, color-mix(in srgb, var(--mp-chart-3) 24%, var(--mp-hero-ink)));
+}
+
+.wf.wf-night {
+	/* what a kind's colour sinks into after dark */
+	--n: oklch(19% 0.24 none);
+	--sky-a: color-mix(in srgb, var(--mp-hero) 62%, var(--mp-bg));
+	--sky-b: color-mix(in srgb, var(--mp-chart-5) 26%, var(--mp-hero));
+	--dusk-a: color-mix(in srgb, var(--mp-chart-5) 34%, var(--mp-hero));
+	--dusk-b: color-mix(in srgb, var(--mp-coral) 42%, var(--mp-hero));
+	--haze: var(--mp-chart-5);
+	--far-a: color-mix(in srgb, var(--mp-chart-2) 9%, var(--air));
+	--far-b: color-mix(in srgb, var(--mp-bg) 34%, var(--air));
+	--hill-a: color-mix(in srgb, var(--mp-chart-5) 7%, color-mix(in srgb, var(--mp-bg) 18%, var(--mp-hero-2)));
+	--hill-b: color-mix(in srgb, var(--mp-bg) 34%, var(--mp-hero-2));
+	--land-a: color-mix(in srgb, var(--mp-hero-2) 55%, var(--mp-bg));
+	--land-b: color-mix(in srgb, var(--mp-hero-2) 36%, var(--mp-bg));
+	--shade: var(--mp-bg);
+	--cloud: color-mix(in srgb, var(--mp-chart-2) 24%, var(--mp-hero));
+	--cloud-2: color-mix(in srgb, var(--mp-chart-2) 14%, var(--mp-hero));
+	--sun: var(--mp-hero-ink);
+	--glow: color-mix(in srgb, var(--mp-chart-2) 60%, var(--mp-hero-ink));
+	--iron: var(--mp-hero-ink-2);
+	--water: color-mix(in srgb, var(--mp-chart-3) 42%, var(--mp-hero));
+}
+
+/* ---------- the kinds: i0 deep, i1 the kind's own, i2 to i4 paler, iw a window ---------- */
+
+.wf-c1 {
+	--k: var(--mp-chart-line);
+}
+.wf-c2 {
+	--k: var(--mp-chart-2);
+}
+.wf-c3 {
+	--k: var(--mp-chart-3);
+}
+.wf-c4 {
+	--k: var(--mp-chart-4);
+}
+.wf-c5 {
+	--k: var(--mp-chart-5);
+}
+.wf .wf-k {
+	--i0: color-mix(in srgb, var(--k) 52%, var(--mp-hero));
+	--i1: var(--k);
+	--i2: color-mix(in srgb, var(--k) 58%, var(--mp-hero-ink));
+	--i3: color-mix(in srgb, var(--k) 30%, var(--mp-hero-ink));
+	--i4: color-mix(in srgb, var(--k) 7%, var(--mp-hero-ink));
+	--iw: color-mix(in srgb, var(--k) 38%, var(--mp-hero-ink));
+	--rose: var(--mp-up);
+	--quiet: var(--i3);
+}
+.wf .wf-k.wf-c4 {
+	--i2: color-mix(in srgb, var(--k) 48%, var(--mp-pause-bg));
+	--i3: color-mix(in srgb, var(--k) 20%, var(--mp-pause-bg));
+	--i4: color-mix(in srgb, var(--mp-pause-bg) 55%, var(--mp-hero-ink));
+	--iw: var(--mp-pause-bg);
+}
+.wf-night .wf-c1 {
+	--n: oklch(29% 0.19 none);
+}
+.wf-night .wf-c3 {
+	--n: oklch(20% 0.11 none);
+}
+.wf-night .wf-c4 {
+	--n: oklch(29% 0.1 none);
+}
+.wf-night .wf-c5 {
+	--n: oklch(20% 0.25 none);
+}
+.wf.wf-night .wf-k {
+	--i0: color-mix(in oklch, var(--k) 24%, oklch(20% 0.1 none));
+	--i1: color-mix(in oklch, var(--k) 60%, var(--n));
+	--i2: color-mix(in oklch, var(--k) 84%, var(--n));
+	--i3: color-mix(in srgb, var(--k) 78%, var(--mp-hero-ink));
+	--i4: color-mix(in srgb, var(--k) 34%, var(--mp-hero-ink));
+	--iw: var(--mp-chart-4);
+	--rose: color-mix(in srgb, var(--mp-up) 72%, var(--mp-hero));
+	--quiet: color-mix(in srgb, var(--i0) 40%, var(--mp-hero));
+}
+.wf.wf-night .wf-k.wf-c4 {
+	--iw: color-mix(in srgb, var(--mp-chart-4) 25%, var(--mp-hero-ink));
+}
+.wf .wf-stone {
+	--i0: color-mix(in srgb, var(--mp-hero-2) 96%, var(--mp-hero-ink));
+	--i1: var(--stone);
+	--i2: color-mix(in srgb, var(--mp-hero-2) 52%, var(--mp-hero-ink));
+}
+.wf.wf-night .wf-stone {
+	--i0: color-mix(in srgb, var(--mp-hero-2) 74%, var(--mp-hero-ink));
+	--i1: color-mix(in srgb, var(--mp-hero-2) 32%, var(--mp-hero-ink));
+	--i2: color-mix(in srgb, var(--mp-hero-2) 16%, var(--mp-hero-ink));
+}
+
+/* ---------- what is out of the question goes quiet: its own colours, each a third as strong ---------- */
+
+.wf .wf-k {
+	--q0: color-mix(in srgb, var(--i0) 34%, var(--quiet));
+	--q1: color-mix(in srgb, var(--i1) 34%, var(--quiet));
+	--q2: color-mix(in srgb, var(--i2) 34%, var(--quiet));
+	--q3: color-mix(in srgb, var(--i3) 34%, var(--quiet));
+	--q4: color-mix(in srgb, var(--i4) 34%, var(--quiet));
+	--qr: color-mix(in srgb, var(--rose) 34%, var(--quiet));
+}
+.wf .wf-thing.wf-out,
+.wf-one .wf-thing:not(.wf-on) {
+	--i0: var(--q0);
+	--i1: var(--q1);
+	--i2: var(--q2);
+	--i3: var(--q3);
+	--i4: var(--q4);
+	--iw: var(--q2);
+	--rose: var(--qr);
+}
+.wf .wf-thing.wf-out {
+	opacity: 0.62;
+}
+.wf .wf-thing.wf-out .wf-sd,
+.wf-one .wf-thing:not(.wf-on) .wf-sd {
+	opacity: 0.08;
+}
+.wf .wf-thing * {
+	transition:
+		fill 180ms linear,
+		stroke 180ms linear;
+}
+
+/* ---------- the inks ---------- */
+
+.wf .wf-i0 {
+	fill: var(--i0);
+}
+.wf .wf-i1 {
+	fill: var(--i1);
+}
+.wf .wf-i2 {
+	fill: var(--i2);
+}
+.wf .wf-i3 {
+	fill: var(--i3);
+}
+.wf .wf-i4 {
+	fill: var(--i4);
+}
+.wf .wf-ia {
+	fill: color-mix(in srgb, var(--i0) 52%, var(--i1));
+}
+.wf .wf-ib {
+	fill: color-mix(in srgb, var(--i1) 62%, var(--i2));
+}
+.wf .wf-w {
+	fill: var(--iw);
+}
+.wf :is(.wf-l0, .wf-l1, .wf-l2, .wf-l3) {
+	fill: none;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+.wf .wf-l0 {
+	stroke: var(--i0);
+}
+.wf .wf-l1 {
+	stroke: var(--i1);
+}
+.wf .wf-l2 {
+	stroke: var(--i2);
+}
+.wf .wf-l3 {
+	stroke: var(--i3);
+}
+.wf .wf-sd {
+	fill: var(--mp-hero);
+	fill-rule: evenodd;
+	opacity: 0.2;
+}
+.wf .wf-sh {
+	fill: var(--i0);
+	opacity: 0.34;
+}
+.wf-night .wf-sh {
+	fill: var(--mp-hero);
+	opacity: 0.5;
+}
+.wf .wf-wa {
+	fill: var(--water);
+}
+.wf .wf-wl {
+	fill: none;
+	stroke: var(--cloud);
+	stroke-linecap: round;
+	opacity: 0.8;
+}
+.wf-night .wf-wl {
+	stroke: var(--i3);
+	opacity: 0.6;
+}
+.wf .wf-rose {
+	fill: var(--rose);
+}
+.wf .wf-lost {
+	fill: none;
+	stroke: var(--mp-down);
+	stroke-width: 1.8;
+	stroke-dasharray: 3.5 2.5;
+}
+.wf .wf-bm {
+	stop-color: var(--mp-chart-4);
+}
+.wf .wf-face {
+	fill: none;
+	stroke: var(--iron);
+}
+.wf .wf-edge {
+	fill: var(--iron);
+}
+.wf .wf-cl {
+	fill: var(--cloud);
+}
+.wf .wf-cs {
+	fill: var(--cloud-2);
+}
+.wf .wf-far1 .wf-h1 {
+	fill: var(--far-a);
+}
+.wf .wf-far1 .wf-h2 {
+	fill: var(--far-b);
+}
+.wf .wf-far2 .wf-h1 {
+	fill: var(--hill-a);
+}
+.wf .wf-far2 .wf-h2 {
+	fill: var(--hill-b);
+}
+.wf .wf-land {
+	fill: var(--land-a);
+}
+.wf .wf-land2 {
+	fill: var(--land-b);
+}
+.wf .wf-disc {
+	fill: var(--sun);
+}
+.wf .wf-halo {
+	fill: var(--glow);
+	opacity: 0.2;
+}
+.wf-night .wf-halo {
+	opacity: 0.1;
+}
+.wf .wf-ray {
+	fill: var(--glow);
+	opacity: 0.16;
+}
+.wf-night .wf-ray {
+	opacity: 0.06;
+}
+.wf .wf-rays {
+	opacity: var(--rays, 0);
+}
+.wf .wf-pit {
+	fill: color-mix(in srgb, var(--mp-hero-ink) 86%, var(--mp-hero-2));
+}
+.wf .wf-star {
+	fill: var(--mp-hero-ink-2);
+}
+
+/* ---------- the sheets: each a point of no size, put in its place by its transform alone ---------- */
+
+.wf svg {
+	position: absolute;
+	left: 0;
+	top: 0;
+	display: block;
+	overflow: visible;
+}
+.wf div {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 0;
+	height: 0;
+	transform-origin: 0 0;
+}
+.wf :is(.wf-isle, .wf-turn, .wf-pl, .wf-st, .wf-chain, .wf-block, .wf-cloud, .wf-sun, .wf-far, .wf-dune, .wf-cast) {
+	will-change: transform;
+}
+.wf :is(.wf-isle, .wf-hour, .wf-cast) {
+	will-change: transform, opacity;
+}
+.wf .wf-fill {
+	width: 100%;
+	height: 100%;
+}
+.wf .wf-noon {
+	background: linear-gradient(var(--sky-a), var(--air) 46%, var(--sky-b) 82%);
+}
+.wf .wf-dusk {
+	background: linear-gradient(
+		var(--dusk-a),
+		color-mix(in srgb, var(--dusk-a) 40%, var(--dusk-b)) 44%,
+		var(--dusk-b) 82%
+	);
+	opacity: 0;
+}
+.wf .wf-haze {
+	background: linear-gradient(transparent 30%, var(--haze));
+	opacity: 0;
+}
+.wf .wf-cast {
+	width: 200px;
+	height: 200px;
+	margin: -100px;
+	border-radius: 50%;
+	transform-origin: 100px 100px;
+	background: radial-gradient(
+		closest-side,
+		color-mix(in srgb, var(--shade) 60%, transparent),
+		color-mix(in srgb, var(--shade) 26%, transparent) 55%,
+		transparent
+	);
+}
+.wf:not(.wf-night) .wf-night-only {
+	display: none;
+}
+
+/* the thing looked at, stepped out before what stood in its way */
+.wf .wf-step {
+	animation: wf-in 260ms linear;
+	filter: drop-shadow(0 3px 7px color-mix(in srgb, var(--i0) 46%, transparent));
+}
+.wf-night .wf-step {
+	filter: drop-shadow(0 0 9px color-mix(in srgb, var(--mp-chart-4) 62%, transparent));
+}
+@keyframes wf-in {
+	from {
+		opacity: 0;
+	}
+}
+.wf.wf-calm .wf-thing * {
+	transition: none;
+}
+.wf.wf-calm .wf-step {
+	animation: none;
+}

@@ -1,6 +1,6 @@
 """The pieces the wealth documents are made of on the wire: an amount as the web reads it, a piece of a sentence, the
-file a figure came from, a rise or a fall (MA-492), and what would fill a gap. `assets.py` and `pictures.py` build on
-them; the rules are `assets.py`'s."""
+file a figure came from, a rise or a fall (MA-492), a record's two tags (MA-491), and what would fill a gap.
+`assets.py`, `isles.py` and `pictures.py` build on them; the rules are `assets.py`'s."""
 
 from decimal import Decimal
 from typing import Literal
@@ -13,6 +13,11 @@ from mypaisa_agent.domain import overview as o
 from mypaisa_agent.domain.numbers import decimal_text
 
 TWO_PLACES = -2
+
+type KindId = Literal["property", "pensions", "investments", "deposits", "cash"]
+type GroupTone = Literal["c1", "c2", "c3", "c4", "c5"]
+type NatureId = Literal["immovable", "movable"]
+type LiquidityId = Literal["liquid", "marketable", "fixed_term", "locked_in", "illiquid"]
 
 
 class Bit(Wire):
@@ -51,6 +56,15 @@ class Change(Wire):
     size: Literal["small", "medium", "large"] | SkipJsonSchema[None] = None
     words: str | SkipJsonSchema[None] = None
     note: list[Bit]
+
+
+class Tags(Wire):
+    """MA-491: whether a record can be moved, and how soon it is money; `when` stands after the second word."""
+
+    nature: NatureId
+    liquidity: LiquidityId
+    when: str | SkipJsonSchema[None] = None
+    says: str | SkipJsonSchema[None] = None
 
 
 def amount_text(amount: Decimal) -> str:
@@ -114,3 +128,7 @@ def change_out(x: d.Change) -> Change:
 
 def changed(x: d.Change | None) -> Change | None:
     return None if x is None else change_out(x)
+
+
+def tags_out(t: d.Tags | None) -> Tags | None:
+    return None if t is None else Tags(nature=t.nature, liquidity=t.liquidity, when=t.when, says=t.says)

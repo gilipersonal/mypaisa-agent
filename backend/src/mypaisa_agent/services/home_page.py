@@ -1,5 +1,7 @@
-"""Home, pick a month (MA-477, docs/backend/home-month-design.md §1): one read of the household's figures through the
-`HomeReader` the Overview reads by, composed by the wealth maths (`wealth/home_page.py`).
+"""Home, pick a month (MA-477, docs/backend/home-month-design.md §1): one read of the household's figures, composed by
+the wealth maths (`wealth/home_page.py`), with its islands (MA-497, `wealth/isles.py`). They need what each record rose
+by, which its events say, so the read is Assets' own (`AssetsReader.read_home`). Home is every record's for any reader;
+the islands name each one they hold, so a viewer's are of the records shared with them, as Assets' are.
 
 A viewer's document is masked here, from the role the household's members give them (§3.13): every amount 0 and every
 amount label on the line's scale hidden. A share stays while it divides one hidden amount by another, and so do the
@@ -15,9 +17,10 @@ note says it in words. What the debts fell by is the debts' own, and stays as it
 from mypaisa_agent.domain.home_page import Home, Month, Payouts
 from mypaisa_agent.domain.members import Principal
 from mypaisa_agent.domain.money import Currency
-from mypaisa_agent.services.home import HomeReader, masks
-from mypaisa_agent.services.masking import mask_document
-from mypaisa_agent.wealth.home_page import compose_home
+from mypaisa_agent.services.assets import AssetsReader
+from mypaisa_agent.services.home import masks
+from mypaisa_agent.services.masking import mask_document, mask_isles
+from mypaisa_agent.wealth.isles import compose_home_page
 
 
 def masked_home(doc: Home) -> Home:
@@ -38,17 +41,18 @@ def masked_home(doc: Home) -> Home:
             "months": tuple(alone(m) for m in hidden.page.months),
             "payouts": unsized(hidden.page.payouts),
             "loans": tuple(loan.model_copy(update={"part": None}) for loan in hidden.page.loans),
+            "isles": hidden.page.isles and mask_isles(hidden.page.isles),
         }
     )
     return hidden.model_copy(update={"masked": True, "page": page})
 
 
 class HomePageService:
-    def __init__(self, reader: HomeReader) -> None:
+    def __init__(self, reader: AssetsReader) -> None:
         self._reader = reader
 
     async def home(self, principal: Principal, view: str, currency: Currency) -> Home:
         """Home for `view` in `currency`; a view the reader has no tab for is the household's (S1)."""
-        reader, figures = await self._reader.read(principal)
-        doc = compose_home(figures, reader, view, currency)
+        reader, figures, records = await self._reader.read_home(principal)
+        doc = compose_home_page(figures, reader, view, currency, records)
         return masked_home(doc) if masks(reader) else doc

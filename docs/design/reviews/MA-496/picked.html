@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Debts, two looks</title>
+<meta name="claude:search" content="The design picked for the Debts pages of a personal finance app: floating islands, with a switch that turns the same page into engraved travel tickets and back. Live on a laptop, a phone and an iPhone, with dark, low brightness and reduce motion. Every name and figure is made up.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Warm ledger tokens (MyPaisa DS v1), as the round's own page. One live frame; the look is changed by the switch inside it. */
+:root {
+  --bg: #F6F4F1; --surface: #FFFFFF; --fill: #F0EDE8; --line: #E4E0DA; --ink: #14171F; --ink2: #4E5462;
+  --accent: #C2381F; --on-accent: #FFFFFF; --hero: #13213A; --hero-ink: #FFFFFF; --hero-ink2: #B7C2D6; --good: #1D7A3E; --good-bg: #E2F2E7; --focus: #2453C9;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7; --accent: #FFAF9B; --on-accent: #1A0B06;
+  --hero: #1A2944; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0A0F18; --surface: #151C27; --fill: #1E2633; --line: #283141; --ink: #F3F5F8; --ink2: #C5CCD7; --accent: #FFAF9B; --on-accent: #1A0B06;
+  --hero: #1A2944; --good: #5BDB8B; --good-bg: #16301F; --focus: #8FB2FF; color-scheme: dark }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 84px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); overflow-x: clip; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 28px; }
+.top { background: var(--hero); color: var(--hero-ink); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.top h1 { margin: 0; font: 800 clamp(28px, 4.4vw, 40px)/1.1 var(--round); letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; max-width: 76ch; color: var(--hero-ink2); } .top q { color: var(--hero-ink); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; background: var(--bg); }
+.group { display: flex; background: var(--fill); border-radius: 12px; padding: 3px; }
+.bar button, .pages button, .play { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: 600 15px/20px var(--ui); cursor: pointer; }
+.group [aria-pressed="true"], .pages [aria-pressed="true"] { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.group [aria-pressed="true"]::before, .pages [aria-pressed="true"]::before, .one[aria-pressed="true"]::before { content: "\2713\00a0"; }
+.one { background: var(--fill) !important; border-radius: 12px !important; }
+.one[aria-pressed="true"] { background: var(--ink) !important; color: var(--bg) !important; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+h2 { margin: 8px 0 0; font: 800 clamp(24px, 3vw, 30px)/1.15 var(--round); letter-spacing: -0.015em; text-wrap: balance; }
+.intro { margin: 6px 0 0; max-width: 76ch; color: var(--ink2); }
+.opt { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
+h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
+.key { display: inline-grid; place-items: center; min-width: 40px; height: 34px; margin-right: 10px; border-radius: 10px; background: var(--hero); color: var(--hero-ink); font: 800 18px/1 var(--round); }
+.rec { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--good-bg); color: var(--good); font: 700 13px/18px var(--ui); vertical-align: 3px; }
+.lead { margin: 6px 0 0; max-width: 78ch; }
+.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pages .play { background: var(--accent); color: var(--on-accent); margin-left: auto; }
+.try { margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); max-width: 92ch; }
+.stage { width: min(1440px, 100vw - 32px); margin-inline: calc(50% - min(720px, 50vw - 16px)); display: flex; justify-content: center; }
+.frame { overflow: hidden; background: var(--fill); border-radius: 18px; box-shadow: 0 0 0 1px var(--line); }
+.frame.iphone { border-radius: 56px; box-shadow: 0 0 0 10px #10131A, 0 0 0 11px var(--line); margin: 11px; background: #10131A; }
+.frame iframe { display: block; border: 0; transform-origin: 0 0; }
+/* a quarter of the light: 25% of the luminance is 53% of each colour value */
+.dim .frame iframe { filter: brightness(0.53); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.two div { background: var(--surface); border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); padding: 12px 16px; } .two p { margin: 2px 0 0; } .two b { font-weight: 600; color: var(--ink2); font-size: 14px; }
+.own { margin: 0; font-size: 15px; } .own a { color: var(--accent); }
+.foot { color: var(--ink2); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin: 0; max-width: 92ch; }
+@media (max-width: 640px) { html { scroll-padding-top: 140px; } .two { grid-template-columns: minmax(0, 1fr); } .pages .play { margin-left: 0; } .bar button { padding: 0 11px; font-size: 14px; } }
+.now { font-weight: 700; } .carry { margin: 0; padding-left: 20px; max-width: 78ch; color: var(--ink2); } .carry li { margin: 4px 0; }
+</style>
+<div class="wrap" id="wrap">
+  <header class="top">
+    <h1>Debts, in two looks you can switch</h1>
+    <p>You picked the floating islands, and asked for a switch to the tickets, <q>as and when needed</q>. It is on every page, in the same place.</p>
+    <p>This is live: press the switch inside the picture below. Every name and figure is made up.</p>
+  </header>
+  <div class="bar" id="bar" role="toolbar" aria-label="How to show the page"></div>
+  <section class="opt" aria-label="The live page">
+    <div class="pages" id="pages"></div>
+    <p class="try" id="try"></p>
+    <div class="stage"><div class="frame" id="frame"></div></div>
+    <p class="own" id="own"></p>
+  </section>
+  <section class="opt">
+    <h2>What stays when you switch</h2>
+    <ul class="carry">
+      <li>The page and the debt you are on, the month you moved to, and how far you had scrolled.</li>
+      <li>Dark or light, and hidden amounts stay hidden.</li>
+      <li>In the app it would be one choice for everything: Home and Assets use the same switch once they have both looks.</li>
+    </ul>
+  </section>
+  <p class="foot">On a laptop the switch is at the foot of the side bar, over your name. In a phone’s browser it is the row over the picture. On the iPhone it is in the bar at the top. With Reduce Motion on, one look fades into the other and nothing travels.</p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var SIZE = { desk: [1440, 1000], phone: [390, 844], iphone: [402, 874] }, LOOKS = { "1b": "Islands", "1c": "Tickets" };
+  var NAMES = { debts: "Debts", mortgage: "A mortgage", homeloan: "A home loan", card: "The credit card" };
+  var WHERE = { desk: "at the bottom left, over Akash’s name", phone: "just over the picture", iphone: "at the top, beside the back button" };
+  var THEN = {
+    debts: { "1b": "First press the dark button that says Phone plan frees £125 a month, and the tickets open on that same month.", "1c": "Drag the train along the line first, and the islands open on the month you left it at." },
+    mortgage: { "1b": "First press 2024 on the ground, and the tickets open on that year.", "1c": "First press Overpaid under the picture, and the islands open on 2024." },
+    homeloan: { "1b": "First press Jan 2030, the planned payoff, and the tickets open with the loan cleared.", "1c": "First press Planned payoff, and the islands open with the lock undone." },
+    card: { "1b": "First press 1 Nov, and the tickets open on the day of the bill. The card itself turns into the engraved one.", "1c": "First press Sun 1 Nov, and the islands open on the day of the bill." }
+  };
+  // published, the page sits at the root of docs/design; shown from the repo, it sits in reviews/MA-496
+  var base = /\/reviews\/MA-496\/picked\.html$/.test(location.pathname) ? "views/" : "reviews/MA-496/views/";
+  var set = { look: "1b", page: "debts", device: innerWidth < 760 ? "phone" : "desk", dark: false, dim: false, calm: false, play: 0 }, plays = 0, file = "", at = "";
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function button(text, on, go) { var b = el("button", null, text); b.type = "button"; if (on !== null) b.setAttribute("aria-pressed", on ? "true" : "false"); b.addEventListener("click", go); return b; }
+  var view = document.createElement("iframe"), link = el("a", null, "Open this page full screen"), tabs = {}, devices = {};
+  function hash() { return "#" + (set.dark ? "dark" : "light") + (set.calm ? "-calm" : "") + (set.play ? "-play" + set.play : ""); }
+  function name() { return base + set.look + "-" + set.page + "-" + set.device + ".html"; }
+  function words() {
+    var t = $("try"), other = set.look === "1b" ? "1c" : "1b"; t.textContent = "";
+    t.appendChild(el("b", null, "Try it: ")); t.appendChild(document.createTextNode("press ")); t.appendChild(el("b", null, LOOKS[other])); t.appendChild(document.createTextNode(" " + WHERE[set.device] + ". " + THEN[set.page][set.look]));
+    view.title = NAMES[set.page] + ", " + LOOKS[set.look]; link.href = name() + hash();
+    Object.keys(tabs).forEach(function (p) { tabs[p].setAttribute("aria-pressed", p === set.page ? "true" : "false"); });
+    Object.keys(devices).forEach(function (d) { devices[d].setAttribute("aria-pressed", d === set.device ? "true" : "false"); });
+  }
+  function draw() {
+    var s = SIZE[set.device], room = Math.min(1440, innerWidth - 32) - (set.device === "iphone" ? 22 : 0), k = Math.min(1, room / s[0]), box = $("frame");
+    $("wrap").classList.toggle("dim", set.dim); box.className = "frame " + set.device;
+    view.width = s[0]; view.height = s[1]; view.style.transform = k === 1 ? "none" : "scale(" + k + ")"; box.style.width = s[0] * k + "px"; box.style.height = s[1] * k + "px";
+    if (file !== name()) { file = name(); set.play = 0; view.src = file + hash(); } else if (at !== hash()) view.src = file + hash();
+    at = hash(); words();
+  }
+  // the switch is inside the frame: each page says which look it is, so this page keeps up with it
+  addEventListener("message", function (e) { var d = e.data; if (e.source !== view.contentWindow || !d || !LOOKS[d.mypaisaLook] || d.page !== set.page || d.device !== set.device) return; set.look = d.mypaisaLook; file = name(); set.play = 0; at = hash(); words(); });
+  var group = el("div", "group"); [["desk", "Laptop"], ["phone", "Phone"], ["iphone", "iPhone"]].forEach(function (d) { devices[d[0]] = button(d[1], false, function () { set.device = d[0]; draw(); }); group.appendChild(devices[d[0]]); }); $("bar").appendChild(group);
+  [["dark", "Dark"], ["dim", "25% brightness"], ["calm", "Reduce Motion"]].forEach(function (w) { var b = button(w[1], false, function () { set[w[0]] = !set[w[0]]; b.setAttribute("aria-pressed", set[w[0]] ? "true" : "false"); draw(); }); b.className = "one"; $("bar").appendChild(b); });
+  Object.keys(NAMES).forEach(function (p) { tabs[p] = button(NAMES[p], false, function () { set.page = p; draw(); }); $("pages").appendChild(tabs[p]); });
+  var again = button("Play again", null, function () { set.play = ++plays; draw(); }); again.className = "play"; $("pages").appendChild(again);
+  $("frame").appendChild(view); link.target = "_blank"; link.rel = "noopener"; $("own").appendChild(link); $("own").appendChild(document.createTextNode(", best on your phone."));
+  draw(); addEventListener("resize", draw);
+})();
+</script>
+</html>

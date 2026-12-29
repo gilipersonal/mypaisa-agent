@@ -1,0 +1,15 @@
+/* MA-496, 1c: the mortgage, its ticket opened out */
+#rec.rec { background: none; overflow: visible; }
+.mg-pic { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.mg-tag { position: absolute; left: 0; top: 0; pointer-events: none; font: 600 13px/18px var(--mp-font); padding: 1px 7px; border-radius: 6px; background: var(--mp-surface); color: var(--mp-ink); white-space: nowrap; }
+.mg-tag.was { background: var(--t0); color: var(--mp-hero-ink); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--mp-coral); } .t-dark .mg-tag.was { color: var(--mp-ink); }
+.mg-tag.new { background: var(--mp-surface); color: var(--mp-ink); font: 800 17px/24px var(--mp-font-round); padding: 1px 9px; box-shadow: 0 0 0 3px var(--mp-coral); } .mg-tag.yr { background: var(--t0); color: var(--mp-hero-ink); } .t-dark .mg-tag.yr { color: var(--mp-ink); }
+.mg-key { position: absolute; left: 0; right: 0; bottom: 0; padding: 5px 14px 6px !important; background: var(--paper); color: var(--mp-ink); }
+.mg-train { position: absolute; left: 0; top: 0; width: 88px; height: 56px; border-radius: 14px; cursor: grab; } #rec .mg-train:focus-visible { outline-color: var(--mp-hero-ink); }
+.mg-lead { grid-template-columns: minmax(0, 2fr) repeat(6, minmax(0, 1fr)); } .mg-facts { grid-template-columns: repeat(6, auto); } @container tk (min-width: 1001px) { .rc-top { grid-template-columns: 360px minmax(0, 1fr) 150px; } .mg-facts .mp-foot { white-space: nowrap; } .mg-pic .tk-say { max-width: 320px !important; } }
+.tk-dlg .yr-h { color: var(--mp-ink); } .yr-h { position: sticky; top: 0; background: var(--mp-surface); display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; z-index: 1; } .yr-h b { font: 700 17px/22px var(--mp-font); }
+@container tk (max-width: 1000px) { .mg-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mg-lead { grid-template-columns: repeat(6, minmax(0, 1fr)); } .mg-lead .rc-all { grid-column: 1 / -1; padding-bottom: 10px; } .rc-top { grid-template-columns: 280px minmax(0, 1fr) 130px; } .mg-pic .tk-say { min-height: 84px; } }
+@container tk (max-width: 700px) {
+	.mg-pic { overflow: visible; } .mg-pic .tk-say { min-height: 63px; } .mg-pic > .box { height: 200px; } .mg-key { position: static; padding: 5px 16px 6px !important; } .rc-top { grid-template-columns: minmax(0, 1fr); }
+	.mg-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mg-facts .tk-f { padding: 8px 6px 9px 12px; }
+}

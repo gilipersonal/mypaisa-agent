@@ -1,0 +1,16 @@
+{
+ "options": [
+  {
+   "k": "3a",
+   "name": "The turning islands",
+   "lead": "Your five kinds of wealth are islands in one sky, and what you owe hangs below them as stones. Swipe and the islands turn like a carousel. Press one and you fly down to it, where every home, pension, fund, deposit and account is a thing you can press. On a phone the details rise from the bottom in a sheet.",
+   "press": {
+    "home": "Swipe the islands sideways. Then drag the sun along its line to October 2045 and watch the stones go as each loan is paid. On a phone, pull the white sheet up from the bottom. Then press the coloured name on the front island to fly into it.",
+    "assets": "Swipe to the next island. Press a name label to go right up to that one thing, swipe to see the one beside it, and press the back arrow to come out. On a phone, pull the coloured sheet up to half, then to full."
+   },
+   "best": "The picture is how you move through your money, and it feels the same on Home and on Assets.",
+   "cost": "It is the heaviest of the designs to load, and on a phone the lists stay in the sheet until you pull it up."
+  }
+ ],
+ "foot": "Every fact on today’s Home and Assets is on these pages or one press away. An asset’s own page stays as you picked it on 27 December, so “Open this record” goes nowhere here. Text was checked for contrast at full brightness and at a quarter of it. It has not been tried on a real phone, in Safari or with a screen reader yet, and it is tight on a very small phone (320 px wide)."
+}

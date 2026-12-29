@@ -52,6 +52,17 @@ export function upTo<T>(groups: readonly LongGroup<T>[], count: number): LongGro
 	return out;
 }
 
+/** What `upTo` leaves: the rows after the first `count`, under the same headings. */
+export function after<T>(groups: readonly LongGroup<T>[], count: number): LongGroup<T>[] {
+	const out: LongGroup<T>[] = [];
+	let left = count;
+	for (const g of groups) {
+		if (left < g.rows.length) out.push({ ...g, rows: g.rows.slice(left) });
+		left = Math.max(0, left - g.rows.length);
+	}
+	return out;
+}
+
 /** How many rows must be drawn for a jump to a group to bring its heading to the top: all of it, and a step after. */
 export function reaching(groups: readonly LongGroup<unknown>[], id: string): number {
 	const at = groups.findIndex((g) => g.id === id);

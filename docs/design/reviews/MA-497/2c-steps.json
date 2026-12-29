@@ -1,0 +1,18 @@
+{
+  "home": [
+    ["press", ".tb[aria-label^=On]", 1300], ["press", ".tb[aria-label^=On]", 1300], ["press", ".tb[aria-label^=On]", 1300], ["shot", "months"], ["contrast", "months"],
+    ["press", ".i-slider", 300], ["key", "End"], ["wait", 900], ["shot", "clear"], ["contrast", "clear"], ["key", "Home"], ["wait", 700],
+    ["press", ".wb[data-side='member:mashu']", 1100], ["shot", "mashu"], ["contrast", "mashu"], ["press", ".wb[data-side='country:IN']", 1100], ["shot", "india"], ["press", ".wb[data-side=all]", 1000],
+    ["press", ".lf:nth-child(3)", 1100], ["shot", "payout"], ["contrast", "payout"],
+    ["press", ".fg[data-kind=owed]", 700], ["shot", "loans"], ["contrast", "loans"], ["key", "Escape"], ["wait", 400],
+    ["press", ":is([data-testid='mp.head.hide'],[aria-label='Hide amounts'])", 900], ["shot", "hidden"], ["contrast", "hidden"]
+  ],
+  "assets": [
+    ["press", ".lb[data-kind=deposits]", 1100], ["shot", "deposits"], ["contrast", "deposits"],
+    ["press", ".lb[data-kind=investments]", 1100], ["press", ".ob:nth-child(3)", 700], ["shot", "investments"], ["contrast", "investments"],
+    ["press", ".rtb[data-tag=locked_in]", 1100], ["shot", "locked"], ["contrast", "locked"],
+    ["press", ".lb[data-kind=cash]", 1100], ["shot", "cash"], ["contrast", "cash"],
+    ["press", ".a-ev", 1100], ["shot", "all"], ["contrast", "all"],
+    ["press", ".find", 700], ["shot", "find"], ["contrast", "find"], ["key", "Escape"], ["wait", 400]
+  ]
+}

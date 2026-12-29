@@ -1,0 +1,1115 @@
+/* Home as the turning islands (MA-497, 3a; docs/design/reviews/MA-497/3a/home.css). On a phone the whole of it is the
+   picture and the sheet that stands over it; from 760 px of page the sheet is a card in the picture and two cards stand
+   below. The kinds' colours, the sky's and the picker are isles.css's. */
+
+/* ---------- the sky ---------- */
+.hi-sky {
+	position: relative;
+	isolation: isolate;
+	min-width: 0;
+	color: var(--isl-sky-ink);
+}
+.hi-world {
+	position: absolute;
+	z-index: 0;
+	inset: 0;
+	background: linear-gradient(var(--isl-sky-a), var(--isl-sky-b) 78%);
+	cursor: grab;
+	-webkit-tap-highlight-color: transparent;
+}
+.hi-world:active {
+	cursor: grabbing;
+}
+/* a little haze high in the day sky, so that small words on it are read with the screen turned down to a quarter */
+.hi-world::after {
+	position: absolute;
+	inset: 0 0 auto;
+	height: 250px;
+	background: linear-gradient(color-mix(in srgb, var(--mp-hero-ink) 32%, transparent) 38%, transparent);
+	content: '';
+	pointer-events: none;
+}
+.t-dark .hi-world::after {
+	content: none;
+}
+
+/* ---------- what we have ---------- */
+.hi-top {
+	position: relative;
+	z-index: 4;
+	padding: 0 4px;
+	transition: opacity 260ms linear;
+	pointer-events: none;
+}
+.hi-top :is(button, a) {
+	pointer-events: auto;
+}
+.hi-lab {
+	display: flex;
+	min-height: 24px;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+.hi-lab h2 {
+	font: 600 16px/22px var(--mp-font);
+}
+/* only a script puts the keyboard's place on it, and there is nothing there to press */
+.mp .hi-lab h2:focus-visible {
+	outline: none;
+}
+.hi-cur {
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+	gap: 4px;
+	margin: -10px 0;
+	font: 600 15px/20px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.hi-cur .lc,
+.hi-all .lc {
+	width: 16px;
+	height: 16px;
+}
+.hi-all {
+	display: inline-flex;
+	min-width: 44px;
+	min-height: 44px;
+	align-items: center;
+	gap: 5px;
+	margin: -11px 0;
+	padding: 0 14px 0 10px;
+	border-radius: 22px;
+	background: var(--mp-surface);
+	box-shadow: 0 3px 10px color-mix(in srgb, var(--mp-hero) 18%, transparent);
+	color: var(--mp-ink);
+	font: 600 15px/20px var(--mp-font);
+	cursor: pointer;
+}
+.hi-sum {
+	margin-left: -2px;
+	font: 800 54px/54px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.03em;
+	white-space: nowrap;
+	/* a figure in crores is longer than one in pounds: it steps down to fit */
+	font-size: min(54px, calc((100cqi - 40px) / (var(--n) * 0.56)));
+}
+.hi-two {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0 4px;
+	margin-top: 6px;
+	transition:
+		opacity 220ms linear,
+		visibility 0s;
+}
+.hi-cell {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+}
+.hi-lb {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font: 400 14px/18px var(--mp-font);
+	white-space: nowrap;
+}
+.hi-lb i {
+	width: 10px;
+	height: 10px;
+	flex: none;
+	border-radius: 3px;
+	background: linear-gradient(135deg, var(--mp-chart-line) 50%, var(--mp-chart-2) 50%);
+}
+.hi-c-owed .hi-lb i {
+	background: var(--isl-stone);
+}
+.hi-cell > b {
+	font: 800 20px/24px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.01em;
+}
+.hi-by {
+	display: flex;
+	/* one line: beside a long amount its words have no room, and go rather than run into the next one */
+	min-width: min-content;
+	height: 21px;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 4px;
+	overflow: clip;
+	overflow-clip-margin: 5px;
+	font: 400 13.5px/18px var(--mp-font);
+	white-space: nowrap;
+	pointer-events: auto;
+}
+.hi-by .lit[data-size] {
+	--lit-fs: 14px;
+	--lit-h: 21px;
+}
+.hi-rest {
+	position: relative;
+	z-index: 3;
+	padding: 10px 4px 0;
+	font: 400 14px/20px var(--mp-font);
+	pointer-events: none;
+}
+
+/* ---------- the sun, on its way over the islands ---------- */
+.hi-way-in {
+	position: relative;
+	z-index: 3;
+	height: 74px;
+	margin-top: 4px;
+	pointer-events: none;
+	transition:
+		opacity 220ms linear,
+		visibility 0s;
+}
+.hi-arc {
+	position: absolute;
+	inset: 0 auto 0 0;
+}
+.hi-track {
+	position: absolute;
+	top: 0;
+	height: 100%;
+	outline: none;
+	touch-action: pan-y;
+}
+.hi-track > svg {
+	position: absolute;
+	top: 0;
+	max-width: none;
+	overflow: visible;
+}
+.hi-track > svg path {
+	fill: none;
+	stroke: var(--isl-sky-ink);
+}
+.hi-track > svg .hi-grab {
+	stroke: transparent;
+	stroke-width: 44;
+	cursor: pointer;
+	pointer-events: stroke;
+}
+.hi-track > svg .hi-way {
+	stroke: color-mix(in srgb, var(--mp-hero) 58%, var(--isl-sky-a));
+	stroke-width: 2;
+	stroke-dasharray: 1 2;
+	animation: hi-way 800ms var(--mp-ease-sheet) 120ms backwards;
+}
+.t-dark .hi-track > svg .hi-way {
+	stroke: var(--mp-hero-ink-2);
+}
+.hi-track > svg .hi-gone {
+	stroke-linecap: round;
+	stroke-width: 4;
+}
+.hi-track > svg .hi-nick {
+	stroke-linecap: round;
+	stroke-width: 2.5;
+}
+.hi-knob {
+	position: absolute;
+	z-index: 2;
+	top: 0;
+	left: 0;
+	width: 0;
+	height: 0;
+	will-change: transform;
+}
+.hi-orb {
+	position: absolute;
+	display: grid;
+	width: 52px;
+	height: 52px;
+	place-items: center;
+	translate: -50% -50%;
+	cursor: grab;
+	pointer-events: auto;
+	animation: hi-sun 620ms var(--mp-ease-sheet) 120ms backwards;
+}
+.hi-orb > svg {
+	position: absolute;
+	inset: 0;
+	width: 52px;
+	height: 52px;
+	transition: transform 200ms var(--mp-ease-sheet);
+}
+.hi-orb > svg path {
+	fill: var(--mp-hero);
+	stroke: none;
+}
+.hi-orb > i {
+	position: relative;
+	display: grid;
+	width: 34px;
+	height: 34px;
+	place-items: center;
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--mp-chart-4) 34%, var(--mp-pause-bg));
+	box-shadow:
+		0 0 0 2.5px var(--mp-hero),
+		0 0 26px 8px color-mix(in srgb, var(--mp-pause-bg) 70%, transparent);
+	color: var(--mp-hero);
+}
+.hi-orb .lc {
+	width: 16px;
+	height: 16px;
+}
+.hi-track.drags .hi-orb {
+	cursor: grabbing;
+}
+.hi-track.drags .hi-orb > svg {
+	transform: scale(1.12) rotate(15deg);
+}
+/* at night it is the moon */
+.t-dark .hi-orb > svg {
+	opacity: 0;
+}
+.t-dark .hi-orb > i {
+	background: var(--mp-hero-ink);
+	box-shadow:
+		0 0 0 2px var(--mp-hero),
+		0 0 30px 9px color-mix(in srgb, var(--mp-hero-ink-2) 40%, transparent);
+}
+/* the ring is on the sun, the part that moves, not round its whole way */
+.hi-arc .hi-track:focus-visible {
+	outline: none;
+	box-shadow: none;
+}
+.hi-track:focus-visible .hi-orb {
+	border-radius: 50%;
+	outline: 3px solid var(--isl-sky-ink);
+	outline-offset: 1px;
+}
+.hi-year {
+	position: absolute;
+	font: 600 13px/18px var(--mp-font);
+	transform: translateX(-50%);
+	transition: opacity 160ms linear;
+	white-space: nowrap;
+}
+.hi-year.off {
+	opacity: 0;
+}
+.hi-last {
+	position: absolute;
+	top: 50px;
+	right: 0;
+	font: 600 14px/18px var(--mp-font);
+	transition: opacity 160ms linear;
+}
+.hi-last.off {
+	opacity: 0;
+}
+
+/* one capsule under the sun's way: the month, what goes next, on to it, and back to today */
+.hi-cap {
+	position: absolute;
+	top: 29px;
+	left: 50%;
+	display: flex;
+	max-width: calc(100% - 124px);
+	height: 46px;
+	align-items: stretch;
+	border-radius: 23px;
+	background: var(--mp-surface);
+	box-shadow: 0 3px 12px color-mix(in srgb, var(--mp-hero) 20%, transparent);
+	color: var(--mp-ink);
+	pointer-events: auto;
+	transform: translateX(-50%);
+}
+.hi-cap button {
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+.hi-cap button:focus-visible {
+	border-radius: 23px;
+	outline: 3px solid var(--mp-focus);
+	outline-offset: -3px;
+}
+.hi-back {
+	position: relative;
+	display: grid;
+	width: 46px;
+	flex: none;
+	place-items: center;
+}
+.hi-back::after {
+	position: absolute;
+	top: 11px;
+	right: 0;
+	bottom: 11px;
+	width: 1px;
+	background: var(--mp-line);
+	content: '';
+}
+.hi-cap .lc {
+	width: 18px;
+	height: 18px;
+	flex: none;
+}
+.hi-next {
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	gap: 8px;
+	padding: 0 10px 0 20px;
+	font: 400 14px/17px var(--mp-font);
+	text-align: left;
+	transition: transform 160ms var(--mp-ease);
+}
+.hi-back + .hi-next {
+	padding-left: 12px;
+}
+.hi-next:active {
+	transform: scale(0.98);
+}
+.hi-next.end {
+	padding-right: 20px;
+	cursor: default;
+}
+.hi-next > span {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	white-space: nowrap;
+}
+.hi-next > span > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.hi-next b {
+	font: 800 17px/20px var(--mp-font-round);
+}
+
+/* flying to Assets, everything over the picture steps aside */
+.hi-sky.goes > :is(.hi-top, .hi-way-in, .hi-rest, .hi-dock) {
+	opacity: 0;
+	transition: opacity 260ms linear;
+}
+/* the sheet comes up to half: the shares and the sun step aside, so the islands are always seen over it */
+.hi-sky[data-sheet='half'] :is(.hi-two, .hi-way-in),
+.hi-sky[data-sheet='full'] :is(.hi-two, .hi-way-in) {
+	opacity: 0;
+	transition:
+		opacity 160ms linear,
+		visibility 0s 160ms;
+	visibility: hidden;
+}
+
+/* a narrow picture: fewer words over it, the same figures */
+.hi-sky.slim .hi-two {
+	column-gap: 8px;
+}
+.hi-sky.slim :is(.hi-last, .hi-turn) {
+	display: none;
+}
+.hi-sky.slim .hi-cap {
+	max-width: calc(100% - 96px);
+}
+.hi-sky.slim .hi-by {
+	gap: 4px;
+	font-size: 12.5px;
+	letter-spacing: -0.01em;
+}
+.hi-sky.slim .hi-by .lit[data-size] {
+	--lit-fs: 13px;
+	--lit-h: 20px;
+}
+.hi-sky.slim .hi-year,
+.hi-sky.tiny .hi-by > span:last-child {
+	display: none;
+}
+.hi-sky.tiny .hi-cap {
+	left: 54%;
+}
+.hi-sky.tiny .hi-next {
+	gap: 4px;
+	padding: 0 8px 0 14px;
+}
+
+/* ---------- the first line of the sheet: what is in front ---------- */
+.hi-front {
+	position: relative;
+	display: grid;
+	min-height: 52px;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 1px 10px;
+	padding-right: 22px;
+	color: var(--mp-ink);
+}
+.hi-front .hi-nm {
+	font: 700 22px/27px var(--mp-font);
+	letter-spacing: -0.015em;
+}
+.hi-front b {
+	font: 800 24px/27px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.01em;
+	text-align: right;
+}
+.hi-front .hi-no {
+	display: flex;
+	height: 20px;
+	min-width: 0;
+	flex-wrap: wrap;
+	column-gap: 0.28em;
+	overflow: hidden;
+	color: var(--mp-ink-2);
+	font: 400 14px/20px var(--mp-font);
+	white-space: nowrap;
+}
+/* its own line: the words have all that the change beside them leaves */
+.hi-front .hi-l2 {
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	grid-column: 1 / -1;
+}
+.hi-front .lit[data-size] {
+	--lit-fs: 14px;
+	--lit-h: 20px;
+}
+.hi-front > .lc {
+	position: absolute;
+	top: 50%;
+	right: -4px;
+	width: 22px;
+	height: 22px;
+	color: var(--k);
+	stroke-width: 2.6;
+	transform: translateY(-50%);
+}
+.hi-front:active {
+	opacity: 0.7;
+}
+
+/* ---------- the parts under it ---------- */
+.hi-body,
+.hi-sec {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+}
+.hi-pick {
+	padding: 6px 0;
+}
+.hi-sec {
+	padding: 14px 0 4px;
+}
+.hi-body > * + .hi-sec {
+	margin-top: 8px;
+	border-top: 1px solid var(--mp-line);
+}
+.hi-sec h3 {
+	padding-top: 6px;
+	font: 600 17px/22px var(--mp-font);
+	letter-spacing: -0.01em;
+}
+.hi-sec h3:first-child {
+	padding-top: 0;
+}
+.hi-hd {
+	display: flex;
+	min-height: 44px;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+/* today's card of what pays out, in the sheet, is a part of it and no card */
+.hi-body > .hm-pay.mp-card {
+	margin-top: 8px;
+	padding: 6px 0 0;
+	border: 0;
+	border-top: 1px solid var(--mp-line);
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+}
+
+.hi-who {
+	position: relative;
+	display: grid;
+	width: 100%;
+	min-height: 50px;
+	grid-template-columns: minmax(0, 1fr) auto 42px;
+	align-content: center;
+	align-items: baseline;
+	gap: 0 8px;
+	padding: 4px 0 5px;
+	color: var(--mp-ink);
+	font: 400 16px/21px var(--mp-font);
+	text-align: left;
+}
+button.hi-who {
+	cursor: pointer;
+}
+.hi-who b {
+	font: 800 18px/22px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+}
+.hi-who .hi-pc {
+	color: var(--mp-ink-2);
+	font: 400 14px/20px var(--mp-font);
+	text-align: right;
+}
+.hi-bar {
+	height: 12px;
+	grid-column: 1 / -1;
+	margin-top: 3px;
+}
+.hi-bar > span {
+	display: flex;
+	height: 100%;
+	gap: 1.5px;
+	overflow: hidden;
+	border-radius: 4px;
+}
+.hi-bar i {
+	min-width: 1.5px;
+	background: var(--k);
+}
+.hi-who.on::before {
+	position: absolute;
+	inset: 0 -10px;
+	border-radius: 12px;
+	box-shadow: inset 0 0 0 2px var(--mp-ink);
+	content: '';
+	pointer-events: none;
+}
+.hi-who.on .hi-nm {
+	font-weight: 600;
+}
+
+.hi-sums > div {
+	display: flex;
+	min-height: 48px;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+.hi-sums dt {
+	min-width: 0;
+	font: 400 16px/21px var(--mp-font);
+}
+.hi-sums small {
+	display: block;
+	color: var(--mp-ink-2);
+	font: 400 14px/18px var(--mp-font);
+}
+.hi-sums dd {
+	flex: none;
+	font: 800 18px/22px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+}
+.hi-sums .lit[data-size] {
+	--lit-fs: 16px;
+	--lit-h: 25px;
+}
+
+/* what is owed, in stone */
+.hi-owed {
+	padding: 10px 0;
+}
+.hi-owed > button {
+	display: grid;
+	width: 100%;
+	min-height: 64px;
+	grid-template-columns: 38px minmax(0, 1fr) auto 18px;
+	align-content: center;
+	align-items: center;
+	gap: 0 12px;
+	padding: 9px 12px 9px 14px;
+	border-radius: 16px;
+	background: var(--mp-hero);
+	color: var(--mp-hero-ink);
+	font: 600 16px/21px var(--mp-font);
+	text-align: left;
+	cursor: pointer;
+}
+.t-dark .hi-owed > button {
+	background: var(--mp-hero-2);
+}
+.hi-owed b {
+	font: 800 20px/24px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+}
+.hi-owed .hi-no {
+	grid-column: 2 / span 2;
+	grid-row: 2;
+	color: var(--mp-hero-ink-2);
+	font: 400 14px/18px var(--mp-font);
+}
+.hi-owed .lc {
+	width: 18px;
+	height: 18px;
+	grid-column: 4;
+	grid-row: 1 / span 2;
+}
+.hi-owed button > i {
+	position: relative;
+	height: 32px;
+	grid-row: 1 / span 2;
+}
+.hi-owed u {
+	--lit-edge: color-mix(in srgb, var(--mp-hero-ink-2) 92%, var(--mp-hero));
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: 24px;
+	height: 24px;
+	border-radius: 2px;
+	background: color-mix(in srgb, var(--mp-hero-ink-2) 64%, var(--mp-hero));
+	box-shadow: inset 0 4px 0 var(--lit-edge);
+}
+.hi-owed u:nth-child(2) {
+	left: 26px;
+	width: 12px;
+	height: 13px;
+}
+.hi-owed u:nth-child(3) {
+	bottom: 25px;
+	left: 7px;
+	width: 9px;
+	height: 8px;
+	box-shadow: inset 0 3px 0 var(--lit-edge);
+}
+.hi-foot {
+	padding: 14px 0 4px;
+	color: var(--mp-ink-2);
+	font: 400 14px/20px var(--mp-font);
+	text-wrap: pretty;
+}
+
+/* ---------- a loan, and all of them, over the page ---------- */
+.hi-big {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+	font: 800 42px/48px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.02em;
+}
+.hi-big .lit[data-size] {
+	--lit-fs: 16px;
+	--lit-h: 25px;
+	letter-spacing: 0;
+}
+.hi-sub {
+	color: var(--mp-ink-2);
+	font: 400 16px/21px var(--mp-font);
+}
+.hi-facts {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 14px 16px;
+	padding: 16px 0 14px;
+}
+.hi-facts dt,
+.hi-facts .hi-no {
+	color: var(--mp-ink-2);
+	font: 400 14px/19px var(--mp-font);
+}
+.hi-facts dd:not(.hi-no) {
+	font: 800 21px/27px var(--mp-font-round);
+}
+.hi-note {
+	padding-bottom: 14px;
+	color: var(--mp-ink-2);
+	font: 400 14px/20px var(--mp-font);
+}
+.hi-goes {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+	gap: 10px;
+}
+
+/* ---------- the phone: the picture is the page ---------- */
+@container page (max-width: 759px) {
+	.mp-pagepad.hi-page {
+		position: relative;
+		flex: 1 0 auto;
+		min-height: max(100%, 540px);
+		padding-bottom: 0;
+		overflow: hidden;
+	}
+	/* the picture runs under the head, so the head and the sky are one */
+	.hi-page > :not(.hi-sky, .sr-only) {
+		position: relative;
+		z-index: 2;
+	}
+	.hi-page .mp-pagehead p {
+		color: var(--isl-sky-ink-2);
+	}
+	.hi-page .mp-pagehead h1 {
+		color: var(--isl-sky-ink);
+	}
+	.hi-sky {
+		position: static;
+		flex: 1;
+	}
+	.hi-way-in {
+		margin-inline: -16px;
+	}
+	.hi-last {
+		right: 12px;
+	}
+	.hi-sum {
+		font-size: min(54px, calc((100cqi - 40px) / (var(--n) * 0.56)));
+	}
+}
+@container page (min-width: 600px) and (max-width: 759px) {
+	.hi-way-in {
+		margin-inline: -24px;
+	}
+}
+@container page (max-width: 374px) {
+	.hi-cell > b {
+		font-size: 18px;
+	}
+	.hi-by .lit[data-size] {
+		--lit-fs: 13px;
+	}
+}
+
+/* ---------- the wide page ---------- */
+.hi-sky.wide {
+	height: 736px;
+	overflow: hidden;
+	border-radius: var(--mp-r-hero);
+	box-shadow: var(--mp-shadow);
+}
+.hi-sky.wide .hi-top {
+	display: flex;
+	box-sizing: border-box;
+	width: var(--hi-across);
+	align-items: flex-start;
+	gap: 0 24px;
+	padding: 20px 0 0 26px;
+}
+.hi-sky.wide .hi-total {
+	flex: none;
+}
+.hi-sky.wide .hi-lab {
+	justify-content: flex-start;
+	gap: 14px;
+}
+.hi-sky.wide .hi-sum {
+	font-size: min(60px, calc((var(--hi-across) - 40px) / (var(--n) * 0.56)));
+	line-height: 64px;
+}
+.hi-sky.wide .hi-two {
+	flex: 1;
+	grid-template-columns: auto auto;
+	justify-content: start;
+	gap: 0 18px;
+	margin-top: 2px;
+}
+.hi-sky.wide .hi-cell > b {
+	font-size: 23px;
+	line-height: 28px;
+}
+.hi-sky.wide .hi-way-in {
+	height: 92px;
+	margin-top: 2px;
+}
+.hi-sky.wide .hi-rest {
+	padding: 10px 26px 0;
+}
+.hi-sky.wide .hi-cap {
+	top: 34px;
+	height: 48px;
+	border-radius: 24px;
+}
+.hi-sky.wide .hi-last {
+	top: 66px;
+	right: 26px;
+}
+.hi-sky.wide .hi-card {
+	position: absolute;
+	z-index: 5;
+	top: 14px;
+	right: 14px;
+	bottom: 14px;
+	display: flex;
+	width: var(--hi-card);
+}
+.hi-sky.wide .hi-card .sht-card {
+	display: flex;
+	width: 100%;
+	min-height: 0;
+	flex-direction: column;
+	margin: 0;
+	border-radius: 20px;
+	box-shadow: var(--mp-shadow-raised);
+}
+.hi-sky.wide .hi-card .sht-in {
+	margin: 0;
+	padding: 16px 20px 10px;
+	border-bottom: 1px solid var(--mp-line);
+}
+.hi-sky.wide .hi-card .sht-head {
+	padding: 0;
+}
+.hi-sky.wide .hi-card .sht-body {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	overflow-y: auto;
+	padding: 0 20px 4px;
+	touch-action: auto;
+}
+.hi-sky.wide .hi-body {
+	flex: 1 0 auto;
+	justify-content: space-between;
+}
+.hi-sky.wide .hi-who {
+	min-height: 49px;
+}
+.hi-sky.wide .hi-sec {
+	padding: 11px 0 3px;
+}
+.hi-sky.wide .hi-body > * + .hi-sec {
+	margin-top: 5px;
+}
+.hi-sky.wide .hi-sums small {
+	font-size: 13px;
+}
+.hi-sky.wide .hi-owed > button {
+	gap: 0 8px;
+	padding: 9px 8px 9px 12px;
+}
+.hi-sky.wide .hi-owed .hi-no {
+	font-size: 13px;
+	white-space: nowrap;
+}
+/* a narrow card, or a long amount: the drawn stones give their room to the words */
+.hi-sky.wide :is(.hi-owed.long, .hi-owed.slim) > button {
+	grid-template-columns: minmax(0, 1fr) auto 18px;
+	padding-left: 14px;
+}
+.hi-sky.wide :is(.hi-owed.long, .hi-owed.slim) > button > i {
+	display: none;
+}
+.hi-sky.wide :is(.hi-owed.long, .hi-owed.slim) .hi-no {
+	grid-column: 1 / span 2;
+}
+.hi-sky.wide :is(.hi-owed.long, .hi-owed.slim) .lc {
+	grid-column: 3;
+}
+.hi-dock {
+	position: absolute;
+	z-index: 5;
+	bottom: 14px;
+	left: 14px;
+	display: flex;
+	box-sizing: border-box;
+	width: calc(var(--hi-across) - 14px);
+	align-items: center;
+	gap: 2px;
+	padding: 6px;
+	border-radius: 20px;
+	background: var(--mp-surface);
+	box-shadow: var(--mp-shadow-raised);
+	color: var(--mp-ink);
+}
+.hi-dock .isl-pick {
+	min-width: 0;
+	flex: 1;
+}
+.hi-turn {
+	display: grid;
+	width: 44px;
+	height: 64px;
+	flex: none;
+	place-items: center;
+	border-radius: 14px;
+	cursor: pointer;
+}
+.hi-turn .lc {
+	width: 20px;
+	height: 20px;
+}
+.hi-below {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 376px;
+	align-items: stretch;
+	gap: 16px;
+}
+.hi-below > :only-child {
+	grid-column: 1 / -1;
+}
+.hi-below > .mp-card {
+	min-width: 0;
+	box-sizing: border-box;
+	padding: 8px 20px 16px;
+}
+.hi-below .hi-sec {
+	padding: 0;
+}
+.hi-page.hi-page > .hi-foot {
+	padding: 0 4px;
+}
+@container page (min-width: 760px) and (max-width: 999px) {
+	.hi-below {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.hi-sky.wide {
+		height: 720px;
+	}
+	.hi-sky.wide .hi-top {
+		flex-direction: column;
+	}
+}
+
+:is(.hi-cur, .hi-all, .hi-front, .hi-who, .hi-owed > button, .hi-turn):focus-visible {
+	border-radius: 12px;
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+
+@media (hover: hover) {
+	.hi-turn:hover {
+		background: var(--mp-surface-2);
+	}
+	button.hi-who:hover .hi-nm,
+	.hi-front:hover .hi-nm {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+	.hi-owed > button:hover {
+		filter: brightness(1.15);
+	}
+}
+@keyframes hi-sun {
+	from {
+		opacity: 0;
+		transform: scale(0.4) rotate(-60deg);
+	}
+}
+@keyframes hi-way {
+	from {
+		stroke-dasharray: 0 2;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.hi-orb,
+	.hi-track .hi-way {
+		animation: none;
+	}
+	.hi-top,
+	.hi-two,
+	.hi-way-in,
+	.hi-last,
+	.hi-year,
+	.hi-next,
+	.hi-orb > svg {
+		transition: none;
+	}
+}
+
+/* ---------- while the figures are read ---------- */
+.hi-wait .mp-skel {
+	background: color-mix(in srgb, var(--mp-ink) 13%, transparent);
+}
+.hi-wait :is(.hi-w-sum, .hi-w-two, .hi-w-dock, .hi-w-card, .hi-w-low) {
+	display: flex;
+}
+.hi-w-sum {
+	flex-direction: column;
+	gap: 10px;
+	padding: 6px 0 14px;
+}
+.hi-w-sum i {
+	width: 92px;
+	height: 14px;
+}
+.hi-w-sum i + i {
+	width: 246px;
+	height: 42px;
+	border-radius: 10px;
+}
+.hi-w-two {
+	gap: 24px;
+}
+.hi-w-two i {
+	width: 150px;
+	max-width: 44%;
+	height: 56px;
+	border-radius: 10px;
+}
+.hi-w-line {
+	position: relative;
+	z-index: 3;
+	display: grid;
+	justify-content: center;
+	padding-top: 24px;
+}
+.hi-w-line i {
+	width: 220px;
+	height: 44px;
+	border-radius: 22px;
+}
+.hi-wait :is(.hi-w-dock, .hi-w-card, .hi-w-low) {
+	position: absolute;
+	z-index: 5;
+	background: var(--mp-surface);
+}
+/* the sheet's first line, over the tab bar */
+.hi-w-low {
+	inset: auto 0 0;
+	justify-content: space-between;
+	padding: 24px 24px calc(100px + env(safe-area-inset-bottom, 0px));
+	border-radius: 34px 34px 0 0;
+}
+.hi-w-low i {
+	width: 110px;
+	height: 28px;
+}
+.hi-w-card {
+	inset: 14px 14px 14px auto;
+	width: 330px;
+	box-sizing: border-box;
+	flex-direction: column;
+	gap: 24px;
+	padding: 24px 20px;
+	border-radius: 20px;
+}
+.hi-w-card i {
+	height: 40px;
+	border-radius: 10px;
+}
+.hi-w-dock {
+	bottom: 14px;
+	left: 14px;
+	right: 366px;
+	gap: 14px;
+	padding: 14px 20px;
+	border-radius: 20px;
+}
+.hi-w-dock i {
+	flex: 1;
+	height: 62px;
+	border-radius: 12px;
+}
+.hi-wait.wide .hi-top {
+	flex-wrap: wrap;
+}
+.hi-wait.wide :is(.hi-top, .hi-w-line) {
+	width: calc(100% - 352px);
+}
+.hi-wait.wide .hi-w-two {
+	flex: 1 0 200px;
+}

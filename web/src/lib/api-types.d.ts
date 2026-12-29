@@ -421,6 +421,7 @@ export interface components {
             groups: components["schemas"]["ListGroup"][];
             /** Head */
             head: string;
+            isles?: components["schemas"]["Isles"];
             /**
              * Masked
              * @constant
@@ -1697,6 +1698,7 @@ export interface components {
              * @enum {string}
              */
             debt: "falls" | "stays" | "none";
+            isles?: components["schemas"]["Isles"];
             /** Line */
             line?: components["schemas"]["HomeLine"];
             /** Loans */
@@ -1940,6 +1942,189 @@ export interface components {
             rows: components["schemas"]["InsidePart"][];
             /** Title */
             title: string;
+        };
+        /**
+         * Isle
+         * @description A kind as an island, with every record it has, the largest first.
+         */
+        Isle: {
+            /** Alt */
+            alt?: components["schemas"]["Fig"];
+            /** Brief */
+            brief: string;
+            /** Changes */
+            changes: components["schemas"]["Change"][];
+            /** Count */
+            count: string;
+            fig: components["schemas"]["Fig"];
+            /** Href */
+            href: string;
+            id: components["schemas"]["KindId"];
+            /** Label */
+            label: string;
+            /** Part */
+            part: number;
+            /** Pct */
+            pct: string;
+            /** Soon */
+            soon: components["schemas"]["IsleSoon"][];
+            /** Things */
+            things: components["schemas"]["IsleThing"][];
+            tone: components["schemas"]["GroupTone"];
+            /** Where */
+            where: components["schemas"]["IslePart"][];
+            /** Who */
+            who: components["schemas"]["IslePart"][];
+        };
+        /**
+         * IslePart
+         * @description A member's or a country's part of one island.
+         */
+        IslePart: {
+            /** Count */
+            count: number;
+            fig: components["schemas"]["Fig"];
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Share */
+            share: number;
+        };
+        /**
+         * IsleSoon
+         * @description The part of one island that is as soon to be money.
+         */
+        IsleSoon: {
+            /** Count */
+            count: number;
+            fig: components["schemas"]["Fig"];
+            id: components["schemas"]["LiquidityId"];
+            /** Label */
+            label: string;
+            /** Share */
+            share: number;
+        };
+        /**
+         * IsleStone
+         * @description A debt as a stone, its `part` today's on the islands' scale.
+         */
+        IsleStone: {
+            fig: components["schemas"]["Fig"];
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** On */
+            on?: components["schemas"]["KindId"];
+            /** Part */
+            part: number;
+            /** Repaid */
+            repaid?: number;
+            /** Short */
+            short: string;
+        };
+        /**
+         * IsleThing
+         * @description A record on its island. Each of `up`, `down`, `built`, `pays`, `gone` and `locked` is left out where there is
+         *     nothing to say.
+         */
+        IsleThing: {
+            /** Alt */
+            alt?: components["schemas"]["Fig"];
+            /**
+             * Built
+             * @constant
+             */
+            built?: false;
+            change?: components["schemas"]["Change"];
+            /** Down */
+            down?: number;
+            fig: components["schemas"]["Fig"];
+            /** Gone */
+            gone?: number;
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /**
+             * Locked
+             * @constant
+             */
+            locked?: true;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string;
+            /** Part */
+            part: number;
+            /** Pays */
+            pays?: string;
+            /** Short */
+            short: string;
+            tags?: components["schemas"]["Tags"];
+            /** Up */
+            up?: number;
+            /** Where */
+            where: string;
+            /** Who */
+            who: string[];
+        };
+        /**
+         * Isles
+         * @description `even` when amounts are hidden, so every one is the same size; `stones` left out on Assets.
+         */
+        Isles: {
+            /**
+             * Even
+             * @constant
+             */
+            even?: true;
+            /** Kinds */
+            kinds: components["schemas"]["Isle"][];
+            /** Members */
+            members: components["schemas"]["IslesOf"][];
+            /** Places */
+            places: components["schemas"]["IslesOf"][];
+            /** Stones */
+            stones?: components["schemas"]["IsleStone"][];
+        };
+        /**
+         * IslesOf
+         * @description A member's or a country's part of everything, and across the islands.
+         */
+        IslesOf: {
+            /** Alt */
+            alt?: components["schemas"]["Fig"];
+            /** Count */
+            count: string;
+            fig: components["schemas"]["Fig"];
+            /** Id */
+            id: string;
+            /** Kinds */
+            kinds: components["schemas"]["IslesOfKind"][];
+            /** Label */
+            label: string;
+            /** Pct */
+            pct: string;
+            /** Share */
+            share: number;
+        };
+        /**
+         * IslesOfKind
+         * @description What a member or a country has of one island: `share` of all they have, `ofIsle` of the island.
+         */
+        IslesOfKind: {
+            /** Brief */
+            brief: string;
+            fig: components["schemas"]["Fig"];
+            id: components["schemas"]["KindId"];
+            /** Ofisle */
+            ofIsle: number;
+            /** Share */
+            share: number;
         };
         /** JointLoan */
         JointLoan: {

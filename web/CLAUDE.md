@@ -70,6 +70,12 @@ web/
   every total is the api's own, never added up here; a count is of the records it sent.
 - **A figure that rose or fell** (MA-492) is drawn by `components/records/change/Lit.svelte` from the api's `Change`,
   on Home and Assets: the arrow is the direction, the colour what it means for the household, the size the api's.
+- **The islands** (MA-497): a Home or an Assets whose document has `isles` is drawn as five islands on a ring; one
+  without is drawn as before them. `lib/world/` is the picture: pure maths and the scene, tested in Node, with three.js
+  fetched by `world/open.ts` alone, after the figures, and `world/flat/` in its place where there is no 3D. Its paint is
+  read from the tokens (`stuff.ts`). `components/isles/` is what both pages share, `components/{home,records}/isles/` the
+  pages, `components/sheets/` the sheet that stands at a phone's foot and the one over it, never a third. Every length is
+  the api's (`#lib/wealth/isles.ts`); the picture is `aria-hidden`, and tabs, buttons and a slider say what it shows.
 - **The page shell:** pages sit inside the shell in `components/shell/`; the design system's adaptive shell
   (`.mp-app`, `.mp-shell`, `.mp-cols`) arrives with the first real screens (MA-199, MA-183 to MA-185).
 

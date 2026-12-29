@@ -1,0 +1,12 @@
+{"debts": [
+["press", "[data-do=next]", 250], ["shot", "1-mid"], ["wait", 1600], ["shot", "2-first-end"], ["contrast", "the first is paid off"],
+["press", "[data-do=next]", 1900], ["shot", "3-second-end"], ["contrast", "the second end"],
+["press", ".sky-tag", 240], ["shot", "4-nearing"], ["wait", 1300], ["shot", "5-near"], ["contrast", "near to one loan"],
+["press", "[data-do=next]", 1500], ["shot", "6-near-next"],
+["press", "[data-do=away]", 1100],
+["press", ".d-hd .fg", 900], ["shot", "7-half"], ["contrast", "half"], ["press", "[data-pick=mortgage]", 1900], ["shot", "7-mortgage"], ["contrast", "debt-free"],
+["press", "[data-who=Mashu]", 1100], ["shot", "8-member"], ["contrast", "a member"], ["key", "Escape", 700],
+["shot", "9-lower"], ["contrast", "lower down"],
+["press", ".d-coming .p-more", 900], ["shot", "a-coming"], ["contrast", "coming up"], ["key", "Escape", 700],
+["press", ".d-every .p-more", 900], ["shot", "b-every"], ["contrast", "every debt"], ["key", "Escape", 700]
+]}

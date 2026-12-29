@@ -1,0 +1,96 @@
+/* MA-497, option 2c, The house in the sky: what both pages share. The first half is carried over from MA-496's 1b. */
+/* one kind, one colour; five shades of it, all made from the app's own token */
+.k-c1 { --k: var(--mp-chart-line); } .k-c2 { --k: var(--mp-chart-2); } .k-c3 { --k: var(--mp-chart-3); } .k-c4 { --k: var(--mp-chart-4); } .k-c5 { --k: var(--mp-chart-5); } .k-hero { --k: var(--mp-hero-2); }
+.i-k { --i0: color-mix(in srgb, var(--k) 52%, var(--mp-hero)); --i1: var(--k); --i2: color-mix(in srgb, var(--k) 58%, var(--mp-hero-ink)); --i3: color-mix(in srgb, var(--k) 30%, var(--mp-hero-ink)); --i4: color-mix(in srgb, var(--k) 7%, var(--mp-hero-ink)); --iw: color-mix(in srgb, var(--k) 38%, var(--mp-hero-ink)); }
+.i-k.k-c4 { --i2: color-mix(in srgb, var(--k) 48%, var(--mp-pause-bg)); --i3: color-mix(in srgb, var(--k) 20%, var(--mp-pause-bg)); --i4: color-mix(in srgb, var(--mp-pause-bg) 55%, var(--mp-hero-ink)); --iw: var(--mp-pause-bg); }
+/* the night: each colour goes deeper, never paler. --n is a dark that has a depth and a strength but no hue of its own ("none"), so the mix keeps the debt's hue */
+.t-dark { --n: oklch(19% 0.24 none); } .t-dark .k-c3 { --n: oklch(20% 0.11 none); } .t-dark .k-c4 { --n: oklch(29% 0.1 none); } .t-dark .k-c1 { --n: oklch(29% 0.19 none); } .t-dark .k-c5 { --n: oklch(20% 0.25 none); }
+.t-dark .i-k, .t-dark .i-k.k-c4 { --i0: color-mix(in oklch, var(--k) 24%, oklch(20% 0.1 none)); --i1: color-mix(in oklch, var(--k) 60%, var(--n)); --i2: color-mix(in oklch, var(--k) 84%, var(--n)); --i3: color-mix(in srgb, var(--k) 78%, var(--mp-hero-ink)); --i4: color-mix(in srgb, var(--k) 34%, var(--mp-hero-ink)); --iw: var(--mp-chart-4); }
+.t-dark .i-k.k-hero { --i0: color-mix(in srgb, var(--mp-hero-2) 82%, var(--mp-hero-ink)); --i1: color-mix(in srgb, var(--mp-hero-2) 66%, var(--mp-hero-ink)); --i2: color-mix(in srgb, var(--mp-hero-2) 46%, var(--mp-hero-ink)); --i3: color-mix(in srgb, var(--mp-hero-2) 34%, var(--mp-hero-ink)); --i4: color-mix(in srgb, var(--mp-hero-2) 12%, var(--mp-hero-ink)); }
+.t-dark .i-k.k-c4 { --iw: color-mix(in srgb, var(--mp-chart-4) 25%, var(--mp-hero-ink)); }
+html { --sky-a: color-mix(in srgb, var(--mp-chart-2) 42%, var(--mp-hero-ink)); --sky-b: color-mix(in srgb, var(--mp-coral) 22%, var(--mp-hero-ink)); --land: color-mix(in srgb, var(--mp-chart-4) 20%, var(--mp-hero-ink)); --land-2: color-mix(in srgb, var(--mp-chart-4) 28%, var(--mp-hero-ink)); --land-3: color-mix(in srgb, var(--mp-chart-4) 36%, var(--mp-hero-ink)); --cl: var(--mp-hero-ink); --cs: color-mix(in srgb, var(--mp-chart-2) 14%, var(--mp-hero-ink)); --iron: var(--mp-hero); --shade: color-mix(in srgb, var(--mp-chart-4) 52%, var(--mp-hero)); }
+html.t-dark { --sky-a: color-mix(in srgb, var(--mp-hero) 62%, var(--mp-bg)); --sky-b: color-mix(in srgb, var(--mp-chart-5) 26%, var(--mp-hero)); --land: color-mix(in srgb, var(--mp-hero-2) 55%, var(--mp-bg)); --land-2: color-mix(in srgb, var(--mp-hero-2) 36%, var(--mp-bg)); --land-3: color-mix(in srgb, var(--mp-hero-2) 22%, var(--mp-bg)); --cl: color-mix(in srgb, var(--mp-chart-2) 24%, var(--mp-hero)); --cs: color-mix(in srgb, var(--mp-chart-2) 14%, var(--mp-hero)); --iron: var(--mp-hero-ink-2); --shade: var(--mp-bg); }
+/* a field: the kind's colour to the edge, white type on it by day and by night; an island on a field is drawn in its pale shades (.on-k) */
+.i-k { --f: var(--k); --on: var(--mp-hero-ink); } .t-dark .i-k { --f: color-mix(in oklch, var(--k) 45%, var(--n)); } .k-hero.i-k { --f: var(--mp-hero); --on: var(--mp-hero-ink); } .t-dark .k-hero.i-k { --f: var(--mp-hero-2); --on: var(--mp-hero-ink); }
+.i-field { background: var(--f); color: var(--on); }
+.on-k .i-k, .on-k .i-k.k-c4 { --i0: color-mix(in srgb, var(--k) 42%, var(--mp-hero)); --i1: color-mix(in srgb, var(--k) 46%, var(--mp-hero-ink)); --i2: color-mix(in srgb, var(--k) 28%, var(--mp-hero-ink)); --i3: color-mix(in srgb, var(--k) 15%, var(--mp-hero-ink)); --i4: var(--mp-hero-ink); --iw: color-mix(in srgb, var(--k) 62%, var(--mp-hero-ink)); }
+.t-dark .on-k .i-k, .t-dark .on-k .i-k.k-c4 { --i0: color-mix(in oklch, var(--k) 18%, oklch(20% 0.1 none)); --i1: color-mix(in srgb, var(--k) 74%, var(--mp-hero-ink)); --i2: color-mix(in srgb, var(--k) 46%, var(--mp-hero-ink)); --i3: color-mix(in srgb, var(--k) 24%, var(--mp-hero-ink)); --i4: var(--mp-hero-ink); --iw: color-mix(in oklch, var(--k) 58%, var(--n)); }
+.on-k .lk { stroke: var(--on) !important; }
+.i-night { position: absolute; left: 0; top: 0; display: none; } .t-dark .i-night { display: block; } .i-night path { fill: var(--mp-chart-4); } .i-night circle { fill: var(--mp-hero-ink-2); }
+.i-isle, .i-stone svg, .i-chain, .i-cloud { display: block; overflow: visible; }
+.i-k .i0 { fill: var(--i0); } .i-k .i1 { fill: var(--i1); } .i-k .i2 { fill: var(--i2); } .i-k .i3 { fill: var(--i3); } .i-k .i4 { fill: var(--i4); } .i-k .w { fill: var(--iw); } .i-k .ink { fill: var(--mp-hero); }
+.i-k [class^='l'] { fill: none; stroke-linejoin: round; stroke-linecap: round; } .i-k .l0 { stroke: var(--i0); } .i-k .l1 { stroke: var(--i1); } .i-k .l2 { stroke: var(--i2); } .i-k .l3 { stroke: var(--i4); } .i-k .lt { stroke: var(--i2); } .i-k .lk { stroke: var(--iron); }
+.i-isle .sky { fill: var(--sky-a); } .cl { fill: var(--cl); } .cs { fill: var(--cs); } .i-isle .cl { fill: var(--cl); }
+.i-chain .face { fill: none; stroke: var(--iron); } .i-chain .edge { fill: var(--iron); }
+.i-land path { fill: var(--land); } .i-land.b path { fill: var(--land-2); } .i-land.c path { fill: var(--land-3); }
+.i-stone { position: absolute; } .i-stone .cut { position: absolute; overflow: hidden; } .i-stone .gone { position: absolute; left: 0; top: 0; } .i-stone .gone rect { fill: none; stroke: var(--i1); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.i-stone .mass { transition: transform var(--t, 200ms) cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+/* at night the phone and the door still open on the day */
+.t-dark .i-isle .sky { fill: color-mix(in srgb, var(--mp-chart-2) 88%, var(--mp-hero)); } .t-dark .i-isle .cl { fill: var(--mp-hero-ink); }
+.i-calm *, .i-calm { transition: none !important; }
+.i-ic { width: 18px; height: 18px; flex: none; } .i-ic.s { width: 16px; height: 16px; }
+
+#rec { isolation: isolate; container: rec / inline-size; color: var(--mp-ink); }
+#rec .nb, .i-dlg .nb { white-space: nowrap; }
+#rec p, #rec h2, #rec h3, .i-dlg p, .i-dlg h2, .i-dlg h3 { margin: 0; }
+#rec button, .i-dlg button { font-family: inherit; color: inherit; }
+#rec :focus-visible, .i-dlg :focus-visible { outline: 3px solid var(--mp-focus); outline-offset: 2px; border-radius: 10px; }
+#rec .i-field :focus-visible, .i-dlg .i-field :focus-visible { outline-color: var(--on); outline-offset: -3px; }
+#rec b, .i-dlg b { font-weight: 600; }
+
+/* cards: a head, a body, a foot */
+.i-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; } .i-head .mp-hl { flex: none; }
+.i-more { width: 100%; min-height: 44px; border: 0; border-radius: 12px; background: var(--mp-surface-2); display: flex; align-items: center; justify-content: center; gap: 6px; font: 600 15px/20px var(--mp-font); color: var(--mp-accent) !important; cursor: pointer; }
+.i-icb { width: 44px; height: 44px; flex: none; border: 0; background: transparent; display: inline-grid; place-items: center; border-radius: 12px; cursor: pointer; padding: 0; }
+.i-rows { display: flex; flex-direction: column; } .i-sub { font: 600 13px/18px var(--mp-font); color: var(--mp-ink-2); padding: 14px 0 2px; } .i-sub:first-child { padding-top: 0; }
+.i-row { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 7px 0; width: 100%; border: 0; background: transparent; text-align: left; box-sizing: border-box; }
+.i-rows > .i-row + .i-row { border-top: 1px solid var(--mp-line); } .i-row .tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; text-wrap: pretty; } .i-row .am { text-align: right; font: 600 15px/20px var(--mp-font); white-space: nowrap; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; } button.i-row { cursor: pointer; }
+
+/* the slider */
+.i-slider { height: 44px; display: flex; align-items: center; padding: 0 12px; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; } .i-slider .rail { position: relative; flex: 1; height: 8px; border-radius: 4px; background: var(--mp-surface); box-shadow: inset 0 0 0 1.5px var(--mp-ink-2); }
+.i-slider .fill { position: absolute; inset: 0; border-radius: 4px; background: var(--mp-ink); transform-origin: 0 50%; } .i-slider .mk { position: absolute; width: 4px; height: 18px; top: -5px; margin-left: -2px; border-radius: 2px; background: var(--k); box-shadow: 0 0 0 1.5px var(--ground, var(--mp-surface)); } .i-slider .knob { position: absolute; top: 50%; width: 28px; height: 28px; margin: -14px; border-radius: 9px; background: var(--mp-ink); color: var(--mp-surface); display: grid; place-items: center; box-shadow: 0 0 0 3px var(--mp-surface), 0 3px 8px color-mix(in srgb, var(--mp-hero) 40%, transparent); }
+
+/* the pop-up */
+.i-dlg { border: 0; padding: 0; margin: auto; width: min(520px, calc(100vw - 32px)); max-height: none; max-width: none; background: transparent; color: var(--mp-ink); font: 400 15px/20px var(--mp-font); overflow: visible; }
+.i-dlg .box { display: flex; flex-direction: column; max-height: min(660px, calc(100dvh - 64px)); background: var(--mp-surface); border-radius: var(--mp-r-hero); box-shadow: var(--mp-shadow-raised); overflow: hidden; will-change: transform; } .i-dlg::backdrop { background: var(--mp-scrim); } .i-dlg.clear::backdrop { background: transparent; }
+.i-dlg .dl-h { display: flex; align-items: center; gap: 8px; padding: 10px 8px 8px 20px; flex: none; } .i-dlg .dl-h:not(.i-field) { border-bottom: 1px solid var(--mp-line); } .i-dlg .tt { min-width: 0; flex: 1; } .i-dlg .dl-h:not(.i-field) .mp-foot { color: var(--mp-ink-2); }
+.i-dlg .dl-h.i-field { align-items: flex-start; padding: 16px 8px 14px 20px; position: relative; min-height: 150px; box-sizing: border-box; } .i-dlg .i-field .tt { align-self: stretch; display: flex; flex-direction: column; } .i-dlg .i-field .i-icb { position: absolute; right: 6px; top: 6px; } .i-dlg .dl-p { flex: none; margin: 4px 26px -6px 0; } .dl-n { margin-top: auto !important; display: flex; flex-direction: column; } #rec ~ .i-dlg .dl-n b, .i-dlg .dl-n b { font: 800 38px/42px var(--mp-font-round); letter-spacing: -0.02em; }
+.i-dlg .dl-b { overflow-y: auto; padding: 14px 20px 20px; display: flex; flex-direction: column; gap: 12px; outline: none; overscroll-behavior: contain; }
+@media (max-width: 759px) { .i-dlg { margin: auto 0 0; width: 100%; } .i-dlg .box { max-height: 82dvh; border-radius: 24px 24px 0 0; } .i-dlg .dl-p { margin-right: 14px; width: 138px; height: auto; } .i-dlg .dl-b { padding-bottom: 34px; } }
+
+/* ===== this option ===== */
+.k-c1 { --k: var(--mp-chart-1, var(--mp-chart-line)); }
+/* what is owed is stone: no kind's colour, from the ink and the navy. The turf and the rock it stands on are the family's sand. The roof is the navy */
+html { --st0: color-mix(in srgb, var(--mp-ink) 82%, var(--mp-hero-2)); --st1: color-mix(in srgb, var(--mp-ink) 58%, var(--mp-hero-ink-2)); --st2: color-mix(in srgb, var(--mp-ink) 30%, var(--mp-hero-ink-2)); --wall: color-mix(in srgb, var(--mp-hero-ink) 90%, var(--mp-chart-4)); --cut: var(--mp-hero-ink); }
+html.t-dark { --st0: color-mix(in srgb, var(--mp-hero-ink-2) 26%, var(--mp-bg)); --st1: color-mix(in srgb, var(--mp-hero-ink-2) 48%, var(--mp-bg)); --st2: color-mix(in srgb, var(--mp-hero-ink-2) 72%, var(--mp-hero)); --wall: color-mix(in srgb, var(--mp-hero-ink-2) 62%, var(--mp-hero)); --cut: color-mix(in srgb, var(--mp-hero-ink) 80%, var(--mp-hero)); }
+.i-k.k-stone, .t-dark .i-k.k-stone { --i0: var(--st0); --i1: var(--st1); --i2: var(--st2); --i3: color-mix(in srgb, var(--st2) 50%, var(--mp-hero-ink)); --i4: var(--mp-hero-ink); --f: var(--st0); --on: var(--mp-hero-ink); --iw: var(--mp-hero-ink); }
+.t-dark .i-k.k-stone { --f: color-mix(in srgb, var(--mp-hero-ink-2) 22%, var(--mp-bg)); }
+.i-k.k-land { --i0: color-mix(in srgb, var(--mp-chart-4) 62%, var(--mp-hero)); --i1: color-mix(in srgb, var(--mp-chart-4) 50%, var(--mp-hero-ink)); --i2: color-mix(in srgb, var(--mp-chart-4) 32%, var(--mp-hero-ink)); --i3: color-mix(in srgb, var(--mp-chart-4) 17%, var(--mp-hero-ink)); --i4: var(--mp-hero-ink); --iw: var(--mp-hero-ink); }
+.t-dark .i-k.k-land { --i0: color-mix(in srgb, var(--mp-chart-5) 16%, var(--mp-bg)); --i1: color-mix(in srgb, var(--mp-chart-5) 24%, var(--mp-hero)); --i2: color-mix(in srgb, var(--mp-chart-5) 34%, var(--mp-hero-2)); --i3: color-mix(in srgb, var(--mp-chart-5) 44%, var(--mp-hero-2)); --i4: color-mix(in srgb, var(--mp-chart-5) 34%, var(--mp-hero-ink)); }
+.i-k.k-roof { --i0: var(--mp-hero); --i1: var(--mp-hero-2); --i2: color-mix(in srgb, var(--mp-hero-2) 70%, var(--mp-hero-ink)); --i4: var(--cut); --iw: var(--mp-hero-ink-2); }
+.t-dark .i-k.k-roof { --i0: color-mix(in srgb, var(--mp-hero-ink-2) 34%, var(--mp-hero)); --i1: color-mix(in srgb, var(--mp-hero-ink-2) 48%, var(--mp-hero)); --i2: color-mix(in srgb, var(--mp-hero-ink-2) 62%, var(--mp-hero)); --iw: var(--mp-chart-4); }
+.i-k { --i5: color-mix(in srgb, var(--i0) 42%, var(--i1)); } .i-k .i5 { fill: var(--i5); } .i-k .t0 { fill: var(--i0); color: var(--i0); background-color: var(--i4); font-family: var(--mp-font-round); font-weight: 800; }
+.i-art, .i-plot { display: block; overflow: visible; }
+/* the scene: planes in one space */
+.h-view { position: absolute; inset: 0; pointer-events: none; } .g3, .h-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; } .p { position: absolute; left: 0; top: 0; transform-origin: 0 0; } .p > svg { display: block; } .pf { backface-visibility: hidden; }
+.f-i0 { background: var(--i0); } .f-i1 { background: var(--i1); } .f-i2 { background: var(--i2); } .f-i3 { background: var(--i3); } .f-i4 { background: var(--i4); } .f-i5 { background: var(--i5); }
+.lid { background: var(--cut); box-sizing: border-box; } .lid.pool { box-shadow: inset 0 0 0 3px var(--cut); } .lid.pool svg { width: 100%; height: 100%; } .h-view:not(.flat) .lid.pool { border: 3px solid var(--cut); }
+.fcut { box-sizing: border-box; border: solid var(--cut); border-width: 3px 4px 0; transition: border-color 160ms linear; } 
+.fcut.thin { border-width: 1.500px 4px 0; } .fl:first-child .fcut { border-bottom-width: 4px; }
+.roof .dusk { filter: brightness(0.78); } .t-dark .roof .dusk { filter: brightness(0.7); }
+.dr-f svg { overflow: visible; } .dr-t { background: var(--i4); box-shadow: inset 0 0 0 1px var(--i0); } .dr-s { background: var(--i0); } .dr-t, .dr-s { visibility: hidden; } .dr-in { transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1); } .dr.open .dr-in { transform: translateZ(15px); } .dr.open .dr-t, .dr.open .dr-s { visibility: visible; } .dr.open .dr-f { box-shadow: 0 0 0 1.500px var(--i4); }
+.ow .sh { position: absolute; inset: 0; background: var(--mp-hero); } .ow.r .sh { opacity: var(--sr, 0); } .ow.b .sh { opacity: var(--sb, 0); } .ow.l .sh { opacity: var(--sl, 0); } .flat .ow { opacity: 0; transition: opacity 260ms linear; } .flat .ow .sh { display: none; } .flat.wall .ow { opacity: 1; }
+.i-k .wall { fill: var(--wall); } .i-k .wl { fill: color-mix(in srgb, var(--wall) 70%, var(--mp-hero)); } .i-k .wp { fill: color-mix(in srgb, var(--wall) 82%, var(--mp-hero)); } .i-k .sign { fill: var(--mp-hero); } .i-k .ts { fill: var(--mp-hero-ink); font-family: var(--mp-font-round); }
+.i-k .l3s { fill: none; stroke: color-mix(in srgb, var(--cut) 78%, var(--mp-hero)); }
+.sk { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; } .sk > svg { position: absolute; display: block; }
+.h-ball { position: absolute; width: 0; height: 0; } .st { position: absolute; left: 0; top: 0; transform-origin: 0 0; } .st-s { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform var(--t, 160ms) cubic-bezier(0.22, 1, 0.36, 1); } .st .i-chain { position: absolute; left: 0; top: 0; } .st.gone { visibility: hidden; }
+.st-pl { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; white-space: nowrap; font: 600 13px/17px var(--mp-font); padding: 3px 10px 4px; border-radius: 9px; background: var(--mp-hero); color: var(--mp-hero-ink); transition: opacity 140ms linear, transform var(--t, 160ms) cubic-bezier(0.22, 1, 0.36, 1); } #rec .st-pl b { font: 800 16px/20px var(--mp-font-round); }
+.k-over.i-slip { z-index: 90; border-radius: 10px; padding: 6px 12px; font: 800 17px/22px var(--mp-font-round); white-space: nowrap; box-shadow: 0 6px 16px color-mix(in srgb, var(--mp-hero) 40%, transparent); }
+/* a calendar leaf that turns over */
+.lfc { width: 70px; height: 68px; flex: none; perspective: 420px; display: block; } .lfc-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 420ms cubic-bezier(0.3, 1.1, 0.4, 1); display: block; } .lfc { position: relative; } .lfc-f, .lfc-k { position: absolute; inset: 0; border-radius: 13px; overflow: hidden; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; box-shadow: inset 0 0 0 1.500px var(--k); background: var(--mp-surface); color: var(--mp-ink); }
+.lfc-f b { align-self: stretch; text-align: center; background: var(--f); color: var(--on); font: 700 13px/21px var(--mp-font) !important; } .lfc i { font: 800 31px/44px var(--mp-font-round); font-style: normal; letter-spacing: -0.03em; } .lfc-k { transform: rotateY(180deg); background: var(--f); color: var(--on); justify-content: center; } .lfc-k i { font-size: 27px; line-height: 30px; } .lfc-k b { font: 600 13px/16px var(--mp-font) !important; } [aria-pressed="true"] .lfc-in, [aria-selected="true"] .lfc-in { transform: rotateY(-180deg); }
+.i-calm .lfc-in, .i-calm .dr-in, .i-calm .st-s, .i-calm .st-pl { transition: none !important; }
+.mp-mask { letter-spacing: 0; }
+#rec .lit { background: var(--lit-fill); }
+/* Reduce Motion: everything is already where it lands */
+.still #rec *, .still #rec *::before, .still #rec *::after { animation: none !important; transition: none !important; }

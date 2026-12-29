@@ -20,7 +20,12 @@ from mypaisa_agent.api.schemas.bits import (
     Bit,
     Change,
     GapAsk,
+    GroupTone,
+    KindId,
+    LiquidityId,
+    NatureId,
     RowSource,
+    Tags,
     ask_out,
     bit_out,
     bits_or_none,
@@ -31,19 +36,17 @@ from mypaisa_agent.api.schemas.bits import (
     fig_out,
     place_out,
     source_or_none,
+    tags_out,
     true_or_none,
 )
+from mypaisa_agent.api.schemas.isles import Isles, isles_out
 from mypaisa_agent.api.schemas.pictures import Picture, picture_out
 from mypaisa_agent.api.schemas.wealth import Fig, RecordEdit, Wire, edit_out
 from mypaisa_agent.domain import asset_sheet as s
 from mypaisa_agent.domain import assets as d
 from mypaisa_agent.domain.money import Currency
 
-type KindId = Literal["property", "pensions", "investments", "deposits", "cash"]
 type PaymentWay = Literal["in", "out", "fee"]
-type GroupTone = Literal["c1", "c2", "c3", "c4", "c5"]
-type NatureId = Literal["immovable", "movable"]
-type LiquidityId = Literal["liquid", "marketable", "fixed_term", "locked_in", "illiquid"]
 type XirrMethod = Literal["xirr", "valuation_xirr", "default"]
 
 
@@ -262,15 +265,6 @@ class RowGain(Wire):
     up: bool
     pct: str | SkipJsonSchema[None] = None
     fig: Fig | SkipJsonSchema[None] = None
-
-
-class Tags(Wire):
-    """MA-491: whether a record can be moved, and how soon it is money; `when` stands after the second word."""
-
-    nature: NatureId
-    liquidity: LiquidityId
-    when: str | SkipJsonSchema[None] = None
-    says: str | SkipJsonSchema[None] = None
 
 
 class TagTotal(Wire):
@@ -600,6 +594,7 @@ class AssetsPage(Wire):
     masked: Literal[True] | SkipJsonSchema[None] = None
     tags: list[TagTotal] | SkipJsonSchema[None] = None
     change: Change | SkipJsonSchema[None] = None
+    isles: Isles | SkipJsonSchema[None] = None
 
 
 # ---------- the sheet ----------
@@ -1293,10 +1288,6 @@ def rest_out(r: d.GroupRest | None) -> GroupRest | None:
     return None if r is None else GroupRest(label=r.label, total=fig_out(r.total), part=part_out(r.part))
 
 
-def _tags(t: d.Tags | None) -> Tags | None:
-    return None if t is None else Tags(nature=t.nature, liquidity=t.liquidity, when=t.when, says=t.says)
-
-
 def _list_row(r: d.ListRow) -> ListRow:
     return ListRow(
         id=r.id,
@@ -1315,7 +1306,7 @@ def _list_row(r: d.ListRow) -> ListRow:
         pic=_pic(r.pic),
         moved=None if r.moved is None else [TrailPart(way=x.way, fig=fig_out(x.fig)) for x in r.moved],
         part=part_out(r.part),
-        tags=_tags(r.tags),
+        tags=tags_out(r.tags),
         about=r.about,
         change=changed(r.change),
     )
@@ -1520,6 +1511,7 @@ def assets_page_out(doc: d.AssetsPage) -> AssetsPage:
         masked=true_or_none(doc.masked),
         tags=[TagTotal(id=t.id, count=t.count, total=fig_out(t.total)) for t in doc.tags] or None,
         change=changed(doc.change),
+        isles=isles_out(doc.isles),
     )
 
 
@@ -1943,6 +1935,6 @@ def record_sheet_out(doc: s.AssetSheet) -> RecordSheet:
         ask=doc.ask,
         update=doc.update,
         masked=true_or_none(doc.masked),
-        tags=_tags(doc.tags),
+        tags=tags_out(doc.tags),
         picture=None if doc.picture is None else picture_out(doc.picture),
     )

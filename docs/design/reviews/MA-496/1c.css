@@ -1,0 +1,167 @@
+/* MA-496, option 1c, Tickets out: what every page of it shares. A thing with data-k (its kind) and data-v (its shade) has the engraver's ladder:
+   --t0 darkest to --t5 lightest, --on for words on t1, --paper for its quiet ground. Tones come from the app's tokens only. */
+[data-k='mortgage'] { --c: var(--mp-chart-2); } [data-k='home'] { --c: var(--mp-chart-5); } [data-k='car'] { --c: var(--mp-chart-4); }
+[data-k='personal'] { --c: var(--mp-chart-3); } [data-k='bnpl'] { --c: var(--mp-chart-line); } [data-k='card'] { --c: var(--mp-hero); }
+[data-k] {
+	--k: var(--c); --t0: color-mix(in oklab, var(--k) 42%, var(--mp-ink)); --t1: var(--k); --t2: color-mix(in oklab, var(--k) 78%, var(--mp-surface)); --t3: color-mix(in oklab, var(--k) 50%, var(--mp-surface));
+	--t4: color-mix(in oklab, var(--k) 20%, var(--mp-surface)); --t5: var(--mp-surface); --on: var(--mp-surface); --lit: var(--mp-coral); --paper: color-mix(in oklab, var(--k) 9%, var(--mp-surface)); --edge: color-mix(in oklab, var(--k) 34%, var(--mp-surface)); --s: var(--k);
+}
+[data-k][data-v='1'] { --k: color-mix(in oklab, var(--c) 74%, var(--mp-ink)); } [data-k][data-v='2'] { --k: color-mix(in oklab, var(--c) 82%, var(--mp-surface)); }
+/* night: a deep, lit version of the day's card. The token's own hue is kept in hsl, so it darkens without going grey (--n is how much of it), then its shades come from that */
+.t-dark [data-k] {
+	--h: var(--c); --n: 54%; --f: color-mix(in hsl, var(--h) var(--n), color-mix(in srgb, var(--h) 14%, black)); --k: var(--c);
+	--t0: color-mix(in oklab, var(--f) 30%, var(--mp-bg)); --t1: var(--f); --t2: color-mix(in oklab, var(--f) 80%, var(--k)); --t3: color-mix(in oklab, var(--f) 56%, var(--k)); --t4: color-mix(in oklab, var(--f) 34%, var(--k)); --t5: color-mix(in oklab, var(--k) 26%, var(--mp-ink));
+	--on: var(--mp-ink); --paper: color-mix(in oklab, var(--f) 24%, var(--mp-surface)); --edge: color-mix(in oklab, var(--f) 62%, var(--mp-surface)); --s: color-mix(in oklab, var(--f) 58%, var(--k));
+}
+.t-dark [data-k='car'] { --h: color-mix(in srgb, var(--mp-chart-4) 72%, var(--mp-coral)); --n: 45%; } .t-dark [data-k='personal'] { --n: 41%; } .t-dark [data-k='bnpl'] { --n: 53%; }
+.t-dark [data-k][data-v='1'] { --f: color-mix(in srgb, color-mix(in hsl, var(--h) var(--n), color-mix(in srgb, var(--h) 14%, black)) 72%, black); --k: color-mix(in oklab, var(--c) 78%, var(--f)); } .t-dark [data-k][data-v='2'] { --f: color-mix(in oklab, color-mix(in hsl, var(--h) var(--n), color-mix(in srgb, var(--h) 14%, black)) 92%, var(--c)); --k: color-mix(in oklab, var(--c) 82%, var(--mp-ink)); }
+/* the card's plastic is the hero's own navy at night too */
+.t-dark [data-k='card'] { --k: var(--mp-hero-ink-2); --t0: var(--mp-bg); --t1: var(--mp-hero-2); --t2: color-mix(in oklab, var(--mp-hero-2) 76%, var(--mp-hero-ink-2)); --t3: color-mix(in oklab, var(--mp-hero-2) 54%, var(--mp-hero-ink-2)); --t4: var(--mp-hero-ink-2); --paper: color-mix(in oklab, var(--mp-hero-2) 46%, var(--mp-surface)); --edge: color-mix(in oklab, var(--mp-hero-2) 62%, var(--mp-hero-ink-2)); --s: var(--mp-hero-ink-2); }
+
+#rec { container: tk / inline-size; font: 400 15px/20px var(--mp-font); }
+#rec p, #rec h2, #rec h3, #rec dl, #rec dd, #rec ul, .tk-dlg p, .tk-dlg h2, .tk-dlg ul { margin: 0; padding: 0; list-style: none; }
+#rec button, .tk-dlg button { font-family: inherit; color: inherit; }
+#rec svg, .tk-dlg svg { flex: none; display: block; }
+#rec :focus-visible, .tk-dlg :focus-visible { outline: 3px solid var(--mp-focus); outline-offset: 2px; border-radius: 10px; }
+#rec [hidden] { display: none !important; }
+.tk-ic { flex: none; }
+.mp-mask { display: inline-block; width: 3.4em; height: 0.78em; border-radius: 5px; background: var(--mp-mask); vertical-align: -0.04em; }
+.tk-card { background: var(--mp-surface); border-radius: var(--mp-r-card); box-shadow: var(--mp-shadow); min-width: 0; }
+.tk-hd { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; } .tk-hd > .mp-hl { margin-right: auto !important; }
+
+/* the letters that turn over */
+.tk-flap { display: inline-flex; gap: 6px; white-space: nowrap; }
+.tk-fw { display: inline-flex; gap: 1px; }
+.tk-fw i { display: grid; place-items: center; min-width: 12px; height: 20px; padding: 0 1px; box-sizing: border-box; border-radius: 3px; background: var(--mp-hero-2); color: var(--mp-hero-ink); font: 600 13px/20px var(--mp-font); font-style: normal; background-image: linear-gradient(to bottom, transparent 50%, var(--mp-hero) 50%, var(--mp-hero) calc(50% + 1px), transparent calc(50% + 1px)); }
+
+/* .tk-k: a field of its kind's own colour; it goes INSIDE the node with data-k, never on it (it redefines --mp-ink, which the shades are mixed from). Words, lines and quiet words inside it are all the light that goes on it */
+.tk-k, .tkt-face, .rc-head { --paper: var(--t1); --edge: var(--t3); --mp-ink: var(--on); --mp-ink-2: var(--on); --mp-mask: var(--t3); background: var(--t1); color: var(--on); }
+#rec .tk-k { color: var(--on); }
+
+/* a ticket: an edge at each end (what shows of it in the wallet), and between them the body that turns over */
+.tkt { position: relative; color: var(--mp-ink); }
+.tkt::before, .tkt::after { content: ''; position: absolute; top: 0; bottom: 0; width: 12px; } .tkt::before { left: -9px; background: linear-gradient(to left, color-mix(in srgb, var(--mp-hero) 52%, transparent), transparent); } .tkt::after { right: -9px; background: linear-gradient(to right, color-mix(in srgb, var(--mp-hero) 52%, transparent), transparent); }
+.tkt-in { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr) 30px; height: 100%; box-sizing: border-box; -webkit-mask: radial-gradient(circle at 0 6px, transparent 2.6px, #000 3.1px) 0 0 / 51% 12px repeat-y, radial-gradient(circle at 100% 6px, transparent 2.6px, #000 3.1px) 100% 0 / 51% 12px repeat-y; mask: radial-gradient(circle at 0 6px, transparent 2.6px, #000 3.1px) 0 0 / 51% 12px repeat-y, radial-gradient(circle at 100% 6px, transparent 2.6px, #000 3.1px) 100% 0 / 51% 12px repeat-y; }
+.tkt-edge { position: relative; z-index: 1; border: 0; padding: 12px 0; margin: 0; background: var(--t1); color: var(--on) !important; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-width: 0; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+#rec .tkt-edge:focus-visible { outline-offset: -5px; outline-color: var(--on); border-radius: 6px; }
+.tkt-ew { position: absolute; inset: 0; } .tkt-edge > :not(.tkt-ew, .sr-only) { position: relative; background: var(--t1); border-radius: 6px; }
+.tkt-edge > .tk-ic { padding: 4px 1px; box-sizing: content-box; } .tkt-m, .tkt-en, .tkt-ea { display: none !important; }
+.tkt-ck { display: none; width: 22px; height: 22px; place-items: center; background: var(--mp-surface) !important; color: var(--mp-ink); } .tkt.paid .tkt-ck { display: grid; }
+.tkt-turn { min-width: 0; display: grid; }
+.tkt-face { position: relative; grid-area: 1 / 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 158px; }
+.tkt-body { display: grid; grid-template-rows: minmax(120px, 1fr) auto; min-width: 0; background: var(--paper); }
+.tkt-pic { position: relative; overflow: hidden; background: var(--t1); } .tkt-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tkt-paper { background: var(--paper); padding: 6px 16px 10px; display: flex; flex-direction: column; gap: 5px; border-top: 1.5px solid var(--t3); }
+.tkt-nm { display: flex; align-items: center; gap: 6px; } .tkt-nm h3 { flex: 1; min-width: 0; font: 600 17px/21px var(--mp-font); letter-spacing: -0.015em; text-wrap: balance; }
+.tkt-tb { flex: none; min-height: 47px; margin: -5px -10px -5px 0; padding: 0 10px; border: 0; background: transparent; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; font: 600 13px/18px var(--mp-font); cursor: pointer; color: var(--mp-ink) !important; }
+.tkt-ride { flex: none; min-height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: var(--mp-surface); color: var(--k) !important; font: 600 13px/18px var(--mp-font); cursor: pointer; white-space: nowrap; } .t-dark .tkt-ride { background: var(--mp-ink); color: var(--mp-bg) !important; }
+.tkt-jr { display: flex; align-items: flex-end; gap: 14px; } .tkt-end { display: flex; flex-direction: column; } .tkt-end.r { text-align: right; } .tkt-big { font: 800 30px/34px var(--mp-font-round); letter-spacing: -0.02em; white-space: nowrap; }
+.tkt-mid { flex: 1; min-width: 0; text-align: center; color: var(--mp-ink); } .tkt-end .mp-foot { color: var(--mp-ink-2); white-space: nowrap; }
+.tkt-trk { position: relative; height: 24px; } .tkt-trk i { position: absolute; bottom: 3px; height: 0; border-top: 3px dashed var(--on); } .tkt-trk .a { left: 0; right: 0; } .tkt-trk .b { left: 0; width: calc(var(--p) * 100%); border-top-style: solid; bottom: 2px; border-top-width: 5px; }
+.tkt-trk svg { --t0: var(--on); --t5: var(--t1); --t4: var(--on); position: absolute; bottom: 6px; left: clamp(0px, calc(var(--p) * 100% - 38px), calc(100% - 40px)); }
+.tkt-fs { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px 12px; padding-top: 7px; border-top: 1px solid var(--edge); } .tkt-fs > div { display: flex; flex-direction: column; } .tkt-fs span { color: var(--mp-ink-2); } .tkt-fs b { font-weight: 600; }
+.tkt-stub { position: relative; background: var(--t1); color: var(--on); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; border-left: 2px dashed var(--t4); }
+.tkt-stub::before, .tkt-stub::after { content: ''; position: absolute; left: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--mp-surface); z-index: 1; } .tkt-stub::before { top: -8px; } .tkt-stub::after { bottom: -8px; }
+.tkt-rz { position: absolute; left: 50%; top: 8px; width: 150px; margin-left: -75px; } .tkt-st { position: relative; background: var(--t1); padding: 8px 12px 14px 14px; display: flex; flex-direction: column; } .tkt-st .mp-foot { color: var(--on); } .tkt-day { font: 700 17px/22px var(--mp-font); } .tkt-st .mp-sub { font-weight: 600; } .tkt-stub .mp-mask, .tkt-edge .mp-mask { background: var(--t3); }
+.tkt-back { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 44px; } .tkt-bl { grid-row: 1 / 3; padding: 6px 16px 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; } .tkt-bl > p { margin-top: auto !important; } .tkt-br { padding: 14px 16px 0; border-left: 2px dashed var(--edge); display: flex; flex-direction: column; gap: 6px; min-width: 0; } .tkt-act { border-left: 2px dashed var(--edge); padding: 0 16px; text-align: right; }
+.tkt-dl { flex: 1; align-content: space-evenly; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 8px 12px; } .tkt-dl > :nth-child(7) { grid-column: 1 / -1; } .tkt-dl dt { color: var(--mp-ink-2); } .tkt-dl dd { font: 700 17px/23px var(--mp-font-round); letter-spacing: -0.01em; } .tkt-dl dt, .tkt-dl dd { white-space: nowrap; }
+.tkt-bars { flex: 1; min-height: 44px; display: flex; align-items: flex-end; gap: 2px; border-bottom: 2px solid var(--on); } .tkt-bars i { flex: 1; background: var(--on); border-radius: 40px 40px 0 0; max-width: 40px; } .tkt-bx { display: flex; justify-content: space-between; gap: 8px; }
+.tkt-go { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; color: var(--on); font: 600 15px/20px var(--mp-font); text-decoration: none; }
+/* at night the open ticket is a lit sign: a line of its own light just inside its edge, and its glow on the page */
+.t-dark .tkt.on { box-shadow: 0 0 34px color-mix(in srgb, var(--f) 62%, transparent); } .t-dark .tkt-face::after { content: ''; position: absolute; inset: 5px; border: 1.5px solid var(--k); border-radius: 8px; pointer-events: none; }
+
+/* the words on a picture */
+.tk-say { position: absolute; left: 18px; top: 16px; background: var(--mp-surface); color: var(--mp-ink); border-radius: 14px; padding: 10px 14px 11px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 14px color-mix(in srgb, var(--mp-hero) 26%, transparent); max-width: calc(100% - 196px); cursor: default; } .tk-say > div { display: flex; flex-direction: column; } .tk-say b { font: 600 17px/22px var(--mp-font); letter-spacing: -0.01em; } .tk-say div > span { font: 400 15px/20px var(--mp-font); color: var(--mp-ink-2); }
+.tk-home { border: 0; min-height: 36px; padding: 0 12px; border-radius: 18px; background: var(--mp-hero); color: var(--mp-hero-ink) !important; font: 600 13px/18px var(--mp-font); white-space: nowrap; cursor: pointer; } .t-dark .tk-home { background: var(--mp-ink); color: var(--mp-bg) !important; }
+
+/* the mark that says a debt is paid: a plate that comes down hard, and the ink lines that run out from under it */
+.pm { position: absolute; z-index: 3; pointer-events: none; visibility: hidden; display: block; } .tkt.paid > .pm, .pm.set { visibility: visible; }
+.pm-w { position: absolute; right: calc(100% - 14px); top: 50%; margin-top: -26px; } .pm-w path { fill: none; stroke: var(--on); stroke-width: 3; }
+.pm-s { position: absolute; inset: 6px -4px -10px 0; border-radius: 12px; background: var(--mp-hero); opacity: 0; transform: rotate(-7deg); }
+.pm-p { position: relative; display: flex; flex-direction: column; align-items: center; background: var(--mp-surface); color: var(--mp-ink); border-radius: 10px; padding: 5px 16px 7px; transform: rotate(-7deg); box-shadow: 0 0 0 4px var(--mp-coral), 0 0 0 6px var(--mp-surface), 0 0 0 7.5px var(--mp-coral); } .pm-p b { font: 800 34px/36px var(--mp-font-round); letter-spacing: 0.02em; white-space: nowrap; } .pm-p span { font: 600 13px/16px var(--mp-font); white-space: nowrap; }
+.t-dark .pm-p { background: var(--mp-ink); color: var(--mp-bg); box-shadow: 0 0 0 4px var(--mp-chart-line), 0 0 0 6px var(--mp-ink), 0 0 0 7.5px var(--mp-chart-line); }
+.tkt .pm { right: 226px; top: 30px; }
+
+/* on a narrow page a ticket stands up: its edge is a strip along the top, and the strips are the list */
+/* between a phone and a laptop: the words are a strip across the picture, the tickets behind show narrower edges */
+@container tk (max-width: 1000px) { .tk-say { left: 0; right: 0; top: 0; max-width: none; border-radius: 0; box-shadow: none; padding: 9px 14px 10px 18px; min-height: 63px; box-sizing: border-box; justify-content: space-between; } .tk-say b { font-size: 15px; line-height: 20px; } .tk-say div > span { font-size: 13px; line-height: 18px; } .tk-home { flex: none; }
+	.rc-pic { display: flex; flex-direction: column; } .rc-pic .tk-say { position: relative; margin-top: auto; } .rc-pic > .mp-foot { position: static !important; } .rc-small { padding: 2px 6px; } .rc-small button { padding: 0 7px; } }
+@container tk (max-width: 780px) { .tkt-in { grid-template-columns: 22px minmax(0, 1fr) 22px; } .tkt-face { grid-template-columns: minmax(0, 1fr) 124px; } .rc-small button { padding: 0 5px; gap: 4px; } .tkt-body { position: relative; } .tkt-tb { position: absolute; right: 8px; top: 8px; margin: 0; background: var(--t1); min-height: 44px; } }
+@container tk (max-width: 700px) {
+	.tkt-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: 46px minmax(0, 1fr); -webkit-mask: none; mask: none; border-radius: 14px; overflow: clip; }
+	.tkt::before { left: 0; right: 0; width: auto; top: -8px; bottom: auto; height: 22px; background: linear-gradient(to top, color-mix(in srgb, var(--mp-hero) 60%, transparent), transparent); } .tkt::after { display: none; } .hand .tkt:first-of-type::before { display: none; }
+	.tkt-edge { flex-direction: row; padding: 0 12px 0 9px; justify-content: flex-start; gap: 8px; } .tkt-edge.r, .tkt-edge > .tk-ic, .tkt-ew, .tkt-ck { display: none !important; } .tkt-m { display: inline-flex !important; } .tkt-m .tk-fw i { background: var(--t0); color: var(--mp-hero-ink); min-width: 11px; padding: 0; background-image: linear-gradient(to bottom, transparent 50%, var(--t1) 50%, var(--t1) calc(50% + 1px), transparent calc(50% + 1px)); } .tkt-m.tk-flap { gap: 3px; }
+	.tkt-en { display: flex !important; flex: 1 1 auto; min-width: 0; align-items: center; gap: 6px; font: 600 13px/16px var(--mp-font); } .tkt-ea { display: block !important; font: 700 15px/20px var(--mp-font); letter-spacing: -0.03em; white-space: nowrap; } .tkt-edge .mp-mask { width: 2.6em; }
+	.tkt.paid:not(.on) .tkt-ea { background: var(--mp-surface) !important; color: var(--mp-ink); padding: 1px 8px; rotate: -5deg; box-shadow: 0 0 0 2px var(--mp-coral); letter-spacing: 0; } .t-dark .tkt.paid:not(.on) .tkt-ea { background: var(--mp-ink) !important; color: var(--mp-bg); } .tkt.on .tkt-ea { visibility: hidden; }
+	.tkt-face { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } .tkt-body { position: static; grid-template-rows: minmax(104px, 1fr) auto; } .t-dark .tkt-face::after { display: none; } .tkt-paper { padding: 7px 12px 10px; }
+	/* the strip has the name, so the ticket does not say it again */
+	.tkt-front .tkt-nm { display: contents; } .tkt-front .tkt-nm h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .tkt-front .tkt-tb { position: absolute; right: 8px; top: 8px; margin: 0; background: var(--t1); min-height: 44px; } .tkt-front .tkt-ride { position: absolute; right: 12px; bottom: 13px; z-index: 1; }
+	.tkt-stub { border-left: 0; border-top: 2px dashed var(--t4); min-height: 58px; justify-content: center; } .tkt-stub::before { top: -9px; left: -8px; } .tkt-stub::after { top: -9px; left: auto; right: -8px; bottom: auto; } .tkt-stub .tkt-rz { display: none; }
+	.tkt-st { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 14px; padding: 6px 12px 12px; } .tkt-st > :nth-child(3) { grid-area: 1 / 2; } .tkt-st > :nth-child(4) { grid-area: 2 / 2; } .tkt-ride { min-height: 44px; border-radius: 22px; }
+	.tkt-day { font-size: 15px; line-height: 20px; } .tkt-big { font-size: 26px; line-height: 30px; } .tkt-jr { gap: 8px; } .tkt-back { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; } .tkt-bl { grid-row: auto; padding: 4px 12px 8px; } .tkt-br { border-left: 0; border-top: 2px dashed var(--edge); padding: 8px 12px 0; } .tkt-act { border: 0; padding: 0 12px; }
+	.tk-say { position: relative; left: auto; top: auto; z-index: 1; max-width: none; border-radius: 0; box-shadow: none; padding: 9px 12px 10px 16px; min-height: 63px; box-sizing: border-box; justify-content: space-between; } .tk-say b { font-size: 15px; line-height: 20px; } .tk-say div > span { font-size: 13px; line-height: 18px; } .tk-home { min-height: 44px; border-radius: 22px; }
+	.tkt .pm { right: auto; left: 74px; top: 70px; } .pm-p b { font-size: 30px; line-height: 32px; }
+}
+
+/* on a phone the paid mark lands over the end's own tag, and says the same month */
+@container tk (max-width: 700px) { .rc-pic:has(.pm.set) :is(.mg-tag.new, .mg-tag.was, .hl-tag.new) { visibility: hidden; } }
+/* the narrowest phones */
+@container tk (max-width: 345px) { .tkt-en > .tk-ic, .tkt-en > svg { display: none; } .tkt-edge { text-align: left; } .tkt-en { line-height: 15px; } .tkt-nm { text-align: left; } }
+/* a record's page: a ticket opened out. .rc is the whole, dressed in its kind; .rc-top holds the head, the picture and the stub */
+.rc { background: var(--paper); border-radius: var(--mp-r-card); overflow: clip; position: relative; }
+.rc-top { display: grid; grid-template-columns: 340px minmax(0, 1fr) 150px; } .rc-head { padding: 8px 20px 16px; display: flex; flex-direction: column; gap: 7px; align-items: flex-start; min-width: 0; }
+.rc-back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin: -4px 0 -10px -4px; padding-right: 8px; color: var(--on); font: 600 15px/20px var(--mp-font); text-decoration: none; } #rec .rc-head :focus-visible { outline-color: var(--on); } .rc-val b { font: 800 50px/52px var(--mp-font-round); letter-spacing: -0.03em; } .rc-name { display: flex; flex-direction: column; } .rc-val { display: flex; margin-bottom: -5px !important; font-variant-numeric: tabular-nums; white-space: nowrap; } .rc-then { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; } .rc-mon .tk-fw i { background: var(--on); color: var(--k); height: 22px; font-size: 14px; background-image: linear-gradient(to bottom, color-mix(in srgb, var(--k) 16%, transparent) 50%, transparent 50%); } .t-dark .rc-mon .tk-fw i { color: var(--mp-bg); }
+.rc-line { text-wrap: pretty; } .rc-chips { display: flex; flex-wrap: wrap; gap: 6px; } .rc-chips .mp-neutral { background: var(--mp-surface); color: var(--k); } .t-dark .rc-chips .mp-neutral { color: var(--on); } .rc-upd { min-height: 44px !important; align-self: stretch; margin-top: auto; background: var(--mp-surface) !important; color: var(--k) !important; } .t-dark .rc-upd { color: var(--on) !important; }
+.rc-pic { position: relative; background: var(--t1); overflow: clip; min-height: 300px; min-width: 0; } .rc-pic > svg { position: absolute; left: 0; top: 0; }
+.rc-stub { border-left: 2px dashed var(--t4); } .rc-stub::before, .rc-stub::after { background: var(--mp-bg); } .rc-stub .tkt-rz { top: 14px; } .rc-stub .tkt-st { padding: 10px 12px 16px 14px; }
+/* where the ticket tears: a dashed line with a notch at each end */
+.rc-tear { position: relative; height: 0; border-top: 2px dashed var(--k); } .rc-tear::before, .rc-tear::after { content: ''; position: absolute; top: -10px; width: 18px; height: 18px; border-radius: 50%; background: var(--mp-bg); } .rc-tear::before { left: -10px; } .rc-tear::after { right: -10px; }
+.rc .tk-facts { background: var(--edge); border-top: 1px solid var(--edge); } .rc .tk-f { background: var(--paper); }
+/* the stations: a line with a stop for each date worth going to */
+.rc-stops { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--paper); } .rc-stop { position: relative; border: 0; margin: 0; padding: 25px 12px 9px 16px; background: transparent; text-align: left; font: inherit; cursor: pointer; display: flex; flex-direction: column; min-height: 44px; } .rc-stop::before { content: ''; position: absolute; left: 0; right: 0; top: 13px; height: 3px; background: var(--k); } .rc-stop::after { content: ''; position: absolute; left: 16px; top: 7px; width: 15px; height: 15px; box-sizing: border-box; border-radius: 50%; background: var(--paper); border: 3.5px solid var(--k); } .rc-stop[aria-pressed='true']::after { background: var(--mp-coral); border-color: var(--mp-ink); width: 19px; height: 19px; top: 5px; left: 14px; }
+.rc-stop b { font: 600 15px/20px var(--mp-font); } .rc-stop span { font: 400 13px/18px var(--mp-font); color: var(--mp-ink-2); } .rc-stop[aria-pressed='true'] b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+/* the lead under the picture: the payments by year, on the page's own white */
+.rc-lead { display: grid; gap: 0; background: var(--mp-surface); padding: 12px 4px 14px; } .rc-yr, .rc-all { border: 0; margin: 0; background: transparent; font: inherit; text-align: left; padding: 4px 10px 4px 12px; display: flex; flex-direction: column; min-width: 0; border-radius: 12px; } button.rc-yr { cursor: pointer; } .rc-yr + .rc-yr { position: relative; } .rc-yr + .rc-yr::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: var(--edge); }
+.rc-yr .y { font: 800 19px/24px var(--mp-font-round); } .rc-yr span { font: 400 13px/18px var(--mp-font); color: var(--mp-ink-2); white-space: nowrap; } .rc-yr span b { font-weight: 600; color: var(--mp-ink); } .rc-yr svg { margin: 5px 0 7px; max-width: 100%; height: auto; } .rc-all { padding-left: 14px; gap: 1px; } .rc-all > b { font: 800 24px/28px var(--mp-font-round); letter-spacing: -0.01em; } .rc-all > span { font: 400 13px/18px var(--mp-font); color: var(--mp-ink-2); text-wrap: pretty; }
+.rc-split { display: flex; gap: 3px; height: 14px; margin: 7px 0 3px; } .rc-split i { border-radius: 3px; background: var(--s); } .rc-split i + i { background: color-mix(in oklab, var(--s) 38%, var(--mp-surface)); box-shadow: inset 0 0 0 1.5px var(--s); } .rc-key { display: flex; justify-content: space-between; gap: 8px; }
+.rc-more { align-self: flex-start; border: 0; background: transparent; padding: 0; margin: auto 0 0; min-height: 28px; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/18px var(--mp-font); color: var(--mp-accent) !important; cursor: pointer; }
+/* the terms, then the small print: one quiet line */
+.rc .tk-f .tk-fv { font-size: 19px; line-height: 24px; } .rc-small { display: flex; flex-wrap: wrap; justify-content: space-between; background: var(--paper); border-top: 1px solid var(--edge); padding: 2px 4px; } .rc-small button { flex: 0 1 auto; border: 0; background: transparent; min-height: 40px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; font: 400 13px/18px var(--mp-font); color: var(--mp-ink-2) !important; cursor: pointer; border-radius: 10px; text-align: left; } .rc-small b { font-weight: 600; } .rc-small svg { color: var(--mp-ink-2); }
+/* on these pages the picture is tallest on the left, so the words stand on the right */
+@container tk (min-width: 1001px) { .rc-pic .tk-say { left: auto; right: 14px; top: 14px; max-width: 360px; box-sizing: border-box; } }
+#rec .rc-stop:focus-visible, #rec .rc-yr:focus-visible { outline-offset: -4px; } @media (hover: hover) { .rc-stop:hover, .rc-yr:is(button):hover, .rc-small button:hover { background: color-mix(in oklab, var(--k) 12%, var(--mp-surface)); } }
+.rc-pic .pm { left: 50%; top: 42%; margin: -40px 0 0 -90px; } .rc-pic .pm-p b { font-size: 44px; line-height: 46px; } .rc-pic .pm-p { padding: 7px 22px 9px; } .rc-pic .pm-p span { font-size: 15px; line-height: 19px; }
+@container tk (max-width: 700px) {
+	.rc-top { grid-template-columns: minmax(0, 1fr); } .rc-back { display: none; } .rc-head { padding: 14px 16px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } .rc-head > :not(.rc-val, .rc-upd) { grid-column: 1 / -1; } .rc-name { grid-row: 1; } .rc-val { grid-row: 2; grid-column: 1; align-self: center; margin: 0 !important; } .rc-chips { grid-row: 5; } .rc-upd { grid-row: 2; grid-column: 2; margin: 0; align-self: center; padding: 0 14px; font-size: 15px; } .rc-line { grid-row: 4; }
+	html:not([data-device='iphone']) .rc-name { display: none; }
+	.rc-pic { min-height: 0; } .rc-stub { border-left: 0; border-top: 2px dashed var(--t4); } .rc-val b { font-size: min(40px, 11cqw); line-height: 44px; } .rc-then { grid-row: 3; } .rc-stops { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; } .rc-stops:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rc-stop { padding: 24px 8px 7px 14px; } .rc-stop::after { left: 14px; } .rc-lead { padding: 10px 2px 10px; } .rc-all { grid-column: 1 / -1; padding: 0 14px 6px; } .rc-yr { padding: 2px 0 4px; align-items: center; } .rc-yr .y { font-size: 15px; line-height: 20px; } .rc-yr > span:not(.y) { display: none; } .rc-all { position: relative; } .rc-more { position: absolute; right: 12px; top: -6px; min-height: 44px; margin: 0; } .rc .tk-f .tk-fv { font-size: 17px; line-height: 22px; } .rc-small { padding: 2px 6px 2px 9px; justify-content: flex-start; } .rc-small button { min-height: 44px; padding: 0 4px; gap: 4px; } .rc-small svg { width: 14px; margin-right: -2px; } .rc-pic .pm-p b { font-size: 30px; line-height: 32px; } .rc-pic .pm { margin-left: -64px; } .rc-stub .tkt-rz { top: -46px; } .rc-stub .tkt-st { padding: 8px 16px; } .tk-f { padding: 8px 14px 9px; }
+}
+
+/* the pop-up */
+.tk-dlg { border: 0; padding: 0; margin: auto; width: min(480px, calc(100vw - 32px)); max-height: min(640px, calc(100dvh - 64px)); background: var(--mp-surface); color: var(--mp-ink); border-radius: var(--mp-r-card); box-shadow: var(--mp-shadow-raised); font: 400 15px/20px var(--mp-font); overflow: hidden; font-variant-numeric: tabular-nums; }
+.tk-dlg[open] { display: flex; flex-direction: column; } .tk-dlg::backdrop { background: var(--mp-scrim); }
+.tk-dh { display: flex; gap: 12px; align-items: flex-start; padding: 16px 12px 10px 20px; } .tk-dh > div { flex: 1; min-width: 0; } .tk-dh p { margin-top: 2px !important; }
+.tk-x { width: 44px; height: 44px; margin: -8px 0; border: 0; background: transparent; border-radius: 12px; display: grid; place-items: center; cursor: pointer; }
+.tk-db { padding: 0 20px 20px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; } .tk-df { padding: 12px 20px 16px; border-top: 1px solid var(--mp-line); display: flex; } .tk-df .mp-btn { flex: 1; min-height: 44px; }
+.tk-dlg[data-k] .tk-dh { background: var(--t1); color: var(--on); --mp-ink-2: var(--on); margin-bottom: 10px; padding-bottom: 14px; } .tk-dlg[data-k] .tk-x:focus-visible { outline-color: var(--on); outline-offset: -4px; }
+.tk-rows li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--mp-line); } .tk-rows li:first-child { border-top: 0; } .tk-rt { flex: 1; min-width: 0; display: flex; flex-direction: column; } .tk-rows b { font-weight: 600; white-space: nowrap; } .tk-rows li > span.mp-sub { flex: 1; }
+.tk-add { flex: 1; display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin: -9px 0; padding: 0; border: 0; background: transparent; font: 400 15px/20px var(--mp-font); cursor: pointer; } .tk-add span { display: inline-flex; gap: 6px; color: var(--mp-accent); font-weight: 600; }
+.tk-in { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--mp-ink-2); background: var(--mp-surface); color: var(--mp-ink); font: 600 17px/22px var(--mp-font); }
+
+@media (max-width: 700px) { .tk-dlg { margin: auto 0 0; width: 100vw; max-width: none; max-height: calc(100dvh - 72px); border-radius: var(--mp-r-card) var(--mp-r-card) 0 0; } .tk-dlg::before { content: ''; position: absolute; left: 50%; top: 6px; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: currentColor; opacity: 0.55; } .tk-dlg[data-k]::before { background: var(--on); } .tk-db, .tk-df { padding-bottom: 28px; } }
+
+/* the small print: label, figure, note; an editable one is a button, whole */
+.tk-facts { display: grid; gap: 1px; background: var(--mp-line); }
+.tk-f { background: var(--mp-surface); border: 0; margin: 0; padding: 9px 16px 10px; display: flex; flex-direction: column; text-align: left; min-width: 0; min-height: 44px; font: inherit; } button.tk-f { cursor: pointer; }
+.tk-fl { display: flex; align-items: center; gap: 6px; font: 400 13px/18px var(--mp-font); color: var(--mp-ink-2); } .tk-fl svg { margin-left: auto; color: var(--mp-accent); } .tk-fv { font: 600 17px/22px var(--mp-font); } .tk-fn { font: 400 13px/18px var(--mp-font); color: var(--mp-ink-2); text-wrap: pretty; }
+#rec .tk-f:focus-visible { outline-offset: -3px; }
+.tk-i { width: 44px; height: 44px; margin: -12px -10px -12px -4px; border: 0; background: transparent; border-radius: 12px; display: inline-grid; place-items: center; cursor: pointer; color: var(--mp-ink-2) !important; }
+.tk-seg { display: flex; background: var(--mp-surface-2); border-radius: 12px; padding: 2px; gap: 2px; } .tk-seg button { min-height: 44px; padding: 0 14px; border: 0; background: transparent; border-radius: 10px; font: 600 13px/18px var(--mp-font); cursor: pointer; color: var(--mp-ink-2); white-space: nowrap; }
+.tk-seg button[aria-pressed='true'] { background: var(--mp-seg-on); color: var(--mp-ink); box-shadow: 0 1px 3px color-mix(in srgb, var(--mp-hero) 22%, transparent), inset 0 0 0 1.5px var(--mp-ink); }
+.rc button.tk-f:hover { background: color-mix(in oklab, var(--k) 18%, var(--mp-surface)); }
+@media (hover: hover) { .tk-x:hover, .tk-i:hover, .tkt-tb:hover { background: color-mix(in oklab, var(--mp-ink) 7%, transparent); } }
+
+/* the credit card */
+.pl { position: relative; display: block; width: 100%; aspect-ratio: 1.586; border-radius: 14px; overflow: hidden; background: var(--t1); color: var(--on); box-shadow: 0 1px 0 color-mix(in srgb, var(--mp-hero-ink) 30%, transparent) inset, 0 8px 20px color-mix(in srgb, var(--mp-hero) 34%, transparent); }
+.t-dark .pl { box-shadow: 0 0 0 1px var(--t3) inset; } .pl-art { position: absolute; inset: 0; } .pl > :not(.pl-art) { position: absolute; background: var(--t1); border-radius: 6px; padding: 1px 6px; }
+.pl .pl-n { left: 11px; top: 10px; font: 700 17px/22px var(--mp-font); } .pl .pl-h { left: 11px; bottom: 10px; font: 600 15px/20px var(--mp-font); } .pl .pl-o { right: 11px; bottom: 10px; font: 700 15px/20px var(--mp-font); }

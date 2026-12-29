@@ -1,0 +1,19 @@
+{
+	"home": [
+		["press", "[data-next]", 250], ["shot", "a-going"], ["wait", 700], ["shot", "b-next"], ["contrast", "next"],
+		["press", ".track .orb", 60], ["key", "End", 1300], ["shot", "c-last-month"], ["contrast", "last month"],
+		["key", "Home", 700], ["press", "[data-view=\"member:mashu\"]", 650], ["shot", "d-mashu"], ["contrast", "mashu"], ["press", "[data-view=\"member:mashu\"]", 500],
+		["press", "[data-loan=\"mortgage\"]", 600], ["shot", "e-stone"], ["contrast", "stone"], ["key", "Escape", 450],
+		["press", "[data-boat=\"2027-05-25\"]", 800], ["shot", "f-boat"], ["contrast", "boat"]
+	],
+	"assets": [
+		["press", "[data-kind=\"investments\"]", 260], ["shot", "a-gliding"], ["wait", 900], ["shot", "b-investments"], ["contrast", "investments"],
+		["press", "[data-kind=\"deposits\"]", 1000], ["shot", "c-deposits"], ["contrast", "deposits"],
+		["press", "[data-step=\"1\"]", 600], ["shot", "d-step"], ["contrast", "step"], ["key", "Escape", 450],
+		["press", "[data-kind=\"pensions\"]", 1000], ["shot", "e-pensions"], ["contrast", "pensions"], ["press", "[data-kind=\"cash\"]", 1000], ["shot", "f-cash"], ["contrast", "cash"],
+		["press", "[data-kind=\"property\"]", 1000], ["press", "[data-row=\"pune\"]", 700], ["shot", "g-record"], ["contrast", "record"], ["key", "Escape", 400],
+		["press", "[data-reach=\"fixed\"]", 1100], ["shot", "h-fixed"], ["contrast", "fixed"], ["press", "[data-clear]", 300],
+		["press", "[data-all]", 600], ["shot", "i-all"], ["contrast", "all"], ["key", "Escape", 450],
+		["press", "[data-way=\"up\"]", 600], ["shot", "j-rose"], ["contrast", "rose"], ["key", "Escape", 450]
+	]
+}

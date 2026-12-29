@@ -1,0 +1,18 @@
+{
+ "options": [
+  {
+   "k": "1d",
+   "name": "The range and the islands",
+   "lead": "Everything you owe is one range of paper mountains that slopes down to the sea. Each debt is the thing it bought, on its own 3D island, chained to the month it ends. Walk through the years and the mountain gets lower, the sun goes down, and each chain lets go in the month that debt is paid.",
+   "press": {
+    "debts": "Swipe the islands to the left, or press the right arrow, and watch each chain let go. Press Today to go back. Then press the island in front to see that debt on its own, and Every loan to come back. On a phone, pull the coloured sheet up from the bottom.",
+    "mortgage": "Drag the little walker down the slope. Press the tag that says Home, Northgate to go to the last payment and see the house float free. Then press Look inside to see how much of it is interest.",
+    "homeloan": "Press Walk to Jan 2030 and watch the half-built flats finish as the chain lets go. Press Back to today to undo it.",
+    "card": "Drag the paper boat to the left and the November bill rises as a wave. Then press the Due tag to see it paid. Press the card to turn it over."
+   },
+   "best": "You see when each debt ends, and what is still owed that month, by moving one finger. It feels like the same place as the new Home and Assets.",
+   "cost": "The islands are all the same size, so to compare how big the debts are you read the figures or the coloured cards. On a laptop the first few chains run long and low along the ridge."
+  }
+ ],
+ "foot": "Every fact on today’s Debts pages is here or one press away. A figure with a pencil is still corrected where it stands, Update opens the chat, and nothing is added or deleted on the page. Text was checked for contrast at full brightness and at a quarter of it, in light and dark. It has not been tried on a real phone, in Safari or with a screen reader yet, and the home loan page is tight on phones smaller than 360 px wide."
+}

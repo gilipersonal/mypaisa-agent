@@ -56,10 +56,18 @@ const leaks = (h: string): string[] =>
 const written = (fig: Fig) => formatMoney(fig.amount, fig.currency, { whole: true });
 const BROKEN = /undefined|NaN|\[object|Infinity/;
 
+/** A golden without its islands: how Home is drawn for a household that has none (MA-497). With them it is fetched and
+ * drawn after the figures, and `isles-home.test.ts` draws every one of these documents that way. */
+function flat(name: string): unknown {
+	const whole = read(`home-page/${name}.json`) as { page?: { isles?: unknown } };
+	delete whole.page?.isles;
+	return whole;
+}
+
 /** Home as the app draws it: the api's source answered from the golden files. */
 async function drawn(name: string, hidden = false, overview = 'overview.empty'): Promise<string> {
 	const answers: Record<string, unknown> = {
-		'/v1/home': read(`home-page/${name}.json`),
+		'/v1/home': flat(name),
 		'/v1/overview': read(`home/${overview}.json`)
 	};
 	const answer = (input: Request) =>

@@ -56,3 +56,17 @@ describe('MA-465: a long list', () => {
 		expect(none).not.toContain(TestIDs.longListFoot);
 	});
 });
+
+describe('MA-497: a long list in a sheet', () => {
+	const inSheet = (whole: boolean) => render(ListCases, { props: { rows: many, sheet: true, whole } }).body;
+
+	it('MA-497: its button opens nothing over the page; pressed, the rest stand in its place', () => {
+		const shut = inSheet(false);
+		expect(shut).toContain('Show all 30 payments');
+		expect(shut).not.toContain('aria-haspopup');
+		const open = inSheet(true);
+		expect([count(open, '<li'), open.includes('Show all')]).toEqual([27, false]);
+		expect(open).toMatch(/aria-label="The rest of Coming up"[^>]*tabindex="-1"/);
+		expect(open).not.toContain('Payment 3<');
+	});
+});

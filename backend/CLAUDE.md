@@ -69,12 +69,13 @@ backend/src/mypaisa_agent/
                   components/home/month/home-golden.test.ts draws them); since MA-489 an asset's page: its sheet with
                   its picture and tags (asset_page.py), the drawings, a module a family, each with the words and
                   figures round it (pictures/); its two tags and which of the cards' three totals it counts in
-                  (tags.py, MA-491); what rose or fell, the one maker of a `Change` (changes.py, MA-492); pure, and
-                  imports only domain
+                  (tags.py, MA-491); what rose or fell, the one maker of a `Change` (changes.py, MA-492);
+                  since MA-497 Home and Assets as islands, every length on one scale (isles.py,
+                  docs/backend/isles-design.md); pure, and imports only domain
   domain/         entities and value objects as frozen Pydantic models; pure, no I/O; what an investment account holds
                   inside it, as one field (inside.py), is MA-459's; which
                   figures a kept file gave (sources.py) is MA-463's; the shapes of an asset's picture (pictures.py)
-                  are MA-489's
+                  are MA-489's; the islands' (isles.py) and the sentences made of bits (bits.py) are MA-497's
   core/           settings (pydantic-settings, MYPAISA_*) and the error classes every layer raises
   seed/           the seed (MA-110): household-v5, or the owner's own figures on his laptop and, since MA-431, on
                   dev, written through the write service as the system; the kinds as data (kinds.json), a pure
@@ -168,7 +169,7 @@ backend/src/mypaisa_agent/
 - **No amount in a string of a new document** (MA-459): a sentence that needs one is made of `Bit`s, and units are a
   `Secret`, or in a picture `HoldingDraw.held` or a `PicFact` that `counts`, so `services/masking.py` masks both with the
   figures (`_hidden_text`; a new field that holds a number of units needs its case there).
-- **A length gives an amount away** (MA-489): a new length, share or height in `domain/pictures.py` is named in
+- **A length gives an amount away** (MA-489): a new length, share or height in `domain/pictures.py` or `domain/isles.py` is named in
   `UNDRAWN` in `services/masking.py`, and a sentence or a figure that sets what is owned against what is owed, or a
   record against a whole, is marked `apart`, with `quiet` what may be said in its place.
   `tests/unit/test_masking_pictures.py` triples what is hidden and fails when anything a viewer is sent moves, or when a

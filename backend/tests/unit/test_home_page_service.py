@@ -11,6 +11,7 @@ import pytest
 
 from mypaisa_agent.core.errors import NoRatesError, NotAMemberError
 from mypaisa_agent.domain.asset_sheet import ChartTick
+from mypaisa_agent.domain.assets import AssetFigures
 from mypaisa_agent.domain.home import HouseholdFigures, Reader
 from mypaisa_agent.domain.home_page import (
     Bar,
@@ -33,17 +34,19 @@ from mypaisa_agent.domain.home_page import (
     TotalFig,
     WhoseCard,
 )
+from mypaisa_agent.domain.kinds import Side
 from mypaisa_agent.domain.members import Member, Principal, Role
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig, ViewOption
 from mypaisa_agent.domain.records import RecordStatus
 from mypaisa_agent.services import home_page
-from mypaisa_agent.services.home import HomeReader
+from mypaisa_agent.services.assets import AssetsReader
 from mypaisa_agent.services.home_page import HomePageService
-from mypaisa_agent.services.masking import HIDDEN
-from tests.fakes import FakeKinds, FakeMembers, FakeRates, FakeRecords, FakeStore, FixedClock
+from mypaisa_agent.services.masking import HIDDEN, mask_isles
+from tests.fakes import FakeKinds, FakeMembers, FakeRates, FakeRecords, FakeSettings, FakeStore, FixedClock
 from tests.golden.seeded import seeded, with_viewer
 from tests.household import T0
+from tests.isles_docs import full_isles
 from tests.seedkit import PORTFOLIO
 
 
@@ -147,6 +150,7 @@ def full_home() -> Home:
             more=0,
         ),
         picks=(PICK,),
+        isles=full_isles(),
     )
     return Home(
         empty=False,
@@ -160,18 +164,21 @@ def full_home() -> Home:
     )
 
 
-type Asked = list[tuple[str, str, Currency, int]]
+type Asked = list[tuple[str, str, Currency, int, int | None]]  # and how many of the records its islands are made from
 
 
 @pytest.fixture
 def asked(monkeypatch: pytest.MonkeyPatch) -> Asked:
     calls: Asked = []
 
-    def compose(figures: HouseholdFigures, reader: Reader, view: str, currency: Currency) -> Home:
-        calls.append((reader.member.member_id, view, currency, len(figures.holdings)))
+    def compose(
+        figures: HouseholdFigures, reader: Reader, view: str, currency: Currency, a: AssetFigures | None
+    ) -> Home:
+        told = None if a is None else len(a.figures.holdings)
+        calls.append((reader.member.member_id, view, currency, len(figures.holdings), told))
         return full_home()
 
-    monkeypatch.setattr(home_page, "compose_home", compose)
+    monkeypatch.setattr(home_page, "compose_home_page", compose)
     return calls
 
 
@@ -183,10 +190,11 @@ def store() -> FakeStore:
 
 
 def read(store: FakeStore, member_id: str, view: str = "household", currency: Currency = "GBP") -> Home:
-    reader = HomeReader(
+    reader = AssetsReader(
         records=FakeRecords(store),
         kinds=FakeKinds(store),
         members=FakeMembers(store),
+        household=FakeSettings(store),
         rates=FakeRates(store),
         clock=FixedClock(T0),
     )
@@ -198,7 +206,26 @@ def read(store: FakeStore, member_id: str, view: str = "household", currency: Cu
 def test_ma477_ac1_a_member_reads_the_document_as_composed(store: FakeStore, asked: Asked, member_id: str) -> None:
     assert read(store, member_id, "mashu", "INR") == full_home()
     still_open = [s for s in store.of(PORTFOLIO).states.values() if s.status is RecordStatus.OPEN]
-    assert asked == [(member_id, "mashu", "INR", len(still_open))]
+    assert asked == [(member_id, "mashu", "INR", len(still_open), len(still_open))]
+
+
+def test_ma497_a_viewers_islands_are_made_from_what_is_shared_with_them(store: FakeStore, asked: Asked) -> None:
+    """Home is every record's, as it always was; the islands, which name each one, are Assets' for the same reader."""
+    states = store.of(PORTFOLIO).states
+    sides = {(k.kind, k.version): k.side for k in store.of(PORTFOLIO).kinds.values()}
+    owed = {i for i, r in store.of(PORTFOLIO).records.items() if sides[r.kind, r.kind_version] is Side.DEBT}
+    still_open = {i for i, s in states.items() if s.status is RecordStatus.OPEN}
+    read(store, "guest")
+    [(_, _, _, whole, told)] = asked
+    assert whole == len(still_open)
+    assert told == len(still_open & owed) > 0, "nobody shares their detail with the viewer here"
+
+
+def test_ma497_a_household_with_no_settings_still_has_its_home(asked: Asked) -> None:
+    bare, _ = seeded()
+    bare.of(PORTFOLIO).settings = None
+    read(bare, "akash")
+    assert [told for *_, told in asked] == [None]
 
 
 def masked_by_hand(value: object) -> object:
@@ -233,6 +260,8 @@ def test_ma477_ac5_a_viewers_document_has_no_amount_and_keeps_every_share(store:
     # Nor is a loan's part of what is owed: with no amounts there is no bar of the loans (MA-484).
     for loan in cast("dict[str, dict[str, list[dict[str, object]]]]", expected)["page"]["loans"]:
         loan |= {"part": None}
+    # The islands' lengths and words are `test_masking_isles.py`'s to hold.
+    cast("dict[str, object]", expected["page"])["isles"] = mask_isles(full_isles()).model_dump()
     assert doc == Home.model_validate(expected | {"masked": True})
 
 

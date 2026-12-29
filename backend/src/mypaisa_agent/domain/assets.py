@@ -14,14 +14,17 @@ from typing import Literal
 from pydantic import model_validator
 
 from mypaisa_agent.domain.base import DomainModel
+from mypaisa_agent.domain.bits import Bit, Change, ChangeSize, GroupTone, KindId, LiquidityId, NatureId, Tags
 from mypaisa_agent.domain.home import Holding, HouseholdFigures
 from mypaisa_agent.domain.household import HouseholdSettings
+from mypaisa_agent.domain.isles import Isles
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig, RecordEdit
 from mypaisa_agent.domain.records import Event
 
-KindId = Literal["property", "pensions", "investments", "deposits", "cash"]
-GroupTone = Literal["c1", "c2", "c3", "c4", "c5"]
+# The pieces other documents are made of too, read from here as they always were (MA-497).
+__all__ = ["Bit", "Change", "ChangeSize", "GroupTone", "KindId", "LiquidityId", "NatureId", "Tags"]
+
 # The methods that take an XIRR.
 XirrMethod = Literal["xirr", "valuation_xirr", "default"]
 # How a record's growth is shown: an XIRR method, or a kind's growth that takes none (MA-217 Q4 a).
@@ -45,22 +48,6 @@ class RecChip(DomainModel):
     icon: str | None = None
     text: str
     hidden: str | None = None
-
-
-class Bit(DomainModel):
-    """A piece of a sentence (MA-459): words or an amount, exactly one of them, so no amount sits in a string and
-    masking the figures masks the sentence. `strong` is the piece the sentence turns on (MA-462)."""
-
-    text: str | None = None
-    fig: Fig | None = None
-    strong: bool = False
-
-    @model_validator(mode="after")
-    def _one(self) -> Bit:
-        if (self.text is None) == (self.fig is None):
-            msg = "a piece of a sentence is words or an amount"
-            raise ValueError(msg)
-        return self
 
 
 # ---------- an XIRR and how it was worked out (2c) ----------
@@ -229,39 +216,7 @@ PicKind = Literal[
 ]
 
 
-# ---------- a rise or a fall, and a record's two tags (MA-492, MA-491; docs/backend/asset-page-design.md) ----------
-
-ChangeSize = Literal["small", "medium", "large"]
-NatureId = Literal["immovable", "movable"]
-LiquidityId = Literal["liquid", "marketable", "fixed_term", "locked_in", "illiquid"]
-
-
-class Change(DomainModel):
-    """A figure that rose or fell (MA-492). `way` is where the figure went and `good` what that means for the household:
-    a debt that came down is down and good. `fig` is by how much, its size alone; `pct` that of what it is measured
-    against ("12.4%") and `size` how big it is, from the per cent and never from the pounds: under 10% small, 10% up to
-    50% medium, 50% and over large. `words` stand beside it ("less owed by Oct 2045") and say by when, for anything that
-    has not happened yet; `note` is what a press on it says. A figure that did not move has no `Change` at all; one
-    with nothing on record to be measured against, as what a pension grew by, has one with no `pct` and no `size`."""
-
-    way: Literal["up", "down"]
-    good: bool
-    fig: Fig
-    pct: str | None = None
-    size: ChangeSize | None = None
-    words: str | None = None
-    note: tuple[Bit, ...] = ()
-
-
-class Tags(DomainModel):
-    """A record's two tags (MA-491): whether it can be moved, and how soon it is money. `when` stands after the second
-    word ("14 Apr 2027", "until 57", "until Apr 2034", "matured") and `says` is that in a sentence for this record
-    ("Pays on Wed 14 Apr 2027."); both absent when there is nothing to add. What the words mean is the door's copy."""
-
-    nature: NatureId
-    liquidity: LiquidityId
-    when: str | None = None
-    says: str | None = None
+# ---------- the tags' totals (MA-491; docs/backend/asset-page-design.md) ----------
 
 
 class TagTotal(DomainModel):
@@ -765,7 +720,8 @@ class AssetsPage(DomainModel):
     the filters match nothing; `few` set for a household with few records; `periods` set on a kind's page; `trail` how
     the money got to what it is (MA-469), absent while no record says what went in; `masked` when the api hid the
     amounts from a viewer (MA-396); `tags` how many records on the page carry each word and what they add up to, a word
-    no record carries left out (MA-491); `change` what the records that say what went in rose or fell by (MA-492)."""
+    no record carries left out (MA-491); `change` what the records that say what went in rose or fell by (MA-492);
+    `isles` what the view owns as islands, absent with a filter set or nothing owned (MA-497)."""
 
     empty: bool
     head: str
@@ -784,6 +740,7 @@ class AssetsPage(DomainModel):
     masked: bool = False
     tags: tuple[TagTotal, ...] = ()
     change: Change | None = None
+    isles: Isles | None = None
 
 
 # ---------- what the page is composed from ----------
