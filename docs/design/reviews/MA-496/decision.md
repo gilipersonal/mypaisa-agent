@@ -95,3 +95,13 @@ Arun, 29 Dec 2026, after trying the live designs: "Okay, for debts, I need **a b
 - It feels as Home and Assets do (3a): the same sky and light, the same hand (swipe for the next, press to go nearer, back to go away), the same sheets from the bottom on a phone.
 - It is drawn for his OK before any code. The v7 boards (`app-v1/Web v7 · Debts …`, `ios-v1/iPhone v7 · Debts …`) draw the first pick and are superseded; the blend gets its own.
 - The server's part (`docs/backend/debts-page-design.md`, `contract.md`) serves the blend as it stands: it sends what is left of every loan month by month. `web-plan.md` was written for two looks and is rewritten after his OK.
+- Shown live at https://claude.ai/artifact/W8kjEkGVGpQZcdvvNCWQTQ (private), version 1798523702-7bda, 29 Dec 2026: "Debts: the range and the islands", all four pages. It took the place of the two looks there; they stay in this folder and in the artifact's earlier versions.
+- **Waiting for Arun's OK.** Then its boards, then the code.
+
+### What the build needs, found while drawing
+
+- **Figures the page worked out that the server must send:** how much less than today at each month; what the loans not named come to; each owner's share of each debt (the drawing read it from the word "half"); month by month on a loan, what was paid, what came off it, the interest, and what is still to pay split in two; months, not only years, for a loan that stays level until its payoff; months to go for one with a planned payoff and no payment.
+- **To settle first:** 66 mortgage payments come to £101,096 paid with £59,176 interest in the drawing's record, and £101,126 with £59,206 in `contract.md`; the card's "Paid in full, Fri 20 Nov" needs a paid day the server knows, or no date; the 1 Dec statement is not in yet on 2 Dec, so the page says so.
+- The islands, the ground and the sheet are shared with Home and Assets (MA-497): the web app builds them once.
+- Two proposals for the design system: a sky colour, `--air`, behind the phone's head, and a smaller record title on a phone.
+- **Known:** the islands are all one size, so sizes are read from the figures and the cards; on a laptop the first few chains run long and low along the ridge, and the page is 1,406 px tall; the home loan's page is tight under 360 px wide. Not tried on a real phone, in Safari or with a screen reader.

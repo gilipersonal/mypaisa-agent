@@ -1,0 +1,8 @@
+{"mortgage": [
+["press", ".m-look", 260], ["shot", "opening"], ["wait", 900], ["shot", "inside"], ["contrast", "inside"], ["press", ".m-look", 600],
+["press", ".m-hd .nt", 800], ["shot", "half"], ["contrast", "half"],
+["press", "[data-stop=\"1\"]", 1200], ["shot", "fixed-rate"], ["press", "[data-stop=\"1\"]", 420], ["shot", "last-mid"], ["wait", 2200], ["shot", "yours"], ["contrast", "yours"],
+["press", ".m-home", 1200], ["press", "[data-stop=\"-1\"]", 1100], ["shot", "overpaid"], ["contrast", "overpaid"], ["press", ".m-home", 1000],
+["press", ".p-all", 1000], ["shot", "payments"], ["contrast", "payments"], ["key", "Escape", 700],
+["press", ".p-dl.go", 900], ["shot", "details"], ["contrast", "details"], ["key", "Escape", 700]
+]}

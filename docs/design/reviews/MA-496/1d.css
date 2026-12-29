@@ -1,0 +1,96 @@
+/* MA-496, option 1d, The range and the islands: what every page shares. The tokens stand on the root, so that a sheet (which lives outside #rec) wears them too.
+   A phone's sizes: figures 17 px or more, names 16, notes 14. A laptop's: names and figures 15, notes 13. */
+:root {
+	/* a debt's colour is a field: --kN, deeper for the second and third of a kind (b, c, d); --day-N is the token as the light theme has it (1d.js reads it) */
+	--deep: var(--mp-ink); --k0: var(--mp-hero); --k1: var(--mp-chart-line); --k2: var(--mp-chart-2); --k3: var(--mp-chart-3); --k4: var(--mp-chart-4); --k5: var(--mp-chart-5);
+	--on: var(--mp-hero-ink); --shade: color-mix(in srgb, var(--mp-hero) 30%, transparent); --p-nm: 15px; --p-nmh: 20px; --p-lb: 13px; --p-lbh: 18px; }
+/* the night: the same colours, deep */
+:root.t-dark { --deep: var(--mp-bg); --k0: var(--mp-hero-2); --k1: color-mix(in oklab, var(--day-1) 92%, var(--mp-bg)); --k2: color-mix(in oklab, var(--day-2) 92%, var(--mp-bg)); --k3: color-mix(in oklab, var(--day-3) 90%, var(--mp-bg)); --k4: color-mix(in oklab, var(--day-4) 90%, var(--mp-coral)); --k5: color-mix(in oklab, var(--day-5) 92%, var(--mp-bg)); --shade: color-mix(in srgb, var(--mp-bg) 55%, transparent); }
+:root { --k1b: color-mix(in oklab, var(--k1) 80%, var(--deep)); --k2b: color-mix(in oklab, var(--k2) 78%, var(--deep)); --k3b: color-mix(in oklab, var(--k3) 78%, var(--deep)); --k4b: color-mix(in oklab, var(--k4) 58%, var(--k1)); --k5b: color-mix(in oklab, var(--k5) 78%, var(--deep));
+	--k1c: color-mix(in oklab, var(--k1) 62%, var(--deep)); --k2c: color-mix(in oklab, var(--k2) 60%, var(--deep)); --k3c: color-mix(in oklab, var(--k3) 60%, var(--deep)); --k4c: color-mix(in oklab, var(--k4) 66%, var(--deep)); --k5c: color-mix(in oklab, var(--k5) 60%, var(--deep));
+	--k1d: color-mix(in oklab, var(--k1) 90%, var(--deep)); --k2d: color-mix(in oklab, var(--k2) 88%, var(--deep)); --k3d: color-mix(in oklab, var(--k3) 88%, var(--deep)); --k4d: color-mix(in oklab, var(--k4) 86%, var(--deep)); --k5d: color-mix(in oklab, var(--k5) 88%, var(--deep)); }
+/* the plain sky: the noon's own top, a little paler, for words to stand on. On a phone it goes on up behind the page's heading, and the picture's own sky comes out of it */
+:root { --air: color-mix(in oklab, var(--day-2, var(--mp-chart-2)) 40%, var(--mp-hero-ink)); } :root.t-dark { --air: color-mix(in oklab, var(--day-2) 20%, var(--mp-bg)); }
+@media (max-width: 759px) { html[data-device='phone'] #main { background: var(--air); } }
+.p-air .mp-pagehead :is(.mp-foot, .crumb) { color: var(--mp-ink); } @media (max-width: 759px) { html[data-device='phone'] .mp-pagehead .crumb { color: var(--mp-ink); } } /* a record's name is long: on a phone it is set a size down, so that it takes one line or two and the picture keeps its room */ .p-air .mp-pagehead .crumb ~ .ttl { font-size: 25px; line-height: 30px; text-wrap: balance; }
+@media (max-width: 759px) { :root { --p-nm: 16px; --p-nmh: 21px; --p-lb: 14px; --p-lbh: 19px; } }
+
+#rec { container: rec / inline-size; color: var(--mp-ink); font: 400 15px/20px var(--mp-font); font-variant-numeric: tabular-nums; }
+:where(#rec, .sht) :where(p, h2, h3, ul, ol, dl, dd) { margin: 0; padding: 0; } :where(#rec, .sht) :where(ul, ol) { list-style: none; }
+#rec button { font-family: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+#rec :focus-visible { outline: 3px solid var(--mp-focus); outline-offset: 2px; border-radius: 10px; }
+.p-ic { width: 18px; height: 18px; flex: none; } .p-ic.s { width: 16px; height: 16px; }
+.p-lab { font: 400 var(--p-lb)/var(--p-lbh) var(--mp-font); color: var(--mp-ink-2); }
+/* one figure leads: the rounded face, set big */
+.fig { font: 800 44px/48px var(--mp-font-round); letter-spacing: -0.025em; white-space: nowrap; } .fig2 { font: 600 17px/22px var(--mp-font); color: var(--mp-ink-2); white-space: nowrap; }
+.figs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+@media (max-width: 759px) { .fig { font-size: 40px; line-height: 44px; } .fig2 { font-size: 16px; line-height: 21px; } }
+
+/* a field: a flat, whole ground in a debt's own colour, with the type that reads on it */
+.p-fld.p-fld { background: var(--c); color: var(--on) !important; } .p-fld :is(.p-lab, .fig2) { color: inherit; }
+/* ---- cards and what is in them ---- */
+.p-card { background: var(--mp-surface); border-radius: var(--mp-r-card); box-shadow: var(--mp-shadow); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.p-hd { display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 14px 20px 8px; min-height: 28px; }
+.p-note { display: flex; gap: 8px; padding: 10px 20px 14px; color: var(--mp-ink-2); font: 400 var(--p-lb)/var(--p-lbh) var(--mp-font); text-wrap: pretty; } .p-note .p-ic { margin-top: 1px; width: 16px; height: 16px; }
+.p-more { width: 100%; min-height: 46px; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; font: 600 15px/20px var(--mp-font); color: var(--mp-accent) !important; padding: 0 20px; } .p-more:focus-visible { outline-offset: -4px !important; }
+.p-go { width: 44px; height: 44px; border: 0; border-radius: 22px; background: var(--mp-surface); box-shadow: var(--mp-shadow-raised); display: grid; place-items: center; cursor: pointer; transition: transform 120ms var(--mp-ease); } .p-go[aria-disabled] { opacity: 0.45; cursor: default; }
+.p-go:active:not([aria-disabled]), .p-more:active, .p-pen:active { transform: scale(0.96); }
+.p-pen { border: 0; background: transparent; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--mp-accent) !important; cursor: pointer; flex: none; } .p-pen .p-ic { width: 16px; height: 16px; } .p-fld .p-pen { color: inherit !important; }
+.p-st { display: flex; flex-direction: column; gap: 1px; min-width: 0; position: relative; } .p-st b { font: 700 17px/22px var(--mp-font-round); } .p-st .p-pen { position: absolute; right: -6px; top: -6px; }
+.p-sts { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } .p-sts .p-st { padding: 10px 14px 11px 20px; box-shadow: -1px -1px 0 color-mix(in srgb, currentColor 22%, transparent); } .p-sts .p-st b { font: 800 20px/24px var(--mp-font-round); } .p-sts .p-st .p-pen { right: 2px; top: 6px; } .p-sts .p-lab { text-wrap: pretty; }
+.p-st.p-on::after { content: ''; position: absolute; inset: 3px; border: 2.5px solid currentColor; border-radius: 12px; pointer-events: none; }
+.p-ev { display: flex; align-items: center; gap: 12px; padding: 6px 0; min-height: 44px; box-sizing: border-box; } .p-ev + .p-ev { border-top: 1px solid var(--mp-line); } .p-ev-t { flex: 1; min-width: 0; display: flex; flex-direction: column; } .p-ev-t .nm { font: 400 var(--p-nm)/var(--p-nmh) var(--mp-font); text-wrap: pretty; } .p-ev-v { display: flex; align-items: center; gap: 8px; white-space: nowrap; font: 600 var(--p-nm)/var(--p-nmh) var(--mp-font); }
+.p-ev.p-on .mp-icontile { background: var(--mp-ink); color: var(--mp-surface); }
+:is(#rec, .sht) .tinychip { font: 600 var(--p-lb)/18px var(--mp-font); padding: 1px 9px; border-radius: 999px; } :is(#rec, .sht) .tinychip.info { background: var(--mp-hold-bg); color: var(--mp-hold); } :is(#rec, .sht) .tinychip.add { background: var(--mp-add-bg); color: var(--mp-add); }
+:is(#rec, .sht) .mp-icontile.tl { background: var(--mp-surface-2); color: var(--mp-ink-2); }
+/* a leaf off the calendar */
+.p-leaf { --c: var(--mp-hero); width: 50px; flex: none; border-radius: 10px; overflow: hidden; background: var(--mp-surface); box-shadow: inset 0 0 0 1.5px var(--mp-line), 0 2px 0 -0.5px var(--mp-line); display: flex; flex-direction: column; align-items: center; padding-bottom: 3px; }
+.p-leaf i { align-self: stretch; text-align: center; background: var(--c); color: var(--on); font: 600 var(--p-lb)/17px var(--mp-font); } .p-leaf b { font: 800 18px/20px var(--mp-font-round); } .p-leaf span { font: 400 var(--p-lb)/15px var(--mp-font); color: var(--mp-ink-2); } .t-dark .p-leaf:not([style*='--c']) { --c: var(--mp-hero-2); }
+/* the details' lines */
+.p-dls { display: flex; flex-direction: column; } .p-dl { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; min-height: 48px; padding: 5px 0; text-align: left; box-sizing: border-box; } .p-dl b { font: 600 var(--p-nm)/var(--p-nmh) var(--mp-font); } .p-dl > :is(span, b) { grid-column: 1; } .p-dl > :is(.p-pen, .p-ic) { grid-column: 2; grid-row: 1 / span 2; justify-self: end; margin-right: -8px; } .p-dl > .p-ic { margin-right: 6px; color: var(--mp-accent); } .p-dl + .p-dl { border-top: 1px solid var(--mp-line); }
+.p-dl.go { border: 0; background: transparent; width: 100%; cursor: pointer; } .p-dl + .p-dl.go { border-top: 1px solid var(--mp-line); }
+@media (hover: hover) { .p-more:hover, .p-pen:hover, .p-dl.go:hover { background: var(--mp-surface-2); } .p-fld .p-pen:hover { background: color-mix(in srgb, var(--on) 18%, transparent); } }
+/* parts of a note, set apart by a dot that never opens a line */
+.p-parts { display: block; overflow: hidden; } .p-parts > span { display: flex; flex-wrap: wrap; margin-left: -13px; } .p-parts > span > span { position: relative; padding-left: 13px; } .p-parts > span > span::before { content: '·'; position: absolute; left: 5px; }
+
+/* ---- the credit card ---- */
+.p-cc { position: relative; aspect-ratio: 1.586; border-radius: 14px; overflow: hidden; background: var(--mp-hero); color: var(--mp-hero-ink); box-shadow: 0 1px 2px var(--shade), 0 10px 22px -8px color-mix(in srgb, var(--mp-hero) 60%, transparent); }
+.p-cc > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cc-0 { fill: var(--mp-hero); } .cc-r { fill: color-mix(in oklab, var(--mp-coral) var(--p), var(--mp-hero)); } .cc-sun { fill: var(--mp-coral); } .cc-1 { fill: color-mix(in oklab, var(--mp-hero-2) 70%, var(--mp-hero-ink-2)); } .cc-1l { fill: color-mix(in oklab, var(--mp-hero-2) 45%, var(--mp-hero-ink-2)); } .cc-2 { fill: var(--mp-hero); }
+.cc-n { position: absolute; left: 14px; top: 11px; font: 700 16px/21px var(--mp-font-round); } .cc-w { position: absolute; left: 14px; bottom: 9px; font: 600 14px/19px var(--mp-font); }
+.cc-chip { position: absolute; left: 14px; top: 38%; width: 32px; } .cc-c { fill: var(--mp-pause-bg); } .t-dark .cc-c { fill: var(--mp-chart-4); } .cc-l { fill: none; stroke: var(--mp-hero); stroke-width: 1.2; } .cc-wave { position: absolute; right: 12px; top: 11px; width: 15px; fill: none; stroke: var(--mp-hero-ink); stroke-width: 2; stroke-linecap: round; }
+.p-cc.small { border-radius: 8px; box-shadow: none; } .p-cc.small .cc-chip { left: 9px; top: 9px; width: 17px; }
+
+/* ---- in a sheet over the page ---- */
+.sht[data-tone='hero'] { --field: var(--sht-field, var(--k0)); }
+.p-gh { position: sticky; top: 0; background: var(--mp-surface); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 0 6px; font: 600 var(--p-nm)/var(--p-nmh) var(--mp-font); z-index: 1; border-bottom: 1px solid var(--mp-line); }
+.p-say { font: 400 var(--p-nm)/1.4 var(--mp-font); text-wrap: pretty; } .p-form { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; } .p-in { min-height: 48px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid var(--mp-ink-3); background: var(--mp-surface); color: var(--mp-ink); font: 400 17px/22px var(--mp-font); padding: 0 14px; width: 100%; }
+.p-acts { display: flex; gap: 10px; margin-top: 12px; } .p-acts > * { flex: 1 1 0; min-width: 0; min-height: 48px; box-sizing: border-box; } .p-save { background: var(--mp-accent); color: var(--mp-on-accent) !important; }
+
+/* ---- a slider ---- */
+.p-slider { position: relative; height: 44px; display: flex; align-items: center; cursor: pointer; touch-action: pan-y; } .p-slider .rail { position: relative; flex: 1; margin: 0 16px; height: 8px; border-radius: 4px; background: color-mix(in oklab, var(--mp-ink) 24%, var(--mp-surface)); } .p-slider .fill { position: absolute; inset: 0; border-radius: 4px; background: var(--mp-ink); transform-origin: 0 50%; }
+.p-slider .mk { position: absolute; top: -5px; width: 6px; height: 18px; margin-left: -3px; border-radius: 3px; background: var(--c); box-shadow: 0 0 0 2px var(--mp-surface); } .p-slider .knob { position: absolute; top: -12px; width: 32px; height: 32px; margin-left: -16px; border-radius: 10px; background: var(--mp-ink); color: var(--mp-surface); display: grid; place-items: center; box-shadow: 0 0 0 2px var(--mp-surface), 0 2px 6px var(--shade); }
+
+/* ---- the picker: the islands side by side. The front one stands in a frame of its own colour ---- */
+/* a thing reached by key in a raised sheet stands clear of the app's tab bar */ .sht:not(.sht-card, .sht-win) > .sht-body { scroll-padding: 12px 0 104px; }
+.p-pick { position: relative; display: flex; align-items: stretch; gap: 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; touch-action: pan-x; overscroll-behavior-x: contain; padding: 2px; } .p-pick::-webkit-scrollbar { display: none; } .p-pick::before, .p-pick::after { content: ''; margin: auto; }
+.p-pick .tab { position: relative; flex: none; min-width: 72px; min-height: 44px; border: 0; background: transparent; border-radius: 14px; padding: 4px 8px 7px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; cursor: pointer; font: 400 var(--p-lb)/18px var(--mp-font); color: var(--mp-ink); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.p-pick .pic { display: grid; place-items: center; margin-bottom: 1px; transition: transform 160ms var(--mp-ease), opacity 200ms linear; } .p-pick .tab > b { font: 800 var(--p-nm)/var(--p-nmh) var(--mp-font-round); font-variant-numeric: tabular-nums; }
+.p-pick .tab[aria-selected='true'] { background: color-mix(in oklab, var(--c) 11%, var(--mp-surface)); box-shadow: inset 0 0 0 2.5px var(--c); } .p-pick .tab[aria-selected='true'] .nm { font-weight: 600; } .t-dark .p-pick .tab[aria-selected='true'] { background: color-mix(in oklab, var(--c) 42%, var(--mp-surface)); box-shadow: inset 0 0 0 2.5px color-mix(in oklab, var(--c) 40%, var(--mp-ink)); }
+.p-pick .tab:active .pic { transform: scale(0.94); } .p-pick .tab.gone .pic { transform: translateY(-4px); } :is(#rec, .sht) .p-pick .tab:focus-visible { border-radius: 14px; outline-offset: -5px; }
+@media (hover: hover) { .p-pick .tab:hover .pic { transform: translateY(-3px); } }
+
+/* ---- labels on a picture: solid plates, with a tip towards what they name ---- */
+.p-labels { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; } .p-plate { position: absolute; left: 0; top: 0; box-sizing: border-box; min-height: 30px; border: 0; margin: 0; padding: 5px 11px 6px; border-radius: 11px; background: var(--mp-surface); color: var(--mp-ink); box-shadow: 0 1px 2px var(--shade), 0 6px 16px -6px var(--shade); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; white-space: nowrap; font: 400 var(--p-lb)/18px var(--mp-font); transition: opacity 140ms linear; }
+.p-plate .t { font-weight: 600; } .p-plate .s { color: var(--mp-ink-2); } .p-plate.dyed { background: var(--c); color: var(--on) !important; } .p-plate.dyed .s { color: inherit; } button.p-plate { pointer-events: auto; cursor: pointer; min-height: 44px; padding: 4px 13px 5px; border-radius: 14px; } .p-plate.off { opacity: 0; pointer-events: none; }
+.p-plate::after { content: ''; position: absolute; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); border-radius: 0 0 2px; z-index: -1; } .p-plate[data-side='up']::after { left: calc(var(--tip) - 5px); bottom: -4px; } .p-plate[data-side='down']::after { left: calc(var(--tip) - 5px); top: -4px; } .p-plate[data-side='left']::after { right: -4px; top: calc(var(--tip) - 5px); } .p-plate[data-side='right']::after { left: -4px; top: calc(var(--tip) - 5px); }
+@media (hover: hover) { button.p-plate:hover { box-shadow: 0 0 0 2px var(--mp-ink); } }
+
+/* ---- a record's own page ---- */
+.r-ttl { font: 700 22px/28px var(--mp-font); letter-spacing: -0.015em; text-wrap: balance; overflow-wrap: anywhere; } .figs .nt { font: 400 var(--p-nm)/var(--p-nmh) var(--mp-font); color: var(--mp-ink-2); } .r-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.r-back { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; padding: 0 16px 0 10px; border-radius: 22px; background: var(--mp-surface); color: var(--mp-accent) !important; font: 600 15px/20px var(--mp-font); text-decoration: none; }
+.r-btn { min-height: 44px; border: 0; border-radius: 22px; background: var(--mp-surface); color: var(--mp-ink); padding: 0 16px 0 13px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 600 15px/20px var(--mp-font); cursor: pointer; white-space: nowrap; flex: none; transition: transform 120ms var(--mp-ease); } .r-btn:active { transform: scale(0.97); } .r-btn[aria-pressed='true'], .r-btn[aria-expanded='true'] { background: var(--mp-ink); color: var(--mp-surface); }
+.p-all { border: 0; background: transparent; min-height: 44px; margin: -8px -10px -8px 0; padding: 0 10px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px; font: 600 15px/20px var(--mp-font); color: var(--mp-accent) !important; cursor: pointer; }
+@media (max-width: 759px) { .p-sts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .p-sts .p-st { padding: 10px 10px 11px 16px; } .p-sts .p-st:last-child:nth-child(odd) { grid-column: 1 / -1; } .p-hd { padding: 14px 16px 8px; } .p-note { padding: 10px 16px 14px; } }
+.p-calm :is(#rec, .sht) *, .p-calm .p-plate { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { :is(#rec, .sht) * { transition: none !important; } }
