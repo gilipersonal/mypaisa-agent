@@ -11,6 +11,7 @@ from typing import Literal
 from mypaisa_agent.domain.asset_sheet import ChartTick
 from mypaisa_agent.domain.assets import Change
 from mypaisa_agent.domain.base import DomainModel
+from mypaisa_agent.domain.isles import Isles
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig, ViewOption
 
@@ -223,7 +224,8 @@ class Pick(DomainModel):
 
 class HomeMonths(DomainModel):
     """`months[0]` is today and `picks[0]` is "all". `debt` is "falls" when a loan clears, "stays" when none does, and
-    "none" when nothing is owed: `line`, `stays_text` and `none_text` go with each."""
+    "none" when nothing is owed: `line`, `stays_text` and `none_text` go with each. `isles` is what is owned as
+    islands and what is owed as stones, absent when there is neither (MA-497)."""
 
     total: Total
     owed_label: str
@@ -236,6 +238,7 @@ class HomeMonths(DomainModel):
     loans: tuple[HomeLoan, ...]
     payouts: Payouts | None = None
     picks: tuple[Pick, ...]
+    isles: Isles | None = None
 
 
 class Home(DomainModel):

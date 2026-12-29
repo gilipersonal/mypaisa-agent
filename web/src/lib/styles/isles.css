@@ -1,0 +1,469 @@
+/* What Home and Assets share as the turning islands (MA-497, 3a; docs/design/reviews/MA-497/3a.css): a kind's colours, the
+   sky, the small islands, the picker, the plates over the picture, and the few parts both pages draw alike. Every colour is
+   made from the tokens. The app puts `.t-light` or `.t-dark` on the root itself, so one class is the night. */
+:root {
+	--isl-sky-a: color-mix(in srgb, var(--mp-chart-2) 40%, var(--mp-hero-ink));
+	--isl-sky-b: color-mix(in srgb, var(--mp-coral) 24%, var(--mp-hero-ink));
+	--isl-stone: color-mix(in srgb, var(--mp-hero) 78%, var(--mp-hero-ink));
+	/* what is written straight on the sky */
+	--isl-sky-ink: var(--mp-hero);
+	--isl-sky-ink-2: color-mix(in srgb, var(--mp-hero) 88%, var(--isl-sky-a));
+	--isl-leaf: color-mix(in srgb, var(--mp-chart-3) 74%, var(--mp-hero-ink));
+	--isl-water: color-mix(in srgb, var(--mp-chart-2) 40%, var(--mp-hero-ink));
+}
+.t-dark {
+	--isl-sky-a: color-mix(in srgb, var(--mp-hero) 80%, var(--mp-bg));
+	--isl-sky-b: color-mix(in srgb, var(--mp-chart-5) 26%, var(--mp-hero));
+	--isl-stone: color-mix(in srgb, var(--mp-hero-ink-2) 40%, var(--mp-hero));
+	--isl-sky-ink: var(--mp-hero-ink);
+	--isl-sky-ink-2: var(--mp-hero-ink-2);
+	--isl-leaf: color-mix(in srgb, var(--mp-chart-3) 62%, var(--mp-hero));
+}
+
+/* ---------- a kind's colours ---------- */
+/* --k is the kind's own; --f a ground that words stand on, and --on those words */
+.isl-c1 {
+	--k: var(--mp-chart-line);
+}
+.isl-c2 {
+	--k: var(--mp-chart-2);
+}
+.isl-c3 {
+	--k: var(--mp-chart-3);
+}
+.isl-c4 {
+	--k: var(--mp-chart-4);
+}
+.isl-c5 {
+	--k: var(--mp-chart-5);
+}
+.isl-stone {
+	--k: var(--isl-stone);
+}
+:is(.isl-c1, .isl-c2, .isl-c3, .isl-c4, .isl-c5, .isl-stone) {
+	--f: var(--k);
+	--on: var(--mp-hero-ink);
+	--i-dark: color-mix(in srgb, var(--k) 56%, var(--mp-hero));
+	--i-edge: color-mix(in srgb, var(--k) 56%, var(--mp-hero-ink));
+	--i-top: color-mix(in srgb, var(--k) 27%, var(--mp-hero-ink));
+	--i-lit: color-mix(in srgb, var(--k) 62%, var(--mp-hero-ink));
+	--i-side: color-mix(in srgb, var(--k) 26%, var(--mp-pause-bg));
+	--i-wall: color-mix(in srgb, var(--mp-pause-bg) 50%, var(--mp-hero-ink));
+	--i-rock-lit: color-mix(in srgb, var(--k) 84%, var(--mp-hero-ink));
+	--i-rock-shade: color-mix(in srgb, var(--k) 84%, var(--mp-hero));
+	--i-window: var(--mp-hero);
+}
+/* a brown mixed with white goes grey, so its light sides are mixed with cream */
+.isl-c4 {
+	--i-edge: color-mix(in srgb, var(--k) 46%, var(--mp-pause-bg));
+	--i-top: color-mix(in srgb, var(--k) 20%, var(--mp-pause-bg));
+}
+.isl-stone {
+	--f: var(--mp-hero);
+}
+/* at night the kinds' colours are light, so a ground for white words is the same hue taken down */
+.t-dark :is(.isl-c1, .isl-c2, .isl-c3, .isl-c4, .isl-c5, .isl-stone) {
+	--n: oklch(19% 0.24 none);
+	--f: color-mix(in oklch, var(--k) 45%, var(--n));
+	--i-dark: color-mix(in oklch, var(--k) 30%, oklch(22% 0.12 none));
+	--i-own: color-mix(in oklch, var(--k) 66%, var(--n));
+	--i-edge: color-mix(in oklch, var(--k) 88%, var(--n));
+	--i-top: color-mix(in srgb, var(--k) 78%, var(--mp-hero-ink));
+	--i-lit: var(--i-top);
+	--i-side: color-mix(in srgb, var(--k) 40%, var(--mp-hero-ink-2));
+	--i-wall: color-mix(in srgb, var(--k) 16%, var(--mp-hero-ink));
+	--i-rock-lit: var(--i-edge);
+	--i-rock-shade: var(--i-dark);
+	--i-window: color-mix(in srgb, var(--mp-chart-4) 88%, var(--mp-hero-ink));
+}
+.t-dark .isl-c1 {
+	--n: oklch(29% 0.19 none);
+}
+.t-dark .isl-c3 {
+	--n: oklch(20% 0.11 none);
+}
+.t-dark .isl-c4 {
+	--n: oklch(29% 0.1 none);
+}
+.t-dark .isl-c5 {
+	--n: oklch(20% 0.25 none);
+}
+.t-dark .isl-stone {
+	--f: var(--mp-hero-2);
+}
+
+/* ---------- a small island ---------- */
+.isl-mini {
+	display: block;
+	flex: none;
+	overflow: visible;
+	transform-origin: 50% 61%; /* the middle of its ground, so a part of it stays where the whole stood */
+	transition: transform 460ms var(--mp-ease-sheet);
+}
+.isl-mini .isl-ground {
+	fill: var(--i-top);
+}
+.isl-mini .isl-edge {
+	fill: var(--i-edge);
+}
+.isl-mini :is(.isl-rock, .isl-own) {
+	fill: var(--i-own, var(--k));
+}
+.isl-mini :is(.isl-rock-dark, .isl-dark) {
+	fill: var(--i-dark);
+}
+.isl-mini .isl-rock-lit {
+	fill: var(--i-rock-lit);
+}
+.isl-mini .isl-rock-shade {
+	fill: var(--i-rock-shade);
+}
+.isl-mini .isl-lit {
+	fill: var(--i-lit);
+}
+.isl-mini .isl-wall {
+	fill: var(--i-wall);
+}
+.isl-mini .isl-side {
+	fill: var(--i-side);
+}
+.isl-mini .isl-window {
+	fill: var(--i-window);
+}
+.isl-mini .isl-leaf {
+	fill: var(--isl-leaf);
+}
+.isl-mini .isl-water {
+	fill: var(--isl-water);
+}
+
+/* ---------- the picker ---------- */
+.isl-pick {
+	display: flex;
+	align-items: stretch;
+	justify-content: space-between;
+	gap: 2px;
+	outline: none;
+}
+.isl-tab {
+	position: relative;
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-end;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 4px 5px 6px;
+	border-radius: 14px;
+	color: var(--mp-ink);
+	font: 400 14px/18px var(--mp-font);
+	white-space: nowrap;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+.isl-tab > * {
+	position: relative;
+}
+.isl-tab b {
+	font: 800 17px/21px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+}
+.isl-pic {
+	display: flex;
+	flex: 1;
+	align-items: flex-end;
+	justify-content: center;
+	margin-bottom: 3px;
+	transition:
+		transform 160ms var(--mp-ease),
+		opacity 200ms linear;
+}
+.isl-tab[aria-selected='true']::before {
+	position: absolute;
+	inset: 0;
+	border-radius: 14px;
+	background: color-mix(in srgb, var(--k) 12%, transparent);
+	box-shadow: inset 0 0 0 2px var(--k);
+	content: '';
+}
+.isl-tab[aria-selected='true'] .isl-n {
+	font-weight: 600;
+}
+.isl-tab.none .isl-pic {
+	opacity: 0.35;
+}
+.isl-tab:active .isl-pic {
+	transform: scale(0.94);
+}
+/* five amounts in crores and lakhs: a little smaller, and nearer to each other */
+.isl-pick.long {
+	gap: 0;
+}
+.isl-pick.long:not(.row) .isl-tab {
+	min-width: 44px;
+	padding-inline: 4px;
+	font-size: 13px;
+}
+.isl-pick.long:not(.row) .isl-tab b {
+	font-size: 15px;
+}
+.isl-pick.few {
+	justify-content: flex-start;
+}
+.isl-pick.few .isl-tab {
+	max-width: 132px;
+}
+/* beside its words, on a wide page */
+.isl-pick.row .isl-tab {
+	display: grid;
+	grid-template: 1fr 1fr / auto auto;
+	align-content: center;
+	align-items: end;
+	justify-content: center;
+	justify-items: start;
+	gap: 0 7px;
+	min-height: 76px;
+	padding: 5px 9px 5px 6px;
+	text-align: left;
+}
+.isl-pick.row .isl-pic {
+	grid-row: 1 / span 2;
+	align-self: center;
+	margin: 0;
+}
+.isl-pick.row .isl-tab b {
+	align-self: start;
+}
+.isl-pick.row.even .isl-tab {
+	gap: 0 5px;
+	padding-inline: 5px 7px;
+}
+.isl-tab:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 1px;
+}
+
+/* ---------- the plates over the picture ---------- */
+.isl-plates {
+	position: absolute;
+	z-index: 2;
+	inset: 0;
+	pointer-events: none;
+	transition: opacity 160ms linear;
+}
+/* away while the picture moves: unseen, but still there for the keyboard, whose place is kept */
+.isl-plates.off {
+	opacity: 0;
+}
+.isl-pole {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 2px;
+	height: 100px;
+	background: var(--isl-sky-ink);
+	transform-origin: 0 0;
+}
+.t-dark .isl-pole {
+	background: var(--mp-hero-ink-2);
+}
+.isl-plate {
+	position: absolute;
+	z-index: 1;
+	top: 0;
+	left: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	box-sizing: border-box;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0 6px 0 13px;
+	color: var(--on);
+	font: 700 16px/20px var(--mp-font);
+	text-align: left;
+	white-space: nowrap;
+	cursor: pointer;
+	isolation: isolate;
+	pointer-events: auto;
+	-webkit-tap-highlight-color: transparent;
+}
+.isl-plates.off .isl-plate {
+	pointer-events: none;
+}
+/* the island in front wears its own name in its own colour; what is drawn is lower than what a finger has */
+.isl-plate:not(.small)::before {
+	position: absolute;
+	z-index: -1;
+	inset: 5px 0;
+	border-radius: 17px;
+	background: var(--f);
+	box-shadow:
+		0 0 0 2px var(--mp-hero-ink),
+		0 5px 14px color-mix(in srgb, var(--mp-hero) 30%, transparent);
+	content: '';
+}
+.t-dark .isl-plate:not(.small)::before {
+	box-shadow:
+		0 0 0 1.5px color-mix(in srgb, var(--mp-hero-ink) 70%, var(--f)),
+		0 5px 14px color-mix(in srgb, var(--mp-bg) 60%, transparent);
+}
+.isl-plate .isl-n {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+}
+.isl-plate .lc {
+	width: 16px;
+	height: 16px;
+	stroke-width: 2.6;
+}
+.isl-plate b {
+	font: 800 17px/21px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+}
+.isl-plate.small {
+	padding: 3px 10px 4px;
+	border-radius: 12px;
+	background: var(--mp-surface);
+	box-shadow: 0 6px 16px color-mix(in srgb, var(--mp-hero) 26%, transparent);
+	color: var(--mp-ink);
+	font: 600 14px/18px var(--mp-font);
+}
+.isl-plate .isl-s {
+	font-weight: 400;
+}
+.isl-plate.on {
+	box-shadow:
+		0 0 0 3px var(--mp-hero-ink),
+		0 8px 20px color-mix(in srgb, var(--mp-hero) 34%, transparent);
+}
+.isl-plate.gone {
+	visibility: hidden;
+}
+.isl-plate:active {
+	filter: brightness(0.94);
+}
+.isl-plate:focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 3px;
+	border-radius: 14px;
+}
+
+/* ---------- a line, a button and a link that both pages draw alike ---------- */
+.isl-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 1px 12px;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 56px;
+	padding: 6px 0;
+	color: var(--mp-ink);
+	font: 400 16px/21px var(--mp-font);
+	text-align: left;
+}
+.isl-row.pic {
+	grid-template-columns: 44px minmax(0, 1fr) auto;
+}
+.isl-row + .isl-row {
+	border-top: 1px solid var(--mp-line);
+}
+.isl-row > .isl-mk {
+	grid-row: 1 / span 2;
+	align-self: center;
+	justify-self: center;
+	margin-top: 4px;
+}
+.isl-row .isl-nm {
+	min-width: 0;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+	text-wrap: pretty;
+}
+.isl-row .isl-am {
+	font: 800 17px/22px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	white-space: nowrap;
+}
+.isl-row :is(.isl-no, .isl-al) {
+	min-width: 0;
+	color: var(--mp-ink-2);
+	font-size: 14px;
+	line-height: 18px;
+}
+.isl-row .isl-al {
+	text-align: right;
+	white-space: nowrap;
+}
+.isl-more {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	width: 100%;
+	min-height: 44px;
+	border-radius: 12px;
+	background: var(--mp-surface-2);
+	color: var(--mp-accent);
+	font: 600 15px/20px var(--mp-font);
+	cursor: pointer;
+	transition: transform 160ms var(--mp-ease);
+}
+.isl-more:active {
+	transform: scale(0.98);
+}
+.isl-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 44px;
+	color: var(--mp-accent);
+	font: 600 15px/20px var(--mp-font);
+	white-space: nowrap;
+	cursor: pointer;
+}
+:is(.isl-more, .isl-link) .lc {
+	width: 16px;
+	height: 16px;
+}
+:is(.isl-row, .isl-more, .isl-link):focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+	border-radius: 10px;
+}
+
+@media (hover: hover) {
+	.isl-tab:hover .isl-pic {
+		transform: translateY(-3px);
+	}
+	.isl-plate:hover {
+		filter: brightness(1.08);
+	}
+	:is(a, button).isl-row:hover .isl-nm,
+	.isl-link:hover {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+}
+@container page (max-width: 345px) {
+	.isl-pick {
+		gap: 0;
+	}
+	.isl-tab {
+		min-width: 40px;
+		padding-inline: 2px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.isl-mini,
+	.isl-pic,
+	.isl-plates,
+	.isl-more {
+		transition: none;
+	}
+}

@@ -35,7 +35,8 @@
 		"@tanstack/svelte-query": "catalog:",
 		"@tanstack/virtual-core": "catalog:",
 		"openapi-fetch": "catalog:",
-		"pdfjs-dist": "catalog:"
+		"pdfjs-dist": "catalog:",
+		"three": "catalog:"
 	},
 	"devDependencies": {
 		"@argos-ci/playwright": "catalog:",
@@ -50,6 +51,7 @@
 		"@sveltejs/vite-plugin-svelte": "catalog:",
 		"@tailwindcss/vite": "catalog:",
 		"@types/node": "catalog:",
+		"@types/three": "catalog:",
 		"@vitest/coverage-v8": "catalog:",
 		"bits-ui": "catalog:",
 		"clsx": "catalog:",

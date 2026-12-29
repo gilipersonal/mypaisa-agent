@@ -18,6 +18,9 @@
 	// or of the one open in the list, with the records behind the step picked. What it is made of moved under it.
 	// MA-491 (option 2a, picked 27 Dec 2026): a key over the kinds and the dark card's three figures keep the list to a
 	// word a record is tagged with; the page holds which, so it is as it was when a record is come back from.
+	// MA-497 (option 3a, picked 29 Dec 2026): with `isles` in its document the list's place is the turning islands'
+	// (`isles/AssetsIsles.svelte`), read only then; everything round it, a record's own page and its address included, is
+	// as it was, and without `isles` so is the list.
 	import { createQuery, keepPreviousData } from '@tanstack/svelte-query';
 	import { onMount } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
@@ -129,7 +132,18 @@
 	/** The kind open in the list, when it has a money trail of its own. */
 	const openKind = $derived(data?.few ? undefined : data?.groups.find((g) => g.id === assetsView.open && g.trail));
 	const trail = $derived(openKind?.trail ?? data?.trail);
+	/** The document drawn as islands, where it is one. */
+	const isles = $derived(data?.isles ? { ...data, isles: data.isles } : undefined);
+	const islands = $derived(isles !== undefined);
+	/** Read once, the first time there are islands to draw. */
+	const reading = $derived(islands ? import('./isles/AssetsIsles.svelte') : undefined);
+	/** Their place while they are read. */
+	const shape = import('./isles/IslesShape.svelte');
 </script>
+
+{#snippet waiting()}
+	{#await shape then read}{#if read}<read.default />{/if}{/await}
+{/snippet}
 
 {#snippet empty(admin: boolean, adminName: string)}
 	<div class="solo">
@@ -463,6 +477,22 @@
 		{@render empty(data.admin, data.adminName)}
 	{:else}
 		{#if open}<div class="rp" class:mp-reveal={read}>{@render recordPane()}</div>{/if}
-		{#if !open || listed}<div class="contents" hidden={open}>{@render list()}</div>{/if}
+		{#if !open || listed}
+			<div class="contents" hidden={open}>
+				{#if reading && isles}
+					{#await reading}
+						{@render waiting()}
+					{:then { default: AssetsIsles }}
+						<AssetsIsles page={isles} {tags} {id} {kind} />
+					{:catch}
+						{@render list()}
+					{/await}
+				{:else if !data}
+					{@render waiting()}
+				{:else}
+					{@render list()}
+				{/if}
+			</div>
+		{/if}
 	{/if}
 </div>

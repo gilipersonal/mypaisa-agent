@@ -257,7 +257,31 @@ export const TestIDs = {
 	debtYear: 'mp.debt.year',
 	debtStops: 'mp.debt.stops',
 	debtDetails: 'mp.debt.details',
-	debtFiles: 'mp.debt.files'
+	debtFiles: 'mp.debt.files',
+	// MA-497 The turning islands
+	isleTab: 'mp.isle.tab',
+	islePlate: 'mp.isle.plate',
+	isleTurnBack: 'mp.isle.turnBack',
+	isleTurnOn: 'mp.isle.turnOn',
+	isleKeep: 'mp.isle.keep',
+	isleFound: 'mp.isle.found',
+	isleRecord: 'mp.isle.record',
+	isleBack: 'mp.isle.back',
+	isleOpen: 'mp.isle.open',
+	isleTrailOf: 'mp.isle.trailOf',
+	isleMore: 'mp.isle.more',
+	isleSum: 'mp.isle.sum',
+	homeSky: 'mp.home.sky',
+	homeSun: 'mp.home.sun',
+	homeNextEnd: 'mp.home.nextEnd',
+	homeFront: 'mp.home.front',
+	homeLoans: 'mp.home.loans',
+	homeCurrencies: 'mp.home.currencies',
+	sheetStand: 'mp.sheet.stand',
+	sheetGrip: 'mp.sheet.grip',
+	sheetHeights: 'mp.sheet.heights',
+	sheetOver: 'mp.sheet.over',
+	sheetClose: 'mp.sheet.close'
 } as const;
 
 export type TestID = (typeof TestIDs)[keyof typeof TestIDs];

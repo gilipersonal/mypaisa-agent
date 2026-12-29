@@ -45,6 +45,10 @@ its shape cannot leave out is 0. A sentence or a figure that sets what is owned 
 against a whole, goes (`apart`), and `quiet`, where there is one, is read in place of a sentence that does. How many
 shares or units are held goes with the amounts, as on every page: a price is public.
 
+**An island's size is an amount** (MA-497, `domain/isles.py`): over the largest of them, or beside a debt the viewer
+reads, it gives the amount away. So every island, thing and stone is sent the same size and says so (`even`), with no
+part of it risen, fallen or repaid. What a member or a country has of an island is all of it or none.
+
 **Net worth rises by exactly what the debts fall by** (MA-492), and a viewer reads the debts. So Home's own mask
 (`services/home_page.py`) leaves that change no per cent and no size. A gain's per cent stays, as MA-396 has it: it sets
 one hidden amount against another."""
@@ -77,6 +81,16 @@ from mypaisa_agent.domain.assets import (
     XirrWorking,
 )
 from mypaisa_agent.domain.base import DomainModel
+from mypaisa_agent.domain.isles import (
+    Isle,
+    IslePart,
+    Isles,
+    IslesOf,
+    IslesOfKind,
+    IsleSoon,
+    IsleStone,
+    IsleThing,
+)
 from mypaisa_agent.domain.overview import Fig, Meter, Overview, OwnOwe, TextPart
 from mypaisa_agent.domain.pictures import (
     FlatDraw,
@@ -94,7 +108,7 @@ from mypaisa_agent.domain.pictures import (
     TermDraw,
 )
 from mypaisa_agent.wealth.own_owe import apart
-from mypaisa_agent.wealth.rounding import WIDE, ZERO
+from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO
 from mypaisa_agent.wealth.xirr_steps import FOOT
 
 SENT_TO = Decimal("0.0001")
@@ -207,7 +221,15 @@ def mask_name(text: str) -> str:
 
 # What each drawing is drawn to, with the amounts hidden: gone, or 0 where its shape must hold a number, or where one
 # left out says that the amount is not on record, as a policy's does. One that was not on record is still not. A kind's
-# split by how soon it is money goes the same way (MA-491), as a record's part of its kind does.
+# split by how soon it is money goes the same way (MA-491), as a record's part of its kind does. The islands are all the
+# one size (MA-497): even one worth nothing, for its size would say so.
+
+
+def _any(n: object) -> Decimal:
+    """Whether there is some of it, as the longest length or none: how much of it there is is not said."""
+    return ONE if isinstance(n, Decimal) and n > 0 else ZERO
+
+
 UNDRAWN: Final[Mapping[type[DomainModel], Mapping[str, object]]] = {
     FlatDraw: {"owned": None, "owed": None},
     HomeDraw: {"owned": None, "owed": None, "put_y": None},
@@ -220,6 +242,14 @@ UNDRAWN: Final[Mapping[type[DomainModel], Mapping[str, object]]] = {
     PicMonth: {"in_y": ZERO, "y": ZERO},
     GraphDraw: {"reads": (), "years": ()},
     TagPart: {"share": ZERO},
+    Isles: {"even": True},
+    Isle: {"part": ONE, "brief": ""},
+    IsleThing: {"part": ONE, "up": None, "down": None},
+    IslePart: {"share": ZERO},
+    IsleSoon: {"share": ZERO},
+    IsleStone: {"part": ONE, "repaid": None},
+    IslesOf: {"share": ZERO},
+    IslesOfKind: {"share": _any, "of_isle": _any, "brief": ""},
 }
 
 
@@ -315,8 +345,9 @@ def _masked[M: DomainModel](model: M) -> M:
     updates = {name: _masked_value(getattr(model, name)) for name in type(model).model_fields}
     updates.update(dict.fromkeys(EDITS & updates.keys()))
     updates.update(_told_apart(model))
-    lengths = UNDRAWN.get(type(model), {})
-    updates.update({name: put for name, put in lengths.items() if getattr(model, name) is not None})
+    held = {name: getattr(model, name) for name in UNDRAWN.get(type(model), {})}
+    lengths = {name: put(held[name]) if callable(put) else put for name, put in UNDRAWN.get(type(model), {}).items()}
+    updates.update({name: put for name, put in lengths.items() if held[name] is not None})
     updates.update(_by_size(model))
     if (words := _hidden_text(model)) is not None:
         updates[words] = HIDDEN
@@ -327,8 +358,20 @@ def _masked[M: DomainModel](model: M) -> M:
 
 # What names or links a thing, never a sentence: a record's or a payment's id, where a press goes, and a document's own
 # closed words.
-AS_SENT: Final = frozenset({"currency", "href", "icon", "id", "key", "kind", "method", "record", "tone", "view", "way"})
-NAMES: Final = frozenset({("AssetSheet", "title"), ("InsidePart", "name"), ("ListRow", "name")})
+AS_SENT: Final = frozenset(
+    {"currency", "href", "icon", "id", "key", "kind", "method", "record", "tone", "view", "way", "where", "who"}
+)
+NAMES: Final = frozenset(
+    {
+        ("AssetSheet", "title"),
+        ("InsidePart", "name"),
+        ("ListRow", "name"),
+        ("IsleThing", "name"),
+        ("IsleThing", "short"),
+        ("IsleStone", "name"),
+        ("IsleStone", "short"),
+    }
+)
 SPOKEN: Final = frozenset({"aria", "hidden"})  # what a screen reader alone hears
 
 
@@ -369,6 +412,12 @@ def mask_document[M: DomainModel](doc: M) -> M:
     """Any document as a viewer reads it: every amount 0, no `edit`, every private key detail's value hidden, no share
     of net worth and no number past four places. The walk each of those below adds `masked` to."""
     return _masked(doc)
+
+
+def mask_isles(isles: Isles) -> Isles:
+    """The islands of Home as Assets' are masked (MA-497), its strings and its numbers too, so a viewer reads the same
+    ones on both."""
+    return _worded(_masked(isles))
 
 
 def mask_overview(doc: Overview) -> Overview:

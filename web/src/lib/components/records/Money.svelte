@@ -8,11 +8,17 @@
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import type { Fig } from '#lib/wealth/overview.ts';
 
-	let { fig, exact }: { fig: Fig; exact?: boolean } = $props();
+	// Where several stand side by side with no room for them whole (MA-497), `short` draws ₹2.2 Cr and is heard in full.
+	let { fig, exact, short = false }: { fig: Fig; exact?: boolean; short?: boolean } = $props();
 	const privacy = usePrivacy();
 	const places = $derived(exact ?? /\.\d*[1-9]/.test(fig.amount));
 	const body = $derived(`${fig.pre ?? ''}${formatMoney(fig.amount, fig.currency, { whole: !places })}`);
+	const brief = $derived(`${fig.pre ?? ''}${formatMoney(fig.amount, fig.currency, { compact: true })}`);
 	const mask = $derived(`${fig.pre ?? ''}${maskedMoney(fig.amount, fig.currency, true)}`);
 </script>
 
-{#if privacy.on}<span role="img" aria-label="hidden">{mask}</span>{fig.post ?? ''}{:else}{body}{fig.post ?? ''}{/if}
+{#if privacy.on}<span role="img" aria-label="hidden">{mask}</span>{fig.post ?? ''}{:else if short}<span
+		aria-hidden="true"
+	>
+		{brief}
+	</span><span class="sr-only">{body}</span>{fig.post ?? ''}{:else}{body}{fig.post ?? ''}{/if}

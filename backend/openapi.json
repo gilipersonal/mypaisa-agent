@@ -89,6 +89,9 @@
             "title": "Head",
             "type": "string"
           },
+          "isles": {
+            "$ref": "#/components/schemas/Isles"
+          },
           "masked": {
             "const": true,
             "title": "Masked",
@@ -3189,6 +3192,9 @@
             "title": "Debt",
             "type": "string"
           },
+          "isles": {
+            "$ref": "#/components/schemas/Isles"
+          },
           "line": {
             "$ref": "#/components/schemas/HomeLine",
             "title": "Line"
@@ -3808,6 +3814,431 @@
           "rows"
         ],
         "title": "InsideSection",
+        "type": "object"
+      },
+      "Isle": {
+        "description": "A kind as an island, with every record it has, the largest first.",
+        "properties": {
+          "alt": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Alt"
+          },
+          "brief": {
+            "title": "Brief",
+            "type": "string"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/Change"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "count": {
+            "title": "Count",
+            "type": "string"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/KindId"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "part": {
+            "title": "Part",
+            "type": "number"
+          },
+          "pct": {
+            "title": "Pct",
+            "type": "string"
+          },
+          "soon": {
+            "items": {
+              "$ref": "#/components/schemas/IsleSoon"
+            },
+            "title": "Soon",
+            "type": "array"
+          },
+          "things": {
+            "items": {
+              "$ref": "#/components/schemas/IsleThing"
+            },
+            "title": "Things",
+            "type": "array"
+          },
+          "tone": {
+            "$ref": "#/components/schemas/GroupTone"
+          },
+          "where": {
+            "items": {
+              "$ref": "#/components/schemas/IslePart"
+            },
+            "title": "Where",
+            "type": "array"
+          },
+          "who": {
+            "items": {
+              "$ref": "#/components/schemas/IslePart"
+            },
+            "title": "Who",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "tone",
+          "label",
+          "count",
+          "fig",
+          "brief",
+          "pct",
+          "part",
+          "changes",
+          "who",
+          "where",
+          "soon",
+          "href",
+          "things"
+        ],
+        "title": "Isle",
+        "type": "object"
+      },
+      "IslePart": {
+        "description": "A member's or a country's part of one island.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "fig",
+          "share",
+          "count"
+        ],
+        "title": "IslePart",
+        "type": "object"
+      },
+      "IsleSoon": {
+        "description": "The part of one island that is as soon to be money.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "$ref": "#/components/schemas/LiquidityId"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "fig",
+          "share",
+          "count"
+        ],
+        "title": "IsleSoon",
+        "type": "object"
+      },
+      "IsleStone": {
+        "description": "A debt as a stone, its `part` today's on the islands' scale.",
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "on": {
+            "$ref": "#/components/schemas/KindId",
+            "title": "On"
+          },
+          "part": {
+            "title": "Part",
+            "type": "number"
+          },
+          "repaid": {
+            "title": "Repaid",
+            "type": "number"
+          },
+          "short": {
+            "title": "Short",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "short",
+          "href",
+          "fig",
+          "part"
+        ],
+        "title": "IsleStone",
+        "type": "object"
+      },
+      "IsleThing": {
+        "description": "A record on its island. Each of `up`, `down`, `built`, `pays`, `gone` and `locked` is left out where there is\nnothing to say.",
+        "properties": {
+          "alt": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Alt"
+          },
+          "built": {
+            "const": false,
+            "title": "Built",
+            "type": "boolean"
+          },
+          "change": {
+            "$ref": "#/components/schemas/Change"
+          },
+          "down": {
+            "title": "Down",
+            "type": "number"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "gone": {
+            "title": "Gone",
+            "type": "number"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "locked": {
+            "const": true,
+            "title": "Locked",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "part": {
+            "title": "Part",
+            "type": "number"
+          },
+          "pays": {
+            "title": "Pays",
+            "type": "string"
+          },
+          "short": {
+            "title": "Short",
+            "type": "string"
+          },
+          "tags": {
+            "$ref": "#/components/schemas/Tags"
+          },
+          "up": {
+            "title": "Up",
+            "type": "number"
+          },
+          "where": {
+            "title": "Where",
+            "type": "string"
+          },
+          "who": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Who",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "short",
+          "href",
+          "fig",
+          "note",
+          "part",
+          "who",
+          "where"
+        ],
+        "title": "IsleThing",
+        "type": "object"
+      },
+      "Isles": {
+        "description": "`even` when amounts are hidden, so every one is the same size; `stones` left out on Assets.",
+        "properties": {
+          "even": {
+            "const": true,
+            "title": "Even",
+            "type": "boolean"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/Isle"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/IslesOf"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/IslesOf"
+            },
+            "title": "Places",
+            "type": "array"
+          },
+          "stones": {
+            "items": {
+              "$ref": "#/components/schemas/IsleStone"
+            },
+            "title": "Stones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kinds",
+          "members",
+          "places"
+        ],
+        "title": "Isles",
+        "type": "object"
+      },
+      "IslesOf": {
+        "description": "A member's or a country's part of everything, and across the islands.",
+        "properties": {
+          "alt": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Alt"
+          },
+          "count": {
+            "title": "Count",
+            "type": "string"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/IslesOfKind"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pct": {
+            "title": "Pct",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "fig",
+          "pct",
+          "share",
+          "count",
+          "kinds"
+        ],
+        "title": "IslesOf",
+        "type": "object"
+      },
+      "IslesOfKind": {
+        "description": "What a member or a country has of one island: `share` of all they have, `ofIsle` of the island.",
+        "properties": {
+          "brief": {
+            "title": "Brief",
+            "type": "string"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "id": {
+            "$ref": "#/components/schemas/KindId"
+          },
+          "ofIsle": {
+            "title": "Ofisle",
+            "type": "number"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "share",
+          "ofIsle",
+          "fig",
+          "brief"
+        ],
+        "title": "IslesOfKind",
         "type": "object"
       },
       "JointLoan": {

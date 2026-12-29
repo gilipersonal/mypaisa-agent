@@ -42,6 +42,10 @@
 	width: 18px;
 	height: 18px;
 }
+/* the rest of a list that opened where it stands; only a script puts the keyboard's place on it */
+.ll-rest {
+	outline: none;
+}
 .ll-all:focus-visible {
 	outline: 3px solid var(--mp-focus);
 	outline-offset: 2px;

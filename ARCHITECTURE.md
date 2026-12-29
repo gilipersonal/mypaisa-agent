@@ -2664,6 +2664,18 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   the one editor, the saving and the file viewer, and gives an asset with a picture
   to `records/picture/Page.svelte`; a loan's sheet is drawn as before. Under
   Reduce Motion everything lands at once or fades.
+- **Home and Assets as the turning islands** (built in the browser, MA-497; Arun,
+  29 Dec 2026: "Yes build it", `docs/design/reviews/MA-497/decision.md`): each page
+  is a picture of five islands, one a kind of thing owned, on a ring that turns
+  under the finger, with its figures, a sheet at a phone's foot and cards beside it
+  on a laptop. The api sends every length, share, count and short amount in one
+  field, `isles` (`docs/backend/isles-design.md`), and a viewer's copy says no size.
+  The loans are stones that hang under what they bought; Home's sun is the control
+  that picks a month (MA-477), and an asset's own page keeps its picture (MA-489).
+  three.js draws it, fetched only once the figures stand; without 3D, or on a data
+  saver, the same islands are drawn flat (`web/src/lib/world/`). A household with no
+  islands, one that owns nothing or a viewer nobody shares with, keeps the pages
+  drawn before them. Under Reduce Motion every move is there at once.
 - **The stub household** (MA-378, 2 Dec 2026): until each phase's backend
   story brings the api, the pages run on a stub household in
   `web/src/lib/stub/`, its records copied from a design figure set and held

@@ -18,6 +18,7 @@ from pydantic.json_schema import SkipJsonSchema
 
 from mypaisa_agent.api.schemas.assets import ChartTick
 from mypaisa_agent.api.schemas.bits import Change, changed
+from mypaisa_agent.api.schemas.isles import Isles, isles_out
 from mypaisa_agent.api.schemas.wealth import Fig, ViewOption, Wire, fig_out
 from mypaisa_agent.domain import asset_sheet
 from mypaisa_agent.domain import home_page as d
@@ -208,6 +209,7 @@ class HomeMonths(Wire):
     loans: list[HomeLoan]
     payouts: HomePayouts | SkipJsonSchema[None] = None
     picks: list[HomePick]
+    isles: Isles | SkipJsonSchema[None] = None
 
 
 class Home(Wire):
@@ -386,6 +388,7 @@ def _months(page: d.HomeMonths) -> HomeMonths:
         loans=[_loan(loan) for loan in page.loans],
         payouts=None if page.payouts is None else _payouts(page.payouts),
         picks=[_pick(p) for p in page.picks],
+        isles=isles_out(page.isles),
     )
 
 

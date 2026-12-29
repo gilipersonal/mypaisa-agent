@@ -2,6 +2,7 @@
  * works out every figure, share, place and sentence; the door draws them and adds nothing up. A share or a place is 0 to
  * 1, and `atMonth` points into `HomeMonths.months`. Types only: no framework, no Intl. */
 import type { Change } from './change.ts';
+import type { Isles } from './isles.ts';
 import type { DisplayCurrency, Fig, ViewOption } from './overview.ts';
 import type { ChartTick } from './records.ts';
 
@@ -184,6 +185,8 @@ export interface HomeMonths {
 	payouts?: Payouts;
 	/** [0] is "all"; empty when nothing is owned. */
 	picks: HomePick[];
+	/** MA-497: what is owned as islands and what is owed as stones; left out when there is neither. */
+	isles?: Isles;
 }
 
 /** GET /v1/home. `page` is left out for a household with no records; `masked` is true when the api masked it. */

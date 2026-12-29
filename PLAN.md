@@ -2034,7 +2034,8 @@ proved before the maths arrives.
   bottom on a phone (Arun, 28 Dec 2026: "aesthetically pleasing, surreal looks, and 3D motion
   graphics"). Every fact of today's pages stays, a device without 3D sees the same
   picture drawn flat, and Reduce Motion, a keyboard, a screen reader and 25%
-  brightness all hold. Designs are drawn for his OK before any code.
+  brightness all hold. Picked 3a, The turning islands (Arun, 29 Dec 2026: "Yes build
+  it"). The 3D library loads only with the picture.
 - **The Mac's household copied to dev (MA-490, `ARCHITECTURE.md` §17.1):** one
   command, by the owner's own hand, brings dev's records up to the Mac's, kept
   files and the change log included; it saves dev's table to a file first, leaves

@@ -1237,6 +1237,195 @@
 					]
 				}
 			}
-		]
+		],
+		"isles": {
+			"kinds": [
+				{
+					"id": "property",
+					"tone": "c1",
+					"label": "Property",
+					"count": "1 home",
+					"fig": {"amount": "176000", "currency": "GBP"},
+					"alt": {"amount": "19391680", "currency": "INR"},
+					"brief": "£176k",
+					"pct": "74.8% of what we own",
+					"part": 0.789,
+					"changes": [],
+					"who": [
+						{"id": "akash", "label": "Akash", "fig": {"amount": "88000", "currency": "GBP"}, "share": 0.5, "count": 1},
+						{"id": "mashu", "label": "Mashu", "fig": {"amount": "88000", "currency": "GBP"}, "share": 0.5, "count": 1}
+					],
+					"where": [{"id": "GB", "label": "United Kingdom", "fig": {"amount": "176000", "currency": "GBP"}, "share": 1.0, "count": 1}],
+					"soon": [{"id": "illiquid", "label": "Illiquid", "fig": {"amount": "176000", "currency": "GBP"}, "share": 1.0, "count": 1}],
+					"href": "/assets/kind/property",
+					"things": [
+						{
+							"id": "flat",
+							"name": "Flat, Leeds",
+							"short": "Flat, Leeds",
+							"href": "/assets/flat",
+							"fig": {"amount": "176000", "currency": "GBP"},
+							"note": "Joint · UK",
+							"part": 1.0,
+							"tags": {"nature": "immovable", "liquidity": "illiquid"},
+							"who": ["akash", "mashu"],
+							"where": "GB"
+						}
+					]
+				},
+				{
+					"id": "deposits",
+					"tone": "c5",
+					"label": "Deposits",
+					"count": "1 fixed term",
+					"fig": {"amount": "10000", "currency": "GBP"},
+					"alt": {"amount": "1101800", "currency": "INR"},
+					"brief": "£10k",
+					"pct": "4.3% of what we own",
+					"part": 0.0448,
+					"changes": [],
+					"who": [{"id": "mashu", "label": "Mashu", "fig": {"amount": "10000", "currency": "GBP"}, "share": 1.0, "count": 1}],
+					"where": [{"id": "GB", "label": "United Kingdom", "fig": {"amount": "10000", "currency": "GBP"}, "share": 1.0, "count": 1}],
+					"soon": [{"id": "fixed_term", "label": "Fixed term", "fig": {"amount": "10000", "currency": "GBP"}, "share": 1.0, "count": 1}],
+					"href": "/assets/kind/deposits",
+					"things": [
+						{
+							"id": "saver",
+							"name": "Fixed-rate saver",
+							"short": "12 Jan 2027",
+							"href": "/assets/saver",
+							"fig": {"amount": "10000", "currency": "GBP"},
+							"note": "Mashu · matures Tue 12 Jan",
+							"part": 1.0,
+							"pays": "2027-01-12",
+							"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "12 Jan 2027", "says": "Pays on Tue 12 Jan 2027."},
+							"who": ["mashu"],
+							"where": "GB"
+						}
+					]
+				},
+				{
+					"id": "cash",
+					"tone": "c3",
+					"label": "Cash",
+					"count": "2 accounts and pots",
+					"fig": {"amount": "49240", "currency": "GBP"},
+					"alt": {"amount": "5425263", "currency": "INR"},
+					"brief": "£49k",
+					"pct": "20.9% of what we own",
+					"part": 0.2207,
+					"changes": [],
+					"who": [
+						{"id": "akash", "label": "Akash", "fig": {"amount": "45120", "currency": "GBP"}, "share": 0.9163, "count": 2},
+						{"id": "mashu", "label": "Mashu", "fig": {"amount": "4120", "currency": "GBP"}, "share": 0.0837, "count": 1}
+					],
+					"where": [{"id": "GB", "label": "United Kingdom", "fig": {"amount": "49240", "currency": "GBP"}, "share": 1.0, "count": 2}],
+					"soon": [{"id": "liquid", "label": "Liquid", "fig": {"amount": "49240", "currency": "GBP"}, "share": 1.0, "count": 2}],
+					"href": "/assets/kind/cash",
+					"things": [
+						{
+							"id": "easy_access",
+							"name": "Easy-access savings",
+							"short": "Easy-access savings · Akash",
+							"href": "/assets/easy_access",
+							"fig": {"amount": "41000", "currency": "GBP"},
+							"note": "Akash",
+							"part": 1.0,
+							"tags": {"nature": "movable", "liquidity": "liquid"},
+							"who": ["akash"],
+							"where": "GB"
+						},
+						{
+							"id": "current",
+							"name": "Joint current account",
+							"short": "Joint current account",
+							"href": "/assets/current",
+							"fig": {"amount": "8240", "currency": "GBP"},
+							"note": "Joint",
+							"part": 0.201,
+							"tags": {"nature": "movable", "liquidity": "liquid"},
+							"who": ["akash", "mashu"],
+							"where": "GB"
+						}
+					]
+				}
+			],
+			"stones": [
+				{
+					"id": "mortgage_1",
+					"name": "Mortgage, Reading",
+					"short": "Mortgage, Reading",
+					"href": "/debts/mortgage_1",
+					"fig": {"amount": "223080", "currency": "GBP"},
+					"part": 1.0,
+					"on": "property"
+				},
+				{
+					"id": "family_loan",
+					"name": "Family loan, Jaipur flat",
+					"short": "Family loan, Jaipur flat",
+					"href": "/debts/family_loan",
+					"fig": {"amount": "73730", "currency": "GBP"},
+					"part": 0.3305
+				},
+				{
+					"id": "home_loan",
+					"name": "Home loan, Pune flat",
+					"short": "Home loan, Pune flat",
+					"href": "/debts/home_loan",
+					"fig": {"amount": "13474", "currency": "GBP"},
+					"part": 0.0604,
+					"on": "property"
+				},
+				{"id": "car_loan", "name": "Car loan", "short": "Car loan", "href": "/debts/car_loan", "fig": {"amount": "8644", "currency": "GBP"}, "part": 0.0387},
+				{"id": "phone", "name": "Phone plan", "short": "Phone plan", "href": "/debts/phone", "fig": {"amount": "375", "currency": "GBP"}, "part": 0.0017}
+			],
+			"members": [
+				{
+					"id": "akash",
+					"label": "Akash",
+					"fig": {"amount": "133120", "currency": "GBP"},
+					"alt": {"amount": "14667162", "currency": "INR"},
+					"pct": "57%",
+					"share": 1.0,
+					"count": "3 records",
+					"kinds": [
+						{"id": "property", "share": 0.6611, "ofIsle": 0.5, "fig": {"amount": "88000", "currency": "GBP"}, "brief": "£88k"},
+						{"id": "deposits", "share": 0.0, "ofIsle": 0.0, "fig": {"amount": "0", "currency": "GBP"}, "brief": "£0"},
+						{"id": "cash", "share": 0.3389, "ofIsle": 0.9163, "fig": {"amount": "45120", "currency": "GBP"}, "brief": "£45k"}
+					]
+				},
+				{
+					"id": "mashu",
+					"label": "Mashu",
+					"fig": {"amount": "102120", "currency": "GBP"},
+					"alt": {"amount": "11251581", "currency": "INR"},
+					"pct": "43%",
+					"share": 0.7671,
+					"count": "3 records",
+					"kinds": [
+						{"id": "property", "share": 0.8617, "ofIsle": 0.5, "fig": {"amount": "88000", "currency": "GBP"}, "brief": "£88k"},
+						{"id": "deposits", "share": 0.0979, "ofIsle": 1.0, "fig": {"amount": "10000", "currency": "GBP"}, "brief": "£10k"},
+						{"id": "cash", "share": 0.0403, "ofIsle": 0.0837, "fig": {"amount": "4120", "currency": "GBP"}, "brief": "£4.1k"}
+					]
+				}
+			],
+			"places": [
+				{
+					"id": "GB",
+					"label": "United Kingdom",
+					"fig": {"amount": "235240", "currency": "GBP"},
+					"alt": {"amount": "25918743", "currency": "INR"},
+					"pct": "100%",
+					"share": 1.0,
+					"count": "4 records",
+					"kinds": [
+						{"id": "property", "share": 0.7482, "ofIsle": 1.0, "fig": {"amount": "176000", "currency": "GBP"}, "brief": "£176k"},
+						{"id": "deposits", "share": 0.0425, "ofIsle": 1.0, "fig": {"amount": "10000", "currency": "GBP"}, "brief": "£10k"},
+						{"id": "cash", "share": 0.2093, "ofIsle": 1.0, "fig": {"amount": "49240", "currency": "GBP"}, "brief": "£49k"}
+					]
+				}
+			]
+		}
 	}
 }

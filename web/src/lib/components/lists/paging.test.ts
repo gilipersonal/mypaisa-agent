@@ -6,6 +6,7 @@ import {
 	SHOW_NARROW,
 	SHOW_WIDE,
 	WHOLE_ROWS,
+	after,
 	footOf,
 	headed,
 	keptCount,
@@ -87,6 +88,11 @@ describe('MA-465: three rows on the page, the rest over it', () => {
 			['2030', 16]
 		]);
 		expect(upTo(years, 0)).toEqual([]);
+		// what is left after the first ones, under the same headings
+		expect(sizes(after(years, 0))).toEqual(sizes(years).filter(([, n]) => n !== 0));
+		const [first] = sizes(years);
+		expect(sizes(after(years, 3))[0]?.[0]).toBe(first?.[0]);
+		expect(after(years, 500)).toEqual([]);
 	});
 
 	it('MA-465 AC3: a jump draws up to its heading and a dozen past it, so the heading can reach the top', () => {

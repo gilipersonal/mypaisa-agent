@@ -92,10 +92,6 @@ def get_overview_service(reader: HomeReaderDep) -> OverviewService:
     return OverviewService(reader)
 
 
-def get_home_page_service(reader: HomeReaderDep) -> HomePageService:
-    return HomePageService(reader)
-
-
 def get_own_owe_service(reader: HomeReaderDep) -> OwnOweService:
     return OwnOweService(reader)
 
@@ -105,7 +101,6 @@ def get_rates_service(c: ContainerDep) -> RatesService:
 
 
 OverviewServiceDep = Annotated[OverviewService, Depends(get_overview_service)]
-HomePageServiceDep = Annotated[HomePageService, Depends(get_home_page_service)]
 OwnOweServiceDep = Annotated[OwnOweService, Depends(get_own_owe_service)]
 RatesServiceDep = Annotated[RatesService, Depends(get_rates_service)]
 
@@ -119,11 +114,16 @@ def get_assets_reader(c: ContainerDep) -> AssetsReader:
 AssetsReaderDep = Annotated[AssetsReader, Depends(get_assets_reader)]
 
 
+def get_home_page_service(reader: AssetsReaderDep) -> HomePageService:
+    return HomePageService(reader)
+
+
 def get_assets_service(reader: AssetsReaderDep, c: ContainerDep) -> AssetsService:
     return AssetsService(reader, c.documents)
 
 
 AssetsServiceDep = Annotated[AssetsService, Depends(get_assets_service)]
+HomePageServiceDep = Annotated[HomePageService, Depends(get_home_page_service)]
 
 
 def get_debts_reader(c: ContainerDep) -> DebtsReader:

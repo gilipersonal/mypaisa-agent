@@ -20,6 +20,7 @@ import pytest
 from mypaisa_agent.domain.asset_sheet import AssetSheet
 from mypaisa_agent.domain.assets import Bit, Change, TagPart, Tags, TagTotal
 from mypaisa_agent.domain.base import DomainModel
+from mypaisa_agent.domain.isles import Isles
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.pictures import (
     Drawing,
@@ -301,7 +302,7 @@ def test_ma489_every_per_cent_left_is_a_rate_a_gain_or_an_owners_part() -> None:
     assert found == PER_CENT
 
 
-TOLD = {("FlatDraw", "drawn"), ("PicOwner", "share")}
+TOLD = {("FlatDraw", "drawn"), ("PicOwner", "share"), ("IsleThing", "gone")}  # the last is time, not an amount
 
 
 def held_in(kind: object) -> Iterator[type]:
@@ -316,9 +317,10 @@ def held_in(kind: object) -> Iterator[type]:
 
 
 def test_ma489_every_length_of_a_drawing_is_decided_on() -> None:
-    """A number added to a shape is either taken away in `UNDRAWN` or said here to give nothing away."""
+    """A number added to a shape, or to an island (MA-497), is either taken away in `UNDRAWN` or said here to give
+    nothing away."""
     left = set[tuple[str, str]]()
-    met: list[type[DomainModel]] = [Picture, Tags, TagTotal, TagPart, Change]
+    met: list[type[DomainModel]] = [Picture, Tags, TagTotal, TagPart, Change, Isles]
     for shape in met:  # grows as it is read
         gone = UNDRAWN.get(shape, {})
         for name, info in shape.model_fields.items():

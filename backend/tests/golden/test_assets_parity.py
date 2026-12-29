@@ -86,9 +86,10 @@ def ask(client: TestClient, case: Case) -> Json:
 
 
 # The money trail (MA-469) is the api's alone: the stub has none, and `test_trail_golden.py` holds it.
-# So are the tags (MA-491), what rose or fell (MA-492) and an asset's picture (MA-489): `test_pictures_golden.py`.
+# So are the tags (MA-491), what rose or fell (MA-492) and an asset's picture (MA-489): `test_pictures_golden.py`; and
+# the islands (MA-497): `test_isles_golden.py`.
 TRAIL = {
-    "page": ("trail", "tags", "change", "picture"),
+    "page": ("trail", "tags", "change", "picture", "isles"),
     "group": ("trail", "bar", "split", "changes"),
     "row": ("gain", "pic", "moved", "tags", "about", "change"),
 }

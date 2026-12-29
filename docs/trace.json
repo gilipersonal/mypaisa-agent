@@ -19869,10 +19869,563 @@
         "8.4"
       ],
       "ui": true,
-      "design": "todo",
-      "boards": [],
-      "code": [],
-      "notes": "Asked for on 28 Dec 2026, on the Debts pick (Arun: \"think of revolutionizing the home screen and asset screen also based on the concepts that you have used in the [debt] screen ... surreal looks, and 3D motion graphics, animations ... At the same time, is to be accessible\"). Its options round, docs/design/reviews/MA-497/, drew both pages in three ways of the islands and once as tickets. He chose no single one (28 Dec 2026: \"For home and assets, I need a blend of 2A and 2B ... I like the way how things can be moved around as a carousel\", with \"the sheets that come out from the bottom\" on the iPhone): the blend is drawn as 3a, The turning islands, with sheets on a phone, for his OK; the boards follow it, before any code. The tickets and the switch went on 29 Dec 2026 with those of Debts (\"Tickets doesn't look good\"). An asset's own page keeps MA-489's picture. Under phase 2 with the other Home and Assets stories built early. The iPhone follows its boards when Arun says. Depends on MA-496. Related: MA-477, MA-489, MA-491, MA-492."
+      "design": "picked",
+      "boards": [
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "1 · Laptop 1440 · Home, today · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "1 · Laptop 1440 · Home, today · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "2 · Phone 390 · Home, today · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "2 · Phone 390 · Home, today · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "3 · Laptop 1440 · Home, moved on to Dec 2035 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "4 · Phone 390 · Home, moved on to Dec 2035 · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "5 · Laptop 1440 · Home, all paid off in Oct 2045 · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "6 · Phone 390 · Home, all paid off in Oct 2045 · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "7 · Laptop 1440 · Home, Pensions in front · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "8 · Phone 390 · Home, Pensions in front · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "9 · Laptop 1440 · Home, a loan open · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "10 · Phone 390 · Home, a loan open · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "11 · Laptop 1440 · Home, payouts with a leaf turned over · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "12 · Phone 390 · Home, payouts with a leaf turned over · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "13 · Laptop 1440 · Home, every payout and one opened · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "14 · Phone 390 · Home, every payout and one opened · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "15 · Laptop 1440 · Home, Mashu’s part · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "16 · Phone 390 · Home, Mashu’s part · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "17 · Laptop 1440 · Home, amounts hidden · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "18 · Phone 390 · Home, amounts hidden · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "19 · Laptop 1440 · Home, nothing owed · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "20 · Phone 390 · Home, nothing owed · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "21 · Laptop 1440 · Home, nothing on record · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "22 · Phone 390 · Home, nothing on record · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "23 · Laptop 1440 · Assets, Property in front · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "23 · Laptop 1440 · Assets, Property in front · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "24 · Phone 390 · Assets, Property in front · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "24 · Phone 390 · Assets, Property in front · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "25 · Laptop 1440 · Assets, the ring turning to Investments · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "26 · Phone 390 · Assets, the ring turning to Investments · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "27 · Laptop 1440 · Assets, Deposits near · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "28 · Phone 390 · Assets, Deposits near · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "29 · Laptop 1440 · Assets, one record · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "30 · Phone 390 · Assets, one record · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "31 · Laptop 1440 · Assets, the list open over the page · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "32 · Phone 390 · Assets, the list open over the page · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "33 · Laptop 1440 · Assets, the tag Fixed term picked · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "34 · Phone 390 · Assets, the tag Fixed term picked · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "35 · Laptop 1440 · Assets, by member · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "36 · Phone 390 · Assets, by member · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "37 · Laptop 1440 · Assets, How it got here at Put in · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "38 · Phone 390 · Assets, How it got here at Put in · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "39 · Laptop 1440 · Assets, a deposit’s day · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "40 · Phone 390 · Assets, a deposit’s day · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "41 · Laptop 1440 · Assets, amounts hidden · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "42 · Phone 390 · Assets, amounts hidden · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "43 · Laptop 1440 · Assets, 6 records · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "44 · Phone 390 · Assets, 6 records · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "45 · Laptop 1440 · Assets, nothing on record · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "46 · Phone 390 · Assets, nothing on record · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "47 · Laptop 1440 · Home, drawn without 3D · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "48 · Phone 390 · Home, drawn without 3D · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "49 · Laptop 1440 · Assets, drawn without 3D · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "50 · Phone 390 · Assets, drawn without 3D · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "51 · Laptop 1440 · Home, loading · Dark"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "52 · Phone 390 · Home, loading · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "53 · Laptop 1440 · Assets, loading · Light"
+        },
+        {
+          "project": "app",
+          "file": "Web v7 · Home and Assets, islands 3a.dc.html",
+          "board": "54 · Phone 390 · Assets, loading · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "1 · iPhone · Home, today · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "1 · iPhone · Home, today · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "2 · iPhone · Home, Pensions in front · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "2 · iPhone · Home, Pensions in front · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "3 · iPhone · Home, moved on to Dec 2035 · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "3 · iPhone · Home, moved on to Dec 2035 · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "4 · iPhone · Home, all paid off in Oct 2045 · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "5 · iPhone · Home, a loan open · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "5 · iPhone · Home, a loan open · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "6 · iPhone · Home, payouts with a leaf turned over · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "6 · iPhone · Home, payouts with a leaf turned over · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "7 · iPhone · Home, every payout and one opened · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "8 · iPhone · Home, Mashu’s part · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "9 · iPhone · Home, amounts hidden · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "9 · iPhone · Home, amounts hidden · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "10 · iPhone · Home, nothing owed · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "11 · iPhone · Home, nothing on record · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "12 · iPhone · Assets, Property in front · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "12 · iPhone · Assets, Property in front · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "13 · iPhone · Assets, the ring turning to Investments · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "14 · iPhone · Assets, Deposits near · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "14 · iPhone · Assets, Deposits near · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "15 · iPhone · Assets, one record · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "15 · iPhone · Assets, one record · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "16 · iPhone · Assets, the list open over the page · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "16 · iPhone · Assets, the list open over the page · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "17 · iPhone · Assets, the tag Fixed term picked · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "18 · iPhone · Assets, by member · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "19 · iPhone · Assets, How it got here at Put in · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "19 · iPhone · Assets, How it got here at Put in · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "20 · iPhone · Assets, a deposit’s day · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "21 · iPhone · Assets, what matures next · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "22 · iPhone · Assets, amounts hidden · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "22 · iPhone · Assets, amounts hidden · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "23 · iPhone · Assets, 6 records · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "24 · iPhone · Assets, nothing on record · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "25 · iPhone · Home, drawn without 3D · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "26 · iPhone · Assets, drawn without 3D · Light"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "27 · iPhone · Home, loading · Dark"
+        },
+        {
+          "project": "ios",
+          "file": "iPhone v7 · Home and Assets, islands 3a.dc.html",
+          "board": "28 · iPhone · Assets, loading · Light"
+        }
+      ],
+      "code": [
+        "backend/openapi.json",
+        "backend/src/mypaisa_agent/api/deps.py",
+        "backend/src/mypaisa_agent/api/schemas/assets.py",
+        "backend/src/mypaisa_agent/api/schemas/bits.py",
+        "backend/src/mypaisa_agent/api/schemas/home_page.py",
+        "backend/src/mypaisa_agent/api/schemas/isles.py",
+        "backend/src/mypaisa_agent/domain/assets.py",
+        "backend/src/mypaisa_agent/domain/bits.py",
+        "backend/src/mypaisa_agent/domain/home_page.py",
+        "backend/src/mypaisa_agent/domain/isles.py",
+        "backend/src/mypaisa_agent/services/assets.py",
+        "backend/src/mypaisa_agent/services/home_page.py",
+        "backend/src/mypaisa_agent/services/masking.py",
+        "backend/src/mypaisa_agent/wealth/isles.py",
+        "backend/tests/api/test_home_page.py",
+        "backend/tests/api/test_records_route.py",
+        "backend/tests/golden/home-page/**",
+        "backend/tests/golden/investments/assets.household.GBP.json",
+        "backend/tests/golden/isles/**",
+        "backend/tests/golden/test_assets_parity.py",
+        "backend/tests/golden/test_isles_golden.py",
+        "backend/tests/isles_docs.py",
+        "backend/tests/unit/test_assets_service.py",
+        "backend/tests/unit/test_home_page_service.py",
+        "backend/tests/unit/test_masking.py",
+        "backend/tests/unit/test_masking_isles.py",
+        "backend/tests/unit/test_masking_pictures.py",
+        "backend/tests/unit/test_wealth_isles.py",
+        "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/package.json",
+        "web/pnpm-lock.yaml",
+        "web/pnpm-workspace.yaml",
+        "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/home/HomePage.svelte",
+        "web/src/lib/components/home/isles/**",
+        "web/src/lib/components/home/month/home-golden.test.ts",
+        "web/src/lib/components/isles/**",
+        "web/src/lib/components/lists/ListCases.svelte",
+        "web/src/lib/components/lists/ShowAll.svelte",
+        "web/src/lib/components/lists/in-sheet.ts",
+        "web/src/lib/components/lists/long-list.test.ts",
+        "web/src/lib/components/lists/paging.test.ts",
+        "web/src/lib/components/lists/paging.ts",
+        "web/src/lib/components/loading/count-up.test.ts",
+        "web/src/lib/components/records/AssetsScreen.svelte",
+        "web/src/lib/components/records/Money.svelte",
+        "web/src/lib/components/records/isles/**",
+        "web/src/lib/components/records/masked.test.ts",
+        "web/src/lib/components/sheets/**",
+        "web/src/lib/styles/history.css",
+        "web/src/lib/styles/isles-assets.css",
+        "web/src/lib/styles/isles-flat.css",
+        "web/src/lib/styles/isles-home.css",
+        "web/src/lib/styles/isles.css",
+        "web/src/lib/styles/records.css",
+        "web/src/lib/styles/sheets.css",
+        "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/home.ts",
+        "web/src/lib/wealth/isles.ts",
+        "web/src/lib/wealth/records.ts",
+        "web/src/lib/world/**"
+      ],
+      "notes": "Asked for on 28 Dec 2026, on the Debts pick (Arun: \"think of revolutionizing the home screen and asset screen also based on the concepts that you have used in the [debt] screen ... surreal looks, and 3D motion graphics, animations ... At the same time, is to be accessible\"). Its options round, docs/design/reviews/MA-497/, drew both pages in three ways of the islands and once as tickets. He chose no single one (28 Dec 2026: \"For home and assets, I need a blend of 2A and 2B ... I like the way how things can be moved around as a carousel\", with \"the sheets that come out from the bottom\" on the iPhone): the blend is 3a, The turning islands, with sheets on a phone, picked on 29 Dec 2026 (\"Yes build it\", to \"Shall I build Home and Assets like this?\"); its boards are set down from the live drawing, and the loading state on them was added there. The tickets and the switch went on 29 Dec 2026 with those of Debts (\"Tickets doesn't look good\"). An asset's own page keeps MA-489's picture. Under phase 2 with the other Home and Assets stories built early. The iPhone follows its boards when Arun says. Depends on MA-496. Related: MA-477, MA-489, MA-491, MA-492."
     },
     {
       "key": "MA-496",

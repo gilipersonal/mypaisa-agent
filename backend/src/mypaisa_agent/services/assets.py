@@ -16,6 +16,10 @@ A viewer reads both masked (MA-396, `services/masking.py`), and only of the reco
 other is the `missing` one an id with no record gets, so a viewer is never told that it exists. The mask is chosen from
 the role the household's members give the asker, never from anything sent.
 
+Home's page is read here too (`read_home`, MA-497), for its islands say what each record rose by: the household as Home
+has always read it, and beside it what Assets would be composed from for the same reader. Home never waited for the
+household's settings, so with none there it is without its islands rather than refused.
+
 A sheet's Files section (MA-148, docs/backend/files-design.md §3): the record's kept files the reader may open
 (`domain/access.py`'s `can_open`), read in one Query from the document store and passed to the composer, so the wealth
 maths still imports only the domain. A service built with no document store (a test's container) lists none."""
@@ -52,7 +56,7 @@ from mypaisa_agent.services.home import (
 )
 from mypaisa_agent.services.masking import mask_asset, mask_assets
 from mypaisa_agent.wealth.asset_page import compose_asset_page
-from mypaisa_agent.wealth.assets import compose_assets
+from mypaisa_agent.wealth.isles import compose_assets_page
 
 NO_SETTINGS = "The household has no settings to work out its growth from yet."
 ENDED = frozenset({RecordStatus.MATURED, RecordStatus.CLOSED, RecordStatus.SOLD})
@@ -128,6 +132,14 @@ class AssetsReader:
 
     async def read(self, principal: Principal) -> tuple[Reader, AssetFigures]:
         """Who asks, and what Assets is composed from: for a viewer, the records shared with them alone."""
+        reader, _, seen = await self.read_home(principal)
+        if seen is None:
+            raise NoSettingsError(NO_SETTINGS)
+        return reader, seen
+
+    async def read_home(self, principal: Principal) -> tuple[Reader, HouseholdFigures, AssetFigures | None]:
+        """Who asks, the household's figures as Home reads them, every record's for any reader, and what Assets is
+        composed from for the same one; None for that while the household has no settings."""
         pid = principal.portfolio_id
         members = ordered_members(await self._members.all(pid))
         me = asker_of(principal, list(members))
@@ -141,21 +153,22 @@ class AssetsReader:
         )
         if rates is None:
             raise NoRatesError(NO_RATES)
+        reader = Reader(member=me, tabs=tabs(me, members))
+        household = HouseholdFigures(
+            members=members,
+            holdings=holdings_of(records, states, specs),
+            rates=rates,
+            today=self._clock.now().astimezone(HOUSEHOLD_TZ).date(),
+        )
         if settings is None:
-            raise NoSettingsError(NO_SETTINGS)
+            return reader, household, None
         figures = AssetFigures(
-            figures=HouseholdFigures(
-                members=members,
-                holdings=holdings_of(records, states, specs),
-                rates=rates,
-                today=self._clock.now().astimezone(HOUSEHOLD_TZ).date(),
-            ),
+            figures=household,
             settings=settings,
             history=history_of(records, states, events),
             others=holdings_of(records, states, specs, keep=ENDED),
         )
-        reader = Reader(member=me, tabs=tabs(me, members))
-        return reader, shown_to(me, figures) if masks(reader) else figures
+        return reader, household, shown_to(me, figures) if masks(reader) else figures
 
 
 class AssetsService:
@@ -164,10 +177,10 @@ class AssetsService:
         self._documents = documents
 
     async def assets(self, principal: Principal, view: str, currency: Currency, filters: AssetFilters) -> AssetsPage:
-        """The Assets page for `view` in `currency`, filtered; a view the reader has no tab for is the household's
-        (S1). Masked for a viewer."""
+        """The Assets page for `view` in `currency`, filtered, with its islands when no filter is set; a view the reader
+        has no tab for is the household's (S1). Masked for a viewer."""
         reader, figures = await self._reader.read(principal)
-        doc = compose_assets(figures, reader, view, currency, filters)
+        doc = compose_assets_page(figures, reader, view, currency, filters)
         return mask_assets(doc) if masks(reader) else doc
 
     async def asset(self, principal: Principal, record_id: str, currency: Currency) -> AssetSheet:

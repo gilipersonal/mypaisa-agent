@@ -5,6 +5,7 @@
 import type { DebtDrawn, DebtsDrawn } from './debt-drawn.ts';
 import type { Change } from './change.ts';
 import type { Bit, CurveSection, GainFig, PaymentWay } from './curve.ts';
+import type { Isles } from './isles.ts';
 import type { DisplayCurrency, Fig } from './overview.ts';
 import type { GrewSection, IncomeSection, OneValueSection } from './pension.ts';
 import type { Picture } from './picture.ts';
@@ -529,6 +530,8 @@ export interface AssetsPage {
 	tags?: TagTotal[];
 	/** MA-492: what the records that say what went in rose or fell by. */
 	change?: Change;
+	/** MA-497: what the view owns as islands, with no filter set; left out when nothing is owned. */
+	isles?: Isles;
 	/** The api masked it for a viewer (MA-396): every amount is "0", and it is drawn as amounts hidden. The stub never
 	 * sets it. */
 	masked?: boolean;

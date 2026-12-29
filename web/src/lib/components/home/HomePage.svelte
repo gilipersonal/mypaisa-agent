@@ -54,6 +54,15 @@
 		return first && new HomeChoice(() => home.data?.page ?? first);
 	});
 
+	// MA-497: what is owned as the turning islands, where there is an island to draw. The picture and
+	// its sheets are fetched only then, and should they not arrive, the page is drawn as it was before them.
+	const isles = $derived(home.data?.page?.isles?.kinds.length ? home.data.page.isles : undefined);
+	const drawn = $derived(isles ? import('./isles/HomeIsles.svelte') : undefined);
+	/** Their sky, while the figures are read. */
+	const shape = import('./isles/HomeWait.svelte');
+	/** The page's head stands on that sky: it does so from the first, unless there turns out to be none. */
+	const sky = $derived(isles !== undefined || (!home.data && !home.isError));
+
 	// The pill names whose view it is, so the line under the title keeps only the day: "Mon 26 Oct". It never says the
 	// figures are illustrative (the owner, 11 Dec 2026, MA-388 D2).
 	const sub = $derived.by(() => {
@@ -65,7 +74,9 @@
 </script>
 
 {#snippet reading()}
-	<HomeShapes />
+	{#if sky}
+		{#await shape then read}{#if read}<read.default />{/if}{:catch}<HomeShapes />{/await}
+	{:else}<HomeShapes />{/if}
 	<p class="sr-only" aria-live="polite">Reading the household's figures…</p>
 {/snippet}
 
@@ -77,7 +88,17 @@
 	</div>
 {/snippet}
 
-<div class="mp-pagepad">
+{#snippet months(choice: HomeChoice, foot: string)}
+	<!-- MA-390 1c: the page reveals in one cascade, its cards rising 45 ms apart (loading.css) -->
+	<div class="mp-reveal contents">
+		<Panel {choice} />
+		<MonthDock {choice} />
+		<Cards {choice} />
+		<p class="mp-foot mp-ink2">{foot}</p>
+	</div>
+{/snippet}
+
+<div class="mp-pagepad" class:hi-page={sky}>
 	<header class="mp-pagehead">
 		<div>
 			<h1 id="page-title" class="mp-large">Home</h1>
@@ -88,14 +109,16 @@
 	<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
 	<PauseBanner />
 
-	{#if home.data && choice}
-		<!-- MA-390 1c: the page reveals in one cascade, its cards rising 45 ms apart (loading.css) -->
-		<div class="mp-reveal contents">
-			<Panel {choice} />
-			<MonthDock {choice} />
-			<Cards {choice} />
-			<p class="mp-foot mp-ink2">{home.data.foot}</p>
-		</div>
+	{#if home.data && choice && isles && drawn}
+		{#await drawn}
+			{@render reading()}
+		{:then { default: HomeIsles }}
+			<HomeIsles {choice} {isles} foot={home.data.foot} />
+		{:catch}
+			{@render months(choice, home.data.foot)}
+		{/await}
+	{:else if home.data && choice}
+		{@render months(choice, home.data.foot)}
 	{:else if home.data}
 		<HomeEmpty view={home.data.view} currency={header.currency} {reading} {unread} />
 	{:else if home.isError}

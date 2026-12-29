@@ -43,6 +43,7 @@ from mypaisa_agent.services.masking import mask_asset, mask_assets
 from tests.conftest import fake_container
 from tests.fakes import FakeKinds, FakeMembers, FakeRates, FakeRecords, FakeSettings, FakeStore, FixedClock
 from tests.household import SAVINGS
+from tests.isles_docs import asset_isles
 
 pytestmark = pytest.mark.anyio
 
@@ -286,7 +287,7 @@ def composed(monkeypatch: pytest.MonkeyPatch) -> Asked:
         asked.append((reader.member.member_id, record_id, currency, [h.record.record_id for h in a.figures.holdings]))
         return full_sheet()
 
-    monkeypatch.setattr(assets, "compose_assets", page)
+    monkeypatch.setattr(assets, "compose_assets_page", page)
     monkeypatch.setattr(assets, "compose_asset_page", sheet)
     return asked
 
@@ -434,6 +435,7 @@ def full_page() -> d.AssetsPage:
         periods=(
             d.KindPeriod(id="2027-q1", label="Jan to Mar 2027", short="Q1", count=2, total=gbp("9"), share=Decimal(1)),
         ),
+        isles=asset_isles(),
     )
 
 

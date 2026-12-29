@@ -1,0 +1,566 @@
+/* MA-497 (option 3a, picked 29 Dec 2026): the sheets that come out from the bottom, ported from the round's kit/sheet.css.
+   Matt and solid: a hairline, a soft shadow and a grabber, and nothing else that is not content. A page may set, on .sht,
+   --sht-bg (its paper), and --sht-field and --sht-on (its head's colour and the ink on it). Content asks for its own
+   width with @container sht. Every colour is a DS v1 token. */
+
+.sht-root.sht-away {
+	position: absolute;
+	width: 100%;
+	height: 0;
+}
+.sht-root:not(.sht-away),
+.sht-inflow {
+	display: contents;
+}
+.sht-inflow > .sht-veil {
+	display: none;
+}
+
+/* the layer: as large as the screen, and nothing in the way of the page but the sheet itself */
+.mp.sht-lay {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	box-sizing: border-box;
+	padding-top: env(safe-area-inset-top, 0px);
+	overflow: clip;
+	contain: layout style;
+	background: none;
+	color: var(--mp-ink);
+	font: 400 15px/20px var(--mp-font);
+	pointer-events: none;
+	outline: none;
+}
+.mp.sht-lay[hidden] {
+	display: none;
+}
+/* under the app's other pop-ups (50), so a long list opened from it stands over it */
+.mp.sht-over {
+	position: fixed;
+	z-index: 45;
+}
+.mp.sht-over[data-state='open'] {
+	pointer-events: auto;
+}
+:root:has(.sht-over) :is(.vpop, .vsheet, .xw-pop) {
+	z-index: 55;
+}
+/* the page never paints over the sheet that stands on it, and what the keyboard reaches there is scrolled clear of it */
+.mp-shell:has(> .sht-stand:not([hidden])) > .mp-shell-main {
+	isolation: isolate;
+	scroll-padding-bottom: calc(var(--sht-cover, 0px) + 12px);
+}
+
+.sht {
+	--sht-bg: var(--mp-surface);
+	--sht-r: 34px;
+	--clear: 0px;
+	position: absolute;
+	inset-inline: 0;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	max-width: 640px;
+	margin: 0 auto;
+	border-radius: var(--sht-r) var(--sht-r) 0 0;
+	background: var(--sht-bg);
+	color: var(--mp-ink);
+	font-variant-numeric: tabular-nums;
+	pointer-events: auto;
+	outline: 0;
+	box-shadow:
+		0 0 0 0.5px color-mix(in srgb, var(--mp-ink) 16%, transparent),
+		0 -1px 3px color-mix(in srgb, var(--mp-hero) 10%, transparent),
+		0 -14px 40px color-mix(in srgb, var(--mp-hero) 20%, transparent);
+}
+.sht-lay > .sht:not(.sht-win, .sht-side) {
+	/* until it is measured, it waits under the screen */
+	transform: translateY(110%);
+	transform-origin: 50% 0;
+	will-change: transform;
+	-webkit-tap-highlight-color: transparent;
+}
+/* its paper goes on under the edge of the screen, so a spring never shows what is beneath */
+.sht:not(.sht-card, .sht-win, .sht-side)::after {
+	content: '';
+	position: absolute;
+	inset-inline: 0;
+	top: calc(100% - 1px);
+	height: 240px;
+	background: var(--sht-bg);
+}
+.sht :focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+	border-radius: 10px;
+}
+.sht .sht-body:focus-visible {
+	outline-offset: -3px;
+}
+.sht[data-held] {
+	cursor: grabbing;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* the grabber: 36 by 5, in a place 44 px high that no word of the first line takes a press from */
+.sht-grip {
+	position: absolute;
+	z-index: 1;
+	top: 0;
+	left: 50%;
+	width: 132px;
+	height: 44px;
+	margin-left: -66px;
+	cursor: grab;
+	touch-action: none;
+}
+.sht-grip i {
+	position: absolute;
+	top: 6px;
+	left: 48px;
+	width: 36px;
+	height: 5px;
+	border-radius: 3px;
+	background: color-mix(in oklab, var(--mp-ink-3) 82%, var(--sht-bg));
+	transition:
+		scale 220ms var(--mp-ease-sheet),
+		background-color 180ms;
+}
+.sht[data-held] .sht-grip {
+	cursor: grabbing;
+}
+.sht[data-held] .sht-grip i {
+	scale: 1.33 1;
+	background: var(--mp-ink-2);
+}
+
+.sht-in {
+	position: relative;
+	flex: none;
+	margin-top: 18px;
+	touch-action: none;
+	-webkit-user-select: none;
+	user-select: none;
+}
+.sht-in > * {
+	position: relative;
+}
+.sht-head {
+	padding: 0 20px 10px;
+}
+.sht-body {
+	flex: 1 1 0;
+	min-height: 0;
+	overflow: hidden;
+	overscroll-behavior: none;
+	touch-action: pan-x;
+	padding: 0 20px calc(var(--clear) + 16px);
+	/* what the keyboard reaches is brought up over the tab bar too */
+	scroll-padding: 12px 0 calc(var(--clear) + 12px);
+	container: sht / inline-size;
+	scrollbar-width: none;
+}
+.sht-body::-webkit-scrollbar {
+	display: none;
+}
+.sht[data-full] > .sht-body {
+	overflow-y: auto;
+	touch-action: pan-x pan-y;
+}
+/* the head keeps its own edge once there is something under it */
+.sht-stand .sht-in::after {
+	content: '';
+	position: absolute;
+	inset: auto 20px 0;
+	height: 1px;
+	background: var(--mp-line);
+	opacity: 0;
+	transition: opacity 180ms;
+}
+.sht-stand .sht[data-at]:not([data-at='low'], [data-tone]) > .sht-in::after {
+	opacity: 1;
+}
+.sht-veil,
+.sht-scrim {
+	position: absolute;
+	inset: 0;
+	background: var(--mp-scrim);
+	opacity: 0;
+}
+.sht-veil.on,
+.sht-over[data-state='open'] > .sht-scrim {
+	pointer-events: auto;
+}
+
+/* a button for each height: there for a keyboard, a switch and a screen reader, and seen when one of them is on it */
+.sht-keys {
+	position: absolute;
+	z-index: 3;
+	bottom: calc(100% + 6px);
+	left: 50%;
+	display: flex;
+	gap: 2px;
+	padding: 3px;
+	border-radius: 26px;
+	background: var(--mp-surface);
+	box-shadow: var(--mp-shadow-raised);
+	transform: translateX(-50%);
+	opacity: 0;
+	pointer-events: none;
+}
+/* at its fullest there is no room above it: they stand at its foot, clear of its first line and of what is pinned there */
+.sht[data-full] > .sht-keys {
+	bottom: calc(max(var(--clear), 80px) + 12px);
+}
+.sht-keys:focus-within {
+	opacity: 1;
+	pointer-events: auto;
+}
+.sht-keys button {
+	min-width: 64px;
+	height: 44px;
+	border: 0;
+	border-radius: 23px;
+	background: transparent;
+	color: var(--mp-ink);
+	font: 600 15px/20px var(--mp-font);
+	cursor: pointer;
+}
+.sht-keys button[aria-checked='true'] {
+	background: var(--mp-ink);
+	color: var(--mp-surface);
+}
+.sht .sht-keys button:focus-visible {
+	border-radius: 23px;
+}
+
+/* over the page: a title, its close button, the content, and what to do at the foot */
+.sht-up > .sht-in {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	margin-top: 0;
+	padding: 24px 12px 12px 20px;
+}
+.sht-tx {
+	flex: 1;
+	min-width: 0;
+	padding-top: 1px;
+}
+.sht .sht-title {
+	margin: 0;
+	font: 700 22px/28px var(--mp-font);
+	letter-spacing: -0.015em;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+}
+.sht .sht-sub {
+	margin: 2px 0 0;
+	color: var(--mp-ink-2);
+	font: 400 15px/20px var(--mp-font);
+	text-wrap: pretty;
+}
+.sht-x {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	margin: -7px 0;
+	padding: 0;
+	border: 0;
+	border-radius: 22px;
+	background: transparent;
+	cursor: pointer;
+}
+.sht-x span {
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 16px;
+	background: color-mix(in oklab, var(--mp-ink) 9%, var(--sht-bg));
+	color: var(--mp-ink-2);
+	transition: transform 180ms var(--mp-ease);
+}
+.sht-x:active span {
+	transform: scale(0.9);
+}
+.sht .sht-x:focus-visible {
+	border-radius: 22px;
+	outline-offset: -4px;
+}
+.sht-up > .sht-body {
+	padding: 0;
+}
+.sht-flow {
+	padding: 0 20px calc(env(safe-area-inset-bottom, 0px) + 24px);
+}
+.sht-foot {
+	position: relative;
+	z-index: 1;
+	flex: none;
+	display: flex;
+	gap: 10px;
+	padding: 12px 20px calc(env(safe-area-inset-bottom, 0px) + 16px);
+	border-top: 1px solid var(--mp-line);
+	background: var(--sht-bg);
+}
+.sht-foot > * {
+	flex: 1;
+	min-height: 48px;
+}
+.sht:has(> .sht-foot) .sht-flow {
+	padding-bottom: 20px;
+}
+
+/* a kind's own colour is its head. Night keeps the hue and darkens it, so a red stays a red. */
+.sht[data-tone] {
+	--tn: var(--mp-chart-line);
+	--deep: 54%;
+	--field: var(--sht-field, color-mix(in oklab, var(--tn) 92%, var(--mp-ink)));
+	--on: var(--sht-on, var(--mp-surface));
+}
+.sht[data-tone='c2'] {
+	--tn: var(--mp-chart-2);
+}
+.sht[data-tone='c3'] {
+	--tn: var(--mp-chart-3);
+	--deep: 41%;
+}
+.sht[data-tone='c4'] {
+	--tn: var(--mp-chart-4);
+	--deep: 40%;
+}
+.sht[data-tone='c5'] {
+	--tn: var(--mp-chart-5);
+}
+.t-dark .sht[data-tone] {
+	--field: var(--sht-field, color-mix(in hsl, var(--tn) var(--deep), color-mix(in srgb, var(--tn) 14%, black)));
+	--on: var(--sht-on, var(--mp-ink));
+}
+.sht[data-tone='stone'] {
+	--field: var(--sht-field, var(--mp-hero));
+	--on: var(--sht-on, var(--mp-hero-ink));
+}
+.t-dark .sht[data-tone='stone'] {
+	--field: var(--sht-field, var(--mp-hero-2));
+	--on: var(--sht-on, var(--mp-hero-ink));
+}
+.sht[data-tone] > .sht-in {
+	color: var(--on);
+}
+.sht-up[data-tone] > .sht-in {
+	margin-bottom: 8px;
+	border-radius: var(--sht-r) var(--sht-r) 0 0;
+	background: var(--field);
+}
+.sht[data-tone] .sht-sub {
+	color: var(--on);
+}
+.sht[data-tone] .sht-x span {
+	background: color-mix(in oklab, var(--on) 20%, var(--field));
+	color: var(--on);
+}
+.sht[data-tone] > .sht-grip i {
+	background: color-mix(in oklab, var(--on) 72%, var(--field));
+}
+.sht[data-tone] > .sht-in :focus-visible {
+	outline-color: var(--on);
+}
+/* the one that stands is all its kind's colour, and its content a page laid on it */
+.sht[data-tone]:not(.sht-up) {
+	background: var(--field);
+}
+/* low, its paper is already there under the tab bar, which would otherwise take the kind's colour */
+.sht-stand > .sht[data-tone] {
+	--corner: 22px;
+	background: linear-gradient(transparent calc(var(--head, 100%) + var(--corner)), var(--sht-bg) 0) var(--field);
+}
+.sht-stand > .sht[data-tone][data-at='low'] {
+	--corner: 0px;
+}
+.sht[data-tone]:not(.sht-up) > .sht-body {
+	padding-top: 14px;
+	border-radius: 22px 22px 0 0;
+	background: var(--sht-bg);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not(.t-light) .sht[data-tone]:not([data-tone='stone']) {
+		--field: var(--sht-field, color-mix(in hsl, var(--tn) var(--deep), color-mix(in srgb, var(--tn) 14%, black)));
+		--on: var(--sht-on, var(--mp-ink));
+	}
+	:root:not(.t-light) .sht[data-tone='stone'] {
+		--field: var(--sht-field, var(--mp-hero-2));
+	}
+	:root:not(.t-light) .sht-lay > .sht {
+		box-shadow:
+			0 0 0 0.5px color-mix(in srgb, var(--mp-ink) 24%, transparent),
+			inset 0 1px 0 color-mix(in srgb, var(--mp-ink) 14%, transparent),
+			0 -14px 44px color-mix(in srgb, var(--mp-bg) 78%, transparent);
+	}
+}
+.t-dark .sht-lay > .sht {
+	box-shadow:
+		0 0 0 0.5px color-mix(in srgb, var(--mp-ink) 24%, transparent),
+		inset 0 1px 0 color-mix(in srgb, var(--mp-ink) 14%, transparent),
+		0 -14px 44px color-mix(in srgb, var(--mp-bg) 78%, transparent);
+}
+
+/* on a wide page: a card where it is written, a window over the page, or a panel at its right */
+.sht-card {
+	position: relative;
+	max-width: none;
+	min-height: 0;
+	margin: 0;
+	border-radius: var(--mp-r-card);
+	box-shadow: var(--mp-shadow);
+	overflow: hidden;
+}
+.sht-card > .sht-in {
+	margin-top: 0;
+	touch-action: auto;
+	-webkit-user-select: text;
+	user-select: text;
+}
+.sht-card > .sht-in > .sht-head {
+	padding: 18px 20px 10px;
+}
+.sht-card > .sht-body {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	touch-action: auto;
+	padding-bottom: 18px;
+	scrollbar-width: thin;
+}
+.mp.sht-wide {
+	display: grid;
+	place-items: center;
+	padding: 32px;
+}
+.sht-win,
+.sht-side {
+	--sht-r: 24px;
+	position: relative;
+	inset: auto;
+	width: min(500px, 100%);
+	max-height: min(700px, 100%);
+	border-radius: var(--sht-r);
+	overflow: hidden;
+}
+.mp.sht-over > :is(.sht-win, .sht-side) {
+	box-shadow:
+		0 0 0 1px var(--mp-raised-line),
+		var(--mp-shadow-raised);
+}
+.mp.sht-wide:has(> .sht-side) {
+	place-items: stretch end;
+	padding: 16px;
+}
+.sht-side {
+	width: min(440px, 100%);
+	max-height: none;
+	margin: 0;
+}
+:is(.sht-win, .sht-side) > .sht-in {
+	padding-top: 20px;
+	touch-action: auto;
+}
+:is(.sht-win, .sht-side) > .sht-body {
+	overflow-y: auto;
+	touch-action: auto;
+	scrollbar-width: thin;
+}
+.sht-win > .sht-body {
+	flex: 0 1 auto;
+}
+.sht-wide > .sht-scrim {
+	opacity: 1;
+}
+@media (hover: hover) {
+	.sht-x:hover span {
+		background: color-mix(in oklab, var(--mp-ink) 16%, var(--sht-bg));
+	}
+	.sht[data-tone] .sht-x:hover span {
+		background: color-mix(in oklab, var(--on) 30%, var(--field));
+	}
+}
+@media (prefers-contrast: more) {
+	.sht,
+	.mp.sht-over > .sht {
+		box-shadow: 0 0 0 1px var(--mp-ink);
+	}
+}
+
+/* one that gave its place to another */
+.mp.sht-over.sht-gone {
+	display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+	/* the page keeps a sheet that is leaving until this has run: its own way out is the hand's (Over.svelte) */
+	.sht-over[data-state='closed'] {
+		animation: sht-stay 420ms linear;
+	}
+	.sht-wide[data-state='closed'] {
+		animation-duration: 190ms;
+	}
+	.sht-wide > .sht-scrim {
+		animation: mo-fade 240ms linear both;
+	}
+	.sht-win {
+		animation: sht-win 340ms var(--mp-ease-sheet) both;
+	}
+	.sht-side {
+		animation: sht-side 340ms var(--mp-ease-sheet) both;
+	}
+	.sht-wide[data-state='closed'] > * {
+		animation-duration: 190ms;
+		animation-direction: reverse;
+	}
+	.sht-wide[data-state='closed'] > .sht-scrim {
+		animation-name: sht-dim;
+	}
+	.sht-wide[data-state='closed'] > .sht-win {
+		animation-name: sht-win-out;
+	}
+	.sht-wide[data-state='closed'] > .sht-side {
+		animation-name: sht-side-out;
+	}
+	@keyframes sht-stay {
+		to {
+			visibility: visible;
+		}
+	}
+	/* a second name for each, so that leaving starts it again */
+	@keyframes sht-dim {
+		from {
+			opacity: 0;
+		}
+	}
+	@keyframes sht-win {
+		from {
+			opacity: 0;
+			transform: translateY(24px) scale(0.98);
+		}
+	}
+	@keyframes sht-win-out {
+		from {
+			opacity: 0;
+			transform: translateY(24px) scale(0.98);
+		}
+	}
+	@keyframes sht-side {
+		from {
+			opacity: 0;
+			transform: translateX(28px);
+		}
+	}
+	@keyframes sht-side-out {
+		from {
+			opacity: 0;
+			transform: translateX(28px);
+		}
+	}
+}

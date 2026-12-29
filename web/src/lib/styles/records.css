@@ -1076,7 +1076,8 @@
 	max-width: 100%;
 	box-sizing: border-box;
 }
-.adp .start {
+/* (a figure held at its start while it counts, `.mp-count.start`, is not one of these) */
+.adp .start:not(.mp-count) {
 	display: flex;
 	align-items: center;
 	gap: 12px;

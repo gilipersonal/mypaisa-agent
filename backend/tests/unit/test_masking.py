@@ -268,6 +268,8 @@ def test_ma396_an_amount_in_any_string_is_masked(sample: Callable[[], AssetsPage
     for model, field, value in found:
         if field in AS_SENT:
             assert value == PLANTED
+        elif field == "brief":  # an island's figure in short (MA-497), taken away whole
+            assert not value
         elif (model, field) in NAMES:
             assert "£98,765" not in value
             assert "₹12.34" not in value
@@ -296,10 +298,12 @@ def test_ma396_what_the_mask_leaves_as_sent_is_an_id_a_link_or_a_closed_word() -
     visit(AssetsPage, "", "")
     visit(AssetSheet, "", "")
     assert len(met) > 100
-    assert {field for _, field in kept} == {"id", "href", "icon", "key", "kind", "record", "view"}
+    assert {field for _, field in kept} == {"id", "href", "icon", "key", "kind", "record", "view", "where", "who"}
     assert {model for model, field in kept if field in {"kind", "record", "view"}} == {"KindTo", "RecordTo", "ViewTo"}
     # a part of an asset's picture, named by the drawing's own word for it (MA-489)
     assert {model for model, field in kept if field == "key"} == {"PicSay", "PicSum", "WhatIfOut"}
+    # the members a record on an island counts for, by their ids, and its country's two letters (MA-497)
+    assert {model for model, field in kept if field in {"where", "who"}} == {"IsleThing"}
 
 
 def test_ma396_the_documents_say_they_are_masked_and_the_composed_ones_stay_as_they_were() -> None:

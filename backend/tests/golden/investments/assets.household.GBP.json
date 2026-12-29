@@ -849,6 +849,589 @@
     }
   ],
   "head": "6 assets in the UK and India",
+  "isles": {
+    "kinds": [
+      {
+        "alt": {
+          "amount": "6505400",
+          "currency": "INR"
+        },
+        "brief": "£59k",
+        "changes": [
+          {
+            "fig": {
+              "amount": "7280",
+              "currency": "GBP"
+            },
+            "good": true,
+            "note": [
+              {
+                "text": "13.8% of the "
+              },
+              {
+                "fig": {
+                  "amount": "52600",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " put in, gained on 3 records"
+              }
+            ],
+            "pct": "13.8%",
+            "size": "medium",
+            "way": "up"
+          },
+          {
+            "fig": {
+              "amount": "1240",
+              "currency": "GBP"
+            },
+            "good": false,
+            "note": [
+              {
+                "text": "2.4% of the "
+              },
+              {
+                "fig": {
+                  "amount": "52600",
+                  "currency": "GBP"
+                }
+              },
+              {
+                "text": " put in, lost on 2 records"
+              }
+            ],
+            "pct": "2.4%",
+            "size": "small",
+            "way": "down"
+          }
+        ],
+        "count": "6 investments",
+        "fig": {
+          "amount": "59140",
+          "currency": "GBP"
+        },
+        "href": "/assets/kind/investments",
+        "id": "investments",
+        "label": "Investments",
+        "part": 1.0,
+        "pct": "100.0% of what we own",
+        "soon": [
+          {
+            "count": 6,
+            "fig": {
+              "amount": "59140",
+              "currency": "GBP"
+            },
+            "id": "marketable",
+            "label": "Marketable",
+            "share": 1.0
+          }
+        ],
+        "things": [
+          {
+            "change": {
+              "fig": {
+                "amount": "4560",
+                "currency": "GBP"
+              },
+              "good": true,
+              "note": [
+                {
+                  "fig": {
+                    "amount": "4560",
+                    "currency": "GBP"
+                  }
+                },
+                {
+                  "text": " more than the "
+                },
+                {
+                  "fig": {
+                    "amount": "24000",
+                    "currency": "GBP"
+                  }
+                },
+                {
+                  "text": " put in"
+                },
+                {
+                  "text": ", counting the "
+                },
+                {
+                  "fig": {
+                    "amount": "1500",
+                    "currency": "GBP"
+                  }
+                },
+                {
+                  "text": " withdrawn"
+                }
+              ],
+              "pct": "19.0%",
+              "size": "medium",
+              "way": "up"
+            },
+            "down": 0.0,
+            "fig": {
+              "amount": "27060",
+              "currency": "GBP"
+            },
+            "href": "/assets/isa",
+            "id": "isa",
+            "name": "Stocks and Shares ISA",
+            "note": "Akash · UK",
+            "part": 1.0,
+            "short": "Stocks and Shares ISA",
+            "tags": {
+              "liquidity": "marketable",
+              "nature": "movable"
+            },
+            "up": 0.1685,
+            "where": "GB",
+            "who": [
+              "akash"
+            ]
+          },
+          {
+            "alt": {
+              "amount": "10000",
+              "currency": "GBP"
+            },
+            "change": {
+              "fig": {
+                "amount": "220000",
+                "currency": "INR"
+              },
+              "good": true,
+              "note": [
+                {
+                  "fig": {
+                    "amount": "220000",
+                    "currency": "INR"
+                  }
+                },
+                {
+                  "text": " more than the "
+                },
+                {
+                  "fig": {
+                    "amount": "880000",
+                    "currency": "INR"
+                  }
+                },
+                {
+                  "text": " put in"
+                }
+              ],
+              "pct": "25.0%",
+              "size": "medium",
+              "way": "up"
+            },
+            "down": 0.0,
+            "fig": {
+              "amount": "1100000",
+              "currency": "INR"
+            },
+            "href": "/assets/demat",
+            "id": "demat",
+            "name": "Demat account",
+            "note": "Akash · India",
+            "part": 0.3695,
+            "short": "Demat account",
+            "tags": {
+              "liquidity": "marketable",
+              "nature": "movable"
+            },
+            "up": 0.2,
+            "where": "IN",
+            "who": [
+              "akash"
+            ]
+          },
+          {
+            "change": {
+              "fig": {
+                "amount": "360",
+                "currency": "GBP"
+              },
+              "good": false,
+              "note": [
+                {
+                  "fig": {
+                    "amount": "360",
+                    "currency": "GBP"
+                  }
+                },
+                {
+                  "text": " less than the "
+                },
+                {
+                  "fig": {
+                    "amount": "9000",
+                    "currency": "GBP"
+                  }
+                },
+                {
+                  "text": " put in"
+                }
+              ],
+              "pct": "4.0%",
+              "size": "small",
+              "way": "down"
+            },
+            "down": 0.0417,
+            "fig": {
+              "amount": "8640",
+              "currency": "GBP"
+            },
+            "href": "/assets/isa_m",
+            "id": "isa_m",
+            "name": "Stocks and Shares ISA",
+            "note": "Mashu · UK",
+            "part": 0.3193,
+            "short": "Stocks and Shares ISA",
+            "tags": {
+              "liquidity": "marketable",
+              "nature": "movable"
+            },
+            "up": 0.0,
+            "where": "GB",
+            "who": [
+              "mashu"
+            ]
+          },
+          {
+            "change": {
+              "fig": {
+                "amount": "880",
+                "currency": "GBP"
+              },
+              "good": false,
+              "note": [
+                {
+                  "fig": {
+                    "amount": "880",
+                    "currency": "GBP"
+                  }
+                },
+                {
+                  "text": " less than the "
+                },
+                {
+                  "fig": {
+                    "amount": "8000",
+                    "currency": "GBP"
+                  }
+                },
+                {
+                  "text": " put in"
+                }
+              ],
+              "pct": "11.0%",
+              "size": "medium",
+              "way": "down"
+            },
+            "down": 0.1236,
+            "fig": {
+              "amount": "7120",
+              "currency": "GBP"
+            },
+            "href": "/assets/gia",
+            "id": "gia",
+            "name": "General investment account",
+            "note": "Akash · UK",
+            "part": 0.2631,
+            "short": "General investment account",
+            "tags": {
+              "liquidity": "marketable",
+              "nature": "movable"
+            },
+            "up": 0.0,
+            "where": "GB",
+            "who": [
+              "akash"
+            ]
+          },
+          {
+            "alt": {
+              "amount": "4320",
+              "currency": "GBP"
+            },
+            "change": {
+              "fig": {
+                "amount": "79200",
+                "currency": "INR"
+              },
+              "good": true,
+              "note": [
+                {
+                  "fig": {
+                    "amount": "79200",
+                    "currency": "INR"
+                  }
+                },
+                {
+                  "text": " more than the "
+                },
+                {
+                  "fig": {
+                    "amount": "396000",
+                    "currency": "INR"
+                  }
+                },
+                {
+                  "text": " put in"
+                }
+              ],
+              "pct": "20.0%",
+              "size": "medium",
+              "way": "up"
+            },
+            "down": 0.0,
+            "fig": {
+              "amount": "475200",
+              "currency": "INR"
+            },
+            "href": "/assets/folio",
+            "id": "folio",
+            "name": "Fund folio",
+            "note": "Mashu · India",
+            "part": 0.1596,
+            "short": "Fund folio",
+            "tags": {
+              "liquidity": "marketable",
+              "nature": "movable"
+            },
+            "up": 0.1667,
+            "where": "IN",
+            "who": [
+              "mashu"
+            ]
+          },
+          {
+            "alt": {
+              "amount": "2000",
+              "currency": "GBP"
+            },
+            "fig": {
+              "amount": "220000",
+              "currency": "INR"
+            },
+            "href": "/assets/demat_m",
+            "id": "demat_m",
+            "name": "Demat account",
+            "note": "Mani · India",
+            "part": 0.0739,
+            "short": "Demat account",
+            "tags": {
+              "liquidity": "marketable",
+              "nature": "movable"
+            },
+            "where": "IN",
+            "who": [
+              "mani"
+            ]
+          }
+        ],
+        "tone": "c4",
+        "where": [
+          {
+            "count": 3,
+            "fig": {
+              "amount": "42820",
+              "currency": "GBP"
+            },
+            "id": "GB",
+            "label": "United Kingdom",
+            "share": 0.724
+          },
+          {
+            "count": 3,
+            "fig": {
+              "amount": "16320",
+              "currency": "GBP"
+            },
+            "id": "IN",
+            "label": "India",
+            "share": 0.276
+          }
+        ],
+        "who": [
+          {
+            "count": 3,
+            "fig": {
+              "amount": "44180",
+              "currency": "GBP"
+            },
+            "id": "akash",
+            "label": "Akash",
+            "share": 0.747
+          },
+          {
+            "count": 2,
+            "fig": {
+              "amount": "12960",
+              "currency": "GBP"
+            },
+            "id": "mashu",
+            "label": "Mashu",
+            "share": 0.2191
+          },
+          {
+            "count": 1,
+            "fig": {
+              "amount": "2000",
+              "currency": "GBP"
+            },
+            "id": "mani",
+            "label": "Mani",
+            "share": 0.0338
+          }
+        ]
+      }
+    ],
+    "members": [
+      {
+        "alt": {
+          "amount": "4859800",
+          "currency": "INR"
+        },
+        "count": "3 records",
+        "fig": {
+          "amount": "44180",
+          "currency": "GBP"
+        },
+        "id": "akash",
+        "kinds": [
+          {
+            "brief": "£44k",
+            "fig": {
+              "amount": "44180",
+              "currency": "GBP"
+            },
+            "id": "investments",
+            "ofIsle": 0.747,
+            "share": 1.0
+          }
+        ],
+        "label": "Akash",
+        "pct": "75%",
+        "share": 1.0
+      },
+      {
+        "alt": {
+          "amount": "1425600",
+          "currency": "INR"
+        },
+        "count": "2 records",
+        "fig": {
+          "amount": "12960",
+          "currency": "GBP"
+        },
+        "id": "mashu",
+        "kinds": [
+          {
+            "brief": "£13k",
+            "fig": {
+              "amount": "12960",
+              "currency": "GBP"
+            },
+            "id": "investments",
+            "ofIsle": 0.2191,
+            "share": 1.0
+          }
+        ],
+        "label": "Mashu",
+        "pct": "22%",
+        "share": 0.2933
+      },
+      {
+        "alt": {
+          "amount": "220000",
+          "currency": "INR"
+        },
+        "count": "1 record",
+        "fig": {
+          "amount": "2000",
+          "currency": "GBP"
+        },
+        "id": "mani",
+        "kinds": [
+          {
+            "brief": "£2.0k",
+            "fig": {
+              "amount": "2000",
+              "currency": "GBP"
+            },
+            "id": "investments",
+            "ofIsle": 0.0338,
+            "share": 1.0
+          }
+        ],
+        "label": "Mani",
+        "pct": "3%",
+        "share": 0.0453
+      }
+    ],
+    "places": [
+      {
+        "alt": {
+          "amount": "4710200",
+          "currency": "INR"
+        },
+        "count": "3 records",
+        "fig": {
+          "amount": "42820",
+          "currency": "GBP"
+        },
+        "id": "GB",
+        "kinds": [
+          {
+            "brief": "£43k",
+            "fig": {
+              "amount": "42820",
+              "currency": "GBP"
+            },
+            "id": "investments",
+            "ofIsle": 0.724,
+            "share": 1.0
+          }
+        ],
+        "label": "United Kingdom",
+        "pct": "72%",
+        "share": 1.0
+      },
+      {
+        "alt": {
+          "amount": "1795200",
+          "currency": "INR"
+        },
+        "count": "3 records",
+        "fig": {
+          "amount": "16320",
+          "currency": "GBP"
+        },
+        "id": "IN",
+        "kinds": [
+          {
+            "brief": "£16k",
+            "fig": {
+              "amount": "16320",
+              "currency": "GBP"
+            },
+            "id": "investments",
+            "ofIsle": 0.276,
+            "share": 1.0
+          }
+        ],
+        "label": "India",
+        "pct": "28%",
+        "share": 0.3811
+      }
+    ]
+  },
   "menus": [
     {
       "heading": "Kind",
