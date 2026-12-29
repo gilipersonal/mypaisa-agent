@@ -1,0 +1,1 @@
+{"home":[["press","[data-stop='-1']"],["wait",900],["shot","back"],["press","[data-stop='-1']"],["wait",900],["press",".cl-home"],["wait",1000],["press",".cl-look"],["wait",700],["shot","near"],["key","Escape"],["wait",500],["press",".fx-what .p-slider"],["key","ArrowRight"],["key","ArrowRight"],["key","ArrowRight"],["key","ArrowRight"],["wait",700],["shot","whatif"]]}

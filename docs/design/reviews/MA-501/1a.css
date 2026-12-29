@@ -1,0 +1,74 @@
+/* MA-501, option 1a, The climb. On a laptop the picture fills the card's head, its words are a card at the right of it and the facts lie under it; on a phone the picture is the screen and all else is in the sheet.
+   The paper's own look is ../MA-496/1d/ridge.css; here is what a land that rises adds to it, and the page. */
+#rec { padding: 0; overflow: clip; display: block; }
+.cl-hero { position: relative; height: 580px; overflow: clip; isolation: isolate; background: var(--air); } .t-dark .cl-hero { background: var(--mp-hero); }
+.cl-scene { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.cl-back { position: absolute; left: 16px; top: 16px; z-index: 8; } .cl-back .r-back { box-shadow: var(--mp-shadow-raised); }
+.cl-side { position: absolute; right: 16px; top: 16px; bottom: 16px; width: 344px; z-index: 8; display: flex; flex-direction: column; pointer-events: none; }
+.cl-side > .sht { --sht-r: 24px; width: 100%; margin: 0; pointer-events: auto; border-radius: 24px; overflow: hidden; max-height: 100%; box-shadow: 0 16px 38px color-mix(in srgb, var(--mp-hero) 28%, transparent); }
+.cl-side > .sht > .sht-in { margin: 0; } .cl-side > .sht > .sht-in > .sht-head { padding: 16px 20px 10px; } .cl-side > .sht > .sht-body { padding: 0 20px 16px; } .cl-side > .sht::after { display: none; }
+
+/* a home's what grew is part of its value; an account's is a gain, and wears the green a gain wears */
+#rec[data-record='account'], #rec[data-record='account'] ~ *, html[data-page='account'] .fx-tone, html[data-page='account'] .climb { --f-grew: color-mix(in oklab, var(--mp-chart-3) 74%, var(--mp-hero-ink)); }
+
+/* ---- the land ---- */
+.climb { --f-owed: color-mix(in oklab, var(--c) 46%, var(--deep)); }
+.climb > .cl-roll { position: absolute; inset: 0; will-change: clip-path; } .climb svg.cl-land, .climb svg.cl-ghost, .climb svg.cl-chain, .climb svg.cl-try { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.climb .cl-u1 { fill: color-mix(in oklab, var(--c) 72%, var(--mp-hero)); } .climb .cl-u2 { fill: color-mix(in oklab, var(--c) 52%, var(--mp-hero)); } .climb .cl-u1, .climb .cl-u2 { stroke: var(--cut); stroke-width: 1; stroke-linejoin: round; }
+.climb .cl-gh2 { fill: color-mix(in oklab, var(--c) 20%, #fff); opacity: 0.9; } .climb.dk .cl-gh2 { fill: color-mix(in oklab, var(--c) 46%, var(--rz-dg)); } .climb .cl-ghl { stroke: var(--mp-ink); stroke-width: 1.4; stroke-dasharray: 2 4; fill: none; opacity: 0.75; }
+.climb .cl-k { fill: none; stroke: var(--mp-hero); stroke-width: 1.9; stroke-linecap: round; } .climb.dk .cl-k { stroke: #F6D9A0; } .climb .cl-ring ellipse { fill: none; stroke: var(--mp-hero); stroke-width: 2.4; } .climb .cl-ring .h { stroke: var(--cut); stroke-width: 5; } .climb.dk .cl-ring ellipse:not(.h) { stroke: #F6D9A0; }
+.climb .cl-try path { fill: none; stroke: var(--mp-ink); stroke-width: 2.2; stroke-dasharray: 7 5; stroke-linejoin: round; } .climb .cl-try .h { stroke: var(--mp-surface); stroke-width: 6; stroke-dasharray: none; opacity: 0.85; }
+.climb .cl-land, .climb .cl-ghost, .climb .rz-mark, .climb .rz-man, .climb .rz-glow, .climb .rz-ground, .cl-years { transition: opacity 260ms linear; } .near .climb :is(.cl-land, .cl-ghost, .rz-mark) { opacity: 0.35; } .near .climb :is(.rz-man, .rz-glow) { opacity: 0; pointer-events: none; }
+.near .climb { cursor: grab; }
+
+.climb .cl-pencil { opacity: 0.2; } .climb.dk .cl-pencil { opacity: 0.3; }
+
+/* ---- calm water ---- */
+.cl-front, .cl-post { position: absolute; left: 0; top: 0; pointer-events: none; } .cl-front { z-index: 3; } .cl-front .f0 { fill: color-mix(in oklab, var(--day-2) 62%, var(--mp-hero-ink)); opacity: 0.74; } .cl-front .f1 { fill: none; stroke: var(--mp-hero-ink); stroke-width: 1.8; opacity: 0.8; } .t-dark .cl-front .f0 { fill: color-mix(in oklab, var(--day-2) 40%, var(--mp-bg)); opacity: 0.9; } .t-dark .cl-front .f1 { opacity: 0.3; }
+.cl-post { z-index: 1; } .cl-post path { fill: none; stroke-linecap: round; } .cl-post .ph { stroke: var(--mp-surface); stroke-width: 9; } .cl-post .p { stroke: var(--mp-ink); stroke-width: 5; } .cl-post .t { stroke: var(--mp-ink); stroke-width: 2; } .cl-post .mine { stroke: var(--c); stroke-width: 11; stroke-linecap: butt; } .cl-post .rest { stroke: color-mix(in oklab, var(--c) 30%, var(--mp-surface)); stroke-width: 11; stroke-linecap: butt; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform 420ms var(--mp-ease), opacity 120ms linear; } .cl-post.all .rest { opacity: 1; transform: none; } .cl-post .lead { stroke: var(--mp-ink); stroke-width: 1.6; stroke-dasharray: 2 6; }
+.cl-far3 { position: absolute; inset: 0; z-index: 1; pointer-events: none; } .cl-far3 .pp { position: absolute; opacity: 0.55; transform-origin: 50% 60%; transition: transform 420ms var(--mp-ease), opacity 260ms linear; } .cl-far3.all .pp { opacity: 1; transform: translateY(-10px) scale(1.28); }
+
+/* ---- the thing on its island ---- */
+.cl-scene .thing { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; will-change: transform; } .thing .pp { width: 100%; height: 100%; display: block; overflow: visible; } .cl-look { position: absolute; z-index: 7; }
+.pp-i0 { fill: color-mix(in oklab, var(--c) 52%, var(--mp-hero)); } .pp-i1 { fill: color-mix(in oklab, var(--c) 84%, var(--mp-hero)); } .pp-i2 { fill: color-mix(in oklab, var(--c) 76%, #fff); } .pp-i3 { fill: color-mix(in oklab, var(--c) 48%, #fff); } .pp-i4 { fill: color-mix(in oklab, var(--c) 15%, #fff); } .pp-w { fill: var(--mp-hero); } .pp-up { fill: color-mix(in oklab, var(--mp-chart-3) 84%, #fff); } .pp-sea { fill: color-mix(in oklab, var(--mp-chart-2) 46%, #fff); } .pp-line { fill: none; stroke: #fff; stroke-width: 1.6; } .t-dark .pp-w { fill: #F6BC4F; }
+
+/* until the thing is there, the land waits folded */
+.wait :is(.cl-roll, .rz-man, .rz-glow, .rz-mark, .cl-chain, .thing, .p-labels, .cl-front) { visibility: hidden; }
+
+/* a name that has never had a place is not there at all */
+.p-plate.off:not([data-side]) { visibility: hidden; transition: none; }
+
+/* ---- names on the picture: the value is the largest ---- */
+#rec .cl-scene .p-plate { padding: 5px 12px 7px; border-radius: 13px; } #rec .cl-scene .p-plate .t { font: 400 var(--p-lb)/var(--p-lbh) var(--mp-font); color: var(--mp-ink); } #rec .cl-scene .p-plate .s { font: 800 17px/20px var(--mp-font-round); letter-spacing: -0.01em; color: var(--mp-ink); }
+.cl-years { position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; font: 400 13px/18px var(--mp-font); color: var(--mp-ink); white-space: nowrap; } .cl-years .yr { position: absolute; top: 9px; transform: translateX(-50%); font-weight: 600; } .cl-years .ky { position: absolute; top: 29px; }
+
+/* ---- the words ---- */
+.cl-hd .fx-over { text-wrap: balance; } .cl-bd { display: flex; flex-direction: column; gap: 12px; }
+.cl-read { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--mp-line); padding-top: 8px; }
+.cl-step { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; margin: 0 -10px; } .cl-go { width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: transparent; display: grid; place-items: center; cursor: pointer; transition: transform 120ms var(--mp-ease); } .cl-go .p-ic { width: 22px; height: 22px; } .cl-go:disabled { opacity: 0.3; cursor: default; } .cl-go:active:not(:disabled) { transform: scale(0.92); }
+.cl-at { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; } .cl-mo { font: 700 17px/22px var(--mp-font); text-wrap: balance; } .cl-dy { font: 400 var(--p-lb)/var(--p-lbh) var(--mp-font); color: var(--mp-ink-2); }
+.cl-home { position: absolute; z-index: 7; box-shadow: var(--mp-shadow-raised); } #rec .cl-home { color: var(--mp-ink); } .cl-home[hidden] { display: none; } .cl-now { display: none; }
+.cl-prs[hidden], .cl-ln[hidden] { display: none; } .cl-prs { display: grid; gap: 4px; } .cl-pr { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 0 8px; align-items: center; font: 400 var(--p-nm)/var(--p-nmh) var(--mp-font); } .cl-pr i { width: 14px; height: 14px; border-radius: 4px; background: var(--mp-ink-3); } .cl-pr.owed i { background: var(--f-owed); } .cl-pr.own i, .cl-pr.in i, .cl-pr.whole i { background: var(--c); } .cl-pr.grew i { background: var(--f-grew); } .cl-pr b { font: 700 var(--fgr, 15px)/20px var(--mp-font-round); }
+.cl-ln { font: 400 var(--p-lb)/var(--p-lbh) var(--mp-font); color: var(--mp-ink-2); text-wrap: pretty; }
+.cl-who > :is(.fx-over, .fx-figs) { display: none; }
+
+/* ---- under the picture ---- */
+.cl-two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } .cl-col { padding: 8px 24px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; } .cl-col + .cl-col { border-left: 1px solid var(--mp-line); } .cl-sec:empty { display: none; } .cl-two.even { grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); }
+/* the strip already says the yearly return, with the way into its working */
+@media (min-width: 760px) { .cl-sec.again { display: none; } #rec .cl-col .fx-inl { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+@media (min-width: 760px) { @container rec (max-width: 939px) { .cl-hero { height: auto; display: flex; flex-direction: column; } .cl-scene { position: relative; height: 440px; flex: none; } .cl-side { position: relative; inset: auto; width: auto; order: 1; } .cl-side > .sht { border-radius: 0; box-shadow: none; max-height: none; } } }
+@media (max-width: 759px) {
+	#rec { background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; } .cl-hero { height: 640px; margin: 0 -16px; border-radius: 0; } .cl-scene::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 84px; background: linear-gradient(var(--air), color-mix(in srgb, var(--air) 0%, transparent)); pointer-events: none; z-index: 1; } .cl-back, .cl-side { display: none; }
+	.cl-sht { --sht-bg: var(--c); } .cl-sht > .sht-in { margin: 18px 0 0; border-radius: 0 !important; } .cl-sht > .sht-grip i { background: color-mix(in srgb, var(--mp-hero-ink) 74%, var(--c)) !important; } .cl-sht > .sht-body { background: var(--mp-surface); border-radius: 22px 22px 0 0; margin-top: 2px; padding-top: 6px; } .cl-sht > .sht-in::after { display: none; } .cl-sht > .sht-in > .sht-head { padding-bottom: 12px; } .cl-sht ~ .sht-fade { display: none; }
+	.cl-sht[data-at='low'] { background: linear-gradient(var(--c) var(--hd, 90px), var(--mp-surface) 0) !important; }
+	/* the first line: name at the left, figure at the right */
+	.cl-hd .fx-lead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: baseline; } .cl-hd .fx-lead > * { margin: 0; } .cl-hd :is(.fx-over, .fx-tags, .fx-who) { display: none; } .cl-hd .fx-title { font: 700 18px/23px var(--mp-font); } .cl-hd .fx-figs { display: flex; flex-flow: row wrap; justify-content: flex-end; align-items: center; gap: 0; } .cl-hd .fx-figs > .p-pen { order: -1; margin: -6px 0; } .cl-hd .fx-figs > .fx-by { flex: 1 0 100%; } .cl-hd .fx-fig { font-size: 30px; line-height: 34px; } .cl-hd .fx-by { font: 400 14px/19px var(--mp-font); justify-content: flex-end; } .cl-hd .fx-lead:not(:last-child) .fx-from { display: none; }
+	/* the date the walker is on, and a step either way: the sheet's second line */
+	.cl-hd .cl-step { margin: 4px -14px -6px; color: inherit; border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent); padding-top: 2px; } .cl-hd .cl-at { flex-flow: row wrap; justify-content: center; align-items: baseline; gap: 0 8px; } .cl-hd .cl-mo { font-size: 16px; line-height: 21px; } .cl-hd .cl-dy { color: inherit; }
+	.cl-bd { gap: 14px; } .cl-read { border: 0; padding: 0; } .cl-mo { font-size: 18px; } .cl-pr { --fgr: 17px; } .cl-years { font-size: 14px; } .cl-years .ky { top: 25px; } .cl-years .yr { top: 6px; }
+	html[data-page='savings'] .cl-now { display: inline-flex; position: absolute; z-index: 7; right: 14px; bottom: 50px; min-height: 48px; box-shadow: var(--mp-shadow-raised); } html[data-page='savings'] .cl-hd .p-pen { display: none; } .near .cl-now { visibility: hidden; }
+	.cl-under { margin: 0 -20px; } .cl-two.cl-two { grid-template-columns: minmax(0, 1fr); } .cl-col { padding: 12px 20px 4px; gap: 14px; } .cl-col + .cl-col { border: 0; }
+	#rec .cl-scene .p-plate { padding: 3px 10px 5px; } .cl-acts .fx-btn { min-height: 48px; }
+}
+@media (max-width: 345px) { .cl-hd .fx-title { font-size: 16px; line-height: 20px; } }

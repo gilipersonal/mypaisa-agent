@@ -1,0 +1,40 @@
+{
+ "savings": [
+  [
+   "shot",
+   "still"
+  ],
+  [
+   "contrast",
+   "still"
+  ],
+  [
+   "press",
+   ".fx-acts .main",
+   600
+  ],
+  [
+   "shot",
+   "chat"
+  ],
+  [
+   "key",
+   "Escape",
+   400
+  ],
+  [
+   "press",
+   ".fx-det .p-pen",
+   500
+  ],
+  [
+   "shot",
+   "pencil"
+  ],
+  [
+   "key",
+   "Escape",
+   400
+  ]
+ ]
+}

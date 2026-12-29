@@ -12,3 +12,18 @@ One round, two picks: how an asset's own page looks (MA-501), and how the search
 
 - **An asset's page** (MA-489): flat drawings on a white card. It is true and holds every fact, but Home, Assets, Debts and a debt's own page have since become one world of paper land and floating 3D islands (MA-496, MA-497), so pressing a house on its island opens a page from another world. `kit/capture.cjs` lifts it from the running app.
 - **Search:** the app-wide palette (MA-353), which the two pages never mention, and a field inside a list two presses away. Neither page says it can be searched.
+
+## The designs being drawn
+
+Not shown to Arun yet, and nothing is picked. All five run as live pages; `kit/lanes.md` says how far each one is.
+
+**The asset's own page (MA-501),** each on four made-up records (a home with a mortgage, a three-year deposit, an investment account, a savings account with one figure):
+
+- **1a, The climb.** Paper land rises from the first day on record to today, its height the value; the thing you own stands on its 3D island over it, on a chain. A deposit's land goes on, pale, to the day it pays. The nearest to the debt page he liked.
+- **1b, The island through time.** No graph: the island is the page. Turn it and the date turns; the house grows with each valuation, the tower gains a course each quarter.
+- **1c, Cut open.** The island is cut like a cake; each layer is a part of the money, as thick as its amount, with its name and figure beside it.
+
+**Search (MA-502),** each on Assets and on Debts as they are built:
+
+- **2a, Ask the picture.** The field stands on the picture; as you type, what matches rises and the rest sinks into the mist.
+- **2b, One place to look.** A field across the page opens a wall of coloured tiles, one for each type, with ways to narrow; typing turns it into results.

@@ -1,0 +1,1 @@
+{"savings":[["press","[data-stop='1']"],["wait",800],["shot","all"],["press","[data-stop='-1']"],["wait",600],["press",".cl-look"],["wait",700],["shot","near"],["key","Escape"],["wait",500]]}

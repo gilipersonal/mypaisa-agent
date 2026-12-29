@@ -1,0 +1,21 @@
+/* MA-502, option 2a, Ask the picture: Assets */
+/* a laptop: the capsule heads the column of words, and the card stands under it */
+.s-stage { height: 688px; } #rec .s-card { top: 76px; }
+.q-few .s-stage { height: 664px; } .q-few #rec .s-card { top: 16px; }
+@container rec (min-width: 600px) and (max-width: 1040px) { .q-bar:not(.is-in), .q-pane:not(.is-in) { width: 316px; } }
+.q-mist { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; } .q-probe { position: absolute; visibility: hidden; }
+
+/* while he searches: the picture, its names and the five are what is left */
+.s-card, .s-turn, .s-reach, .s-tot { transition: opacity 200ms linear, visibility 0s; } .q-on :is(.s-card, .s-turn, .s-reach, .s-key) { opacity: 0 !important; visibility: hidden; transition: opacity 160ms linear, visibility 0s 160ms; } .q-typed .s-tot { opacity: 0; visibility: hidden; transition: opacity 120ms linear, visibility 0s 120ms; }
+.q-on .u-labels:not(.q-labs) { display: none; } .q-on #rec .s-pick .tab[aria-selected='true']::before { opacity: 0; } .q-on .s-pick .tab.nil .pic { opacity: 0.4; } .q-on .s-pick .tab.nil b { font-weight: 400; }
+/* a kind and how many of it: one line, in its own colour */
+.q-labs .plate:not(.small) { flex-direction: row; align-items: center; gap: 7px; padding: 0 12px 0 13px; } .q-labs .plate:not(.small) b { font: 800 17px/21px var(--mp-font-round); background-color: var(--f); }
+/* an island with nothing to show: its plate is as quiet as it is */
+.u-labels .plate.q-nil.small { flex-direction: row; align-items: center; gap: 7px; min-height: 44px; box-sizing: border-box; border: 6px solid transparent; border-radius: 18px; padding: 0 10px; background: var(--mp-surface) padding-box; box-shadow: none; } .u-labels .plate.q-nil b { font-size: 15px; }
+.q-one .s-q { display: none; } .q-one .s-all > .u-ic { display: none; }
+
+@media (max-width: 759px) {
+	.s-stage, .q-few .s-stage { height: auto; } .q-on .s-tot { opacity: 0; visibility: hidden; }
+	/* its button is in sight as soon as its card is up */
+	.q-one .sht .s-bd.is-rec .s-open { order: -1; margin: 0 0 10px; }
+}
