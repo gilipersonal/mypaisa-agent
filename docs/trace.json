@@ -19858,7 +19858,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Home and Assets join the surreal world of Debts, in depth and in motion",
-      "status": "Done",
+      "status": "In Review",
       "labels": [
         "backend",
         "design",
@@ -20394,6 +20394,7 @@
         "backend/tests/unit/test_wealth_isles.py",
         "ios/MyPaisaCore/Testing/TestIDs.swift",
         "web/CLAUDE.md",
+        "web/vite.config.ts",
         "web/package.json",
         "web/pnpm-lock.yaml",
         "web/pnpm-workspace.yaml",
@@ -20458,7 +20459,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "A viewer is sent a debt's account number, which an asset's page hides from them",
-      "status": "In Progress",
+      "status": "In Review",
       "labels": [
         "backend",
         "bug",
@@ -20503,7 +20504,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "The Debts page and a debt's own page are colourful, detailed and beautiful, and show at a glance what is owed and how it falls",
-      "status": "In Progress",
+      "status": "In Review",
       "labels": [
         "backend",
         "design",

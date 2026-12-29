@@ -150,7 +150,7 @@
 	/* ---------- the words beside it, and the way through ---------- */
 	function tell() {
 		var g = byKind[st.k], q = holds(g), n = U.tell, all = st.f.id === 'all', ups = all ? (g.changes || []) : []; TK.empty(n); var head = all ? g.name + (ups.length ? '' : ', ' + money(g.total)) : st.f.label + ': ' + (q.fig ? money(q.fig) + ' in ' + g.name.toLowerCase() : q.n + ' of ' + q.all + ' ' + g.noun.many);
-		n.appendChild(h('b', '', head)); if (ups.length) n.appendChild(h('span', 'ups', ups.map(function (c) { return TK.lit(c, '', 'small'); }))); n.appendChild(h('span', 'ln2', all ? (ups[0] ? TK.note(ups[0].note).replace(/^/, '') : g.line) : st.f.sub ? st.f.sub.charAt(0).toUpperCase() + st.f.sub.slice(1) : q.n + ' of its ' + q.all + ' records' + (/^member/.test(st.f.id) && shares(g) ? '; joint ones are at their full worth' : '')));
+		n.appendChild(h('b', '', head)); if (ups.length) n.appendChild(h('span', 'ups', ups.map(function (c) { return TK.lit(c, '', 'small'); }))); n.appendChild(h('span', 'ln2', all ? (ups[0] ? TK.note(ups[0].note) : g.line) : st.f.sub ? st.f.sub.charAt(0).toUpperCase() + st.f.sub.slice(1) : q.n + ' of its ' + q.all + ' records' + (/^member/.test(st.f.id) && shares(g) ? '; joint ones are at their full worth' : '')));
 	}
 	function control(wide) {
 		U.pv = h('button', '', TK.icon('chevron-left', 20), { type: 'button', 'aria-label': 'The ticket before', go: function () { to(Math.round(pos) - 1); } }); U.nxb = h('button', '', TK.icon('chevron-right', 20), { type: 'button', 'aria-label': 'The next ticket', go: function () { to(Math.round(pos) + 1); } }); U.now = h('span', '', '', { 'aria-live': 'polite' }); U.all = h('button', 'all', 'See them all', { type: 'button', 'aria-haspopup': 'dialog', go: list });

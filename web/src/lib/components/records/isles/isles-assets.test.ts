@@ -60,7 +60,7 @@ describe('MA-497: Assets as the turning islands', () => {
 		for (const k of page.isles.kinds) {
 			const said = words(wide({ kind: k.id }));
 			expect(said, k.id).toContain(`${k.count} · ${k.pct}`);
-			for (const t of k.things.slice(0, 3)) expect(said, k.id).toContain(t.name.replace('&', '&amp;'));
+			for (const t of k.things.slice(0, 3)) expect(said, k.id).toContain(t.name.replaceAll('&', '&amp;'));
 			if (k.things.length > 5) expect(said).toContain(`Show all ${k.count}`);
 			else expect(said).not.toContain('Show all 5');
 			expect(said).not.toMatch(BROKEN);
@@ -81,7 +81,9 @@ describe('MA-497: Assets as the turning islands', () => {
 		expect(said).toMatch(/Paid £330,000/);
 		expect(said).toContain('Rose');
 		expect(said).toContain('Illiquid');
-		expect(h).toMatch(/<a[^>]*href="\/assets\/home"[^>]*>\s*(?:<!--.*?-->)*Open this record/);
+		const [, link = ''] = h.split('href="/assets/home"');
+		const [own = ''] = link.split('</a>');
+		expect(words(`<a ${own}`).trim()).toMatch(/^Open this record/);
 	});
 
 	it('MA-497: every record can be come near to', () => {

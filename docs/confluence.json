@@ -9,9 +9,9 @@
   "hub": {
    "id": "197090",
    "title": "MyPaisa: the build plan",
-   "version": 208,
-   "sha256": "ed1688b31b33e64bd8733fcb2d4e1710d5197f9714fdb3aab4af19614b1f171f",
-   "source_sha256": "ed1688b31b33e64bd8733fcb2d4e1710d5197f9714fdb3aab4af19614b1f171f",
+   "version": 209,
+   "sha256": "95f160c08861c17c4f4b09b99b38a1956253f17b2b1f2abdb0c83cb4e02b023c",
+   "source_sha256": "95f160c08861c17c4f4b09b99b38a1956253f17b2b1f2abdb0c83cb4e02b023c",
    "readback_sha256": "91f23254a6feced686762768a9d5be3d7d0f1a521ff2b718a5281a3aeba6acf8",
    "readback_source_sha256": "a24dd016bc8adb7cadb38a070de47c525f85c1eaedc7c2a422d387f91ade4e4e",
    "readback_ok": true,
@@ -108,9 +108,9 @@
   "phase-02": {
    "id": "197173",
    "title": "Phase 2 · The first record: one dynamic structure, one write path",
-   "version": 115,
-   "sha256": "82f43ce2599f9e5a15d49250a48b2c916368e28193f928c349c564703d84b886",
-   "source_sha256": "82f43ce2599f9e5a15d49250a48b2c916368e28193f928c349c564703d84b886",
+   "version": 116,
+   "sha256": "da5f7c8611c389687996f290f02edac5fe3c1802801e590f4dd0f0b551823d39",
+   "source_sha256": "da5f7c8611c389687996f290f02edac5fe3c1802801e590f4dd0f0b551823d39",
    "readback_sha256": "840af791eb4cc5be431bd43b3c3b115d3d108c06235af09a16eeb375249e2db9",
    "readback_source_sha256": "ae940afbf4bab54255362c29375d95683a9610ce6e3a939b7171f8010c40cf95",
    "readback_ok": true,
@@ -539,9 +539,9 @@
   "rec-a-apps": {
    "id": "1409219",
    "title": "📱 §8 · The two doors: the iOS app and the web app",
-   "version": 141,
-   "sha256": "f0d7028a35118963c495f6637ffdf239a123420a1d036486413e74354e53663f",
-   "source_sha256": "f0d7028a35118963c495f6637ffdf239a123420a1d036486413e74354e53663f",
+   "version": 142,
+   "sha256": "6eeb452420811cc1d3965aa84c1294559c6182c2f9ab8d6d62505ccc2d94770c",
+   "source_sha256": "6eeb452420811cc1d3965aa84c1294559c6182c2f9ab8d6d62505ccc2d94770c",
    "readback_sha256": "b18294f7b6bf755356ae1c3061ca8d3943eeba9d9837f8abb940095bb7ca670a",
    "readback_source_sha256": "8761cceccce95346b1d3304ade59093aa0565d16b2fb1c188914935c193a6781",
    "readback_ok": true,
@@ -572,9 +572,9 @@
   "rec-a-security": {
    "id": "1147065",
    "title": "🛡️ §13 · Security and privacy",
-   "version": 42,
-   "sha256": "ee0f924798960ea02ae6cb0cebfeb88b0fdb7f55f9e540bfd09ebd769739caef",
-   "source_sha256": "ee0f924798960ea02ae6cb0cebfeb88b0fdb7f55f9e540bfd09ebd769739caef",
+   "version": 43,
+   "sha256": "18a3dfb7676a9fdccc5a484e6134083fb1b97d0007b0079cc3d3cde3647b2d44",
+   "source_sha256": "18a3dfb7676a9fdccc5a484e6134083fb1b97d0007b0079cc3d3cde3647b2d44",
    "readback_sha256": "ad06562d97316f03198f55d43d55c10c3d672f07b22a3310756f6b5f05cd545b",
    "readback_source_sha256": "460dbf8f0aa72ab5615fdac9038e1189e8ad0e35aa32906c4d5e84fa481cf3cd",
    "readback_ok": true,
@@ -3346,7 +3346,7 @@
   "stories": {
    "id": "197767",
    "title": "Story explorer: every story, filterable",
-   "sha256": "0cda9d2b99baca0e4b15a1271ef23df31ad9020564de47f2630c79f9c1a045c5"
+   "sha256": "c40d3872938c0ddae420e611cf9143fe3f2b621115602c0605bdb7f187cfbd9d"
   }
  }
 }
