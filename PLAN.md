@@ -2026,8 +2026,18 @@ proved before the maths arrives.
   as a mortgage. Two of the options are blended into one design, a paper range whose
   height is what is owed month by month, with each loan's island chained to the month
   it ends (Arun, 29 Dec 2026: "a blend between paper mountain and floating islands,
-  not the tickets"). It is drawn for his OK before any code. The iPhone follows its
-  boards when Arun says.
+  not the tickets"), and picked: 1d, The range and the islands (Arun, 29 Dec 2026:
+  "Build debts"). The iPhone follows its boards when Arun says.
+- **A fresh set of invented names (MA-498, `ARCHITECTURE.md` §13, bug):** the
+  made-up household's names are invented again and changed together in the seed, the
+  stub, the golden files, the boards and the tests; no figure moves.
+- **A debt's account number is hidden from a viewer (MA-499, `ARCHITECTURE.md`
+  §8.3, §13, bug):** a debt's documents carry the whole number for every member but
+  a viewer, as an asset's do; its amounts stay shown to a viewer too.
+- **Debts says which home a loan's payment is for (MA-500, `ARCHITECTURE.md` §8.3,
+  bug):** Coming up tells two home loans apart, the end of a fixed rate comes from the
+  record, a past month's interest keeps the rate it had, and a figure with a pencil is
+  read out with its value.
 - **Home and Assets join that world, in depth and in motion (MA-497, `ARCHITECTURE.md`
   §8.3, §8.4):** both pages are redrawn as places in the islands' sky, with real
   depth: five islands on a ring that turns under the finger, with sheets from the

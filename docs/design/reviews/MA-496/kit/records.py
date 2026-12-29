@@ -3,6 +3,7 @@ answers (docs/*.json, names invented). Figures as the app writes them, with the 
 
 import json
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent / "docs"
@@ -89,27 +90,52 @@ def record(name):
     return out
 
 
+def as_paid(top, rate, months, paid_extra):
+    """What is left, paid and gone in interest after each payment: worked to the penny and rounded only when it is said, so the
+    totals are the exact payments added up (docs/backend/debts-page-design.md, section 11)."""
+    i, left, paid, interest, out = Decimal(rate) / 1200, Decimal(top), Decimal(0), Decimal(0), []
+    each = left * i / (1 - (1 + i) ** -months)
+    for n in range(1, 67):
+        extra = paid_extra.get(n, 0)
+        interest, left, paid = interest + left * i, left * (1 + i) - each - extra, paid + each + extra
+        out.append({"left": round(left), "paid": round(paid), "interest": round(interest), "exact": interest})
+    return out
+
+
 def mortgage():
     out, d = record("mortgage"), json.loads((DOCS / "mortgage.json").read_text())
     c, top = d["sections"][0]["chart"], 265000
+
     def month(i):
         return date(2021 + (6 + i) // 12, (6 + i) % 12 + 1, 1).strftime("%Y-%m")
-    paid, plan = [round(y * top) for _, y in c["value"][1:]], [round(y * top) for _, y in c["dashed"][1:]]
-    out["balance_as_paid"] = [{"month": month(i), "left": n} for i, n in enumerate(paid)]
+
+    drawn, plan = [round(y * top) for _, y in c["value"][1:]], [round(y * top) for _, y in c["dashed"][1:]]
+    paid = as_paid(top, "4.39", 300, {33: 5000})  # the overpayment of 1 Mar 2024, with the 33rd payment
+    assert all(abs(p["left"] - n) < 2 for p, n in zip(paid, drawn)), "the terms do not lead to the record's own balances"  # the chart's points are rounded
+    out["balance_as_paid"] = [{"month": month(i), **p} for i, p in enumerate(paid)]
     out["original_plan"] = [{"month": month(i), "left": n} for i, n in enumerate(plan)]
     ahead = [{"month": m["month"], "left": m["mortgage"]} for m in ({"month": s["month"], "mortgage": s["loans"].get("mortgage", 0)} for s in debts()["schedule"])]
     out["ahead_from_the_schedule"] = ahead
-    years, was = {}, top  # from the record's own balances, so the years add up to what is repaid
-    for i, now in enumerate(paid[:66]):
-        a = years.setdefault(2021 + (6 + i) // 12, [0, 0])
-        a[1] += was - now
-        a[0] += 1456 + (5000 if month(i) == "2024-03" else 0) - (was - now)
-        was = now
-    assert was == 223080, was
-    repaid = top - 223080
+    # a year's interest is rounded once and what came off is from the balances said, as the server has it: the years add up to the totals
+    ends, years, was = {}, [], {"left": top, "exact": Decimal(0)}
+    for p in out["balance_as_paid"]:
+        ends[p["month"][:4]] = p
+    for y, p in ends.items():
+        off, interest = was["left"] - p["left"], round(p["exact"] - was["exact"])
+        years.append({"year": int(y), "paid": off + interest, "interest": interest, "off_the_loan": off})
+        was = p
+    for p in out["balance_as_paid"]:
+        del p["exact"]
+    repaid, interest = top - was["left"], was["interest"]
+    assert (was["left"], was["paid"], repaid + interest) == (223080, 101126, was["paid"]), was
+    assert (sum(y["paid"] for y in years), sum(y["interest"] for y in years)) == (was["paid"], interest), years
+    said = {str(y["year"]): f"£{y['paid']:,}" for y in years}
+    for y in out["payments"]["years"]:
+        y["said"] = f"{said[y['year']]} paid"
+    out["payments"]["said"] = f"66 payments: £{was['paid']:,} paid"
     out["worked_out_here"] = {"note": "Not sent by the server today, but it can work these out from the loan's terms (it already does for the Banyan Bank home loan). Say so in your report if you use one.",
-        "borrowed": "£265,000", "repaid_so_far": f"£{repaid:,}", "repaid_n": repaid, "repaid_share": "16% repaid", "paid_in_all": "£101,096", "of_it_interest": f"£{101096 - repaid:,}", "interest_n": 101096 - repaid,
-        "by_year": [{"year": y, "interest": a, "off_the_loan": b} for y, (a, b) in years.items()]}
+        "borrowed": "£265,000", "repaid_so_far": f"£{repaid:,}", "repaid_n": repaid, "repaid_share": "16% repaid", "paid_in_all": f"£{was['paid']:,}", "of_it_interest": f"£{interest:,}", "interest_n": interest,
+        "by_year": years}
     return out
 
 

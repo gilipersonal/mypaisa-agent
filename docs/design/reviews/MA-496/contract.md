@@ -1,6 +1,10 @@
 
 # Contract: `web/src/lib/wealth/debt-drawn.ts`
 
+**29 Dec 2026, for 1d:** the file itself is the contract; what is printed below was written for the first round and lacks what 1d added
+(`docs/backend/debts-page-design.md`, section 11): `after`, `pct`, `shares`, `months` on the page; `since`, `all`, `toGo` and, on each month, `n`, `paid`,
+`interest`, `off`, `interestLeft`, `still` and `cut` on a loan; and months for a `level` loan. `kit/samples.py` writes the five samples with them.
+
 Frozen once the lead writes it (wave 0). A change goes through the lead, to every lane at once. An optional field is left out, never `null`; an empty optional list is left out. `Y` is 0 to 1, four places. Money is a decimal string.
 
 ```ts

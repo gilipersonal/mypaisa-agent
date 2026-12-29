@@ -2664,12 +2664,12 @@
   },
   "payments": {
    "open": "Show all 66 payments",
-   "said": "66 payments: £101,096 paid",
+   "said": "66 payments: £101,126 paid",
    "worked_from": "£265,000 at 4.39% over 25 years",
    "years": [
     {
      "year": "2026",
-     "said": "£17,472 paid",
+     "said": "£17,477 paid",
      "rows": [
       {
        "on": "Tue 1 Dec 2026",
@@ -2735,7 +2735,7 @@
     },
     {
      "year": "2025",
-     "said": "£17,472 paid",
+     "said": "£17,478 paid",
      "rows": [
       {
        "on": "Mon 1 Dec 2025",
@@ -2801,7 +2801,7 @@
     },
     {
      "year": "2024",
-     "said": "£22,472 paid",
+     "said": "£22,478 paid",
      "rows": [
       {
        "on": "Sun 1 Dec 2024",
@@ -2872,7 +2872,7 @@
     },
     {
      "year": "2023",
-     "said": "£17,472 paid",
+     "said": "£17,477 paid",
      "rows": [
       {
        "on": "Fri 1 Dec 2023",
@@ -2938,7 +2938,7 @@
     },
     {
      "year": "2022",
-     "said": "£17,472 paid",
+     "said": "£17,477 paid",
      "rows": [
       {
        "on": "Thu 1 Dec 2022",
@@ -3004,7 +3004,7 @@
     },
     {
      "year": "2021",
-     "said": "£8,736 paid",
+     "said": "£8,739 paid",
      "rows": [
       {
        "on": "Wed 1 Dec 2021",
@@ -3081,267 +3081,399 @@
   "balance_as_paid": [
    {
     "month": "2021-07",
-    "left": 264513
+    "left": 264513,
+    "paid": 1456,
+    "interest": 969
    },
    {
     "month": "2021-08",
-    "left": 264024
+    "left": 264024,
+    "paid": 2913,
+    "interest": 1937
    },
    {
     "month": "2021-09",
-    "left": 263534
+    "left": 263534,
+    "paid": 4369,
+    "interest": 2903
    },
    {
     "month": "2021-10",
-    "left": 263041
+    "left": 263041,
+    "paid": 5826,
+    "interest": 3867
    },
    {
     "month": "2021-11",
-    "left": 262547
+    "left": 262547,
+    "paid": 7282,
+    "interest": 4829
    },
    {
     "month": "2021-12",
-    "left": 262051
+    "left": 262051,
+    "paid": 8739,
+    "interest": 5790
    },
    {
     "month": "2022-01",
-    "left": 261553
+    "left": 261553,
+    "paid": 10195,
+    "interest": 6749
    },
    {
     "month": "2022-02",
-    "left": 261054
+    "left": 261054,
+    "paid": 11652,
+    "interest": 7705
    },
    {
     "month": "2022-03",
-    "left": 260552
+    "left": 260552,
+    "paid": 13108,
+    "interest": 8660
    },
    {
     "month": "2022-04",
-    "left": 260049
+    "left": 260049,
+    "paid": 14565,
+    "interest": 9614
    },
    {
     "month": "2022-05",
-    "left": 259544
+    "left": 259544,
+    "paid": 16021,
+    "interest": 10565
    },
    {
     "month": "2022-06",
-    "left": 259037
+    "left": 259037,
+    "paid": 17478,
+    "interest": 11514
    },
    {
     "month": "2022-07",
-    "left": 258528
+    "left": 258528,
+    "paid": 18934,
+    "interest": 12462
    },
    {
     "month": "2022-08",
-    "left": 258017
+    "left": 258017,
+    "paid": 20390,
+    "interest": 13408
    },
    {
     "month": "2022-09",
-    "left": 257505
+    "left": 257505,
+    "paid": 21847,
+    "interest": 14352
    },
    {
     "month": "2022-10",
-    "left": 256990
+    "left": 256990,
+    "paid": 23303,
+    "interest": 15294
    },
    {
     "month": "2022-11",
-    "left": 256474
+    "left": 256474,
+    "paid": 24760,
+    "interest": 16234
    },
    {
     "month": "2022-12",
-    "left": 255956
+    "left": 255956,
+    "paid": 26216,
+    "interest": 17172
    },
    {
     "month": "2023-01",
-    "left": 255436
+    "left": 255436,
+    "paid": 27673,
+    "interest": 18109
    },
    {
     "month": "2023-02",
-    "left": 254914
+    "left": 254914,
+    "paid": 29129,
+    "interest": 19043
    },
    {
     "month": "2023-03",
-    "left": 254390
+    "left": 254390,
+    "paid": 30586,
+    "interest": 19976
    },
    {
     "month": "2023-04",
-    "left": 253864
+    "left": 253864,
+    "paid": 32042,
+    "interest": 20906
    },
    {
     "month": "2023-05",
-    "left": 253336
+    "left": 253336,
+    "paid": 33499,
+    "interest": 21835
    },
    {
     "month": "2023-06",
-    "left": 252807
+    "left": 252807,
+    "paid": 34955,
+    "interest": 22762
    },
    {
     "month": "2023-07",
-    "left": 252275
+    "left": 252275,
+    "paid": 36411,
+    "interest": 23687
    },
    {
     "month": "2023-08",
-    "left": 251742
+    "left": 251742,
+    "paid": 37868,
+    "interest": 24610
    },
    {
     "month": "2023-09",
-    "left": 251206
+    "left": 251206,
+    "paid": 39324,
+    "interest": 25531
    },
    {
     "month": "2023-10",
-    "left": 250669
+    "left": 250669,
+    "paid": 40781,
+    "interest": 26450
    },
    {
     "month": "2023-11",
-    "left": 250129
+    "left": 250129,
+    "paid": 42237,
+    "interest": 27367
    },
    {
     "month": "2023-12",
-    "left": 249588
+    "left": 249588,
+    "paid": 43694,
+    "interest": 28282
    },
    {
     "month": "2024-01",
-    "left": 249044
+    "left": 249044,
+    "paid": 45150,
+    "interest": 29195
    },
    {
     "month": "2024-02",
-    "left": 248499
+    "left": 248499,
+    "paid": 46607,
+    "interest": 30106
    },
    {
     "month": "2024-03",
-    "left": 242952
+    "left": 242952,
+    "paid": 53063,
+    "interest": 31015
    },
    {
     "month": "2024-04",
-    "left": 242384
+    "left": 242384,
+    "paid": 54520,
+    "interest": 31904
    },
    {
     "month": "2024-05",
-    "left": 241814
+    "left": 241814,
+    "paid": 55976,
+    "interest": 32790
    },
    {
     "month": "2024-06",
-    "left": 241242
+    "left": 241242,
+    "paid": 57433,
+    "interest": 33675
    },
    {
     "month": "2024-07",
-    "left": 240669
+    "left": 240669,
+    "paid": 58889,
+    "interest": 34558
    },
    {
     "month": "2024-08",
-    "left": 240093
+    "left": 240093,
+    "paid": 60345,
+    "interest": 35438
    },
    {
     "month": "2024-09",
-    "left": 239514
+    "left": 239514,
+    "paid": 61802,
+    "interest": 36316
    },
    {
     "month": "2024-10",
-    "left": 238934
+    "left": 238934,
+    "paid": 63258,
+    "interest": 37193
    },
    {
     "month": "2024-11",
-    "left": 238352
+    "left": 238352,
+    "paid": 64715,
+    "interest": 38067
    },
    {
     "month": "2024-12",
-    "left": 237767
+    "left": 237767,
+    "paid": 66171,
+    "interest": 38939
    },
    {
     "month": "2025-01",
-    "left": 237181
+    "left": 237181,
+    "paid": 67628,
+    "interest": 39808
    },
    {
     "month": "2025-02",
-    "left": 236592
+    "left": 236592,
+    "paid": 69084,
+    "interest": 40676
    },
    {
     "month": "2025-03",
-    "left": 236001
+    "left": 236001,
+    "paid": 70541,
+    "interest": 41542
    },
    {
     "month": "2025-04",
-    "left": 235408
+    "left": 235408,
+    "paid": 71997,
+    "interest": 42405
    },
    {
     "month": "2025-05",
-    "left": 234813
+    "left": 234813,
+    "paid": 73454,
+    "interest": 43266
    },
    {
     "month": "2025-06",
-    "left": 234215
+    "left": 234215,
+    "paid": 74910,
+    "interest": 44125
    },
    {
     "month": "2025-07",
-    "left": 233616
+    "left": 233616,
+    "paid": 76367,
+    "interest": 44982
    },
    {
     "month": "2025-08",
-    "left": 233014
+    "left": 233014,
+    "paid": 77823,
+    "interest": 45837
    },
    {
     "month": "2025-09",
-    "left": 232410
+    "left": 232410,
+    "paid": 79279,
+    "interest": 46689
    },
    {
     "month": "2025-10",
-    "left": 231804
+    "left": 231804,
+    "paid": 80736,
+    "interest": 47539
    },
    {
     "month": "2025-11",
-    "left": 231195
+    "left": 231195,
+    "paid": 82192,
+    "interest": 48387
    },
    {
     "month": "2025-12",
-    "left": 230584
+    "left": 230584,
+    "paid": 83649,
+    "interest": 49233
    },
    {
     "month": "2026-01",
-    "left": 229972
+    "left": 229972,
+    "paid": 85105,
+    "interest": 50077
    },
    {
     "month": "2026-02",
-    "left": 229356
+    "left": 229356,
+    "paid": 86562,
+    "interest": 50918
    },
    {
     "month": "2026-03",
-    "left": 228739
+    "left": 228739,
+    "paid": 88018,
+    "interest": 51757
    },
    {
     "month": "2026-04",
-    "left": 228119
+    "left": 228119,
+    "paid": 89475,
+    "interest": 52594
    },
    {
     "month": "2026-05",
-    "left": 227497
+    "left": 227497,
+    "paid": 90931,
+    "interest": 53429
    },
    {
     "month": "2026-06",
-    "left": 226873
+    "left": 226873,
+    "paid": 92388,
+    "interest": 54261
    },
    {
     "month": "2026-07",
-    "left": 226247
+    "left": 226247,
+    "paid": 93844,
+    "interest": 55091
    },
    {
     "month": "2026-08",
-    "left": 225618
+    "left": 225618,
+    "paid": 95300,
+    "interest": 55918
    },
    {
     "month": "2026-09",
-    "left": 224987
+    "left": 224987,
+    "paid": 96757,
+    "interest": 56744
    },
    {
     "month": "2026-10",
-    "left": 224353
+    "left": 224354,
+    "paid": 98213,
+    "interest": 57567
    },
    {
     "month": "2026-11",
-    "left": 223718
+    "left": 223718,
+    "paid": 99670,
+    "interest": 58388
    },
    {
     "month": "2026-12",
-    "left": 223080
+    "left": 223080,
+    "paid": 101126,
+    "interest": 59206
    }
   ],
   "original_plan": [
@@ -5462,38 +5594,44 @@
    "repaid_so_far": "£41,920",
    "repaid_n": 41920,
    "repaid_share": "16% repaid",
-   "paid_in_all": "£101,096",
-   "of_it_interest": "£59,176",
-   "interest_n": 59176,
+   "paid_in_all": "£101,126",
+   "of_it_interest": "£59,206",
+   "interest_n": 59206,
    "by_year": [
     {
      "year": 2021,
-     "interest": 5787,
+     "paid": 8739,
+     "interest": 5790,
      "off_the_loan": 2949
     },
     {
      "year": 2022,
-     "interest": 11377,
+     "paid": 17477,
+     "interest": 11382,
      "off_the_loan": 6095
     },
     {
      "year": 2023,
-     "interest": 11104,
+     "paid": 17477,
+     "interest": 11109,
      "off_the_loan": 6368
     },
     {
      "year": 2024,
-     "interest": 10651,
+     "paid": 22478,
+     "interest": 10657,
      "off_the_loan": 11821
     },
     {
      "year": 2025,
-     "interest": 10289,
+     "paid": 17478,
+     "interest": 10295,
      "off_the_loan": 7183
     },
     {
      "year": 2026,
-     "interest": 9968,
+     "paid": 17477,
+     "interest": 9973,
      "off_the_loan": 7504
     }
    ]
