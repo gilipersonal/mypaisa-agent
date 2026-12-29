@@ -27,8 +27,8 @@ const read = (body: string) =>
 	body
 		.split(/<[^>]*>/)
 		.join(' ')
-		.replaceAll('&amp;', '&')
 		.replaceAll('&nbsp;', ' ')
+		.replaceAll('&amp;', '&')
 		.replaceAll(/\s+/g, ' ');
 
 describe('MA-496: a debt’s own page has all it had', () => {

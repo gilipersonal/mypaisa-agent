@@ -22,7 +22,11 @@ const said = (at: number) => {
 };
 const page = (more = {}): string => render(LevelCase, { props: { sheet: WILLOW, ...more } }).body;
 const slider = (html: string): string => /<div[^>]*role="slider"[^>]*>/.exec(html)?.[0] ?? '';
-const words = (html: string): string => html.replaceAll(/<[^>]*>/g, '').replaceAll(/\s+/g, ' ');
+const words = (html: string): string =>
+	html
+		.split(/<[^<>]*>/)
+		.join('')
+		.replaceAll(/\s+/g, ' ');
 
 describe('MA-496: a level loan whose past is on record', () => {
 	it('MA-496: today is its last payment made, wherever its first month is', () => {
