@@ -1,30 +1,18 @@
-{"options": [
-{"k": "1b", "name": "Floating islands", "first": true,
- "lead": "Every debt is the thing it bought, on its own little island in the sky, chained to a block of stone. The bigger the stone, the more you owe; the longer the chain, the longer it has to run. When a debt ends, its chain drops and its island floats away, until October 2045, when the ground is clear and the sun comes up.",
- "press": {
-  "debts": "Press the dark button that says Phone plan frees £125 a month, and keep pressing it until October 2045. Then press Start again, and press any island.",
-  "mortgage": "Press Oct 2045, last payment, and watch the chain fall. Then press 2024 on the ground to see the year with the extra payment.",
-  "homeloan": "Press the small arrow to step through the half years. Then press Jan 2030, the planned payoff, and watch the lock open.",
-  "card": "Press 1 Nov to see the card held down by the £1,458 bill. Then press 20 Nov to see it paid and floating free."},
- "best": "One look tells you which debts are big, which end soon, and what being free of them will feel like. It is also the closest to surreal.",
- "cost": "The picture takes the top of every page, so the full lists sit below it, and on a phone some of them are one press away."},
-{"k": "1c", "name": "Tickets out",
- "lead": "Every debt is an engraved travel ticket, and all of them run along one railway line to the month you are debt-free. Drag the train and the total falls month by month. When it passes the end of a loan, that loan’s ticket is stamped paid.",
- "press": {
-  "debts": "Press See it paid off on the open ticket. Then drag the train along the line to the house, and press another coloured edge to bring that ticket out.",
-  "mortgage": "Drag the train down to the house and watch the loan reach zero. Then press 2024 to see that year’s payments.",
-  "homeloan": "Press Sanctioned to see the whole tower rise. Then press Planned payoff to see the loan cleared in one go.",
-  "card": "Press Sun 1 Nov to bring the bill back, then Today to see it paid. Then press Back to turn the card over."},
- "best": "The most detail in the least space, and the best proper cards. Paying a loan off feels like something that happened.",
- "cost": "One ticket is open at a time, so you compare debts on the departures board, not card beside card."},
-{"k": "1a", "name": "Paper mountains",
- "lead": "Everything you owe is a range of cut-paper mountains that slopes down to the sea, where the sun rises on the month you are debt-free. Drag the walker along the top and the amount falls month by month. When a debt ends, its layer folds flat and its flag opens.",
- "press": {
-  "debts": "Drag the walker slowly to the right, past February 2029, then all the way to the sun. Then press the Mortgage card.",
-  "mortgage": "Press Look inside to see what each year’s payments did. Then drag the walker to the sun at October 2045.",
-  "homeloan": "Press See the interest, then close it. Press the right arrow twice to watch the lamps light and the loan fold flat in January 2030.",
-  "card": "Press the Statement box to send the boat back to the top of the wave. Then press Paid in full and watch the wave go out."},
- "best": "The clearest true graph of the three: how much is left, which debt ends next, and when you are free of all of them. The colour cards are the most like Monzo’s.",
- "cost": "Small debts are thin strips in the mountain, so you read them on their cards below."}
-],
-"foot": "You can mix them: say so when you pick, for example the islands with the engraved credit card. In every design a figure with a pencil is still corrected where it stands, Update opens the chat, and nothing is added or deleted on the page. The text was checked for contrast at full brightness and at a quarter of it, in light and dark. With Reduce Motion on, things land in place instead of travelling."}
+{
+ "options": [
+  {
+   "k": "1d",
+   "name": "The range and the islands",
+   "lead": "Everything you owe is one range of paper mountains that slopes down to the sea. Each debt is the thing it bought, on its own 3D island, chained to the month it ends. Walk through the years and the mountain gets lower, the sun goes down, and each chain lets go in the month that debt is paid.",
+   "press": {
+    "debts": "Swipe the islands to the left, or press the right arrow, and watch each chain let go. Press Today to go back. Then press the island in front to see that debt on its own, and Every loan to come back. On a phone, pull the coloured sheet up from the bottom.",
+    "mortgage": "Drag the little walker down the slope. Press the tag that says Home, Northgate to go to the last payment and see the house float free. Then press Look inside to see how much of it is interest.",
+    "homeloan": "Press Walk to Jan 2030 and watch the half-built flats finish as the chain lets go. Press Back to today to undo it.",
+    "card": "Drag the paper boat to the left and the November bill rises as a wave. Then press the Due tag to see it paid. Press the card to turn it over."
+   },
+   "best": "You see when each debt ends, and what is still owed that month, by moving one finger. It feels like the same place as the new Home and Assets.",
+   "cost": "The islands are all the same size, so to compare how big the debts are you read the figures or the coloured cards. On a laptop the first few chains run long and low along the ridge."
+  }
+ ],
+ "foot": "Every fact on today’s Debts pages is here or one press away. A figure with a pencil is still corrected where it stands, Update opens the chat, and nothing is added or deleted on the page. Text was checked for contrast at full brightness and at a quarter of it, in light and dark. It has not been tried on a real phone, in Safari or with a screen reader yet, and the home loan page is tight on phones smaller than 360 px wide."
+}

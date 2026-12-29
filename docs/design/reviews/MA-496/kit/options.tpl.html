@@ -2,8 +2,8 @@
 <html lang="en-GB">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Debts, three designs</title>
-<meta name="claude:search" content="A design round for a personal finance app: three ways to draw the Debts page and one debt’s own page. One is a mountain range you walk down, one a sky of floating islands held down by what is owed, one a set of engraved tickets with a departures board. Each option is a live page on a laptop, a phone and an iPhone, with dark, low brightness and reduce motion switches. Every name and figure is made up.">
+<title>Debts: the range and the islands</title>
+<meta name="claude:search" content="A design for a personal finance app: the Debts page and a debt’s own page as a range of paper mountains you walk down, with each debt a 3D island chained to the month it ends. Live pages on a laptop, a phone and an iPhone, with dark, low brightness and reduce motion switches. Every name and figure is made up.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Warm ledger tokens (MyPaisa DS v1), as the last rounds' pages. Each option is its live page first, then what to press, what it is best at and what it gives up. */
@@ -35,6 +35,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(-
 a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 h2 { margin: 8px 0 0; font: 800 clamp(24px, 3vw, 30px)/1.15 var(--round); letter-spacing: -0.015em; text-wrap: balance; }
 .intro { margin: 6px 0 0; max-width: 76ch; color: var(--ink2); }
+#one { display: flex; flex-direction: column; gap: 36px; }
 .opt { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
 h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
 .key { display: inline-grid; place-items: center; min-width: 40px; height: 34px; margin-right: 10px; border-radius: 10px; background: var(--hero); color: var(--hero-ink); font: 800 18px/1 var(--round); }
@@ -57,11 +58,11 @@ h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
 </style>
 <div class="wrap" id="wrap">
   <header class="top">
-    <h1>Pick how Debts should look</h1>
-    <p>You asked for the Debts page and a debt’s own page to be <q>more colorful, detailed</q>, with cards that are <q>more proper</q>, and <q>eye-catching, surreal, accessible</q>.</p>
-    <p>Three designs, each on four live pages. Press them, drag them, or press Play again. Every name and figure is made up.</p>
+    <h1>Debts: the range and the islands</h1>
+    <p>You asked for <q>a blend between paper mountain and floating islands</q>, and no tickets. This is that blend, on all four pages: Debts, a mortgage, a home loan and the credit card.</p>
+    <p>It is live: swipe it, press it, drag it. Every name and figure is made up.</p>
   </header>
-  <div class="bar" id="bar" role="toolbar" aria-label="How to show every option"></div>
+  <div class="bar" id="bar" role="toolbar" aria-label="How to show it"></div>
   <div id="one"></div>
   <p class="foot" id="foot"></p>
 </div>
@@ -88,6 +89,15 @@ h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
     Object.keys(o.tabs).forEach(function (p) { o.tabs[p].setAttribute("aria-pressed", p === o.page ? "true" : "false"); });
     o.say.textContent = o.press[o.page];
   }
+  // a press inside a design can open a debt’s own page: the tabs follow it
+  function follow(o) {
+    var at; try { at = o.view.contentWindow.location; } catch (e) { return; }
+    var m = /\/(1d)-(debts|mortgage|homeloan|card)-(desk|phone|iphone)\.html$/.exec(at.pathname);
+    if (!m || m[1] !== o.k || m[2] === o.page) return;
+    o.page = m[2]; o.file = base + o.k + "-" + o.page + "-" + set.device + ".html"; o.at = hash(o); o.link.href = o.file + o.at;
+    Object.keys(o.tabs).forEach(function (p) { o.tabs[p].setAttribute("aria-pressed", p === o.page ? "true" : "false"); });
+    o.say.textContent = o.press[o.page];
+  }
   function all() { document.getElementById("wrap").classList.toggle("dim", set.dim); shown.forEach(draw); }
   function bar() {
     var at = document.getElementById("bar"), group = el("div", "group"), devices = {};
@@ -104,14 +114,14 @@ h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
   OPTIONS.forEach(function (o) {
     var sec = el("section", "opt"), h = el("h3"), head = el("div"), pages = el("div", "pages"), stage = el("div", "stage"), two = el("div", "two"), own = el("p", "own"), tip = el("p", "try"), list = Object.keys(o.press);
     sec.id = o.k;
-    h.appendChild(el("span", "key", o.k)); h.appendChild(document.createTextNode(o.name)); if (o.first) h.appendChild(el("span", "rec", "Recommended"));
+    h.appendChild(el("span", "key", o.k)); h.appendChild(document.createTextNode(o.name));
     head.appendChild(h); head.appendChild(el("p", "lead", o.lead)); sec.appendChild(head);
     o.page = list[0]; o.tabs = {}; o.play = 0;
     if (list.length > 1) list.forEach(function (p) { o.tabs[p] = button(NAMES[p], false, function () { o.page = p; draw(o); }); pages.appendChild(o.tabs[p]); });
     var again = button("Play again", null, function () { o.play = ++plays; draw(o); }); again.className = "play"; pages.appendChild(again);
     sec.appendChild(pages);
     o.say = el("span"); tip.appendChild(el("b", null, "Try it: ")); tip.appendChild(o.say); sec.appendChild(tip);
-    o.frame = el("div", "frame"); o.view = document.createElement("iframe"); o.view.loading = "lazy"; o.frame.appendChild(o.view); stage.appendChild(o.frame); sec.appendChild(stage);
+    o.frame = el("div", "frame"); o.view = document.createElement("iframe"); o.view.loading = "lazy"; o.view.addEventListener("load", function () { follow(o); }); o.frame.appendChild(o.view); stage.appendChild(o.frame); sec.appendChild(stage);
     o.link = el("a", null, "Open this one full screen"); o.link.target = "_blank"; o.link.rel = "noopener"; own.appendChild(o.link); own.appendChild(document.createTextNode(", best on your phone.")); sec.appendChild(own);
     [["Best at", o.best], ["Gives up", o.cost]].forEach(function (c) { var d = el("div"); d.appendChild(el("b", null, c[0])); d.appendChild(el("p", null, c[1])); two.appendChild(d); });
     sec.appendChild(two);
