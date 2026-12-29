@@ -58,8 +58,9 @@
 	// its sheets are fetched only then, and should they not arrive, the page is drawn as it was before them.
 	const isles = $derived(home.data?.page?.isles?.kinds.length ? home.data.page.isles : undefined);
 	const drawn = $derived(isles ? import('./isles/HomeIsles.svelte') : undefined);
-	/** Their sky, while the figures are read. */
-	const shape = import('./isles/HomeWait.svelte');
+	/** Their sky while they are read, fetched when it is first drawn: a page with no islands never asks for it. */
+	let shape: Promise<typeof import('./isles/HomeWait.svelte')> | undefined;
+	const waiting = () => (shape ??= import('./isles/HomeWait.svelte'));
 	/** The page's head stands on that sky: it does so from the first, unless there turns out to be none. */
 	const sky = $derived(isles !== undefined || (!home.data && !home.isError));
 
@@ -75,7 +76,7 @@
 
 {#snippet reading()}
 	{#if sky}
-		{#await shape then read}{#if read}<read.default />{/if}{:catch}<HomeShapes />{/await}
+		{#await waiting() then read}{#if read}<read.default />{/if}{:catch}<HomeShapes />{/await}
 	{:else}<HomeShapes />{/if}
 	<p class="sr-only" aria-live="polite">Reading the household's figures…</p>
 {/snippet}

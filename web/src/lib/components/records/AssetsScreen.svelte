@@ -137,12 +137,13 @@
 	const islands = $derived(isles !== undefined);
 	/** Read once, the first time there are islands to draw. */
 	const reading = $derived(islands ? import('./isles/AssetsIsles.svelte') : undefined);
-	/** Their place while they are read. */
-	const shape = import('./isles/IslesShape.svelte');
+	/** Their place while they are read, fetched when it is first drawn: a page with no islands never asks for it. */
+	let shape: Promise<typeof import('./isles/IslesShape.svelte')> | undefined;
+	const place = () => (shape ??= import('./isles/IslesShape.svelte'));
 </script>
 
 {#snippet waiting()}
-	{#await shape then read}{#if read}<read.default />{/if}{/await}
+	{#await place() then read}{#if read}<read.default />{/if}{/await}
 {/snippet}
 
 {#snippet empty(admin: boolean, adminName: string)}
