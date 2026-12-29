@@ -19858,7 +19858,7 @@
       "epic": "MA-187",
       "phase": 2,
       "summary": "Home and Assets join the surreal world of Debts, in depth and in motion",
-      "status": "In Progress",
+      "status": "Done",
       "labels": [
         "backend",
         "design",
@@ -20363,6 +20363,7 @@
         }
       ],
       "code": [
+        "backend/CLAUDE.md",
         "backend/openapi.json",
         "backend/src/mypaisa_agent/api/deps.py",
         "backend/src/mypaisa_agent/api/schemas/assets.py",
@@ -20392,10 +20393,12 @@
         "backend/tests/unit/test_masking_pictures.py",
         "backend/tests/unit/test_wealth_isles.py",
         "ios/MyPaisaCore/Testing/TestIDs.swift",
+        "web/CLAUDE.md",
         "web/package.json",
         "web/pnpm-lock.yaml",
         "web/pnpm-workspace.yaml",
         "web/src/lib/api-types.d.ts",
+        "web/src/lib/components/debts/**",
         "web/src/lib/components/home/HomePage.svelte",
         "web/src/lib/components/home/isles/**",
         "web/src/lib/components/home/month/home-golden.test.ts",
@@ -20420,12 +20423,34 @@
         "web/src/lib/styles/records.css",
         "web/src/lib/styles/sheets.css",
         "web/src/lib/test-ids.ts",
+        "web/src/lib/wealth/debt-drawn.ts",
         "web/src/lib/wealth/home.ts",
         "web/src/lib/wealth/isles.ts",
         "web/src/lib/wealth/records.ts",
         "web/src/lib/world/**"
       ],
       "notes": "Asked for on 28 Dec 2026, on the Debts pick (Arun: \"think of revolutionizing the home screen and asset screen also based on the concepts that you have used in the [debt] screen ... surreal looks, and 3D motion graphics, animations ... At the same time, is to be accessible\"). Its options round, docs/design/reviews/MA-497/, drew both pages in three ways of the islands and once as tickets. He chose no single one (28 Dec 2026: \"For home and assets, I need a blend of 2A and 2B ... I like the way how things can be moved around as a carousel\", with \"the sheets that come out from the bottom\" on the iPhone): the blend is 3a, The turning islands, with sheets on a phone, picked on 29 Dec 2026 (\"Yes build it\", to \"Shall I build Home and Assets like this?\"); its boards are set down from the live drawing, and the loading state on them was added there. The tickets and the switch went on 29 Dec 2026 with those of Debts (\"Tickets doesn't look good\"). An asset's own page keeps MA-489's picture. Under phase 2 with the other Home and Assets stories built early. The iPhone follows its boards when Arun says. Depends on MA-496. Related: MA-477, MA-489, MA-491, MA-492."
+    },
+    {
+      "key": "MA-498",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "The made-up household gets a fresh set of invented names, everywhere it is used",
+      "status": "To Do",
+      "labels": [
+        "backend",
+        "bug",
+        "frontend",
+        "security"
+      ],
+      "arch": [
+        "13"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Filed 28 Dec 2026. Names only: the seed, the stub, the golden files, the boards and the tests change together, and no figure moves. Estimate 0, as MA-495: a small job the phase's buffer covers.",
+      "code": []
     },
     {
       "key": "MA-499",

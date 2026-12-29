@@ -2028,6 +2028,9 @@ proved before the maths arrives.
   it ends (Arun, 29 Dec 2026: "a blend between paper mountain and floating islands,
   not the tickets"), and picked: 1d, The range and the islands (Arun, 29 Dec 2026:
   "Build debts"). The iPhone follows its boards when Arun says.
+- **A fresh set of invented names (MA-498, `ARCHITECTURE.md` §13, bug):** the
+  made-up household's names are invented again and changed together in the seed, the
+  stub, the golden files, the boards and the tests; no figure moves.
 - **A debt's account number is hidden from a viewer (MA-499, `ARCHITECTURE.md`
   §8.3, §13, bug):** a debt's documents carry the whole number for every member but
   a viewer, as an asset's do; its amounts stay shown to a viewer too.
