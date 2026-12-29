@@ -2023,17 +2023,18 @@ proved before the maths arrives.
   with cards that look made, legible at 25% brightness (Arun, 28 Dec 2026: "eye-catching,
   surreal, accessible"). What is owed, how it falls and when each debt ends are one
   drawing, true to the records, and a debt with one balance on record looks as good
-  as a mortgage. Picked 1b, Floating islands, with a switch that turns the app into
-  1c, Tickets out (Arun, 28 Dec 2026): both looks are built on the same document
-  from the server, and the look is one choice kept in the browser as the currency is.
-  The iPhone follows its boards when Arun says.
+  as a mortgage. Two of the options are blended into one design, a paper range whose
+  height is what is owed month by month, with each loan's island chained to the month
+  it ends (Arun, 29 Dec 2026: "a blend between paper mountain and floating islands,
+  not the tickets"). It is drawn for his OK before any code. The iPhone follows its
+  boards when Arun says.
 - **Home and Assets join that world, in depth and in motion (MA-497, `ARCHITECTURE.md`
   §8.3, §8.4):** both pages are redrawn as places in the islands' sky, with real
-  depth, and in the look of the tickets too, so the one switch turns them all
-  (Arun, 28 Dec 2026: "aesthetically pleasing, surreal looks, and 3D motion
+  depth: five islands on a ring that turns under the finger, with sheets from the
+  bottom on a phone (Arun, 28 Dec 2026: "aesthetically pleasing, surreal looks, and 3D motion
   graphics"). Every fact of today's pages stays, a device without 3D sees the same
   picture drawn flat, and Reduce Motion, a keyboard, a screen reader and 25%
-  brightness all hold. Designs are drawn for his pick before any code.
+  brightness all hold. Designs are drawn for his OK before any code.
 - **The Mac's household copied to dev (MA-490, `ARCHITECTURE.md` §17.1):** one
   command, by the owner's own hand, brings dev's records up to the Mac's, kept
   files and the change log included; it saves dev's table to a file first, leaves

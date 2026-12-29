@@ -246,8 +246,7 @@ export const TestIDs = {
 	trailStep: 'mp.trail.step',
 	trailReading: 'mp.trail.reading',
 	trailWhatIf: 'mp.trail.whatIf',
-	// MA-496 The two looks of Debts, and the switch between them
-	look: 'mp.look',
+	// MA-496 Debts, drawn
 	debtsDrawing: 'mp.debts.drawing',
 	debtsThing: 'mp.debts.thing',
 	debtsNext: 'mp.debts.next',

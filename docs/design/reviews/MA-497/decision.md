@@ -36,7 +36,7 @@ An asset's own page is not in this round: he picked it on 27 Dec (MA-489).
 Arun tried the four live on 28 Dec 2026 and chose no single one: "For home and assets, I need a **blend of 2A and 2B**." Then: "[Do] the designs carefully and make them aesthetically really beautiful. For iPhone, the sheets that come out from the bottom
 are really cool. They should be implemented. The UI should be accessible and easily viewable. Use all your skills to better the UI and create a blend of 2A and 2B. I like the way how things can be moved around as a carousel. At the same time, the other aesthetics should be taken care of."
 
-- 2c is not taken further. 2d, Tickets in, stays as the other side of the switch, and gets the same sheets.
+- 2c is not taken further. Nor is 2d, Tickets in: on 29 Dec 2026 Arun dropped the tickets of Debts ("Tickets doesn't look good"), and the switch between looks went with them.
 - The blend is **3a, The turning islands** (`kit/blend.md`): 2a's five islands and their charm, in 2b's real 3D, on a ring that turns like a carousel; one rule for the hand (swipe for the next, press to go nearer, back to go away); sheets from the bottom on a phone.
 - It is drawn for Arun's pick before any code. It uses three.js r169 (MIT), so adding it to the web app is part of what that pick would approve.
 - The four first drafts: https://claude.ai/artifact/KNJWCFoHvQgHzevht35rsS (private).

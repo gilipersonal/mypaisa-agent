@@ -1,8 +1,8 @@
 
 # Debts, drawn: what the server sends (MA-496)
 
-Arun picked 1b, Floating islands, on 28 Dec 2026, with a switch that turns the same pages into 1c, Tickets out. Both looks read one
-document, designed here. Every name and figure is made up: the drawings' own household on Wed 2 Dec 2026, £1 = ₹110.18.
+Written for two looks, 1b, Floating islands, and 1c, Tickets out. On 29 Dec 2026 Arun asked for one design, a blend of 1a, Paper mountains,
+and 1b (`docs/design/reviews/MA-496/decision.md`). It reads the same document, designed here. Every name and figure is made up: the drawings' own household on Wed 2 Dec 2026, £1 = ₹110.18.
 
 **Status:** for Arun to read. No server code is written.
 

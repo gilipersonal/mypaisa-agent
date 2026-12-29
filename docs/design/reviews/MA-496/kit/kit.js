@@ -19,6 +19,8 @@
 		scroller: inside ? inside.querySelector('.scroll') : document.querySelector('#main')
 	});
 	K.data = K.all[K.page];
+	/* no 3D asked for, or none here: the page draws the same picture flat */
+	K.flat = function () { if (location.hash.indexOf('flat') > 0) return true; try { var c = document.createElement('canvas'); return !(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return true; } };
 	/* ios.css holds a board's screen still; here a finger or a wheel moves it, as on the phone */
 	if (K.device === 'iphone' && K.scroller) { K.scroller.style.overflowY = 'auto'; K.scroller.style.scrollbarWidth = 'none'; }
 	K.$ = function (s, at) { return (at || document).querySelector(s); };

@@ -44,7 +44,7 @@ const blank = () => {
 };
 (async () => {
 	await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); const base = `http://127.0.0.1:${server.address().port}/reviews/MA-496/views/`;
-	const b = await chromium.launch({ executablePath: `${cache}${shell}/chrome-headless-shell-mac-arm64/chrome-headless-shell` });
+	const b = await chromium.launch({ executablePath: `${cache}${shell}/chrome-headless-shell-mac-arm64/chrome-headless-shell`, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 	fs.mkdirSync(`${ROUND}/shots/${opt}`, { recursive: true }); let faults = 0; const log = (...a) => { faults++; console.log(...a); };
 	for (const page of (process.env.ONLY || 'debts,mortgage,homeloan,card').split(',').filter((n) => fs.existsSync(`${ROUND}/views/${opt}-${n}-desk.html`))) for (const [device, width, height] of [['desk', 1440, 900], ['phone', 390, 844], ['iphone', 402, 874]]) for (const theme of ['light', 'dark']) {
 		const c = await b.newContext({ viewport: { width, height }, hasTouch: device !== 'desk' }), p = await c.newPage(), id = `${page}-${device}-${theme}`;

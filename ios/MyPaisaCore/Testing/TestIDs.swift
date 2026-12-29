@@ -241,7 +241,6 @@ public enum TestIDs {
   public static let trailStep = "mp.trail.step"
   public static let trailReading = "mp.trail.reading"
   public static let trailWhatIf = "mp.trail.whatIf"
-  public static let look = "mp.look"
   public static let debtsDrawing = "mp.debts.drawing"
   public static let debtsThing = "mp.debts.thing"
   public static let debtsNext = "mp.debts.next"

@@ -48,6 +48,14 @@ def ios(inner):
             f'{END}</div></div></template>{inner}</div>')
 
 
+def parts_of(option):
+    """An option may be made of parts: <option>/parts.json lists them in the order they load; one that is not there yet is left out."""
+    listed = ROUND / option / "parts.json"
+    found = [x for x in json.loads(listed.read_text()) if (ROUND / x).is_file()] if listed.is_file() else []
+    css = "".join(f'<link rel="stylesheet" href="../{x}">' for x in found if x.endswith(".css"))
+    return css, "".join(f'<script src="../{x}"></script>' for x in found if x.endswith(".js"))
+
+
 def build(option, page, device):
     size = "desk" if device == "desk" else "phone"
     body = (KIT / f"pages/{page}-{size}.html").read_text()
@@ -77,9 +85,9 @@ def build(option, page, device):
     out.parent.mkdir(exist_ok=True)
     out.write_text(f'<!DOCTYPE html>\n<html lang="en-GB" class="t-light" data-page="{page}" data-device="{device}" data-option="{option}">\n<meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>{option} {TITLE[page]}, {device}</title>\n'
-        f'<link rel="stylesheet" href="../kit/pages/app.css"><link rel="stylesheet" href="../kit/kit.css"><link rel="stylesheet" href="../{option}.css">'
+        f'<link rel="stylesheet" href="../kit/pages/app.css"><link rel="stylesheet" href="../kit/kit.css">{parts_of(option)[0]}<link rel="stylesheet" href="../{option}.css">'
         + (f'<link rel="stylesheet" href="../{option}/{page}.css">' if own["css"].is_file() else "") + "\n"
-        f'<body>{body}\n<script type="application/json" id="data">{data}</script>\n<script src="../kit/kit.js"></script>\n<script src="../{option}.js"></script>'
+        f'<body>{body}\n<script type="application/json" id="data">{data}</script>\n<script src="../kit/kit.js"></script>\n{parts_of(option)[1]}<script src="../{option}.js"></script>'
         + (f'<script src="../{option}/{page}.js"></script>' if own["js"].is_file() else "") + "\n</body></html>\n")
     if option in LOOKS:  # the switch between the two looks that were kept: switch.css and switch.js, in the page and in the iPhone's bar
         out.write_text(switched(out.read_text()))

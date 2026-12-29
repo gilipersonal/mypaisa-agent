@@ -73,7 +73,7 @@ review was asked for.
   record: one of them has to win.
 - The made-up day is Wed 2 Dec, yet the card's Tue 1 Dec statement is "to come".
 
-## The pick
+## The first pick (28 Dec 2026, replaced the next day)
 
 **1b, Floating islands, with a switch to 1c, Tickets out** (Arun, 28 Dec 2026): "I'll go with 1B, but I also need to have. Can we also have a switch which will turn the UI into 1C
 also? As and when needed, I will use that to switch the UI and see whatever view I like at that point. For all screens, UI, mobile, dashboard, laptops, everything."
@@ -85,3 +85,13 @@ What follows from it:
 - The same evening he asked for Home and Assets in the same world (MA-497). They are drawn in both looks, and the one switch turns them all.
 - The iPhone app has no Debts screens yet: its boards are drawn now, and the app is built when he says. "Mobile" is until then MyPaisa in a phone's browser.
 - 1a, Paper mountains, is not built.
+
+## The pick now: a blend of 1a and 1b, and no Tickets
+
+Arun, 29 Dec 2026, after trying the live designs: "Okay, for debts, I need **a blend between paper mountain and floating islands**, not the tickets. Tickets doesn't look good."
+
+- **1d, The range and the islands** (`kit/blend.md`): 1a's paper range is the land, its height what is owed after each month; 1b's islands float over it in real 3D, each the thing a loan bought, chained to the month its loan ends. Walk past that month and the chain lets go.
+- **1c, Tickets out, is dropped, and with it the switch between looks,** here and on Home and Assets (MA-497). What the first pick says about a switch no longer holds; the rest of it does.
+- It feels as Home and Assets do (3a): the same sky and light, the same hand (swipe for the next, press to go nearer, back to go away), the same sheets from the bottom on a phone.
+- It is drawn for his OK before any code. The v7 boards (`app-v1/Web v7 · Debts …`, `ios-v1/iPhone v7 · Debts …`) draw the first pick and are superseded; the blend gets its own.
+- The server's part (`docs/backend/debts-page-design.md`, `contract.md`) serves the blend as it stands: it sends what is left of every loan month by month. `web-plan.md` was written for two looks and is rewritten after his OK.

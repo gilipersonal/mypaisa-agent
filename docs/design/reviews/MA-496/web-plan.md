@@ -1,4 +1,6 @@
 
+
+> **29 Dec 2026: written for the first pick, two looks and a switch between them. Arun has since asked for one design, a blend of 1a and 1b (`decision.md`). What is said here of the document, reading, hiding amounts, pop-ups and the corrections still holds; what is said of the switch, the look and Tickets does not. It is rewritten after his OK.**
 # How the web is built
 
 ## 1. The look, one choice for the whole app
