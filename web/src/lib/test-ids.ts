@@ -245,7 +245,20 @@ export const TestIDs = {
 	sourceOpen: 'mp.source.open',
 	trailStep: 'mp.trail.step',
 	trailReading: 'mp.trail.reading',
-	trailWhatIf: 'mp.trail.whatIf'
+	trailWhatIf: 'mp.trail.whatIf',
+	// MA-496 The two looks of Debts, and the switch between them
+	look: 'mp.look',
+	debtsDrawing: 'mp.debts.drawing',
+	debtsThing: 'mp.debts.thing',
+	debtsNext: 'mp.debts.next',
+	debtsList: 'mp.debts.list',
+	debtsComing: 'mp.debts.coming',
+	debtsCard: 'mp.debts.card',
+	debtDrawing: 'mp.debt.drawing',
+	debtYear: 'mp.debt.year',
+	debtStops: 'mp.debt.stops',
+	debtDetails: 'mp.debt.details',
+	debtFiles: 'mp.debt.files'
 } as const;
 
 export type TestID = (typeof TestIDs)[keyof typeof TestIDs];

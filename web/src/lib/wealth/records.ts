@@ -2,6 +2,7 @@
  * grouped, beside a summary until a record is chosen, then that record on one sheet. Every amount is a decimal string
  * with its currency, formatted and hidden at the door; the door works out no figure. Words that carry an amount are
  * plain strings, hidden at the door by the amount they hold. Types only: no framework, no Intl. */
+import type { DebtDrawn, DebtsDrawn } from './debt-drawn.ts';
 import type { Change } from './change.ts';
 import type { Bit, CurveSection, GainFig, PaymentWay } from './curve.ts';
 import type { DisplayCurrency, Fig } from './overview.ts';
@@ -564,6 +565,8 @@ export interface DebtsPage {
 	currency: DisplayCurrency;
 	/** MA-381: 12 debts or fewer, so nothing folds: the page lists them all under their kinds. */
 	few?: boolean;
+	/** MA-496: what the page's drawing is drawn from, in either look. Absent from an older api and with nothing on record. */
+	drawn?: DebtsDrawn;
 }
 
 /* ---------- one record's sheet ---------- */
@@ -889,6 +892,8 @@ export interface RecordSheet {
 	/** MA-491: an asset's two tags; MA-489: its page as one picture. Both absent only on the missing sheet, and on a debt. */
 	tags?: Tags;
 	picture?: Picture;
+	/** MA-496: a debt's page as a drawing, in either look; never `picture`, which is an asset's. */
+	drawn?: DebtDrawn;
 	sections: SheetSection[];
 	admin: boolean;
 	/** For a member who is not an admin: who corrects a figure (MA-201), "Only an admin corrects a figure; <the admin> is one.
