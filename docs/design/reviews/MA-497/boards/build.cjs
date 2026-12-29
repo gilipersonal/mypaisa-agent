@@ -10,10 +10,11 @@ const { chromium } = require(REPO + '/web/node_modules/@playwright/test'), { tak
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' };
 const text = (file) => fs.readFileSync(VIEWS + '/reviews/' + file, 'utf8');
 
+const HOUSES = new Map(Object.entries(HOUSE));
 /* a view with other records in it: its documents are changed before the page draws anything */
 function other(html, key) {
 	const open = '<script type="application/json" id="data">', a = html.indexOf(open) + open.length, z = html.indexOf('</script>', a), K = JSON.parse(html.slice(a, z)), head = K.assets.head;
-	HOUSE[key](K); return html.slice(0, a).split(head).join(K.assets.head) + JSON.stringify(K).split('</').join('<\\/') + html.slice(z);
+	const change = HOUSES.get(key); if (typeof change !== 'function') throw new Error('no such household'); change(K); return html.slice(0, a).split(head).join(K.assets.head) + JSON.stringify(K).split('</').join('<\\/') + html.slice(z);
 }
 const server = http.createServer((q, r) => { const u = new URL(q.url, 'http://x'), f = path.join(VIEWS, decodeURIComponent(u.pathname)), h = u.searchParams.get('house'); if (!f.startsWith(VIEWS + path.sep) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': (TYPES[path.extname(f)] || 'application/octet-stream') + ';charset=utf-8' }); r.end(h ? other(fs.readFileSync(f, 'utf8'), h) : fs.readFileSync(f)); });
 const cache = os.homedir() + '/Library/Caches/ms-playwright/', shell = fs.readdirSync(cache).filter((d) => d.startsWith('chromium_headless_shell-')).sort().pop();

@@ -115,6 +115,9 @@ export default defineConfig({
 		watch: { ignored: ['**/coverage/**', '**/build/**'] }
 	},
 	test: {
+		// The limit is for a test that hangs. GitHub's machine, counting coverage, takes about three and a half times as long
+		// as the laptop, and the heaviest of the pictures passed the five seconds Vitest gives by itself (MA-497).
+		testTimeout: 30_000,
 		// A `.svelte.effect.test.ts` is compiled as the browser gets it, so Svelte's effects run (MA-477); every other
 		// test draws to a string in Node, where they never do.
 		projects: [

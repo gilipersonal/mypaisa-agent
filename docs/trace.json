@@ -20394,6 +20394,7 @@
         "backend/tests/unit/test_wealth_isles.py",
         "ios/MyPaisaCore/Testing/TestIDs.swift",
         "web/CLAUDE.md",
+        "web/vite.config.ts",
         "web/package.json",
         "web/pnpm-lock.yaml",
         "web/pnpm-workspace.yaml",
