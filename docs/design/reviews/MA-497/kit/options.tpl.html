@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Home and Assets, live designs</title>
-<meta name="claude:search" content="A design round for a personal finance app: Home and Assets drawn as a world of floating islands, in three ways to choose from, and as a railway station of tickets for the other side of the look switch. Each is a live page on a laptop, a phone and an iPhone, with dark, low brightness and reduce motion switches. Every name and figure is made up.">
+<meta name="claude:search" content="A design for a personal finance app: Home and Assets as five floating islands in 3D that turn like a carousel, with sheets from the bottom on a phone. Live pages on a laptop, a phone and an iPhone, with dark, low brightness and reduce motion switches. Every name and figure is made up.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Warm ledger tokens (MyPaisa DS v1), as the last rounds' pages. Each option is its live page first, then what to press, what it is best at and what it gives up. */
@@ -58,11 +58,11 @@ h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
 </style>
 <div class="wrap" id="wrap">
   <header class="top">
-    <h1>Pick how Home and Assets should look</h1>
-    <p>You asked for both pages to join the world of your Debts design: <q>aesthetically pleasing, surreal looks, and 3D motion graphics, animations</q>, and still accessible.</p>
-    <p>Pick one of the first three. The fourth is what your switch turns it into. Press them, drag them, or press Play again. Every name and figure is made up.</p>
+    <h1>Home and Assets: the turning islands</h1>
+    <p>You asked for <q>a blend of 2A and 2B</q>, with the sheets that come up from the bottom, things that move around as a carousel, and pages that are beautiful and easy to read. This is that blend.</p>
+    <p>It is live: swipe it, press it, drag it. Every name and figure is made up.</p>
   </header>
-  <div class="bar" id="bar" role="toolbar" aria-label="How to show every option"></div>
+  <div class="bar" id="bar" role="toolbar" aria-label="How to show it"></div>
   <div id="one"></div>
   <p class="foot" id="foot"></p>
 </div>
@@ -92,7 +92,7 @@ h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
   // a press inside a design can fly from Home to Assets: the tabs follow it
   function follow(o) {
     var at; try { at = o.view.contentWindow.location; } catch (e) { return; }
-    var m = /\/(2[a-d])-(home|assets)-(desk|phone|iphone)\.html$/.exec(at.pathname);
+    var m = /\/(3a)-(home|assets)-(desk|phone|iphone)\.html$/.exec(at.pathname);
     if (!m || m[1] !== o.k || m[2] === o.page) return;
     o.page = m[2]; o.file = base + o.k + "-" + o.page + "-" + set.device + ".html"; o.at = hash(o); o.link.href = o.file + o.at;
     Object.keys(o.tabs).forEach(function (p) { o.tabs[p].setAttribute("aria-pressed", p === o.page ? "true" : "false"); });
@@ -113,9 +113,8 @@ h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
   }
   OPTIONS.forEach(function (o) {
     var sec = el("section", "opt"), h = el("h3"), head = el("div"), pages = el("div", "pages"), stage = el("div", "stage"), two = el("div", "two"), own = el("p", "own"), tip = el("p", "try"), list = Object.keys(o.press);
-    if (o.group === "switch") { var other = el("div"); other.appendChild(el("h2", null, "The other side of the switch")); other.appendChild(el("p", "intro", "Not a fourth choice: whichever you pick above, one press on Tickets turns Home and Assets into this.")); document.getElementById("one").appendChild(other); }
     sec.id = o.k;
-    h.appendChild(el("span", "key", o.k)); h.appendChild(document.createTextNode(o.name)); if (o.first) h.appendChild(el("span", "rec", "Recommended"));
+    h.appendChild(el("span", "key", o.k)); h.appendChild(document.createTextNode(o.name));
     head.appendChild(h); head.appendChild(el("p", "lead", o.lead)); sec.appendChild(head);
     o.page = list[0]; o.tabs = {}; o.play = 0;
     if (list.length > 1) list.forEach(function (p) { o.tabs[p] = button(NAMES[p], false, function () { o.page = p; draw(o); }); pages.appendChild(o.tabs[p]); });

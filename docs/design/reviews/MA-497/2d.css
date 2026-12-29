@@ -1,0 +1,110 @@
+/* MA-497, option 2d, Tickets in: what Home and Assets share. The ladder, the letters, the mark and the pop-up are 1c's own (../MA-496/1c.css),
+   dressed here for the five kinds and for stone, which is what is owed. Tones come from the app's tokens only. */
+[data-k='property'] { --c: var(--mp-chart-line); } [data-k='pensions'] { --c: var(--mp-chart-2); } [data-k='cash'] { --c: var(--mp-chart-3); } [data-k='investments'] { --c: var(--mp-chart-4); } [data-k='deposits'] { --c: var(--mp-chart-5); } [data-k='stone'] { --c: color-mix(in oklab, var(--mp-ink) 66%, var(--mp-surface)); }
+[data-k] {
+	--k: var(--c); --t0: color-mix(in oklab, var(--k) 42%, var(--mp-ink)); --t1: var(--k); --t2: color-mix(in oklab, var(--k) 78%, var(--mp-surface)); --t3: color-mix(in oklab, var(--k) 50%, var(--mp-surface));
+	--t4: color-mix(in oklab, var(--k) 20%, var(--mp-surface)); --t5: var(--mp-surface); --on: var(--mp-surface); --lit: var(--mp-coral); --paper: color-mix(in oklab, var(--k) 9%, var(--mp-surface)); --edge: color-mix(in oklab, var(--k) 34%, var(--mp-surface)); --s: var(--k);
+}
+[data-k][data-v='1'] { --k: color-mix(in oklab, var(--c) 74%, var(--mp-ink)); } [data-k][data-v='2'] { --k: color-mix(in oklab, var(--c) 93%, var(--mp-surface)); }
+/* night: a deep, lit version of the day's card. The token's own hue is kept in hsl, so it darkens without going grey (--n is how much of it), then its shades come from that */
+.t-dark [data-k] {
+	--h: var(--c); --n: 54%; --f: color-mix(in hsl, var(--h) var(--n), color-mix(in srgb, var(--h) 14%, black)); --k: var(--c);
+	--t0: color-mix(in oklab, var(--f) 30%, var(--mp-bg)); --t1: var(--f); --t2: color-mix(in oklab, var(--f) 80%, var(--k)); --t3: color-mix(in oklab, var(--f) 56%, var(--k)); --t4: color-mix(in oklab, var(--f) 34%, var(--k)); --t5: color-mix(in oklab, var(--k) 26%, var(--mp-ink));
+	--on: var(--mp-ink); --paper: color-mix(in oklab, var(--f) 24%, var(--mp-surface)); --edge: color-mix(in oklab, var(--f) 62%, var(--mp-surface)); --s: color-mix(in oklab, var(--f) 58%, var(--k));
+}
+.t-dark [data-k='investments'] { --h: color-mix(in srgb, var(--mp-chart-4) 72%, var(--mp-coral)); --n: 45%; } .t-dark [data-k='cash'] { --n: 41%; } .t-dark [data-k='property'] { --n: 53%; }
+.t-dark [data-k][data-v='1'] { --f: color-mix(in srgb, color-mix(in hsl, var(--h) var(--n), color-mix(in srgb, var(--h) 14%, black)) 72%, black); --k: color-mix(in oklab, var(--c) 78%, var(--f)); } .t-dark [data-k][data-v='2'] { --f: color-mix(in oklab, color-mix(in hsl, var(--h) var(--n), color-mix(in srgb, var(--h) 14%, black)) 92%, var(--c)); --k: color-mix(in oklab, var(--c) 82%, var(--mp-ink)); }
+.t-dark [data-k='stone'] { --k: color-mix(in oklab, var(--mp-ink) 74%, var(--mp-bg)); --f: color-mix(in oklab, var(--mp-ink) 40%, var(--mp-bg)); }
+
+#rec { container: tk / inline-size; font: 400 15px/20px var(--mp-font); }
+:is(#rec, .sht) p, :is(#rec, .sht) h2, :is(#rec, .sht) h3, :is(#rec, .sht) dl, :is(#rec, .sht) dd, :is(#rec, .sht) ul { margin: 0; padding: 0; list-style: none; }
+:is(#rec, .sht) button { font-family: inherit; color: inherit; }
+:is(#rec, .sht) svg { flex: none; display: block; }
+:is(#rec, .sht) :focus-visible { outline: 3px solid var(--mp-focus); outline-offset: 2px; border-radius: 10px; }
+:is(#rec, .sht) [hidden] { display: none !important; }
+.tk-ic { flex: none; }
+.mp-mask { display: inline-block; width: 3.4em; height: 0.78em; border-radius: 5px; background: var(--mp-mask); vertical-align: -0.04em; }
+.tk-card { background: var(--mp-surface); border-radius: var(--mp-r-card); box-shadow: var(--mp-shadow); min-width: 0; }
+.tk-hd { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; } .tk-hd > .mp-hl { margin-right: auto !important; }
+
+/* the letters that turn over */
+.tk-flap { display: inline-flex; gap: 6px; white-space: nowrap; }
+.tk-fw { display: inline-flex; gap: 1px; }
+.tk-fw i { display: grid; place-items: center; min-width: 12px; height: 20px; padding: 0 1px; box-sizing: border-box; border-radius: 3px; background: var(--mp-hero-2); color: var(--mp-hero-ink); font: 600 13px/20px var(--mp-font); font-style: normal; background-image: linear-gradient(to bottom, transparent 50%, var(--mp-hero) 50%, var(--mp-hero) calc(50% + 1px), transparent calc(50% + 1px)); }
+
+/* .tk-k: a field of its kind's own colour; it goes INSIDE the node with data-k, never on it (it redefines --mp-ink, which the shades are mixed from). Words, lines and quiet words inside it are all the light that goes on it */
+.tk-k, .tkt-face, .rc-head { --paper: var(--t1); --edge: var(--t3); --mp-ink: var(--on); --mp-ink-2: var(--on); --mp-mask: var(--t3); background: var(--t1); color: var(--on); }
+:is(#rec, .sht) .tk-k { color: var(--on); }
+
+/* the words on a picture */
+.tk-say { position: absolute; left: 18px; top: 16px; background: var(--mp-surface); color: var(--mp-ink); border-radius: 14px; padding: 10px 14px 11px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 14px color-mix(in srgb, var(--mp-hero) 26%, transparent); max-width: calc(100% - 196px); cursor: default; } .tk-say > div { display: flex; flex-direction: column; } .tk-say b { font: 600 17px/22px var(--mp-font); letter-spacing: -0.01em; } .tk-say div > span { font: 400 15px/20px var(--mp-font); color: var(--mp-ink-2); }
+.tk-home { border: 0; min-height: 36px; padding: 0 12px; border-radius: 18px; background: var(--mp-hero); color: var(--mp-hero-ink) !important; font: 600 13px/18px var(--mp-font); white-space: nowrap; cursor: pointer; } .t-dark .tk-home { background: var(--mp-ink); color: var(--mp-bg) !important; }
+
+/* the mark that says a debt is paid: a plate that comes down hard, and the ink lines that run out from under it */
+.pm { position: absolute; z-index: 3; pointer-events: none; visibility: hidden; display: block; } .tkt.paid > .pm, .pm.set { visibility: visible; }
+.pm-w { position: absolute; right: calc(100% - 14px); top: 50%; margin-top: -26px; } .pm-w path { fill: none; stroke: var(--on); stroke-width: 3; }
+.pm-s { position: absolute; inset: 6px -4px -10px 0; border-radius: 12px; background: var(--mp-hero); opacity: 0; transform: rotate(-7deg); }
+.pm-p { position: relative; display: flex; flex-direction: column; align-items: center; background: var(--mp-surface); color: var(--mp-ink); border-radius: 10px; padding: 5px 16px 7px; transform: rotate(-7deg); box-shadow: 0 0 0 4px var(--mp-coral), 0 0 0 6px var(--mp-surface), 0 0 0 7.5px var(--mp-coral); } .pm-p b { font: 800 34px/36px var(--mp-font-round); letter-spacing: 0.02em; white-space: nowrap; } .pm-p span { font: 600 13px/16px var(--mp-font); white-space: nowrap; }
+.t-dark .pm-p { background: var(--mp-ink); color: var(--mp-bg); box-shadow: 0 0 0 4px var(--mp-chart-line), 0 0 0 6px var(--mp-ink), 0 0 0 7.5px var(--mp-chart-line); }
+
+/* what is in a sheet or a window (kit/sheet.css draws the sheet itself): it wears its kind's own field, and answers to the same widths as the page */
+.sht[data-k] { --sht-field: var(--t1); --sht-on: var(--mp-surface); } .t-dark .sht[data-k] { --sht-on: var(--mp-ink); } .sht .sht-body { container-name: tk sht; } :is(#rec, .sht) .sht-keys button[aria-pressed='true'] { color: var(--mp-surface); }
+.tk-db { display: flex; flex-direction: column; gap: 10px; } .sht .mp-foot { font-size: 14px; line-height: 19px; }
+.tk-rows li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--mp-line); } .tk-rows li:first-child { border-top: 0; } .tk-rt { flex: 1; min-width: 0; display: flex; flex-direction: column; } .tk-rows b { font-weight: 600; white-space: nowrap; } .tk-rows li > span.mp-sub { flex: 1; }
+.tk-add { flex: 1; display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin: -9px 0; padding: 0; border: 0; background: transparent; font: 400 15px/20px var(--mp-font); cursor: pointer; } .tk-add span { display: inline-flex; gap: 6px; color: var(--mp-accent); font-weight: 600; }
+.tk-in { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--mp-ink-2); background: var(--mp-surface); color: var(--mp-ink); font: 600 17px/22px var(--mp-font); }
+
+/* the small print: label, figure, note; an editable one is a button, whole */
+.tk-facts { display: grid; gap: 1px; background: var(--mp-line); }
+.tk-f { background: var(--mp-surface); border: 0; margin: 0; padding: 9px 16px 10px; display: flex; flex-direction: column; text-align: left; min-width: 0; min-height: 44px; font: inherit; } button.tk-f { cursor: pointer; }
+.tk-fl { display: flex; align-items: center; gap: 6px; font: 400 13px/18px var(--mp-font); color: var(--mp-ink-2); } .tk-fl svg { margin-left: auto; color: var(--mp-accent); } .tk-fv { font: 600 17px/22px var(--mp-font); } .tk-fn { font: 400 13px/18px var(--mp-font); color: var(--mp-ink-2); text-wrap: pretty; }
+:is(#rec, .sht) .tk-f:focus-visible { outline-offset: -3px; }
+.tk-i { width: 44px; height: 44px; margin: -12px -10px -12px -4px; border: 0; background: transparent; border-radius: 12px; display: inline-grid; place-items: center; cursor: pointer; color: var(--mp-ink-2) !important; }
+.tk-seg { display: flex; background: var(--mp-surface-2); border-radius: 12px; padding: 2px; gap: 2px; } .tk-seg button { min-height: 44px; padding: 0 14px; border: 0; background: transparent; border-radius: 10px; font: 600 13px/18px var(--mp-font); cursor: pointer; color: var(--mp-ink-2); white-space: nowrap; }
+.tk-seg button[aria-pressed='true'] { background: var(--mp-seg-on); color: var(--mp-ink); box-shadow: 0 1px 3px color-mix(in srgb, var(--mp-hero) 22%, transparent), inset 0 0 0 1.5px var(--mp-ink); }
+.rc button.tk-f:hover { background: color-mix(in oklab, var(--k) 18%, var(--mp-surface)); }
+@media (hover: hover) { .tk-i:hover, .tkt-tb:hover { background: color-mix(in oklab, var(--mp-ink) 7%, transparent); } }
+
+/* ======== what these two pages add ======== */
+#rec.rec-page { display: flex; flex-direction: column; gap: 12px; }
+.ktl { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--t1); color: var(--on); flex: none; }
+:is(#rec, .sht) .lit { letter-spacing: -0.01em; background: var(--lit-fill); } :is(#rec, .sht) .lit::before, :is(#rec, .sht) .lit > * { animation: none; }
+/* the hall's own light: lilac to peach by day, deep violet by night; --v0 to --v3 are its bays, far to near */
+.hall { --ln-c1: color-mix(in oklab, var(--mp-chart-2) 13%, var(--mp-surface)); --ln-c2: color-mix(in oklab, var(--mp-coral) 22%, var(--mp-surface)); --ln-sr: color-mix(in oklab, var(--mp-coral) 60%, var(--mp-surface)); --ln-sl: color-mix(in oklab, var(--mp-coral) 72%, var(--mp-surface)); --ln-w: color-mix(in oklab, var(--mp-chart-2) 44%, var(--mp-surface)); --ln-wl: color-mix(in oklab, var(--mp-chart-2) 80%, var(--mp-surface)); --ln-f: color-mix(in srgb, var(--mp-surface) 62%, transparent);
+	--v0: color-mix(in oklab, var(--mp-chart-5) 17%, var(--mp-surface)); --v1: color-mix(in oklab, var(--mp-chart-5) 25%, var(--mp-surface)); --v2: color-mix(in oklab, color-mix(in oklab, var(--mp-chart-5) 55%, var(--mp-chart-2)) 32%, var(--mp-surface)); --v3: color-mix(in oklab, color-mix(in oklab, var(--mp-chart-5) 35%, var(--mp-chart-2)) 40%, var(--mp-surface)); --v-ln: color-mix(in oklab, color-mix(in oklab, var(--mp-chart-5) 40%, var(--mp-chart-2)) 62%, var(--mp-surface)); --v-hi: var(--mp-surface); --deck: var(--mp-surface); --fl: color-mix(in oklab, var(--mp-chart-2) 12%, var(--mp-surface)); --floor: color-mix(in oklab, var(--mp-chart-2) 22%, var(--mp-surface)); --ln-s: color-mix(in oklab, var(--mp-chart-2) 66%, var(--mp-surface)); --deck2: color-mix(in oklab, var(--mp-chart-2) 22%, var(--mp-surface)); --st-w: color-mix(in oklab, var(--mp-ink) 34%, var(--ln-w)); --st-s: color-mix(in oklab, var(--mp-ink) 62%, var(--ln-w)); --st-d: color-mix(in oklab, var(--mp-ink) 16%, var(--ln-w)); --st-e: color-mix(in oklab, var(--mp-ink) 52%, var(--ln-w)); }
+.t-dark .hall { --ln-c1: color-mix(in oklab, var(--mp-chart-2) 20%, var(--mp-bg)); --ln-c2: color-mix(in oklab, var(--mp-chart-5) 34%, var(--mp-bg)); --ln-sr: color-mix(in oklab, var(--mp-coral) 80%, var(--mp-hero)); --ln-sl: color-mix(in oklab, var(--mp-coral) 74%, var(--mp-hero)); --ln-w: color-mix(in oklab, var(--mp-chart-2) 34%, var(--mp-hero)); --ln-wl: color-mix(in oklab, var(--mp-chart-2) 66%, var(--mp-hero)); --ln-f: color-mix(in srgb, var(--mp-ink) 26%, transparent);
+	--v0: color-mix(in oklab, var(--mp-chart-5) 20%, var(--mp-hero)); --v1: color-mix(in oklab, var(--mp-chart-5) 15%, var(--mp-hero)); --v2: color-mix(in oklab, var(--mp-chart-5) 10%, var(--mp-hero)); --v3: color-mix(in oklab, var(--mp-hero) 88%, var(--mp-bg)); --v-ln: color-mix(in oklab, var(--mp-chart-5) 38%, var(--mp-hero)); --v-hi: color-mix(in oklab, var(--mp-chart-5) 62%, var(--mp-hero)); --deck: color-mix(in oklab, var(--mp-chart-2) 52%, var(--mp-hero)); --fl: color-mix(in oklab, var(--mp-hero) 70%, var(--mp-bg)); --floor: color-mix(in oklab, var(--mp-chart-2) 17%, var(--mp-hero)); --ln-s: color-mix(in oklab, var(--mp-chart-2) 14%, var(--mp-hero)); --deck2: color-mix(in oklab, var(--mp-chart-2) 40%, var(--mp-hero)); --st-w: color-mix(in oklab, var(--mp-ink) 36%, var(--mp-hero)); --st-s: color-mix(in oklab, var(--mp-ink) 20%, var(--mp-hero)); --st-d: color-mix(in oklab, var(--mp-ink) 46%, var(--mp-hero)); --st-e: color-mix(in oklab, var(--mp-ink) 58%, var(--mp-hero)); }
+.ln-s1 { stop-color: color-mix(in oklab, var(--mp-chart-5) 26%, var(--mp-surface)); } .ln-s2 { stop-color: color-mix(in oklab, var(--mp-coral) 44%, var(--mp-surface)); } .t-dark .ln-s1 { stop-color: color-mix(in oklab, var(--mp-chart-5) 26%, var(--mp-hero)); } .t-dark .ln-s2 { stop-color: color-mix(in oklab, var(--mp-coral) 44%, color-mix(in oklab, var(--mp-chart-5) 40%, var(--mp-bg))); }
+/* the stage and its planes */
+.hall { position: relative; border-radius: var(--mp-r-hero); overflow: clip; box-shadow: var(--mp-shadow); background: var(--mp-surface); }
+.stg { position: relative; overflow: clip; perspective: 1200px; perspective-origin: var(--ox) var(--oy); background: var(--v2); touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: grab; } .stg.held { cursor: grabbing; }
+.cam { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: var(--ox) var(--oy) -260px; }
+.pn { position: absolute; inset: 0; pointer-events: none; transform-origin: var(--ox) var(--oy); } .pn[data-z] { transform: translateZ(calc(var(--z) * 1px)) scale(calc(1 - var(--z) / 1200)); } .pn > svg { position: absolute; } .pn > * { pointer-events: auto; } .pn > svg { pointer-events: none; }
+.clk { left: 0; top: 0; } .clk-m { stroke: var(--mp-hero); stroke-width: 3; stroke-linecap: round; fill: none; } .clk-h { fill: var(--mp-hero); }
+/* the board that hangs over it */
+.brd { position: absolute; background: var(--mp-hero); color: var(--mp-hero-ink); border-radius: 16px; padding: 12px 20px 12px; box-sizing: border-box; box-shadow: 0 10px 24px color-mix(in srgb, var(--mp-hero) 34%, transparent); display: flex; flex-direction: column; cursor: default; -webkit-user-select: text; user-select: text; --mp-mask: var(--mp-mask-hero); }
+.t-dark .brd { box-shadow: 0 10px 24px color-mix(in srgb, var(--mp-bg) 60%, transparent), inset 0 0 0 1px var(--mp-hero-2); }
+.brd::before, .brd::after { content: ''; position: absolute; bottom: 100%; width: 5px; height: 60px; background: var(--mp-hero); } .brd::before { left: 54px; } .brd::after { right: 54px; }
+.brd-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .brd .mp-foot { color: var(--mp-hero-ink-2); }
+.bd-big { font: 800 53px/58px var(--mp-font-round); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--mp-hero-ink); } .bd-then { font: 600 15px/20px var(--mp-font); color: var(--mp-hero-ink-2); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; } .brd .tk-i { color: var(--mp-hero-ink-2) !important; }
+.bd-mon .fl-c i { background-color: var(--mp-hero-ink); color: var(--mp-hero); background-image: linear-gradient(to bottom, color-mix(in srgb, var(--mp-hero-ink-2) 45%, transparent) 50%, transparent 50%); }
+.fl-c { display: inline-flex; gap: 1px; } .fl-c i { display: grid; place-items: center; min-width: 13px; height: 24px; padding: 0 1px; box-sizing: border-box; border-radius: 3px; background: var(--mp-hero-2) linear-gradient(to bottom, transparent 50%, var(--mp-hero) 50%, var(--mp-hero) calc(50% + 1px), transparent calc(50% + 1px)); color: var(--mp-hero-ink); font: 600 15px/24px var(--mp-font); font-style: normal; font-variant-numeric: tabular-nums; } .fl-c i.p { min-width: 6px; background: none; }
+.fl-l .fl-c i { min-width: 17px; height: 32px; font: 800 24px/32px var(--mp-font-round); border-radius: 4px; } .fl-l .fl-c i.p { min-width: 8px; }
+.brd .bd-mon .fl-c i.p { background: none; }
+/* white plates: a word in the scene always has its own quiet ground */
+.plt { background: var(--mp-surface); color: var(--mp-ink); border-radius: 12px; box-shadow: 0 2px 8px color-mix(in srgb, var(--mp-hero) 22%, transparent); }
+.key { padding: 6px 18px 8px !important; color: var(--mp-ink-2); font: 400 13px/18px var(--mp-font); background: var(--mp-surface); }
+.lnk { border: 0; background: transparent; min-height: 44px; padding: 0; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/18px var(--mp-font); color: var(--mp-accent) !important; cursor: pointer; text-decoration: none; white-space: nowrap; }
+/* the gates: whose, and where */
+/* the camera is a sheet of its own at 0, so anything further back would be pressed through it: only what stands on a plane takes the press */
+.cam, .cam > .pn { pointer-events: none; } .cam :is(a, button, .brd, .tc) { pointer-events: auto; }
+.gate { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--mp-surface); border-radius: var(--mp-r-card); box-shadow: var(--mp-shadow); overflow: hidden; }
+.gat { position: relative; border: 0; background: transparent; min-height: 60px; padding: 8px 16px; display: flex; flex-direction: column; justify-content: center; text-align: left; cursor: pointer; font: 400 13px/18px var(--mp-font); color: var(--mp-ink-2) !important; border-left: 2px dashed var(--mp-line); min-width: 0; } .gat:first-child { border-left-color: transparent; } .gat b { font: 700 17px/22px var(--mp-font-round); color: var(--mp-ink); letter-spacing: -0.01em; white-space: nowrap; } .gat .gpc { font: 600 13px/18px var(--mp-font); color: var(--mp-ink-2); margin-left: 6px; }
+.gat[aria-pressed='true'] { background: var(--mp-hero); color: var(--mp-hero-ink) !important; border-left-color: transparent; --mp-mask: var(--mp-mask-hero); } .gat[aria-pressed='true'] b, .gat[aria-pressed='true'] .gpc { color: var(--mp-hero-ink); } .gat[aria-pressed='true'] + .gat { border-left-color: transparent; } :is(#rec, .sht) .gat:focus-visible { outline-offset: -5px; } :is(#rec, .sht) .gat[aria-pressed='true']:focus-visible { outline-color: var(--mp-hero-ink); }
+/* the stubs, as on Debts */
+.cs { flex: 1; min-width: 0; border: 0; padding: 0; margin: 0; border-radius: 10px; overflow: hidden; text-align: left; cursor: pointer; display: flex; flex-direction: column; font: inherit; background: var(--paper); color: var(--mp-ink); text-decoration: none; } :is(#rec, .sht) .cs { color: var(--mp-ink); }
+.cs-top { background: var(--t1); color: var(--on); height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 12px; } .cs-bd { padding: 6px 12px 8px; display: flex; flex-direction: column; flex: 1; } .cs-bd b { font: 700 17px/22px var(--mp-font-round); letter-spacing: -0.01em; } .cs-n { font: 400 13px/18px var(--mp-font); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .cs-bd .mp-foot { color: var(--mp-ink-2); margin-top: auto; }
+.fnd { width: 100%; box-sizing: border-box; } .sht .ktl { width: 32px; height: 32px; }
+@media (hover: hover) { .cs { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); } .cs:hover { transform: translateY(-3px); } .gat:not([aria-pressed='true']):hover { background: color-mix(in oklab, var(--mp-ink) 5%, transparent); } }
+@container tk (max-width: 1000px) { .gate { grid-auto-columns: max-content; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; } .gat { padding: 8px 14px; scroll-snap-align: start; } }
+@container tk (max-width: 700px) { .bd-big { font-size: min(47px, 13cqw); line-height: 50px; } }
