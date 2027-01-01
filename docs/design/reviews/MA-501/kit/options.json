@@ -1,10 +1,19 @@
 {
- "options": [
-  { "k": "1a", "part": "Pick 1: an asset’s own page", "intro": "What opens when you press a home, a deposit or an account on Assets. The same four made-up records are drawn in each design, so you can compare them fairly." },
-  { "k": "1b" },
-  { "k": "1c" },
-  { "k": "2a", "part": "Pick 2: search on Assets and Debts", "intro": "Find one asset or debt, or a whole type, and go straight to it. Each design is on the Assets and Debts pages you already have." },
-  { "k": "2b" }
+ "parts": [
+  { "id": "pictures", "short": "Pictures", "title": "Pick 1: the pictures", "intro": "Every kind of asset and debt now has a picture of what it really is. Assets itself is unchanged: the same islands, colours, turning and sheets, with new things standing on them.",
+    "options": [ { "k": "P", "from": [["MA-503", "p"]] } ] },
+  { "id": "home", "short": "Home", "title": "Pick 2: Home", "intro": "Three ideas for a Home that looks nothing like Assets and shows the whole at a glance: the total, what is yours and what you owe. Under it, one card for each part of the app, and each card opens its page.",
+    "options": [ { "k": "Home A", "from": [["MA-504", "h1"]] }, { "k": "Home B", "from": [["MA-504", "h2"]] }, { "k": "Home C", "from": [["MA-504", "h3"]] } ] },
+  { "id": "record", "short": "Detail pages", "title": "Pick 3: the page of one asset or one debt", "intro": "One pick covers both, so a home and the mortgage on it feel like one place. The same eight made-up records are drawn in each design. Look at “A loan, balance only” too: most real debts are like that.",
+    "options": [ { "k": "Page A", "from": [["MA-501", "1a"], ["MA-505", "d1"]] }, { "k": "Page B", "from": [["MA-501", "1b"], ["MA-505", "d2"]] }, { "k": "Page C", "from": [["MA-501", "1c"], ["MA-505", "d3"]] } ] },
+  { "id": "search", "short": "Search", "title": "Pick 4: search on Assets and Debts", "intro": "Find one asset or debt, or a whole type, and go straight to it.",
+    "options": [ { "k": "Search A", "from": [["MA-501", "2a"]] }, { "k": "Search B", "from": [["MA-501", "2b"]] } ] }
  ],
- "foot": "Every fact and control on today’s asset page is meant to be here or one press away. It has not been tried on a real phone, in Safari or with a screen reader yet. After your picks, the other eleven kinds of asset are drawn before anything is built."
+ "names": {
+  "MA-503": { "gallery": "Every picture", "assets": "On Assets", "debts": "On Debts" },
+  "MA-504": { "home": "Home" },
+  "MA-501": { "home": "A home", "deposit": "A deposit", "account": "An investment account", "savings": "A savings account", "assets": "Search on Assets", "debts": "Search on Debts" },
+  "MA-505": { "mortgage": "A mortgage", "open": "A loan, balance only", "card": "A credit card", "clear": "A loan paid off" }
+ },
+ "foot": "Every fact and control of today’s pages is meant to be here or one press away. Nothing has been tried on a real phone, in Safari or with a screen reader yet, and nothing is built: that starts with your picks."
 }

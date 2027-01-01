@@ -9,7 +9,7 @@ its own, 1x/<page>.css and 1x/<page>.js, loaded after them; 1x/parts.json lists 
 "../MA-497/3a/land.js" works), and one that is not there yet is left out. A page whose html is not there yet is skipped.
 
 The second pick (2x) is the search on Assets and on Debts. Its views are the picked pages as they stand (MA-497's 3a Assets, MA-496's 1d Debts) with the
-option's 2x.css and 2x.js, and 2x/<page>.css and 2x/<page>.js, loaded last.
+option's 2x.css and 2x.js, and 2x/<page>.css and 2x/<page>.js, loaded last. They wear MA-503's new pictures.
 
 A view reads its hash: #dark, #calm (Reduce Motion), #flat (no 3D), #play3 (play it again)."""
 
@@ -75,6 +75,11 @@ def search(option, page, device):
     story, picked = FOUND.get(page) or FOUND["debts"]
     was = kit_of(story).build(picked, page, device)
     text = was.read_text().replace('="../', f'="../../{story}/').replace(f'data-option="{picked}"', f'data-option="{option}"')
+    new = kit_of("MA-503")  # the pages wear the new pictures (MA-503), as its own build puts them in: before the shared script, and after it
+    new_tags = lambda part: new.tags(new.parts(part)).replace('="../', '="../../MA-503/')  # noqa: E731
+    shared = f'<script src="../../{story}/{picked}.js"></script>'
+    assert text.count(shared) == 1
+    text = text.replace(shared, new_tags("before") + shared + new_tags("after")).replace("\n<body>", new_tags("css") + "\n<body>", 1)
     here = '<script src="../../MA-496/1d.js"></script>'  # a debt's page opens in this round's folder, and its way back leads to this option's Debts
     text = text.replace(here, f"{here}<script>(function () {{ var h = D.href; D.href = function (p, m) {{ return h(p, m).replace('1d-', '{option}-'); }}; }})();</script>")
     mine = [f"{option}.css", f"{option}.js", f"{option}/{page}.css", f"{option}/{page}.js"] if page in FOUND else []  # a debt's own page has no search on it
