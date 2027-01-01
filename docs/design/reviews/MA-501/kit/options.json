@@ -1,0 +1,10 @@
+{
+ "options": [
+  { "k": "1a", "part": "Pick 1: an asset’s own page", "intro": "What opens when you press a home, a deposit or an account on Assets. The same four made-up records are drawn in each design, so you can compare them fairly." },
+  { "k": "1b" },
+  { "k": "1c" },
+  { "k": "2a", "part": "Pick 2: search on Assets and Debts", "intro": "Find one asset or debt, or a whole type, and go straight to it. Each design is on the Assets and Debts pages you already have." },
+  { "k": "2b" }
+ ],
+ "foot": "Every fact and control on today’s asset page is meant to be here or one press away. It has not been tried on a real phone, in Safari or with a screen reader yet. After your picks, the other eleven kinds of asset are drawn before anything is built."
+}
