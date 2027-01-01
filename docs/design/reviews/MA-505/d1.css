@@ -67,8 +67,9 @@
 #rec .d-scene .p-plate { padding: 5px 12px 7px; border-radius: 13px; } #rec .d-scene .p-plate .t { font: 400 var(--p-lb)/var(--p-lbh) var(--mp-font); color: var(--mp-ink); } #rec .d-scene .p-plate .s { font: 800 17px/20px var(--mp-font-round); letter-spacing: -0.01em; color: var(--mp-ink); }
 .d-look, .d-home { position: absolute; z-index: 7; } .d-home { box-shadow: var(--mp-shadow-raised); } .d-home[hidden], .d-look[hidden] { display: none; }
 
-/* ---- the map: the whole way, small ---- */
-.d-map { position: absolute; left: 16px; bottom: 16px; z-index: 7; box-sizing: border-box; background: var(--mp-surface); border-radius: 16px; box-shadow: var(--mp-shadow-raised); padding: 7px 14px 8px; display: flex; flex-direction: column; gap: 3px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; } #rec .d-map:focus-visible { border-radius: 16px; }
+/* ---- the map: the whole way, small, on a strip of the ground's own paper ---- */
+:root { --map: color-mix(in oklab, var(--mp-pause-bg) 30%, #fff); --map-e: #fff; } :root.t-dark { --map: color-mix(in oklab, var(--rz-d5, #5B4B9A) 14%, #13213A); --map-e: color-mix(in srgb, #fff 16%, transparent); }
+.d-map { position: absolute; left: 16px; bottom: 16px; z-index: 7; box-sizing: border-box; background: var(--map); border-radius: 16px; box-shadow: 0 1px 0 var(--map-e) inset, 0 2px 7px color-mix(in srgb, var(--mp-hero) 20%, transparent); padding: 7px 14px 8px; display: flex; flex-direction: column; gap: 3px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; } #rec .d-map:focus-visible { border-radius: 16px; }
 .d-key { font: 400 var(--p-lb)/var(--p-lbh) var(--mp-font); color: var(--mp-ink); } .d-mini { height: 24px; } .d-mini > svg { display: block; overflow: visible; }
 .mn-a { fill: var(--c); } .mn-p { fill: color-mix(in oklab, var(--c) 42%, var(--mp-surface)); } .mn-g { stroke: var(--mp-ink-3); stroke-width: 1; fill: none; } .mn-w { fill: color-mix(in srgb, var(--mp-ink) 9%, transparent); stroke: var(--mp-ink); stroke-width: 1.5; } .mn-d path { stroke: var(--mp-ink); stroke-width: 1.5; } .mn-d circle { fill: var(--mp-coral); stroke: var(--mp-surface); stroke-width: 2; }
 
@@ -83,7 +84,7 @@
 .d-bar { display: flex; gap: 2px; height: 12px; border-radius: 6px; overflow: hidden; margin: 2px 0 4px; } .d-bar i { min-width: 0; } .d-bar .c { background: color-mix(in oklab, var(--mp-ink) 16%, var(--mp-surface)); }
 .t-dark :is(.d-pr.a i, .d-bar .a) { background: var(--m); }
 .d-ln { font: 400 var(--p-lb)/var(--p-lbh) var(--mp-font); color: var(--mp-ink-2); text-wrap: pretty; } .d-more:empty { display: none; } .d-who > .d-ov { display: none; }
-.d-acts { display: flex; flex-wrap: wrap; gap: 8px; } .d-acts:empty { display: none; } .d-acts > * { flex: 1 1 auto; } .d-sht .r-btn { background: var(--mp-surface-2); } .d-sht .r-btn[aria-expanded='true'] { background: var(--mp-ink); color: var(--mp-surface) !important; } .d-main.d-main { background: var(--mp-accent); color: var(--mp-on-accent) !important; flex-basis: 100%; min-height: 48px; border-radius: 24px; }
+.d-acts { display: flex; flex-wrap: wrap; gap: 8px; } .d-acts:empty { display: none; } .d-acts > * { flex: 1 1 auto; } .d-sht .r-btn { background: var(--mp-surface-2); } .d-sht .r-btn[aria-expanded='true'] { background: var(--mp-ink); color: var(--mp-surface) !important; } .d-acts.d-acts > .r-btn:first-child { background: var(--act, var(--c)); color: var(--on) !important; } .d-acts.d-acts > .r-btn:first-child .p-ic { color: inherit; } .d-acts > .r-btn:first-child[aria-expanded='true'] { box-shadow: inset 0 0 0 2px var(--on); } .d-main.d-main { flex-basis: 100%; min-height: 48px; border-radius: 24px; }
 
 .p-fld :is(.d-ov, .d-by, .d-sb, .d-nm) { color: inherit; }
 
@@ -93,7 +94,7 @@
 
 @media (min-width: 760px) { @container rec (max-width: 939px) { .d-hero { height: auto; display: flex; flex-direction: column; } .d-scene { position: relative; height: 440px; flex: none; } .d-side { position: relative; inset: auto; width: auto; order: 1; } .d-side > .sht { border-radius: 0; box-shadow: none; max-height: none; } } }
 @media (max-width: 759px) {
-	#rec { background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; } .d-hero { height: 640px; margin: 0 -16px; border-radius: 0; } .d-scene::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 84px; background: linear-gradient(var(--air), color-mix(in srgb, var(--air) 0%, transparent)); pointer-events: none; z-index: 1; } .d-back, .d-side { display: none; }
+	#rec { background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; } .d-hero { height: 640px; margin: 0 -16px; border-radius: 0; } .d-scene::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: min(84px, 17%); background: linear-gradient(var(--air), color-mix(in srgb, var(--air) 0%, transparent)); pointer-events: none; z-index: 1; } .d-back, .d-side { display: none; }
 	.d-sht { --sht-bg: var(--c); } .d-sht > .sht-in { margin: 18px 0 0; border-radius: 0 !important; } .d-sht > .sht-grip i { background: color-mix(in srgb, var(--mp-hero-ink) 74%, var(--c)) !important; } .d-sht > .sht-body { background: var(--mp-surface); border-radius: 22px 22px 0 0; margin-top: 2px; padding-top: 16px; } .d-sht > .sht-in::after { display: none; } .d-sht > .sht-in > .sht-head { padding-bottom: 10px; } .d-sht ~ .sht-fade { display: none; }
 	.d-sht[data-at='low'] { background: linear-gradient(var(--c) var(--hd, 90px), var(--mp-surface) 0) !important; }
 	/* the first line: name at the left, figure at the right; the second, the place the walker is at, and a step either way */

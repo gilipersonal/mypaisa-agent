@@ -61,17 +61,28 @@
 			globe.style.height = ground + 'px'; K.$$('.soil', globe).forEach(function (n) { n.style.cssText = 'left:' + (w / 2 - A) + 'px;width:' + 2 * A + 'px;height:' + Math.max(2 * B, ground * 2) + 'px;border-radius:' + A + 'px/' + B + 'px'; });
 			K.$$('.t-tree', globe).forEach(function (n) { var x = w * n.dataset.at / 100, th = +n.getAttribute('height'); n.style.top = s.edge(x + 10) - th * 0.86 + 'px'; }); lands.forEach(function (n) { n.style.bottom = ground - s.sag - 2 + 'px'; n.style.height = tall + s.sag + 24 + 'px'; }); s.draw();
 		};
-		/* the range: as high at each month as what is left then, from the shore up, in one plane, over the ruler's own months. What has happened is a solid sheet with a firm edge; what the terms fix is paler, its
-		   edge in dashes; the dots are the first plan. With amounts hidden it is level */
+		/* the range: a mountain of folded paper, as high at each month as what is left then, from the shore up, in one plane, over the ruler's own months. What has happened stands solid under a firm edge; what the
+		   terms fix is thinner paper, its edge in dashes; the dots are the first plan. With amounts hidden it is level. Where the way down is not on record there is no mountain, only low cloud along the shore */
 		s.y = function (p) { var q = range ? D.hidden ? 0.5 : range.left(p) : 0; return 20 + s.tall * (1 - q); };
+		function path(l) { return 'M' + l.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L'); }
+		function edge(a, b) { var l = [], c = Math.max(2, Math.min(300, Math.round(b - a))), z; if (range.steps) l = range.steps.filter(function (q) { return q >= a && q <= b; }); else for (z = 0; z <= c; z++) l.push(a + (b - a) * z / c); return l.map(function (q) { return [s.px(q), s.y(q)]; }); }
+		/* the folds of a part of it: from each crest a lit face under the edge, then a face in light and a face in shade down to the shore. The edge itself is never moved */
+		function folds(g, a, b, base, id, cls) {
+			var x0 = s.px(a), x1 = s.px(b), top = edge(a, b), step = clamp(13, s.tall * 0.3, 34), x = x0, l = [], f = ['', '', ''], i, d = 11, box = path(top.concat([[x1, base], [x0, base]])) + 'Z', n; if (x1 - x0 < 3) return; function die() { d = (d * 16807) % 2147483647; return d / 2147483647; }
+			while (x < x1) { l.push([x, s.y(a + (b - a) * (x - x0) / (x1 - x0))]); x += step * (0.62 + die() * 0.76); } l.push([x1, s.y(b)]); var foot = l.map(function (q, k) { return k && k < l.length - 1 ? q[0] + (die() - 0.5) * step * 0.9 : q[0]; });
+			for (i = 0; i < l.length - 1; i++) { var p = l[i], q = l[i + 1], h = base - (p[1] + q[1]) / 2, m = [p[0] + (q[0] - p[0]) * (0.3 + die() * 0.4), (p[1] + q[1]) / 2 + h * (0.2 + die() * 0.3)], u = [foot[i], base], v = [foot[i + 1], base]; if (h < 4) continue; f[0] += path([p, q, m]) + 'Z'; f[i % 2 ? 1 : 2] += path([p, m, u]) + 'Z'; f[1] += path([u, m, v]) + 'Z'; if (i % 3 === 0) f[2] += path([q, m, v]) + 'Z'; }
+			n = sv('g', { 'class': cls }, [sv('clipPath', { id: id }, [sv('path', { d: box })]), sv('path', { d: box, 'class': 'h1' }), sv('g', { 'clip-path': 'url(#' + id + ')' }, [sv('path', { d: f[1], 'class': 'fm' }), sv('path', { d: f[2], 'class': 'fs' }), sv('path', { d: f[0], 'class': 'fl' })])]); g.appendChild(n);
+		}
+		/* low cloud along the shore, in two sheets */
+		function bank(g, base, w) { var d = 29, k; function die() { d = (d * 16807) % 2147483647; return d / 2147483647; } for (k = 0; k < 2; k++) { var x = -20 - k * 14, r0 = s.tall * (k ? 0.3 : 0.44), t = 'M' + x + ' ' + (base + 4), y = base - s.tall * (k ? 0.02 : 0.3); t += 'V' + y.toFixed(1); while (x < w + 30) { var r = r0 * (0.6 + die() * 0.8); t += 'a' + r.toFixed(1) + ' ' + (r * 0.86).toFixed(1) + ' 0 0 1 ' + (r * 1.7).toFixed(1) + ' 0'; x += r * 1.7; } g.appendChild(sv('path', { d: t + 'V' + (base + 4) + 'Z', 'class': k ? 'm1' : 'm0' })); } }
 		s.draw = function () {
-			lands.forEach(function (n) {
-				D.empty(n); var w = s.w, base = s.y0 = 20 + s.tall, g = sv('svg', { width: w, height: base + s.sag + 6 }), i, d, e; n.appendChild(g); g.appendChild(sv('path', { d: 'M0 ' + base + 'H' + w + 'V' + (base + s.sag + 6) + 'H0Z', 'class': 'h2' })); if (!range) return;
-				function way(a, b) { var l = [], c = Math.max(2, Math.min(300, Math.round(b - a))), z; for (z = 0; z <= c; z++) l.push(a + (b - a) * z / c); if (range.steps) l = range.steps.filter(function (q) { return q >= a && q <= b; }); return l.map(function (q) { return s.px(q).toFixed(1) + ' ' + s.y(q).toFixed(1); }).join('L'); }
-				function body(a, b, cls) { if (b <= a) return; g.appendChild(sv('path', { d: 'M' + s.px(a).toFixed(1) + ' ' + base + 'L' + way(a, b) + 'L' + s.px(b).toFixed(1) + ' ' + base + 'Z', 'class': cls })); }
-				if (range.ghost && !D.hidden) g.appendChild(sv('path', { d: 'M' + range.ghost.map(function (q) { return s.px(q[0]).toFixed(1) + ' ' + (20 + s.tall * (1 - q[1])).toFixed(1); }).join('L'), 'class': 'rg' }));
-				body(range.from, range.now, 'h1'); body(range.now, range.to, 'h0'); d = ''; var every = range.fold || 24; for (i = range.from + every * 0.4; i < range.to; i += every) { e = s.y(i); if (base - e > 12) d += 'M' + s.px(i).toFixed(1) + ' ' + e.toFixed(1) + 'L' + s.px(i + every * 0.34).toFixed(1) + ' ' + s.y(Math.min(range.to, i + every * 0.34)).toFixed(1) + 'L' + s.px(i + every * 0.16).toFixed(1) + ' ' + base + 'L' + s.px(i - every * 0.05).toFixed(1) + ' ' + base + 'Z'; } g.appendChild(sv('path', { d: d, 'class': 'hs' }));
-				if (range.to > range.now) g.appendChild(sv('path', { d: 'M' + way(range.now, range.to), 'class': 'ra' })); if (range.now > range.from) g.appendChild(sv('path', { d: 'M' + way(range.from, range.now), 'class': 're' }));
+			lands.forEach(function (n, k) {
+				D.empty(n); var w = s.w, base = s.y0 = 20 + s.tall, g = sv('svg', { width: w, height: base + s.sag + 6 }), h, c; n.appendChild(g); if (!range) bank(g, base, w); g.appendChild(sv('path', { d: 'M0 ' + base + 'H' + w + 'V' + (base + s.sag + 6) + 'H0Z', 'class': 'h2' })); if (!range) return;
+				if (range.ghost && !D.hidden && s.tall > 90) g.appendChild(sv('path', { d: path(range.ghost.map(function (q) { return [s.px(q[0]), 20 + s.tall * (1 - q[1])]; })), 'class': 'rg' }));
+				/* its near end is a cliff, seen a little from the side */
+				h = base - s.y(range.from); c = Math.min(24, h * 0.34); var x = s.px(range.from), y = base - h; g.appendChild(sv('path', { d: path([[x + 1, y], [x - c * 0.3, y + h * 0.16], [x - c * 0.5, y + h * 0.5], [x - c, base], [x + 1, base]]) + 'Z', 'class': 'hc' })); g.appendChild(sv('path', { d: path([[x - c * 0.3, y + h * 0.16], [x + 1, y + h * 0.42], [x - c * 0.3, base], [x - c, base], [x - c * 0.5, y + h * 0.5]]) + 'Z', 'class': 'hd' }));
+				if (range.to > range.now) folds(g, range.now, range.to, base, 'd2-a' + k, 'next'); folds(g, range.from, range.now, base, 'd2-b' + k, 'done');
+				if (range.to > range.now) g.appendChild(sv('path', { d: path(edge(range.now, range.to)), 'class': 'ra' })); if (range.now > range.from) g.appendChild(sv('path', { d: path(edge(range.from, range.now)), 'class': 're' }));
 			}); if (s.at !== undefined) s.mark(s.at);
 		};
 		/* the month in hand: a post on the range, from the shore up to what is left then */
@@ -84,7 +95,7 @@
 			sun.style.transform = 'translate3d(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px,0)'; a.style.transform = 'translate3d(' + (s.w * 0.04 - p * 90).toFixed(1) + 'px,' + s.h * 0.3 + 'px,0)'; b.style.transform = 'translate3d(' + (s.w * 0.5 - p * 150).toFixed(1) + 'px,' + s.h * 0.56 + 'px,0) scale(0.7)';
 		};
 		/* the season changes only when the months go by slowly enough to be seen: a year that flies past does not flicker */
-		s.season = function (i) { if (i === season) return; season = i; land.forEach(function (n, j) { n.classList.toggle('on', j === i); }); };
+		s.season = function (i) { if (i === season) return; var was = land[season], n = land[i]; season = i; land.forEach(function (q) { q.classList.remove('on', 'was'); }); if (was) { was.classList.add('was'); setTimeout(function () { was.classList.remove('was'); }, 360); } globe.appendChild(n); void n.offsetWidth; n.classList.add('on'); };
 		return s;
 	}
 
@@ -150,25 +161,28 @@
 		var o = make(Object.assign({ go: function (p, ms) { away(true); rise(); return go(p, ms || 620); }, near: function (id) { rise(); near(id); }, away: function () { away(); }, here: function () { return at; }, page: function () { return g; } }, P)), now = o.hold.now, max = o.hold.last, whole = !!o.hold.whole; pos = at = now;
 		D.rec.style.setProperty('--c', D.paint(o.tone, 0)); D.rec.dataset.tone = o.tone; D.rec.classList.add('k-' + o.tone);
 		function norm(p) { return o.norm ? o.norm(p) : p; }
+		var closer = new Map(Object.entries(o.near)); function tale(id) { var f = closer.get(id); return typeof f === 'function' ? f(at, phone) : null; }
 
 		/* ---------- the words of the month in hand ---------- */
-		var name = el('h3', 't-name'), reel = Reel('t-fig'), unit = el('span', 't-unit'), line = el('p', 't-line'), pairs = el('div', 't-pairs'), extra = el('div', 't-extra'), acts = el('div', 't-acts', o.acts()), aloud = el('p', 'sr-only'), key = el('p', 't-key');
+		var name = el('h3', 't-name'), reel = Reel('t-fig'), line = el('p', 't-line'), pairs = el('div', 't-pairs'), extra = el('div', 't-extra'), acts = el('div', 't-acts', o.acts()), aloud = el('span', 'sr-only'), beside = el('div', 't-beside'), key = el('p', 't-key');
 		var home = el('button', 't-home', [D.icon('today', 's'), el('span', '', 'Today')], { type: 'button', 'aria-label': 'Back to today', go: function () { away(true); go(whole ? g.to + (norm(Math.round(g.to)) === now ? 0 : 1) : now, 700); } }), back = el('button', 't-home t-back', [D.icon('away', 's'), el('span', '', 'All of it')], { type: 'button', 'aria-label': 'Back to all of it', go: function () { away(); } });
-		var prev = turn('left', -1), next = turn('right', 1), who = el('div', 't-who', [el('p', 't-over', R.over + (/^On /.test(R.sub) ? ' \u00b7 on ' + R.sub.split(' \u00b7 ')[0].slice(3) : '')), el('h2', 't-title', R.title)]), chips = el('div', 't-chips', D.chips(R)), words = el('div', 't-words', [el('p', 't-sum', [reel.node, unit, aloud]), el('div', 't-when', [name, home, back]), line]), paper = el('i', 't-paper', null, { 'aria-hidden': 'true' }), all = el('a', 'r-back t-all', [D.icon('left', 's'), el('span', '', 'All debts')], { href: D.href('debts') });
+		var prev = turn('left', -1), next = turn('right', 1), who = el('div', 't-who', [el('p', 't-over', R.over + (/^On /.test(R.sub) ? ' \u00b7 on ' + R.sub.split(' \u00b7 ')[0].slice(3) : '')), el('h2', 't-title', R.title)]), chips = el('div', 't-chips', D.chips(R)), words = el('div', 't-words', [el('div', 't-sum', [el('p', '', [reel.node, aloud]), beside]), el('div', 't-when', [name, home, back]), line]), paper = el('i', 't-paper', null, { 'aria-hidden': 'true' }), all = el('a', 'r-back t-all', [D.icon('left', 's'), el('span', '', 'All debts')], { href: D.href('debts') });
 		function turn(ic, by) { return el('button', 't-turn', D.icon(ic), { type: 'button', 'data-turn': by, go: function () { var t = step(by); if (t == null) return; if (nearId && !(nearId === 'pay')) away(true); go(t, nearId ? 380 : 620); } }); }
 		/* one press goes to the next thing that happened; gone nearer to a payment, to the next month; a card turns over */
 		function step(by) { if (whole) return Math.round(g ? g.to : 0) + by; if (nearId === 'pay') { var m = at + by; return m < 1 || m > max ? null : m; } var s = o.stops.filter(function (q) { return by > 0 ? q.at > at : q.at < at; }); return s.length ? (by > 0 ? s[0] : s[s.length - 1]).at : null; }
 		function pair(p) { return el('div', 't-pair' + (p[2] ? ' has' : ''), [p[2] ? P.sw(p[2]) : null, el('span', 'l', p[0]), el('b', '', p[1], { raw: p[3] ? 1 : null })]); }
 		function fill(q, still) {
-			D.put(name, q.name); reel.set(q.say, still); D.put(unit, q.unit || ''); unit.hidden = !q.unit; D.put(line, D.hidden && q.hid || q.line || ''); line.hidden = !q.line; D.empty(pairs); (q.pairs || []).slice(0, 4).forEach(function (p) { pairs.appendChild(pair(p)); }); pairs.hidden = !(q.pairs || []).length; D.empty(extra); [].concat(q.extra || []).filter(Boolean).forEach(function (n) { extra.appendChild(n); }); extra.hidden = !extra.firstChild; aloud.textContent = D.plain(q.say + (q.unit ? ' ' + q.unit : ''));
+			D.put(name, q.name); reel.set(q.say, still); D.put(line, D.hidden && q.hid || q.line || ''); line.hidden = !q.line; D.empty(pairs); (q.pairs || []).slice(0, 4).forEach(function (p) { pairs.appendChild(pair(p)); }); pairs.hidden = !(q.pairs || []).length; D.empty(extra); [].concat(q.extra || []).filter(Boolean).forEach(function (n) { extra.appendChild(n); }); extra.hidden = !extra.firstChild; aloud.textContent = D.plain(q.say);
 		}
 		var fast = false;
 		function tell(still) {
-			var q = nearId && o.near[nearId] ? o.near[nearId](at, phone) : o.at(at, phone); if (!q) { nearId = null; if (g) g.near(null, K.reduced() ? 0 : 360); q = o.at(at, phone); } stage.classList.toggle('is-fast', fast); if (fast) { D.put(name, q.name); reel.set(q.say, true); D.put(unit, q.unit || ''); return; } fill(q, still);
+			var q = nearId ? tale(nearId) : o.at(at, phone); if (!q) { nearId = null; if (g) g.near(null, K.reduced() ? 0 : 360); q = o.at(at, phone); } stage.classList.toggle('is-fast', fast); if (fast) { D.put(name, q.name); reel.set(q.say, true); return; } fill(q, still);
+			/* nothing owed is a short figure: on a phone the one fact that explains it stands beside it */
+			D.empty(beside); beside.hidden = !(phone && o.beside && at === now && !nearId); if (!beside.hidden) beside.appendChild(pair(o.beside));
 			home.hidden = coming || !!nearId || at === now || !!o.still; back.hidden = !nearId; stage.classList.toggle('is-near', !!nearId); stage.classList.toggle('is-free', o.hold.rise !== null && o.hold.rise !== undefined && at >= o.hold.rise);
-			[[prev, -1, 'Back to '], [next, 1, 'On to ']].forEach(function (b) { var t = step(b[1]); b[0].disabled = t == null; b[0].setAttribute('aria-label', t == null ? (b[1] > 0 ? 'This is the end' : 'This is the start') : whole ? 'Turn it over' : b[2] + o.at(t).name); });
+			[[prev, -1, 'Back to '], [next, 1, 'On to ']].forEach(function (b) { var t = step(b[1]); b[0].disabled = t == null; b[0].setAttribute('aria-label', t == null ? (b[1] > 0 ? 'This is the end' : 'This is the start') : whole ? 'Turn it over' : b[2] + (o.at(t).step || o.at(t).name)); });
 		}
-		function spoken(p) { var q = o.at(p); return q.name + '. ' + q.say + (q.unit ? ' ' + q.unit : ''); }
+		function spoken(p) { var q = o.at(p); return q.name + '. ' + q.say; }
 
 		/* ---------- time: the island, the ruler, the range, the sky and the words go together, whoever turns ---------- */
 		var front = el('div', 't-front', null, { 'aria-hidden': 'true' }); stage.insertBefore(front, plateBox); var sky = Sky(H('sky'), front, o.range), dial = null, lastT = 0, lastP = 0;
@@ -181,8 +195,11 @@
 		function rings() { var l = (o.ring ? o.ring(at, nearId) : '').split(' '); K.$$('[data-stat],[data-ev]').forEach(function (n) { n.classList.toggle('p-on', l.indexOf(n.dataset.stat || n.dataset.ev) >= 0); }); }
 
 		/* ---------- nearer, and away again ---------- */
-		function near(id, focus) { if (!o.near[id] || !o.near[id](at)) return; var was = nearId; nearId = id; fast = false; g.near(id, K.reduced() ? 0 : 420); if (g.glow) g.glow(o.hold.sockets && o.hold.sockets.some(function (s) { return s.id === id; }) ? id : null); if (phone && sh && sh.height !== 'low') sh.to('low'); tell(); swap(was ? 0 : 1); if (phone) refit(); draw(); settle(); if (focus !== false) back.focus({ preventScroll: true }); }
-		function away(quiet) { if (!nearId) return; nearId = null; g.near(null, K.reduced() ? 0 : 360); if (g.glow) g.glow(null); var had = document.activeElement === back; tell(); if (phone) refit(); if (quiet) return; swap(-1); draw(); settle(); if (had) ((dial && dial.node) || K.$('button', acts)).focus({ preventScroll: true }); }
+		var opener = null;
+		function near(id, focus) { if (!tale(id)) return; var was = nearId; if (!was) opener = document.activeElement; nearId = id; fast = false; g.near(id, K.reduced() ? 0 : 420); if (g.glow) g.glow(o.hold.sockets && o.hold.sockets.some(function (s) { return s.id === id; }) ? id : null); if (phone && sh && sh.height !== 'low') sh.to('low'); tell(); swap(was ? 0 : 1); if (phone) refit(); draw(); settle(); if (focus !== false) back.focus({ preventScroll: true }); }
+		function away(quiet) { if (!nearId) return; var from = nearId; nearId = null; g.near(null, K.reduced() ? 0 : 360); if (g.glow) g.glow(null); var had = document.activeElement === back; tell(); if (phone) refit(); if (quiet) return; swap(-1); draw(); settle(); if (had) [opener, dial && dial.node].concat([].slice.call(stage.querySelectorAll('button.p-plate')), phone ? [] : [K.$('button', acts)], [stage]).some(function (n) { if (!n || n === document.body || !n.isConnected) return false; if (n === stage) n.tabIndex = -1; n.focus({ preventScroll: true }); return document.activeElement === n; });
+			/* the plate that was pressed is made again with the next picture: the keyboard goes back to it */
+			if (had) { var held = document.activeElement; requestAnimationFrame(function () { requestAnimationFrame(function () { var n = L && !nearId && L.node(from); if (n && n.tagName === 'BUTTON' && !n.inert && document.activeElement === held) n.focus({ preventScroll: true }); }); }); } }
 		function swap(by) { [name, line, pairs, extra].forEach(function (x, i) { K.play(x, [{ opacity: 0, transform: 'translateX(' + by * 18 + 'px)' }, { opacity: 1, transform: 'none' }], 260, { delay: i * 30 }); }); }
 		function rise() { if (phone && sh && sh.height !== 'low') sh.to('low'); if (!phone && K.scroller && K.scroller.scrollTop > 60) K.scroller.scrollTo({ top: 0, behavior: K.reduced() ? 'auto' : 'smooth' }); }
 
@@ -193,20 +210,20 @@
 
 		/* ---------- the room each part has ---------- */
 		var at0 = 0, low = 0, GROUND = 104, RANGE = 90, tail = 0, later = 0;
-		function pad() { var w = scene.clientWidth, foot = GROUND + (!o.range ? 14 : Math.round(RANGE * (phone ? 0.3 : 0.8)) + 6); return tall ? { top: tellBox.offsetTop + words.offsetTop + words.offsetHeight + (phone ? 6 : 12), right: 10, bottom: nearId ? GROUND - 6 : foot, left: 10 } : { top: nearId ? 30 : 16, right: w - tellBox.offsetLeft + 6, bottom: nearId ? GROUND - 10 : foot, left: Math.max(10, w * 0.045) }; }
+		function pad() { var w = scene.clientWidth, foot = GROUND + (o.hold.rise === null && !o.hold.chained ? 8 : phone ? 17 : 30); return tall ? { top: tellBox.offsetTop + words.offsetTop + words.offsetHeight + (phone ? 6 : 12), right: 10, bottom: nearId ? GROUND - 6 : foot, left: 10 } : { top: nearId ? 30 : 16, right: w - tellBox.offsetLeft + 6, bottom: nearId ? GROUND - 10 : foot, left: Math.max(10, w * 0.045) }; }
 		function size() {
 			phone = !Sheet.wide(); tall = phone || D.rec.clientWidth < 940; stage.classList.toggle('tall', tall); var s = K.scroller; stage.style.height = stage.style.marginBottom = scene.style.height = '';
 			if (phone && s) { at0 = Math.round(stage.getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop); low = sh ? sh.px('low') : 170; var view = s.clientHeight; stage.style.height = view + 'px'; tail = Math.min(0, at0 + stage.offsetHeight - s.scrollHeight); frame(Math.max(340, view - at0 - low + 30)); room(up); } else frame(stage.clientHeight);
 		}
 		/* everything that stands in the picture, for a picture h high */
 		function frame(h) {
-			var w = stage.clientWidth, foot = phone ? 26 : 0; GROUND = (phone ? 84 : 112) + foot; RANGE = o.range ? (phone ? Math.round(clamp(30, h * 0.11, 52)) : 84) : 0; [scene, H('sky'), front, plateBox].forEach(function (x) { x.style.height = h + 'px'; }); stage.classList.remove('short'); fit(w); if (phone && h - GROUND - tellBox.offsetTop - words.offsetTop - words.offsetHeight < 190) { stage.classList.add('short'); GROUND -= 4; RANGE = o.range ? 28 : 0; fit(w); } dialBox.style.top = h - GROUND + 1 + 'px';
-			dial.wide(w, phone ? 66 : 96); sky.size(w, h, GROUND, tall ? function (t) { return { x: w * (0.04 + 0.84 * t), y: h * 0.62 - Math.sin(Math.PI * clamp(0, 0.04 + t * 1.08, 1)) * h * 0.2 }; } : function (t) { return { x: w * (0.02 + 0.47 * t), y: h * 0.66 - Math.sin(Math.PI * clamp(0, 0.05 + t * 1.12, 1)) * h * 0.56 }; }, RANGE, dial.px);
+			var w = stage.clientWidth, foot = phone ? 26 : 0; GROUND = (phone ? 84 : 112) + foot; RANGE = phone ? Math.round(clamp(36, h * 0.16, o.range ? 78 : 40)) : o.range ? 132 : 76; [scene, H('sky'), front, plateBox].forEach(function (x) { x.style.height = h + 'px'; }); stage.classList.remove('short'); fit(w); if (phone && h - GROUND - tellBox.offsetTop - words.offsetTop - words.offsetHeight < 190) { stage.classList.add('short'); GROUND -= 4; RANGE = 30; fit(w); } dialBox.style.top = h - GROUND + 1 + 'px';
+			dial.wide(w, phone ? 72 : 96); sky.size(w, h, GROUND, o.way ? function (t) { var q = o.way(t, tall); return { x: w * q[0], y: h * q[1] }; } : tall ? function (t) { return { x: w * (0.04 + 0.84 * t), y: h * 0.62 - Math.sin(Math.PI * clamp(0, 0.04 + t * 1.08, 1)) * h * 0.2 }; } : function (t) { return { x: w * (0.02 + 0.47 * t), y: h * 0.66 - Math.sin(Math.PI * clamp(0, 0.05 + t * 1.12, 1)) * h * 0.56 }; }, RANGE, dial.px);
 			sky.clear(tall ? kept() : [{ l: tellBox.offsetLeft, r: w, t: 0, b: h }]); dial.size(!tall); if (g) { g.fit(pad()); follow(pos); }
 		}
 		function refit() { if (g) g.fit(pad(), K.reduced() ? 0 : 360); }
 		/* the figure as large as its place allows, for the longest figure it will ever show here */
-		function fit(w) { var probe = el('span', 't-probe', o.longest, { raw: 1 }); probe.textContent = o.longest; stage.appendChild(probe); var k = probe.offsetWidth / 100; probe.remove(); var wide = tall ? w - 32 - (phone ? (stage.classList.contains('short') ? 84 : 0) : 60) : tellBox.clientWidth, most = phone ? (stage.classList.contains('short') ? 46 : 64) : tall ? 88 : 104; stage.style.setProperty('--fig', Math.floor(Math.min(most, wide / k)) + 'px'); }
+		function fit(w) { var probe = el('span', 't-probe', o.longest, { raw: 1 }); probe.textContent = o.longest; stage.appendChild(probe); var k = probe.offsetWidth / 100; probe.remove(); var wide = tall ? w - 32 - (phone ? (o.still ? 0 : 52) : 60) : tellBox.clientWidth, most = phone ? (stage.classList.contains('short') ? 46 : 64) : tall ? 88 : 104; stage.style.setProperty('--fig', Math.floor(Math.min(most, wide / k)) + 'px'); }
 		function room(h) { if (!phone) return; var view = K.scroller.clientHeight; clearTimeout(later); stage.style.height = (h === 'low' || K.device === 'iphone' ? view - at0 : view) + 'px'; stage.style.marginBottom = tail + 'px'; }
 		/* the sheet at half: the page goes up under its head by as much, and the picture stands on the sheet's edge as before */
 		function lift(h) {
@@ -225,7 +242,7 @@
 
 		/* ---------- drawn at once, and again when the width, the light or the hiding changes ---------- */
 		function paint(first) {
-			D.above(!Sheet.wide()); if (first) build(); stand(); tell(true); size(); if (g) g.hide(D.hidden); dial.redo(); draw(); rings();
+			D.above(!Sheet.wide()); if (first) build(); else if (D.hidden) D.say(''); /* what was read out last had its amounts in it */ stand(); tell(true); size(); if (g) g.hide(D.hidden); dial.redo(); draw(); rings();
 		}
 		function build() {
 			dial = Ruler(dialBox, Object.assign({ edge: function (x) { return sky.edge(x); }, say: spoken, go: function (p, ms) { away(true); go(o.turned ? o.turned(p, g.to) : p, ms); }, track: function (p) { away(true); if (o.turned) { var t = Math.round(p); if (norm(Math.round(g.to)) !== t) go(o.turned(t, g.to), 420); } else { g.track ? g.track(p) : g.go(p, 0); } } }, o.ruler.set)); dialBox.insertBefore(prev, dial.node); dialBox.appendChild(next); dial.pos = pos; stage.classList.toggle('one', !!o.still);
@@ -233,23 +250,23 @@
 		}
 		D.draw(paint);
 		g = window.Hold(Object.assign({ host: scene, tone: o.tone, night: D.dark(), hidden: D.hidden }, o.hold)); L = D.labels(plateBox, [], { avoid: kept }); g.fit(pad());
-		g.on('move', follow); g.on('stop', function () { settle(); }); g.on('grab', function () { if (nearId && !(nearId === 'pay')) away(true); }); g.on('part', function (id) { if (id && id.at !== undefined) return go(id.at, 460); if (o.press && o.press(id, at)) return; if (o.near[id]) near(id, false); else if (nearId) away(); }); g.on('frame', draw); follow(pos); settle();
+		g.on('move', follow); g.on('stop', function () { settle(); }); g.on('grab', function () { if (nearId && !(nearId === 'pay')) away(true); }); g.on('part', function (id) { if (id && typeof id === 'object') return go(id.at, 460); if (o.press && o.press(id, at)) return; if (closer.has(id)) near(id, false); else if (nearId) away(); }); g.on('frame', function () { cancelAnimationFrame(due); due = 0; if (L) L.put(list()); }); follow(pos); settle();
 		document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !Sheet.now() && nearId) { e.preventDefault(); away(); } });
 		var dark = D.dark(); addEventListener('hashchange', function () { if (D.dark() === dark) return; dark = D.dark(); g.night(dark); follow(pos); });
 		D.eye(function () { g.faces(); });
 
 		/* ---------- the arrival: the island is large in the middle, as it was on Debts, and takes its place while the months run up to today and the rest comes round it ---------- */
 		function rest() { return [dialBox, plateBox].concat(phone ? side : under); }
-		function middle(k) { var p = pad(), dx = scene.clientWidth / 2 - (p.left + (scene.clientWidth - p.left - p.right) / 2); return 'translate(' + (tall ? 0 : dx * 0.8 * k) + 'px,' + (tall ? 26 : 10) * k + 'px) scale(' + (1 + 0.24 * k) + ')'; }
+		function middle(k) { var p = pad(), dx = scene.clientWidth / 2 - (p.left + (scene.clientWidth - p.left - p.right) / 2); return 'translate(' + (tall ? 0 : dx * 0.6 * k) + 'px,' + (tall ? 24 : 0) * k + 'px) scale(' + (1 + (tall ? 0.08 : 0.12) * k) + ')'; }
 		function arrive() {
-			scene.getAnimations().forEach(function (q) { q.cancel(); }); if (K.reduced()) { stage.classList.remove('is-come'); return; } var t0 = performance.now(); stage.classList.add('is-come'); coming = true; tell(true); rest().forEach(function (x) { K.play(x, [{ opacity: 0 }, { opacity: 0 }], 2600, { fill: 'both' }); });
+			scene.getAnimations().forEach(function (q) { q.cancel(); }); if (K.reduced()) return; var t0 = performance.now(); coming = true; stage.classList.add('is-coming'); tell(true); rest().forEach(function (x) { K.play(x, [{ opacity: 0 }, { opacity: 0 }], 2600, { fill: 'both' }); });
 			(function wait() {
-				if (!g.drawn && !g.flat && performance.now() - t0 < 2400) return requestAnimationFrame(wait); var over = false, end = function () { if (over) return; over = true; coming = false; follow(); settle(); }; K.later(function () { stage.classList.remove('is-come'); }, 440); K.play(scene, [{ transform: middle(1) }, { transform: 'none' }], 760, { easing: K.ease.sheet }); Promise.resolve(g.arrive(880)).then(end); K.later(end, 2600);
-				rest().forEach(function (x, i) { x.getAnimations().forEach(function (q) { q.cancel(); }); K.play(x, [{ opacity: 0, transform: x === side ? 'translateY(40px)' : 'translateY(10px)' }, { opacity: 1, transform: 'none' }], 320, { delay: 330 + i * 45, fill: 'backwards' }); });
+				if (!g.drawn && !g.flat && performance.now() - t0 < 2400) return requestAnimationFrame(wait); var over = false, end = function () { if (over) return; over = true; coming = false; K.later(function () { stage.classList.remove('is-coming'); }, 300); follow(); settle(); }; K.play(scene, [{ transform: middle(1) }, { transform: 'none' }], 700, { easing: K.ease.sheet }); Promise.resolve(g.arrive(600)).then(end); K.later(end, 2600);
+				rest().forEach(function (x, i) { x.getAnimations().forEach(function (q) { q.cancel(); }); K.play(x, [{ opacity: 0, transform: x === side ? 'translateY(40px)' : 'translateY(10px)' }, { opacity: 1, transform: 'none' }], 300, { delay: 300 + i * 45, fill: 'backwards' }); });
 			})();
 		}
 		/* back to Debts: the rest goes and the island comes forward to the middle, where the sky of Debts takes it */
-		function leave(e) { if (K.reduced()) return; e.preventDefault(); var to = all.href; rest().forEach(function (x) { K.play(x, [{ opacity: 1 }, { opacity: 0 }], 180, { fill: 'both' }); }); stage.classList.add('is-come'); K.play(scene, [{ transform: 'none' }, { transform: middle(1) }], 420, { easing: K.ease.sheet, fill: 'both' }).then(function () { if (/^(file|http)/.test(to) && window.LEAVE) location.href = to; else K.later(function () { K.stop(); arrive(); }, 260); }); }
+		function leave(e) { if (K.reduced()) return; e.preventDefault(); var to = all.href; rest().forEach(function (x) { K.play(x, [{ opacity: 1 }, { opacity: 0 }], 180, { fill: 'both' }); }); K.play(scene, [{ transform: 'none' }, { transform: middle(1) }], 420, { easing: K.ease.sheet, fill: 'both' }).then(function () { if (/^(file|http)/.test(to) && window.LEAVE) location.href = to; else K.later(function () { K.stop(); arrive(); }, 260); }); }
 		K.$$('.mp-pagehead .crumb').concat(all).forEach(function (a) { a.addEventListener('click', leave); });
 		K.onPlay(function () { away(true); if (norm(Math.round(pos)) !== now) go(whole ? Math.round(g.to) + 1 : now, 0); arrive(); }); arrive(); Held.page = { g: g, go: go, near: near, away: away, sheet: function () { return sh; } };
 	};

@@ -49,7 +49,7 @@
 @media (max-width: 759px) {
 	#rec { background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; } .o-hero { height: 640px; margin: 0 -16px; border-radius: 0; background: linear-gradient(var(--air), var(--sk-b) 46%, var(--sk-c)); } .o-sky { height: 640px; bottom: auto; top: 0; } .o-side { display: none; }
 	.o-sky { -webkit-mask-image: linear-gradient(transparent, #000 120px); mask-image: linear-gradient(transparent, #000 120px); } .o-note .vl { flex-direction: column; align-items: flex-start; gap: 0; }
-	.o-bar { left: 12px; right: 12px; top: 12px; justify-content: center; } .o-bar .r-back { display: none; } .o-note { font-size: 14px; line-height: 18px; padding: 5px 11px 6px; } .o-key { left: 12px; bottom: 44px; font-size: 14px; line-height: 19px; }
+	.o-bar { left: 12px; right: 12px; top: 12px; justify-content: center; } .o-bar .r-back { display: none; } .o-note { font-size: 14px; line-height: 18px; padding: 5px 11px 6px; } .o-key { left: max(12px, env(safe-area-inset-left, 0px)); bottom: 44px; font-size: 14px; line-height: 19px; } .o-hero.risen .o-key { display: none; }
 	.o-sht { --sht-bg: var(--c); } .o-sht > .sht-in { margin: 18px 0 0; border-radius: 0 !important; } .o-sht > .sht-grip i { background: color-mix(in srgb, var(--mp-hero-ink) 74%, var(--c)) !important; } .o-sht > .sht-body { background: var(--mp-surface); border-radius: 22px 22px 0 0; margin-top: 2px; padding-top: 12px; } .o-sht > .sht-in::after { display: none; } .o-sht > .sht-in > .sht-head { padding-bottom: 12px; } .o-sht ~ .sht-fade { display: none; }
 	.o-sht[data-at='low'] { background: linear-gradient(var(--c) var(--hd, 90px), var(--mp-surface) 0) !important; }
 	.o-bd { gap: 18px; } .o-story { gap: 12px; } .o-step .mo { font-size: 18px; } .o-all { font-size: 15px; } .o-rail { height: 26px; } .o-big b { font-size: 28px; line-height: 32px; } .o-pairs dd { font-size: 18px; }
@@ -59,7 +59,7 @@
 
 /* the card's head on a laptop: whose, what, how much, how it stands */
 .o-lead { display: flex; flex-direction: column; } .o-lead .ov { font: 400 13px/18px var(--mp-font); } .o-lead .ttl { font: 700 19px/25px var(--mp-font); text-wrap: balance; } .o-lead .figs { margin-top: 4px; } .o-lead .fig { font-size: 38px; line-height: 42px; } .o-lead .nt { font: 400 15px/20px var(--mp-font); } .o-lead .r-chips { margin-top: 7px; gap: 5px; } .o-lead .mp-chip { padding-left: 8px; padding-right: 8px; }
-.o-how { text-wrap: pretty; } .o-acts { gap: 8px; } :is(#rec, .sht) .o-acts .r-btn { background: var(--mp-accent); color: var(--mp-on-accent) !important; min-height: 46px; } :is(#rec, .sht) .o-acts .r-btn.two { background: var(--mp-surface-2); color: var(--mp-ink) !important; } .o-notes.wait { opacity: 0; }
+.o-how { text-wrap: pretty; } .o-acts { gap: 8px; } :is(#rec, .sht) .o-acts .r-btn { background: var(--c); color: var(--on) !important; min-height: 46px; } :is(#rec, .sht) .o-acts .r-btn.two { background: var(--mp-surface-2); color: var(--mp-ink) !important; } .o-notes.wait { opacity: 0; }
 /* a plate with a pencil: something that can be added here */
 .o-note .tx { display: flex; flex-direction: column; align-items: flex-start; } div.o-note { pointer-events: none; cursor: default; min-height: 30px; } .o-note.pen { flex-direction: row; align-items: center; gap: 8px; background: var(--mp-surface); color: var(--mp-ink) !important; box-shadow: inset 0 0 0 1.5px var(--mp-ink), var(--lift); } .o-note.pen .nm { font-size: 15px; line-height: 20px; }
 .o-note .vl span { font-weight: 400; }
@@ -73,3 +73,5 @@ html.p-calm :is(.o-note, .o-ties path, .o-rail i, .shut *) { transition: none !i
 :is(#rec, .sht) .o-more .r-btn { background: var(--mp-surface-2); color: var(--mp-ink) !important; min-height: 44px; border-radius: 14px; }
 /* where it stood before it was paid: a dotted pencil line over what is folded flat now */
 .o-was { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; overflow: visible; } .o-was path { fill: none; stroke: var(--mp-ink); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.75; } .t-dark .o-was path { stroke: var(--mp-hero-ink); }
+
+@media (max-width: 759px) and (max-height: 700px) { .o-key { display: none; } }

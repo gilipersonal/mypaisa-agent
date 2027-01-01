@@ -50,7 +50,7 @@
 		}
 		/* where the light lies when nobody moves it: at the walker's feet, a little down the hill */
 		function rest() { return [G.peak + (w.big ? 44 : 24), top(G.peak) - (w.big ? 12 : 8)]; }
-		function seat() { if (thing) { G.seat.appendChild(thing.node); thing.size(G.px); thing.again(); } else { thing = c.thing = window.Thing({ host: G.seat, size: G.px, make: function (S) { return Models.debt(S, { what: 'letter', tone: 'c3' }); }, flat: 'letter', tone: 'c3', angle: -0.42 }); thing.ready(function () { w.paint(); say('frame'); }); } }
+		function seat() { if (thing) { G.seat.appendChild(thing.node); thing.size(G.px); thing.again(); } else { thing = c.thing = window.Thing({ host: G.seat, size: G.px, what: 'letter', country: 'IN', tone: 'c3', onswap: function () { w.paint(); say('frame'); }, angle: -0.42 }); thing.ready(function () { w.paint(); say('frame'); }); } }
 
 		/* ---- a payment tried: a step for each, as high as it would take off, down to nothing ---- */
 		function steps() {
@@ -92,15 +92,15 @@
 		};
 		c.leave = function () { if (K.reduced()) return Promise.resolve(); c.playing = true; var a = kn; say('frame'); return w.move('near', 400, function (p) { kn = mix(a, 1, P.inout(p)); gather = 1 - P.part(p, 0, 0.5); }); };
 		c.fit = function () { var at = c.at; w.still(); kn = tilt = 0; c.close = false; used = false; gather = glow = 1; w.build(); if (at !== 'balance') { var p = G.posts[at]; lx = tx = p.x - w.cam; ly = ty = p.y - 32 * p.s; } w.paint(); };
-		c.avoid = function () { var a = [], I = c.isle; if (c.close) return a; if (I) a.push({ l: I.x - I.r * 0.66, r: I.x + I.r * 0.7, t: I.y - I.r * 0.86, b: I.y + I.r * 0.8 }); a.push({ l: c.man.x - 16, r: c.man.x + 22, t: c.man.y - 56 * w.S, b: c.man.y }); SIGNS.forEach(function (k) { if (!found[k]) return; var p = G.posts[k]; a.push({ l: p.x - w.cam - 20, r: p.x - w.cam + 20, t: p.y - 46 * p.s, b: p.y }); }); return a; };
+		c.avoid = function () { var a = [], I = c.isle; if (c.close) return a; if (I) a.push({ l: I.x - I.r * 0.66, r: I.x + I.r * 0.7, t: I.y - I.r * 0.86, b: I.y + I.r * 0.8 }); a.push({ l: c.man.x - 16, r: c.man.x + 22, t: c.man.y - 66 * w.S, b: c.man.y }); SIGNS.forEach(function (k) { if (!found[k]) return; var p = G.posts[k]; a.push({ l: p.x - w.cam - 20, r: p.x - w.cam + 20, t: p.y - 46 * p.s, b: p.y }); }); return a; };
 		c.post = function (k) { var p = G.posts[k]; return { x: p.x - w.cam, y: p.y - 48 * p.s, foot: p.y, s: p.s }; }; c.cam = 0; c.tall = function () { return G.tall; }; c.ground = function () { return w.B; }; c.px = function (x) { return x - w.cam; };
-		c.off = function () { w.off(); };
+		c.off = function () { w.off(); if (thing) thing.off(); };
 		w = window.World({ host: o.host, css: o.css, seed: 'open', cls: 'hill', free: true, fit: fit, draw: draw, frame: frame, tick: tick, hand: hand, theme: function () { say('theme'); } }); w.build(); return c;
 	}
 
 	/* ---------- the words ---------- */
 	function at(k) {
-		var n = seen(), q = { name: k === 'balance' ? 'One balance' : WORD[k], day: k === 'balance' ? 'from ' + st.balance.note.replace('on ', '').replace(' 2026', '') : 'not on record', fig: R.value.say, note: R.valueNote, alt: R.alt.say, keys: k };
+		var n = seen(), q = { name: k === 'balance' ? 'One balance' : WORD[k], day: k === 'balance' ? 'from ' + st.balance.note.split('on ').join('').split(' 2026').join('') : 'not on record', fig: R.value.say, note: R.valueNote, alt: R.alt.say, keys: k };
 		if (tried) { q.line = inr(tried) + ' a month would take ' + many(tried) + ' payments, before any interest. This is a try: nothing is kept until you add it.'; return q; }
 		q.line = { balance: n === 3 ? 'All three posts are found. ' + R.asks : 'This is all that is on record, and it is 4 months old. Move the light over the hill: three posts stand in the mist with nothing written on them' + (n ? ', and you have found ' + (n === 1 ? 'one' : 'two') : '') + '.', payment: 'With it, the hill gets its steps: one for each payment, down to the shore.', rate: 'With it, each step says how much of it is interest.', ends: 'With it, the shore gets its month, and the letter has a day to come down.' }[k]; return q;
 	}
@@ -123,7 +123,7 @@
 		plates: function (land, k, phone) {
 			var a = [], I = land.isle, M = land.man; if (!I) return a; if (land.close) return [{ id: 'n1', text: 'Signed with Banyan Bank', sub: 'Nothing else on record', x: I.x, y: I.y - I.r * 0.84, r: 2, side: 'up' }];
 			if (tried && land.end) { a.push({ id: 'end', text: 'Before any interest', sub: land.end.n + ' payments', x: land.px(land.end.x), y: land.end.y - 20, r: 4, side: 'right' }); }
-			a.push({ id: 'at', text: 'Left on 1 Aug', sub: R.value.say, x: M.x, y: M.y - 58 * (phone ? 0.8 : 1.02), r: 2, side: 'up' });
+			a.push({ id: 'at', text: 'Left on 1 Aug', sub: R.value.say, x: M.x, y: M.y - 69 * (phone ? 0.8 : 1.02), r: 2, side: 'up' });
 			SIGNS.slice().sort(function (x, y) { return (y === k) - (x === k); }).forEach(function (s) { if (!found[s] || (tried && s !== 'payment')) return; var p = land.post(s); a.push({ id: s, text: WORD[s], sub: 'Add it', x: p.x, y: phone && s === 'payment' ? p.foot + 2 : p.y, r: 1, side: phone && s === 'payment' ? 'down' : 'up', go: function (e) { if (page.here !== s) land.go(s); add(s, e); }, label: ADD[s] + '. ' + WORD[s] + ' is not on record' }); }); return a;
 		},
 		cols: function () { return [[Debt.events(4), el('p', 'p-note r-note o-ask', [D.icon('info'), el('span', '', R.asks + ' It is ' + R.context.of_all_owed + ' ' + R.context.note + '.')])], [Debt.details()]]; }

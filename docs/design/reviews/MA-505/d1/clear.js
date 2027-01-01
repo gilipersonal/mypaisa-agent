@@ -18,9 +18,9 @@
 		scene: function (host, q) {
 			return window.Way({
 				host: host, tone: 'c4', css: q.css, seed: 'clear', hidden: D.hidden, stairs: true, t: t, v: v, now: last, rest: last, stops: STOPS, marks: [{ kind: 'flag', m: first }], day: function (m) { return 0.12 + 0.88 * Math.pow((m - first) / n, 1.4); },
-				isle: { flat: 'car', angle: -0.5, door: [0.47, 0.5], dry: 0.17, make: function (S) { return Models.debt(S, { what: 'car', tone: 'c4' }); } },
+				isle: { what: 'car', country: 'UK', angle: -0.5, door: [0.47, 0.5], dry: 0.17 },
 				fit: function (Wd, Ht, big) { var U = q.use(); if (big) return { use: U, ground: 132, tall: Math.min(180, (Ht - 132) * 0.4), left: 60, u: Math.round(U * 0.0265 * 10) / 10, a0: U * 0.34, ar: U * 0.56, a1: U * 0.56, px: Math.round(Math.min(250, (Ht - 132) * 0.56)), far: 1, ashore: 0.5, sunx: Math.round(U * 0.92), sun: 50, noon: 1.7, walker: 0.96, clouds: [[0.05, 0.3, 120], [0.34, 0.12, 92], [0.55, 0.36, 70]], gull: 0.22, hills: [{ f: 0.08, high: 230, wide: 92, cls: 'a', end: U * 0.8 }, { f: 0.2, high: 150, wide: 66, cls: 'b', end: U * 0.7 }], pines: [215, 1160] };
-					var g = Ht < 350 ? 122 : 136, room = Ht - g; return { use: Wd, ground: g, tall: Math.max(66, Math.min(176, room * 0.43)), left: 40, u: Math.max(9, Math.round(Wd * 0.3) / 10), a0: Wd * 0.3, ar: Wd * 0.4, a1: Wd * 0.4, px: Math.max(92, Math.min(196, room * 0.52)), far: 1, ashore: 0.52, sunx: Math.round(Wd * 0.88), sun: 30, noon: 1.7, walker: 0.78, clouds: [[0.06, 0.34, 110], [0.4, 0.16, 70]], gull: 0, hills: [{ f: 0.08, high: 160, wide: 64, cls: 'a', end: Wd * 0.8 }, { f: 0.2, high: 108, wide: 46, cls: 'b', end: Wd * 0.66 }], pines: [-120, 620] }; }
+					var g = Ht < 350 ? 122 : 136, room = Ht - g; return { use: Wd, ground: g, tall: Math.max(66, Math.min(176, room * 0.43)), left: 40, u: Math.max(9, Math.round(Wd * 0.3) / 10), a0: Wd * 0.3, ar: Wd * 0.4, a1: Wd * 0.4, px: Math.max(92, Math.min(196, room * 0.52)), far: 1, ashore: 0.52, sunx: Math.round(Wd * 0.88), sun: 30, noon: 1.7, walker: 0.78, clouds: [[0.06, 0.34, 110], [0.4, 0.16, 70]], gull: 0, hills: [{ f: 0.08, high: 160, wide: 64, cls: 'a', end: Wd * 0.8 }, { f: 0.2, high: 108, wide: 46, cls: 'b', end: Wd * 0.66 }], pines: [-120, 700] }; }
 			});
 		},
 		foot: function (host, land, phone) {
@@ -30,8 +30,8 @@
 		wire: function (land) { land.on('frame', function () { if (map && land.pos != null) map.set(land.pos); }); },
 		plates: function (land, m, phone) {
 			var a = [], I = land.isle, M = land.man, S = phone ? 0.78 : 0.96, U = page ? page.use() : 400; if (!I) return a; if (land.close) return [{ id: 'n1', text: 'Nothing owed on it', sub: 'Yours', x: I.x, y: I.y - I.r * 0.6, r: 2, side: 'up' }];
-			if (m !== last) a.push({ id: 'at', text: (m === first ? 'Borrowed' : D.sayMonth(m) + ', left'), sub: K.pounds(v[i(m)]), x: M.x, y: M.y - 58 * S, r: 2, side: 'up' });
-			a.push({ id: 'car', text: m === last ? 'The car is yours' : 'Yours in', sub: m === last ? 'Since ' + D.sayMonth(last) : D.sayMonth(last), x: I.x, y: I.y - I.r * (m === last ? 0.62 : 0.68), r: 2, side: 'up', go: function () { page.land.go(m === last ? half : last); }, label: m === last ? 'The car is yours since ' + D.sayMonth(last) + '. Walk back to halfway' : 'The car, yours in ' + D.sayMonth(last) + '. Walk there' });
+			if (m !== last) a.push({ id: 'at', text: (m === first ? 'Borrowed' : D.sayMonth(m) + ', left'), sub: K.pounds(v[i(m)]), x: phone ? Math.max(52, Math.min(M.x, I.x - I.r * 0.76 - 48)) : M.x, y: M.y - 69 * S, r: 2, side: 'up' });
+			a.push({ id: 'car', text: m === last ? 'The car is yours' : 'Yours in', sub: m === last ? 'Since ' + D.sayMonth(last) : D.sayMonth(last), x: m === last || phone ? I.x + I.r * 0.06 : I.x - I.r * 0.8, y: I.y - I.r * (m === last || phone ? 0.89 : 0.5), r: 2, side: m === last || phone ? 'up' : 'left', go: function () { page.land.go(m === last ? half : last); }, label: m === last ? 'The car is yours since ' + D.sayMonth(last) + '. Walk back to halfway' : 'The car, yours in ' + D.sayMonth(last) + '. Walk there' });
 			var x = land.sx(half); if (m !== half && x > 50 && x < U - 40) a.push({ id: 'half', text: 'Halfway', sub: K.pounds(v[i(half)]), x: x + 8, y: land.top(half) - 4, r: 4, side: 'up', go: function () { page.land.go(half); }, label: 'Halfway, ' + D.sayMonth(half) + ', ' + K.pounds(v[i(half)]) + ' left. Walk there' });
 			return a;
 		},

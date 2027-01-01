@@ -8,6 +8,8 @@
 	var R = K.data, el = D.el, sv = D.sv, H = D.host, P = null, C = (window.Cake = {}), c = null, sh = null, tags = null, phone = false, sel = -1, away = false, arriving = false, tone = 'c2', held = false, hero = H('hero'), scene = H('scene'), side = H('side'), under = H('under'), bar = H('bar');
 	var SIGN = R.value.in === 'INR' ? '\u20b9' : '\u00a3', PLACE = R.value.in === 'INR' ? 'en-IN' : 'en-GB';
 	C.money = function (n) { return SIGN + Math.round(n).toLocaleString(PLACE); }; C.num = function (s) { return +String(s).replace(/[^\d.]/g, '') || 0; }; C.R = R;
+	/* what stands after a word in something the record says: 'due Fri 20 Nov' -> 'Fri 20 Nov' */
+	C.after = function (s, w) { var i = s.indexOf(w); return i < 0 ? s : s.slice(i + w.length); };
 	C.sel = function () { return sel; }; C.phone = function () { return phone; }; C.held = function () { return held; }; C.arriving = function () { return arriving; };
 
 	/* ---------- the sky: cut paper, rings of it round the sun, and far folds of land in the kind's own colour. It stands still ---------- */
@@ -35,7 +37,7 @@
 				var g = t.gap === undefined ? (phone ? 14 : 22) : t.gap, s = t.side, x = s === 'left' ? t.x - g - n.w : s === 'right' ? t.x + g : t.x - n.w / 2 + (t.dx || 0), y = s === 'up' ? t.y - g - n.h : s === 'down' ? t.y + g : t.y - n.h / 2 + (t.dy || 0), lo = phone ? 8 : 12, hi = W - pd.edge; n.x = Math.max(lo, Math.min(hi - n.w, x)); n.y = Math.max(pd.head, Math.min(HH - pd.foot - n.h, y));
 			});
 			/* clear of each other: a plate that would lie on one before it steps aside if a step is enough, else it moves on past it; where there is no room for it at all it waits, and the card still says it */
-			var laid = []; list.forEach(function (t) { var n = node[t.id], k, hit; for (k = 0; k < 4; k++) { hit = laid.filter(function (m) { return n.x < m.x + m.w + 6 && m.x < n.x + n.w + 6 && n.y < m.y + m.h + 6 && m.y < n.y + n.h + 6; })[0]; if (!hit) break; var aside = hit.x + hit.w + 7; if (phone && aside - n.x < n.w * 0.62 && aside + n.w <= W - pd.edge) { n.x = aside; continue; } n.y = t.side === 'up' ? hit.y - n.h - 7 : hit.y + hit.h + 7; } n.out = n.y < 0 || n.y + n.h > HH - pd.foot + 2; if (!n.out) laid.push(n); });
+			var laid = plate && plate.offsetWidth && getComputedStyle(plate).display !== 'none' ? [{ x: plate.offsetLeft, y: plate.offsetTop, w: plate.offsetWidth, h: plate.offsetHeight, key: true }] : []; list.forEach(function (t) { var n = node[t.id], k, hit; for (k = 0; k < 4; k++) { hit = laid.filter(function (m) { return n.x < m.x + m.w + 6 && m.x < n.x + n.w + 6 && n.y < m.y + m.h + 6 && m.y < n.y + n.h + 6; })[0]; if (!hit) break; var aside = hit.x + hit.w + 7; if (phone && aside - n.x < n.w * 0.62 && aside + n.w <= W - pd.edge) { n.x = aside; continue; } n.y = t.side === 'up' || hit.key ? hit.y - n.h - 7 : hit.y + hit.h + 7; } n.out = n.y < 0 || n.y + n.h > HH - pd.foot + 2; if (!n.out) laid.push(n); });
 			list.forEach(function (t) {
 				var n = node[t.id], s = t.side, d = ''; n.b.style.transform = 'translate3d(' + n.x.toFixed(1) + 'px,' + n.y.toFixed(1) + 'px,0)'; n.b.classList.toggle('wait', !!t.wait || n.out); n.p.classList.toggle('wait', !!t.wait || n.out); n.b.style.visibility = n.out ? 'hidden' : '';
 				if (t.br && s === 'up') { var ux = t.x - 4, mx = Math.max(n.x + 10, Math.min(n.x + n.w - 10, ux - 6)); d = 'M' + ux.toFixed(1) + ' ' + t.br[0].toFixed(1) + ' h-6 V' + t.br[1].toFixed(1) + ' h6 M' + (ux - 6).toFixed(1) + ' ' + t.br[0].toFixed(1) + ' L' + mx.toFixed(1) + ' ' + (n.y + n.h).toFixed(1); } else if (t.br) { var k = s === 'left' ? -1 : 1, bx = t.x + 4 * k, e = s === 'left' ? n.x + n.w : n.x, m = Math.max(t.br[0] + 6, Math.min(t.br[1] - 6, n.y + n.h / 2)); d = 'M' + bx.toFixed(1) + ' ' + t.br[0].toFixed(1) + ' h' + 6 * k + ' V' + t.br[1].toFixed(1) + ' h' + -6 * k + ' M' + (bx + 6 * k).toFixed(1) + ' ' + m.toFixed(1) + ' H' + e.toFixed(1); }
@@ -45,6 +47,9 @@
 		};
 		N.redo = function () { Object.keys(node).forEach(function (id) { node[id].key = ''; }); N.put(); }; N.node = function (id) { return node[id] && node[id].b; }; return N;
 	}
+
+	/* how to read it, on the picture itself, as on an asset's page */
+	var plate = null; function reading() { if (!plate) plate = scene.appendChild(el('p', 'o-key')); D.put(plate, (D.hidden ? P.keyHidden : P.key) || ''); }
 
 	/* ---------- the rail: every stop side by side, its two layers in the shares they have; also the slider that goes through them ---------- */
 	function Rail() {
@@ -72,7 +77,7 @@
 	function settled() { D.say(sel < 0 ? P.say(-1) : P.say(sel)); tags.put(); if (P.settled) P.settled(sel); }
 	function tell() {
 		var q = P.card(sel, phone) || {}, n = items().length; hero.classList.toggle('one', sel >= 0); D.put(title, q.title || ''); all.hidden = sel < 0; core.set(); D.empty(big); D.empty(pairs); D.empty(more);
-		if (q.big) { big.appendChild(el('b', '', q.big[0], { raw: q.raw ? 1 : null })); if (q.big[1]) big.appendChild(el('span', '', q.big[1])); } big.hidden = !q.big; D.put(line, q.line || ''); line.hidden = !q.line; (q.pairs || []).forEach(function (p) { pairs.appendChild(el('div', '', [el('dt', '', p[0]), el('dd', '', p[1])])); }); pairs.hidden = !pairs.firstChild; if (q.more) more.appendChild(q.more); more.hidden = !q.more; D.put(key, (D.hidden ? P.keyHidden : P.key) || ''); key.hidden = sel >= 0 || !key.firstChild;
+		if (q.big) { big.appendChild(el('b', '', q.big[0], { raw: q.raw ? 1 : null })); if (q.big[1]) big.appendChild(el('span', '', q.big[1])); } big.hidden = !q.big; D.put(line, q.line || ''); line.hidden = !q.line; (q.pairs || []).forEach(function (p) { pairs.appendChild(el('div', '', [el('dt', '', p[0]), el('dd', '', p[1])])); }); pairs.hidden = !pairs.firstChild; if (q.more) more.appendChild(q.more); more.hidden = !q.more; D.put(key, (D.hidden ? P.keyHidden : P.key) || ''); key.hidden = !phone || sel >= 0 || !key.firstChild; reading();
 		back1.disabled = sel < 0; next1.disabled = sel >= n - 1; steps.hidden = n < 2; first(); if (P.light) light(P.light(sel)); tags.put(); if (P.call) P.call(sel, phone);
 	}
 	C.tell = function () { tell(); };
@@ -118,8 +123,9 @@
 	function facts() {
 		D.empty(lead); lead.appendChild(el('p', 'ov', R.over)); lead.appendChild(el('h2', 'ttl', R.title)); D.put(figure, R.value.say); lead.appendChild(el('div', 'figs', [figure, el('span', 'nt', R.alt ? R.alt.say + ', ' + R.valueNote : R.valueNote)])); if (R.chips.length) lead.appendChild(el('div', 'r-chips', D.chips(R)));
 		D.empty(H('stats')).appendChild(D.stats(P.stats ? P.stats() : R.stats.rows)); if (P.events) P.events(); else D.events(R, 3); D.side(R, P.note); var fl = H('chips'); if (fl) { D.empty(fl); if (phone) { fl.appendChild(el('p', 'p-lab', R.over)); fl.appendChild(el('div', 'figs', [el('b', 'fig', R.value.say), R.alt ? el('span', 'fig2', R.alt.say) : null])); fl.appendChild(el('p', 'p-lab', R.valueNote)); if (R.chips.length) fl.appendChild(el('div', 'r-chips', D.chips(R))); } fl.hidden = !phone; }
-		D.empty(acts); acts.appendChild(D.update(R)); acts.appendChild(el('button', 'r-btn two', [D.icon('link'), el('span', '', 'Ask'), el('span', 'sr-only', R.ask.replace('Ask', ''))], { type: 'button', 'aria-haspopup': 'dialog', go: function (e) { C.ask('', e.currentTarget); } }));
+		D.empty(acts); acts.appendChild(D.update(R)); acts.appendChild(el('button', 'r-btn two', [bubble(), el('span', '', 'Ask'), el('span', 'sr-only', C.after(R.ask, 'Ask'))], { type: 'button', 'aria-haspopup': 'dialog', go: function (e) { C.ask('', e.currentTarget); } }));
 	}
+	function bubble() { return sv('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', 'class': 'p-ic' }, [sv('path', { d: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z' })]); }
 	/* the chat, over the page, with the first words already there */
 	C.ask = function (text, from) {
 		var f = el('form', 'p-form o-chat'), i = el('input', '', null, { type: 'text', id: 'o-say', 'aria-label': 'Your message', autocomplete: 'off' }); i.value = text || ''; f.appendChild(el('p', 'p-say', text ? P.asks || R.asks || '' : 'Ask anything about this record, or send a statement: a PDF or a photograph is read and kept with it.')); f.appendChild(i); f.appendChild(el('button', 'r-btn', 'Send', { type: 'submit' })); f.addEventListener('submit', function (e) { e.preventDefault(); D.shut(); }); D.pop(text ? 'Tell MyPaisa' : R.ask, 'In the chat', f, from, tone); i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (x) { /* an old browser */ }

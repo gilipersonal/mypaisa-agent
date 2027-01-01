@@ -25,7 +25,7 @@
 	}
 	function plan(m) { var p = R.original_plan.filter(function (q) { return D.month(q.month) === m; })[0]; return p ? p.left : 0; }
 	function picture(host, env) {
-		var x = (last - first) / 12, w = (planEnd - last) / 12; c = Slices({ host: host, tone: 'c2', night: env.night, calm: env.calm, flat: env.flat, high: 6.3, each: 0.53, plot: 3.35, thing: 'house', thingAt: { k: 1.06 }, gone: { x0: x, x1: x + w, top: [plan(last), 0], off: [0, 0] }, corners: [[15.6, 3.3, 0]] }); return c;
+		var x = (last - first) / 12, w = (planEnd - last) / 12; c = Slices({ host: host, tone: 'c2', night: env.night, calm: env.calm, flat: env.flat, high: 6.3, each: 0.53, plot: 3.35, laid: 0.14, extra: garden, thing: function (end, yaw) { return { type: 'mortgage', facts: { country: 'UK' }, k: 1.52, face: 1, turn: 0.4 - yaw, box: [2.1, 2, 1.5], wide: 2.3, at: [end + 1.8, 0, -0.05] }; }, gone: { x0: x, x1: x + w, top: [plan(last), 0], off: [0, 0] }, corners: [[15.6, 3.3, 0]] }); return c;
 	}
 
 	/* ---------- the lens: one slice's payments, large, tied to the band of the slice they come from ---------- */
@@ -53,13 +53,15 @@
 	}
 
 	/* ---------- the plates on the picture ---------- */
+	/* a bush by the gate */
+	function garden(q) { var S = q.S, p = q.s.add(Paper.Part('garden', { order: 130, sort: true })); p.ball(q.end + 3.3, 0.14, 0.78, 0.23, S.c('leaf'), S.c('leaf', 'lit'), 2); }
 	function tags(sel, phone) {
 		var w = C.arriving(), a = [], q, r; if (sel >= 0) { q = c.at(sel); return [{ id: 'yr', nm: String(years[sel].y), sub: years[sel].done ? 'paid' : 'to come', x: q.foot.x, y: q.foot.y, side: 'down', gap: phone ? 9 : 12, paint: 'var(--c)', due: true, tie: false }]; }
 		q = c.at(NOW); a.push({ id: 'left', nm: 'Left to pay', vl: R.value.say, x: q.left.foot.x, y: phone ? q.left.top.y : (q.left.foot.y + q.left.top.y) / 2, br: [q.left.top.y, q.left.foot.y], side: phone ? 'up' : 'left', gap: phone ? 16 : 20, dx: -34, paint: 'var(--c)', wait: w, go: function () { C.go(NOW); }, label: 'Left to pay, ' + R.value.say + '. Open ' + years[NOW].y });
 		r = c.spot((fix - first) / 12, years[FIX].top - years[FIX].off / 2, 0.94); r = D.hidden ? c.spot((fix - first) / 12, 1.1, 0.94) : r; a.push({ id: 'fix', nm: 'Fixed rate ends', sub: 'Jun 2028', x: r.x + (phone ? 6 : 20), y: r.y - (phone ? 24 : 42), side: 'right', gap: phone ? 10 : 20, paint: 'var(--c)', due: true, wait: w, go: function () { C.go(FIX); }, label: 'Fixed rate ends, Jun 2028. Open 2028' });
 		q = c.place(c.end() + 1.75, 3.0, 0); a.push({ id: 'home', nm: phone ? 'Yours' : 'Home, Northgate', sub: phone ? st.ends.say : 'yours in ' + st.ends.say, x: q.x, y: q.y, side: 'up', gap: phone ? 8 : 12, paint: 'var(--c)', wait: w, go: function () { C.go(LAST); }, label: 'Home, Northgate, yours in ' + st.ends.say + '. Open the last year' });
-		q = c.spot(2.6, 0, 1.9); a.push({ id: 'paid', nm: phone ? '66 paid' : '66 payments made', sub: phone ? 'folded flat' : 'folded flat', x: q.x, y: q.y + (phone ? 2 : 4), side: 'down', gap: phone ? 18 : 26, paint: 'var(--c)', wait: w, go: function () { C.go(NOW - 1); }, label: '66 payments made, folded flat. Open 2026' });
-		q = c.goneAt(); a.push({ id: 'gone', nm: phone ? '8 months' : '8 months fell away', sub: phone ? 'fell away' : D.sayMonth(planEnd) + ' was the plan', x: q.x, y: q.y, side: phone ? 'left' : 'left', gap: phone ? 12 : 26, paint: 'var(--c)', due: true, wait: w, go: function () { C.go(OVER); }, label: '8 months fell away: the first plan said ' + D.sayMonth(planEnd) + '. Open the year of the overpayment' });
+		q = c.spot(2.6, 0, 1.9); a.push({ id: 'paid', nm: phone ? '66 paid' : '66 payments made', sub: 'folded flat', x: q.x, y: q.y + (phone ? 2 : 4), side: 'down', gap: phone ? 18 : 26, paint: 'var(--c)', wait: w, go: function () { C.go(NOW - 1); }, label: '66 payments made, folded flat. Open 2026' });
+		q = c.goneAt(); a.push({ id: 'gone', nm: phone ? '8 months' : '8 months fell away', sub: phone ? 'fell away' : ev.overpaid.say + ' overpaid, Mar 2024', x: q.x, y: q.y, side: 'left', gap: phone ? 12 : 26, dy: phone ? -30 : 0, paint: 'var(--c)', due: true, wait: w, go: function () { C.go(OVER); }, label: '8 months fell away: the first plan said ' + D.sayMonth(planEnd) + '. Open the year of the overpayment' });
 		return a;
 	}
 
@@ -67,7 +69,7 @@
 	function pence(r) { return Math.round(100 * r.int / r.pay) + 'p'; }
 	function line(r) {
 		if (r.y === 2021) return 'Payments began on ' + ev.first.title.split(' \u00b7 ')[1] + ': ' + ev.first.say + ', ' + ev.first.note + '.'; if (r.y === 2024) return ev.overpaid.say + ' overpaid in March took 8 months off the end, and ' + ev.overpaid.note.split('; ')[1] + '.';
-		if (r.y === 2027) return ev.next.title + ', ' + ev.next.say + ' by autopay.'; if (r.y === 2028) return ev.fixed.title.replace(' \u00b7 ', ' on ') + '. The rate after it is not known yet, so the years beyond are counted at ' + st.rate.say + '.'; if (r.y === Math.floor(last / 12)) return 'The last payment is in ' + st.ends.say + ', and Home, Northgate is all yours.';
+		if (r.y === 2027) return ev.next.title + ', ' + ev.next.say + ' by autopay.'; if (r.y === 2028) return ev.fixed.title.split(' \u00b7 ').join(' on ') + '. The rate after it is not known yet, so the years beyond are counted at ' + st.rate.say + '.'; if (r.y === Math.floor(last / 12)) return 'The last payment is in ' + st.ends.say + ', and Home, Northgate is all yours.';
 		return r.done ? 'Paid, and folded flat.' : r.to > fix ? 'Counted at ' + st.rate.say + ': the lender\u2019s variable rate is not known yet.' : 'Still to come.';
 	}
 	function card(sel) {
@@ -85,14 +87,15 @@
 	}
 
 	C.page({
-		tone: 'c2', railName: 'Go through the years', key: 'Height: what was owed. Coral: the interest.', keyHidden: 'Every slice is drawn alike while amounts are hidden.',
+		tone: 'c2', railName: 'Go through the years', key: 'Height: what was owed. Coral: the interest', keyHidden: 'Drawn alike while amounts are hidden',
 		sun: function (d) { return d ? { x: 690, y: 190, clouds: [[700, 250, 0.7], [520, 130, 0.6]] } : { x: 612, y: 236, clouds: [[630, 312, 1], [330, 176, 0.8]] }; },
+		pad: function (phone, w, h) { return phone && h > 420 ? { bottom: 78 } : {}; },
 		scene: picture, items: function () { return years; }, first: function () { return NOW; }, tags: tags, call: call, moved: moved, card: card, say: say,
 		face: function (sel) { var r = years[sel]; return r ? { nm: String(r.y), fg: money(r.int), nt: 'interest', sb: 'of ' + money(r.pay) + (r.done ? ' paid' : ' to pay') } : { nm: 'Mortgage', fg: R.value.say, nt: R.valueNote, sb: R.chips[0].text }; },
 		rail: function () { return years.map(function (r) { return { w: 1, low: r.done ? 'color-mix(in oklab, var(--c) 42%, var(--mp-surface))' : 'var(--c)', top: r.done ? 'color-mix(in oklab, var(--mp-chart-line) 62%, var(--mp-surface))' : 'var(--mp-chart-line)', cut: D.hidden ? 0.5 : r.int / (r.int + r.off), done: r.done }; }); },
 		light: function (sel) { var y = sel < 0 ? 0 : years[sel].y; return { 2021: 'first', 2024: 'overpaid below', 2026: 'last', 2027: 'next payment', 2028: 'fixed rate then', 2045: 'ends' }[y] || ''; },
 		press: function (k) { if (k === 'gone') C.go(OVER); else if (k === 'thing') C.go(LAST); }, events: function () { D.events(R, 3, { text: R.payments.open, go: payments }); },
-		draw: function (phone) { c.angle(phone ? -0.8 : -0.42, phone ? 0.42 : 0.33); c.lost(D.hidden ? { top: [0.05, 0.05] } : { top: [plan(last), 0] }); c.show(rows(), D.hidden ? 1.9 : lent + 11382, [C.pad(), 5.4, phone ? 9.4 : 7.4]); },
+		draw: function (phone) { c.angle(phone ? -0.8 : -0.42, phone ? 0.42 : 0.33); c.lost(D.hidden ? { top: [0.05, 0.05] } : { top: [plan(last), 0] }); c.show(rows(), D.hidden ? 1.9 : lent + 11382, [C.pad(), 5.4, phone ? 11 : 7.4]); },
 		arrive: function (ms, fig) { c.set('fold', 0); c.set('fall', 0); if (!D.hidden) K.roll(fig, lent, R.value.n, money, ms * 0.8); return Promise.all([c.move('part', 0, 1, ms * 0.4, Paper.out), c.move('fold', 0, 1, ms * 0.72, Paper.plain, ms * 0.12), c.move('fall', 0, 1, ms * 0.55, Paper.plain, ms * 0.45)]); },
 		leave: function (ms) { c.move('part', 1, 0, ms, Paper.soft); c.move('fold', 1, 0, ms, Paper.plain); c.move('fall', 1, 0, ms, Paper.out); }
 	});

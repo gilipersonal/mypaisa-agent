@@ -1,7 +1,7 @@
 /* MA-505, option d1, The climb: the way down. Way(o) is a debt as the land it is: a ridge whose height is what is left to pay, month by month, from nothing, all at one scale, with the thing it bought hanging
    over its far end as high as what is left. The eye goes with the walker; World (land.js) moves what is near and what is far.
 
-   Way({ host, tone, css, seed, hidden, t: [months], v: [what is left], now, rest, stairs, plan: { month: left }, marks: [{ kind, m, n }], fit(W, H, big), isle: { make, flat, angle, door: [x, y] }, years, band: { all(m), part(m) } })
+   Way({ host, tone, css, seed, hidden, t: [months], v: [what is left], now, rest, stairs, plan: { month: left }, marks: [{ kind, m, n }], fit(W, H, big), isle: { what, country, angle, door: [x, y] }, years, band: { all(m), part(m) } })
      fit gives World's own and { tall, left, u (a month, in px), a0, ar, a1 (where the walker stands on the screen at the start, at rest, at the end), px (the island), restx, far (its size from afar) }
    c.go(month, ms) c.at (the month) c.near(on) c.inside(on) c.arrive() c.leave() c.fit(more) c.sx(month) c.top(month) c.on('step' | 'rest' | 'frame' | 'press' | 'near', f) */
 (function () {
@@ -44,16 +44,16 @@
 				s.g.appendChild(sv('rect', { x: x0 - 60, y: r1(B - hi * 0.7), width: W1 + 220, height: r1(hi * 0.7), fill: 'url(#' + gid + i + ')' })); var g = sv('svg', { width: r1(W1 + 200), height: r1(hi + 30), viewBox: r1(x0 - 60) + ' ' + r1(B - hi - 30) + ' ' + r1(W1 + 200) + ' ' + r1(hi + 30), style: 'left:-60px;top:' + r1(B - hi - 30) + 'px', 'aria-hidden': 'true' }, [df, s.g]); hole.appendChild(g); G.deep.push({ n: g, k: s.far });
 			});
 			/* the way that has been walked is pale; the way to come is the whole colour. Then the cut edge, and a step for every payment made */
-			var kids = [], past = edge(0, done), feet = '', under = ''; kids.push(sv('path', { d: path(past) + ' V' + B + ' H' + r1(x0) + ' Z', 'class': 'past' })); if (o.now < t1) kids.push(sv('path', { d: 'M' + pt(xn, B) + ' V' + r1(Y(val(o.now))), 'class': 'w-now' }));
+			var kids = [], past = edge(0, done), feet = '', under = '', gw = (G.u * (G.u < 3.5 ? 0.68 : 0.76)).toFixed(2); kids.push(sv('path', { d: path(past) + ' V' + B + ' H' + r1(x0) + ' Z', 'class': 'past' })); if (o.now < t1) kids.push(sv('path', { d: 'M' + pt(xn, B) + ' V' + r1(Y(val(o.now))), 'class': 'w-now' }));
 			kids.push(sv('path', { d: 'M' + pt(x0, B) + ' L' + path(all).slice(1), 'class': 'sh-e' }));
-			for (i = 1; i <= done; i++) { var yy = Y(o.hidden ? val(t0 + i) : o.v[i]), xx = X(t0 + i); if (i === n - 1) break; if (o.stairs) { feet += 'M' + pt(xx - 1, yy) + ' h' + r1(G.u + 1) + ' v4 h' + r1(-G.u - 1) + ' Z '; under += 'M' + pt(xx, yy + 5.4) + ' h' + r1(G.u - 1); } else { feet += 'M' + pt(xx + 0.5, yy - 1.4) + ' h' + r1(G.u - 1.3) + ' v4.400 h' + r1(-G.u + 1.3) + ' Z '; under += 'M' + pt(xx + 1, yy + 5) + ' h' + r1(G.u - 2) + ' '; } }
+			for (i = 1; i <= done; i++) { var yy = Y(o.hidden ? val(t0 + i) : o.v[i]), xx = X(t0 + i); if (i === n - 1) break; if (o.stairs) { feet += 'M' + pt(xx - 1, yy) + ' h' + r1(G.u + 1) + ' v4 h' + r1(-G.u - 1) + ' Z '; under += 'M' + pt(xx, yy + 5.4) + ' h' + r1(G.u - 1); } else { feet += 'M' + (xx + 0.3).toFixed(2) + ' ' + r1(yy - 1.4) + ' h' + gw + ' v4.600 h-' + gw + ' Z '; under += 'M' + (xx + 0.3).toFixed(2) + ' ' + r1(yy + 5) + ' h' + gw + ' '; } }
 			if (o.stairs) { var y0 = Y(val(t0)); feet += 'M' + pt(x0 - 1, y0) + ' h' + r1(G.u + 1) + ' v4 h' + r1(-G.u - 1) + ' Z '; under += 'M' + pt(x0, y0 + 5.4) + ' h' + r1(G.u - 1); }
 			kids.push(sv('path', { d: under, 'class': 'w-st2' }), sv('path', { d: feet, 'class': 'w-st' })); w.svg(pl, '', x0 - 20, x1 + 20, top, B - top + 4, kids);
 			if (o.band && !o.hidden) cut(pl, x0, x1);
 			/* beyond the gate the rate is not known: thin mist lies on the mountain there */
 			if (o.fog) { var fa = X(o.fog[0]), fb = X(o.fog[1]), fl = [], fx1, Rf = P.dice(9); for (fx1 = fa + 60; fx1 < fb; fx1 += 120) fl.push([fx1 + 30 * Rf(), B - (val(o.fog[0]) * G.k) * (0.24 + 0.42 * Rf()), 110 + 50 * Rf(), 16 + 12 * Rf(), 0.62 * (1 - (fx1 - fa) / (fb - fa) * 0.7)]); P.mist(w, w.plane(1.04, 'w-fog'), '', fa - 120, fb + 200, top, B - top, fl); }
 			/* the ground, at the height of nothing, with the years on it; it stops at the shore */
-			var gp = w.plane(1, 'w-ground'), a = w.reach(1)[0] - 20, gx = x1 + 7, q = H - B, tk = '', lab = el('w-years', { 'data-scrolls': '1' }); for (i = Math.ceil(t0 / 12); i * 12 <= t1; i++) { tk += 'M' + pt(X(i * 12), B) + ' v7 '; var s = el('yr', { style: 'left:' + r1(X(i * 12)) + 'px' }); s.textContent = i; lab.appendChild(s); }
+			var gp = w.plane(1, 'w-ground'), a = w.reach(1)[0] - 20, gx = x1 + 7, q = H - B, tk = '', lab = el('w-years', { 'data-scrolls': '1' }); var nth = [1, 2, 5, 10].filter(function (k) { return k * 12 * G.u >= 46; })[0] || 10, end = Math.floor(t1 / 12); for (i = Math.ceil(t0 / 12); i * 12 <= t1; i++) { var said = (end - i) % nth === 0; tk += 'M' + pt(X(i * 12), B) + ' v' + (said ? 7 : 4) + ' '; if (!said) continue; var s = el('yr', { style: 'left:' + r1(X(i * 12)) + 'px' }); s.textContent = i; lab.appendChild(s); }
 			var body = 'M' + pt(a, B) + ' L' + pt(gx - 1, B) + ' q-7 7 -2 14 t-6 15 t-3 ' + r1(q - 29) + ' L' + pt(a, H) + ' Z'; w.svg(gp, 'rz-ground', a, x1 + 30, B - 2, q + 2, [sv('path', { d: body, 'class': 'gr-s', transform: 'translate(9 0)' }), sv('path', { d: body, 'class': 'gr-s', transform: 'translate(5 0)' }), sv('path', { d: body, 'class': 'gr-a' }), sv('path', { d: 'M' + pt(a, B) + ' L' + pt(gx - 1, B), 'class': 'gr-e' }), sv('path', { d: tk, 'class': 'gr-t' })]); lab.style.top = B + 'px';
 			G.marks = {}; o.marks.forEach(function (q) { G.marks[q.kind] = mark(pl, q); }); post(gp, x1);
 			G.who = P.walker(w.stage, w.S, w.night);
@@ -66,7 +66,7 @@
 
 		/* ---- what stands on the way ---- */
 		function mark(pl, q) {
-			var x = X(q.m), y = Y(val(q.m)), S = w.big ? 1 : 0.86, kids, s;
+			var x = X(q.m), y = Y(val(q.m)), S = (w.big ? 1 : 0.9) * (G.u < 3 ? 0.84 : 1), kids, s;
 			if (q.kind === 'flag') kids = [sv('path', { d: 'M0 2 V-36', 'class': 'mk-h' }), sv('path', { d: 'M0 2 V-36', 'class': 'mk-p' }), sv('path', { d: 'M1 -35 C6 -37.600 11 -32.400 19 -35 V-23 C11 -20.400 6 -25.600 1 -23 Z', 'class': 'mk-f' })];
 			if (q.kind === 'gate') kids = [sv('path', { d: 'M-15 3 V-50 M15 3 V-50 M-22 -50 H22', 'class': 'gt-h' }), sv('g', { 'class': 'gt-d' }, [sv('path', { d: 'M-13 0 V-33 L0 -37 V0 Z', 'class': 'gt-l' }), sv('path', { d: 'M-9.500 -3 V-30 M-5 -3 V-31.500 M-13 -11 L0 -22', 'class': 'gt-b' })]), sv('g', { 'class': 'gt-e' }, [sv('path', { d: 'M13 0 V-33 L0 -37 V0 Z', 'class': 'gt-l' }), sv('path', { d: 'M9.500 -3 V-30 M5 -3 V-31.500 M13 -11 L0 -22', 'class': 'gt-b' })]), sv('path', { d: 'M-15 3 V-50 M15 3 V-50', 'class': 'gt-p' }), sv('path', { d: 'M-25 -49 L-17 -58 H17 L25 -49 Z', 'class': 'gt-r' }), sv('circle', { cx: 0, cy: -43, r: 13, 'class': 'gt-g' }), sv('path', { d: 'M0 -49 V-46 M-3.500 -46 H3.500 L4.500 -38 H-4.500 Z', 'class': 'gt-m' })];
 			if (q.kind === 'car') {
@@ -94,12 +94,12 @@
 		c.band = function () { if (!band || !G.bh) return null; var m = clamp(Math.round(pos), t0 + 1, t1), s = o.band.part(m) / (o.band.all(m) || 1); return { m: m, x: c.sx(m) - G.u / 2, top: w.B - G.bh, mid: w.B - G.bh * (1 - s), foot: w.B, all: o.band.all(m), part: o.band.part(m) }; };
 
 		/* ---- the island ---- */
-		function seat() { if (thing) { G.seat.appendChild(thing.node); thing.size(G.px); thing.again(); } else { thing = c.thing = window.Thing({ host: G.seat, size: G.px, make: o.isle.make, flat: o.isle.flat, tone: o.tone, angle: o.isle.angle, pitch: o.isle.pitch }); thing.ready(function () { w.paint(); say('frame'); }); } }
+		function seat() { if (thing) { G.seat.appendChild(thing.node); thing.size(G.px); thing.again(); } else { thing = c.thing = window.Thing({ host: G.seat, size: G.px, what: o.isle.what, country: o.isle.country, full: o.isle.full, tone: o.tone, angle: o.isle.angle, pitch: o.isle.pitch, onswap: function () { w.paint(); say('frame'); } }); thing.ready(function () { w.paint(); say('frame'); }); } }
 		function hangs() {
 			var D = X(t1) - G.a1 - w.cam, rest = X(t1) - G.a1 - cam(o.rest), q = rest > 1 ? D / rest : D / 300, px = G.px, home = G.a1 + px * (G.ashore || 0.4), x = home + (G.restx != null ? (G.restx - home) * q : D * 0.1), k = mix(1, G.far || 1, clamp(q, 0, 1.25)), h = thing.hook, B = w.B;
 			var foot = Y(val(eye)) - (drop ? 0 : 2), y = foot - (h.y - 0.5) * px * k + P.smooth(drop) * ((h.y - thing.turf) * px * k - px * (o.isle.dry || 0.15)) + 0; if (pull) x += pull;
 			if (kn) { var U = G.use, big = w.big; x = mix(x, U / 2, kn); y = mix(y, B * (big ? 0.56 : 0.6), kn); k = mix(k, big ? 1.5 : 1.34, kn); }
-			G.seat.style.zIndex = kn > 0.3 ? 3 : ''; thing.node.style.transform = 'translate3d(' + (x - px / 2).toFixed(1) + 'px,' + (y - px / 2).toFixed(1) + 'px,0) scale(' + k.toFixed(4) + ')'; c.isle = { x: x, y: y, k: k, r: px * k / 2, turf: y + (thing.turf - 0.5) * px * k, foot: y + (h.y - 0.5) * px * k };
+			G.seat.style.zIndex = kn > 0.3 ? 3 : ''; thing.zoom(kn > 0.02 ? 1.5 : 1); thing.node.style.transform = 'translate3d(' + (x - px / 2).toFixed(1) + 'px,' + (y - px / 2).toFixed(1) + 'px,0) scale(' + k.toFixed(4) + ')'; c.isle = { x: x, y: y, k: k, r: px * k / 2, turf: y + (thing.turf - 0.5) * px * k, foot: y + (h.y - 0.5) * px * k };
 			var a = angle + tilt + pull * 0.004 + (1 - kn) * -0.42 * clamp(q, 0, 1.2); if (G.turned == null || Math.abs(a - G.turned) > 0.012) { G.turned = a; thing.turn(a); } var hr = Math.round(w.day * 24) / 24; if (hr !== G.hr) { G.hr = hr; thing.hour(hr); }
 			/* the chain: from the rock's foot to the ring on the far shore. On the last day it lets go */
 			var ax = X(t1) + 2 - w.cam, ay = B - 8, hx = x + (h.x - 0.5) * px * k, hy = c.isle.foot - 4, free = P.smooth(drop * 1.6), op = (1 - P.smooth(kn * 2)) * (1 - P.part(drop, 0.62, 1)); G.chain.style.opacity = op; if (op > 0.01) { hy = mix(hy, B + 6, free); hx = mix(hx, ax + 64, free); var far = Math.hypot(ax - hx, ay - hy), sag = Math.min(70, 10 + far * 0.13) * (1 - free * 0.9), d = 'M' + pt(hx, hy) + ' Q' + pt((hx + ax) / 2, (hy + ay) / 2 + sag) + ' ' + pt(ax, ay); G.links.forEach(function (l) { l.setAttribute('d', d); }); }
@@ -153,8 +153,8 @@
 
 		c.fit = function (more) { if (more) Object.assign(o, more); w.still(); kn = 0; tilt = 0; c.close = false; pos = eye = c.at; drop = inn = pos === t1 ? 1 : 0; w.build(); if (drop) w.stage.classList.add('home'); if (band) { G.band.hidden = false; w.stage.classList.add('cut'); } w.paint(); };
 		c.pull = function (dx) { pull = dx; w.paint(); };
-		c.avoid = function () { var a = [], I = c.isle; if (I && !c.close) a.push({ l: I.x - I.r * 0.74, r: I.x + I.r * 0.8, t: I.y - I.r * 0.86, b: I.y + I.r * (drop ? 0.2 : 0.8) }); if (c.man && !c.close && inn < 0.5) a.push({ l: c.man.x - 14, r: c.man.x + 20, t: c.man.y - 52, b: c.man.y }); return a; };
-		c.off = function () { w.off(); }; c.still = function () { w.still(); }; c.halt = function (k) { w.halt(k); };
+		c.avoid = function () { var a = [], I = c.isle; if (I && !c.close) a.push({ l: I.x - I.r * 0.74, r: I.x + I.r * 0.8, t: I.y - I.r * 0.86, b: I.y + I.r * (drop ? 0.2 : 0.8) }); if (c.man && !c.close && inn < 0.5) a.push({ l: c.man.x - 14, r: c.man.x + 20, t: c.man.y - 66 * w.S, b: c.man.y }); return a; };
+		c.off = function () { w.off(); if (thing) thing.off(); }; c.still = function () { w.still(); }; c.halt = function (k) { w.halt(k); };
 		w = c.w = window.World({ host: o.host, css: o.css, seed: o.seed, cls: 'way' + (o.stairs ? ' stairs' : ''), warm: o.tone === 'c1' || o.tone === 'c4', fit: fit, draw: draw, frame: frame, hand: hand, theme: function () { if (band) c.inside(true); say('theme'); } });
 		function begin() { w.build(); if (drop) w.stage.classList.add('home'); } c.begin = begin; begin(); return c;
 	};

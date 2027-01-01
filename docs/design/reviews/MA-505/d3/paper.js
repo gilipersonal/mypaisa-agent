@@ -1,6 +1,7 @@
 /* MA-505, option d3, Cut open: cut paper. Every picture of the option is made of flat faces with one colour each, and drawn two ways from the same faces:
    in 3D with the sun's own shadows, and, where there is no 3D (#flat, or the file did not come), by a plain canvas that looks from the same place.
    Paper.Part(name, o)   one piece that moves as a whole: face(), box(), cut(), cone(), disc(), all in the piece's own place (set with in_()).
+   p.guest = { solid(T, night), flat(night), wide, skew }   a piece that is one of MA-503's own pictures: its real solids in 3D, its flat twin on the plain canvas. Its faces are only what a finger can hit
    Paper.Stage(o)        the eye, the light, the mover and the picture. The eye looks straight, with no perspective, so a height is the same height anywhere in the picture.
      s.project(x, y, z) -> {x, y}   s.fit(pad, corners)   s.move(key, from, to, ms, go, ease, wait)   s.pick(event) -> a piece's name   s.on('frame', go)   s.ask()   s.free() */
 (function () {
@@ -29,7 +30,7 @@
 	function cross(a, b, c) { var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], l = Math.hypot(n[0], n[1], n[2]) || 1; return [n[0] / l, n[1] / l, n[2] / l]; }
 	function normal(p) { var n = [0, 0, 0], i, a = p[0], best = 0; for (i = 1; i < p.length - 1; i++) { var b = p[i], c = p[i + 1], ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], q = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], l = Math.hypot(q[0], q[1], q[2]); if (l > best) { best = l; n = [q[0] / l, q[1] / l, q[2] / l]; } } return n; }
 	function Part(name, o) {
-		var p = Object.assign({ name: name || '', faces: [], at: [0, 0, 0], rot: [0, 0, 0], piv: [0, 0, 0], dim: 1, show: true, order: 0, sort: false, both: false, pick: false, no: 0, shade: true }, o || {}), fr = null;
+		var p = Object.assign({ name: name || '', faces: [], at: [0, 0, 0], rot: [0, 0, 0], piv: [0, 0, 0], dim: 1, show: true, order: 0, sort: false, both: false, pick: false, no: 0, shade: true, grow: 1, guest: null }, o || {}), fr = null;
 		/* where the next faces go: { at, turn (round the upright), k } */
 		p.in_ = function (f) { fr = f || null; return p; };
 		function put(v) { if (!fr) return v; var k = fr.k || 1, c = Math.cos(fr.turn || 0), s = Math.sin(fr.turn || 0), x = v[0] * k, y = v[1] * k, z = v[2] * k, a = fr.at || [0, 0, 0]; return [x * c + z * s + a[0], y + a[1], -x * s + z * c + a[2]]; }
@@ -46,8 +47,13 @@
 		p.disc = function (x, y, z0, z1, r, n, ink, edge) { var pts = [], i; for (i = 0; i < n; i++) { var a = i / n * PI * 2; pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); } return p.cut(pts, z0, z1, ink, edge); };
 		/* a pine of three skirts */
 		p.pine = function (x, z, y, h, ink, lit, wood) { p.cone(x, y, z, h * 0.06, h * 0.2, 4, wood || ink, null, h * 0.06); [[0.16, 0.27, 0.42], [0.38, 0.215, 0.36], [0.6, 0.15, 0.4]].forEach(function (q, i) { p.cone(x, y + h * q[0], z, h * q[1], h * q[2], 6, ink, lit, 0, i * 0.5 + x); }); return p; };
+		/* a round tree as the islands have them: a trunk and two cut balls. Few faces, so that an avenue of them costs little */
+		p.ball = function (x, y, z, r, ink, lit, spin) { BALL.forEach(function (f, i) { p.face(f.map(function (k) { var v = ICO[k], c = Math.cos(spin || 0), s = Math.sin(spin || 0); return [x + (v[0] * c + v[2] * s) * r, y + v[1] * r * 0.94, z + (v[2] * c - v[0] * s) * r]; }), i % 3 ? ink : lit || ink); }); return p; };
+		p.tree = function (x, z, h, ink, lit, wood, spin) { p.cone(x, 0, z, h * 0.06, h * 0.5, 5, wood, null, h * 0.045); p.ball(x, h * 0.66, z, h * 0.33, ink, lit, spin || 0); p.ball(x + h * 0.2 * Math.cos(spin || 0), h * 0.5, z + h * 0.1, h * 0.21, ink, lit, (spin || 0) + 1); return p; };
 		return p;
 	}
+	/* a ball of twenty faces */
+	var ICO = (function () { var t = (1 + Math.sqrt(5)) / 2, l = Math.hypot(1, t); return [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(function (v) { return [v[0] / l, v[1] / l, v[2] / l]; }); })(), BALL = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
 
 	/* ---------- the stage ---------- */
 	function Stage(o) {
@@ -84,10 +90,10 @@
 
 		/* ---- the pieces ---- */
 		s.add = function (p) { s.parts.push(p); return p; };
-		s.sweep = function () { made.forEach(function (m) { m.geo.dispose(); m.mat.dispose(); if (m.lamp) { m.lamp.geometry.dispose(); m.lamp.material.dispose(); } root.remove(m.hold); }); made = []; s.parts = []; };
+		s.sweep = function () { made.forEach(function (m) { if (m.guest) { m.guest.free(); root.remove(m.hold); return; } m.geo.dispose(); m.mat.dispose(); if (m.lamp) { m.lamp.geometry.dispose(); m.lamp.material.dispose(); } root.remove(m.hold); }); made = []; s.parts = []; };
 		function rows() { return s.parts.slice().sort(function (a, b) { return a.order - b.order; }); }
 		function spun(v, r) { var x = v[0], y = v[1], z = v[2], c, t; if (r[0]) { c = Math.cos(r[0]); t = Math.sin(r[0]); var y1 = y * c - z * t; z = y * t + z * c; y = y1; } if (r[1]) { c = Math.cos(r[1]); t = Math.sin(r[1]); var x1 = x * c + z * t; z = -x * t + z * c; x = x1; } if (r[2]) { c = Math.cos(r[2]); t = Math.sin(r[2]); var x2 = x * c - y * t; y = x * t + y * c; x = x2; } return [x, y, z]; }
-		function placed(p, v) { var r = p.rot, a = p.at, q = p.piv; if (r[0] || r[1] || r[2]) { v = spun([v[0] - q[0], v[1] - q[1], v[2] - q[2]], r); return [v[0] + q[0] + a[0], v[1] + q[1] + a[1], v[2] + q[2] + a[2]]; } return [v[0] + a[0], v[1] + a[1], v[2] + a[2]]; }
+		function placed(p, v) { var r = p.rot, a = p.at, q = p.piv, g = p.grow; if (g !== 1) v = [q[0] + (v[0] - q[0]) * g, q[1] + (v[1] - q[1]) * g, q[2] + (v[2] - q[2]) * g]; if (r[0] || r[1] || r[2]) { v = spun([v[0] - q[0], v[1] - q[1], v[2] - q[2]], r); return [v[0] + q[0] + a[0], v[1] + q[1] + a[1], v[2] + q[2] + a[2]]; } return [v[0] + a[0], v[1] + a[1], v[2] + a[2]]; }
 		/* what is under the finger: the front piece first */
 		s.pick = function (px, py, slack) {
 			var e = eye(), list = rows().reverse(), i, hit = null; list.some(function (p) { if (!p.pick || !p.show) return false; return p.faces.some(function (f) { var q = f.p.map(function (v) { var w = placed(p, v); return see(w[0], w[1], w[2], e); }), inside = false, j, n = q.length; for (i = 0, j = n - 1; i < n; j = i++) { var a = q[i], b = q[j]; if ((a[1] > py) !== (b[1] > py) && px < (b[0] - a[0]) * (py - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside; if (slack && Math.hypot(a[0] - px, a[1] - py) < slack) inside = true; } if (inside) hit = p.name; return inside; }); }); return hit;
@@ -97,11 +103,12 @@
 		function corners(p, glow) { var n = 0, i; p.faces.forEach(function (f) { if (f.g === glow) n += (f.p.length - 2) * 3; }); var P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3), k = 0; p.faces.forEach(function (f) { if (f.g !== glow) return; for (i = 1; i < f.p.length - 1; i++) [f.p[0], f.p[i], f.p[i + 1]].forEach(function (v) { P[k] = v[0] - p.piv[0]; P[k + 1] = v[1] - p.piv[1]; P[k + 2] = v[2] - p.piv[2]; N[k] = f.n[0]; N[k + 1] = f.n[1]; N[k + 2] = f.n[2]; C[k] = f.c.r; C[k + 1] = f.c.g; C[k + 2] = f.c.b; k += 3; }); }); return { P: P, N: N, C: C }; }
 		function pour(geo, a) { [['position', a.P], ['normal', a.N], ['color', a.C]].forEach(function (q) { var was = geo.getAttribute(q[0]); if (was && was.array.length === q[1].length) { was.array.set(q[1]); was.needsUpdate = true; } else geo.setAttribute(q[0], new T.BufferAttribute(q[1], 3)); }); }
 		function mesh(p) {
+			if (p.guest) { var w = { p: p, no: p.no, guest: p.guest.solid(T, night), hold: new T.Group() }; w.guest.node.position.set(-p.piv[0], -p.piv[1], -p.piv[2]); w.hold.add(w.guest.node); root.add(w.hold); return w; }
 			var m = { p: p, no: p.no, geo: new T.BufferGeometry(), mat: new T.MeshLambertMaterial({ vertexColors: true, side: p.both ? T.DoubleSide : T.FrontSide }), hold: new T.Group() }; pour(m.geo, corners(p, false)); m.mesh = new T.Mesh(m.geo, m.mat); m.mesh.frustumCulled = false; m.mesh.castShadow = m.mesh.receiveShadow = p.shade; m.hold.add(m.mesh);
 			if (p.faces.some(function (f) { return f.g; })) { m.lamp = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ vertexColors: true })); pour(m.lamp.geometry, corners(p, true)); m.hold.add(m.lamp); } root.add(m.hold); return m;
 		}
 		function draw3() {
-			s.parts.forEach(function (p) { if (!p.mesh || made.indexOf(p.mesh) < 0) { p.mesh = mesh(p); made.push(p.mesh); } var m = p.mesh; if (m.no !== p.no) { m.no = p.no; pour(m.geo, corners(p, false)); } m.hold.visible = p.show; m.hold.position.set(p.at[0] + p.piv[0], p.at[1] + p.piv[1], p.at[2] + p.piv[2]); m.hold.rotation.set(p.rot[0], p.rot[1], p.rot[2], 'ZYX'); m.mat.color.setScalar(p.dim); if (m.lamp) m.lamp.material.color.setScalar(Math.min(1, p.dim)); });
+			s.parts.forEach(function (p) { if (!p.mesh || made.indexOf(p.mesh) < 0) { p.mesh = mesh(p); made.push(p.mesh); } var m = p.mesh; if (m.no !== p.no) { m.no = p.no; if (!m.guest) pour(m.geo, corners(p, false)); } m.hold.visible = p.show && p.grow > 0.01; m.hold.scale.setScalar(Math.max(0.01, p.grow)); m.hold.position.set(p.at[0] + p.piv[0], p.at[1] + p.piv[1], p.at[2] + p.piv[2]); m.hold.rotation.set(p.rot[0], p.rot[1], p.rot[2], 'ZYX'); if (m.guest) { m.guest.dim(p.dim); return; } m.mat.color.setScalar(p.dim); if (m.lamp) m.lamp.material.color.setScalar(Math.min(1, p.dim)); });
 			root.rotation.y = s.yaw; var k = s.k, W = size.w, H = size.h; cam.left = -s.x / k; cam.right = (W - s.x) / k; cam.top = s.y / k; cam.bottom = (s.y - H) / k; cam.position.set(0, Math.sin(s.pitch) * 60, Math.cos(s.pitch) * 60); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
 			var mid = { x: (W / 2 - s.x) / k, y: (s.y - H / 2) / k }, r = Math.min(13, Math.max(W, H) / k * 0.56), c = lights.sun.shadow.camera; lights.sun.target.position.set(mid.x, mid.y, 0); lights.sun.position.set(mid.x + SUN[0] * 40, mid.y + SUN[1] * 40, SUN[2] * 40); lights.sun.target.updateMatrixWorld(); if (c.right !== r) { c.left = c.bottom = -r; c.right = c.top = r; c.near = 8; c.far = 80; c.updateProjectionMatrix(); }
 			ren.shadowMap.needsUpdate = true; ren.render(scene, cam);
@@ -112,7 +119,7 @@
 		function drawFlat() {
 			var e = eye(), L = lamp(night), c = pen; c.setTransform(sharp, 0, 0, sharp, 0, 0); c.clearRect(0, 0, size.w, size.h); c.lineJoin = 'round';
 			rows().forEach(function (p) {
-				if (!p.show) return; var list = [], turned = p.rot[0] || p.rot[1] || p.rot[2];
+				if (!p.show || p.grow <= 0.01) return; if (p.guest) { print(p, c); return; } var list = [], turned = p.rot[0] || p.rot[1] || p.rot[2];
 				p.faces.forEach(function (f) {
 					var q = [], area = 0, deep = 0, i, n = f.p.length; for (i = 0; i < n; i++) { var w = placed(p, f.p[i]), v = see(w[0], w[1], w[2], e); q.push(v); deep += v[2]; } for (i = 0; i < n; i++) { var a = q[i], b = q[(i + 1) % n]; area += a[0] * b[1] - b[0] * a[1]; } var away = area > 0; if (away && !p.both) return;
 					var N = turned ? spun(f.n, p.rot) : f.n, nx = N[0] * e.ca + N[2] * e.sa, ny = N[1], nz = -N[0] * e.sa + N[2] * e.ca; if (away) { nx = -nx; ny = -ny; nz = -nz; } var d = Math.max(0, nx * SUN[0] + ny * SUN[1] + nz * SUN[2]), h = ny * 0.5 + 0.5; list.push({ q: q, z: deep / n, css: f.g ? f.c.css(1, 1, 1) : f.c.css((L.sun[0] * d + mix(L.down[0], L.up[0], h)) * p.dim, (L.sun[1] * d + mix(L.down[1], L.up[1], h)) * p.dim, (L.sun[2] * d + mix(L.down[2], L.up[2], h)) * p.dim) });
@@ -120,6 +127,14 @@
 				if (p.sort) list.sort(function (a, b) { return a.z - b.z; }); list.forEach(function (f) { c.beginPath(); f.q.forEach(function (v, i) { if (i) c.lineTo(v[0], v[1]); else c.moveTo(v[0], v[1]); }); c.closePath(); c.fillStyle = c.strokeStyle = f.css; c.lineWidth = 0.7; c.fill(); c.stroke(); });
 			});
 		}
+		/* a guest's flat twin, printed once at the size it is needed, and once more in shade for when something else is out */
+		function print(p, c) {
+			var g = p.guest, px = g.wide * s.k * p.grow, n = Math.min(900, Math.ceil(px * sharp / 32) * 32); if (!px) return;
+			if (!g.art || g.art.night !== night) { var v = g.flat(night), a = (g.art = { night: night, img: new Image(), n: 0 }); v.setAttribute('width', 900); v.setAttribute('height', 900); a.img.onload = function () { a.on = true; s.ask(); }; a.img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(v)); }
+			var t = g.art; if (!t.on) return; if (t.n !== n) { t.n = n; t.lit = leafOf(t.img, n, 0); t.dark = leafOf(t.img, n, 1); }
+			var f = placed(p, g.foot), q = s.project(f[0], f[1], f[2]); c.save(); c.translate(q.x, q.y); c.transform(g.thin || 1, g.skew || 0, 0, 1, 0, 0); if (p.rot[0]) c.scale(1, Math.cos(p.rot[0])); c.drawImage(t.lit, -px / 2, -px * 102 / 104, px, px); if (p.dim < 0.995) { c.globalAlpha = Math.min(1, (1 - p.dim) * 1.6); c.drawImage(t.dark, -px / 2, -px * 102 / 104, px, px); } c.restore();
+		}
+		function leafOf(img, n, shade) { var v = document.createElement('canvas'), x = v.getContext('2d'); v.width = v.height = n; x.drawImage(img, 0, 0, n, n); if (shade) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = getComputedStyle(host).getPropertyValue('--mp-hero').trim() || 'black'; x.fillRect(0, 0, n, n); } return v; }
 		function draw() { if (dead) return; measure(); if (!size.w || !size.h) return; tell('pose'); if (ren) draw3(); else if (pen) drawFlat(); else { tell('frame'); return; } tell('frame'); if (say) { s.real = !!ren; say(s.real); say = null; } }
 
 		/* ---- beginning ---- */

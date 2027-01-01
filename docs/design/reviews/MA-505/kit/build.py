@@ -39,6 +39,7 @@ def build(option, page, device):
         a = body.index('<article class="rec')
         body = body[:a] + card + body[body.index("</article>", a) + 10 :]
     text = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    parts.insert(parts.index("../MA-496/1d.js") + 1, "../MA-503/kit/links.js")  # the way back opens this round's Debts
     out = ROUND / "views" / f"{option}-{page}-{device}.html"
     out.parent.mkdir(exist_ok=True)
     out.write_text(f'<!DOCTYPE html>\n<html lang="en-GB" class="t-light" data-page="{page}" data-device="{device}" data-option="{option}">\n<meta charset="utf-8">'

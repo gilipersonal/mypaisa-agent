@@ -1,6 +1,5 @@
-/* MA-505, option d3, Cut open: the things that stand on the land, made of the same cut paper as the slices, so both ways of drawing show the same thing.
-   Cuts.land(p, S, o)   the piece of land under everything      Cuts.house / car / loan / bank (p, S, o)   what the money was for
-   All are built where o.at says, o.k times as big, and turned o.turn. */
+/* MA-505, option d3, Cut open: the land, and what stands on it.
+   Cuts.land(p, S, o)   the piece of land under everything      Cuts.guest(p, S, o)   what the money was for: MA-503's own picture of it */
 (function () {
 	'use strict';
 	var Cuts = (window.Cuts = {}), mix = Paper.mix, PI = Math.PI;
@@ -21,44 +20,17 @@
 	};
 	Cuts.stone = function (p, S, x, z, r, t) { var c = S.c('stone', 'pale').to(S.c(t, 'pale'), 0.5); p.cone(x, 0, z, r, r * 0.7, 5, c, c.to(S.c('cream'), 0.4), r * 0.45, x); p.face([0, 1, 2, 3, 4].map(function (i) { var a = x + i / 5 * PI * 2; return [x + Math.sin(a) * r * 0.45, r * 0.7, z + Math.cos(a) * r * 0.45]; }), c.to(S.c('cream'), 0.5)); return p; };
 
-	/* a home: two floors under a steep roof, its door to the front, a bay, a chimney, a path and a hedge */
-	Cuts.house = function (p, S, o) {
-		p.in_(o); var t = o.tone, wall = S.c('cream'), side = S.c('cream').to(S.c('sand'), 0.42), roof = S.c(t), roof2 = S.c(t, 'deep'), trim = S.c('cream', 'wash'), glass = S.c('glass'), door = S.c(o.door || 'c1'), wood = S.c('c4', 'deep'), leaf = S.c('leaf'), leaf2 = S.c('leaf', 'lit'), w = 2.3, d = 1.7, h = 1.5, f = d / 2, night = S.night;
-		function win(x, y, ww, hh, z) { p.face([[x - ww / 2 - 0.05, y - 0.05, z + 0.012], [x + ww / 2 + 0.05, y - 0.05, z + 0.012], [x + ww / 2 + 0.05, y + hh + 0.05, z + 0.012], [x - ww / 2 - 0.05, y + hh + 0.05, z + 0.012]], trim); [[-1, 0], [0, 1]].forEach(function (q) { var a = x + q[0] * ww / 2 + 0.015, b = x + q[1] * ww / 2 - 0.015; p.face([[a, y, z + 0.026], [b, y, z + 0.026], [b, y + hh, z + 0.026], [a, y + hh, z + 0.026]], glass, night); }); }
-		function sidewin(y, z, ww, hh) { var x = w / 2; p.face([[x + 0.012, y - 0.05, z + ww / 2 + 0.05], [x + 0.012, y - 0.05, z - ww / 2 - 0.05], [x + 0.012, y + hh + 0.05, z - ww / 2 - 0.05], [x + 0.012, y + hh + 0.05, z + ww / 2 + 0.05]], trim); p.face([[x + 0.026, y, z + ww / 2], [x + 0.026, y, z - ww / 2], [x + 0.026, y + hh, z - ww / 2], [x + 0.026, y + hh, z + ww / 2]], glass, night); }
-		p.box(0, 0, 0, w + 0.1, 0.12, d + 0.1, S.c('stone', 'pale')); p.face([[-w / 2, 0.12, f], [w / 2, 0.12, f], [w / 2, h, f], [-w / 2, h, f]], wall); p.face([[w / 2, 0.12, f], [w / 2, 0.12, -f], [w / 2, h, -f], [w / 2, h + 1.02, 0], [w / 2, h, f]], side); p.face([[w / 2, 0.12, -f], [-w / 2, 0.12, -f], [-w / 2, h, -f], [w / 2, h, -f]], side); p.face([[-w / 2, 0.12, -f], [-w / 2, 0.12, f], [-w / 2, h, f], [-w / 2, h + 1.02, 0], [-w / 2, h, -f]], side);
-		/* the roof: two sheets of card a little wider than the walls, with a bright edge */
-		var e = 0.2, ry = h + 1.08, oy = h - 0.2, oz = f + 0.18, x0 = -w / 2 - e, x1 = w / 2 + e, q = 0.085; p.face([[x0, oy, oz], [x1, oy, oz], [x1, ry, 0], [x0, ry, 0]], roof); p.face([[x1, h, -f], [x0, h, -f], [x0, ry, 0], [x1, ry, 0]], roof2); p.face([[x0, oy - q, oz], [x1, oy - q, oz], [x1, oy, oz], [x0, oy, oz]], trim); p.face([[x1, oy - q, oz], [x1, ry - q, 0], [x1, ry, 0], [x1, oy, oz]], trim); p.face([[x1, ry - q, 0], [x1, h - q, -f], [x1, h, -f], [x1, ry, 0]], trim); [0.27, 0.54, 0.79].forEach(function (v) { var y = mix(oy, ry, v), z = mix(oz, 0, v); p.face([[x0, y, z + 0.012], [x1, y, z + 0.012], [x1, y + 0.035, z + 0.004], [x0, y + 0.035, z + 0.004]], roof2); });
-		p.box(-0.62, h + 0.5, -0.1, 0.34, 0.92, 0.34, S.c('c1', 'deep'), S.c('c1'), S.c('c1', 'dark')); p.box(-0.62, h + 1.42, -0.1, 0.42, 0.09, 0.42, trim);
-		/* a dormer */
-		p.box(0.52, h + 0.2, 0.55, 0.62, 0.5, 0.5, wall, wall, side); win(0.52, h + 0.28, 0.36, 0.32, 0.8); p.face([[0.13, h + 0.68, 0.88], [0.91, h + 0.68, 0.88], [0.52, h + 0.98, 0.88]], trim); p.face([[0.91, h + 0.68, 0.88], [0.91, h + 0.68, 0.16], [0.52, h + 0.98, 0.1], [0.52, h + 0.98, 0.88]], roof2); p.face([[0.13, h + 0.68, 0.16], [0.13, h + 0.68, 0.88], [0.52, h + 0.98, 0.88], [0.52, h + 0.98, 0.1]], roof);
-		win(-0.68, 0.42, 0.56, 0.52, f); win(0.72, 0.42, 0.56, 0.52, f); sidewin(0.44, 0.1, 0.5, 0.52); sidewin(1.42, 0, 0.36, 0.42);
-		p.face([[-0.16, 0.12, f + 0.015], [0.3, 0.12, f + 0.015], [0.3, 0.98, f + 0.015], [-0.16, 0.98, f + 0.015]], trim); p.face([[-0.11, 0.12, f + 0.03], [0.25, 0.12, f + 0.03], [0.25, 0.92, f + 0.03], [-0.11, 0.92, f + 0.03]], door); p.box(0.07, 1.02, f + 0.14, 0.72, 0.07, 0.34, roof, roof, roof2); p.box(0.07, 0, f + 0.16, 0.56, 0.1, 0.3, S.c('stone', 'pale'));
-		if (o.plain) return p.in_();
-		p.face([[-0.14, 0.012, f + 0.3], [0.28, 0.012, f + 0.3], [0.44, 0.012, f + (o.path || 1.05)], [-0.22, 0.012, f + (o.path || 1.05)]], S.c('sand').to(S.c('cream'), 0.35)); p.box(-0.82, 0, f + 0.34, 0.98, 0.2, 0.2, leaf, leaf2); p.box(0.92, 0, f + 0.34, 0.86, 0.2, 0.2, leaf, leaf2); return p.in_();
-	};
-
-	/* a family hatchback, seen from its side: its sides are one piece of card each, the glass and the wheels are laid on */
-	Cuts.car = function (p, S, o) {
-		p.in_(o); var t = o.tone, body = S.c(t, 'lit'), low = S.c(t), dark = S.c(t, 'deep'), glass = S.c('glass').to(S.c('water'), S.night ? 0 : 0.25), trim = S.c('cream', 'wash'), black = S.c('ink'), w = 0.78;
-		var sill = [[-1.72, 0.34], [1.74, 0.34], [1.82, 0.52], [1.8, 0.8], [1.5, 0.98], [0.84, 1.06], [-1.44, 1.08], [-1.78, 0.98], [-1.82, 0.56]], cab = [[-1.4, 1.07], [0.86, 1.06], [0.28, 1.6], [-0.06, 1.68], [-0.86, 1.68], [-1.2, 1.6]];
-		function lid(i) { return i === 3 || i === 4 || i === 5 ? body : i < 1 ? black : low; } p.cut(sill, -w, w, body, lid, low); p.cut(cab, -w + 0.1, w - 0.1, body, function (i) { return i === 1 || i === 5 ? glass : body; }, low);
-		[[[-1.22, 1.13], [-0.5, 1.13], [-0.5, 1.58], [-0.86, 1.58], [-1.08, 1.52]], [[-0.42, 1.13], [0.66, 1.13], [0.24, 1.5], [-0.04, 1.58], [-0.42, 1.58]]].forEach(function (q) { p.face(q.map(function (c) { return [c[0], c[1], w - 0.088]; }), glass, false); });
-		p.face([[-1.8, 0.62, w + 0.01], [1.81, 0.62, w + 0.01], [1.81, 0.68, w + 0.01], [-1.8, 0.68, w + 0.01]], dark); p.face([[-0.46, 0.4, w + 0.014], [-0.44, 0.4, w + 0.014], [-0.44, 1.06, w + 0.014], [-0.46, 1.06, w + 0.014]], dark); [-0.72, 0.3].forEach(function (x) { p.face([[x, 0.86, w + 0.014], [x + 0.2, 0.86, w + 0.014], [x + 0.2, 0.91, w + 0.014], [x, 0.91, w + 0.014]], trim); });
-		/* its nose: two lamps, a grille and a number plate */
-		[[0.3, 0.68], [-0.68, -0.3]].forEach(function (q) { p.face([[1.815, 0.62, q[1]], [1.815, 0.62, q[0]], [1.808, 0.8, q[0]], [1.808, 0.8, q[1]]], S.c('gold', 'pale'), true); }); p.face([[1.83, 0.46, 0.34], [1.83, 0.46, -0.34], [1.826, 0.58, -0.34], [1.826, 0.58, 0.34]], trim);
-		[-1.08, 1.12].forEach(function (x) { p.disc(x, 0.33, w - 0.22, w + 0.035, 0.345, 14, black, S.c('ink').to(S.c('stone'), 0.2)); p.disc(x, 0.33, w + 0.03, w + 0.05, 0.19, 8, S.c('stone', 'pale')); p.disc(x, 0.33, -w - 0.02, -w + 0.2, 0.345, 10, black); }); return p.in_();
-	};
-
-	/* a loan to a person: one sheet with its lines, signed, held by a pen */
-	Cuts.loan = function (p, S, o) {
-		p.in_(o); var t = o.tone, page = S.c('cream', 'wash'), edge = S.c(t, 'pale'), line = S.c('stone', 'pale'), i, lean = 0.2; function on(x, y, z) { return [x, 0.14 + y * Math.cos(lean) + z * Math.sin(lean), -y * Math.sin(lean) + z * Math.cos(lean)]; }
-		function slip(x0, y0, x1, y1, z, c) { p.face([on(x0, y0, z), on(x1, y0, z), on(x1, y1, z), on(x0, y1, z)], c); } p.face([on(-0.92, 0, 0.06), on(0.92, 0, 0.06), on(0.92, 2.5, 0.06), on(-0.92, 2.5, 0.06)], page); p.face([on(0.92, 0, 0.06), on(0.92, 0, -0.03), on(0.92, 2.5, -0.03), on(0.92, 2.5, 0.06)], edge); p.face([on(0.92, 0, -0.03), on(-0.92, 0, -0.03), on(-0.92, 2.5, -0.03), on(0.92, 2.5, -0.03)], edge); p.face([on(-0.92, 2.5, 0.06), on(0.92, 2.5, 0.06), on(0.92, 2.5, -0.03), on(-0.92, 2.5, -0.03)], page);
-		slip(-0.92, 2.14, 0.92, 2.5, 0.066, S.c(t)); for (i = 0; i < 4; i++) slip(-0.68, 1.78 - i * 0.26, i === 3 ? 0.1 : 0.68, 1.87 - i * 0.26, 0.07, line); slip(-0.68, 0.34, 0.5, 0.37, 0.07, S.c('stone'));
-		/* the name, in ink */
-		var w = [[-0.6, 0.42], [-0.5, 0.72], [-0.4, 0.44], [-0.28, 0.64], [-0.2, 0.44], [-0.06, 0.6], [0.04, 0.45], [0.36, 0.55]]; w.slice(1).forEach(function (b, k) { var a = w[k], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), nx = -dy / l * 0.032, ny = dx / l * 0.032; p.face([on(a[0] - nx, a[1] - ny, 0.075), on(b[0] - nx, b[1] - ny, 0.075), on(b[0] + nx, b[1] + ny, 0.075), on(a[0] + nx, a[1] + ny, 0.075)], S.c('c2', S.night ? 'lit' : 'deep')); });
-		p.box(0, 0, 0.02, 2.1, 0.14, 0.62, S.c(t), S.c(t, 'pale'), S.c(t, 'deep'));
-		/* the pen, standing in the foot beside it */
-		var px = 0.72, pz = 0.34; p.cone(px, 0.14, pz, 0.075, 1.1, 6, S.c('c1'), S.c('c1', 'lit'), 0.075); p.cone(px, 1.24, pz, 0.075, 0.2, 6, S.c('gold'), null, 0.03); return p.in_();
+	/* what the money was for: one of MA-503's own pictures, standing on this land. In 3D its real solids are poured here, under the same sun; on the plain canvas it is its flat twin.
+	   o.type, o.facts, o.at, o.k times as big; o.face: how it is turned to whoever looks, whatever the angle of the land; o.box: what a finger can hit; o.wide: how wide its twin's sheet is, for k 1; o.more(S, b): what stands round it */
+	Cuts.guest = function (p, S, o) {
+		var k = o.k || 1, at = o.at, b = o.box || [2, 2, 1.2], turn = o.turn || 0, air = S.c('cream'); p.in_({ at: at, turn: turn }).box(0, 0, 0, b[0] * k, b[1] * k, b[2] * k, air).in_();
+		p.guest = {
+			foot: [at[0] + (o.nudge || 0), at[1], at[2]], wide: (o.wide || 2.35) * k, skew: o.skew, thin: o.thin,
+			flat: function (night) { return window.Flat.draw(o.type, Object.assign({ tone: o.tone, night: night, size: 900, small: false }, o.facts)); },
+			solid: function (T, night) {
+				var X = window.Stuff(T, night), heap = X.build(), node; window.Things.pour(X, heap, o.type, Object.assign({}, o.facts, { tone: o.tone }), { at: at, turn: turn, k: k }); if (o.more) o.more(X, heap); node = window.Things.done(X, heap, o.type);
+				return { node: node, dim: function (f) { X.skins.forEach(function (m) { m.color.setScalar(Math.min(1.06, f)); }); }, free: function () { node.traverse(function (m) { if (m.isMesh) m.geometry.dispose(); }); X.free(); } };
+			}
+		}; return p;
 	};
 })();

@@ -3,10 +3,10 @@
    var g = Hold({ host, thing, tone, last, now, step, left, ... })
      thing 'home' | 'letter' | 'car' | 'card'    last, now places on the dial (a month each, 0 the day it was borrowed)    step how far one place turns the island, in radians
      left(p) -> 0..1, the dark share of the rock    courses how many courses the whole rock has    rise the place where the chain lets go, or null    pays(m) -> { off, int, ahead } in parts of a payment
-     marks [{ at, what }]    age(p) 0..1, how old the garden is    hour(p) 0..1    whole: everything turns, not the ground alone, and it never ends (a card, a paper)    face { front(x, w, h), back(x, w, h) } for a card
+     marks [{ at, what }]    age(p) 0..1, how old the garden is    hour(p) 0..1    whole: everything turns, not the ground alone, and it never ends (a card, a paper)    front(x, w, h), back(x, w, h) draw the two faces of a card
      sockets [{ id, a, shape }]    date the words carved in the rock
    g.go(p, ms)    g.near(id | null, ms)    g.fit(pad, ms)    g.at(id) -> { x, y, front }    g.glow(id | null)    g.hide(on)    g.night(on)    g.arrive(ms)    g.on('move' | 'stop' | 'part' | 'frame', fn)    g.flat    g.free()
-   It draws only when something moves, and gives up pixels, then shadows, when its frames come late. */
+   What stands on it is in d2/things.js. It draws only when something moves, and gives up pixels, then shadows, when its frames come late. */
 (function () {
 	'use strict';
 	var HERE = (document.currentScript && document.currentScript.src) || location.href, PI = Math.PI, TAU = PI * 2, B = window.Bits, clamp = B.clamp, mix = B.mix, soft = B.soft, out = B.out;
@@ -38,7 +38,7 @@
 		function clear() { var p = st.pad; return { x: p.left, y: p.top, w: Math.max(60, size.w - p.left - p.right), h: Math.max(60, size.h - p.top - p.bottom) }; }
 		function put(v, P) { var x = v[0] - P.x, y = v[1] - P.y, z = v[2] - P.z, ca = Math.cos(P.a), sa = Math.sin(P.a), x1 = x * ca - z * sa, z1 = x * sa + z * ca, cu = Math.cos(P.u), su = Math.sin(P.u), k = P.f / Math.max(1, P.D - y * su - z1 * cu); return { x: P.cx + x1 * k, y: P.cy - (y * cu - z1 * su) * k, k: k, d: z1 }; }
 		function rest() {
-			var c = clear(), high = o.top + (o.rise === null ? 0 : 0.35), P = { x: 0, y: 0, z: 0, a: 0, u: o.up === undefined ? UP : o.up, D: FAR, f: 1, cx: 0, cy: 0 }, b = [1e9, -1e9, 1e9, -1e9], i, low = Y0 - o.depth - (o.rise === null ? 0.1 : 0.4), pts = [[-1, high, 0], [1, high, 0]], r1 = X.prof(Y0 - o.depth);
+			var c = clear(), high = o.top + (o.rise === null ? 0 : 0.12), P = { x: 0, y: 0, z: 0, a: 0, u: o.up === undefined ? UP : o.up, D: FAR, f: 1, cx: 0, cy: 0 }, b = [1e9, -1e9, 1e9, -1e9], i, low = Y0 - o.depth - 0.08, pts = [[-1, high, 0], [1, high, 0]], r1 = X.prof(Y0 - o.depth);
 			for (i = 0; i < 24; i++) { var s = Math.sin(i / 24 * TAU), q = Math.cos(i / 24 * TAU); pts.push([s * R * 1.02, -0.1, q * R * 1.02], [s * r1, low, q * r1]); }
 			pts.forEach(function (v) { var z = put(v, P); b = [Math.min(b[0], z.x), Math.max(b[1], z.x), Math.min(b[2], z.y), Math.max(b[3], z.y)]; }); var f = Math.min(c.w / (b[1] - b[0]), c.h / (b[3] - b[2])); P.f = f; P.cx = c.x + c.w / 2; P.cy = c.y + c.h / 2 - (b[2] + b[3]) / 2 * f; return P;
 		}
@@ -46,7 +46,7 @@
 		d.goal = function () { return st.near ? near(st.near) : rest(); };
 		d.pose = function () { if (!cam) return memo || (memo = d.goal()); var e = cam.ease(cam.t), A = cam.from, Z = cam.to || (cam.to = d.goal()), P = {}; ['x', 'y', 'z', 'a', 'u', 'cx', 'cy'].forEach(function (k) { P[k] = mix(A[k], Z[k], e); }); P.D = mix(A.D, Z.D, e); P.f = Math.exp(mix(Math.log(A.f / A.D), Math.log(Z.f / Z.D), e)) * P.D; return P; };
 		d.put = function (v) { return put(v, d.pose()); }; d.lens = function () { var P = d.pose(); return function (v) { return put(v, P); }; };
-		d.rise = function () { var e = soft(d.fr); return 0.6 * e; }; d.spin = function () { return d.fr <= 0 || d.fr >= 1 ? 0 : TAU * soft(d.fr); };
+		d.rise = function () { return 0.34 * soft(d.fr); }; d.spin = function () { return d.fr <= 0 || d.fr >= 1 ? 0 : TAU * soft(d.fr); };
 		d.turn = function () { return -d.x * o.step; };
 		/* where a part is now. A point on the rock's side is taken where the rock is seen at its edge, so that a plate stands clear of it */
 		d.anchor = function (id) {
@@ -137,11 +137,11 @@
 		}
 		function build() {
 			S = window.Stuff(T, st.night); var scene = new T.Scene(), C = B.Paint(S, o.tone), isle = new T.Group(), turn = new T.Group(), hub = new T.Group();
-			C.green = Object.assign({}, C, { roof: S.c('leaf'), roof2: S.c('leaf', 'deep'), lit: S.c('leaf', 'lit').lerp(S.c('gold'), 0.16), pale: S.c('leaf', 'pale'), wash: S.c('leaf', 'wash') }); C.ground = S.c('leaf', 'pale').lerp(S.c('leaf', 'lit'), S.night ? 0.7 : 0.3);
+			C.green = Object.assign({}, C, { roof: S.c('leaf'), roof2: S.c('leaf', 'deep'), lit: S.c('leaf', 'lit').lerp(S.c('gold'), 0.16), pale: S.c('leaf', 'pale'), wash: S.c('leaf', 'wash') }); C.ground = S.c('leaf', 'pale').lerp(S.c('leaf', 'lit'), S.night ? 0.7 : 0.55);
 			G = { scene: scene, cam: new T.PerspectiveCamera(20, 1, 1, 120), isle: isle, turn: turn, hub: hub, sets: {}, C: C, posts: [], marks: [], sock: {} }; G.light = S.light(scene, R * 1.5); scene.add(isle); isle.add(turn, hub);
 			G.skin = function (key, planes) { var k = key + (planes ? '|' + planes.map(function (p) { return p.uuid || (p.uuid = Math.random().toString(36)); }).join() : ''); if (!G.sets[k]) G.sets[k] = { key: key, list: S.skins.map(function (m) { var c = m.clone(); if (planes) { c.clippingPlanes = planes; c.clipShadows = true; } return c; }) }; return G.sets[k].list; };
 			G.dress = function (node, key, planes) { var l = G.skin(key, planes); node.traverse(function (m) { if (m.isMesh) { var at = S.skins.indexOf(m.material); if (at >= 0) m.material = l[at]; m.userData.part = m.userData.part || key; } }); return node; };
-			turf(C); if (o.rough) boulder(C); else rock(C); if (o.pays) wheel(C); if (o.sockets.length) sockets(C); if (o.rise !== null || o.chained) chain(C); G.thing = THING[o.thing]({ T: T, S: S, C: C, G: G, o: o, d: d, X: X }) || {}; w.faces = G.thing.faces || null;
+			turf(C); if (o.rough) boulder(C); else rock(C); if (o.pays) wheel(C); if (o.sockets.length) sockets(C); if (o.rise !== null || o.chained) chain(C); var made = window.Stands.get(o.thing); G.thing = made ? made({ T: T, S: S, C: C, G: G, o: o, d: d, letters: letters }) : {}; w.faces = G.thing.faces || null;
 		}
 		/* ---- the ground at the top: turf with a torn edge, and the plot the thing stands on, which does not turn with the months ---- */
 		function turf(C) {
@@ -192,11 +192,11 @@
 			var b = S.build(), i, g = C.green, step = TAU / 12; for (i = 0; i < 12; i++) [0, 1].forEach(function (r) { var a0 = (i - 0.5) * step + 0.03, a1 = (i + 0.5) * step - 0.03, m = (a0 + a1) / 2 + (r ? 0.06 : -0.05); [[a0, m - 0.012], [m + 0.012, a1]].forEach(function (q, z) { b.add(B.wedge(T, r ? 4.26 : HUB + 0.1, r ? 4.68 : 4.23, q[0], q[1], 0.05 + ((i + z + r) % 3) * 0.008), { col: C.wash.clone().lerp((i + z + r) % 2 ? S.c('sand') : C.pale, 0.34) }); }); }); G.turn.add(G.dress(b.done('path'), 'path'));
 			for (i = 0; i < 12; i++) {
 				var n = new T.Group(), p = { node: n, i: i }; n.position.set(Math.sin(i * step) * RING, 0.05, Math.cos(i * step) * RING); n.rotation.y = i * step; n.userData.slot = i;
-				[['off', g.roof, g.lit, false], ['int', S.c('gold').lerp(S.c('sand'), 0.25), S.c('gold', 'pale'), false], ['offA', g.pale, g.wash, true], ['intA', S.c('gold', 'pale'), S.c('gold', 'wash'), true]].forEach(function (q) { var z = S.build(); z.box(0.5, 1, 0.36, { col: q[1], top: q[2], clear: q[3] }); p[q[0]] = G.dress(z.done(q[0]), 'pay'); n.add(p[q[0]]); });
+				[['off', g.roof, g.lit, false], ['int', S.c('gold').lerp(S.c('sand'), 0.1), S.c('gold', 'lit'), false], ['offA', g.pale, g.wash, true], ['intA', S.c('gold', 'pale'), S.c('gold', 'wash'), true]].forEach(function (q) { var z = S.build(); z.box(0.5, 1, 0.36, { col: q[1], top: q[2], clear: q[3] }); p[q[0]] = G.dress(z.done(q[0]), 'pay'); n.add(p[q[0]]); });
 				var f = S.build(); f.box(0.66, 0.05, 0.52, { col: C.stone }); n.add(G.dress(f.done('foot'), 'pay')); G.turn.add(n); G.posts.push(p);
 			}
 			b = S.build(); b.add(new T.TorusGeometry(0.5, 0.036, 5, 28).rotateX(PI / 2), { at: [0, 0.07, RING], col: C.gold, glow: true }); G.isle.add(G.ring = G.dress(b.done('ring'), 'path'));
-			o.marks.forEach(function (m) { var b2 = S.build(), a = m.at * step, node; B.MARK[m.what](B.Place(S, b2), C, m); node = G.dress(b2.done(m.what), 'mark'); node.position.set(Math.sin(a + 0.2) * 4.5, 0.05, Math.cos(a + 0.2) * 4.5); node.rotation.y = a; G.turn.add(node); G.marks.push({ node: node, at: m.at }); });
+			o.marks.forEach(function (m) { var b2 = S.build(), a = m.at * step, node; B.mark(m.what)(B.Place(S, b2), C); node = G.dress(b2.done(m.what), 'mark'); node.position.set(Math.sin(a + 0.2) * 4.5, 0.05, Math.cos(a + 0.2) * 4.5); node.rotation.y = a; G.turn.add(node); G.marks.push({ node: node, at: m.at }); });
 		}
 		function posts(x) {
 			G.posts.forEach(function (p) {
@@ -217,58 +217,29 @@
 				var q = [], e = s.shape === 'gate' ? [[-0.4, 0.34, 0.38], [0.4, 0.34, 0.38]] : [[0, s.shape === 'square' ? 0.78 : 0.74, s.shape === 'square' ? 0.58 : 0.74]], m = new T.MeshBasicMaterial({ color: S.c('gold', S.night ? 'pale' : 'lit'), transparent: true, opacity: 0 }), beam = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, blending: S.night ? T.AdditiveBlending : T.NormalBlending });
 				e.forEach(function (r) { var f = new T.Mesh(s.shape === 'round' ? new T.CircleGeometry(r[1] / 2, 20).rotateX(-PI / 2) : new T.PlaneGeometry(r[1], r[2]).rotateX(-PI / 2), m); f.position.set(r[0], 0.075, 0); n.add(f); q.push(f);
 					var gg = s.shape === 'round' ? new T.CylinderGeometry(r[1] * 0.72, r[1] / 2, 1.5, 20, 1, true) : new T.CylinderGeometry(r[1] * 0.98, r[1] * 0.68, 1.5, 4, 1, true).rotateY(PI / 4).scale(1, 1, r[2] / r[1]), cc = [], pp = gg.attributes.position, i, hi = S.c('gold', S.night ? 'pale' : 'lit'); for (i = 0; i < pp.count; i++) { var t = pp.getY(i) > 0 ? 0 : 1; cc.push(hi.r, hi.g, hi.b, t * 0.95); } gg.setAttribute('color', new T.Float32BufferAttribute(cc, 4)); f = new T.Mesh(gg, beam); f.position.set(r[0], 0.83, 0); n.add(f); q.push(f); });
-				b = S.build(); p = B.Place(S, { add: function (a, x) { x = Object.assign({}, x, { clear: true, glow: false }); b.add(a, x); } }); GHOST[s.id](p, C, S); z.ghost = G.dress(b.done('ghost ' + s.id), 'ghost ' + s.id); z.ghost.traverse(function (c) { if (c.isMesh) { c.castShadow = false; c.renderOrder = 3; } }); n.add(z.ghost); z.m = m; z.beam = beam; z.glow = q; G.turn.add(n); G.sock[s.id] = z;
+				b = S.build(); p = B.Place(S, { add: function (a, x) { x = Object.assign({}, x, { clear: true, glow: false }); b.add(a, x); } }); ghost(s.id, p, C, S); z.ghost = G.dress(b.done('ghost ' + s.id), 'ghost ' + s.id); z.ghost.traverse(function (c) { if (c.isMesh) { c.castShadow = false; c.renderOrder = 3; z.glass = c.material; } }); n.add(z.ghost); z.m = m; z.beam = beam; z.glow = q; G.turn.add(n); G.sock[s.id] = z;
 			});
 		}
-		var GHOST = {
-			payment: function (p, C, S2) { p.box(0.5, 0.46, 0.36, { at: [0, 0.1, 0], col: C.green.lit, top: C.green.pale }).box(0.5, 0.34, 0.36, { at: [0, 0.57, 0], col: S2.c('gold', 'lit'), top: S2.c('gold', 'pale') }); },
-			rate: function (p, C, S2) { p.drum(0.07, 0.05, 0.62, { at: [0, 0.08, 0], col: C.lit, sides: 7 }).disc(0.4, 0.1, { at: [0, 1.02, 0], col: C.pale, sides: 18 }).disc(0.34, 0.12, { at: [0, 1.02, 0], col: C.wash, sides: 18 }).bar([-0.15, 0.84, 0.08], [0.15, 1.2, 0.08], 0.06, { col: C.roof2 }); [[-0.13, 1.13], [0.13, 0.91]].forEach(function (q) { p.disc(0.075, 0.05, { at: [q[0], q[1], 0.07], col: C.roof2, sides: 10 }); }); },
-			ends: function (p, C, S2) { [-0.4, 0.4].forEach(function (x) { p.box(0.17, 0.95, 0.17, { at: [x, 0.08, 0], col: C.pale }).box(0.24, 0.06, 0.24, { at: [x, 1.03, 0], col: C.lit }).ball(0.09, { at: [x, 1.17, 0], fine: 0, col: S2.c('gold', 'lit') }); }); [0.24, 0.46, 0.68].forEach(function (y) { p.box(0.56, 0.06, 0.06, { at: [-0.18, y, 0.24], turn: [0, 0.9, 0], col: C.wash }); }); }
-		};
+		/* what would stand in an empty place, as clear as glass: a payment, a rate, the gate at the end */
+		function ghost(id, p, C, S2) {
+			if (id === 'payment') p.box(0.56, 0.52, 0.42, { at: [0, 0.1, 0], col: C.green.lit, top: C.green.pale }).box(0.56, 0.38, 0.42, { at: [0, 0.63, 0], col: S2.c('gold', 'lit'), top: S2.c('gold', 'pale') });
+			else if (id === 'rate') { p.drum(0.08, 0.06, 0.62, { at: [0, 0.08, 0], col: C.lit, sides: 7 }).disc(0.46, 0.1, { at: [0, 1.06, 0], col: C.pale, sides: 18 }).disc(0.39, 0.13, { at: [0, 1.06, 0], col: C.wash, sides: 18 }).bar([-0.17, 0.85, 0.09], [0.17, 1.27, 0.09], 0.075, { col: C.roof2 }); [[-0.15, 1.19], [0.15, 0.93]].forEach(function (q) { p.disc(0.09, 0.06, { at: [q[0], q[1], 0.08], col: C.roof2, sides: 10 }); }); }
+			else { [-0.4, 0.4].forEach(function (x) { p.box(0.19, 1.0, 0.19, { at: [x, 0.08, 0], col: C.pale }).box(0.27, 0.07, 0.27, { at: [x, 1.08, 0], col: C.lit }).ball(0.1, { at: [x, 1.24, 0], fine: 0, col: S2.c('gold', 'lit') }); }); [0.28, 0.52, 0.76].forEach(function (y) { p.box(0.62, 0.07, 0.07, { at: [0, y, 0], col: C.wash }); }); }
+		}
 		/* ---- the chain: it goes down to whoever lent the money. It carries no figure ---- */
 		function chain(C) {
 			var lo = Y0 - o.depth, b = S.build(), iron = S.c('ink').lerp(S.c('stone', 'lit'), S.night ? 0.55 : 0.2), n = G.chain = new T.Group(), c = Models.chain(S, { links: 9, pitch: 0.46 }); b.add(new T.CylinderGeometry((o.foot || 2.7) * 0.5, (o.foot || 2.7) * 0.42, 0.16, 14), { at: [0, -0.06, 0], col: iron }).add(new T.TorusGeometry(0.24, 0.075, 6, 14), { at: [0, -0.34, 0], col: iron, soft: true }); n.add(G.dress(b.done('clasp'), 'chain')); c.position.y = -0.5; n.add(G.dress(c, 'chain')); n.position.y = lo; G.scene.add(n);
 		}
-		/* ---- what the loan bought ---- */
-		var THING = {
-			home: function (Q) { var h = B.home(Q); return { set: function (x) { h.set(o.age(x)); } }; },
-			letter: function (Q) { lift(Q, 'letter', 1.2, [0, 0.1, -0.15]); return {}; },
-			car: function (Q) {
-				lift(Q, 'car', 1.24, [0, 0.1, 0], function (x, y, z) { return (y > 0.95 && ((x > 0.75 && z < -1.12) || (x > 1.25 && y > 1.5 && y < 2.9))) || (y > 0.06 && y < 0.62 && (Math.hypot(x + 2.15, z - 0.75) < 0.46 || Math.hypot(x + 0.2, z - 2.34) < 0.5)); }); var b = S.build(), p = B.Place(S, b), iron = S.c('ink').lerp(S.c('stone', 'lit'), S.night ? 0.6 : 0.24), coil = new T.Group(), i, n = 26, link = new T.TorusGeometry(0.13, 0.042, 5, 9).applyMatrix4(new T.Matrix4().makeScale(1.55, 1, 1));
-				/* the chain that held it, lying on the grass: two loose turns and a tail */
-				for (i = 0; i < n; i++) { var f = i * 0.56, r = 0.62 - i * 0.008, x = i < 20 ? Math.sin(f) * r : 0.62 + (i - 20) * 0.27, z = i < 20 ? Math.cos(f) * r * 0.8 : 0.34 + Math.sin(i) * 0.1, a = i < 20 ? f : 0.2 * Math.cos(i); p.add(link, { at: [x, 0.06 + (i < 20 ? Math.floor(i / 11) * 0.1 : 0) + (i % 2) * 0.03, z], turn: [i % 2 ? PI / 2 : 0.5, a, 0], col: iron, soft: true }); }
-				coil.add(G.dress(b.done('coil'), 'coil')); coil.position.set(-1.0, 0.12, 2.75); G.hub.add(coil); return { set: function () { var e = soft((d.fr - 0.45) / 0.5); coil.visible = e > 0.01; coil.scale.setScalar(Math.max(0.01, e)); coil.position.y = 0.12 + (1 - e) * 1.2; } };
-			},
-			card: function (Q) { return card(Q); }
-		};
-		/* what stands on the island in ../MA-496/1d/things.js, without that island; leaves are green here, whatever colour the loan wears */
-		function lift(Q, what, k, at, leaf) { var m = Models.debt(S, { what: what, tone: o.tone }), n = new T.Group(), a = S.c('leaf', 'deep'), b = S.c('leaf', 'lit'), t = new T.Color(); if (leaf) m.node.traverse(function (c) { if (!c.geometry || !c.geometry.attributes.color) return; var p = c.geometry.attributes.position, q = c.geometry.attributes.color, i; for (i = 0; i < p.count; i++) if (leaf(p.getX(i), p.getY(i), p.getZ(i))) { t.copy(a).lerp(b, clamp((0.3 * q.getX(i) + 0.6 * q.getY(i) + 0.1 * q.getZ(i) - 0.06) * 2.6, 0, 1)); q.setXYZ(i, t.r, t.g, t.b); } }); m.node.children.slice(1).forEach(function (c) { n.add(c); }); m.node.traverse(function (c) { if (c.geometry) c.geometry.dispose(); }); n.scale.setScalar(k); n.position.set(at[0], at[1], at[2]); n.rotation.y = o.yaw || 0; G.hub.add(G.dress(n, 'thing')); }
-		function card(Q) {
-			var W = 7.3, H = 4.6, r = 0.36, s = new T.Shape(), x = -W / 2, y = -H / 2, C = Q.C, b = S.build(), p = B.Place(S, b), group = new T.Group(), all = [], die = S.dice('card'), i;
-			s.moveTo(x + r, y); s.lineTo(x + W - r, y); s.quadraticCurveTo(x + W, y, x + W, y + r); s.lineTo(x + W, y + H - r); s.quadraticCurveTo(x + W, y + H, x + W - r, y + H); s.lineTo(x + r, y + H); s.quadraticCurveTo(x, y + H, x, y + H - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
-			b.add(new T.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: true, bevelSize: 0.035, bevelThickness: 0.035, bevelSegments: 1, curveSegments: 6 }).translate(0, 0, -0.05), { col: S.c('cream') }); group.add(G.dress(b.done('card'), 'thing'));
-			var geo = new T.ShapeGeometry(s, 6), uv = geo.attributes.uv, po = geo.attributes.position; for (i = 0; i < uv.count; i++) uv.setXY(i, (po.getX(i) + W / 2) / W, (po.getY(i) + H / 2) / H);
-			['front', 'back'].forEach(function (k, j) { var cv = document.createElement('canvas'); cv.width = 1168; cv.height = 736; var t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; var m = new T.Mesh(geo, new T.MeshLambertMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: S.night ? 0.4 : 0.22 })); m.position.z = j ? -0.088 : 0.088; m.rotation.y = j ? PI : 0; m.userData.part = 'thing'; m.receiveShadow = true; group.add(m); all.push({ cv: cv, t: t, k: k, m: m }); });
-			/* a band of light that crosses the face as it is turned */
-			var gc = document.createElement('canvas'), gx = gc.getContext('2d'), gr; gc.width = 512; gc.height = 64; gr = gx.createLinearGradient(0, 0, 512, 0); [[0, 0], [0.42, 0], [0.49, 0.5], [0.52, 0.1], [0.55, 0.34], [0.6, 0], [1, 0]].forEach(function (q) { gr.addColorStop(q[0], 'rgba(255,255,255,' + q[1] + ')'); }); gx.fillStyle = gr; gx.fillRect(0, 0, 512, 64); var gt = new T.CanvasTexture(gc), shine = []; gt.matrixAutoUpdate = true; gt.rotation = -0.5; gt.center.set(0.5, 0.5);
-			[1, -1].forEach(function (q) { var m = new T.Mesh(geo, new T.MeshBasicMaterial({ map: gt, transparent: true, opacity: 0.55, depthWrite: false })); m.position.z = q * 0.096; m.rotation.y = q < 0 ? PI : 0; m.userData.part = 'thing'; group.add(m); shine.push(m); });
-			Hold.cardGroup = group; group.position.set(0, 0.52 + H / 2, 0); group.rotation.x = -0.05; G.hub.add(group);
-			b = S.build(); p = B.Place(S, b); [[3.9, 0.3, 1.5, 0.1], [3.3, 0.34, 1.05, 0.38]].forEach(function (q, k) { p.box(q[0], q[1], q[2], { at: [0, q[3], 0], col: k ? C.wash : C.stone, rough: 0.02 }); }); [[-2.55, 1.2, 0.34], [-2.1, 1.75, 0.24], [2.5, 1.3, 0.32], [2.95, 0.6, 0.24], [-2.9, -0.9, 0.36], [2.6, -1.4, 0.36]].forEach(function (q) { B.bush(p.sub([q[0], 0.1, q[1]]), C, q[2], die); });
-			/* a mooring post, its rope loose: nothing is tied to it */
-			var q2 = p.sub([1.6, 0.1, 2.35]); q2.drum(0.2, 0.17, 0.85, { col: S.c('sand'), sides: 9 }).drum(0.25, 0.25, 0.1, { at: [0, 0.85, 0], col: C.roof, sides: 9 }); [0.3, 0.4, 0.5].forEach(function (h) { q2.add(new T.TorusGeometry(0.22, 0.05, 5, 12).rotateX(PI / 2), { at: [0, h, 0], col: S.c('cream') }); }); for (i = 0; i < 9; i++) q2.ball(0.055, { at: [0.3 + i * 0.1, 0.06, 0.2 + Math.sin(i * 0.9) * 0.12], fine: 0, col: S.c('cream') });
-			for (i = 0; i < 26; i++) { var a = die() * TAU, rr = 3.9 + die() * 0.8; b.add(new T.IcosahedronGeometry(0.07 + die() * 0.03, 0), { at: [Math.sin(a) * rr, 0.12 + die() * 0.05, Math.cos(a) * rr], col: [S.c('cream'), S.c('gold'), S.c('c2', 'lit')][i % 3] }); } G.hub.add(G.dress(b.done('stand'), 'plot'));
-			function faces() { all.forEach(function (q) { o.face[q.k](q.cv.getContext('2d'), q.cv.width, q.cv.height, st.night); q.t.needsUpdate = true; }); } faces(); letters(faces); G.own = all.map(function (q) { return q.m; }).concat(shine);
-			return { faces: faces, set: function (x) { var a = d.turn(); gt.offset.x = Math.sin(a) * 1.1 + 0.34; } };
-		}
 		/* ---- a frame ---- */
 		function draw(gap) {
-			if (!G) return; var P = d.pose(), W = d.size.w, H = d.size.h, c = G.cam, x = d.x, L = G.light, up = d.rise(), y = X.line(x), h = o.face ? 0 : d.hid;
+			if (!G) return; var P = d.pose(), W = d.size.w, H = d.size.h, c = G.cam, x = d.x, L = G.light, up = d.rise(), y = X.line(x), h = o.front ? 0 : d.hid;
 			/* frames that come late cost pixels first, then shadows */
 			if (w.drawn && w.drawn.frames > 20 && gap > 24 && gap < 200) { if (++late > 14) { late = 0; if (pr > 1) { pr = Math.max(1, pr - 0.35); ren.setPixelRatio(pr); ren.setSize(W, H, false); } else shade = false; } } else if (late) late -= 0.25;
 			G.isle.position.y = up; G.turn.rotation.y = d.turn() + d.spin(); G.hub.rotation.y = (o.whole ? d.turn() : d.sway) + d.spin(); if (G.posts.length) { posts(x); G.ring.visible = !!o.pays(Math.round(x)); }
 			if (G.level) { var f = clamp(o.left(x), 0, 1), line = h > 0.5 ? Y0 - o.depth * (d.fr > 0.5 && o.rise !== null ? 1 : 0) : y; G.under.constant = line + up; G.over.constant = -(line + up); G.dark.visible = line > Y0 - o.depth + 0.004; G.mine.visible = line < Y0 - 0.004; G.level.visible = h < 0.5 && f > 0.002 && f < 0.998; G.level.position.y = line; G.level.scale.set(X.prof(line) + 0.2, 1, X.prof(line) + 0.2); }
 			if (G.chain) { var e = clamp(d.fr * 1.25, 0, 1); G.chain.visible = e < 0.99; G.chain.position.y = Y0 - o.depth + (d.fr > 0 ? 0 : up) - e * e * 11; G.chain.rotation.z = e * 0.3; G.chain.rotation.y = o.whole ? d.turn() : 0; }
-			Object.keys(G.sock).forEach(function (k) { var z = G.sock[k], q = d.lit[k] || 0; z.m.opacity = mix(0.1, 1, q); z.beam.opacity = q * (S.night ? 0.55 : 0.66); z.glow.forEach(function (n) { if (n.material === z.beam) { n.visible = q > 0.01; n.scale.y = mix(0.3, 1, q); } }); z.ghost.visible = q > 0.02; z.ghost.scale.set(1, Math.max(0.01, soft(q)), 1); });
+			/* an empty place asks at rest, by a low light and a thing of glass; touched, it fills */
+			Object.keys(G.sock).forEach(function (k) { var z = G.sock[k], q = d.lit[k] || 0; z.m.opacity = mix(0.62, 1, q); z.beam.opacity = mix(0.3, 0.7, q) * (S.night ? 0.8 : 1); z.glow.forEach(function (n) { if (n.material === z.beam) n.scale.y = mix(0.62, 1, q); }); if (z.glass) z.glass.opacity = mix(0.5, 0.9, q); z.ghost.scale.setScalar(mix(0.86, 1.06, soft(q))); });
 			if (G.thing.set) G.thing.set(x);
 			L.set(clamp(o.hour(x), -0.3, 1), { x: 0, y: -0.6, z: 0 }); L.sun.shadow.normalBias = 0.022; L.sun.shadow.bias = -0.0004; L.sky.intensity *= 1.06;
 			c.fov = 2 * Math.atan(H / 2 / P.f) * 180 / PI; c.aspect = W / H; c.near = Math.max(1, P.D - 15); c.far = P.D + 18; c.position.set(P.x + Math.sin(P.a) * Math.cos(P.u) * P.D, P.y + Math.sin(P.u) * P.D, P.z + Math.cos(P.a) * Math.cos(P.u) * P.D); c.rotation.set(-P.u, P.a, 0, 'YXZ'); c.setViewOffset(W, H, W / 2 - P.cx, H / 2 - P.cy, W, H); c.updateMatrixWorld(true);
@@ -279,13 +250,14 @@
 			/* a socket, and a month, are wider for a finger than they are drawn */
 			Object.keys(G.sock).forEach(function (s) { var q = d.at(s), l = Math.hypot(q.x - x, q.y - y); if (q.front && l < far) { far = l; best = s; } }); if (best) return best;
 			hit = ray.intersectObject(G.isle, true).filter(function (h) { for (var n = h.object; n; n = n.parent) if (!n.visible) return false; return !(h.object.material.clippingPlanes || []).some(function (p) { return p.distanceToPoint(h.point) < 0; }); })[0]; if (!hit) return null; k = hit.object.userData.part || '';
-			if (k === 'pay') { for (var n = hit.object; n && n.userData.slot === undefined; n = n.parent); if (n) { var m = Hold.month(n.userData.slot, d.x); return Math.abs(m - Math.round(d.x)) < 1 ? 'pay' : { at: m }; } } return { thing: 'thing', owed: 'owed', own: 'own', chain: 'chain', date: 'date', coil: 'coil', plot: 'thing', turf: 'own', line: 'owed' }[k] || (o.thing === 'home' && /^(base|rose|roof|owed|rest|body)$/.test(k) ? 'thing' : null);
+			if (k === 'pay') { for (var n = hit.object; n && n.userData.slot === undefined; n = n.parent); if (n) { var m = Hold.month(n.userData.slot, d.x); return Math.abs(m - Math.round(d.x)) < 1 ? 'pay' : { at: m }; } } return part(k);
 		}
+		function part(k) { switch (k) { case 'rest': case 'plot': case 'thing': return 'thing'; case 'turf': case 'own': return 'own'; case 'line': case 'owed': return 'owed'; case 'chain': case 'key': case 'date': case 'coil': return k; default: return null; } }
 		function scrap() { if (!G) return; G.scene.traverse(function (m) { if (m.isMesh) m.geometry.dispose(); }); (G.own || []).forEach(function (m) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); }); Object.keys(G.sets).forEach(function (k) { G.sets[k].list.forEach(function (m) { m.dispose(); }); }); if (G.light.sun.shadow.map) G.light.sun.shadow.map.dispose(); S.free(); G = null; }
 		w.free = function () { d.free(); if (unhand) unhand(); scrap(); if (ren) { ren.dispose(); ren.domElement.remove(); ren = null; } }; w.again = function () { if (!T || !ren) return; scrap(); build(); d.wake(); };
 		/* for whoever makes the still pictures of d2/stills.js; no page calls it */
 		w.parts = function () { return { G: G, ren: ren, T: T }; }; Hold.last = w; return w;
 	}
-	function face(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || 'sans-serif'; }
+	function face(v) { return getComputedStyle((window.D && window.D.rec) || document.body).getPropertyValue(v).trim() || 'sans-serif'; }
 	Hold.font = face;
 })();

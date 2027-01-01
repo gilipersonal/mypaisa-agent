@@ -35,7 +35,7 @@
 		d.use = function () { return phone || getComputedStyle(side).position !== 'absolute' ? scene.clientWidth : scene.clientWidth - side.offsetWidth - 16; };
 
 		function build() {
-			if (land) land.off(); if (L) L.free(); D.empty(scene); near = false; hero.classList.remove('near'); face(); land = o.scene(scene, { css: css.replace('--k', '--z'), use: d.use, phone: phone, at: here });
+			if (land) land.off(); if (L) L.free(); D.empty(scene); near = false; hero.classList.remove('near'); face(); land = o.scene(scene, { css: css.split('--k').join('--z'), use: d.use, phone: phone, at: here });
 			if (here !== o.first && land.at !== here) { land.at = here; land.fit(); }
 			scene.appendChild(look); scene.appendChild(home); if (o.nolook) look.hidden = true; spot(); L = D.labels(scene, [], { avoid: avoid }); if (o.foot) o.foot(scene, land, phone);
 			land.on('frame', plates); land.on('step', function (k, by, far) { if (!land.playing) tell(k, false); }); land.on('rest', function (k) { tell(k == null ? here : k, true); }); land.on('near', function (on) { near = on; hero.classList.toggle('near', on); face(); home.hidden = on || here === o.first || !!o.nohome; D.say(on ? 'Closer. Drag to turn it.' : 'Back to the land.'); plates(); }); if (o.wire) o.wire(land); plates();
@@ -88,7 +88,7 @@
 	/* ---------- the map: the whole way, small and flat, under the picture. It is the slider: drawn along with a finger, a mouse or the arrow keys, and it says the month and what is left ----------
 	   o: { t, v, now, hidden, key, label, say(m), seen(m) -> [from, to] in months, on(m), let(m) } */
 	window.WayMap = function (o) {
-		var n = el('div', 'd-map', null, { role: 'slider', tabindex: '0', 'aria-label': o.label, 'aria-valuemin': 0, 'aria-valuemax': o.t.length - 1, 'data-hold': '1', 'data-keep': '' }), cap = el('span', 'd-key', o.key), box = el('div', 'd-mini'), t0 = o.t[0], N = o.t.length - 1, at = 0, held = false, W = 0, win = null, dot = null, Hh = 24;
+		var n = el('div', 'd-map', null, { role: 'slider', tabindex: '0', 'aria-label': o.label, 'aria-valuemin': 0, 'aria-valuemax': o.t.length - 1, 'data-hold': '1', 'data-keep': '' }), cap = el('span', 'd-key', o.key), box = el('div', 'd-mini'), t0 = o.t[0], N = o.t.length - 1, at = 0, aim = null, late = 0, held = false, W = 0, win = null, dot = null, Hh = 24;
 		n.appendChild(cap); n.appendChild(box);
 		n.draw = function () {
 			D.empty(box); W = Math.max(40, box.clientWidth); var top = Math.max.apply(null, o.v), x = function (i) { return (i / N * (W - 4) + 2).toFixed(1); }, y = function (v) { return (Hh - (o.hidden ? (v ? 0.7 : 0) : v / top) * (Hh - 3)).toFixed(1); }, d = '', p = '', i, done = o.now - t0; for (i = 0; i <= N; i++) { var q = (i ? ' H' + x(i) + ' V' : 'M' + x(0) + ' ') + y(o.v[i]); d += q; if (i <= done) p += q; }
@@ -96,10 +96,12 @@
 			box.appendChild(sv('svg', { width: W, height: Hh, viewBox: '0 0 ' + W + ' ' + Hh, 'aria-hidden': 'true' }, [sv('path', { d: d + ' V' + Hh + ' H2 Z', 'class': 'mn-a' }), sv('path', { d: p + ' V' + Hh + ' H2 Z', 'class': 'mn-p' }), sv('path', { d: 'M1 ' + (Hh - 0.5) + ' H' + (W - 1), 'class': 'mn-g' }), win, dot])); n.set(at, true);
 			n.y = function (v) { return +y(v); };
 		};
-		n.set = function (m) { at = m; var i = clamp(0, m - t0, N), a = Math.floor(i), v = o.v[Math.round(i)]; if (!dot) return; dot.setAttribute('transform', 'translate(' + (i / N * (W - 4) + 2).toFixed(1) + ' 0)'); dot.lastChild.setAttribute('cy', n.y ? clamp(5, n.y(v), Hh - 5) : 5); var s = o.seen(m), l = clamp(0, s[0] - t0, N), r = clamp(0, s[1] - t0, N); win.setAttribute('x', (l / N * (W - 4) + 1).toFixed(1)); win.setAttribute('width', Math.max(6, (r - l) / N * (W - 4) + 2).toFixed(1)); n.setAttribute('aria-valuenow', Math.round(i)); n.setAttribute('aria-valuetext', D.plain(o.say(t0 + Math.round(i)))); };
+		n.set = function (m) { at = m; var i = clamp(0, m - t0, N), a = Math.floor(i), v = o.v[Math.round(i)]; if (!dot) return; dot.setAttribute('transform', 'translate(' + (i / N * (W - 4) + 2).toFixed(1) + ' 0)'); dot.lastChild.setAttribute('cy', n.y ? clamp(5, n.y(v), Hh - 5) : 5); var s = o.seen(m), l = clamp(0, s[0] - t0, N), r = clamp(0, s[1] - t0, N); win.setAttribute('x', (l / N * (W - 4) + 1).toFixed(1)); win.setAttribute('width', Math.max(6, (r - l) / N * (W - 4) + 2).toFixed(1)); if (aim != null && Math.abs(aim - m) < 0.02) aim = null; tell(aim == null ? t0 + Math.round(i) : aim); };
+		/* a key says where it is going at once, and the next key counts from there, though the walker is still on his way */
+		function tell(m) { n.setAttribute('aria-valuenow', m - t0); n.setAttribute('aria-valuetext', D.plain(o.say(m))); }
 		function to(e) { var r = box.getBoundingClientRect(); return t0 + clamp(0, (e.clientX - r.left - 2) / Math.max(1, r.width - 4) * N, N); }
-		n.addEventListener('pointerdown', function (e) { held = { x: e.clientX, go: false }; try { n.setPointerCapture(e.pointerId); } catch (q) { /* a made-up pointer */ } e.stopPropagation(); }); n.addEventListener('pointermove', function (e) { if (!held) return; if (!held.go && Math.abs(e.clientX - held.x) < 4) return; held.go = true; o.on(to(e)); }); n.addEventListener('pointerup', function (e) { if (!held) return; var h = held; held = false; o.let(Math.round(to(e)), h.go); }); n.addEventListener('pointercancel', function () { held = false; });
-		n.addEventListener('keydown', function (e) { var s = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 12, PageDown: -12 }[e.key], m = s ? clamp(t0, Math.round(at) + s, t0 + N) : e.key === 'Home' ? t0 : e.key === 'End' ? t0 + N : null; if (m == null) return; e.preventDefault(); o.let(m, false); });
+		n.addEventListener('pointerdown', function (e) { aim = null; held = { x: e.clientX, go: false }; try { n.setPointerCapture(e.pointerId); } catch (q) { /* a made-up pointer */ } e.stopPropagation(); }); n.addEventListener('pointermove', function (e) { if (!held) return; if (!held.go && Math.abs(e.clientX - held.x) < 4) return; held.go = true; o.on(to(e)); }); n.addEventListener('pointerup', function (e) { if (!held) return; var h = held; held = false; o.let(Math.round(to(e)), h.go); }); n.addEventListener('pointercancel', function () { held = false; });
+		n.addEventListener('keydown', function (e) { var s = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 12, PageDown: -12 }[e.key], m = s ? clamp(t0, (aim == null ? Math.round(at) : aim) + s, t0 + N) : e.key === 'Home' ? t0 : e.key === 'End' ? t0 + N : null; if (m == null) return; e.preventDefault(); aim = m; clearTimeout(late); late = setTimeout(function () { aim = null; tell(clamp(t0, Math.round(at), t0 + N)); }, 1000); tell(m); o.let(m, false); });
 		return n;
 	};
 
