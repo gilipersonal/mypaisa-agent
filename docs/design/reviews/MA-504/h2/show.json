@@ -1,0 +1,17 @@
+{
+  "name": "The sum, standing up",
+  "line": "What we own stands as one tall block of coloured glass, what we owe is lifted out and stands beside it, and what is left is ours.",
+  "best": "One look gives the whole sum, in very large type, and dragging the months shows the debts sink into the ground while ours fills to the top.",
+  "gives": "It is a bold poster, not a place: no island and no house in the main picture, and the smallest kind is only a thin line at the foot of the block.",
+  "pages": {
+    "home": {
+      "try": [
+        "Drag the handle along the dark line: the debts sink and ours rises, month by month.",
+        "Press Today: it jumps to the month the next loan ends. The round arrow brings you back.",
+        "Press a colour in the block, or its row under Assets: it slides out with its name and figure.",
+        "Press Akash or India: the glass keeps only that part.",
+        "Press the arrow under Pays out next: the calendar turns and the money flies up to the block."
+      ]
+    }
+  }
+}

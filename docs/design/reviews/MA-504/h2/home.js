@@ -8,7 +8,7 @@
 	function dark() { return root.classList.contains('t-dark'); }
 	function wide() { return rec.clientWidth >= 700; }
 	function pick(id) { return P.picks.filter(function (p) { return p.id === id; })[0] || ALL; }
-	function href(page) { return (page === 'assets' ? '../../MA-497/views/3a-assets-' : '../../MA-496/views/1d-debts-') + K.device + '.html#' + (dark() ? 'dark' : 'light') + (K.reduced() ? '-calm' : '') + (location.hash.indexOf('flat') > 0 ? '-flat' : ''); }
+	function href(page) { return (page === 'assets' ? '../../MA-503/views/p-assets-' : '../../MA-503/views/p-debts-') + K.device + '.html#' + (dark() ? 'dark' : 'light') + (K.reduced() ? '-calm' : '') + (location.hash.indexOf('flat') > 0 ? '-flat' : ''); }
 	function short(l) { return l.short || l.name; }
 	/* what ends when */
 	var ends = []; loans.forEach(function (l) { var e = ends.filter(function (x) { return x.v === l.atMonth; })[0]; if (e) e.ids.push(l); else ends.push({ v: l.atMonth, say: l.endLabel, ids: [l] }); }); ends.sort(function (a, b) { return a.v - b.v; });
@@ -20,7 +20,7 @@
 	if (NONE) {
 		root.classList.add('is-none'); post.classList.add('ready', 'no-sum'); H.put($('ownfg'), H.fig(H.gbp(0)));
 		var g = H.sv('svg', { 'class': 'h-ghost', viewBox: '0 0 390 556', preserveAspectRatio: 'xMidYMin meet', 'aria-hidden': 'true' }), line = { fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-dasharray': '7 7', 'stroke-linejoin': 'round' };
-		['M30 134H190V298H30Z M30 134L50 116H210L190 134 M210 116V280L190 298', 'M250 246H340V298H250Z M250 246L270 228H360L340 246 M360 228V280L340 298', 'M0 318H390'].forEach(function (d) { g.appendChild(H.sv('path', Object.assign({ d: d }, line))); }); $('pic').appendChild(g);
+		['M16 246H106V298H16Z M16 246L36 228H126L106 246 M126 228V280L106 298', 'M168 134H354V298H168Z M168 134L188 116H374L354 134 M374 116V280L354 298', 'M0 318H390'].forEach(function (d) { g.appendChild(H.sv('path', Object.assign({ d: d }, line))); }); $('pic').appendChild(g);
 		post.appendChild(el('div', 'h-none', [el('b', '', 'Your sum will stand here'), el('p', '', 'Tell MyPaisa what you own and what you owe, and it builds this page as you go.'), el('a', '', [H.icon('chat'), 'Open the chat'], { href: '#' })])); ground(); return;
 	}
 	/* the heading of a phone's page takes the colour the picture's wall has at its top, whichever light it is drawn in */
@@ -41,18 +41,20 @@
 		T.own = $('own'); T.owe = $('owe'); T.net = $('net'); post.classList.toggle('part', part);
 		H.empty(lb); if (part) { who = all5().filter(function (x) { return x.id === view; })[0]; lb.append(el('h2', 'nm', p.own.title, { id: 'h-t' }), el('button', 'h-cur', ['Everyone', H.icon('x', 's')], { type: 'button', 'data-all': '', go: function () { look('all'); } })); }
 		else { var h = el('h2', 'nm', door('We own', 'assets', 'owned'), { id: 'h-t' }), f = P.total.figs[1]; lb.append(h); if (f) lb.append(el('button', 'h-cur', [H.crore(f.fig), H.icon('right', 's')], { type: 'button', 'data-cur': '', 'aria-label': H.crore(f.fig) + ', in other currencies', go: currencies })); }
-		var fg = $('ownfg'), t = H.fig(p.own.fig); fg.classList.toggle('long', t.length > 11); H.put(fg, t);
+		H.put($('ownfg'), H.fig(p.own.fig));
 		function change(c, key) { if (!c) return null; var n = el('div', 'chg', [T[key + 'Lit'] = H.lit(c), T[key + 'By'] = el('span', '', by(c))]); return n; }
 		T.owe.replaceChildren.apply(T.owe, [el('div', 'lb', door('We owe', 'debts', 'owed')), el('p', 'fg', [el('span', 'sgn', '\u2212'), T.oweFig = el('span', '', H.fig(m.owed))]), change(m.owedChange, 'owe')].filter(Boolean));
-			T.net.replaceChildren.apply(T.net, (part ? [el('p', 'fg', who ? who.pct : ''), el('div', 'lb', el('span', '', 'of what we own'))] : [el('div', 'lb', el('span', '', ['Ours ', T.pc = el('span', 'pc', m.oursPct)])), el('p', 'fg', [el('span', 'sgn', '='), T.netFig = el('span', '', H.fig(m.net))]), change(m.netChange, 'net')]).filter(Boolean));
-			if (part) T.netFig = T.netLit = T.pc = null; T.size = '';
-		}
-		/* a figure is as large as what it stands on lets it be: worked out from the longest amount it will ever show, so it never changes size under the finger */
-		function sizes() {
-			var big = wide(), b = S.at('owned').box, pad = big ? 22 : 13, room = b[2] - b[0] - 2 * pad, left = b[0] - (big ? 28 : 16) - (big ? 18 : 10), part = post.classList.contains('part'), now = [Math.round(room), Math.round(left), part, H.hidden].join(); if (now === T.size) return; T.size = now;
-			var long = Math.max(H.fig(OWN).length, H.fig(M[0].net).length), owes = H.fig(M[0].owed).length; T.net.querySelector('.fg').style.fontSize = part ? '' : Math.max(18, Math.min(big ? 50 : 32, room / (0.56 * long + 0.72))).toFixed(1) + 'px'; T.owe.querySelector('.fg').style.fontSize = Math.max(18, Math.min(big ? 44 : 26, left / (0.56 * owes + 0.5))).toFixed(1) + 'px';
-			T.hn = T.net.offsetHeight; T.hw = T.owe.offsetHeight; T.pad = pad; T.top = T.own.offsetTop + T.own.offsetHeight + (big ? 4 : 6);
-		}
+		T.net.replaceChildren.apply(T.net, (part ? [el('p', 'fg', who ? who.pct : ''), el('div', 'lb', el('span', '', 'of what we own'))] : [el('div', 'lb', el('span', '', ['Ours ', T.pc = el('span', 'pc', m.oursPct)])), el('p', 'fg', [el('span', 'sgn', '='), T.netFig = el('span', '', H.fig(m.net))]), change(m.netChange, 'net')]).filter(Boolean));
+		if (part) T.netFig = T.netLit = T.pc = null; T.size = '';
+	}
+	/* a figure is as large as what it stands on lets it be: worked out from the longest amount it will ever show, so it never changes size under the finger */
+	function sizes() {
+		var big = wide(), b = S.at('owned').box, pad = big ? 22 : 13, room = b[2] - b[0] - 2 * pad, left = b[0] - (big ? 28 : 16) - (big ? 18 : 10), part = post.classList.contains('part'), now = [Math.round(room), Math.round(left), part, H.hidden].join(); if (now === T.size) return; T.size = now;
+		function fit(n, words, space, most) { /* hidden, one size for every amount: a size worked out from it would tell its length */ if (H.hidden) return Math.round(most * 0.84) + 'px'; var g = el('p', 'fg', null, { css: 'position:absolute;visibility:hidden;font-size:100px' }); g.textContent = words; n.appendChild(g); var w = g.offsetWidth; g.remove(); return Math.max(18, Math.min(most, space / Math.max(1, w) * 100)).toFixed(1) + 'px'; }
+		var far = [OWN, M[0].net, M[MAX].net].map(H.fig).sort(function (a, b) { return b.length - a.length; })[0];
+		T.net.querySelector('.fg').style.fontSize = part ? '' : fit(T.net, '= ' + far, room, big ? 50 : 32); T.owe.querySelector('.fg').style.fontSize = fit(T.owe, '\u2212 ' + H.fig(M[0].owed), left, big ? 44 : 26); $('ownfg').style.fontSize = fit(T.own, H.fig(OWN), T.own.clientWidth, big ? 118 : 76);
+		T.hn = T.net.offsetHeight; T.nw = T.net.offsetWidth; T.hw = T.owe.offsetHeight; T.pad = pad; T.top = T.own.offsetTop + T.own.offsetHeight + (big ? 4 : 6);
+	}
 	function by(c) { var t = c.words, cut = ['more owed ', 'less owed ', 'less ', 'more '].filter(function (w) { return t.indexOf(w) === 0; })[0]; if (cut) t = t.slice(cut.length); if (t === 'than today') t = 'on today'; if (!wide() && t.indexOf('by ') === 0) t = 'by ' + t.slice(-4); return H.dots(t); }
 	/* on a phone the change is said in thousands; pressed, it says it whole */
 	var lit = H.lit; H.lit = function (c) { var n = lit(c), f = n.querySelector('.lit-f'), set = n.set; n.set = function (x) { set(x); if (!wide()) H.put(f, H.k(x.fig)); }; n.set(c); return n; };
@@ -64,17 +66,17 @@
 	/* each figure stands on what it counts, on every frame */
 	function put(n, x, y) { n.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; }
 	function lay() {
-			if (!S || !T.owe) return; sizes(); var at = S.at('owned'), o = at.box, dy = at.deep[1], u = S.at('ours').box, w = S.at('owed').box, big = wide(), W = post.clientWidth, edge = big ? 28 : 16;
-			put(T.owe, edge, Math.max(T.top, w[1] - dy - T.hw - (big ? 10 : 5)));
-			/* ours is written on what is ours, and goes up with it; where that is too low to write on, it stands just above it, in the clear glass */
-			var on = u[3] - u[1] >= T.hn + T.pad * 1.5, y = on ? u[1] + T.pad * 0.8 : Math.max(T.top, u[1] - T.hn - T.pad * 0.6); if (post.classList.contains('part')) { on = false; put(T.net, edge, Math.max(T.top, Math.min(u[1] + 4, o[3] - T.hn))); } else put(T.net, o[0] + T.pad, y);
-			if (on !== T.on) { T.on = on; T.net.classList.toggle('on', on); }
-			if (T.end && loans.length) { var e = S.at('end').box, ex = Math.min(W - edge - T.end.offsetWidth, e[0] - T.end.offsetWidth / 2); T.end.classList.toggle('off', !after(month) || S.at('now').x > ex - 20); T.end.style.transform = 'translate3d(' + ex.toFixed(1) + 'px,' + (e[1] - T.end.offsetHeight - 21).toFixed(1) + 'px,0)'; }
-			if (slide) { var l = S.at('line').box; slide.style.width = l[2] - l[0] + 'px'; slide.style.height = Math.max(44, l[3] - l[1]) + 'px'; put(slide, l[0], l[1]); }
-			if (C.plate) { var b = S.at(open).box, pw = C.plate.offsetWidth, ph = C.plate.offsetHeight, px = Math.max(12, Math.min(W - pw - 12, (b[0] + b[2]) / 2 - pw / 2)), py = Math.max(60, (b[1] + b[3]) / 2 - ph / 2), over = px + pw > o[0] && py < y + T.hn + 4 && py + ph > y - 4; put(C.plate, px, py); } T.net.classList.toggle('hush', !!over && !post.classList.contains('part'));
-		}
+		if (!S || !T.owe) return; sizes(); var at = S.at('owned'), o = at.box, dy = at.deep[1], u = S.at('ours').box, w = S.at('owed').box, big = wide(), W = post.clientWidth, edge = big ? 28 : 16;
+		put(T.owe, edge, Math.max(T.top, w[1] - dy - T.hw - (big ? 10 : 5)));
+		/* ours is written on what is ours, and goes up with it; where that is too low to write on, it stands just above it, in the clear glass */
+		var on = u[3] - u[1] >= T.hn + T.pad * 1.5, y = on ? u[1] + T.pad * 0.4 : Math.max(T.top, u[1] - T.hn - (u[1] - o[1] > T.hn + dy + 4 ? dy + 3 : T.pad * 0.6)); if (post.classList.contains('part')) { on = false; put(T.net, edge, Math.max(T.top, Math.min(u[1] + 4, o[3] - T.hn))); } else put(T.net, o[0] + T.pad, y); S.hush(on ? [o[0] + T.pad, y, o[0] + T.pad + T.nw, y + T.hn] : null);
+		if (on !== T.on) { T.on = on; T.net.parentNode.classList.toggle('on', on); }
+		if (T.end && loans.length) { var e = S.at('end').box, ex = Math.min(W - edge - T.end.offsetWidth, e[0] - T.end.offsetWidth / 2); T.end.classList.toggle('off', !after(month) || S.at('now').x > ex - 20); T.end.style.transform = 'translate3d(' + ex.toFixed(1) + 'px,' + (e[1] - T.end.offsetHeight - 21).toFixed(1) + 'px,0)'; }
+		if (slide) { var l = S.at('line').box; slide.style.width = l[2] - l[0] + 'px'; slide.style.height = Math.max(44, l[3] - l[1]) + 'px'; put(slide, l[0], l[1]); }
+		if (C.plate) { var b = S.at(open).box, pw = C.plate.offsetWidth, ph = C.plate.offsetHeight, px = Math.max(12, Math.min(W - pw - 12, (b[0] + b[2]) / 2 - pw / 2)), py = Math.max(60, (b[1] + b[3]) / 2 - ph / 2), over = px + pw > o[0] && py < y + T.hn + 4 && py + ph > y - 4; put(C.plate, px, py); } T.net.classList.toggle('hush', !!over && !post.classList.contains('part'));
+	}
 
-		/* ================= the months ================= */
+	/* ================= the months ================= */
 	function dock() {
 		var d = H.empty($('dock')), free = !loans.length && !+M[0].owed.amount; slide = null; post.classList.toggle('clear', free); T.end = $('end'); T.end.hidden = !loans.length;
 		if (!loans.length || !MAX) { if (free) d.append(el('div', 'h-row', el('p', 'h-next still', el('span', 'tx', [el('span', 'w', 'Nothing owed'), el('span', 'n', 'All of it is ours')])))); return; }
@@ -87,7 +89,7 @@
 	}
 	function when() {
 		if (!slide) return; var e = after(month), here = ends.filter(function (x) { return x.v === month; })[0], m = M[month]; C.when.textContent = month ? m.label : 'Today'; C.back.hidden = !month; C.next.disabled = !e;
-		say(C.tell, !e ? ['Nothing owed any more'] : here ? [names(here.ids) + ' paid off', here.ids.length > 1 ? here.ids.length + ' loans paid off' : short(here.ids[0])] : [names(e.ids) + (e.ids.length > 1 ? ' end ' : ' ends ') + e.say, e.ids.length + ' loans end ' + e.say]);
+		say(C.tell, !e ? ['Nothing owed any more'] : here ? [names(here.ids) + ' paid off', here.ids.length > 1 ? here.ids.length + ' loans paid off' : short(here.ids[0])] : [names(e.ids) + (e.ids.length > 1 ? ' end ' : ' ends ') + e.say, (e.ids.length > 1 ? e.ids.length + ' loans end ' : 'The next loan ends ') + e.say]);
 		slide.setAttribute('aria-valuenow', month); slide.setAttribute('aria-valuetext', H.plain(m.label + ', ' + H.fig(m.net) + ' ours, ' + H.fig(m.owed) + ' owed')); C.here = here;
 	}
 	/* the fullest of its words that fit on the line */
@@ -119,7 +121,7 @@
 	function two(a, b) { function one(s, cls) { return s ? el('div', cls, [el('dt', '', s.label), el('dd', '', H.fig(s.fig))]) : null; } return el('dl', 'two ft', [one(a, ''), one(b, 'rt')]); }
 	function assets() {
 		var p = pick(view), part = /^(member|country)/.test(view), who = part && all5().filter(function (x) { return x.id === view; })[0];
-		C.assets.replaceChildren(head('Assets', 'assets', 'owned', who ? who.label : (K.all.assets.head.match(/^\d+/) || [''])[0] + ' in all'), el('div', 'bands', (part ? p : ALL).own.kinds.filter(function (k) { return +k.fig.amount > 0; }).map(function (k) { var id = k.id.slice(5); return el('button', 'band i-f k-' + k.tone, [H.pic(H.type('', k.tone), wide() ? 30 : 38, { tone: 'cream' }), el('span', '', k.label), el('span', 'pc', k.pct), el('b', '', H.fig(k.fig))], { type: 'button', 'data-id': id, 'aria-pressed': open === id, go: function () { if (/^(member|country)/.test(view)) look('all'); drawer(open === id ? null : id); toPicture(); } }); })), /* what one person can spend is not sent, so for a person the household's whole stands here instead */
+		C.assets.replaceChildren(head('Assets', 'assets', 'owned', who ? who.label : (K.all.assets.head.match(/^\d+/) || [''])[0] + ' in all'), el('div', 'bands', (part ? p : ALL).own.kinds.filter(function (k) { return +k.fig.amount > 0; }).map(function (k) { var id = k.id.slice(5); return el('button', 'band i-f k-' + k.tone, [H.pic(H.type('', k.tone), wide() ? 28 : 38, { tone: 'cream' }), el('span', '', k.label), el('span', 'pc', k.pct), el('b', '', H.fig(k.fig))], { type: 'button', 'data-id': id, 'aria-pressed': open === id, go: function () { if (/^(member|country)/.test(view)) look('all'); drawer(open === id ? null : id); toPicture(); } }); })), /* what one person can spend is not sent, so for a person the household's whole stands here instead */
 			part ? two({ label: 'Household', fig: OWN }, null) : two(stat('ready'), stat('maturity')));
 	}
 	/* on a phone the picture may be off the screen when a card changes it */
@@ -127,18 +129,18 @@
 	var shown = '';
 	function debts(ms) {
 		if (!C.debts) return; var live = loans.filter(function (l) { return left(l, month); }), most = Math.max.apply(null, loans.map(function (l) { return +l.left[0].fig.amount; }).concat(1)), rows = live.slice().sort(function (a, b) { return +left(b, month).fig.amount - +left(a, month).fig.amount; }).slice(0, 3);
-			/* a place a loan leaves is taken by the last one that was paid off, ticked */
-			var done = live.length && rows.length < 3 ? loans.filter(function (l) { return !left(l, month); }).sort(function (a, b) { return b.atMonth - a.atMonth; }).slice(0, 3 - rows.length) : [], key = rows.map(function (l) { return l.id; }).join() + '/' + done.map(function (l) { return l.id; }).join() + H.hidden;
-			function bar(l) { return 'scaleX(' + (H.hidden ? 0.7 : Math.max(0.012, +left(l, month).fig.amount / most)) + ')'; }
-			C.count.textContent = !live.length ? '' : month ? live.length + ' of ' + loans.length + ' left' : loans.length + (loans.length === 1 ? ' loan' : ' loans');
-			if (key !== shown || !C.rows.length) {
-				var nodes = rows.map(function (l) { return el('div', 'loan', [el('span', 'n', short(l)), l.b = el('b', '', H.fig(left(l, month).fig)), H.pic(H.type(l.id), wide() ? 30 : 34, { night: true }), el('span', 'ln', l.i = el('i', '', null, { css: 'transform:' + bar(l) }), { 'aria-hidden': 'true' })], { 'data-loan': l.id }); })
-					.concat(done.map(function (l) { return el('div', 'loan done', [el('span', 'n', short(l)), el('b', '', [H.icon('check', 's'), 'Paid off']), H.pic(H.type(l.id), wide() ? 30 : 34, { night: true })], { 'data-loan': l.id }); }));
-				if (!live.length) nodes = [el('div', 'free', [el('p', '', loans.length ? 'All paid off' : 'Nothing owed'), loans.length ? el('div', 'freed', loans.slice(0, 9).map(function (l) { return H.pic(H.type(l.id), 34, { night: true }); })) : null])];
-				K.flip(function () { var o = {}; K.$$('.loan', C.list).forEach(function (n) { o[n.dataset.loan] = n; }); return o; }, function () { C.list.replaceChildren.apply(C.list, nodes); }, ms === 0 ? 1 : 380); if (!live.length) K.$$('.freed .pic', C.list).forEach(function (n, i) { K.play(n, [{ opacity: 0, transform: 'translateY(10px) scale(0.8)' }, { opacity: 1, transform: 'none' }], 360, { delay: i * 40 }); }); C.rows = live.length ? rows : []; shown = key;
-			} else rows.forEach(function (l) { H.put(l.b, H.fig(left(l, month).fig)); l.i.style.transform = bar(l); });
-		}
-		function allLoans() {
+		/* a place a loan leaves is taken by the last one that was paid off, ticked */
+		var done = live.length && rows.length < 3 ? loans.filter(function (l) { return !left(l, month); }).sort(function (a, b) { return b.atMonth - a.atMonth; }).slice(0, 3 - rows.length) : [], key = rows.map(function (l) { return l.id; }).join() + '/' + done.map(function (l) { return l.id; }).join() + H.hidden;
+		function bar(l) { return 'scaleX(' + (H.hidden ? 0.7 : Math.max(0.012, +left(l, month).fig.amount / most)) + ')'; }
+		C.count.textContent = !live.length ? '' : month ? live.length + ' of ' + loans.length + ' left' : loans.length + (loans.length === 1 ? ' loan' : ' loans');
+		if (key !== shown || !C.rows.length) {
+			var nodes = rows.map(function (l) { return el('div', 'loan', [el('span', 'n', short(l)), l.b = el('b', '', H.fig(left(l, month).fig)), H.pic(H.type(l.id), wide() ? 30 : 34, { night: true }), el('span', 'ln', l.i = el('i', '', null, { css: 'transform:' + bar(l) }), { 'aria-hidden': 'true' })], { 'data-loan': l.id }); })
+				.concat(done.map(function (l) { return el('div', 'loan done', [el('span', 'n', short(l)), el('b', '', [H.icon('check', 's'), 'Paid off']), H.pic(H.type(l.id), wide() ? 30 : 34, { night: true })], { 'data-loan': l.id }); }));
+			if (!live.length) nodes = [el('div', 'free', [el('p', '', loans.length ? 'All paid off' : 'Nothing owed'), loans.length ? el('div', 'freed', loans.slice(0, 9).map(function (l) { return H.pic(H.type(l.id), 34, { night: true }); })) : null])];
+			K.flip(function () { var o = {}; K.$$('.loan', C.list).forEach(function (n) { o[n.dataset.loan] = n; }); return o; }, function () { C.list.replaceChildren.apply(C.list, nodes); }, ms === 0 ? 1 : 380); if (!live.length) K.$$('.freed .pic', C.list).forEach(function (n, i) { K.play(n, [{ opacity: 0, transform: 'translateY(10px) scale(0.8)' }, { opacity: 1, transform: 'none' }], 360, { delay: i * 40 }); }); C.rows = live.length ? rows : []; shown = key;
+		} else rows.forEach(function (l) { H.put(l.b, H.fig(left(l, month).fig)); l.i.style.transform = bar(l); });
+	}
+	function allLoans() {
 		var most = Math.max.apply(null, loans.map(function (l) { return +l.left[0].fig.amount; })), notes = new Map(); K.all.debts.groups.forEach(function (g) { g.rows.forEach(function (r) { notes.set(r.id, r.note); }); }); var hero = K.all.debts.summary.hero.parts.filter(function (p) { return p.id === 'month'; })[0];
 		H.sheet('Every loan', loans.map(function (l) { var x = left(l, month); return el('a', 'r-row has', [H.pic(H.type(l.id), 40), el('span', 'nm', l.name), el('span', 'am', x ? H.fig(x.fig) : 'Paid off'), el('span', 'no', notes.get(l.id) || l.ends), el('span', 'al', month ? (x ? 'left' : l.endLabel) : Math.round(l.part * 100) + '% of it'), el('span', 'ln', el('i', '', null, { css: 'transform:scaleX(' + (!x ? 0 : H.hidden ? 0.7 : Math.max(0.006, +x.fig.amount / most)) + ')' }), { 'aria-hidden': 'true' })], { href: href('debts') }); }).concat(el('p', 'u-note', P.line && P.line.clearText || '')), { tone: 'stone', sub: M[month].label + ' \u00b7 ' + H.fig(M[month].owed) + (hero && !month ? ' \u00b7 ' + H.fig(hero.fig) + ' a month' : '') });
 	}
@@ -151,7 +153,7 @@
 	function payouts() {
 		if (!C.pays) return; var kids = [head('Pays out next')], come = stat('to_come');
 		if (!days.length) kids.push(el('p', 'free', 'No deposit is due'));
-		else { var d = days[sel]; C.leaf = el('button', 'leaf', face(d), { type: 'button', 'data-leaf': '', 'aria-label': d.day + ', ' + H.fig(d.gets) + ', ' + what(d), go: function () { story(days[sel]); } }); kids.push(C.lw = el('div', 'leaf-w', C.leaf), C.pay = el('p', 'pays', [el('b', '', H.fig(d.gets)), el('span', '', what(d))]), el('p', 'come ft', come ? [el('b', '', H.fig(come.fig)), ' still to come'] : ''), el('div', 'pair', [el('button', 'u-more', 'All ' + K.all.assets.summary.maturing.rows.length, { type: 'button', 'data-pays': '', 'aria-label': 'Every payout', go: allPays }), days.length > 1 ? el('button', 'u-more nx', H.icon('right'), { type: 'button', 'data-turn': '', 'aria-label': 'The next payout', go: turn }) : null])); }
+		else { var d = days[sel]; C.leaf = el('button', 'leaf', face(d), { type: 'button', 'data-leaf': '', 'aria-label': d.day + ', ' + H.fig(d.gets) + ', ' + what(d), go: function () { story(days[sel]); } }); kids.push(C.lw = el('div', 'leaf-w', C.leaf), C.pay = el('p', 'pays', [el('b', '', H.fig(d.gets)), el('span', '', what(d))]), el('p', 'come ft', come ? [el('b', '', H.fig(come.fig)), ' to come'] : ''), el('div', 'pair', [el('button', 'u-more', 'All ' + K.all.assets.summary.maturing.rows.length, { type: 'button', 'data-pays': '', 'aria-label': 'Every payout', go: allPays }), days.length > 1 ? el('button', 'u-more nx', H.icon('right'), { type: 'button', 'data-turn': '', 'aria-label': 'The next payout', go: turn }) : null])); }
 		C.pays.replaceChildren.apply(C.pays, kids);
 	}
 	function turn() {
@@ -181,7 +183,7 @@
 
 	/* ---------- the largest ---------- */
 	function largest(move) {
-		if (!C.big) return; var p = pick(view), rows = p.largest.rows, most = rows.length ? +rows[0].fig.amount : 1, top = rows.slice(0, 3), nodes = top.map(function (r) { return el('a', 'big k-f k-' + r.tone, [el('span', 'st', [H.pic(H.type(r.id, r.tone), wide() ? 44 : 56), el('i', '')], { 'aria-hidden': 'true' }), el('b', '', H.fig(r.fig)), el('span', 'n', r.name)], { href: href('assets'), 'data-big': r.id, css: '--s:' + (H.hidden ? 0.7 : +r.fig.amount / most) }); });
+		if (!C.big) return; var p = pick(view), rows = p.largest.rows, most = rows.length ? +rows[0].fig.amount : 1, top = rows.slice(0, 3), nodes = top.map(function (r) { return el('a', 'big k-f k-' + r.tone, [el('span', 'st', [H.pic(H.type(r.id, r.tone), wide() ? 44 : 54), el('i', '')], { 'aria-hidden': 'true' }), el('b', '', H.fig(r.fig)), el('span', 'n', r.name)], { href: href('assets'), 'data-big': r.id, css: '--s:' + (H.hidden ? 0.7 : +r.fig.amount / most) }); });
 		C.big.replaceChildren(el('div', 'hd', [el('h3', '', el('span', 'u-link', p.largest.title)), rows.length > 3 ? el('button', 'u-more sm', 'All ' + rows.length, { type: 'button', 'data-bigs': '', 'aria-label': 'The largest ' + rows.length, go: function () { H.sheet(p.largest.title, rows.map(function (r) { return el('a', 'r-row has', [H.pic(H.type(r.id, r.tone), 40), el('span', 'nm', r.name), el('span', 'am', H.fig(r.fig)), el('span', 'no', r.note || '')], { href: href('assets') }); })); } }) : null]), el('div', 'bigs', nodes));
 		if (move) nodes.forEach(function (n, i) { K.play(n.querySelector('i'), [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], 420, { delay: i * 45 }); K.play(n.querySelector('.pic'), [{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], 420, { delay: 90 + i * 45, easing: K.ease.snappy }); });
 	}
@@ -193,8 +195,8 @@
 		var dh = head('Debts', 'debts', 'owed', ' '); C.count = dh.lastChild; C.list = el('div', 'loans'); C.debts.append(dh, C.list); if (loans.length) C.debts.append(el('button', 'u-more ft', 'Every loan', { type: 'button', 'data-loans': '', go: allLoans }));
 		assets(); debts(0); payouts(); whose(); largest();
 	}
-	/* where much is owed the sum needs a line of its own above the blocks */
-	function pad() { var b = wide(), deep = +M[0].owed.amount > 0.6 * +OWN.amount ? (b ? 96 : 72) : 0; return b ? { top: 150 + deep, right: 28, bottom: 102, left: 28 } : { top: 108 + deep, right: 16, bottom: 84, left: 16 }; }
+	/* where much is owed the sum needs a line of its own above the blocks; hidden, nothing says so */
+	function pad() { var b = wide(), deep = !H.hidden && +M[0].owed.amount > 0.6 * +OWN.amount ? (b ? 128 : 96) : 0; return b ? { top: 168 + deep, right: 28, bottom: 102, left: 28 } : { top: 122 + deep, right: 16, bottom: 84, left: 16 }; }
 	function picture() {
 		var make = window.Sum || window.SumCore, data = { owned: +OWN.amount, owed: M.map(function (m) { return +m.owed.amount; }), months: M.map(function (m) { return m.label; }), parts: ALL.own.kinds.map(function (k) { return { id: k.id.slice(5), label: k.label, tone: k.tone, share: k.share }; }), loans: loans.map(function (l) { return { id: l.id, name: short(l), ends: l.atMonth, owed: M.map(function (m, i) { var x = left(l, i); return x ? +x.fig.amount : 0; }) }; }) };
 		S = make({ host: $('pic'), night: dark(), calm: K.reduced(), flat: K.flat(), hidden: H.hidden, data: data, ends: ends.map(function (e) { return [e.v, names(e.ids)]; }) }); S.pad(pad()); window.HOME = { picture: S, go: go, look: look };
@@ -204,12 +206,12 @@
 	var arrived = false;
 	function arrive() {
 		if (K.reduced()) { arrived = true; post.classList.add('ready'); return; } S.arrive(); arrived = false; setTimeout(function () { arrived = true; lay(); }, 920);
-		[[T.owe, 620], [T.net, 740], [T.end, 700]].forEach(function (q) { K.play(q[0], [{ opacity: 0 }, { opacity: 1 }], 260, { delay: q[1] }); });
+		[[T.owe, 800], [T.net, 740], [T.end, 700]].forEach(function (q) { K.play(q[0], [{ opacity: 0 }, { opacity: 1 }], 180, { delay: q[1] }); });
 		K.$$('.card', cards).forEach(function (c, i) { K.play(c, [{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], 420, { delay: 180 + i * 45 }); });
 		K.$$('.band', cards).forEach(function (b, i) { K.play(b, [{ transform: 'translateX(-104%)' }, { transform: 'none' }], 420, { delay: 260 + i * 45 }); }); K.$$('.col .up, .big .st i', cards).forEach(function (b, i) { K.play(b, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], 460, { delay: 380 + Math.min(i, 7) * 45 }); });
 	}
 	build(); ground(); picture(); arrive();
-	H.eye(function () { S.hide(H.hidden); build(); if (open) drawer(open); lay(); }); K.onPlay(function () { month = 0; view = 'all'; open = null; S.open(null, 0); S.part(null, 0); S.month(0, 0); C.plate = null; H.empty($('drawer')); build(); lay(); arrive(); });
+	H.eye(function () { S.hide(H.hidden); S.pad(pad()); build(); if (open) drawer(open); lay(); }); K.onPlay(function () { month = 0; view = 'all'; open = null; S.open(null, 0); S.part(null, 0); S.month(0, 0); C.plate = null; H.empty($('drawer')); build(); lay(); arrive(); });
 	new MutationObserver(function () { lit0 = false; if (S.night) S.night(dark()); H.repaint(); K.$$('a[href*="views/"]').forEach(function (a) { a.setAttribute('href', href(a.href.indexOf('debts') > 0 ? 'debts' : 'assets')); }); }).observe(root, { attributes: true, attributeFilter: ['class'] });
 	var size = rec.clientWidth; new ResizeObserver(function () { if (rec.clientWidth === size) return; var was = size >= 700; size = rec.clientWidth; if (was !== wide()) { build(); if (open) drawer(open); } S.pad(pad(), 0); S.fit(); lay(); }).observe(rec);
 	addEventListener('keydown', function (e) { if (e.key === 'Escape' && !(window.Sheet && Sheet.now())) { if (open) drawer(null); else if (view !== 'all') look('all'); } });

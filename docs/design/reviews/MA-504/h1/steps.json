@@ -3,7 +3,7 @@
  ["press", "[data-next]", 260], ["shot", "going"], ["contrast", "going"], ["wait", 700], ["shot", "first-loan-gone"],
  ["press", "[data-next]", 900], ["contrast", "second"], ["press", "[data-month]", 300], ["shot", "middle"], ["contrast", "middle"],
  ["key", "End", 420], ["contrast", "ending"], ["wait", 900], ["shot", "all-ours"], ["contrast", "all-ours"],
- ["press", "[data-back]", 900], ["press", "[data-dim=owed]", 700], ["shot", "loans"], ["contrast", "loans"], ["press", "[data-loan=mortgage]", 600], ["shot", "loan"], ["contrast", "loan"], ["key", "Escape", 600],
+ ["press", "[data-back]", 900], ["press", "[data-end]", 620], ["shot", "to-the-flag"], ["contrast", "to-the-flag"], ["wait", 900], ["press", "[data-back]", 900], ["press", "[data-dim=owed]", 700], ["shot", "loans"], ["contrast", "loans"], ["press", "[data-loan=mortgage]", 600], ["shot", "loan"], ["contrast", "loan"], ["key", "Escape", 600],
  ["press", "[data-host=cur]", 600], ["contrast", "currencies"], ["key", "Escape", 600],
  ["press", ".sht-stand .sht-grip, .c-ready h3", 700], ["press", ".sht-stand .sht-grip, .c-ready h3", 700], ["shot", "cards"], ["contrast", "cards"],
  ["press", "[data-leaf='1']", 240], ["shot", "leaf"], ["contrast", "leaf"], ["wait", 700],

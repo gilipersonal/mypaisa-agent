@@ -66,7 +66,7 @@
 	var root = document.documentElement, shadow = inside && inside.shadowRoot;
 	U.above = function (css) { var at = shadow ? shadow.getElementById('dev') : document.getElementById('main'); root.style.setProperty('--sky-top', css || 'var(--mp-bg)'); if (at) at.style.background = css ? 'var(--sky-top)' : ''; };
 	/* the other two pages, as they stand in their own rounds; the theme and the rest of the hash go with the link */
-	U.href = function (page, more) { var h = location.hash, where = page === 'assets' ? '../../MA-497/views/3a-assets-' : '../../MA-496/views/1d-debts-'; return where + K.device + '.html#' + (root.classList.contains('t-dark') ? 'dark' : 'light') + (h.indexOf('calm') > 0 ? '-calm' : '') + (h.indexOf('flat') > 0 ? '-flat' : '') + (more ? '&' + more : ''); };
+	U.href = function (page, more) { var h = location.hash, where = page === 'assets' ? '../../MA-503/views/p-assets-' : '../../MA-503/views/p-debts-'; return where + K.device + '.html#' + (root.classList.contains('t-dark') ? 'dark' : 'light') + (h.indexOf('calm') > 0 ? '-calm' : '') + (h.indexOf('flat') > 0 ? '-flat' : '') + (more ? '&' + more : ''); };
 	/* a record, and its kind, from the Assets document */
 	var A = K.all.assets;
 	U.find = function (id) { var out = null; A.groups.forEach(function (g) { g.rows.forEach(function (r) { if (r.id === id) out = { g: g, r: r }; }); }); return out; };

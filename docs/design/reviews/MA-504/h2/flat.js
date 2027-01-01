@@ -41,7 +41,7 @@
 			night: night,
 			body: function (tone) { var c = C[tone] || C.stone; return night ? blend(c, C.coral, tone === 'c1' ? 0.1 : 0) : c; },
 			through: function (tone) { return blend(THROUGH[tone] || C.mist, WHITE, night ? 0 : 0.08); },
-			loan: function (i) { var t = STEPS[i % STEPS.length]; return night ? blend(blend(C.stone, C.ink, 0.12), C.mist, t * 0.62) : blend(C.ink, C.mist, t * 0.72); },
+			loan: function (i) { var t = STEPS[i % STEPS.length]; return night ? blend(blend(C.stone, C.ink, 0.2), C.mist, t * 0.62) : blend(C.ink, C.mist, t * 0.5); },
 			loanThrough: function (i) { return blend(blend(C.ink, C.mist, 0.55), WHITE, night ? 0.1 : 0.2 + 0.2 * STEPS[i % STEPS.length]); },
 			wall: night ? [blend(C.black, C.ink, 0.5), blend(C.ink2, C.c5, 0.3)] : [blend(C.gold, C.cream, 0.1), blend(C.gold, C.cream, 0.62)],
 			paper: night ? blend(C.ink2, C.c5, 0.16) : blend(C.cream, WHITE, 0.5),
@@ -53,7 +53,7 @@
 	window.SumCore = function (o, make) {
 		var P = {}, host = o.host, d = o.data, ears = {}, dead = false, raf = 0, told = false, night = !!o.night, calm = function () { return !!o.calm || !!(window.K && window.K.reduced && window.K.reduced()); };
 		var owed = (d.owed && d.owed.length ? d.owed : [0]).map(function (x) { return Math.max(0, +x || 0); }), N = owed.length, LAST = Math.max(0, N - 1), owned = Math.max(0, +d.owned || 0), most = Math.max(1, owned, Math.max.apply(null, owed)), top = Math.max.apply(null, owed);
-		/* the page's own ground, when the picture runs edge to edge: it fades into it at the top and the foot, so no seam shows */
+		/* the page's own ground, when the picture runs edge to edge: it fades into it at the top, so no seam shows */
 		var ground = null; function behind() { if (ground) return ground.c; ground = { c: null }; var up = host.parentElement, cs = up && window.getComputedStyle(up), c, x; if (!cs || !cs.getPropertyValue('--wall') || parseFloat(cs.borderTopLeftRadius) > 0) return null; var probe = document.createElement('i'); probe.style.cssText = 'display:none;color:var(--wall)'; up.appendChild(probe); c = window.getComputedStyle(probe).color; probe.remove(); x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); if (!x) return null; x.fillStyle = c; x.fillRect(0, 0, 1, 1); ground.c = Array.prototype.slice.call(x.getImageData(0, 0, 1, 1).data, 0, 3).map(function (v) { return v / 255; }); return ground.c; }
 		/* the kinds: the smallest at the foot, property at the top, because most of what is owed is on the homes, so the clear glass falls in them */
 		var parts = (d.parts || []).filter(function (k) { return +k.share > 0; }).map(function (k) { return { id: k.id, label: k.label, tone: k.tone, share: +k.share, now: 1, was: +k.share, to: +k.share }; }).sort(function (a, b) { return (a.tone === 'c1') - (b.tone === 'c1') || a.share - b.share; });
@@ -89,7 +89,7 @@
 		/* ---- where things stand, in px. x to the right, y up, z away; a and b slant the depth, so a front is a true rectangle ---- */
 		function lay() {
 			var W = size.w, H = size.h, L = p.L, R = W - p.R, T = p.T, B = H - p.B, cw = Math.max(200, R - L), ch = Math.max(160, B - T), slim = cw < 560, a = slim ? 0.44 : 0.5, b = slim ? 0.4 : 0.42;
-			var D = clamp(cw * 0.12, 40, 92), deep = clamp(ch * 0.19, 50, 104) / b, ro = mix(owned / most, 0.86, p.hid), rt = mix(top / most, top > 0 ? 0.3 : 0, p.hid), rise = (ch - b * (D + deep) - 6), u = Math.max(40, rise / Math.max(0.05, ro + rt)), w1 = Math.min(cw * (slim ? 0.545 : 0.47), u * 1.3), w2 = Math.min(cw * (slim ? 0.28 : 0.27), u * 0.78);
+			var D = clamp(cw * 0.12, 40, 92), deep = clamp(ch * 0.19, 50, 104) / b, ro = mix(owned / most, 0.86, p.hid), rt = mix(top / most, top > 0 ? 0.3 : 0, p.hid), rise = (ch - b * (D + deep) - 6), u = Math.max(40, rise / Math.max(0.05, ro + rt)), w1 = Math.min(cw * (slim ? 0.545 : 0.5), u * 1.3), w2 = Math.min(cw * (slim ? 0.28 : 0.27), u * 0.78);
 			/* what is owed stands at the left and what is ours at the right, as the sum is read: less this, is that */
 			var x2 = L, x0 = R - a * D - w1, base = B - rt * u, foot = base - b * deep;
 			return { W: W, H: H, L: L, R: R, T: T, B: B, slim: slim, a: a, b: b, D: D, deep: deep, u: u, x0: x0, w1: w1, x2: x2, w2: w2, Y: foot, S: rt * u, real: top / most * u, ro: ro, rt: rt, xa: L + (slim ? 20 : 26) + a * deep, xb: R - (slim ? 22 : 30) + a * deep };
@@ -110,10 +110,11 @@
 			y = 0; var live = loans.map(function (l) { return at(l.owed, p.m); }), all = live.reduce(function (x, z) { return x + z; }, 0) || 1, left = loans.filter(function (l, i) { return live[i] > 0; }).length || 1;
 			f.owed = loans.map(function (l, i) { var h = mix(live[i] / all, live[i] > 0 ? 1 / left : 0, p.hid) * owe, r = { id: l.id, ids: l.ids, i: i, y0: y, y1: y + h, out: p['d:' + l.id] || 0 }; y += h; return r; }); f.oweTop = lift > 0 ? y : 0;
 			f.box = { x0: G.x0, x1: G.x0 + G.w1, z0: 0, z1: G.D }; f.box2 = { x0: f.off.x, x1: f.off.x + f.off.w, z0: f.off.z, z1: f.off.z + G.D };
-			/* the sun: low at the far left today, high and warm on the last day */
-			f.sun = (window.__sun && window.__sun(f.t)) || { x: mix(1.25, 0.7, soft(f.t)), z: mix(-0.56, -0.86, soft(f.t)), warm: f.t };
+			/* the sun stands behind the blocks, as it does behind a church window: low today, so that the colours come all the way down to the line; it goes round, and up, with the months */
+			f.sun = { x: mix(0.1, 0.72, soft(f.t)), z: mix(-1.12, -0.72, soft(f.t)), r: 0.07, warm: f.t };
 			/* nearer: the chosen front fills the picture */
 			var z = p.zoom, q = into && into.box; f.k = 1; f.ox = 0; f.oy = 0; if (z > 0 && q) { var kk = Math.max(G.W / (q[2] - q[0]), G.H / Math.max(24, q[3] - q[1])) * 1.06; f.k = Math.exp(Math.log(kk) * z); var cx = (q[0] + q[2]) / 2, cy = (q[1] + q[3]) / 2, tt = (f.k - 1) / (kk - 1); f.ox = mix(cx, G.W / 2, tt) - cx * f.k; f.oy = mix(cy, G.H / 2, tt) - cy * f.k; }
+			f.hush = hush ? [hush[0], hush[2], G.Y - hush[3], G.Y - hush[1]] : [0, 0, 0, 0];
 			f.pt3 = function (x, yy, zz) { return [(x + f.a * zz) * f.k + f.ox, (G.Y - yy - f.b * zz) * f.k + f.oy]; };
 			f.ground = function (x) { var m = clamp((x - G.xa) / Math.max(1, G.xb - G.xa), 0, 1) * LAST; return mix(G.S, tall(m), p.fall); };
 			return f;
@@ -149,6 +150,8 @@
 			p.pt2 = 0; go('pt2', 1, ms, 'out'); go('pt', shares ? 1 : 0, ms, 'out'); return P;
 		};
 		P.hide = function (on, ms) { go('hid', on ? 1 : 0, ms === undefined ? 420 : ms, 'both'); return P; };
+		/* where words stand on the great block: no bright line of the glass is drawn through them */
+		var hush = null; P.hush = function (r) { var same = r && hush ? r.every(function (v, i) { return Math.abs(v - hush[i]) < 0.6; }) : r === hush; if (same) return; hush = r; draw(); };
 		P.pad = function (q, ms) { [['top', 'T'], ['right', 'R'], ['bottom', 'B'], ['left', 'L']].forEach(function (k) { if (q && q[k[0]] !== undefined) go(k[1], +q[k[0]] || 0, told ? (ms === undefined ? 300 : ms) : 0, 'out'); }); return P; };
 		P.night = function (on) { night = !!on; ground = null; draw(); return P; };
 		P.open = function (id, ms) { parts.concat(loans).forEach(function (k) { var to = k.id === id ? 1 : 0; if ((tw['d:' + k.id] ? tw['d:' + k.id].b : p['d:' + k.id]) !== to) go('d:' + k.id, to, ms === undefined ? (to ? 380 : 260) : ms, to ? 'set' : 'out'); }); opened = P.opened = id || null; return P; };
@@ -212,9 +215,9 @@
 		var gWall = node('wall', 'rect', s), gLow = node('low', 'g', s), gSheet = node('sheetg', 'g', s), gSun = node('sun', 'g', s), gCut = node('cut', 'g', s), gOwn = node('own', 'g', s), gOwe = node('owe', 'g', s), gEnds = node('ends', 'g', s), clip = node('clip', 'clipPath', defs); clip.id = uid + 'clip'; gSun.setAttribute('clip-path', 'url(#' + uid + 'clip)');
 		function solid(f, K, id, box, k, body, up, pale) {
 			var z0 = box.z0 - k.out * f.D * 0.72, z1 = box.z1 - k.out * f.D * 0.72, y0 = k.y0, y1 = k.y1, W = [1, 1, 1], ink = C.ink, g = grad(id, 0.35, 1), q = f.pt3; if (y1 - y0 < 0.15) { ['f', 'r', 't', 'h'].forEach(function (x) { put(id + x, '', null, up); }); return; }
-			g.set(css(blend(body, W, pale ? 0.5 : 0.1)), css(body), css(blend(body, ink, 0.16)));
+			g.set(css(blend(body, W, pale ? 0.5 : 0.06)), css(body), css(blend(body, ink, 0.16)));
 			put(id + 'r', poly([q(box.x1, y0, z0), q(box.x1, y1, z0), q(box.x1, y1, z1), q(box.x1, y0, z1)]), css(blend(body, ink, 0.34)), up); put(id + 't', poly([q(box.x0, y1, z0), q(box.x1, y1, z0), q(box.x1, y1, z1), q(box.x0, y1, z1)]), css(blend(body, W, 0.34)), up);
-			put(id + 'f', poly([q(box.x0, y0, z0), q(box.x1, y0, z0), q(box.x1, y1, z0), q(box.x0, y1, z0)]), g.url, up); var a = q(box.x0, y1, z0), b = q(box.x1, y1, z0); put(id + 'h', 'M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + 'H' + b[0].toFixed(1), 'none', up, { stroke: css(W, 0.55), 'stroke-width': y1 - y0 > 5 ? 1.5 : 0 });
+			put(id + 'f', poly([q(box.x0, y0, z0), q(box.x1, y0, z0), q(box.x1, y1, z0), q(box.x0, y1, z0)]), g.url, up); var a = q(box.x0, y1, z0), b = q(box.x1, y1, z0); put(id + 'h', 'M' + (up === gOwn && !k.out && y1 > f.hush[2] && y1 < f.hush[3] ? Math.min(b[0], f.hush[1]) : a[0]).toFixed(1) + ' ' + a[1].toFixed(1) + 'H' + b[0].toFixed(1), 'none', up, { stroke: css(W, 0.55), 'stroke-width': y1 - y0 > 5 ? 1.5 : 0 });
 		}
 		return {
 			kind: 'flat', size: function () {}, free: function () { s.remove(); },
@@ -223,9 +226,10 @@
 				var far = [-W, 2 * W], yy = function (x) { return f.ground(x) - G.S; }; pts.push(q(far[0], yy(-1), deep)); for (i = 0; i <= A.LAST; i += step) { x = A.X(i); if (i) pts.push(q(x - 0.01, yy(x - 0.6), deep)); pts.push(q(x, yy(x), deep)); } pts.push(q(A.X(A.LAST), yy(A.X(A.LAST)), deep), q(far[1], yy(W * 2), deep));
 				var line = pts.map(function (a) { return a[0].toFixed(1) + ' ' + a[1].toFixed(1); }).join('L'), b0 = q(far[0], 0, back), b1 = q(far[1], 0, back), gs = grad('sheet', 0, 1); gs.set(css(K.wall[1], 0), css(K.paper), css(blend(K.paper, f.n ? C.c5 : C.gold, 0.1)));
 				put('floor', 'M0 ' + q(0, -G.S, deep)[1].toFixed(1) + 'H' + W + 'V' + H + 'H0Z', css(blend(K.paper, f.n ? C.black : C.c4, f.n ? 0.3 : 0.1)), gLow); put('sheet', 'M' + line + 'L' + b1[0] + ' ' + b1[1] + 'L' + b0[0] + ' ' + b0[1] + 'Z', gs.url, gSheet); put('clipd', 'M' + line + 'L' + b1[0] + ' ' + b1[1] + 'L' + b0[0] + ' ' + b0[1] + 'Z', '#000', clip);
-				/* the long colours on the ground */
+				/* the long colours on the ground: light on paper by day, light in the dark by night */
+				gSun.style.mixBlendMode = f.n ? 'screen' : 'multiply'; gSun.style.opacity = f.n ? 0.5 : 0.8;
 				var cast = function (id, box, y0, y1, c, a) { var r = []; if (y1 - y0 > 0.3) [y0, y1].forEach(function (y) { [box.x0, box.x1].forEach(function (x1) { [box.z0, box.z1].forEach(function (z) { r.push(q(x1 + f.sun.x * y, 0, z + f.sun.z * y)); }); }); }); put(id, r.length ? poly(hull(r)) : '', css(c), gSun, { 'fill-opacity': a }); };
-				f.own.forEach(function (k) { cast('c:' + k.id, f.box, Math.min(k.y0, f.ours), Math.min(k.y1, f.ours), K.through(k.tone), (f.n ? 0.42 : 0.5) * f.rise); }); f.owed.forEach(function (k) { cast('c:' + k.id, f.box2, k.y0, k.y1, K.loanThrough(k.i), (f.n ? 0.24 : 0.42) * (1 - f.pt) * f.lift); });
+				f.own.forEach(function (k) { cast('c:' + k.id, f.box, Math.min(k.y0, f.ours), Math.min(k.y1, f.ours), K.through(k.tone), 0.92 * f.rise); }); f.owed.forEach(function (k) { cast('c:' + k.id, f.box2, k.y0, k.y1, K.loanThrough(k.i), (f.n ? 0.5 : 0.62) * (1 - f.pt) * f.lift); });
 				/* the cut face: a layer a loan */
 				var sum = A.loans.map(function () { return 0; }), up = []; for (i = 0; i <= A.LAST; i += step) up.push(i); if (up[up.length - 1] !== A.LAST) up.push(A.LAST); var acc = up.map(function () { return 0; });
 				A.loans.forEach(function (l, j) { var lo = [], hi = []; up.forEach(function (m, n) { var all = f.ground(A.X(m)), tot = A.owed[m] || 1, n1 = A.loans.length, h = (A.owed[m] > 0 ? mix(l.owed[m] / tot, 1 / n1, f.hid) : 0) * all; lo.push(q(A.X(m), acc[n] - G.S, deep)); acc[n] += h; hi.push(q(A.X(m), acc[n] - G.S, deep)); if (n === 0) { lo.unshift([-W, lo[0][1]]); hi.unshift([-W, hi[0][1]]); } }); put('l:' + l.id, poly(hi.concat(lo.reverse())), css(K.loan(j)), gCut); });
@@ -235,7 +239,7 @@
 				f.own.forEach(function (k) { solid(f, K, 'o:' + k.id, B, { y0: Math.min(k.y0, y), y1: Math.min(k.y1, y), out: k.out }, K.body(k.tone), gOwn); });
 				put('g2', glass ? poly([q(B.x1, y, B.z0), q(B.x1, full, B.z0), q(B.x1, full, B.z1), q(B.x1, y, B.z1)]) : '', css(K.edge, 0.2), gOwn, e); put('g3', glass ? poly([q(B.x0, full, B.z0), q(B.x1, full, B.z0), q(B.x1, full, B.z1), q(B.x0, full, B.z1)]) : '', css(K.rim, 0.5), gOwn, e); put('g1', glass ? poly([q(B.x0, y, B.z0), q(B.x0, full, B.z0), q(B.x1, full, B.z0), q(B.x1, y, B.z0)]) : '', css(K.edge, 0.13), gOwn, e);
 				f.owed.forEach(function (k) { solid(f, K, 'w:' + k.id, { x0: f.box2.x0, x1: f.box2.x1, z0: f.box2.z0, z1: f.box2.z1 }, { y0: k.y0 + f.off.y, y1: f.oweTop ? k.y1 + f.off.y : k.y0 + f.off.y, out: k.out }, blend(K.body('c1'), K.loan(k.i), soft(f.lift * 1.4)), gOwe); }); gOwe.style.opacity = 1 - f.pt;
-				var up1 = A.behind(), ga = grad('upa', 0, 1), gz = grad('upz', 0, 1), foot = Math.max(24, (H - G.Y) * 0.16); if (up1) { ga.set(css(up1), css(up1, 0.5), css(up1, 0)); gz.set(css(up1, 0), css(up1, 0.5), css(up1)); } put('up', up1 ? 'M0 0H' + W + 'V' + Math.max(40, G.T) + 'H0Z' : '', ga.url, gEnds); put('dn', up1 ? 'M0 ' + (H - foot) + 'H' + W + 'V' + H + 'H0Z' : '', gz.url, gEnds);
+				var up1 = A.behind(), ga = grad('upa', 0, 1); if (up1) { ga.set(css(up1), css(up1, 0.5), css(up1, 0)); } put('up', up1 ? 'M0 0H' + W + 'V' + Math.max(40, G.T) + 'H0Z' : '', ga.url, gEnds);
 			}
 		};
 	};

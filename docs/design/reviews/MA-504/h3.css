@@ -1,5 +1,4 @@
 /* MA-504, h3, A living front page: what its page and its sheets share (rows, the lit figure, links, the tip, a tile's own sheet). */
-.k-c1 { --k: var(--mp-chart-line); } .k-c2 { --k: var(--mp-chart-2); } .k-c3 { --k: var(--mp-chart-3); } .k-c4 { --k: var(--mp-chart-4); } .k-c5 { --k: var(--mp-chart-5); }
 :where(#rec, .sht) :is(p, h2, h3, h4, dl, dd) { margin: 0; } :where(#rec, .sht) button { font-family: inherit; color: inherit; } :where(#rec, .sht) b { font-weight: 600; }
 #rec :focus-visible { outline: 3px solid var(--mp-focus); outline-offset: 2px; border-radius: 12px; }
 .u-ic { width: 18px; height: 18px; flex: none; } .u-ic.s { width: 16px; height: 16px; } .u-calm *, .u-calm { transition: none !important; }
@@ -13,7 +12,7 @@
 .u-big { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 12px 0 6px; font: 800 40px/44px var(--mp-font-round); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .u-big .lit-b { letter-spacing: 0; }
 .r-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1px 12px; width: 100%; min-height: 56px; padding: 7px 0; box-sizing: border-box; border: 0; background: transparent; text-align: left; font: 400 16px/21px var(--mp-font); } button.r-row, a.r-row { cursor: pointer; color: inherit; text-decoration: none; } .r-row + .r-row { border-top: 1px solid var(--mp-line); }
 .r-row .nm { font-weight: 600; text-wrap: pretty; min-width: 0; overflow-wrap: anywhere; } .r-row .am { text-align: right; font: 800 18px/22px var(--mp-font-round); white-space: nowrap; font-variant-numeric: tabular-nums; } .r-row :is(.no, .al) { font-size: 14px; line-height: 19px; color: var(--mp-ink-2); min-width: 0; } .r-row .al { text-align: right; } .r-row :is(.no, .al):empty { display: none; } .r-row.off .am { color: var(--mp-ink-2); }
-.r-row.pic { grid-template-columns: 12px minmax(0, 1fr) auto; } .r-row.pic > .mk { grid-row: 1 / span 2; align-self: stretch; margin: 4px 0; width: 8px; border-radius: 4px; background: var(--k); } .r-row[aria-pressed='true'] .nm { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.r-row.pic { grid-template-columns: 42px minmax(0, 1fr) auto; } .r-row.pic > .mk { grid-row: 1 / span 2; width: 42px; height: 42px; display: grid; place-items: center; } .r-row.off > .mk { opacity: 0.5; } .r-row[aria-pressed='true'] .nm { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
 /* the sheet a tile grows into: its head and the top of it in the tile's own colour, its picture carried across */
 .sht.sht-up.sht-up[data-tone='own'] { --sht-field: var(--gf); --sht-on: var(--go); } .sht.sht-up[data-tone='own'] > .sht-in { margin-bottom: 0; }

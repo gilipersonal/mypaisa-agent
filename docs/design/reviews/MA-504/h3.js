@@ -59,9 +59,9 @@
 		if (o.field) { up.node.classList.add(o.field); } return up;
 	};
 	U.shut = function () { if (up) up.close(); }; U.open = function () { return !!(window.Sheet.now && window.Sheet.now()); };
-	U.k = function (f) { var n = +f.amount, a = Math.abs(n), s = { GBP: '\u00a3', INR: '\u20b9', USD: '$', EUR: '\u20ac' }[f.currency]; return a < 1000 ? U.fig(f) : (n < 0 ? '\u2212' : '') + s + (a < 9950 ? (a / 1000).toFixed(1) : Math.round(a / 1000)) + 'k'; };
+	U.k = function (f) { var n = +f.amount, a = Math.abs(n), s = { GBP: '\u00a3', INR: '\u20b9', USD: '$', EUR: '\u20ac' }[f.currency]; return a < 1000 ? U.fig(f) : a >= 999500 ? (n < 0 ? '\u2212' : '') + s + (a / 1e6).toFixed(2) + 'm' : (n < 0 ? '\u2212' : '') + s + (a < 9950 ? (a / 1000).toFixed(1) : Math.round(a / 1000)) + 'k'; };
 	/* where a kind, a record or a debt opens: today's own pages of round MA-497, until the pages picked in MA-501 and MA-505 stand here */
-	U.href = function (page, more) { var h = location.hash; return '../../MA-497/views/3a-' + page + '-' + K.device + '.html#' + (document.documentElement.classList.contains('t-dark') ? 'dark' : 'light') + (h.indexOf('calm') > 0 ? '-calm' : '') + (h.indexOf('flat') > 0 ? '-flat' : '') + (more ? '&' + more : ''); };
+	U.href = function (page, more) { var h = location.hash; return '../../MA-503/views/p-' + page + '-' + K.device + '.html#' + (document.documentElement.classList.contains('t-dark') ? 'dark' : 'light') + (h.indexOf('calm') > 0 ? '-calm' : '') + (h.indexOf('flat') > 0 ? '-flat' : '') + (more ? '&' + more : ''); };
 
 	var F = (window.F = {}), cv = null;
 	/* the colour a tile wears, and the ink that reads on it: white or navy, whichever still reads with the screen at a quarter of its light */
