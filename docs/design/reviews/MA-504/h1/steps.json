@@ -1,0 +1,14 @@
+{"home": [
+ ["wait", 1200], ["contrast", "rest"],
+ ["press", "[data-next]", 260], ["shot", "going"], ["contrast", "going"], ["wait", 700], ["shot", "first-loan-gone"],
+ ["press", "[data-next]", 900], ["contrast", "second"], ["press", "[data-month]", 300], ["shot", "middle"], ["contrast", "middle"],
+ ["key", "End", 420], ["contrast", "ending"], ["wait", 900], ["shot", "all-ours"], ["contrast", "all-ours"],
+ ["press", "[data-back]", 900], ["press", "[data-dim=owed]", 700], ["shot", "loans"], ["contrast", "loans"], ["press", "[data-loan=mortgage]", 600], ["shot", "loan"], ["contrast", "loan"], ["key", "Escape", 600],
+ ["press", "[data-host=cur]", 600], ["contrast", "currencies"], ["key", "Escape", 600],
+ ["press", ".sht-stand .sht-grip, .c-ready h3", 700], ["press", ".sht-stand .sht-grip, .c-ready h3", 700], ["shot", "cards"], ["contrast", "cards"],
+ ["press", "[data-leaf='1']", 240], ["shot", "leaf"], ["contrast", "leaf"], ["wait", 700],
+ ["press", "[data-allpay]", 700], ["press", "[data-payout=fixed_deposit_3]", 400], ["shot", "payouts"], ["contrast", "payouts"], ["key", "Escape", 600],
+ ["press", "[data-largest]", 700], ["contrast", "largest"], ["key", "Escape", 600],
+ ["press", "[data-view='member:mani']", 900], ["shot", "mani"], ["contrast", "mani"], ["press", "[data-host=all]", 700],
+ ["press", "[data-testid='mp.head.hide'], [aria-label='Hide amounts']", 900], ["shot", "hidden"], ["contrast", "hidden"]
+]}

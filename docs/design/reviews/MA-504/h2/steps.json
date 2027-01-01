@@ -1,0 +1,10 @@
+{"home": [["press","[data-next]",1000],["shot","next"],["contrast","next"],["press","[data-back]",900],
+["press",".band[data-id=pensions]",900],["shot","drawer"],["contrast","drawer"],["key","Escape",500],
+["press",".col[data-id='member:akash']",900],["shot","akash"],["contrast","akash"],["key","Escape",700],
+["press","[data-turn]",300],["shot","turning"],["wait",900],["contrast","turned"],
+["press","[data-loans]",800],["shot","loans"],["contrast","loans"],["key","Escape",600],
+["press","[data-pays]",800],["contrast","pays"],["key","Escape",600],
+["press","[data-leaf]",800],["contrast","leaf"],["key","Escape",600],
+["press","[data-bigs]",800],["contrast","bigs"],["key","Escape",600],
+["press","[data-cur]",800],["shot","currencies"],["contrast","currencies"],["key","Escape",600],
+["press",".t-owe .lit-b",300],["contrast","tip"],["key","Escape",300]]}
