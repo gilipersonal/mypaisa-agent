@@ -6,4 +6,6 @@
 
 **Where.** `kit/brief.md` is the brief; `h1*`, `h2*`, `h3*` the designs. Shown on `../MA-501/options.html`.
 
+**Shown.** To Arun on 1 Jan 2027, on the round's private Artifact: https://claude.ai/artifact/PUzQeQxNox1FSaFL9C23hP. Recommended: **h1, The home being paid for**.
+
 **The pick.** Not yet.

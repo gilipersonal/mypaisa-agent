@@ -8,4 +8,6 @@
 
 **Assumed until Arun says otherwise** (told to him on 1 Jan 2027): the page's layout, islands, turning and sheets stay; money signs, coins and notes are welcome where they are the plainest sign; a record does not say today whether a property is a house, a flat, a villa or a plot, so the build needs a field for it.
 
+**Shown.** To Arun on 1 Jan 2027, on the round's private Artifact: https://claude.ai/artifact/PUzQeQxNox1FSaFL9C23hP. Recommended: the first picture of each pair, named on each card of the gallery. An investment account is a briefcase there and a market hall on its own page in MA-501's three designs: what Arun chooses goes to both.
+
 **The pick.** Not yet.

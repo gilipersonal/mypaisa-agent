@@ -13,9 +13,9 @@ One round, two picks: how an asset's own page looks (MA-501), and how the search
 - **An asset's page** (MA-489): flat drawings on a white card. It is true and holds every fact, but Home, Assets, Debts and a debt's own page have since become one world of paper land and floating 3D islands (MA-496, MA-497), so pressing a house on its island opens a page from another world. `kit/capture.cjs` lifts it from the running app.
 - **Search:** the app-wide palette (MA-353), which the two pages never mention, and a field inside a list two presses away. Neither page says it can be searched.
 
-## The designs being drawn
+## The designs
 
-Not shown to Arun yet, and nothing is picked. All five run as live pages; `kit/lanes.md` says how far each one is.
+Shown to Arun on 1 Jan 2027 with MA-503, MA-504 and MA-505, on one private Artifact: https://claude.ai/artifact/PUzQeQxNox1FSaFL9C23hP (version 1798807573-cc35; its page is `options.html`, written by `kit/options.py`; `kit/gather.cjs` lists and checks the files it needs). Recommended: **1b with MA-505's d2** for the pages, **2b** for the search. Nothing is picked yet.
 
 **The asset's own page (MA-501),** each on four made-up records (a home with a mortgage, a three-year deposit, an investment account, a savings account with one figure):
 
