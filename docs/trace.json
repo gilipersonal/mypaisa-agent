@@ -17955,6 +17955,25 @@
       "notes": "Filed 28 Dec 2026: main's first run after MA-489 (52298835839) was cancelled at 15 minutes, 97% through with no test failing, on a machine about twice as slow as the pull request's (8 min 36 s), so the release to dev was skipped; the rerun passed and dev followed. The limit is 25 minutes; no test is dropped. Placed as MA-485 under MA-9; estimate 0."
     },
     {
+      "key": "MA-506",
+      "type": "Bug",
+      "epic": "MA-9",
+      "phase": 0,
+      "summary": "The nightly review run fails because its two longest checks now run past their time limits on GitHub",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "ci"
+      ],
+      "arch": [
+        "17.4"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Filed 1 Jan 2027: the nightly runs of 29, 30 and 31 Dec 2026 failed, every failure a time limit: plan_sync.py selftest over its 450 s budget or timed out at 600 s, and MA-194's check of the web gate's refusals timed out at 1020 s. No fix a ledger holds came undone. Placed as MA-494 under MA-9; estimate 0. Related: MA-485, MA-472, MA-441.",
+      "code": []
+    },
+    {
       "key": "MA-442",
       "type": "Task",
       "epic": "MA-9",
@@ -20517,6 +20536,68 @@
       "ui": true,
       "design": "todo",
       "notes": "Arun, 29 Dec 2026: \"There should be a search option for both assets, summary and debt summary page, so that I can search for a particular asset or asset type or debt type and drill down into it directly.\" Read as the summary page of Assets and the summary page of Debts. Drawn as the second pick of MA-501's round, docs/design/reviews/MA-501/, which draws its boards. The app-wide Search page (MA-180, phase 8) stays its own story. Related: MA-497, MA-496, MA-501, MA-353.",
+      "code": []
+    },
+    {
+      "key": "MA-503",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Every kind of asset and debt is shown by a picture of what it really is, everywhere one stands",
+      "status": "In Progress",
+      "labels": [
+        "backend",
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "todo",
+      "notes": "Arun, 29 Dec 2026: \"The pictures that we are showing on the islands or anywhere should be more relevant. Right now it shows tree blocks or something like that.\" And 30 Dec 2026: \"the different pictorial representations for properties, finances, deposits ... need to be more relevant\", while \"Assets, whatever it is, keep it the same\": the page, its islands, its turning and its sheets stay, and only the things on the islands change. Its options round, docs/design/reviews/MA-503/, draws its boards: a picture for each type of record, in 3D, flat and small. The server sends each record's type with the page. Estimate 4 days. Related: MA-496, MA-497, MA-501, MA-504, MA-505.",
+      "code": []
+    },
+    {
+      "key": "MA-504",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "Home has a look of its own and shows the whole at a glance: the total, what is owned and what is owed",
+      "status": "In Progress",
+      "labels": [
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "todo",
+      "notes": "Arun, 30 Dec 2026: \"the motion graphics and animation effects on the home page and asset page look more or less same, especially the pictures. I need the home page to have something little different. It will show the overall view of the app. Obviously, I want to see the owned and the total and the debts that I have\". It replaces the five islands MA-497 put on Home; Assets keeps them. Its options round, docs/design/reviews/MA-504/, draws its boards. Every fact of Home stays. Estimate 5 days. Related: MA-497, MA-503, MA-477, MA-484.",
+      "code": []
+    },
+    {
+      "key": "MA-505",
+      "type": "Story",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A debt's own page is more beautiful and moves more, a debt with only its balance on record included",
+      "status": "In Progress",
+      "labels": [
+        "backend",
+        "design",
+        "frontend"
+      ],
+      "arch": [
+        "8.3",
+        "8.4"
+      ],
+      "ui": true,
+      "design": "todo",
+      "notes": "Arun, 30 Dec 2026: \"the asset details, debt details need to be more ... beautiful and eye-catching. Think about more motion graphics and animation effects.\" Built on MA-496's picked paper mountain and islands. Its options round, docs/design/reviews/MA-505/, draws its boards as twins of MA-501's three designs, so that one pick covers an asset's page and a debt's. Estimate 4 days. Related: MA-496, MA-501, MA-503.",
       "code": []
     },
     {

@@ -1,0 +1,5 @@
+{
+ "before": ["kit/place.js", "kit/things.js", "kit/pen.js", "kit/types.js", "things/homes.js", "things/cash.js", "things/deposits.js", "things/investments.js", "things/pensions.js", "things/debts.js", "isles/property.js", "isles/cash.js", "isles/deposits.js", "isles/investments.js", "isles/pensions.js", "isles/debts.js", "flat/world.js"],
+ "after": ["flat/small.js"],
+ "css": ["pictures.css"]
+}

@@ -170,6 +170,7 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-478 | Once deployed, the app's figures reach a phone compressed | Done | §17.1 | none |  |
 | MA-485 | The nightly review run fails every night since 25 Dec on MA-194's refusals check | Done | §17.4 | none |  |
 | MA-494 | On a slow GitHub machine the server's tests run past the 15 minute limit, and main's release to dev is skipped | Done | §17.4 | none |  |
+| MA-506 | The nightly review run fails because its two longest checks now run past their time limits on GitHub | To Do | §17.4 | none |  |
 
 ## Phase 1: Talk: sign in and chat with the agent at every door (MA-10)
 
@@ -343,6 +344,9 @@ The rules are in `.claude/rules/plan-sync.md`.
 | MA-500 | On Debts, a home loan's next payment does not say which home, and three rarer cases read wrong | To Do | §8.3 | none |  |
 | MA-501 | An asset's own page joins the world of the islands, illustrated and in motion, as a debt's page is | In Progress | §8.3, §8.4 | todo |  |
 | MA-502 | Assets and Debts have a search that finds one record or a whole type and goes straight to it | In Progress | §8.3, §8.4 | todo |  |
+| MA-503 | Every kind of asset and debt is shown by a picture of what it really is, everywhere one stands | In Progress | §8.3, §8.4 | todo |  |
+| MA-504 | Home has a look of its own and shows the whole at a glance: the total, what is owned and what is owed | In Progress | §8.3, §8.4 | todo |  |
+| MA-505 | A debt's own page is more beautiful and moves more, a debt with only its balance on record included | In Progress | §8.3, §8.4 | todo |  |
 
 ## Phase 3: Deposits, policies and four currencies (MA-188)
 

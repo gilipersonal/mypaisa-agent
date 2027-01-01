@@ -1053,6 +1053,9 @@ Claude's:
   tests may take 25 minutes in CI, not 15, because now and then GitHub gives a
   machine half as fast; on 28 Dec 2026 the old limit cut them off with nothing
   failing, and `main`'s release to dev was skipped. No test is dropped.
+- **The nightly review run fits its time again (MA-506, bug):** its two longest checks
+  have outgrown their limits on GitHub, so the run has failed since 29 Dec 2026 with no
+  fix undone; they get faster, or the limits fit what they now take.
 - **The laptop's stores locked to the laptop (MA-453, bug):** the file store
   and DynamoDB Local stop answering a public key and any Host, so neither a
   page through DNS rebinding nor another local process reaches the owner's
@@ -2057,6 +2060,22 @@ proved before the maths arrives.
   type of them, and goes straight to it (Arun, 29 Dec 2026: "search for a particular asset
   or asset type or debt type and drill down into it directly"). The app-wide Search
   stays phase 8's.
+- **A picture is what it stands for (MA-503, `ARCHITECTURE.md` §8.3, §8.4):** a house
+  for a house, a safe for a fixed deposit, a passbook for a PPF, gold bars for gold:
+  each kind of asset and debt gets a picture of its own that says what it is at a
+  glance, on the islands, in the lists and on its own page (Arun, 29 Dec 2026: "The
+  pictures ... should be more relevant. Right now it shows tree blocks or something
+  like that"). The Assets page is otherwise kept as it is, and a thing's size still
+  says its amount.
+- **Home gets a look of its own (MA-504, `ARCHITECTURE.md` §8.3, §8.4):** Home stops
+  looking like Assets and becomes the overall view: the total, what is ours and what is
+  owed in one picture, then a door to each part (Arun, 30 Dec 2026: "I need the home page
+  to have something little different. It will show the overall view of the app"). Every
+  fact Home carries today stays.
+- **A debt's own page moves more (MA-505, `ARCHITECTURE.md` §8.3, §8.4):** it builds on the
+  paper mountain and the islands, drawn together with an asset's own page so that the two
+  speak one language, and a debt with only its balance on record gets as good a page as a
+  mortgage (Arun, 30 Dec 2026: "more beautiful and eye-catching").
 - **The Mac's household copied to dev (MA-490, `ARCHITECTURE.md` §17.1):** one
   command, by the owner's own hand, brings dev's records up to the Mac's, kept
   files and the change log included; it saves dev's table to a file first, leaves
@@ -3064,20 +3083,20 @@ How the dates are worked out:
 | --- | --- | --- | --- | --- |
 | 0 Foundations at every door | 83.75 (and 3 of yours) | 67 | Mon 2 Nov 2026 | Thu 11 Feb 2027 |
 | 1 Talk: sign in and chat with the agent at every door | 127.25 (and 0.5 of yours) | 102 | Fri 12 Feb 2027 | Fri 9 Jul 2027 |
-| 2 The first record: one dynamic structure, one write path | 149 | 120 | Mon 12 Jul 2027 | Wed 5 Jan 2028 |
-| 3 Deposits, policies and four currencies | 18 | 15 | Thu 6 Jan 2028 | Wed 26 Jan 2028 |
-| 4 Debts and check-ins | 19 | 16 | Thu 27 Jan 2028 | Thu 17 Feb 2028 |
-| 5 Investments, priced | 35.5 | 29 | Fri 18 Feb 2028 | Wed 29 Mar 2028 |
-| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Thu 30 Mar 2028 | Wed 12 Apr 2028 |
-| 7 Projection | 36.5 | 30 | Thu 13 Apr 2028 | Tue 30 May 2028 |
-| 8 Audit, search and the Admin center at every door | 29 | 24 | Wed 31 May 2028 | Mon 3 Jul 2028 |
-| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Tue 4 Jul 2028 | Thu 3 Aug 2028 |
-| 10 Alerts, charts and the Claude client | 15 | 12 | Fri 4 Aug 2028 | Mon 21 Aug 2028 |
-| 11 Ask anything about the household's wealth | 9 | 8 | Tue 22 Aug 2028 | Fri 1 Sep 2028 |
+| 2 The first record: one dynamic structure, one write path | 162 | 130 | Mon 12 Jul 2027 | Wed 19 Jan 2028 |
+| 3 Deposits, policies and four currencies | 18 | 15 | Thu 20 Jan 2028 | Wed 9 Feb 2028 |
+| 4 Debts and check-ins | 19 | 16 | Thu 10 Feb 2028 | Thu 2 Mar 2028 |
+| 5 Investments, priced | 35.5 | 29 | Fri 3 Mar 2028 | Wed 12 Apr 2028 |
+| 6 Budget: statements and monthly check-ins | 12.5 | 10 | Thu 13 Apr 2028 | Fri 28 Apr 2028 |
+| 7 Projection | 36.5 | 30 | Tue 2 May 2028 | Tue 13 Jun 2028 |
+| 8 Audit, search and the Admin center at every door | 29 | 24 | Wed 14 Jun 2028 | Mon 17 Jul 2028 |
+| 9 The whole dashboard, and the old wealth tracker retired | 28 | 23 | Tue 18 Jul 2028 | Thu 17 Aug 2028 |
+| 10 Alerts, charts and the Claude client | 15 | 12 | Fri 18 Aug 2028 | Tue 5 Sep 2028 |
+| 11 Ask anything about the household's wealth | 9 | 8 | Wed 6 Sep 2028 | Fri 15 Sep 2028 |
 | 12 New kinds of holding (when you add one) | 2 | 2 | When a new kind is added | |
-| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Mon 4 Sep 2028 | Mon 25 Sep 2028 |
-| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Tue 26 Sep 2028 | Fri 6 Oct 2028 |
-| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Mon 9 Oct 2028 | Wed 18 Oct 2028 |
+| 13 The agent team: configured, approved, self-healing, self-learning | 20 | 16 | Mon 18 Sep 2028 | Mon 9 Oct 2028 |
+| 14 Indian holdings and the existing Indian portfolio | 11 | 9 | Tue 10 Oct 2028 | Fri 20 Oct 2028 |
+| 15 The app beyond the chat: widgets, Siri, the share sheet, Live Activities | 10 | 8 | Mon 23 Oct 2028 | Wed 1 Nov 2028 |
 <!-- roadmap:end -->
 
 **Starting parts earlier.** Parts of phases 13 to 15 can start sooner if you
