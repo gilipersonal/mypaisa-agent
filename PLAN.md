@@ -2037,6 +2037,9 @@ proved before the maths arrives.
 - **A debt's account number is hidden from a viewer (MA-499, `ARCHITECTURE.md`
   §8.3, §13, bug):** a debt's documents carry the whole number for every member but
   a viewer, as an asset's do; its amounts stay shown to a viewer too.
+- **A viewer's Home lists the largest records in an order that says nothing (MA-507,
+  `ARCHITECTURE.md` §8.3, §13, bug):** every amount is hidden from a viewer, but the list
+  still comes largest first, so its order tells which is worth more.
 - **Debts says which home a loan's payment is for (MA-500, `ARCHITECTURE.md` §8.3,
   bug):** Coming up tells two home loans apart, the end of a fixed rate comes from the
   record, a past month's interest keeps the rate it had, and a figure with a pencil is

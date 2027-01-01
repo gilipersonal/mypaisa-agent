@@ -24792,6 +24792,27 @@
         "A third way to write dev's data: may the owner's copy from the Mac write to dev, beside the seed and the app? aws-changes.md and ARCHITECTURE §17.1 allow only those two today."
       ],
       "notes": "Filed 27 Dec 2026 from Arun's words on bringing dev's records up to the Mac's: \"Prepare it\". Designed and rehearsed on made-up households in memory; not built, because a backend design is shown to him before its code. The design and the rehearsal are in the Jira story."
+    },
+    {
+      "key": "MA-507",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A viewer's Home lists the largest records in the order of their hidden amounts",
+      "status": "To Do",
+      "labels": [
+        "backend",
+        "bug",
+        "security"
+      ],
+      "arch": [
+        "8.3",
+        "13"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Filed 1 Jan 2027, seen while building MA-504; it was there before it. Every amount of Home's largest is 0 for a viewer, but the records keep the order of their real worth. Estimate 0: a small change to one list. Related: MA-504, MA-499, MA-396.",
+      "code": []
     }
   ],
   "others": [
