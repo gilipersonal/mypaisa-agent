@@ -1,0 +1,4 @@
+/* MA-505, option d3: a credit card. The pencil on the blank page: where the next statement will stand */
+.s-pen { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; overflow: visible; } .s-pen path { fill: none; stroke: var(--mp-ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 3 7; transition: opacity 160ms linear; } .s-pen path.in { stroke-dasharray: 7 6; } .s-pen path.out { opacity: 0; } .s-pen path.solid { stroke-dasharray: none; stroke-width: 2; opacity: 0.85; } .s-pen path.solid.out { opacity: 0; } .s-pen .onland { stroke: var(--mp-ink); }
+@media (max-width: 759px) { .s-pen path { stroke-width: 2; } }
+.s-pen .under { stroke: var(--mp-surface); stroke-width: 7; stroke-dasharray: none; opacity: 0.92; }

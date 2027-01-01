@@ -1,0 +1,1 @@
+{"clear": [["press", "[data-turn=\"-1\"]", 900], ["press", "[data-turn=\"-1\"]", 1100], ["shot", "back"], ["contrast", "back"], ["press", ".t-home", 260], ["shot", "mid"], ["wait", 1500], ["press", ".p-plate:has-text(\"Paid off\")", 900], ["shot", "own"], ["contrast", "own"], ["key", "Escape", 600]]}

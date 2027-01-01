@@ -1,0 +1,3 @@
+/* MA-505, option d3: a loan with one balance on record. The pencil on the block: where the cuts would go */
+.s-pen { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; overflow: visible; } .s-pen path { fill: none; stroke: var(--mp-hero-ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 7; transition: opacity 160ms linear; } .s-pen path.in { stroke-dasharray: 7 6; } .s-pen path.out { opacity: 0; } .s-pen path.solid { stroke-dasharray: none; stroke-width: 2; opacity: 0.85; } .s-pen path.solid.out { opacity: 0; } .s-pen .onland { stroke: var(--mp-ink); }
+@media (max-width: 759px) { .s-pen path { stroke-width: 2; } }

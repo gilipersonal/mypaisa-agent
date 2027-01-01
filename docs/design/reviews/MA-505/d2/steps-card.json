@@ -1,0 +1,1 @@
+{"card": [["press", ".p-plate:has-text(\"Turn it over\")", 170], ["shot", "mid"], ["wait", 900], ["shot", "back"], ["contrast", "back"], ["press", ".p-plate:has-text(\"Owed then\")", 800], ["shot", "near"], ["contrast", "near"], ["key", "Escape", 500], ["press", "[data-turn=\"1\"]", 1000]]}

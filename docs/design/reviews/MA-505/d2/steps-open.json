@@ -1,0 +1,1 @@
+{"open": [["press", ".p-plate:has-text(\"Payment?\")", 160], ["shot", "mid"], ["wait", 800], ["shot", "payment"], ["contrast", "payment"], ["press", "[data-add=\"payment\"]", 700], ["shot", "chat"], ["contrast", "chat"], ["key", "Escape", 500], ["press", ".t-back", 700], ["press", ".p-plate:has-text(\"End?\")", 900], ["shot", "end"], ["key", "Escape", 600]]}

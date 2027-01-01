@@ -1,0 +1,106 @@
+/* MA-505, option d1, The climb. On a laptop the picture fills the card's head, its words are a card at the right of it and the facts lie under it; on a phone the picture is the screen and all else is in the sheet.
+   The paper's own look is ../MA-496/1d/ridge.css; here is what a land with depth adds to it (d1/land.js, d1/way.js), and the page. */
+#rec { padding: 0; overflow: clip; display: block; }
+:root { --f-int: color-mix(in oklab, var(--mp-coral) 84%, var(--mp-ink)); } :root.t-dark { --f-int: color-mix(in oklab, var(--mp-coral) 90%, var(--mp-bg)); }
+.d-hero { position: relative; height: 580px; overflow: clip; isolation: isolate; background: var(--air); } .t-dark .d-hero { background: var(--mp-hero); }
+.d-scene { position: absolute; left: 0; top: 0; width: 100%; height: 100%; touch-action: pan-y; }
+.d-back { position: absolute; left: 16px; top: 16px; z-index: 8; } .d-back .r-back { box-shadow: var(--mp-shadow-raised); }
+.d-side { position: absolute; right: 16px; top: 16px; bottom: 16px; width: 344px; z-index: 8; display: flex; flex-direction: column; pointer-events: none; }
+.d-side > .sht { --sht-r: 24px; width: 100%; margin: 0; pointer-events: auto; border-radius: 24px; overflow: hidden; max-height: 100%; box-shadow: 0 16px 38px color-mix(in srgb, var(--mp-hero) 28%, transparent); }
+.d-side > .sht > .sht-in { margin: 0; } .d-side > .sht > .sht-in > .sht-head { padding: 18px 20px 8px; } .d-side > .sht > .sht-body { padding: 0 20px 16px; } .d-side > .sht::after { display: none; }
+
+/* ---- the land ---- */
+.rz.climb { --far2: var(--far); } .rz.climb > * { pointer-events: none; }
+.rz.climb > svg { left: 0; top: 0; }
+/* first light: a cool top, a rosy rim, and cream where the sun is coming up */
+.rz.climb:not(.dk) { --n-a: color-mix(in oklab, var(--rz-d5) 26%, color-mix(in oklab, var(--rz-d2) 40%, #fff)); --n-b: color-mix(in oklab, var(--rz-dh) 20%, color-mix(in oklab, var(--rz-d5) 12%, #fff)); --n-c: color-mix(in oklab, var(--rz-dh) 30%, var(--cream)); --g-a: color-mix(in oklab, var(--rz-d5) 42%, #fff); }
+.climb .hz1 { stop-opacity: 0.86; } .w-pl { left: 0; top: 0; width: 0; height: 0; will-change: transform; } .w-pl > svg, .w-in > svg, .w-in, .w-band, .w-band > svg, .w-core, .w-years { position: absolute; display: block; overflow: visible; pointer-events: none; } .w-far > svg { overflow: hidden; }
+.w-seat { left: 0; top: 0; width: 0; height: 0; } .w-seat .thing { position: absolute; left: 0; top: 0; will-change: transform; } .thing .pp { width: 100%; height: 100%; display: block; overflow: visible; }
+.w-in > svg { will-change: transform; overflow: hidden; }
+.climb .w-sh { fill: var(--mp-hero); opacity: 0.3; } .climb.dk .w-sh { fill: #0A0F18; opacity: 0.7; }
+.climb .bk { fill: color-mix(in oklab, var(--c) 34%, var(--lit)); } .climb .bk2 { fill: color-mix(in oklab, var(--c) 46%, var(--lit)); } .climb.dk .bk { fill: color-mix(in oklab, var(--c) 46%, var(--z0)); } .climb.dk .bk2 { fill: color-mix(in oklab, var(--c) 62%, var(--z0)); } .climb .bk, .climb .bk2 { stroke: var(--cut); stroke-width: 1; stroke-linejoin: round; stroke-opacity: 0.7; }
+.climb .past { fill: color-mix(in srgb, var(--lit) 42%, transparent); } .climb.dk .past { fill: color-mix(in srgb, #B7C2D6 24%, transparent); }
+.climb .w-now { fill: none; stroke: var(--cut); stroke-width: 1.4; stroke-dasharray: 2 4; opacity: 0.9; }
+.climb .w-st { fill: #fff; } .climb .w-st2 { fill: none; stroke: color-mix(in srgb, var(--mp-hero) 52%, transparent); stroke-width: 1.6; } .climb.dk .w-st { fill: color-mix(in oklab, #fff 88%, var(--c)); } .climb.dk .w-st2 { stroke: color-mix(in srgb, #0A0F18 70%, transparent); }
+.climb .w-plan path { fill: none; stroke: var(--mp-ink); stroke-width: 1.8; stroke-dasharray: 6 5; } .climb .w-plan .h { stroke: color-mix(in srgb, var(--lit) 62%, transparent); stroke-width: 4; stroke-dasharray: none; } .climb.dk .w-plan .h { stroke: color-mix(in srgb, #0A0F18 60%, transparent); }
+.climb .w-chain path { fill: none; stroke-linecap: round; } .climb .c1 { stroke: color-mix(in srgb, var(--lit) 80%, transparent); stroke-width: 6.5; } .climb .c2 { stroke: var(--mp-hero); stroke-width: 3.6; stroke-dasharray: 5 6; } .climb .c3 { stroke: var(--mp-hero); stroke-width: 1.4; } .climb.dk .c1 { stroke: #0A0F18; } .climb.dk :is(.c2, .c3) { stroke: #F6D9A0; }
+.climb .pst { stroke: var(--mp-hero); stroke-width: 5; stroke-linecap: round; fill: none; } .climb .rg { fill: none; stroke: var(--mp-hero); stroke-width: 2.4; } .climb.dk :is(.pst, .rg) { stroke: #F6D9A0; }
+.w-front .fw { fill: color-mix(in oklab, var(--day-2) 56%, var(--mp-hero-ink)); opacity: 0.72; } .w-front .fl { fill: none; stroke: #fff; stroke-width: 1.8; opacity: 0.85; } .dk .w-front .fw { fill: color-mix(in oklab, var(--day-2) 40%, var(--mp-bg)); opacity: 0.88; } .dk .w-front .fl { opacity: 0.3; }
+.w-years { left: 0; height: 0; } .w-years .yr { position: absolute; top: 8px; transform: translateX(-50%); font: 600 13px/18px var(--mp-font); color: var(--mp-ink); white-space: nowrap; padding: 0 4px; border-radius: 6px; background: color-mix(in oklab, var(--rz-d4) 13%, #fff); } .dk .w-years .yr { background: color-mix(in oklab, var(--rz-d5) 20%, #13213A); }
+/* the mountain's own paper, behind the sheets inside it */
+.climb .w-in { background: linear-gradient(color-mix(in oklab, var(--c) 66%, var(--lit)), color-mix(in oklab, var(--c) 48%, var(--lit))); } .climb.dk .w-in { background: color-mix(in oklab, var(--c) 72%, var(--z0)); }
+/* each sheet has its own breath of air, and there are five: a little each */
+.climb .w-in .ms1 { stop-opacity: 0.17; } .climb.dk .w-in .ms1 { stop-opacity: 0.1; }
+
+.climb.stairs .past { fill: color-mix(in srgb, var(--lit) 12%, transparent); } .climb.stairs .w-st2 { stroke-width: 2; }
+/* mist: a breath of it, without an edge */
+.climb .mz0 { stop-color: #fff; stop-opacity: 0.95; } .climb .mz1 { stop-color: #fff; stop-opacity: 0.5; } .climb .mz2 { stop-color: #fff; stop-opacity: 0; } .climb.dk .mz0 { stop-color: color-mix(in oklab, var(--rz-d5) 42%, #B7C2D6); stop-opacity: 0.34; } .climb.dk .mz1 { stop-color: color-mix(in oklab, var(--rz-d5) 42%, #B7C2D6); stop-opacity: 0.17; } .climb.dk .mz2 { stop-color: color-mix(in oklab, var(--rz-d5) 42%, #B7C2D6); }
+/* the nearest land: dark, with a cut edge */
+.climb .nr-f { fill: color-mix(in oklab, var(--c) 44%, var(--mp-hero)); } .climb .nr-p { fill: color-mix(in oklab, var(--c) 34%, var(--mp-hero)); } .climb .nr-e { fill: none; stroke: color-mix(in srgb, #fff 44%, transparent); stroke-width: 1.4; } .climb.dk .nr-f { fill: color-mix(in oklab, var(--c) 26%, #0A0F18); } .climb.dk .nr-p { fill: color-mix(in oklab, var(--c) 18%, #0A0F18); } .climb.dk .nr-e { stroke: color-mix(in srgb, #fff 20%, transparent); }
+
+/* what stands on the way */
+.w-mark { position: absolute; overflow: visible !important; } .climb .mk-f { fill: var(--sun); }
+.climb .gt-h { fill: none; stroke: var(--lit); stroke-width: 8; stroke-linecap: round; opacity: 0.85; } .climb .gt-p { fill: none; stroke: var(--mp-hero); stroke-width: 4.6; stroke-linecap: round; } .climb .gt-r { fill: var(--mp-hero); stroke: var(--cut); stroke-width: 1.4; stroke-linejoin: round; } .climb .gt-l { fill: color-mix(in oklab, var(--rz-d4) 72%, var(--cream)); stroke: var(--mp-hero); stroke-width: 1.3; stroke-linejoin: round; } .climb .gt-b { fill: none; stroke: color-mix(in srgb, var(--mp-hero) 62%, transparent); stroke-width: 1.2; }
+.climb .gt-m { fill: var(--glass); stroke: var(--mp-hero); stroke-width: 1.3; stroke-linejoin: round; } .climb .gt-g { fill: color-mix(in srgb, #F6BC4F 46%, transparent); transform-box: fill-box; transform-origin: center; transform: scale(0.5); opacity: 0; transition: transform 320ms var(--mp-ease), opacity 220ms linear; }
+.climb .gt-d { transform-origin: -14px 0; transition: transform 380ms cubic-bezier(0.3, 1.2, 0.5, 1); } .climb .gt-e { transform-origin: 14px 0; transition: transform 380ms cubic-bezier(0.3, 1.2, 0.5, 1); } .w-mark.open .gt-d, .w-mark.open .gt-e { transform: scaleX(0.3) skewY(0deg); } .climb .w-mark.open .gt-m { fill: #F6BC4F; } .climb .w-mark.open .gt-g { transform: none; opacity: 1; }
+.climb.dk :is(.gt-p) { stroke: #B7C2D6; } .climb.dk .gt-h { stroke: #0A0F18; } .climb.dk .gt-r { fill: #B7C2D6; stroke: #0A0F18; }
+.climb .cw { fill: none; stroke: var(--mp-ink); stroke-width: 1.8; } .climb .cw-h { fill: none; stroke: var(--mp-surface); stroke-width: 4.6; opacity: 0.8; } .climb .cb { fill: var(--sun); stroke: var(--cut); stroke-width: 1.4; stroke-linejoin: round; } .climb .cb-w { fill: var(--glass); }
+
+/* look inside: each payment cut open, one beside the next */
+.w-in { transition: opacity 260ms linear; } .cut .w-in { opacity: 0.55; } .climb .bd-a { fill: color-mix(in oklab, var(--c) 78%, var(--deep)); } .climb .bd-b { fill: color-mix(in oklab, var(--sun) 72%, var(--cream)); } .climb .bd-l { fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; } .climb .bd-e { fill: none; stroke: #fff; stroke-width: 1.8; } .climb .bd-y { fill: none; stroke: color-mix(in srgb, #fff 26%, transparent); stroke-width: 1; } .climb.dk .bd-a { fill: color-mix(in oklab, var(--c) 74%, var(--z0)); } .climb.dk .bd-b { fill: color-mix(in oklab, var(--rz-dh) 88%, #0A0F18); }
+.w-core { left: 0; width: 5px; margin-left: -0.5px; border-radius: 3px; background: transparent; box-shadow: 0 0 0 2.5px var(--mp-ink), 0 0 0 4.5px var(--mp-surface); }
+
+/* nearer, and the last day */
+.w-ridge, .w-ground, .w-low, .w-near, .w-pine, .w-front { transition: opacity 260ms linear; } .climb.near :is(.w-ridge, .w-low, .w-fog, .w-yrs, .w-ground) { opacity: 0.4; } .climb.near :is(.w-near, .w-pine, .w-front) { opacity: 0.15; } .climb.near { cursor: grab; }
+.w-man, .w-glow { will-change: transform; } .rz.climb > .rz-man { pointer-events: none; transform-origin: 50% 88.100%; } .climb .rz-man { margin: 0; }
+.home .w-mark.moor ellipse { opacity: 0.5; }
+
+/* ---- the flat thing ---- */
+.pp-i0 { fill: color-mix(in oklab, var(--c) 52%, var(--mp-hero)); } .pp-i1 { fill: color-mix(in oklab, var(--c) 84%, var(--mp-hero)); } .pp-i2 { fill: color-mix(in oklab, var(--c) 76%, #fff); } .pp-i3 { fill: color-mix(in oklab, var(--c) 48%, #fff); } .pp-i4 { fill: color-mix(in oklab, var(--c) 15%, #fff); } .pp-w { fill: var(--mp-hero); } .pp-h { fill: var(--rz-dh); } .pp-d { fill: var(--mp-hero); } .pp-g { fill: #F6BC4F; } .pp-line { fill: none; stroke: #fff; stroke-width: 1.6; } .t-dark .pp-w { fill: #F6BC4F; }
+
+/* until the thing is there, the land waits */
+.wait .climb > :is(.w-pl, .rz-man, .rz-glow, .w-chain, .w-seat), .wait :is(.p-labels, .d-map) { visibility: hidden; }
+.going .d-map, .going .p-labels { opacity: 0; transition: opacity 120ms linear; }
+.p-plate.off:not([data-side]) { visibility: hidden; transition: none; }
+
+/* ---- names on the picture: the value is the largest ---- */
+#rec .d-scene .p-plate { padding: 5px 12px 7px; border-radius: 13px; } #rec .d-scene .p-plate .t { font: 400 var(--p-lb)/var(--p-lbh) var(--mp-font); color: var(--mp-ink); } #rec .d-scene .p-plate .s { font: 800 17px/20px var(--mp-font-round); letter-spacing: -0.01em; color: var(--mp-ink); }
+.d-look, .d-home { position: absolute; z-index: 7; } .d-home { box-shadow: var(--mp-shadow-raised); } .d-home[hidden], .d-look[hidden] { display: none; }
+
+/* ---- the map: the whole way, small ---- */
+.d-map { position: absolute; left: 16px; bottom: 16px; z-index: 7; box-sizing: border-box; background: var(--mp-surface); border-radius: 16px; box-shadow: var(--mp-shadow-raised); padding: 7px 14px 8px; display: flex; flex-direction: column; gap: 3px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; } #rec .d-map:focus-visible { border-radius: 16px; }
+.d-key { font: 400 var(--p-lb)/var(--p-lbh) var(--mp-font); color: var(--mp-ink); } .d-mini { height: 24px; } .d-mini > svg { display: block; overflow: visible; }
+.mn-a { fill: var(--c); } .mn-p { fill: color-mix(in oklab, var(--c) 42%, var(--mp-surface)); } .mn-g { stroke: var(--mp-ink-3); stroke-width: 1; fill: none; } .mn-w { fill: color-mix(in srgb, var(--mp-ink) 9%, transparent); stroke: var(--mp-ink); stroke-width: 1.5; } .mn-d path { stroke: var(--mp-ink); stroke-width: 1.5; } .mn-d circle { fill: var(--mp-coral); stroke: var(--mp-surface); stroke-width: 2; }
+
+.t-dark :is(.mn-a, .d-pr.a i, .d-bar .a) { --m: color-mix(in oklab, var(--c) 58%, var(--mp-ink)); } .t-dark .mn-a { fill: var(--m); } .t-dark .mn-p { fill: color-mix(in oklab, color-mix(in oklab, var(--c) 58%, var(--mp-ink)) 58%, var(--mp-surface)); }
+
+/* ---- the words ---- */
+.d-ov { font: 400 var(--p-lb)/var(--p-lbh) var(--mp-font); color: var(--mp-ink-2); text-wrap: balance; } .d-nm { font: 700 21px/27px var(--mp-font); letter-spacing: -0.015em; text-wrap: balance; } .d-vl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin-top: 2px !important; } .d-fg { font: 800 42px/46px var(--mp-font-round); letter-spacing: -0.025em; white-space: nowrap; } .d-by { display: flex; gap: 0 8px; flex-wrap: wrap; font: 400 var(--p-nm)/var(--p-nmh) var(--mp-font); color: var(--mp-ink-2); } .d-al { font-weight: 600; } .d-al[hidden] { display: none; } .d-sb { font: 400 var(--p-nm)/var(--p-nmh) var(--mp-font); } .d-sb:empty { display: none; } .d-ch { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.d-bd { display: flex; flex-direction: column; gap: 12px; } .d-read { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--mp-line); padding-top: 6px; }
+.d-step { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; margin: 0 -10px; } .d-go { width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: transparent; display: grid; place-items: center; cursor: pointer; transition: transform 120ms var(--mp-ease); } .d-go .p-ic { width: 22px; height: 22px; } .d-go:disabled { opacity: 0.3; cursor: default; } .d-go:active:not(:disabled) { transform: scale(0.92); } @media (hover: hover) { .d-go:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); } }
+.d-at { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; } .d-mo { font: 700 17px/22px var(--mp-font); text-wrap: balance; } .d-dy { font: 400 var(--p-lb)/var(--p-lbh) var(--mp-font); color: var(--mp-ink-2); }
+.d-prs[hidden], .d-ln[hidden], .d-dy[hidden] { display: none; } .d-prs { display: grid; gap: 4px; } .d-pr { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 0 8px; align-items: center; font: 400 var(--p-nm)/var(--p-nmh) var(--mp-font); } .plain .d-pr { grid-template-columns: minmax(0, 1fr) auto; } .plain .d-pr i { display: none; } .d-pr i { width: 14px; height: 14px; border-radius: 4px; background: transparent; } .d-pr.a i, .d-bar .a { background: var(--c); } .d-pr.b i, .d-bar .b { background: var(--f-int); } .d-pr b { font: 700 var(--fgr, 15px)/20px var(--mp-font-round); }
+.d-bar { display: flex; gap: 2px; height: 12px; border-radius: 6px; overflow: hidden; margin: 2px 0 4px; } .d-bar i { min-width: 0; } .d-bar .c { background: color-mix(in oklab, var(--mp-ink) 16%, var(--mp-surface)); }
+.t-dark :is(.d-pr.a i, .d-bar .a) { background: var(--m); }
+.d-ln { font: 400 var(--p-lb)/var(--p-lbh) var(--mp-font); color: var(--mp-ink-2); text-wrap: pretty; } .d-more:empty { display: none; } .d-who > .d-ov { display: none; }
+.d-acts { display: flex; flex-wrap: wrap; gap: 8px; } .d-acts:empty { display: none; } .d-acts > * { flex: 1 1 auto; } .d-sht .r-btn { background: var(--mp-surface-2); } .d-sht .r-btn[aria-expanded='true'] { background: var(--mp-ink); color: var(--mp-surface) !important; } .d-main.d-main { background: var(--mp-accent); color: var(--mp-on-accent) !important; flex-basis: 100%; min-height: 48px; border-radius: 24px; }
+
+.p-fld :is(.d-ov, .d-by, .d-sb, .d-nm) { color: inherit; }
+
+/* ---- under the picture ---- */
+.d-two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .d-col { padding: 8px 24px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; } .d-col + .d-col { border-left: 1px solid var(--mp-line); } .d-col .p-hd { padding: 8px 0 4px; } .d-col .p-note { padding: 8px 0 4px; }
+.d-pays { display: flex; flex-direction: column; gap: 6px; } .d-jump { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .d-jump button { min-height: 44px; min-width: 60px; border: 0; border-radius: 22px; background: var(--mp-surface-2); font: 600 var(--p-nm)/20px var(--mp-font); cursor: pointer; } .d-year > .p-lab { padding-top: 6px; } .d-pay { display: grid; grid-template-columns: 1fr auto auto; gap: 0 10px; align-items: baseline; min-height: 32px; padding-top: 8px; box-sizing: border-box; font: 400 var(--p-nm)/var(--p-nmh) var(--mp-font); } .d-pay b { font: 700 var(--p-nm)/var(--p-nmh) var(--mp-font-round); grid-column: 3; } .d-pay.hot b { color: var(--mp-add); }
+
+@media (min-width: 760px) { @container rec (max-width: 939px) { .d-hero { height: auto; display: flex; flex-direction: column; } .d-scene { position: relative; height: 440px; flex: none; } .d-side { position: relative; inset: auto; width: auto; order: 1; } .d-side > .sht { border-radius: 0; box-shadow: none; max-height: none; } } }
+@media (max-width: 759px) {
+	#rec { background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; } .d-hero { height: 640px; margin: 0 -16px; border-radius: 0; } .d-scene::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 84px; background: linear-gradient(var(--air), color-mix(in srgb, var(--air) 0%, transparent)); pointer-events: none; z-index: 1; } .d-back, .d-side { display: none; }
+	.d-sht { --sht-bg: var(--c); } .d-sht > .sht-in { margin: 18px 0 0; border-radius: 0 !important; } .d-sht > .sht-grip i { background: color-mix(in srgb, var(--mp-hero-ink) 74%, var(--c)) !important; } .d-sht > .sht-body { background: var(--mp-surface); border-radius: 22px 22px 0 0; margin-top: 2px; padding-top: 16px; } .d-sht > .sht-in::after { display: none; } .d-sht > .sht-in > .sht-head { padding-bottom: 10px; } .d-sht ~ .sht-fade { display: none; }
+	.d-sht[data-at='low'] { background: linear-gradient(var(--c) var(--hd, 90px), var(--mp-surface) 0) !important; }
+	/* the first line: name at the left, figure at the right; the second, the place the walker is at, and a step either way */
+	.d-hd .d-ld { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: center; } .d-hd .d-ld > * { margin: 0 !important; } .d-hd :is(.d-ov, .d-ch, .d-sb) { display: none; } .d-hd .d-nm { font: 700 18px/23px var(--mp-font); } .d-hd .d-vl { flex-direction: column; align-items: flex-end; } .d-hd .d-fg { font-size: 30px; line-height: 33px; } .d-hd .d-by { font: 400 14px/19px var(--mp-font); color: inherit; justify-content: flex-end; }
+	.d-hd .d-step { margin: 6px -14px -4px; color: inherit; border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent); padding-top: 2px; } .d-hd .d-at { flex-flow: row wrap; justify-content: center; align-items: baseline; gap: 0 8px; } .d-hd .d-mo { font-size: 16px; line-height: 21px; } .d-hd .d-dy { color: inherit; }
+	.d-bd { gap: 14px; } .d-read { border: 0; padding: 0; } .d-pr { --fgr: 17px; } .d-who .d-ov { display: block; } .d-who .d-ch { margin-top: 6px; } .w-years .yr { top: 6px; font-size: 14px; }
+	.d-under { margin: 0 -20px; } .d-two.d-two { grid-template-columns: minmax(0, 1fr); } .d-col { padding: 12px 20px 4px; gap: 14px; } .d-col + .d-col { border: 0; }
+	#rec .d-scene .p-plate { padding: 3px 10px 5px; } .d-acts .r-btn { min-height: 48px; } .d-map { left: 12px; bottom: 46px; padding: 6px 12px 7px; } .d-mini { height: 22px; }
+}
+@media (max-width: 345px) { .d-hd .d-nm { font-size: 16px; line-height: 20px; } .d-hd .d-fg { font-size: 26px; line-height: 30px; } .d-hd .d-by { max-width: 132px; text-align: right; } }
