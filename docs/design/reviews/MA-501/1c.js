@@ -1,5 +1,5 @@
-/* MA-501, option 1c, Cut open: an asset's own page. The asset is a piece of land, cut open like a cake, and the facts sit beside the layer they belong to.
-   The island is Cut's (1c/cut.js); the facts are Facts' (kit/facts.js); here are the sky, the notes and their brackets, the card, the finger, and how the page arrives.
+/* MA-501, option 1c, Cut open: an asset's own page. The thing itself is cut open - a home's land, a deposit's safe, the room under a bank or a market hall - and the facts sit beside the layer they belong to.
+   The picture is Cut's (1c/cut.js); the facts are Facts' (kit/facts.js); here are the sky, the notes and their brackets, the card, the finger, and how the page arrives.
    A page's own js says what each layer means:   O.page({ modes, name(l), line(l), pairs(l), light(l), rest(), under(U) })   every one of them optional. */
 (function () {
 	'use strict';
@@ -14,9 +14,11 @@
 	function layers() { return (c && c.layers) || []; }
 	function layer(id) { return layers().filter(function (l) { return l.id === id; })[0] || null; }
 	/* what a layer is called, what it comes to and when: beside it, in the card and read out, always the same words */
-	function name(l) { return (P.name && P.name(l, amount(l), phone)) || l.say; }
-	function amount(l) { var L = layers(); return real == null ? l.v : l === L[L.length - 1] ? real - l.from : Math.max(0, Math.min(l.to, real) - l.from); }
-	function when(l) { if (real != null && l.done !== false && amount(l) !== l.v) return 'if so'; var w = P.when && P.when(l); return typeof w === 'string' ? w : (l.owed ? 'still owed' : l.m == null ? '' : (l.done === false ? 'by ' : '') + D.sayMonth(l.m)); }
+	/* a What if about a whole term (a deposit's rate) changes all of its interest, what is in already too: so it is said as one amount, never as what is in and what is to come */
+	function whole(l) { return real != null && mode === 'what' && layers().some(function (x) { return x.done === false; }) && (!l || l.done === false); }
+	function name(l) { return whole(l) ? 'Interest in all' : (P.name && P.name(l, amount(l), phone)) || l.say; }
+	function amount(l) { var L = layers(); return whole(l) ? real - L[0].to : real == null ? l.v : l === L[L.length - 1] ? real - l.from : Math.max(0, Math.min(l.to, real) - l.from); }
+	function when(l) { if (whole(l)) return 'if so'; if (real != null && l.done !== false && amount(l) !== l.v) return 'if so'; var w = P.when && P.when(l); return typeof w === 'string' ? w : (l.owed ? 'still owed' : l.m == null ? '' : (l.done === false ? 'by ' : '') + D.sayMonth(l.m)); }
 	/* a layer's plate and its share of the bar are the colour it is drawn in, only deep enough for white words to stand on */
 	var deep = {}; function dye(l) {
 		if (amount(l) < 0 || l.tone === 'down') return 'var(--o-down)'; if (l.tone === 'up' && l.done !== false) return layers().filter(function (x) { return x.tone === 'up'; }).indexOf(l) % 2 ? 'var(--o-up2)' : 'var(--o-up)'; if (l.tone === 'up') return 'var(--o-up)'; if (!l.paint) return D.paint(l.tone, l.nth || 0); if (deep[l.paint]) return deep[l.paint];
@@ -44,7 +46,7 @@
 		var box = el('div', 'o-notes'), ties = sv('svg', { 'class': 'o-ties', 'aria-hidden': 'true' }), node = {}, due = 0, N = { shown: {} }; box.appendChild(ties); scene.appendChild(box);
 		/* at most five at once, and fewer where a small screen has no room for five: the one that is out and what lies next to it, or else the thickest */
 		var most = 5, tight = false;
-		function few() { var L = layers(), at; if (L.length <= most) return L; at = L.findIndex(function (l) { return l.id === here; }); if (at >= 0) { at = Math.max(0, Math.min(L.length - most, at - (most >> 1))); return L.slice(at, at + most); } if (L.length > 8) return [L[0]].concat(L.filter(function (l) { return l.tone !== 'up' && l.done !== false; }).slice(-1), L.slice(-1)).filter(function (l, i, z) { return z.indexOf(l) === i; }); var top = L.slice().sort(function (a, b) { return b.v - a.v; }).slice(0, most); return L.filter(function (l) { return top.indexOf(l) >= 0; }); }
+		function few() { var L = layers(), at; if (whole()) return L.filter(function (l) { return l === L[0] || l.done === false; }); if (L.length <= most) return L; at = L.findIndex(function (l) { return l.id === here; }); if (at >= 0) { at = Math.max(0, Math.min(L.length - most, at - (most >> 1))); return L.slice(at, at + most); } if (L.length > 8) return [L[0]].concat(L.filter(function (l) { return l.tone !== 'up' && l.done !== false; }).slice(-1), L.slice(-1)).filter(function (l, i, z) { return z.indexOf(l) === i; }); var top = L.slice().sort(function (a, b) { return b.v - a.v; }).slice(0, most); return L.filter(function (l) { return top.indexOf(l) >= 0; }); }
 		function make(l) {
 			var n = node[l.id] || (node[l.id] = { b: el('button', 'o-note', null, { type: 'button', go: function () { go(here === l.id ? null : l.id, 'press'); } }), p: ties.appendChild(sv('path', {})), key: '' });
 			if (!n.b.isConnected) box.appendChild(n.b); if (!n.p.isConnected) ties.appendChild(n.p);
@@ -53,7 +55,7 @@
 		}
 		N.put = function () {
 			due = 0; if (!c || away) return; var W = scene.clientWidth, HH = scene.clientHeight; tight = phone && HH < 400; hero.classList.toggle('tight', tight); most = phone ? Math.max(2, Math.min(5, Math.floor((HH - 44 - 70 + 7) / 55))) : 5; read.hidden = !(tight || phone && tall !== 'low'); var list = few().slice().reverse(), seen = {}, pd = pad(), sides = { right: [], left: [] }; ties.setAttribute('width', W); ties.setAttribute('height', HH);
-			list.forEach(function (l) { var a = c.at(l.id); if (!a) return; seen[l.id] = true; var n = make(l); n.a = a; n.l = l; sides[a.side === 'left' ? 'left' : 'right'].push(n); });
+			list.forEach(function (l) { var a = c.at(l.id); if (!a) return; if (whole(l)) { var first0 = c.at(layers()[0].id); if (first0) a = Object.assign({}, a, { bottom: first0.top }); } seen[l.id] = true; var n = make(l); n.a = a; n.l = l; sides[a.side === 'left' ? 'left' : 'right'].push(n); });
 			var w = Math.max.apply(null, sides.right.concat(sides.left).map(function (n) { return n.w; }).concat(0)); if (phone && w && Math.abs(w - (N.wide || 122)) > 5) { N.wide = w; fit(); return; }
 			['right', 'left'].forEach(function (s) {
 				var q = sides[s], i; if (!q.length) return; var right = s === 'right', wide = Math.max.apply(null, q.map(function (n) { return n.w; })), rest = q.filter(function (n) { return n.l.id !== here; }), gap = phone ? 24 : 40, xs = (rest.length ? rest : q).map(function (n) { return n.a.x; });
@@ -98,9 +100,11 @@
 	/* one layer comes out and tells its story; null puts it back */
 	var trip = 0;
 	function go(id, how) {
-		if (!c || away) return; if (mode === 'what' && id) turnTo('parts', true); if (id === here && how !== 'again') return; here = id; var my = ++trip, ms = K.reduced() ? 0 : how === 'drag' ? 220 : 320; if (arriving) { arriving = false; layers().forEach(function (l) { notes.show(l.id); }); figures().forEach(function (n) { D.put(n, R.value); }); }
-		var done = c.lift(id, ms); if (P.near) P.near(c, id && layer(id), ms); if (phone && sh && sh.height === 'full') sh.to('half'); tell(); Promise.resolve(done).then(function () { if (my === trip) { notes.ask(); settled(); } });
+		if (!c || away || D.hidden && id) return; if (mode === 'what' && id) turnTo('parts', true); if (id === here && how !== 'again') return; here = id; var my = ++trip, ms = K.reduced() ? 0 : how === 'drag' ? 220 : 320; if (arriving) { arriving = false; layers().forEach(function (l) { notes.show(l.id); }); figures().forEach(function (n) { D.put(n, R.value); }); }
+		var done = c.lift(id, ms); near(id, ms); if (phone && sh && sh.height === 'full') sh.to('half'); tell(); Promise.resolve(done).then(function () { if (my === trip) { notes.ask(); settled(); } });
 	}
+	/* a layer too thin to read where it lies is looked at from nearer: everything grows alike, so no height is ever untrue */
+	function near(id, ms) { var a = id && c.at(id), l = id && layer(id); if (!c.near) return; var thin = l && a && c.scale(l.v) < (phone ? 24 : 34) / (c.zoomed ? 2 : 1); if (!id) { c.zoomed = false; c.near(null, ms); } else if (thin || c.zoomed && l.v < ALL * 0.1) { c.zoomed = true; c.near(id, ms); } else { c.zoomed = false; c.near(null, ms); } }
 	/* a press further down the page: the picture comes back into view with its layer out */
 	function up() { if (phone) { if (sh && sh.height === 'full') sh.to('half'); return; } var r = hero.getBoundingClientRect(); if (r.top < 0) hero.scrollIntoView({ block: 'start', behavior: K.reduced() ? 'auto' : 'smooth' }); }
 	O.go = go;
@@ -109,7 +113,7 @@
 		var l = here && layer(here), rest = (P.rest && P.rest()) || {}, L = layers(); hero.classList.toggle('one', !!l);
 		D.put(title, l ? name(l) : rest.name || 'All of it'); all.hidden = !l; core.set(); D.empty(big); D.empty(pairs); D.empty(more);
 		if (l) { big.appendChild(el('b', l.tone === 'up' && l.done !== false ? 'up' : l.tone === 'down' ? 'down' : '', fig(l))); var w = when(l); if (w) big.appendChild(el('span', '', w)); }
-		big.hidden = !l; D.put(line, l ? (P.line && P.line(l)) || '' : rest.line || ''); line.hidden = !line.firstChild;
+		big.hidden = !l; D.put(line, l ? (P.line && P.line(l)) || '' : D.hidden ? 'It is shut while amounts are hidden, and opens when they are shown.' : rest.line || ''); line.hidden = !line.firstChild;
 		((l ? P.pairs && P.pairs(l) : rest.pairs) || []).forEach(function (q) { pairs.appendChild(el('div', '', [el('dt', '', q[0]), el('dd', q[2] || '', q[1])])); }); pairs.hidden = !pairs.firstChild; if (mode === 'years' && P.fine && !l && !D.hidden) more.appendChild(finer()); more.hidden = !more.firstChild;
 		var o = order(), i = o.indexOf(here); back1.disabled = i <= 0; next1.disabled = i >= o.length - 1; steps.hidden = L.length < 2;
 		first(l); if (F.light) F.light((l && P.light && P.light(l)) || ''); notes.ask();
@@ -143,7 +147,7 @@
 
 	/* ---------- the finger: across goes to the next layer and the island turns a little with it; up and down goes through them; a press brings one out ---------- */
 	(function () {
-		var d = null; function own() { return !c.stub && !!K.$('canvas', scene); } function under_(e) { var y = e.clientY - scene.getBoundingClientRect().top, hit = null; layers().forEach(function (l) { var a = c.at(l.id); if (a && y >= a.top - 1 && y <= a.bottom + 1) hit = l.id; }); return hit; }
+		var d = null; function own() { return !!K.$('canvas', scene); } function under_(e) { var y = e.clientY - scene.getBoundingClientRect().top, hit = null; layers().forEach(function (l) { var a = c.at(l.id); if (a && y >= a.top - 1 && y <= a.bottom + 1) hit = l.id; }); return hit; }
 		scene.addEventListener('pointerdown', function (e) { if (e.button || !c || away || e.target.closest('button,[data-hold]')) return; d = { x: e.clientX, y: e.clientY, way: '', last: e, vx: 0 }; if (!own()) try { scene.setPointerCapture(e.pointerId); } catch (x) { /* a made-up pointer */ } });
 		scene.addEventListener('pointermove', function (e) {
 			if (!d) return; var dx = e.clientX - d.x, dy = e.clientY - d.y; if (!d.way && Math.hypot(dx, dy) > 8) { d.way = Math.abs(dx) > Math.abs(dy) ? 'turn' : 'pass'; hero.classList.add('held'); }
@@ -169,7 +173,7 @@
 		if (Math.abs(now - was) > 2) { scene.style.height = now + 'px'; fit(); if (!K.reduced()) K.play(scene, [{ transform: 'translateY(' + (was - now) + 'px)' }, { transform: 'none' }], 420, { easing: K.ease.sheet }); } if (Math.abs(s.scrollTop - y) > 1) s.scrollTo({ top: y, behavior: K.reduced() ? 'auto' : 'smooth' });
 	}
 	function stand() {
-		if (sh) sh.free(); D.empty(head); D.empty(body); head.appendChild(phone ? short : F.lead()); body.appendChild(story); body.appendChild(what); body.appendChild(acts); if (phone) body.appendChild(under); else D.rec.insertBefore(under, H('status'));
+		if (sh) sh.free(); D.empty(head); D.empty(body); head.appendChild(phone ? short : F.lead()); body.appendChild(story); body.appendChild(what); var aside = P.aside && P.aside(); if (aside && !phone) body.appendChild(aside); body.appendChild(acts); if (aside && phone) body.appendChild(aside); if (phone) body.appendChild(under); else D.rec.insertBefore(under, H('status'));
 		sh = Sheet.stand({ into: side, head: head, body: body, at: 'low', half: 0.52, label: R.title, onheight: function (h) { tall = h; hero.classList.toggle('risen', phone && h !== 'low'); notes && notes.ask(); if (phone && Math.abs(sh.px('low') - low) > 1) { size(); fit(); } lift(h); } });
 		sh.node.classList.add('o-sht'); sh.node.dataset.tone = tone; D.field(sh.node, tone, 0); sh.node.style.setProperty('--hd', head.offsetHeight + 34 + 'px');
 	}
@@ -181,12 +185,12 @@
 		if (P.under) { P.under(U, under, phone); return; } under.appendChild(U.strip); if (U.lead) under.insertBefore(el('div', 'o-lead2', U.lead), U.strip);
 var rows = P.rows ? P.rows(U, el) : [[[U.history, U.events], [U.inside, U.notes, U.details, U.files]]]; rows.forEach(function (row) { under.appendChild(el('div', 'o-two' + (row.length < 2 ? ' one' : ''), row.map(function (q) { return el('section', '', [].concat(q).filter(Boolean)); }))); });
 	}
-	function key() { var k = K.$('.o-key', hero) || scene.appendChild(el('p', 'o-key')); [k, read].forEach(function (n) { D.put(n, D.hidden ? 'Every layer is drawn alike while amounts are hidden' : P.key || 'A layer\u2019s height is its amount'); }); }
+	function key() { var k = K.$('.o-key', hero) || scene.appendChild(el('p', 'o-key')); [k, read].forEach(function (n) { D.put(n, D.hidden ? 'Shut while amounts are hidden' : P.key || 'A layer\u2019s height is its amount'); }); }
 	function paint(firstTime) {
 		phone = !Sheet.wide(); D.above(phone); parts(); stand(); size();
 		if (!c) { sky(); c = window.Cut({ host: scene, record: R, story: S, night: D.dark(), calm: K.reduced() }); notes = Notes(); if (c.ready) c.ready.then(function () { core.fill(); notes.redo(); }); c.on('frame', notes.ask); c.on('move', notes.ask); c.on('layer', function (id) { if (away) return; if (mode === 'what') { c.lift(null, 0); return; } go(id, 'hand'); }); c.on('thing', function () { if (!away) go(null); }); }
-		/* where What if turns from a gain to a loss would give the amounts away, so it waits until they are shown */
-		if (tabs.what) tabs.what.hidden = D.hidden; if (D.hidden && mode === 'what') turnTo('parts');
+		/* with amounts hidden it is shut, and there is nothing to cut by: how many parts and years there are, and where What if turns from a gain to a loss, would give the amounts away */
+		Object.keys(tabs).forEach(function (k) { tabs[k].parentNode.hidden = D.hidden; }); if (D.hidden) { here = null; if (mode !== 'parts') { fine = false; turnTo('parts'); } }
 		c.hide(D.hidden); if (phone) lift(tall); fit(); key(); core.fill(); tell(); notes.redo(); story.hidden = mode === 'what'; what.hidden = mode !== 'what';
 	}
 
@@ -201,18 +205,18 @@ var rows = P.rows ? P.rows(U, el) : [[[U.history, U.events], [U.inside, U.notes,
 	}
 	/* the way back does the reverse: the layers go home, the front closes, and the island stands whole in the middle, as it stood on Assets. A press goes nearer again */
 	function leave() {
-		if (away) { return; } if (here) { here = null; c.lift(null, 0); tell(); } if (mode !== 'parts') turnTo('parts'); away = true; hero.classList.add('shut'); notes.node && K.$$('.o-note,.o-ties', scene).forEach(function (n) { n.classList.add('wait'); });
+		if (away) return; if (phone && sh) { if (sh.height !== 'low') sh.to('low'); sh.node.classList.add('still'); } if (here) { here = null; c.lift(null, 0); tell(); } if (mode !== 'parts') turnTo('parts'); away = true; hero.classList.add('shut'); notes.node && K.$$('.o-note,.o-ties', scene).forEach(function (n) { n.classList.add('wait'); });
 		var p = pad(), dx = phone ? p.right / 2 : (p.right - p.left) / 2 - 20, ms = K.reduced() ? 0 : 420; Promise.resolve(c.close(ms)); var to = 'translateX(' + dx.toFixed(0) + 'px) scale(' + (phone ? 1.12 : 1.1) + ')'; K.play(scene, [{ transform: 'none' }, { transform: to }], ms, { easing: K.ease.sheet }); scene.style.transform = to;
-		var b = el('button', 'r-btn o-open', [el('span', '', 'Open ' + R.title), D.icon('right')], { type: 'button', go: function () { b.remove(); scene.style.transform = ''; hero.classList.remove('shut'); away = false; Promise.resolve(c.open(0)); K.$$('.o-note,.o-ties', scene).forEach(function (n) { n.classList.remove('wait'); }); arrive(); } }); hero.appendChild(b); b.focus({ preventScroll: true });
+		var b = el('button', 'r-btn o-open', [el('span', '', 'Open ' + R.title), D.icon('right')], { type: 'button', go: function () { b.remove(); if (sh) sh.node.classList.remove('still'); scene.style.transform = ''; hero.classList.remove('shut'); away = false; Promise.resolve(c.open(0)); K.$$('.o-note,.o-ties', scene).forEach(function (n) { n.classList.remove('wait'); }); arrive(); } }); hero.appendChild(b); function place() { if (phone && b.isConnected) b.style.bottom = Math.max(28, hero.getBoundingClientRect().bottom - sh.node.getBoundingClientRect().top + 16) + 'px'; } place(); K.later(place, 560); b.focus({ preventScroll: true });
 	}
 
 	/* what the shell round the record says of it on a phone is the record's own */
-	function shell() { var h = K.$('.mp-pagehead'), q = h && K.$('.mp-foot', h), a = h && K.$('.askp', h); if (q && P.day && K.device === 'phone') D.put(q, P.day.charAt(0).toUpperCase() + P.day.slice(1)); if (a) { a.setAttribute('aria-label', 'Ask about ' + R.title); var t = K.$('.askp-t', a); if (t && /loan/.test(t.textContent)) t.textContent = 'Ask about ' + R.title.split(' \u00b7 ')[0]; } }
+	function shell() { var h = K.$('.mp-pagehead'), q = h && K.$('.mp-foot', h), a = h && K.$('.askp', h), up1 = h && K.$('.crumb', h); if (up1) up1.addEventListener('click', function (e) { e.preventDefault(); leave(); }); if (q && P.day && K.device === 'phone') D.put(q, P.day.charAt(0).toUpperCase() + P.day.slice(1)); if (a) { a.setAttribute('aria-label', 'Ask about ' + R.title); var t = K.$('.askp-t', a); if (t && /loan/.test(t.textContent)) t.textContent = 'Ask about ' + R.title.split(' \u00b7 ')[0]; } }
 	function words() { var h = D.empty(H('words')); [el('h2', '', R.title), el('p', '', R.over + '.'), el('p', '', R.value + '. ' + ((P.rest && P.rest().line) || ''))].forEach(function (n) { h.appendChild(n); }); }
 	O.mode = function () { return mode; }; O.fine = function () { return fine; }; O.stop = function (m) { return S.stops.filter(function (q) { return q.m === m; })[0] || null; }; O.layer = layer; O.layers = layers; O.el = el;
 	O.page = function (p) {
 		P = p; F = O.facts = window.Facts(R); S = F.story; tone = /^c[1-5]$/.test(S.tone || '') ? S.tone : 'c1'; D.rec.style.setProperty('--c', D.paint(tone, 0)); D.rec.dataset.kind = tone; if (P.modes && P.modes.length < 2) hero.classList.add('single');
-		controls(); if (P.ready) P.ready(F, S); F.on('stop', function (id) { var q = F.stop(id), l = q && ((P.find && P.find(q)) || layers().filter(function (x) { return x.m === q.m; })[0]); if (l) { if (typeof l === 'string') l = layer(l); go(l.id); up(); } }); F.on('press', function (k) { var id = P.press && P.press(k); if (id) { go(id); up(); } }); 
+		controls(); if (P.ready) P.ready(F, S); F.on('stop', function (id) { if (D.hidden) return; var q = F.stop(id), l = q && ((P.find && P.find(q)) || layers().filter(function (x) { return x.m === q.m; })[0]); if (l) { if (typeof l === 'string') l = layer(l); go(l.id); up(); } }); F.on('press', function (k) { if (D.hidden) return; var id = P.press && P.press(k); if (id) { go(id); up(); } }); 
 		shell(); D.draw(function (f) { words(); paint(f); }); var dark = D.dark(); addEventListener('hashchange', function () { if (D.dark() !== dark) { dark = D.dark(); c.night(dark); notes.redo(); } });
 		K.onPlay(function () { if (away) return; here = null; c.lift(null, 0); if (mode !== 'parts') turnTo('parts'); tell(); arrive(); }); arrive();
 	};

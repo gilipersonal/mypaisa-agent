@@ -31,8 +31,10 @@
 	var row = kinds.reduce(function (a, k) { return a.concat(BY[k]); }, []);
 	function noun(k, n) { return k === 'Card' ? (n === 1 ? 'card' : 'cards') : k === 'Buy now, pay later' ? (n === 1 ? 'plan' : 'plans') : n === 1 ? 'loan' : 'loans'; }
 	function total(l) { return l.reduce(function (s, d) { return s + (d.n == null ? d.in_pounds.n : d.n); }, 0); }
-	var recs = row.map(function (d) { return { id: d.id, type: d.kind, tag: d.name.indexOf(d.kind) === 0 || /card/i.test(d.name) ? null : d.kind, name: d.name, who: who(d) + ' \u00b7 ' + d.country, fig: d.in_pounds.say, n: d.in_pounds.n, facts: facts(d), tile: function () { return Isle.picture(D.what(d), d.tone, 46); } }; });
-	var types = kinds.map(function (k) { var l = BY[k], big = l.slice().sort(function (a, b) { return b.in_pounds.n - a.in_pounds.n; })[0], s = SAY[k] || { words: [], own: [] }; return { id: k, name: NAME[k] || k, count: l.length, noun: noun(k, l.length), fig: K.pounds(total(l)), n: total(l), words: s.words, own: s.own, tile: function () { return Isle.picture(D.what(big), big.tone, 46); } }; });
+	/* an island at the sizes this page draws anyway, so that none is ever waited for: 46 in a row, and the sky's own size for anything larger */
+	function tile(d, px) { return Isle.picture(D.what(d), d.tone, !px || px < 60 ? 46 : matchMedia('(max-width: 759px)').matches ? 96 : 140); }
+	var recs = row.map(function (d) { return { id: d.id, type: d.kind, tag: d.name.indexOf(d.kind) === 0 || /card/i.test(d.name) ? null : d.kind, name: d.name, who: who(d) + ' \u00b7 ' + d.country, fig: d.in_pounds.say, n: d.in_pounds.n, facts: facts(d), tile: function (px) { return tile(d, px); } }; });
+	var types = kinds.map(function (k) { var l = BY[k], big = l.slice().sort(function (a, b) { return b.in_pounds.n - a.in_pounds.n; })[0], s = SAY[k] || { words: [], own: [] }; return { id: k, name: NAME[k] || k, count: l.length, noun: noun(k, l.length), fig: K.pounds(total(l)), n: total(l), words: s.words, own: s.own, tile: function (px) { return tile(big, px); } }; });
 
 	/* what they come to, in the page's own figures: its total, a member's part, or the figures of the debts themselves added up */
 	function sum(a) {
@@ -65,9 +67,9 @@
 			var L = wide() ? 22 : 6, Z = wide() ? W - (W < 1000 ? 350 : 410) : W - 6, pack = list.length > (Z - L) / 52, some = list.filter(function (d) { return hit[d.id]; }).length, apart = typed && some <= (Z - L) / 74, slots = [];
 			if (!pack) list.forEach(function (d) { slots.push({ l: [d], on: !typed || !!hit[d.id] }); });
 			else kinds.forEach(function (k) { var own = list.filter(function (d) { return d.kind === k; }), yes = own.filter(function (d) { return !typed || hit[d.id]; }), no = own.filter(function (d) { return typed && !hit[d.id]; }); if (apart) yes.forEach(function (d) { slots.push({ l: [d], on: true }); }); else if (yes.length) slots.push({ l: yes, on: true }); if (no.length) slots.push({ l: no, on: false }); });
-			var big = !typed || !n ? 1 : n <= 3 ? 2.6 : n <= 5 ? 2.1 : 1.3, all1 = slots.reduce(function (q, v) { return q + (v.on ? big : 0.62); }, 0), at = L, th = wide() ? tot.offsetHeight : shift + 44, cap = wide() ? 138 : 70, low = wide() ? 60 : 38;
+			var big = !typed || !n ? 1 : n <= 3 ? 2.6 : n <= 5 ? 2.1 : 1.3, all1 = slots.reduce(function (q, v) { return q + (v.on ? big : 0.62); }, 0), at = L, th = wide() ? tot.offsetHeight : shift + 44, small = !wide() && (room || 178) < 130, cap = wide() ? 138 : small ? 54 : 70, low = wide() ? 60 : 38;
 			slots.forEach(function (v) {
-				var sl = (Z - L) * (v.on ? big : 0.62) / all1, cx = at + sl / 2, on = v.on, z = on ? Math.min(typed ? cap : wide() ? 104 : 66, sl * 1.1) : Math.min(low, sl * 1.2), top = th + (wide() ? 66 : typed ? 52 : 50), g = ground(cx), y = on ? top + (typed ? 0 : 8) + z / 2 : Math.min(g - z * 0.42 - 12, wide() ? th + 330 : shift + 44 + 112); at += sl; y = Math.min(y, g - z * 0.4);
+				var sl = (Z - L) * (v.on ? big : 0.62) / all1, cx = at + sl / 2, on = v.on, z = on ? Math.min(typed ? cap : wide() ? 104 : small ? 54 : 66, sl * 1.1) : Math.min(low, sl * 1.2), top = th + (wide() ? 66 : typed ? 52 : 50), g = ground(cx), y = on ? top + (typed ? 0 : 8) + z / 2 : Math.min(g - z * 0.42 - 12, wide() ? th + 330 : shift + 44 + 112); at += sl; y = Math.min(y, g - z * 0.4);
 				v.l.forEach(function (d, j) { var q = I[d.id], m = v.l.length, side = Math.min(j, 2) * z * 0.2; q.t = { x: cx + (m > 1 ? side - Math.min(m - 1, 2) * z * 0.1 : 0), y: y - Math.min(j, 2) * z * 0.07, s: z * (1 - 0.13 * Math.min(j, 2)) / PX, o: j > 2 ? 0 : on ? 1 : 0.42, c: on && typed ? 1 : 0, z: z, j: j }; q.n.style.zIndex = 5 - Math.min(j, 4); if (first) { q.x = q.t.x; q.y = q.t.y + 26; q.s = q.t.s * 0.8; } q.n.classList.toggle('dim', !on); });
 			});
 			to(first ? 420 : 340); K.$$('.rz-sheet', pic).forEach(function (s) { var h = typed && hit[s.dataset.sheet]; s.classList.toggle('q-up', !!h); s.classList.toggle('q-dn', !!typed && !h); }); var raft = K.$('.d-raft', pic); if (raft) { var c = row.filter(function (d) { return d.kind === 'Card'; })[0]; raft.classList.toggle('q-up', !!(typed && c && hit[c.id])); raft.classList.toggle('q-dn', !!(typed && c && !hit[c.id])); }
@@ -80,7 +82,7 @@
 			/* one plate for each kind before he types, or while more fit than there is room to name; then one for each that fits. On a phone they stand by turns over and under the islands */
 			if (!typed || n > most) l = kinds.filter(function (k) { return a.by[k] && (wide() ? k !== 'Card' : true); }).map(function (k) {
 				var own = BY[k].filter(function (d) { return I[d.id] && (!typed || hit[d.id]); }); if (!own.length) return null; var s = spot(own[0].id), e = spot(own[own.length - 1].id), f = own[0], word = k === 'Buy now, pay later' ? 'Pay later' : NAME[k] || k, c = own.length + (typed && own.length < BY[k].length ? ' of ' + BY[k].length : '');
-				return { id: 'k' + k, text: wide() ? word : word.replace(' loans', '') + ' ' + c, sub: wide() ? c + ' ' + noun(k, own.length) : null, x: (s.x + e.x) / 2, y: Math.min(s.y, e.y), r: s.r, tone: f.tone, nth: 0, label: (NAME[k] || k) + ', ' + own.length, go: function () { ask.pick(k); } };
+				return { id: 'k' + k, text: wide() ? word : word.split(' loans').join('') + ' ' + c, sub: wide() ? c + ' ' + noun(k, c.indexOf('of') > 0 ? BY[k].length : own.length) : null, x: (s.x + e.x) / 2, y: Math.min(s.y, e.y), r: s.r, tone: f.tone, nth: 0, label: (NAME[k] || k) + ', ' + own.length, go: function () { ask.pick(k); } };
 			}).filter(Boolean).slice(0, 5);
 			else { l = a.recs.filter(function (r) { return I[r.id]; }).map(function (r) { var s = spot(r.id), d = byId[r.id], y = (r.why || '').match(/(?:Ends|payoff|says) (\w{3} \d{4})/); return { id: r.id, text: D.short(d), sub: y ? (wide() ? y[1] + ' \u00b7 ' + d.in_pounds.say : y[1]) : d.in_pounds.say, x: s.x, y: s.y, r: s.r, tone: aim && aim.id === r.id ? d.tone : null, nth: D.nth[d.id], label: d.name + ', ' + d.in_pounds.say, go: function () { ask.choose(r.id); } }; }).sort(function (p, q) { return p.x - q.x; }); }
 			l.forEach(function (p, i) { p.side = (wide() && W >= 1000) || (typed && n <= most) || i % 2 ? 'up' : 'down'; });
@@ -104,6 +106,7 @@
 		close: function () { var x = was || {}; tidy(); quiet(); if (x.level) near(x.front); else if (x.moved) Debts.take(x.front); },
 		type: function () { return false; }, arrive: function () { /* a kind of debt has no place of its own on this page: its list stands in the search */ },
 		rec: function (id) { var d = byId[id]; tidy(); quiet(); if (d.kind === 'Card') { var b = K.$('[data-raft]'); if (b) { b.click(); settle('.sht.p-up .d-open, .sht-up .d-open'); } return; } if (ask.phone && Debts.sheet.height !== 'half') Debts.sheet.to('half'); near(id); settle('.d-open[data-open]'); },
+		spot: function (x) { var s = Debts.sky, a = x.key[0] === 'r' && s && s.at && byId[x.id].kind !== 'Card' ? s.at(x.id) : null, h = pic.getBoundingClientRect(), b; if (x.type === 'Card') { b = K.$('[data-raft]'); b = b && b.firstChild.getBoundingClientRect(); return b && b.width ? { x: b.left + b.width / 2, y: b.top + b.height / 2, h: b.height } : null; } return a && isFinite(a.x) ? { x: h.left + a.x, y: h.top + a.y, h: a.r ? a.r * 2 : 140 } : null; },
 		stage0: function () { return K.scroller ? K.scroller.getBoundingClientRect().top : 0; }, half: function () { var s = sheet(), S1 = s.parentNode.clientHeight, gap = s.offsetTop; return S1 - Math.min(S1 - gap - 90, Math.round(S1 * 0.53)); }, bar: function () { var s = sheet(); return parseFloat(s.parentNode.style.getPropertyValue('--clear')) || parseFloat(getComputedStyle(s).getPropertyValue('--clear')) || 0; },
 		raise: function () { Debts.sheet.to('half'); }, room: function (px) { room = px == null ? null : px - 44; if (up && px != null) { frame(); if (now) up.set(now); } }, lower: function () { if (was && was.tall && was.tall !== 'half') Debts.sheet.to(was.tall); }
 	});
@@ -117,6 +120,8 @@
 	if (recs.length > 5) setTimeout(function () { (Isle.ready && Isle.ready.then ? Isle.ready : Promise.resolve()).then(warm, function () {}); }, 900);
 
 	/* the page draws its picture again when amounts are hidden, or its width or its light changes: so are these */
-	D.draw(function (first) { if (first) return; if (up) { var a = now; up = null; now = a; } ask.mount(); ask.again(); if (ask.on && ask.phone) requestAnimationFrame(function () { frame(); if (up && now) up.set(now); }); });
+	/* the page's own small row of loans keeps each one's amount in the words a screen reader is given, hidden or not (a fault of 1d's, on a phone): put right from here */
+	function hush() { K.$$('.sht .tab[aria-label], .d-dock .tab[aria-label]').forEach(function (n) { if (n.q2say == null) n.q2say = n.getAttribute('aria-label'); n.setAttribute('aria-label', D.plain(n.q2say)); }); }
+	D.draw(function (first) { setTimeout(hush, 0); if (first) return; if (up) { var a = now; up = null; now = a; } ask.mount(); ask.again(); if (ask.on && ask.phone) requestAnimationFrame(function () { frame(); if (up && now) up.set(now); }); });
 	addEventListener('hashchange', function () { if (ask.on) { up = null; ask.again(); } }); K.onPlay(function () { up = null; if (ask.on) ask.close({ stay: true }); ask.mount(); });
 })();

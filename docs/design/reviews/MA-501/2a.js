@@ -2,8 +2,10 @@
    (2a/assets.js, 2a/debts.js), through the few calls it gives to Ask():
 
    Ask({ page, ask: 'Find an asset', one: 'asset', many: 'assets', kinds: 'The five kinds', ground: 'Every island',
-         types: [{ id, name, count, noun, fig, n, words: [...], own: [...], tile() }],   words: what people call it (each finds the type); own: those its records answer to as well
-         recs:  [{ id, type, tag, name, who, fig, n, facts: [{ words: [...], why }], tile() }],
+         types: [{ id, name, count, noun, fig, n, words: [...], own: [...], tile(px) }],   words: what people call it (each finds the type); own: those its records answer to as well.
+                 One with of: 'deposits' is a sort within that kind (fixed deposits): it stands on the shelf of pictures, and its list opens here. sorts: the shelf's heading
+         recs:  [{ id, type, sort, tag, name, who, fig, n, facts: [{ words: [...], why }], tile(px) }],   tile: its picture, px wide (46 in a row)
+         spot(x) -> { x, y, h } or null   where a record or a kind stands on the screen now, so that its picture can go there when it is chosen
          words(node, text)  puts text into a node, amounts masked while they are hidden        hidden()  are they?
          sum(recs) -> text or null       icon(name) -> svg       stage, column() (a laptop's), sheet() (a phone's standing sheet)
          open(), answer(a), point(row), close(), type(id), rec(id), raise(), room(px or null), lower() })
@@ -37,25 +39,26 @@
 			R[r.id] = r; r.key = 'r:' + r.id; r.low = plain(r.name).trim(); r.toks = split(r.name).map(function (x) { return [x, -1]; }); var t = T[r.type]; [t.name].concat(t.own || []).forEach(function (w) { split(w).forEach(function (x) { r.toks.push([x, -2]); }); });
 			(r.facts || []).forEach(function (f, i) { f.words.forEach(function (w) { split(w).forEach(function (x) { r.toks.push([x, i]); }); }); }); r.toks.forEach(function (x) { bag[x[0]] = 1; });
 		});
-		types.forEach(function (t) { t.toks.forEach(function (x) { bag[x] = 1; }); }); var all = Object.keys(bag);
+		types.forEach(function (t) { t.toks.forEach(function (x) { bag[x] = 1; }); }); var all = Object.keys(bag), kinds = types.filter(function (t) { return !t.of; }), sorts = types.filter(function (t) { return t.of; });
+		function within(r, id) { return r.type === id || r.sort === id; }
 
 		/* does a word stand in this record, and where? In its name first; a part of a name counts from three letters on */
 		function meets(r, w, alt) { var i, x, best = null; for (i = 0; i < r.toks.length; i++) { x = r.toks[i]; if (P.hidden() && x[0].indexOf('%') >= 0) continue; if (alt ? alt.indexOf(x[0]) >= 0 : x[0].lastIndexOf(w, 0) === 0 && (w.length > 1 || x[1] < 0)) { if (x[1] === -1) return -1; if (best == null) best = x[1]; } } if (best == null && !alt && w.length > 2 && !digits(w) && r.low.indexOf(w) >= 0) return -1; return best; }
 		function known(w) { return all.some(function (t) { return t.lastIndexOf(w, 0) === 0 && !(P.hidden() && t.indexOf('%') >= 0); }) || (w.length > 2 && !digits(w) && recs.some(function (r) { return r.low.indexOf(w) >= 0; })); }
 		function big(a, b) { return P.hidden() ? (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) : b.n - a.n; }
 		function find(text, only) {
-			var ws = split(text), a = { text: text.trim(), typed: ws.length > 0 || !!text.trim(), recs: [], types: [], by: {}, into: only || null, slip: null, words: ws }; if (ws.length > 1) ws = ws.filter(function (w, i) { return i === ws.length - 1 || !DROP[w]; });
-			var alt = ws.map(function (w) { if (known(w) || w.length < 4 || digits(w)) return null; var l = all.filter(function (t) { return !digits(t) && (slip(w, t) || (t.length > w.length && slip(w, t.slice(0, w.length)))); }); if (l.length && !a.slip) a.slip = l.slice().sort(function (x, y) { return Math.abs(x.length - w.length) - Math.abs(y.length - w.length); })[0]; return l.length ? l : null; });
-			if (!a.typed && !only) { types.forEach(function (t) { a.by[t.id] = t.count; }); a.recs = recs; a.types = types; return a; }
+			var ws = split(text), a = { text: text.trim(), typed: ws.length > 0 || !!text.trim() || !!only, recs: [], types: [], by: {}, into: only || null, slip: null, words: ws }; if (ws.length > 1) ws = ws.filter(function (w, i) { return i === ws.length - 1 || !DROP[w]; });
+			var alt = ws.map(function (w) { if (known(w) || w.length < 4 || digits(w)) return null; var l = all.filter(function (t) { /* in a short word the first letter is nearly always right: "gold" is not a slip for "sold" */ if (w.length < 6 && t[0] !== w[0] && !(t[0] === w[1] && t[1] === w[0])) return false; return !digits(t) && (slip(w, t) || (t.length > w.length && slip(w, t.slice(0, w.length)))); }); if (l.length && !a.slip) a.slip = l.slice().sort(function (x, y) { return Math.abs(x.length - w.length) - Math.abs(y.length - w.length); })[0]; return l.length ? l : null; });
+			if (!a.typed) { kinds.forEach(function (t) { a.by[t.id] = t.count; }); a.recs = recs; a.types = types; return a; }
 			var start = [], rest = [], head = plain(text).trim();
 			/* a kind said in full means that kind, and not one that also answers to the word: "home loan" is not the mortgage */
-			function one(t) { return t.replace(/s$/, ''); } var said = only ? null : types.filter(function (t) { return one(plain(t.name).trim()) === one(head); })[0];
+			function one(t) { return t.replace(/s$/, ''); } var said = only ? null : types.filter(function (t) { return (!t.of || t.count > 1) && one(plain(t.name).trim()) === one(head); })[0];
 			recs.forEach(function (r) {
-				if (only && r.type !== only) return; if (said && r.type !== said.id && r.low.indexOf(one(head)) < 0) return; var why = [], ok = only || (ws.length && ws.every(function (w, i) { var f = meets(r, w, alt[i]); if (f == null) return false; if (f >= 0 && r.facts[f].why && why.indexOf(r.facts[f].why) < 0) why.push(r.facts[f].why); return true; })); if (!ok) return;
+				if (only && !within(r, only)) return; if (said && !within(r, said.id) && r.low.indexOf(one(head)) < 0) return; var why = [], ok = only || (ws.length && ws.every(function (w, i) { var f = meets(r, w, alt[i]); if (f == null) return false; if (f >= 0 && r.facts[f].why && why.indexOf(r.facts[f].why) < 0) why.push(r.facts[f].why); return true; })); if (!ok) return;
 				a.by[r.type] = (a.by[r.type] || 0) + 1; (head && r.low.lastIndexOf(head, 0) === 0 ? start : rest).push(r); r.why = only ? '' : why.slice(0, 2).join(', ');
 			});
 			a.recs = start.sort(big).concat(rest.sort(big));
-			if (!only && ws.length) a.types = types.filter(function (t) { return said ? t === said : ws.every(function (w, i) { return t.toks.some(function (x) { return alt[i] ? alt[i].indexOf(x) >= 0 : x.lastIndexOf(w, 0) === 0 && (w.length > 1 || t.names[0].lastIndexOf(w, 0) === 0); }); }); }).sort(function (x, y) { return (y.names[0].lastIndexOf(ws[0], 0) === 0) - (x.names[0].lastIndexOf(ws[0], 0) === 0) || big(x, y); });
+			if (!only && ws.length) a.types = types.filter(function (t) { /* a sort with one in it is that one: the record itself is the answer */ return said ? t === said : !(t.of && t.count < 2) && ws.every(function (w, i) { return t.toks.some(function (x) { return alt[i] ? alt[i].indexOf(x) >= 0 : x.lastIndexOf(w, 0) === 0 && (w.length > 1 || t.names[0].lastIndexOf(w, 0) === 0); }); }); }).sort(function (x, y) { /* its own name first; then, for a word people use, the closer fit: "FD" is a fixed deposit before it is a deposit */ function own(t) { return alt[0] ? alt[0].indexOf(t.names[0]) >= 0 : t.names[0].lastIndexOf(ws[0], 0) === 0; } var p = own(x), q = own(y); return q - p || (p ? 0 : !!y.of - !!x.of) || big(x, y); });
 			a.marks = ws.map(function (w, i) { return alt[i] ? alt[i] : [w]; }).reduce(function (x, y) { return x.concat(y); }, []); return a;
 		}
 		/* the type a thing nobody has is nearest to: by its letters, and never a wild guess */
@@ -80,8 +83,8 @@
 		}
 		function row(x) {
 			var c = rows[x.key]; if (c) return c; var type = !!T[x.id] && x.key[0] === 't'; c = rows[x.key] = { x: x, nm: el('span', 'nm'), no: el('span', 'no'), am: el('span', 'am'), was: '' };
-			c.n = el('div', 'q-o' + (type ? ' is-type' : ''), [el('span', 'pic', x.tile()), c.nm, c.am, c.no], { role: 'option', id: 'q-' + x.key.replace(':', '-'), 'aria-selected': 'false', 'data-o': x.key }); if (type) c.n.appendChild(el('span', 'on', glyph(ON, 18, 2)));
-			c.n.addEventListener('click', function () { choose(x); }); return c;
+			c.n = el('div', 'q-o' + (type ? ' is-type' : ''), [el('span', 'pic', x.tile(46)), c.nm, c.am, c.no], { role: 'option', id: 'q-' + x.key.replace(':', '-'), 'aria-selected': 'false', 'data-o': x.key }); if (type) c.n.appendChild(el('span', 'on', glyph(ON, 18, 2)));
+			c.n.addEventListener('click', function () { choose(x, true); }); return c;
 		}
 		function fill(c) {
 			var x = c.x, type = x.key[0] === 't', marks = ans.typed && !ans.into ? ans.marks : null, own = type && marks && !ans.words.some(function (w) { return x.names.some(function (n) { return n.lastIndexOf(w, 0) === 0; }); }), key = [P.hidden(), marks && marks.join(' '), x.why, type && ans.text].join('|'); if (c.was === key) return; c.was = key;
@@ -95,22 +98,22 @@
 
 		/* ---- the list: what stays moves to its new place, what is new comes in; the letter before this one is simply overtaken ---- */
 		function paint(quiet) {
-			var before = {}, view = list.getBoundingClientRect(), groups = []; if (open && !quiet && !K.reduced()) opts.slice(0, 14).forEach(function (c) { var b = c.n.getBoundingClientRect(); if (c.n.isConnected && b.top < view.bottom + 60 && b.bottom > view.top - 60) before[c.x.key] = b.top; });
+			var before = {}, view = list.getBoundingClientRect(), groups = []; if (open && !quiet && !K.reduced()) opts.slice(0, 14).forEach(function (c) { var b = c.n.getBoundingClientRect(); if (c.n.isConnected && b.top < view.bottom + 60 && b.bottom > view.top - 60) before[c.x.key] = { y: b.top, shelf: !!c.shelf }; });
 			opts.forEach(function (c) { c.n.getAnimations().forEach(function (a) { a.cancel(); }); }); opts = []; top.textContent = ''; top.hidden = true;
-			function put(title, l) { l = l.filter(Boolean); if (!l.length) return; var id = 'q-g' + groups.length; groups.push(el('div', 'q-g', [title ? el('p', 'q-h', title, { id: id, 'aria-hidden': 'true' }) : null].concat(l.map(function (c) { opts.push(c); return c.n; })), { role: 'group', 'aria-label': title || P.many })); }
+			function put(title, l, shelf) { l = l.filter(Boolean); l.forEach(function (c) { c.shelf = !!shelf; }); if (!l.length) return; var id = 'q-g' + groups.length; groups.push(el('div', 'q-g', [title ? el('p', 'q-h', title, { id: id, 'aria-hidden': 'true' }) : null].concat(l.map(function (c) { opts.push(c); return c.n; })), { role: 'group', 'aria-label': title || P.many })); if (shelf) groups[groups.length - 1].classList.add('q-shelf'); }
 			function draw(x) { var c = row(x); fill(c); return c; }
 			if (ans.into) { var t = T[ans.into]; put('', ans.recs.map(draw)); head(t); }
-			else if (!ans.typed) { put(P.kinds, types.map(draw)); put('Looked at lately', lately().map(function (id) { R[id].why = ''; return draw(R[id]); })); }
+			else if (!ans.typed) { put(P.kinds, kinds.map(draw)); put('Looked at lately', lately().map(function (id) { R[id].why = ''; return draw(R[id]); })); put(P.sorts || '', sorts.map(draw), true); }
 			else if (!ans.recs.length && !ans.types.length) { nothing(put); }
 			else {
 				if (ans.slip) line(['Nothing says \u201c' + ans.text + '\u201d. This is \u201c' + ans.slip + '\u201d.']);
 				put(ans.types.length ? (ans.types.length > 1 ? 'Kinds' : 'Kind') : '', ans.types.map(draw)); put(ans.types.length ? 'One of them' : '', ans.recs.slice(0, 40 + more).map(draw));
 			}
 			list.textContent = ''; groups.forEach(function (g) { list.appendChild(g); }); opts.forEach(function (c, i) { c.n.setAttribute('aria-posinset', i + 1); c.n.setAttribute('aria-setsize', ans.typed ? ans.recs.length + ans.types.length || opts.length : opts.length); }); if (!moved) list.scrollTop = 0;
-			opts.slice(0, 14).forEach(function (c) { if (K.reduced() || quiet || !open) return; var b = c.n.getBoundingClientRect().top, a = before[c.x.key]; if (b > view.bottom) return; if (a == null) K.play(c.n, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 180); else if (Math.abs(a - b) > 1) K.play(c.n, [{ transform: 'translateY(' + (a - b).toFixed(1) + 'px)' }, { transform: 'none' }], 240, { easing: K.ease.sheet }); });
+			opts.slice(0, 14).forEach(function (c) { if (K.reduced() || quiet || !open) return; var b = c.n.getBoundingClientRect().top, a = before[c.x.key]; if (b > view.bottom) return; a = a && a.shelf === !!c.shelf ? a.y : null; if (a == null) K.play(c.n, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 180); else if (Math.abs(a - b) > 1) K.play(c.n, [{ transform: 'translateY(' + (a - b).toFixed(1) + 'px)' }, { transform: 'none' }], 240, { easing: K.ease.sheet }); });
 		}
 		function line(kids) { top.hidden = false; top.appendChild(el('p', 'q-note', kids)); }
-		function head(t) { top.hidden = false; var b = el('button', 'q-back', [glyph(BACK, 22), el('span', '', t.name)], { type: 'button', 'aria-label': 'Back to what was found', 'data-back-q': '' }), f = el('b', 'q-f'); P.words(f, t.fig); b.addEventListener('click', function () { leave(); }); top.appendChild(el('div', 'q-into', [b, el('span', 'no', t.count + ' ' + t.noun), f])); }
+		function head(t) { top.hidden = false; var b = el('button', 'q-back', [glyph(BACK, 22), el('span', 'big', t.tile(64)), el('span', 'tt', [el('b', '', t.name), el('span', '', t.count + ' ' + t.noun)])], { type: 'button', 'aria-label': t.name + ', ' + t.count + ' ' + t.noun + '. Back to what was found', 'data-back-q': '' }), f = el('b', 'q-f'); P.words(f, t.fig); b.addEventListener('click', function () { leave(); }); top.appendChild(el('div', 'q-into', [b, f])); }
 		function nothing(put) {
 			var near = nearest(ans.text), money = ans.words.length && ans.words.every(digits); line([el('b', '', 'Nothing here fits \u201c' + ans.text + '\u201d.'), money ? ' Amounts are not searched; a name, a kind, a person or a year is.' : ' Try a name, a kind, who holds it, or a year.']);
 			put('', [near ? (function () { near.why = ''; var c = row(near); fill(c); return c; })() : null, plainRow('d:clear', glyph(CROSS, 20), 'Clear it', P.ground + ' comes back', function () { type(''); }), plainRow('d:chat', glyph(SAY, 20, 2), 'Ask MyPaisa', 'about \u201c' + ans.text + '\u201d, in the chat', function () { P.say('The chat opens with \u201c' + ans.text + '\u201d in it.'); close({ stay: true }); })]);
@@ -137,11 +140,18 @@
 			if (!open) return; o = o || {}; open = false; clearTimeout(rest); told.textContent = ''; var held = bar.contains(document.activeElement) || foot.contains(document.activeElement) || document.activeElement === document.body; root.classList.remove('q-on', 'q-typed'); cap.classList.remove('open'); input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); input.tabIndex = -1; go.tabIndex = 0; at = -1; into = null;
 			if (!phone) foot.hidden = true; if (phone) { board(false); fall(o.to); } if (!o.to) { P.close(); if (held) (was && was.isConnected && was !== document.body && was !== input && !foot.contains(was) ? was : go).focus({ preventScroll: true }); else input.blur(); } else input.blur(); ans = find(text); cap.classList.toggle('has', !!text); go.firstChild.textContent = text || P.ask; go.classList.toggle('typed', !!text);
 		}
-		function choose(x) {
-			if (x.act) { x.act(); if (open) input.focus({ preventScroll: true }); return; } if (x.key[0] === 't') { pick(x.id); return; } lately(x.id); keep(); close({ to: x }); P.rec(x.id);
+		function choose(x, row) {
+			if (x.act) { x.act(); if (open) input.focus({ preventScroll: true }); return; } if (x.key[0] === 't') { pick(x.id, row); return; } lately(x.id); keep(); var f = row ? lift(x) : null; close({ to: x }); P.rec(x.id); land(f, x);
 		}
 		/* a kind: near to it, with the list of them. Where the page has no such place the list stands here */
-		function pick(id) { if (P.type(id) === false) { if (T[id].count === 1) { choose(recs.filter(function (r) { return r.type === id; })[0]); return; } into = id; moved = false; ask(); if (!phone) input.focus({ preventScroll: true }); mark(-1, true); return; } keep(); close({ to: T[id] }); P.arrive(id); }
+		function pick(id, row) { var f = row ? lift(T[id]) : null; if (P.type(id) === false) { if (T[id].count === 1) { var one = recs.filter(function (r) { return within(r, id); })[0]; f = f && { x: f.x, y: f.y, h: f.h, n: one.tile(140) }; choose(one); land(f, one); return; } into = id; moved = false; ask(); if (!phone) input.focus({ preventScroll: true }); else { board(false); input.blur(); } mark(-1, true); return; } /* P.type has gone there already */ keep(); close({ to: T[id] }); P.arrive(id); land(f, T[id]); }
+		/* the picture he pressed goes to its place: out of the list, in a low arc, to where the real one stands while the page is still on its way there, and into it. It follows the real one, so it is never wrong about where that is */
+		var air = null, sky = null;
+		function lift(x) { var c = rows[x.key], p = c && c.n.isConnected && K.$('.pic', c.n), b = p && p.getBoundingClientRect(), v = list.getBoundingClientRect(); if (!b || !P.spot || K.reduced() || b.bottom < v.top + 8 || b.top > v.bottom - 8) return null; return { x: b.left + b.width / 2, y: b.top + b.height / 2, h: b.height, n: x.tile(140) }; }
+		function land(f, x) {
+			if (air) air(); if (!f || !f.n) return; if (!sky) { sky = kb ? kb.lay : el('div', 'mp q-kbl'); if (!kb) document.body.appendChild(sky); } var n = el('span', 'q-fly', f.n, { 'aria-hidden': 'true' }), t0 = performance.now(), T = 680, raf = 0, aim = null, size = 140; sky.appendChild(n); air = function () { cancelAnimationFrame(raf); n.remove(); air = null; removeEventListener('pointerdown', stop, true); }; function stop() { if (air) air(); } addEventListener('pointerdown', stop, true);
+			(function tick(t) { var p = Math.min(1, Math.max(0, (t || t0) - t0) / T), q = P.spot(x), e, b = sky.getBoundingClientRect(), h; if (q) aim = q; if (!aim) { if (p < 1) { raf = requestAnimationFrame(tick); return; } air(); return; } e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2; h = f.h + (Math.max(40, Math.min(250, aim.h)) - f.h) * e; n.style.transform = 'translate3d(' + (f.x + (aim.x - f.x) * e - b.left - size / 2).toFixed(1) + 'px,' + (f.y + (aim.y - f.y) * e - Math.sin(Math.PI * e) * 46 - b.top - size / 2).toFixed(1) + 'px,0) scale(' + (h / size).toFixed(3) + ')'; n.style.opacity = p < 0.7 ? 1 : ((1 - p) / 0.3).toFixed(3); if (p < 1) raf = requestAnimationFrame(tick); else air(); })();
+		}
 		function keep() { try { sessionStorage.setItem('mp-q2-' + P.page, text); } catch (e) { /* private: nothing is kept */ } }
 		function wipe() { text = ''; input.value = ''; try { sessionStorage.removeItem('mp-q2-' + P.page); } catch (e) { /* nothing was kept */ } if (open) { into = null; ask(); } else { ans = find(''); cap.classList.remove('has'); go.firstChild.textContent = P.ask; go.classList.remove('typed'); go.setAttribute('aria-label', P.ask); } }
 
@@ -152,7 +162,7 @@
 		list.addEventListener('scroll', function () { if (!open) return; if (list.scrollTop > 24 && phone && kb && kb.on && moved) { board(false); input.blur(); } if (list.scrollTop + list.clientHeight > list.scrollHeight - 300 && ans.recs.length > 40 + more && ans.typed) { more += 40; var y = list.scrollTop, k = moved; moved = true; paint(true); mark(at, true); list.scrollTop = y; moved = k; } }); list.addEventListener('pointerdown', function () { moved = true; }); list.addEventListener('wheel', function () { moved = true; }, { passive: true });
 		input.addEventListener('keydown', function (e) {
 			if (e.isComposing) return; var n = opts.length, k = { ArrowDown: at + 1 >= n ? 0 : at + 1, ArrowUp: at <= 0 ? n - 1 : at - 1, PageDown: Math.min(n - 1, at + 6), PageUp: Math.max(0, at - 6) }[e.key];
-			if (k != null && n) { e.preventDefault(); if (k > n - 6 && ans.typed && ans.recs.length > 40 + more) { more += 40; var y = list.scrollTop; moved = true; paint(true); list.scrollTop = y; } mark(k); } else if (e.key === 'Enter') { e.preventDefault(); if (opts[at]) choose(opts[at].x); }
+			if (k != null && n) { e.preventDefault(); if (k > n - 6 && ans.typed && ans.recs.length > 40 + more) { more += 40; var y = list.scrollTop; moved = true; paint(true); list.scrollTop = y; } mark(k); } else if (e.key === 'Enter') { e.preventDefault(); if (opts[at]) choose(opts[at].x, true); }
 		});
 		/* Esc: out of a kind, then the words, then the search itself. It is heard before the page's own */
 		addEventListener('keydown', function (e) {
@@ -182,7 +192,7 @@
 			s.style.setProperty('--q-dy', y - P.half() + 'px'); foot.style.height = Math.max(96, S - y - bot - (bar.offsetTop + bar.offsetHeight + bar.parentNode.offsetTop + 2)) + 'px'; P.room(y - top0);
 		}
 		function raise() { var s = P.sheet(); if (!s) return; s.classList.add('q-up'); P.raise(); fit(); requestAnimationFrame(fit); }
-		function fall(to) { var s = P.sheet(); if (!s) return; s.classList.remove('q-up'); s.classList.add('q-down'); s.style.setProperty('--q-dy', '0px'); P.room(null); setTimeout(function () { if (!open) { foot.hidden = true; s.classList.remove('q-down'); } }, K.reduced() ? 0 : 340); if (!to) P.lower(); }
+		function fall(to) { var s = P.sheet(); if (!s) return; s.classList.remove('q-up'); s.classList.add('q-down'); s.style.setProperty('--q-dy', '0px'); P.room(null); foot.hidden = true; /* what the sheet says of its own comes in as it goes down */ if (!K.reduced()) Array.prototype.forEach.call(K.$('.sht-body', s).children, function (n) { if (n !== foot) K.play(n, [{ opacity: 0 }, { opacity: 1 }], 220); }); setTimeout(function () { if (!open) s.classList.remove('q-down'); }, K.reduced() ? 0 : 340); if (!to) P.lower(); }
 		/* pulled down by its head, the search goes with it; pulled up, it is the whole screen's */
 		function watch(s) { if (!s || s.q2) return; s.q2 = true; new MutationObserver(function () { if (!open) return; var h = s.dataset.at; if (h === 'low') { wipe(); close(); } else if (h === 'full' && kb && kb.on) { board(false); input.blur(); } }).observe(s, { attributes: true, attributeFilter: ['data-at'] }); }
 
@@ -194,6 +204,6 @@
 		try { text = sessionStorage.getItem('mp-q2-' + P.page) || ''; } catch (e) { text = ''; } input.value = text;
 		mount(); ans = find(text); cap.classList.toggle('has', !!text); if (text) { go.firstChild.textContent = text; go.classList.add('typed'); }
 		var T1 = 0; addEventListener('resize', function () { clearTimeout(T1); T1 = setTimeout(function () { var p = phone; if (open && p === Sheet.wide()) close({ stay: true }); mount(); fit(); }, 200); });
-		return { open: show, close: close, type: type, pick: pick, choose: function (id) { if (R[id]) choose(R[id]); }, find: find, get on() { return open; }, get answer() { return ans; }, get phone() { return phone; }, get text() { return text; }, get gone() { return gone; }, again: function () { Object.keys(rows).forEach(function (k) { rows[k].was = ''; if (rows[k].x.tile) { var p = K.$('.pic', rows[k].n); p.textContent = ''; p.appendChild(rows[k].x.tile()); } }); mount(); if (open) ask(true); }, mount: mount };
+		return { open: show, close: close, type: type, pick: pick, choose: function (id) { if (R[id]) choose(R[id]); }, find: find, get on() { return open; }, get answer() { return ans; }, get phone() { return phone; }, get text() { return text; }, get gone() { return gone; }, again: function () { Object.keys(rows).forEach(function (k) { rows[k].was = ''; if (rows[k].x.tile) { var p = K.$('.pic', rows[k].n); p.textContent = ''; p.appendChild(rows[k].x.tile(46)); } }); mount(); if (open) ask(true); else say.lastChild.textContent = ''; /* the last sum is not left behind in the page */ }, mount: mount };
 	};
 })();

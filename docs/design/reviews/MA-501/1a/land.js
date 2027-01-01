@@ -4,7 +4,9 @@
    Every height is a figure, from zero, on one scale: y = B - v * k. Between two dates the paper is one straight fold (pts) or a step (step: true): nothing in between is claimed.
 
    Climb({ host, tone, t0, t1, now, rest, stops: [{ id, x }], sheets: [{ id, css, pts: [[x, v]], step, inner, from, to }], ghost: { pts, base }, marks: [{ id, x, kind, css }], fit(W, H, big), say(id), label, hidden })
-     x is a month with its day as a fraction (F.story's x). sheets: the back one first, each drawn from the ground up; from: the x it starts at
+     x is a month with its day as a fraction (F.story's x). sheets: the back one first, each drawn from the ground up; from: the x it starts at; torn: what was there before is not on record
+     A record with one figure is one step: one: { at(), say(v), go(by) } makes the walker's slider say two things instead of dates, and heap: { v, css, things } is paper that
+     can be laid on top of the step, c.heap(0..1), until all of it is v high, with the things standing on it
    c.go(id, ms) c.step(by) c.play(ms) c.X(x) c.Y(v) c.top(x) c.at c.box c.chain(ax, ay, bx, by, slack) c.day(d) c.fit(more) c.on('move' | 'frame' | 'press' | 'let', f) */
 (function () {
 	'use strict';
@@ -94,19 +96,19 @@
 
 		/* ---- the figures as heights ---- */
 		function valueOf(s, x) { var p = s.pts, n = p.length, i; if (x <= p[0][0]) return p[0][1]; if (x >= p[n - 1][0]) return p[n - 1][1]; for (i = 1; i < n; i++) if (x < p[i][0]) { if (s.step) return p[i - 1][1]; return mix(p[i - 1][1], p[i][1], (x - p[i - 1][0]) / (p[i][0] - p[i - 1][0] || 1)); } return p[n - 1][1]; }
-		function total(x) { if (!G.sheets.length) return 0; return G.ghost && x > o.now ? valueOf(G.ghost, x) : valueOf(G.sheets[0], x); }
+		function total(x) { if (o.heap) return Math.max(G.sheets[0].pts[0][1], G.hv - (1 - G.hp) * G.deep / G.k); return G.ghost && x > o.now ? valueOf(G.ghost, x) : valueOf(G.sheets[0], x); }
 
 		function build() {
 			if (stage) stage.remove(); var W = Math.max(1, host.clientWidth), H = Math.max(1, host.clientHeight), big = W >= 700, f = o.fit(W, H, big), B = H - f.ground, S = f.walker || (big ? 0.86 : 0.66);
-			var sheets = o.sheets, ghost = o.ghost;
+			var sheets = o.sheets, ghost = o.ghost, hp = G ? G.hp : 0;
 			/* hidden: the land is level and its sheets are as thick as each other: only the dates are true */
-			if (o.hidden) { sheets = sheets.map(function (s, i) { var v = 80 * (sheets.length - i) / sheets.length; return Object.assign({}, s, { step: false, pts: [[s.pts[0][0], v], [s.pts[s.pts.length - 1][0], v]] }); }); if (ghost) ghost = { step: false, base: 40, pts: [[ghost.pts[0][0], 80], [ghost.pts[ghost.pts.length - 1][0], 80]] }; }
-			var most = 0; sheets.concat(ghost ? [ghost] : []).forEach(function (s) { s.pts.forEach(function (p) { most = Math.max(most, p[1]); }); }); if (o.hidden) most = 100;
-			G = { W: W, H: H, B: B, S: S, big: big, x0: f.left, x1: f.edge, tall: f.tall, k: f.tall / (most || 1), uid: 'cl' + ++ids, sheets: sheets, ghost: ghost, f: f, land: f.ground };
+			if (o.hidden) { sheets = sheets.map(function (s, i) { var v = o.heap ? 40 : 80 * (sheets.length - i) / sheets.length; return Object.assign({}, s, { step: false, pts: [[s.pts[0][0], v], [s.pts[s.pts.length - 1][0], v]] }); }); if (ghost) ghost = { step: false, base: 40, pts: [[ghost.pts[0][0], 80], [ghost.pts[ghost.pts.length - 1][0], 80]] }; }
+			var most = 0; sheets.concat(ghost ? [ghost] : []).forEach(function (s) { s.pts.forEach(function (p) { most = Math.max(most, p[1]); }); }); if (o.heap) most = Math.max(most, o.heap.v); if (o.hidden) most = 100;
+			G = { W: W, H: H, B: B, S: S, big: big, x0: f.left, x1: f.edge, tall: f.tall, k: f.tall / (most || 1), uid: 'cl' + ++ids, sheets: sheets, ghost: ghost, f: f, land: f.ground, hp: hp || 0, hv: o.heap ? o.hidden ? 80 : o.heap.v : 0 };
 			G.X = function (x) { return G.x0 + (G.x1 - G.x0) * clamp((x - o.t0) / (o.t1 - o.t0 || 1), -0.2, 1); }; G.Y = function (v) { return B - v * G.k; };
 			if (pos == null) pos = stopOf(o.rest).x;
 			stage = el('rz climb' + (big ? ' big' : '') + (night ? ' dk t-dark' : ' t-light'), { style: 'height:' + H + 'px;--c:' + tone(o.tone) + (o.tone === 'c1' || o.tone === 'c4' ? ';--dim:var(--dim-w)' : '') + ';--own:' + tone(o.tone) }); G.box = { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true' }; host.insertBefore(stage, host.firstChild);
-			scenery(); G.roll = stage.appendChild(el('cl-roll')); if (ghost) uncut(ghost); if (!o.still) { land(); ground(); } G.marks = o.marks.map(flag); links(); if (!o.still) person(); G.day = null; G.try_ = null; paint(); face();
+			scenery(); G.roll = stage.appendChild(el('cl-roll')); if (ghost) uncut(ghost); if (o.heap) pile(); land(); ground(); G.marks = o.marks.map(flag); links(); person(); G.day = null; G.try_ = null; paint(); face();
 			c.box = { W: W, H: H, B: B, x0: G.x0, x1: G.x1, k: G.k, big: big, S: S }; c.stage = stage;
 		}
 		function tone(t) { return 'var(--z' + t[1] + ')'; }
@@ -124,7 +126,7 @@
 			G.gull = stage.appendChild(sv('svg', { width: 34, height: 16, viewBox: '0 0 34 16', 'class': 'rz-gull', 'aria-hidden': 'true' }, [sv('path', { d: 'M1 5 C6 1 11 2 16.4 9 C20 2.6 26 0.6 33 3.4 C27 3.8 22.4 6.6 18.4 13.4 L15.4 13.8 C12 8.2 7 5.4 1 5 Z' })]));
 			/* far hills right across, lower towards the sea: pale enough that nobody reads a height in them */
 			function hills(q) {
-				var over = 70, w = W + over * 2, RR = dice(seedOf('far' + q[2] + o.tone) + 3), x = -20, pts = [[-20, B]], up = true, faces = [], end = over + (o.sea === 'wide' ? W : G.x1) + (big ? 210 : 90);
+				var over = 70, w = W + over * 2, RR = dice(seedOf('far' + q[2] + o.tone) + 3), x = -20, pts = [[-20, B]], up = true, faces = [], end = over + G.x1 + (big ? 210 : 90);
 				function env(x) { return Math.max(0, 1 - Math.pow(Math.max(0, x) / end, 3.2)) * (0.72 + 0.28 * Math.sin(x / w * 5 + q[3])); }
 				while (x < end) { var h = Math.min(f0(), 230) * q[0] * env(x) * (up ? 0.72 + 0.28 * RR() : 0.4 + 0.16 * RR()); pts.push([x, B - Math.max(1, h)]); up = !up; x += (big ? 84 : 58) * q[1] * (0.6 + 0.8 * RR()); } pts.push([end + 30, B]);
 				for (var i = 1; i < pts.length - 1; i += 2) { var p = pts[i], v = pts[i + 1], ht = B - p[1], dx = v[0] - p[0]; faces.push(poly([p, v, [v[0] + dx * 0.25, B], [p[0] + dx * 0.05, B], [p[0] + dx * 0.24, p[1] + ht * 0.62], [p[0] - dx * 0.08, p[1] + ht * 0.36], [p[0] + dx * 0.14, p[1] + ht * 0.16]])); }
@@ -133,7 +135,7 @@
 			function f0() { return G.f.hills || G.tall * 1.12; }
 			function clouds() { function strip(x, y, w, t) { return 'M' + pt(x, y) + ' h' + r1(w) + ' a' + t + ' ' + t + ' 0 0 1 0 ' + 2 * t + ' h' + r1(-w) + ' a' + t + ' ' + t + ' 0 0 1 0 ' + -2 * t + ' Z '; } var u0 = big ? 1 : 0.6, d = ''; (G.f.clouds || [[0.2, 0.36, 118], [0.4, 0.2, 86]]).forEach(function (q) { var x = q[0] * W, y = B * q[1], u = 7 * u0; d += strip(x, y, q[2] * 0.5 * u0, u) + strip(x - 34 * u0, y + 2 * u - 1, q[2] * u0, u) + strip(x + 22 * u0, y + 4 * u - 2, q[2] * 0.62 * u0, u); }); return sv('svg', { width: W + 80, height: B, viewBox: '0 0 ' + (W + 80) + ' ' + B, 'class': 'rz-cloud', 'aria-hidden': 'true', 'data-slide': 14 }, [sv('path', { d: d })]); }
 			function scallop(yy, w, off) { var d = 'M' + pt(-off, yy), x = -off; while (x < W + w) { d += ' q' + w / 2 + ' ' + r1(-w / 4.4) + ' ' + w + ' 0'; x += w; } return d + ' V' + (H + 4) + ' H' + -off + ' Z'; }
-			var deep = H - B, from = Math.max(0, Math.floor(o.sea === 'wide' ? 0 : G.x1 - 40)), wsv = sv('svg', { width: W - from, height: deep, viewBox: from + ' ' + B + ' ' + (W - from) + ' ' + deep, 'class': 'rz-sea', 'aria-hidden': 'true', style: 'left:' + from + 'px;top:' + B + 'px' }, [sv('rect', { x: from, y: B, width: W - from, height: deep, 'class': 'w0' })]);
+			var deep = H - B, from = Math.max(0, Math.floor(G.x1 - 40)), wsv = sv('svg', { width: W - from, height: deep, viewBox: from + ' ' + B + ' ' + (W - from) + ' ' + deep, 'class': 'rz-sea', 'aria-hidden': 'true', style: 'left:' + from + 'px;top:' + B + 'px' }, [sv('rect', { x: from, y: B, width: W - from, height: deep, 'class': 'w0' })]);
 			[[0.24, 24, 5], [0.5, 30, 16], [0.78, 36, 2]].forEach(function (q, i) { wsv.appendChild(sv('path', { d: scallop(B + G.land * q[0], q[1], q[2]), 'class': 'w' + (i + 1) })); }); stage.appendChild(wsv);
 			var road = sv('svg', { width: sr * 3, height: deep, viewBox: r1(-sr * 1.5) + ' 0 ' + r1(sr * 3) + ' ' + deep, 'class': 'rz-road', 'aria-hidden': 'true', style: 'left:' + r1(sx - sr * 1.5) + 'px;top:' + B + 'px' }), y = 3, i = 0; while (y < deep - 3) { var ww = sr * (1.5 - 0.95 * Math.min(1, y / G.land) + 0.34 * (R() - 0.5)), sx2 = (R() - 0.5) * sr * 0.4 * Math.min(1, y / 18); road.appendChild(sv('rect', { x: r1(sx2 - ww / 2), y: r1(y), width: r1(ww), height: 2.6, rx: 1.3 })); y += 6.4 + i * 0.9; i++; } G.road = stage.appendChild(road);
 		}
@@ -146,6 +148,7 @@
 			G.sheets.forEach(function (s, j) {
 				var a = s.from == null ? o.t0 : s.from, b = s.to == null ? Math.min(o.now, o.t1) : s.to, pts = edge(s, a, b), up = 'M' + pts.map(function (p) { return pt(p[0], p[1]); }).join(' L'), xa = pts[0][0], xb = pts[pts.length - 1][0], body = up + ' V' + B + ' H' + r1(xa) + ' Z', g = sv('g', Object.assign({ 'class': 'cl-sh', style: '--c:' + s.css, 'data-sheet': s.id }, j ? { 'clip-path': 'url(#' + G.uid + 'c0)' } : {})), id = G.uid + 'c' + j, h = B - Math.min.apply(null, pts.map(function (p) { return p[1]; }));
 				if (b >= Math.min(o.now, o.t1)) { rims.push([body, s.css]); }
+				if (s.torn) { torn(s, pts, h, g, defs, id); hold.push(g); svg.appendChild(g); return; }
 				defs.appendChild(sv('clipPath', { id: id }, [sv('path', { d: body })]));
 				/* paper lying on paper: a soft shade along the front sheet's edge, on the one behind */
 				if (j) g.appendChild(sv('path', { d: up + ' V' + B, 'class': 'sh-s', filter: blur(defs, 4) }));
@@ -161,6 +164,25 @@
 			/* the walked way: footprints, left and right, up to the newest date on record */
 			var feet = sv('g', { 'class': 'feet' }), x = G.x0 + 9, end = G.X(stopOf(o.rest).x) - 9, n = 0; while (x < end) { var y0 = topAt(x), y1 = topAt(x + 3); if (Math.abs(y1 - y0) < 4) feet.appendChild(sv('ellipse', { rx: G.big ? 2.4 : 1.8, ry: G.big ? 1.15 : 0.95, transform: 'translate(' + pt(x, y0 + (n % 2 ? 7.5 : 4.6)) + ') rotate(' + r1(Math.atan2(y1 - y0, 3) * 57.3) + ')' })); x += G.big ? 11 : 8; n++; } svg.appendChild(feet);
 		}
+		/* a sheet whose past is not on record: its left edge is torn, not cut, and the ground before it says nothing of it */
+		function torn(s, pts, h, g, defs, id) {
+			var R = dice(seedOf('torn' + o.seed)), y0 = pts[0][1], xa = pts[0][0], xb = pts[pts.length - 1][0], B = G.B, w = xb - xa, n = Math.max(5, Math.round(h / 11)), i, e = [], q = []; for (i = 0; i <= n; i++) { var x = xa + w * (0.1 + 0.16 * (i % 2) + 0.16 * R()); e.push([x, mix(y0, B, i / n)]); q.push([x - 2.5 - 3.5 * R(), mix(y0, B, i / n)]); }
+			var body = 'M' + pt(xb, y0) + ' L' + e.map(function (c) { return pt(c[0], c[1]); }).join(' L') + ' L' + pt(xb, B) + ' Z', rim = 'M' + pt(xb, y0) + ' L' + q.map(function (c) { return pt(c[0], c[1]); }).join(' L') + ' L' + pt(xb, B) + ' Z'; defs.appendChild(sv('clipPath', { id: id }, [sv('path', { d: body })]));
+			g.appendChild(sv('path', { d: rim, 'class': 'sh-s', filter: blur(defs, 4) })); g.appendChild(sv('path', { d: rim, 'class': 'tn-r' })); g.appendChild(sv('path', { d: body, 'class': 'sh-f' }));
+			/* a few broad facets, so that it is the same stone as the land */
+			var f = sv('g', { 'clip-path': 'url(#' + id + ')' }), lay = [[0.0, 0.3, 'a'], [0.3, 0.58, 'b'], [0.58, 1, 'a']]; lay.forEach(function (k, j) { var a = mix(y0, B, k[0]), c = mix(y0, B, k[1]), m = xa + w * (0.45 + 0.2 * R()); f.appendChild(sv('path', { d: poly([[xa - 4, mix(a, c, 0.5)], [m, a + (c - a) * 0.15], [xb + 4, mix(a, c, 0.62)], [xb + 4, c + 6], [xa - 4, c + 2]]), 'class': 'tn-' + k[2] })); f.appendChild(sv('path', { d: poly([[m, a + (c - a) * 0.15], [xb + 4, mix(a, c, 0.62)], [xb + 4, c + 6], [m + w * 0.06, c]]), 'class': 'tn-l' })); }); g.appendChild(f);
+			g.appendChild(sv('path', { d: 'M' + pt(e[0][0], y0) + ' L' + pt(xb, y0) + ' V' + B, 'class': 'sh-e' }));
+		}
+		/* more of the same money, laid on the one step there is: it comes up from behind it, and what stands on it with it */
+		function pile() {
+			var B = G.B, y = G.Y(G.hv), y1 = G.Y(G.sheets[0].pts[0][1]), a = G.x0, b = G.x1, h = B - y, gm = G.uid + 'hm', id = G.uid + 'hc', top = o.heap.things ? o.heap.things() : [], w = Math.min(G.big ? 92 : 58, (b - a) * 0.8 / Math.max(1, top.length)), defs = sv('defs', {}, [sv('clipPath', { id: id }, [sv('rect', { x: a, y: y, width: b - a, height: h })]), sv('linearGradient', { id: gm, gradientUnits: 'userSpaceOnUse', x1: 0, y1: r1(B - h * 0.7), x2: 0, y2: B }, [sv('stop', { offset: 0, 'class': 'ms0' }), sv('stop', { offset: 1, 'class': 'ms1' })])]);
+			G.deep = y1 - y + (G.big ? 96 : 62); G.wish = layer('cl-wish', [sv('path', { d: 'M' + pt(a, y1) + ' V' + r1(y) + ' H' + r1(b) + ' V' + r1(y1), 'class': 'h' }), sv('path', { d: 'M' + pt(a, y1) + ' V' + r1(y) + ' H' + r1(b) + ' V' + r1(y1) })], G.roll);
+			var inn = el('cl-pile', { style: '--c:' + o.heap.css }, [sv('svg', Object.assign({}, G.box, {}), [defs, sv('rect', { x: b, y: y, width: 9, height: h, 'class': 'cl-u2' }), sv('rect', { x: b, y: y, width: 4.5, height: h, 'class': 'cl-u1' }), sv('rect', { x: a, y: y, width: b - a, height: h, 'class': 'sh-f' }), sv('g', { 'clip-path': 'url(#' + id + ')' }, [range({ x0: a, x1: b + 60, cliff: true, B: B, lay: G.big && h > 90 ? 'big' : 'small', seed: seedOf('pile' + o.seed), snow: 0, pines: 0, blur: blur(defs, 5), mist: 'url(#' + gm + ')', top: function () { return y; } })]), sv('path', { d: 'M' + pt(a, B) + ' V' + r1(y) + ' H' + r1(b) + ' V' + B, 'class': 'sh-e' })])]);
+			top.forEach(function (n, i) { var x = a + (b - a) * (0.06 + 0.72 * (i + 0.5) / top.length) - w / 2; n.style.cssText = 'position:absolute;width:' + r1(w) + 'px;height:' + r1(w) + 'px;left:' + r1(x) + 'px;top:' + r1(y - w * 0.97) + 'px'; inn.appendChild(n); }); G.pile = inn; G.roll.appendChild(el('cl-heap', { style: 'height:' + B + 'px' }, [inn])); lift();
+		}
+		function lift() { if (!G.pile) return; G.pile.style.transform = 'translate3d(0,' + r1((1 - G.hp) * G.deep) + 'px,0)'; G.pile.style.visibility = G.hp < 0.005 ? 'hidden' : ''; G.wish.style.opacity = clamp(1 - G.hp * 2, 0, 1); }
+		c.heap = function (p) { if (!G || !o.heap) return; G.hp = p; lift(); };
+
 		/* what the terms fix but has not happened: the same steps on pale, uncut paper with a dashed edge */
 		function uncut(g) {
 			var pts = edge({ pts: g.pts, step: g.step }, o.now, o.t1), up = 'M' + pts.map(function (p) { return pt(p[0], p[1]); }).join(' L'), y = r1(G.Y(g.base)), a = pts[0][0], b = G.x1; var pid = G.uid + 'p', gm = G.uid + 'pm', h = G.B - y, soft = sv('defs', {}, [sv('clipPath', { id: pid }, [sv('rect', { x: r1(a), y: y, width: r1(b - a), height: r1(h) })]), sv('linearGradient', { id: gm, gradientUnits: 'userSpaceOnUse', x1: 0, y1: r1(G.B - h * 0.7), x2: 0, y2: G.B }, [sv('stop', { offset: 0, 'class': 'ms0' }), sv('stop', { offset: 1, 'class': 'ms1' })])]);
@@ -172,9 +194,9 @@
 
 		/* ---- the ground, at the height of nothing: plain paper, so that a year can be read on it. It stops at the shore ---- */
 		function ground() {
-			if (o.sea === 'wide') return; var B = G.B, H = G.H, gx = G.x1 + 7, q = H - B, edge = ' L' + pt(gx - 1, B) + ' q-7 7 -2 14 t-6 15 t-3 ' + r1(q - 29), body = 'M-2 ' + B + edge + ' L-2 ' + H + ' Z', id = G.uid + 'g', defs = sv('defs', {}, [sv('clipPath', { id: id }, [sv('path', { d: body })])]), dune = B + G.land * 0.8, d = '', y;
+			var B = G.B, H = G.H, gx = G.x1 + 7, q = H - B, edge = ' L' + pt(gx - 1, B) + ' q-7 7 -2 14 t-6 15 t-3 ' + r1(q - 29), body = 'M-2 ' + B + edge + ' L-2 ' + H + ' Z', id = G.uid + 'g', defs = sv('defs', {}, [sv('clipPath', { id: id }, [sv('path', { d: body })])]), dune = B + G.land * 0.8, d = '', y;
 			G.ground = layer('rz-ground', [defs, sv('path', { d: body, 'class': 'gr-s', transform: 'translate(9 0)' }), sv('path', { d: body, 'class': 'gr-s', transform: 'translate(5 0)' }), sv('path', { d: body, 'class': 'gr-a' })]); G.ground.appendChild(sv('g', { 'clip-path': 'url(#' + id + ')' }, [sv('path', { d: 'M-4 ' + r1(dune + 3) + ' C' + pt(G.x1 * 0.2, dune - 9) + ' ' + pt(G.x1 * 0.36, dune + 9) + ' ' + pt(G.x1 * 0.56, dune + 1) + ' S' + pt(G.x1 * 0.86, dune - 6) + ' ' + pt(gx + 20, dune + 8) + ' V' + H + ' H-4 Z', 'class': 'gr-d' })])); G.ground.appendChild(sv('path', { d: 'M-2 ' + B + ' L' + pt(gx - 1, B), 'class': 'gr-e' }));
-			for (y = Math.ceil(o.t0 / 12); y * 12 <= o.t1; y++) d += 'M' + pt(G.X(y * 12), B) + ' v8 '; G.ground.appendChild(sv('path', { d: d, 'class': 'gr-t' })); if (o.now < o.t1) G.ground.appendChild(sv('path', { d: 'M' + pt(G.X(o.now), B) + ' v' + r1(q * 0.4), 'class': 'gr-f' }));
+			if (o.one) d = 'M' + pt(G.X(stopOf(o.rest).x), B) + ' v8 '; else for (y = Math.ceil(o.t0 / 12); y * 12 <= o.t1; y++) d += 'M' + pt(G.X(y * 12), B) + ' v8 '; G.ground.appendChild(sv('path', { d: d, 'class': 'gr-t' }));
 		}
 
 		/* ---- marks ---- */
@@ -193,7 +215,7 @@
 			G.chain.style.opacity = drop == null ? 1 : drop;
 		};
 
-				function person() {
+		function person() {
 			var S = G.S, p = function (d, c) { return sv('path', { d: d, 'class': c }); }, coat = 'M-5.4 -50 C-9 -41 -13.6 -27 -15.6 -15.4 L-4.6 -12.6 L10.8 -15 C9.8 -27 8 -41 5.6 -50 Z', hat = 'M-9 -58.6 L12.2 -60.4 L11.4 -62.2 L7.2 -62.2 L5.4 -70.4 L-3.8 -69.4 L-4.8 -61.4 L-9.2 -60.4 Z';
 			function leg(c) { var a = p('', 'wk-l ' + c), b = p('', 'wk-b ' + c); return { n: sv('g', {}, [a, b]), a: a, b: b }; }
 			var A = leg(''), Z = leg('far'), ha = p('', 'wk-l wk-h'), hz = p('', 'wk-l wk-h'), tail = sv('g', { 'class': 'wk-tail' }, [p('M-4 -50.6 C-10 -51.6 -14 -47 -22 -49.4 L-20 -43.6 C-13.4 -42 -9.4 -45.6 -3.6 -45.8 Z', 'wk-sc')]);
@@ -238,7 +260,8 @@
 			if (G.man) { var sl = (wayAt(x + 2) - wayAt(x - 2)) / 4; G.who.go(x, walks, sl); G.man.style.transform = 'translate3d(' + r1(x) + 'px,' + r1(y) + 'px,0)'; G.glow.style.transform = 'translate3d(' + r1(x + 18 * G.S) + 'px,' + r1(y - 4 * G.S) + 'px,0)'; c.man = { x: x, y: y }; }
 			c.pos = pos; say('frame', c);
 		}
-		function face() { if (!G.man) return; var i = o.stops.findIndex(function (s) { return s.id === c.at; }); G.man.setAttribute('aria-valuenow', i); G.man.setAttribute('aria-valuetext', o.say(c.at)); }
+		function face() { if (!G.man) return; if (o.one) { G.man.setAttribute('aria-valuemax', 1); G.man.setAttribute('aria-valuenow', o.one.at()); G.man.setAttribute('aria-valuetext', o.one.say()); return; } var i = o.stops.findIndex(function (s) { return s.id === c.at; }); G.man.setAttribute('aria-valuenow', i); G.man.setAttribute('aria-valuetext', o.say(c.at)); }
+		c.face = face;
 		function arrive(id, by) { if (id === c.at) return; c.at = id; face(); say('move', id, by); }
 		function rest() { if (G.who) G.who.stand(); }
 
@@ -248,20 +271,20 @@
 			arrive(id, by || 'go'); if (far < 0.5) { pos = s.x; paint(); return Promise.resolve(); } return move('walk', ms, function (p) { pos = p >= 1 ? s.x : mix(from, s.x, inout(p)); }, function () { rest(); say('let', id); });
 		};
 		c.step = function (by) { var i = o.stops.findIndex(function (s) { return s.id === c.at; }) + by; if (o.stops[i]) c.go(o.stops[i].id, null, 'step'); return !!o.stops[i]; };
-		function keys(e) { var k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (k) { e.preventDefault(); e.stopPropagation(); c.step(k); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); e.stopPropagation(); c.go(o.stops[e.key === 'Home' ? 0 : o.stops.length - 1].id); } }
+		function keys(e) { var k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (o.one) { var v = e.key === 'Home' ? -1 : e.key === 'End' ? 1 : k; if (v) { e.preventDefault(); e.stopPropagation(); o.one.go(v); } } else if (k) { e.preventDefault(); e.stopPropagation(); c.step(k); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); e.stopPropagation(); c.go(o.stops[e.key === 'Home' ? 0 : o.stops.length - 1].id); } }
 
 		/* ---- the hand: a drag takes the walker along; let go, they stand at the nearest date. A flick on the sky is one date on ---- */
 		function spot(e) { var r = host.getBoundingClientRect(), k = host.clientWidth / (r.width || 1); return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; }
 		function xAt(px) { return clamp(o.t0 + (px - G.x0) / (G.x1 - G.x0) * (o.t1 - o.t0), o.stops[0].x, o.stops[o.stops.length - 1].x); }
 		function follow() { var to = xAt(hand.x + hand.lag); hand.lag *= 0.9; pos = to; arrive(near(pos).id, 'hand'); }
-		function down(e) { if (e.button || gone || (e.target.closest && e.target.closest('button, a, input, .sht'))) return; var p = spot(e); hand.down = { id: e.pointerId, x: p.x, y: p.y, sky: c.lock || o.still ? true : G ? p.y < topAt(clamp(p.x, G.x0, G.x1)) - 74 * G.S : false, t: e.timeStamp }; }
+		function down(e) { if (e.button || gone || (e.target.closest && e.target.closest('button, a, input, .sht'))) return; var p = spot(e); hand.down = { id: e.pointerId, x: p.x, y: p.y, sky: c.lock || o.one ? true : G ? p.y < topAt(clamp(p.x, G.x0, G.x1)) - 74 * G.S : false, t: e.timeStamp }; }
 		function drag(e) {
 			var d = hand.down; if (!d || e.pointerId !== d.id) return; var p = spot(e); if (!d.moved) { if (Math.abs(p.x - d.x) < 8) return; if (Math.abs(p.y - d.y) > Math.abs(p.x - d.x) * 1.4 && e.pointerType === 'touch') { hand.down = null; return; } d.moved = true; try { host.setPointerCapture(e.pointerId); } catch (q) { /* a made-up pointer */ } if (!d.sky) { if (tweens.walk) { tweens.walk.stop(); delete tweens.walk; } hand.lag = G.X(pos) - p.x; hand.busy = true; } stage.classList.add('drag'); }
 			hand.x = p.x; if (d.sky) { say('pull', p.x - d.x); return; } if (calm()) hand.lag = 0; wake();
 		}
 		function drop(e) {
 			var d = hand.down; if (!d || e.pointerId !== d.id) return; hand.down = null; stage.classList.remove('drag'); var p = spot(e);
-			if (d.moved) { e.stopPropagation(); if (d.sky) { say('pull', 0, true); if (c.lock || o.still) return; var dx = p.x - d.x; if (Math.abs(dx) > 36) c.step(dx < 0 ? 1 : -1); return; } hand.busy = false; c.go(near(pos).id, 180, 'hand'); return; } if (e.type === 'pointercancel') return; say('press', { x: p.x, y: p.y, id: near(xAt(p.x)).id, land: p.y > topAt(clamp(p.x, G.x0, G.x1)) - 26 && p.x < G.x1 + 6 });
+			if (d.moved) { e.stopPropagation(); if (d.sky) { say('pull', 0, true); if (c.lock || o.one) return; var dx = p.x - d.x; if (Math.abs(dx) > 36) c.step(dx < 0 ? 1 : -1); return; } hand.busy = false; c.go(near(pos).id, 180, 'hand'); return; } if (e.type === 'pointercancel') return; say('press', { x: p.x, y: p.y, id: near(xAt(p.x)).id, land: p.y > topAt(clamp(p.x, G.x0, G.x1)) - 26 && p.x < G.x1 + 6 });
 		}
 		host.addEventListener('pointerdown', down); host.addEventListener('pointermove', drag); host.addEventListener('pointerup', drop); host.addEventListener('pointercancel', drop);
 

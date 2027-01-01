@@ -21,8 +21,16 @@
 	var MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 	function month(s) { if (!s) return null; var a = /^(\d{4})-(\d\d)/.exec(s), b = /([A-Za-z]{3})[a-z]* (\d{4})/.exec(s); return a ? +a[1] * 12 + +a[2] - 1 : b && MON.indexOf(b[1].toLowerCase()) >= 0 ? +b[2] * 12 + MON.indexOf(b[1].toLowerCase()) : null; }
 	function sayMonth(m) { var w = MON[m % 12]; return w[0].toUpperCase() + w.slice(1) + ' ' + Math.floor(m / 12); }
-	var KIND = [[/^Property|^Flat being/, 'c1', 'house'], [/pension/i, 'c2', 'light'], [/Savings|Current|Cash/, 'c3', 'boat'], [/Mutual fund|Share|Invest|ISA/, 'c4', 'tree'], [/./, 'c5', 'jar']];
-	function kindOf(R) { var k = KIND.filter(function (q) { return q[0].test(R.over || ''); })[0]; return { tone: k[1], thing: k[2] === 'house' && /being built/.test(R.over) ? 'frame' : k[2] === 'house' && /Flat/.test(R.title || '') ? 'tower' : k[2] }; }
+	/* which of MA-503's pictures it is, and what is cut: the land under a home, a deposit's own safe, the strongroom under a bank, the store under a market hall */
+	var KIND = [[/being built/, 'c1', 'building', 'land'], [/^Property/, 'c1', 'house', 'land'], [/^Flat/, 'c1', 'flat', 'land'], [/^Villa/, 'c1', 'villa', 'land'], [/^Plot|^Land/, 'c1', 'plot', 'land'], [/pension/i, 'c2', 'workplace_pension', 'store'], [/^Savings|^Current/, 'c3', 'savings_account', 'vault'], [/^Cash/, 'c3', 'cash', 'vault'], [/Mutual fund/, 'c4', 'mutual_fund', 'store'], [/^Share/, 'c4', 'share', 'store'], [/Harbour|Invest|ISA/, 'c4', 'investment_account', 'store'], [/Monthly income/i, 'c5', 'mis', 'store'], [/Provident/i, 'c5', 'ppf', 'store'], [/policy/i, 'c5', 'life_policy', 'store'], [/./, 'c5', 'fixed_deposit', 'safe']];
+	function kindOf(R) { var k = KIND.filter(function (q) { return q[0].test(R.over || ''); })[0], known = window.TYPES && window.TYPES.get(R.pic), type = known ? known.type : k[2]; return { tone: k[1], type: type, store: k[3], thing: type, country: known ? known.country : /India/.test(R.over || '') ? 'IN' : 'UK', form: known && known.form }; }
+	/* an account of several holdings stands as the market hall, whose goods lie in the store under it; any other type as the picture that is shown for it everywhere */
+	function look(type) { var all = type === 'investment_account' ? window.Things.variants(type) : []; return all.filter(function (id) { return /^A market hall/.test(window.Things.of(type, id).say); })[0]; }
+	/* how the record stands, for the picture on it: the same facts its picture on the Assets islands is drawn from. With amounts hidden no share of anything is told */
+	function facts(R, kind, hid) {
+		var o = { country: kind.country, form: kind.form, hidden: !!hid, id: R.pic, t: 1 }, now = num(R.value), put = R.app ? payments(R).reduce(function (s, p) { return s + p.v; }, 0) : R.put_in_n || 0, held = ((R.app || {}).sections || []).filter(function (x) { return x.kind === 'inside'; })[0]; if (R.days_in_all) o.full = R.days_gone / R.days_in_all; if (window.Things) o.variant = look(kind.type);
+		if (!hid && put > 0 && now > put) o.up = 1 - put / now; if (!hid && held) o.n = held.rows.length; return o;
+	}
 	/* every payment of an account, oldest first: [{ iso, v }], a withdrawal below zero */
 	function payments(R) { var out = []; ((R.app || {}).sections || []).forEach(function (s) { var h = s.payments && s.payments.history; if (h) h.years.forEach(function (y) { y.rows.forEach(function (r) { out.push({ iso: r.edits.day.current, v: (r.way === 'out' ? -1 : 1) * num(r.fig.amount) }); }); }); }); return out.sort(function (a, b) { return a.iso < b.iso ? -1 : 1; }); }
 	function layersOf(R, by) {
@@ -59,6 +67,7 @@
 	var aA = find(PI, PI * 0.6, KNIFE), aC = find(-0.6, 0.6, SIDEZ), A = edge(aA), B = [CORNER, KNIFE], C = edge(aC);
 	/* the land lies in one soft fold: every layer has the same, so each is as thick everywhere as it should be */
 	function fold(x, z) { return 0.055 * Math.sin(x * 1.15 + 0.6) + 0.02 * Math.sin(x * 2.7 + z); }
+	var LAND = { what: 'land', A: A, B: B, C: C, fold: fold, W: 7.5, cx: 0, W2: 7.5, cx2: 0, low: 1.95, OUT: [0.16, 1.15], GAP: 0.62, HI: 4.4 };
 	function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
 	function mix(a, b, f) { return a + (b - a) * f; }
 	function soft(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
@@ -138,52 +147,12 @@
 
 	/* what lies in a layer, half out of the cut: boulders in the dark rock, pale stones in the bought land, buds in what grew. None in a layer too thin to hold one */
 	function buried(S, b, l, look, die, P) {
-		var T = S.T, i, n = l.owed ? 13 : l.tone === 'up' ? 6 : 8, t = l.t, big = !l.owed && l.tone === 'c5' && t > 1.4; if (t < 0.34) return;
-if (big) [[-2.3, 0.2, 0.85], [-0.75, 0.52, 1.2], [0.85, 0.12, 0.95], [-2.05, 0.76, 0.5], [1.05, 0.74, 0.6], [2.35, 0.42, 0.85]].forEach(function (q) { var f = clamp((q[0] - B[0]) / (C[0] - B[0]), 0, 1), z = q[0] > B[0] ? mix(B[1], C[1], f) : KNIFE; crystals(S, b, look.glow, q[0], t * q[1] + fold(q[0], z), z, q[0] > B[0] ? 0.72 : 0, q[2], 'c5', die, P); });
+		var T = S.T, i, n = l.owed ? 13 : l.tone === 'up' ? 6 : 8, t = l.t; if (t < 0.34) return;
 		for (i = 0; i < n; i++) {
 			var side = i >= n - 2, u = side ? 0.3 + die() * 0.45 : (i + 0.25 + die() * 0.5) / (n - 2), r = l.owed ? 0.07 + Math.pow(die(), 2) * 0.27 : l.tone === 'up' ? 0.045 + die() * 0.03 : 0.05 + die() * 0.075; r = Math.min(r, t * 0.3);
-			var x = side ? mix(B[0], C[0], u) : mix(A[0] + 0.25, B[0] - 0.15, u), z = side ? mix(B[1], C[1], u) : KNIFE, y = r * 1.1 + 0.05 + die() * (t - r * 2.2 - 0.14); if (big && i % 2) continue; var col = l.owed ? [P.mix(look.col, S.c('stone'), 0.5), P.mix(look.col, S.c('stone', 'lit'), 0.35), P.mix(look.col, S.c('ink'), 0.45)][i % 3] : l.tone === 'up' ? P.mix(look.col, S.c('cream'), 0.55) : [P.mix(look.col, P.turf, 0.62), P.mix(look.col, P.turf, 0.4)][i % 2];
+			var x = side ? mix(B[0], C[0], u) : mix(A[0] + 0.25, B[0] - 0.15, u), z = side ? mix(B[1], C[1], u) : KNIFE, y = r * 1.1 + 0.05 + die() * (t - r * 2.2 - 0.14); var col = l.owed ? [P.mix(look.col, S.c('stone'), 0.5), P.mix(look.col, S.c('stone', 'lit'), 0.35), P.mix(look.col, S.c('ink'), 0.45)][i % 3] : l.tone === 'up' ? P.mix(look.col, S.c('cream'), 0.55) : [P.mix(look.col, P.turf, 0.62), P.mix(look.col, P.turf, 0.4)][i % 2];
 			b.add(l.owed ? new T.DodecahedronGeometry(1, 0) : new T.IcosahedronGeometry(1, 0), { at: [x, y + fold(x, z), z], turn: [die() * 0.7, side ? 0.72 : 0, die() * 3], scale: [r * (1.1 + die() * 0.5), r * (0.75 + die() * 0.3), r * 0.55 + 0.05], col: P.mix(col, look.col, 0.2), top: col, rough: 0.07 });
 		}
-	}
-
-	/* a spray of crystals that grew out of a crack in the rock. Decoration only: it stands for no amount */
-	function crystals(S, b, glow, x, y, z, turn, k, tone, die, P) {
-		var i, n = 5 + Math.round(k * 4), ca = Math.cos(turn), sa = Math.sin(turn), way = (die() - 0.5) * 1.5, up = 0.75 + die() * 0.3; for (i = 0; i < n; i++) {
-			var a = i * 2.4 + die(), sp = i ? 0.16 + 0.07 * i * (0.7 + die() * 0.6) : 0, L = k * (i ? 0.72 - i * 0.055 + (die() - 0.5) * 0.12 : 0.92), r = k * (i ? 0.075 + die() * 0.04 : 0.125), dx = Math.sin(way) * 0.8 + Math.cos(a) * sp, dy = up * Math.cos(way) + Math.sin(a) * sp * 0.6, dz = 0.62 + Math.sin(a) * sp * 0.5, v = new S.T.Vector3(dx * ca + dz * sa, dy, dz * ca - dx * sa).normalize();
-			var E = new S.T.Euler().setFromQuaternion(new S.T.Quaternion().setFromUnitVectors(new S.T.Vector3(0, 1, 0), v)), ox = Math.cos(a) * k * 0.13 * Math.min(1, i), oy = Math.sin(a) * k * 0.1 * Math.min(1, i), at = [x + ox * ca - v.x * 0.05, y + oy, z - ox * sa - v.z * 0.05], w = i % 3 === 1 && S.night ? glow : b, low = S.c(tone, 'lit').lerp(S.c(tone, 'base'), 0.35), top = S.c(tone, 'pale').lerp(S.c(tone, 'lit'), i % 2 ? 0.25 : 0.6);
-			w.drum(r * 0.86, r, L * 0.7, { sides: 6, at: at, turn: [E.x, E.y, E.z], col: low, top: top }); w.drum(r, 0, L * 0.3, { sides: 6, at: [at[0] + v.x * L * 0.7, at[1] + v.y * L * 0.7, at[2] + v.z * L * 0.7], turn: [E.x, E.y, E.z], col: top, top: S.c(tone, 'pale') });
-		}
-	}
-
-	/* a pool: the rim of the land holds it on three sides, the knife went through it on the fourth. Its one layer of water is as deep as its figure */
-	function pool(S, P, tone, t, die) {
-		var T = S.T, g = new T.Group(), h = Heap(T), b = S.build(), n = 22, i, j, one = new T.Color(), outer = [], inner = [], k = 0.86, m = P.mix, deep = m(c1('water', 'deep'), S.c('c3', 'dark'), 0.35), mid = c1('water'), pale = m(c1('water'), S.c('cream'), 0.42), rows = Math.max(2, Math.round(t / 0.5));
-		function c1(a, q) { return S.c(a, q); } for (i = 0; i <= n; i++) { var e = edge(mix(aA, aC + TAU, i / n)); outer.push(e); inner.push([HEART[0] + (e[0] - HEART[0]) * k, HEART[1] + (e[1] - HEART[1]) * k]); } inner[0] = [A[0] + 0.42, KNIFE]; inner[n] = [mix(C[0], B[0], 0.27), mix(C[1], B[1], 0.27)];
-		function wall(line, cols, flip, wob) { var grid = []; for (j = 0; j <= rows; j++) grid.push(line.map(function (p, q) { var f = j && j < rows && q && q < n ? 1 + (die() - 0.5) * wob : 1; return [p[0] * f, t * j / rows + fold(p[0], p[1]) * (j === rows ? 0 : 1), HEART[1] + (p[1] - HEART[1]) * f]; })); for (j = 0; j < rows; j++) for (i = 0; i < n; i++) { var c2 = one.copy(cols(j / rows)).multiplyScalar(0.93 + die() * 0.14).clone(), a = grid[j + 1][i], d = grid[j + 1][i + 1], q0 = grid[j][i], q1 = grid[j][i + 1]; if (flip) h.t(a, q0, d, c2).t(q0, q1, d, c2); else h.t(a, d, q0, c2).t(q0, d, q1, c2); } return grid; }
-		var o2 = wall(outer, function (v) { return m(P.rock, P.rockDark, 0.25 - v * 0.2); }, false, 0.05), i2 = wall(inner, function (v) { return m(deep, mid, v * 0.75); }, true, 0.03);
-		/* the two ends of the rim, where the knife went through it */
-		[[0, false], [n, true]].forEach(function (q) {
-			var cols2 = q[1] ? 3 : 2, R2 = rows * 2, gr = [], pick = [P.own, m(P.own, P.ownDeep, 0.5), m(P.own, P.ownLit, 0.3)]; for (j = 0; j <= R2; j++) { var row = [], f0 = o2[Math.floor(j / 2)][q[0]], f1 = o2[Math.min(rows, Math.ceil(j / 2))][q[0]], g0 = i2[Math.floor(j / 2)][q[0]], g1 = i2[Math.min(rows, Math.ceil(j / 2))][q[0]]; for (i = 0; i <= cols2; i++) { var u = i / cols2, w = i && i < cols2 && j && j < R2; row.push([mix((f0[0] + f1[0]) / 2, (g0[0] + g1[0]) / 2, u) + (w ? (die() - 0.5) * 0.1 : 0), mix((f0[1] + f1[1]) / 2, (g0[1] + g1[1]) / 2, u) + (w ? (die() - 0.5) * 0.12 : 0), mix((f0[2] + f1[2]) / 2, (g0[2] + g1[2]) / 2, u) + (w ? die() * 0.12 : 0)]); } gr.push(row); }
-			for (j = 0; j < R2; j++) for (i = 0; i < cols2; i++) { var a = gr[j + 1][i], d = gr[j + 1][i + 1], e0 = gr[j][i], e1 = gr[j][i + 1], c3 = one.copy(pick[Math.floor(die() * 3)]).multiplyScalar(mix(0.82, 1.1, j / R2)).clone(), c4 = one.copy(pick[Math.floor(die() * 3)]).multiplyScalar(mix(0.82, 1.1, j / R2)).clone(); if (q[1]) h.t(a, d, e0, c3).t(e0, d, e1, c4); else h.t(a, e0, d, c3).t(d, e0, e1, c4); }
-		});
-		g.add(h.mesh(S.skins[0]));
-		/* the bed: sand that rises at the back, pebbles, weed */
-		var sand = S.c('sand'); for (i = 0; i < 15; i++) { var x = mix(-2.5, 2.2, die()), z = mix(-1.7, 0.75, die()), r = 0.07 + die() * 0.13; b.add(new T.IcosahedronGeometry(r, 0), { at: [x, r * 0.3, z], turn: [die() * 3, die() * 3, 0], scale: [1.3, 0.7, 1], col: i % 3 ? m(sand, S.c('stone'), 0.35) : m(S.c('stone'), mid, 0.3), rough: 0.05 }); }
-		[[-2.2, 0.3], [-1.95, 0.1], [-1.2, 0.5], [1.15, 0.35], [1.45, 0.05], [0.2, -0.5], [2.0, -0.55]].forEach(function (p, q) { for (i = 0; i < 4; i++) { var len = (0.35 + die() * 0.55) * Math.min(1, t * 0.4), px = p[0] + (i - 1.5) * 0.07, pts = []; for (j = 0; j <= 4; j++) pts.push([px + Math.sin(j * 0.9 + q) * 0.05 * j, len * j / 4, p[1] + (i % 2) * 0.06]); wire(S, b, pts, 0.035, i % 2 ? S.c('c3') : m(S.c('c3'), S.c('gold'), 0.25)); } });
-		g.add(b.done('bed')); g.userData.inner = inner; return g;
-	}
-	/* the water itself: a clear front, darker as it goes down, and a still top */
-	function water(S, P, t, inner, die) {
-		var T = S.T, g = new T.Group(), h = Heap(T), n = inner.length - 1, m = P.mix, one = new T.Color(), top = m(S.c('water'), S.c('cream'), S.night ? 0.12 : 0.3), low = m(S.c('water', 'deep'), S.c('c2', 'deep'), 0.35), face = [], i, j, R0 = inner[n], L0 = inner[0], cols = 11, rows = Math.max(3, Math.round(t / 0.42));
-		function tone(v) { return one.copy(low).lerp(top, Math.pow(v, 1.15)).clone(); } for (i = 0; i <= 4; i++) face.push([mix(R0[0], B[0], i / 4), mix(R0[1], B[1], i / 4), [0.6, 0.8]]); for (i = 1; i <= cols; i++) face.push([mix(B[0], L0[0], i / cols), mix(B[1], L0[1], i / cols), [0, 1]]);
-		var grid = []; for (j = 0; j <= rows; j++) grid.push(face.map(function (p, q) { var end = !q || q === face.length - 1 || q === 4, d = end || j === rows ? 0 : (die() - 0.5) * 0.07, w = !end && j && j < rows; return [p[0] + p[2][0] * d + (w ? (die() - 0.5) * 0.2 : 0), t * j / rows + (j ? 0 : fold(p[0], p[1])) + (w ? (die() - 0.5) * 0.16 : 0), p[1] + p[2][1] * d]; }));
-		for (j = 0; j < rows; j++) for (i = 0; i < face.length - 1; i++) { var a = grid[j + 1][i], d = grid[j + 1][i + 1], e = grid[j][i], f = grid[j][i + 1], v0 = tone(j / rows), v1 = tone((j + 1) / rows); if ((i + j) % 2) h.t(a, d, e, v1, v1, v0).t(e, d, f, v0, v1, v0); else h.t(a, d, f, v1, v1, v0).t(a, f, e, v1, v0, v0); }
-		var skin = new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false }); skin.mine = true; var front2 = h.mesh(skin); front2.castShadow = false; front2.receiveShadow = false; front2.renderOrder = 2; g.add(front2);
-		var h2 = Heap(T), ring = inner.map(function (p) { return [p[0], t, p[1]]; }).concat(face.slice(1, -1).map(function (p) { return [p[0], t, p[1]]; })), lit = [top, m(top, S.c('cream'), 0.14), m(top, S.c('water'), 0.4)]; level(ring, function () { return t; }, die, function (a2, b2, d2) { h2.t(a2, b2, d2, lit[Math.floor(die() * 3)]); }); var skin2 = new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.86 }); skin2.mine = true; var top2 = h2.mesh(skin2); top2.castShadow = false; top2.renderOrder = 1; g.add(top2);
-		/* light lying on it, and the bright line of its level in the cut */
-		var b = S.build(), white = m(S.c('water'), S.c('cream', 'wash'), S.night ? 0.45 : 0.85); [[-1.9, 0.35, 0.8], [1.2, 0.5, 0.6], [-0.4, 0.62, 0.5], [1.9, -0.5, 0.5], [-2.1, -0.7, 0.5]].forEach(function (p) { b.box(p[2], 0.012, 0.035, { at: [p[0], t, p[1]], col: white }).box(p[2] * 0.5, 0.012, 0.03, { at: [p[0] + 0.3, t, p[1] + 0.13], col: white }); });
-		wire(S, b, face.map(function (p) { return [p[0] + p[2][0] * 0.012, t - 0.015, p[1] + p[2][1] * 0.012]; }), 0.034, white); var e2 = b.done('light'); e2.traverse(function (x) { if (x.isMesh) { x.castShadow = false; x.renderOrder = 3; } }); g.add(e2); g.userData.skins = [skin, skin2]; return g;
 	}
 
 	/* thin bars along a line of corners: the outline of what has not happened yet */
@@ -222,17 +191,6 @@ if (big) [[-2.3, 0.2, 0.85], [-0.75, 0.52, 1.2], [0.85, 0.12, 0.95], [-2.05, 0.7
 		g.add(h.mesh(S.skins[0]), b.done('turf')); return g;
 	}
 
-	/* the turf of a pool: a rim only, round the back, a little above the water */
-	function shore(S, P, tone, inner, die) {
-		var T = S.T, g = new T.Group(), h = Heap(T), b = S.build(), n = inner.length - 1, i, j, one = new T.Color(), side = P.mix(P.turf, S.c(tone, 'lit'), 0.55), grass = P.mix(P.turf, P.turfLit, 0.45), sand = S.c('sand', 'pale'), O = [], M = [], I = [], F = [];
-		for (i = 0; i <= n; i++) { var e = edge(mix(aA, aC + TAU, i / n)), q = inner[i], up = 0.1 + 0.2 * Math.pow(Math.sin(i / n * PI), 1) * (0.7 + die() * 0.6); O.push([e[0] * 1.012, 0, HEART[1] + (e[1] - HEART[1]) * 1.012]); M.push([mix(e[0], q[0], 0.35), up, mix(e[1], q[1], 0.35)]); I.push([mix(e[0], q[0], 0.72), up * 0.6, mix(e[1], q[1], 0.72)]); F.push([q[0], -0.05, q[1]]); }
-		for (i = 0; i < n; i++) { var k = 0.95 + die() * 0.1, c1 = one.copy(grass).multiplyScalar(k).clone(), c2 = one.copy(side).multiplyScalar(k).clone(); h.t(O[i], M[i], O[i + 1], c1).t(O[i + 1], M[i], M[i + 1], c1).t(M[i], I[i], M[i + 1], c1).t(M[i + 1], I[i], I[i + 1], c1).t(I[i], F[i], I[i + 1], sand).t(I[i + 1], F[i], F[i + 1], sand); var a = O[i], d = O[i + 1], L = 0.14 + Math.pow(die(), 2) * 0.4, a2 = [a[0], -0.15, a[2]], d2 = [d[0], -0.15, d[2]]; h.t(a, d, a2, c2).t(a2, d, d2, c2).t(a2, d2, [mix(a[0], d[0], 0.5) * 1.02, -0.15 - L, mix(a[2], d[2], 0.5)], c2); }
-		[[0, 1], [n, -1]].forEach(function (q) { var i2 = q[0], y = -0.12, a = O[i2], m = M[i2], f = F[i2], a0 = [a[0], y, a[2]], f0 = [f[0], y, f[2]]; if (q[1] > 0) h.t(a, a0, m, side).t(a0, f0, m, side).t(m, f0, f, side); else h.t(a, m, a0, side).t(a0, m, f0, side).t(m, f, f0, side); });
-		[[0.2, 1.1], [0.32, 1.5], [0.42, 1.25], [0.6, 1.0], [0.72, 1.6], [0.8, 1.2]].forEach(function (t) { var p = M[Math.round(t[0] * n)]; crown(S, b, p[0], p[2], t[1], tone, die, p[1] - 0.05); });
-		for (i = 1; i < n; i += 2) for (j = 0; j < 3; j++) b.drum(0.028, 0, 0.12 + die() * 0.1, { sides: 3, at: [I[i][0] + (j - 1) * 0.045, I[i][1], I[i][2]], turn: [(die() - 0.5) * 0.5, die() * 3, (1 - j) * 0.38], col: S.c(tone, 'base'), top: S.c(tone, 'lit') });
-		g.add(h.mesh(S.skins[0]), b.done('turf')); return g;
-	}
-
 	/* what the front was before the knife: the same land, whole */
 	function front(S, P, tone, die, H, ls, k, skin) {
 		var T = S.T, h = Heap(T), n = 19, i, j, one = new T.Color(), arc = []; for (i = 0; i <= n; i++) { var e = edge(mix(aC, aA, i / n)); arc.push(e); }
@@ -247,36 +205,18 @@ if (big) [[-2.3, 0.2, 0.85], [-0.75, 0.52, 1.2], [0.85, 0.12, 0.95], [-2.05, 0.7
 	function tidy(node) { node.traverse(function (m) { if (m.geometry) m.geometry.dispose(); }); }
 	function crown(S, b, x, z, h, tone, die, y) { b.drum(h * 0.05, h * 0.035, h * 0.5, { at: [x, y || 0, z], sides: 5, col: S.c(tone, 'dark') }); [[0, 0.62, 0, 0.3], [0.13, 0.5, 0.06, 0.2], [-0.13, 0.54, -0.04, 0.19]].forEach(function (q) { b.ball(h * q[3], { at: [x + q[0] * h, (y || 0) + q[1] * h, z + q[2] * h], turn: [die() * 3, die() * 6, 0], scale: [1, 0.92, 1], col: S.c(tone, 'deep'), top: S.c(tone, 'lit').lerp(S.c(tone, 'pale'), 0.22), rough: 0.05 }); }); }
 	function bush(S, b, x, z, r, tone, die) { b.ball(r, { at: [x, r * 0.55, z], turn: [die(), die() * 6, 0], scale: [1.15, 0.8, 1], col: S.c(tone, 'base'), top: S.c(tone, 'pale'), rough: 0.05 }); }
-	/* an old tree with a wide crown in three storeys. As on the Assets islands, the green at its top is what it has grown by: that share of the crown's height */
-	function orchard(S, b, up, die) {
-		var bark = S.c('c4', 'dark'), low = S.c('c4', 'base').lerp(S.c('c4', 'deep'), 0.3), lit = S.c('c4').lerp(S.c('gold'), 0.42), g0 = S.night ? S.c('c3').lerp(S.c('gold'), 0.1) : S.c('leaf').lerp(S.c('c3'), 0.4), g1 = S.night ? S.c('c3').lerp(S.c('gold'), 0.36) : S.c('leaf').lerp(S.c('gold'), 0.24), at = [-0.1, 0, -0.85];
-		var pads = [[-0.78, 1.02, 0.2, 0.74, 0.56], [0.86, 1.3, -0.1, 0.72, 0.56], [0.02, 1.7, -0.05, 1.12, 0.86]], shape = [[0.3, 0], [0.86, 0.1], [1, 0.3], [0.88, 0.58], [0.52, 0.86], [0, 1]], y0 = 1.02, y1 = 2.56, line = up > 0 ? y1 - (y1 - y0) * up : 99;
-		wire(S, b, [[0, -0.02, 0], [0.05, 0.42, 0.02], [-0.04, 0.86, 0]].map(set), 0.2, bark); wire(S, b, [[-0.04, 0.8, 0], [0.04, 1.3, -0.03], [0.02, 1.78, -0.05]].map(set), 0.13, bark); wire(S, b, [[0.03, 0.55, 0.02], [-0.4, 0.86, 0.12], [-0.76, 1.1, 0.2]].map(set), 0.09, bark); wire(S, b, [[0, 0.84, 0], [0.44, 1.1, -0.06], [0.82, 1.4, -0.1]].map(set), 0.09, bark); [[0.24, 0.16], [-0.24, 0.1], [0.04, 0.27]].forEach(function (r) { wire(S, b, [[r[0], -0.02, r[1]], [0, 0.2, 0]].map(set), 0.1, bark); });
-		function set(p) { return [p[0] + at[0], p[1] + at[1], p[2] + at[2]]; }
-		pads.forEach(function (p, n) {
-			var cut = (line - p[1]) / p[4], spin = die() * 6; function put(pts, c, t, fat) { if (pts.length > 1) b.turned(pts.map(function (q) { return [q[0] * p[3] * fat, q[1] * p[4]]; }), { at: set([p[0], p[1], p[2]]), turn: [n === 0 ? 0.05 : -0.04, spin, n === 0 ? 0.08 : n === 1 ? -0.07 : 0.02], sides: n === 2 ? 11 : 9, col: c, top: t, rough: 0.075 }); }
-			function wide(y) { for (var i = 1; i < shape.length; i++) if (y <= shape[i][1]) { var a = shape[i - 1], d = shape[i]; return mix(a[0], d[0], (y - a[1]) / (d[1] - a[1])); } return 0; }
-			var under = shape.filter(function (q) { return q[1] < cut - 0.03; }), over = shape.filter(function (q) { return q[1] > cut + 0.03; }); if (under.length && over.length) { under.push([wide(cut), cut]); over.unshift([wide(cut), cut]); } if (under.length) { under.unshift([0, 0.06]); put(under, low, lit, 1); } if (over.length) { over.unshift([0, over[0][1]]); put(over, g0, g1, 1.03); }
-		});
-	}
-	function thing(S, R, kind, die, hid) {
-		var T = S.T, M = window.Models, g = new T.Group(), b = S.build(), tone = kind.tone, what = kind.thing, t = R.today || '2026-12-27', o, n;
-		if (/house|frame|tower|flats/.test(what)) { o = M.debt(S, { what: what, tone: tone }); n = o.node.children.slice(1); tidy(o.node.children[0]); n.forEach(function (x) { g.add(x); }); g.scale.setScalar(0.7); g.position.set(-0.35, 0, -0.98); var w = new T.Group(); w.add(g); crown(S, b, 2.2, -1.35, 1.7, tone, die); bush(S, b, 2.45, -0.72, 0.28, tone, die); bush(S, b, -2.6, 0.12, 0.26, tone, die); bush(S, b, 1.35, 0.3, 0.17, tone, die); w.add(b.done('garden')); return w; }
-		var one = [{ id: 'one', size: 1, when: R.matures_iso || null, full: R.days_in_all ? R.days_gone / R.days_in_all : null, up: R.gain && R.put_in_n ? 1 - R.put_in_n / num(R.value) : null, pic: { kind: '' }, name: '' }], make = { jar: 'deposits', tree: 'investments', boat: 'cash', light: 'pensions' }[what], high = { jar: 1.9, tree: 2.75, boat: 2.8, light: 3.5 }[what];
-		if (what === 'tree' && R.app) { var P = payments(R).reduce(function (s, p) { return s + p.v; }, 0); one[0].up = Math.max(0, 1 - P / num(R.value)); }
-		if (what === 'tree') { orchard(S, b, one[0].up && !hid ? one[0].up : 0, die); } else { o = M[make](S, { recs: one, r: 5, tone: tone, now: t }); var th = o.things.one; n = th.node; o.node.remove(n); tidy(o.node); if (n.parent) n.parent.remove(n);
-		var box = new T.Box3().setFromObject(n), c = box.getCenter(new T.Vector3()), k = high / (box.max.y - box.min.y), hold = new T.Group(); n.position.x -= c.x; n.position.y -= box.min.y; n.position.z -= c.z; hold.add(n); hold.scale.setScalar(k); hold.position.set(-0.1, 0, -0.85); g.add(hold); }
-		if (what === 'jar') { crown(S, b, -2.25, -1.2, 1.5, tone, die); crown(S, b, 2.2, -1.5, 1.9, tone, die); bush(S, b, 1.55, -0.55, 0.26, tone, die); bush(S, b, -1.55, 0.2, 0.22, tone, die); bush(S, b, -2.55, 0.05, 0.3, tone, die); }
-		if (what === 'tree') { crown(S, b, -2.35, -1.25, 1.2, tone, die); bush(S, b, 1.75, -1.4, 0.4, tone, die); bush(S, b, -1.7, 0.3, 0.24, tone, die); }
-		if (what === 'tree') { var wood = S.c('c4', 'dark'); wire(S, b, [[0.62, 0, 0.15], [0.42, 1.4, -0.38]], 0.045, wood); wire(S, b, [[0.92, 0, 0.1], [0.72, 1.4, -0.43]], 0.045, wood); for (n = 1; n < 6; n++) wire(S, b, [[0.62 - n * 0.029, n * 0.22, 0.15 - n * 0.076], [0.92 - n * 0.029, n * 0.22, 0.1 - n * 0.076]], 0.035, wood); b.drum(0.17, 0.22, 0.2, { at: [1.25, 0, 0.2], sides: 9, col: wood, top: S.c('gold') }); crown(S, b, 2.45, -0.6, 0.9, tone, die); }
-		if (what === 'light') { bush(S, b, 2.1, -0.95, 0.3, tone, die); bush(S, b, -2.0, 0.1, 0.3, tone, die); bush(S, b, -1.6, -1.6, 0.4, tone, die); }
-		if (what === 'boat') hold.position.y = -0.12; g.add(b.done('garden')); return g;
+	/* the thing itself, as MA-503 draws it for its type, so that it is the very one he pressed on the islands */
+	function thing(S, R, kind, hid, z) {
+		var T = S.T, g = new T.Group(), b = S.build(), die = S.dice('garden'), tone = kind.tone; if (kind.store === 'safe' || !window.Things || !window.Things.of(kind.type)) return g;
+		var t = window.Things.draw(S, kind.type, facts(R, kind, hid)), land = kind.store === 'land', k = land ? Math.min(3.75 / t.w, 3.5 / t.h, 2.8 / t.d) : Math.min(4.9 / t.w, 3.9 / t.h, 2.95 / t.d), hold = new T.Group(); hold.add(t.node); hold.scale.setScalar(k);
+		if (land) { hold.position.set(-0.42 - (t.x0 + t.x1) / 2 * k, 0, -0.84 - (t.z0 + t.z1) / 2 * k); crown(S, b, 2.2, -1.35, 1.7, tone, die); bush(S, b, 2.45, -0.72, 0.28, tone, die); bush(S, b, -2.6, 0.12, 0.26, tone, die); bush(S, b, 1.72, 0.1, 0.17, tone, die); crown(S, b, -2.5, -1.0, 1.25, tone, die); g.add(b.done('garden')); }
+		else hold.position.set((z.x0 - z.wall + z.x1) / 2 - (t.x0 + t.x1) / 2 * k, 0, z.f - 0.42 - t.z1 * k); g.add(hold); return g;
 	}
 
 	/* ================= the cut ================= */
 	window.Cut = function (o) {
 		if (window.K && window.K.flat && window.K.flat() && window.CutFlat) return window.CutFlat(o);
-		var host = o.host, R = o.record, kind = kindOf(R), calm = o.calm, c = { layers: [], lifted: null, by: o.group || 'parts', turn: 0, real: false, kind: kind }, on = {}, T, S, ren, scene, cam, sun, canvas, dead = false, night = !!o.night, hid = false, made = [], land, G = {}, raf = 0, tweens = {}, pad = { top: 0, right: 0, bottom: 0, left: 0 }, size = { w: 0, h: 0 }, say;
+		var host = o.host, R = o.record, kind = kindOf(R), Z = kind.store === 'land' ? LAND : window.Store.shape(kind.store), W = window.Store, calm = o.calm, c = { layers: [], lifted: null, by: o.group || 'parts', turn: 0, real: false, kind: kind }, on = {}, T, S, ren, scene, cam, sun, canvas, dead = false, night = !!o.night, hid = false, made = [], land, G = {}, raf = 0, tweens = {}, pad = { top: 0, right: 0, bottom: 0, left: 0 }, size = { w: 0, h: 0 }, say;
 		var REST = -0.34, LENS = 30, st = { yaw: 0, zoom: 1, ty: 0, open: 1, drop: 0, cap: 0, live: null, ty0: 0, big: 0 }, pitch = 0.27, HI = 4.5, unit = 1, lit = null, hover = null, flat = null, drawn = 0; c.ready = new Promise(function (ok) { say = ok; });
 		function tell(k, x) { (on[k] || []).forEach(function (f) { f(x); }); } c.on = function (k, f) { (on[k] = on[k] || []).push(f); return c; };
 		function quiet() { return calm === undefined ? calmly() : !!(typeof calm === 'function' ? calm() : calm) || calmly(); }
@@ -287,32 +227,39 @@ if (big) [[-2.3, 0.2, 0.85], [-0.75, 0.52, 1.2], [0.85, 0.12, 0.95], [-2.05, 0.7
 			return new Promise(function (ok) { tweens[key] = { from: from, to: to, ms: ms, t0: performance.now() + (wait || 0), go: go, ease: ease || out, ok: ok }; ask(); });
 		}
 		function ask() { if (!raf && !dead) raf = requestAnimationFrame(tick); }
+		/* when frames come late it draws fewer pixels while it moves, then a smaller shadow; at rest it is drawn once more, sharp */
+		var sharp = 1, slow = 0, late = 0, was = 0;
+		function pace(t, moving) {
+			var d = t - was; was = moving ? t : 0; if (!moving) { if (sharp < 1) { sharp = 1; measureHost(); return true; } return false; } if (slow && sharp === 1) { sharp = slow > 1 ? 0.55 : 0.75; measureHost(); } if (d > 0 && d < 400) late = Math.max(0, late + (d > 24 ? 1 : -0.5)); else late = 0;
+			if (late > 5 && slow < 3) { late = 0; slow++; if (slow < 3) { sharp = slow > 1 ? 0.55 : 0.75; measureHost(); } else if (sun && sun.sun) { sun.sun.shadow.mapSize.set(1024, 1024); if (sun.sun.shadow.map) { sun.sun.shadow.map.dispose(); sun.sun.shadow.map = null; } } } c.slow = slow; return false;
+		}
 		function tick(t) {
-			raf = 0; if (dead) return; var some = false, over = [];
+			raf = 0; if (dead) return; var some = false, over = []; pace(t, true);
 			Object.keys(tweens).forEach(function (k) { var w = tweens[k], p = clamp((t - w.t0) / w.ms, 0, 1); w.go(mix(w.from, w.to, w.ease(p))); if (p >= 1) { delete tweens[k]; over.push(w.ok); } else some = true; });
-			draw(); over.forEach(function (f) { f(); }); if (some) ask(); else if (over.length) tell('move');
+			draw(); over.forEach(function (f) { f(); }); if (some) ask(); else { if (over.length) tell('move'); if (pace(t, false) && !raf) draw(); }
 		}
 
 		/* ---- the layers as they stand: how high each begins and how thick it is ---- */
 		function sum() { var L = c.layers; return L.length ? L[L.length - 1].to : 1; }
 		function measure() {
-			var L = c.layers, n = L.length; HI = n === 1 ? 2.7 : kind.thing === 'jar' ? 4.7 : 4.4; unit = HI / sum(); if (hid) HI = Math.min(HI, 1.1 * n);
-			L.forEach(function (l, i) { l.y = hid ? HI * i / n : l.from * unit; l.t = hid ? HI / n : l.v * unit; });
-			st.ground = groundOf(); st.today = st.ground; stand();
+			var L = c.layers, n = L.length; HI = Z === LAND && n === 1 ? 2.7 : Z.HI; unit = HI / sum();
+			L.forEach(function (l) { l.y = l.from * unit; l.t = l.v * unit; });
+			st.ground = hid ? HI : groundOf(); st.today = st.ground; stand();
 		}
 		/* where each layer is just now: as recorded, or under a What if, where the land ends at another height. l.at and l.tall are its foot and its thickness */
 		function stand() {
-			var L = c.layers, v = st.live, due = L.filter(function (l) { return !l.done; }), last = L[L.length - 1], base = st.today / unit, f = 1; if (v != null && due.length) f = Math.max(0, (v - base) / (sum() - base));
-			L.forEach(function (l) { l.at = l.y; l.tall = l.t; l.k = 1; if (v == null || hid) return; if (due.length) { if (!l.done) { l.at = st.today + (l.y - st.today) * f; l.tall = l.t * f; l.k = Math.max(0.001, f); } return; } l.k = clamp((v - l.from) / l.v, 0, 1); l.tall = l.t * l.k; });
-			st.ground = v == null || hid || due.length ? st.today : v * unit; if (v != null && !hid && !due.length) { if (v < last.from) { last.at = v * unit; last.tall = (last.from - v) * unit; } else last.tall = (v - last.from) * unit; }
-			st.tops = Math.max(due.length ? st.today + Math.max(1, f) * (HI - st.today) + 0.1 : 0, Math.max(st.ground, st.today) + (st.high || 3.4));
+			if (hid || !c.layers.length) { st.ground = st.today = HI; st.tops = HI + (st.high || 3.4); return; } var L = c.layers, v = st.live, due = L.filter(function (l) { return !l.done; }), last = L[L.length - 1], base = st.today / unit, f = 1; if (v != null && due.length) f = Math.max(0, (v - base) / (sum() - base));
+			L.forEach(function (l) { l.at = l.y; l.tall = l.t; l.k = 1; if (v == null) return; if (due.length) { if (!l.done) { l.at = st.today + (l.y - st.today) * f; l.tall = l.t * f; l.k = Math.max(0.001, f); } return; } l.k = clamp((v - l.from) / l.v, 0, 1); l.tall = l.t * l.k; });
+			st.ground = v == null || due.length ? st.today : v * unit; if (v != null && !due.length) { if (v < last.from) { last.at = v * unit; last.tall = (last.from - v) * unit; } else last.tall = (v - last.from) * unit; }
+			st.tops = Z.what === 'safe' ? st.today + Math.max(1, f) * (HI - st.today) + Z.high : Math.max(due.length ? st.today + Math.max(1, f) * (HI - st.today) + 0.1 : 0, Math.max(st.ground, st.today) + (st.high || 3.4));
 		}
 		function groundOf() { var y = 0; c.layers.forEach(function (l) { if (l.done) y = Math.max(y, l.y + l.t); }); return y; }
 
 		/* ---- the eye. Written out here, so that a label knows its place before the first picture is drawn ---- */
 		function lens() {
-			var w = Math.max(60, size.w - pad.left - pad.right), h = Math.max(60, size.h - pad.top - pad.bottom), cp = Math.cos(pitch), sp = Math.sin(pitch), up = tops() * cp + 1.0 * sp, low = -1.95 * cp - 0.5 * sp, s = Math.min(w / 7.5, h / ((up - low) * 1.03)), z = clamp(st.near || 0, 0, 1);
-			return { s: s * st.zoom, x: pad.left + w / 2, y: pad.top + h / 2, ty: mix((up + low) / 2 / cp, st.ty, z) };
+			var w = Math.max(60, size.w - pad.left - pad.right), h = Math.max(60, size.h - pad.top - pad.bottom), cp = Math.cos(pitch), sp = Math.sin(pitch), up = tops() * cp + 1.0 * sp, low = -Z.low * cp - 0.5 * sp, small = w < 330, s = Math.min(w / (small ? Z.W2 : Z.W), h / ((up - low) * 1.03)), z = clamp(st.near || 0, 0, 1), a = REST + st.yaw, edge = (Z.C[0] * Math.cos(a) + Z.C[1] * Math.sin(a)) * s;
+			/* nearer, the cut's right edge stays where it was, beside the notes that are tied to it */
+			return { s: s * st.zoom, x: pad.left + w / 2 - (small ? Z.cx2 : Z.cx) * s - edge * (st.zoom - 1) * z, y: pad.top + h / 2, ty: mix((up + low) / 2 / cp, st.ty, z) };
 		}
 		function tops() { return (st.tops === undefined ? HI + 3.4 : st.tops) + raise(made.length); }
 		function project(x, y, z) {
@@ -320,17 +267,17 @@ if (big) [[-2.3, 0.2, 0.85], [-0.75, 0.52, 1.2], [0.85, 0.12, 0.95], [-2.05, 0.7
 			return { x: e.x + X * k, y: e.y - y2 * k };
 		}
 		function raise(i) { var y = 0, j; for (j = 0; j < i; j++) y += (made[j] ? made[j].out : 0) * GAP; return y; }
-		var GAP = 0.62, OUT = [0.16, 1.15];
+		var GAP = Z.GAP, OUT = Z.OUT;
 
 		c.at = function (id) {
 			var L = c.layers, i, l, e, f; if (!size.w) size = { w: host.clientWidth, h: host.clientHeight };
 			if (id === 'thing') { e = project(-0.1, st.ground + CAP + raise(L.length) + 1.6, -0.9); f = project(-0.1, st.ground + CAP + raise(L.length) + 3.2, -0.9); return { x: e.x, y: e.y, top: f.y, bottom: project(-0.1, st.ground + CAP, -0.9).y, side: 'top' }; }
-			if (id === 'zero' || id === 'top') { e = project(C[0], (id === 'zero' ? 0 : st.ground) + fold(C[0], C[1]), C[1]); f = project(A[0], (id === 'zero' ? 0 : st.ground) + fold(A[0], A[1]), A[1]); return { x: e.x, y: e.y, top: e.y, bottom: e.y, side: 'right', left: { x: f.x, top: f.y, bottom: f.y } }; }
+			if (id === 'zero' || id === 'top') { e = project(Z.C[0], (id === 'zero' ? 0 : st.ground) + Z.fold(Z.C[0], Z.C[1]), Z.C[1]); f = project(Z.A[0], (id === 'zero' ? 0 : st.ground) + Z.fold(Z.A[0], Z.A[1]), Z.A[1]); return { x: e.x, y: e.y, top: e.y, bottom: e.y, side: 'right', left: { x: f.x, top: f.y, bottom: f.y } }; }
 			for (i = 0; i < L.length; i++) if (L[i].id === id) { l = L[i]; break; } if (!l) return null; var m = made[i] || { out: 0 }, d = m.out, up = raise(i), y0 = l.at + up, y1 = l.at + l.tall + up;
-			function end(p) { var x = p[0] + OUT[0] * d, z = p[1] + OUT[1] * d, w = fold(p[0], p[1]); return { x: project(x, (y0 + y1) / 2 + w, z).x, top: project(x, y1 + w, z).y, bottom: project(x, y0 + w, z).y }; }
-			var r = end(C), a = end(A), b = end(B); return { x: r.x, y: (r.top + r.bottom) / 2, top: r.top, bottom: r.bottom, side: 'right', right: r, left: a, corner: b };
+			function end(p) { var x = p[0] + OUT[0] * d, z = p[1] + OUT[1] * d, w = Z.fold(p[0], p[1]); return { x: project(x, (y0 + y1) / 2 + w, z).x, top: project(x, y1 + w, z).y, bottom: project(x, y0 + w, z).y }; }
+			var r = end(Z.C), a = end(Z.A), b = end(Z.B); return { x: r.x, y: (r.top + r.bottom) / 2, top: r.top, bottom: r.bottom, side: 'right', right: r, left: a, corner: b };
 		};
-		c.scale = function (v) { if (hid) return null; var a = project(B[0], 0, B[1]), b = project(B[0], v * unit, B[1]); return Math.abs(a.y - b.y); };
+		c.scale = function (v) { if (hid) return null; var a = project(Z.B[0], 0, Z.B[1]), b = project(Z.B[0], v * unit, Z.B[1]); return Math.abs(a.y - b.y); };
 
 		/* ---- making it ---- */
 		function lookOf(P, l, i, n, whole) {
@@ -340,24 +287,39 @@ if (big) [[-2.3, 0.2, 0.85], [-0.75, 0.52, 1.2], [0.85, 0.12, 0.95], [-2.05, 0.7
 			else { k.face = [col, m(col, P.ownLit, 0.18), m(col, P.ownDeep, 0.3)]; k.top = [m(col, P.ownLit, 0.5), m(col, P.turf, 0.34), m(col, P.ownLit, 0.3)]; k.rim = [m(col, P.turf, 0.5)]; k.deep = whole ? 0.05 : 0; k.bed = [m(col, P.rockDark, 0.42), m(col, P.turf, 0.3)]; }
 			k.crust = k.face.map(function (f) { return m(f, P.rockDark, l.owed ? 0.24 : 0.2); }); return k;
 		}
+		function wipe(node) { node.traverse(function (m) { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.mine) m.material.dispose(); }); }
 		function build() {
-			if (land) { scene.remove(land); land.traverse(function (m) { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.mine) m.material.dispose(); }); }
-			land = new T.Group(); G = {}; made = []; var P = Paints(S, kind.tone), die = S.dice('cut ' + (R.title || '')); G.P = P;
-			G.base = base(S, P, kind.tone, S.dice('rock ' + kind.tone)); land.add(G.base); G.pool = kind.thing === 'boat' && c.layers.length === 1 ? pool(S, P, kind.tone, st.ground, S.dice('pool')) : null; if (G.pool) land.add(G.pool); layers(); G.top = new T.Group(); G.turf = G.pool ? shore(S, P, kind.tone, G.pool.userData.inner, S.dice('turf')) : turf(S, P, kind.tone, S.dice('turf')); (G.pool ? land : G.top).add(G.turf); if (G.pool) G.turf.position.y = st.ground; G.thing = thing(S, R, kind, S.dice('garden'), hid); G.thing.position.y = G.pool ? 0 : CAP; G.top.add(G.thing); land.add(G.top);
-			land.updateMatrixWorld(true); var box = new T.Box3().setFromObject(G.thing); st.high = box.max.y; stand(); scene.add(land);
+			if (land) { scene.remove(land); wipe(land); } land = new T.Group(); G = {}; made = []; var P = G.P = Paints(S, kind.tone), box; G.top = new T.Group();
+			if (Z === LAND) { G.base = base(S, P, kind.tone, S.dice('rock ' + kind.tone)); G.top.add(turf(S, P, kind.tone, S.dice('turf'))); }
+			else {
+				G.base = W.ground(S, P, Z, S.dice('rock ' + kind.tone), KIT); G.shell = W.shell(S, P, kind.tone, Z, HI, S.dice('walls')); land.add(G.shell.node);
+				if (Z.what === 'safe') { G.door = W.door(S, kind.tone, Z, facts(R, kind, hid).full || 0, false); land.add(G.door); } else G.top.add(W.paving(S, P, kind.tone, Z, CAP, S.dice('paving')));
+			}
+			land.add(G.base); layers(); G.thing = thing(S, R, kind, hid, Z); G.thing.position.y = CAP; G.top.add(G.thing); land.add(G.top);
+			land.updateMatrixWorld(true); box = new T.Box3().setFromObject(G.thing); st.high = Z.high && Z.what === 'safe' ? Z.high : box.isEmpty() ? 1 : box.max.y - G.top.position.y; stand(); scene.add(land);
 		}
+		/* the finer layers that lie inside one, lowest first, each from and to its own height in it */
+		function inside(l) { var F = layersOf(R, 'all'); if (F.length > 14) F = layersOf(R, 'years'); F = F.filter(function (f) { return f.from >= l.from - 1 && f.to <= l.to + 1; }); return F.length > 1 ? F.map(function (f) { return [(f.from - l.from) * unit, Math.min(l.t, (f.to - l.from) * unit)]; }) : null; }
 		function layers() {
-			if (G.layers) { land.remove(G.layers); G.layers.traverse(function (m) { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.mine) m.material.dispose(); }); } G.layers = new T.Group(); land.add(G.layers); made = [];
+			if (G.layers) { land.remove(G.layers); wipe(G.layers); } G.layers = new T.Group(); land.add(G.layers); made = [];
 			var P = G.P, L = c.layers, own = L.filter(function (l) { return !l.owed && l.tone !== 'up'; }), up = L.filter(function (l) { return l.tone === 'up'; }), many = L.length > 14;
 			L.forEach(function (l, i) {
-				var list = l.owed ? [l] : l.tone === 'up' ? up : own, k = lookOf(P, l, list.indexOf(l), list.length, list.length === 1 && kind.tone !== 'c5'), g = new T.Group(), skin = S.skins[0].clone(), die = S.dice('layer ' + l.id), m = { l: l, g: g, skin: skin, out: 0, part: 0, look: k }; skin.mine = true;
-				if (l.done && G.pool) { var w = water(S, P, l.t, G.pool.userData.inner, die); w.traverse(function (x) { x.name = l.id; }); g.add(w); m.wet = w.userData.skins; } else if (l.done) { var h = Heap(T); slab(S, h, l.t, k, die, 1 + (i % 2 ? 0.006 : -0.006), many); var body = h.mesh(skin); body.name = l.id; g.add(body); m.body = body; var bb = S.build(); k.glow = S.build(); buried(S, bb, l, k, S.dice('in ' + l.id), P); var inn = bb.done(l.id), lit2 = k.glow.done(l.id); inn.traverse(function (x) { x.name = l.id; if (x.isMesh) x.material = skin; }); lit2.traverse(function (x) { x.name = l.id; if (x.isMesh) { x.material = S.skins[1]; x.castShadow = false; } }); g.add(inn, lit2); if (S.night && l.tone === 'up') { skin.emissive = k.col.clone(); skin.emissiveIntensity = 0.55; } }
-				else ghost(l, g, m, P);
+				var list = l.owed ? [l] : l.tone === 'up' ? up : own, k = lookOf(P, l, list.indexOf(l), list.length, list.length === 1), g = new T.Group(), skin = S.skins[0].clone(), die = S.dice('layer ' + l.id), m = { l: l, g: g, skin: skin, out: 0, part: 0, look: k }; skin.mine = true;
+				if (!l.done) { if (Z === LAND) ghost(l, g, m, P); else { var q = W.due(S, P, Z, l, i === L.length - 1, KIT); g.add(q.node); m.body = q.body; m.pane = q.pane; } }
+				else if (Z === LAND) { var h = Heap(T); slab(S, h, l.t, k, die, 1 + (i % 2 ? 0.006 : -0.006), many); var body = h.mesh(skin); body.name = l.id; g.add(body); var bb = S.build(); buried(S, bb, l, k, S.dice('in ' + l.id), P); g.add(W.skinned(bb.done(l.id), skin, l.id)); }
+				else g.add(W.skinned(W.pile(S, Z, l, k, die, inside(l), many), skin, l.id));
+				if (l.done && S.night && l.tone === 'up') { skin.emissive = k.col.clone(); skin.emissiveIntensity = 0.55; }
 				m.crust = k.crust; g.position.y = l.y; G.layers.add(g); made.push(m);
 			});
-			if (G.more) { land.remove(G.more); G.more.traverse(function (x) { if (x.geometry) x.geometry.dispose(); }); G.more = null; }
-			if (L.every(function (l) { return l.done; }) && !G.pool) { G.more = new T.Group(); G.more.visible = false; var ring = outline(S.dice('ghost'), 1, 16, 1, 1), b2 = S.build(), white = P.mix(P.turfLit, S.c('cream'), 0.5), n2 = ring.length, h2 = Heap(T), edge2 = ring.map(function (p) { return [p.x * 1.004, st.today, p.z * 1.004]; }); wire(S, b2, edge2, 0.05, S.night ? white : S.c('ink'), true); var line = b2.done('today'); line.traverse(function (x) { if (x.isMesh) { x.castShadow = false; if (S.night) x.material = S.skins[1]; } }); for (var q = 0; q < n2; q++) { var a = ring[q], d = ring[(q + 1) % n2]; h2.t([a.x, 1, a.z], [d.x, 1, d.z], [a.x, 0, a.z], white).t([a.x, 0, a.z], [d.x, 1, d.z], [d.x, 0, d.z], white); } var pm = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: S.night ? 0.22 : 0.42, depthWrite: false }); pm.mine = true; G.pane = h2.mesh(pm); G.pane.castShadow = G.pane.receiveShadow = false; G.more.add(line, G.pane); land.add(G.more); }
-			if (G.front) { land.remove(G.front); G.front.geometry.dispose(); G.front.material.dispose(); } var fs = S.skins[0].clone(); fs.transparent = true; G.front = front(S, P, kind.tone, S.dice('front'), st.ground, made.filter(function (m) { return m.l.done; }).map(function (m) { return { y: m.l.y, t: m.l.t, crust: m.crust }; }), 1, fs); land.add(G.front);
+			if (G.more) { land.remove(G.more); wipe(G.more); G.more = null; } if (L.length > 1 && L.every(function (l) { return l.done; })) todayLine(P);
+			if (G.front) { land.remove(G.front); wipe(G.front); } var fs = S.skins[0].clone(); fs.transparent = true; fs.mine = true;
+			G.front = Z === LAND ? front(S, P, kind.tone, S.dice('front'), st.ground, made.filter(function (m) { return m.l.done; }).map(function (m) { return { y: m.l.y, t: m.l.t, crust: m.crust }; }), 1, fs) : W.front(S, P, kind.tone, Z, Z.what === 'safe' ? HI : st.ground, fs, S.dice('front'), CAP); G.fade = fs; land.add(G.front);
+		}
+		/* under a What if, the height it has today stays as a line, and the difference is a pane of glass */
+		function todayLine(P) {
+			G.more = new T.Group(); G.more.visible = false; var ring = Z === LAND ? outline(S.dice('ghost'), 1, 16, 1, 1) : W.ring(Z), b = S.build(), white = P.mix(P.turfLit, S.c('cream'), 0.5), n = ring.length, h = Heap(T); wire(S, b, ring.map(function (p) { return [p.x * 1.004, st.today, p.z * 1.004]; }), 0.05, S.night ? white : S.c('ink'), true);
+			var line = b.done('today'); line.traverse(function (x) { if (x.isMesh) { x.castShadow = false; if (S.night) x.material = S.skins[1]; } }); for (var q = 0; q < n; q++) { var a = ring[q], d = ring[(q + 1) % n]; h.t([a.x, 1, a.z], [d.x, 1, d.z], [a.x, 0, a.z], white).t([a.x, 0, a.z], [d.x, 1, d.z], [d.x, 0, d.z], white); }
+			var pm = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: S.night ? 0.22 : 0.42, depthWrite: false, side: T.DoubleSide }); pm.mine = true; G.pane = h.mesh(pm); G.pane.castShadow = G.pane.receiveShadow = false; G.more.add(line, G.pane); land.add(G.more);
 		}
 		/* what is still to come is only an outline: a pane you can see through, and its edges */
 		function ghost(l, g, m, P) {
@@ -370,17 +332,19 @@ if (big) [[-2.3, 0.2, 0.85], [-0.75, 0.52, 1.2], [0.85, 0.12, 0.95], [-2.05, 0.7
 		function place() {
 			stand(); var up = 0, top = st.ground, v = st.live, over; made.forEach(function (m, i) {
 				var l = m.l, d = m.out, r = m.part; m.g.visible = l.k > 0.002; m.g.scale.y = Math.max(0.001, l.k); m.g.position.set(OUT[0] * d + r * 0.1, (l.done ? l.y : l.at) + up + r * 0.05 * i, OUT[1] * d + r * 0.12 * ((i % 2) * 2 - 1)); up += d * GAP;
-				var dim = lit && lit.indexOf(l.id) < 0 ? 0.55 : c.lifted && c.lifted !== l.id ? 0.86 : hover === l.id ? 1.1 : 1; if (m.skin) m.skin.color.setScalar(dim); if (m.wet) m.wet.forEach(function (w) { w.color.setScalar(dim); });
+				var dim = lit && lit.indexOf(l.id) < 0 ? 0.55 : c.lifted && c.lifted !== l.id ? 0.86 : hover === l.id ? 1.1 : 1; if (m.skin) m.skin.color.setScalar(dim); if (m.pane && Z !== LAND) m.pane.opacity = (S.night ? 0.1 : 0.16) * (c.lifted === l.id ? 3 : hover === l.id ? 2 : 1);
 			});
-			if (G.more) { over = v != null && !hid && Math.abs(v * unit - st.today) > 0.004; G.more.visible = over; if (over) { G.pane.position.y = Math.min(st.today, top); G.pane.scale.y = Math.max(0.001, Math.abs(top - st.today)); G.pane.material.color.setScalar(1); } }
-			G.top.position.y = top + up; var q = st.open; G.front.visible = q < 0.999; G.front.position.set(0.3 * q, -1.5 * q * q, 2.4 * q); G.front.rotation.x = 0.18 * q; G.front.material.opacity = 1 - Math.pow(q, 1.6);
+			if (G.more) { over = v != null && !hid && Math.abs(v * unit - st.today) > 0.004; G.more.visible = over; if (over) { G.pane.position.y = Math.min(st.today, top); G.pane.scale.y = Math.max(0.001, Math.abs(top - st.today)); } }
+			G.top.position.y = top + up; var q = st.open, away2 = clamp(q / 0.55, 0, 1); if (G.shell) G.shell.top(Z.what === 'safe' ? (v == null ? 1 : Math.max(0.2, v * unit / HI)) : top / HI); G.front.visible = Z.what === 'safe' ? away2 < 0.999 : q < 0.999;
+			if (Z.what === 'safe') { G.door.scale.y = v == null ? 1 : Math.max(0.2, v * unit / HI); G.door.rotation.y = -(size.w < 560 ? 1.64 : DOOR) * soft(clamp((q - 0.16) / 0.84, 0, 1)); G.front.position.set(2.6 * away2 * away2, 0, 0); G.fade.opacity = 1 - Math.pow(away2, 1.6); G.layers.visible = true; }
+			else { G.front.position.set(0.3 * q, -1.5 * q * q, 2.4 * q); G.front.rotation.x = 0.18 * q; G.fade.opacity = 1 - Math.pow(q, 1.6); }
 		}
 		function draw() {
 			if (!ren || dead) return; if (host.clientWidth !== size.w || host.clientHeight !== size.h) measureHost(); if (!size.w || !size.h) return; place(); land.rotation.y = REST + st.yaw;
 			var e = lens(), f = e.s * LENS; cam.fov = 2 * Math.atan(size.h / 2 / f) * 180 / PI; cam.aspect = size.w / size.h; cam.position.set(0, e.ty + Math.sin(pitch) * LENS, Math.cos(pitch) * LENS); cam.lookAt(0, e.ty, 0); cam.setViewOffset(size.w, size.h, size.w / 2 - e.x, size.h / 2 - e.y, size.w, size.h);
 			ren.shadowMap.needsUpdate = true; ren.render(scene, cam); c.cost = { triangles: ren.info.render.triangles, calls: ren.info.render.calls, frames: ++drawn }; tell('frame'); if (say) { c.real = true; say(true); say = null; }
 		}
-		function measureHost() { size = { w: host.clientWidth, h: host.clientHeight }; if (ren && size.w) { ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ren.setSize(size.w, size.h, false); } }
+		function measureHost() { size = { w: host.clientWidth, h: host.clientHeight }; if (ren && size.w) { ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1) * sharp); ren.setSize(size.w, size.h, false); } }
 
 		/* ---- what the page may ask ---- */
 		function index(id) { for (var i = 0; i < c.layers.length; i++) if (c.layers[i].id === id) return i; return -1; }
@@ -388,31 +352,36 @@ if (big) [[-2.3, 0.2, 0.85], [-0.75, 0.52, 1.2], [0.85, 0.12, 0.95], [-2.05, 0.7
 			if (id != null && index(id) < 0) id = null; if (c.lifted === id) return c.lifting || Promise.resolve(); c.lifted = id; ms = ms == null ? 320 : ms;
 			c.lifting = Promise.all(made.map(function (m) { var to = m.l.id === id ? 1 : 0; return m.out === to && !tweens['out ' + m.l.id] ? null : move('out ' + m.l.id, m.out, to, ms, function (v) { m.out = v; }); })); ask(); return c.lifting;
 		};
-		c.open = function (ms) { return move('open', st.open, 1, ms == null ? 700 : ms, function (v) { st.open = v; }, soft); };
+		c.open = function (ms) { return hid ? Promise.resolve() : move('open', st.open, 1, ms == null ? 700 : ms, function (v) { st.open = v; }, soft); };
 		c.close = function (ms) { c.lift(null, ms); return move('open', st.open, 0, ms == null ? 520 : ms, function (v) { st.open = v; }, soft); };
 		c.look = function (a, ms) { a = clamp(a || 0, -0.55, 0.62); return move('yaw', st.yaw, a, ms == null ? 340 : ms, function (v) { st.yaw = c.turn = v; }); };
 		c.near = function (id, ms) {
-			ms = ms == null ? 420 : ms; var i = id == null ? -1 : index(id), l = c.layers[i], to = 1, y = st.ty; if (l) { y = l.y + l.t / 2; to = clamp(3 / (l.t + 1.1), 1.25, 2.4); } else if (id === 'thing') { y = st.ground + 1.4; to = 1.35; }
+			ms = ms == null ? 420 : ms; var i = id == null ? -1 : index(id), l = c.layers[i], to = 1, y = st.ty; if (l) { y = l.y + l.t / 2; to = Math.max(1, Math.min(2.2, 1.6 / (l.t + 0.5))); } else if (id === 'thing') { y = st.ground + 1.4; to = 1.35; }
 			var on2 = to > 1; if (on2 && !(st.near > 0)) st.ty = y; return Promise.all([move('near', st.near || 0, on2 ? 1 : 0, ms, function (v) { st.near = v; }), move('zoom', st.zoom, to, ms, function (v) { st.zoom = v; }), on2 ? move('ty', st.ty, y, ms, function (v) { st.ty = v; }) : null]);
 		};
 		c.group = function (by, ms) {
 			if (by === c.by) return Promise.resolve(); c.by = by; c.lifted = null; relayer(); if (!ren) { ask(); return Promise.resolve(); } layers(); made.forEach(function (m) { m.part = 1; }); return move('part', 1, 0, ms == null ? 420 : ms, function (v) { made.forEach(function (m) { m.part = v; }); });
 		};
-		function relayer() { c.layers = painted(layersOf(R, hid && c.by === 'all' && (R.app || {}).sections ? 'years' : c.by), kind.tone, night); st.live = null; measure(); }
+		function relayer() { c.layers = hid ? [] : painted(layersOf(R, c.by), kind.tone, night); st.live = null; measure(); }
 		c.light = function (ids) { lit = ids && ids.length ? [].concat(ids) : null; ask(); };
 		c.fit = function (p) { pad = Object.assign({ top: 0, right: 0, bottom: 0, left: 0 }, p || {}); measureHost(); ask(); };
-		c.hide = function (x) { x = !!x; if (x === hid) return; hid = x; c.lifted = null; relayer(); if (ren) { build(); ask(); } };
+		/* with amounts hidden it is shut: the front is back on, every time the same height, and there is nothing left to count or to measure. Shown again, it opens */
+		c.hide = function (x) { x = !!x; if (x === hid) return; hid = x; c.lifted = null; ['open', 'zoom', 'near', 'ty', 'live', 'part'].forEach(function (k) { if (tweens[k]) { tweens[k].ok(); delete tweens[k]; } }); st.near = 0; st.zoom = 1; st.open = hid ? 0 : 1; relayer(); if (ren) { build(); ask(); if (!hid) move('open', 0, 1, 700, function (v) { st.open = v; }, soft); } };
 		c.night = function (x) { x = !!x; if (x === night) return; night = x; painted(c.layers, kind.tone, night); if (ren) { stage(); build(); ask(); } };
-		c.what = function (v, ms) { if (G.pool) return Promise.resolve(); /* a balance has no What if: the water stands where the record says */
+		c.what = function (v, ms) { if (hid || c.layers.length < 2) return Promise.resolve(); /* a balance has no What if: it stands where the record says */
 			var from = st.live == null ? sum() : st.live, to = v == null ? sum() : Math.max(0, v); if (v != null && c.lifted) c.lift(null, ms); if (v == null && st.live == null) return Promise.resolve();
 			return move('live', from, to, ms == null ? 180 : ms, function (x) { st.live = x; }).then(function () { if (v == null && !tweens.live) { st.live = null; ask(); } });
 		};
-		c.arrive = function (ms) { ms = ms == null ? 900 : ms; if (quiet() || !ms) { st.open = 1; ask(); return Promise.resolve(); } st.open = 0; st.zoom = 1.16; return Promise.all([move('zoom', 1.16, 1, ms * 0.7, function (v) { st.zoom = v; }, soft), move('open', 0, 1, ms * 0.78, function (v) { st.open = v; }, soft, ms * 0.22)]); };
+		c.arrive = function (ms) { ms = ms == null ? 900 : ms; if (quiet() || !ms) { st.open = hid ? 0 : 1; ask(); return Promise.resolve(); } st.open = 0; st.zoom = 1.16; if (hid) return move('zoom', 1.16, 1, ms * 0.7, function (v) { st.zoom = v; }, soft); return Promise.all([move('zoom', 1.16, 1, ms * 0.7, function (v) { st.zoom = v; }, soft), move('open', 0, 1, ms * 0.78, function (v) { st.open = v; }, soft, ms * 0.22)]); };
 		c.free = function () { dead = true; cancelAnimationFrame(raf); if (canvas) canvas.remove(); if (land) land.traverse(function (m) { if (m.geometry) m.geometry.dispose(); }); if (ren) { ren.dispose(); ren.forceContextLoss(); } ren = null; if (watch) watch.disconnect(); };
 
 		/* ---- the hand ---- */
 		var ray, ptr;
-		function hit(e) { if (!ren) return null; var b = canvas.getBoundingClientRect(); ray = ray || new T.Raycaster(); ptr = ptr || new T.Vector2(); ptr.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); ray.setFromCamera(ptr, cam); var h = ray.intersectObjects([G.layers, G.top], true)[0]; if (!h) return null; for (var n = h.object; n; n = n.parent) { if (n === G.top) return 'thing'; if (n.name && index(n.name) >= 0) return n.name; } return null; }
+		/* a layer too thin for a finger is the finger's all the same: within a finger's reach of it, the press is its own. Several thin ones together share the reach between them */
+		function slim(x, y) {
+			if (hid || st.open < 0.99) return null; var near2 = null, best = 15; c.layers.forEach(function (l) { var a = c.at(l.id); if (!a || a.bottom - a.top > 30 || x < a.left.x - 4 || x > a.right.x + 4) return; var p = x < a.corner.x ? a.left : a.corner, q = x < a.corner.x ? a.corner : a.right, f = clamp((x - p.x) / Math.max(1, q.x - p.x), 0, 1), d = Math.abs(y - mix((p.top + p.bottom) / 2, (q.top + q.bottom) / 2, f)); if (d < best) { best = d; near2 = l.id; } }); return near2;
+		}
+		function hit(e) { if (!ren) return null; var b = canvas.getBoundingClientRect(); ray = ray || new T.Raycaster(); ptr = ptr || new T.Vector2(); ptr.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); ray.setFromCamera(ptr, cam); var thinOne = slim(e.clientX - b.left, e.clientY - b.top); if (thinOne) return thinOne; var h = ray.intersectObjects([G.layers, G.top].concat(G.door ? [G.door] : []), true)[0]; if (!h) return null; for (var n = h.object; n; n = n.parent) { if (n === G.top || n === G.door) return 'thing'; if (n.name && index(n.name) >= 0) return n.name; } return null; }
 		function hand() {
 			var d = null; canvas.style.touchAction = 'pan-y'; canvas.style.cursor = 'grab';
 			canvas.addEventListener('pointerdown', function (e) { if (e.button) return; d = { x: e.clientX, y: e.clientY, way: null, yaw: st.yaw, hit: hit(e), touch: e.pointerType === 'touch', from: 0 }; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} });
@@ -440,6 +409,7 @@ if (big) [[-2.3, 0.2, 0.85], [-0.75, 0.52, 1.2], [0.85, 0.12, 0.95], [-2.05, 0.7
 		if (THREE) begin(THREE); else { coming = coming || import(window.THREE_URL || new URL('../../MA-497/kit/vendor/three.module.min.js', HERE).href); coming.then(begin).catch(give); }
 		return c;
 	};
+	var KIT = { Heap: Heap, level: level, wire: wire }, DOOR = 1.78;
 	/* what the flat drawing shares with it: the same layers, in the same colours */
-	window.Cut.layers = layersOf; window.Cut.kind = kindOf; window.Cut.num = num; window.Cut.payments = payments; window.Cut.painted = painted; window.Cut.paints = function (tone, night) { var S = plainStuff(night); return { S: S, P: Paints(S, tone) }; };
+	window.Cut.layers = layersOf; window.Cut.kind = kindOf; window.Cut.facts = facts; window.Cut.num = num; window.Cut.payments = payments; window.Cut.painted = painted; window.Cut.paints = function (tone, night) { var S = plainStuff(night); return { S: S, P: Paints(S, tone) }; };
 })();

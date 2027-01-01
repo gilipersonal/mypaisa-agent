@@ -1,0 +1,26 @@
+{
+ "name": "Ask the picture",
+ "line": "You type a few letters, and the islands themselves answer: what fits stays bright and comes near, and the rest fades back.",
+ "best": "Press an answer and its picture flies out of the list and lands as the real thing in the scene.",
+ "gives": "Every asset and debt found by name, kind, holder, country, year or your own word for it, with how many fit and what they come to.",
+ "pages": {
+  "assets": {
+   "try": [
+    "Press Find an asset: every kind is there with its picture, how many there are and what they come to.",
+    "Type fd: the deposits island comes near, its 17 fixed deposits stay lit, and the top says £53,820.",
+    "Press one of them: its safe flies out of the list into the island, and its card opens with Open this record.",
+    "Type 2027: nine deposits fit, and each one says the month it matures.",
+    "Type pensoin: it still finds the pensions."
+   ]
+  },
+  "debts": {
+   "try": [
+    "Press Find a debt: the loans line up by kind, each with its picture and what is owed.",
+    "Type 2027: the three debts that end that year come forward on their chains, £14,525 in all.",
+    "Type akash: eight of ten fit, and only his half of the mortgage is counted in the £200,007.",
+    "Type home loan and press Banyan Bank: its island flies out to the range and its card opens.",
+    "Press Every loan to go back: what you typed is still there."
+   ]
+  }
+ }
+}

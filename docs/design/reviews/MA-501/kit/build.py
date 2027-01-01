@@ -79,9 +79,9 @@ def search(option, page, device):
     new_tags = lambda part: new.tags(new.parts(part)).replace('="../', '="../../MA-503/')  # noqa: E731
     shared = f'<script src="../../{story}/{picked}.js"></script>'
     assert text.count(shared) == 1
-    text = text.replace(shared, new_tags("before") + shared + new_tags("after")).replace("\n<body>", new_tags("css") + "\n<body>", 1)
-    here = '<script src="../../MA-496/1d.js"></script>'  # a debt's page opens in this round's folder, and its way back leads to this option's Debts
-    text = text.replace(here, f"{here}<script>(function () {{ var h = D.href; D.href = function (p, m) {{ return h(p, m).replace('1d-', '{option}-'); }}; }})();</script>")
+    text = text.replace(shared, new_tags("before") + shared + (new_tags("after") if page == "assets" else "")).replace("\n<body>", new_tags("css") + "\n<body>", 1)
+    here = '<script src="../../MA-496/1d.js"></script>'  # the links: a debt opens its new page (MA-505), and this option's Debts stays this option's
+    text = text.replace(here, here + '<script src="../../MA-503/kit/links.js"></script>')
     mine = [f"{option}.css", f"{option}.js", f"{option}/{page}.css", f"{option}/{page}.js"] if page in FOUND else []  # a debt's own page has no search on it
     css = "".join(f'<link rel="stylesheet" href="../{x}">' for x in mine if x.endswith(".css") and (ROUND / x).is_file())
     js = "".join(f'<script src="../{x}"></script>' for x in mine if x.endswith(".js") and (ROUND / x).is_file())
@@ -91,7 +91,7 @@ def search(option, page, device):
 
 if __name__ == "__main__":
     option, only = sys.argv[1], sys.argv[2:]
-    for page in only or ([*FOUND, "mortgage", "homeloan", "card"] if option.startswith("2") else [*RECORD, *MORE]):
+    for page in only or ([*FOUND] if option.startswith("2") else [*RECORD, *MORE]):
         if option.startswith("2") or (ROUND / option / f"{page}.html").is_file():
             for device in ("desk", "phone", "iphone"):
                 print((search if option.startswith("2") else record)(option, page, device))

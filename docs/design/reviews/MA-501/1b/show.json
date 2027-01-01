@@ -1,0 +1,33 @@
+{
+  "name": "The island through time",
+  "line": "The thing he pressed on Assets comes with its island, and turning time turns the island to what it was worth then.",
+  "best": "One finger on the picture takes him from the day he bought it to today, and on a deposit on to the day the safe opens.",
+  "gives": "The picture carries one story at a time, so the smaller facts wait in the strip and the columns below it.",
+  "pages": {
+    "home": { "try": [
+      "Drag the house sideways: it goes back to 2021, smaller, with the garden young again.",
+      "Look at the gold line round the walls: under it is owed, the rest is yours.",
+      "Press Yours: the house comes nearer and the part that is owed goes pale.",
+      "Move the slider under If it were valued at: the house grows or shrinks, and nothing is saved.",
+      "Press All of it, or Escape, to come back."
+    ] },
+    "deposit": { "try": [
+      "Press the arrow on the right: a gold coin lands on the pile for the next quarter.",
+      "Drag to the last date: the gold ring closes and the safe opens.",
+      "Press the safe: how many days of its term have gone.",
+      "Press Put in: the ten pale coins, and the day they went in."
+    ] },
+    "account": { "try": [
+      "Drag the market hall sideways: it shrinks back through its sixteen balances.",
+      "Look at the green on the roof: that much is gain.",
+      "Press Gain: the hall comes nearer and only the green keeps its colour.",
+      "Go to the first balance: it was worth less than went in, so there is no green."
+    ] },
+    "savings": { "try": [
+      "Press the bank: the coin drops into its place again over the door.",
+      "Drag the sky: the sun goes over and the shadows follow.",
+      "Look at the bar on the hill: this account is 30% of the cash that can be used now.",
+      "Press Update to put in a newer balance."
+    ] }
+  }
+}

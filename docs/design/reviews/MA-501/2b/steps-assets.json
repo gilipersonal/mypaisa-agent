@@ -1,114 +1,37 @@
 {
  "assets": [
-  [
-   "press",
-   "[data-testid^='mp.find.']",
-   900
-  ],
-  [
-   "shot",
-   "wall"
-  ],
-  [
-   "contrast",
-   "wall"
-  ],
-  [
-   "type",
-   "banyan",
-   500
-  ],
-  [
-   "shot",
-   "found"
-  ],
-  [
-   "contrast",
-   "found"
-  ],
-  [
-   "key",
-   "Escape",
-   200
-  ],
-  [
-   "type",
-   "deposit",
-   500
-  ],
-  [
-   "shot",
-   "type"
-  ],
-  [
-   "contrast",
-   "type"
-  ],
-  [
-   "press",
-   "[data-chip='year:2027']",
-   400
-  ],
-  [
-   "shot",
-   "narrow"
-  ],
-  [
-   "contrast",
-   "narrow"
-  ],
-  [
-   "key",
-   "Escape",
-   200
-  ],
-  [
-   "press",
-   "[data-testid='mp.find.input']"
-  ],
-  [
-   "type",
-   "mortgage",
-   400
-  ],
-  [
-   "shot",
-   "none"
-  ],
-  [
-   "contrast",
-   "none"
-  ],
-  [
-   "key",
-   "Escape",
-   200
-  ],
-  [
-   "type",
-   "websol",
-   500
-  ],
-  [
-   "shot",
-   "one"
-  ],
-  [
-   "contrast",
-   "one"
-  ],
-  [
-   "key",
-   "Enter",
-   2200
-  ],
-  [
-   "shot",
-   "landed"
-  ],
-  [
-   "contrast",
-   "landed"
-  ]
+  ["press", "[data-testid^='mp.find.']", 900],
+  ["shot", "wall"],
+  ["contrast", "wall"],
+  ["type", "banyan", 500],
+  ["shot", "found"],
+  ["contrast", "found"],
+  ["key", "Escape", 200],
+  ["type", "deposit", 500],
+  ["shot", "type"],
+  ["contrast", "type"],
+  ["press", "[data-chip='sub:fixed_deposit']", 500],
+  ["shot", "fine"],
+  ["contrast", "fine"],
+  ["press", "[data-chip='year:2027']", 400],
+  ["shot", "narrow"],
+  ["contrast", "narrow"],
+  ["key", "Escape", 200],
+  ["press", "[data-testid='mp.find.input']"],
+  ["type", "fund", 500],
+  ["shot", "types"],
+  ["contrast", "types"],
+  ["key", "Escape", 200],
+  ["press", "[data-testid='mp.find.input']"],
+  ["type", "mortgage", 400],
+  ["shot", "none"],
+  ["contrast", "none"],
+  ["key", "Escape", 200],
+  ["type", "websol", 500],
+  ["shot", "one"],
+  ["contrast", "one"],
+  ["key", "Enter", 2200],
+  ["shot", "landed"],
+  ["contrast", "landed"]
  ]
 }

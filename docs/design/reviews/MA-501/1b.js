@@ -27,7 +27,7 @@
 			a.forEach(function (ch, i) {
 				var id = a.length - i, c = cells[id]; if (c && c.d !== /\d/.test(ch)) { c.n.remove(); c = null; } if (!c) { c = cells[id] = cell(ch); c.fresh = true; } seen[id] = true;
 				if (box.children[i] !== c.n) box.insertBefore(c.n, box.children[i] || null);
-				if (c.d) { c.s.style.transitionDelay = Math.min(id, 7) * 14 + 'ms'; c.s.style.transform = 'translate3d(0,' + -10 * ch + '%,0)'; } else c.n.textContent = ch;
+				if (c.d) { c.s.style.transitionDelay = Math.min(id, 7) * 14 + 'ms'; c.s.style.transform = 'translate3d(0,' + -10 * ch + '%,0)'; } else c.n.textContent = ch === ' ' ? '\u00a0' : ch;
 				if (c.fresh && !still) K.play(c.n, [{ opacity: 0 }, { opacity: 1 }], 240); c.fresh = false;
 			});
 			Object.keys(cells).forEach(function (id) { if (!seen[id]) { cells[id].n.remove(); delete cells[id]; } });
@@ -55,14 +55,15 @@
 	var SEASON = ['winter', 'spring', 'summer', 'autumn'];
 	function seasonOf(m) { return Math.floor((((m % 12) + 13) % 12) / 3); } /* Dec, Jan, Feb are 0 */
 	function Sky(host, front) {
-		var s = {}, hours = {}, land = [], sun = el('div', 't-sun', [el('i', 'glow'), el('i', 'day'), el('i', 'eve')]), a = cloud('one'), b = cloud('two'), globe = el('div', 't-globe'), stars = sv('svg', { 'class': 't-stars', width: '100%', height: '100%' }), k, die = 7;
+		var s = {}, hours = {}, land = [], quiet = [], sun = el('div', 't-sun', [el('i', 'glow'), el('i', 'day'), el('i', 'eve')]), a = cloud('one'), b = cloud('two'), globe = el('div', 't-globe'), stars = sv('svg', { 'class': 't-stars', width: '100%', height: '100%' }), k, die = 7;
 		function rnd() { die = (die * 16807) % 2147483647; return die / 2147483647; }
 		for (k = 0; k < 46; k++) stars.appendChild(sv('circle', { cx: (rnd() * 100).toFixed(1) + '%', cy: (rnd() * 52).toFixed(1) + '%', r: (0.7 + rnd() * 1).toFixed(2), opacity: (0.4 + rnd() * 0.5).toFixed(2) }));
 		['noon', 'dawn', 'gold'].forEach(function (h) { hours[h] = host.appendChild(el('div', 't-h ' + h, el('div', 't-land', far()))); }); host.insertBefore(stars, hours.noon.nextSibling); D.empty(host);
 		[hours.noon, hours.dawn, hours.gold, stars, sun, a, b].forEach(function (n) { host.appendChild(n); });
 		/* the far land stands in front of the sun, so that it rises and sets behind it */
 		var lands = ['noon', 'dawn', 'gold'].map(function (h) { var n = K.$('.t-land', hours[h]); n.classList.add(h); host.appendChild(n); return n; });
-		(front || host).appendChild(globe); SEASON.forEach(function (n) { var g = el('div', 't-season ' + n, el('i', 'soil')); trees(n).forEach(function (t) { g.appendChild(t); }); land.push(globe.appendChild(g)); });
+		/* on a laptop the words stand on one quiet ground: the hour's own colour, plain from top to foot, with the sky running into it as haze */
+		['noon', 'dawn', 'gold'].forEach(function (h, i) { quiet[i] = host.appendChild(el('i', 't-quiet ' + h)); }); (front || host).appendChild(globe); SEASON.forEach(function (n) { var g = el('div', 't-season ' + n, el('i', 'soil')); trees(n).forEach(function (t) { g.appendChild(t); }); land.push(globe.appendChild(g)); });
 		/* the edge of the world: how far under its top it is at x */
 		s.sag = 26; s.edge = function (x) { var A = s.w * 0.9, B = s.sag / (1 - Math.sqrt(1 - 0.25 / 0.81)); return B * (1 - Math.sqrt(Math.max(0, 1 - Math.pow((x - s.w / 2) / A, 2)))); };
 		s.size = function (w, h, ground, way) {
@@ -75,8 +76,8 @@
 		s.clear = function (boxes) { K.$$('circle', stars).forEach(function (c) { var x = parseFloat(c.getAttribute('cx')) / 100 * s.w, y = parseFloat(c.getAttribute('cy')) / 100 * s.h; c.style.display = boxes.some(function (b) { return x > b.l - 10 && x < b.r + 10 && y > b.t - 8 && y < b.b + 8; }) ? 'none' : ''; }); };
 		/* t: the hour, 0 the first day, 0.4 today, 1 the last. from, to, f: the season it comes from, the one it goes to, and how far; p: how far along the dial, for the clouds */
 		s.set = function (t, from, to, f, p) {
-			var dawn = 1 - soft(t / 0.36), gold = soft((t - 0.42) / 0.5), q = s.way(t); hours.dawn.style.opacity = lands[1].style.opacity = dawn.toFixed(3); hours.gold.style.opacity = lands[2].style.opacity = gold.toFixed(3); sun.lastChild.style.opacity = Math.max(gold, dawn * 0.5).toFixed(3);
-			sun.style.transform = 'translate3d(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px,0)'; a.style.transform = 'translate3d(' + (s.w * 0.04 - p * 26).toFixed(1) + 'px,' + s.h * 0.3 + 'px,0)'; b.style.transform = 'translate3d(' + (s.w * 0.5 - p * 44).toFixed(1) + 'px,' + s.h * 0.56 + 'px,0) scale(0.7)';
+			var dawn = 1 - soft(t / 0.36), gold = soft((t - 0.42) / 0.5), q = s.way(t); hours.dawn.style.opacity = lands[1].style.opacity = quiet[1].style.opacity = dawn.toFixed(3); hours.gold.style.opacity = lands[2].style.opacity = quiet[2].style.opacity = gold.toFixed(3); sun.lastChild.style.opacity = Math.max(gold, dawn * 0.5).toFixed(3);
+			sun.style.transform = 'translate3d(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px,0)'; a.style.transform = 'translate3d(' + (s.w * 0.04 - p * 26).toFixed(1) + 'px,' + s.h * 0.3 + 'px,0)'; b.style.transform = 'translate3d(' + (s.w * (s.w < 940 ? 0.72 : 0.4) - p * 30).toFixed(1) + 'px,' + s.h * (s.w < 940 ? 0.56 : 0.1) + 'px,0) scale(0.7)';
 			var hi = Math.max(from, to), lo = Math.min(from, to); land.forEach(function (n, i) { n.style.opacity = i === lo && lo !== hi ? 1 : i === hi ? (lo === hi ? 1 : (hi === to ? f : 1 - f).toFixed(3)) : 0; });
 		};
 		return s;
@@ -156,8 +157,9 @@
 		/* ---------- time: the island, the ruler, the sky and the words go together, whoever turns ---------- */
 		function hour(p) { return hereI ? (p <= hereI ? 0.4 * p / hereI : 0.4 + 0.6 * (p - hereI) / (n - 1 - hereI)) : n > 1 ? 0.4 + 0.6 * p / (n - 1) : 0.4; }
 		var front = el('div', 't-front', null, { 'aria-hidden': 'true' }); stage.insertBefore(front, plateBox); var sky = Sky(H('sky'), front), dial = null, SE = S.stops.map(function (q) { return seasonOf(q.m); });
+		var shone = 0.12; /* a page of one date: the sun goes where the finger takes it, in the picture and in the sky, and comes back */
 		function follow(p) {
-			p = place(p == null ? g.pos == null ? g.here : g.pos : p); pos = p; var c = clamp(0, p, n - 1), a = Math.min(Math.floor(c), n - 1), b = Math.min(a + 1, n - 1), i = Math.round(c); sky.set(clamp(0, hour(c), 1), SE[a], SE[b], soft((c - a - 0.2) / 0.6), c); dial.set(c); if (i !== idx && !coming) { idx = i; if (nearId) away(true); tell(); } draw();
+			p = place(p == null ? g.pos == null ? g.here : g.pos : p); pos = p; var c = clamp(0, p, n - 1), a = Math.min(Math.floor(c), n - 1), b = Math.min(a + 1, n - 1), i = Math.round(c); sky.set(clamp(0, one && g ? shone < 0.12 ? 0.4 * (shone + 0.35) / 0.47 : 0.4 + 0.6 * (shone - 0.12) / 0.88 : hour(c), 1), SE[a], SE[b], soft((c - a - 0.2) / 0.6), c); dial.set(c); if (i !== idx && !coming) { idx = i; if (nearId) away(true); tell(); } draw();
 		}
 		function place(h) { if (typeof h === 'number') return h; if (h && typeof h === 'object') return h.pos != null ? h.pos : h.i != null ? h.i : place(h.id); var i = S.stops.findIndex(function (q) { return q.id === h; }); return i < 0 ? idx : i; }
 		function go(p, ms) { if (!g || one) return Promise.resolve(); var my = ++busy; return Promise.resolve(g.go(p % 1 ? p : S.stops[p].id, K.reduced() ? 0 : ms || 110)).then(function () { if (my === busy) settle(); }); }
@@ -169,18 +171,21 @@
 		function open(words) { return el('a', 't-go', [el('span', '', words), D.icon('right', 's')], { href: '#', go: function (e) { e.preventDefault(); D.say(words); } }); }
 
 		/* ---------- nearer, and away again ---------- */
-		function near(id) { if (!o.near(id, F.at(S.stops[idx].id), idx)) return; reset(); nearId = id; g.near(id, K.reduced() ? 0 : 340); tell(); swap(1); draw(); settle(); if (phone && sh && sh.height !== 'low') sh.to('low'); back.focus({ preventScroll: true }); }
-		function away(quiet) { if (!nearId) return; nearId = null; g.near(null, K.reduced() ? 0 : 300); if (quiet) return; var had = document.activeElement === back; tell(); swap(-1); draw(); settle(); if (had) (one ? K.$('button', acts) || back : dial.node).focus({ preventScroll: true }); }
+		function near(id) { if (!o.near(id, F.at(S.stops[idx].id), idx)) return; reset(); nearId = id; if (g.light) g.light(id); g.near(id, K.reduced() ? 0 : 340); if (one && g.fall) g.fall(620); tell(); swap(1); draw(); settle(); if (phone && sh && sh.height !== 'low') sh.to('low'); back.focus({ preventScroll: true }); }
+		function away(quiet) { if (!nearId) return; nearId = null; if (g.light) g.light(null); g.near(null, K.reduced() ? 0 : 300); if (quiet) return; var had = document.activeElement === back; tell(); swap(-1); draw(); settle(); if (had) (one ? K.$('button', acts) || back : dial.node).focus({ preventScroll: true }); }
 		function swap(by) { [name, line, pairs, link].forEach(function (x, i) { K.play(x, [{ opacity: 0, transform: 'translateX(' + by * 18 + 'px)' }, { opacity: 1, transform: 'none' }], 260, { delay: i * 30 }); }); }
+
+		/* the keyboard of a phone: what is over the page goes up by as much as it takes */
+		if (window.visualViewport) ['resize', 'scroll'].forEach(function (e) { visualViewport.addEventListener(e, function () { var v = visualViewport, k = Math.round(innerHeight - v.height - v.offsetTop); document.documentElement.style.setProperty('--t-keys', (k > 80 && v.scale < 1.05 ? k : 0) + 'px'); }); });
 
 		/* ---------- the plates on the picture ---------- */
 		var due = 0, coming = false; function draw() { if (due) return; due = requestAnimationFrame(function () { due = 0; if (L && g) L.put(list()); }); }
-		function list() { if (nearId || trying || (up !== 'low' && stage.classList.contains('short'))) return []; return o.plates(F.at(S.stops[idx].id), idx, phone).map(function (p) { var a = g.at(p.part), f; if (!a || a.front === false) return null; if (p.dx != null) { f = g.foot(); a = { x: f.x + p.dx * f.r, y: a.y }; } return { id: p.id || p.part, text: p.text, sub: p.sub, x: a.x, y: a.y, r: p.r || 6, side: p.side || 'left', only: p.only, tone: p.tone, go: p.still ? null : function () { near(p.id && o.near(p.id, F.at(S.stops[idx].id), idx) ? p.id : p.part); }, label: p.text + (p.sub ? ', ' + p.sub : '') + (p.still ? '' : '. Go nearer') }; }).filter(Boolean); }
+		function list() { if (nearId || trying || (up !== 'low' && stage.classList.contains('short'))) return []; return o.plates(F.at(S.stops[idx].id), idx, phone).map(function (p) { var a = g.at(p.part), f; if (!a || a.front === false) return null; if (p.dx != null) { f = g.foot(); a = { x: f.x + p.dx * f.r, y: a.y }; } if (phone) a = { x: a.x, y: Math.max(a.y, tellBox.offsetTop + words.offsetTop + words.offsetHeight + 34) }; return { id: p.id || p.part, text: p.text, sub: p.sub, x: a.x, y: a.y, r: p.r || 6, side: p.side || 'left', only: p.only, tone: p.tone, go: p.still ? null : function () { near(p.id && o.near(p.id, F.at(S.stops[idx].id), idx) ? p.id : p.part); }, label: p.text + (p.sub ? ', ' + p.sub : '') + (p.still ? '' : '. Go nearer') }; }).filter(Boolean).map(function (p, i, all) { var b = all[i - 1]; if (phone && b && p.side === b.side) p.y = Math.max(p.y, b.y + (b.sub ? 54 : 48)); return p; }); }
 		function kept() { var b = plateBox.getBoundingClientRect(); return [words, dialBox, side].concat(phone ? [] : [all, who, pairs, acts, tags]).map(function (x) { var c = x.getBoundingClientRect(); return c.width && c.height && c.top < b.bottom ? { l: c.left - b.left, r: c.right - b.left, t: c.top - b.top, b: c.bottom - b.top } : null; }).filter(Boolean); }
 
 		/* ---------- the room each part has ---------- */
 		var at0 = 0, low = 0, GROUND = 104, tail = 0, later = 0;
-		function pad() { var w = scene.clientWidth; return tall ? { top: tellBox.offsetTop + words.offsetTop + words.offsetHeight + 12, right: 10, bottom: GROUND + (phone ? 26 : 34) - 12, left: 10 } : { top: 18, right: w - tellBox.offsetLeft + 6, bottom: GROUND - 14, left: Math.max(10, w * 0.055) }; }
+		function pad() { var w = scene.clientWidth, over = tellBox.offsetTop + words.offsetTop + words.offsetHeight + 12, sunk = phone ? clamp(0, 210 - (scene.clientHeight - GROUND - over), 58) : 0; /* where there is little room the rock goes down behind the near ground, so that what stands on it stays large */ return tall ? { top: over, right: 10, bottom: GROUND + (phone ? 26 : 34) - 12 - sunk, left: 10 } : { top: 18, right: w - tellBox.offsetLeft + 6, bottom: GROUND - 14, left: Math.max(10, w * 0.055) }; }
 		function size() {
 			phone = !Sheet.wide(); tall = phone || D.rec.clientWidth < 940; stage.classList.toggle('tall', tall); var s = K.scroller; stage.style.height = stage.style.marginBottom = scene.style.height = '';
 			if (phone && s) { at0 = Math.round(stage.getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop); low = sh ? sh.px('low') : 170; var view = s.clientHeight; stage.style.height = view + 'px'; tail = Math.min(0, at0 + stage.offsetHeight - s.scrollHeight); frame(Math.max(340, view - at0 - low + 30)); room(up); } else frame(stage.clientHeight);
@@ -188,7 +193,7 @@
 		/* everything that stands in the picture, for a picture h high */
 		function frame(h) {
 			var w = stage.clientWidth, foot = phone ? 26 : 0; GROUND = (phone ? (one ? 100 : 86) : one ? 86 : 112) + foot; [scene, H('sky'), front, plateBox].forEach(function (x) { x.style.height = h + 'px'; }); dialBox.style.top = h - GROUND + (one ? 0 : 1) + 'px'; stage.classList.remove('short'); fit(w); if (phone && h - GROUND - tellBox.offsetTop - words.offsetTop - words.offsetHeight < 170) stage.classList.add('short');
-			sky.size(w, h, GROUND, tall ? function (t) { return { x: w * (0.04 + 0.84 * t), y: h * 0.66 - Math.sin(Math.PI * clamp(0, 0.04 + t * 1.08, 1)) * h * 0.2 }; } : function (t) { return { x: w * (0.02 + 0.47 * t), y: h * 0.72 - Math.sin(Math.PI * clamp(0, 0.05 + t * 1.12, 1)) * h * 0.66 }; });
+			sky.size(w, h, GROUND, tall ? function (t) { return { x: w * (0.04 + 0.84 * t), y: h * 0.66 - Math.sin(Math.PI * clamp(0, 0.04 + t * 1.08, 1)) * h * 0.2 }; } : function (t) { return { x: w * (0.02 + 0.42 * t), y: h * 0.72 - Math.sin(Math.PI * clamp(0, 0.05 + t * 1.12, 1)) * h * 0.66 }; });
 			sky.clear(tall ? kept() : [{ l: tellBox.offsetLeft, r: w, t: 0, b: h }]); dial.size(w, phone ? (one ? 30 : 66) : 96, !tall); if (g) { g.fit(pad()); follow(pos); }
 		}
 		/* the figure as large as its place allows, for the longest figure it will ever show here */
@@ -226,7 +231,7 @@
 		}
 		D.draw(paint);
 		g = window.Grow({ host: scene, record: R, story: S, night: D.dark(), calm: K.reduced() }); g.hide && g.hide(D.hidden); L = D.labels(plateBox, [], { avoid: kept }); g.fit(pad());
-		g.on('move', follow); g.on('stop', function () { settle(); }); g.on('part', function (id) { id = id && id.id || id; if (id) near(id); else away(); }); g.on('frame', draw); follow(pos); settle();
+		g.on('move', follow); g.on('stop', function () { settle(); }); g.on('part', function (id) { id = id && id.id || id; if (id) near(id); else away(); }); g.on('frame', function () { draw(); if (one && Math.abs(g.sun - shone) > 0.002) { shone = g.sun; follow(pos); } }); follow(pos); settle();
 		document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !Sheet.now()) { if (nearId) { e.preventDefault(); away(); } else if (trying) { e.preventDefault(); reset(); } } });
 		var dark = D.dark(); addEventListener('hashchange', function () { if (D.dark() === dark) return; dark = D.dark(); if (g.night) g.night(dark); follow(pos); });
 
@@ -237,7 +242,7 @@
 		function arrive() {
 			scene.getAnimations().forEach(function (q) { q.cancel(); });
 			if (K.reduced()) { stage.classList.remove('is-come'); return; } var t0 = performance.now(); stage.classList.add('is-come'); coming = true; rest().forEach(function (x) { K.play(x, [{ opacity: 0 }, { opacity: 0 }], 2600, { fill: 'both' }); });
-			(function wait() { if (!g.drawn && !g.stub && !K.flat() && performance.now() - t0 < 2400) return requestAnimationFrame(wait); var over = false, end = function () { if (over) return; over = true; coming = false; follow(); settle(); }; K.later(function () { stage.classList.remove('is-come'); }, 440); if (g.arrive) { Promise.resolve(g.arrive(880)).then(end); K.later(end, 2600); } else K.later(end, 900);
+			(function wait() { if (!g.drawn && !g.flat && performance.now() - t0 < 2400) return requestAnimationFrame(wait); var over = false, end = function () { if (over) return; over = true; coming = false; follow(); settle(); }; K.later(function () { stage.classList.remove('is-come'); }, 440); if (g.arrive) { Promise.resolve(g.arrive(880)).then(end); K.later(end, 2600); } else K.later(end, 900);
 				rest().forEach(function (x, i) { x.getAnimations().forEach(function (q) { q.cancel(); }); K.play(x, [{ opacity: 0, transform: x === side ? 'translateY(40px)' : 'translateY(10px)' }, { opacity: 1, transform: 'none' }], 320, { delay: 330 + i * 45, fill: 'backwards' }); }); if (one && dial.bar) K.play(dial.bar, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 560, { delay: 360 }); })();
 		}
 		/* back to Assets: the rest goes, the island comes forward to the middle; there is no page behind it here, so it then arrives again */

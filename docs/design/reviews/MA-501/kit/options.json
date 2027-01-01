@@ -1,19 +1,251 @@
 {
  "parts": [
-  { "id": "pictures", "short": "Pictures", "title": "Pick 1: the pictures", "intro": "Every kind of asset and debt now has a picture of what it really is. Assets itself is unchanged: the same islands, colours, turning and sheets, with new things standing on them.",
-    "options": [ { "k": "P", "from": [["MA-503", "p"]] } ] },
-  { "id": "home", "short": "Home", "title": "Pick 2: Home", "intro": "Three ideas for a Home that looks nothing like Assets and shows the whole at a glance: the total, what is yours and what you owe. Under it, one card for each part of the app, and each card opens its page.",
-    "options": [ { "k": "Home A", "from": [["MA-504", "h1"]] }, { "k": "Home B", "from": [["MA-504", "h2"]] }, { "k": "Home C", "from": [["MA-504", "h3"]] } ] },
-  { "id": "record", "short": "Detail pages", "title": "Pick 3: the page of one asset or one debt", "intro": "One pick covers both, so a home and the mortgage on it feel like one place. The same eight made-up records are drawn in each design. Look at “A loan, balance only” too: most real debts are like that.",
-    "options": [ { "k": "Page A", "from": [["MA-501", "1a"], ["MA-505", "d1"]] }, { "k": "Page B", "from": [["MA-501", "1b"], ["MA-505", "d2"]] }, { "k": "Page C", "from": [["MA-501", "1c"], ["MA-505", "d3"]] } ] },
-  { "id": "search", "short": "Search", "title": "Pick 4: search on Assets and Debts", "intro": "Find one asset or debt, or a whole type, and go straight to it.",
-    "options": [ { "k": "Search A", "from": [["MA-501", "2a"]] }, { "k": "Search B", "from": [["MA-501", "2b"]] } ] }
+  {
+   "id": "pictures",
+   "short": "Pictures",
+   "title": "Pick 1: the pictures",
+   "intro": "Every kind of asset and debt now has a picture of what it really is. Assets itself is unchanged: the same islands, colours, turning and sheets, with new things standing on them.",
+   "options": [
+    {
+     "k": "P",
+     "from": [
+      [
+       "MA-503",
+       "p"
+      ]
+     ],
+     "name": "The new pictures",
+     "lead": [
+      "A safe for a fixed deposit, a bank for savings, a rocking chair for a pension, a family under an umbrella for a life policy. Thirteen kinds have two pictures, A and B: choose on the card, and your choices are listed at the foot.",
+      "The same pictures are used everywhere: on the islands, in the lists, on Home, on the detail pages and in search."
+     ],
+     "best": [
+      "Saying what a thing is at a glance, large on its island and small in a list."
+     ],
+     "cost": [
+      "The gardens, the lagoon and the lighthouses go."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "short": "Home",
+   "title": "Pick 2: Home",
+   "intro": "Three ideas for a Home that looks nothing like Assets and shows the whole at a glance: the total, what is yours and what you owe. Under it, one card for each part of the app, and each card opens its page.",
+   "options": [
+    {
+     "k": "Home A",
+     "from": [
+      [
+       "MA-504",
+       "h1"
+      ]
+     ],
+     "name": "The home being paid for",
+     "lead": [
+      "One building stands for everything you own. The part still wrapped in scaffolding belongs to the lenders, and it comes down loan by loan as you move through the months.",
+      "My pick, because it is the least like Assets, and it shows the total, what is yours and what you owe as one picture that moves."
+     ],
+     "best": [
+      "The story: you see what paying off really does, and the last month is a celebration."
+     ],
+     "cost": [
+      "On a phone the cards wait in the sheet below the house, and the smallest loans are thin strips on the scaffolding."
+     ],
+     "rec": true
+    },
+    {
+     "k": "Home B",
+     "from": [
+      [
+       "MA-504",
+       "h2"
+      ]
+     ],
+     "name": "The sum, standing up",
+     "lead": [
+      "What you own stands as one block of coloured glass, with what you owe lifted out beside it. What is left is yours."
+     ],
+     "best": [
+      "The clearest sum: own, less owe, is yours, in one look."
+     ],
+     "cost": [
+      "It is a poster, not a place: the least charming of the three."
+     ]
+    },
+    {
+     "k": "Home C",
+     "from": [
+      [
+       "MA-504",
+       "h3"
+      ]
+     ],
+     "name": "A living front page",
+     "lead": [
+      "A very large total, one bar that is yours and owed, and a wall of bright tiles. Each tile is a small moving picture of one part of the app, and opens it."
+     ],
+     "best": [
+      "The overall view of the app, all on the first screen, and the quickest way to every page."
+     ],
+     "cost": [
+      "No single big scene: six small ones share the page."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "record",
+   "short": "Detail pages",
+   "title": "Pick 3: the page of one asset or one debt",
+   "intro": "One pick covers both, so a home and the mortgage on it feel like one place. The same eight made-up records are drawn in each design. Look at “A loan, balance only” too: most real debts are like that.",
+   "options": [
+    {
+     "k": "Page A",
+     "from": [
+      [
+       "MA-501",
+       "1a"
+      ],
+      [
+       "MA-505",
+       "d1"
+      ]
+     ],
+     "name": "The climb",
+     "lead": [
+      "The value, or the debt, is a mountain true to your figures. You walk along it date by date, with the thing itself floating over the far end on its chain."
+     ],
+     "best": [
+      "The whole history at a glance. It is the nearest to the debt page you liked."
+     ],
+     "cost": [
+      "The thing itself is smaller than in B, and a record with one figure has a small hill."
+     ]
+    },
+    {
+     "k": "Page B",
+     "from": [
+      [
+       "MA-501",
+       "1b"
+      ],
+      [
+       "MA-505",
+       "d2"
+      ]
+     ],
+     "name": "The island through time",
+     "lead": [
+      "No graph first: the thing itself fills the page. Turn it and the date turns, so the house grows, the safe fills and opens, and the debt pays itself away.",
+      "My pick, because it is the most beautiful and the easiest to read, on a phone most of all."
+     ],
+     "best": [
+      "The most alive under your finger, with the largest figure and the largest picture."
+     ],
+     "cost": [
+      "Dates are read one at a time, not as a line."
+     ],
+     "rec": true
+    },
+    {
+     "k": "Page C",
+     "from": [
+      [
+       "MA-501",
+       "1c"
+      ],
+      [
+       "MA-505",
+       "d3"
+      ]
+     ],
+     "name": "Cut open",
+     "lead": [
+      "The thing is cut open down its side. Each layer is as tall as its amount: what you put in, what is owed, what it gained, what is still to come."
+     ],
+     "best": [
+      "The clearest about what the money is made of, with a What if that raises or sinks it."
+     ],
+     "cost": [
+      "Time takes second place: you press “By year” to see it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "search",
+   "short": "Search",
+   "title": "Pick 4: search on Assets and Debts",
+   "intro": "Find one asset or debt, or a whole type, and go straight to it.",
+   "options": [
+    {
+     "k": "Search A",
+     "from": [
+      [
+       "MA-501",
+       "2a"
+      ]
+     ],
+     "name": "Ask the picture",
+     "lead": [
+      "The field sits in the card. As you type, what fits stays bright on the islands and comes near, while the rest fades."
+     ],
+     "best": [
+      "You stay on the picture, and see where a thing is as well as what it is."
+     ],
+     "cost": [
+      "Fewer answers in sight at once on a phone."
+     ]
+    },
+    {
+     "k": "Search B",
+     "from": [
+      [
+       "MA-501",
+       "2b"
+      ]
+     ],
+     "name": "One place to look",
+     "lead": [
+      "One wide field across the top. It opens a wall of pictures, one for each type you hold; typing turns it into answers.",
+      "My pick, because you asked to find a type as well as one asset, and here every type is one press away."
+     ],
+     "best": [
+      "Finding something without knowing its name: every type is in sight before you type."
+     ],
+     "cost": [
+      "It covers the islands while it is open, and on the smallest phones its field leaves little of the picture."
+     ],
+     "rec": true
+    }
+   ]
+  }
  ],
  "names": {
-  "MA-503": { "gallery": "Every picture", "assets": "On Assets", "debts": "On Debts" },
-  "MA-504": { "home": "Home" },
-  "MA-501": { "home": "A home", "deposit": "A deposit", "account": "An investment account", "savings": "A savings account", "assets": "Search on Assets", "debts": "Search on Debts" },
-  "MA-505": { "mortgage": "A mortgage", "open": "A loan, balance only", "card": "A credit card", "clear": "A loan paid off" }
+  "MA-503": {
+   "gallery": "Every picture",
+   "assets": "On Assets",
+   "debts": "On Debts"
+  },
+  "MA-504": {
+   "home": "Home"
+  },
+  "MA-501": {
+   "home": "A home",
+   "deposit": "A deposit",
+   "account": "An investment account",
+   "savings": "A savings account",
+   "assets": "Search on Assets",
+   "debts": "Search on Debts"
+  },
+  "MA-505": {
+   "mortgage": "A mortgage",
+   "open": "A loan, balance only",
+   "card": "A credit card",
+   "clear": "A loan paid off"
+  }
  },
- "foot": "Every fact and control of today’s pages is meant to be here or one press away. Nothing has been tried on a real phone, in Safari or with a screen reader yet, and nothing is built: that starts with your picks."
+ "foot": "Every fact and control of today’s pages is meant to be here or one press away. An investment account stands as a briefcase on Assets and as a market hall on its own page: what you choose in pick 1 goes to both. The made-up card’s next statement is dated a day before the made-up today. Nothing has been tried on a real phone, in Safari or with a screen reader yet, and nothing is built: that starts with your picks."
 }

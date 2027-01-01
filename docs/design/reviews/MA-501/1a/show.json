@@ -1,0 +1,40 @@
+{
+ "name": "The climb",
+ "line": "Your money is a stretch of land that rises with every figure on record, and the thing itself floats over its high end on a chain.",
+ "best": "The shape of the land tells the whole story at a glance, and a little walker with a lantern takes you to any date on it.",
+ "gives": "Every date with its true figure, what is yours and what is owed, what is still to come, and a closer look at the thing itself.",
+ "pages": {
+  "home": {
+   "try": [
+    "Press the flag at 14 March 2024: the walker goes there, the day turns to dusk, and the card says £371,000.",
+    "Press the house: it comes to you with each half, what is yours and what is owed. Drag it to turn it.",
+    "Look at the torn edge at the end of the land: what is owed is known for today only, so it is drawn for today only.",
+    "Move the What if slider under the picture: a dashed edge shows the new value and the house rises or sinks with it."
+   ]
+  },
+  "deposit": {
+   "try": [
+    "Press the label Yours on 5 Feb 2029: the walker goes to the last day, the chain lets go and the safe opens.",
+    "Press Today to come back: the door shuts and the padlock is on again.",
+    "Drag along the land: the gold ring on the safe fills with the days that have gone.",
+    "Press the safe: it comes to you with the days gone and the rate."
+   ]
+  },
+  "account": {
+   "try": [
+    "Drag the walker back to the start of the land: the market hall shrinks with the balance.",
+    "Press the hall: its four holdings come up round it, each with its figure.",
+    "Look at the green layer on top of the land: that is what it has gained over what was put in.",
+    "Press Taken out: the walker goes to the first balance after money left."
+   ]
+  },
+  "savings": {
+   "try": [
+    "Press All the cash: the other three accounts are laid on top, each with its own bank, and the island rises.",
+    "Press back to see this account alone again.",
+    "Press the bank: it comes to you with each half and that it is ready to spend today.",
+    "Press Update: the chat opens, ready for a new balance."
+   ]
+  }
+ }
+}

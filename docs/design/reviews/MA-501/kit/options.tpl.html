@@ -73,7 +73,7 @@ h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
 (function () {
   "use strict";
   var PARTS = /*PARTS*/[];
-  var SIZE = { desk: [1440, 1000], phone: [390, 844], iphone: [402, 874] };
+  var SIZE = { desk: [1440, 900], phone: [390, 844], iphone: [402, 874] };
   // published, the page sits at the root of docs/design; shown from the repo, it sits in reviews/MA-501
   var base = /\/reviews\/MA-501\/options\.html$/.test(location.pathname) ? "../" : "reviews/";
   var set = { device: innerWidth < 760 ? "phone" : "desk", dark: false, dim: false, calm: false }, shown = [], plays = 0;
@@ -118,9 +118,9 @@ h3 { margin: 0; font: 700 22px/28px var(--ui); letter-spacing: -0.01em; }
     if (o.pages.length > 1) o.pages.forEach(function (p, i) { var b = button(p.name, false, function () { o.on = i; draw(o); }); o.tabs.push(b); pages.appendChild(b); });
     var again = button("Play again", null, function () { o.play = ++plays; draw(o); }); again.className = "play"; pages.appendChild(again);
     sec.appendChild(pages);
-    o.say = el("ol"); tip.appendChild(el("b", null, "Try it")); tip.appendChild(o.say); sec.appendChild(tip);
+    o.say = el("ol"); tip.appendChild(el("b", null, "Try it")); tip.appendChild(o.say);
     o.frame = el("div", "frame"); o.view = document.createElement("iframe"); o.frame.appendChild(o.view); stage.appendChild(o.frame); sec.appendChild(stage);
-    o.link = el("a", null, "Open this one full screen"); o.link.target = "_blank"; o.link.rel = "noopener"; own.appendChild(o.link); own.appendChild(document.createTextNode(", best on your phone.")); sec.appendChild(own);
+    o.link = el("a", null, "Open this one full screen"); o.link.target = "_blank"; o.link.rel = "noopener"; own.appendChild(o.link); own.appendChild(document.createTextNode(", best on your phone.")); sec.appendChild(own); sec.appendChild(tip);
     [["Best at", o.best], ["Gives up", o.cost]].forEach(function (c) { if (!c[1].length) return; var d = el("div"); d.appendChild(el("b", null, c[0])); c[1].forEach(function (t) { d.appendChild(el("p", null, t)); }); two.appendChild(d); });
     if (two.firstChild) sec.appendChild(two);
     into.appendChild(sec); shown.push(o);

@@ -17,7 +17,7 @@
 .o-sw { display: inline-flex; padding: 3px; gap: 1px; border-radius: 24px; background: var(--mp-surface); box-shadow: var(--lift); } .o-sw button { min-height: 44px; border: 0; border-radius: 21px; background: transparent; padding: 0 15px; font: 600 15px/20px var(--mp-font); cursor: pointer; transition: transform 120ms var(--mp-ease); white-space: nowrap; } #rec .o-sw button[aria-pressed='true'] { background: var(--mp-ink); color: var(--mp-surface); } .o-sw button:active { transform: scale(0.96); }
 .o-side { position: absolute; right: 16px; top: 16px; bottom: 16px; width: 344px; z-index: 7; display: flex; flex-direction: column; pointer-events: none; }
 .o-side > .sht { --sht-r: 24px; width: 100%; margin: 0; pointer-events: auto; border-radius: 24px; overflow: hidden; max-height: 100%; box-shadow: 0 16px 38px color-mix(in srgb, var(--mp-hero) 28%, transparent); } .t-dark .o-side > .sht { box-shadow: 0 0 0 1px color-mix(in srgb, #fff 16%, transparent), 0 16px 38px #0A0F18; } .o-side > .sht > .sht-in { margin-bottom: 0; } .o-side > .sht > .sht-in > .sht-head { padding: 13px 20px 13px; } .o-side > .sht > .sht-body { padding: 6px 16px 14px; }
-.shut :is(.o-side, .o-bar, .o-key) { opacity: 0; pointer-events: none; transition: opacity 200ms linear; }
+.o-sht.still { pointer-events: none !important; } .o-sht.still * { pointer-events: none !important; } .shut :is(.o-side, .o-bar, .o-key) { opacity: 0; pointer-events: none; transition: opacity 200ms linear; }
 
 /* what is said beside a layer: a plate in the layer's own colour, and a bracket as tall as the layer */
 .o-notes { position: absolute; inset: 0; z-index: 4; pointer-events: none; } .o-ties { position: absolute; left: 0; top: 0; overflow: visible; } .o-ties path { fill: none; stroke: var(--mp-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; transition: opacity 180ms linear; } .o-ties path.on { stroke-width: 3; }
@@ -26,7 +26,7 @@
 .o-note.due { background: var(--mp-surface); color: var(--mp-ink) !important; box-shadow: inset 0 0 0 2px var(--lc), var(--lift); } .o-note.on { box-shadow: 0 0 0 3px var(--mp-surface), 0 0 0 5.5px var(--mp-ink), var(--lift); }
 .o-notes .back { box-shadow: none; } .o-ties path.back { opacity: 0.4; } .o-notes .wait { opacity: 0; transition: none; }
 .o-key { position: absolute; left: 16px; bottom: 14px; z-index: 5; background: var(--mp-surface); color: var(--mp-ink); border-radius: 11px; padding: 5px 11px 6px; font: 400 13px/18px var(--mp-font); box-shadow: var(--lift); pointer-events: none; }
-.o-open { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 9; box-shadow: var(--lift); }
+.o-open { position: absolute; left: 0; right: 0; width: fit-content; max-width: calc(100% - 24px); margin-inline: auto; bottom: 28px; z-index: 9; box-shadow: var(--lift); }
 
 /* the card. A phone's first line: which asset or layer, what it comes to, when */
 .sht.o-sht { --sht-on: var(--mp-hero-ink); } .o-hd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; align-items: baseline; font: 400 14px/19px var(--mp-font); } .o-hd .nm { font: 700 18px/24px var(--mp-font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .o-hd .fg.fg { font: 800 28px/32px var(--mp-font-round); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; text-align: right; } .o-hd .nt { text-align: right; } .o-head.p-fld { background: transparent; }
@@ -41,6 +41,9 @@
 /* under the picture */
 .fx-who { display: none !important; } .o-under { display: flex; flex-direction: column; } .o-two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .o-two > section { min-width: 0; box-sizing: border-box; padding: 6px 20px 16px; display: flex; flex-direction: column; gap: 6px; } .o-two > section + section { border-left: 1px solid var(--mp-line); } .o-two + .o-two { border-top: 1px solid var(--mp-line); } .o-two.even { grid-template-columns: 1fr 1fr; } .o-two.one { grid-template-columns: minmax(0, 1fr); }
 
+/* the figure is the largest thing on the page */
+@media (min-width: 760px) { .o-side .fx-fig { font-size: 46px; line-height: 50px; } .o-rail { height: 26px; } }
+
 /* a card too narrow for the two side by side: the picture has the whole width and its card stands under it */
 @media (min-width: 760px) { @container rec (max-width: 899px) { .o-hero { height: auto; display: flex; flex-direction: column; } .o-scene { position: relative; height: 430px; flex: none; order: 0; } .o-side { position: relative; inset: auto; width: auto; order: 1; } .o-side > .sht { border-radius: 0; box-shadow: none; max-height: none; } .o-key { bottom: auto; top: 392px; } } }
 
@@ -53,4 +56,5 @@
 	.o-bd { gap: 18px; } .o-story { gap: 12px; } .o-step .mo { font-size: 18px; } .o-all { font-size: 15px; } .o-rail { height: 26px; } .o-big b { font-size: 28px; line-height: 32px; } .o-pairs dd { font-size: 18px; }
 	.o-under { gap: 18px; } .o-two.o-two { grid-template-columns: minmax(0, 1fr); gap: 14px; } .o-two > section { padding: 0; gap: 14px; } .o-two > section + section { border-left: 0; } .o-lead2 .fx-figs { display: none; } .o-hero:is(.risen, .tight) .o-key { display: none; } .o-two + .o-two { border-top: 0; }
 }
+.o-sht > .sht-body { padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); } @media (max-width: 759px) { .o-bar { left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); } .o-key { left: max(12px, env(safe-area-inset-left, 0px)); } }
 .p-calm :is(.o-note, .o-ties path, .o-rail i, .shut *) { transition: none !important; }
