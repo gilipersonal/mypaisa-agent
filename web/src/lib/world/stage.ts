@@ -22,6 +22,7 @@ import {
 import { blend, makeSky, skyAt, TOKENS, rgb, type Rgb, type Sky } from './sky.ts';
 import { makeStuff } from './stuff.ts';
 import { out } from './moves.ts';
+import { topsOf, type Top } from './tops.ts';
 import type {
 	IsleKind,
 	KindModel,
@@ -60,6 +61,8 @@ export interface StageIsle {
 	/** The model, drawn at the size it has now. */
 	body: THREE.Group;
 	things: Record<string, ThingModel>;
+	/** Where the pole of a thing's plate ends, for those that have a node of their own. */
+	tops: Map<string, Top>;
 	/** Its things as a swipe meets them, from left to right as the island turns. */
 	order: string[];
 	/** The top of what stands on it and the tip of its rock, as modelled at LAND. */
@@ -180,7 +183,9 @@ export function* buildIsles(
 	const stuff = makeStuff(T, night);
 	const models: KindModel[] = [];
 	for (const kind of isles) {
-		models.push(MAKERS[kind.id](stuff, { things: thingsOf(kind, hidden), r: LAND, tone: kind.tone, seed: kind.id }));
+		models.push(
+			MAKERS[kind.id](stuff, { things: thingsOf(kind, hidden), r: LAND, tone: kind.tone, seed: kind.id, hidden })
+		);
 		yield;
 	}
 	return { night, hidden, stuff, models };
@@ -235,6 +240,7 @@ export function makeStage(T: Three, o: StageOptions, { stuff, models }: Built = 
 			hold,
 			body,
 			things: model.things,
+			tops: topsOf(T, kind, model.things),
 			order,
 			top: box.max.y,
 			low: box.min.y,

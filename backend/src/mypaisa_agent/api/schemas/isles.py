@@ -25,11 +25,12 @@ from mypaisa_agent.api.schemas.bits import (
 )
 from mypaisa_agent.api.schemas.wealth import Fig, Wire
 from mypaisa_agent.domain import isles as d
+from mypaisa_agent.domain.bits import AssetWhat, Form
 
 
 class IsleThing(Wire):
-    """A record on its island. Each of `up`, `down`, `built`, `pays`, `gone` and `locked` is left out where there is
-    nothing to say."""
+    """A record on its island. Each of `up`, `down`, `built`, `pays`, `gone`, `locked`, `form`, `held` and `handover` is
+    left out where there is nothing to say."""
 
     id: str
     name: str
@@ -49,6 +50,10 @@ class IsleThing(Wire):
     change: Change | SkipJsonSchema[None] = None
     who: list[str]
     where: str
+    what: AssetWhat
+    form: Form | SkipJsonSchema[None] = None
+    held: str | SkipJsonSchema[None] = None
+    handover: str | SkipJsonSchema[None] = None
 
 
 class IslePart(Wire):
@@ -71,6 +76,14 @@ class IsleSoon(Wire):
     count: int
 
 
+class IsleType(Wire):
+    """One finer type on an island: how many of its things are that, and what they come to."""
+
+    what: AssetWhat
+    count: int
+    fig: Fig
+
+
 class Isle(Wire):
     """A kind as an island, with every record it has, the largest first."""
 
@@ -87,6 +100,7 @@ class Isle(Wire):
     who: list[IslePart]
     where: list[IslePart]
     soon: list[IsleSoon]
+    types: list[IsleType]
     href: str
     things: list[IsleThing]
 
@@ -160,6 +174,10 @@ def _thing(t: d.IsleThing) -> IsleThing:
         change=changed(t.change),
         who=list(t.who),
         where=t.where,
+        what=t.what,
+        form=t.form,
+        held=t.held,
+        handover=t.handover,
     )
 
 
@@ -185,6 +203,7 @@ def _isle(k: d.Isle) -> Isle:
             IsleSoon(id=s.id, label=s.label, fig=fig_out(s.fig), share=place_out(s.share), count=s.count)
             for s in k.soon
         ],
+        types=[IsleType(what=x.what, count=x.count, fig=fig_out(x.fig)) for x in k.types],
         href=k.href,
         things=[_thing(t) for t in k.things],
     )

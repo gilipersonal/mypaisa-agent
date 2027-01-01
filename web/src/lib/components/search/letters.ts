@@ -1,0 +1,109 @@
+/** What is typed, as words that are only ever compared, letter by letter (MA-502): small letters, no accents, no plural.
+ * No pattern is ever made from it. Pure. */
+
+/** Words that say nothing of what is looked for. */
+const STOP = new Set(
+	(
+		'a an in the my our of and at to on for with by that which can be is are ends end ending mature maturing due held ' +
+		'who whose from s'
+	).split(' ')
+);
+
+export interface Word {
+	w: string;
+	/** Where it stands in the text, and how long it is there. */
+	at: number;
+	n: number;
+}
+
+/** A word as it is compared: "Policies" and "policy" are the same one. */
+export function plain(word: string): string {
+	const s = word
+		.toLowerCase()
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '');
+	if (s.length > 4 && s.endsWith('ies')) return `${s.slice(0, -3)}y`;
+	return s.length > 3 && /[^su]s$/.test(s) ? s.slice(0, -1) : s;
+}
+
+/** A text's words, each with where it stands. "Akash’s" is Akash. */
+export function cut(text: string): Word[] {
+	const whole = text.replace(/[\u2019'](?=s\b)/g, ' ');
+	return [...whole.matchAll(/[\p{L}\p{N}]+(?:\.\d+)?/gu)].map((m) => ({
+		w: plain(m[0]),
+		at: m.index,
+		n: m[0].length
+	}));
+}
+export const wordsIn = (text: string): string[] => cut(text).map((x) => x.w);
+
+/** What was asked, without the words that say nothing; those alone are taken as they are. "This year" is its number. */
+export function askedWords(text: string, year: number): string[] {
+	const all: string[] = [];
+	const said = wordsIn(text);
+	for (let i = 0; i < said.length; i++) {
+		const w = said[i] ?? '';
+		// "this" has lost its s with the plurals
+		const on = w === 'thi' ? 0 : w === 'next' ? 1 : undefined;
+		if (on !== undefined && said[i + 1] === 'year') {
+			all.push(String(year + on));
+			i++;
+		} else all.push(w);
+	}
+	const kept = all.filter((w) => !STOP.has(w));
+	return kept.length > 0 ? kept : all;
+}
+
+/** One letter wrong, missing or too many, or two the wrong way round. */
+function near(a: string, b: string): boolean {
+	if (Math.abs(a.length - b.length) > 1) return false;
+	let i = 0;
+	while (i < a.length && a[i] === b[i]) i++;
+	if (a.length > b.length) return a.slice(i + 1) === b.slice(i);
+	if (a.length < b.length) return a.slice(i) === b.slice(i + 1);
+	if (a.slice(i + 1) === b.slice(i + 1)) return true;
+	return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+}
+
+/** Whether a word is another with one slip in it, or the beginning of one. */
+export function slipped(typed: string, word: string): boolean {
+	return (
+		near(typed, word) ||
+		(word.length > typed.length && near(typed, word.slice(0, typed.length))) ||
+		(word.length > typed.length + 1 && near(typed, word.slice(0, typed.length + 1)))
+	);
+}
+
+/** A word that was asked for: every word that begins with it, or with no such word the ones it may have been meant as. */
+export interface Query {
+	w: string;
+	like?: readonly string[] | undefined;
+}
+
+export function queryOf(w: string, vocab: readonly string[]): Query {
+	if (w.length < 4 || /^\d/.test(w) || vocab.some((v) => v.startsWith(w))) return { w };
+	const like = vocab.filter((v) => v.length > 2 && slipped(w, v));
+	return like.length > 0 ? { w, like } : { w };
+}
+
+export const fits = (q: Query, word: string): boolean => (q.like ? q.like.includes(word) : word.startsWith(q.w));
+
+/** The word it was taken for: the nearest in length. */
+export const takenFor = ({ w, like }: Query): string =>
+	like?.toSorted((a, b) => Math.abs(a.length - w.length) - Math.abs(b.length - w.length))[0] ?? w;
+
+/** A text in pieces, the letters that answer apart, so that they can be made heavier and underlined. */
+export function pieces(text: string, asked: readonly Query[]): { text: string; hit: boolean }[] {
+	const out: { text: string; hit: boolean }[] = [];
+	let from = 0;
+	for (const word of cut(text)) {
+		const q = asked.find((x) => fits(x, word.w));
+		if (!q) continue;
+		const to = word.at + (q.like ? word.n : Math.min(word.n, q.w.length));
+		if (word.at > from) out.push({ text: text.slice(from, word.at), hit: false });
+		out.push({ text: text.slice(word.at, to), hit: true });
+		from = to;
+	}
+	if (from < text.length) out.push({ text: text.slice(from), hit: false });
+	return out;
+}

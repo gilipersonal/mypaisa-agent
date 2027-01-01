@@ -14,6 +14,7 @@ from pydantic.json_schema import SkipJsonSchema
 from mypaisa_agent.api.schemas.bits import Bit, bits_out, fig_or_none, fig_out, place_out, true_or_none
 from mypaisa_agent.api.schemas.wealth import Fig, Wire
 from mypaisa_agent.domain import debt_drawn as d
+from mypaisa_agent.domain.bits import DebtWhat, Form
 
 type PartTone = Literal["c1", "c2", "c3", "c4", "c5", "owed"]
 type DebtThing = Literal["mortgage", "home_loan", "car_loan", "personal_loan", "bnpl", "credit_card", "other"]
@@ -50,12 +51,17 @@ class DebtShare(Wire):
 
 class DebtOnPage(Wire):
     """One debt of the page. `size`, `was` and `lefts` are on the page's one scale; `lefts[i]` goes with
-    `summary.runoff.months[i]`, to the month it ends, whose place is `at`."""
+    `summary.runoff.months[i]`, to the month it ends, whose place is `at`. `held` is who it is with, `by` without the
+    place in its brackets."""
 
     id: str
     kind: DebtThing
+    what: DebtWhat
+    where: str
+    form: Form | SkipJsonSchema[None] = None
     title: str
     by: str | SkipJsonSchema[None] = None
+    held: str | SkipJsonSchema[None] = None
     tone: PartTone
     owners: list[str]
     who: str
@@ -90,11 +96,18 @@ class Rail(Wire):
     y: float
 
 
+class DebtType(Wire):
+    what: DebtWhat
+    count: int
+    fig: Fig
+
+
 class DebtsDrawn(Wire):
     """What the drawing of the Debts page is drawn from."""
 
     today: str
     debts: list[DebtOnPage]
+    types: list[DebtType] | SkipJsonSchema[None] = None
     ends: list[MonthEnds] | SkipJsonSchema[None] = None
     months: list[MonthLess] | SkipJsonSchema[None] = None
     loans: int
@@ -126,8 +139,21 @@ class LoanCut(Wire):
     left: float
 
 
+class LoanPay(Wire):
+    """One month's own payment: `off` and `interest` make `fig`, and `over` is beside it. The lengths are parts of the
+    loan's largest payment."""
+
+    fig: Fig
+    off: Fig | SkipJsonSchema[None] = None
+    interest: Fig | SkipJsonSchema[None] = None
+    over: Fig | SkipJsonSchema[None] = None
+    off_y: float | SkipJsonSchema[None] = None
+    interest_y: float | SkipJsonSchema[None] = None
+
+
 class LoanMonth(Wire):
-    """A loan after one month's payment; `n`, `paid`, `interest` and `off` are counted from the drawing's `since`."""
+    """A loan after one month's payment; `n`, `paid`, `interest` and `off` are counted from the drawing's `since`, and
+    `pay` is that month's alone."""
 
     month: str
     label: str
@@ -142,6 +168,7 @@ class LoanMonth(Wire):
     interest_left: Fig | SkipJsonSchema[None] = None
     still: Fig | SkipJsonSchema[None] = None
     cut: LoanCut | SkipJsonSchema[None] = None
+    pay: LoanPay | SkipJsonSchema[None] = None
 
 
 class SoFar(Wire):
@@ -160,8 +187,15 @@ class LoanMark(Wire):
     day: str
 
 
+class LoanRead(Wire):
+    day: str
+    left: Fig
+    left_y: float
+
+
 class LoanDraw(Wire):
-    """A loan's drawing; `top` is what a length of 1 stands for."""
+    """A loan's drawing; `top` is what a length of 1 stands for, `course` the part of it that is one course of the
+    rock."""
 
     kind: Literal["loan"]
     way: Literal["repays", "level", "open", "clear"]
@@ -179,6 +213,9 @@ class LoanDraw(Wire):
     months: list[LoanMonth] | SkipJsonSchema[None] = None
     plan_end: PlanEnd | SkipJsonSchema[None] = None
     marks: list[LoanMark] | SkipJsonSchema[None] = None
+    course: float | SkipJsonSchema[None] = None
+    read: str | SkipJsonSchema[None] = None
+    reads: list[LoanRead] | SkipJsonSchema[None] = None
 
 
 class CardStatement(Wire):
@@ -213,6 +250,9 @@ class DebtDrawn(Wire):
 
     today: str
     kind: DebtThing
+    what: DebtWhat
+    where: str
+    form: Form | SkipJsonSchema[None] = None
     title: str
     by: str | SkipJsonSchema[None] = None
     tone: PartTone
@@ -247,8 +287,12 @@ def _on_page(x: d.DebtOnPage) -> DebtOnPage:
     return DebtOnPage(
         id=x.id,
         kind=x.kind,
+        what=x.what,
+        where=x.where,
+        form=x.form,
         title=x.title,
         by=x.by,
+        held=x.held,
         tone=x.tone,
         owners=list(x.owners),
         who=x.who,
@@ -275,6 +319,7 @@ def debts_drawn_out(x: d.DebtsDrawn | None) -> DebtsDrawn | None:
     return DebtsDrawn(
         today=x.today,
         debts=[_on_page(o) for o in x.debts],
+        types=[DebtType(what=t.what, count=t.count, fig=fig_out(t.fig)) for t in x.types] or None,
         ends=[
             MonthEnds(at=e.at, ids=list(e.ids), gone=e.gone, frees=fig_or_none(e.frees), lump=fig_or_none(e.lump))
             for e in x.ends
@@ -303,6 +348,19 @@ def _year(y: d.LoanYear) -> LoanYear:
     )
 
 
+def _pay(p: d.LoanPay | None) -> LoanPay | None:
+    if p is None:
+        return None
+    return LoanPay(
+        fig=fig_out(p.fig),
+        off=fig_or_none(p.off),
+        interest=fig_or_none(p.interest),
+        over=fig_or_none(p.over),
+        off_y=_y(p.off_y),
+        interest_y=_y(p.interest_y),
+    )
+
+
 def _month(m: d.LoanMonth) -> LoanMonth:
     cut = m.cut
     return LoanMonth(
@@ -326,6 +384,7 @@ def _month(m: d.LoanMonth) -> LoanMonth:
             interest_left=place_out(cut.interest_left),
             left=place_out(cut.left),
         ),
+        pay=_pay(m.pay),
     )
 
 
@@ -350,6 +409,9 @@ def _loan(x: d.LoanDraw) -> LoanDraw:
         months=[_month(m) for m in x.months] or None,
         plan_end=None if x.plan_end is None else PlanEnd(month=x.plan_end.month, label=x.plan_end.label),
         marks=[LoanMark(id=m.id, day=m.day) for m in x.marks] or None,
+        course=_y(x.course),
+        read=x.read,
+        reads=[LoanRead(day=r.day, left=fig_out(r.left), left_y=place_out(r.left_y)) for r in x.reads] or None,
     )
 
 
@@ -382,6 +444,9 @@ def debt_drawn_out(x: d.DebtDrawn | None) -> DebtDrawn | None:
     return DebtDrawn(
         today=x.today,
         kind=x.kind,
+        what=x.what,
+        where=x.where,
+        form=x.form,
         title=x.title,
         by=x.by,
         tone=x.tone,

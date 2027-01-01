@@ -190,6 +190,91 @@
         "label": "Now"
       }
     ],
+    "time": {
+      "here": 0,
+      "share": {
+        "count": 6,
+        "kind": "slice",
+        "of": "everything in Investments",
+        "others": {
+          "amount": "50500",
+          "currency": "GBP"
+        },
+        "owners": [
+          {
+            "fig": {
+              "amount": "8640",
+              "currency": "GBP"
+            },
+            "name": "Mashu",
+            "share": 1.0
+          }
+        ],
+        "share": 0.1461,
+        "taken": "2026-12-18",
+        "takenLabel": "Fri 18 Dec 2026",
+        "total": {
+          "amount": "59140",
+          "currency": "GBP"
+        }
+      },
+      "shows": "gain",
+      "stops": [
+        {
+          "at": 0.0,
+          "day": "2026-12-18",
+          "done": true,
+          "fig": {
+            "amount": "8640",
+            "currency": "GBP"
+          },
+          "id": "now",
+          "label": "Fri 18 Dec 2026",
+          "lights": [
+            "now",
+            "in",
+            "gain"
+          ],
+          "line": 1.0,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "9000",
+                "currency": "GBP"
+              },
+              "key": "put",
+              "label": "Put in",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "360",
+                "currency": "GBP"
+              },
+              "key": "gain",
+              "label": "Loss",
+              "tone": "down"
+            }
+          ],
+          "short": "Dec 2026",
+          "size": 0.7694,
+          "text": [
+            {
+              "fig": {
+                "amount": "8640",
+                "currency": "GBP"
+              }
+            },
+            {
+              "text": " is the one balance on record."
+            }
+          ]
+        }
+      ],
+      "today": 1.0
+    },
     "today": "2026-12-21"
   },
   "sections": [
@@ -622,6 +707,10 @@
               "amount": "6050",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.5387
           }
         },
         {
@@ -653,6 +742,10 @@
               "amount": "6310",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.5619
           }
         },
         {
@@ -684,6 +777,10 @@
               "amount": "6570",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.585
           }
         },
         {
@@ -715,6 +812,10 @@
               "amount": "6830",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.6082
           }
         },
         {
@@ -746,6 +847,10 @@
               "amount": "7080",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.6305
           }
         },
         {
@@ -777,6 +882,10 @@
               "amount": "7340",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.6536
           }
         },
         {
@@ -808,6 +917,10 @@
               "amount": "7600",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.6768
           }
         },
         {
@@ -839,6 +952,10 @@
               "amount": "7860",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.6999
           }
         },
         {
@@ -870,6 +987,10 @@
               "amount": "8120",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.7231
           }
         },
         {
@@ -901,6 +1022,10 @@
               "amount": "8380",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.7462
           }
         },
         {
@@ -932,6 +1057,10 @@
               "amount": "8640",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.7694
           }
         },
         {
@@ -963,6 +1092,10 @@
               "amount": "8900",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.7925
           }
         },
         {
@@ -990,6 +1123,10 @@
               "amount": "9160",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.9825,
+            "size": 0.8157
           },
           "up": {
             "amount": "160",
@@ -1022,6 +1159,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.9554,
+            "size": 0.8388
+          },
           "up": {
             "amount": "420",
             "currency": "GBP"
@@ -1052,6 +1193,10 @@
               "amount": "9680",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.9298,
+            "size": 0.862
           },
           "up": {
             "amount": "680",
@@ -1084,6 +1229,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.9054,
+            "size": 0.8851
+          },
           "up": {
             "amount": "940",
             "currency": "GBP"
@@ -1114,6 +1263,10 @@
               "amount": "10200",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.8824,
+            "size": 0.9083
           },
           "up": {
             "amount": "1200",
@@ -1146,6 +1299,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.8612,
+            "size": 0.9305
+          },
           "up": {
             "amount": "1450",
             "currency": "GBP"
@@ -1176,6 +1333,10 @@
               "amount": "10710",
               "currency": "GBP"
             }
+          },
+          "time": {
+            "line": 0.8403,
+            "size": 0.9537
           },
           "up": {
             "amount": "1710",
@@ -1208,6 +1369,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.8204,
+            "size": 0.9768
+          },
           "up": {
             "amount": "1970",
             "currency": "GBP"
@@ -1239,6 +1404,10 @@
               "currency": "GBP"
             }
           },
+          "time": {
+            "line": 0.8014,
+            "size": 1.0
+          },
           "up": {
             "amount": "2230",
             "currency": "GBP"
@@ -1262,5 +1431,7 @@
     "note": "Save writes a correction with its audit row. The gain and the return follow it.",
     "recordId": "isa_m"
   },
-  "valueNote": "on Fri 18 Dec 2026"
+  "valueNote": "on Fri 18 Dec 2026",
+  "what": "investment_account",
+  "where": "GB"
 }

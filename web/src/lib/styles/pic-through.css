@@ -1,0 +1,1063 @@
+/* An asset's own page (MA-501, 1b, The island through time; docs/design/reviews/MA-501/1b): the sky it stands in, the words
+   beside it, the band of its figures and what stands under them. `--c` is the kind's own colour and `--on` the words on it.
+   Sizes follow the card's own width, never the device's; only transform and opacity move. Every colour is a token. */
+.ap {
+	--c: var(--f, var(--mp-accent));
+	border-radius: var(--mp-r-hero);
+	background: var(--mp-surface);
+	box-shadow: var(--mp-shadow);
+	color: var(--mp-ink);
+	font: 400 15px/20px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+}
+/* the band and what stands under it follow the card's own width */
+.ap:not(.phone) {
+	overflow: clip;
+	container: ap / inline-size;
+}
+.ap.phone {
+	margin: 0 -16px;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+}
+.ap-body,
+.ap-head {
+	--c: var(--f, var(--mp-accent));
+}
+:where(.ap, .ap-body, .ap-head) :where(p, h2, h3, h4, ul, dl, dd) {
+	margin: 0;
+	padding: 0;
+}
+:where(.ap, .ap-body) :where(ul) {
+	list-style: none;
+}
+:is(.ap, .ap-body) .lc {
+	flex: none;
+	width: 18px;
+	height: 18px;
+}
+:is(.ap, .ap-body) :focus-visible {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+	border-radius: 10px;
+}
+
+/* ================= the picture ================= */
+.ap-stage,
+.ap-frame {
+	position: relative;
+}
+.ap-frame {
+	isolation: isolate;
+}
+.ap:not(.phone) .ap-frame {
+	overflow: clip;
+}
+/* the sky and the island in it; on a phone they go on up behind the page's own heading, to the top of the screen */
+.ap-air {
+	position: absolute;
+	inset: 0;
+	overflow: clip;
+}
+/* nothing stands under the picture but what the sheet covers, so the page ends with it */
+.adp:has(.ap.phone) {
+	padding-bottom: 0;
+}
+.adp .rec:has(> .ap.phone) {
+	background: none;
+	box-shadow: none;
+}
+/* the heading stands on it: the record's own name, in the record's own size */
+.adp:has(.ap.phone) > .mp-pagehead {
+	position: relative;
+	z-index: 1;
+}
+.adp:has(.ap.phone) > .mp-pagehead :is(h1, p, .crumb) {
+	color: var(--mp-ink);
+}
+.adp:has(.ap.phone) > .mp-pagehead h1 {
+	display: -webkit-box;
+	overflow: hidden;
+	font-size: 24px;
+	line-height: 30px;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+.adp:has(.ap.shape.phone) {
+	background: linear-gradient(
+			color-mix(in oklab, var(--mp-chart-2) 30%, var(--mp-surface)),
+			color-mix(in oklab, var(--mp-chart-2) 30%, var(--mp-surface))
+		)
+		top / 100% 50% no-repeat;
+}
+.ap-tell {
+	position: absolute;
+	z-index: 5;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	pointer-events: none;
+}
+.ap-tell > :is(.ap-pairs, .ap-words, header) {
+	position: relative;
+}
+.ap-tell :is(button, a) {
+	pointer-events: auto;
+}
+.ap.beside .ap-tell {
+	top: 20px;
+	right: 34px;
+	width: clamp(290px, 42%, 452px);
+}
+.ap.phone .ap-tell {
+	top: 10px;
+	inset-inline: 16px;
+	gap: 4px;
+}
+.ap-tell header {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+.ap-tell header > span:first-child {
+	font: 400 13px/18px var(--mp-font);
+}
+:is(.ap-tell h2, .ap-ttl) {
+	font: 700 22px/28px var(--mp-font);
+	letter-spacing: -0.01em;
+	overflow-wrap: anywhere;
+}
+.ap-words {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+/* near to a part the island comes under the words, which then stand on paper */
+.ap-words::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: -10px -18px -4px;
+	border-radius: 24px;
+	background: var(--mp-surface);
+	opacity: 0;
+	transition: opacity 260ms linear;
+}
+.ap.phone .ap-words::before {
+	inset: -4px -8px -6px;
+	border-radius: 20px;
+}
+.ap.near .ap-words::before {
+	opacity: 1;
+}
+.ap-fig {
+	min-height: calc(var(--fig) * 1.06);
+}
+.ap-fig .cx-fig.big {
+	gap: 8px;
+	min-height: 44px;
+	margin: 0;
+	padding: 0;
+	color: inherit;
+}
+.ap-nm {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 12px;
+	min-height: 44px;
+	font: 700 17px/22px var(--mp-font);
+}
+.ap-line {
+	max-width: 44ch;
+	min-height: 48px;
+	font-size: 17px;
+	line-height: 24px;
+	text-wrap: pretty;
+}
+.ap.phone .ap-nm {
+	position: relative;
+	min-height: 28px;
+	padding-right: 50px;
+	font-size: 18px;
+	line-height: 24px;
+}
+.ap.phone .ap-line {
+	display: -webkit-box;
+	min-height: 42px;
+	overflow: hidden;
+	font-size: 16px;
+	line-height: 21px;
+	/* two lines: what is longer the sheet says in full */
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+.ap-pill {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	min-height: 44px;
+	padding: 0 16px;
+	border: 0;
+	background: none;
+	color: var(--mp-ink);
+	font: 600 15px/20px var(--mp-font);
+	text-decoration: none;
+	cursor: pointer;
+}
+.ap-pill::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: 5px 0;
+	border-radius: 22px;
+	background: var(--mp-surface);
+	box-shadow: var(--mp-shadow-raised);
+}
+.ap-pill .lc {
+	width: 16px;
+	height: 16px;
+}
+.ap-back {
+	position: absolute;
+	z-index: 6;
+	top: 16px;
+	left: 16px;
+	padding-left: 12px;
+	color: var(--mp-accent);
+}
+.ap-back::before {
+	inset: 0;
+}
+/* on a phone the way back to the latest is a round button, over where the figure ends */
+.ap.phone .ap-home {
+	position: absolute;
+	top: -6px;
+	right: 0;
+	width: 44px;
+	justify-content: center;
+	padding: 0;
+}
+.ap.phone .ap-home::before {
+	inset: 0;
+}
+.ap.phone .ap-home span {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.ap-pairs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 26px;
+}
+.ap-pairs > div {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+}
+.ap-pairs > .marked {
+	padding-left: 20px;
+}
+.ap-pairs dt {
+	font: 400 13px/18px var(--mp-font);
+}
+.ap-pairs dd {
+	font: 800 19px/24px var(--mp-font-round);
+}
+.ap-pairs .ar {
+	margin-right: 3px;
+	font-size: 0.7em;
+	vertical-align: 0.12em;
+}
+.ap-pairs i {
+	position: absolute;
+	top: 3px;
+	left: 0;
+	width: 12px;
+	height: 12px;
+	border-radius: 4px;
+	background: var(--k, var(--c));
+	box-shadow:
+		0 0 0 1.5px var(--mp-hero-ink),
+		0 0 0 2.5px var(--mp-ink);
+}
+.ap-pairs i.owed,
+.ap-pairs i.in {
+	background: repeating-linear-gradient(135deg, var(--i-dark) 0 3px, var(--mp-hero-ink) 3px 5px);
+}
+.ap-pairs i.in {
+	background: var(--i-dark);
+}
+.ap-under {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	font: 400 14px/19px var(--mp-font);
+}
+.ap-tags {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+}
+.ap-tell .ap-tags :is(.mp-chip, .tg-pill) {
+	background: var(--mp-surface);
+}
+.ap-acts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+.ap-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 18px;
+	border: 0;
+	border-radius: 24px;
+	background: var(--mp-surface);
+	box-shadow: var(--mp-shadow-raised);
+	color: var(--mp-ink);
+	font: 600 15px/20px var(--mp-font);
+	cursor: pointer;
+}
+.ap-btn.main {
+	background: var(--c);
+	color: var(--on, var(--mp-hero-ink));
+}
+.ap .ap-btn:focus-visible,
+.ap .ap-pill:focus-visible,
+.ap-body .ap-btn:focus-visible {
+	border-radius: 24px;
+}
+.ap-keep {
+	display: contents;
+}
+.ap-keep.wide {
+	display: block;
+	padding-inline: 28px;
+}
+.ap-keep.wide:not(:has(*)) {
+	display: none;
+}
+
+/* ---------- the edge of the ground: the dates ---------- */
+.ap-dial {
+	position: absolute;
+	z-index: 4;
+	inset: auto 0 0;
+}
+.ap-step {
+	position: absolute;
+	z-index: 1;
+	top: 32px;
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border: 0;
+	border-radius: 50%;
+	background: var(--mp-surface);
+	box-shadow: var(--mp-shadow-raised);
+	color: var(--mp-ink);
+	cursor: pointer;
+}
+.ap .ap-step:focus-visible {
+	border-radius: 50%;
+}
+.ap-step.before {
+	left: 20px;
+}
+.ap-step.next {
+	right: 20px;
+}
+.ap.phone .ap-step {
+	top: 16px;
+}
+.ap.phone .ap-step.before {
+	left: 10px;
+}
+.ap.phone .ap-step.next {
+	right: 10px;
+}
+.ap-step[aria-disabled='true'] {
+	box-shadow: none;
+	cursor: default;
+	opacity: 0.38;
+}
+
+/* ================= the band of figures ================= */
+.ap-strip {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(60, minmax(0, 1fr));
+	overflow: clip;
+	background: var(--c);
+	color: var(--on, var(--mp-hero-ink));
+}
+.ap-cell {
+	position: relative;
+	grid-column: span var(--w);
+	min-width: 0;
+	box-shadow: -1px -1px 0 color-mix(in srgb, var(--on, var(--mp-hero-ink)) 26%, transparent);
+}
+.ap-body .ap-cell {
+	grid-column: span var(--s);
+}
+.ap-f {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+	min-height: 72px;
+	padding: 10px 12px 12px 20px;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+}
+button.ap-f {
+	cursor: pointer;
+}
+.ap-f .l,
+.ap-f .s {
+	font: 400 13px/18px var(--mp-font);
+	overflow-wrap: anywhere;
+}
+.ap-cell.has .ap-f .l {
+	padding-right: 30px;
+}
+.ap-cell.sourced .ap-f {
+	padding-bottom: 40px;
+}
+.ap-f b {
+	font: 800 20px/25px var(--mp-font-round);
+	overflow-wrap: anywhere;
+}
+.ap-f b.long {
+	font: 600 15px/20px var(--mp-font);
+}
+.ap-f b > i {
+	margin-right: 1px;
+	font-size: 0.68em;
+	font-style: normal;
+	vertical-align: 0.12em;
+}
+.ap-cell::after {
+	content: '';
+	position: absolute;
+	inset: 4px;
+	border-radius: 12px;
+	box-shadow: inset 0 0 0 2.5px var(--on, var(--mp-hero-ink));
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 180ms linear;
+}
+.ap-cell.on::after {
+	opacity: 1;
+}
+.ap-strip :focus-visible {
+	outline-color: var(--on, var(--mp-hero-ink));
+	outline-offset: -5px;
+}
+.ap-pen {
+	position: absolute;
+	z-index: 1;
+	top: 0;
+	right: 0;
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	padding-bottom: 8px;
+	border: 0;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+}
+.ap-pen .lc {
+	width: 17px;
+	height: 17px;
+}
+.ap-src {
+	position: absolute;
+	z-index: 1;
+	left: 12px;
+	bottom: 0;
+}
+.ap-src .hsrc {
+	color: inherit;
+}
+
+/* ================= what stands under it ================= */
+.ap-cols {
+	display: grid;
+	grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+	gap: 0 30px;
+	padding: 20px 28px 24px;
+}
+@container ap (max-width: 939px) {
+	.ap-cell {
+		grid-column: span var(--d);
+	}
+	.ap-cols {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 24px;
+	}
+}
+.ap-col {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+}
+.ap-sec {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+.ap-sec > header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0 10px;
+	min-height: 24px;
+}
+.ap-sec > header > .ll-all {
+	width: auto;
+	min-height: 44px;
+	margin: -10px 0;
+	padding: 0;
+	border: 0;
+	background: none;
+}
+:is(.ap-sec h3, .ap-col .sec h3, .ap-det h3) {
+	font: 700 17px/24px var(--mp-font);
+}
+.ap-sec h4 {
+	font: 600 15px/20px var(--mp-font);
+}
+.ap-part > .sec {
+	padding: 0;
+	border: 0;
+}
+/* four figures a row are too many for a column: two, and their words have room */
+.ap-part .kvg.iv-kv {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px 14px;
+	background: none;
+}
+.ap-part.ap-part .kvg.iv-kv.iv-kv > div {
+	padding: 0;
+}
+.ap-note {
+	color: var(--mp-ink-2);
+	font: 400 13px/18px var(--mp-font);
+	text-wrap: pretty;
+}
+.ap-know {
+	color: var(--mp-ink-2);
+	line-height: 21px;
+	text-wrap: pretty;
+}
+.ap-know > b {
+	display: block;
+	color: var(--mp-ink);
+	font-weight: 600;
+}
+
+/* ---------- what happened ---------- */
+.ap-evs > li + li {
+	border-top: 1px solid var(--mp-line);
+}
+.ap-ev {
+	position: relative;
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 52px;
+	padding: 6px 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+}
+button.ap-ev {
+	cursor: pointer;
+}
+.ap-ev::after {
+	content: '';
+	position: absolute;
+	inset: 1px -8px;
+	border-radius: 12px;
+	box-shadow: inset 0 0 0 2px var(--k, var(--c));
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 180ms linear;
+}
+.ap-ev.on::after {
+	opacity: 1;
+}
+.ap-ev .t {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	min-width: 0;
+}
+.ap-ev .n b {
+	margin-left: 4px;
+	font: 800 16px/20px var(--mp-font-round);
+}
+.ap-ev .s {
+	color: var(--mp-ink-2);
+	font-size: 13px;
+	line-height: 18px;
+}
+.ap-leaf {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	width: 42px;
+	overflow: clip;
+	border: 1.5px solid var(--c);
+	border-radius: 10px;
+	background: var(--mp-surface);
+	text-align: center;
+}
+.ap-leaf i {
+	background: var(--c);
+	color: var(--on, var(--mp-hero-ink));
+	font: 600 13px/17px var(--mp-font);
+}
+.ap-leaf b {
+	font: 800 17px/21px var(--mp-font-round);
+}
+.ap-leaf.next {
+	border-style: dashed;
+	border-color: var(--k, var(--c));
+}
+.ap-leaf.next i {
+	background: none;
+	color: inherit;
+}
+
+/* ---------- rows, years and the What if ---------- */
+.ap-rows > li {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 40px;
+	padding: 4px 0;
+}
+.ap-rows > li + li {
+	border-top: 1px solid var(--mp-line);
+}
+.ap-rows > li > span {
+	flex: 1;
+	min-width: 0;
+}
+.ap-rows small {
+	display: block;
+	color: var(--mp-ink-2);
+	font-size: 13px;
+	line-height: 18px;
+}
+.ap-rows b {
+	font-weight: 600;
+	white-space: nowrap;
+}
+.ap-rows.yrs > li > i {
+	flex: 1.4;
+	height: 8px;
+	border-radius: 4px;
+	background: var(--mp-surface-2);
+}
+.ap-rows u {
+	display: block;
+	height: 100%;
+	border-radius: 4px;
+	background: var(--k, var(--mp-ink));
+}
+.ap-per {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.ap-per .mp-seg-i {
+	min-height: 44px;
+	padding-inline: 4px;
+}
+.ap-per .mp-seg-i.off {
+	color: var(--mp-ink-2);
+	text-decoration: line-through;
+}
+.ap-per .ap-pairs {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(7.25rem, 1fr));
+	gap: 8px 14px;
+}
+.ap-per .ap-pairs dd {
+	font-size: 17px;
+	line-height: 22px;
+}
+.ap-try-h {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 24px;
+}
+.ap-try-h b {
+	font: 800 19px/24px var(--mp-font-round);
+}
+.ap-small {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	min-height: 44px;
+	margin: -10px 0;
+	padding: 0 4px;
+	border: 0;
+	background: none;
+	color: var(--mp-accent);
+	font: 600 15px/20px var(--mp-font);
+	cursor: pointer;
+}
+.ap-small .lc {
+	width: 15px;
+	height: 15px;
+}
+.ap-try input {
+	appearance: none;
+	width: 100%;
+	height: 44px;
+	margin: 0;
+	background: none;
+	cursor: pointer;
+	touch-action: pan-y;
+}
+.ap-try input::-webkit-slider-runnable-track {
+	height: 8px;
+	border-radius: 4px;
+	background: linear-gradient(
+		90deg,
+		var(--mp-ink) var(--at),
+		color-mix(in srgb, var(--mp-ink) 28%, var(--mp-surface)) 0
+	);
+}
+.ap-try input::-moz-range-track {
+	height: 8px;
+	border-radius: 4px;
+	background: linear-gradient(
+		90deg,
+		var(--mp-ink) var(--at),
+		color-mix(in srgb, var(--mp-ink) 28%, var(--mp-surface)) 0
+	);
+}
+.ap-try input::-webkit-slider-thumb {
+	appearance: none;
+	width: 32px;
+	height: 32px;
+	margin-top: -12px;
+	border: 0;
+	border-radius: 11px;
+	background: var(--mp-ink);
+	box-shadow: 0 0 0 3px var(--mp-surface);
+}
+.ap-try input::-moz-range-thumb {
+	width: 32px;
+	height: 32px;
+	border: 0;
+	border-radius: 11px;
+	background: var(--mp-ink);
+	box-shadow: 0 0 0 3px var(--mp-surface);
+}
+.ap-outs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 24px;
+}
+.ap-outs > span {
+	display: flex;
+	flex-direction: column;
+}
+.ap-outs > span > span {
+	color: var(--mp-ink-2);
+	font-size: 13px;
+	line-height: 18px;
+}
+.ap-outs b {
+	font: 800 17px/22px var(--mp-font-round);
+}
+
+/* ---------- the key details ---------- */
+.ap-det {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	container: ap-det / inline-size;
+}
+.ap-kvs {
+	display: grid;
+	gap: 0 18px;
+}
+.ap-kv {
+	position: relative;
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	border-top: 1px solid var(--mp-line);
+}
+.ap-kf {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 1px;
+	box-sizing: border-box;
+	min-width: 0;
+	min-height: 52px;
+	padding: 7px 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+}
+button.ap-kf {
+	padding-right: 30px;
+	cursor: pointer;
+}
+.ap-kf > :is(.l, .s) {
+	color: var(--mp-ink-2);
+	font-size: 13px;
+	line-height: 18px;
+}
+.ap-kf > b {
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+.ap-kf > .lc {
+	position: absolute;
+	top: calc(50% - 9px);
+	right: 6px;
+	color: var(--mp-accent);
+}
+.ap-copy {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--mp-accent);
+	font: 600 13px/18px var(--mp-font);
+	cursor: pointer;
+}
+.ap-copy.done {
+	color: var(--mp-up);
+}
+@container ap-det (min-width: 400px) {
+	.ap-kvs:not(.one) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* ---------- rows that open over the page ---------- */
+.ap-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+	gap: 8px;
+}
+.ap-tile {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 56px;
+	padding: 8px 12px 9px 14px;
+	border: 0;
+	border-radius: 14px;
+	background: var(--mp-surface-2);
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.ap-tile > span {
+	flex: 1;
+	min-width: 0;
+}
+.ap-tile small {
+	display: block;
+	color: var(--mp-ink-2);
+	font-size: 13px;
+	line-height: 18px;
+}
+.ap-tile b {
+	display: block;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+/* ================= a phone: the sheet at its foot ================= */
+.ap-head {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: baseline;
+	gap: 0 12px;
+	color: inherit;
+	font: 400 14px/19px var(--mp-font);
+}
+.ap-head h2 {
+	font: 700 18px/24px var(--mp-font);
+	overflow-wrap: anywhere;
+}
+/* at the foot of the screen, under the page's own title; lifted, it says all of it */
+.ap-head.low h2 {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+.ap-head > b {
+	font: 800 26px/30px var(--mp-font-round);
+}
+.ap-head > span {
+	grid-column: 1 / -1;
+}
+.ap-body {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	color: var(--mp-ink);
+	font: 400 16px/21px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+}
+.ap-body .ap-btn {
+	flex: 1;
+	min-height: 48px;
+	box-shadow: none;
+}
+.ap-body .ap-btn:not(.main) {
+	background: var(--mp-surface-2);
+}
+.ap-body .ap-strip {
+	flex: none;
+	border-radius: 18px;
+}
+.ap-body .ap-cols {
+	display: flex;
+	flex-direction: column;
+	gap: 26px;
+	padding: 0;
+}
+.ap-body .ap-col {
+	gap: 26px;
+}
+.ap-body .ap-keep.wide {
+	padding: 0;
+}
+@container sht (max-width: 306px) {
+	.ap-body .ap-f {
+		padding-left: 14px;
+	}
+}
+
+/* ================= while it is read ================= */
+.ap.shape .ap-frame {
+	height: 580px;
+	background: linear-gradient(
+		180deg,
+		color-mix(in oklab, var(--mp-chart-2) 30%, var(--mp-surface)),
+		color-mix(in oklab, var(--mp-chart-2) 8%, var(--mp-surface)) 78%
+	);
+}
+.ap.shape.phone .ap-frame {
+	height: 480px;
+}
+.ap-soil {
+	position: absolute;
+	inset: auto 0 0;
+	height: 104px;
+	background: color-mix(in oklab, var(--mp-chart-3) 30%, var(--mp-surface));
+}
+.ap-isle {
+	position: absolute;
+	top: 190px;
+	left: 9%;
+	width: min(400px, 82%);
+	height: 210px;
+	border-radius: 50% 50% 46% 46% / 34% 34% 66% 66%;
+	background: color-mix(in oklab, var(--mp-ink) 12%, var(--mp-surface));
+}
+.ap-shown {
+	width: 78%;
+	height: 84px;
+	border-radius: 18px;
+}
+.ap.shape.phone .ap-shown {
+	height: 56px;
+}
+.ap.shape .ap-strip {
+	background: var(--mp-surface-2);
+}
+
+@media (hover: hover) {
+	button.ap-f:hover,
+	.ap-pen:hover {
+		background: color-mix(in srgb, var(--on, var(--mp-hero-ink)) 12%, transparent);
+	}
+	.ap-tile:hover {
+		background: color-mix(in srgb, var(--mp-ink) 7%, var(--mp-surface-2));
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.ap:not(.shape) .ap-tell > * {
+		animation: ap-in 320ms 60ms cubic-bezier(0.22, 0.9, 0.24, 1) backwards;
+	}
+	.ap:not(.shape) .ap-tell > :nth-child(n + 3) {
+		animation-delay: 150ms;
+	}
+	.ap-btn:active,
+	.ap-step:not([aria-disabled='true']):active {
+		transform: scale(0.97);
+	}
+}
+@keyframes ap-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.ap-words::before,
+	.ap-cell::after,
+	.ap-ev::after {
+		transition: none;
+	}
+}

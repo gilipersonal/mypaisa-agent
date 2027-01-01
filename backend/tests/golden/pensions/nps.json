@@ -5823,7 +5823,10 @@
 						0.378,
 						0.378,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.3855
+					}
 				},
 				{
 					"say": {
@@ -5852,7 +5855,10 @@
 						0.378,
 						0.3973,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.4053
+					}
 				},
 				{
 					"say": {
@@ -5881,7 +5887,10 @@
 						0.378,
 						0.4175,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.4259
+					}
 				},
 				{
 					"say": {
@@ -5910,7 +5919,10 @@
 						0.378,
 						0.4387,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.4474
+					}
 				},
 				{
 					"say": {
@@ -5939,7 +5951,10 @@
 						0.378,
 						0.4608,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.47
+					}
 				},
 				{
 					"say": {
@@ -5968,7 +5983,10 @@
 						0.378,
 						0.4839,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.4935
+					}
 				},
 				{
 					"say": {
@@ -5997,7 +6015,10 @@
 						0.378,
 						0.508,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.5181
+					}
 				},
 				{
 					"say": {
@@ -6026,7 +6047,10 @@
 						0.378,
 						0.5332,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.5438
+					}
 				},
 				{
 					"say": {
@@ -6055,7 +6079,10 @@
 						0.378,
 						0.5595,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.5707
+					}
 				},
 				{
 					"say": {
@@ -6084,7 +6111,10 @@
 						0.378,
 						0.587,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.5987
+					}
 				},
 				{
 					"say": {
@@ -6113,7 +6143,10 @@
 						0.378,
 						0.6157,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.628
+					}
 				},
 				{
 					"say": {
@@ -6142,7 +6175,10 @@
 						0.378,
 						0.6457,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.6586
+					}
 				},
 				{
 					"say": {
@@ -6171,7 +6207,10 @@
 						0.378,
 						0.6769,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.6904
+					}
 				},
 				{
 					"say": {
@@ -6200,7 +6239,10 @@
 						0.378,
 						0.7095,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.7237
+					}
 				},
 				{
 					"say": {
@@ -6229,7 +6271,10 @@
 						0.378,
 						0.7436,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.7584
+					}
 				},
 				{
 					"say": {
@@ -6258,7 +6303,10 @@
 						0.378,
 						0.779,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.7946
+					}
 				},
 				{
 					"say": {
@@ -6287,7 +6335,10 @@
 						0.378,
 						0.816,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.8324
+					}
 				},
 				{
 					"say": {
@@ -6316,7 +6367,10 @@
 						0.378,
 						0.8546,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.8717
+					}
 				},
 				{
 					"say": {
@@ -6345,7 +6399,10 @@
 						0.378,
 						0.8948,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.9127
+					}
 				},
 				{
 					"say": {
@@ -6374,7 +6431,10 @@
 						0.378,
 						0.9367,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 0.9555
+					}
 				},
 				{
 					"say": {
@@ -6403,7 +6463,10 @@
 						0.378,
 						0.9804,
 						0.4524
-					]
+					],
+					"time": {
+						"size": 1.0
+					}
 				}
 			]
 		}
@@ -13709,6 +13772,4432 @@
 					"y": 0.2315
 				}
 			]
+		},
+		"time": {
+			"shows": "gain",
+			"here": 60,
+			"today": 0.9,
+			"stops": [
+				{
+					"id": "value:0",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Dec 2021",
+					"short": "Dec 2021",
+					"day": "2021-12-23",
+					"done": true,
+					"fig": {
+						"amount": "212000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". Its growth is counted from here."
+						}
+					],
+					"at": 0.0,
+					"size": 0.0978,
+					"line": 1.0,
+					"lights": [
+						"at:2021-12-23"
+					]
+				},
+				{
+					"id": "value:1",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Jan 2022",
+					"short": "Jan 2022",
+					"day": "2022-01-23",
+					"done": true,
+					"fig": {
+						"amount": "219143",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "219143",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "773",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "6370",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "773",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.0153,
+					"size": 0.1011,
+					"line": 0.9965,
+					"lights": [
+						"at:2022-01-23"
+					]
+				},
+				{
+					"id": "value:2",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Feb 2022",
+					"short": "Feb 2022",
+					"day": "2022-02-23",
+					"done": true,
+					"fig": {
+						"amount": "226559",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "226559",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "1819",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "12740",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "1819",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.0306,
+					"size": 0.1045,
+					"line": 0.992,
+					"lights": [
+						"at:2022-02-23"
+					]
+				},
+				{
+					"id": "value:3",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Mar 2022",
+					"short": "Mar 2022",
+					"day": "2022-03-23",
+					"done": true,
+					"fig": {
+						"amount": "234850",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "234850",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "4357",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "18493",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "4357",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.0444,
+					"size": 0.1084,
+					"line": 0.9814,
+					"lights": [
+						"at:2022-03-23"
+					]
+				},
+				{
+					"id": "value:4",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 23 Apr 2022",
+					"short": "Apr 2022",
+					"day": "2022-04-23",
+					"done": true,
+					"fig": {
+						"amount": "236369",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "236369",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "494",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "24863",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "494",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.0596,
+					"size": 0.1091,
+					"line": 1.0,
+					"lights": [
+						"at:2022-04-23"
+					]
+				},
+				{
+					"id": "value:5",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 May 2022",
+					"short": "May 2022",
+					"day": "2022-05-23",
+					"done": true,
+					"fig": {
+						"amount": "237960",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "237960",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "5067",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "31027",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "5067",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.0744,
+					"size": 0.1098,
+					"line": 1.0,
+					"lights": [
+						"at:2022-05-23"
+					]
+				},
+				{
+					"id": "value:6",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Jun 2022",
+					"short": "Jun 2022",
+					"day": "2022-06-23",
+					"done": true,
+					"fig": {
+						"amount": "239710",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "239710",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "9687",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "37397",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "9687",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.0897,
+					"size": 0.1106,
+					"line": 1.0,
+					"lights": [
+						"at:2022-06-23"
+					]
+				},
+				{
+					"id": "value:7",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 23 Jul 2022",
+					"short": "Jul 2022",
+					"day": "2022-07-23",
+					"done": true,
+					"fig": {
+						"amount": "240032",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "240032",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "15530",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "43562",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "15530",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.1045,
+					"size": 0.1108,
+					"line": 1.0,
+					"lights": [
+						"at:2022-07-23"
+					]
+				},
+				{
+					"id": "value:8",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 23 Aug 2022",
+					"short": "Aug 2022",
+					"day": "2022-08-23",
+					"done": true,
+					"fig": {
+						"amount": "241132",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "241132",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "20800",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "49932",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "20800",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.1198,
+					"size": 0.1113,
+					"line": 1.0,
+					"lights": [
+						"at:2022-08-23"
+					]
+				},
+				{
+					"id": "value:9",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 23 Sep 2022",
+					"short": "Sep 2022",
+					"day": "2022-09-23",
+					"done": true,
+					"fig": {
+						"amount": "242494",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "242494",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "25807",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "56301",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "25807",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.135,
+					"size": 0.1119,
+					"line": 1.0,
+					"lights": [
+						"at:2022-09-23"
+					]
+				},
+				{
+					"id": "value:10",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Oct 2022",
+					"short": "Oct 2022",
+					"day": "2022-10-23",
+					"done": true,
+					"fig": {
+						"amount": "248008",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "248008",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "26458",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "62466",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "26458",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.1498,
+					"size": 0.1144,
+					"line": 1.0,
+					"lights": [
+						"at:2022-10-23"
+					]
+				},
+				{
+					"id": "value:11",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Nov 2022",
+					"short": "Nov 2022",
+					"day": "2022-11-23",
+					"done": true,
+					"fig": {
+						"amount": "251778",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "251778",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "29058",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "68836",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "29058",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.1651,
+					"size": 0.1162,
+					"line": 1.0,
+					"lights": [
+						"at:2022-11-23"
+					]
+				},
+				{
+					"id": "value:12",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 23 Dec 2022",
+					"short": "Dec 2022",
+					"day": "2022-12-23",
+					"done": true,
+					"fig": {
+						"amount": "256041",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "256041",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "30959",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "75000",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "30959",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.1799,
+					"size": 0.1181,
+					"line": 1.0,
+					"lights": [
+						"at:2022-12-23"
+					]
+				},
+				{
+					"id": "value:13",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 Jan 2023",
+					"short": "Jan 2023",
+					"day": "2023-01-23",
+					"done": true,
+					"fig": {
+						"amount": "264531",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "264531",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "28839",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "81370",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "28839",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.1952,
+					"size": 0.1221,
+					"line": 1.0,
+					"lights": [
+						"at:2023-01-23"
+					]
+				},
+				{
+					"id": "value:14",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Feb 2023",
+					"short": "Feb 2023",
+					"day": "2023-02-23",
+					"done": true,
+					"fig": {
+						"amount": "274990",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "274990",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "24750",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "87740",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "24750",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.2105,
+					"size": 0.1269,
+					"line": 1.0,
+					"lights": [
+						"at:2023-02-23"
+					]
+				},
+				{
+					"id": "value:15",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Mar 2023",
+					"short": "Mar 2023",
+					"day": "2023-03-23",
+					"done": true,
+					"fig": {
+						"amount": "285285",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "285285",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "20208",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "93493",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "20208",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.2243,
+					"size": 0.1316,
+					"line": 1.0,
+					"lights": [
+						"at:2023-03-23"
+					]
+				},
+				{
+					"id": "value:16",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Apr 2023",
+					"short": "Apr 2023",
+					"day": "2023-04-23",
+					"done": true,
+					"fig": {
+						"amount": "293178",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "293178",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "18685",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "99863",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "18685",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.2395,
+					"size": 0.1353,
+					"line": 1.0,
+					"lights": [
+						"at:2023-04-23"
+					]
+				},
+				{
+					"id": "value:17",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 23 May 2023",
+					"short": "May 2023",
+					"day": "2023-05-23",
+					"done": true,
+					"fig": {
+						"amount": "303868",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "303868",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "14159",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "106027",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "14159",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.2543,
+					"size": 0.1402,
+					"line": 1.0,
+					"lights": [
+						"at:2023-05-23"
+					]
+				},
+				{
+					"id": "value:18",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 23 Jun 2023",
+					"short": "Jun 2023",
+					"day": "2023-06-23",
+					"done": true,
+					"fig": {
+						"amount": "314656",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "314656",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "9741",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "112397",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "9741",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.2696,
+					"size": 0.1452,
+					"line": 1.0,
+					"lights": [
+						"at:2023-06-23"
+					]
+				},
+				{
+					"id": "value:19",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Jul 2023",
+					"short": "Jul 2023",
+					"day": "2023-07-23",
+					"done": true,
+					"fig": {
+						"amount": "323959",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "323959",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "6603",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "118562",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "6603",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.2844,
+					"size": 0.1495,
+					"line": 1.0,
+					"lights": [
+						"at:2023-07-23"
+					]
+				},
+				{
+					"id": "value:20",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Aug 2023",
+					"short": "Aug 2023",
+					"day": "2023-08-23",
+					"done": true,
+					"fig": {
+						"amount": "333220",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "333220",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "3712",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "124932",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "3712",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.2997,
+					"size": 0.1538,
+					"line": 1.0,
+					"lights": [
+						"at:2023-08-23"
+					]
+				},
+				{
+					"id": "value:21",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 23 Sep 2023",
+					"short": "Sep 2023",
+					"day": "2023-09-23",
+					"done": true,
+					"fig": {
+						"amount": "341033",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "341033",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "2268",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "131301",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "2268",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.315,
+					"size": 0.1574,
+					"line": 1.0,
+					"lights": [
+						"at:2023-09-23"
+					]
+				},
+				{
+					"id": "value:22",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 Oct 2023",
+					"short": "Oct 2023",
+					"day": "2023-10-23",
+					"done": true,
+					"fig": {
+						"amount": "345629",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "345629",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "3837",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "137466",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "3837",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.3297,
+					"size": 0.1595,
+					"line": 1.0,
+					"lights": [
+						"at:2023-10-23"
+					]
+				},
+				{
+					"id": "value:23",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Nov 2023",
+					"short": "Nov 2023",
+					"day": "2023-11-23",
+					"done": true,
+					"fig": {
+						"amount": "351974",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "351974",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "3862",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "143836",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "3862",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.345,
+					"size": 0.1624,
+					"line": 1.0,
+					"lights": [
+						"at:2023-11-23"
+					]
+				},
+				{
+					"id": "value:24",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 23 Dec 2023",
+					"short": "Dec 2023",
+					"day": "2023-12-23",
+					"done": true,
+					"fig": {
+						"amount": "356665",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "356665",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had lost "
+						},
+						{
+							"fig": {
+								"amount": "5335",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "150000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Lost by investing",
+							"fig": {
+								"amount": "5335",
+								"currency": "INR"
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.3598,
+					"size": 0.1646,
+					"line": 1.0,
+					"lights": [
+						"at:2023-12-23"
+					]
+				},
+				{
+					"id": "value:25",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 23 Jan 2024",
+					"short": "Jan 2024",
+					"day": "2024-01-23",
+					"done": true,
+					"fig": {
+						"amount": "369682",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "369682",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "303",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "157379",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "303",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.3751,
+					"size": 0.1706,
+					"line": 0.9992,
+					"lights": [
+						"at:2024-01-23"
+					]
+				},
+				{
+					"id": "value:26",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 23 Feb 2024",
+					"short": "Feb 2024",
+					"day": "2024-02-23",
+					"done": true,
+					"fig": {
+						"amount": "383109",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "383109",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "6351",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "164758",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "6351",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.3904,
+					"size": 0.1768,
+					"line": 0.9834,
+					"lights": [
+						"at:2024-02-23"
+					]
+				},
+				{
+					"id": "value:27",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 23 Mar 2024",
+					"short": "Mar 2024",
+					"day": "2024-03-23",
+					"done": true,
+					"fig": {
+						"amount": "395958",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "395958",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "12297",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "171661",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "12297",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.4047,
+					"size": 0.1827,
+					"line": 0.9689,
+					"lights": [
+						"at:2024-03-23"
+					]
+				},
+				{
+					"id": "value:28",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 23 Apr 2024",
+					"short": "Apr 2024",
+					"day": "2024-04-23",
+					"done": true,
+					"fig": {
+						"amount": "408702",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "408702",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "17662",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "179040",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "17662",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.4199,
+					"size": 0.1886,
+					"line": 0.9568,
+					"lights": [
+						"at:2024-04-23"
+					]
+				},
+				{
+					"id": "value:29",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 May 2024",
+					"short": "May 2024",
+					"day": "2024-05-23",
+					"done": true,
+					"fig": {
+						"amount": "421535",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "421535",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "23354",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "186181",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "23354",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.4347,
+					"size": 0.1945,
+					"line": 0.9446,
+					"lights": [
+						"at:2024-05-23"
+					]
+				},
+				{
+					"id": "value:30",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Jun 2024",
+					"short": "Jun 2024",
+					"day": "2024-06-23",
+					"done": true,
+					"fig": {
+						"amount": "436245",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "436245",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "30685",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "193560",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "30685",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.45,
+					"size": 0.2013,
+					"line": 0.9297,
+					"lights": [
+						"at:2024-06-23"
+					]
+				},
+				{
+					"id": "value:31",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 23 Jul 2024",
+					"short": "Jul 2024",
+					"day": "2024-07-23",
+					"done": true,
+					"fig": {
+						"amount": "446150",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "446150",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "33450",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "200700",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "33450",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.4648,
+					"size": 0.2059,
+					"line": 0.925,
+					"lights": [
+						"at:2024-07-23"
+					]
+				},
+				{
+					"id": "value:32",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 23 Aug 2024",
+					"short": "Aug 2024",
+					"day": "2024-08-23",
+					"done": true,
+					"fig": {
+						"amount": "456661",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "456661",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "36582",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "208079",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "36582",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.4801,
+					"size": 0.2107,
+					"line": 0.9199,
+					"lights": [
+						"at:2024-08-23"
+					]
+				},
+				{
+					"id": "value:33",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 Sep 2024",
+					"short": "Sep 2024",
+					"day": "2024-09-23",
+					"done": true,
+					"fig": {
+						"amount": "466613",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "466613",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "39155",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "215458",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "39155",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.4953,
+					"size": 0.2153,
+					"line": 0.9161,
+					"lights": [
+						"at:2024-09-23"
+					]
+				},
+				{
+					"id": "value:34",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Oct 2024",
+					"short": "Oct 2024",
+					"day": "2024-10-23",
+					"done": true,
+					"fig": {
+						"amount": "479208",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "479208",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "44609",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "222599",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "44609",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5101,
+					"size": 0.2211,
+					"line": 0.9069,
+					"lights": [
+						"at:2024-10-23"
+					]
+				},
+				{
+					"id": "value:35",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 23 Nov 2024",
+					"short": "Nov 2024",
+					"day": "2024-11-23",
+					"done": true,
+					"fig": {
+						"amount": "490971",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "490971",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "48993",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "229978",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "48993",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5254,
+					"size": 0.2266,
+					"line": 0.9002,
+					"lights": [
+						"at:2024-11-23"
+					]
+				},
+				{
+					"id": "value:36",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 Dec 2024",
+					"short": "Dec 2024",
+					"day": "2024-12-23",
+					"done": true,
+					"fig": {
+						"amount": "501972",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "501972",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "52853",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "237119",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "52853",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5402,
+					"size": 0.2316,
+					"line": 0.8947,
+					"lights": [
+						"at:2024-12-23"
+					]
+				},
+				{
+					"id": "value:37",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Jan 2025",
+					"short": "Jan 2025",
+					"day": "2025-01-23",
+					"done": true,
+					"fig": {
+						"amount": "518228",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "518228",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "61730",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "244498",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "61730",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5555,
+					"size": 0.2391,
+					"line": 0.8809,
+					"lights": [
+						"at:2025-01-23"
+					]
+				},
+				{
+					"id": "value:38",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Feb 2025",
+					"short": "Feb 2025",
+					"day": "2025-02-23",
+					"done": true,
+					"fig": {
+						"amount": "534757",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "534757",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "70880",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "251877",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "70880",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5708,
+					"size": 0.2468,
+					"line": 0.8675,
+					"lights": [
+						"at:2025-02-23"
+					]
+				},
+				{
+					"id": "value:39",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Mar 2025",
+					"short": "Mar 2025",
+					"day": "2025-03-23",
+					"done": true,
+					"fig": {
+						"amount": "550743",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "550743",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "80201",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "258542",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "80201",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5846,
+					"size": 0.2541,
+					"line": 0.8544,
+					"lights": [
+						"at:2025-03-23"
+					]
+				},
+				{
+					"id": "value:40",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Apr 2025",
+					"short": "Apr 2025",
+					"day": "2025-04-23",
+					"done": true,
+					"fig": {
+						"amount": "548905",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "548905",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "70984",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "265921",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "70984",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5998,
+					"size": 0.2533,
+					"line": 0.8707,
+					"lights": [
+						"at:2025-04-23"
+					]
+				},
+				{
+					"id": "value:41",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 23 May 2025",
+					"short": "May 2025",
+					"day": "2025-05-23",
+					"done": true,
+					"fig": {
+						"amount": "544944",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "544944",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "59882",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "273062",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "59882",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.6146,
+					"size": 0.2515,
+					"line": 0.8901,
+					"lights": [
+						"at:2025-05-23"
+					]
+				},
+				{
+					"id": "value:42",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 Jun 2025",
+					"short": "Jun 2025",
+					"day": "2025-06-23",
+					"done": true,
+					"fig": {
+						"amount": "540598",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "540598",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "48158",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "280440",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "48158",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.6299,
+					"size": 0.2495,
+					"line": 0.9109,
+					"lights": [
+						"at:2025-06-23"
+					]
+				},
+				{
+					"id": "value:43",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Jul 2025",
+					"short": "Jul 2025",
+					"day": "2025-07-23",
+					"done": true,
+					"fig": {
+						"amount": "556292",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "556292",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "56711",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "287581",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "56711",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.6447,
+					"size": 0.2567,
+					"line": 0.8981,
+					"lights": [
+						"at:2025-07-23"
+					]
+				},
+				{
+					"id": "value:44",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 23 Aug 2025",
+					"short": "Aug 2025",
+					"day": "2025-08-23",
+					"done": true,
+					"fig": {
+						"amount": "571007",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "571007",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "64047",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "294960",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "64047",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.66,
+					"size": 0.2635,
+					"line": 0.8878,
+					"lights": [
+						"at:2025-08-23"
+					]
+				},
+				{
+					"id": "value:45",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 23 Sep 2025",
+					"short": "Sep 2025",
+					"day": "2025-09-23",
+					"done": true,
+					"fig": {
+						"amount": "589887",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "589887",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "75548",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "302339",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "75548",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.6752,
+					"size": 0.2722,
+					"line": 0.8719,
+					"lights": [
+						"at:2025-09-23"
+					]
+				},
+				{
+					"id": "value:46",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Oct 2025",
+					"short": "Oct 2025",
+					"day": "2025-10-23",
+					"done": true,
+					"fig": {
+						"amount": "607162",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "607162",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "85682",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "309480",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "85682",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.69,
+					"size": 0.2802,
+					"line": 0.8589,
+					"lights": [
+						"at:2025-10-23"
+					]
+				},
+				{
+					"id": "value:47",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Nov 2025",
+					"short": "Nov 2025",
+					"day": "2025-11-23",
+					"done": true,
+					"fig": {
+						"amount": "627432",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "627432",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "98573",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "316859",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "98573",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7053,
+					"size": 0.2895,
+					"line": 0.8429,
+					"lights": [
+						"at:2025-11-23"
+					]
+				},
+				{
+					"id": "value:48",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 23 Dec 2025",
+					"short": "Dec 2025",
+					"day": "2025-12-23",
+					"done": true,
+					"fig": {
+						"amount": "645241",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "645241",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "109241",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "324000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "109241",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7201,
+					"size": 0.2977,
+					"line": 0.8307,
+					"lights": [
+						"at:2025-12-23"
+					]
+				},
+				{
+					"id": "value:49",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 23 Jan 2026",
+					"short": "Jan 2026",
+					"day": "2026-01-23",
+					"done": true,
+					"fig": {
+						"amount": "664628",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "664628",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "120482",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "332146",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "120482",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7354,
+					"size": 0.3067,
+					"line": 0.8187,
+					"lights": [
+						"at:2026-01-23"
+					]
+				},
+				{
+					"id": "value:50",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 Feb 2026",
+					"short": "Feb 2026",
+					"day": "2026-02-23",
+					"done": true,
+					"fig": {
+						"amount": "683621",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "683621",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "131329",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "340292",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "131329",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7507,
+					"size": 0.3155,
+					"line": 0.8079,
+					"lights": [
+						"at:2026-02-23"
+					]
+				},
+				{
+					"id": "value:51",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 Mar 2026",
+					"short": "Mar 2026",
+					"day": "2026-03-23",
+					"done": true,
+					"fig": {
+						"amount": "697139",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "697139",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "137489",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "347650",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "137489",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7645,
+					"size": 0.3217,
+					"line": 0.8028,
+					"lights": [
+						"at:2026-03-23"
+					]
+				},
+				{
+					"id": "value:52",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Apr 2026",
+					"short": "Apr 2026",
+					"day": "2026-04-23",
+					"done": true,
+					"fig": {
+						"amount": "708878",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "708878",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "141082",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "355796",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "141082",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7797,
+					"size": 0.3271,
+					"line": 0.801,
+					"lights": [
+						"at:2026-04-23"
+					]
+				},
+				{
+					"id": "value:53",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sat 23 May 2026",
+					"short": "May 2026",
+					"day": "2026-05-23",
+					"done": true,
+					"fig": {
+						"amount": "725647",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "725647",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "149968",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "363679",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "149968",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7945,
+					"size": 0.3348,
+					"line": 0.7933,
+					"lights": [
+						"at:2026-05-23"
+					]
+				},
+				{
+					"id": "value:54",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Tue 23 Jun 2026",
+					"short": "Jun 2026",
+					"day": "2026-06-23",
+					"done": true,
+					"fig": {
+						"amount": "739428",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "739428",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "155603",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "371825",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "155603",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.8098,
+					"size": 0.3412,
+					"line": 0.7896,
+					"lights": [
+						"at:2026-06-23"
+					]
+				},
+				{
+					"id": "value:55",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 23 Jul 2026",
+					"short": "Jul 2026",
+					"day": "2026-07-23",
+					"done": true,
+					"fig": {
+						"amount": "763525",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "763525",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "171817",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "379708",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "171817",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.8246,
+					"size": 0.3523,
+					"line": 0.775,
+					"lights": [
+						"at:2026-07-23"
+					]
+				},
+				{
+					"id": "value:56",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Sun 23 Aug 2026",
+					"short": "Aug 2026",
+					"day": "2026-08-23",
+					"done": true,
+					"fig": {
+						"amount": "783697",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "783697",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "183843",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "387854",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "183843",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.8399,
+					"size": 0.3616,
+					"line": 0.7654,
+					"lights": [
+						"at:2026-08-23"
+					]
+				},
+				{
+					"id": "value:57",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Sep 2026",
+					"short": "Sep 2026",
+					"day": "2026-09-23",
+					"done": true,
+					"fig": {
+						"amount": "801647",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "801647",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "193647",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "396000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "193647",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.8551,
+					"size": 0.3699,
+					"line": 0.7584,
+					"lights": [
+						"at:2026-09-23"
+					]
+				},
+				{
+					"id": "value:58",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Fri 23 Oct 2026",
+					"short": "Oct 2026",
+					"day": "2026-10-23",
+					"done": true,
+					"fig": {
+						"amount": "813464",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "813464",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "197552",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "403912",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "197552",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.8699,
+					"size": 0.3754,
+					"line": 0.7571,
+					"lights": [
+						"at:2026-10-23"
+					]
+				},
+				{
+					"id": "value:59",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Mon 23 Nov 2026",
+					"short": "Nov 2026",
+					"day": "2026-11-23",
+					"done": true,
+					"fig": {
+						"amount": "826550",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "826550",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "202462",
+								"currency": "INR",
+								"pre": "≈ "
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "412088",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "202462",
+								"currency": "INR",
+								"pre": "≈ "
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.8852,
+					"size": 0.3814,
+					"line": 0.7551,
+					"lights": [
+						"at:2026-11-23"
+					]
+				},
+				{
+					"id": "value:60",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Wed 23 Dec 2026",
+					"short": "Dec 2026",
+					"day": "2026-12-23",
+					"done": true,
+					"fig": {
+						"amount": "835512",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "It was worth "
+						},
+						{
+							"fig": {
+								"amount": "835512",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". It had gained "
+						},
+						{
+							"fig": {
+								"amount": "203512",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " by investing since Dec 2021."
+						}
+					],
+					"pairs": [
+						{
+							"key": "base",
+							"label": "There 5 years ago",
+							"fig": {
+								"amount": "212000",
+								"currency": "INR"
+							}
+						},
+						{
+							"key": "paid",
+							"label": "Paid in since",
+							"fig": {
+								"amount": "420000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Grown by investing",
+							"fig": {
+								"amount": "203512",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.9,
+					"size": 0.3855,
+					"line": 0.7564,
+					"lights": [
+						"at:2026-12-23",
+						"now",
+						"gain",
+						"in"
+					]
+				},
+				{
+					"id": "unlock",
+					"mark": "unlock",
+					"name": "It opens",
+					"label": "At 60",
+					"short": "At 60",
+					"text": [
+						{
+							"text": "Nothing can be taken before then. What it will be worth then is not known."
+						}
+					],
+					"at": 1.0
+				}
+			]
 		}
-	}
+	},
+	"what": "nps",
+	"where": "IN"
 }

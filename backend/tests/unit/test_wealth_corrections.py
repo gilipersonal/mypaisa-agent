@@ -410,3 +410,35 @@ def test_ma471_ac1_a_number_with_letters_on_record_is_corrected_as_it_is_written
     for typed in (*refused, "N\u00c9 4410", "NG" + "0" * 33, "------", ""):
         with pytest.raises(KindViolation, match="digits or letters"):
             value_for(figure, typed, state_of(), TODAY)
+
+
+# ---------- what a home is (MA-503) ----------
+
+
+@pytest.mark.parametrize(
+    ("typed", "kept"),
+    [("house", "house"), ("Flat", "flat"), (" VILLA ", "villa"), ("pLoT\n", "plot")],
+)
+def test_ma503_a_home_is_one_of_its_four_words_in_any_case(typed: str, kept: str) -> None:
+    figure = figure_of(SPECS["property"], state_of(), "form")
+    assert figure == Figure(FieldType.TEXT, "form", None, OPENED)
+    assert current_text(figure.type, figure.stands) == "", "a home told nothing yet has a pencil that is empty"
+    assert value_for(figure, typed, state_of(), TODAY) == kept
+
+
+@pytest.mark.parametrize(
+    "typed", ["", " ", "bungalow", "apartment", "building", "silver", "flats", "flat villa", "fl\u00e4t"]
+)
+def test_ma503_any_other_word_is_refused_and_not_said_back(typed: str) -> None:
+    figure = figure_of(SPECS["property"], state_of(), "form")
+    with pytest.raises(KindViolation) as refused:
+        value_for(figure, typed, state_of(), TODAY)
+    assert str(refused.value) == "A home is one of these: house, flat, villa or plot."
+
+
+def test_ma503_only_a_property_that_has_the_field_takes_it() -> None:
+    for spec in load_catalogue():
+        if (spec.kind, spec.version) == ("property", 5):
+            continue
+        with pytest.raises(NotCorrectable):
+            figure_of(spec, state_of(), "form")

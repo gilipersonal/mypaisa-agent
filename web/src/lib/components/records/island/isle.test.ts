@@ -1,0 +1,207 @@
+import * as THREE from 'three';
+import { describe, expect, test, vi } from 'vitest';
+import type { Shape } from '#lib/world/flat/pen.ts';
+import { makeStuff } from '#lib/world/stuff.ts';
+import type { AssetWhat } from '#lib/wealth/what.ts';
+import { seen, type Look } from '../../through/camera.ts';
+import type { Pose, Put, SolidBody } from '../../through/types.ts';
+import { dropped, faded } from './flat/thing.ts';
+import { islandOf, type Island } from './isle.ts';
+import { balances, deposit, single, term, TIMES } from './testing.ts';
+
+const WHATS = Object.keys(TIMES) as AssetWhat[];
+const at = (pos: number, more: Partial<Pose> = {}): Pose => ({
+	pos,
+	sway: 0.02,
+	free: 0,
+	spin: 0,
+	hidden: 0,
+	night: false,
+	lit: () => 0,
+	...more
+});
+const LOOK: Look = { x: 0, y: 1, z: 0, side: 0, up: 0.28, far: 35, lens: 1800, cx: 300, cy: 200 };
+const put: Put = (v) => seen(v, LOOK);
+const lit = (one: string) => (key: string) => (key === one ? 1 : -1);
+
+const isle = (what: AssetWhat, more: Partial<Parameters<typeof islandOf>[0]> = {}): Island =>
+	islandOf({ what, id: 'a', where: 'GB', time: TIMES[what](), ...more });
+const all = (shapes: readonly Shape[]): Shape[] => shapes.flatMap((s) => [s, ...all(s.kids)]);
+const partsOf = (shapes: readonly Shape[]): Set<unknown> => new Set(all(shapes).map((s) => s.at['data-part']));
+
+function meshesOf(body: SolidBody): THREE.Mesh<THREE.BufferGeometry, THREE.Material>[] {
+	const out: THREE.Mesh<THREE.BufferGeometry, THREE.Material>[] = [];
+	for (const group of [body.still, body.ground, ...(body.fixed ? [body.fixed] : [])])
+		group.traverseVisible((one) => {
+			if (one instanceof THREE.Mesh) out.push(one as THREE.Mesh<THREE.BufferGeometry, THREE.Material>);
+		});
+	return out;
+}
+const cornersOf = (body: SolidBody): number =>
+	meshesOf(body).reduce((sum, mesh) => sum + mesh.geometry.getAttribute('position').count, 0);
+
+describe.each(WHATS)('MA-501: the island of a %s', (what) => {
+	const subject = isle(what);
+	const places = [0, subject.dial.now, subject.dial.last - 0.3, subject.dial.last].filter((pos) => pos >= 0);
+
+	test('MA-501: has every date of its record on the rim, and opens at today’s', () => {
+		const time = TIMES[what]();
+		expect(subject.stops.map(({ id }) => id)).toEqual(time.stops.map(({ id }) => id));
+		expect(subject.stops.map((stop) => stop.at)).toEqual(time.stops.map((_, i) => i));
+		expect(subject.dial).toMatchObject({ now: time.here, last: time.stops.length - 1, rest: 'stops' });
+		expect(subject.hour?.(subject.dial.now)).toBeCloseTo(0.12, 9);
+	});
+	test('MA-501: stands in 3D, by day and by night, with no corner lost, within what the camera holds', () => {
+		for (const night of [false, true]) {
+			const body = subject.solid(makeStuff(THREE, night));
+			for (const pos of places) body.move(at(pos));
+			for (const { geometry } of meshesOf(body))
+				expect((geometry.getAttribute('position').array as Float32Array).every(Number.isFinite)).toBe(true);
+			expect(cornersOf(body) / 3).toBeLessThan(90_000);
+			body.move(at(subject.dial.now));
+			body.still.updateMatrixWorld(true);
+			const shown = meshesOf(body).filter(({ material }) => !material.clippingPlanes);
+			const top = Math.max(...shown.map((mesh) => new THREE.Box3().setFromObject(mesh, true).max.y));
+			expect(top).toBeLessThan(subject.bounds.top + 1);
+			expect(Boolean(body.fixed)).toBe(subject.dial.last > 0);
+			expect(() => body.free?.()).not.toThrow();
+		}
+	});
+	test('MA-501: is drawn on paper, by day and by night, hidden too, with no number lost', () => {
+		for (const night of [false, true]) {
+			const body = subject.flat(night);
+			for (const pos of places)
+				for (const hidden of [0, 1]) {
+					const shapes = all(body.draw(at(pos, { hidden, night }), put));
+					expect(shapes.length).toBeGreaterThan(60);
+					expect(JSON.stringify(shapes)).not.toMatch(/NaN|undefined|null|Infinity/);
+				}
+		}
+	});
+	test('MA-501: one date alone is a still island, and its thing arrives', () => {
+		const still = isle(what, { time: single() });
+		expect(still.dial.last).toBe(0);
+		const body = still.solid(makeStuff(THREE, false));
+		for (const come of [0, 0.5, 1]) body.move(at(0, { come }));
+		expect(body.fixed).toBeUndefined();
+		expect(still.flat(false).draw(at(0, { come: 0.3 }), put).length).toBeGreaterThan(40);
+	});
+});
+
+describe('MA-501: the parts of an island', () => {
+	test('MA-501: an investment account is the briefcase, never the market hall', () => {
+		const shapes = isle('investment_account').flat(false).draw(at(6), put);
+		const hall = isle('investment_account', { form: 'market' as never });
+		expect(all(shapes).length).toBeGreaterThan(100);
+		expect(JSON.stringify(all(hall.flat(false).draw(at(6), put)).length)).toBe(JSON.stringify(all(shapes).length));
+	});
+	test('MA-501: a pressed part answers in the record’s own name, in 3D and on paper', () => {
+		const house = isle('house');
+		const body = house.solid(makeStuff(THREE, false));
+		body.move(at(2));
+		const solid = new Set(meshesOf(body).map((mesh) => house.partOf(mesh)));
+		expect(solid).toEqual(new Set([null, 'value', 'owed', 'own']));
+		expect(partsOf(house.flat(false).draw(at(2), put))).toEqual(new Set([undefined, 'whole', 'owed', 'own']));
+		expect(house.partOf({ userData: { part: 'whole' } })).toBe('value');
+		expect(house.partOf({ userData: {} })).toBeNull();
+		expect(house.partOf({ userData: null })).toBeNull();
+		expect(house.partOf(null)).toBeNull();
+		expect(house.partOf('word')).toBeNull();
+	});
+	test('MA-501: a pressed mark is its place, and nothing else is one', () => {
+		const house = isle('house');
+		expect(house.placeOf?.({ userData: { place: '2' } }, at(0))).toBe(2);
+		expect(house.placeOf?.({ userData: { place: 0 } }, at(0))).toBe(0);
+		expect(house.placeOf?.({ userData: { part: 'own' } }, at(0))).toBeNull();
+		const marks = house
+			.flat(false)
+			.draw(at(0), put)
+			.map((s) => s.at['data-place']);
+		expect(marks.filter((place) => place !== undefined).sort()).toEqual([0, 1, 2]);
+	});
+	test('MA-501: a coin answers by the day it came', () => {
+		const shapes = isle('fixed_deposit').flat(false).draw(at(4), put);
+		expect([...partsOf(shapes)]).toEqual(expect.arrayContaining(['in', 'step:1', 'step:4', 'end']));
+		expect(isle('fixed_deposit').partOf({ userData: { part: 'step:1' } })).toBe('step:1');
+	});
+	test('MA-501: the part that is picked keeps its colour and the rest step back', () => {
+		for (const what of ['house', 'fixed_deposit'] as const) {
+			const key = what === 'house' ? 'owed' : 'in';
+			const pose = at(isle(what).dial.now, { lit: lit(key) });
+			const body = isle(what).solid(makeStuff(THREE, false));
+			body.move(pose);
+			const shade = (part: string | undefined): number => {
+				const mesh = meshesOf(body).find(({ userData }) => userData.part === part);
+				return (mesh?.material as THREE.MeshLambertMaterial).color.r;
+			};
+			expect(shade(key)).toBe(1);
+			expect(shade(undefined)).toBeLessThan(0.7);
+			const paper = isle(what).flat(true);
+			expect(JSON.stringify(paper.draw(pose, put))).not.toBe(
+				JSON.stringify(paper.draw({ ...pose, lit: () => 0 }, put))
+			);
+		}
+		expect(
+			faded([{ tag: 'path', at: { fill: 'none', stroke: '#000000' }, kids: [] }], '#ffffff', 1)[0]?.at
+		).toMatchObject({
+			fill: 'none',
+			stroke: expect.not.stringContaining('#000000') as string
+		});
+	});
+	test('MA-501: a try moves the same island, and null puts it back', () => {
+		const house = isle('house', { tried: { size: 1.3, line: 0.2 } });
+		const body = house.flat(false);
+		const tried = JSON.stringify(body.draw(at(2), put));
+		house.try(null);
+		const back = JSON.stringify(body.draw(at(2), put));
+		expect(back).not.toBe(tried);
+		expect(house.anchor('owed', at(2))?.at).toEqual(isle('house').anchor('owed', at(2))?.at);
+	});
+	test('MA-501: more dates than a rim can hold: only those round the front are drawn, and each of them is', () => {
+		for (const [what, time] of [
+			['mutual_fund', balances('value', 60)],
+			['investment_account', balances('balance', 60, 90)],
+			['fixed_deposit', deposit(60, 30)],
+			['mis', term('payout', 40, 20)]
+		] as const) {
+			const crowd = isle(what, { time });
+			const count = (shapes: readonly Shape[]) => shapes.filter((s) => s.at['data-place'] !== undefined).length;
+			expect(crowd.stops).toHaveLength(time.stops.length);
+			const shown = count(crowd.flat(false).draw(at(30), put));
+			expect(shown).toBeGreaterThan(18);
+			expect(shown).toBeLessThan(26);
+			const body = crowd.solid(makeStuff(THREE, false));
+			body.move(at(30));
+			const marks = body.ground.children.filter((one) => one.visible && one.userData.place !== undefined);
+			expect(marks).toHaveLength(shown);
+		}
+	});
+	test('MA-501: a picture with the same look is not built again, and one with another frees the last', () => {
+		const body = isle('mutual_fund').solid(makeStuff(THREE, false));
+		body.move(at(3));
+		const free = vi.spyOn(THREE.BufferGeometry.prototype, 'dispose');
+		body.move(at(3.0001));
+		expect(free).not.toHaveBeenCalled();
+		body.move(at(9));
+		expect(free).toHaveBeenCalled();
+		free.mockRestore();
+	});
+	test('MA-501: on paper the coin comes down over the door of the bank, and the safe opens', () => {
+		const bank = isle('savings_account').flat(false);
+		const moving = (pose: Pose): number =>
+			all(bank.draw(pose, put)).filter((s) => String(s.at.transform ?? '').startsWith('translate(0 -')).length;
+		expect(moving(at(0, { come: 0.2 }))).toBe(1);
+		expect(moving(at(0))).toBe(0);
+		expect([dropped(0), dropped(0.62)]).toEqual([-62, -0]);
+		expect(Math.abs(dropped(1))).toBeLessThan(1e-9);
+		const safe = isle('fixed_deposit').flat(false);
+		const count = (pos: number) => all(safe.draw(at(pos), put)).length;
+		expect(count(8)).toBeGreaterThan(count(7) + 20);
+		for (const pos of [7.5, 7.7, 7.75, 7.8]) expect(count(pos)).toBeGreaterThan(0);
+	});
+	test('MA-501: a dial gone through from end to end keeps no more pictures than it needs', () => {
+		const fund = isle('mutual_fund', { time: balances('value', 30) }).flat(false);
+		for (let pos = 0; pos < 29; pos += 0.1) fund.draw(at(pos), put);
+		expect(fund.draw(at(29), put).length).toBeGreaterThan(60);
+	});
+});

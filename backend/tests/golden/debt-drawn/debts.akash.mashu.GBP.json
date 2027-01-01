@@ -5,8 +5,12 @@
 			{
 				"id": "mortgage",
 				"kind": "mortgage",
+				"what": "mortgage",
+				"where": "GB",
+				"form": "house",
 				"title": "Mortgage",
 				"by": "Nationwide",
+				"held": "Nationwide",
 				"tone": "c2",
 				"owners": ["akash", "mashu"],
 				"who": "Joint",
@@ -258,8 +262,11 @@
 			{
 				"id": "personal_loan_1",
 				"kind": "personal_loan",
+				"what": "personal_loan",
+				"where": "GB",
 				"title": "Personal loan",
 				"by": "HSBC",
+				"held": "HSBC",
 				"tone": "c3",
 				"owners": ["mashu"],
 				"who": "Mashu",
@@ -280,6 +287,8 @@
 			{
 				"id": "bnpl_1",
 				"kind": "bnpl",
+				"what": "bnpl",
+				"where": "GB",
 				"title": "Monzo Flex",
 				"tone": "c1",
 				"owners": ["mashu"],
@@ -300,6 +309,11 @@
 				"pay": {"fig": {"amount": "125", "currency": "GBP"}},
 				"next": {"day": "2027-01-01", "what": "Monzo Flex"}
 			}
+		],
+		"types": [
+			{"what": "mortgage", "count": 1, "fig": {"amount": "111540", "currency": "GBP"}},
+			{"what": "personal_loan", "count": 1, "fig": {"amount": "7381", "currency": "GBP"}},
+			{"what": "bnpl", "count": 1, "fig": {"amount": "375", "currency": "GBP"}}
 		],
 		"ends": [
 			{"at": 3, "ids": ["bnpl_1"], "gone": 1, "frees": {"amount": "125", "currency": "GBP"}},

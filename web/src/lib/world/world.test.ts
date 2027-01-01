@@ -396,6 +396,15 @@ describe('where things are and what a finger is on', () => {
 		tap(3, 3);
 		expect(said).toHaveLength(before);
 	});
+	it('MA-503: the place of a thing is its highest point, so that its plate’s pole ends on it', () => {
+		const w = open();
+		w.near('pensions');
+		page.run(2000);
+		const { x, box, low } = spot(w, 'pensions-0');
+		// a rocking chair's back leans out to the left of its middle
+		expect(low.x - x).toBeGreaterThan((box.b - box.t) * 0.1);
+		expect(box.b).toBeGreaterThan(low.y);
+	});
 	it('MA-497: one behind another is not seen, and has no plate to stand on it', () => {
 		const w = open();
 		const all = ISLES.map((k) => spot(w, k.id));

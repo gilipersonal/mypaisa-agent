@@ -3,11 +3,13 @@
  * things on each island, the same places and events as the 3D one, so labels sit right in both. This file holds where
  * everything is going and when; `scene.ts` draws one moment of it. At rest nothing runs. */
 import '#lib/styles/isles-flat.css';
+import '#lib/styles/isles-flat-things.css';
 import type {
 	IsleKind,
 	Level,
 	MonthPose,
 	Pick,
+	Spot,
 	World,
 	WorldEvents,
 	WorldOptions,
@@ -298,6 +300,11 @@ export function drawnWorld(o: WorldOptions): World {
 		}
 		move('dim', parts ? 1 : 0, ms);
 	}
+	/** By day or by night: the sky is the stylesheet's, and each thing's picture has its own colours. */
+	function lightUp(): void {
+		scene.light(night);
+		for (const isle of scene.isles) isle.light(night);
+	}
 	function light(): void {
 		for (const isle of scene.isles)
 			for (const [id, { node }] of isle.things)
@@ -305,6 +312,7 @@ export function drawnWorld(o: WorldOptions): World {
 	}
 	function build(): void {
 		scene.build(isles, stones, hidden);
+		lightUp();
 		for (const s of stones) dials.set(`left:${s.id}`, dials.get(`left:${s.id}`, 1));
 		for (const kind of kinds) {
 			dials.set(`part:${kind}`, part(kind));
@@ -318,8 +326,13 @@ export function drawnWorld(o: WorldOptions): World {
 
 	/* ---------- the hand ---------- */
 
-	const at = (id: string) =>
-		scene.at(id, { front, thing: level === 2 ? thing : null, lit: (r, k) => !keep || keep(r, k) });
+	/** Where a thing is, is its highest point: a plate's pole ends there, and not in the air beside it. */
+	function at(id: string): Spot | null {
+		const s = scene.at(id, { front, thing: level === 2 ? thing : null, lit: (r, k) => !keep || keep(r, k) });
+		const isle = scene.isles.find((i) => i.things.has(id));
+		const peak = isle?.things.get(id)?.peak ?? 0;
+		return s && isle ? { ...s, x: s.x + peak * isle.pose.u } : s;
+	}
 
 	/** The nearest of these that a finger there is on, each answering at least 22 px round its middle. */
 	function reached(x: number, y: number, picks: readonly Pick[]): Pick | null {
@@ -328,7 +341,7 @@ export function drawnWorld(o: WorldOptions): World {
 		for (const pick of picks) {
 			const s = at(pick.stone ?? pick.record ?? pick.kind ?? '');
 			if (!s?.seen) continue;
-			const dx = Math.abs(x - s.x) / Math.max(s.size, 22);
+			const dx = Math.abs(x - (s.box.l + s.box.r) / 2) / Math.max(s.size, 22);
 			const dy = Math.abs(y - (s.box.t + s.box.b) / 2) / Math.max((s.box.b - s.box.t) / 2, 22);
 			const far = Math.hypot(dx, dy);
 			if (dx <= 1 && dy <= 1 && far < least) {
@@ -425,7 +438,6 @@ export function drawnWorld(o: WorldOptions): World {
 
 	scene.view.classList.toggle('wf-calm', o.calm);
 	build();
-	scene.light(night);
 	scene.measure();
 	settleRoom(0);
 	turn = Math.max(0, kinds.indexOf(o.front ?? kinds[0] ?? 'property'));
@@ -497,7 +509,7 @@ export function drawnWorld(o: WorldOptions): World {
 		night(on) {
 			if (on === night) return;
 			night = on;
-			scene.light(on);
+			lightUp();
 			wake();
 		},
 		pad(to, ms = 340) {

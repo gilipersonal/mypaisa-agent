@@ -36,6 +36,7 @@ import {
 } from './ring.ts';
 import { arcAt, groundCss } from './sky.ts';
 import { makeStage, tagOf, type Built, type Moment, type Stage, type StageIsle, type StageStone } from './stage.ts';
+import { crowned } from './tops.ts';
 import type {
 	Box,
 	IsleKind,
@@ -597,7 +598,9 @@ export function makeWorld(T: Three, o: WorldOptions, opening: Opening): RealWorl
 					it.middle < k.box.b - k.size * 0.3
 				);
 			});
-		return { x: it.x, y: it.y, seen, front: it.front, box: it.box, low: it.low, size: it.size };
+		const spot = { x: it.x, y: it.y, seen, front: it.front, box: it.box, low: it.low, size: it.size };
+		const top = it.isle === null ? undefined : stage?.isles[it.isle]?.tops.get(id);
+		return top ? crowned(spot, top) : spot;
 	}
 
 	const ray = new T.Raycaster();

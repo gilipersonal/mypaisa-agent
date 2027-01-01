@@ -138,6 +138,8 @@
 	"drawn": {
 		"today": "2026-12-24",
 		"kind": "personal_loan",
+		"what": "personal_loan",
+		"where": "GB",
 		"title": "Kitchen loan",
 		"tone": "c3",
 		"who": "Mashu’s",
@@ -197,7 +199,14 @@
 					"off": {"amount": "155", "currency": "GBP"},
 					"interestLeft": {"amount": "643", "currency": "GBP"},
 					"still": {"amount": "9488", "currency": "GBP"},
-					"cut": {"off": 0.016, "interest": 0.0046, "interestLeft": 0.0664, "left": 0.913}
+					"cut": {"off": 0.016, "interest": 0.0046, "interestLeft": 0.0664, "left": 0.913},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "155", "currency": "GBP"},
+						"interest": {"amount": "45", "currency": "GBP"},
+						"offY": 0.775,
+						"interestY": 0.225
+					}
 				},
 				{
 					"month": "2027-02",
@@ -210,7 +219,14 @@
 					"off": {"amount": "311", "currency": "GBP"},
 					"interestLeft": {"amount": "599", "currency": "GBP"},
 					"still": {"amount": "9288", "currency": "GBP"},
-					"cut": {"off": 0.0321, "interest": 0.0092, "interestLeft": 0.0618, "left": 0.8969}
+					"cut": {"off": 0.0321, "interest": 0.0092, "interestLeft": 0.0618, "left": 0.8969},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "156", "currency": "GBP"},
+						"interest": {"amount": "44", "currency": "GBP"},
+						"offY": 0.7789,
+						"interestY": 0.2211
+					}
 				},
 				{
 					"month": "2027-03",
@@ -223,7 +239,14 @@
 					"off": {"amount": "467", "currency": "GBP"},
 					"interestLeft": {"amount": "555", "currency": "GBP"},
 					"still": {"amount": "9088", "currency": "GBP"},
-					"cut": {"off": 0.0482, "interest": 0.0137, "interestLeft": 0.0573, "left": 0.8808}
+					"cut": {"off": 0.0482, "interest": 0.0137, "interestLeft": 0.0573, "left": 0.8808},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "157", "currency": "GBP"},
+						"interest": {"amount": "43", "currency": "GBP"},
+						"offY": 0.7828,
+						"interestY": 0.2172
+					}
 				},
 				{
 					"month": "2027-04",
@@ -236,7 +259,14 @@
 					"off": {"amount": "625", "currency": "GBP"},
 					"interestLeft": {"amount": "513", "currency": "GBP"},
 					"still": {"amount": "8888", "currency": "GBP"},
-					"cut": {"off": 0.0645, "interest": 0.0181, "interestLeft": 0.053, "left": 0.8644}
+					"cut": {"off": 0.0645, "interest": 0.0181, "interestLeft": 0.053, "left": 0.8644},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "157", "currency": "GBP"},
+						"interest": {"amount": "43", "currency": "GBP"},
+						"offY": 0.7867,
+						"interestY": 0.2133
+					}
 				},
 				{
 					"month": "2027-05",
@@ -249,7 +279,14 @@
 					"off": {"amount": "783", "currency": "GBP"},
 					"interestLeft": {"amount": "471", "currency": "GBP"},
 					"still": {"amount": "8688", "currency": "GBP"},
-					"cut": {"off": 0.0808, "interest": 0.0224, "interestLeft": 0.0486, "left": 0.8482}
+					"cut": {"off": 0.0808, "interest": 0.0224, "interestLeft": 0.0486, "left": 0.8482},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "158", "currency": "GBP"},
+						"interest": {"amount": "42", "currency": "GBP"},
+						"offY": 0.7906,
+						"interestY": 0.2094
+					}
 				},
 				{
 					"month": "2027-06",
@@ -262,7 +299,14 @@
 					"off": {"amount": "942", "currency": "GBP"},
 					"interestLeft": {"amount": "430", "currency": "GBP"},
 					"still": {"amount": "8488", "currency": "GBP"},
-					"cut": {"off": 0.0972, "interest": 0.0266, "interestLeft": 0.0444, "left": 0.8318}
+					"cut": {"off": 0.0972, "interest": 0.0266, "interestLeft": 0.0444, "left": 0.8318},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "159", "currency": "GBP"},
+						"interest": {"amount": "41", "currency": "GBP"},
+						"offY": 0.7946,
+						"interestY": 0.2054
+					}
 				},
 				{
 					"month": "2027-07",
@@ -275,7 +319,14 @@
 					"off": {"amount": "1101", "currency": "GBP"},
 					"interestLeft": {"amount": "389", "currency": "GBP"},
 					"still": {"amount": "8288", "currency": "GBP"},
-					"cut": {"off": 0.1136, "interest": 0.0309, "interestLeft": 0.0402, "left": 0.8153}
+					"cut": {"off": 0.1136, "interest": 0.0309, "interestLeft": 0.0402, "left": 0.8153},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "160", "currency": "GBP"},
+						"interest": {"amount": "40", "currency": "GBP"},
+						"offY": 0.7985,
+						"interestY": 0.2015
+					}
 				},
 				{
 					"month": "2027-08",
@@ -288,7 +339,14 @@
 					"off": {"amount": "1262", "currency": "GBP"},
 					"interestLeft": {"amount": "350", "currency": "GBP"},
 					"still": {"amount": "8088", "currency": "GBP"},
-					"cut": {"off": 0.1303, "interest": 0.0349, "interestLeft": 0.0361, "left": 0.7987}
+					"cut": {"off": 0.1303, "interest": 0.0349, "interestLeft": 0.0361, "left": 0.7987},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "161", "currency": "GBP"},
+						"interest": {"amount": "39", "currency": "GBP"},
+						"offY": 0.8025,
+						"interestY": 0.1975
+					}
 				},
 				{
 					"month": "2027-09",
@@ -301,7 +359,14 @@
 					"off": {"amount": "1423", "currency": "GBP"},
 					"interestLeft": {"amount": "311", "currency": "GBP"},
 					"still": {"amount": "7888", "currency": "GBP"},
-					"cut": {"off": 0.1469, "interest": 0.0389, "interestLeft": 0.0321, "left": 0.7821}
+					"cut": {"off": 0.1469, "interest": 0.0389, "interestLeft": 0.0321, "left": 0.7821},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "161", "currency": "GBP"},
+						"interest": {"amount": "39", "currency": "GBP"},
+						"offY": 0.8065,
+						"interestY": 0.1935
+					}
 				},
 				{
 					"month": "2027-10",
@@ -314,7 +379,14 @@
 					"off": {"amount": "1585", "currency": "GBP"},
 					"interestLeft": {"amount": "273", "currency": "GBP"},
 					"still": {"amount": "7688", "currency": "GBP"},
-					"cut": {"off": 0.1636, "interest": 0.0428, "interestLeft": 0.0282, "left": 0.7654}
+					"cut": {"off": 0.1636, "interest": 0.0428, "interestLeft": 0.0282, "left": 0.7654},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "162", "currency": "GBP"},
+						"interest": {"amount": "38", "currency": "GBP"},
+						"offY": 0.8106,
+						"interestY": 0.1894
+					}
 				},
 				{
 					"month": "2027-11",
@@ -327,7 +399,14 @@
 					"off": {"amount": "1748", "currency": "GBP"},
 					"interestLeft": {"amount": "236", "currency": "GBP"},
 					"still": {"amount": "7488", "currency": "GBP"},
-					"cut": {"off": 0.1804, "interest": 0.0467, "interestLeft": 0.0244, "left": 0.7485}
+					"cut": {"off": 0.1804, "interest": 0.0467, "interestLeft": 0.0244, "left": 0.7485},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "163", "currency": "GBP"},
+						"interest": {"amount": "37", "currency": "GBP"},
+						"offY": 0.8146,
+						"interestY": 0.1854
+					}
 				},
 				{
 					"month": "2027-12",
@@ -340,7 +419,14 @@
 					"off": {"amount": "1912", "currency": "GBP"},
 					"interestLeft": {"amount": "200", "currency": "GBP"},
 					"still": {"amount": "7288", "currency": "GBP"},
-					"cut": {"off": 0.1974, "interest": 0.0504, "interestLeft": 0.0206, "left": 0.7316}
+					"cut": {"off": 0.1974, "interest": 0.0504, "interestLeft": 0.0206, "left": 0.7316},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "164", "currency": "GBP"},
+						"interest": {"amount": "36", "currency": "GBP"},
+						"offY": 0.8187,
+						"interestY": 0.1813
+					}
 				},
 				{
 					"month": "2028-01",
@@ -353,7 +439,14 @@
 					"off": {"amount": "2077", "currency": "GBP"},
 					"interestLeft": {"amount": "165", "currency": "GBP"},
 					"still": {"amount": "7088", "currency": "GBP"},
-					"cut": {"off": 0.2144, "interest": 0.054, "interestLeft": 0.017, "left": 0.7146}
+					"cut": {"off": 0.2144, "interest": 0.054, "interestLeft": 0.017, "left": 0.7146},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "165", "currency": "GBP"},
+						"interest": {"amount": "35", "currency": "GBP"},
+						"offY": 0.8228,
+						"interestY": 0.1772
+					}
 				},
 				{
 					"month": "2028-02",
@@ -366,7 +459,14 @@
 					"off": {"amount": "2242", "currency": "GBP"},
 					"interestLeft": {"amount": "130", "currency": "GBP"},
 					"still": {"amount": "6888", "currency": "GBP"},
-					"cut": {"off": 0.2314, "interest": 0.0576, "interestLeft": 0.0134, "left": 0.6976}
+					"cut": {"off": 0.2314, "interest": 0.0576, "interestLeft": 0.0134, "left": 0.6976},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "165", "currency": "GBP"},
+						"interest": {"amount": "35", "currency": "GBP"},
+						"offY": 0.8269,
+						"interestY": 0.1731
+					}
 				},
 				{
 					"month": "2028-03",
@@ -379,7 +479,14 @@
 					"off": {"amount": "2408", "currency": "GBP"},
 					"interestLeft": {"amount": "96", "currency": "GBP"},
 					"still": {"amount": "6688", "currency": "GBP"},
-					"cut": {"off": 0.2485, "interest": 0.0611, "interestLeft": 0.0099, "left": 0.6805}
+					"cut": {"off": 0.2485, "interest": 0.0611, "interestLeft": 0.0099, "left": 0.6805},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "166", "currency": "GBP"},
+						"interest": {"amount": "34", "currency": "GBP"},
+						"offY": 0.831,
+						"interestY": 0.169
+					}
 				},
 				{
 					"month": "2028-04",
@@ -392,7 +499,14 @@
 					"off": {"amount": "2575", "currency": "GBP"},
 					"interestLeft": {"amount": "63", "currency": "GBP"},
 					"still": {"amount": "6488", "currency": "GBP"},
-					"cut": {"off": 0.2658, "interest": 0.0645, "interestLeft": 0.0065, "left": 0.6632}
+					"cut": {"off": 0.2658, "interest": 0.0645, "interestLeft": 0.0065, "left": 0.6632},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "167", "currency": "GBP"},
+						"interest": {"amount": "33", "currency": "GBP"},
+						"offY": 0.8352,
+						"interestY": 0.1648
+					}
 				},
 				{
 					"month": "2028-05",
@@ -405,7 +519,14 @@
 					"off": {"amount": "2743", "currency": "GBP"},
 					"interestLeft": {"amount": "31", "currency": "GBP"},
 					"still": {"amount": "6288", "currency": "GBP"},
-					"cut": {"off": 0.2831, "interest": 0.0678, "interestLeft": 0.0032, "left": 0.6459}
+					"cut": {"off": 0.2831, "interest": 0.0678, "interestLeft": 0.0032, "left": 0.6459},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "168", "currency": "GBP"},
+						"interest": {"amount": "32", "currency": "GBP"},
+						"offY": 0.8394,
+						"interestY": 0.1606
+					}
 				},
 				{
 					"month": "2028-06",
@@ -418,10 +539,18 @@
 					"off": {"amount": "9000", "currency": "GBP"},
 					"interestLeft": {"amount": "0", "currency": "GBP"},
 					"still": {"amount": "0", "currency": "GBP"},
-					"cut": {"off": 0.929, "interest": 0.071, "interestLeft": 0.0, "left": 0.0}
+					"cut": {"off": 0.929, "interest": 0.071, "interestLeft": 0.0, "left": 0.0},
+					"pay": {
+						"fig": {"amount": "200", "currency": "GBP"},
+						"off": {"amount": "169", "currency": "GBP"},
+						"interest": {"amount": "31", "currency": "GBP"},
+						"offY": 0.8436,
+						"interestY": 0.1564
+					}
 				}
 			],
-			"marks": [{"id": "next", "day": "2027-01-15"}]
+			"marks": [{"id": "next", "day": "2027-01-15"}],
+			"read": "2026-12-24"
 		}
 	}
 }

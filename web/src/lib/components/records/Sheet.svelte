@@ -79,7 +79,6 @@
 	import PayoutStrip from './PayoutStrip.svelte';
 	import PaysIncome from './PaysIncome.svelte';
 	import PensionDetails from './PensionDetails.svelte';
-	import Page from './picture/Page.svelte';
 	import RecChip from './RecChip.svelte';
 	import RecordShape from './RecordShape.svelte';
 	import RecIcon from './RecIcon.svelte';
@@ -88,6 +87,7 @@
 	import { inOneColumn, onTwoSides, type Part } from './sides.ts';
 	import SourceMark from './SourceMark.svelte';
 	import WentIn from './WentIn.svelte';
+	import AssetPage from './through/AssetPage.svelte';
 	import Words from './Words.svelte';
 	import XirrChip from './XirrChip.svelte';
 	import { FileViewerState, isPhoto, type ViewerFile, type ViewerParts } from './viewer.svelte.ts';
@@ -754,13 +754,12 @@
 
 <article class="rec" aria-labelledby="{uid}-t">
 	{#if sheet.picture}
-		<Page
+		<AssetPage
 			{sheet}
 			picture={sheet.picture}
 			{uid}
 			{back}
 			{editing}
-			kept={kept?.field}
 			copy={copier}
 			onEdit={open}
 			onCancel={cancel}

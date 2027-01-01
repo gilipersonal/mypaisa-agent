@@ -8,4 +8,4 @@
 
 **Shown.** To Arun on 1 Jan 2027, on the round's private Artifact: https://claude.ai/artifact/PUzQeQxNox1FSaFL9C23hP. Recommended: **h1, The home being paid for**.
 
-**The pick.** Not yet.
+**The pick.** Arun, 1 Jan 2027, asked "Shall I build the four designs I recommend?": "Build those four". For Home that is **h1, The home being paid for**. Every fact of today's Home stays.

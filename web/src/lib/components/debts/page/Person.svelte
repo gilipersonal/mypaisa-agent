@@ -51,7 +51,7 @@
 {/if}
 {#snippet carded(card: DebtOnPage, name: string, fig: Fig | undefined, note?: string)}
 	<a class="dr-row" href={resolve('/debts/[id]', { id: card.id })}>
-		<span class="ic"><Isle what="raft" tone={card.tone} nth={0} size={52} /></span>
+		<span class="ic"><Isle what="credit_card" tone={card.tone} nth={0} size={52} /></span>
 		<span class="tx"><b>{name}</b><span>{card.who}&nbsp;· {lower(untilOf(card))}</span></span>
 		<span class="am">
 			{#if fig}<b><Money {fig} /></b>{/if}{#if note}<span>{note}</span>{/if}

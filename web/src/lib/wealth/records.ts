@@ -12,6 +12,7 @@ import type { Picture } from './picture.ts';
 import type { Saved } from './projection.ts';
 import type { TagPart, Tags, TagTotal } from './tags.ts';
 import type { KindTrail, RowGain, RowPic, SheetTrail, Trail, TrailPart } from './trail.ts';
+import type { AssetWhat, WhatForm } from './what.ts';
 
 /** Home's five kinds, in Home's order (MA-359); a debt is a loan or a card. */
 export type KindId = 'property' | 'pensions' | 'investments' | 'deposits' | 'cash';
@@ -71,6 +72,10 @@ export interface ListRow {
 	about?: string;
 	/** MA-492: what it rose or fell by. */
 	change?: Change;
+	/** MA-503: what it is, which its picture shows; its country, "GB" or "IN"; and a variation of the picture. */
+	what?: AssetWhat;
+	where?: string;
+	form?: WhatForm;
 }
 
 /** MA-217 (2c): how an XIRR came. */
@@ -897,6 +902,10 @@ export interface RecordSheet {
 	picture?: Picture;
 	/** MA-496: a debt's page as a drawing, in either look; never `picture`, which is an asset's. */
 	drawn?: DebtDrawn;
+	/** MA-503: what it is, which its picture shows; its country, "GB" or "IN"; and a variation of the picture. */
+	what?: AssetWhat;
+	where?: string;
+	form?: WhatForm;
 	sections: SheetSection[];
 	admin: boolean;
 	/** For a member who is not an admin: who corrects a figure (MA-201), "Only an admin corrects a figure; <the admin> is one.

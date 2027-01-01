@@ -805,6 +805,784 @@
 			],
 			"gone": 267,
 			"days": 1096
+		},
+		"time": {
+			"shows": "coins",
+			"here": 2,
+			"today": 0.2436,
+			"stops": [
+				{
+					"id": "opened",
+					"mark": "opened",
+					"name": "Put in",
+					"label": "Tue 10 Mar 2026",
+					"short": "Mar 2026",
+					"day": "2026-03-10",
+					"done": true,
+					"fig": {
+						"amount": "500000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "500000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was put in for 3 years, at 7.1% a year."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "500000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest",
+							"text": "none yet",
+							"tone": "grew"
+						}
+					],
+					"at": 0.0,
+					"size": 0.7523,
+					"line": 1.0,
+					"gone": 0.0,
+					"lights": [
+						"in"
+					]
+				},
+				{
+					"id": "step:0",
+					"mark": "interest",
+					"name": "Interest added",
+					"label": "Wed 10 Jun 2026",
+					"short": "Jun 2026",
+					"day": "2026-06-10",
+					"done": true,
+					"fig": {
+						"amount": "508875",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "8875",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " of interest was added, which makes "
+						},
+						{
+							"fig": {
+								"amount": "508875",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "500000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest by then",
+							"fig": {
+								"amount": "8875",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 0.0839,
+					"size": 0.7657,
+					"line": 0.9826,
+					"gone": 0.0839,
+					"lights": [
+						"step:0",
+						"year:0"
+					]
+				},
+				{
+					"id": "step:1",
+					"mark": "interest",
+					"name": "Interest added",
+					"label": "Thu 10 Sep 2026",
+					"short": "Sep 2026",
+					"day": "2026-09-10",
+					"done": true,
+					"fig": {
+						"amount": "517908",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "9033",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " of interest was added, which makes "
+						},
+						{
+							"fig": {
+								"amount": "517908",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "500000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest by then",
+							"fig": {
+								"amount": "17908",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 0.1679,
+					"size": 0.7793,
+					"line": 0.9654,
+					"gone": 0.1679,
+					"lights": [
+						"step:1",
+						"year:0"
+					]
+				},
+				{
+					"id": "step:2",
+					"mark": "interest",
+					"name": "Interest to come",
+					"label": "Thu 10 Dec 2026",
+					"short": "Dec 2026",
+					"day": "2026-12-10",
+					"fig": {
+						"amount": "527100",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "9192",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be added, to make "
+						},
+						{
+							"fig": {
+								"amount": "527100",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "500000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest by then",
+							"fig": {
+								"amount": "27100",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 0.2509,
+					"size": 0.7931,
+					"line": 0.9486,
+					"gone": 0.2509,
+					"lights": [
+						"step:2",
+						"year:0"
+					]
+				},
+				{
+					"id": "step:3",
+					"mark": "interest",
+					"name": "Interest to come",
+					"label": "Wed 10 Mar 2027",
+					"short": "Mar 2027",
+					"day": "2027-03-10",
+					"fig": {
+						"amount": "536456",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "9356",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be added, to make "
+						},
+						{
+							"fig": {
+								"amount": "536456",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "500000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest by then",
+							"fig": {
+								"amount": "36456",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 0.333,
+					"size": 0.8072,
+					"line": 0.932,
+					"gone": 0.333,
+					"lights": [
+						"step:3",
+						"year:0"
+					]
+				},
+				{
+					"id": "step:4",
+					"mark": "interest",
+					"name": "Interest to come",
+					"label": "Thu 10 Jun 2027",
+					"short": "Jun 2027",
+					"day": "2027-06-10",
+					"fig": {
+						"amount": "545979",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "9523",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be added, to make "
+						},
+						{
+							"fig": {
+								"amount": "545979",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "500000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest by then",
+							"fig": {
+								"amount": "45979",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 0.417,
+					"size": 0.8215,
+					"line": 0.9158,
+					"gone": 0.417,
+					"lights": [
+						"step:4",
+						"year:1"
+					]
+				},
+				{
+					"id": "step:5",
+					"mark": "interest",
+					"name": "Interest to come",
+					"label": "Fri 10 Sep 2027",
+					"short": "Sep 2027",
+					"day": "2027-09-10",
+					"fig": {
+						"amount": "555670",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "9691",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be added, to make "
+						},
+						{
+							"fig": {
+								"amount": "555670",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "500000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest by then",
+							"fig": {
+								"amount": "55670",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 0.5009,
+					"size": 0.8361,
+					"line": 0.8998,
+					"gone": 0.5009,
+					"lights": [
+						"step:5",
+						"year:1"
+					]
+				},
+				{
+					"id": "step:6",
+					"mark": "interest",
+					"name": "Interest to come",
+					"label": "Fri 10 Dec 2027",
+					"short": "Dec 2027",
+					"day": "2027-12-10",
+					"fig": {
+						"amount": "565533",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "9863",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be added, to make "
+						},
+						{
+							"fig": {
+								"amount": "565533",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "500000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest by then",
+							"fig": {
+								"amount": "65533",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 0.5839,
+					"size": 0.8509,
+					"line": 0.8841,
+					"gone": 0.5839,
+					"lights": [
+						"step:6",
+						"year:1"
+					]
+				},
+				{
+					"id": "step:7",
+					"mark": "interest",
+					"name": "Interest to come",
+					"label": "Fri 10 Mar 2028",
+					"short": "Mar 2028",
+					"day": "2028-03-10",
+					"fig": {
+						"amount": "575571",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "10038",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be added, to make "
+						},
+						{
+							"fig": {
+								"amount": "575571",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "500000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest by then",
+							"fig": {
+								"amount": "75571",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 0.667,
+					"size": 0.866,
+					"line": 0.8687,
+					"gone": 0.667,
+					"lights": [
+						"step:7",
+						"year:1"
+					]
+				},
+				{
+					"id": "step:8",
+					"mark": "interest",
+					"name": "Interest to come",
+					"label": "Sat 10 Jun 2028",
+					"short": "Jun 2028",
+					"day": "2028-06-10",
+					"fig": {
+						"amount": "585787",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "10216",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be added, to make "
+						},
+						{
+							"fig": {
+								"amount": "585787",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "500000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest by then",
+							"fig": {
+								"amount": "85787",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 0.7509,
+					"size": 0.8814,
+					"line": 0.8536,
+					"gone": 0.7509,
+					"lights": [
+						"step:8",
+						"year:2"
+					]
+				},
+				{
+					"id": "step:9",
+					"mark": "interest",
+					"name": "Interest to come",
+					"label": "Sun 10 Sep 2028",
+					"short": "Sep 2028",
+					"day": "2028-09-10",
+					"fig": {
+						"amount": "596185",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "10398",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be added, to make "
+						},
+						{
+							"fig": {
+								"amount": "596185",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "500000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest by then",
+							"fig": {
+								"amount": "96185",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 0.8349,
+					"size": 0.897,
+					"line": 0.8387,
+					"gone": 0.8349,
+					"lights": [
+						"step:9",
+						"year:2"
+					]
+				},
+				{
+					"id": "step:10",
+					"mark": "interest",
+					"name": "Interest to come",
+					"label": "Sun 10 Dec 2028",
+					"short": "Dec 2028",
+					"day": "2028-12-10",
+					"fig": {
+						"amount": "606767",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "10582",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be added, to make "
+						},
+						{
+							"fig": {
+								"amount": "606767",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "500000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest by then",
+							"fig": {
+								"amount": "106767",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 0.9179,
+					"size": 0.913,
+					"line": 0.824,
+					"gone": 0.9179,
+					"lights": [
+						"step:10",
+						"year:2"
+					]
+				},
+				{
+					"id": "end",
+					"mark": "end",
+					"name": "It matures",
+					"label": "Sat 10 Mar 2029",
+					"short": "Mar 2029",
+					"day": "2029-03-10",
+					"fig": {
+						"amount": "617538",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "10771",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be added, to make "
+						},
+						{
+							"fig": {
+								"amount": "617538",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "500000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "interest",
+							"label": "Interest by then",
+							"fig": {
+								"amount": "117538",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 1.0,
+					"size": 0.9292,
+					"line": 0.8097,
+					"gone": 1.0,
+					"lights": [
+						"land",
+						"step:11",
+						"year:2"
+					]
+				}
+			]
 		}
 	}
 }

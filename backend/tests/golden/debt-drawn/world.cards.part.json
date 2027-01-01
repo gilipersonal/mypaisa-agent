@@ -120,6 +120,8 @@
 	"drawn": {
 		"today": "2026-12-24",
 		"kind": "credit_card",
+		"what": "credit_card",
+		"where": "GB",
 		"title": "Travel card",
 		"tone": "owed",
 		"who": "Mashu’s",

@@ -1,50 +1,123 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { sizeOf } from '#lib/pictures/solid/things.ts';
+import type { InvestmentWhat } from '#lib/wealth/what.ts';
 import { investments } from './investments.ts';
 import { makeStuff } from './stuff.ts';
-import type { WorldThing } from './types.ts';
+import type { KindModel, WorldThing } from './types.ts';
 
-const plant = (thing: Omit<WorldThing, 'id'>, night = false) =>
-	investments(makeStuff(THREE, night), { things: [{ id: 'a', ...thing }], r: 3, tone: 'c4' }).things.a;
+const R = 3;
+const DAY = makeStuff(THREE, false);
+const NIGHT = makeStuff(THREE, true);
+const build = (things: WorldThing[], o: { night?: boolean; hidden?: boolean } = {}): KindModel =>
+	investments(o.night ? NIGHT : DAY, { things, r: R, tone: 'c4', hidden: o.hidden ?? false });
+const plant = (thing: Omit<WorldThing, 'id'>, night = false) => build([{ id: 'a', ...thing }], { night }).things.a;
 
-/** Where the fresh green of a crown begins and where the crown ends, as heights. */
-function green(thing: Omit<WorldThing, 'id'>, night = false): { from: number; to: number } | null {
-	const mesh = plant(thing, night)?.node?.children[0] as THREE.Mesh;
-	const [at, colour] = [mesh.geometry.getAttribute('position'), mesh.geometry.getAttribute('color')];
-	const heights = Array.from({ length: at.count }, (_, i) => i)
-		.filter((i) => colour.getY(i) > colour.getX(i) * 1.05)
-		.map((i) => at.getY(i));
-	return heights.length ? { from: Math.min(...heights), to: Math.max(...heights) } : null;
+const KINDS: readonly InvestmentWhat[] = ['share', 'mutual_fund', 'oeic', 'etf', 'commodity', 'investment_account'];
+const crowd = (count: number, more: Partial<WorldThing> = {}, falls = 0.95): WorldThing[] =>
+	Array.from({ length: count }, (_, i) => ({ id: `t${String(i)}`, part: falls ** i, ...more }));
+
+function meshesOf(node: THREE.Object3D): THREE.Mesh[] {
+	const found: THREE.Mesh[] = [];
+	node.traverse((part) => {
+		if (part instanceof THREE.Mesh) found.push(part as THREE.Mesh);
+	});
+	return found;
+}
+const triangles = (node: THREE.Object3D): number =>
+	meshesOf(node).reduce((sum, mesh) => sum + mesh.geometry.getAttribute('position').count / 3, 0);
+
+/** Where the green of a tower begins, as a height; null when there is none. */
+function greenFrom(thing: Omit<WorldThing, 'id'>, night = false): number | null {
+	const tower = plant(thing, night);
+	const heights = meshesOf(tower?.node ?? new THREE.Group()).flatMap(({ geometry }) => {
+		const [at, colour] = [geometry.getAttribute('position'), geometry.getAttribute('color')];
+		return (
+			Array.from({ length: at.count }, (_, i) => i)
+				.filter((i) => colour.getY(i) > colour.getX(i) * 1.05 && colour.getY(i) > colour.getZ(i) * 1.05)
+				.map((i) => at.getY(i))
+				/* The arrow on its price board is green too, and low. */
+				.filter((y) => y > (tower?.h ?? 0) * 0.45)
+		);
+	});
+	return heights.length ? Math.min(...heights) : null;
 }
 
-describe('MA-497: the garden', () => {
-	it.each([false, true])('greens exactly the part of the crown that rose, night %s', (night) => {
-		const whole = green({ part: 1, up: 1 }, night);
-		const part = green({ part: 1, up: 0.25 }, night);
-		if (!whole || !part) throw new Error('No green in either crown.');
-		expect((part.to - part.from) / (whole.to - whole.from)).toBeCloseTo(0.25, 5);
-		expect(green({ part: 1, up: 0, down: 0.2 }, night)).toBeNull();
-		expect(green({ part: 1 }, night)).toBeNull();
+describe('MA-503: the quarter', () => {
+	it.each([false, true])('greens exactly the part of the tower that rose, night %s', (night) => {
+		const [a, b, c] = [0.1, 0.2, 0.3].map((up) => greenFrom({ part: 1, up }, night));
+		if (!a || !b || !c) throw new Error('No green on the tower.');
+		expect((a - c) / (a - b)).toBeCloseTo(2, 5);
+		expect(greenFrom({ part: 1, up: 0, down: 0.2 }, night)).toBeNull();
+		expect(greenFrom({ part: 1 }, night)).toBeNull();
 	});
 
-	it('stands bare wood over the crown as high as what it fell by', () => {
+	it('stands a bare frame over it as high as what it fell by', () => {
 		const [still, half, whole] = [0, 0.5, 1].map((down) => plant({ part: 1, up: 0, down })?.h ?? 0);
-		if (still === undefined || half === undefined || whole === undefined) throw new Error('No tree.');
+		if (still === undefined || half === undefined || whole === undefined) throw new Error('No tower.');
 		expect(half).toBeGreaterThan(still);
 		expect((half - still) / (whole - still)).toBeCloseTo(0.5, 5);
 	});
 
-	it('draws one that is worth nothing as a bare tree', () => {
+	it('draws one that is worth nothing as a bare frame, the smallest there', () => {
 		const bare = plant({ part: 0, up: 0, down: 0 });
+		const whole = plant({ part: 1, up: 0, down: 0 });
 		expect(bare?.h).toBeGreaterThan(0);
-		expect(bare?.r).toBeLessThan(plant({ part: 1 })?.r ?? 0);
+		expect(bare?.r).toBeLessThan(whole?.r ?? 0);
+		expect(triangles(bare?.node ?? new THREE.Group())).not.toBe(triangles(whole?.node ?? new THREE.Group()));
 	});
 
 	it('stands the largest at the head of the walk, behind all the others', () => {
-		const things = Array.from({ length: 12 }, (_, i): WorldThing => ({ id: `t${String(i)}`, part: 0.8 ** i }));
-		const made = investments(makeStuff(THREE, false), { things, r: 3, tone: 'c4' }).things;
-		const [first, ...rest] = Object.values(made);
+		const [first, ...rest] = Object.values(build(crowd(12, {}, 0.8)).things);
 		expect(first?.at[0]).toBe(0);
-		for (const tree of rest.slice(2)) expect(tree.at[2]).toBeGreaterThan(first?.at[2] ?? 0);
+		for (const thing of rest.slice(2)) expect(thing.at[2]).toBeGreaterThan(first?.at[2] ?? 0);
+	});
+
+	it('covers an area true to the amount from the front, whatever a thing is', () => {
+		const things = KINDS.map((what, i): WorldThing => ({ id: what, what, part: 1 - i * 0.15 }));
+		const made = build(things).things;
+		const areas = things.map(({ id, what = 'share', part }) => {
+			const size = sizeOf(DAY, what, { country: 'UK', form: what === 'share' ? '' : undefined });
+			const scale = ((made[id]?.r ?? 0) * 2) / size.w;
+			return (size.face * scale * scale) / part;
+		});
+		for (const area of areas) expect(area).toBeCloseTo(areas[0] ?? 0, 6);
+	});
+
+	it('builds silver as silver, and no two towers side by side alike', () => {
+		const colours = (form?: string): number[] =>
+			meshesOf(
+				build([{ id: 'a', what: 'commodity', part: 1, ...(form ? { form } : {}) }]).things.a?.node ?? new THREE.Group()
+			).flatMap(({ geometry }) => [...geometry.getAttribute('color').array]);
+		expect(colours('silver')).not.toEqual(colours());
+		const towers = Object.values(build(crowd(5, { up: 0.1 })).things).map(({ node }) =>
+			triangles(node ?? new THREE.Group())
+		);
+		expect(new Set(towers).size).toBe(5);
+	});
+
+	it('says no gain while amounts are hidden, and draws the ones in front whole', () => {
+		const told = build(crowd(20, { part: 1, up: 0.3 }), { hidden: true });
+		expect(triangles(told.node)).toBe(triangles(build(crowd(20, { part: 1 }), { hidden: true }).node));
+		const [back, front] = ['t0', 't15'].map((id) => triangles(told.things[id]?.node ?? new THREE.Group()));
+		expect(front).toBeGreaterThan(back ?? 0);
+	});
+
+	it('keeps the headroom its island is framed by, however low it is built, and draws nothing there', () => {
+		const top = (model: KindModel): number => new THREE.Box3().setFromObject(model.node).max.y;
+		expect(top(build([]))).toBeCloseTo(top(build(crowd(200))), 5);
+		expect(top(build(crowd(200, { part: 1 }), { hidden: true }))).toBeLessThan(top(build([])));
+		const room = build([]).node.getObjectByName('room');
+		expect(room).toBeDefined();
+		expect(room instanceof THREE.Mesh).toBe(false);
+	});
+
+	it.each([41, 60, 200])('stays as light for %i as for thirty', (count) => {
+		for (const how of [{ up: 0.3 }, { down: 0.3 }, {}])
+			for (const night of [false, true]) {
+				const { node } = build(crowd(count, how), { night });
+				expect(triangles(node)).toBeLessThan(14_000);
+				expect(meshesOf(node).length).toBeLessThanOrEqual(56);
+			}
 	});
 });

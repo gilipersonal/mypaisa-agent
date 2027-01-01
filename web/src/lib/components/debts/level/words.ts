@@ -1,6 +1,5 @@
 /** What is said where the walker stands on a loan that does not fall (MA-496, 1d). Every amount in it is a figure of the
  * api's, printed by the app's own `Money` and hidden with the rest; nothing is read out of the record's own words. */
-import { maskedMoney } from '#lib/privacy/mask.ts';
 import type { Bit } from '#lib/wealth/curve.ts';
 import type { DebtThing } from '#lib/wealth/debt-drawn.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
@@ -82,7 +81,7 @@ export function lineAt(drawn: LoanDrawn, walk: Walk, at: MonthNo, pays?: Fig): L
 				: [{ text: still }]
 		};
 	}
-	const level = 'What comes off each month is not on record, so it is drawn level under mist.';
+	const level = 'What comes off each month is not on record, so it is drawn level.';
 	return {
 		title: [
 			{ text: at <= walk.now ? `You’ll be free of this in ${ends}` : `${name}, ${count(walk.end - at, 'month')} to go` }
@@ -106,17 +105,6 @@ function before({ draw }: LoanDrawn, walk: Walk, at: MonthNo): Line {
 	return {
 		title: [{ text: `${month.label}, ${count(month.n ?? at - walk.first, 'payment')} made` }],
 		say: month.interest ? [sum(month.interest), { text: ` of interest paid by then.${high}` }] : [{ text: high.trim() }]
-	};
-}
-
-/** What the wait costs, over the interest inside the hill: all of it, and of a loan that has been paid on, what is left. */
-export function costOf(walk: Walk): Line {
-	const all = walk.months.at(-1)?.interest;
-	const left = walk.first < walk.now ? rowAt(walk, walk.now)?.interestLeft : undefined;
-	const drawn = 'Drawn to the same scale as the loan. None of it comes off the loan itself.';
-	return {
-		title: all ? [sum(all), { text: left ? ' of interest in all' : ' of interest to come' }] : [],
-		say: left ? [sum(left), { text: ` of it is still to come. ${drawn}` }] : [{ text: drawn }]
 	};
 }
 
@@ -157,14 +145,3 @@ function was({ draw, end }: LoanDrawn, walk: Walk, at: MonthNo): Line {
 						: [{ text: 'Before the first year on record.' }]
 			};
 }
-
-/** The same said out loud, or in a name: with amounts hidden each is "hidden". */
-export function spoken(bits: readonly Bit[], hidden: boolean): string {
-	return bits
-		.map((b) =>
-			b.fig ? (hidden ? 'hidden' : maskedMoney(b.fig.amount, b.fig.currency, false, { whole: true })) : (b.text ?? '')
-		)
-		.join('');
-}
-export const lineSpoken = (line: Line, hidden: boolean): string =>
-	`${spoken(line.title, hidden)}. ${spoken(line.say, hidden)}`;

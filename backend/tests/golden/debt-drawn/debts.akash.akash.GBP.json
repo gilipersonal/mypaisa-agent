@@ -5,8 +5,12 @@
 			{
 				"id": "mortgage",
 				"kind": "mortgage",
+				"what": "mortgage",
+				"where": "GB",
+				"form": "house",
 				"title": "Mortgage",
 				"by": "Nationwide",
+				"held": "Nationwide",
 				"tone": "c2",
 				"owners": ["akash", "mashu"],
 				"who": "Joint",
@@ -258,8 +262,12 @@
 			{
 				"id": "home_loan_1",
 				"kind": "home_loan",
+				"what": "home_loan",
+				"where": "IN",
+				"form": "flat",
 				"title": "Home loan",
 				"by": "SBI (Tattvam)",
+				"held": "SBI",
 				"tone": "c5",
 				"owners": ["akash"],
 				"who": "Akash",
@@ -319,8 +327,12 @@
 			{
 				"id": "home_loan_2",
 				"kind": "home_loan",
+				"what": "home_loan_building",
+				"where": "IN",
+				"form": "building",
 				"title": "Home loan",
 				"by": "SBI (Merlin Ivy, pre-EMI)",
+				"held": "SBI",
 				"tone": "c5",
 				"owners": ["akash"],
 				"who": "Akash",
@@ -384,6 +396,8 @@
 			{
 				"id": "car_loan_1",
 				"kind": "car_loan",
+				"what": "car_loan",
+				"where": "GB",
 				"title": "Car finance",
 				"tone": "c4",
 				"owners": ["akash"],
@@ -452,8 +466,12 @@
 			{
 				"id": "hdfc",
 				"kind": "home_loan",
+				"what": "home_loan",
+				"where": "IN",
+				"form": "flat",
 				"title": "Home loan",
 				"by": "HDFC",
+				"held": "HDFC",
 				"tone": "c5",
 				"owners": ["akash"],
 				"who": "Akash",
@@ -522,8 +540,11 @@
 			{
 				"id": "car",
 				"kind": "car_loan",
+				"what": "car_loan",
+				"where": "GB",
 				"title": "Car loan",
 				"by": "Close Brothers",
+				"held": "Close Brothers",
 				"tone": "c4",
 				"owners": ["akash"],
 				"who": "Akash",
@@ -575,8 +596,11 @@
 			{
 				"id": "personal_loan_2",
 				"kind": "personal_loan",
+				"what": "personal_loan",
+				"where": "GB",
 				"title": "Personal loan",
 				"by": "Monzo",
+				"held": "Monzo",
 				"tone": "c3",
 				"owners": ["akash"],
 				"who": "Akash",
@@ -596,6 +620,8 @@
 			{
 				"id": "card",
 				"kind": "credit_card",
+				"what": "credit_card",
+				"where": "GB",
 				"title": "Barclaycard",
 				"tone": "owed",
 				"owners": ["akash"],
@@ -605,6 +631,14 @@
 				"end": {"how": "revolving", "say": [{"text": "A card has no end date."}]},
 				"next": {"day": "2026-12-20", "what": "Barclaycard bill"}
 			}
+		],
+		"types": [
+			{"what": "mortgage", "count": 1, "fig": {"amount": "111540", "currency": "GBP"}},
+			{"what": "home_loan", "count": 2, "fig": {"amount": "36963", "currency": "GBP"}},
+			{"what": "car_loan", "count": 2, "fig": {"amount": "23751", "currency": "GBP"}},
+			{"what": "home_loan_building", "count": 1, "fig": {"amount": "20984", "currency": "GBP"}},
+			{"what": "personal_loan", "count": 1, "fig": {"amount": "6769", "currency": "GBP"}},
+			{"what": "credit_card", "count": 1, "fig": {"amount": "0", "currency": "GBP"}}
 		],
 		"ends": [
 			{"at": 9, "ids": ["personal_loan_2"], "gone": 1, "lump": {"amount": "6769", "currency": "GBP"}},

@@ -6,7 +6,8 @@ import type { DebtThingModel, debtThing } from '#lib/world/debts.ts';
 import type { makeStuff } from '#lib/world/stuff.ts';
 import type { Stuff, Three } from '#lib/world/types.ts';
 import type { DebtLook } from '../parts.ts';
-import { EYE, FAR, LENS, PITCH, SIDE } from './lens.ts';
+import { EYE, FAR, LENS, PITCH, sideOf } from './lens.ts';
+import { nameOf } from './name.ts';
 
 export interface Kit {
 	three: Three;
@@ -55,8 +56,6 @@ interface Room {
 const MOST = 1600;
 /** Small ones are drawn larger and copied down, so that a crane or a window's bar stays a clean line. */
 const finer = (px: number): number => (px <= 200 ? 3 : px <= 420 ? 2 : px <= 640 ? 1.5 : 1);
-const nameOf = ({ what, tone, nth, pale }: Shot): string => `${what} ${tone} ${String(nth)}${pale ? ' pale' : ''}`;
-
 export function openSolid({ three: T, stuff, thing }: Kit, lost: () => void): Solid {
 	const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
 	renderer.setPixelRatio(1);
@@ -174,7 +173,7 @@ export function openSolid({ three: T, stuff, thing }: Kit, lost: () => void): So
 				light(room, shot.night, hour);
 				room.hour = hour;
 			}
-			made.hold.rotation.y = SIDE[shot.what] + shot.turn;
+			made.hold.rotation.y = sideOf(shot) + shot.turn;
 			if (shot.tight) {
 				const [x, y, wide] = (made.square ??= squareOf(made));
 				camera.setViewOffset(1000, 1000, x, y, wide, wide);

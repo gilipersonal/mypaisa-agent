@@ -245,6 +245,8 @@
             "liquidity": "marketable",
             "nature": "movable"
           },
+          "what": "investment_account",
+          "where": "GB",
           "xirr": {
             "method": "xirr",
             "text": "XIRR 9.4% · From pay-ins",
@@ -342,6 +344,8 @@
             "liquidity": "marketable",
             "nature": "movable"
           },
+          "what": "investment_account",
+          "where": "IN",
           "xirr": {
             "method": "xirr",
             "text": "XIRR 10.8% · From pay-ins",
@@ -419,6 +423,8 @@
             "liquidity": "marketable",
             "nature": "movable"
           },
+          "what": "investment_account",
+          "where": "GB",
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -518,6 +524,8 @@
             "liquidity": "marketable",
             "nature": "movable"
           },
+          "what": "investment_account",
+          "where": "GB",
           "xirr": {
             "method": "xirr",
             "text": "XIRR −5.4% · From pay-ins",
@@ -621,6 +629,8 @@
             "liquidity": "marketable",
             "nature": "movable"
           },
+          "what": "investment_account",
+          "where": "IN",
           "xirr": {
             "method": "xirr",
             "text": "XIRR 12.6% · From pay-ins",
@@ -667,6 +677,8 @@
             "liquidity": "marketable",
             "nature": "movable"
           },
+          "what": "investment_account",
+          "where": "IN",
           "xirr": {
             "method": "default",
             "text": "XIRR 6% · Default",
@@ -978,6 +990,7 @@
               "amount": "27060",
               "currency": "GBP"
             },
+            "held": "Harbour Invest",
             "href": "/assets/isa",
             "id": "isa",
             "name": "Stocks and Shares ISA",
@@ -989,6 +1002,7 @@
               "nature": "movable"
             },
             "up": 0.1685,
+            "what": "investment_account",
             "where": "GB",
             "who": [
               "akash"
@@ -1034,6 +1048,7 @@
               "amount": "1100000",
               "currency": "INR"
             },
+            "held": "Tulsi Securities",
             "href": "/assets/demat",
             "id": "demat",
             "name": "Demat account",
@@ -1045,6 +1060,7 @@
               "nature": "movable"
             },
             "up": 0.2,
+            "what": "investment_account",
             "where": "IN",
             "who": [
               "akash"
@@ -1086,6 +1102,7 @@
               "amount": "8640",
               "currency": "GBP"
             },
+            "held": "Elm Invest",
             "href": "/assets/isa_m",
             "id": "isa_m",
             "name": "Stocks and Shares ISA",
@@ -1097,6 +1114,7 @@
               "nature": "movable"
             },
             "up": 0.0,
+            "what": "investment_account",
             "where": "GB",
             "who": [
               "mashu"
@@ -1138,6 +1156,7 @@
               "amount": "7120",
               "currency": "GBP"
             },
+            "held": "Harbour Invest",
             "href": "/assets/gia",
             "id": "gia",
             "name": "General investment account",
@@ -1149,6 +1168,7 @@
               "nature": "movable"
             },
             "up": 0.0,
+            "what": "investment_account",
             "where": "GB",
             "who": [
               "akash"
@@ -1194,6 +1214,7 @@
               "amount": "475200",
               "currency": "INR"
             },
+            "held": "Neem Mutual Fund",
             "href": "/assets/folio",
             "id": "folio",
             "name": "Fund folio",
@@ -1205,6 +1226,7 @@
               "nature": "movable"
             },
             "up": 0.1667,
+            "what": "investment_account",
             "where": "IN",
             "who": [
               "mashu"
@@ -1219,6 +1241,7 @@
               "amount": "220000",
               "currency": "INR"
             },
+            "held": "Tulsi Securities",
             "href": "/assets/demat_m",
             "id": "demat_m",
             "name": "Demat account",
@@ -1229,6 +1252,7 @@
               "liquidity": "marketable",
               "nature": "movable"
             },
+            "what": "investment_account",
             "where": "IN",
             "who": [
               "mani"
@@ -1236,6 +1260,16 @@
           }
         ],
         "tone": "c4",
+        "types": [
+          {
+            "count": 6,
+            "fig": {
+              "amount": "59140",
+              "currency": "GBP"
+            },
+            "what": "investment_account"
+          }
+        ],
         "where": [
           {
             "count": 3,

@@ -17,12 +17,13 @@ from typing import Literal
 from pydantic.json_schema import SkipJsonSchema
 
 from mypaisa_agent.api.schemas.assets import ChartTick
-from mypaisa_agent.api.schemas.bits import Change, changed
+from mypaisa_agent.api.schemas.bits import Bit, Change, bits_out, changed, true_or_none
 from mypaisa_agent.api.schemas.isles import Isles, isles_out
 from mypaisa_agent.api.schemas.wealth import Fig, ViewOption, Wire, fig_out
 from mypaisa_agent.domain import asset_sheet
 from mypaisa_agent.domain import home_page as d
 from mypaisa_agent.domain import overview as o
+from mypaisa_agent.domain.bits import AssetWhat, DebtWhat, Form
 from mypaisa_agent.domain.money import Currency
 
 
@@ -80,12 +81,17 @@ class HomeLoanLeft(Wire):
 
 
 class HomeLoan(Wire):
-    """A loan or a card with a balance; `atMonth` is left out for one that stays as it is."""
+    """A loan or a card with a balance; `atMonth` is left out for one that stays as it is. MA-504: `pays` its part of
+    what is paid this month, `partPct` its part of what is owed in words."""
 
     id: str
     name: str
     short: str
     href: str
+    what: DebtWhat
+    where: str
+    form: Form | SkipJsonSchema[None] = None
+    whose: str
     payment: Fig | SkipJsonSchema[None] = None
     stays: str | SkipJsonSchema[None] = None
     ends: str
@@ -93,6 +99,8 @@ class HomeLoan(Wire):
     at_month: int | SkipJsonSchema[None] = None
     left: list[HomeLoanLeft]
     part: float | SkipJsonSchema[None] = None
+    part_pct: str | SkipJsonSchema[None] = None
+    pays: float | SkipJsonSchema[None] = None
     cleared: Change | SkipJsonSchema[None] = None
 
 
@@ -106,6 +114,8 @@ class HomePayoutStory(Wire):
 
 
 class HomePayout(Wire):
+    """What pays out and when. MA-504: `ready` is what is ready to spend once its day's payouts are in."""
+
     id: str
     name: str
     href: str
@@ -115,11 +125,15 @@ class HomePayout(Wire):
     day: str
     at_month: int | SkipJsonSchema[None] = None
     so_far: Fig
+    ready: Fig
     on: str
     days: int
     wait: str
     place: str
-    what: str | SkipJsonSchema[None] = None
+    term: str | SkipJsonSchema[None] = None
+    what: AssetWhat
+    where: str
+    form: Form | SkipJsonSchema[None] = None
     digits: str | SkipJsonSchema[None] = None
     share: float | SkipJsonSchema[None] = None
     story: HomePayoutStory | SkipJsonSchema[None] = None
@@ -139,12 +153,15 @@ class HomePayouts(Wire):
 
 
 class HomeSlice(Wire):
+    """A kind of what is owned. MA-504: `of`, on a member's or a country's pick, is that pick's part of the kind."""
+
     id: str
     label: str
     tone: Literal["c1", "c2", "c3", "c4", "c5"]
     fig: Fig
     share: float
     pct: str
+    of: float | SkipJsonSchema[None] = None
 
 
 class HomeBar(Wire):
@@ -156,12 +173,18 @@ class HomeBar(Wire):
 
 
 class HomeOwnedRow(Wire):
+    """One of the largest. MA-504: `side` is its width beside the largest's."""
+
     id: str
     name: str
     tone: Literal["c1", "c2", "c3", "c4", "c5"]
     note: str
     fig: Fig
     href: str
+    what: AssetWhat
+    where: str
+    form: Form | SkipJsonSchema[None] = None
+    side: float | SkipJsonSchema[None] = None
 
 
 class HomeOwnCard(Wire):
@@ -195,8 +218,36 @@ class HomePick(Wire):
     largest: HomeLargestCard
 
 
+class HomeHouseLoan(Wire):
+    id: str
+    tall: float
+
+
+class HomeHouse(Wire):
+    """MA-504: what is owed, over the house of what is owned. `even` in a viewer's copy alone: every loan alike."""
+
+    wide: float
+    loans: list[HomeHouseLoan]
+    even: Literal[True] | SkipJsonSchema[None] = None
+
+
+class HomeOutgoingStep(Wire):
+    at_month: int
+    fig: Fig
+    says: list[Bit] | SkipJsonSchema[None] = None
+    none: Literal[True] | SkipJsonSchema[None] = None
+
+
+class HomeOutgoing(Wire):
+    """MA-504: what is paid each month, `steps[0]` today's, a step where it changes; `interest` all still to pay."""
+
+    steps: list[HomeOutgoingStep]
+    interest: Fig | SkipJsonSchema[None] = None
+
+
 class HomeMonths(Wire):
-    """`months[0]` is today and `picks[0]` is "all"; `line`, `staysText` and `noneText` go with `debt`."""
+    """`months[0]` is today and `picks[0]` is "all"; `line`, `staysText` and `noneText` go with `debt`. `house` is left
+    out when nothing is owned, `outgoing` when nothing is owed."""
 
     total: HomeTotal
     owed_label: str
@@ -209,6 +260,8 @@ class HomeMonths(Wire):
     loans: list[HomeLoan]
     payouts: HomePayouts | SkipJsonSchema[None] = None
     picks: list[HomePick]
+    house: HomeHouse | SkipJsonSchema[None] = None
+    outgoing: HomeOutgoing | SkipJsonSchema[None] = None
     isles: Isles | SkipJsonSchema[None] = None
 
 
@@ -238,6 +291,10 @@ def _place(n: Decimal) -> float:
     return float(round(n, 4))
 
 
+def _place_or_none(n: Decimal | None) -> float | None:
+    return None if n is None else _place(n)
+
+
 def _tick(t: asset_sheet.ChartTick) -> ChartTick:
     return ChartTick(label=t.label, at=_place(t.at), amount=t.amount)
 
@@ -259,7 +316,7 @@ def _month(m: d.Month) -> HomeMonthRead:
         owed=fig_out(m.owed),
         net=fig_out(m.net),
         up=_place(m.up),
-        owed_share=None if m.owed_share is None else _place(m.owed_share),
+        owed_share=_place_or_none(m.owed_share),
         owed_pct=m.owed_pct,
         ours_pct=m.ours_pct,
         owed_change=changed(m.owed_change),
@@ -285,13 +342,19 @@ def _loan(loan: d.HomeLoan) -> HomeLoan:
         name=loan.name,
         short=loan.short,
         href=loan.href,
+        what=loan.what,
+        where=loan.where,
+        form=loan.form,
+        whose=loan.whose,
         payment=_fig(loan.payment),
         stays=loan.stays,
         ends=loan.ends,
         end_label=loan.end_label,
         at_month=loan.at_month,
         left=[HomeLoanLeft(fig=fig_out(x.fig), share=_place(x.share), change=changed(x.change)) for x in loan.left],
-        part=None if loan.part is None else _place(loan.part),
+        part=_place_or_none(loan.part),
+        part_pct=loan.part_pct,
+        pays=_place_or_none(loan.pays),
         cleared=changed(loan.cleared),
     )
 
@@ -302,7 +365,7 @@ def _story(s: d.PayoutStory) -> HomePayoutStory:
         put=_fig(s.put),
         earned=_fig(s.earned),
         opened=s.opened,
-        gone=None if s.gone is None else _place(s.gone),
+        gone=_place_or_none(s.gone),
         says=s.says,
     )
 
@@ -320,13 +383,17 @@ def _payouts(p: d.Payouts) -> HomePayouts:
                 day=i.day,
                 at_month=i.at_month,
                 so_far=fig_out(i.so_far),
+                ready=fig_out(i.ready),
                 on=i.on,
                 days=i.days,
                 wait=i.wait,
                 place=i.place,
+                term=i.term,
                 what=i.what,
+                where=i.where,
+                form=i.form,
                 digits=i.digits,
-                share=None if i.share is None else _place(i.share),
+                share=_place_or_none(i.share),
                 story=None if i.story is None else _story(i.story),
             )
             for i in p.items
@@ -349,7 +416,15 @@ def _own(c: d.OwnCard) -> HomeOwnCard:
         link=c.link,
         href=c.href,
         kinds=[
-            HomeSlice(id=s.id, label=s.label, tone=s.tone, fig=fig_out(s.fig), share=_place(s.share), pct=s.pct)
+            HomeSlice(
+                id=s.id,
+                label=s.label,
+                tone=s.tone,
+                fig=fig_out(s.fig),
+                share=_place(s.share),
+                pct=s.pct,
+                of=_place_or_none(s.of),
+            )
             for s in c.kinds
         ],
     )
@@ -368,10 +443,41 @@ def _pick(p: d.Pick) -> HomePick:
         largest=HomeLargestCard(
             title=p.largest.title,
             rows=[
-                HomeOwnedRow(id=r.id, name=r.name, tone=r.tone, note=r.note, fig=fig_out(r.fig), href=r.href)
+                HomeOwnedRow(
+                    id=r.id,
+                    name=r.name,
+                    tone=r.tone,
+                    note=r.note,
+                    fig=fig_out(r.fig),
+                    href=r.href,
+                    what=r.what,
+                    where=r.where,
+                    form=r.form,
+                    side=_place_or_none(r.side),
+                )
                 for r in p.largest.rows
             ],
         ),
+    )
+
+
+def _house(h: d.House) -> HomeHouse:
+    return HomeHouse(
+        wide=_place(h.wide),
+        loans=[HomeHouseLoan(id=x.id, tall=_place(x.tall)) for x in h.loans],
+        even=true_or_none(h.even),
+    )
+
+
+def _outgoing(x: d.Outgoing) -> HomeOutgoing:
+    return HomeOutgoing(
+        steps=[
+            HomeOutgoingStep(
+                at_month=s.at_month, fig=fig_out(s.fig), says=bits_out(s.says) or None, none=true_or_none(s.none)
+            )
+            for s in x.steps
+        ],
+        interest=_fig(x.interest),
     )
 
 
@@ -388,6 +494,8 @@ def _months(page: d.HomeMonths) -> HomeMonths:
         loans=[_loan(loan) for loan in page.loans],
         payouts=None if page.payouts is None else _payouts(page.payouts),
         picks=[_pick(p) for p in page.picks],
+        house=None if page.house is None else _house(page.house),
+        outgoing=None if page.outgoing is None else _outgoing(page.outgoing),
         isles=isles_out(page.isles),
     )
 

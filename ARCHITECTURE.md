@@ -1017,6 +1017,13 @@ of a new field type: the holdings a statement names, each with a value or its un
 child records, so nothing is counted twice (Arun, 21 Dec 2026: "One entry per demat"; `domain/inside.py`,
 `backend/tests/unit/test_seed_catalogue.py`). household-v5 holds no record of it.
 
+Built (MA-503): `property` has a version 5, with one more text field, `form`: what the home is, house, flat, villa or
+plot, and no other word (`wealth/valuation.py`, `check_facts`). An admin corrects it in place, as Kind of home in its key
+details. Until it is filled in, the record's name says what it is, else its country (a British home a house, an Indian one
+a flat), and the row says which (`wealth/what.py`, `home_form`). A property already stored is moved to version 5 by
+`scripts/seed.sh upgrade local|dev [--write]`, a dry run unless `--write` is given, which adds the kind versions the
+household lacks and changes no figure (`seed/upgrade.py`); dev's table and the owner's own household are his to run it on.
+
 ### 4.9 Commitments and check-ins
 
 The agent asks; the member taps. Built in phase 4 (MA-205) and used by every
@@ -2214,7 +2221,8 @@ figure its kind marks editable in place; every other member views (§4.10):
   until Arun says.
 - **Home, pick a month** (built in the browser, MA-477; Arun, 24 Dec 2026: "1a: Pick
   a month", `docs/design/reviews/MA-477/decision.md`; the rules in full:
-  `docs/backend/home-month-design.md`): Home leads with total wealth, the same total in
+  `docs/backend/home-month-design.md`; since MA-504 it is drawn as the home being paid
+  for, §8.4, which keeps every fact here): Home leads with total wealth, the same total in
   the other currencies a tap away, with what is ready to spend, what it comes to at
   maturity and what is still to come. Beside it stand what is owed and net worth, over a
   line of what is owed each month, today to the last loan's end, which agrees with Debts;
@@ -2343,8 +2351,10 @@ figure its kind marks editable in place; every other member views (§4.10):
 - **A detail page fills the screen** (built in the browser, MA-473; Arun picked 1a, Two
   sides, 23 Dec 2026, `docs/design/reviews/MA-473/decision.md`): an asset, a loan,
   a run, a change and a file each have the page to themselves at every width, never beside their list. An asset's page
-  is one picture with everything round it since MA-489 (the next bullet); the two sides
-  are a loan's, a run's, a change's and a file's. From 900 px of page such a detail has
+  was one picture with everything round it from MA-489 (the next bullet), and is the island
+  through time since MA-501; a debt's is an island too (MA-496, MA-505, §8.4), with the two
+  sides only where its document has no drawing. The two sides are a run's, a change's and a
+  file's. From 900 px of page such a detail has
   two sides under its head: at the left what it did (its graph or money trail, its
   payments, payouts and events), at the right what it is (its figures, returns, details
   and files); one with nothing to draw yet has its figures at the left too. Under 900 px,
@@ -2372,7 +2382,11 @@ figure its kind marks editable in place; every other member views (§4.10):
   (`AssetSheet.picture`, `domain/pictures.py`, `wealth/asset_page.py`, `wealth/pictures/`;
   `web/src/lib/components/records/picture/`; its documents are held by
   `backend/tests/golden/pictures/`). A sheet sent with no picture, as every loan's is,
-  is drawn as before. The iPhone's boards are drawn; it follows them when Arun says.
+  is drawn as before. Since MA-501 (§8.4, The island through time) the browser no longer
+  draws the nine drawings or lays the page out round them; the facts, the tags, the
+  sentences the api sends, the key details, the events, the files, the one editor and a
+  What if that saves nothing all stay. The iPhone's boards are drawn; it follows them when
+  Arun says.
 - **Two tags on every asset** (built in the browser, MA-491; Arun picked 2a, States of
   matter, 27 Dec 2026, the same record): whether it can be moved, Immovable (a home, a flat
   being built) or Movable (all else); and how near it is to cash, Liquid (cash, or a deposit
@@ -2424,9 +2438,10 @@ figure its kind marks editable in place; every other member views (§4.10):
   each is a row there (MA-474; Arun picked 1a, Rows in Pension details, 24 Dec 2026,
   `docs/design/reviews/MA-474/decision.md`): the forecast names the age it is for and whose
   estimate it is, and none of them is in a total, the graph or the yearly rate. With one value it says how to get a line; one that pays an income has no pot, is
-  listed with the pensions and adds nothing to what is owned. Since MA-489 the graph is its
-  page's picture, with what each year added beside its values (`wealth/pension.py`,
-  `wealth/pension_sheet.py`, `GrewCurve.svelte`; its documents are held by `backend/tests/golden/pensions/`).
+  listed with the pensions and adds nothing to what is owned. Since MA-501 its page has no
+  graph of its own: the ruler and the island are the graph, and its values, with what each
+  year added, are in words under How it grew (§8.4; `wealth/pension.py`,
+  `wealth/pension_sheet.py`, `records/through/Grown.svelte`; its documents are held by `backend/tests/golden/pensions/`).
 - **The money trail** (built in the browser, MA-469; Arun picked 1c, 22 Dec 2026: "I'll
   go with 1C actually.", `docs/design/reviews/MA-469/decision.md`): one picture for
   investments and deposits together, for either kind and for one record of them (Arun,
@@ -2439,7 +2454,8 @@ figure its kind marks editable in place; every other member views (§4.10):
   the list has a thin bar of its value and what it rose and fell by, and each record a small picture of what
   it is and the percentage it rose or fell by. The api composes every step and holds
   that they add up to the figure shown (`wealth/trail.py`, `wealth/trail_sheet.py`);
-  since MA-489 a record's own page shows its picture in the trail's place, and lists the
+  since MA-489 a record's own page shows its picture in the trail's place (the island
+  since MA-501), and lists the
   steps only where one was read from a file nothing else on the page opens;
   money the records cannot explain is a step of its own, "Not known", never a rise. A
   record of either kind with one figure says what would fill it in, and only an admin has the button
@@ -2454,7 +2470,9 @@ figure its kind marks editable in place; every other member views (§4.10):
   opens with its curve, the balance against the money in, a dot at each
   balance on record and never an invented one, with a reading and 1M, 6M, 1Y,
   Tax year and All; at its end, columns for what was there, put in, withdrawn,
-  gained or lost, and now, for the range and the point being read (MA-489); then
+  gained or lost, and now, for the range and the point being read (MA-489). Since MA-501
+  the page has no graph of its own: each balance on record is a date on the ruler, and the
+  curve's figures are in words under How it grew (§8.4). Then
   the payments, the balances and the holdings inside; Key details; and tiles for
   Returns and Files. With one balance and a known total put in it shows
   the two amounts, and with one balance alone it says so. It opens straight
@@ -2483,7 +2501,8 @@ figure its kind marks editable in place; every other member views (§4.10):
   section but one, just above Files: label and value rows, the same on every
   sheet, eight on an asset's (Account number, Held with, Scheme or type, In
   the names of, Opened, Matures or ends, Nominee, Read from) and seven on a
-  debt's, Nominee left off ("Leave Nominee off debts"). A row the record has
+  debt's, Nominee left off ("Leave Nominee off debts"); a property's has one more, Kind of
+  home, just before Read from (MA-503). A row the record has
   no value for reads **Not applicable**, never left out. Since MA-489 that is a debt's
   sheet: an asset's page shows the details on record in full rows, says once a detail
   that a figure round the picture already says, and counts the rest on one tile
@@ -2537,7 +2556,8 @@ figure its kind marks editable in place; every other member views (§4.10):
   this month's Claude spend against the ceiling and the step it is on; alarms
   from the last seven days.
 - **Search** (MA-180): records, holdings, audit rows, files and the member's
-  own past answers, within the member's rights.
+  own past answers, within the member's rights. Assets and Debts each have a search of
+  their own in the browser before it (MA-502, §8.4).
 
 Every figure comes from the api at `api.mypaisapp.com` (`api-dev` for MyPaisa
 Dev), whose authorizer checks the access token, the member's status and
@@ -2662,35 +2682,101 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   the browser draws the picture, the two tags and the badges of §8.3 from what the
   api sends, and works out no amount, share or length. `records/Sheet.svelte` holds
   the one editor, the saving and the file viewer, and gives an asset with a picture
-  to `records/picture/Page.svelte`; a loan's sheet is drawn as before. Under
+  to `records/through/AssetPage.svelte` (since MA-501; The island through time, below);
+  a debt's goes to `components/debts/loan/Debt.svelte` (MA-496). Under
   Reduce Motion everything lands at once or fades.
-- **Home and Assets as the turning islands** (built in the browser, MA-497; Arun,
-  29 Dec 2026: "Yes build it", `docs/design/reviews/MA-497/decision.md`): each page
+- **Assets as the turning islands** (built in the browser, MA-497, for Home too until
+  MA-504 gave Home a picture of its own; Arun,
+  29 Dec 2026: "Yes build it", `docs/design/reviews/MA-497/decision.md`): the page
   is a picture of five islands, one a kind of thing owned, on a ring that turns
   under the finger, with its figures, a sheet at a phone's foot and cards beside it
   on a laptop. The api sends every length, share, count and short amount in one
   field, `isles` (`docs/backend/isles-design.md`), and a viewer's copy says no size.
-  The loans are stones that hang under what they bought; Home's sun is the control
-  that picks a month (MA-477), and an asset's own page keeps its picture (MA-489).
+  Home's document still carries it, and its loan sheet reads how much is repaid from it;
+  the stones that hung under what a loan bought, and the sun that picked a month, went
+  from Home with its islands (MA-504). What stands on an island is MA-503's picture.
   three.js draws it, fetched only once the figures stand; without 3D, or on a data
   saver, the same islands are drawn flat (`web/src/lib/world/`). A household with no
-  islands, one that owns nothing or a viewer nobody shares with, keeps the pages
+  islands, one that owns nothing or a viewer nobody shares with, keeps the page
   drawn before them. Under Reduce Motion every move is there at once.
 - **Debts as the range and the islands** (built in the browser, MA-496; Arun, 29 Dec
   2026: "Build debts", `docs/design/reviews/MA-496/decision.md`): what is owed is a
   range of cut paper, a band a loan, its height what is left after each month, and
   each loan's island floats over it in 3D, chained to the month it ends. A walker
   dragged along the paper reads any month, and a chain lets go once its loan has
-  ended. A loan's own page is its mountain, with an inside that parts the loan from
-  its interest; a loan whose payments are not on record stands level under mist until
-  its planned payoff, and one with no end says so; a card is a raft on the sea its
-  statement makes. The api sends every length, figure, day and sentence in one field,
+  ended. One debt's own page was its mountain, its level land under mist or its card on a
+  raft until MA-505 made it the island that is held (below); Debts itself keeps the range.
+  The api sends every length, figure, day and sentence in one field,
   `drawn`, on the two debt documents (`docs/backend/debts-page-design.md`); a document
   without it keeps the pages drawn before (MA-447, MA-473). When a loan's payments and
   its recorded end differ, the payments' month is drawn and both are said; past years
   are parted into loan and interest only where the loan's terms lead to its balance;
   and a card is paid in full on a day only when a dated payment says so. Debts stay
   shown to a viewer, without a whole account number (§13, MA-499).
+- **A picture is what it stands for** (built in the browser, MA-503; Arun, 1 Jan 2027:
+  "Build those four", `docs/design/reviews/MA-503/decision.md`): each type of record has
+  one picture, the first of every pair he was shown, in 3D by day and night, flat where
+  there is no 3D, and small in lists. It is the same wherever the record stands: on an
+  island, in a list, on Home and on its own page. An investment account is a briefcase
+  everywhere, its own page included; a loan that bought a home is that very home, with the
+  lender's tag on its key. The api says which in three words sent with each record: `what`
+  it is, `where` ("GB" or "IN") and, where there is one, the `form` of it (silver, or the
+  home a loan bought); a picture never says an amount, its size does
+  (`backend/src/mypaisa_agent/wealth/what.py`, `web/src/lib/pictures/`). A property says
+  what it is from its own field, else its name, else its country, and the page says which
+  (§4.8). The Assets page's layout, islands, turning and sheets stay.
+- **Home as the home being paid for** (built in the browser, MA-504; Arun, 1 Jan 2027:
+  "Build those four", `docs/design/reviews/MA-504/decision.md`, h1): one house is all that
+  is owned, each kind a storey as high as its share. The cloth on its scaffolding is what
+  is owed, each loan a shade of its own, and it comes down as the months go by, by the
+  strip of months or by the cloth's own edge; what is clear of it is ours. Boards beside
+  it say what is ours, what is owed and the largest loans. The cards are what it is made
+  of, what is ready to spend with the next three payouts as calendar leaves, what goes out
+  each month, the largest, and whose and where; on a phone they are in the sheet at the
+  foot. Every fact Home had stays: "Repaid so far" is on a loan's sheet. With a member
+  picked, Ready and Each month stay the household's, and say so. The api sends the
+  cloth's width and each loan's height (`house`), what is ready after each payout, and
+  what is paid each month until the next change (`outgoing`), which are Debts' own figures
+  (`wealth/home_page.py`; `web/src/lib/world/house/`, `components/home/house/`). It
+  replaces the five islands on Home; Assets keeps them. Where the picture cannot be
+  fetched, MA-477's page is drawn.
+- **The island through time** (built in the browser, MA-501; Arun, 1 Jan 2027: "Build
+  those four", `docs/design/reviews/MA-501/decision.md`, 1b): an asset's own page is its
+  picture on an island, with its dates on the rim, and a ruler that turns it from date to
+  date. The thing grows with each figure on record, on one scale from nothing; a line on
+  it is what is owed, or what was put in. Nothing is claimed between two dates, and a date
+  with no figure on record says so. The page has no graph of its own: the ruler and the
+  island are the graph, and the figures of MA-471's curve stay in words under How it grew.
+  A record with one date has its part of its kind in the ruler's place. What if moves the
+  island and saves nothing. The api sends the dates in one field, `Picture.time`
+  (`wealth/pictures/timeline.py`, `timeline_terms.py`, `ruler.py`;
+  `docs/backend/asset-page-design.md` §9); a sheet without it shows today's figure alone.
+  It replaces MA-489's drawings and layout in the browser (`components/records/through/`,
+  `components/records/island/`).
+- **The island that is held** (built in the browser, MA-505; Arun, 1 Jan 2027: "Build
+  those four", `docs/design/reviews/MA-505/decision.md`, d2): a debt's own page is its
+  twin, on the same engine (`web/src/lib/components/through/`), turned by the month. The
+  rock is the loan, dark for what is owed and green for what is paid; what it bought
+  stands on it; the lender's chain holds it until the last payment and then lets go. Look
+  inside shows a month's payment as the api sends it, what came off the loan and what was
+  interest (`LoanMonth.pay`). A loan with only its balance on record has an empty place
+  for each thing missing, which opens the pencil where the record has one and the chat
+  where it has none. A card turns over: today in front, its statement behind. A loan that
+  is over stands free. Debts that stand level, and those with no end, are drawn on the
+  same engine, though the round drew only three ways. It replaces the paper range on one
+  debt's page (`components/debts/hold/`, `docs/backend/debts-page-design.md` §14).
+- **One place to look** (built in the browser, MA-502; Arun, 1 Jan 2027: "Build
+  those four", `docs/design/reviews/MA-501/decision.md`, 2b): Assets and Debts each have a
+  field that opens a wall of types, each with its picture, how many and what they come to,
+  and ways to narrow: when it ends, how soon it is money, whose, where and who holds it.
+  Typing turns the wall into results by name, holder, member, country, type, year or tag;
+  one slip in a word is forgiven only where nothing else matches, and an amount is never
+  searched. A result goes to its record on the picture, and a type to its island. The "Show
+  all" lists stay beside it. "Looked at lately" is a list of record ids kept on the device
+  only and dropped at sign-out. The api sends who each record is with (`held`), when a
+  home being built is handed over, and what each type comes to (`types`), so the door adds
+  nothing up (`web/src/lib/components/search/`). The app-wide Search (MA-180) stays phase
+  8's.
 - **The stub household** (MA-378, 2 Dec 2026): until each phase's backend
   story brings the api, the pages run on a stub household in
   `web/src/lib/stub/`, its records copied from a design figure set and held

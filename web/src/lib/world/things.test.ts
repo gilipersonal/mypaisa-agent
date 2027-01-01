@@ -7,11 +7,12 @@ import { between, faceOf, gem, heap, lengthOf, looks, nth, settle, strip, thrown
 import type { Pair } from './things.ts';
 import type { IsleKind, IsleTone, KindModel, WorldThing } from './types.ts';
 
-type Kind = Exclude<IsleKind, 'property'>;
+/** The three whose records stand apart by a radius; a town's homes and a street's banks have tests of their own
+ * (`land.test.ts`, `cash.test.ts`). */
+type Kind = Exclude<IsleKind, 'property' | 'cash'>;
 /** Each kind's tone, and the seed its own island is drawn from. */
 const KINDS: Record<Kind, { tone: IsleTone; seed: string }> = {
 	pensions: { tone: 'c2', seed: 'pensions' },
-	cash: { tone: 'c3', seed: 'cash' },
 	investments: { tone: 'c4', seed: 'orchard11' },
 	deposits: { tone: 'c5', seed: 'terrace0' }
 };
@@ -49,18 +50,14 @@ function corners(model: KindModel): number[] {
 	return meshes(model).flatMap((mesh) => [...mesh.geometry.getAttribute('position').array]);
 }
 
-/** How far apart two things stand against the room they need, at 1 only just clear. A boat is long, and lies to the
- * wind; a tree's stem keeps out of the other's crown; jars on two steps are not on the same ground. */
+/** How far apart two things stand against the room they need, at 1 only just clear. Two towers in a street may share a
+ * corner of their plots; deposits on two terraces are not on the same ground. */
 function clearance(kind: Kind, model: KindModel): number {
 	const all = Object.values(model.things);
 	let least = Infinity;
 	for (const [i, a] of all.entries()) {
 		for (const b of all.slice(0, i)) {
-			let [dx, dz] = [a.at[0] - b.at[0], a.at[2] - b.at[2]];
-			if (kind === 'cash') {
-				const [cos, sin] = [Math.cos(-0.34), Math.sin(-0.34)];
-				[dx, dz] = [dx * cos - dz * sin, (dx * sin + dz * cos) * 1.75];
-			}
+			const [dx, dz] = [a.at[0] - b.at[0], a.at[2] - b.at[2]];
 			if (kind === 'deposits' && Math.abs(a.at[1] - b.at[1]) > 0.02) continue;
 			const needs = kind === 'investments' ? Math.max(a.r, b.r) : a.r + b.r;
 			least = Math.min(least, Math.hypot(dx, dz) / needs);
@@ -92,7 +89,7 @@ describe.each(NAMES)('MA-497: the island of %s', (kind) => {
 			const { tone, seed } = KINDS[kind];
 			const land = isle(makeStuff(THREE, false), { tone, r: R, seed });
 			for (const thing of Object.values(model.things)) {
-				/* A tree may lean its crown over the edge; its stem, and all of anything else, stands on the land. */
+				/* A tower's corner may stand over the edge; its middle, and all of anything else, stands on the land. */
 				const margin = kind === 'investments' ? thing.r * 0.6 : thing.r;
 				expect(land.inside(thing.at[0], thing.at[2], margin)).toBe(true);
 				expect(thing.h).toBeGreaterThan(0);
@@ -104,9 +101,10 @@ describe.each(NAMES)('MA-497: the island of %s', (kind) => {
 		it.each([false, true])('stays light enough for a phone, night %s', (night) => {
 			for (const how of ['rose', 'fell', 'hidden'] as const) {
 				const model = make(kind, records(count, how), night);
-				expect(triangles(model)).toBeLessThan(14_000);
-				/* By day the land, its scene and one for each record; the smallest of a crowd share one. */
-				expect(meshes(model).length).toBeLessThanOrEqual(night ? 56 : Math.min(count, 32) + 3);
+				expect(triangles(model)).toBeLessThan(15_000);
+				/* By day the land, its scene and one for each record; the smallest of a crowd share one. By night what glows
+				 * on a record is a mesh of its own. */
+				expect(meshes(model).length).toBeLessThanOrEqual(night ? 64 : Math.min(count, 32) + 3);
 				expect(corners(model).every(Number.isFinite)).toBe(true);
 			}
 		});
@@ -121,8 +119,8 @@ describe.each(NAMES)('MA-497: the island of %s', (kind) => {
 	it('draws hidden amounts as things of one size', () => {
 		const things = Object.values(make(kind, records(12, 'hidden')).things);
 		const sizes = things.map((thing) => (kind === 'investments' ? frontOf(thing.node) : thing.r));
-		/* A tree's four crowns cover the same from the front; what is left between them is a longer stem. */
-		expect(Math.max(...sizes) / Math.min(...sizes)).toBeLessThan(kind === 'investments' ? 1.2 : 1.0001);
+		/* The towers cover the same from the front (`investments.test.ts`); faces behind a face are counted here too. */
+		expect(Math.max(...sizes) / Math.min(...sizes)).toBeLessThan(kind === 'investments' ? 1.3 : 1.0001);
 	});
 
 	it('draws a length true to the square root of its amount', () => {
@@ -131,7 +129,7 @@ describe.each(NAMES)('MA-497: the island of %s', (kind) => {
 			{ id: 'quarter', part: 0.25 }
 		]);
 		const [whole, quarter] = [model.things.whole, model.things.quarter];
-		/* The two trees have shapes of their own, so their widths cannot be set side by side. */
+		/* The two towers have shapes of their own, so their widths cannot be set side by side. */
 		if (kind !== 'investments') expect((quarter?.r ?? 0) / (whole?.r ?? 1)).toBeCloseTo(0.5, 6);
 		expect(quarter?.h).toBeLessThan(whole?.h ?? 0);
 	});

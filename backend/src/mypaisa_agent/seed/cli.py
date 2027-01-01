@@ -31,7 +31,13 @@ never the file's name.
 
 `python -m mypaisa_agent.seed link --target local|dev --record ID --file SOURCES.json [--table NAME] [--portfolio ID]`
 says which of the record's figures its kept files gave (MA-463, `link.py`), run through `scripts/seed.sh link`, with
-keep's guards and exits. It prints the record's id and counts, never a day, an amount or a file's name."""
+keep's guards and exits. It prints the record's id and counts, never a day, an amount or a file's name.
+
+`python -m mypaisa_agent.seed upgrade --target local|dev [--write] [--table NAME] [--portfolio ID]` gives a household
+the catalogue's missing kind versions and moves its properties to the newest (MA-503, `upgrade.py`), run through
+`scripts/seed.sh upgrade`, with link's refusals: exit 2 on one, with nothing written; 1 when the table or the endpoint
+is not there, a kind is stored differently, or a write fails, and then a second run does what is left. Without `--write`
+it says what it would do. It prints ids, versions and counts."""
 
 import argparse
 import asyncio
@@ -63,6 +69,8 @@ from mypaisa_agent.seed.keep import refuse_unless_the_owners_hand as keep_needs_
 from mypaisa_agent.seed.link import link_sources, read_sources
 from mypaisa_agent.seed.plan import SeedPlan, build_plan
 from mypaisa_agent.seed.run import SeedReport, seed
+from mypaisa_agent.seed.upgrade import Upgraded, resolve_upgrade_target, upgrade
+from mypaisa_agent.seed.upgrade import refuse_unless_the_owners_hand as upgrade_needs_the_owner
 from mypaisa_agent.seed.wiring import connect, connect_claim, connect_keep, empty
 
 LONDON = ZoneInfo("Europe/London")  # the household's day (lesson 58)
@@ -121,14 +129,14 @@ def _seeded(report: SeedReport, target: str, table: str) -> str:
 def main(
     argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None, *, interactive: bool | None = None
 ) -> int:
-    """Run the seed, or with `claim` first make a claim link; the exit code: 0 seeded (or nothing left to do) or the
-    link made, 1 refused or failed, 2 a guard or usage. `interactive` is whether stdin and stdout are a terminal (a
-    claim's test); unset, they are looked at."""
+    """Run the seed, or the command named first (`claim`, `keep`, `link`, `upgrade`); the exit code: 0 seeded (or
+    nothing left to do) or the command done, 1 refused or failed, 2 a guard or usage. `interactive` is whether stdin and
+    stdout are a terminal (a claim's test); unset, they are looked at."""
     environ: Mapping[str, str] = os.environ if env is None else env
     args_given = list(sys.argv[1:] if argv is None else argv)
-    if args_given[:1] in (["claim"], ["keep"], ["link"]):
+    if args_given[:1] in (["claim"], ["keep"], ["link"], ["upgrade"]):
         here = sys.stdin.isatty() and sys.stdout.isatty() if interactive is None else interactive
-        run = {"claim": _claim, "keep": _keep, "link": _link}[args_given[0]]
+        run = {"claim": _claim, "keep": _keep, "link": _link, "upgrade": _upgrade}[args_given[0]]
         return run(args_given[1:], environ, interactive=here)
     try:
         args = _parser().parse_args(argv)
@@ -350,4 +358,59 @@ def _kept(kept: KeptFile, table: str, bucket: str) -> str:
     return (
         f"kept document {kept.document_id} with record {kept.record_id} in {table} and {bucket}: "
         f"{kept.mime}, {kept.size} bytes"
+    )
+
+
+# ---------- a newer version of a kind (MA-503) ----------
+
+
+def _upgrade_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m mypaisa_agent.seed upgrade",
+        description="Give a household its kinds' missing versions and move its properties to the newest (MA-503). Run "
+        "it through scripts/seed.sh upgrade.",
+    )
+    parser.add_argument("--target", required=True, help="local (DynamoDB Local) or dev; prod is never written")
+    parser.add_argument("--write", action="store_true", help="write it; without this, only say what would be written")
+    parser.add_argument("--table", help="local only: a mypaisa-local-* or mypaisa-test-* table")
+    parser.add_argument("--portfolio", default="household", help="the household's id (default: household)")
+    return parser
+
+
+def _upgrade(argv: Sequence[str], environ: Mapping[str, str], *, interactive: bool) -> int:
+    """Upgrade one household: dev refused but from the owner's hand, then the target's guards, then the household."""
+    try:
+        args = _upgrade_parser().parse_args(argv)
+        upgrade_needs_the_owner(args.target, environ, interactive=interactive)
+        target = resolve_upgrade_target(args.target, table=args.table, portfolio=args.portfolio, env=environ)
+        done = asyncio.run(
+            upgrade(
+                connect(target),
+                load_catalogue(),
+                portfolio_id=target.portfolio,
+                hand=owners_hand(environ, interactive=interactive),
+                write=args.write,
+            )
+        )
+    except SystemExit as e:  # argparse's own exit: 0 for --help, 2 for a usage error
+        return e.code if isinstance(e.code, int) else EXIT_REFUSED
+    except SeedRefusedError as e:
+        _err(f"seed upgrade: refused: {e}; nothing written")
+        return EXIT_REFUSED
+    except (NoTableError, UnreachableError, SeedConflictError) as e:  # each before the first write
+        _err(f"seed upgrade: {type(e).__name__}: {e}; nothing written")
+        return 1
+    except MyPaisaError as e:
+        _err(f"seed upgrade: {type(e).__name__}: {e} What was written stays; run it again for the rest")
+        return 1
+    _out(_upgraded(done, target.table, written=args.write))
+    return 0
+
+
+def _upgraded(done: Upgraded, table: str, *, written: bool) -> str:
+    kinds, moved = ", ".join(done.kinds) or "none", ", ".join(done.moved) or "none"
+    head = f"upgraded {table}" if written else f"upgrade plan for {table} (dry run, nothing written)"
+    return (
+        f"{head}: kind versions {len(done.kinds)} ({kinds}); properties moved to version {done.to_version}: "
+        f"{len(done.moved)} of {done.records} ({moved})" + ("" if written else "; --write writes it")
     )

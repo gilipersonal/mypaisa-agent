@@ -24,6 +24,7 @@ from mypaisa_agent.domain.assets import (
     XirrChip,
 )
 from mypaisa_agent.domain.base import DomainModel
+from mypaisa_agent.domain.bits import AssetWhat, Form
 from mypaisa_agent.domain.overview import Fig, RecordEdit
 from mypaisa_agent.domain.pictures import Picture
 
@@ -576,7 +577,9 @@ class AssetSheet(DomainModel):
     `ask` and `update` what the chat opens with;
     `trail` how its money got to what it is now (MA-469), absent on a record that is closed; `masked` when the api hid
     the amounts from a viewer (MA-396). `tags` are its two (MA-491) and `picture` its page as one picture (MA-489), both
-    absent only on the missing sheet: a door that draws the picture leaves out the sections it says again."""
+    absent only on the missing sheet: a door that draws the picture leaves out the sections it says again. `what` is the
+    thing it is drawn as (MA-503), `form` the variation of it and `where` its country, "GB" or "IN"; the missing sheet
+    has none of them."""
 
     id: str
     kind: Literal["asset"] = "asset"
@@ -602,3 +605,6 @@ class AssetSheet(DomainModel):
     masked: bool = False
     tags: Tags | None = None
     picture: Picture | None = None
+    what: AssetWhat | None = None
+    where: str | None = None
+    form: Form | None = None

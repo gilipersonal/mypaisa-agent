@@ -11,21 +11,26 @@ after month is rounded on its own, so it never moves by a pound as the month doe
 I/O."""
 
 from collections.abc import Callable, Mapping, Sequence
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal
 from typing import NamedTuple
 
 from mypaisa_agent.domain.asset_sheet import ChartTick
+from mypaisa_agent.domain.bits import Bit
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding, HouseholdFigures, Reader
 from mypaisa_agent.domain.home_page import (
     Bar,
     Home,
     HomeLoan,
     HomeMonths,
+    House,
+    HouseLoan,
     KindTone,
     LargestCard,
     Line,
     LoanLeft,
     Month,
+    Outgoing,
+    OutgoingStep,
     OwnCard,
     OwnedRow,
     PaidTogether,
@@ -45,6 +50,8 @@ from mypaisa_agent.domain.rates import CURRENCY_ORDER, POUND
 from mypaisa_agent.wealth.assets import share_noun, shown
 from mypaisa_agent.wealth.changes import cleared, of_loan, of_month, to_come
 from mypaisa_agent.wealth.charts import THOUSAND, days_between, scale_label
+from mypaisa_agent.wealth.debt_drawn import being_built
+from mypaisa_agent.wealth.debt_sheet import asset_under
 from mypaisa_agent.wealth.debts import (
     Worked,
     debt_of,
@@ -74,12 +81,13 @@ from mypaisa_agent.wealth.rows import (
     text_attr,
 )
 from mypaisa_agent.wealth.shares import weight
-from mypaisa_agent.wealth.tags import POLICIES
+from mypaisa_agent.wealth.tags import POLICIES, side_of
 from mypaisa_agent.wealth.totals import (
     Totals,
     amount_of,
     assets_of,
     debts_of,
+    figure_in,
     in_display,
     member_shares,
     owned_in,
@@ -87,6 +95,7 @@ from mypaisa_agent.wealth.totals import (
     share_out,
 )
 from mypaisa_agent.wealth.trail import MIS
+from mypaisa_agent.wealth.what import debt_what, form_of, form_of_home, what_of
 from mypaisa_agent.wealth.words import (
     COUNTRY_LONG,
     COUNTRY_SHORT,
@@ -111,6 +120,8 @@ NICE = tuple(Decimal(n) for n in ("1", "1.5", "2", "2.5", "3", "4", "5", "6", "8
 YEAR_STEPS = (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000)  # a mistyped year still has its labels
 YEARS_SHOWN = 5  # beside "Today", so six labels at most
 APART = Decimal("0.1")
+NARROWEST = Decimal("0.24")  # the cloth over the house: any less and a loan on it could not be seen or pressed
+DRAWN_TO = Decimal("0.0001")
 
 
 class Lack(NamedTuple):
@@ -481,7 +492,12 @@ def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
     month."""
     buttons = buttons_of((*o.falls, *o.stays))
 
-    owed_now = sum_of([*left.fall_raw[0], *left.stay_raw[0]])
+    now_raw = (*left.fall_raw[0], *left.stay_raw[0])
+    owed_now = sum_of(now_raw)
+    debts = (*o.falls, *o.stays)
+    pcts = {x.d.id: cut.pct for x, cut in zip(debts, cuts(now_raw, js_round(owed_now), c.ccy), strict=True)}
+    paid = {x.d.id: c.counts(payment_in(x.d, c.month), x.d.holding) for x in debts}
+    paid_now = sum_of(list(paid.values()))
 
     def left_at(m: int, shown_lefts: Months, raw: Months, i: int) -> LoanLeft:
         now, today = shown_lefts[m][i], shown_lefts[0][i]
@@ -499,6 +515,10 @@ def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
             name=name_shown(x.d),
             short=buttons[x.d.id],
             href=f"/debts/{x.d.id}",
+            what=debt_what(x.d.kind, being_built=being_built(c.h, x.d)),
+            where=x.d.holding.record.country,
+            form=form_of_home(asset_under(c.h, x.d)),
+            whose=owner_names(c.h, x.d.owners),
             payment=money(payment, c.ccy, post=" a month") if payment > 0 else None,
             stays=None if payment > 0 else no_payment,
             ends=end_words(c, x, ends),
@@ -506,6 +526,8 @@ def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
             at_month=at,
             left=tuple(lefts_shown),
             part=clamp_share(now, owed_now),
+            part_pct=pcts[x.d.id],
+            pays=clamp_share(paid[x.d.id], paid_now) if paid[x.d.id] > 0 else None,
             cleared=cleared(lefts_shown[0].fig.amount, c.ccy, month_year(ends)) if ends is not None else None,
         )
 
@@ -530,6 +552,66 @@ def loans_of(c: Ctx, o: Owing, left: Lefts) -> tuple[HomeLoan, ...]:
         for i, x in enumerate(o.stays)
     ]
     return *falling, *staying
+
+
+def house_of(o: Owing, left: Lefts, own: Decimal) -> House | None:
+    """What is owed today over what is owned (MA-504): as large a part of the house as is owed of what is owned, or all
+    of it when more is. A small debt is drawn no narrower than `NARROWEST`, and so much the lower. The heights are cut
+    to four places, never up, so they come to no more than the house. None when nothing is owned: there is no house."""
+    if own <= 0:
+        return None
+    wide = max(NARROWEST, clamp_share(left.owed[0], own))
+    whole = min(ONE, WIDE.divide(ratio(left.owed[0], own), wide))
+    raw = (*left.fall_raw[0], *left.stay_raw[0])
+    owed = sum_of(raw)
+
+    def tall(now: Decimal) -> Decimal:
+        part = WIDE.multiply(clamp_share(now, owed), whole)
+        return part.quantize(DRAWN_TO, rounding=ROUND_DOWN, context=WIDE)
+
+    debts = (*o.falls, *o.stays)
+    return House(wide=wide, loans=tuple(HouseLoan(id=x.d.id, tall=tall(n)) for x, n in zip(debts, raw, strict=True)))
+
+
+def outgoing_of(c: Ctx, o: Owing) -> Outgoing | None:
+    """What is paid each month, today and from each month it changes (MA-504), by Debts' own calls, so today's figure
+    and the interest left are the ones at the head of that page. A loan is paid up to the month it is gone from the
+    page; a planned payoff's lump is no monthly payment, and is not in it. A member's figure is their part of the
+    household's (`figure_in`), so the debts that are none of theirs are counted too, each as it is today: what another
+    member pays off moves nothing of theirs."""
+    debts = (*o.falls, *o.stays)
+    if not debts:
+        return None
+    ends = {x.d.id: at for x, at in zip(o.falls, o.at, strict=True)}
+    others = [d for x in debts_of(c.h) if (d := debt_of(x, ())).balance > 0 and weight(d.owners, c.view) == 0]
+    theirs = {d.id: payment_in(d, c.month) for d in others}
+
+    def together(of: Mapping[str, Decimal]) -> Decimal:
+        return figure_in(c.h, debts_of(c.h), c.view, c.ccy, lambda x: of.get(x.record.record_id, ZERO))
+
+    def paid_in(m: int) -> dict[str, Decimal]:
+        month = add_months(c.month, m)
+        return {x.d.id: payment_in(x.d, month) for x in debts if x.d.id not in ends or ends[x.d.id] > m}
+
+    def says(n: Decimal) -> tuple[Bit, ...]:
+        more = WIDE.subtract(n, today)
+        if more == 0:
+            return ()
+        by = money(more.copy_abs(), c.ccy)
+        return Bit(fig=by), Bit(text=f" {'more' if more > 0 else 'less'} than today")
+
+    today = together({**theirs, **paid_in(0)})
+    changes = [months_from(c.month, x.d.payment_change.start) for x in debts if x.d.payment_change is not None]
+    steps: list[OutgoingStep] = []
+    for m in sorted({0, *o.at, *(k for k in changes if 0 < k <= o.last)}):
+        paid = paid_in(m)
+        n = together({**theirs, **paid})
+        step = OutgoingStep(at_month=m, fig=money(n, c.ccy), says=says(n), none=not any(paid.values()))
+        if not steps or (step.fig, step.none) != (steps[-1].fig, steps[-1].none):
+            steps.append(step)
+    mine = {x.d.id: x.loan.interest_left for x in debts}
+    interest = together({**{d.id: loan_of(c.today, d).interest_left for d in others}, **mine})
+    return Outgoing(steps=tuple(steps), interest=money(interest, c.ccy) if any(mine.values()) else None)
 
 
 # ---------- what pays out ----------
@@ -595,17 +677,20 @@ def together(c: Ctx, items: Sequence[Payout]) -> tuple[PaidTogether, ...]:
     return tuple(out)
 
 
-def payouts_of(c: Ctx, last: int) -> Payouts | None:
+def payouts_of(c: Ctx, last: int, liquid: Decimal) -> Payouts | None:
     """Every asset with a day to pay out, the soonest first: what it pays, or what a policy assures, or what it is worth
     today, at the view's share. Each has its day, how soon that is, its name in its parts and its share of the listed
-    ones together (MA-481), and how it came to be (MA-483)."""
+    ones together (MA-481), how it came to be (MA-483), and what is then ready to spend (MA-504): the `liquid` of today
+    and every payout up to that day's last. One that is ready to spend already, as a deposit that has matured is, adds
+    only what it pays over its value today, or it would count twice."""
 
     def matures(x: Holding) -> str:
         return text_attr(x, "maturity_date") or ""
 
     paying = sorted((x for x in assets_of(c.h) if matures(x) and weight(x.record.owners, c.view) > 0), key=matures)
     items: list[Payout] = []
-    so_far = ZERO
+    so_far, ready = ZERO, liquid
+    ready_on: dict[str, Decimal] = {}  # a day's figure is its last row's
     for x in paying[:SOONEST]:
         gets, note = money_attr(x, "at_maturity"), None
         if gets is None:
@@ -615,6 +700,8 @@ def payouts_of(c: Ctx, last: int) -> Payouts | None:
         shown_gets = js_round(c.counts(gets, x))
         so_far = WIDE.add(so_far, shown_gets)
         day = matures(x)
+        already = js_round(c.counts(amount_of(x), x)) if side_of(x, c.today) == "liquid" else ZERO
+        ready = ready_on[day] = WIDE.add(ready, WIDE.subtract(shown_gets, already))
         p = day_parts(day)
         at = max(1, months_from(c.month, day))  # one due this month, or gone by, is paid by the first month ahead
         days, named = days_between(c.today, day), name_parts(shown(x))
@@ -629,18 +716,25 @@ def payouts_of(c: Ctx, last: int) -> Payouts | None:
                 day=f"{'Was due ' if day < c.today else ''}{p.day} {p.month} {p.year}",
                 at_month=at if at <= last else None,
                 so_far=money(so_far, c.ccy),
+                ready=money(ready, c.ccy),
                 on=day,
                 days=days,
                 wait=how_soon(days),
                 place=named.place,
-                what=named.what,
+                term=named.what,
+                what=what_of(x),
+                where=x.record.country,
+                form=form_of(x),
                 digits=named.digits,
                 story=story_of(c, x, shown_gets, note),
             )
         )
     if not items:
         return None
-    shared = tuple(p.model_copy(update={"share": clamp_share(p.gets.amount, so_far)}) for p in items)
+    shared = tuple(
+        p.model_copy(update={"share": clamp_share(p.gets.amount, so_far), "ready": money(ready_on[p.on], c.ccy)})
+        for p in items
+    )
     return Payouts(
         items=shared, total=money(so_far, c.ccy), more=len(paying) - len(items), together=together(c, shared)
     )
@@ -714,12 +808,26 @@ def worth(pieces: Sequence[Piece], keep: Keep) -> Decimal:
     return max(ZERO, sum_of([p.value for p in pieces if keep(p)]))
 
 
-def slices(c: Ctx, o: Owned, pieces: Sequence[Piece], total: Decimal) -> tuple[Slice, ...]:
-    """Every kind the view holds, with what `pieces` have of each: one they have none of stays, at nothing."""
-    parts = cuts([worth(pieces, lambda p, k=k: p.kind == k.id) for k in o.kinds], total, c.ccy)
+def slices(c: Ctx, o: Owned, pieces: Sequence[Piece], total: Decimal, *, of_whole: bool = False) -> tuple[Slice, ...]:
+    """Every kind the view holds, with what `pieces` have of each: one they have none of stays, at nothing. `of_whole`
+    says what part of all the view has of the kind that is (MA-504)."""
+
+    def by_kind(held: Sequence[Piece]) -> list[Decimal]:
+        return [worth(held, lambda p, k=k: p.kind == k.id) for k in o.kinds]
+
+    theirs = by_kind(pieces)
+    of = [clamp_share(n, whole) if of_whole else None for n, whole in zip(theirs, by_kind(o.pieces), strict=True)]
     return tuple(
-        Slice(id=f"kind:{k.id}", label=k.label, tone=k.tone, fig=money(cut.fig, c.ccy), share=cut.share, pct=cut.pct)
-        for k, cut in zip(o.kinds, parts, strict=True)
+        Slice(
+            id=f"kind:{k.id}",
+            label=k.label,
+            tone=k.tone,
+            fig=money(cut.fig, c.ccy),
+            share=cut.share,
+            pct=cut.pct,
+            of=part,
+        )
+        for k, cut, part in zip(o.kinds, cuts(theirs, total, c.ccy), of, strict=True)
     )
 
 
@@ -771,6 +879,10 @@ def rows_of(c: Ctx, pieces: Sequence[Piece], view: str) -> tuple[OwnedRow, ...]:
             note=note(p),
             fig=money(p.value, c.ccy),
             href=f"/assets/{p.holding.record.record_id}",
+            what=what_of(p.holding),
+            where=p.country,
+            form=form_of(p.holding),
+            side=WIDE.sqrt(clamp_share(p.value, pieces[0].value)),
         )
         for p in pieces[:LARGEST]
         if p.value > 0
@@ -813,7 +925,7 @@ def picks_of(c: Ctx, own: Decimal) -> tuple[Pick, ...]:
         name, theirs = name_of_member(c.h, member_id), o.members[member_id]
         return Pick(
             id=f"member:{member_id}",
-            own=own_card(f"What {name} owns", total, slices(c, o, theirs, total)),
+            own=own_card(f"What {name} owns", total, slices(c, o, theirs, total, of_whole=True)),
             whose=WhoseCard(sub=f"{name}, by country", members=members, countries=country_bars(c, o, theirs, total)),
             largest=LargestCard(title=f"{possessive(name)} largest", rows=rows_of(c, theirs, member_id)),
         )
@@ -823,7 +935,7 @@ def picks_of(c: Ctx, own: Decimal) -> tuple[Pick, ...]:
         where = f"in {'the UK' if code == 'GB' else COUNTRY_SHORT.get(code, code)}"
         return Pick(
             id=f"country:{code}",
-            own=own_card(f"{title} {where}", total, slices(c, o, theirs, total)),
+            own=own_card(f"{title} {where}", total, slices(c, o, theirs, total, of_whole=True)),
             whose=WhoseCard(
                 sub=f"Members\u2019 shares {where}" if o.told else f"Only what is {where}",
                 members=member_bars(c, o, lambda p: p.country == code, total) if o.told else (),
@@ -872,8 +984,10 @@ def months_page(c: Ctx) -> HomeMonths:
         if o.falls or o.stays
         else f"Nothing is owed, so net worth is the whole of {whose_total} total wealth.",
         loans=loans_of(c, o, left),
-        payouts=payouts_of(c, o.last),
+        payouts=payouts_of(c, o.last, t.liquid),
         picks=picks_of(c, own),
+        house=house_of(o, left, own),
+        outgoing=outgoing_of(c, o),
     )
 
 

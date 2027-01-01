@@ -17,6 +17,7 @@
 	import { useWealth } from '#lib/components/wealth/context.ts';
 	import HomeEmpty from './HomeEmpty.svelte';
 	import HomeShapes from './HomeShapes.svelte';
+	import { hasHouse } from './house/house.ts';
 	import Cards from './month/Cards.svelte';
 	import { HomeChoice } from './month/choice.svelte.ts';
 	import MonthDock from './month/MonthDock.svelte';
@@ -54,15 +55,15 @@
 		return first && new HomeChoice(() => home.data?.page ?? first);
 	});
 
-	// MA-497: what is owned as the turning islands, where there is an island to draw. The picture and
-	// its sheets are fetched only then, and should they not arrive, the page is drawn as it was before them.
-	const isles = $derived(home.data?.page?.isles?.kinds.length ? home.data.page.isles : undefined);
-	const drawn = $derived(isles ? import('./isles/HomeIsles.svelte') : undefined);
-	/** Their sky while they are read, fetched when it is first drawn: a page with no islands never asks for it. */
-	let shape: Promise<typeof import('./isles/HomeWait.svelte')> | undefined;
-	const waiting = () => (shape ??= import('./isles/HomeWait.svelte'));
+	// MA-504: the home being paid for, where the document has its heights. The picture and its sheets are fetched only then,
+	// and should they not arrive, the page is drawn as it was before them.
+	const housed = $derived(hasHouse(home.data?.page));
+	const drawn = $derived(housed ? import('./house/HomeHouse.svelte') : undefined);
+	/** Its sky while it is read, fetched when it is first drawn: a page with no house never asks for it. */
+	let shape: Promise<typeof import('./house/HouseWait.svelte')> | undefined;
+	const waiting = () => (shape ??= import('./house/HouseWait.svelte'));
 	/** The page's head stands on that sky: it does so from the first, unless there turns out to be none. */
-	const sky = $derived(isles !== undefined || (!home.data && !home.isError));
+	const sky = $derived(housed || (!home.data && !home.isError));
 
 	// The pill names whose view it is, so the line under the title keeps only the day: "Mon 26 Oct". It never says the
 	// figures are illustrative (the owner, 11 Dec 2026, MA-388 D2).
@@ -99,7 +100,7 @@
 	</div>
 {/snippet}
 
-<div class="mp-pagepad" class:hi-page={sky}>
+<div class="mp-pagepad" class:hh-page={sky}>
 	<header class="mp-pagehead">
 		<div>
 			<h1 id="page-title" class="mp-large">Home</h1>
@@ -110,11 +111,11 @@
 	<!-- MA-35: the household is paused: the banner under the head, until it is resumed -->
 	<PauseBanner />
 
-	{#if home.data && choice && isles && drawn}
+	{#if home.data && choice && drawn}
 		{#await drawn}
 			{@render reading()}
-		{:then { default: HomeIsles }}
-			<HomeIsles {choice} {isles} foot={home.data.foot} />
+		{:then { default: HomeHouse }}
+			<HomeHouse {choice} foot={home.data.foot} />
 		{:catch}
 			{@render months(choice, home.data.foot)}
 		{/await}

@@ -45,9 +45,16 @@ its shape cannot leave out is 0. A sentence or a figure that sets what is owned 
 against a whole, goes (`apart`), and `quiet`, where there is one, is read in place of a sentence that does. How many
 shares or units are held goes with the amounts, as on every page: a price is public.
 
+**A record through its days** (MA-501, `Timeline`) is a second set of lengths of the same amounts, so its sizes and
+lines go as the drawing's do, and a try's. Where a stop stands and how much of a term is gone are time, which the
+drawing's own days say too. What a home leaves over its loan goes (`TimePair.apart`), and its stop is read in its
+`quiet` words.
+
 **An island's size is an amount** (MA-497, `domain/isles.py`): over the largest of them, or beside a debt the viewer
 reads, it gives the amount away. So every island, thing and stone is sent the same size and says so (`even`), with no
-part of it risen, fallen or repaid. What a member or a country has of an island is all of it or none.
+part of it risen, fallen or repaid. What a member or a country has of an island is all of it or none. What its things
+are (MA-502, `types`) comes largest first to a member and in the words' own order to a viewer, as the debts' does with
+the amounts hidden. Who each is with stays too, as its key detail has it: a name, and no amount somebody typed in one.
 
 **A debt's account number** (MA-499) goes to a viewer nowhere, though Debts are shown to them in figures: its key detail
 has the system's dots, as an asset's has, and so has the number wherever else a word holds it (`mask_debt`).
@@ -59,7 +66,7 @@ one hidden amount against another."""
 import re
 from collections.abc import Callable, Collection, Iterator, Mapping
 from decimal import Decimal
-from typing import Final, NamedTuple, cast
+from typing import Final, NamedTuple, cast, get_args
 
 from mypaisa_agent.domain.asset_sheet import (
     AssetSheet,
@@ -81,16 +88,21 @@ from mypaisa_agent.domain.assets import (
     SheetTrail,
     Stat,
     TagPart,
+    TriedTime,
     XirrWorking,
 )
 from mypaisa_agent.domain.base import DomainModel
+from mypaisa_agent.domain.bits import What
 from mypaisa_agent.domain.debt_drawn import (
     CardStatement,
     DebtOnPage,
     DebtsDrawn,
     DebtShare,
+    DebtType,
     LoanDraw,
     LoanMonth,
+    LoanPay,
+    LoanRead,
     LoanYear,
 )
 from mypaisa_agent.domain.isles import (
@@ -102,6 +114,7 @@ from mypaisa_agent.domain.isles import (
     IsleSoon,
     IsleStone,
     IsleThing,
+    IsleType,
 )
 from mypaisa_agent.domain.overview import Fig, Meter, Overview, OwnOwe, TextPart
 from mypaisa_agent.domain.pictures import (
@@ -118,6 +131,8 @@ from mypaisa_agent.domain.pictures import (
     SliceDraw,
     StepsDraw,
     TermDraw,
+    Timeline,
+    TimeStop,
 )
 from mypaisa_agent.wealth.key_details import NUMBER, not_shown, shown_in_full
 from mypaisa_agent.wealth.own_owe import apart
@@ -261,6 +276,8 @@ UNDRAWN: Final[Mapping[type[DomainModel], Mapping[str, object]]] = {
     HoldingDraw: {"price_y": None, "put_y": None},
     PicMonth: {"in_y": ZERO, "y": ZERO},
     GraphDraw: {"reads": (), "years": ()},
+    TimeStop: {"size": None, "line": None},
+    TriedTime: {"size": None, "line": None},
     TagPart: {"share": ZERO},
     Isles: {"even": True},
     Isle: {"part": ONE, "brief": ""},
@@ -273,9 +290,11 @@ UNDRAWN: Final[Mapping[type[DomainModel], Mapping[str, object]]] = {
     DebtsDrawn: {"months": (), "rail": None},
     DebtOnPage: {"size": ZERO, "was": None, "pct": None, "lefts": ()},
     DebtShare: {"part": _as_sent},
-    LoanDraw: {"left_y": ZERO},
+    LoanDraw: {"left_y": ZERO, "course": None},
+    LoanRead: {"left_y": ZERO},
     LoanYear: {"off_y": ZERO, "left_y": ZERO, "interest_y": ZERO},
     LoanMonth: {"left_y": ZERO, "plan_y": None, "cut": None},
+    LoanPay: {"off_y": None, "interest_y": None},
     CardStatement: {"min_y": None, "left_y": None},
 }
 
@@ -307,11 +326,25 @@ def _quiet_say(say: PicSay) -> PicSay | None:
     return None if say.quiet is None else PicSay(key=say.key, text=say.quiet)
 
 
+def _lit(time: Timeline, keys: Collection[str]) -> Timeline:
+    """The ruler with no stop lighting a sentence that went."""
+    stops = (s.model_copy(update={"lights": tuple(k for k in s.lights if k in keys)}) for s in time.stops)
+    return time.model_copy(update={"stops": tuple(stops)})
+
+
+WORDS: Final[Mapping[str, int]] = {word: i for i, word in enumerate(get_args(What))}
+
+
+def _by_word(types: Collection[IsleType | DebtType]) -> tuple[DomainModel, ...]:
+    """Each sort of thing in the order of the words themselves: largest first would say which is worth more (MA-502)."""
+    return tuple(_masked(t) for t in sorted(types, key=lambda t: WORDS.get(t.what, len(WORDS))))
+
+
 def _told_apart(value: DomainModel) -> dict[str, object]:  # noqa: PLR0911 - one return per kind of value
     """What a viewer reads of `value` in place of what sets the owned against the owed (MA-479): a bar without its share
     of net worth, a list that does not rank the two together, a home without the part its loan is (MA-396), and a
-    picture without what it says of either (MA-489). Nor is a record's part of its kind or of a member's sent (MA-484):
-    with no amounts there is no piece of a bar for it."""
+    picture without what it says of either (MA-489), its stops on the ruler among them (MA-501). Nor is a
+    record's part of its kind or of a member's sent (MA-484): with no amounts there is no piece of a bar for it."""
     match value:
         case Meter():
             return {"share": None, "note": value.rest, "aria": value.label}
@@ -323,13 +356,23 @@ def _told_apart(value: DomainModel) -> dict[str, object]:  # noqa: PLR0911 - one
             return {"part": None}
         case PartsChart():
             return {"cross": None}
-        case Picture(rest=rest, quiet=quiet, says=says, facts=facts):
+        case Picture(rest=rest, quiet=quiet, says=says, facts=facts, time=time):
+            kept = tuple(_masked(t) for s in says if (t := _quiet_say(s)) is not None)
             return {
                 "rest": _masked_value(rest if quiet is None else quiet),
                 "quiet": None,
-                "says": tuple(_masked(t) for s in says if (t := _quiet_say(s)) is not None),
+                "says": kept,
                 "facts": tuple(_masked(f) for f in facts if not f.apart),
+                "time": time and _lit(_masked(time), {s.key for s in kept}),
             }
+        case TimeStop(text=text, quiet=quiet, pairs=pairs):
+            return {
+                "text": _masked_value(text if quiet is None else quiet),
+                "quiet": None,
+                "pairs": tuple(_masked(p) for p in pairs if not p.apart),
+            }
+        case Isle(types=types) | DebtsDrawn(types=types):
+            return {"types": _by_word(types)}
         case _:
             return {}
 
@@ -434,7 +477,8 @@ def _worded[M: DomainModel](model: M) -> M:
 
 # ---------- a debt's account number (MA-499) ----------
 
-DAYS: Final = frozenset({"today", "day", "month", "paid_day", "due"})  # "2026-12-20", which reads as eight digits
+# "2026-12-20", which reads as eight digits.
+DAYS: Final = frozenset({"today", "day", "month", "paid_day", "due", "read"})
 # Letters and digits: a shorter number is hidden in its own detail, and never looked for among the words.
 LEAST_NUMBER: Final = 6
 # One nobody put in its own field: digits in one run, or in fours. No amount is written so: theirs have commas.

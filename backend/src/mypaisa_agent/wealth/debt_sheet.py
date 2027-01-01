@@ -33,7 +33,7 @@ from mypaisa_agent.domain.asset_sheet import (
 )
 from mypaisa_agent.domain.assets import AssetFigures, Bit, DatedChip, DatedRow, RecChip, Stat
 from mypaisa_agent.domain.debt_sheet import BarsSection, BarYear, DebtSection, DebtSheet, WhatIf, WhatIfsSection
-from mypaisa_agent.domain.home import Holding, Reader
+from mypaisa_agent.domain.home import Holding, HouseholdFigures, Reader
 from mypaisa_agent.domain.kinds import Side
 from mypaisa_agent.domain.members import Role
 from mypaisa_agent.domain.money import Currency
@@ -75,6 +75,7 @@ from mypaisa_agent.wealth.debts import (
     number_word,
     ordinal,
     over_of,
+    overpaid_in,
     paid_in_full,
     paid_since,
     parts,
@@ -83,6 +84,7 @@ from mypaisa_agent.wealth.debts import (
     payoff_gone,
     rate_digits,
     rate_text,
+    regular_of,
     uncapital,
 )
 from mypaisa_agent.wealth.deposits import add_months, months_from
@@ -168,14 +170,14 @@ def linked_ids(d: Debt) -> list[str]:
     return [x.strip() for x in (d.text("linked") or "").split(",") if x.strip()]
 
 
-def asset_under(a: AssetFigures, d: Debt) -> Holding | None:
+def asset_under(h: HouseholdFigures, d: Debt) -> Holding | None:
     """The asset a debt is held against: the first of those it is linked to, or a mortgage's home."""
     ids = linked_ids(d)
     return next(
         (
-            h
-            for h in assets_of(a.figures)
-            if h.record.record_id in ids or (d.kind == MORTGAGE_KIND and h.record.record_id == "home")
+            x
+            for x in assets_of(h)
+            if x.record.record_id in ids or (d.kind == MORTGAGE_KIND and x.record.record_id == "home")
         ),
         None,
     )
@@ -183,7 +185,7 @@ def asset_under(a: AssetFigures, d: Debt) -> Holding | None:
 
 def on_words(c: SheetCtx, d: Debt) -> str:
     """The asset a loan is on, in words: "On the Pune flat", "On Flat, Pune" (`onWords`)."""
-    linked = asset_under(c.a, d)
+    linked = asset_under(c.a.figures, d)
     if linked is None:
         return ""
     return "On the Pune flat" if linked.record.record_id == "pune" else f"On {name_of(linked)}"
@@ -642,13 +644,11 @@ def loan_history(d: Debt, loan: Loan, terms: str) -> History | None:
     lumps: dict[str, list[tuple[str, Decimal]]] = {}
     for day, amount in d.overpaid:
         lumps.setdefault(day[:7], []).append((day, amount))
+    over = overpaid_in(d)
     paid: list[tuple[str, str, Decimal]] = []
     for p in loan.as_paid:
-        whole = WIDE.add(p.interest, p.principal)
-        for day, amount in lumps.get(p.month, ()):
-            whole = WIDE.subtract(whole, amount)
-            paid.append((day, "Overpaid", amount))
-        paid.append((end_day(d, p.month), word, whole))
+        paid += [(day, "Overpaid", amount) for day, amount in lumps.get(p.month, ())]
+        paid.append((end_day(d, p.month), word, regular_of(p, over.get(p.month, ZERO))))
     paid.sort(key=lambda x: x[0], reverse=True)
     n = plural(len(loan.as_paid), "EMI" if word == "EMI" else "payment")
 

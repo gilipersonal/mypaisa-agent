@@ -89,6 +89,13 @@ class Spell(NamedTuple):
     def held(self) -> str:
         return "in" if self.scheme == "ppf" else "now"
 
+    @property
+    def is_over(self) -> bool:
+        """Whether its day has passed; one whose day is today is over once its record says it matured."""
+        today = self.v.r.today
+        matured = self.v.s.holding.record.status is RecordStatus.MATURED
+        return self.matures < today or (matured and self.matures == today)
+
 
 class Premiums(NamedTuple):
     """The premiums still to pay: each one's day, what it is, and how often."""
@@ -102,15 +109,20 @@ class Premiums(NamedTuple):
         return paise_fig(WIDE.multiply(self.each, Decimal(len(self.days) - paid)), v.s.ccy)
 
 
+def spell_of(v: View) -> Spell | None:
+    """A record with a last day on record."""
+    matures = text_attr(v.s.holding, "maturity_date")
+    return Spell(v, SCHEMES.get(v.s.holding.record.kind, "other"), matures) if matures else None
+
+
 def term(v: View) -> Made | None:
     """The record and its days, or that its day has passed; None for one with no last day on record."""
-    record, matures = v.s.holding.record, text_attr(v.s.holding, "maturity_date")
-    if not matures:
+    x = spell_of(v)
+    if x is None:
         return None
-    x = Spell(v, SCHEMES.get(record.kind, "other"), matures)
-    if matures < v.r.today or (record.status is RecordStatus.MATURED and matures == v.r.today):
+    if x.is_over:
         return Made(_matured(x))
-    return Made(_to_come(x)) if record.status is RecordStatus.OPEN else None
+    return Made(_to_come(x)) if v.s.holding.record.status is RecordStatus.OPEN else None
 
 
 # ---------- the days between ----------
@@ -123,7 +135,7 @@ def _each_from(day: str, months: int, until: str) -> tuple[str, ...]:
     return tuple(d for d in every if d <= until)
 
 
-def _premiums(x: Spell) -> Premiums | None:
+def premiums_of(x: Spell) -> Premiums | None:
     """The premiums still to pay, when the record says the next one's day, how often and until when. One that was due
     before today says nothing of whether it was paid, so none is counted from it."""
     due, until, often = x.text("premium_due"), x.text("premiums_until"), x.text("premium_frequency")
@@ -137,7 +149,7 @@ def _premiums(x: Spell) -> Premiums | None:
     return Premiums(days, each, word) if days else None
 
 
-def _credits(x: Spell) -> tuple[str, ...]:
+def credits_of(x: Spell) -> tuple[str, ...]:
     """Each day a year's interest goes in, from the one last credited to its own last day."""
     credited = x.text("credited")
     if not credited:
@@ -180,8 +192,8 @@ def _days(x: Spell, premiums: Premiums | None, goes_in: Sequence[str]) -> tuple[
 
 def _to_come(x: Spell) -> Picture:
     v = x.v
-    premiums = _premiums(x) if x.scheme in POLICIES else None
-    goes_in = _credits(x)
+    premiums = premiums_of(x) if x.scheme in POLICIES else None
+    goes_in = credits_of(x)
     days = _days(x, premiums, goes_in)
     at, assured = x.money("at_maturity"), x.money("sum_assured")
     top = max(v.s.value, at or v.s.value, assured or v.s.value)
@@ -235,7 +247,7 @@ def _still_goes_in(x: Spell, goes_in: Sequence[str]) -> str:
 
 def _says(x: Spell, premiums: Premiums | None) -> tuple[PicSay, ...]:
     v = x.v
-    out = [PicSay(key=x.held, text=_now_said(x))]
+    out = [PicSay(key=x.held, text=now_said(x))]
     if (assured := x.money("sum_assured")) is not None:
         text = said(x.fig(assured), " is the sum assured: the life cover, until it matures.")
         out.append(PicSay(key="cover", text=text))
@@ -261,7 +273,7 @@ def _is_given_up(x: Spell) -> bool:
     return x.scheme in POLICIES and SURRENDER in (x.text("value_note") or "").lower()
 
 
-def _now_said(x: Spell) -> tuple[Bit, ...]:
+def now_said(x: Spell) -> tuple[Bit, ...]:
     v, note = x.v, x.text("value_note")
     also: tuple[str | Fig, ...] = () if v.sheet.alt is None else (", ", v.sheet.alt)
     if x.scheme == "ppf":
@@ -327,7 +339,7 @@ def _no_nominee(x: Spell) -> tuple[str, ...]:
     return () if x.text("nominee") else (" No nominee is on record.",)
 
 
-def _nth(i: int) -> str:
+def nth(i: int) -> str:
     return NTHS[i] if i < len(NTHS) else ordinal(i + 1)
 
 
@@ -341,7 +353,7 @@ def _day_says(
             text = _premium_said(x, premiums, i, day)
         elif day.what == "credit":
             text = said(
-                f"{day.label}: the {_nth(i)} interest of {len(goes_in)} goes in. The amount is not known yet."
+                f"{day.label}: the {nth(i)} interest of {len(goes_in)} goes in. The amount is not known yet."
                 if len(goes_in) > 1
                 else f"{day.label}: the last interest goes in. The amount is not known yet."
             )
@@ -357,7 +369,7 @@ def _day_says(
 
 def _premium_said(x: Spell, premiums: Premiums, i: int, day: PicDay) -> tuple[Bit, ...]:
     n, each = len(premiums.days), paise_fig(premiums.each, x.v.s.ccy)
-    which = f", the {_nth(i)} of {n}. " if n > 1 else ", the last. "
+    which = f", the {nth(i)} of {n}. " if n > 1 else ", the last. "
     if i == n - 1:
         return said(f"{day.label}: ", each, f"{which}Nothing is then left to pay.")
     return said(f"{day.label}: ", each, which, premiums.left(x.v, i + 1), " is then left to pay.")
@@ -387,7 +399,7 @@ def _facts(x: Spell, days: Sequence[PicDay], premiums: Premiums | None) -> tuple
     pencils = _terms_facts(x)
     if x.scheme == "ppf":
         out.extend(pencils)
-        if days[0].what == "credit" or (x.matures in _credits(x)):
+        if days[0].what == "credit" or (x.matures in credits_of(x)):
             out.append(
                 PicFact(
                     id="next",

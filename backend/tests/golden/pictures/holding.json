@@ -264,6 +264,112 @@
 			},
 			"putY": 0.2513,
 			"up": true
+		},
+		"time": {
+			"shows": "gain",
+			"here": 0,
+			"today": 1.0,
+			"stops": [
+				{
+					"id": "now",
+					"mark": "price",
+					"name": "Priced",
+					"label": "Tue 1 Dec 2026",
+					"short": "Dec 2026",
+					"day": "2026-12-01",
+					"done": true,
+					"fig": {
+						"amount": "497642",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "All of them at "
+						},
+						{
+							"fig": {
+								"amount": "2860.01",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " come to "
+						},
+						{
+							"fig": {
+								"amount": "497642",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "187602",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "310040",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.0,
+					"size": 0.6667,
+					"line": 0.377,
+					"lights": [
+						"value",
+						"price",
+						"put",
+						"gain"
+					]
+				}
+			],
+			"share": {
+				"kind": "slice",
+				"share": 0.0257,
+				"of": "everything in Investments",
+				"total": {
+					"amount": "176058",
+					"currency": "GBP"
+				},
+				"count": 30,
+				"others": {
+					"amount": "171541",
+					"currency": "GBP"
+				},
+				"owners": [
+					{
+						"name": "Akash",
+						"share": 0.7451,
+						"fig": {
+							"amount": "370793",
+							"currency": "INR"
+						}
+					},
+					{
+						"name": "Mashu",
+						"share": 0.2549,
+						"fig": {
+							"amount": "126849",
+							"currency": "INR"
+						}
+					}
+				],
+				"taken": "2026-12-02",
+				"takenLabel": "Wed 2 Dec 2026"
+			}
 		}
 	}
 }

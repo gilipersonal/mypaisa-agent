@@ -25,8 +25,8 @@ let systemDark = false;
 const media = new Set<() => void>();
 let heardRoot: (() => void) | null = null;
 
-const HOUSE: DebtLook = { what: 'house', tone: 'c2', nth: 0 };
-const VAN: DebtLook = { what: 'van', tone: 'c4', nth: 1 };
+const HOUSE: DebtLook = { what: 'mortgage', tone: 'c2', nth: 0 };
+const VAN: DebtLook = { what: 'car_loan', tone: 'c4', nth: 1 };
 const KIT = {} as Kit;
 
 /** A browser that is moved on by hand. */
@@ -233,9 +233,34 @@ describe('where there is no 3D', () => {
 		await at.run(1);
 		expect(tags(nodeOf(isle))).toBe('svg');
 		expect(at.means.load).not.toHaveBeenCalled();
+		const drawn = nodeOf(isle).childNodes[0];
 		isle.turn(2);
 		await at.run(1);
+		expect(nodeOf(isle).childNodes[0]).toBe(drawn);
+	});
+
+	it('MA-503: a flat one is drawn again for the night, and for a size that needs bolder shapes, alone in its box', async () => {
+		root.className = 't-light';
+		const at = handMade({ able: () => false });
+		const isle = at.studio.live(HOUSE, { size: 100, night: false });
+		const still = box();
+		at.studio.still(still, { ...HOUSE, size: 48 });
+		await at.run(1);
+		const seen = [nodeOf(isle).childNodes[0]];
+		isle.night(true);
+		await at.run(1);
+		seen.push(nodeOf(isle).childNodes[0]);
+		isle.size(40);
+		await at.run(1);
+		seen.push(nodeOf(isle).childNodes[0]);
+		expect(new Set(seen).size).toBe(3);
 		expect(tags(nodeOf(isle))).toBe('svg');
+		const day = still.childNodes[0];
+		root.className = 't-dark';
+		for (const f of at.themes) f();
+		await at.run(1);
+		expect(still.childNodes[0]).not.toBe(day);
+		expect(tags(still)).toBe('svg');
 	});
 
 	it('MA-496: a fetch that fails, a start that fails and a picture that fails all end in the flat one', async () => {
@@ -342,7 +367,7 @@ describe('coming and going', () => {
 		await at.arrive();
 		await at.run(200);
 		expect(at.drawn).toHaveLength(9);
-		expect(at.drawn[0]?.what).toBe('van');
+		expect(at.drawn[0]?.what).toBe('car_loan');
 	});
 
 	it('MA-496: a page left and come back to ten times keeps one renderer, and nothing once it is left for good', async () => {

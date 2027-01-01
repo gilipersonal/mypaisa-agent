@@ -1,10 +1,8 @@
-/** What stands round the picture on an asset's page, and where (MA-489, 1a): which section of the sheet each part comes
- * from, what a phone leaves out, and how many tiles share a row so that no row ends short. Nothing the page of before
- * let an admin correct, open or read is dropped: what the picture's own figures do not carry has a tile at the foot of
- * the page. No amount is worked out here. No Intl. */
+/** What stands round the picture on an asset's page, and where (MA-489, MA-501): which section of the sheet each part comes
+ * from. Nothing an admin may correct, open or read on a record is dropped: what the picture's own figures do not carry has
+ * a row of its own under them. No amount is worked out here. No Intl. */
 import { maskSaid } from '#lib/privacy/mask.ts';
 import type { Bit } from '#lib/wealth/curve.ts';
-import type { Fig } from '#lib/wealth/overview.ts';
 import type { PicFact, PicNote, Picture } from '#lib/wealth/picture.ts';
 import type {
 	DatedRow,
@@ -15,77 +13,10 @@ import type {
 	RecordSheet,
 	RowSource,
 	SheetSection,
-	Stat,
-	XirrChip
+	Stat
 } from '#lib/wealth/records.ts';
 import type { SheetTrail } from '#lib/wealth/trail.ts';
 import { detailsFoot } from '../key-details.svelte.ts';
-
-/* ---------- rows that are always full ---------- */
-
-/** How many tiles share each tile's row when `n` go over the fewest rows of at most `max`: spread evenly, the fuller rows
- * first. */
-export function even(n: number, max: number): number[] {
-	if (n === 0) return [];
-	const rows = Math.ceil(n / max);
-	const least = Math.floor(n / rows);
-	const more = n % rows;
-	return Array.from({ length: rows }, (_, i) => least + (i < more ? 1 : 0)).flatMap((k) =>
-		Array.from({ length: k }, () => k)
-	);
-}
-
-/** On a phone two short ones share a row; a long one, or one left over, has its own. */
-export function pairs(wide: readonly boolean[]): number[] {
-	const out: number[] = [];
-	for (let i = 0; i < wide.length; i += 1) {
-		if (wide[i] === false && wide[i + 1] === false) {
-			out.push(2, 2);
-			i += 1;
-		} else out.push(1);
-	}
-	return out;
-}
-
-/** A tile's share of its row on a wide page, a middle one and a phone, as its style. */
-const spans = (d: readonly number[], m: readonly number[], s: readonly number[]): string[] =>
-	d.map((k, i) => `--d:${String(k)};--m:${String(m[i] ?? 1)};--s:${String(s[i] ?? 1)}`);
-
-/** A phone leaves out a figure the picture already says, but never the one way to correct it or to open its file. */
-export const leftOut = (f: PicFact): boolean => f.drawn === true && !f.edit && !f.source && !f.href;
-
-const LONG = 20;
-/** A figure whose words, or what stands beside them, need the phone's whole width. */
-const isWide = (f: PicFact): boolean => f.href !== undefined || (f.text?.length ?? 0) > LONG;
-
-export function factSpans(facts: readonly PicFact[]): string[] {
-	const phone = pairs(facts.filter((f) => !leftOut(f)).map(isWide));
-	let at = 0;
-	const s = facts.map((f) => (leftOut(f) ? 1 : (phone[at++] ?? 1)));
-	// six stand in one row where the card is widest, for a second row is what would push the rest off a laptop's screen
-	const wide = even(facts.length, facts.some((f) => f.href !== undefined) ? 5 : 6);
-	return spans(even(facts.length, 5), even(facts.length, 3), s).map((t, i) => `--w:${String(wide[i] ?? 1)};${t}`);
-}
-
-/** The first detail stands alone on a phone, where the rest wait behind one press. */
-export function detailSpans(rows: readonly KeyDetail[]): string[] {
-	const wide = rows.slice(1).map((r) => r.value.length > 27 || r.private === true || r.source !== undefined);
-	return spans(even(rows.length, 5), even(rows.length, 3), rows.length > 0 ? [1, ...pairs(wide)] : []);
-}
-
-const BRIEF = 16;
-const isBrief = (t: FootTile): boolean => t.brief === true && t.fig === undefined && t.title.length <= BRIEF;
-/** Three share the last row of a phone where the last would stand alone under two, and each is a word or two. */
-function footPairs(tiles: readonly FootTile[]): number[] {
-	const phone = pairs(tiles.map((t) => t.fig !== undefined));
-	const end = tiles.slice(-3);
-	return phone.slice(-3).join() === '2,2,1' && end.every(isBrief) ? [...phone.slice(0, -3), 3, 3, 3] : phone;
-}
-
-export function footSpans(tiles: readonly FootTile[]): string[] {
-	const n = tiles.length;
-	return spans(even(n, n === 4 ? 4 : 3), even(n, 2), footPairs(tiles));
-}
 
 /* ---------- the head ---------- */
 
@@ -94,15 +25,6 @@ const saysWhen = (c: RecChip): boolean => c.icon === 'lock' || c.icon === 'dropl
 
 export function headChips(sheet: Pick<RecordSheet, 'chips' | 'tags'>): RecChip[] {
 	return sheet.tags ? sheet.chips.filter((c) => !saysWhen(c)) : sheet.chips;
-}
-
-/** The record's XIRR; an account's is on its returns, whose working says how it came. */
-export function xirrOf(sheet: RecordSheet): XirrChip | undefined {
-	if (sheet.xirr) return sheet.xirr;
-	const cell = find(sheet, 'returns')?.section.cells.find((c) => c.id === 'xirr');
-	if (!cell?.chip) return undefined;
-	const { chip, text } = cell;
-	return { ...chip, text: text !== undefined && /\d/.test(text) ? `XIRR ${text}` : `XIRR · ${chip.text}` };
 }
 
 /* ---------- the sheet's sections, by what they are ---------- */
@@ -120,9 +42,9 @@ export function find<K extends Kind>(sheet: Pick<RecordSheet, 'sections'>, kind:
 	return section ? { section: section as Of<K>, index } : undefined;
 }
 
-/** A section drawn as the picture where the api sends no drawing: the record is only its graph, its one value or the
- * income it will pay. */
-const LEADS = ['one_value', 'income', 'grew', 'curve', 'went_in', 'chart'] as const;
+/** A section that says more of the record than its figures do: what a value alone is, the income it will pay, what went in,
+ * an older kind's own line. */
+const LEADS = ['one_value', 'income', 'went_in', 'chart'] as const;
 export type Lead = At<(typeof LEADS)[number]>;
 
 function leadOf(sheet: RecordSheet): Lead | undefined {
@@ -188,9 +110,13 @@ function detailsOf(sheet: RecordSheet, facts: readonly PicFact[], files: readonl
 }
 
 export interface Parts {
-	/** The figures round the picture; a graph has its own strip in their place. */
+	/** The figures round the picture. */
 	facts: PicFact[];
 	lead?: Lead | undefined;
+	/** How a pension grew: its values, and what each year added. */
+	grew?: At<'grew'> | undefined;
+	/** An account's balances, and what it came to in each stretch of time. */
+	curve?: At<'curve'> | undefined;
 	details?: Details | undefined;
 	events?: At<'events'> | undefined;
 	files?: At<'files'> | undefined;
@@ -227,23 +153,16 @@ function strayFile(sheet: RecordSheet, facts: readonly PicFact[], files: readonl
 	return rows.some((r) => fileOf(r.source) !== undefined && !opened.has(fileOf(r.source)));
 }
 
-/** The one figure the strip beside a pension's graph says that a detail may say too: what it may pay later. */
-const STRIP = 'later';
-
 export function partsOf(sheet: RecordSheet, picture: Picture): Parts {
-	const graph = picture.draw?.kind === 'graph';
 	const rows = find(sheet, 'details')?.section.rows ?? [];
-	const said = picture.facts ?? [];
-	const round = graph ? [] : said.map((f) => withDetail(f, rows));
-	// one figure that the picture already says is no row of its own
-	const facts = round.every((f) => round.length === 1 && leftOut(f)) ? [] : round;
+	const facts = (picture.facts ?? []).map((f) => withDetail(f, rows));
 	const files = find(sheet, 'files');
 	const kept = files?.section.rows ?? [];
-	const details = detailsOf(sheet, graph ? said.filter((f) => f.id === STRIP) : facts, kept);
+	const details = detailsOf(sheet, facts, kept);
 	const returns = find(sheet, 'returns');
 	const lead = picture.draw ? undefined : leadOf(sheet);
 	const wentIn = find(sheet, 'went_in');
-	const inside = find(sheet, 'inside');
+	const ledger = find(sheet, 'ledger');
 	const carried = new Set(
 		[
 			sheet.valueEdit,
@@ -256,13 +175,14 @@ export function partsOf(sheet: RecordSheet, picture: Picture): Parts {
 	return {
 		facts,
 		lead,
+		grew: find(sheet, 'grew'),
+		curve: find(sheet, 'curve'),
 		details,
 		events: find(sheet, 'events'),
 		files,
 		returns,
-		ledger: graph ? undefined : find(sheet, 'ledger'),
-		// the strip beside a graph lists what is inside; an account with nothing on record there still says so
-		inside: graph && (inside?.section.rows.length ?? 0) > 0 ? undefined : inside,
+		ledger,
+		inside: find(sheet, 'inside'),
 		wentIn: wentIn && wentIn.index !== lead?.index ? wentIn : undefined,
 		notes: picture.notes ?? asks.map((s) => ({ label: 'When it matures', title: s.title, text: [{ text: s.text }] })),
 		others: statsIn(sheet).filter((s) => s.edit && !carried.has(s.edit.field)),
@@ -279,7 +199,7 @@ export function editsOf(sheet: RecordSheet, parts: Parts): RecordEdit[] {
 }
 
 /** The fields each list over the page corrects, by what opens it; the details on record are with those that are not. */
-export type Kept = Record<'missing' | 'returns' | 'others' | 'ledger', string[]>;
+export type Kept = Record<'missing' | 'others' | 'ledger', string[]>;
 
 /** A field in `above` has its line there already, and no field is in two lists. */
 export function keptIn(sheet: Pick<RecordSheet, 'sections'>, parts: Parts, above: readonly string[]): Kept {
@@ -296,9 +216,10 @@ export function keptIn(sheet: Pick<RecordSheet, 'sections'>, parts: Parts, above
 		...(book?.payments?.history?.years.flatMap((y) => y.rows) ?? []),
 		...(book?.balances.rows ?? [])
 	];
+	// its returns keep their own lines, where they stand
+	once((parts.returns?.section.cells ?? []).map((c) => c.edit));
 	return {
 		missing: once([...(parts.details?.on ?? []), ...(parts.details?.off ?? [])].map((r) => r.edit)),
-		returns: once((parts.returns?.section.cells ?? []).map((c) => c.edit)),
 		others: once(parts.others.map((s) => s.edit)),
 		ledger: once(rows.flatMap((r) => (r.edits ? [r.edits.amount, r.edits.day] : [])))
 	};
@@ -320,39 +241,24 @@ export function untold(picture: Picture): Picture {
 	return { ...rest, rest: quiet ?? rest.rest, says: said ?? [], facts: kept(facts) ?? [] };
 }
 
-/* ---------- the foot ---------- */
+/* ---------- the rows under the figures ---------- */
 
-/** What a tile at the foot opens over the page. */
+/** What a row opens over the page. */
 export type Over =
-	| { kind: 'note'; note: PicNote }
-	| {
-			kind: 'events' | 'asks' | 'missing' | 'files' | 'returns' | 'ledger' | 'inside' | 'went_in' | 'others' | 'trail';
-	  };
+	{ kind: 'note'; note: PicNote } | { kind: 'asks' | 'missing' | 'files' | 'went_in' | 'others' | 'trail' };
 
 export interface FootTile {
 	id: string;
 	label: string;
 	title: string;
-	/** Beside its title: the newest event's amount. */
-	fig?: Fig | undefined;
 	sub: Bit[];
-	/** On a phone its title says enough, so its label goes with its line. */
-	brief?: boolean;
-	/** The part of the picture it lights; it opens `over` otherwise. */
-	lights?: string | undefined;
 	over: Over;
 }
 
 const words = (text: string): Bit[] => (text === '' ? [] : [{ text }]);
 const plain = (bits: readonly Bit[]): string => bits.map((b) => b.text ?? '').join('');
 
-/** How many of the asks the drawing itself offers, from the first: a piece missing each, or where a matured one went. */
-function asksDrawn(draw: Picture['draw']): number {
-	if (draw?.kind === 'slice') return Infinity;
-	return draw?.kind === 'term' && draw.since !== undefined ? 1 : 0;
-}
-
-/** What the section drawn as the picture says under itself, and what it already offers to send in the chat. */
+/** What the section with its own words says under itself, and what it already offers to send in the chat. */
 function leadWords(lead: Lead | undefined): { text?: string | undefined; ask?: string | undefined } {
 	const s = lead?.section;
 	if (s?.kind === 'one_value') return { text: s.note, ask: s.ask };
@@ -395,62 +301,12 @@ export function footOf(picture: Picture, parts: Parts, masked: boolean): FootTil
 		sub: note.text,
 		over: { kind: 'note', note }
 	}));
-	const { details, events, files, returns, ledger, inside, wentIn, others, trail } = parts;
-
-	const first = events?.section.rows[0];
-	if (events && first) {
-		const { rows, history, title, aside } = events.section;
-		const [what, day] = eventWords(first.title);
-		const many = rows.length > 1 || history !== undefined;
-		tiles.push({
-			id: 'events',
-			label: `${title} · ${/^(\d+) events?$/.exec(aside)?.[1] ?? aside}`,
-			title: what,
-			fig: first.fig,
-			sub: words([day, first.note].filter(Boolean).join(' · ')),
-			lights: many ? undefined : picture.event,
-			over: { kind: 'events' }
-		});
-	}
-	if (returns) {
-		const gain = returns.section.cells.find((c) => c.id === 'gain');
-		tiles.push({
-			id: 'returns',
-			label: 'Returns',
-			title: 'Gain and XIRR',
-			// a graph's columns already say the gain
-			fig: picture.draw?.kind === 'graph' ? undefined : gain?.fig,
-			sub: words(gain?.text ?? 'with what went in and what came out'),
-			brief: true,
-			over: { kind: 'returns' }
-		});
-	}
-	if (ledger) {
-		const { title, payments, balances } = ledger.section;
-		tiles.push({
-			id: 'ledger',
-			label: title,
-			title: payments?.label ?? balances.label,
-			sub: words(payments ? balances.label : ''),
-			over: { kind: 'ledger' }
-		});
-	}
+	const { details, files, wentIn, others, trail } = parts;
 	if (wentIn) {
 		const { title, aside, text } = wentIn.section;
 		tiles.push({ id: 'went_in', label: title, title: aside, sub: words(text), over: { kind: 'went_in' } });
 	}
-	if (inside) {
-		const { title, rows, empty } = inside.section;
-		const [none, why] = firstSentence(empty ?? 'Not on record');
-		tiles.push({
-			id: 'inside',
-			label: title,
-			title: rows.length > 0 ? named(rows.map((r) => r.name)) : none,
-			sub: words(rows.length > 0 ? (inside.section.aside ?? '') : why),
-			over: { kind: 'inside' }
-		});
-	}
-	const asks = (picture.asks ?? []).slice(asksDrawn(picture.draw)).filter((a) => a.ask !== led.ask);
+	const asks = (picture.asks ?? []).filter((a) => a.ask !== led.ask);
 	const ask = asks[0];
 	if (ask) {
 		const more = asks.length - 1;
@@ -459,7 +315,6 @@ export function footOf(picture: Picture, parts: Parts, masked: boolean): FootTil
 			label: 'Not on record yet',
 			title: ask.title,
 			sub: words(more > 0 ? `and ${String(more)} more` : ask.note),
-			brief: true,
 			over: { kind: 'asks' }
 		});
 	}
@@ -485,7 +340,6 @@ export function footOf(picture: Picture, parts: Parts, masked: boolean): FootTil
 			label: details.on.length > 0 ? 'Other details' : details.title,
 			title: `${String(details.off.length)} not on record`,
 			sub: words(named(details.off.map((r) => r.label))),
-			brief: true,
 			over: { kind: 'missing' }
 		});
 	else if (details?.foot && details.on.some((r) => r.private === true)) {
@@ -503,7 +357,6 @@ export function footOf(picture: Picture, parts: Parts, masked: boolean): FootTil
 			label: `${title ?? 'Files'}${file ? ` · ${String(rows.length)}` : ''}`,
 			title: file?.name ?? none,
 			sub: file ? (file.gave ?? words(file.note)) : words(why),
-			brief: !file,
 			over: { kind: 'files' }
 		});
 	}

@@ -61,7 +61,7 @@
 	import Msg from './Msg.svelte';
 	import { AUDIT } from './places.ts';
 	import RecIcon from './RecIcon.svelte';
-	import PageShape from './picture/PageShape.svelte';
+	import AssetPageShape from './through/AssetPageShape.svelte';
 	import RowsShape from './RowsShape.svelte';
 	import Sheet from './Sheet.svelte';
 	import SummaryHero from './SummaryHero.svelte';
@@ -370,7 +370,7 @@
 			</div>
 		</Msg>
 	{:else}
-		<PageShape back={{ href: '/assets', label: 'All assets' }} name={chosenRow?.name} />
+		<AssetPageShape back={{ href: '/assets', label: 'All assets' }} name={chosenRow?.name} />
 		<p class="sr-only" aria-live="polite">Reading the record…</p>
 	{/if}
 {/snippet}
@@ -442,7 +442,7 @@
 					{record.data?.missing ? 'Not found' : (record.data?.title ?? chosenRow?.name ?? 'Assets')}
 				</h1>
 				{#if record.data !== undefined || !record.isError}
-					<p class="mp-foot mp-ink2 pp">{record.data ? record.data.sub : 'Reading the record'}</p>
+					<p class="mp-foot mp-ink2 pp">{record.data ? record.data.over : 'Reading the record'}</p>
 				{/if}
 			{:else}
 				<h1 id="page-title" class="mp-large ttl">Assets</h1>

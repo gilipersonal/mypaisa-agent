@@ -14,7 +14,18 @@ from typing import Literal
 from pydantic import model_validator
 
 from mypaisa_agent.domain.base import DomainModel
-from mypaisa_agent.domain.bits import Bit, Change, ChangeSize, GroupTone, KindId, LiquidityId, NatureId, Tags
+from mypaisa_agent.domain.bits import (
+    AssetWhat,
+    Bit,
+    Change,
+    ChangeSize,
+    Form,
+    GroupTone,
+    KindId,
+    LiquidityId,
+    NatureId,
+    Tags,
+)
 from mypaisa_agent.domain.home import Holding, HouseholdFigures
 from mypaisa_agent.domain.household import HouseholdSettings
 from mypaisa_agent.domain.isles import Isles
@@ -290,11 +301,20 @@ class TriedStep(DomainModel):
     y: Decimal
 
 
+class TriedTime(DomainModel):
+    """What a stop of the What if makes of the record's own stop on its ruler (MA-501), on the ruler's one scale: `size`
+    the figure it would have, `line` how much of that would be owed, or was put in."""
+
+    size: Decimal | None = None
+    line: Decimal | None = None
+
+
 class WhatIfStop(DomainModel):
     """One place of the slider: what is supposed (`say`), what follows, and the steps it changes, where it changes the
     picture: `up` and `down` absent when there is none, `now` absent when the picture stays. `heights` are the lengths
     of the record's own picture at it (MA-489), in the order its drawing gives them, 0 to 1 of the largest the slider
-    reaches, so the scale stays put while it moves; `steps` a deposit's quarters in their place."""
+    reaches, so the scale stays put while it moves; `steps` a deposit's quarters in their place. `time` is the same try
+    on the ruler's scale (MA-501)."""
 
     say: Bit
     outs: tuple[WhatIfOut, ...]
@@ -303,6 +323,7 @@ class WhatIfStop(DomainModel):
     now: Fig | None = None
     heights: tuple[Decimal, ...] | None = None
     steps: tuple[TriedStep, ...] | None = None
+    time: TriedTime | None = None
 
 
 class WhatIf(DomainModel):
@@ -407,7 +428,8 @@ class ListRow(DomainModel):
     currency; `rest_if`, on a row past the first rows, the rest line its kind leaves when the row is chosen and shown
     above the fold: the door works out no figure (MA-217 S14). `part` is its part of its kind's total, 0 to 1
     (MA-484). `tags` are its two (MA-491), and `about` its note without the day or the age its tag already says;
-    `change` what it rose or fell by (MA-492), as `gain` says it for a door that draws no badge."""
+    `change` what it rose or fell by (MA-492), as `gain` says it for a door that draws no badge. `what` is the thing its
+    picture draws (MA-503), `form` the variation of it, and `where` its country, "GB" or "IN"."""
 
     id: str
     href: str
@@ -428,6 +450,9 @@ class ListRow(DomainModel):
     tags: Tags | None = None
     about: str | None = None
     change: Change | None = None
+    what: AssetWhat
+    where: str
+    form: Form | None = None
 
 
 class KindNoun(DomainModel):

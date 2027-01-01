@@ -90,7 +90,7 @@ export function loansOf(drawn: DebtsDrawn, today: MonthNo): Loan[] {
 		.filter(isLoan)
 		.map((d) => ({
 			...d,
-			look: looks.get(d.id) ?? { what: 'parcel' as const, tone: d.tone, nth: 0 },
+			look: looks.get(d.id) ?? { what: 'other_loan' as const, tone: d.tone, nth: 0 },
 			short: shortName(d),
 			ends: endOf(d, today)
 		}))

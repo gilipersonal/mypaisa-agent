@@ -1,7 +1,8 @@
-# A record's page as one picture, its two tags, and what rose or fell (MA-489, MA-491, MA-492)
+# A record's page as one picture, its two tags, what rose or fell, and its days (MA-489, MA-491, MA-492, MA-501)
 
 Arun, 27 Dec 2026, picked **1a, One picture, everything round it** for an asset's page and **2a, States of matter** for its tags
 (`docs/design/reviews/MA-489/decision.md`), and on 28 Dec **3a, Lit figures** for a rise or a fall (`docs/design/reviews/MA-492/decision.md`), with a PPF and a life policy counted as Locked.
+On 1 Jan 2027 he picked **1b** for MA-501 (`docs/design/reviews/MA-501/decision.md`): its record's days on a ruler that turns an island, which section 9 adds. The browser draws that in the place of the drawings of section 3, which are still sent; every fact, tag, sentence and edit of the page stays.
 Every name and figure here is made up.
 
 **Status: approved (Arun, 28 Dec 2026: "Yes, build 3a") and built in the browser and the api; the iPhone waits for his word.** The shapes are `domain/pictures.py` and `domain/assets.py` (`Change`, `Tags`), which win
@@ -119,6 +120,8 @@ A viewer reads Assets with the amounts hidden, and may read what is owed (MA-396
 - **net worth's rise carries no per cent, no size and no note.** It rises by exactly what the debt falls, which a viewer sees, so either one gives net worth away;
 - a What if is dropped, as now.
 
+- the sizes and the lines of a record's days (section 9) go too, and a try's; a stop's day, its place and how much of a term has gone stay, which are time.
+
 `tests/unit/test_masking_pictures.py` holds it as MA-479 does: triple every hidden amount and nothing a viewer is sent may move, for each shape.
 
 ## 6. The tests
@@ -147,3 +150,36 @@ A viewer reads Assets with the amounts hidden, and may read what is owed (MA-396
 - **A row's `about`** is its line without the day or the age its tag says.
 - **What a viewer is sent of a drawing.** No length of a drawing that gives a hidden amount away is sent; two shares stay: how much of a loan is drawn, which Debts tells a viewer, and each owner's share of the record (`TOLD`, `test_masking_pictures.py`). The rest are not sent even cut to three places (`UNDRAWN`, `services/masking.py`), nor are the columns of an account's or a pension's graph.
 - **The money trail's steps** are on a record's own page only where one was read from a file nothing else there opens. They stay on Assets.
+
+## 9. The record through its days (MA-501, `wealth/pictures/timeline.py`, `timeline_terms.py`, `ruler.py`)
+
+`Picture.time` is the record as a list of dated stops on one ruler, soonest first, built beside the drawing by the same module call (`picture_of`): each maker of a drawing has the teller of its days (`DRAWN`), and
+`ruler.py` places the stops and sizes them. `draw`, `says` and `facts` stay as they were. A record with a picture always has its days, one stop at least.
+
+**Nothing is claimed between two dated facts.** A stop stands only where a record gives a day, a month to come or an age; a figure is there only when one is on record for that day, and a stop with none says so in its
+sentence and sends no size.
+
+| Record | `shows` | Its stops, by `id` | What a stop has no figure for |
+| --- | --- | --- | --- |
+| A home | `owed`, or `plain` with nothing owed in its own currency | `value:n`, each value on record, the purchase among them | none; what was owed on an earlier day is said not to be on record, and only the newest has the line |
+| A flat being built | the same | its values, then `keys` | `keys`: a month on record that has not passed; a year alone gives no stop |
+| A deposit that compounds | `coins` | `opened`, `step:n` each quarter, `end` | none |
+| An MIS | `coins` | `opened`, `day:n` each payout, `end` | `opened`, when what was put in is not on record |
+| Another deposit, a certificate, a policy, a PPF | `term` | `opened` when on record, `now`, `day:n` each premium or credit, `end` | every premium and credit; `end`, when what it pays is not on record |
+| One whose day has passed | `term` | `opened` when on record, `end` | none; while nobody has said that it matured, what it paid is not on record: its figure is the one still in the totals, with what it was to pay beside it |
+| Shares, an ETF, an ETC | `gain`, or `plain` when what went in is not a part of the value | `day:n` each payment, `now` at the price's day | every payment but a single purchase, which was worth what was paid |
+| A fund bought every month | `gain` | `month:n`, worked out at its yearly rate (`about`) but for the last | none |
+| An investment account | `gain`, or `plain` with no payment on record | `value:n` each balance, with its payments as `flows`; `now` when there is one | none |
+| A pension | `gain`, or `plain` where what was paid in is not on record | `value:n` each value, or `now`; `unlock`, the age it opens at, with no day; `begins` for one that pays an income, its figure a month and no size | `unlock` |
+| Cash, a savings account, any bare record | `plain`, or `gain` when what went in is on record | `now`, or `value:n` for two values or more | none |
+
+- **One scale.** `size` is the figure over the largest the record has on its ruler or in its What if, from nothing, so `WhatIfStop.time` (`size`, `line`) is the same record tried on the same scale. `heights` and `steps` stay, on the drawing's own.
+- **The line** (`line`) is how much of a stop's figure is owed, or was put in, 0 to 1 of that stop. None once some was taken out of a holding, or when what went in is not all on record.
+- **The ruler** (`at`) runs by days from the first stop or payment to the last, the household's day among them. A stop with no day stands at its end, and the days then keep to the first nine tenths.
+- **`here`** is the newest stop that has come, or today's own. **`share`** is the record's part of its kind, sent in the ruler's place when there is one stop and the totals still count the record.
+- **Pairs** are three at most, and what a home leaves over its loan is `apart`: with amounts hidden it goes and `quiet` is read.
+- **No sum is made twice.** The stops read what the drawings read (`climb_of`, `pays_of`, `premiums_of`, `moved_of`, `ground_of`), and a growth rate already solved is not solved again (`test_ma501_no_growth_is_solved_again_for_the_ruler`).
+
+`tests/unit/test_wealth_pictures_timeline.py` has each row of the table, and the rules every ruler keeps are checked on every record of the household, every account and every pension.
+
+The sorts of thing on an island and on Debts (MA-502, `types`) come largest first to a member; a viewer's are in the words' own order, and a loan's new lengths (MA-505) go with the amounts hidden.

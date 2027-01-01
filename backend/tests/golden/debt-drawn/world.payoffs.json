@@ -479,8 +479,11 @@
 			{
 				"id": "being_built",
 				"kind": "home_loan",
+				"what": "home_loan",
+				"where": "IN",
 				"title": "Home loan",
 				"by": "Banyan (Jaipur, pre-EMI)",
+				"held": "Banyan",
 				"tone": "c5",
 				"owners": ["akash"],
 				"who": "Akash",
@@ -557,8 +560,11 @@
 			{
 				"id": "flat_loan",
 				"kind": "home_loan",
+				"what": "home_loan",
+				"where": "IN",
 				"title": "Home loan",
 				"by": "Lotus",
+				"held": "Lotus",
 				"tone": "c5",
 				"owners": ["akash"],
 				"who": "Akash",
@@ -632,8 +638,11 @@
 			{
 				"id": "personal",
 				"kind": "personal_loan",
+				"what": "personal_loan",
+				"where": "GB",
 				"title": "Personal loan",
 				"by": "Willow",
+				"held": "Willow",
 				"tone": "c3",
 				"owners": ["akash"],
 				"who": "Akash",
@@ -707,6 +716,8 @@
 			{
 				"id": "car",
 				"kind": "car_loan",
+				"what": "car_loan",
+				"where": "GB",
 				"title": "Car finance",
 				"tone": "c4",
 				"owners": ["akash"],
@@ -792,8 +803,11 @@
 			{
 				"id": "small",
 				"kind": "personal_loan",
+				"what": "personal_loan",
+				"where": "GB",
 				"title": "Personal loan",
 				"by": "Harbour",
+				"held": "Harbour",
 				"tone": "c3",
 				"owners": ["mashu"],
 				"who": "Mashu",
@@ -814,6 +828,8 @@
 			{
 				"id": "plan",
 				"kind": "bnpl",
+				"what": "bnpl",
+				"where": "GB",
 				"title": "Phone plan",
 				"tone": "c1",
 				"owners": ["mashu"],
@@ -833,6 +849,12 @@
 				"pay": {"fig": {"amount": "300", "currency": "GBP"}},
 				"next": {"day": "2027-01-03", "what": "Phone plan"}
 			}
+		],
+		"types": [
+			{"what": "home_loan", "count": 2, "fig": {"amount": "113451", "currency": "GBP"}},
+			{"what": "personal_loan", "count": 2, "fig": {"amount": "16500", "currency": "GBP"}},
+			{"what": "car_loan", "count": 1, "fig": {"amount": "10800", "currency": "GBP"}},
+			{"what": "bnpl", "count": 1, "fig": {"amount": "2400", "currency": "GBP"}}
 		],
 		"ends": [
 			{"at": 8, "ids": ["plan"], "gone": 1, "frees": {"amount": "300", "currency": "GBP"}},

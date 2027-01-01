@@ -3,9 +3,11 @@
 	// which is a way to that month. The rows are those of today's card (MA-477), and what is owed still stands over them in
 	// one bar, whose pieces go down to the loans' own bars at a press and come home at another (MA-484).
 	import '#lib/styles/home-pieces.css';
+	import '#lib/styles/home-house.css';
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
 	import Check from '@lucide/svelte/icons/check';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Lit from '#lib/components/records/change/Lit.svelte';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
@@ -55,9 +57,9 @@
 </script>
 
 <div class="hm-cards">
-	<div class="hm-loans hi-loans" class:lit-on={lit}>
-		<p class="hi-big"><Amount fig={choice.month.owed} /></p>
-		<p class="hi-sub">
+	<div class="hm-loans" class:lit-on={lit}>
+		<p class="hh-big"><Amount fig={choice.month.owed} /></p>
+		<p class="hh-sub">
 			{choice.ahead ? `left in ${choice.month.label}, if every payment is made` : 'left to pay today'}
 		</p>
 		{#if pieces}
@@ -113,5 +115,8 @@
 				</li>
 			{/each}
 		</ul>
+	</div>
+	<div class="hh-goes">
+		<a class="isl-more" href={resolve('/debts')}>Open Debts<ChevronRight class="lc" aria-hidden="true" /></a>
 	</div>
 </div>

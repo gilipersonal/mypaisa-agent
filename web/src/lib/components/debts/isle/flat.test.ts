@@ -1,34 +1,60 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { DebtWhat } from '../parts.ts';
+import type { Shape } from '#lib/world/flat/pen.ts';
+import type { DebtLook } from '../parts.ts';
+import { EVERY, lookOn } from './every.ts';
 import { flatOf, flatSquare } from './flat.ts';
-import { SIDE } from './lens.ts';
+import type { FlatIsle } from './flat.ts';
 
-const ALL = Object.keys(SIDE) as DebtWhat[];
+const isle = (look: DebtLook, more: Partial<FlatIsle> = {}): FlatIsle => ({
+	...look,
+	pale: false,
+	night: false,
+	small: false,
+	...more
+});
+const all = (shapes: readonly Shape[]): Shape[] => shapes.flatMap((shape) => [shape, ...all(shape.kids)]);
+const classOf = ({ at }: Shape): string => String(at.class ?? '');
+/** The colours of the thing itself: the land's are the page's. */
+const colours = (o: FlatIsle): string => JSON.stringify(flatOf(o).filter(({ tag }) => tag === 'g'));
 
 describe('the flat things', () => {
-	it.each(ALL)('MA-496: %s is drawn from the back to the front, with no number missing', (what) => {
-		const strokes = flatOf(what);
-		expect(strokes.length).toBeGreaterThan(8);
-		for (const { d, at, line } of strokes) {
-			expect(`${d} ${at ?? ''}`).not.toMatch(/NaN|undefined|Infinity/);
-			expect(d).toMatch(/^M/);
-			if (line !== undefined) expect(line).toBeGreaterThan(0);
+	it.each(EVERY)('MA-503: $what ($nth) is drawn from the back to the front, with no number missing', (look) => {
+		for (const small of [false, true]) {
+			const shapes = flatOf(isle(look, { small }));
+			expect(all(shapes).length).toBeGreaterThan(20);
+			expect(JSON.stringify(shapes)).not.toMatch(/NaN|undefined|Infinity|null/);
+			// it is asked for by every picture of it, and drawn once
+			expect(flatOf(isle(look, { small }))).toBe(shapes);
 		}
-		// it is asked for by every picture of it, and drawn once
-		expect(flatOf(what)).toBe(strokes);
 	});
 
-	it('MA-496: each is another thing, and only the raft has no rock under it', () => {
-		expect(new Set(ALL.map((what) => JSON.stringify(flatOf(what)))).size).toBe(ALL.length);
-		const rings = ALL.filter((what) => flatOf(what).some(({ paint }) => paint === 'ring'));
-		expect(rings).toEqual(ALL.filter((what) => what !== 'raft'));
+	it('MA-503: each is another thing, and only the raft has no rock under it', () => {
+		expect(new Set(EVERY.map((look) => JSON.stringify(flatOf(isle(look))))).size).toBe(EVERY.length);
+		const rings = EVERY.filter((look) => flatOf(isle(look)).some((shape) => classOf(shape) === 'l-ring'));
+		expect(rings).toEqual(EVERY.filter(({ what }) => what !== 'credit_card'));
 	});
 
-	it('MA-496: every paint it asks for is mixed in its styles', () => {
+	it('MA-496: every paint the land asks for is mixed in its styles', () => {
 		const css = readFileSync(new URL('./isle.css', import.meta.url), 'utf8');
-		for (const { paint, line } of ALL.flatMap((what) => flatOf(what)))
-			expect(css, paint).toContain(`.${line ? 'l' : 'f'}-${paint}`);
+		for (const name of new Set(EVERY.flatMap((look) => flatOf(isle(look)).map(classOf)).filter(Boolean)))
+			expect(css, name).toContain(`.${name}`);
+	});
+
+	it('MA-503: a thing wears its debt’s own shade, by day and by night, and a pale one where it stands on its colour', () => {
+		for (const plot of ['house', 'car', 'raft', 'letter'] as const) {
+			const look = lookOn(plot);
+			const drawn = [isle(look), isle(look, { night: true }), isle(look, { pale: true }), isle({ ...look, nth: 2 })];
+			expect(new Set(drawn.map(colours)).size, plot).toBe(4);
+		}
+	});
+
+	it('MA-503: a loan in rupees says so, and a home is the one that was bought', () => {
+		const letter = lookOn('letter');
+		expect(colours(isle({ ...letter, where: 'IN' }))).not.toBe(colours(isle({ ...letter, where: 'GB' })));
+		const house = lookOn('house');
+		expect(colours(isle({ ...house, where: 'GB', form: 'house' }))).toBe(colours(isle(house)));
+		expect(colours(isle({ ...house, form: 'flat' }))).not.toBe(colours(isle(house)));
 	});
 
 	it('MA-496: one that stands still fills its square', () => {

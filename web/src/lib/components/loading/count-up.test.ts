@@ -19,7 +19,7 @@ import {
 import { ApiWealthSource } from '#lib/api/wealth-api.ts';
 import { CompositeWealthSource } from '#lib/api/wealth-composite.ts';
 import PageAskCase from '#lib/components/header/PageAskCase.svelte';
-import HomeIslesCase from '#lib/components/home/isles/HomeIslesCase.svelte';
+import HomeHouseCase from '#lib/components/home/house/HomeHouseCase.svelte';
 import AssetsIslesCase from '#lib/components/records/isles/AssetsIslesCase.svelte';
 import { pageOf } from '#lib/components/records/isles/made-up.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
@@ -117,9 +117,8 @@ describe('MA-391: a figure counting is seen, and only the real one is read', () 
 const GOLDEN = fileURLToPath(new URL('../../../../../backend/tests/golden/', import.meta.url));
 const golden = (file: string): unknown => JSON.parse(readFileSync(`${GOLDEN}${file}`, 'utf8'));
 const HOME = golden('home-page/v5.akash.household.GBP.json') as Home;
-/** Home where there are no islands; with them its headline is `HomeIsles`' own, below (MA-497). */
-const isles = HOME.page?.isles;
-delete HOME.page?.isles;
+/** Home where there is no house; with one its headline is `HomeHouse`'s own, below (MA-504). */
+delete HOME.page?.house;
 const ASSETS = golden('assets/assets.akash.household.GBP.json') as AssetsPage;
 const DEBTS = golden('debts/debts.akash.household.GBP.json') as AssetsPage;
 const EDITED = golden('assets/asset.akash.home.GBP.json') as RecordSheet;
@@ -180,12 +179,12 @@ describe('MA-391: every page’s headline counts with the one component', () => 
 		expect(at.asked).toMatchObject([{ count: true, pace: BRISK }]);
 	});
 
-	it('MA-391: Home and Assets drawn as islands (MA-497) count the same way, and never when hidden', () => {
+	it('MA-391: Home as a house (MA-504) and Assets as islands (MA-497) count the same way, and never when hidden', () => {
 		const { page } = HOME;
-		if (!page || !isles || !total) throw new Error('no islands');
+		if (!page || !total) throw new Error('no page');
 		const assets = pageOf();
 		const drawnWith = (hidden: boolean) => [
-			{ real: total, h: render(HomeIslesCase, { props: { page, isles, hidden } }).body },
+			{ real: total, h: render(HomeHouseCase, { props: { page, hidden } }).body },
 			{ real: assets.summary.hero.total, h: render(AssetsIslesCase, { props: { page: assets, hidden } }).body }
 		];
 		for (const { real, h } of drawnWith(false))

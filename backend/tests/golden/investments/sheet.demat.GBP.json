@@ -2390,6 +2390,879 @@
         ]
       }
     ],
+    "time": {
+      "flows": [
+        {
+          "at": 0.0,
+          "day": "2023-08-10",
+          "way": "in"
+        },
+        {
+          "at": 0.1513,
+          "day": "2024-02-12",
+          "way": "in"
+        },
+        {
+          "at": 0.2962,
+          "day": "2024-08-08",
+          "way": "in"
+        },
+        {
+          "at": 0.4475,
+          "day": "2025-02-10",
+          "way": "in"
+        },
+        {
+          "at": 0.5956,
+          "day": "2025-08-11",
+          "way": "in"
+        },
+        {
+          "at": 0.7437,
+          "day": "2026-02-09",
+          "way": "in"
+        },
+        {
+          "at": 0.8918,
+          "day": "2026-08-10",
+          "way": "in"
+        }
+      ],
+      "here": 13,
+      "shows": "gain",
+      "stops": [
+        {
+          "at": 0.0415,
+          "day": "2023-09-30",
+          "done": true,
+          "fig": {
+            "amount": "206800",
+            "currency": "INR"
+          },
+          "id": "value:0",
+          "label": "Sat 30 Sep 2023",
+          "lights": [
+            "at:2023-09-30"
+          ],
+          "line": 0.9574,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "198000",
+                "currency": "INR"
+              },
+              "key": "put",
+              "label": "Money in",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "8800",
+                "currency": "INR"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Sep 2023",
+          "size": 0.1446,
+          "text": [
+            {
+              "fig": {
+                "amount": "198000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "8800",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.1164,
+          "day": "2023-12-31",
+          "done": true,
+          "fig": {
+            "amount": "217800",
+            "currency": "INR"
+          },
+          "id": "value:1",
+          "label": "Sun 31 Dec 2023",
+          "lights": [
+            "at:2023-12-31"
+          ],
+          "line": 0.9091,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "198000",
+                "currency": "INR"
+              },
+              "key": "put",
+              "label": "Money in",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "19800",
+                "currency": "INR"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Dec 2023",
+          "size": 0.1523,
+          "text": [
+            {
+              "fig": {
+                "amount": "198000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "19800",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.1904,
+          "day": "2024-03-31",
+          "done": true,
+          "fig": {
+            "amount": "346500",
+            "currency": "INR"
+          },
+          "id": "value:2",
+          "label": "Sun 31 Mar 2024",
+          "lights": [
+            "at:2024-03-31"
+          ],
+          "line": 0.9206,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "319000",
+                "currency": "INR"
+              },
+              "key": "put",
+              "label": "Money in",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "27500",
+                "currency": "INR"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Mar 2024",
+          "size": 0.2423,
+          "text": [
+            {
+              "fig": {
+                "amount": "319000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "27500",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.2644,
+          "day": "2024-06-30",
+          "done": true,
+          "fig": {
+            "amount": "378400",
+            "currency": "INR"
+          },
+          "id": "value:3",
+          "label": "Sun 30 Jun 2024",
+          "lights": [
+            "at:2024-06-30"
+          ],
+          "line": 0.843,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "319000",
+                "currency": "INR"
+              },
+              "key": "put",
+              "label": "Money in",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "59400",
+                "currency": "INR"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Jun 2024",
+          "size": 0.2646,
+          "text": [
+            {
+              "fig": {
+                "amount": "319000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "59400",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.3393,
+          "day": "2024-09-30",
+          "done": true,
+          "fig": {
+            "amount": "551100",
+            "currency": "INR"
+          },
+          "id": "value:4",
+          "label": "Mon 30 Sep 2024",
+          "lights": [
+            "at:2024-09-30"
+          ],
+          "line": 0.8782,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "484000",
+                "currency": "INR"
+              },
+              "key": "put",
+              "label": "Money in",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "67100",
+                "currency": "INR"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Sep 2024",
+          "size": 0.3854,
+          "text": [
+            {
+              "fig": {
+                "amount": "484000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "67100",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.4142,
+          "day": "2024-12-31",
+          "done": true,
+          "fig": {
+            "amount": "530200",
+            "currency": "INR"
+          },
+          "id": "value:5",
+          "label": "Tue 31 Dec 2024",
+          "lights": [
+            "at:2024-12-31"
+          ],
+          "line": 0.9129,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "484000",
+                "currency": "INR"
+              },
+              "key": "put",
+              "label": "Money in",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "46200",
+                "currency": "INR"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Dec 2024",
+          "size": 0.3708,
+          "text": [
+            {
+              "fig": {
+                "amount": "484000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "46200",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.4874,
+          "day": "2025-03-31",
+          "done": true,
+          "fig": {
+            "amount": "584100",
+            "currency": "INR"
+          },
+          "id": "value:6",
+          "label": "Mon 31 Mar 2025",
+          "lights": [
+            "at:2025-03-31"
+          ],
+          "line": 0.9981,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "583000",
+                "currency": "INR"
+              },
+              "key": "put",
+              "label": "Money in",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "1100",
+                "currency": "INR"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Mar 2025",
+          "size": 0.4085,
+          "text": [
+            {
+              "fig": {
+                "amount": "583000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "1100",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.5614,
+          "day": "2025-06-30",
+          "done": true,
+          "fig": {
+            "amount": "647900",
+            "currency": "INR"
+          },
+          "id": "value:7",
+          "label": "Mon 30 Jun 2025",
+          "lights": [
+            "at:2025-06-30"
+          ],
+          "line": 0.8998,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "583000",
+                "currency": "INR"
+              },
+              "key": "put",
+              "label": "Money in",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "64900",
+                "currency": "INR"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Jun 2025",
+          "size": 0.4531,
+          "text": [
+            {
+              "fig": {
+                "amount": "583000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "64900",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.6363,
+          "day": "2025-09-30",
+          "done": true,
+          "fig": {
+            "amount": "775500",
+            "currency": "INR"
+          },
+          "id": "value:8",
+          "label": "Tue 30 Sep 2025",
+          "lights": [
+            "at:2025-09-30"
+          ],
+          "line": 0.9362,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "726000",
+                "currency": "INR"
+              },
+              "key": "put",
+              "label": "Money in",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "49500",
+                "currency": "INR"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Sep 2025",
+          "size": 0.5423,
+          "text": [
+            {
+              "fig": {
+                "amount": "726000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "49500",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.7111,
+          "day": "2025-12-31",
+          "done": true,
+          "fig": {
+            "amount": "801900",
+            "currency": "INR"
+          },
+          "id": "value:9",
+          "label": "Wed 31 Dec 2025",
+          "lights": [
+            "at:2025-12-31"
+          ],
+          "line": 0.9053,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "726000",
+                "currency": "INR"
+              },
+              "key": "put",
+              "label": "Money in",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "75900",
+                "currency": "INR"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Dec 2025",
+          "size": 0.5608,
+          "text": [
+            {
+              "fig": {
+                "amount": "726000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "75900",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.7844,
+          "day": "2026-03-31",
+          "done": true,
+          "fig": {
+            "amount": "853600",
+            "currency": "INR"
+          },
+          "id": "value:10",
+          "label": "Tue 31 Mar 2026",
+          "lights": [
+            "at:2026-03-31"
+          ],
+          "line": 0.9407,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "803000",
+                "currency": "INR"
+              },
+              "key": "put",
+              "label": "Money in",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "50600",
+                "currency": "INR"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Mar 2026",
+          "size": 0.5969,
+          "text": [
+            {
+              "fig": {
+                "amount": "803000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "50600",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.8584,
+          "day": "2026-06-30",
+          "done": true,
+          "fig": {
+            "amount": "928400",
+            "currency": "INR"
+          },
+          "id": "value:11",
+          "label": "Tue 30 Jun 2026",
+          "lights": [
+            "at:2026-06-30"
+          ],
+          "line": 0.8649,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "803000",
+                "currency": "INR"
+              },
+              "key": "put",
+              "label": "Money in",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "125400",
+                "currency": "INR"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Jun 2026",
+          "size": 0.6492,
+          "text": [
+            {
+              "fig": {
+                "amount": "803000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "125400",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 0.9333,
+          "day": "2026-09-30",
+          "done": true,
+          "fig": {
+            "amount": "1041700",
+            "currency": "INR"
+          },
+          "id": "value:12",
+          "label": "Wed 30 Sep 2026",
+          "lights": [
+            "at:2026-09-30"
+          ],
+          "line": 0.8448,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "880000",
+                "currency": "INR"
+              },
+              "key": "put",
+              "label": "Money in",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "161700",
+                "currency": "INR"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Sep 2026",
+          "size": 0.7285,
+          "text": [
+            {
+              "fig": {
+                "amount": "880000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " was in, so it had gained "
+            },
+            {
+              "fig": {
+                "amount": "161700",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "at": 1.0,
+          "day": "2026-12-21",
+          "done": true,
+          "fig": {
+            "amount": "1100000",
+            "currency": "INR"
+          },
+          "id": "value:13",
+          "label": "Mon 21 Dec 2026",
+          "lights": [
+            "at:2026-12-21",
+            "now",
+            "in",
+            "gain"
+          ],
+          "line": 0.8,
+          "mark": "balance",
+          "name": "Balance",
+          "pairs": [
+            {
+              "fig": {
+                "amount": "880000",
+                "currency": "INR"
+              },
+              "key": "put",
+              "label": "Money in",
+              "tone": "in"
+            },
+            {
+              "fig": {
+                "amount": "220000",
+                "currency": "INR"
+              },
+              "key": "gain",
+              "label": "Gain",
+              "tone": "up"
+            }
+          ],
+          "short": "Dec 2026",
+          "size": 0.7692,
+          "text": [
+            {
+              "fig": {
+                "amount": "880000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": " is in, so it has gained "
+            },
+            {
+              "fig": {
+                "amount": "220000",
+                "currency": "INR"
+              }
+            },
+            {
+              "text": "."
+            }
+          ]
+        }
+      ],
+      "today": 1.0
+    },
     "today": "2026-12-21"
   },
   "sections": [
@@ -5106,6 +5979,10 @@
               "amount": "770000",
               "currency": "INR"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.5385
           }
         },
         {
@@ -5143,6 +6020,10 @@
               "amount": "800000",
               "currency": "INR"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.5594
           }
         },
         {
@@ -5180,6 +6061,10 @@
               "amount": "840000",
               "currency": "INR"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.5874
           }
         },
         {
@@ -5217,6 +6102,10 @@
               "amount": "870000",
               "currency": "INR"
             }
+          },
+          "time": {
+            "line": 1.0,
+            "size": 0.6084
           }
         },
         {
@@ -5250,6 +6139,10 @@
               "amount": "900000",
               "currency": "INR"
             }
+          },
+          "time": {
+            "line": 0.9778,
+            "size": 0.6294
           },
           "up": {
             "amount": "20000",
@@ -5288,6 +6181,10 @@
               "currency": "INR"
             }
           },
+          "time": {
+            "line": 0.9362,
+            "size": 0.6573
+          },
           "up": {
             "amount": "60000",
             "currency": "INR"
@@ -5324,6 +6221,10 @@
               "amount": "970000",
               "currency": "INR"
             }
+          },
+          "time": {
+            "line": 0.9072,
+            "size": 0.6783
           },
           "up": {
             "amount": "90000",
@@ -5362,6 +6263,10 @@
               "currency": "INR"
             }
           },
+          "time": {
+            "line": 0.88,
+            "size": 0.6993
+          },
           "up": {
             "amount": "120000",
             "currency": "INR"
@@ -5398,6 +6303,10 @@
               "amount": "1030000",
               "currency": "INR"
             }
+          },
+          "time": {
+            "line": 0.8544,
+            "size": 0.7203
           },
           "up": {
             "amount": "150000",
@@ -5436,6 +6345,10 @@
               "currency": "INR"
             }
           },
+          "time": {
+            "line": 0.8224,
+            "size": 0.7483
+          },
           "up": {
             "amount": "190000",
             "currency": "INR"
@@ -5472,6 +6385,10 @@
               "amount": "1100000",
               "currency": "INR"
             }
+          },
+          "time": {
+            "line": 0.8,
+            "size": 0.7692
           },
           "up": {
             "amount": "220000",
@@ -5510,6 +6427,10 @@
               "currency": "INR"
             }
           },
+          "time": {
+            "line": 0.7788,
+            "size": 0.7902
+          },
           "up": {
             "amount": "250000",
             "currency": "INR"
@@ -5546,6 +6467,10 @@
               "amount": "1170000",
               "currency": "INR"
             }
+          },
+          "time": {
+            "line": 0.7521,
+            "size": 0.8182
           },
           "up": {
             "amount": "290000",
@@ -5584,6 +6509,10 @@
               "currency": "INR"
             }
           },
+          "time": {
+            "line": 0.7333,
+            "size": 0.8392
+          },
           "up": {
             "amount": "320000",
             "currency": "INR"
@@ -5620,6 +6549,10 @@
               "amount": "1230000",
               "currency": "INR"
             }
+          },
+          "time": {
+            "line": 0.7154,
+            "size": 0.8601
           },
           "up": {
             "amount": "350000",
@@ -5658,6 +6591,10 @@
               "currency": "INR"
             }
           },
+          "time": {
+            "line": 0.6929,
+            "size": 0.8881
+          },
           "up": {
             "amount": "390000",
             "currency": "INR"
@@ -5694,6 +6631,10 @@
               "amount": "1300000",
               "currency": "INR"
             }
+          },
+          "time": {
+            "line": 0.6769,
+            "size": 0.9091
           },
           "up": {
             "amount": "420000",
@@ -5732,6 +6673,10 @@
               "currency": "INR"
             }
           },
+          "time": {
+            "line": 0.6617,
+            "size": 0.9301
+          },
           "up": {
             "amount": "450000",
             "currency": "INR"
@@ -5768,6 +6713,10 @@
               "amount": "1360000",
               "currency": "INR"
             }
+          },
+          "time": {
+            "line": 0.6471,
+            "size": 0.951
           },
           "up": {
             "amount": "480000",
@@ -5806,6 +6755,10 @@
               "currency": "INR"
             }
           },
+          "time": {
+            "line": 0.6286,
+            "size": 0.979
+          },
           "up": {
             "amount": "520000",
             "currency": "INR"
@@ -5843,6 +6796,10 @@
               "currency": "INR"
             }
           },
+          "time": {
+            "line": 0.6154,
+            "size": 1.0
+          },
           "up": {
             "amount": "550000",
             "currency": "INR"
@@ -5866,5 +6823,7 @@
     "note": "Save writes a correction with its audit row. The gain and the return follow it.",
     "recordId": "demat"
   },
-  "valueNote": "on Mon 21 Dec 2026"
+  "valueNote": "on Mon 21 Dec 2026",
+  "what": "investment_account",
+  "where": "IN"
 }

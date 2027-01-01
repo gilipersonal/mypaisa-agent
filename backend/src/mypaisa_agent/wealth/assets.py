@@ -138,6 +138,7 @@ from mypaisa_agent.wealth.trail import (
     takes_money,
     value_alone,
 )
+from mypaisa_agent.wealth.what import form_of, what_of
 from mypaisa_agent.wealth.words import (
     MONTH_NAMES,
     day_label,
@@ -627,6 +628,9 @@ def row_of(p: Page, x: Held) -> ListRow:
         tags=tags,
         about=note_of(a, reader, h, view, dated=tags.when is None),
         change=row_change(h, x.moved, x.weight),
+        what=what_of(h),
+        where=h.record.country,
+        form=form_of(h),
     )
 
 

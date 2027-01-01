@@ -14,6 +14,8 @@
 	import Info from '@lucide/svelte/icons/info';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import { CARD_FROM, type Height } from '#lib/components/sheets/drag.ts';
+	import { debtsSource } from '#lib/components/search/debts.ts';
+	import Finder from '#lib/components/search/Finder.svelte';
 	import Over from '#lib/components/sheets/Over.svelte';
 	import Stand from '#lib/components/sheets/Stand.svelte';
 	import { PageWidth } from '#lib/components/shell/page-width.svelte.ts';
@@ -288,6 +290,42 @@
 		e.stopPropagation();
 	}
 
+	/* ---------- one place to look (MA-502) ---------- */
+
+	/** With five or fewer there is nothing to look for. */
+	const searched = $derived(page.drawn.debts.length > 5);
+	const source = $derived(debtsSource(walk.page, { hidden: privacy.on }));
+	const isOfCards = (to: string) => walk.cards.some((c) => c.id === to);
+	/** Near to a loan; a card is on its raft; one that is paid off is not on the picture, and has its own page. */
+	function sought(to: string): boolean {
+		if (walk.find(to)) {
+			if (!(walk.near && to === front?.id)) near(to);
+			return true;
+		}
+		if (!isOfCards(to)) {
+			open(to);
+			return false;
+		}
+		if (walk.near) walk.away();
+		if (phone) height = 'low';
+		else main()?.scrollTo({ top: 0, behavior: 'instant' });
+		return true;
+	}
+	/** Its picture is there: the keyboard goes on from the loan, or the card opens. */
+	function landed(to: string) {
+		if (isOfCards(to)) over = card ? 'card' : 'cards';
+		else if (walk.find(to)) pic?.querySelector<HTMLElement>('.debt-sky-plate')?.focus({ preventScroll: true });
+	}
+	function spot(to: string) {
+		const thing = isOfCards(to)
+			? pic?.querySelector('.dr-raft .debt-isle')
+			: [...(pic?.querySelectorAll<HTMLElement>('.debt-sky-one') ?? [])].find(
+					(n) => n.dataset.isle === to && n.style.visibility !== 'hidden'
+				)?.lastElementChild;
+		const r = thing?.getBoundingClientRect();
+		return r && r.width > 0 ? { x: r.left, y: r.top, w: r.width } : null;
+	}
+
 	const after = $derived(walk.beside(1));
 	const before = $derived(walk.beside(-1));
 	const onTo = $derived.by(() => {
@@ -416,6 +454,26 @@
 	{/if}
 {/snippet}
 
+{#snippet finder()}
+	{#if searched}
+		<Finder
+			{source}
+			{phone}
+			onrecord={sought}
+			ontype={(_: unknown, ids: readonly string[]) => {
+				const [first] = ids;
+				if (first !== undefined && sought(first))
+					void tick().then(() => {
+						landed(first);
+					});
+			}}
+			onland={landed}
+			{spot}
+		/>
+	{/if}
+{/snippet}
+{#if !phone}{@render finder()}{/if}
+
 <section
 	class="dr-stage"
 	class:phone
@@ -502,7 +560,7 @@
 			>
 				<span class="dr-fleet" style:--dr-raft="{phone ? 58 : 116}px">
 					{#each walk.cards.slice(1, 3) as { id }, i (id)}<i class="fan" class:two={i > 0}></i>{/each}
-					<Isle what="raft" tone={walk.cards[0].tone} nth={0} size={phone ? 58 : 116} />
+					<Isle what="credit_card" tone={walk.cards[0].tone} nth={0} size={phone ? 58 : 116} />
 				</span>
 				<span class="tx" class:sr-only={phone}>
 					{#if card}
@@ -605,6 +663,7 @@
 			{#snippet head()}
 				<!-- svelte-ignore a11y_no_static_element_interactions (Escape, from anything in it) -->
 				<div class="dr {tint(front?.look ?? { tone: 'owed', nth: 0 })}" onkeydown={key}>
+					{#if phone}{@render finder()}{/if}
 					{#if front}
 						<FrontHead
 							{walk}

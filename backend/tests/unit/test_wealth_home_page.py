@@ -1,4 +1,5 @@
-"""MA-477: Home, pick a month (docs/backend/home-month-design.md §3), composed from the made-up households of
+"""MA-477: Home, pick a month (docs/backend/home-month-design.md §3), and what its house is drawn from (MA-504) with
+each record's picture (MA-503), composed from the made-up households of
 `tests/home_page.py`. The sums are proved by adding the document up, and by reading the pages Home must agree with: the
 Overview and Debts."""
 
@@ -9,10 +10,23 @@ from itertools import pairwise
 import pytest
 
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, HouseholdFigures, Reader
-from mypaisa_agent.domain.home_page import Bar, Home, HomeLoan, HomeMonths, Line, Payouts, PayoutStory, Pick, Slice
+from mypaisa_agent.domain.home_page import (
+    Bar,
+    Home,
+    HomeLoan,
+    HomeMonths,
+    House,
+    Line,
+    Outgoing,
+    Payouts,
+    PayoutStory,
+    Pick,
+    Slice,
+)
 from mypaisa_agent.domain.kinds import DraftValue
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.rates import CURRENCY_ORDER
+from mypaisa_agent.domain.records import RecordStatus
 from mypaisa_agent.wealth.debts import compose_debts
 from mypaisa_agent.wealth.home import FOOT, compose_overview
 from mypaisa_agent.wealth.home_page import amount_label, amount_marks, compose_home, cuts
@@ -660,7 +674,7 @@ def test_ma481_ac1_a_payout_says_its_day_how_soon_and_its_name_in_parts() -> Non
             "phone": homes.OWED["phone"],
         }
     )
-    assert [(x.on, x.days, x.wait, x.place, x.what, x.digits) for x in payouts_of(page(held)).items] == [
+    assert [(x.on, x.days, x.wait, x.place, x.term, x.digits) for x in payouts_of(page(held)).items] == [
         ("2026-12-12", -12, "was due", "Old saver", None, None),
         ("2026-12-24", 0, "today", "Lotus Bank", "Saver", "…2041"),
         ("2027-03-12", 78, "in 11 weeks", "Lotus Bank, Lake View", "1 yr deposit", "…7310"),
@@ -1087,3 +1101,334 @@ def test_ma483_ac1_a_shared_days_sum_is_the_sum_of_what_is_shown(named: str, vie
         assert put is not None
         assert earned is not None
         assert t.gets.amount == sum(x.gets.amount for x in same) == put + earned
+
+
+# ---------- what each record is (MA-503) ----------
+
+
+def test_ma503_every_record_on_home_says_what_it_is_and_where() -> None:
+    p = page(BOARD)
+    assert [(x.id, x.what, x.where, x.form) for x in p.picks[0].largest.rows] == [
+        ("home", "house", "GB", None),
+        ("flat_pune", "flat", "IN", None),
+        ("flat_jaipur", "building", "IN", None),
+        ("isa", "investment_account", "GB", None),
+        ("northgate", "workplace_pension", "GB", None),
+        ("family_house", "house", "IN", None),
+        ("easy_access", "savings_account", "GB", None),
+    ]
+    assert [(x.id, x.what, x.where, x.form) for x in payouts_of(p).items][:2] == [
+        ("saver", "fixed_saver", "GB", None),
+        ("bank_fd_2", "fixed_deposit", "IN", None),
+    ]
+    assert [(x.id, x.what, x.where) for x in p.loans] == [
+        ("mortgage_1", "mortgage", "GB"),
+        ("home_loan", "home_loan", "IN"),
+        ("car_loan", "car_loan", "GB"),
+        ("phone", "bnpl", "GB"),
+        ("family_loan", "personal_loan", "IN"),
+    ]
+
+
+def test_ma503_a_loan_has_the_form_of_the_home_it_bought() -> None:
+    def bought(home_id: str, linked: str) -> tuple[str, str | None]:
+        terms = homes.OWED["home_loan"]
+        held = household({home_id: homes.OWNED[home_id], "home_loan": with_terms(terms, linked=linked)})
+        (x,) = page(held).loans
+        return x.what, x.form
+
+    assert bought("flat_pune", "flat_pune") == ("home_loan", "flat")
+    assert bought("family_house", "family_house") == ("home_loan", "house")
+    assert bought("flat_jaipur", "flat_jaipur") == ("home_loan_building", "building")
+    assert bought("flat_pune", "elsewhere") == ("home_loan", None)
+
+
+def test_ma503_a_commodity_called_silver_is_drawn_as_silver() -> None:
+    held = household(
+        {"silver": Item("Silver ETC", "commodity_etc", 900), "gold": Item("Gold ETC", "commodity_etc", 800)}
+    )
+    assert [(x.id, x.what, x.form) for x in page(held).picks[0].largest.rows] == [
+        ("silver", "commodity", "silver"),
+        ("gold", "commodity", None),
+    ]
+
+
+# ---------- the house (MA-504) ----------
+
+
+def house_of(p: HomeMonths) -> House:
+    assert p.house is not None
+    return p.house
+
+
+def outgoing_of(p: HomeMonths) -> Outgoing:
+    assert p.outgoing is not None
+    return p.outgoing
+
+
+def steps(p: HomeMonths) -> list[tuple[int, Decimal, str | None, bool]]:
+    """Each step: its month, its figure, how it stands beside today's, and whether nobody pays any more."""
+
+    def said(x: int) -> str | None:
+        bits = outgoing_of(p).steps[x].says
+        return "".join(str(b.fig.amount) if b.fig else b.text or "" for b in bits) or None
+
+    return [(s.at_month, s.fig.amount, said(i), s.none) for i, s in enumerate(outgoing_of(p).steps)]
+
+
+@everywhere
+def test_ma504_the_cloth_covers_as_much_of_the_house_as_is_owed(named: str, view: str, currency: Currency) -> None:
+    p = page(HOUSEHOLDS[named], view, currency)
+    own = next(f.fig.amount for f in p.total.figs if f.currency == currency)
+    if own <= 0:
+        assert p.house is None
+        return
+    house, owed = house_of(p), p.months[0].owed.amount
+    assert Decimal("0.24") <= house.wide <= 1
+    assert not house.even
+    assert [x.id for x in house.loans] == [x.id for x in p.loans]
+    tall = sum((x.tall for x in house.loans), Decimal(0))
+    assert tall <= 1
+    assert abs(tall * house.wide - min(Decimal(1), owed / own)) < Decimal("0.001")
+    for x, drawn in zip(p.loans, house.loans, strict=True):
+        assert x.part is not None
+        assert abs(drawn.tall - x.part * tall) < Decimal("0.001")
+        assert drawn.tall == round(drawn.tall, 4)
+
+
+def test_ma504_a_small_debt_hangs_no_narrower_than_can_be_seen() -> None:
+    """£375 against £50,000: 0.24 wide, and its height makes up the rest."""
+    house = house_of(owing(phone=homes.OWED["phone"]))
+    assert house.wide == Decimal("0.24")
+    assert [x.tall for x in house.loans] == [Decimal("0.0312")]
+
+
+def test_ma504_owing_more_than_is_owned_covers_the_whole_house_and_no_more() -> None:
+    house = house_of(page(HOUSEHOLDS["owes-more"]))
+    assert house.wide == 1
+    assert Decimal("0.999") < sum(x.tall for x in house.loans) <= 1
+
+
+def test_ma504_there_is_no_house_with_nothing_owned_and_no_cloth_with_nothing_owed() -> None:
+    bare = page(household({"phone": homes.OWED["phone"]}))
+    assert bare.house is None
+    assert steps(bare)[0] == (0, 75, None, False)  # what is paid each month is said all the same
+    clear = page(HOUSEHOLDS["nothing-owed"])
+    assert house_of(clear).loans == ()
+    assert clear.outgoing is None
+
+
+@everywhere
+def test_ma504_a_picks_part_of_a_kind_is_its_figure_of_the_wholes(named: str, view: str, currency: Currency) -> None:
+    p = page(HOUSEHOLDS[named], view, currency)
+    for x in p.picks:
+        for mine, whole in zip(x.own.kinds, p.picks[0].own.kinds, strict=True):
+            if not x.id.startswith(("member:", "country:")):
+                assert mine.of is None
+                continue
+            assert mine.of is not None
+            assert 0 <= mine.of <= 1
+            assert abs(mine.of * whole.fig.amount - mine.fig.amount) <= 2
+    for group in ("member:", "country:"):
+        held = [x.own.kinds for x in p.picks if x.id.startswith(group)]
+        for kinds in zip(*held, strict=True):
+            assert abs(sum(k.of or 0 for k in kinds) - 1) < Decimal("1E-20")
+
+
+def test_ma504_an_overdrawn_part_has_none_of_its_kind() -> None:
+    held = household(
+        {"mine": Item("Current account", "cash", 900), "theirs": Item("Overdraft", "cash", -100, "mashu", "INR")}
+    )
+    assert [k.of for k in pick(page(held), "country:GB").own.kinds] == [1]
+
+
+@everywhere
+def test_ma504_the_largest_are_drawn_as_large_as_they_are(named: str, view: str, currency: Currency) -> None:
+    for x in page(HOUSEHOLDS[named], view, currency).picks:
+        rows = x.largest.rows
+        assert [r.side for r in rows][:1] in ([], [1])
+        for r in rows:
+            assert r.side is not None
+            assert abs(r.side * r.side * rows[0].fig.amount - r.fig.amount) <= 1
+
+
+# ---------- ready to spend, after each payout (MA-504) ----------
+
+
+def ready(held: Accounts, view: str = HOUSEHOLD_VIEW, currency: Currency = "GBP") -> list[tuple[str, Decimal]]:
+    return [(x.id, x.ready.amount) for x in payouts_of(page(held, view, currency)).items]
+
+
+def test_ma504_each_payout_says_what_is_ready_to_spend_after_it() -> None:
+    assert ready(BOARD) == [
+        ("saver", homes.BOARD_READY + 10460),
+        ("bank_fd_2", homes.BOARD_READY + 20330),
+        ("post_office_1", homes.BOARD_READY + 32730),
+        ("bank_fd_3", homes.BOARD_READY + 46880),
+        ("bank_fd_4", homes.BOARD_READY + 57900),
+    ]
+
+
+@everywhere
+def test_ma504_ready_is_todays_and_what_has_paid_out_since(named: str, view: str, currency: Currency) -> None:
+    p = page(HOUSEHOLDS[named], view, currency)
+    for x in p.payouts.items if p.payouts else ():
+        assert x.ready.currency == currency
+        last = [y for y in payouts_of(p).items if y.on == x.on][-1]
+        assert x.ready.amount == p.total.stats[0].fig.amount + last.so_far.amount
+
+
+def test_ma504_the_payouts_of_one_day_have_one_figure() -> None:
+    held = household(
+        {
+            "savings": SAVINGS,
+            "one": saver(9000, 9600),
+            "two": saver(2000, 2130),
+            "later": saver(1000, 1100, matures="2027-06-25"),
+        }
+    )
+    assert ready(held) == [("one", 61730), ("two", 61730), ("later", 62830)]
+
+
+def test_ma504_a_deposit_that_is_ready_to_spend_already_counts_once() -> None:
+    """One that has matured is cash now, worth £9,300 and paying £9,600: £300 more, and not £9,600."""
+    held = household({"savings": SAVINGS, "done": saver(9000, 9600, matures="2026-12-12")})
+    assert ready(held) == [("done", 59600)]  # due, and nobody has said where the money went: not ready yet
+    h, reader = homes.figures(held)
+    over = tuple(
+        x.model_copy(update={"state": x.state.model_copy(update={"status": RecordStatus.MATURED})})
+        if x.record.record_id == "done"
+        else x
+        for x in h.holdings
+    )
+    p = page_of(compose_home(h.model_copy(update={"holdings": over}), reader, HOUSEHOLD_VIEW, "GBP"))
+    assert p.total.stats[0].fig.amount == 59300
+    assert [(x.id, x.ready.amount) for x in payouts_of(p).items] == [("done", 59600)]
+
+
+def test_ma504_ready_is_in_the_pages_currency_whatever_a_payout_is_kept_in() -> None:
+    held = household({"savings": SAVINGS, "fd": deposit("Deposit, Pune", 1000, "2027-06-01", 1100, homes.BOTH)})
+    assert ready(held, currency="INR") == [("fd", 5509000 + 121198)]
+    assert ready(held, currency="USD") == [("fd", 66500 + 1463)]
+    assert ready(held, "mashu") == [("fd", 550)]  # the savings are Akash's
+
+
+# ---------- what is paid each month (MA-504) ----------
+
+
+def test_ma504_what_is_paid_each_month_falls_as_each_loan_ends() -> None:
+    assert steps(page(BOARD)) == [
+        (0, 2236, None, False),
+        (5, 2161, "75 less than today", False),
+        (26, 1814, "422 less than today", False),
+        (43, 1456, "780 less than today", False),
+        (226, 0, "2236 less than today", True),
+    ]
+    assert [(x.id, x.pays and round(x.pays * 2236)) for x in page(BOARD).loans] == [
+        ("mortgage_1", 1456),
+        ("home_loan", 358),
+        ("car_loan", 347),
+        ("phone", 75),
+        ("family_loan", None),
+    ]
+
+
+@everywhere
+def test_ma504_each_step_is_a_month_of_the_page_and_a_change(named: str, view: str, currency: Currency) -> None:
+    p = page(HOUSEHOLDS[named], view, currency)
+    assert (p.outgoing is None) == (p.debt == "none")
+    if p.outgoing is None:
+        return
+    first, *rest = p.outgoing.steps
+    assert (first.at_month, first.says) == (0, ())
+    assert all(0 < s.at_month < len(p.months) for s in rest)
+    for before, after in pairwise(p.outgoing.steps):
+        assert before.at_month < after.at_month
+        assert (before.fig, before.none) != (after.fig, after.none)
+    for s in rest:
+        assert s.says[0].fig is not None
+        assert s.says[0].fig.amount == abs(s.fig.amount - first.fig.amount)
+    paying = [x.pays for x in p.loans if x.pays is not None]
+    assert not paying or abs(sum(paying) - 1) < Decimal("1E-20")
+    assert first.none == (not paying)
+
+
+def changing(name: str, pays: int, start: str, to: str, ends: str | None = None) -> Item:
+    return loan(name, 9000, rate="0", pays=pays, ends=ends, payment_change_from=start, payment_change_amount=money(to))
+
+
+def test_ma504_a_payment_that_rises_is_a_step_up_and_says_so() -> None:
+    """£9,000 at £100 a month, then £200 from March: £100, £100, then £200 until it is gone."""
+    p = owing(car=changing("Car loan", 100, "2027-03", "200"))
+    last = p.loans[0].at_month
+    assert steps(p) == [
+        (0, 100, None, False),
+        (3, 200, "100 more than today", False),
+        (last, 0, "100 less than today", True),
+    ]
+
+
+def test_ma504_a_payment_that_is_todays_again_has_nothing_to_say() -> None:
+    """The phone ends as the car's payment rises by as much, a month later: back to today's, and no step says 0."""
+    p = owing(car=changing("Car loan", 100, "2027-06", "175"), phone=homes.OWED["phone"])
+    assert steps(p)[:3] == [(0, 175, None, False), (5, 100, "75 less than today", False), (6, 175, None, False)]
+    level = owing(car=changing("Car loan", 100, "2027-05", "175"), phone=homes.OWED["phone"])
+    assert [s[0] for s in steps(level)] == [0, level.loans[0].at_month]  # in one month they are no change at all
+
+
+def test_ma504_a_change_of_payment_gone_by_or_after_the_last_month_is_no_step() -> None:
+    gone = owing(car=changing("Car loan", 100, "2026-03", "200"))
+    assert steps(gone)[0] == (0, 200, None, False)
+    assert len(steps(gone)) == 2
+    never = owing(slow=changing("Slow loan", 1, "3026-01", "2"))
+    assert steps(never) == [(0, 1, None, False)]
+
+
+def test_ma504_a_planned_payoff_bigger_than_the_payments_is_no_months_payment() -> None:
+    """£100 a month on £9,000, and the rest of it at once in June: what is paid each month is £100 until then."""
+    p = owing(car=loan("Car loan", 9000, rate="6", pays=100, planned_payoff="2027-06"))
+    assert steps(p) == [(0, 100, None, False), (6, 0, "100 less than today", True)]
+    held = owing(bridge=loan("Bridging loan", 9000, rate="6", planned_payoff="2027-06"))
+    assert steps(held) == [(0, 0, None, True)]  # it ends, with no payment on record
+    assert held.loans[0].pays is None
+    interest = outgoing_of(held).interest
+    assert interest is not None
+    assert interest.amount == 270  # January to June, £45 each
+
+
+def test_ma504_a_loan_with_no_end_is_paid_for_ever() -> None:
+    """The phone ends; the loan whose payment never clears it is still paid at the last month, so nothing says none."""
+    p = owing(slow=loan("Slow loan", 20000, rate="0", pays=10), phone=homes.OWED["phone"])
+    assert steps(p) == [(0, 85, None, False), (5, 10, "75 less than today", False)]
+    assert outgoing_of(p).interest is None  # neither costs any, as far as anyone knows
+    stays = page(HOUSEHOLDS["nothing-ends"])
+    assert steps(stays) == [(0, 0, None, True)]
+
+
+def test_ma504_what_another_member_pays_off_is_no_step_of_theirs() -> None:
+    p = page(BOARD, "mashu")
+    assert steps(p) == [
+        (0, 803, None, False),
+        (5, 728, "75 less than today", False),
+        (226, 0, "803 less than today", True),
+    ]
+
+
+@everywhere
+def test_ma504_a_loans_part_in_words_and_whose_it_is(named: str, view: str, currency: Currency) -> None:
+    loans = page(HOUSEHOLDS[named], view, currency).loans
+    said = [percent(x.part_pct) for x in loans]
+    assert not loans or sum(said) == 100
+    for x, pct in zip(loans, said, strict=True):
+        assert x.part is not None
+        assert abs(x.part * 100 - pct) <= 1
+
+
+def test_ma504_a_loan_says_whose_it_is() -> None:
+    assert [(x.id, x.whose, x.part_pct) for x in page(BOARD).loans] == [
+        ("mortgage_1", "Akash and Mashu", "70%"),
+        ("home_loan", "Akash", "4%"),
+        ("car_loan", "Akash", "3%"),
+        ("phone", "Mashu", "under 1%"),
+        ("family_loan", "Akash", "23%"),
+    ]

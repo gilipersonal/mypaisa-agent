@@ -2,15 +2,17 @@
 already, every length a part of what the design names, and the small labels say what they have room for. The households
 are `tests/viewer.py`'s and ones built here from `tests/home_page.py`'s records, all made up."""
 
+from collections import Counter
 from collections.abc import Mapping
 from datetime import UTC, datetime
 from decimal import Decimal
 from functools import cache
-from typing import NamedTuple
+from typing import NamedTuple, get_args
 
 import pytest
 
 from mypaisa_agent.domain.assets import AssetFigures, AssetFilters, AssetsPage
+from mypaisa_agent.domain.bits import What
 from mypaisa_agent.domain.home import Reader
 from mypaisa_agent.domain.home_page import HomeMonths
 from mypaisa_agent.domain.isles import Isle, Isles, IslesOf, IsleStone, IsleThing
@@ -560,6 +562,92 @@ def test_ma497_no_label_holds_a_records_own_number(name: str) -> None:
     shorts = [t.short for k in read.isles.kinds for t in k.things] + [s.short for s in read.isles.stones or ()]
     assert all(shorts)
     assert not [(s, n) for s in shorts for n in numbers if n in s or n[-4:] in s]
+
+
+# ---------- what search reads (MA-502) ----------
+
+
+@pytest.mark.parametrize(
+    ("item", "held"),
+    [
+        (Item("Savings", "savings_account", 100, attrs={"held_with": "Lotus Bank"}), "Lotus Bank"),
+        (Item("Savings \u00b7 Elm Bank", "savings_account", 100, attrs={"held_with": "Lotus Bank"}), "Lotus Bank"),
+        (Item("Savings \u00b7 Elm Bank", "savings_account", 100), "Elm Bank"),
+        (Item("SIPP \u00b7 Fern \u00b7 Direct", "sipp", 100), "Direct"),
+        (Item("Savings", "savings_account", 100), None),
+        (Item("UK savings \u00b7 Mashu", "cash", 100), None),
+        (Item("UK savings \u00b7 MASHU", "cash", 100), None),
+        (Item("Savings \u00b7 Elm Bank (joint)", "savings_account", 100), "Elm Bank"),
+        (Item("Savings \u00b7 Elm Bank 4455667788", "savings_account", 100), "Elm Bank"),
+        (Item("Savings \u00b7 4455667788", "savings_account", 100), None),
+        (Item("Savings", "savings_account", 100, attrs={"held_with": "Elm Bank a/c 4455"}), "Elm Bank"),
+        (Item("Savings", "savings_account", 100, attrs={"held_with": "xx4455"}), None),
+        (Item("Flexi Cap \u00b7 Direct Growth", "mutual_fund", 100), None),
+        (Item("Flexi Cap \u00b7 Direct Growth", "mutual_fund", 100, attrs={"held_with": "Elm Broker"}), "Elm Broker"),
+    ],
+)
+def test_ma502_who_a_record_is_with_is_its_own_word_else_its_names_last_and_never_a_number(
+    item: Item, held: str | None
+) -> None:
+    assert one(item).held == held
+
+
+@pytest.mark.parametrize(
+    ("written", "handover"),
+    [("2029", "2029"), ("2029-06", "2029-06"), ("2029-13", None), ("June 2029", None), ("20x9", None), ("", None)],
+)
+def test_ma502_a_home_being_built_says_when_it_is_handed_over_where_it_is_a_year_or_a_month(
+    written: str, handover: str | None
+) -> None:
+    said = {} if not written else {"expected_possession": written}
+    assert one(Item("Flat, Jaipur", "property_under_construction", 100, attrs=said)).handover == handover
+
+
+def test_ma502_only_a_home_being_built_is_handed_over() -> None:
+    assert one(Item("Flat, Pune", "property", 100, attrs={"expected_possession": "2029"})).handover is None
+
+
+@pytest.mark.parametrize("ccy", CURRENCIES)
+@pytest.mark.parametrize(("name", "view"), SEEN)
+def test_ma502_the_types_of_an_island_are_its_things_and_add_up_to_it(name: str, view: str, ccy: Currency) -> None:
+    read = of_world(name, view, ccy)
+    for isle in read.isles.kinds:
+        assert {t.what: t.count for t in isle.types} == Counter(t.what for t in isle.things)
+        assert sum(t.fig.amount for t in isle.types) == isle.fig.amount
+        assert {t.fig.currency for t in isle.types} == {ccy}
+        sizes = [t.fig.amount for t in isle.types]
+        assert sizes == sorted(sizes, reverse=True), "the largest first"
+
+
+def test_ma502_a_type_of_one_record_says_that_records_own_figure() -> None:
+    """Three funds at a half a pound each over: what is left by rounding goes to the two that are one type."""
+    read = of_items(
+        {
+            "fund": Item("Index fund", "oeic", "100.50"),
+            "first": Item("World tracker", "etf", "200.50"),
+            "second": Item("Bond tracker", "etf", "300.20"),
+        }
+    )
+    types = {t.what: t.fig for t in read.isle("investments").types}
+    assert types["oeic"] == read.thing("fund").fig
+    assert sum(f.amount for f in types.values()) == read.isle("investments").fig.amount
+
+
+def test_ma502_two_types_worth_the_same_keep_the_words_order() -> None:
+    read = of_items({"b": Item("Tracker", "etf", 100), "a": Item("Shares", "share", 100)})
+    assert [t.what for t in read.isle("investments").types] == ["share", "etf"]
+
+
+def test_ma502_a_viewers_types_are_in_the_words_order_whatever_each_is_worth() -> None:
+    """The largest first would tell a viewer which is worth more."""
+    words: list[str] = list(get_args(What))
+    for name in WORLDS:
+        held = worlds()[name]
+        accounts = Accounts({})
+        accounts.store, accounts.clock = held.store, TickingClock(held.clock.now())
+        for isle in composed(accounts, asker="guest").isles.kinds:
+            there = [t.what for t in isle.types]
+            assert there == sorted(there, key=words.index)
 
 
 # ---------- the day after (lesson 72) ----------

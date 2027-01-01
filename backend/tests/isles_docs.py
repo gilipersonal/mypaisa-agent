@@ -13,6 +13,7 @@ from mypaisa_agent.domain.isles import (
     IsleSoon,
     IsleStone,
     IsleThing,
+    IsleType,
 )
 from mypaisa_agent.domain.overview import Fig
 
@@ -45,6 +46,9 @@ PENSION = IsleThing(
     change=ROSE,
     who=("akash", "mashu"),
     where="GB",
+    what="workplace_pension",
+    form="silver",  # no pension has one: here so that every field is filled once
+    held="Willow plc",
 )
 HALF_BUILT = IsleThing(
     id="lake",
@@ -57,6 +61,8 @@ HALF_BUILT = IsleThing(
     built=False,
     who=("mashu",),
     where="IN",
+    what="building",
+    handover="2029-06",
 )
 STONE = IsleStone(
     id="car",
@@ -85,6 +91,10 @@ def isle(kind_of: IsleThing = PENSION) -> Isle:
         who=(IslePart(id="mashu", label="Mashu", fig=gbp("810"), share=Decimal("0.6"), count=2),),
         where=(IslePart(id="GB", label="UK", fig=gbp("1080"), share=Decimal("0.8"), count=1),),
         soon=(IsleSoon(id="locked_in", label="Locked in", fig=gbp("1080"), share=Decimal("0.8"), count=1),),
+        types=(
+            IsleType(what="workplace_pension", count=1, fig=gbp("1080")),
+            IsleType(what="building", count=1, fig=gbp("270")),
+        ),
         href="/assets/kind/pensions",
         things=(kind_of, HALF_BUILT),
     )

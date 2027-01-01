@@ -17,6 +17,11 @@ nor a holding's two sides or a graph's columns, any two of which give the third 
 months, a home's values and a policy's three heights keep their days and their labels, with every amount and height 0.
 With amounts hidden, `quiet` is the sentence at rest.
 
+**Through time** (MA-501, 1b). `time` is the same record as a ruler of the days it has a fact for, and nothing is
+claimed between two of them: a day with no figure on record has none. Every size on it is one scale from nothing, over
+the largest figure of any stop or any try of the What if. A viewer keeps the days, and how far along the ruler and the
+term each one is; the sizes and the lines go, a pair marked `apart` goes, and `quiet` is read for `text`.
+
 Names are snake_case here; the wire (`api/schemas/pictures.py`) is the web's camelCase. Pure: no I/O."""
 
 from decimal import Decimal
@@ -24,7 +29,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from mypaisa_agent.domain.assets import Bit, Change, GapAsk, RowSource
+from mypaisa_agent.domain.assets import Bit, Change, GapAsk, PaymentWay, RowSource
 from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.overview import Fig, RecordEdit
 
@@ -291,10 +296,98 @@ type Drawing = Annotated[
 ]
 
 
+# ---------- through time (MA-501) ----------
+
+type StopMark = Literal[
+    "bought",
+    "value",
+    "opened",
+    "interest",
+    "payout",
+    "premium",
+    "credit",
+    "year",
+    "payment",
+    "balance",
+    "price",
+    "handover",
+    "unlock",
+    "end",
+]
+type Shows = Literal["owed", "gain", "coins", "term", "plain"]
+
+
+class TimePair(DomainModel):
+    """A word and its figure under a stop's sentence: `fig` or `text`, exactly one. `tone` is the colour the picture has
+    for it. `apart` when it is what the figure leaves once what is owed is taken off: it goes with amounts hidden."""
+
+    key: str
+    label: str
+    fig: Fig | None = None
+    text: str | None = None
+    tone: Literal["own", "owed", "in", "grew", "up", "down"] | None = None
+    apart: bool = False
+
+
+class TimeStop(DomainModel):
+    """A day with something on record. `id` is `value:<n>`, `step:<n>`, `day:<n>` or `month:<n>`, numbered from 0 in the
+    order of the picture's own parts, or the one word `opened`, `now`, `begins`, `keys`, `unlock` or `end`. `mark` is
+    the shape it has on the ruler.
+
+    `name` is what the day is ("Valued"), `label` its date in full and `short` its month; `day` is absent where the
+    record gives no day, only a month or an age, which `label` then says. `done` once it has come: a premium, interest
+    that goes in and a day that pays are still to come on the day itself.
+
+    `fig` is absent where no figure is on record for the day, and `about` says it is worked out and not read from
+    anything. `pairs` are three at most. `at` is its place along the ruler, by days. `size` is the figure on the one
+    scale; `line` how much of that is owed, or was put in; `gone` how much of the term has gone by then. `lights` are
+    the keys of the picture's sentences that go with the day."""
+
+    id: str
+    mark: StopMark
+    name: str
+    label: str
+    short: str
+    day: str | None = None
+    done: bool = False
+    fig: Fig | None = None
+    about: bool = False
+    text: tuple[Bit, ...]
+    quiet: tuple[Bit, ...] | None = None
+    pairs: tuple[TimePair, ...] = ()
+    at: Decimal
+    size: Decimal | None = None
+    line: Decimal | None = None
+    gone: Decimal | None = None
+    lights: tuple[str, ...] = ()
+
+
+class TimeFlow(DomainModel):
+    """A payment that is no stop of its own."""
+
+    day: str
+    at: Decimal
+    way: PaymentWay
+
+
+class Timeline(DomainModel):
+    """The days of a record, soonest first. `shows` is what changes from one to the next: what is `owed` under the line,
+    the `gain` over it, a deposit's `coins`, the days of its `term`, or the figure alone. `here` is the place in `stops`
+    of the newest that has come, and `today` the household's day on the ruler. `share` stands in the ruler's place where
+    there is one stop: the record's part of its kind."""
+
+    shows: Shows
+    here: int
+    today: Decimal
+    stops: tuple[TimeStop, ...]
+    flows: tuple[TimeFlow, ...] = ()
+    share: SliceDraw | None = None
+
+
 class Picture(DomainModel):
     """`rest` is the sentence while nothing is lit, and `event` the key that the newest event lights. `today` is the
     household's day, which every drawing counts from. `quiet` is what stands in for `rest` with amounts hidden, sent
-    only where `rest` gives a share or sets what is owned against what is owed."""
+    only where `rest` gives a share or sets what is owned against what is owed. `time` is its days."""
 
     today: str
     rest: tuple[Bit, ...]
@@ -306,3 +399,4 @@ class Picture(DomainModel):
     notes: tuple[PicNote, ...] = ()
     event: str | None = None
     draw: Drawing | None = None
+    time: Timeline | None = None

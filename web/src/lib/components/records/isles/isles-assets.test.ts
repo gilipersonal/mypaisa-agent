@@ -56,6 +56,21 @@ describe('MA-497: Assets as the turning islands', () => {
 		}
 	});
 
+	it('MA-503: each record on the card has its type’s picture, and its letters or small one where no type was sent', () => {
+		const typed: IslesPage = {
+			...page,
+			isles: {
+				...page.isles,
+				kinds: page.isles.kinds.map((k) => ({ ...k, things: k.things.map((t) => ({ ...t, what: 'etf' as const })) }))
+			}
+		};
+		const rows = (h: string) => count(h, `data-testid="${TestIDs.isleRecord}"`);
+		const h = draw({ kind: 'investments' }, typed);
+		expect(rows(h)).toBeGreaterThan(0);
+		expect(count(h, 'data-what="etf"')).toBe(rows(h));
+		expect(draw({ kind: 'investments' })).not.toContain('data-what=');
+	});
+
 	it('MA-497: every island is said on the card: its figure, how many, its records, and all of them a press away', () => {
 		for (const k of page.isles.kinds) {
 			const said = words(wide({ kind: k.id }));

@@ -1,8 +1,8 @@
 // MA-471: every document in `backend/tests/golden/pensions/`, which the backend writes from made-up pensions and holds
 // its api to (docs/backend/pension-design.md, section 6), drawn through the api's own typed source as the Assets page
 // draws it. The web works out no figure of a pension's, so one the app cannot draw, or cannot hide, fails here. Since
-// MA-489 a pension's page is its graph as one picture with everything round it, and its row has two tags (MA-491) and what
-// it rose or fell by, lit (MA-492).
+// MA-501 a pension's page is its island, with how it grew in figures under it, and its row has two tags (MA-491) and what it
+// rose or fell by, lit (MA-492).
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { QueryClient } from '@tanstack/svelte-query';
@@ -19,15 +19,13 @@ import { StubHousehold } from '#lib/stub/household.ts';
 import { StubWealthSource } from '#lib/stub/source.ts';
 import { TestIDs } from '#lib/test-ids.ts';
 import type { GrewRange, GrewSection } from '#lib/wealth/pension.ts';
-import type { GraphCol, GraphDraw } from '#lib/wealth/picture.ts';
+import type { GraphCol } from '#lib/wealth/picture.ts';
 import { NO_FILTERS, type ListRow, type RecordSheet } from '#lib/wealth/records.ts';
 import { TAG_WORDS } from '#lib/wealth/tags.ts';
 import { figText } from './parts.ts';
 import { datesOf, layersOf } from './grew.ts';
 import GrewCases from './GrewCases.svelte';
-import GraphCases from './picture/graph-cases.svelte';
-import { widestOf } from './picture/graph-rows.ts';
-import type { HeldSheet } from './picture/graph-samples.ts';
+import { grownOf } from './through/press.ts';
 
 type Wire = components['schemas'];
 const GOLDEN = fileURLToPath(new URL('../../../../../backend/tests/golden/', import.meta.url));
@@ -84,42 +82,20 @@ const graphs = NAMES.flatMap((name) => {
 	return g ? [{ name, g }] : [];
 });
 const count = (h: string, part: string) => h.split(part).length - 1;
-/** The titles a pension's page says; how it grew is the picture itself, which says how many values it is drawn from. */
+/** The titles a pension's page says. */
 const titles = (s: RecordSheet) =>
-	s.sections.flatMap((x) => {
-		if (x.kind === 'grew') return [`What it was worth, ${String(widestOf(x)?.points.length ?? 0)} values on record`];
-		return 'title' in x && x.title ? [x.title] : [];
-	});
+	s.sections.flatMap((x) => (x.kind === 'grew' ? ['How it grew'] : 'title' in x && x.title ? [x.title] : []));
 
-/** A pension whose picture is its graph, as the picture's own case takes it. */
-function held(name: string): HeldSheet & { picture: { draw: GraphDraw } } {
-	const s = sheet(name);
-	const draw = s.picture?.draw;
-	if (!s.picture || draw?.kind !== 'graph') throw new Error(`${name} has no graph for its picture`);
-	return { ...s, picture: { ...s.picture, draw } };
-}
-/** The picture with its strip, at rest or with one value read. */
-const picture = (name: string, more: { lit?: string; masked?: boolean } = {}) =>
-	clean(render(GraphCases, { props: { sheet: held(name), ...more } }).body);
-/** The columns beside the graph: a range's, or those of one value in it. */
+/** What a stretch of time came to, or what was known on one day in it. */
 function colsOf(name: string, range: string, day?: string): readonly GraphCol[] {
-	const { reads } = held(name).picture.draw;
-	const found = reads.find((x) => x.range === range && x.day === day);
+	const draw = sheet(name).picture?.draw;
+	const found = draw?.kind === 'graph' ? draw.reads.find((x) => x.range === range && x.day === day) : undefined;
 	if (!found) throw new Error(`${name} has no columns for ${range} ${day ?? ''}`);
 	return found.cols;
 }
-const colText = (c: GraphCol) => `${figText(c.fig, false)} ${c.label}`;
-/** The part of the drawing under the line that tells what was paid in from what it grew by. */
-const TOLD = 'class="paid"';
-/** How much of the drawing, in the range it opens on, is shaded as a gain or as a loss. */
-function shadeOf(h: string, what: 'gain' | 'loss'): number {
-	const shown = h.slice(h.indexOf('class="told is"'));
-	const d = new RegExp(`<path class="${what}" d="([^"]+)"`).exec(shown)?.[1];
-	if (d === undefined) throw new Error(`no ${what} is drawn`);
-	const at = [...d.matchAll(/([\d.]+) ([\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
-	const next = [...at.slice(1), ...at.slice(0, 1)];
-	return Math.abs(at.reduce((sum, [x, y], i) => sum + x * (next[i]?.[1] ?? 0) - (next[i]?.[0] ?? 0) * y, 0)) / 2;
-}
+/** Money in adds, and money out takes away. */
+const SIGNS: Partial<Record<string, string>> = { in: '+', out: '−' };
+const colText = (c: GraphCol) => `${c.label} ${c.fig.pre ? '' : (SIGNS[c.key] ?? '')}${figText(c.fig, false)}`;
 
 describe('MA-471: every pension the backend writes, drawn', () => {
 	it('MA-471 AC4: every shape in the contract is here, household-v5’s five among them', () => {
@@ -138,7 +114,8 @@ describe('MA-471: every pension the backend writes, drawn', () => {
 		expect(said).not.toMatch(/undefined|NaN|\[object|Infinity/);
 		expect(said).not.toMatch(/Not applicable|Scheme|Nominee|Matures|Opened/);
 		expect(h).toContain(TestIDs.picture);
-		expect(said).toContain(`${s.title} ${figText(s.value, false)}`);
+		expect(said).toContain(s.title);
+		expect(said).toContain(figText(s.value, false));
 		expect(titles(s)).toContain('Pension details');
 		for (const t of titles(s)) expect(said).toContain(t);
 		const details = s.sections.find((x) => x.kind === 'details');
@@ -229,46 +206,25 @@ describe('MA-471: every pension the backend writes, drawn', () => {
 	});
 
 	it.each(graphs)(
-		'MA-471 AC2: $name’s page has each range with what it came to, and why one is struck',
+		'MA-471 AC2: $name’s page has each range, what the one it opens on came to, every value, and why one is struck',
 		async ({ name, g }) => {
 			const h = await article(name);
 			expect(count(h, `data-testid="${TestIDs.curveRange}"`)).toBe(g.ranges.length);
 			for (const r of g.ranges) {
 				const button = new RegExp(`<button[^>]*data-range="${r.id}"[^>]*>.*?</button>`, 's').exec(h)?.[0] ?? '';
 				expect(button.includes('aria-pressed="true"'), r.id).toBe(r.id === g.start);
-				expect(button.includes('aria-disabled="true"'), r.id).toBe(r.off !== undefined);
+				expect(button.includes('class="mp-seg-i off'), r.id).toBe(r.off !== undefined);
 				if (r.off !== undefined) expect(button).toContain(`aria-label="${r.label}: ${r.off}"`);
-				if (r.change)
-					expect(words(button)).toBe(`${r.label} ${r.word === 'less' ? '−' : '+'}${figText(r.change, false)}`);
 			}
-			// the newest few values stand under it, and every one of them opens over the page
-			const all = widestOf(g)?.points.length ?? 0;
-			if (all > 3) expect(h).toMatch(new RegExp(`data-testid="${TestIDs.longListOpen}"[^>]*>All ${String(all)}<`));
-			// what the range it opens on came to stands beside the line, on its own scale, and is a sum under it on a phone
-			const sums = [
-				...h.matchAll(new RegExp(`<button[^>]*data-testid="${TestIDs.pictureSum}"[^>]*>(.*?)</button>`, 'gs'))
-			].map((m) => words(m[1] ?? ''));
-			const cols = colsOf(name, g.start);
-			expect(sums.length).toBe(cols.length);
-			cols.forEach((c, i) => {
-				expect(words(h)).toContain(colText(c));
-				expect(sums[i]).toContain(`${figText({ amount: c.fig.amount, currency: c.fig.currency }, false)} ${c.label}`);
-			});
-		}
-	);
-
-	it.each(graphs)(
-		'MA-471 AC2: $name’s picture reads any value on record, and says none with amounts hidden',
-		({ name, g }) => {
-			const points = drawn(g).find((r) => r.id === g.start)?.points ?? [];
-			expect(points.length).toBeGreaterThan(1);
-			for (const p of points) {
-				const lit = `at:${p.day}`;
-				const h = picture(name, { lit });
-				expect(h).toContain(`aria-valuetext="${p.label}, ${figText(p.fig, false)} ${p.note}`);
-				for (const c of colsOf(name, g.start, p.day)) expect(words(h)).toContain(colText(c));
-				expect(leaks(picture(name, { lit, masked: true }))).toEqual([]);
+			for (const c of colsOf(name, g.start)) expect(words(h)).toContain(colText(c));
+			// the newest few values stand there, and every one of them opens over the page
+			const all = grownOf(g);
+			for (const p of all.slice(0, 3)) {
+				expect(words(h)).toContain(p.label);
+				expect(words(h)).toContain(figText(p.fig, false));
 			}
+			if (all.length > 5)
+				expect(h).toMatch(new RegExp(`data-testid="${TestIDs.longListOpen}"[^>]*>All ${String(all.length)}<`));
 		}
 	);
 
@@ -299,9 +255,8 @@ describe('MA-471: each shape', () => {
 
 	it('MA-471 AC2: the board’s pension: three parts, and a value read off the picture says so', async () => {
 		const h = await article('grew');
-		for (const w of ['£3,240 Then', '+£13,800 Paid in', '▲ £4,016 Growth', '£21,056 Now', 'Estimate'])
+		for (const w of ['Then £3,240', 'Paid in +£13,800', 'Growth ▲ £4,016', 'Now £21,056', 'Estimate'])
 			expect(words(h)).toContain(w);
-		expect(h).toContain(TOLD);
 		expect(h).toContain(TestIDs.xirrChip);
 		const five = drawn(need('grew')).find((r) => r.id === '5y');
 		expect(five?.points.slice(0, -1).every((p) => p.note.includes('read off the picture'))).toBe(true);
@@ -310,40 +265,31 @@ describe('MA-471: each shape', () => {
 
 	it('MA-471 AC5: nothing paid in on record: the line alone, and why growth is not split out', async () => {
 		const h = await article('line');
-		expect(h).not.toContain(TOLD);
 		expect(colsOf('line', '5y').map((c) => c.key)).toEqual(['then', 'gain', 'now']);
-		expect(words(h)).toContain('+£17,816 More');
-		expect(words(h)).not.toMatch(/£[\d,]+ (?:Paid in|Growth)/);
+		expect(words(h)).toContain('More +£17,816');
+		expect(words(h)).not.toMatch(/(?:Paid in|Growth) \S{0,2} ?£/);
 		expect(words(h)).toContain('growth is not split out');
 		expect(words(h)).toContain('Yearly growth not worked out');
 	});
 
 	it('MA-471 AC5: paid in known only as a total over five years: the line alone, its three sums under it, no rate', async () => {
 		const h = await article('five_only');
-		expect(h).not.toContain(TOLD);
-		for (const w of ['£3,240 Then', '+£13,800 Paid in', '▲ £4,016 Growth', '£21,056 Now'])
+		for (const w of ['Then £3,240', 'Paid in +£13,800', 'Growth ▲ £4,016', 'Now £21,056'])
 			expect(words(h)).toContain(w);
-		expect(words(h)).toContain('so the graph does not show when');
+		expect(words(h)).toContain('so the day of each is not known');
 		expect(words(h)).toContain('Yearly growth not worked out');
 		const five = drawn(need('five_only')).find((r) => r.id === '5y');
 		const known = (five?.points ?? []).map((p) => p.paidY !== undefined);
 		expect(known).toEqual(known.map((_, i) => i === 0 || i === known.length - 1));
-		// a value read between the two ends says how much more it was, and never how much of that was paid in
-		for (const p of five?.points.slice(1, -1) ?? []) {
-			const read = words(picture('five_only', { lit: `at:${p.day}` }));
-			expect(read).toMatch(/\+£[\d,]+ More/);
-			expect(read).not.toMatch(/£[\d,]+ (?:Paid in|Growth)/);
-		}
+		// a value between the two ends is known by how much more it was, and never by how much of that was paid in
+		for (const p of five?.points.slice(1, -1) ?? [])
+			expect(colsOf('five_only', '5y', p.day).map((c) => c.label)).not.toEqual(expect.arrayContaining(['Paid in']));
 	});
 
-	it('MA-471 AC5: a pension worth less than what went in says lost with its arrow, and is shaded as a loss', async () => {
+	it('MA-471 AC5: a pension worth less than what went in says lost with its arrow', async () => {
 		const h = await article('fell');
-		expect(words(h)).toContain('▼ £1,650 Lost');
-		expect(words(h)).toContain('▼ £1,650 lost.');
-		expect(shadeOf(h, 'loss')).toBeGreaterThan(shadeOf(h, 'gain'));
-		expect(words(h)).not.toMatch(/£[\d,]+ Growth/);
-		const grew = await article('grew');
-		expect(shadeOf(grew, 'gain')).toBeGreaterThan(shadeOf(grew, 'loss'));
+		expect(words(h)).toContain('Lost ▼ £1,650');
+		expect(words(h)).not.toMatch(/Growth \S{0,2} ?£/);
 	});
 
 	it('MA-471 AC4: one value has no line, and an admin is asked for a picture', async () => {
@@ -379,7 +325,7 @@ describe('MA-471: each shape', () => {
 	it('MA-471 AC1: a member who does not write sees the figures, with no pencil, no Update and no offer', async () => {
 		const h = await article('reader');
 		expect(sheet('reader').admin).toBe(false);
-		for (const w of ['+£13,800 Paid in', '▲ £4,016 Growth', '£21,056 Now']) expect(words(h)).toContain(w);
+		for (const w of ['Paid in +£13,800', 'Growth ▲ £4,016', 'Now £21,056']) expect(words(h)).toContain(w);
 		expect(h).toContain(TestIDs.correctLock);
 		expect(h).not.toContain(TestIDs.correctFigure);
 		expect(h).not.toContain(TestIDs.keyDetailEdit);
@@ -425,13 +371,19 @@ describe('MA-471: the pensions’ rows on the Assets page', () => {
 
 	it('MA-471 AC2: two values or more are a small line, one is the arch, an income steps up from a dashed line', () => {
 		expect(new Set(rows.map((r) => r.pic?.kind))).toEqual(new Set(['pension', 'income']));
-		for (const r of rows) {
+		for (const { what: _, ...r } of rows) {
 			const h = row(r);
 			if (r.pic?.kind === 'income') expect(h).toContain('m-wait');
 			else expect(h.includes('m-hole'), r.id).toBe((r.pic?.points ?? []).length < 2);
 			expect(h).not.toMatch(/NaN|undefined/);
 			expect(leaks(row(r, true))).toEqual([]);
 		}
+	});
+
+	it('MA-503: one whose type the api sends has that type’s picture in place of the line', () => {
+		const typed = rows.filter((r) => r.what);
+		expect(typed.length).toBeGreaterThan(0);
+		for (const r of typed) expect(row(r)).toContain(`data-what="${r.what ?? ''}"`);
 	});
 
 	it('MA-471 AC5: what it gained or lost is an amount, lit with its arrow, and an income’s is a year', () => {

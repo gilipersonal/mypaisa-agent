@@ -1,0 +1,21 @@
+/* A record's picture in a list (MA-503): the tile it stands in, as large as the small picture it replaces (MA-469). */
+.rec-pic {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	overflow: hidden;
+	border-radius: 11px;
+	background: color-mix(in srgb, var(--k) 11%, var(--mp-surface));
+}
+.t-dark .rec-pic {
+	background: color-mix(in srgb, var(--k) 26%, var(--mp-surface));
+}
+.asl-row > .rec-pic {
+	grid-row: 1 / span 2;
+}
+/* the way to a kind's page starts under the names, past the pictures */
+.l5-kbody:has(.rec-pic) .kp-way {
+	left: 72px;
+}

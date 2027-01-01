@@ -2,11 +2,23 @@ import * as three from 'three';
 import { describe, expect, it } from 'vitest';
 import { debtThing } from '#lib/world/debts.ts';
 import { makeStuff } from '#lib/world/stuff.ts';
-import type { DebtWhat } from '../parts.ts';
+import { EVERY, lookOn } from './every.ts';
 import { flatOf, flatSquare } from './flat.ts';
-import { EYE, FAR, LENS, PITCH, SIDE, TALL, hookOf, shareOf, topOf } from './lens.ts';
+import { EYE, FAR, LENS, PITCH, hookOf, shareOf, sideOf, topOf } from './lens.ts';
 
-const ALL = Object.keys(SIDE) as DebtWhat[];
+/** Every home a loan can have bought, in each country. */
+const HOMES = (['house', 'flat', 'villa', 'plot'] as const).flatMap((form) =>
+	['GB', 'IN'].flatMap((where) =>
+		(
+			[
+				['mortgage', 0],
+				['home_loan', 0],
+				['home_loan', 1]
+			] as const
+		).map(([what, nth]) => ({ what, nth, tone: 'c2' as const, where, form }))
+	)
+);
+const said = (look: object): string => JSON.stringify(look);
 
 /** The lens as `solid.ts` sets it up. */
 function camera(): three.PerspectiveCamera {
@@ -25,12 +37,11 @@ describe('where a thing stands in its square', () => {
 
 	it('MA-496: every thing is as tall as is said of it before it is there, so its plate never moves', () => {
 		const s = makeStuff(three, false);
-		for (const what of ALL) {
-			const { top, hook } = debtThing(s, { what, tone: 'c2' });
-			expect(TALL[what], what).toBeCloseTo(top, 1);
-			expect(topOf(what)).toBeCloseTo(0.5 - seenAt(top), 1);
-			expect(hookOf(what).x).toBe(0.5);
-			if (what !== 'raft') expect(hookOf(what).y).toBeCloseTo(seenAt(hook[1]), 5);
+		for (const look of [...EVERY, ...HOMES]) {
+			const { top, hook } = debtThing(s, look);
+			expect(Math.abs(topOf(look) - (0.5 - seenAt(top))), said(look)).toBeLessThan(0.015);
+			expect(hookOf(look).x).toBe(0.5);
+			if (look.what !== 'credit_card') expect(hookOf(look).y).toBeCloseTo(seenAt(hook[1]), 5);
 		}
 	});
 
@@ -38,11 +49,11 @@ describe('where a thing stands in its square', () => {
 		const eye = camera();
 		const s = makeStuff(three, false);
 		const at = new three.Vector3();
-		for (const what of ALL) {
-			const { node } = debtThing(s, { what, tone: 'c2' });
+		for (const look of EVERY) {
+			const { node } = debtThing(s, look);
 			let far = 0;
 			for (let side = 0; side < 16; side++) {
-				node.rotation.y = SIDE[what] + (side * Math.PI) / 8;
+				node.rotation.y = sideOf(look) + (side * Math.PI) / 8;
 				node.updateMatrixWorld(true);
 				node.traverse((one) => {
 					if (!(one instanceof three.Mesh)) return;
@@ -54,16 +65,17 @@ describe('where a thing stands in its square', () => {
 					}
 				});
 			}
-			expect(far, what).toBeLessThan(1);
-			expect(far, what).toBeGreaterThan(0.7);
+			expect(far, said(look)).toBeLessThan(1);
+			expect(far, said(look)).toBeGreaterThan(0.7);
 		}
 	});
 
 	it('MA-496: the ring of a flat one is where the ring of the solid one is', () => {
+		const house = lookOn('house');
 		const [x, y, side] = flatSquare(false);
-		expect(-x / side).toBeCloseTo(hookOf('house').x, 5);
-		const ring = flatOf('house').find(({ paint }) => paint === 'ring');
-		expect(ring?.d).toContain('M-4 75');
-		expect((80 - y) / side).toBeCloseTo(hookOf('house').y, 5);
+		expect(-x / side).toBeCloseTo(hookOf(house).x, 5);
+		const ring = flatOf({ ...house, pale: false, night: false, small: false }).find(({ at }) => at.class === 'l-ring');
+		expect(ring?.at.d).toContain('M-4 75');
+		expect((80 - y) / side).toBeCloseTo(hookOf(house).y, 5);
 	});
 });

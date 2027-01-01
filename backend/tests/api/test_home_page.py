@@ -6,7 +6,9 @@ after it. Every person and figure is made up."""
 import json
 import re
 from collections.abc import Callable, Iterator
-from typing import cast
+from dataclasses import replace
+from decimal import Decimal
+from typing import cast, get_args
 
 import pytest
 from fastapi import FastAPI
@@ -14,6 +16,7 @@ from fastapi.testclient import TestClient
 
 from mypaisa_agent.api.app import create_app
 from mypaisa_agent.core.config import Settings
+from mypaisa_agent.domain.bits import What
 from mypaisa_agent.domain.members import Member, Role
 from tests import home_page
 from tests.accounts import Accounts
@@ -156,8 +159,9 @@ def test_ma477_ac6_a_record_that_cannot_be_read_is_503() -> None:
 def as_a_viewer(doc: Doc) -> Doc:
     """The owner's copy without what a viewer's leaves out: what is owed against what is owned, each member's own part,
     for a viewer with nobody's tab, how large a payout is beside the others (MA-481), each loan's part of what is owed
-    (MA-484), how much of itself net worth rises by: it rises by what the debt falls, which they see (MA-492), and the
-    islands (MA-497)."""
+    (MA-484), how much of itself net worth rises by: it rises by what the debt falls, which they see (MA-492), the
+    islands (MA-497), and every length of the house: what is owed of what is owned, a pick's part of a kind, one of the
+    largest beside the first, and a loan's part of what is paid (MA-504)."""
     out = cast("dict[str, dict[str, list[dict[str, dict[str, Json]]]]]", json.loads(json.dumps(doc)))
     page = out["page"]
     for month in page["months"]:
@@ -171,9 +175,16 @@ def as_a_viewer(doc: Doc) -> Doc:
     for payout in payouts["items"]:
         del payout["share"]
     for loan in cast("list[dict[str, Json]]", page["loans"]):
-        del loan["part"]
+        del loan["part"], loan["partPct"]
+        loan.pop("pays", None)
+    cast("Doc", page)["house"] = {"wide": 1.0, "loans": [], "even": True}
     del page["isles"]  # they name each record, and nobody here shares theirs with the viewer (MA-497)
     page["picks"] = [x for x in page["picks"] if not str(x["id"]).startswith("member:")]
+    for x in page["picks"]:
+        for kind in cast("list[Doc]", x["own"]["kinds"]):
+            kind.pop("of", None)
+        for row in cast("list[Doc]", x["largest"]["rows"]):
+            del row["side"]
     for x in page["picks"][1:]:
         x["whose"]["members"] = []
         x["whose"]["sub"] = str(x["whose"]["sub"]).replace("Members\u2019 shares in", "Only what is in")
@@ -206,6 +217,58 @@ def test_ma477_ac5_what_debts_tells_a_viewer_does_not_give_the_total_away() -> N
     assert told(whole), "the check sees it in the owner's copy"
     assert told(seen) == []
     assert not [n for n in numbers | percents if abs(owed[0] / n - own) < own / 2000]
+    # The cloth is as much of the house as is owed of what is owned (MA-504): a member's says the total twice over.
+    house = cast("dict[str, Json]", page_of(whole)["house"])
+    wide = cast("float", house["wide"])
+    tall = sum(cast("float", x["tall"]) for x in cast("list[Doc]", house["loans"]))
+    assert abs(owed[0] / wide - own) < own / 2000, "the check sees it in the owner's copy"
+    assert abs(owed[0] / (wide * tall) - own) < own / 500
+    assert page_of(seen)["house"] == {"wide": 1, "loans": [], "even": True}
+
+
+def worth_more(*ids: str) -> Accounts:
+    """The board's household with three times as much in the records named, or in all it owns; every loan as it was."""
+    owned = dict(home_page.OWNED)
+    for i in ids or owned:
+        x = owned[i]
+        owned[i] = replace(x, worth=Decimal(x.worth) * 3, sums={k: Decimal(n) * 3 for k, n in x.sums.items()})
+    return home_page.household({**owned, **home_page.OWED})
+
+
+# The one worth more alone is the largest already, so what is listed is the same and in the same order.
+@pytest.mark.parametrize("ids", [(), ("home",)], ids=["all", "the largest"])
+def test_ma504_a_viewer_is_told_the_same_however_much_is_owned(ids: tuple[str, ...]) -> None:
+    """Looking for amounts alone passes (lesson 71): three times the money, in every record or in one, moves no part of
+    the house, no step, and nothing said of a loan."""
+    new = re.compile(r"\.(house|outgoing|loans|payouts)(\.|$)|\.(of|side|what|where|form)$")
+
+    def told(held: Accounts, who: str) -> list[tuple[str, Json]]:
+        leaves = [(p, v) for p, v in walk(made_up(held, who)) if not isinstance(v, dict | list)]
+        return [(p, v) for p, v in leaves if new.search(p) and not p.startswith(".page.isles")]
+
+    before, after = home_page.board(), worth_more(*ids)
+    seen = told(before, home_page.VIEWER)
+    assert {p for p, _ in seen} >= {".page.house.wide", ".page.outgoing.steps.atMonth", ".page.payouts.items.what"}
+    assert told(after, home_page.VIEWER) == seen
+    members = [dict(told(x, "akash")) for x in (before, after)]
+    assert members[0][".page.house.wide"] != members[1][".page.house.wide"], "the check sees a member's copy move"
+
+
+def test_ma504_a_viewer_is_sent_no_length_of_the_house() -> None:
+    whole, seen = made_up(home_page.board()), made_up(home_page.board(), home_page.VIEWER)
+    gone = re.compile(r"\.(of|side|pays|partPct|tall)$")
+    assert {found[1] for p, _ in walk(whole) if (found := gone.search(p))} == {"of", "side", "pays", "partPct", "tall"}
+    assert [p for p, _ in walk(seen) if gone.search(p)] == []
+
+
+def test_ma503_what_a_record_is_has_one_name_on_every_list_and_a_payouts_words_another() -> None:
+    page = page_of(made_up(home_page.board()))
+    rows = cast("list[Doc]", cast("Doc", cast("list[Doc]", page["picks"])[0]["largest"])["rows"])
+    items = cast("list[Doc]", cast("Doc", page["payouts"])["items"])
+    for x in (*rows, *items, *cast("list[Doc]", page["loans"])):
+        assert x["what"] in get_args(What), x["id"]
+        assert x["where"] in {"GB", "IN"}, x["id"]
+    assert all("term" not in x for x in items)  # no name here says what sort of deposit it is
 
 
 def test_ma477_ac5_a_viewers_copy_hides_every_amount_and_changes_nothing_else(ask: Callable[..., Doc]) -> None:
@@ -272,7 +335,7 @@ def test_ma477_ac6_what_a_household_does_not_have_is_absent() -> None:
     assert owes_nothing["debt"] == "none"
     assert owes_nothing["loans"] == []
     assert "noneText" in owes_nothing
-    assert not {"line", "staysText"} & owes_nothing.keys()
+    assert not {"line", "staysText", "outgoing"} & owes_nothing.keys()
     stays = page_of(made_up(home_page.nothing_ends()))
     assert stays["debt"] == "stays"
     assert "staysText" in stays
@@ -284,7 +347,9 @@ def test_ma477_ac6_what_a_household_does_not_have_is_absent() -> None:
 def test_ma477_ac2_an_amount_is_text_and_a_share_is_a_number() -> None:
     page = page_of(made_up(home_page.board()))
     for path, value in walk(page):
-        if path.endswith((".share", ".owedShare", ".up", ".flatUp", ".at")):
+        if path.endswith(
+            (".share", ".owedShare", ".up", ".flatUp", ".at", ".of", ".side", ".loans.pays", ".wide", ".tall")
+        ):
             assert isinstance(value, int | float), path
             assert 0 <= value <= 1, path
             assert value == round(value, 4), f"{path}: {value} in full gives away the amounts it divides"

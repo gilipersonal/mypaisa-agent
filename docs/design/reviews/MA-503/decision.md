@@ -10,4 +10,4 @@
 
 **Shown.** To Arun on 1 Jan 2027, on the round's private Artifact: https://claude.ai/artifact/PUzQeQxNox1FSaFL9C23hP. Recommended: the first picture of each pair, named on each card of the gallery. An investment account is a briefcase there and a market hall on its own page in MA-501's three designs: what Arun chooses goes to both.
 
-**The pick.** Not yet.
+**The pick.** Arun, 1 Jan 2027, asked "Shall I build the four designs I recommend?": "Build those four". For the pictures that is the first one (`a`) of every pair. An investment account is therefore a briefcase wherever one stands, its own page included, unless Arun chooses the market hall. The Assets page's layout, islands, turning and sheets stay; only the things on the islands change.

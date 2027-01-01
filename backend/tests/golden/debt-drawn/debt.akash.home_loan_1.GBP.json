@@ -2,6 +2,9 @@
 	"drawn": {
 		"today": "2026-12-02",
 		"kind": "home_loan",
+		"what": "home_loan",
+		"where": "IN",
+		"form": "flat",
 		"title": "Home loan",
 		"by": "SBI (Tattvam)",
 		"tone": "c5",
@@ -62,7 +65,9 @@
 				{"month": "2029-12", "label": "Dec 2029", "left": {"amount": "2588000", "currency": "INR"}, "leftY": 1.0},
 				{"month": "2030-01", "label": "Jan 2030", "left": {"amount": "0", "currency": "INR"}, "leftY": 0.0}
 			],
-			"marks": [{"id": "payoff", "day": "2030-01"}]
+			"marks": [{"id": "payoff", "day": "2030-01"}],
+			"course": 0.0773,
+			"read": "2026-12-02"
 		}
 	}
 }

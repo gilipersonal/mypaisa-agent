@@ -394,6 +394,22 @@
 					"still": {
 						"amount": "2905108",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -424,6 +440,22 @@
 					"still": {
 						"amount": "2888635",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -454,6 +486,22 @@
 					"still": {
 						"amount": "2872162",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -484,6 +532,22 @@
 					"still": {
 						"amount": "2855688",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -514,6 +578,22 @@
 					"still": {
 						"amount": "2839215",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -544,6 +624,22 @@
 					"still": {
 						"amount": "2822741",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -574,6 +670,22 @@
 					"still": {
 						"amount": "2806268",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -604,6 +716,22 @@
 					"still": {
 						"amount": "2789794",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -634,6 +762,22 @@
 					"still": {
 						"amount": "2773321",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -664,6 +808,22 @@
 					"still": {
 						"amount": "2756847",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -694,6 +854,22 @@
 					"still": {
 						"amount": "2740374",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -724,6 +900,22 @@
 					"still": {
 						"amount": "2723900",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -754,6 +946,22 @@
 					"still": {
 						"amount": "2707427",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -784,6 +992,22 @@
 					"still": {
 						"amount": "2690953",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -814,6 +1038,22 @@
 					"still": {
 						"amount": "2674480",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -844,6 +1084,22 @@
 					"still": {
 						"amount": "2658007",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -874,6 +1130,22 @@
 					"still": {
 						"amount": "2641533",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -904,6 +1176,22 @@
 					"still": {
 						"amount": "2625060",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -934,6 +1222,22 @@
 					"still": {
 						"amount": "2608586",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -964,6 +1268,22 @@
 					"still": {
 						"amount": "2592113",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -994,6 +1314,22 @@
 					"still": {
 						"amount": "2575639",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -1024,6 +1360,22 @@
 					"still": {
 						"amount": "2559166",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -1054,6 +1406,22 @@
 					"still": {
 						"amount": "2542692",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -1084,6 +1452,22 @@
 					"still": {
 						"amount": "2526219",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -1114,6 +1498,22 @@
 					"still": {
 						"amount": "2509745",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -1144,6 +1544,22 @@
 					"still": {
 						"amount": "2493272",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -1174,6 +1590,22 @@
 					"still": {
 						"amount": "2476799",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -1204,6 +1636,22 @@
 					"still": {
 						"amount": "2460325",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -1234,6 +1682,22 @@
 					"still": {
 						"amount": "2443852",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -1264,6 +1728,22 @@
 					"still": {
 						"amount": "2427378",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -1294,6 +1774,22 @@
 					"still": {
 						"amount": "2410905",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -1324,6 +1820,22 @@
 					"still": {
 						"amount": "2394431",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -1354,6 +1866,22 @@
 					"still": {
 						"amount": "2377958",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -1384,6 +1912,22 @@
 					"still": {
 						"amount": "2361484",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -1414,6 +1958,22 @@
 					"still": {
 						"amount": "2345011",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -1444,6 +2004,22 @@
 					"still": {
 						"amount": "2328537",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				},
 				{
@@ -1474,11 +2050,32 @@
 					"still": {
 						"amount": "0",
 						"currency": "INR"
+					},
+					"pay": {
+						"fig": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interest": {
+							"amount": "16473",
+							"currency": "INR"
+						},
+						"interestY": 1.0,
+						"off": {
+							"amount": "0",
+							"currency": "INR"
+						},
+						"offY": 0.0
 					}
 				}
 			],
 			"toGo": 37,
-			"since": "today"
-		}
+			"since": "today",
+			"course": 0.07,
+			"read": "2026-12-02"
+		},
+		"form": "building",
+		"what": "home_loan_building",
+		"where": "IN"
 	}
 }

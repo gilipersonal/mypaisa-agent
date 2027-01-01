@@ -26,6 +26,9 @@ from tests.unit.test_wealth_asset_sheet_files import link
 
 ASSET_ROWS = ["account_number", "held_with", "scheme", "holders", "opened", "matures", "nominee", "read_from"]
 DEBT_ROWS = [r for r in ASSET_ROWS if r != "nominee"]
+# A property that stands says what it is too, after its scheme (MA-503).
+HOMES = ("home", "pune", "property_1", "property_2")
+HOME_ROWS = [*ASSET_ROWS[:3], "form", *ASSET_ROWS[3:]]
 LABELS = [
     "Account number",
     "Held with",
@@ -111,8 +114,8 @@ def test_ma452_every_assets_sheet_but_a_pensions_has_eight_rows_in_order_just_ab
         at = kinds.index("details")
         assert kinds[at + 1 :] in (["files"], []), record_id  # just above Files; last on a sheet with none
         section = details_of(s)
-        assert [r.id for r in section.rows] == ASSET_ROWS, record_id
-        assert [r.label for r in section.rows] == LABELS, record_id
+        assert [r.id for r in section.rows] == (HOME_ROWS if record_id in HOMES else ASSET_ROWS), record_id
+        assert [r.label for r in section.rows if r.id != "form"] == LABELS, record_id
         assert section.title == "Key details"
         assert all(r.value for r in section.rows), record_id
         assert all(r.blank == (r.value == NA) for r in section.rows), record_id
@@ -293,6 +296,56 @@ def test_ma452_a_record_written_before_its_kinds_key_details_shows_them_with_no_
     edits = {r.id: r.edit for r in section.rows}
     assert all(edits[i] is None for i in ("account_number", "held_with", "scheme", "holders", "nominee", "matures"))
     assert edits["opened"] is not None
+
+
+# ---------- what a home is (MA-503) ----------
+
+
+@pytest.mark.parametrize(
+    ("record_id", "value", "note"),
+    [
+        ("home", "House", "from its country"),
+        ("pune", "Flat", "from its name"),
+        ("property_1", "Flat", "from its name"),
+        ("property_2", "Flat", "from its country"),
+    ],
+)
+def test_ma503_a_home_with_none_on_record_says_the_word_in_use_and_what_it_is_from(
+    record_id: str, value: str, note: str
+) -> None:
+    _, a = read()
+    form = row(details_of(asset(a, record_id)), "form")
+    assert (form.label, form.value, form.note, form.blank) == ("Kind of home", value, note, False)
+    assert form.edit is not None
+    assert (form.edit.field, form.edit.kind, form.edit.label) == ("form", "text", "Kind of home")
+    assert form.edit.current == "", "the pencil holds what the record does, which is nothing yet"
+    assert form.edit.note.startswith("One word: house, flat, villa or plot.")
+
+
+def test_ma503_a_home_told_what_it_is_says_it_with_no_note() -> None:
+    _, a = read()
+    form = row(details_of(asset(changed(a, "pune", attrs={"form": "villa"}), "pune")), "form")
+    assert (form.value, form.note) == ("Villa", None)
+    assert form.edit is not None
+    assert form.edit.current == "villa"
+
+
+def test_ma503_a_property_written_before_the_field_says_its_word_with_no_pencil_until_it_is_moved() -> None:
+    _, a = read()
+    form = row(details_of(asset(at_version(a, "pune", 4), "pune")), "form")
+    assert (form.value, form.note, form.edit) == ("Flat", "from its name", None)
+
+
+def test_ma503_who_is_not_an_admin_reads_what_a_home_is_and_no_pencil() -> None:
+    _, a = read("mashu")
+    form = row(details_of(asset(a, "home", "mashu")), "form")
+    assert (form.value, form.edit) == ("House", None)
+
+
+def test_ma503_a_home_being_built_has_no_such_row() -> None:
+    _, a = read()
+    section = details_of(asset(a, "property_under_construction_1"))
+    assert [r.id for r in section.rows] == ASSET_ROWS
 
 
 # ---------- the wire ----------

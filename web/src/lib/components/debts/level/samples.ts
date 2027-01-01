@@ -63,6 +63,8 @@ export const PLANNED: Sample = {
 	drawn: {
 		today: '2026-12-02',
 		kind: 'personal_loan',
+		what: 'personal_loan',
+		where: 'GB',
 		title: 'Personal loan',
 		by: 'Heron',
 		tone: 'c3',
@@ -105,6 +107,8 @@ export const CLEARED: Sample = {
 	drawn: {
 		today: '2026-12-02',
 		kind: 'car_loan',
+		what: 'car_loan',
+		where: 'GB',
 		title: 'Car loan',
 		by: 'Swift Motors',
 		tone: 'c4',

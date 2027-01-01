@@ -4,11 +4,13 @@ records standing on them, and what is owed as stones.
 Nothing is added up here. An island is Assets' own group and its part of Assets' chart (`wealth/assets.py`), what a
 member or a country has of it is Home's own picks (`wealth/home_page.py`), and a stone is Home's own loan, so an island
 never says a figure its page does not. What is worked out here is only a length, a part of one figure over another, and
-the short words a picture has room for. A viewer's lengths are taken out by the services (`UNDRAWN`). Pure: no I/O."""
+the short words a picture has room for. A viewer's lengths are taken out by the services (`UNDRAWN`). What search reads
+beside them (MA-502) is who each record is with, when a home being built is handed over, and the finer types of an
+island, which share out the island's own total. Pure: no I/O."""
 
 from collections.abc import Callable, Mapping, Sequence
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Final, NamedTuple
+from typing import Final, NamedTuple, get_args
 
 from mypaisa_agent.domain.assets import (
     AssetFigures,
@@ -21,6 +23,7 @@ from mypaisa_agent.domain.assets import (
     ListGroup,
     ListRow,
 )
+from mypaisa_agent.domain.bits import AssetWhat
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW, Holding, HouseholdFigures, Reader
 from mypaisa_agent.domain.home_page import Bar, Home, HomeLoan, Pick
 from mypaisa_agent.domain.isles import (
@@ -32,10 +35,12 @@ from mypaisa_agent.domain.isles import (
     IsleSoon,
     IsleStone,
     IsleThing,
+    IsleType,
 )
+from mypaisa_agent.domain.members import Role
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
-from mypaisa_agent.wealth.assets import compose_assets, matures, owner_name
+from mypaisa_agent.wealth.assets import compose_assets, matures, owner_name, possession_month
 from mypaisa_agent.wealth.charts import days_between
 from mypaisa_agent.wealth.fx import CURRENCY_SYMBOL
 from mypaisa_agent.wealth.home import resolve_view
@@ -54,15 +59,17 @@ from mypaisa_agent.wealth.home_page import (
 from mypaisa_agent.wealth.money_text import format_money
 from mypaisa_agent.wealth.parts import alt_of
 from mypaisa_agent.wealth.record_words import BEING_BUILT, kind_word
-from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, clamp_share
+from mypaisa_agent.wealth.rounding import ONE, WIDE, ZERO, clamp_share, sum_of
 from mypaisa_agent.wealth.rows import money_attr, name_of, place_in, text_attr
 from mypaisa_agent.wealth.shares import weight
 from mypaisa_agent.wealth.tags import NO_DATE
-from mypaisa_agent.wealth.totals import RUPEE, amount_of, assets_of, debts_of, owned_in
+from mypaisa_agent.wealth.totals import RUPEE, amount_of, assets_of, debts_of, member_name, owned_in, share_held
 from mypaisa_agent.wealth.words import plural
 
 UNDER_A_HOME: Final = frozenset({"mortgage", "home_loan"})  # the debts that bought a home
 BY_WHAT: Final = frozenset({"mortgage", "car_loan"})  # those a small label calls by what they are, not by their lender
+YEAR_TEXT: Final = len("2029")
+PRICED: Final[frozenset[AssetWhat]] = frozenset({"share", "mutual_fund", "oeic", "etf", "commodity"})
 WHOSE: Final[frozenset[KindId]] = frozenset({"pensions", "cash"})  # the things told apart by whose they are
 # The door's word for each tag (`web/src/lib/wealth/tags.ts`), as a part of an island is called.
 SOON_WORDS: Final[Mapping[LiquidityId, str]] = {
@@ -225,6 +232,32 @@ def owners_of(h: HouseholdFigures, x: Holding) -> tuple[str, ...]:
     return tuple(i for i in ids if weight(x.record.owners, i) > 0)
 
 
+def held_at(r: Ring, x: Holding, row: ListRow) -> str | None:
+    """The bank, provider or broker a record is with (MA-502): what its record says, else what stands after the last dot
+    of its name ("Savings · Lotus Bank"), where that is not a member's name ("Savings · Mashu"). A fund's or a share's
+    name ends in its plan ("Flexi Cap · Direct Growth"), so only its record says it. Never in brackets and never an
+    account number; None where neither says."""
+    said = text_attr(x, "held_with")
+    if said is None and row.what in PRICED:
+        return None
+    if said is None:
+        _, dot, last = row.name.rpartition(" · ")
+        said = last if dot else ""
+        if said.strip().casefold() in {member_name(m).casefold() for m in r.c.h.members}:
+            return None
+    return bare(said) or None
+
+
+def handed_over(x: Holding) -> str | None:
+    """When a home being built is handed over, as a year or a month: "2029", "2029-06" (MA-502). None for a record that
+    says it any other way, which its note still does, and for one that is not being built."""
+    text = text_attr(x, "expected_possession") or ""
+    if x.record.kind not in BEING_BUILT:
+        return None
+    a_year = len(text) == YEAR_TEXT and text.isascii() and text.isdigit()
+    return text if a_year or possession_month(x) is not None else None
+
+
 def things_of(r: Ring, group: ListGroup) -> tuple[IsleThing, ...]:
     """Every record of a kind, in its rows' order, the largest first. One overdrawn or worth nothing has no size."""
     held = [(row, r.records[row.id]) for row in group.rows]
@@ -251,7 +284,11 @@ def things_of(r: Ring, group: ListGroup) -> tuple[IsleThing, ...]:
             tags=row.tags,
             change=row.change,
             who=owners_of(r.c.h, x),
-            where=x.record.country,
+            where=row.where,
+            what=row.what,
+            form=row.form,
+            held=held_at(r, x, row),
+            handover=handed_over(x),
         )
 
     return tuple(thing(row, x, value) for (row, x), value in zip(held, values, strict=True))
@@ -270,6 +307,30 @@ def parts_of(
         for bar, n in zip(bars, counts, strict=True)
         if n
     ]
+
+
+def types_of(r: Ring, group: ListGroup) -> tuple[IsleType, ...]:
+    """What an island's records are (MA-502), each with how many and what they come to, which add up to the island: a
+    type of one record kept in the page's own money says that record's own figure, and the others take what rounding
+    leaves. The largest first; a viewer, who is sent no amount, gets them in `What`'s order, as the size of one would
+    tell it is worth more than the next."""
+    by: dict[AssetWhat, list[Holding]] = {}
+    for row in group.rows:
+        by.setdefault(row.what, []).append(r.records[row.id])
+    words: list[AssetWhat] = [w for w in get_args(AssetWhat) if w in by]
+    figs = share_held(
+        [sum_of([r.c.counts(amount_of(x), x) for x in by[w]]) for w in words],
+        [len(by[w]) == 1 and by[w][0].record.ccy == r.c.ccy for w in words],
+        group.total.amount,
+        r.c.ccy,
+    )
+    types = [
+        IsleType(what=w, count=len(by[w]), fig=Fig(amount=n, currency=r.c.ccy))
+        for w, n in zip(words, figs, strict=True)
+    ]
+    if r.c.reader.member.role is Role.VIEWER:
+        return tuple(types)
+    return tuple(sorted(types, key=lambda t: t.fig.amount, reverse=True))  # stable: ties keep the words' order
 
 
 def isle_of(r: Ring, group: ListGroup, part: ChartPart, of: str) -> Isle:
@@ -291,6 +352,7 @@ def isle_of(r: Ring, group: ListGroup, part: ChartPart, of: str) -> Isle:
             IsleSoon(id=s.id, label=SOON_WORDS[s.id], fig=s.fig, share=s.share, count=s.count)
             for s in group.split or ()
         ),
+        types=types_of(r, group),
         href=f"/assets/kind/{group.id}",
         things=things,
     )

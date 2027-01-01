@@ -9,13 +9,16 @@ import type {
 	DebtEnd,
 	DebtOnPage,
 	DebtsDrawn,
+	DebtType,
 	LoanDraw,
 	LoanMonth,
+	LoanPay,
 	LoanYear,
 	MonthEnds
 } from '#lib/wealth/debt-drawn.ts';
 import type { Bit } from '#lib/wealth/curve.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
+import type { DebtPicWhat } from '#lib/wealth/what.ts';
 
 const none = (fig: Fig): Fig => ({ ...fig, amount: '0' });
 const words = (say: readonly Bit[]): Bit[] => say.map((b) => (b.fig ? { ...b, fig: none(b.fig) } : b));
@@ -50,10 +53,31 @@ const hideEnds = (ends: MonthEnds): MonthEnds => ({
 	...(ends.lump && { lump: none(ends.lump) })
 });
 
+/** The search's types come by how much each is; hidden, in one order whatever that is. */
+const TYPES: readonly DebtPicWhat[] = [
+	'mortgage',
+	'home_loan',
+	'home_loan_building',
+	'car_loan',
+	'personal_loan',
+	'bnpl',
+	'credit_card',
+	'other_loan'
+];
+const hideTypes = (types: readonly DebtType[]): DebtType[] =>
+	types
+		.map((type) => ({ ...type, fig: none(type.fig) }))
+		.toSorted((a, b) => TYPES.indexOf(a.what) - TYPES.indexOf(b.what));
+
 /** The page's drawing with nothing in it that says how much. */
 export function hidePage(drawn: DebtsDrawn): DebtsDrawn {
 	const { rail: _rail, months: _months, ...rest } = drawn;
-	return { ...rest, debts: drawn.debts.map(hideOne), ...(drawn.ends && { ends: drawn.ends.map(hideEnds) }) };
+	return {
+		...rest,
+		debts: drawn.debts.map(hideOne),
+		...(drawn.ends && { ends: drawn.ends.map(hideEnds) }),
+		...(drawn.types && { types: hideTypes(drawn.types) })
+	};
 }
 
 const hideYear = (year: LoanYear): LoanYear => ({
@@ -68,6 +92,18 @@ const hideYear = (year: LoanYear): LoanYear => ({
 	...(year.over && { over: none(year.over) })
 });
 
+const PAY_FIGS = ['off', 'interest', 'over'] as const;
+
+/** What a payment is made of: that it has those parts is said, and never how large one is beside another. */
+function hidePay({ fig, ...parts }: LoanPay): LoanPay {
+	const out: LoanPay = { fig: none(fig) };
+	for (const name of PAY_FIGS) {
+		const part = parts[name];
+		if (part) out[name] = none(part);
+	}
+	return out;
+}
+
 const MONTH_FIGS = ['below', 'paid', 'interest', 'off', 'interestLeft', 'still'] as const;
 
 function hideMonth(month: LoanMonth): LoanMonth {
@@ -77,12 +113,15 @@ function hideMonth(month: LoanMonth): LoanMonth {
 		const fig = month[name];
 		if (fig) out[name] = none(fig);
 	}
+	if (month.pay) out.pay = hidePay(month.pay);
 	return out;
 }
 
 function hideLoan(draw: LoanDraw): LoanDraw {
+	// how much one course is of the whole says how much the whole is
+	const { course: _course, ...rest } = draw;
 	return {
-		...draw,
+		...rest,
 		top: none(draw.top),
 		leftY: 0,
 		...(draw.off && { off: none(draw.off) }),
@@ -92,7 +131,8 @@ function hideLoan(draw: LoanDraw): LoanDraw {
 		}),
 		...(draw.all && { all: none(draw.all) }),
 		...(draw.years && { years: draw.years.map(hideYear) }),
-		...(draw.months && { months: draw.months.map(hideMonth) })
+		...(draw.months && { months: draw.months.map(hideMonth) }),
+		...(draw.reads && { reads: draw.reads.map((read) => ({ ...read, left: none(read.left), leftY: 0 })) })
 	};
 }
 

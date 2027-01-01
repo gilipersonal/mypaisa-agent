@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type { AssetWhat } from '#lib/wealth/what.ts';
 import type { IsleKind, WorldStone, WorldThing } from '../types.ts';
 import { depth, face, HALF, under } from './ground.ts';
-import { byYear, formOf, layout, SIZE, veiled } from './layout.ts';
+import { byYear, COVER, layout, type Stood, veiled } from './layout.ts';
 import { chain, hang, lieAt, lying, sorted } from './stones.ts';
 import { drawn } from './pen.ts';
 
@@ -15,20 +16,36 @@ const some = (n: number, more: (i: number) => Partial<WorldThing> = () => ({})):
 		...more(i)
 	}));
 
+/** Of every island, types whose pictures have quite different shapes. */
+const WHATS: Record<IsleKind, readonly AssetWhat[]> = {
+	property: ['house', 'flat', 'villa', 'plot', 'building'],
+	pensions: ['workplace_pension', 'sipp', 'nps'],
+	investments: ['share', 'mutual_fund', 'oeic', 'etf', 'commodity', 'investment_account'],
+	deposits: ['fixed_deposit', 'fixed_saver', 'mis', 'kvp', 'ppf', 'life_policy', 'ulip', 'rent_deposit'],
+	cash: ['savings_account', 'cash']
+};
+/** A mixed lot of a kind, in two countries. */
+const lot = (kind: IsleKind, n: number, more: (i: number) => Partial<WorldThing> = () => ({})): WorldThing[] =>
+	some(n, (i) => ({
+		what: WHATS[kind][i % WHATS[kind].length] ?? 'house',
+		where: i % 2 ? 'IN' : 'GB',
+		...more(i)
+	}));
+const covers = (t: Stood): number => t.front.area * t.s * t.s;
+
 describe('what stands on a drawn island', () => {
-	it.each(KINDS)('MA-497: on %s a thing covers what its part of the largest is, whichever drawing it wears', (kind) => {
+	it.each(KINDS)('MA-503: on %s a thing covers what its part of the largest is, whatever its picture', (kind) => {
 		for (const n of [2, 5, 7, 12, 30]) {
-			const { all } = layout(kind, some(n), false);
-			const area = (t: (typeof all)[number]): number => SIZE[t.form][2] * t.s * t.s;
+			const { all } = layout(kind, lot(kind, n), false);
 			const first = all[0];
 			if (!first) throw new Error('nothing stands');
-			for (const t of all) expect(area(t) / area(first)).toBeCloseTo(t.thing.part, 6);
+			for (const t of all) expect(covers(t) / covers(first)).toBeCloseTo(t.thing.part, 6);
 		}
 	});
 
 	it.each(KINDS)('MA-497: %s holds none, one, five, 30 or 200 on its land, each once', (kind) => {
 		for (const n of [0, 1, 5, 7, 8, 30, 200]) {
-			const { rows, all, wide, top } = layout(kind, some(n), false);
+			const { rows, all, wide, top } = layout(kind, lot(kind, n), false);
 			expect(all).toHaveLength(n);
 			const stood = rows.flatMap((r) => r.stood);
 			expect(new Set(stood.map((t) => t.thing.id)).size).toBe(n);
@@ -46,13 +63,14 @@ describe('what stands on a drawn island', () => {
 	it.each(KINDS)(
 		'MA-497: while amounts are hidden everything on %s is as large as the rest, and the order is not theirs',
 		(kind) => {
-			const things = some(12, () => ({ up: 0.3, down: 0.1 }));
+			const things = lot(kind, 12, () => ({ up: 0.3, down: 0.1 }));
 			const { all } = layout(kind, things, true);
-			const areas = all.map((t) => SIZE[t.form][2] * t.s * t.s);
+			const areas = all.map(covers);
 			expect(Math.max(...areas) / Math.min(...areas)).toBeCloseTo(1, 6);
-			for (const { thing } of all) {
+			for (const { thing, look } of all) {
 				expect(thing.part).toBe(1);
 				expect('up' in thing || 'down' in thing).toBe(false);
+				expect([look.up, look.down, look.hidden]).toEqual([undefined, undefined, true]);
 			}
 			expect(all.map((t) => t.thing.id)).not.toEqual(things.map((t) => t.id));
 			// the same order whichever is the largest
@@ -61,12 +79,34 @@ describe('what stands on a drawn island', () => {
 		}
 	);
 
-	it('MA-497: the largest home is a house, one being built is a scaffold, and past nine they are plain', () => {
-		const home = { id: 'a', part: 1 };
-		expect(formOf('property', home, 0)).toBe('house');
-		expect([1, 2, 3, 4].map((n) => formOf('property', home, n))).toEqual(['flats', 'arches', 'bungalow', 'flats']);
-		expect(formOf('property', { ...home, built: false }, 0)).toBe('scaffold');
-		expect(formOf('property', home, 10)).toBe('bungalow');
+	it('MA-503: each thing is its record’s own picture; a home being built is one whatever it will be', () => {
+		const what = (kind: IsleKind, thing: Partial<WorldThing>) =>
+			layout(kind, [{ id: 'a', part: 1, ...thing }], false).all[0]?.what;
+		expect(what('property', { what: 'villa' })).toBe('villa');
+		expect(what('property', { what: 'flat', built: false })).toBe('building');
+		expect(what('deposits', { what: 'ppf' })).toBe('ppf');
+		expect(what('cash', {})).toBe('savings_account');
+	});
+
+	it('MA-503: the largest is as large on its island whatever it is, and a few may stand larger', () => {
+		for (const what of WHATS.property) {
+			const { all } = layout('property', [{ id: 'a', part: 1, what }, { id: 'b', part: 0.1 }], false); // prettier-ignore
+			expect(all[0] && covers(all[0])).toBeCloseTo(COVER.property * 0.84 ** 2, 6);
+		}
+		const one = layout('cash', some(1), false).all[0];
+		const five = layout('cash', some(5), false).all[0];
+		expect(one && five && covers(one) > covers(five)).toBe(true);
+	});
+
+	it('MA-503: a deposit that pays within the month flies its flag, and nothing else does', () => {
+		const pays = ['2026-12-01', '2026-12-02', '2027-01-02', '2027-01-03', undefined];
+		const things = pays.map((day, i) => ({ id: String(i), part: 1, ...(day ? { pays: day } : {}) }));
+		const flown = (kind: IsleKind) =>
+			layout(kind, things, false, '2026-12-02')
+				.all.filter((t) => t.look.soon)
+				.map((t) => t.thing.pays);
+		expect(flown('deposits')).toEqual(['2026-12-02', '2027-01-02']);
+		expect(flown('investments')).toEqual([]);
 	});
 
 	it('MA-497: an investment worth nothing keeps its place, small', () => {
@@ -96,7 +136,7 @@ describe('what stands on a drawn island', () => {
 			['none']
 		]);
 		expect(at(null, null)).toEqual([['none', 'none']]);
-		const { steps } = layout('deposits', some(20), false);
+		const { steps } = layout('deposits', lot('deposits', 20), false);
 		for (const [i, step] of steps.entries()) {
 			expect(step.y).toBeLessThan(steps[i - 1]?.y ?? Infinity);
 			for (const t of step.stood) expect(Math.abs(t.x) + t.w / 2).toBeLessThanOrEqual(step.half);

@@ -1828,7 +1828,7 @@
 		],
 		"notes": [
 			{
-				"label": "How the line is drawn",
+				"label": "How each month is worked out",
 				"title": "Only the last value is on record",
 				"text": [
 					{
@@ -2487,6 +2487,2773 @@
 				}
 			],
 			"count": 46
+		},
+		"time": {
+			"shows": "gain",
+			"here": 45,
+			"today": 1.0,
+			"stops": [
+				{
+					"id": "month:0",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Tue 10 Jan 2023",
+					"short": "Jan 2023",
+					"day": "2023-01-10",
+					"done": true,
+					"fig": {
+						"amount": "10000",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "10000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "10000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "10000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.0,
+					"size": 0.0119,
+					"line": 1.0,
+					"lights": [
+						"month:0"
+					]
+				},
+				{
+					"id": "month:1",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Fri 10 Feb 2023",
+					"short": "Feb 2023",
+					"day": "2023-02-10",
+					"done": true,
+					"fig": {
+						"amount": "20087",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "20000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "20087",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "20000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "87",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.0218,
+					"size": 0.0238,
+					"line": 0.9957,
+					"lights": [
+						"month:1"
+					]
+				},
+				{
+					"id": "month:2",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Fri 10 Mar 2023",
+					"short": "Mar 2023",
+					"day": "2023-03-10",
+					"done": true,
+					"fig": {
+						"amount": "30244",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "30000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "30244",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "30000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "244",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.0415,
+					"size": 0.0359,
+					"line": 0.9919,
+					"lights": [
+						"month:2"
+					]
+				},
+				{
+					"id": "month:3",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Mon 10 Apr 2023",
+					"short": "Apr 2023",
+					"day": "2023-04-10",
+					"done": true,
+					"fig": {
+						"amount": "40505",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "40000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "40505",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "40000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "505",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.0633,
+					"size": 0.048,
+					"line": 0.9875,
+					"lights": [
+						"month:3"
+					]
+				},
+				{
+					"id": "month:4",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Wed 10 May 2023",
+					"short": "May 2023",
+					"day": "2023-05-10",
+					"done": true,
+					"fig": {
+						"amount": "50844",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "50000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "50844",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "50000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "844",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.0844,
+					"size": 0.0603,
+					"line": 0.9834,
+					"lights": [
+						"month:4"
+					]
+				},
+				{
+					"id": "month:5",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Sat 10 Jun 2023",
+					"short": "Jun 2023",
+					"day": "2023-06-10",
+					"done": true,
+					"fig": {
+						"amount": "61285",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "60000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "61285",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "60000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "1285",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.1062,
+					"size": 0.0727,
+					"line": 0.979,
+					"lights": [
+						"month:5"
+					]
+				},
+				{
+					"id": "month:6",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Mon 10 Jul 2023",
+					"short": "Jul 2023",
+					"day": "2023-07-10",
+					"done": true,
+					"fig": {
+						"amount": "71798",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "70000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "71798",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "70000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "1798",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.1273,
+					"size": 0.0852,
+					"line": 0.975,
+					"lights": [
+						"month:6"
+					]
+				},
+				{
+					"id": "month:7",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Thu 10 Aug 2023",
+					"short": "Aug 2023",
+					"day": "2023-08-10",
+					"done": true,
+					"fig": {
+						"amount": "82419",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "80000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "82419",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "80000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "2419",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.1491,
+					"size": 0.0978,
+					"line": 0.9706,
+					"lights": [
+						"month:7"
+					]
+				},
+				{
+					"id": "month:8",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Sun 10 Sep 2023",
+					"short": "Sep 2023",
+					"day": "2023-09-10",
+					"done": true,
+					"fig": {
+						"amount": "93132",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "90000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "93132",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "90000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "3132",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.1709,
+					"size": 0.1105,
+					"line": 0.9664,
+					"lights": [
+						"month:8"
+					]
+				},
+				{
+					"id": "month:9",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Tue 10 Oct 2023",
+					"short": "Oct 2023",
+					"day": "2023-10-10",
+					"done": true,
+					"fig": {
+						"amount": "103912",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "100000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "103912",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "100000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "3912",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.192,
+					"size": 0.1233,
+					"line": 0.9624,
+					"lights": [
+						"month:9"
+					]
+				},
+				{
+					"id": "month:10",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Fri 10 Nov 2023",
+					"short": "Nov 2023",
+					"day": "2023-11-10",
+					"done": true,
+					"fig": {
+						"amount": "114812",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "110000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "114812",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "110000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "4812",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.2138,
+					"size": 0.1362,
+					"line": 0.9581,
+					"lights": [
+						"month:10"
+					]
+				},
+				{
+					"id": "month:11",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Sun 10 Dec 2023",
+					"short": "Dec 2023",
+					"day": "2023-12-10",
+					"done": true,
+					"fig": {
+						"amount": "125773",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "120000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "125773",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "120000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "5773",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.2349,
+					"size": 0.1492,
+					"line": 0.9541,
+					"lights": [
+						"month:11"
+					]
+				},
+				{
+					"id": "month:12",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Wed 10 Jan 2024",
+					"short": "Jan 2024",
+					"day": "2024-01-10",
+					"done": true,
+					"fig": {
+						"amount": "136862",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "130000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "136862",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "130000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "6862",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.2567,
+					"size": 0.1624,
+					"line": 0.9499,
+					"lights": [
+						"month:12"
+					]
+				},
+				{
+					"id": "month:13",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Sat 10 Feb 2024",
+					"short": "Feb 2024",
+					"day": "2024-02-10",
+					"done": true,
+					"fig": {
+						"amount": "148046",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "140000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "148046",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "140000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "8046",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.2785,
+					"size": 0.1756,
+					"line": 0.9457,
+					"lights": [
+						"month:13"
+					]
+				},
+				{
+					"id": "month:14",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Sun 10 Mar 2024",
+					"short": "Mar 2024",
+					"day": "2024-03-10",
+					"done": true,
+					"fig": {
+						"amount": "159245",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "150000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "159245",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "150000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "9245",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.2989,
+					"size": 0.1889,
+					"line": 0.9419,
+					"lights": [
+						"month:14"
+					]
+				},
+				{
+					"id": "month:15",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Wed 10 Apr 2024",
+					"short": "Apr 2024",
+					"day": "2024-04-10",
+					"done": true,
+					"fig": {
+						"amount": "170623",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "160000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "170623",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "160000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "10623",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.3207,
+					"size": 0.2024,
+					"line": 0.9377,
+					"lights": [
+						"month:15"
+					]
+				},
+				{
+					"id": "month:16",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Fri 10 May 2024",
+					"short": "May 2024",
+					"day": "2024-05-10",
+					"done": true,
+					"fig": {
+						"amount": "182052",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "170000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "182052",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "170000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "12052",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.3418,
+					"size": 0.216,
+					"line": 0.9338,
+					"lights": [
+						"month:16"
+					]
+				},
+				{
+					"id": "month:17",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Mon 10 Jun 2024",
+					"short": "Jun 2024",
+					"day": "2024-06-10",
+					"done": true,
+					"fig": {
+						"amount": "193627",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "180000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "193627",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "180000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "13627",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.3636,
+					"size": 0.2297,
+					"line": 0.9296,
+					"lights": [
+						"month:17"
+					]
+				},
+				{
+					"id": "month:18",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Wed 10 Jul 2024",
+					"short": "Jul 2024",
+					"day": "2024-07-10",
+					"done": true,
+					"fig": {
+						"amount": "205249",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "190000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "205249",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "190000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "15249",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.3847,
+					"size": 0.2435,
+					"line": 0.9257,
+					"lights": [
+						"month:18"
+					]
+				},
+				{
+					"id": "month:19",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Sat 10 Aug 2024",
+					"short": "Aug 2024",
+					"day": "2024-08-10",
+					"done": true,
+					"fig": {
+						"amount": "217025",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "200000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "217025",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "200000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "17025",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.4065,
+					"size": 0.2574,
+					"line": 0.9216,
+					"lights": [
+						"month:19"
+					]
+				},
+				{
+					"id": "month:20",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Tue 10 Sep 2024",
+					"short": "Sep 2024",
+					"day": "2024-09-10",
+					"done": true,
+					"fig": {
+						"amount": "228904",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "210000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "228904",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "210000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "18904",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.4283,
+					"size": 0.2715,
+					"line": 0.9174,
+					"lights": [
+						"month:20"
+					]
+				},
+				{
+					"id": "month:21",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Thu 10 Oct 2024",
+					"short": "Oct 2024",
+					"day": "2024-10-10",
+					"done": true,
+					"fig": {
+						"amount": "240821",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "220000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "240821",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "220000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "20821",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.4494,
+					"size": 0.2857,
+					"line": 0.9135,
+					"lights": [
+						"month:21"
+					]
+				},
+				{
+					"id": "month:22",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Sun 10 Nov 2024",
+					"short": "Nov 2024",
+					"day": "2024-11-10",
+					"done": true,
+					"fig": {
+						"amount": "252905",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "230000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "252905",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "230000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "22905",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.4712,
+					"size": 0.3,
+					"line": 0.9094,
+					"lights": [
+						"month:22"
+					]
+				},
+				{
+					"id": "month:23",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Tue 10 Dec 2024",
+					"short": "Dec 2024",
+					"day": "2024-12-10",
+					"done": true,
+					"fig": {
+						"amount": "265023",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "240000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "265023",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "240000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "25023",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.4923,
+					"size": 0.3144,
+					"line": 0.9056,
+					"lights": [
+						"month:23"
+					]
+				},
+				{
+					"id": "month:24",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Fri 10 Jan 2025",
+					"short": "Jan 2025",
+					"day": "2025-01-10",
+					"done": true,
+					"fig": {
+						"amount": "277317",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "250000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "277317",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "250000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "27317",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5141,
+					"size": 0.329,
+					"line": 0.9015,
+					"lights": [
+						"month:24"
+					]
+				},
+				{
+					"id": "month:25",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Mon 10 Feb 2025",
+					"short": "Feb 2025",
+					"day": "2025-02-10",
+					"done": true,
+					"fig": {
+						"amount": "289717",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "260000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "289717",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "260000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "29717",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5359,
+					"size": 0.3437,
+					"line": 0.8974,
+					"lights": [
+						"month:25"
+					]
+				},
+				{
+					"id": "month:26",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Mon 10 Mar 2025",
+					"short": "Mar 2025",
+					"day": "2025-03-10",
+					"done": true,
+					"fig": {
+						"amount": "301981",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "270000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "301981",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "270000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "31981",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5556,
+					"size": 0.3582,
+					"line": 0.8941,
+					"lights": [
+						"month:26"
+					]
+				},
+				{
+					"id": "month:27",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Thu 10 Apr 2025",
+					"short": "Apr 2025",
+					"day": "2025-04-10",
+					"done": true,
+					"fig": {
+						"amount": "314594",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "280000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "314594",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "280000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "34594",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5774,
+					"size": 0.3732,
+					"line": 0.89,
+					"lights": [
+						"month:27"
+					]
+				},
+				{
+					"id": "month:28",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Sat 10 May 2025",
+					"short": "May 2025",
+					"day": "2025-05-10",
+					"done": true,
+					"fig": {
+						"amount": "327229",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "290000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "327229",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "290000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "37229",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.5985,
+					"size": 0.3882,
+					"line": 0.8862,
+					"lights": [
+						"month:28"
+					]
+				},
+				{
+					"id": "month:29",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Tue 10 Jun 2025",
+					"short": "Jun 2025",
+					"day": "2025-06-10",
+					"done": true,
+					"fig": {
+						"amount": "340061",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "300000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "340061",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "300000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "40061",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.6203,
+					"size": 0.4034,
+					"line": 0.8822,
+					"lights": [
+						"month:29"
+					]
+				},
+				{
+					"id": "month:30",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Thu 10 Jul 2025",
+					"short": "Jul 2025",
+					"day": "2025-07-10",
+					"done": true,
+					"fig": {
+						"amount": "352909",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "310000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "352909",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "310000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "42909",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.6414,
+					"size": 0.4186,
+					"line": 0.8784,
+					"lights": [
+						"month:30"
+					]
+				},
+				{
+					"id": "month:31",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Sun 10 Aug 2025",
+					"short": "Aug 2025",
+					"day": "2025-08-10",
+					"done": true,
+					"fig": {
+						"amount": "365963",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "320000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "365963",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "320000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "45963",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.6632,
+					"size": 0.4341,
+					"line": 0.8744,
+					"lights": [
+						"month:31"
+					]
+				},
+				{
+					"id": "month:32",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Wed 10 Sep 2025",
+					"short": "Sep 2025",
+					"day": "2025-09-10",
+					"done": true,
+					"fig": {
+						"amount": "379130",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "330000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "379130",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "330000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "49130",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.685,
+					"size": 0.4497,
+					"line": 0.8704,
+					"lights": [
+						"month:32"
+					]
+				},
+				{
+					"id": "month:33",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Fri 10 Oct 2025",
+					"short": "Oct 2025",
+					"day": "2025-10-10",
+					"done": true,
+					"fig": {
+						"amount": "392305",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "340000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "392305",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "340000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "52305",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.706,
+					"size": 0.4654,
+					"line": 0.8667,
+					"lights": [
+						"month:33"
+					]
+				},
+				{
+					"id": "month:34",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Mon 10 Nov 2025",
+					"short": "Nov 2025",
+					"day": "2025-11-10",
+					"done": true,
+					"fig": {
+						"amount": "405701",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "350000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "405701",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "350000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "55701",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7278,
+					"size": 0.4813,
+					"line": 0.8627,
+					"lights": [
+						"month:34"
+					]
+				},
+				{
+					"id": "month:35",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Wed 10 Dec 2025",
+					"short": "Dec 2025",
+					"day": "2025-12-10",
+					"done": true,
+					"fig": {
+						"amount": "419098",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "360000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "419098",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "360000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "59098",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7489,
+					"size": 0.4972,
+					"line": 0.859,
+					"lights": [
+						"month:35"
+					]
+				},
+				{
+					"id": "month:36",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Sat 10 Jan 2026",
+					"short": "Jan 2026",
+					"day": "2026-01-10",
+					"done": true,
+					"fig": {
+						"amount": "432726",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "370000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "432726",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "370000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "62726",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7707,
+					"size": 0.5133,
+					"line": 0.855,
+					"lights": [
+						"month:36"
+					]
+				},
+				{
+					"id": "month:37",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Tue 10 Feb 2026",
+					"short": "Feb 2026",
+					"day": "2026-02-10",
+					"done": true,
+					"fig": {
+						"amount": "446471",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "380000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "446471",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "380000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "66471",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.7925,
+					"size": 0.5296,
+					"line": 0.8511,
+					"lights": [
+						"month:37"
+					]
+				},
+				{
+					"id": "month:38",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Tue 10 Mar 2026",
+					"short": "Mar 2026",
+					"day": "2026-03-10",
+					"done": true,
+					"fig": {
+						"amount": "459960",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "390000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "459960",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "390000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "69960",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.8122,
+					"size": 0.5456,
+					"line": 0.8479,
+					"lights": [
+						"month:38"
+					]
+				},
+				{
+					"id": "month:39",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Fri 10 Apr 2026",
+					"short": "Apr 2026",
+					"day": "2026-04-10",
+					"done": true,
+					"fig": {
+						"amount": "473940",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "400000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "473940",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "400000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "73940",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.834,
+					"size": 0.5622,
+					"line": 0.844,
+					"lights": [
+						"month:39"
+					]
+				},
+				{
+					"id": "month:40",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Sun 10 May 2026",
+					"short": "May 2026",
+					"day": "2026-05-10",
+					"done": true,
+					"fig": {
+						"amount": "487909",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "410000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "487909",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "410000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "77909",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.8551,
+					"size": 0.5788,
+					"line": 0.8403,
+					"lights": [
+						"month:40"
+					]
+				},
+				{
+					"id": "month:41",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Wed 10 Jun 2026",
+					"short": "Jun 2026",
+					"day": "2026-06-10",
+					"done": true,
+					"fig": {
+						"amount": "502132",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "420000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "502132",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "420000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "82132",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.8769,
+					"size": 0.5957,
+					"line": 0.8364,
+					"lights": [
+						"month:41"
+					]
+				},
+				{
+					"id": "month:42",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Fri 10 Jul 2026",
+					"short": "Jul 2026",
+					"day": "2026-07-10",
+					"done": true,
+					"fig": {
+						"amount": "516337",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "430000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "516337",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "430000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "86337",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.898,
+					"size": 0.6125,
+					"line": 0.8328,
+					"lights": [
+						"month:42"
+					]
+				},
+				{
+					"id": "month:43",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Mon 10 Aug 2026",
+					"short": "Aug 2026",
+					"day": "2026-08-10",
+					"done": true,
+					"fig": {
+						"amount": "530806",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "440000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "530806",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "440000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "90806",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.9198,
+					"size": 0.6297,
+					"line": 0.8289,
+					"lights": [
+						"month:43"
+					]
+				},
+				{
+					"id": "month:44",
+					"mark": "payment",
+					"name": "Paid in",
+					"label": "Thu 10 Sep 2026",
+					"short": "Sep 2026",
+					"day": "2026-09-10",
+					"done": true,
+					"fig": {
+						"amount": "545400",
+						"currency": "INR"
+					},
+					"about": true,
+					"text": [
+						{
+							"fig": {
+								"amount": "450000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was in, worth about "
+						},
+						{
+							"fig": {
+								"amount": "545400",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "450000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "95400",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.9416,
+					"size": 0.647,
+					"line": 0.8251,
+					"lights": [
+						"month:44"
+					]
+				},
+				{
+					"id": "month:45",
+					"mark": "price",
+					"name": "Valued",
+					"label": "Fri 23 Oct 2026",
+					"short": "Oct 2026",
+					"day": "2026-10-23",
+					"done": true,
+					"fig": {
+						"amount": "561995",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "460000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " is in, worth "
+						},
+						{
+							"fig": {
+								"amount": "561995",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "460000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Gain",
+							"fig": {
+								"amount": "101995",
+								"currency": "INR"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.9719,
+					"size": 0.6667,
+					"line": 0.8185,
+					"lights": [
+						"month:45",
+						"value",
+						"put",
+						"gain"
+					]
+				}
+			],
+			"flows": [
+				{
+					"day": "2026-10-10",
+					"at": 0.9627,
+					"way": "in"
+				}
+			]
 		}
 	}
 }

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '#lib/api/client.ts';
 import { memberKeys } from '#lib/api/queries.ts';
 import { Outbox, type KeyValue } from '#lib/chat/outbox.ts';
+import { keepLate, lateOf } from '#lib/components/search/late.ts';
 import { adminOf, nonAdmins } from '#lib/stub/oracle.ts';
 import { CorrectionOutbox, type PendingCorrection } from '#lib/wealth/correct-outbox.ts';
 import {
@@ -196,6 +197,40 @@ describe('MA-185 AC3: a session that ends while the app is open (b1, picked 14 D
 		s.note('noanswer');
 		expect(s.takeNotice()).toBe('noanswer');
 	});
+});
+
+describe('MA-502: what the search looked at lately goes with the session', () => {
+	const looked = () => {
+		const store = memory();
+		keepLate(store, 'assets', 'pune');
+		keepLate(store, 'debts', 'home_loan_1');
+		const none = () => lateOf(store, 'assets').length === 0 && lateOf(store, 'debts').length === 0;
+		expect(none()).toBe(false);
+		return { store, none };
+	};
+
+	it('MA-502: a sign-out drops it, signed in or with no answer of who is', async () => {
+		const { store, none } = looked();
+		const { s } = session([json(200, MEMBERS)], { store });
+		await s.check();
+		s.forget();
+		expect(none()).toBe(true);
+		const unknown = looked();
+		session([], { store: unknown.store }).s.forget();
+		expect(unknown.none()).toBe(true);
+	});
+
+	it.each([problem(401, 'session_ended'), problem(403, 'paused')])(
+		'MA-502: a session that ends drops it, in a call and at the guard’s check (%#)',
+		async (refusal) => {
+			const call = looked();
+			await session([refusal.clone()], { store: call.store }).s.api.GET('/v1/rates');
+			expect(call.none()).toBe(true);
+			const check = looked();
+			await session([refusal.clone()], { store: check.store }).s.check();
+			expect(check.none()).toBe(true);
+		}
+	);
 });
 
 describe('MA-185 AC3: back to the page after signing in again (b1: its address only, for this tab)', () => {

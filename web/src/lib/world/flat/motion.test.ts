@@ -14,8 +14,7 @@ import {
 	UNIT
 } from './frame.ts';
 import { drift, SKY } from './sky.ts';
-import { drawn, mixed, scatter, way } from './pen.ts';
-import { capOf, clipped, jar } from './kept.ts';
+import { mixed, scatter, way } from './pen.ts';
 
 describe('how the drawn world moves', () => {
 	it('MA-497: every ease begins at 0, ends at 1 and only goes on', () => {
@@ -184,35 +183,5 @@ describe('what the drawn world is drawn with', () => {
 		expect(said[2]).toBeGreaterThanOrEqual(5);
 		expect(mixed('one')).not.toBe(mixed('two'));
 		expect(mixed('one')).toBe(mixed('one'));
-	});
-
-	it('MA-497: the fresh green covers the part it rose by, true as an area', () => {
-		for (const part of [0.05, 0.25, 0.5, 0.9]) {
-			const cut = 1 - capOf(part);
-			let green = 0;
-			for (let i = 0; i < 20000; i++) {
-				const y = -1 + (i + 0.5) / 10000;
-				if (y > cut) green += (2 * Math.sqrt(1 - y * y)) / 10000;
-			}
-			expect(green / Math.PI).toBeCloseTo(part, 2);
-		}
-	});
-
-	it('MA-497: a tree says it rose, fell or is not known, and one worth nothing is a stump', () => {
-		const inks = (o: Parameters<typeof clipped>[1]): string => JSON.stringify(drawn((p) => { clipped(p, o); })); // prettier-ignore
-		expect(inks({ nth: 0, up: 0.2 })).toContain('wf-rose');
-		expect(inks({ nth: 1, down: 0.2 })).toContain('wf-lost');
-		expect(inks({ nth: 1, down: 0.2 })).not.toContain('wf-rose');
-		expect(inks({ nth: 2 })).toMatch(/wf-i2.*wf-l3/);
-		const stump = inks({ nth: 2, down: 1, dead: true });
-		expect(stump).toContain('wf-lost');
-		expect(stump).not.toContain('wf-i1');
-	});
-
-	it('MA-497: a jar fills as its term goes by and wears its lock', () => {
-		const put = (o: Parameters<typeof jar>[1]): string => JSON.stringify(drawn((p) => { jar(p, o); })); // prettier-ignore
-		expect(put({ gone: 0.5 })).toContain('"y":-10,');
-		expect(put({})).not.toContain('clip-path');
-		expect(put({ locked: true }).length).toBeGreaterThan(put({}).length);
 	});
 });

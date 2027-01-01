@@ -15,7 +15,7 @@ One round, two picks: how an asset's own page looks (MA-501), and how the search
 
 ## The designs
 
-Shown to Arun on 1 Jan 2027 with MA-503, MA-504 and MA-505, on one private Artifact: https://claude.ai/artifact/PUzQeQxNox1FSaFL9C23hP (version 1798807573-cc35; its page is `options.html`, written by `kit/options.py`; `kit/gather.cjs` lists and checks the files it needs). Recommended: **1b with MA-505's d2** for the pages, **2b** for the search. Nothing is picked yet.
+Shown to Arun on 1 Jan 2027 with MA-503, MA-504 and MA-505, on one private Artifact: https://claude.ai/artifact/PUzQeQxNox1FSaFL9C23hP (version 1798807573-cc35; its page is `options.html`, written by `kit/options.py`; `kit/gather.cjs` lists and checks the files it needs). Recommended: **1b with MA-505's d2** for the pages, **2b** for the search. 
 
 **The asset's own page (MA-501),** each on four made-up records (a home with a mortgage, a three-year deposit, an investment account, a savings account with one figure):
 
@@ -27,3 +27,14 @@ Shown to Arun on 1 Jan 2027 with MA-503, MA-504 and MA-505, on one private Artif
 
 - **2a, Ask the picture.** The field stands on the picture; as you type, what matches rises and the rest sinks into the mist.
 - **2b, One place to look.** A field across the page opens a wall of coloured tiles, one for each type, with ways to narrow; typing turns it into results.
+
+## The pick
+
+Arun, 1 Jan 2027, asked "Shall I build the four designs I recommend?": "Build those four". That is **1b, The island through time** for an asset's own page (MA-501), and **2b, One place to look** for the search on Assets and on Debts (MA-502). With it came the first picture of every pair (MA-503), Home's **h1** (MA-504) and a debt's **d2** (MA-505).
+
+Decided by the build where the design left it open, and told to Arun when it is shown:
+
+- The page has no graph, as 1b draws it: what a balance curve or a pension's graph said stays in words and figures under "How it grew".
+- The "Show all" lists on Assets and Debts stay beside the search.
+- "Looked at lately" is a list of record ids on the device, dropped at sign-out.
+- A property says what it is (house, flat, villa or plot) in a new field of its record; until one is filled in, its name says it, then its country.

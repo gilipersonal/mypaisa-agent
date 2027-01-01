@@ -8,7 +8,7 @@ from itertools import pairwise
 
 import pytest
 
-from mypaisa_agent.domain.asset_sheet import EventsSection, StatsSection
+from mypaisa_agent.domain.asset_sheet import EventsSection, HistoryRow, StatsSection
 from mypaisa_agent.domain.debt_drawn import CardDraw, DebtDrawn, LoanDraw, LoanMonth, LoanYear
 from mypaisa_agent.domain.debt_sheet import DebtSheet
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW
@@ -17,7 +17,8 @@ from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.wealth.debt_sheet_drawn import Paid as PaidMonth
 from mypaisa_agent.wealth.debt_sheet_drawn import cut_of, shown_of
 from mypaisa_agent.wealth.debts_page import compose_debt_page, compose_debts_page
-from tests.accounts import Accounts
+from mypaisa_agent.wealth.rounding import ratio
+from tests.accounts import Accounts, balance
 from tests.debt_worlds import (
     CARDS,
     CASES,
@@ -29,6 +30,7 @@ from tests.debt_worlds import (
     closed,
     dated,
     on_terms,
+    overpaid,
     owing,
     payoffs,
     repaid,
@@ -594,3 +596,238 @@ def test_ma496_a_rate_that_changed_leaves_the_past_whole() -> None:
     changed = replace(terms, events=(dated(EventType.RATE_CHANGE, "2026-09-01", rate=Decimal(6)),))
     assert loan(sheet_of(terms)).since == "first"
     assert loan(sheet_of(changed)).since == "today"
+
+
+# ---------- a payment's own split (MA-505) ----------
+
+
+def listed(sheet: DebtSheet) -> dict[str, list[HistoryRow]]:
+    """The rows of the sheet's own list of payments, by their month."""
+    out: dict[str, list[HistoryRow]] = {}
+    for s in sheet.sections:
+        if isinstance(s, EventsSection) and s.history is not None:
+            for row in (r for y in s.history.years for r in y.rows):
+                out.setdefault(row.id[:7], []).append(row)
+    return out
+
+
+@each_loan
+def test_ma505_a_payment_is_the_one_the_payments_list_has(sheet: DebtSheet) -> None:
+    """To the unit, each of them: never the difference of two running totals, which are rounded on their own."""
+    draw, rows = loan(sheet), listed(sheet)
+    if draw.since != "first":
+        return
+    made = draw.so_far.payments if draw.so_far is not None else 0
+    assert sum(1 for of_month in rows.values() for r in of_month if r.what != "Overpaid") == made
+    for m in draw.months[:made]:
+        assert m.pay is not None
+        regular = [r.fig for r in rows[m.month] if r.what != "Overpaid"]
+        assert regular == [m.pay.fig], m.month
+        over = [n(r.fig) for r in rows[m.month] if r.what == "Overpaid"]
+        assert n(m.pay.over) == sum(over) if over else m.pay.over is None
+
+
+@each_loan
+def test_ma505_a_payments_two_parts_make_it(sheet: DebtSheet) -> None:
+    for m in loan(sheet).months:
+        pay = m.pay
+        if pay is None:
+            continue
+        assert pay.fig.amount > 0
+        parts = (pay.off, pay.interest, pay.off_y, pay.interest_y)
+        if pay.interest is None:
+            assert parts == (None, None, None, None), m.month
+            assert m.interest is None
+            continue
+        assert n(pay.off) + n(pay.interest) == pay.fig.amount
+        assert min(n(pay.off), n(pay.interest)) >= 0
+        assert pay.off_y is not None
+        assert pay.interest_y is not None
+        assert min(pay.off_y, pay.interest_y) >= 0
+        assert pay.off_y + pay.interest_y <= 1
+
+
+@each_loan
+def test_ma505_the_payments_of_a_year_come_to_what_the_year_has(sheet: DebtSheet) -> None:
+    """Each is rounded on its own, so a year of them may be half a unit a payment away from it."""
+    draw = loan(sheet)
+    for y in draw.years:
+        pays = [m.pay for m in draw.months if m.month.startswith(str(y.year)) and m.pay is not None]
+        assert len(pays) == y.payments
+        came_to = sum(p.fig.amount + (p.over.amount if p.over else 0) for p in pays)
+        assert abs(came_to - y.paid.amount) <= y.payments / 2 + 1
+        if y.interest is not None:
+            assert abs(sum(n(p.interest) for p in pays) - y.interest.amount) <= y.payments / 2 + 1
+
+
+def test_ma505_the_mortgages_payments_as_the_picked_design_has_them() -> None:
+    draw = loan(v5_sheet("mortgage"))
+    made = [m.pay for m in draw.months[:66] if m.pay is not None]
+    assert {p.fig.amount for p in made} == {1456}, "never the 1457 of two rounded totals"
+    first, last = draw.months[0].pay, draw.months[-1].pay
+    assert first is not None
+    assert last is not None
+    assert n(first.interest) > n(last.interest)
+    assert first.off_y is not None
+    assert first.interest_y is not None
+    assert abs(first.off_y + first.interest_y - 1) < Decimal("0.0001")
+
+
+def test_ma505_an_overpayment_stands_beside_its_months_payment_and_in_neither_part() -> None:
+    draw = loan(LOANS["overpaid"])
+    with_over = {m.month: m.pay for m in draw.months if m.pay is not None and m.pay.over is not None}
+    assert list(with_over) == ["2025-05"]
+    pay = with_over["2025-05"]
+    assert (n(pay.over), pay.fig.amount, n(pay.off) + n(pay.interest)) == (1000, 235, 235)
+
+
+@pytest.mark.parametrize("record_id", ["payoff_sooner", "date_sooner"])
+def test_ma505_what_is_cleared_at_once_is_in_no_payment(record_id: str) -> None:
+    draw = loan(LOANS[record_id])
+    last, before = draw.months[-1].pay, draw.months[-2].pay
+    assert last is not None
+    assert before is not None
+    assert last.fig == before.fig
+
+
+def test_ma505_an_interest_only_payment_is_all_interest() -> None:
+    draw = loan(LOANS["interest_only"])
+    for m in draw.months:
+        assert m.pay is not None
+        assert (n(m.pay.off), m.pay.interest, m.pay.off_y, m.pay.interest_y) == (0, m.pay.fig, 0, 1)
+
+
+def test_ma505_a_payment_with_no_rate_or_short_of_its_interest_is_not_split() -> None:
+    no_rate = loan(v5_sheet("car_loan_1"))
+    assert all(m.pay is not None and m.pay.interest is None and m.pay.off is None for m in no_rate.months)
+    short = loan(sheet_of(owing("Loan", 12000, rate="6", payment=40, planned_payoff="2027-06")))
+    assert [m.pay and (n(m.pay.fig), m.pay.interest) for m in short.months] == [(40, None)] * 6
+
+
+def test_ma505_a_month_with_nothing_paid_has_no_payment() -> None:
+    assert all(m.pay is None for m in loan(v5_sheet("personal_loan_1")).months), "no payment on record"
+    owed = on_terms("Loan", principal=5000, rate="6", pays=200, first="2026-06-10", made=7)
+    late = loan(sheet_of(owed, "2027-03-15"))
+    assert [m.month for m in late.months if m.pay is None] == ["2027-01", "2027-02", "2027-03"]
+
+
+def test_ma505_a_payment_that_changes_is_still_a_length_of_the_largest() -> None:
+    owed = owing(
+        "Car finance",
+        6000,
+        "car_loan",
+        rate="0",
+        payment=300,
+        payment_change_from="2027-06",
+        payment_change_amount=400,
+    )
+    pays = [m.pay for m in loan(sheet_of(owed)).months]
+    lengths = [(p.fig.amount, p.off_y) for p in pays if p is not None]
+    assert (lengths[0], lengths[-2]) == ((300, Decimal("0.75")), (400, 1))
+
+
+# ---------- the rock's courses, and the days it was read (MA-505) ----------
+
+
+def test_ma505_a_course_is_a_round_step_that_leaves_fifteen_or_fewer() -> None:
+    draw = loan(v5_sheet("mortgage"))
+    assert draw.course is not None
+    assert draw.course * draw.top.amount == 20000
+    assert loan(LOANS["nothing_known"]).course is None, "all of it is under the smallest step"
+
+
+@each_loan
+def test_ma505_a_course_is_a_length_of_the_rock(sheet: DebtSheet) -> None:
+    course = loan(sheet).course
+    assert course is None or 0 < course <= 1
+
+
+def test_ma505_a_short_loan_that_is_over_has_a_course_for_each_payment() -> None:
+    assert loan(LOANS["nothing_left"]).course == ratio(Decimal(100), Decimal(1200))
+    at_five = loan(LOANS["closed"]).course
+    assert at_five is not None
+    assert abs(at_five * 2400 - Decimal("205.46")) < Decimal("0.01")
+
+    def of_payments(count: int, *more: object) -> Decimal | None:
+        events = tuple(more)
+        owed = on_terms(
+            "Loan",
+            principal=300 * count,
+            rate="0",
+            pays=300,
+            first="2020-01-01",
+            made=count - len(events),
+            events=events,  # type: ignore[arg-type]
+        )
+        return loan(sheet_of(owed)).course
+
+    assert of_payments(40) == ratio(Decimal(1), Decimal(40))
+    assert of_payments(41) == ratio(Decimal(10000), Decimal(12300)), "more than that go by the round steps"
+    assert of_payments(40, overpaid("2020-03-09", 300)) == ratio(Decimal(10000), Decimal(12000)), (
+        "nor are they equal, overpaid"
+    )
+
+
+def test_ma505_a_loan_says_the_day_its_balance_is_from() -> None:
+    assert loan(LOANS["nothing_known"]).read == "2026-12-24"
+    old = replace(owing("Loan", 900), since="2026-08-03", events=())
+    held = of(x=old)
+    assert loan(sheet_in(held, "x")).read == "2026-12-24", "read again on the household's day"
+    assert loan(sheet_in(held, "x", "2027-02-10")).read == "2026-12-24", "and a later day reads nothing"
+
+
+def read_twice(**attrs: object) -> Owed:
+    """A loan with three balances: 9,000 in May, 7,400 in September and 6,000 today."""
+    owed = owing("Family loan", 6000, **attrs)  # type: ignore[arg-type]
+    return replace(owed, since="2026-05-04", events=(balance("2026-05-04", "9000"), balance("2026-09-07", "7400")))
+
+
+def test_ma505_a_loan_with_no_terms_has_the_balances_read_of_it() -> None:
+    draw = loan(sheet_of(read_twice()))
+    assert (draw.way, draw.top.amount, draw.top_is) == ("open", 9000, "today")
+    assert [(r.day, r.left.amount) for r in draw.reads] == [
+        ("2026-05-04", 9000),
+        ("2026-09-07", 7400),
+        ("2026-12-24", 6000),
+    ]
+    assert draw.reads[0].left_y == 1
+    assert draw.reads[-1].left_y == draw.left_y == ratio(Decimal(6000), Decimal(9000))
+
+
+def test_ma505_one_balance_is_no_course_of_them() -> None:
+    draw = loan(LOANS["nothing_known"])
+    assert (draw.reads, draw.top.amount) == ((), 2100)
+
+
+def test_ma505_a_past_the_terms_give_has_no_reads_beside_it() -> None:
+    assert loan(LOANS["overpaid"]).since == "first"
+    assert loan(LOANS["overpaid"]).reads == ()
+    assert len(loan(LOANS["rate_changed"]).reads) == 2, "and one they do not give has"
+
+
+def test_ma505_a_balance_over_what_was_borrowed_is_no_longer_than_the_rock() -> None:
+    """What was borrowed stays what 1 stands for, for what has come off is counted from it."""
+    draw = loan(sheet_of(read_twice(principal=8000)))
+    assert (draw.top.amount, draw.top_is, n(draw.off)) == (8000, "borrowed", 2000)
+    assert [r.left_y for r in draw.reads] == [
+        1,
+        ratio(Decimal(7400), Decimal(8000)),
+        ratio(Decimal(6000), Decimal(8000)),
+    ]
+
+
+# ---------- what it is, for its picture (MA-503) ----------
+
+
+def test_ma503_a_debts_own_page_says_what_it_is_as_the_list_does() -> None:
+    reader, a = read_on(cases())
+    page = compose_debts_page(a, reader, HOUSEHOLD_VIEW, "GBP").drawn
+    assert page is not None
+    for d in page.debts:
+        drawn = drawn_of(compose_debt_page(a, reader, d.id, "GBP"))
+        assert (drawn.what, drawn.where, drawn.form) == (d.what, d.where, d.form), d.id
+    pre_emi = drawn_of(LOANS["pre_emi"])
+    assert (pre_emi.what, pre_emi.where, pre_emi.form) == ("home_loan_building", "IN", "building")
+    assert drawn_of(LOANS["interest_only"]).form == "house"
+    everyday = drawn_of(sheet_in(cards(), "owed"))
+    assert (everyday.what, everyday.where, everyday.form) == ("credit_card", "GB", None)

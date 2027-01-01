@@ -318,15 +318,21 @@ class Climb(NamedTuple):
         return self.less(self.flights[flight][-1].value, before)
 
 
-def steps(v: View) -> Made | None:
-    """A running deposit as a step a quarter, up to what it pays at maturity; None when its terms are not on record."""
+def climb_of(v: View) -> Climb | None:
+    """A running deposit that compounds; None when its terms are not on record."""
     terms = deposit_terms(v)
     if terms is None or terms.principal <= 0 or not is_running(v, terms.opened, terms.matures):
         return None
     qs = terms.at(terms.pct)
-    if not qs:
+    return Climb(v, terms, qs, sum(1 for q in qs if q.day <= v.r.today)) if qs else None
+
+
+def steps(v: View) -> Made | None:
+    """A running deposit as a step a quarter, up to what it pays at maturity; None when its terms are not on record."""
+    c = climb_of(v)
+    if c is None:
         return None
-    c = Climb(v, terms, qs, sum(1 for q in qs if q.day <= v.r.today))
+    terms, qs = c.terms, c.qs
     draw = StepsDraw(
         put_y=ratio(terms.principal, c.end),
         steps=tuple(
@@ -545,8 +551,8 @@ class Pays(NamedTuple):
         return ordinal(int(self.opened[8:10]))
 
 
-def payouts(v: View) -> Made | None:
-    """A running MIS as a leaf a payout; None when it does not say what it pays, or from when to when."""
+def pays_of(v: View) -> Pays | None:
+    """A running MIS; None when it does not say what it pays, or from when to when."""
     paying = payouts_of(v.s.holding, v.r.today)
     opened, matures = text_attr(v.s.holding, "opened"), text_attr(v.s.holding, "maturity_date")
     if paying is None or not opened or not matures or paying.each <= 0 or not is_running(v, opened, matures):
@@ -555,7 +561,15 @@ def payouts(v: View) -> Made | None:
     if not days:
         return None
     principal = money_attr(v.s.holding, "principal") or v.s.value
-    p = Pays(v, paying.each, days, len(paying.paid), principal, opened, matures)
+    return Pays(v, paying.each, days, len(paying.paid), principal, opened, matures)
+
+
+def payouts(v: View) -> Made | None:
+    """A running MIS as a leaf a payout; None when it does not say enough to be one (`pays_of`)."""
+    p = pays_of(v)
+    if p is None:
+        return None
+    days, matures = p.days, p.matures
     paid, come = p.times(p.paid), p.times(p.left)
     in_all = paise_fig(WIDE.add(paid.amount, come.amount), v.s.ccy)
     picture = Picture(

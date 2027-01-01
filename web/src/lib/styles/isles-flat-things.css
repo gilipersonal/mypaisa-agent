@@ -1,0 +1,10 @@
+/* The records' pictures on the drawn islands (MA-503). Each carries its own colours; what is out of the question goes
+   quiet, two thirds of the way to the colour its island goes to then, as the island's own inks do (isles-flat.css). */
+
+.wf .wf-k {
+	--keep: 100%;
+}
+.wf .wf-thing.wf-out,
+.wf-one .wf-thing:not(.wf-on) {
+	--keep: 34%;
+}

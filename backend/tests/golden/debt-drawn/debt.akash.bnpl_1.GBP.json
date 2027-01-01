@@ -2,6 +2,8 @@
 	"drawn": {
 		"today": "2026-12-02",
 		"kind": "bnpl",
+		"what": "bnpl",
+		"where": "GB",
 		"title": "Monzo Flex",
 		"tone": "c1",
 		"who": "Mashu’s",
@@ -42,7 +44,8 @@
 					"leftY": 0.6667,
 					"n": 1,
 					"paid": {"amount": "125", "currency": "GBP"},
-					"off": {"amount": "125", "currency": "GBP"}
+					"off": {"amount": "125", "currency": "GBP"},
+					"pay": {"fig": {"amount": "125", "currency": "GBP"}}
 				},
 				{
 					"month": "2027-02",
@@ -51,7 +54,8 @@
 					"leftY": 0.3333,
 					"n": 2,
 					"paid": {"amount": "250", "currency": "GBP"},
-					"off": {"amount": "250", "currency": "GBP"}
+					"off": {"amount": "250", "currency": "GBP"},
+					"pay": {"fig": {"amount": "125", "currency": "GBP"}}
 				},
 				{
 					"month": "2027-03",
@@ -60,10 +64,12 @@
 					"leftY": 0.0,
 					"n": 3,
 					"paid": {"amount": "375", "currency": "GBP"},
-					"off": {"amount": "375", "currency": "GBP"}
+					"off": {"amount": "375", "currency": "GBP"},
+					"pay": {"fig": {"amount": "125", "currency": "GBP"}}
 				}
 			],
-			"marks": [{"id": "next", "day": "2027-01-01"}]
+			"marks": [{"id": "next", "day": "2027-01-01"}],
+			"read": "2026-12-02"
 		}
 	}
 }

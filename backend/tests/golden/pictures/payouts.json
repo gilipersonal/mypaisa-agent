@@ -727,6 +727,3170 @@
 			],
 			"paid": 20,
 			"next": 20
+		},
+		"time": {
+			"shows": "coins",
+			"here": 20,
+			"today": 0.3335,
+			"stops": [
+				{
+					"id": "opened",
+					"mark": "opened",
+					"name": "Put in",
+					"label": "Wed 2 Apr 2025",
+					"short": "Apr 2025",
+					"day": "2025-04-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was put in, to "
+						},
+						{
+							"text": "pay "
+						},
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " a month until 2 Apr 2030."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Put in",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "month",
+							"label": "Each month",
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						}
+					],
+					"at": 0.0,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.0,
+					"lights": [
+						"in",
+						"month"
+					]
+				},
+				{
+					"id": "day:0",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Fri 2 May 2025",
+					"short": "May 2025",
+					"day": "2025-05-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 1 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.0164,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.0164,
+					"lights": [
+						"paid",
+						"year:0"
+					]
+				},
+				{
+					"id": "day:1",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Mon 2 Jun 2025",
+					"short": "Jun 2025",
+					"day": "2025-06-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 2 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "10037.50",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.0334,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.0334,
+					"lights": [
+						"paid",
+						"year:0"
+					]
+				},
+				{
+					"id": "day:2",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Wed 2 Jul 2025",
+					"short": "Jul 2025",
+					"day": "2025-07-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 3 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "15056.25",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.0498,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.0498,
+					"lights": [
+						"paid",
+						"year:0"
+					]
+				},
+				{
+					"id": "day:3",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Sat 2 Aug 2025",
+					"short": "Aug 2025",
+					"day": "2025-08-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 4 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "20075",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.0668,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.0668,
+					"lights": [
+						"paid",
+						"year:0"
+					]
+				},
+				{
+					"id": "day:4",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Tue 2 Sep 2025",
+					"short": "Sep 2025",
+					"day": "2025-09-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 5 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "25093.75",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.0838,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.0838,
+					"lights": [
+						"paid",
+						"year:0"
+					]
+				},
+				{
+					"id": "day:5",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Thu 2 Oct 2025",
+					"short": "Oct 2025",
+					"day": "2025-10-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 6 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "30112.50",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.1002,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.1002,
+					"lights": [
+						"paid",
+						"year:0"
+					]
+				},
+				{
+					"id": "day:6",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Sun 2 Nov 2025",
+					"short": "Nov 2025",
+					"day": "2025-11-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 7 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "35131.25",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.1172,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.1172,
+					"lights": [
+						"paid",
+						"year:0"
+					]
+				},
+				{
+					"id": "day:7",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Tue 2 Dec 2025",
+					"short": "Dec 2025",
+					"day": "2025-12-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 8 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "40150",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.1336,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.1336,
+					"lights": [
+						"paid",
+						"year:0"
+					]
+				},
+				{
+					"id": "day:8",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Fri 2 Jan 2026",
+					"short": "Jan 2026",
+					"day": "2026-01-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 9 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "45168.75",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.1506,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.1506,
+					"lights": [
+						"paid",
+						"year:0"
+					]
+				},
+				{
+					"id": "day:9",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Mon 2 Feb 2026",
+					"short": "Feb 2026",
+					"day": "2026-02-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 10 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "50187.50",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.1676,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.1676,
+					"lights": [
+						"paid",
+						"year:0"
+					]
+				},
+				{
+					"id": "day:10",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Mon 2 Mar 2026",
+					"short": "Mar 2026",
+					"day": "2026-03-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 11 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "55206.25",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.1829,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.1829,
+					"lights": [
+						"paid",
+						"year:0"
+					]
+				},
+				{
+					"id": "day:11",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Thu 2 Apr 2026",
+					"short": "Apr 2026",
+					"day": "2026-04-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 12 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "60225",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.1999,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.1999,
+					"lights": [
+						"paid",
+						"year:0"
+					]
+				},
+				{
+					"id": "day:12",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Sat 2 May 2026",
+					"short": "May 2026",
+					"day": "2026-05-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 13 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "65243.75",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.2163,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.2163,
+					"lights": [
+						"paid",
+						"year:1"
+					]
+				},
+				{
+					"id": "day:13",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Tue 2 Jun 2026",
+					"short": "Jun 2026",
+					"day": "2026-06-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 14 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "70262.50",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.2333,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.2333,
+					"lights": [
+						"paid",
+						"year:1"
+					]
+				},
+				{
+					"id": "day:14",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Thu 2 Jul 2026",
+					"short": "Jul 2026",
+					"day": "2026-07-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 15 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "75281.25",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.2497,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.2497,
+					"lights": [
+						"paid",
+						"year:1"
+					]
+				},
+				{
+					"id": "day:15",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Sun 2 Aug 2026",
+					"short": "Aug 2026",
+					"day": "2026-08-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 16 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "80300",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.2667,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.2667,
+					"lights": [
+						"paid",
+						"year:1"
+					]
+				},
+				{
+					"id": "day:16",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Wed 2 Sep 2026",
+					"short": "Sep 2026",
+					"day": "2026-09-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 17 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "85318.75",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.2837,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.2837,
+					"lights": [
+						"paid",
+						"year:1"
+					]
+				},
+				{
+					"id": "day:17",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Fri 2 Oct 2026",
+					"short": "Oct 2026",
+					"day": "2026-10-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 18 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "90337.50",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.3001,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.3001,
+					"lights": [
+						"paid",
+						"year:1"
+					]
+				},
+				{
+					"id": "day:18",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Mon 2 Nov 2026",
+					"short": "Nov 2026",
+					"day": "2026-11-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 19 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "95356.25",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.3171,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.3171,
+					"lights": [
+						"paid",
+						"year:1"
+					]
+				},
+				{
+					"id": "day:19",
+					"mark": "payout",
+					"name": "Paid out",
+					"label": "Wed 2 Dec 2026",
+					"short": "Dec 2026",
+					"day": "2026-12-02",
+					"done": true,
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " was paid out, number 20 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "100375",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.3335,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.3335,
+					"lights": [
+						"paid",
+						"year:1"
+					]
+				},
+				{
+					"id": "day:20",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Sat 2 Jan 2027",
+					"short": "Jan 2027",
+					"day": "2027-01-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 21 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "105393.75",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.3505,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.3505,
+					"lights": [
+						"next",
+						"year:1"
+					]
+				},
+				{
+					"id": "day:21",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Tue 2 Feb 2027",
+					"short": "Feb 2027",
+					"day": "2027-02-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 22 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "110412.50",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.3675,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.3675,
+					"lights": [
+						"come",
+						"year:1"
+					]
+				},
+				{
+					"id": "day:22",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Tue 2 Mar 2027",
+					"short": "Mar 2027",
+					"day": "2027-03-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 23 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "115431.25",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.3828,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.3828,
+					"lights": [
+						"come",
+						"year:1"
+					]
+				},
+				{
+					"id": "day:23",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Fri 2 Apr 2027",
+					"short": "Apr 2027",
+					"day": "2027-04-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 24 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "120450",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.3998,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.3998,
+					"lights": [
+						"come",
+						"year:1"
+					]
+				},
+				{
+					"id": "day:24",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Sun 2 May 2027",
+					"short": "May 2027",
+					"day": "2027-05-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 25 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "125468.75",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.4162,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.4162,
+					"lights": [
+						"come",
+						"year:2"
+					]
+				},
+				{
+					"id": "day:25",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Wed 2 Jun 2027",
+					"short": "Jun 2027",
+					"day": "2027-06-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 26 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "130487.50",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.4332,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.4332,
+					"lights": [
+						"come",
+						"year:2"
+					]
+				},
+				{
+					"id": "day:26",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Fri 2 Jul 2027",
+					"short": "Jul 2027",
+					"day": "2027-07-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 27 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "135506.25",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.4496,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.4496,
+					"lights": [
+						"come",
+						"year:2"
+					]
+				},
+				{
+					"id": "day:27",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Mon 2 Aug 2027",
+					"short": "Aug 2027",
+					"day": "2027-08-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 28 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "140525",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.4666,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.4666,
+					"lights": [
+						"come",
+						"year:2"
+					]
+				},
+				{
+					"id": "day:28",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Thu 2 Sep 2027",
+					"short": "Sep 2027",
+					"day": "2027-09-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 29 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "145543.75",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.4836,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.4836,
+					"lights": [
+						"come",
+						"year:2"
+					]
+				},
+				{
+					"id": "day:29",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Sat 2 Oct 2027",
+					"short": "Oct 2027",
+					"day": "2027-10-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 30 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "150562.50",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.5,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.5,
+					"lights": [
+						"come",
+						"year:2"
+					]
+				},
+				{
+					"id": "day:30",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Tue 2 Nov 2027",
+					"short": "Nov 2027",
+					"day": "2027-11-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 31 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "155581.25",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.517,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.517,
+					"lights": [
+						"come",
+						"year:2"
+					]
+				},
+				{
+					"id": "day:31",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Thu 2 Dec 2027",
+					"short": "Dec 2027",
+					"day": "2027-12-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 32 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "160600",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.5334,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.5334,
+					"lights": [
+						"come",
+						"year:2"
+					]
+				},
+				{
+					"id": "day:32",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Sun 2 Jan 2028",
+					"short": "Jan 2028",
+					"day": "2028-01-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 33 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "165618.75",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.5504,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.5504,
+					"lights": [
+						"come",
+						"year:2"
+					]
+				},
+				{
+					"id": "day:33",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Wed 2 Feb 2028",
+					"short": "Feb 2028",
+					"day": "2028-02-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 34 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "170637.50",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.5674,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.5674,
+					"lights": [
+						"come",
+						"year:2"
+					]
+				},
+				{
+					"id": "day:34",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Thu 2 Mar 2028",
+					"short": "Mar 2028",
+					"day": "2028-03-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 35 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "175656.25",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.5832,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.5832,
+					"lights": [
+						"come",
+						"year:2"
+					]
+				},
+				{
+					"id": "day:35",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Sun 2 Apr 2028",
+					"short": "Apr 2028",
+					"day": "2028-04-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 36 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "180675",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.6002,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.6002,
+					"lights": [
+						"come",
+						"year:2"
+					]
+				},
+				{
+					"id": "day:36",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Tue 2 May 2028",
+					"short": "May 2028",
+					"day": "2028-05-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 37 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "185693.75",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.6166,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.6166,
+					"lights": [
+						"come",
+						"year:3"
+					]
+				},
+				{
+					"id": "day:37",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Fri 2 Jun 2028",
+					"short": "Jun 2028",
+					"day": "2028-06-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 38 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "190712.50",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.6336,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.6336,
+					"lights": [
+						"come",
+						"year:3"
+					]
+				},
+				{
+					"id": "day:38",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Sun 2 Jul 2028",
+					"short": "Jul 2028",
+					"day": "2028-07-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 39 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "195731.25",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.6501,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.6501,
+					"lights": [
+						"come",
+						"year:3"
+					]
+				},
+				{
+					"id": "day:39",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Wed 2 Aug 2028",
+					"short": "Aug 2028",
+					"day": "2028-08-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 40 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "200750",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.667,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.667,
+					"lights": [
+						"come",
+						"year:3"
+					]
+				},
+				{
+					"id": "day:40",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Sat 2 Sep 2028",
+					"short": "Sep 2028",
+					"day": "2028-09-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 41 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "205768.75",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.684,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.684,
+					"lights": [
+						"come",
+						"year:3"
+					]
+				},
+				{
+					"id": "day:41",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Mon 2 Oct 2028",
+					"short": "Oct 2028",
+					"day": "2028-10-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 42 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "210787.50",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.7004,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.7004,
+					"lights": [
+						"come",
+						"year:3"
+					]
+				},
+				{
+					"id": "day:42",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Thu 2 Nov 2028",
+					"short": "Nov 2028",
+					"day": "2028-11-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 43 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "215806.25",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.7174,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.7174,
+					"lights": [
+						"come",
+						"year:3"
+					]
+				},
+				{
+					"id": "day:43",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Sat 2 Dec 2028",
+					"short": "Dec 2028",
+					"day": "2028-12-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 44 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "220825",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.7338,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.7338,
+					"lights": [
+						"come",
+						"year:3"
+					]
+				},
+				{
+					"id": "day:44",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Tue 2 Jan 2029",
+					"short": "Jan 2029",
+					"day": "2029-01-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 45 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "225843.75",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.7508,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.7508,
+					"lights": [
+						"come",
+						"year:3"
+					]
+				},
+				{
+					"id": "day:45",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Fri 2 Feb 2029",
+					"short": "Feb 2029",
+					"day": "2029-02-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 46 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "230862.50",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.7678,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.7678,
+					"lights": [
+						"come",
+						"year:3"
+					]
+				},
+				{
+					"id": "day:46",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Fri 2 Mar 2029",
+					"short": "Mar 2029",
+					"day": "2029-03-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 47 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "235881.25",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.7831,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.7831,
+					"lights": [
+						"come",
+						"year:3"
+					]
+				},
+				{
+					"id": "day:47",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Mon 2 Apr 2029",
+					"short": "Apr 2029",
+					"day": "2029-04-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 48 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "240900",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.8001,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.8001,
+					"lights": [
+						"come",
+						"year:3"
+					]
+				},
+				{
+					"id": "day:48",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Wed 2 May 2029",
+					"short": "May 2029",
+					"day": "2029-05-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 49 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "245918.75",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.8165,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.8165,
+					"lights": [
+						"come",
+						"year:4"
+					]
+				},
+				{
+					"id": "day:49",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Sat 2 Jun 2029",
+					"short": "Jun 2029",
+					"day": "2029-06-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 50 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "250937.50",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.8335,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.8335,
+					"lights": [
+						"come",
+						"year:4"
+					]
+				},
+				{
+					"id": "day:50",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Mon 2 Jul 2029",
+					"short": "Jul 2029",
+					"day": "2029-07-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 51 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "255956.25",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.8499,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.8499,
+					"lights": [
+						"come",
+						"year:4"
+					]
+				},
+				{
+					"id": "day:51",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Thu 2 Aug 2029",
+					"short": "Aug 2029",
+					"day": "2029-08-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 52 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "260975",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.8669,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.8669,
+					"lights": [
+						"come",
+						"year:4"
+					]
+				},
+				{
+					"id": "day:52",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Sun 2 Sep 2029",
+					"short": "Sep 2029",
+					"day": "2029-09-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 53 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "265993.75",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.8839,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.8839,
+					"lights": [
+						"come",
+						"year:4"
+					]
+				},
+				{
+					"id": "day:53",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Tue 2 Oct 2029",
+					"short": "Oct 2029",
+					"day": "2029-10-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 54 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "271012.50",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.9003,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.9003,
+					"lights": [
+						"come",
+						"year:4"
+					]
+				},
+				{
+					"id": "day:54",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Fri 2 Nov 2029",
+					"short": "Nov 2029",
+					"day": "2029-11-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 55 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "276031.25",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.9173,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.9173,
+					"lights": [
+						"come",
+						"year:4"
+					]
+				},
+				{
+					"id": "day:55",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Sun 2 Dec 2029",
+					"short": "Dec 2029",
+					"day": "2029-12-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 56 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "281050",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.9337,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.9337,
+					"lights": [
+						"come",
+						"year:4"
+					]
+				},
+				{
+					"id": "day:56",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Wed 2 Jan 2030",
+					"short": "Jan 2030",
+					"day": "2030-01-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 57 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "286068.75",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.9507,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.9507,
+					"lights": [
+						"come",
+						"year:4"
+					]
+				},
+				{
+					"id": "day:57",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Sat 2 Feb 2030",
+					"short": "Feb 2030",
+					"day": "2030-02-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 58 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "291087.50",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.9677,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.9677,
+					"lights": [
+						"come",
+						"year:4"
+					]
+				},
+				{
+					"id": "day:58",
+					"mark": "payout",
+					"name": "Payout to come",
+					"label": "Sat 2 Mar 2030",
+					"short": "Mar 2030",
+					"day": "2030-03-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " will be paid out, number 59 of 60."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "296106.25",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Still in it",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 0.983,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 0.983,
+					"lights": [
+						"come",
+						"year:4"
+					]
+				},
+				{
+					"id": "end",
+					"mark": "end",
+					"name": "It matures",
+					"label": "Tue 2 Apr 2030",
+					"short": "Apr 2030",
+					"day": "2030-04-02",
+					"fig": {
+						"amount": "825000",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "The last "
+						},
+						{
+							"fig": {
+								"amount": "5018.75",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " is paid, and the "
+						},
+						{
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " comes back."
+						}
+					],
+					"pairs": [
+						{
+							"key": "paid",
+							"label": "Paid out by then",
+							"fig": {
+								"amount": "301125",
+								"currency": "INR"
+							},
+							"tone": "grew"
+						},
+						{
+							"key": "back",
+							"label": "Comes back",
+							"fig": {
+								"amount": "825000",
+								"currency": "INR"
+							},
+							"tone": "in"
+						}
+					],
+					"at": 1.0,
+					"size": 1.0,
+					"line": 1.0,
+					"gone": 1.0,
+					"lights": [
+						"back",
+						"come",
+						"year:4"
+					]
+				}
+			]
 		}
 	}
 }

@@ -1,7 +1,9 @@
 # The turning islands, from the api (MA-497)
 
-Home and Assets draw what is owned as five islands with its records standing on them, and what is owed as stones
+Assets draws what is owned as five islands (Home did too until MA-504), with its records standing on them, and what is owed as stones
 (`docs/design/reviews/MA-497/build-plan.md`, option 3a). The door draws; the api works out every figure, share and length. Every name and figure here is made up.
+
+**Since MA-504 the browser draws them on Assets alone.** Home has a picture of its own, the home being paid for; its document still carries `isles`, and a loan's sheet there reads `repaid` from its stone.
 
 **Status: built beside today's page.** The door draws the islands when a document has `isles`, and today's page when it has none. The shapes are `domain/isles.py` and the web's
 `web/src/lib/wealth/isles.ts`, which win where this page differs.
@@ -83,3 +85,21 @@ The stub has no islands, so the backend writes them, and the parity test sets th
 | `backend/tests/golden/isles/viewer.home.json`, `viewer.assets.json` | the same for a viewer let in to every member's detail: `even`, and no amounts |
 
 `MP_WRITE_GOLDEN=1 uv run pytest tests/golden/test_isles_golden.py tests/golden/test_home_page_golden.py`, from `backend/`, writes them again.
+
+## 6. What the pictures, the search and Home's house add (MA-503, MA-502, MA-504)
+
+Arun picked these designs on 1 Jan 2027. On the islands every field is an addition. On Home one field has a new name: a payout's words, "1 yr deposit", were `what` and are `term`, since `what` now says what its picture is.
+
+| Field | On | What it is |
+| --- | --- | --- |
+| `what` | `things[]`; Assets' rows and a record's sheet; Home's loans, payouts and largest; a debt on Debts and its own page | one of the words of `What` (`domain/bits.py`): the picture the door draws. From the record's kind (`wealth/what.py`); a property's from its `form`, else its name, else its country ("IN" a flat, else a house) |
+| `where` | the same | the record's country, "GB" or "IN" |
+| `form` | the same, left out where there is none | the variation its picture takes: `silver`, or for a loan the home it bought. The door passes it on untouched |
+| `things[].held` | an island's record | who it is with: what its record says, else what stands after the last dot of its name where that is no member's name. A share's or a fund's only from its record. Never an account number |
+| `things[].handover` | a home being built | "2029" or "2029-06"; left out where the record says it any other way |
+| `kinds[].types[]` | an island | `{what, count, fig}` for each finer type on it, the largest first; they add up to the island |
+| `house` | Home's `page` | `{wide, loans: [{id, tall}]}`: the cloth's width against the house, never under 0.24, and each loan's height on it today. At a month ahead a loan stands at `tall` times its `left[].share`. Left out when nothing is owned |
+| `outgoing` | Home's `page` | what is paid each month, as steps from the month each begins, and all the interest left. Today's are the figures at the head of Debts |
+| `of`, `ready`, `side`, `pays`, `partPct`, `whose` | Home's slices, payouts, largest and loans | a pick's part of a kind; what is ready to spend once a day's payouts are in; a width against the largest, by square root; a loan's part of today's payments and of what is owed, and whose it is |
+
+**What a viewer is sent of them.** `what`, `where`, `form`, `held` and `handover` are facts and stay. `types` comes in `What`'s own order, with every amount 0: largest first would say which is worth more. `house` is `{wide: 1, loans: [], even: true}`; `of`, `side`, `pays` and `partPct` are left out.

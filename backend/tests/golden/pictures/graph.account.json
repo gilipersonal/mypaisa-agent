@@ -1100,6 +1100,156 @@
 					]
 				}
 			]
+		},
+		"time": {
+			"shows": "gain",
+			"here": 1,
+			"today": 1.0,
+			"stops": [
+				{
+					"id": "value:0",
+					"mark": "balance",
+					"name": "Balance",
+					"label": "Tue 30 Jun 2026",
+					"short": "Jun 2026",
+					"day": "2026-06-30",
+					"done": true,
+					"fig": {
+						"amount": "2400",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "2500",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " was in, so it had lost "
+						},
+						{
+							"fig": {
+								"amount": "100",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Money in, net",
+							"fig": {
+								"amount": "2500",
+								"currency": "GBP"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Loss",
+							"fig": {
+								"amount": "100",
+								"currency": "GBP"
+							},
+							"tone": "down"
+						}
+					],
+					"at": 0.5029,
+					"size": 0.7143,
+					"line": 1.0,
+					"lights": [
+						"at:2026-06-30"
+					]
+				},
+				{
+					"id": "value:1",
+					"mark": "balance",
+					"name": "Balance",
+					"label": "Mon 21 Dec 2026",
+					"short": "Dec 2026",
+					"day": "2026-12-21",
+					"done": true,
+					"fig": {
+						"amount": "2585",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"fig": {
+								"amount": "2788",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " is in, so it has lost "
+						},
+						{
+							"fig": {
+								"amount": "203",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": "."
+						}
+					],
+					"pairs": [
+						{
+							"key": "put",
+							"label": "Money in, net",
+							"fig": {
+								"amount": "2788",
+								"currency": "GBP"
+							},
+							"tone": "in"
+						},
+						{
+							"key": "gain",
+							"label": "Loss",
+							"fig": {
+								"amount": "203",
+								"currency": "GBP"
+							},
+							"tone": "down"
+						}
+					],
+					"at": 1.0,
+					"size": 0.7693,
+					"line": 1.0,
+					"lights": [
+						"at:2026-12-21",
+						"now",
+						"in",
+						"gain"
+					]
+				}
+			],
+			"flows": [
+				{
+					"day": "2026-01-05",
+					"at": 0.0,
+					"way": "in"
+				},
+				{
+					"day": "2026-07-01",
+					"at": 0.5057,
+					"way": "in"
+				},
+				{
+					"day": "2026-08-03",
+					"at": 0.6,
+					"way": "out"
+				},
+				{
+					"day": "2026-09-01",
+					"at": 0.6829,
+					"way": "fee"
+				}
+			]
 		}
 	}
 }

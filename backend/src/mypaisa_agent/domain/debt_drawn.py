@@ -16,7 +16,7 @@ from pydantic import Field
 
 from mypaisa_agent.domain.assets import PartTone
 from mypaisa_agent.domain.base import DomainModel
-from mypaisa_agent.domain.bits import Bit
+from mypaisa_agent.domain.bits import Bit, DebtWhat, Form
 from mypaisa_agent.domain.overview import Fig
 
 DebtThing = Literal["mortgage", "home_loan", "car_loan", "personal_loan", "bnpl", "credit_card", "other"]
@@ -69,12 +69,18 @@ class DebtShare(DomainModel):
 class DebtOnPage(DomainModel):
     """One debt of the page. `size` is what is owed now on the page's one scale, `was` what was borrowed, and `lefts`
     what is left after each month of the run-off, to the month it ends, whose place in the run-off is `at`. `pct` is its
-    part of all that is owed today, `after` what every debt after it in the list comes to."""
+    part of all that is owed today, `after` what every debt after it in the list comes to. `what` it is, `where` it is
+    kept ("GB") and the `form` of the home it bought are its picture's (MA-503); `held` is who it is with and no more,
+    `by` without the place in its brackets, for the search (MA-502)."""
 
     id: str
     kind: DebtThing
+    what: DebtWhat
+    where: str
+    form: Form | None = None
     title: str
     by: str | None = None
+    held: str | None = None
     tone: PartTone
     owners: tuple[str, ...]
     who: str
@@ -116,12 +122,22 @@ class Rail(DomainModel):
     y: Decimal
 
 
+class DebtType(DomainModel):
+    """What the debts of one sort come to (MA-502): `count` of them, and what is owed on them together."""
+
+    what: DebtWhat
+    count: int
+    fig: Fig
+
+
 class DebtsDrawn(DomainModel):
-    """The page: `debts` the largest first and a card that owes nothing last, `ends` one entry for each month in which
-    something ends, `months` one for each of the run-off's, and `loans` how many loans are still owed."""
+    """The page: `debts` the largest first and a card that owes nothing last, `types` what each sort of them comes to,
+    the largest first, `ends` one entry for each month in which something ends, `months` one for each of the run-off's,
+    and `loans` how many loans are still owed."""
 
     today: str
     debts: tuple[DebtOnPage, ...]
+    types: tuple[DebtType, ...] = ()
     ends: tuple[MonthEnds, ...] = ()
     months: tuple[MonthLess, ...] = ()
     loans: int
@@ -158,10 +174,24 @@ class LoanCut(DomainModel):
     left: Decimal
 
 
+class LoanPay(DomainModel):
+    """One month's own payment (MA-505), as the payments list on the same page has it: `fig` without what was overpaid
+    that month, which is `over`. `off` the loan and `interest` make `fig`, and are there only where the payments say
+    what was interest. `off_y` and `interest_y` are the two as lengths of the loan's largest payment."""
+
+    fig: Fig
+    off: Fig | None = None
+    interest: Fig | None = None
+    over: Fig | None = None
+    off_y: Decimal | None = None
+    interest_y: Decimal | None = None
+
+
 class LoanMonth(DomainModel):
     """A loan after one month's payment. `plan_y` is where its first plan stood and `below` how far under it the loan
     is. `n`, `paid`, `interest` and `off` are counted from `LoanDraw.since`; `interest_left` is the interest still to
-    come, and `still` that with what is left. As shown, `off` and `interest` make `paid`."""
+    come, and `still` that with what is left. As shown, `off` and `interest` make `paid`. `pay` is that month's payment
+    alone, none where nothing was paid."""
 
     month: str
     label: str
@@ -176,6 +206,7 @@ class LoanMonth(DomainModel):
     interest_left: Fig | None = None
     still: Fig | None = None
     cut: LoanCut | None = None
+    pay: LoanPay | None = None
 
 
 class SoFar(DomainModel):
@@ -196,11 +227,22 @@ class LoanMark(DomainModel):
     day: str
 
 
+class LoanRead(DomainModel):
+    """A day the balance was read, and what was left then."""
+
+    day: str
+    left: Fig
+    left_y: Decimal
+
+
 class LoanDraw(DomainModel):
-    """A loan. `top` is what a length of 1 stands for: what was borrowed, what was sanctioned, or what is owed today.
+    """A loan. `top` is what a length of 1 stands for: what was borrowed, what was sanctioned, or what is owed today, or
+    the most its `reads` say when that is more.
     `so_far` is there only where the loan's terms lead to today's balance: a past worked out any other way would be made
     up. `to_come` counts its payments, `to_go` its months to the end, payments or none; `all` is everything paid from
-    `since` to its end."""
+    `since` to its end. `course` is how much of the scale one course of its rock stands for, `read` the day its balance
+    is from, and `reads` its dated balances, soonest first, where its terms give no past and there are two or more
+    (MA-505)."""
 
     kind: Literal["loan"] = "loan"
     way: LoanWay
@@ -218,6 +260,9 @@ class LoanDraw(DomainModel):
     months: tuple[LoanMonth, ...] = ()
     plan_end: PlanEnd | None = None
     marks: tuple[LoanMark, ...] = ()
+    course: Decimal | None = None
+    read: str | None = None
+    reads: tuple[LoanRead, ...] = ()
 
 
 class CardStatement(DomainModel):
@@ -256,10 +301,14 @@ type DebtDraw = Annotated[LoanDraw | CardDraw, Field(discriminator="kind")]
 
 
 class DebtDrawn(DomainModel):
-    """One debt's own page: whose it is in words, what it is `on`, how it ends, and its drawing."""
+    """One debt's own page: whose it is in words, what it is `on`, how it ends, and its drawing. `what`, `where` and
+    `form` are its picture's, as on the page (MA-503)."""
 
     today: str
     kind: DebtThing
+    what: DebtWhat
+    where: str
+    form: Form | None = None
     title: str
     by: str | None = None
     tone: PartTone

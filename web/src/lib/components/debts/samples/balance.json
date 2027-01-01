@@ -147,7 +147,10 @@
 			},
 			"topIs": "today",
 			"leftY": 1,
-			"toCome": 0
-		}
+			"toCome": 0,
+			"read": "2026-12-02"
+		},
+		"what": "personal_loan",
+		"where": "GB"
 	}
 }

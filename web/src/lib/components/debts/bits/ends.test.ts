@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import type { DebtEnd } from '#lib/wealth/debt-drawn.ts';
 import type { Stat } from '#lib/wealth/records.ts';
-import { lineAt, spoken, thingOf } from '../level/words.ts';
+import { spoken } from '../card/days.ts';
+import { lineAt, thingOf } from '../level/words.ts';
 import { walkOf } from '../level/walk.ts';
 import { caseOf, LOANS, ownOf } from '../loan/golden.ts';
 import { sayingsOf, wayOf } from '../loan/walk.ts';

@@ -15,6 +15,10 @@
 				"who": [],
 				"where": [{"id": "IN", "label": "India", "fig": {"amount": "35888", "currency": "GBP"}, "share": 1.0, "count": 2}],
 				"soon": [{"id": "illiquid", "label": "Illiquid", "fig": {"amount": "35888", "currency": "GBP"}, "share": 1.0, "count": 2}],
+				"types": [
+					{"what": "flat", "count": 1, "fig": {"amount": "25562", "currency": "GBP"}},
+					{"what": "building", "count": 1, "fig": {"amount": "10326", "currency": "GBP"}}
+				],
 				"href": "/assets/kind/property",
 				"things": [
 					{
@@ -28,7 +32,8 @@
 						"part": 1.0,
 						"tags": {"nature": "immovable", "liquidity": "illiquid"},
 						"who": ["akash", "mashu", "mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "flat"
 					},
 					{
 						"id": "property_under_construction_1",
@@ -42,7 +47,9 @@
 						"built": false,
 						"tags": {"nature": "immovable", "liquidity": "illiquid"},
 						"who": ["akash", "mashu", "mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "building",
+						"handover": "2029"
 					}
 				]
 			},
@@ -69,6 +76,10 @@
 				"who": [],
 				"where": [{"id": "IN", "label": "India", "fig": {"amount": "64177", "currency": "GBP"}, "share": 1.0, "count": 18}],
 				"soon": [{"id": "fixed_term", "label": "Fixed term", "fig": {"amount": "64177", "currency": "GBP"}, "share": 1.0, "count": 18}],
+				"types": [
+					{"what": "fixed_deposit", "count": 15, "fig": {"amount": "45961", "currency": "GBP"}},
+					{"what": "mis", "count": 3, "fig": {"amount": "18216", "currency": "GBP"}}
+				],
 				"href": "/assets/kind/deposits",
 				"things": [
 					{
@@ -84,7 +95,9 @@
 						"gone": 0.7296,
 						"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "9 Apr 2028", "says": "Pays on Sun 9 Apr 2028."},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "fixed_deposit",
+						"held": "SBI"
 					},
 					{
 						"id": "mis_1",
@@ -117,7 +130,9 @@
 							]
 						},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "mis",
+						"held": "Post Office"
 					},
 					{
 						"id": "mis_2",
@@ -150,7 +165,9 @@
 							]
 						},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "mis",
+						"held": "Post Office"
 					},
 					{
 						"id": "mis_3",
@@ -183,7 +200,9 @@
 							]
 						},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "mis",
+						"held": "Post Office"
 					},
 					{
 						"id": "fixed_deposit_5",
@@ -198,7 +217,9 @@
 						"gone": 0.9047,
 						"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "25 May 2027", "says": "Pays on Tue 25 May 2027."},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "fixed_deposit",
+						"held": "Post Office"
 					},
 					{
 						"id": "fixed_deposit_18",
@@ -213,7 +234,9 @@
 						"gone": 0.5889,
 						"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "22 Dec 2028", "says": "Pays on Fri 22 Dec 2028."},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "fixed_deposit",
+						"held": "SBI"
 					},
 					{
 						"id": "fixed_deposit_3",
@@ -228,7 +251,9 @@
 						"gone": 0.989,
 						"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "10 Dec 2026", "says": "Pays on Thu 10 Dec 2026."},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "fixed_deposit",
+						"held": "Post Office"
 					},
 					{
 						"id": "fixed_deposit_4",
@@ -243,7 +268,9 @@
 						"gone": 0.9047,
 						"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "25 May 2027", "says": "Pays on Tue 25 May 2027."},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "fixed_deposit",
+						"held": "Post Office"
 					},
 					{
 						"id": "fixed_deposit_2",
@@ -258,7 +285,9 @@
 						"gone": 0.9047,
 						"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "25 May 2027", "says": "Pays on Tue 25 May 2027."},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "fixed_deposit",
+						"held": "Post Office"
 					},
 					{
 						"id": "fixed_deposit_16",
@@ -273,7 +302,9 @@
 						"gone": 0.274,
 						"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "24 Aug 2027", "says": "Pays on Tue 24 Aug 2027."},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "fixed_deposit",
+						"held": "BOI"
 					},
 					{
 						"id": "fixed_deposit_6",
@@ -288,7 +319,9 @@
 						"gone": 0.9047,
 						"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "25 May 2027", "says": "Pays on Tue 25 May 2027."},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "fixed_deposit",
+						"held": "Post Office"
 					},
 					{
 						"id": "fixed_deposit_7",
@@ -303,7 +336,9 @@
 						"gone": 0.9047,
 						"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "25 May 2027", "says": "Pays on Tue 25 May 2027."},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "fixed_deposit",
+						"held": "Post Office"
 					},
 					{
 						"id": "fixed_deposit_8",
@@ -318,7 +353,9 @@
 						"gone": 0.9047,
 						"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "25 May 2027", "says": "Pays on Tue 25 May 2027."},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "fixed_deposit",
+						"held": "Post Office"
 					},
 					{
 						"id": "fixed_deposit_20",
@@ -333,7 +370,9 @@
 						"gone": 0.4989,
 						"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "3 Mar 2028", "says": "Pays on Fri 3 Mar 2028."},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "fixed_deposit",
+						"held": "SBI"
 					},
 					{
 						"id": "fixed_deposit_11",
@@ -347,7 +386,9 @@
 						"pays": "2027-08-24",
 						"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "24 Aug 2027", "says": "Pays on Tue 24 Aug 2027."},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "fixed_deposit",
+						"held": "BOI"
 					},
 					{
 						"id": "fixed_deposit_12",
@@ -361,7 +402,9 @@
 						"pays": "2028-03-24",
 						"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "24 Mar 2028", "says": "Pays on Fri 24 Mar 2028."},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "fixed_deposit",
+						"held": "BOI"
 					},
 					{
 						"id": "fixed_deposit_19",
@@ -376,7 +419,9 @@
 						"gone": 0.5633,
 						"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "31 Aug 2028", "says": "Pays on Thu 31 Aug 2028."},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "fixed_deposit",
+						"held": "SBI"
 					},
 					{
 						"id": "fixed_deposit_13",
@@ -390,7 +435,9 @@
 						"pays": "2027-08-24",
 						"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "24 Aug 2027", "says": "Pays on Tue 24 Aug 2027."},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "fixed_deposit",
+						"held": "BOI"
 					}
 				]
 			},
@@ -408,6 +455,7 @@
 				"who": [],
 				"where": [{"id": "IN", "label": "India", "fig": {"amount": "6249", "currency": "GBP"}, "share": 1.0, "count": 10}],
 				"soon": [{"id": "liquid", "label": "Liquid", "fig": {"amount": "6249", "currency": "GBP"}, "share": 1.0, "count": 10}],
+				"types": [{"what": "savings_account", "count": 10, "fig": {"amount": "6249", "currency": "GBP"}}],
 				"href": "/assets/kind/cash",
 				"things": [
 					{
@@ -421,7 +469,9 @@
 						"part": 1.0,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "savings_account",
+						"held": "BOI"
 					},
 					{
 						"id": "savings_account_4",
@@ -434,7 +484,9 @@
 						"part": 0.9634,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "savings_account",
+						"held": "BOI"
 					},
 					{
 						"id": "savings_account_6",
@@ -447,7 +499,9 @@
 						"part": 0.6006,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "savings_account",
+						"held": "SBI"
 					},
 					{
 						"id": "savings_account_8",
@@ -460,7 +514,9 @@
 						"part": 0.4904,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "savings_account",
+						"held": "SBI"
 					},
 					{
 						"id": "savings_account_3",
@@ -473,7 +529,9 @@
 						"part": 0.4827,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "savings_account",
+						"held": "BOI"
 					},
 					{
 						"id": "savings_account_9",
@@ -486,7 +544,9 @@
 						"part": 0.4124,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "savings_account",
+						"held": "SBI"
 					},
 					{
 						"id": "savings_account_1",
@@ -499,7 +559,9 @@
 						"part": 0.2585,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "savings_account",
+						"held": "Post Office"
 					},
 					{
 						"id": "savings_account_2",
@@ -512,7 +574,9 @@
 						"part": 0.2453,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "savings_account",
+						"held": "Post Office"
 					},
 					{
 						"id": "savings_account_7",
@@ -525,7 +589,9 @@
 						"part": 0.2441,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "savings_account",
+						"held": "SBI"
 					},
 					{
 						"id": "savings_account_10",
@@ -538,7 +604,9 @@
 						"part": 0.0744,
 						"tags": {"nature": "movable", "liquidity": "liquid"},
 						"who": ["mani"],
-						"where": "IN"
+						"where": "IN",
+						"what": "savings_account",
+						"held": "Allahabad Bank"
 					}
 				]
 			}

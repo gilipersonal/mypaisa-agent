@@ -4,12 +4,13 @@
  * keeps two preferences beside it, never a session: the passkey offer, made once (§3.1 step 11), and, for this tab only,
  * the page to go back to after signing in again (b1, the owner, 14 Dec 2026). A session that ends while the app is open, or
  * a member the owner paused, takes the app to the door at once, with what this browser kept for them forgotten first:
- * the query cache, their waiting corrections and the chat's outbox (§8.2, S1). */
+ * the query cache, their waiting corrections, the chat's outbox and what the search looked at lately (§8.2, S1; MA-502). */
 import type { QueryClient } from '@tanstack/query-core';
 import { ApiError, createApiClient, type ApiClient } from '#lib/api/client.ts';
 import { memberKeys, membersQuery } from '#lib/api/queries.ts';
 import { ApiWealthSource, type Members } from '#lib/api/wealth-api.ts';
 import { Outbox, type KeyValue } from '#lib/chat/outbox.ts';
+import { dropLate } from '#lib/components/search/late.ts';
 import { createQueryClient } from '#lib/query/client.ts';
 import { CorrectionOutbox } from '#lib/wealth/correct-outbox.ts';
 import { HOME, SIGN_IN, isDoor } from './guard.ts';
@@ -160,8 +161,9 @@ export class AppSession {
 		this.queries.clear();
 	}
 
-	/** Forgets what this browser kept for the member signed in: the query cache, their corrections waiting to be sent, and
-	 * the chat's outbox, whose messages the next session would otherwise send in its own name (S1). */
+	/** Forgets what this browser kept for the member signed in: the query cache, their corrections waiting to be sent,
+	 * the chat's outbox, whose messages the next session would otherwise send in its own name (S1), and the records the
+	 * search looked at lately (MA-502). */
 	forget(): void {
 		this.#forget(this.me()?.me);
 	}
@@ -170,6 +172,7 @@ export class AppSession {
 		this.queries.clear();
 		if (member) new CorrectionOutbox(this.store).discard(member);
 		new Outbox(this.store).clear();
+		dropLate(this.store);
 	}
 
 	/** Any call's 401 `session_ended` or 403 `paused` (the api client's watch, §8.2): forget, note why, keep the page

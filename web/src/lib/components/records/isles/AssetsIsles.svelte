@@ -24,9 +24,13 @@
 	import Over from '#lib/components/sheets/Over.svelte';
 	import Stand from '#lib/components/sheets/Stand.svelte';
 	import { CARD_FROM, type Height } from '#lib/components/sheets/drag.ts';
+	import { assetsSource } from '#lib/components/search/assets.ts';
+	import Finder from '#lib/components/search/Finder.svelte';
+	import type { FindType } from '#lib/components/search/types.ts';
 	import { PageWidth } from '#lib/components/shell/page-width.svelte.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { maskedMoney } from '#lib/privacy/mask.ts';
+	import { londonWall } from '#lib/stub/clock.ts';
 	import '#lib/styles/isles.css';
 	import '#lib/styles/isles-assets.css';
 	import { TestIDs } from '#lib/test-ids.ts';
@@ -43,7 +47,7 @@
 	import TagKey from '../tags/TagKey.svelte';
 	import type { TagView } from '../tags/view.svelte.ts';
 	import Words from '../Words.svelte';
-	import { inPage, type Asked } from './find.ts';
+	import { fits, inPage, type Asked } from './find.ts';
 	import { Front, type IslesPage } from './front.svelte.ts';
 	import Head from './Head.svelte';
 	import KindBody from './KindBody.svelte';
@@ -139,7 +143,10 @@
 	/** How often the picture has come to rest: a label's place on its record is asked for again each time. */
 	let rested = $state(0);
 	const nowhere = () => null;
-	let islands = $state<{ order: (kind: KindId) => readonly string[] } | undefined>();
+	let islands = $state<
+		| { order: (kind: KindId) => readonly string[]; place: (id: string) => { x: number; y: number; w: number } | null }
+		| undefined
+	>();
 	/** The records in front as a swipe meets them, so the arrows go the same way. They stand in no other order until the
 	 * picture is built again, and it comes to rest after that. */
 	const along = () => (rested && isle ? (islands?.order(isle.id) ?? []) : []);
@@ -210,6 +217,48 @@
 			else up();
 		}
 	}
+	/* ---------- one place to look (MA-502) ---------- */
+
+	/** With five or fewer there is nothing to look for. */
+	const searched = $derived(page.isles.kinds.reduce((n, k) => n + k.things.length, 0) > 5);
+	const source = $derived(
+		assetsSource(page, { hidden: privacy.on, year: Number(londonWall(new Date()).date.slice(0, 4)) })
+	);
+	function sought(to: string): boolean {
+		const rec = front.records.get(to);
+		if (rec && !fits(rec, front.asked)) front.clear();
+		near(to);
+		return true;
+	}
+	const focusOn = (to: string) =>
+		line?.closest('.asl-sheet')?.querySelector<HTMLElement>(to)?.focus({ preventScroll: true });
+	/** What was asked for is in front: a wide page's keyboard goes on from its name, a phone's from the search it left. */
+	function goneOnTo() {
+		if (phone) height = 'half';
+		else {
+			up();
+			void tick().then(() => focusOn('.asl-nm'));
+		}
+	}
+	/** A kind is its island; a finer type is its records on theirs, the others pale. */
+	function soughtType(type: FindType, ids: readonly string[]) {
+		const to = isleOf(type.of ?? type.id);
+		if (type.of === undefined) front.clear();
+		else front.keep({ only: new Set(ids) });
+		if (to) go(to);
+		goneOnTo();
+	}
+	function soughtAll(ids: readonly string[]) {
+		front.back();
+		front.keep({ only: new Set(ids) });
+		goneOnTo();
+	}
+	/** The keyboard goes on from the record that was found: from the way into it, or on a phone from its name, which is in
+	 * sight while the sheet stands at half. */
+	function landed() {
+		focusOn(phone ? '.asl-nm' : '.asl-open');
+	}
+
 	/** Escape steps back once: from a record to its island, then lets go of what the records are kept to. */
 	function key(e: KeyboardEvent) {
 		if (e.key !== 'Escape' || e.defaultPrevented) return;
@@ -327,6 +376,21 @@
 		</div>
 	</div>
 {/if}
+
+{#snippet finder()}
+	{#if searched}
+		<Finder
+			{source}
+			{phone}
+			onrecord={sought}
+			ontype={soughtType}
+			onshow={soughtAll}
+			onland={landed}
+			spot={(to: string) => islands?.place(to) ?? null}
+		/>
+	{/if}
+{/snippet}
+{#if !phone}{@render finder()}{/if}
 
 <section
 	class="asl-stage"
@@ -471,6 +535,7 @@
 			{#snippet head()}
 				<!-- svelte-ignore a11y_no_static_element_interactions (Escape, from anything in it) -->
 				<div class="adp isl-{isle?.tone ?? 'c1'}" bind:this={line} onkeydown={key}>
+					{#if phone}{@render finder()}{/if}
 					{#key `${isle?.id ?? ''} ${front.thing ?? ''}`}
 						<Head {front} currency={page.currency} onback={back} />
 					{/key}

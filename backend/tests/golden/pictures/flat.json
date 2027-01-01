@@ -371,6 +371,152 @@
 				"amount": "9830000",
 				"currency": "INR"
 			}
+		},
+		"time": {
+			"shows": "owed",
+			"here": 0,
+			"today": 1.0,
+			"stops": [
+				{
+					"id": "value:0",
+					"mark": "value",
+					"name": "Estimated",
+					"label": "Wed 2 Dec 2026",
+					"short": "Dec 2026",
+					"day": "2026-12-02",
+					"done": true,
+					"fig": {
+						"amount": "3413684",
+						"currency": "INR"
+					},
+					"text": [
+						{
+							"text": "Estimated at "
+						},
+						{
+							"fig": {
+								"amount": "3413684",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". "
+						},
+						{
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " of it is owed on the loan, and "
+						},
+						{
+							"fig": {
+								"amount": "1101620",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " is yours."
+						}
+					],
+					"quiet": [
+						{
+							"text": "Estimated at "
+						},
+						{
+							"fig": {
+								"amount": "3413684",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": ". "
+						},
+						{
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							}
+						},
+						{
+							"text": " is owed on the loan."
+						}
+					],
+					"pairs": [
+						{
+							"key": "own",
+							"label": "Yours",
+							"fig": {
+								"amount": "1101620",
+								"currency": "INR"
+							},
+							"tone": "own",
+							"apart": true
+						},
+						{
+							"key": "owed",
+							"label": "Owed on it",
+							"fig": {
+								"amount": "2312064",
+								"currency": "INR"
+							},
+							"tone": "owed"
+						}
+					],
+					"at": 1.0,
+					"size": 0.7995,
+					"line": 0.6773,
+					"lights": [
+						"value",
+						"own",
+						"loan"
+					]
+				}
+			],
+			"share": {
+				"kind": "slice",
+				"share": 0.0473,
+				"of": "everything in Property",
+				"total": {
+					"amount": "654913",
+					"currency": "GBP"
+				},
+				"count": 5,
+				"others": {
+					"amount": "623930",
+					"currency": "GBP"
+				},
+				"owners": [
+					{
+						"name": "Akash",
+						"share": 0.3334,
+						"fig": {
+							"amount": "1137895",
+							"currency": "INR"
+						}
+					},
+					{
+						"name": "Mashu",
+						"share": 0.3333,
+						"fig": {
+							"amount": "1137895",
+							"currency": "INR"
+						}
+					},
+					{
+						"name": "Mani",
+						"share": 0.3333,
+						"fig": {
+							"amount": "1137895",
+							"currency": "INR"
+						}
+					}
+				],
+				"taken": "2026-12-02",
+				"takenLabel": "Wed 2 Dec 2026"
+			}
 		}
 	},
 	"trail": {
@@ -408,7 +554,11 @@
 					"heights": [
 						0.5995,
 						0.0581
-					]
+					],
+					"time": {
+						"size": 0.5995,
+						"line": 0.9032
+					}
 				},
 				{
 					"say": {
@@ -438,7 +588,11 @@
 					"heights": [
 						0.6206,
 						0.0791
-					]
+					],
+					"time": {
+						"size": 0.6206,
+						"line": 0.8725
+					}
 				},
 				{
 					"say": {
@@ -468,7 +622,11 @@
 					"heights": [
 						0.6393,
 						0.0979
-					]
+					],
+					"time": {
+						"size": 0.6393,
+						"line": 0.8469
+					}
 				},
 				{
 					"say": {
@@ -498,7 +656,11 @@
 					"heights": [
 						0.6604,
 						0.119
-					]
+					],
+					"time": {
+						"size": 0.6604,
+						"line": 0.8199
+					}
 				},
 				{
 					"say": {
@@ -528,7 +690,11 @@
 					"heights": [
 						0.6792,
 						0.1377
-					]
+					],
+					"time": {
+						"size": 0.6792,
+						"line": 0.7973
+					}
 				},
 				{
 					"say": {
@@ -558,7 +724,11 @@
 					"heights": [
 						0.7002,
 						0.1588
-					]
+					],
+					"time": {
+						"size": 0.7002,
+						"line": 0.7733
+					}
 				},
 				{
 					"say": {
@@ -588,7 +758,11 @@
 					"heights": [
 						0.719,
 						0.1775
-					]
+					],
+					"time": {
+						"size": 0.719,
+						"line": 0.7531
+					}
 				},
 				{
 					"say": {
@@ -618,7 +792,11 @@
 					"heights": [
 						0.74,
 						0.1986
-					]
+					],
+					"time": {
+						"size": 0.74,
+						"line": 0.7317
+					}
 				},
 				{
 					"say": {
@@ -648,7 +826,11 @@
 					"heights": [
 						0.7588,
 						0.2173
-					]
+					],
+					"time": {
+						"size": 0.7588,
+						"line": 0.7136
+					}
 				},
 				{
 					"say": {
@@ -678,7 +860,11 @@
 					"heights": [
 						0.7799,
 						0.2384
-					]
+					],
+					"time": {
+						"size": 0.7799,
+						"line": 0.6943
+					}
 				},
 				{
 					"say": {
@@ -708,7 +894,11 @@
 					"heights": [
 						0.7995,
 						0.258
-					]
+					],
+					"time": {
+						"size": 0.7995,
+						"line": 0.6773
+					}
 				},
 				{
 					"say": {
@@ -738,7 +928,11 @@
 					"heights": [
 						0.8197,
 						0.2782
-					]
+					],
+					"time": {
+						"size": 0.8197,
+						"line": 0.6606
+					}
 				},
 				{
 					"say": {
@@ -768,7 +962,11 @@
 					"heights": [
 						0.8384,
 						0.2969
-					]
+					],
+					"time": {
+						"size": 0.8384,
+						"line": 0.6458
+					}
 				},
 				{
 					"say": {
@@ -798,7 +996,11 @@
 					"heights": [
 						0.8595,
 						0.318
-					]
+					],
+					"time": {
+						"size": 0.8595,
+						"line": 0.63
+					}
 				},
 				{
 					"say": {
@@ -828,7 +1030,11 @@
 					"heights": [
 						0.8806,
 						0.3391
-					]
+					],
+					"time": {
+						"size": 0.8806,
+						"line": 0.6149
+					}
 				},
 				{
 					"say": {
@@ -858,7 +1064,11 @@
 					"heights": [
 						0.8993,
 						0.3578
-					]
+					],
+					"time": {
+						"size": 0.8993,
+						"line": 0.6021
+					}
 				},
 				{
 					"say": {
@@ -888,7 +1098,11 @@
 					"heights": [
 						0.9204,
 						0.3789
-					]
+					],
+					"time": {
+						"size": 0.9204,
+						"line": 0.5883
+					}
 				},
 				{
 					"say": {
@@ -918,7 +1132,11 @@
 					"heights": [
 						0.9391,
 						0.3976
-					]
+					],
+					"time": {
+						"size": 0.9391,
+						"line": 0.5766
+					}
 				},
 				{
 					"say": {
@@ -948,7 +1166,11 @@
 					"heights": [
 						0.9602,
 						0.4187
-					]
+					],
+					"time": {
+						"size": 0.9602,
+						"line": 0.5639
+					}
 				},
 				{
 					"say": {
@@ -978,7 +1200,11 @@
 					"heights": [
 						0.9789,
 						0.4375
-					]
+					],
+					"time": {
+						"size": 0.9789,
+						"line": 0.5531
+					}
 				},
 				{
 					"say": {
@@ -1008,7 +1234,11 @@
 					"heights": [
 						1.0,
 						0.4585
-					]
+					],
+					"time": {
+						"size": 1.0,
+						"line": 0.5415
+					}
 				}
 			]
 		}

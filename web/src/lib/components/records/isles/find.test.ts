@@ -58,6 +58,14 @@ describe('MA-497: finding records on the islands', () => {
 		expect(shares.length).toBeLessThan(up.length);
 	});
 
+	it('MA-502: what the search found is kept to, and nobody has worked out its figure', () => {
+		const only = new Set(['home', 'pune']);
+		expect(asksFor({ only })).toBe(true);
+		expect(fitting(isleOf('property'), records, { only }).map((t) => t.id)).toEqual(['home', 'pune']);
+		expect(fitting(isleOf('deposits'), records, { only })).toEqual([]);
+		expect(figOf(isleOf('property'), { only }, 2)).toBeUndefined();
+	});
+
 	it('MA-497: a record with no tags carries no word', () => {
 		const { thing, kind } = recOf('home');
 		const { tags: _none, ...bare } = thing;

@@ -1,10 +1,8 @@
-/** The credit card's days (MA-496, 1d): each statement is a swell on the water with a line of days under it, and the boat
- * stands at one of them. Everything here is made from days the api sent: a day becomes a place on the line, and nothing
- * about money is worked out. */
+/** The credit card's days (MA-496, MA-505): a statement with the days it asks for, and the next one where its day is on
+ * record. Everything here is made from days the api sent, and nothing about money is worked out. */
 import type { Bit } from '#lib/wealth/curve.ts';
 import type { CardDraw, Day } from '#lib/wealth/debt-drawn.ts';
 import type { Fig } from '#lib/wealth/overview.ts';
-import type { RecordSheet } from '#lib/wealth/records.ts';
 import { formatMoney } from '#lib/formatting/money.ts';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -20,8 +18,6 @@ export const monthName = (day: Day): string => MONTHS[new Date(time(day)).getUTC
 export const shortDay = (day: Day): string => `${String(new Date(time(day)).getUTCDate())} ${monthName(day)}`;
 /** "Fri 20 Nov", as the api's own words have it. */
 export const dayName = (day: Day): string => `${weekday(day).slice(0, 3)} ${shortDay(day)}`;
-export const daysOf = (n: number): string => (n === 1 ? '1 day' : `${String(n)} days`);
-
 /** The fewest days a wave is drawn over, and what it is drawn over when the record has no due day. */
 const LEAST = 5;
 const USUAL = 19;
@@ -146,52 +142,6 @@ export function dayAt(w: Swell, at: number): Day | undefined {
 	return w.day === undefined || (w.unknown && at === w.falls) ? undefined : dayAfter(w.day, at);
 }
 
-/** What is on the boat's plate: "20 Nov", "Today, 2 Dec", or "Paid" where no day is on record. */
-export function plateAt(w: Swell, at: number): string {
-	const day = dayAt(w, at);
-	if (day === undefined) return w.id === 'balance' ? 'Today' : 'Paid';
-	return w.today === at ? `Today, ${shortDay(day)}` : shortDay(day);
-}
-
-/** What is asked at a place: what is left of it today, and all of it before. */
-export function askedAt(draw: CardDraw, w: Swell, at: number): Fig | undefined {
-	const s = draw.statement;
-	if (!s || !stands(w, at)) return undefined;
-	return draw.state === 'part' || at === w.rest ? (s.left ?? s.fig) : s.fig;
-}
-
-/** What is true at a place, in a sentence or two. At rest, on the wave the card's own state is about, the api says it. */
-export function tellAt(draw: CardDraw, w: Swell | undefined, at: number, first: boolean): Bit[] {
-	if (!w || (first && at === w.rest)) return [...draw.say];
-	const day = dayAt(w, at);
-	if (w.id === 'next') {
-		const came = w.day === undefined ? '' : dayName(w.day);
-		const due =
-			w.due === undefined || w.day === undefined ? '' : ` It falls due on ${dayName(dayAfter(w.day, w.due))}.`;
-		return [
-			{
-				text: `${w.late ? `Its day was ${came}. It is not in yet.` : `It comes on ${came}.`} What it asks is not known.`
-			},
-			...(due ? [{ text: due }] : [])
-		];
-	}
-	const s = draw.statement;
-	const asked = askedAt(draw, w, at);
-	if (!s || !asked) {
-		const paid = s?.paidDay === undefined ? '' : `, paid in full on ${dayName(s.paidDay)}`;
-		return [{ text: `Nothing is owed on this statement${paid}.` }];
-	}
-	const bits: Bit[] = [
-		...(day === undefined || w.unknown ? [{ text: `It asked for ` }] : [{ text: `On ${dayName(day)}: ` }]),
-		{ fig: asked },
-		{ text: w.unknown ? '' : draw.state === 'part' ? ' left to pay' : ' to pay' }
-	];
-	if (s.minimum) bits.push({ text: ', or ' }, { fig: s.minimum }, { text: ' at the least' });
-	bits.push({ text: s.due === undefined ? '. No due day is on record.' : `, by ${dayName(s.due)}.` });
-	if (w.unknown) bits.push({ text: ' It was paid in full; the day is not on record.' });
-	return bits.filter((b) => b.fig !== undefined || b.text !== '');
-}
-
 /** A calendar leaf: its name, what is large on it, and the line under that. */
 export interface Leaf {
 	name: string;
@@ -245,50 +195,6 @@ function leftOf(w: Swell, at: number, paidDay: Day | undefined): Leaf {
 	return { name, big: String(left), foot: w.today === at ? 'from today' : `from ${shortDay(here)}` };
 }
 
-/** The line under the card's name on a phone. */
-export function lineOf(draw: CardDraw, w: Swell | undefined, at: number): string {
-	if (!w) return '';
-	if (w.id === 'balance') return 'No statement on record';
-	const due = w.due === undefined || w.day === undefined ? undefined : dayName(dayAfter(w.day, w.due));
-	if (w.id === 'next')
-		return w.day === undefined ? '' : w.late ? `${dayName(w.day)}, not in yet` : `Next statement ${dayName(w.day)}`;
-	if (stands(w, at)) {
-		if (due === undefined || w.due === undefined) return 'No due day on record';
-		return at > w.due ? `Was due ${due}` : `${daysOf(w.due - at)} left, due ${due}`;
-	}
-	if (draw.state === 'credit') return 'Nothing to pay';
-	if (w.since && draw.statement?.paidDay !== undefined)
-		return `Statement paid in full, ${dayName(draw.statement.paidDay)}`;
-	return draw.statement?.paidDay === undefined ? 'Paid in full' : `Paid in full, ${dayName(draw.statement.paidDay)}`;
-}
-
-export interface Flag {
-	/** The place its pole stands at. */
-	at: number;
-	head: string;
-	foot?: string;
-	/** It is paid: it carries a tick, never its colour alone. */
-	paid?: boolean;
-	/** The day the pole marks is not where it stands: it has none. */
-	loose?: boolean;
-}
-
-/** The flag at the end of a wave's days: when it is due, or that it is paid. */
-export function flagOf(draw: CardDraw, w: Swell, at: number): Flag | undefined {
-	if (w.id === 'balance') return undefined;
-	const due = w.due === undefined || w.day === undefined ? undefined : dayName(dayAfter(w.day, w.due));
-	if (w.id === 'next' || stands(w, at)) {
-		if (due === undefined || w.due === undefined) return undefined;
-		return at > w.due ? { at: w.long, head: 'Was due', foot: due, loose: true } : { at: w.due, head: 'Due', foot: due };
-	}
-	const head = draw.state === 'credit' ? 'Nothing to pay' : 'Paid in full';
-	if (draw.statement?.paidDay !== undefined && w.falls !== undefined)
-		return { at: w.falls, head, foot: dayName(draw.statement.paidDay), paid: true };
-	// no day on record: it stands past the last of them, where the boat is. A due day still to come is not one that was
-	const gone = w.today === undefined || w.due === undefined || w.today > w.due;
-	return { at: w.falls ?? w.long, head, paid: true, ...(due !== undefined && gone && { foot: `was due ${due}` }) };
-}
-
 /** A sentence as it is heard: each amount written out, or "hidden". */
 export function spoken(bits: readonly Bit[], hidden: boolean): string {
 	return bits
@@ -300,29 +206,4 @@ export function spoken(bits: readonly Bit[], hidden: boolean): string {
 				: (text ?? '')
 		)
 		.join('');
-}
-
-/** What the slider says at a place. */
-export function heard(draw: CardDraw, w: Swell | undefined, at: number, first: boolean, hidden: boolean): string {
-	const words = spoken(tellAt(draw, w, at, first), hidden);
-	const day = w && dayAt(w, at);
-	// the sentence of a wave that stands begins with its day
-	return day === undefined || words.startsWith(`On ${dayName(day)}`) ? words : `${dayName(day)}. ${words}`;
-}
-
-/** The name on the card, as cards have it: "Akash", for what is Akash’s. */
-export function holderOf(who: string): string {
-	return who.endsWith('’s') ? who.slice(0, -2) : who;
-}
-
-/** What stands on its back: the number and the bank the record holds, where it holds them (a private one never while amounts are hidden), and
- * what a card is. */
-export function backOf(sheet: Pick<RecordSheet, 'sections'>, end: readonly Bit[], hidden: boolean): string[] {
-	const out: string[] = [];
-	for (const s of sheet.sections)
-		if (s.kind === 'details')
-			for (const r of s.rows)
-				if (!r.blank && !(hidden && r.private) && (r.id === 'account_number' || r.id === 'held_with'))
-					out.push(`${r.label} ${r.value}`);
-	return [...out, ...end.flatMap((b) => (b.text ? [b.text] : []))];
 }

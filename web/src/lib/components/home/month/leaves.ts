@@ -102,7 +102,7 @@ export function sizesOf(items: readonly Payout[]): Map<string, Size> | undefined
 }
 
 /** The quiet line under a place: what it is, and any note. Whose it is follows, kept whole. */
-export const aboutOf = (p: Payout): string => [p.what, p.note].filter((x) => x !== undefined && x !== '').join(' · ');
+export const aboutOf = (p: Payout): string => [p.term, p.note].filter((x) => x !== undefined && x !== '').join(' · ');
 
 /** Whether the payouts of one day say the same on their quiet lines, so it is said once. */
 export const saysOnce = (day: PayDay): boolean =>

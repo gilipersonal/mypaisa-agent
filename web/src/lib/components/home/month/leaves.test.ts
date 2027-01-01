@@ -64,8 +64,8 @@ describe('MA-481 AC1: a day is one leaf', () => {
 		const two = (more: Partial<Payout>) =>
 			first(
 				daysOf([
-					payout('a', '2027-03-12', 78, { what: '1 yr deposit' }),
-					payout('b', '2027-03-12', 78, { what: '1 yr deposit', ...more })
+					payout('a', '2027-03-12', 78, { term: '1 yr deposit' }),
+					payout('b', '2027-03-12', 78, { term: '1 yr deposit', ...more })
 				])
 			);
 		expect(saysOnce(two({}))).toBe(true);
@@ -75,7 +75,7 @@ describe('MA-481 AC1: a day is one leaf', () => {
 	});
 
 	it('MA-481 AC1: the quiet line leaves out what it has not got', () => {
-		expect(aboutOf(payout('a', '2027-03-12', 78, { what: 'Policy', note: 'sum assured' }))).toBe(
+		expect(aboutOf(payout('a', '2027-03-12', 78, { term: 'Policy', note: 'sum assured' }))).toBe(
 			'Policy · sum assured'
 		);
 		expect(aboutOf(payout('a', '2027-03-12', 78, { note: 'sum assured' }))).toBe('sum assured');

@@ -4,28 +4,20 @@ import { describe, expect, it } from 'vitest';
 import type { PicFact, Picture } from '#lib/wealth/picture.ts';
 import type { FileRow, KeyDetail, RecordEdit, RecordSheet, SheetSection, Stat } from '#lib/wealth/records.ts';
 import {
-	detailSpans,
 	editsOf,
 	editTitle,
-	even,
 	eventWords,
-	factSpans,
 	find,
 	footOf,
-	footSpans,
 	headChips,
 	hush,
 	keptIn,
 	leftOf,
-	leftOut,
 	named,
 	pageOf,
-	pairs,
 	partsOf,
-	untold,
-	xirrOf
+	untold
 } from './page.ts';
-import { PicState } from './pic.svelte.ts';
 
 const edit = (field: string, label = field, current = '1'): RecordEdit => ({
 	recordId: 'fd',
@@ -76,67 +68,6 @@ const files = (rows: FileRow[], empty?: string): SheetSection => ({
 	rows,
 	...(empty === undefined ? {} : { empty })
 });
-const shares = (styles: readonly string[], letter: string): number[] =>
-	styles.map((s) =>
-		Number(
-			s
-				.split(';')
-				.find((x) => x.startsWith(`--${letter}:`))
-				?.slice(4)
-		)
-	);
-
-describe('MA-489 1a: no row of tiles ends short', () => {
-	it('spreads them over the fewest rows, the fuller ones first', () => {
-		expect(even(0, 5)).toEqual([]);
-		expect(even(5, 5)).toEqual([5, 5, 5, 5, 5]);
-		expect(even(7, 5)).toEqual([4, 4, 4, 4, 3, 3, 3]);
-		expect(even(3, 2)).toEqual([2, 2, 1]);
-	});
-
-	it('every row of every count adds up to a whole one, at each width', () => {
-		for (let n = 1; n <= 14; n += 1)
-			for (const max of [2, 3, 5, 6])
-				expect(even(n, max).reduce((sum, k) => sum + 1 / k, 0)).toBeCloseTo(
-					even(n, max).length === 0 ? 0 : Math.ceil(n / max),
-					9
-				);
-	});
-
-	it('pairs two short ones on a phone, and gives a long one or an odd one the row', () => {
-		expect(pairs([false, false, true, false])).toEqual([2, 2, 1, 1]);
-		expect(pairs([])).toEqual([]);
-	});
-
-	it('leaves out on a phone what the picture says, never the one way to correct it, to its file or to its page', () => {
-		expect(leftOut(fact('a', { drawn: true }))).toBe(true);
-		expect(leftOut(fact('a'))).toBe(false);
-		expect(leftOut(fact('a', { drawn: true, edit: edit('a') }))).toBe(false);
-		expect(leftOut(fact('a', { drawn: true, href: '/debts/loan' }))).toBe(false);
-		expect(leftOut(fact('a', { drawn: true, source: { kind: 'chat', text: 'From the chat' } as never }))).toBe(false);
-	});
-
-	it('six figures share a row on the widest card, unless one opens a page of its own', () => {
-		const six = Array.from({ length: 6 }, (_, i) => fact(String(i)));
-		expect(shares(factSpans(six), 'w')).toEqual([6, 6, 6, 6, 6, 6]);
-		expect(shares(factSpans(six), 'd')).toEqual([3, 3, 3, 3, 3, 3]);
-		expect(shares(factSpans([fact('loan', { href: '/debts/loan' }), ...six.slice(1)]), 'w')).toEqual([
-			3, 3, 3, 3, 3, 3
-		]);
-	});
-
-	it('a phone’s pairs skip the figures it leaves out', () => {
-		const some = [fact('a'), fact('b', { drawn: true }), fact('c'), fact('d', { text: 'Akash and Mashu, half each' })];
-		expect(shares(factSpans(some), 's')).toEqual([2, 1, 2, 1]);
-	});
-
-	it('the first detail stands alone on a phone, and the number never shares its row', () => {
-		const rows = [detail('n', '1'), detail('a', 'x'), detail('b', 'y'), detail('c', 'z', { private: true })];
-		expect(shares(detailSpans(rows), 's')).toEqual([1, 2, 2, 1]);
-		expect(detailSpans([])).toEqual([]);
-	});
-});
-
 describe('MA-489 1a: the head', () => {
 	it('drops the chip that said how soon it is money once the two tags say it, and keeps every other', () => {
 		const chips = [
@@ -147,24 +78,6 @@ describe('MA-489 1a: the head', () => {
 		expect(headChips({ chips })).toEqual(chips);
 		const tags = {} as unknown as NonNullable<RecordSheet['tags']>;
 		expect(headChips({ chips, tags }).map((c) => c.text)).toEqual(['An estimate']);
-	});
-
-	it('takes an account’s XIRR from its returns, with its working, and says plainly when there is none', () => {
-		const chip = { text: 'From pay-ins', tone: 'neutral', working: { title: 'How' } };
-		const returns = (text: string) =>
-			sheet([
-				{
-					kind: 'returns',
-					title: 'Returns',
-					aside: '',
-					cells: [{ id: 'xirr', label: 'XIRR', text, chip }]
-				} as unknown as SheetSection
-			]);
-		expect(xirrOf(returns('9.4%'))).toEqual({ ...chip, text: 'XIRR 9.4%' });
-		expect(xirrOf(returns('Not worked out'))?.text).toBe('XIRR · From pay-ins');
-		expect(xirrOf(sheet([]))).toBeUndefined();
-		const own = { text: 'XIRR 6% · Default' } as unknown as NonNullable<RecordSheet['xirr']>;
-		expect(xirrOf(sheet([], { xirr: own }))).toBe(own);
 	});
 });
 
@@ -225,19 +138,22 @@ describe('MA-489 1a: where each part of the record stands', () => {
 		} as unknown as SheetSection;
 		const parts = partsOf(sheet([inside, one]), picture());
 		expect(parts.lead).toEqual({ section: one, index: 1 });
-		expect(footOf(picture(), parts, false)[0]).toMatchObject({
-			id: 'inside',
-			title: 'Not on record',
-			sub: [{ text: 'Say it in the chat.' }]
-		});
+		// what is inside has its own place on the page, and with nothing on record there it says so itself
+		expect(parts.inside).toEqual({ section: inside, index: 0 });
 		const drawn = picture({
 			draw: { kind: 'graph', of: 'account' } as unknown as NonNullable<Picture['draw']>,
 			facts: [fact('a')]
 		});
-		// beside a graph, the strip lists what is inside; with nothing on record there, the tile still says so
-		const held = { kind: 'inside', title: 'Inside', rows: [{ name: 'A fund' }] } as unknown as SheetSection;
-		expect(partsOf(sheet([held, one]), drawn)).toMatchObject({ facts: [], lead: undefined, inside: undefined });
-		expect(partsOf(sheet([inside, one]), drawn).inside).toEqual({ section: inside, index: 0 });
+		expect(partsOf(sheet([inside, one]), drawn)).toMatchObject({ facts: [{ id: 'a' }], lead: undefined });
+	});
+
+	it('MA-501: how it grew, its balances, its returns and its payments each keep their own place', () => {
+		const some = ['curve', 'returns', 'ledger', 'events'].map(
+			(kind) => ({ kind, cells: [] }) as unknown as SheetSection
+		);
+		const parts = partsOf(sheet(some), picture());
+		expect([parts.curve, parts.returns, parts.ledger, parts.events].map((x) => x?.index)).toEqual([0, 1, 2, 3]);
+		expect(footOf(picture(), parts, false)).toEqual([]);
 	});
 
 	it('keeps an offer to decide what happens when it matures', () => {
@@ -310,39 +226,13 @@ describe('MA-489 1a: the lines a corrected figure leaves', () => {
 
 	it('stand on the page, but for those of the list that is open', () => {
 		expect(leftOf(kept, undefined)).toEqual([...kept.missing, ...kept.ledger]);
-		expect(leftOf(kept, 'ledger')).toEqual(kept.missing);
+		expect(leftOf(kept, 'others')).toEqual([...kept.missing, ...kept.ledger]);
 		expect(leftOf(kept, 'missing')).toEqual(kept.ledger);
 		expect(leftOf(kept, 'files')).toEqual([...kept.missing, ...kept.ledger]);
 	});
 });
 
 describe('MA-489 1a: the foot', () => {
-	const event = (title: string, more: object = {}) => ({ id: title, title, note: 'paid out', ...more });
-	const events = (rows: object[], aside: string, more: object = {}): SheetSection =>
-		({ kind: 'events', title: 'Events', aside, rows, ...more }) as unknown as SheetSection;
-
-	it('shows the newest event with how many there are, and lights a lone one', () => {
-		const fig = { amount: '5000', currency: 'INR' };
-		const many = sheet([events([event('Payout · Wed 2 Dec 2026', { fig }), event('Opened')], '21 events')]);
-		expect(footOf(picture(), partsOf(many, picture()), false)[0]).toMatchObject({
-			label: 'Events · 21',
-			title: 'Payout',
-			fig,
-			sub: [{ text: 'Wed 2 Dec 2026 · paid out' }],
-			lights: undefined
-		});
-		const one = sheet([events([event('Balance on record')], '1 event')]);
-		expect(footOf(picture({ event: 'age' }), partsOf(one, picture()), false)[0]).toMatchObject({
-			lights: 'age',
-			title: 'Balance on record'
-		});
-		const sips = sheet([events([event('Next: Thu 10 Dec')], '46 SIPs so far', { history: { years: [] } })]);
-		expect(footOf(picture({ event: 'age' }), partsOf(sips, picture()), false)[0]).toMatchObject({
-			label: 'Events · 46 SIPs so far',
-			lights: undefined
-		});
-	});
-
 	it('folds what is not on record into one tile that names it, and says what hides the number when all is', () => {
 		const some = sheet([
 			details([detail('a', 'x'), blank('Nominee'), blank('Scheme'), blank('Opened'), blank('Matures')])
@@ -369,37 +259,40 @@ describe('MA-489 1a: the foot', () => {
 		).toMatchObject({ title: 'No files yet', sub: [{ text: 'Send one in the chat.' }] });
 	});
 
-	it('has a way in to an account’s returns, its payments, what went in and what is not on record yet', () => {
-		const account = sheet([
-			{
-				kind: 'returns',
-				title: 'Returns',
-				cells: [{ id: 'gain', label: 'Gain', fig: { amount: '1', currency: 'GBP' } }]
-			},
-			{
-				kind: 'ledger',
-				title: 'Payments and balances',
-				payments: { label: 'Payments · 43' },
-				balances: { label: 'Balances · 8' }
-			},
-			{ kind: 'one_value' },
-			{ kind: 'went_in', title: 'What went in', aside: 'last 12 months', text: 'By month.' }
-		] as unknown as SheetSection[]);
+	it('has a way in to what went in, what is not on record yet and the steps to its value', () => {
+		const row = { source: { kind: 'file', file: 'f9' } };
+		const trail = { title: 'How it got here', steps: [{ rows: [row] }] } as unknown as NonNullable<
+			RecordSheet['trail']
+		>;
+		const account = sheet(
+			[
+				{ kind: 'one_value', note: 'One value so far', ask: 'Send a picture' },
+				{ kind: 'went_in', title: 'What went in', aside: 'last 12 months', text: 'By month.' }
+			] as unknown as SheetSection[],
+			{ trail }
+		);
 		const asks = [
 			{ title: 'What went in', note: 'the first payment', ask: 'Add it' },
-			{ title: 'When', note: '', ask: '' }
+			{ title: 'When', note: '', ask: '' },
+			{ title: 'A picture', note: '', ask: 'Send a picture' }
 		];
-		const drawn = picture({ asks });
-		const tiles = footOf(drawn, partsOf(account, drawn), false);
-		expect(tiles.map((t) => t.id)).toEqual(['returns', 'ledger', 'went_in', 'asks']);
-		expect(tiles[1]).toMatchObject({ title: 'Payments · 43', sub: [{ text: 'Balances · 8' }] });
-		expect(tiles[3]?.sub).toEqual([{ text: 'and 1 more' }]);
+		// the section in front already offers to send the picture
+		const tiles = footOf(picture({ asks }), partsOf(account, picture()), false);
+		expect(tiles.map((t) => t.id)).toEqual(['went_in', 'asks', 'trail']);
+		expect(tiles[1]?.sub).toEqual([{ text: 'and 1 more' }]);
+		const one = footOf(picture({ asks: asks.slice(0, 1) }), partsOf(account, picture()), false);
+		expect(one[1]?.sub).toEqual([{ text: 'the first payment' }]);
 	});
 
-	it('four tiles share a row on a wide page, and three do elsewhere', () => {
-		const tile = (id: string) => ({ id, label: id, title: id, sub: [], over: { kind: 'files' as const } });
-		expect(shares(footSpans(['a', 'b', 'c', 'd'].map(tile)), 'd')).toEqual([4, 4, 4, 4]);
-		expect(shares(footSpans(['a', 'b', 'c', 'd', 'e'].map(tile)), 'd')).toEqual([3, 3, 3, 2, 2]);
+	it('a note that the section in front already says is not said again', () => {
+		const note = (text: string) => ({ label: 'Note', title: 'Of note', text: [{ text }] });
+		const notes = [note('By month.'), note('Another.')];
+		const wentIn = { kind: 'went_in', title: 'What went in', text: 'By month.' } as unknown as SheetSection;
+		const income = { kind: 'income', note: 'Another.' } as unknown as SheetSection;
+		const said = (s: SheetSection) =>
+			footOf(picture(), partsOf(sheet([s]), picture({ notes })), false).map((t) => t.sub[0]?.text);
+		expect(said(wentIn)).toEqual(['Another.']);
+		expect(said(income)).toEqual(['By month.']);
 	});
 });
 
@@ -458,14 +351,6 @@ describe('MA-489 1a: small words', () => {
 		const whole = picture({ says: [loan, { key: 'own', text: [{ text: '47% is owned.' }], apart: true }, plain] });
 		const quiet = untold(whole);
 		expect(quiet.says).toEqual([{ key: 'loan', text: loan.quiet }, plain]);
-		// pressed, its tile says those words, and not the line at rest
-		const pic = new PicState(() => quiet);
-		pic.press('loan');
-		expect(pic.says).toEqual(loan.quiet);
-		// shown, the page says the whole of it
-		const shown = new PicState(() => whole);
-		shown.press('loan');
-		expect(shown.says).toEqual(loan.text);
 	});
 
 	it('hides both halves of a price times a number of shares', () => {

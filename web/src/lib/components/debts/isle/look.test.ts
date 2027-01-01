@@ -1,13 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import type { DebtThing } from '#lib/wealth/debt-drawn.ts';
 import type { PartTone } from '#lib/wealth/records.ts';
+import type { DebtPicWhat } from '#lib/wealth/what.ts';
 import { SAMPLES } from '../samples/samples.ts';
 import { lookOf, looksOf } from './look.ts';
 
+/** What the api says each kind is, when nothing else is known of it. */
+const WHATS: Record<DebtThing, DebtPicWhat> = {
+	mortgage: 'mortgage',
+	home_loan: 'home_loan',
+	car_loan: 'car_loan',
+	personal_loan: 'personal_loan',
+	bnpl: 'bnpl',
+	credit_card: 'credit_card',
+	other: 'other_loan'
+};
 let made = 0;
 const debt = (kind: DebtThing, more: { beingBuilt?: boolean; tone?: PartTone } = {}) => ({
 	id: `debt-${String(++made)}`,
 	kind,
+	what: WHATS[kind],
+	where: 'GB',
 	tone: more.tone ?? ('c5' as const),
 	...(more.beingBuilt !== undefined && { beingBuilt: more.beingBuilt })
 });
@@ -18,35 +31,41 @@ describe('which thing stands for a debt', () => {
 	it('MA-496: every kind has its own', () => {
 		const kinds: DebtThing[] = ['mortgage', 'home_loan', 'car_loan', 'personal_loan', 'bnpl', 'credit_card', 'other'];
 		expect(kinds.map((kind) => lookOf(debt(kind)).what)).toEqual([
-			'house',
-			'flats',
-			'car',
-			'letter',
-			'phone',
-			'raft',
-			'parcel'
+			'mortgage',
+			'home_loan',
+			'car_loan',
+			'personal_loan',
+			'bnpl',
+			'credit_card',
+			'other_loan'
 		]);
 	});
 
-	it('MA-496: the second car is a van, the third a car again, each in the next shade', () => {
+	it('MA-496: each is told its place among its kind, which makes the second car a van and shades them all', () => {
 		expect(whats([debt('car_loan'), debt('mortgage'), debt('car_loan'), debt('car_loan')])).toEqual([
-			'car 0',
-			'house 0',
-			'van 1',
-			'car 2'
+			'car_loan 0',
+			'mortgage 0',
+			'car_loan 1',
+			'car_loan 2'
 		]);
-		expect(whats([debt('personal_loan'), debt('personal_loan')])).toEqual(['letter 0', 'door 1']);
 	});
 
-	it('MA-496: a home still being built stands in its scaffolding and takes no shape from those that are built', () => {
+	it('MA-496: a home still being built stands in its scaffolding, whatever word was sent, and a finished one does not', () => {
 		expect(whats([debt('home_loan'), debt('home_loan', { beingBuilt: true }), debt('home_loan')])).toEqual([
-			'flats 0',
-			'frame 1',
-			'tower 2'
+			'home_loan 0',
+			'home_loan_building 1',
+			'home_loan 2'
 		]);
-		expect(whats([debt('home_loan', { beingBuilt: false })])).toEqual(['flats 0']);
+		const built = { ...debt('home_loan', { beingBuilt: false }), what: 'home_loan_building' as const };
+		expect(lookOf(built).what).toBe('home_loan');
 		// only a home is built: the word on another kind changes nothing
-		expect(whats([debt('car_loan', { beingBuilt: true })])).toEqual(['car 0']);
+		expect(whats([debt('car_loan', { beingBuilt: true })])).toEqual(['car_loan 0']);
+	});
+
+	it('MA-503: what the api says it is wins, and its country and the home it bought go with it', () => {
+		const said = { ...debt('other'), what: 'personal_loan' as const, where: 'IN' };
+		expect(lookOf(said)).toMatchObject({ what: 'personal_loan', where: 'IN' });
+		expect(lookOf({ ...debt('mortgage'), where: 'GB', form: 'flat' })).toMatchObject({ where: 'GB', form: 'flat' });
 	});
 
 	it('MA-496: a debt’s own page shows what the list shows, where the page knows its place', () => {
@@ -56,7 +75,7 @@ describe('which thing stands for a debt', () => {
 		for (const one of debts) {
 			const look = looks.get(one.id);
 			expect(look?.tone).toBe(one.tone);
-			if (one.kind !== 'home_loan') expect(lookOf(one, look?.nth), one.id).toEqual(look);
+			expect(lookOf(one, look?.nth), one.id).toEqual(look);
 		}
 	});
 });

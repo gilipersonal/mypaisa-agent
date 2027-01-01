@@ -456,6 +456,12 @@ def overpaid_in(d: Debt) -> dict[str, Decimal]:
     return out
 
 
+def regular_of(p: Payment, over: Decimal) -> Decimal:
+    """What a month's payment came to without what was overpaid that month, unrounded. The list of payments and the
+    loan's drawing both read a payment here, so the two say the same of it (MA-505)."""
+    return WIDE.subtract(WIDE.add(p.interest, p.principal), over)
+
+
 class Loan(NamedTuple):
     """A loan worked out from its terms (`loanOf`): its first month, its next payment's, its history as paid, what is
     left from today and its original plan; `open` when no end is on record. `past` is its history by its terms up to the

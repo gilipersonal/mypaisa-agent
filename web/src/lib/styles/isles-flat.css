@@ -80,7 +80,6 @@
 	--i3: color-mix(in srgb, var(--k) 30%, var(--mp-hero-ink));
 	--i4: color-mix(in srgb, var(--k) 7%, var(--mp-hero-ink));
 	--iw: color-mix(in srgb, var(--k) 38%, var(--mp-hero-ink));
-	--rose: var(--mp-up);
 	--quiet: var(--i3);
 }
 .wf .wf-k.wf-c4 {
@@ -108,7 +107,6 @@
 	--i3: color-mix(in srgb, var(--k) 78%, var(--mp-hero-ink));
 	--i4: color-mix(in srgb, var(--k) 34%, var(--mp-hero-ink));
 	--iw: var(--mp-chart-4);
-	--rose: color-mix(in srgb, var(--mp-up) 72%, var(--mp-hero));
 	--quiet: color-mix(in srgb, var(--i0) 40%, var(--mp-hero));
 }
 .wf.wf-night .wf-k.wf-c4 {
@@ -133,7 +131,6 @@
 	--q2: color-mix(in srgb, var(--i2) 34%, var(--quiet));
 	--q3: color-mix(in srgb, var(--i3) 34%, var(--quiet));
 	--q4: color-mix(in srgb, var(--i4) 34%, var(--quiet));
-	--qr: color-mix(in srgb, var(--rose) 34%, var(--quiet));
 }
 .wf .wf-thing.wf-out,
 .wf-one .wf-thing:not(.wf-on) {
@@ -143,7 +140,6 @@
 	--i3: var(--q3);
 	--i4: var(--q4);
 	--iw: var(--q2);
-	--rose: var(--qr);
 }
 .wf .wf-thing.wf-out {
 	opacity: 0.62;
@@ -214,9 +210,6 @@
 	fill: var(--mp-hero);
 	opacity: 0.5;
 }
-.wf .wf-wa {
-	fill: var(--water);
-}
 .wf .wf-wl {
 	fill: none;
 	stroke: var(--cloud);
@@ -226,15 +219,6 @@
 .wf-night .wf-wl {
 	stroke: var(--i3);
 	opacity: 0.6;
-}
-.wf .wf-rose {
-	fill: var(--rose);
-}
-.wf .wf-lost {
-	fill: none;
-	stroke: var(--mp-down);
-	stroke-width: 1.8;
-	stroke-dasharray: 3.5 2.5;
 }
 .wf .wf-bm {
 	stop-color: var(--mp-chart-4);
@@ -351,9 +335,6 @@
 		color-mix(in srgb, var(--shade) 26%, transparent) 55%,
 		transparent
 	);
-}
-.wf:not(.wf-night) .wf-night-only {
-	display: none;
 }
 
 /* the thing looked at, stepped out before what stood in its way */

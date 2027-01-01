@@ -22,7 +22,7 @@ from tests.viewer import GUEST, Doc, World, leaves, moved, scaled, sharing, worl
 ALWAYS_ONE = {"$.kinds.part", "$.kinds.things.part", "$.stones.part"}
 THERE_OR_NOT = {f"$.{of}.kinds.{name}" for of in ("members", "places") for name in ("share", "ofIsle")}
 NOT_A_BAR = {"$.kinds.who.share", "$.kinds.where.share", "$.kinds.soon.share", "$.members.share", "$.places.share"}
-COUNTED = {"$.kinds.who.count", "$.kinds.where.count", "$.kinds.soon.count"}
+COUNTED = {"$.kinds.who.count", "$.kinds.where.count", "$.kinds.soon.count", "$.kinds.types.count"}
 TIME = {"$.kinds.things.gone"}
 
 

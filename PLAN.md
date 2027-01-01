@@ -2054,28 +2054,44 @@ proved before the maths arrives.
   debt's page is (Arun, 29 Dec 2026: "Make it illustrative with motion graphics and
   animations like you did for the debt details page"): every kind of asset has its own
   picture, true to its record and forecasting nothing its terms do not fix, with every
-  fact and control of today's page still there.
+  fact and control of today's page still there. Picked 1b, The island through time (Arun,
+  1 Jan 2027: "Build those four"): a ruler of the dates on record turns the island, and
+  the thing on it grows with each figure. It takes the place of MA-489's drawings; there
+  is no graph on the page, and a curve's figures stay in words. The iPhone follows its
+  boards when Arun says.
 - **Assets and Debts can be searched (MA-502, `ARCHITECTURE.md` §8.3, §8.4):** each of
   the two pages has a search, one press away, that finds an asset or a debt, or a whole
   type of them, and goes straight to it (Arun, 29 Dec 2026: "search for a particular asset
-  or asset type or debt type and drill down into it directly"). The app-wide Search
-  stays phase 8's.
+  or asset type or debt type and drill down into it directly"). Picked 2b, One place to
+  look (Arun, 1 Jan 2027: "Build those four"): a field opens a wall of types, and typing
+  turns it into results. The "Show all" lists stay beside it, and what was looked at
+  lately is kept on the device alone. The app-wide Search stays phase 8's.
 - **A picture is what it stands for (MA-503, `ARCHITECTURE.md` §8.3, §8.4):** a house
   for a house, a safe for a fixed deposit, a passbook for a PPF, gold bars for gold:
   each kind of asset and debt gets a picture of its own that says what it is at a
   glance, on the islands, in the lists and on its own page (Arun, 29 Dec 2026: "The
   pictures ... should be more relevant. Right now it shows tree blocks or something
   like that"). The Assets page is otherwise kept as it is, and a thing's size still
-  says its amount.
+  says its amount. Picked the first picture of every pair (Arun, 1 Jan 2027: "Build those
+  four"), so an investment account is a briefcase everywhere. A property says whether it
+  is a house, a flat, a villa or a plot in a field of its own, else by its name, else by
+  its country.
 - **Home gets a look of its own (MA-504, `ARCHITECTURE.md` §8.3, §8.4):** Home stops
   looking like Assets and becomes the overall view: the total, what is ours and what is
   owed in one picture, then a door to each part (Arun, 30 Dec 2026: "I need the home page
   to have something little different. It will show the overall view of the app"). Every
-  fact Home carries today stays.
+  fact Home carries today stays. Picked h1, The home being paid for (Arun, 1 Jan 2027:
+  "Build those four"): a house whose storeys are what is owned, under a cloth that is what
+  is owed and comes down as the months go by. It takes the place of the five islands on
+  Home; Assets keeps them.
 - **A debt's own page moves more (MA-505, `ARCHITECTURE.md` §8.3, §8.4):** it builds on the
   paper mountain and the islands, drawn together with an asset's own page so that the two
   speak one language, and a debt with only its balance on record gets as good a page as a
-  mortgage (Arun, 30 Dec 2026: "more beautiful and eye-catching").
+  mortgage (Arun, 30 Dec 2026: "more beautiful and eye-catching"). Picked d2, The island
+  through time (Arun, 1 Jan 2027: "Build those four"), the twin of an asset's page on one
+  engine: the lender's chain holds the island until the last payment. It takes the place
+  of the paper range on one debt's page; Debts itself keeps the range. Debts that stand
+  level, and those with no end, are built the same way, though the round drew only three.
 - **The Mac's household copied to dev (MA-490, `ARCHITECTURE.md` §17.1):** one
   command, by the owner's own hand, brings dev's records up to the Mac's, kept
   files and the change log included; it saves dev's table to a file first, leaves

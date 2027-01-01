@@ -1,7 +1,7 @@
 /** An island's own ground in the drawn world (MA-497): its turf, 210 units wide with 0,0 in its middle, and the rock under
  * it. The area of the whole face is the island's amount, so `face` is what every size on the picture is worked out from. */
 import type { IsleKind } from '../types.ts';
-import { type Pen, scatter, way } from './pen.ts';
+import { type Ink, type Pen, scatter, way } from './pen.ts';
 
 type Point = readonly [number, number];
 type Edge = readonly [left: readonly Point[], right: readonly Point[]];
@@ -123,7 +123,73 @@ export function roots(p: Pen, kind: IsleKind): void {
 /** Where the turf hangs over the rock in tongues. */
 const TONGUES = [101, 92, 84, 73, 62, 52, 40, 29, 17, 6, -6, -18, -28, -41, -51, -63, -73, -84, -93, -101];
 
-/** The turf, with what is the kind's own on it: a path, furrows, shallows, or a harbour whose water falls over the edge. */
+function tree(pen: Pen, x: number, y: number, s: number, dark: Ink, lit: Ink): void {
+	pen.group({ transform: way`translate(${x} ${y}) scale(${s})` }, (p) => {
+		p.path('i0', 'M-3 0 L-2 -20 L-9 -28 L-7 -30 L-1 -24 L0 -34 L3 -34 L2.5 -23 L9 -29 L10.5 -27 L3 -18 L4 0Z');
+		p.path(
+			dark,
+			'M-24 -34 q-8 -12 4 -18 q0 -14 15 -14 q10 -9 20 0 q15 2 12 16 q9 10 -2 17 q-8 7 -19 2 q-9 7 -18 1 q-9 2 -12 -4Z'
+		);
+		p.path(lit, 'M-19 -40 q-4 -9 5 -12 q1 -10 12 -9 q7 -5 13 0 q-9 2 -9 8 q-9 0 -9 8 q-7 -1 -12 5Z');
+	});
+}
+function bush(pen: Pen, x: number, y: number, w: number, dark: Ink, lit: Ink): void {
+	pen.group({ transform: way`translate(${x} ${y}) scale(${w})` }, (p) => {
+		p.path(dark, 'M-1 0q-.1 -.7 .6 -.7q.3 -.5 .8 -.1q.7 0 .6 .8Z');
+		p.path(lit, 'M-.8 -.3q0 -.4 .5 -.4q-.1 .3 -.5 .4Z');
+	});
+}
+
+/** A path to the house in front, tufts of grass, and trees behind. */
+function garden(p: Pen): void {
+	p.path('i4', 'M-22 6 Q0 10 18 15 L30 20 L6 21 Q-10 13 -30 9Z');
+	p.path('l1', 'M-94 2l2 -5l2 5M-60 12l2 -5l2 5M66 12l2 -5l2 5M94 4l2 -5l2 5', 1.1);
+	tree(p, -88, -7, 0.86, 'i1', 'i2');
+	tree(p, 92, -8, 0.6, 'i0', 'i1');
+	tree(p, 18, -16, 0.66, 'i1', 'i2');
+	bush(p, -98, 3, 6, 'i0', 'i1');
+	bush(p, 98, 5, 5, 'i1', 'i2');
+}
+/** A street between every two rows, its kerb and the broken line down its middle. */
+function streets(p: Pen): void {
+	p.path('i4', 'M-98 -2Q0 -22 98 -2L101 6Q0 -12 -101 6Z');
+	p.path('i4', 'M-101 6Q0 30 101 6L84 13Q0 27 -84 13Z');
+	p.path('i2', 'M-94 -6Q0 -18 94 -6L97 -2.5Q0 -14 -97 -2.5Z');
+	p.path('i2', 'M-101 5Q0 15 101 5L97 9Q0 20 -97 9Z');
+	p.group({ 'stroke-dasharray': '5 5' }, (line) => {
+		line.path('wl', 'M-90 -4.4Q0 -16 90 -4.4M-94 7.2Q0 17.5 94 7.2', 0.9);
+	});
+}
+/** Stepping stones from the island's edge up to where one sits. */
+const STONES = [[-4, 18.5, 5], [5, 14.5, 4.4], [-3, 11, 4], [7, 8, 3.6], [16, 5.5, 3.2], [-13, 8.5, 3.6], [-22, 6, 3.2]] as const; // prettier-ignore
+function terrace(p: Pen): void {
+	p.path('i2', 'M-60 -14q20 -5 44 -4q-10 5 -26 6zM40 14q22 -2 36 -7q-6 9 -30 10z');
+	for (const [x, y, wide] of STONES) p.oval('i4', x, y, wide, wide * 0.36);
+	bush(p, -97, 3, 6, 'i0', 'i1');
+	bush(p, 97, 4, 5, 'i1', 'i2');
+}
+/** A paved square with a walk up from the island's edge, and round trees behind it. */
+function square(p: Pen): void {
+	tree(p, -90, -6, 0.52, 'i1', 'i2');
+	tree(p, -64, -12, 0.62, 'i0', 'i1');
+	tree(p, 66, -12, 0.58, 'i1', 'i2');
+	tree(p, 91, -5, 0.5, 'i0', 'i1');
+	p.oval('i2', 0, 3, 92, 14.5);
+	p.oval('i4', 0, 2.4, 90, 13.8);
+	p.path('i4', 'M-13 12L-16 20.5Q0 22 16 20.5L13 12Z');
+	p.path('l2', 'M-76 -1Q0 -14 76 -1M-86 4Q0 -9 86 4M-82 9Q0 20 82 9M-13 15L-16 20.5M13 15L16 20.5', 0.9);
+	bush(p, -99, 4, 5, 'i0', 'i1');
+	bush(p, 99, 5, 5, 'i1', 'i2');
+}
+/** What is the kind's own on its turf; the deposits' is their hill. */
+const LAID: Partial<Record<IsleKind, (p: Pen) => void>> = {
+	property: garden,
+	investments: streets,
+	pensions: terrace,
+	cash: square
+};
+
+/** The turf, with what is the kind's own on it. */
 export function lawn(p: Pen, kind: IsleKind): void {
 	let turf = 'M-105 1 C-104 11 -66 21 0 21 C66 21 104 11 105 1';
 	let shade = 'M-88 10L0 22L88 10';
@@ -135,21 +201,7 @@ export function lawn(p: Pen, kind: IsleKind): void {
 	p.path('sd', way`${shade}Z`);
 	p.path('i3', 'M-105 1 C-104 -13 -58 -20 0 -20 C58 -20 104 -13 105 1 C104 11 66 21 0 21 C-66 21 -104 11 -105 1Z');
 	p.path('i2', way`${turf}Z`);
-	if (kind === 'property') {
-		p.path('i4', 'M-22 6 Q0 10 18 15 L30 20 L6 21 Q-10 13 -30 9Z');
-		p.path('l1', 'M-94 2l2 -5l2 5M-60 12l2 -5l2 5M66 12l2 -5l2 5M94 4l2 -5l2 5', 1.1);
-	} else if (kind === 'investments') {
-		p.path('l2', 'M-86 -6Q0 -17 86 -6M-97 2Q0 -9 97 2M-88 10Q0 1 88 10M-60 17Q0 10 60 17', 1.4);
-	} else if (kind === 'pensions') {
-		p.path('i2', 'M-60 -14q20 -5 44 -4q-10 5 -26 6zM40 14q22 -2 36 -7q-6 9 -30 10z');
-	} else if (kind === 'cash') {
-		p.oval('i0', 0, 0.6, 91, 15.5);
-		p.oval('wa', 0, 2, 89, 14.5);
-		p.path('wl', 'M-60 -3h22M-20 -7h30M34 -2h26M-44 8h28M8 11h32', 1.2);
-		p.path('wa', 'M-40 14 Q-36 22 -38 44 L-41 60 H-22 L-20 40 Q-20 24 -16 16Z');
-		p.path('wl', 'M-34 18q2 14 -1 38M-27 19q1 16 -2 36', 1.6);
-		p.path('cl', 'M-54 66 q-2 -8 7 -8 q3 -7 12 -5 q8 -5 13 2 q9 0 9 8 q4 0 4 5Z');
-	}
+	LAID[kind]?.(p);
 }
 
 /** Crumbs of rock that have come loose and float under it. */

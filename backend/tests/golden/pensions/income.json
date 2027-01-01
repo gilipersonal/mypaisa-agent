@@ -33,7 +33,7 @@
 			},
 			"now": "Now",
 			"begins": "From 65",
-			"note": "There is no pot, so there is no growth graph and it is not added to what we own. It is listed with the pensions, and counts as income later."
+			"note": "There is no pot, so nothing grows here and it is not added to what we own. It is listed with the pensions, and counts as income later."
 		},
 		{
 			"kind": "details",
@@ -228,14 +228,55 @@
 		],
 		"notes": [
 			{
-				"label": "Why there is no graph",
+				"label": "Why it is not in what we own",
 				"title": "What it will pay",
 				"text": [
 					{
-						"text": "There is no pot, so there is no growth graph and it is not added to what we own. It is listed with the pensions, and counts as income later."
+						"text": "There is no pot, so nothing grows here and it is not added to what we own. It is listed with the pensions, and counts as income later."
 					}
 				]
 			}
-		]
-	}
+		],
+		"time": {
+			"shows": "plain",
+			"here": 0,
+			"today": 0.0,
+			"stops": [
+				{
+					"id": "begins",
+					"mark": "unlock",
+					"name": "It begins",
+					"label": "From 65",
+					"short": "From 65",
+					"fig": {
+						"amount": "540",
+						"currency": "GBP",
+						"post": " a month"
+					},
+					"text": [
+						{
+							"text": "It pays nothing yet. It will pay "
+						},
+						{
+							"fig": {
+								"amount": "540",
+								"currency": "GBP",
+								"post": " a month"
+							}
+						},
+						{
+							"text": " from 65, for life."
+						}
+					],
+					"at": 1.0,
+					"lights": [
+						"later",
+						"now"
+					]
+				}
+			]
+		}
+	},
+	"what": "workplace_pension",
+	"where": "GB"
 }

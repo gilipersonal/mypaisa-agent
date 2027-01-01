@@ -184,8 +184,8 @@ describe('MA-481: what pays out, as calendar leaves', () => {
 	const shared: Payouts = {
 		...pay,
 		items: [
-			{ ...nth(0), place: 'Lotus Bank, Park Road', what: '1 yr deposit', digits: '…2041' },
-			{ ...nth(0), id: 'twin', place: 'Lotus Bank, Park Road', what: '1 yr deposit', digits: '…2042' },
+			{ ...nth(0), place: 'Lotus Bank, Park Road', term: '1 yr deposit', digits: '…2041' },
+			{ ...nth(0), id: 'twin', place: 'Lotus Bank, Park Road', term: '1 yr deposit', digits: '…2042' },
 			...pay.items.slice(1)
 		]
 	};
@@ -219,7 +219,7 @@ describe('MA-481: what pays out, as calendar leaves', () => {
 		expect(text(first)).toContain('Lotus Bank, Park Road …2041');
 		expect(text(first)).toContain('Lotus Bank, Park Road …2042');
 		expect(first).toContain('hm-many');
-		const apart = { ...shared, items: shared.items.map((p, i) => (i === 1 ? { ...p, what: '2 yr deposit' } : p)) };
+		const apart = { ...shared, items: shared.items.map((p, i) => (i === 1 ? { ...p, term: '2 yr deposit' } : p)) };
 		expect(text(need(days(on(apart))[0]))).toMatch(/1 yr deposit · .* 2 yr deposit · /);
 	});
 

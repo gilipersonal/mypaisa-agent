@@ -1,15 +1,54 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { sizeOf } from '#lib/pictures/solid/things.ts';
+import type { DepositWhat } from '#lib/wealth/what.ts';
 import { deposits } from './deposits.ts';
 import { makeStuff } from './stuff.ts';
-import type { WorldThing } from './types.ts';
+import type { ThingModel, WorldThing } from './types.ts';
 
 const NOW = '2026-12-02';
-const make = (things: WorldThing[], now = NOW) =>
-	deposits(makeStuff(THREE, false), { things, r: 3, tone: 'c5', now }).things;
+const S = makeStuff(THREE, false);
+const model = (things: WorldThing[], o: { now?: string; hidden?: boolean; night?: boolean } = {}) =>
+	deposits(o.night ? makeStuff(THREE, true) : S, {
+		things,
+		r: 3,
+		tone: 'c5',
+		now: o.now ?? NOW,
+		hidden: o.hidden ?? false
+	});
+const make = (things: WorldThing[], now = NOW) => model(things, { now }).things;
 
-/** A jar with its flag is taller than one without. */
+/** One with its flag is taller than one without. */
 const heightOf = (things: WorldThing[], id: string, now = NOW): number => make(things, now)[id]?.h ?? 0;
+
+const WHATS: readonly DepositWhat[] = [
+	'fixed_deposit',
+	'fixed_saver',
+	'mis',
+	'kvp',
+	'ppf',
+	'life_policy',
+	'ulip',
+	'rent_deposit'
+];
+const KINDS = WHATS.map((what, i): WorldThing => ({
+	id: what,
+	what,
+	where: 'IN',
+	part: 0.9 ** i,
+	pays: `${String(2026 + (i % 4))}-06-01`
+}));
+const nodeOf = (thing: ThingModel | undefined): THREE.Object3D => thing?.node ?? new THREE.Object3D();
+/** What its own node is made of. */
+function meshes(thing: ThingModel | undefined): THREE.Mesh[] {
+	const found: THREE.Mesh[] = [];
+	nodeOf(thing).traverse((part) => {
+		if (part instanceof THREE.Mesh) found.push(part as THREE.Mesh);
+	});
+	return found;
+}
+const triangles = (thing: ThingModel | undefined): number =>
+	meshes(thing).reduce((sum, { geometry }) => sum + geometry.getAttribute('position').count / 3, 0);
 
 describe('MA-497: the terraces', () => {
 	it('stands the soonest lowest and nearest, and one with no day at the top', () => {
@@ -36,7 +75,7 @@ describe('MA-497: the terraces', () => {
 		expect(heightOf(one, 'a', '2026-12-21')).toBe(plain);
 	});
 
-	it('keeps a jar of its own for a small one in a crowd that is about to pay', () => {
+	it('keeps a thing of its own for a small one in a crowd that is about to pay', () => {
 		const crowd = Array.from({ length: 60 }, (_, i): WorldThing => ({ id: `d${String(i)}`, part: 0.95 ** i }));
 		crowd[55] = { id: 'd55', part: 0.05, pays: '2026-12-10' };
 		const things = make(crowd);
@@ -50,17 +89,82 @@ describe('MA-497: the terraces', () => {
 		expect(flown?.h).toBeGreaterThan(heightOf(things, 'a', '2020-01-01') * 1.3);
 	});
 
-	it('fills a jar to exactly how far its term has gone', () => {
-		const s = makeStuff(THREE, false);
-		const { things } = deposits(s, { things: [{ id: 'a', part: 1, gone: 0.5 }], r: 3, tone: 'c5', now: NOW });
-		const jar = things.a;
-		const mesh = jar?.node?.children[0] as THREE.Mesh;
-		const [at, colour] = [mesh.geometry.getAttribute('position'), mesh.geometry.getAttribute('color')];
-		const clay = s.paint('c5');
-		/* The dark clay ends in the plain clay, at half the height of the jar's neck. */
-		const ends = Array.from({ length: at.count }, (_, i) => i)
-			.filter((i) => Math.abs(colour.getX(i) - clay.r) < 1e-6 && Math.abs(colour.getZ(i) - clay.b) < 1e-6)
-			.map((i) => at.getY(i) / (2 * (jar?.r ?? 1)));
-		expect(Math.min(...ends)).toBeCloseTo(0.41, 5);
+	it('closes a ring of gold to exactly how far its term has gone', () => {
+		/* By night the ring is all that shines by itself. */
+		const shining = (gone: number): number => {
+			const s = makeStuff(THREE, true);
+			const { things } = deposits(s, { things: [{ id: 'a', part: 1, gone }], r: 3, tone: 'c5', now: NOW });
+			const ring = meshes(things.a).find(({ material }) => material === s.skins[1]);
+			const at = ring?.geometry.getAttribute('position');
+			const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+			let sum = 0;
+			for (let i = 0; at && i < at.count; i += 3) {
+				a.fromBufferAttribute(at, i);
+				b.fromBufferAttribute(at, i + 1).sub(a);
+				c.fromBufferAttribute(at, i + 2).sub(a);
+				sum += Math.max(0, b.cross(c).z);
+			}
+			return sum;
+		};
+		expect(shining(0)).toBe(0);
+		expect(shining(0.5) / shining(1)).toBeCloseTo(0.5, 2);
+		expect(shining(0.25) / shining(1)).toBeCloseTo(0.25, 2);
+	});
+});
+
+describe('MA-503: on the terraces stands the thing each record is', () => {
+	it('gives every one a front true to its amount, whatever its shape', () => {
+		const things = make(KINDS);
+		const whole = KINDS.map(({ id, part, what = 'fixed_deposit' }) => {
+			const size = sizeOf(S, what, { country: 'IN' });
+			const scale = (things[id]?.h ?? 0) / size.h;
+			return (size.face * scale * scale) / part;
+		});
+		for (const one of whole) expect(one).toBeCloseTo(whole[0] ?? 0, 6);
+	});
+
+	it('draws a safe where nobody says what a record is', () => {
+		const [said, unsaid] = [make([{ id: 'a', part: 1, what: 'fixed_deposit' }]), make([{ id: 'a', part: 1 }])];
+		expect(triangles(unsaid.a)).toBe(triangles(said.a));
+		expect(triangles(make([{ id: 'a', part: 1, what: 'ppf' }]).a)).not.toBe(triangles(said.a));
+	});
+
+	it('locks what cannot be reached yet', () => {
+		const one = (locked: boolean): number => triangles(make([{ id: 'a', part: 1, locked }]).a);
+		expect(one(true)).toBeGreaterThan(one(false));
+	});
+
+	it('with amounts hidden covers as much with each, and stands them by their days and not as they came', () => {
+		const things = KINDS.map((thing) => ({ ...thing, part: 1 }));
+		const there = (given: WorldThing[]) =>
+			Object.entries(model(given, { hidden: true }).things)
+				.map(([id, { at, h, r }]) => ({ id, at, h, r }))
+				.sort((a, b) => (a.id < b.id ? -1 : 1));
+		expect(there(things.toReversed())).toEqual(there(things));
+	});
+
+	it('stands nothing in anything else, however many there are, and keeps their steps clear of one another', () => {
+		for (const count of [9, 36, 90]) {
+			const crowd = Array.from({ length: count }, (_, i): WorldThing => ({
+				id: `d${String(i)}`,
+				what: WHATS[i % WHATS.length] ?? 'mis',
+				part: 0.97 ** i,
+				pays: `${String(2026 + (i % 5))}-03-01`
+			}));
+			const all = Object.values(make(crowd));
+			expect(all).toHaveLength(count);
+			for (const [i, a] of all.entries())
+				for (const b of all.slice(0, i)) {
+					if (Math.abs(a.at[1] - b.at[1]) > 0.02) continue;
+					expect(Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2])).toBeGreaterThanOrEqual((a.r + b.r) * 0.9999);
+				}
+		}
+	});
+
+	it('is as high as its pavilion, which is what the camera frames it by', () => {
+		const { node } = model(KINDS);
+		const top = (part: THREE.Object3D | undefined): number =>
+			new THREE.Box3().setFromObject(part ?? new THREE.Object3D()).max.y;
+		expect(top(node)).toBe(top(node.getObjectByName('hill')));
 	});
 });

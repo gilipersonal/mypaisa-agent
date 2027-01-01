@@ -8,4 +8,4 @@
 
 **Shown.** To Arun on 1 Jan 2027, on the round's private Artifact: https://claude.ai/artifact/PUzQeQxNox1FSaFL9C23hP. Recommended: **d2, with MA-501's 1b**.
 
-**The pick.** Not yet.
+**The pick.** Arun, 1 Jan 2027, asked "Shall I build the four designs I recommend?": "Build those four". For a debt's own page that is **d2, The island through time**, the twin of MA-501's 1b: one engine turns both. A loan that only pays interest was not drawn in the round; it is built on the same island with its rock unchanged until the day the loan is cleared, and shown with the rest.

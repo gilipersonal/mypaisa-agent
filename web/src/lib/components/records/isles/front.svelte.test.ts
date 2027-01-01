@@ -108,6 +108,15 @@ describe('MA-497: what Assets’ islands show', () => {
 		expect(front.count).toBeGreaterThan(0);
 	});
 
+	it('MA-502: what the search found takes the place of whatever else was asked, until all are asked for', () => {
+		const { front, tags } = open();
+		tags.pick('illiquid');
+		front.keep({ only: new Set(['pune']) });
+		expect([tags.chosen, front.on, front.things.map((t) => t.id)]).toEqual([undefined, true, ['pune']]);
+		front.clear();
+		expect([front.only, front.on]).toEqual([undefined, false]);
+	});
+
 	it('MA-497: Assets come back to is as it was left, but an address that names a kind wins', () => {
 		const first = open().front;
 		first.near('pune');

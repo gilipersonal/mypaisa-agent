@@ -73,8 +73,11 @@ backend/src/mypaisa_agent/
                   since MA-497 Home and Assets as islands, every length on one scale (isles.py,
                   docs/backend/isles-design.md); since MA-496 Debts and one debt as a range: today's composers called
                   unchanged and `drawn` beside them (debts_page.py, debt_drawn.py, debt_sheet_drawn.py,
-                  docs/backend/debts-page-design.md; no stub twin, so the backend writes tests/golden/debt-drawn/); pure,
-                  and imports only domain
+                  docs/backend/debts-page-design.md; no stub twin, so the backend writes tests/golden/debt-drawn/);
+                  since MA-503 what a record is, for its picture (what.py: the kind says it, a property's `form`, else
+                  its name, else its country); since MA-501 an asset through its days, `Picture.time`
+                  (pictures/timeline.py and timeline_terms.py say which days, ruler.py places them;
+                  docs/backend/asset-page-design.md §9); pure, and imports only domain
   domain/         entities and value objects as frozen Pydantic models; pure, no I/O; what an investment account holds
                   inside it, as one field (inside.py), is MA-459's; which
                   figures a kept file gave (sources.py) is MA-463's; the shapes of an asset's picture (pictures.py)
@@ -85,8 +88,10 @@ backend/src/mypaisa_agent/
                   dev, written through the write service as the system; the kinds as data (kinds.json), a pure
                   plan, the guards, its own wiring; a file kept with a record before the chat takes files (keep.py,
                   MA-148), and which figures it gave (link.py, MA-463). Run through
-                  scripts/seed.sh local|dev|claim|keep|link (its --dry-run aside, which connects to
-                  nothing); nothing imports it
+                  scripts/seed.sh local|dev|claim|keep|link|upgrade (its --dry-run aside, which connects to
+                  nothing); nothing imports it. `scripts/seed.sh upgrade local|dev [--write]` (upgrade.py, MA-503)
+                  adds the kind versions a household lacks and moves its properties to the newest, kinds v5; a dry run
+                  unless --write. The owner's own tables are his to run it on, never an agent's
 ```
 
 - **Imports point one way:** `api -> services -> repositories -> domain`. Only `api` imports FastAPI or Starlette;

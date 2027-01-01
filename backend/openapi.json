@@ -1474,6 +1474,18 @@
           "end": {
             "$ref": "#/components/schemas/DebtEnd"
           },
+          "form": {
+            "enum": [
+              "silver",
+              "house",
+              "flat",
+              "villa",
+              "plot",
+              "building"
+            ],
+            "title": "Form",
+            "type": "string"
+          },
           "kind": {
             "$ref": "#/components/schemas/DebtThing"
           },
@@ -1492,6 +1504,24 @@
           "tone": {
             "$ref": "#/components/schemas/PartTone"
           },
+          "what": {
+            "enum": [
+              "mortgage",
+              "home_loan",
+              "home_loan_building",
+              "car_loan",
+              "personal_loan",
+              "bnpl",
+              "credit_card",
+              "other_loan"
+            ],
+            "title": "What",
+            "type": "string"
+          },
+          "where": {
+            "title": "Where",
+            "type": "string"
+          },
           "who": {
             "title": "Who",
             "type": "string"
@@ -1500,6 +1530,8 @@
         "required": [
           "today",
           "kind",
+          "what",
+          "where",
           "title",
           "tone",
           "who",
@@ -1654,7 +1686,7 @@
         "type": "object"
       },
       "DebtOnPage": {
-        "description": "One debt of the page. `size`, `was` and `lefts` are on the page's one scale; `lefts[i]` goes with\n`summary.runoff.months[i]`, to the month it ends, whose place is `at`.",
+        "description": "One debt of the page. `size`, `was` and `lefts` are on the page's one scale; `lefts[i]` goes with\n`summary.runoff.months[i]`, to the month it ends, whose place is `at`. `held` is who it is with, `by` without the\nplace in its brackets.",
         "properties": {
           "after": {
             "$ref": "#/components/schemas/Fig",
@@ -1675,6 +1707,22 @@
           },
           "end": {
             "$ref": "#/components/schemas/DebtEnd"
+          },
+          "form": {
+            "enum": [
+              "silver",
+              "house",
+              "flat",
+              "villa",
+              "plot",
+              "building"
+            ],
+            "title": "Form",
+            "type": "string"
+          },
+          "held": {
+            "title": "Held",
+            "type": "string"
           },
           "id": {
             "title": "Id",
@@ -1734,6 +1782,24 @@
             "title": "Was",
             "type": "number"
           },
+          "what": {
+            "enum": [
+              "mortgage",
+              "home_loan",
+              "home_loan_building",
+              "car_loan",
+              "personal_loan",
+              "bnpl",
+              "credit_card",
+              "other_loan"
+            ],
+            "title": "What",
+            "type": "string"
+          },
+          "where": {
+            "title": "Where",
+            "type": "string"
+          },
           "who": {
             "title": "Who",
             "type": "string"
@@ -1742,6 +1808,8 @@
         "required": [
           "id",
           "kind",
+          "what",
+          "where",
           "title",
           "tone",
           "owners",
@@ -2000,6 +2068,38 @@
         ],
         "type": "string"
       },
+      "DebtType": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "what": {
+            "enum": [
+              "mortgage",
+              "home_loan",
+              "home_loan_building",
+              "car_loan",
+              "personal_loan",
+              "bnpl",
+              "credit_card",
+              "other_loan"
+            ],
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "count",
+          "fig"
+        ],
+        "title": "DebtType",
+        "type": "object"
+      },
       "DebtsDrawn": {
         "description": "What the drawing of the Debts page is drawn from.",
         "properties": {
@@ -2038,6 +2138,13 @@
           "today": {
             "title": "Today",
             "type": "string"
+          },
+          "types": {
+            "items": {
+              "$ref": "#/components/schemas/DebtType"
+            },
+            "title": "Types",
+            "type": "array"
           }
         },
         "required": [
@@ -3434,6 +3541,51 @@
         "title": "HomeDraw",
         "type": "object"
       },
+      "HomeHouse": {
+        "description": "MA-504: what is owed, over the house of what is owned. `even` in a viewer's copy alone: every loan alike.",
+        "properties": {
+          "even": {
+            "const": true,
+            "title": "Even",
+            "type": "boolean"
+          },
+          "loans": {
+            "items": {
+              "$ref": "#/components/schemas/HomeHouseLoan"
+            },
+            "title": "Loans",
+            "type": "array"
+          },
+          "wide": {
+            "title": "Wide",
+            "type": "number"
+          }
+        },
+        "required": [
+          "wide",
+          "loans"
+        ],
+        "title": "HomeHouse",
+        "type": "object"
+      },
+      "HomeHouseLoan": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "tall": {
+            "title": "Tall",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "tall"
+        ],
+        "title": "HomeHouseLoan",
+        "type": "object"
+      },
       "HomeLargestCard": {
         "properties": {
           "rows": {
@@ -3503,7 +3655,7 @@
         "type": "object"
       },
       "HomeLoan": {
-        "description": "A loan or a card with a balance; `atMonth` is left out for one that stays as it is.",
+        "description": "A loan or a card with a balance; `atMonth` is left out for one that stays as it is. MA-504: `pays` its part of\nwhat is paid this month, `partPct` its part of what is owed in words.",
         "properties": {
           "atMonth": {
             "title": "Atmonth",
@@ -3519,6 +3671,18 @@
           },
           "ends": {
             "title": "Ends",
+            "type": "string"
+          },
+          "form": {
+            "enum": [
+              "silver",
+              "house",
+              "flat",
+              "villa",
+              "plot",
+              "building"
+            ],
+            "title": "Form",
             "type": "string"
           },
           "href": {
@@ -3544,9 +3708,17 @@
             "title": "Part",
             "type": "number"
           },
+          "partPct": {
+            "title": "Partpct",
+            "type": "string"
+          },
           "payment": {
             "$ref": "#/components/schemas/Fig",
             "title": "Payment"
+          },
+          "pays": {
+            "title": "Pays",
+            "type": "number"
           },
           "short": {
             "title": "Short",
@@ -3555,6 +3727,28 @@
           "stays": {
             "title": "Stays",
             "type": "string"
+          },
+          "what": {
+            "enum": [
+              "mortgage",
+              "home_loan",
+              "home_loan_building",
+              "car_loan",
+              "personal_loan",
+              "bnpl",
+              "credit_card",
+              "other_loan"
+            ],
+            "title": "What",
+            "type": "string"
+          },
+          "where": {
+            "title": "Where",
+            "type": "string"
+          },
+          "whose": {
+            "title": "Whose",
+            "type": "string"
           }
         },
         "required": [
@@ -3562,6 +3756,9 @@
           "name",
           "short",
           "href",
+          "what",
+          "where",
+          "whose",
           "ends",
           "left"
         ],
@@ -3636,7 +3833,7 @@
         "type": "object"
       },
       "HomeMonths": {
-        "description": "`months[0]` is today and `picks[0]` is \"all\"; `line`, `staysText` and `noneText` go with `debt`.",
+        "description": "`months[0]` is today and `picks[0]` is \"all\"; `line`, `staysText` and `noneText` go with `debt`. `house` is left\nout when nothing is owned, `outgoing` when nothing is owed.",
         "properties": {
           "debt": {
             "enum": [
@@ -3646,6 +3843,10 @@
             ],
             "title": "Debt",
             "type": "string"
+          },
+          "house": {
+            "$ref": "#/components/schemas/HomeHouse",
+            "title": "House"
           },
           "isles": {
             "$ref": "#/components/schemas/Isles"
@@ -3675,6 +3876,10 @@
           "noneText": {
             "title": "Nonetext",
             "type": "string"
+          },
+          "outgoing": {
+            "$ref": "#/components/schemas/HomeOutgoing",
+            "title": "Outgoing"
           },
           "owedLabel": {
             "title": "Owedlabel",
@@ -3709,6 +3914,56 @@
           "picks"
         ],
         "title": "HomeMonths",
+        "type": "object"
+      },
+      "HomeOutgoing": {
+        "description": "MA-504: what is paid each month, `steps[0]` today's, a step where it changes; `interest` all still to pay.",
+        "properties": {
+          "interest": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Interest"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/HomeOutgoingStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "title": "HomeOutgoing",
+        "type": "object"
+      },
+      "HomeOutgoingStep": {
+        "properties": {
+          "atMonth": {
+            "title": "Atmonth",
+            "type": "integer"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "none": {
+            "const": true,
+            "title": "None",
+            "type": "boolean"
+          },
+          "says": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Says",
+            "type": "array"
+          }
+        },
+        "required": [
+          "atMonth",
+          "fig"
+        ],
+        "title": "HomeOutgoingStep",
         "type": "object"
       },
       "HomeOwnCard": {
@@ -3752,9 +4007,22 @@
         "type": "object"
       },
       "HomeOwnedRow": {
+        "description": "One of the largest. MA-504: `side` is its width beside the largest's.",
         "properties": {
           "fig": {
             "$ref": "#/components/schemas/Fig"
+          },
+          "form": {
+            "enum": [
+              "silver",
+              "house",
+              "flat",
+              "villa",
+              "plot",
+              "building"
+            ],
+            "title": "Form",
+            "type": "string"
           },
           "href": {
             "title": "Href",
@@ -3772,6 +4040,10 @@
             "title": "Note",
             "type": "string"
           },
+          "side": {
+            "title": "Side",
+            "type": "number"
+          },
           "tone": {
             "enum": [
               "c1",
@@ -3782,6 +4054,40 @@
             ],
             "title": "Tone",
             "type": "string"
+          },
+          "what": {
+            "enum": [
+              "house",
+              "flat",
+              "villa",
+              "plot",
+              "building",
+              "savings_account",
+              "cash",
+              "fixed_deposit",
+              "fixed_saver",
+              "mis",
+              "kvp",
+              "ppf",
+              "life_policy",
+              "ulip",
+              "rent_deposit",
+              "share",
+              "mutual_fund",
+              "oeic",
+              "etf",
+              "commodity",
+              "investment_account",
+              "workplace_pension",
+              "sipp",
+              "nps"
+            ],
+            "title": "What",
+            "type": "string"
+          },
+          "where": {
+            "title": "Where",
+            "type": "string"
           }
         },
         "required": [
@@ -3790,7 +4096,9 @@
           "tone",
           "note",
           "fig",
-          "href"
+          "href",
+          "what",
+          "where"
         ],
         "title": "HomeOwnedRow",
         "type": "object"
@@ -3817,6 +4125,7 @@
         "type": "object"
       },
       "HomePayout": {
+        "description": "What pays out and when. MA-504: `ready` is what is ready to spend once its day's payouts are in.",
         "properties": {
           "atMonth": {
             "title": "Atmonth",
@@ -3832,6 +4141,18 @@
           },
           "digits": {
             "title": "Digits",
+            "type": "string"
+          },
+          "form": {
+            "enum": [
+              "silver",
+              "house",
+              "flat",
+              "villa",
+              "plot",
+              "building"
+            ],
+            "title": "Form",
             "type": "string"
           },
           "gets": {
@@ -3861,6 +4182,9 @@
             "title": "Place",
             "type": "string"
           },
+          "ready": {
+            "$ref": "#/components/schemas/Fig"
+          },
           "share": {
             "title": "Share",
             "type": "number"
@@ -3872,12 +4196,46 @@
             "$ref": "#/components/schemas/HomePayoutStory",
             "title": "Story"
           },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          },
           "wait": {
             "title": "Wait",
             "type": "string"
           },
           "what": {
+            "enum": [
+              "house",
+              "flat",
+              "villa",
+              "plot",
+              "building",
+              "savings_account",
+              "cash",
+              "fixed_deposit",
+              "fixed_saver",
+              "mis",
+              "kvp",
+              "ppf",
+              "life_policy",
+              "ulip",
+              "rent_deposit",
+              "share",
+              "mutual_fund",
+              "oeic",
+              "etf",
+              "commodity",
+              "investment_account",
+              "workplace_pension",
+              "sipp",
+              "nps"
+            ],
             "title": "What",
+            "type": "string"
+          },
+          "where": {
+            "title": "Where",
             "type": "string"
           },
           "whose": {
@@ -3893,10 +4251,13 @@
           "whose",
           "day",
           "soFar",
+          "ready",
           "on",
           "days",
           "wait",
-          "place"
+          "place",
+          "what",
+          "where"
         ],
         "title": "HomePayout",
         "type": "object"
@@ -3990,6 +4351,7 @@
         "type": "object"
       },
       "HomeSlice": {
+        "description": "A kind of what is owned. MA-504: `of`, on a member's or a country's pick, is that pick's part of the kind.",
         "properties": {
           "fig": {
             "$ref": "#/components/schemas/Fig"
@@ -4001,6 +4363,10 @@
           "label": {
             "title": "Label",
             "type": "string"
+          },
+          "of": {
+            "title": "Of",
+            "type": "number"
           },
           "pct": {
             "title": "Pct",
@@ -4332,6 +4698,13 @@
           "tone": {
             "$ref": "#/components/schemas/GroupTone"
           },
+          "types": {
+            "items": {
+              "$ref": "#/components/schemas/IsleType"
+            },
+            "title": "Types",
+            "type": "array"
+          },
           "where": {
             "items": {
               "$ref": "#/components/schemas/IslePart"
@@ -4360,6 +4733,7 @@
           "who",
           "where",
           "soon",
+          "types",
           "href",
           "things"
         ],
@@ -4478,7 +4852,7 @@
         "type": "object"
       },
       "IsleThing": {
-        "description": "A record on its island. Each of `up`, `down`, `built`, `pays`, `gone` and `locked` is left out where there is\nnothing to say.",
+        "description": "A record on its island. Each of `up`, `down`, `built`, `pays`, `gone`, `locked`, `form`, `held` and `handover` is\nleft out where there is nothing to say.",
         "properties": {
           "alt": {
             "$ref": "#/components/schemas/Fig",
@@ -4499,9 +4873,29 @@
           "fig": {
             "$ref": "#/components/schemas/Fig"
           },
+          "form": {
+            "enum": [
+              "silver",
+              "house",
+              "flat",
+              "villa",
+              "plot",
+              "building"
+            ],
+            "title": "Form",
+            "type": "string"
+          },
           "gone": {
             "title": "Gone",
             "type": "number"
+          },
+          "handover": {
+            "title": "Handover",
+            "type": "string"
+          },
+          "held": {
+            "title": "Held",
+            "type": "string"
           },
           "href": {
             "title": "Href",
@@ -4543,6 +4937,36 @@
             "title": "Up",
             "type": "number"
           },
+          "what": {
+            "enum": [
+              "house",
+              "flat",
+              "villa",
+              "plot",
+              "building",
+              "savings_account",
+              "cash",
+              "fixed_deposit",
+              "fixed_saver",
+              "mis",
+              "kvp",
+              "ppf",
+              "life_policy",
+              "ulip",
+              "rent_deposit",
+              "share",
+              "mutual_fund",
+              "oeic",
+              "etf",
+              "commodity",
+              "investment_account",
+              "workplace_pension",
+              "sipp",
+              "nps"
+            ],
+            "title": "What",
+            "type": "string"
+          },
           "where": {
             "title": "Where",
             "type": "string"
@@ -4564,9 +4988,59 @@
           "note",
           "part",
           "who",
-          "where"
+          "where",
+          "what"
         ],
         "title": "IsleThing",
+        "type": "object"
+      },
+      "IsleType": {
+        "description": "One finer type on an island: how many of its things are that, and what they come to.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "what": {
+            "enum": [
+              "house",
+              "flat",
+              "villa",
+              "plot",
+              "building",
+              "savings_account",
+              "cash",
+              "fixed_deposit",
+              "fixed_saver",
+              "mis",
+              "kvp",
+              "ppf",
+              "life_policy",
+              "ulip",
+              "rent_deposit",
+              "share",
+              "mutual_fund",
+              "oeic",
+              "etf",
+              "commodity",
+              "investment_account",
+              "workplace_pension",
+              "sipp",
+              "nps"
+            ],
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "count",
+          "fig"
+        ],
+        "title": "IsleType",
         "type": "object"
       },
       "Isles": {
@@ -5402,6 +5876,18 @@
           "fig": {
             "$ref": "#/components/schemas/Fig"
           },
+          "form": {
+            "enum": [
+              "silver",
+              "house",
+              "flat",
+              "villa",
+              "plot",
+              "building"
+            ],
+            "title": "Form",
+            "type": "string"
+          },
           "gain": {
             "$ref": "#/components/schemas/RowGain",
             "title": "Gain"
@@ -5452,8 +5938,42 @@
           "tags": {
             "$ref": "#/components/schemas/Tags"
           },
+          "what": {
+            "enum": [
+              "house",
+              "flat",
+              "villa",
+              "plot",
+              "building",
+              "savings_account",
+              "cash",
+              "fixed_deposit",
+              "fixed_saver",
+              "mis",
+              "kvp",
+              "ppf",
+              "life_policy",
+              "ulip",
+              "rent_deposit",
+              "share",
+              "mutual_fund",
+              "oeic",
+              "etf",
+              "commodity",
+              "investment_account",
+              "workplace_pension",
+              "sipp",
+              "nps"
+            ],
+            "title": "What",
+            "type": "string"
+          },
           "when": {
             "title": "When",
+            "type": "string"
+          },
+          "where": {
+            "title": "Where",
             "type": "string"
           },
           "xirr": {
@@ -5467,7 +5987,9 @@
           "lead",
           "name",
           "note",
-          "fig"
+          "fig",
+          "what",
+          "where"
         ],
         "title": "ListRow",
         "type": "object"
@@ -5524,11 +6046,15 @@
         "type": "object"
       },
       "LoanDraw": {
-        "description": "A loan's drawing; `top` is what a length of 1 stands for.",
+        "description": "A loan's drawing; `top` is what a length of 1 stands for, `course` the part of it that is one course of the\nrock.",
         "properties": {
           "all": {
             "$ref": "#/components/schemas/Fig",
             "title": "All"
+          },
+          "course": {
+            "title": "Course",
+            "type": "number"
           },
           "kind": {
             "const": "loan",
@@ -5560,6 +6086,17 @@
           "planEnd": {
             "$ref": "#/components/schemas/PlanEnd",
             "title": "Planend"
+          },
+          "read": {
+            "title": "Read",
+            "type": "string"
+          },
+          "reads": {
+            "items": {
+              "$ref": "#/components/schemas/LoanRead"
+            },
+            "title": "Reads",
+            "type": "array"
           },
           "since": {
             "enum": [
@@ -5662,7 +6199,7 @@
         "type": "object"
       },
       "LoanMonth": {
-        "description": "A loan after one month's payment; `n`, `paid`, `interest` and `off` are counted from the drawing's `since`.",
+        "description": "A loan after one month's payment; `n`, `paid`, `interest` and `off` are counted from the drawing's `since`, and\n`pay` is that month's alone.",
         "properties": {
           "below": {
             "$ref": "#/components/schemas/Fig",
@@ -5707,6 +6244,10 @@
             "$ref": "#/components/schemas/Fig",
             "title": "Paid"
           },
+          "pay": {
+            "$ref": "#/components/schemas/LoanPay",
+            "title": "Pay"
+          },
           "planY": {
             "title": "Plany",
             "type": "number"
@@ -5723,6 +6264,61 @@
           "leftY"
         ],
         "title": "LoanMonth",
+        "type": "object"
+      },
+      "LoanPay": {
+        "description": "One month's own payment: `off` and `interest` make `fig`, and `over` is beside it. The lengths are parts of the\nloan's largest payment.",
+        "properties": {
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "interest": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Interest"
+          },
+          "interestY": {
+            "title": "Interesty",
+            "type": "number"
+          },
+          "off": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Off"
+          },
+          "offY": {
+            "title": "Offy",
+            "type": "number"
+          },
+          "over": {
+            "$ref": "#/components/schemas/Fig",
+            "title": "Over"
+          }
+        },
+        "required": [
+          "fig"
+        ],
+        "title": "LoanPay",
+        "type": "object"
+      },
+      "LoanRead": {
+        "properties": {
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "left": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "leftY": {
+            "title": "Lefty",
+            "type": "number"
+          }
+        },
+        "required": [
+          "day",
+          "left",
+          "leftY"
+        ],
+        "title": "LoanRead",
         "type": "object"
       },
       "LoanYear": {
@@ -7302,6 +7898,10 @@
             "title": "Sums",
             "type": "array"
           },
+          "time": {
+            "$ref": "#/components/schemas/Timeline",
+            "title": "Time"
+          },
           "today": {
             "title": "Today",
             "type": "string"
@@ -7570,7 +8170,7 @@
         "type": "object"
       },
       "RecordSheet": {
-        "description": "One asset's sheet (GET /v1/assets/{record_id}). `missing` is present, and true, only for an id with no record, a\ndeleted one, or one a viewer is not shown; `masked` as on the Assets page.",
+        "description": "One asset's sheet (GET /v1/assets/{record_id}). `missing` is present, and true, only for an id with no record, a\ndeleted one, or one a viewer is not shown; `masked` as on the Assets page. `what` and `where` are left out of a\nmissing one alone.",
         "properties": {
           "admin": {
             "title": "Admin",
@@ -7590,6 +8190,18 @@
             },
             "title": "Chips",
             "type": "array"
+          },
+          "form": {
+            "enum": [
+              "silver",
+              "house",
+              "flat",
+              "villa",
+              "plot",
+              "building"
+            ],
+            "title": "Form",
+            "type": "string"
           },
           "id": {
             "title": "Id",
@@ -7669,6 +8281,40 @@
           "valueSource": {
             "$ref": "#/components/schemas/RowSource",
             "title": "Valuesource"
+          },
+          "what": {
+            "enum": [
+              "house",
+              "flat",
+              "villa",
+              "plot",
+              "building",
+              "savings_account",
+              "cash",
+              "fixed_deposit",
+              "fixed_saver",
+              "mis",
+              "kvp",
+              "ppf",
+              "life_policy",
+              "ulip",
+              "rent_deposit",
+              "share",
+              "mutual_fund",
+              "oeic",
+              "etf",
+              "commodity",
+              "investment_account",
+              "workplace_pension",
+              "sipp",
+              "nps"
+            ],
+            "title": "What",
+            "type": "string"
+          },
+          "where": {
+            "title": "Where",
+            "type": "string"
           },
           "xirr": {
             "$ref": "#/components/schemas/XirrChip",
@@ -9009,6 +9655,237 @@
         "title": "TextPart",
         "type": "object"
       },
+      "TimeFlow": {
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "number"
+          },
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "way": {
+            "enum": [
+              "in",
+              "out",
+              "fee"
+            ],
+            "title": "Way",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "at",
+          "way"
+        ],
+        "title": "TimeFlow",
+        "type": "object"
+      },
+      "TimePair": {
+        "properties": {
+          "apart": {
+            "const": true,
+            "title": "Apart",
+            "type": "boolean"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "tone": {
+            "enum": [
+              "own",
+              "owed",
+              "in",
+              "grew",
+              "up",
+              "down"
+            ],
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "TimePair",
+        "type": "object"
+      },
+      "TimeStop": {
+        "properties": {
+          "about": {
+            "const": true,
+            "title": "About",
+            "type": "boolean"
+          },
+          "at": {
+            "title": "At",
+            "type": "number"
+          },
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "done": {
+            "const": true,
+            "title": "Done",
+            "type": "boolean"
+          },
+          "fig": {
+            "$ref": "#/components/schemas/Fig"
+          },
+          "gone": {
+            "title": "Gone",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lights": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lights",
+            "type": "array"
+          },
+          "line": {
+            "title": "Line",
+            "type": "number"
+          },
+          "mark": {
+            "enum": [
+              "bought",
+              "value",
+              "opened",
+              "interest",
+              "payout",
+              "premium",
+              "credit",
+              "year",
+              "payment",
+              "balance",
+              "price",
+              "handover",
+              "unlock",
+              "end"
+            ],
+            "title": "Mark",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/TimePair"
+            },
+            "title": "Pairs",
+            "type": "array"
+          },
+          "quiet": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Quiet",
+            "type": "array"
+          },
+          "short": {
+            "title": "Short",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "number"
+          },
+          "text": {
+            "items": {
+              "$ref": "#/components/schemas/Bit"
+            },
+            "title": "Text",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "mark",
+          "name",
+          "label",
+          "short",
+          "text",
+          "at"
+        ],
+        "title": "TimeStop",
+        "type": "object"
+      },
+      "Timeline": {
+        "properties": {
+          "flows": {
+            "items": {
+              "$ref": "#/components/schemas/TimeFlow"
+            },
+            "title": "Flows",
+            "type": "array"
+          },
+          "here": {
+            "title": "Here",
+            "type": "integer"
+          },
+          "share": {
+            "$ref": "#/components/schemas/SliceDraw",
+            "title": "Share"
+          },
+          "shows": {
+            "enum": [
+              "owed",
+              "gain",
+              "coins",
+              "term",
+              "plain"
+            ],
+            "title": "Shows",
+            "type": "string"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/TimeStop"
+            },
+            "title": "Stops",
+            "type": "array"
+          },
+          "today": {
+            "title": "Today",
+            "type": "number"
+          }
+        },
+        "required": [
+          "shows",
+          "here",
+          "today",
+          "stops"
+        ],
+        "title": "Timeline",
+        "type": "object"
+      },
       "Trail": {
         "properties": {
           "aside": {
@@ -9235,6 +10112,21 @@
           "y"
         ],
         "title": "TriedStep",
+        "type": "object"
+      },
+      "TriedTime": {
+        "description": "MA-501: a try on the scale of the record's ruler.",
+        "properties": {
+          "line": {
+            "title": "Line",
+            "type": "number"
+          },
+          "size": {
+            "title": "Size",
+            "type": "number"
+          }
+        },
+        "title": "TriedTime",
         "type": "object"
       },
       "UserEntity": {
@@ -9524,6 +10416,10 @@
             },
             "title": "Steps",
             "type": "array"
+          },
+          "time": {
+            "$ref": "#/components/schemas/TriedTime",
+            "title": "Time"
           },
           "up": {
             "$ref": "#/components/schemas/Fig",

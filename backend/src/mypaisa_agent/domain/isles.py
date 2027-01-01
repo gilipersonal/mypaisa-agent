@@ -9,7 +9,7 @@ amount in words, and is blanked there too. The wealth maths composes it (`wealth
 from decimal import Decimal
 
 from mypaisa_agent.domain.base import DomainModel
-from mypaisa_agent.domain.bits import Change, GroupTone, KindId, LiquidityId, Tags
+from mypaisa_agent.domain.bits import AssetWhat, Change, Form, GroupTone, KindId, LiquidityId, Tags
 from mypaisa_agent.domain.overview import Fig
 
 
@@ -18,7 +18,9 @@ class IsleThing(DomainModel):
     `part` its part of the largest on the island; `up` and `down` how much of it rose or fell, both absent where that is
     not known; `built` False for a home still being built and absent for anything else; `pays` its day, "2028-04-09";
     `gone` how far through its term it is, which is time; `locked` when it cannot be taken yet. `who` are the members it
-    counts for and `where` its country."""
+    counts for and `where` its country. `what` is the thing its picture draws (MA-503) and `form` the variation of it.
+    `held` is the bank, provider or broker it is with (MA-502), never an account number; `handover` when a home being
+    built is handed over, "2029" or "2029-06", absent where the record says it any other way."""
 
     id: str
     name: str
@@ -38,6 +40,10 @@ class IsleThing(DomainModel):
     change: Change | None = None
     who: tuple[str, ...]
     where: str
+    what: AssetWhat
+    form: Form | None = None
+    held: str | None = None
+    handover: str | None = None
 
 
 class IslePart(DomainModel):
@@ -60,10 +66,20 @@ class IsleSoon(DomainModel):
     count: int
 
 
+class IsleType(DomainModel):
+    """One finer type on an island (MA-502), "fixed_deposit" of the deposits: how many of its things are that, and what
+    they come to."""
+
+    what: AssetWhat
+    count: int
+    fig: Fig
+
+
 class Isle(DomainModel):
     """A kind as an island. `fig` is the kind's own total on the page, `brief` the same short ("£655k"), `pct` its part
     of everything in words ("55.6% of what we own"), `part` its area on the one scale the islands and the stones share.
-    `things` is every record, the largest first."""
+    `things` is every record, the largest first; `types` what they are, the largest first too, and in `What`'s own order
+    for a viewer, whom the order would tell which is worth more."""
 
     id: KindId
     tone: GroupTone
@@ -78,6 +94,7 @@ class Isle(DomainModel):
     who: tuple[IslePart, ...] = ()
     where: tuple[IslePart, ...] = ()
     soon: tuple[IsleSoon, ...] = ()
+    types: tuple[IsleType, ...] = ()
     href: str
     things: tuple[IsleThing, ...]
 

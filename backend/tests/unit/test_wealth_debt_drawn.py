@@ -441,3 +441,72 @@ def test_ma496_overpaid_twice_in_a_month_is_counted_twice() -> None:
 def test_ma496_it_says_which_day_it_is_drawn_on() -> None:
     assert page_of(one())[1].today == "2026-12-24"
     assert v5_page()[1].today == "2026-12-02"
+
+
+# ---------- what a debt is, for its picture and for the search (MA-503, MA-502) ----------
+
+
+def test_ma503_every_debt_says_what_it_is_where_and_the_home_it_bought() -> None:
+    held = owing_world(
+        {
+            "a": owing("Mortgage · Willow", 90000, "mortgage"),
+            "b": owing("Home loan · Lotus", 80000, "home_loan", ccy="INR", linked="flat_jaipur"),
+            "c": owing("Home loan · Banyan", 70000, "home_loan", ccy="INR", linked="home"),
+            "d": owing("Phone plan", 300, "bnpl"),
+            "e": card("Everyday card", 20),
+        }
+    )
+    _, drawn = page_of(held)
+    assert {d.id: (d.what, d.where, d.form) for d in drawn.debts} == {
+        "a": ("mortgage", "GB", "house"),
+        "b": ("home_loan_building", "IN", "building"),
+        "c": ("home_loan", "IN", "house"),
+        "d": ("bnpl", "GB", None),
+        "e": ("credit_card", "GB", None),
+    }
+
+
+@each_page
+def test_ma503_a_loan_being_built_is_the_word_and_the_flag_alike(page: DebtsPage, drawn: DebtsDrawn) -> None:
+    for d in drawn.debts:
+        assert (d.what == "home_loan_building") == (d.being_built and d.kind == "home_loan"), d.id
+    del page
+
+
+@pytest.mark.parametrize(
+    ("name", "held"),
+    [
+        ("Home loan · Lotus Bank (Park Road)", "Lotus Bank"),
+        ("Car loan · Harbour", "Harbour"),
+        ("Car loan · Harbour (van, left open", "Harbour"),
+        ("Old loan", None),
+        ("Old loan · (Park Road)", None),
+        ("Personal loan · Mashu", None),
+    ],
+)
+def test_ma502_who_a_debt_is_with_is_its_lender_alone(name: str, held: str | None) -> None:
+    """The place in its brackets stays in `by`; a member's name after the dot is no lender."""
+    assert debt(page_of(of(x=owing(name, 500)))[1], "x").held == held
+
+
+@each_page
+def test_ma502_the_types_count_every_debt_and_add_up_to_what_is_owed(page: DebtsPage, drawn: DebtsDrawn) -> None:
+    assert sum(t.count for t in drawn.types) == len(drawn.debts)
+    assert sum(t.fig.amount for t in drawn.types) == page.summary.hero.total.amount
+    for t in drawn.types:
+        held = [d for d in drawn.debts if d.what == t.what]
+        assert (t.count, t.fig.amount) == (len(held), sum(d.now.amount for d in held))
+    assert len({t.what for t in drawn.types}) == len(drawn.types)
+    figs = [t.fig.amount for t in drawn.types]
+    assert figs == sorted(figs, reverse=True)
+
+
+def test_ma502_two_types_that_owe_the_same_go_in_the_words_order() -> None:
+    _, drawn = page_of(of(p=owing("Plan", 500, "bnpl"), c=owing("Car", 500, "car_loan"), x=card("Card", 0)))
+    assert [(t.what, t.count) for t in drawn.types] == [("car_loan", 1), ("bnpl", 1), ("credit_card", 1)]
+
+
+def test_ma505_a_scale_may_be_cut_finer_than_the_pages() -> None:
+    fine = rail_of(Decimal(265000), "GBP", 15)
+    assert fine is not None
+    assert fine.fig.amount == 20000

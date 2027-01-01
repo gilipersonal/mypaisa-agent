@@ -13,6 +13,7 @@ import { TestIDs } from '#lib/test-ids.ts';
 import { CorrectionOutbox } from '#lib/wealth/correct-outbox.ts';
 import type { Picture } from '#lib/wealth/picture.ts';
 import type { RecordSheet } from '#lib/wealth/records.ts';
+import { IDS } from '../through/ids.ts';
 import PageCases from './page-cases.svelte';
 
 interface Out {
@@ -27,8 +28,7 @@ interface Popped {
 const seen = vi.hoisted(() => ({
 	/** What the page handed its key details and the pop-up it corrects a figure in. */
 	details: undefined as { onEdit: (field: string) => void } | undefined,
-	pop: undefined as { title: string; back: () => void } | undefined,
-	asks: undefined as (() => boolean) | undefined
+	pop: undefined as { title: string; back: () => void } | undefined
 }));
 vi.mock('#lib/components/lists/Popup.svelte', () => ({
 	default: (out: Out, props: Popped) => {
@@ -51,19 +51,8 @@ vi.mock('./Details.svelte', async (actual) => {
 		}
 	};
 });
-vi.mock('./pic.svelte.ts', async (actual) => {
-	const { PicState } = await actual<typeof import('./pic.svelte.ts')>();
-	return {
-		PicState: class extends PicState {
-			constructor(picture: () => Picture, asks?: () => boolean) {
-				super(picture, asks);
-				seen.asks = asks;
-			}
-		}
-	};
-});
 beforeEach(() => {
-	Object.assign(seen, { details: undefined, pop: undefined, asks: undefined });
+	Object.assign(seen, { details: undefined, pop: undefined });
 });
 
 const golden = (file: string): RecordSheet & { picture: Picture } => {
@@ -94,29 +83,19 @@ const under = (html: string) => html.replace(/<pop-up name="[^"]*">(?:(?!<\/?pop
 describe('MA-489 1a: an account’s two lists', () => {
 	const isa = golden('investments/sheet.isa.GBP');
 
-	it('the button under Balances opens the balances, all of them, with no second list over it', () => {
-		const list = held(page(isa), 'All 16');
-		expect(list).toContain('>Balances</h2>');
-		// a dozen at once, and the rest as the reader scrolls
-		expect(count(list, 'class="iv-pr')).toBe(12);
-		expect(list).toContain('12 of 16, more as you scroll');
-		expect(list).toMatch(/id="[^"]*-e-event\.\d+\.amount"/);
-		expect(list).not.toMatch(/Show all|<pop-up/);
-	});
-
-	it('the button under Payments opens every payment, with its pencils and no second list over it', () => {
-		const list = held(page(isa), 'All 43');
+	it('the button under the payments opens every payment, with its pencils and no second list over it', () => {
+		const list = held(page(isa), 'Show all 43 payments');
 		expect(list).toContain('Every payment');
 		expect(count(list, 'class="hr')).toBe(43);
 		expect(count(list, 'aria-label="Correct the amount of the payment')).toBe(43);
 		expect(list).not.toMatch(/Show all|<pop-up/);
 	});
 
-	it('an account with a few payments opens them whole too', () => {
-		const list = held(page(golden('investments/sheet.gia.GBP')), 'All 5');
-		expect(list).toContain('>Payments</h2>');
-		expect(count(list, 'class="iv-pr')).toBe(5);
-		expect(list).toMatch(/id="[^"]*-e-event\.\d+\.day"/);
+	it('a figure’s pencil is in one place at a time, and a few payments stand on the page with theirs', () => {
+		const html = page(golden('investments/sheet.gia.GBP'));
+		expect(html).toMatch(/id="[^"]*-e-event\.\d+\.day"/);
+		const ids = [...html.matchAll(/id="([^"]*-e-event[^"]*)"/g)].map((m) => m[1]);
+		expect(new Set(ids).size).toBe(ids.length);
 	});
 });
 
@@ -167,16 +146,32 @@ describe('MA-489 1a: what a press hands back', () => {
 		expect(back).toEqual(['held_with']);
 	});
 
-	it('the picture is told there is no What if to try once amounts are hidden', () => {
-		page(sheet);
-		expect(seen.asks?.()).toBe(true);
-		page(sheet, queueOf(), { hidden: true });
-		expect(seen.asks?.()).toBe(false);
+	it('there is no What if to try once amounts are hidden', () => {
+		expect(page(sheet)).toContain(TestIDs.pictureTryRange);
+		expect(page(sheet, queueOf(), { hidden: true })).not.toContain(TestIDs.pictureTry);
 	});
 
-	it('every key pressed on the page reaches what is lit', () => {
-		// a handler is in no drawn page, so its one line is read; what Escape does there is in pic.svelte.effect.test.ts
-		const source = readFileSync(fileURLToPath(new URL('./Page.svelte', import.meta.url)), 'utf8');
-		expect(source).toMatch(/bind:this=\{root\}[^>]*onkeydown=\{\(e\) => \{\s*pic\.key\(e\.key\);\s*\}\}/);
+	it('MA-501: a date that an event happened on takes the picture there, and the date in front is pressed', () => {
+		const fd = golden('assets/asset.akash.sbi_fd.GBP');
+		const events = fd.sections.find((s) => s.kind === 'events')?.rows ?? [];
+		const day =
+			events.map((r) => / ((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ \w+ \d{4})/.exec(r.title)?.[1]).find(Boolean) ?? '';
+		const stop = (label: string, at: number) => ({
+			id: `s${String(at)}`,
+			mark: 'value' as const,
+			name: 'Value',
+			label,
+			day: at === 0 ? '2026-01-01' : '2026-06-01',
+			short: 'Value',
+			fig: fd.value,
+			text: [{ text: 'That day.' }],
+			at
+		});
+		const time = { shows: 'plain' as const, here: 1, today: 1, stops: [stop(day, 0), stop('Mon 1 Jun 2026', 1)] };
+		const html = page({ ...fd, picture: { ...fd.picture, time } });
+		expect(day).not.toBe('');
+		expect(html).toMatch(
+			new RegExp(`<button[^>]*class="ap-ev"[^>]*aria-pressed="false"[^>]*data-testid="${IDS.event}"`)
+		);
 	});
 });

@@ -120,11 +120,11 @@ export function wayOf(
 	};
 }
 
-/** The months are one after another, so a month's place is how far it is from the first. */
-export const placeOf = (way: Pick<Way, 'first' | 'last'>, t: MonthNo): number =>
-	Math.round(Math.max(way.first, Math.min(way.last, t))) - way.first;
-
 /* ---------- what a month says ---------- */
+
+/** The months are one after another, so a month's place is how far it is from the first. */
+const placeOf = (way: Pick<Way, 'first' | 'last'>, t: MonthNo): number =>
+	Math.round(Math.max(way.first, Math.min(way.last, t))) - way.first;
 
 export interface Said {
 	t: MonthNo;
@@ -215,8 +215,8 @@ export function sayingsOf(sheet: RecordSheet, drawn: DebtDrawn & { draw: LoanDra
 					label: 'Still to pay',
 					total: m.still,
 					parts: [
-						{ bed: 'left', fig: m.left, say: 'the loan' },
-						{ bed: 'to-come', fig: m.interestLeft, say: 'interest' }
+						{ bed: 'left', fig: m.left, say: 'the loan', y: m.cut?.left },
+						{ bed: 'to-come', fig: m.interestLeft, say: 'interest', y: m.cut?.interestLeft }
 					]
 				}
 			: undefined;
@@ -288,14 +288,4 @@ export function sayingsOf(sheet: RecordSheet, drawn: DebtDrawn & { draw: LoanDra
 /** The cut before the first payment: nothing is paid, so what the first took is still to come. */
 export function opened(cut: NonNullable<LoanMonth['cut']>): { left: number; toCome: number } {
 	return { left: cut.off + cut.left, toCome: cut.interest + cut.interestLeft };
-}
-
-/** The letters a line of the card beside the picture holds, a few short of what it could. */
-const LINE = 46;
-/** An amount is drawn with its currency and its commas. */
-const FIGURE = 10;
-/** How many lines the longest of these takes there, three at most: the card keeps as many, and no empty ones. */
-export function linesOf(says: readonly (readonly Bit[])[]): number {
-	const long = says.map((bits) => bits.reduce((n, b) => n + (b.fig ? FIGURE : (b.text ?? '').length), 0));
-	return Math.max(1, Math.min(3, Math.ceil(Math.max(0, ...long) / LINE)));
 }

@@ -2,6 +2,8 @@
 	"drawn": {
 		"today": "2026-12-02",
 		"kind": "personal_loan",
+		"what": "personal_loan",
+		"where": "GB",
 		"title": "Personal loan",
 		"by": "HSBC",
 		"tone": "c3",
@@ -33,7 +35,8 @@
 				{"month": "2027-08", "label": "Aug 2027", "left": {"amount": "7381", "currency": "GBP"}, "leftY": 1.0},
 				{"month": "2027-09", "label": "Sep 2027", "left": {"amount": "0", "currency": "GBP"}, "leftY": 0.0}
 			],
-			"marks": [{"id": "payoff", "day": "2027-09"}]
+			"marks": [{"id": "payoff", "day": "2027-09"}],
+			"read": "2026-12-02"
 		}
 	}
 }

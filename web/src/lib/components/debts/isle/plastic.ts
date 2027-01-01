@@ -4,10 +4,14 @@
  * the flat drawing stands in the same box meanwhile, and stays where there is no 3D or it was lost. Stills that look the
  * same are drawn once and shared. Nothing is drawn unless something changed, and when the last island has gone from the
  * page everything is given back. */
+import { SMALL } from '#lib/pictures/flat/pictures.ts';
+import { onto, svg } from '#lib/world/flat/pen.ts';
+import type { Shape } from '#lib/world/flat/pen.ts';
 import type { DebtLook, LiveIsle } from '../parts.ts';
 import { flatOf, flatSquare } from './flat.ts';
 import './isle.css';
 import { hookOf, topOf } from './lens.ts';
+import { nameOf } from './name.ts';
 import { openSolid } from './solid.ts';
 import type { Kit, Shot, Solid } from './solid.ts';
 
@@ -51,21 +55,11 @@ function toneClass({ tone, nth }: DebtLook): string[] {
 	return [`di-${tone}`, ...(shade ? [`di-n${String(shade)}`] : [])];
 }
 
-const SVG = 'http://www.w3.org/2000/svg';
-function flatNode(what: DebtLook['what'], tight: boolean): SVGSVGElement {
-	const svg = document.createElementNS(SVG, 'svg');
+function flatNode(shapes: readonly Shape[], tight: boolean): SVGElement {
 	const [x, y, side] = flatSquare(tight);
-	svg.setAttribute('viewBox', [x, y, side, side].map((n) => n.toFixed(2)).join(' '));
-	for (const { paint, d, line, dash, at } of flatOf(what)) {
-		const path = document.createElementNS(SVG, 'path');
-		path.setAttribute('class', `${line ? 'l' : 'f'}-${paint}`);
-		path.setAttribute('d', d);
-		if (line) path.setAttribute('stroke-width', String(line));
-		if (dash) path.setAttribute('stroke-dasharray', dash);
-		if (at) path.setAttribute('transform', at);
-		svg.append(path);
-	}
-	return svg;
+	const node = svg('svg', { viewBox: [x, y, side, side].map((n) => n.toFixed(2)).join(' ') });
+	onto(node, shapes);
+	return node;
 }
 
 export function darkAt(node: Element): boolean {
@@ -80,7 +74,9 @@ interface Isle {
 	size: number;
 	/** Drawn from the shared stills, and told by the page when it is night. */
 	still: boolean;
-	svg: SVGSVGElement | null;
+	svg: SVGElement | null;
+	/** What the flat one was drawn from. */
+	shapes: readonly Shape[] | null;
 	canvas: HTMLCanvasElement | null;
 	asked: boolean;
 	/** Its box was seen empty, or with the flat one in it: what comes now comes in softly. */
@@ -118,7 +114,6 @@ export class Studio {
 	}
 
 	still(box: HTMLElement, { size, still = false, pale = false, ...look }: StillOptions): () => void {
-		const { what, tone, nth } = look;
 		box.className = [
 			'debt-isle',
 			...toneClass(look),
@@ -128,26 +123,25 @@ export class Studio {
 		// on a card in a kind's own colour the shades are the day's, by night too
 		if (pale) box.classList.add('t-light');
 		const night = !pale && darkAt(box);
-		const isle = this.#stand(box, size, true, { what, tone, nth, pale, night, turn: 0, hour: STILL_HOUR, tight: true });
+		const isle = this.#stand(box, size, true, { ...look, pale, night, turn: 0, hour: STILL_HOUR, tight: true });
 		return () => {
 			this.#leave(isle);
 		};
 	}
 
 	live(look: DebtLook, { size, night }: { size: number; night: boolean }): LiveIsle {
-		const { what, tone, nth } = look;
 		const box = document.createElement('span');
 		box.className = ['debt-isle', ...toneClass(look)].join(' ');
 		box.setAttribute('aria-hidden', 'true');
-		const isle = this.#stand(box, size, false, { what, tone, nth, pale: false, night, turn: 0, hour: 0, tight: false });
+		const isle = this.#stand(box, size, false, { ...look, pale: false, night, turn: 0, hour: 0, tight: false });
 		const { shot } = isle;
 		const ask = () => {
 			this.#ask(isle);
 		};
 		return {
 			node: box,
-			hook: hookOf(what),
-			top: topOf(what),
+			hook: hookOf(look),
+			top: topOf(look),
 			turn: (angle) => {
 				if (angle === shot.turn) return;
 				shot.turn = angle;
@@ -181,7 +175,18 @@ export class Studio {
 	/* ---------- coming and going ---------- */
 
 	#stand(box: HTMLElement, size: number, still: boolean, shot: Shot): Isle {
-		const isle: Isle = { box, shot, size, still, svg: null, canvas: null, asked: false, waited: false, gone: false };
+		const isle: Isle = {
+			box,
+			shot,
+			size,
+			still,
+			svg: null,
+			shapes: null,
+			canvas: null,
+			asked: false,
+			waited: false,
+			gone: false
+		};
 		this.#fit(isle, size);
 		this.#isles.add(isle);
 		this.#rest?.();
@@ -348,9 +353,14 @@ export class Studio {
 	#flat(isle: Isle): void {
 		isle.canvas?.remove();
 		isle.canvas = null;
-		if (isle.svg) return;
-		isle.svg = flatNode(isle.shot.what, isle.shot.tight);
-		if (isle.waited) isle.svg.classList.add('di-come');
+		const shapes = flatOf({ ...isle.shot, small: isle.size < SMALL });
+		if (isle.svg && isle.shapes === shapes) return;
+		const first = !isle.svg;
+		isle.svg?.remove();
+		isle.svg = flatNode(shapes, isle.shot.tight);
+		isle.shapes = shapes;
+		// it comes in softly once: another theme is another drawing in the same place
+		if (isle.waited && first) isle.svg.classList.add('di-come');
 		isle.waited = true;
 		isle.box.append(isle.svg);
 	}
@@ -370,17 +380,16 @@ export class Studio {
 		isle.canvas = canvas;
 		if (isle.waited) canvas.classList.add('di-come');
 		isle.box.append(canvas);
-		const { svg } = isle;
+		const under = isle.svg;
 		isle.svg = null;
-		if (svg)
+		if (under)
 			this.#means.later(() => {
-				svg.remove();
+				under.remove();
 			}, UNDER_MS);
 	}
 	/** The picture of this look at this size and in this light, drawn the first time it is wanted. */
 	#copy(canvas: HTMLCanvasElement, shot: Shot, solid: Solid): void {
-		const { what, tone, nth, pale, night } = shot;
-		const name = [what, tone, nth, pale, night, canvas.width].join(' ');
+		const name = `${nameOf(shot)} ${shot.night ? 'night' : 'day'} ${String(canvas.width)}`;
 		let kept = this.#kept.get(name);
 		if (!kept) {
 			kept = document.createElement('canvas');

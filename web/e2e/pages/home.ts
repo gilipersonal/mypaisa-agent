@@ -1,10 +1,11 @@
-/** Home (MA-199; MA-477, pick a month): selected by its test ids (web/src/lib/test-ids.ts). The small bar that
- * follows the page down has an id, and its three buttons, which repeat the panel's, are found in it by their names. */
+/** Home, the home being paid for (MA-504; MA-477, pick a month): selected by its test ids (web/src/lib/test-ids.ts). On a
+ * phone the months and the cards are in the sheet at the foot, which stands in the shell, so they are looked for on the
+ * whole page and not in Home itself. */
 import { expect, type Locator, type Page } from '@playwright/test';
 import { formatMoney } from '#lib/formatting/money.ts';
 import { TestIDs, type TestID } from '#lib/test-ids.ts';
 import type { Home, HomeMonths } from '#lib/wealth/home.ts';
-import type { DisplayCurrency, Fig } from '#lib/wealth/overview.ts';
+import type { Fig } from '#lib/wealth/overview.ts';
 
 /** An amount as the page writes it: "£319,303", "₹12,98,50,105". */
 export function shown(fig: Fig): string {
@@ -14,39 +15,59 @@ export function shown(fig: Fig): string {
 /** Any amount in words drawn or spoken; the day's rate ("£1 = ₹110.18") is public, and is taken out first. */
 const RATE = /£1 = [£₹$€][\d.,]+/g;
 const AMOUNT = /[£₹$€]\s?\d/;
+/** An amount as a pattern finds it: a rupee's or a dollar's sign and the points between its digits are its own. */
+const plain = (words: string): string => words.replace(/[$.]/g, '\\$&');
 
 export class HomePage {
-	/** The panel: total wealth, what is owed, net worth and the line. */
+	/** The whole of Home: the house with its boards, and on a wide page the cards beside it. */
 	readonly hero: Locator;
+	/** What a phone's Home has in the sheet at its foot, which stands in the shell and not in the page: the months, and the
+	 * cards once it is pulled up. */
+	readonly stand: Locator;
 	readonly line: Locator;
-	/** The small bar that follows the page down, while it is shown. Its outer box has no height of its own, so what is
+	readonly month: Locator;
+	/** The boards beside the house: what is ours, and what is owed while there is any. */
+	readonly ours: Locator;
+	readonly owed: Locator;
+	/** The way back to today, beside the month; there is none at today. */
+	readonly back: Locator;
+	/** On to the month the next loan ends in, and on to the last. */
+	readonly next: Locator;
+	readonly last: Locator;
+	/** The small bar that follows a wide page down, while it is shown. Its outer box has no height of its own, so what is
 	 * looked for is the group in it, which leaves the page's roles while it is hidden. */
 	readonly dock: Locator;
-	/** The loans the card lists: all of them, or the first few with the rest a tap away. */
-	readonly loans: Locator;
-	readonly payouts: Locator;
+	/** What a press asks for more of, over the page: every loan, one loan, every payout, all the largest. */
+	readonly over: Locator;
+	/** The storeys, each the way to its kind. */
 	readonly kinds: Locator;
 	readonly whose: Locator;
+	/** The three largest, on their shelf. */
 	readonly largest: Locator;
-	/** Show all, on each card a part is picked in. */
+	/** Back to all that is owned, while a member's or a country's part is picked. */
 	readonly showAll: Locator;
-	/** The ring's slices, in the order of the kinds beside it. */
-	readonly slices: Locator;
+	/** The leaves of the days that pay out next. */
+	readonly leaves: Locator;
 	/** The header's Hide amounts, which says whether it is on. */
 	readonly hide: Locator;
 
 	constructor(readonly page: Page) {
 		this.hero = page.getByTestId(TestIDs.homeHero);
-		this.line = this.hero.getByTestId(TestIDs.homeLine);
+		this.stand = page.getByTestId(TestIDs.sheetStand).filter({ has: page.getByTestId(TestIDs.homeLine) });
+		this.line = page.getByTestId(TestIDs.homeLine);
+		this.month = page.getByTestId(TestIDs.homeMonth);
+		this.ours = page.getByTestId(TestIDs.homeOursHalf);
+		this.owed = page.getByTestId(TestIDs.homeOwedHalf);
 		this.dock = page.getByTestId(TestIDs.homeDock).getByRole('group');
-		this.loans = page.getByTestId(TestIDs.homeLoan);
-		this.payouts = page.getByTestId(TestIDs.homePayout);
+		this.back = page.getByTestId(TestIDs.homeDockToday).and(page.getByLabel('Back to today'));
+		this.next = page.getByTestId(TestIDs.homeNextEnd);
+		this.last = page.getByTestId(TestIDs.homeLastMonth);
+		this.over = page.getByTestId(TestIDs.sheetOver);
 		this.kinds = page.getByTestId(TestIDs.homeKind);
 		this.whose = page.getByTestId(TestIDs.homeWhose);
-		// Seven are written and a phone shows five, so only the rows shown count.
-		this.largest = page.getByTestId(TestIDs.homeLargest).filter({ visible: true });
-		this.showAll = page.getByTestId(TestIDs.homeShowAll);
-		this.slices = page.getByTestId(TestIDs.homeSlice);
+		this.largest = page.locator('.hh-shelf').getByTestId(TestIDs.homeLargest);
+		this.showAll = page.getByRole('button', { name: 'Show all that is owned' });
+		this.leaves = page.locator('.hh-leaves').getByTestId(TestIDs.homePayout);
 		this.hide = page.getByTestId(TestIDs.headHide);
 	}
 
@@ -54,29 +75,56 @@ export class HomePage {
 		await this.page.goto('/');
 	}
 
-	inPanel(id: TestID): Locator {
-		return this.hero.getByTestId(id);
-	}
-
 	/** One of the small bar's three buttons. */
 	inDock(id: TestID): Locator {
 		return this.dock.getByTestId(id);
 	}
 
-	/** The calendar leaf of the day a payout comes on (MA-481): the payouts of one day share it, so it is beside the
-	 * payout's row, in their day. */
-	leafOf(payout: number): Locator {
-		return this.payouts.nth(payout).locator('xpath=ancestor::li[1]').getByTestId(TestIDs.homeDate);
+	/** On a phone the cards are under the months: the sheet is sent all the way up, or back down, by its own buttons. On a
+	 * wide page they are in sight. */
+	async sheet(to: 'Low' | 'Half' | 'Full'): Promise<void> {
+		if ((await this.stand.count()) === 0) return;
+		await this.stand.getByRole('radio', { name: to }).press('Enter');
+		await expect(this.stand).toHaveAttribute('data-at', to.toLowerCase());
 	}
 
-	/** A payout's row, which opens it where it stands (MA-483). */
-	rowOf(payout: number): Locator {
-		return this.payouts.nth(payout).getByRole('button').first();
+	/** Opens what is over the page from one of the cards. */
+	async openFrom(button: Locator): Promise<void> {
+		await this.sheet('Full');
+		await button.click();
+		await expect(this.over).toBeVisible();
 	}
 
-	/** What a pressed payout, or a pressed leaf, has opened: one at a time on the whole card. */
+	everyLoan(): Promise<void> {
+		return this.openFrom(this.page.getByTestId(TestIDs.homeLoans));
+	}
+
+	everyPayout(): Promise<void> {
+		return this.openFrom(this.page.getByRole('button', { name: 'Every payout' }));
+	}
+
+	async close(): Promise<void> {
+		await this.over.getByTestId(TestIDs.sheetClose).click();
+		await expect(this.over).toHaveCount(0);
+	}
+
+	/** Every loan's row, and every payout's that the page itself has, in the sheet over the page. */
+	get loans(): Locator {
+		return this.over.getByTestId(TestIDs.homeLoan);
+	}
+
+	get payouts(): Locator {
+		return this.over.getByTestId(TestIDs.homePayout);
+	}
+
+	/** What a pressed payout has opened: one at a time. */
 	get story(): Locator {
-		return this.page.getByRole('group', { name: /^About / });
+		return this.over.getByRole('group', { name: /^About / });
+	}
+
+	/** One of the three sums: what is ready, what is still to come and what it all comes to. */
+	stat(id: string): Locator {
+		return this.page.getByTestId(TestIDs.homeStat).and(this.page.locator(`[data-stat="${id}"]`));
 	}
 
 	/** Chooses in the header's menu: whose view, or the page's currency. */
@@ -86,11 +134,6 @@ export class HomePage {
 			.getByTestId(TestIDs.headChoice)
 			.and(this.page.locator(`[data-id="${id}"]`))
 			.click();
-	}
-
-	/** The button that shows the total in another currency. */
-	currency(code: DisplayCurrency): Locator {
-		return this.inPanel(TestIDs.homeCurrency).and(this.page.locator(`[data-currency="${code}"]`));
 	}
 
 	/** The document the page is drawn from, asked for as the page asks: what each screen is checked against, so no figure
@@ -103,53 +146,38 @@ export class HomePage {
 		return { doc, page: doc.page };
 	}
 
-	/** The whole page stands at month `at`: its name, owed and net worth, the slider and its spoken words, and what is
-	 * left of every loan listed, and which payouts have come by then. */
+	/** The whole page stands at month `at`: its name, what is ours and what is owed then, the slider and its spoken words,
+	 * and the leaves of the days that have paid out by then. */
 	async expectMonth(page: HomeMonths, at: number): Promise<void> {
 		const month = page.months[at];
 		if (!month) throw new Error(`the line has no month ${String(at)}`);
-		await expect(this.inPanel(TestIDs.homeMonth)).toHaveText(month.label);
-		await expect(this.inPanel(TestIDs.homeOwed)).toContainText(shown(month.owed));
-		await expect(this.inPanel(TestIDs.homeNet)).toContainText(shown(month.net));
+		await expect(this.month).toContainText(month.label);
 		await expect(this.line).toHaveAttribute('aria-valuenow', String(at));
 		await expect(this.line).toHaveAttribute('aria-valuetext', new RegExp(`^${month.label}\\b`));
-		// The panel is drawn, so the rows are too: `all` does not wait.
-		const rows = await this.loans.all();
-		expect(rows.length, 'the loans listed').toBeGreaterThan(0);
-		for (const [i, row] of rows.entries()) {
-			const loan = page.loans[i];
-			if (!loan) throw new Error(`a loan is listed that the api has not named: row ${String(i)}`);
+		await expect(this.ours).toHaveAttribute('aria-label', new RegExp(`, ${plain(shown(month.net))}\\b`));
+		// a loan is owed until the month it ends in, and with none left its board is gone
+		if (page.loans.some((loan) => loan.left[at]))
+			await expect(this.owed).toHaveAttribute('aria-label', new RegExp(`, ${plain(shown(month.owed))}\\b`));
+		else await expect(this.owed).toHaveCount(0);
+		if (at === 0) await expect(this.back).toHaveCount(0);
+		else await expect(this.back.first()).toBeAttached();
+	}
+
+	/** Every loan as the open sheet lists it at month `at`: its name and what is left of it then. */
+	async expectLoans(page: HomeMonths, at: number): Promise<void> {
+		await expect(this.loans).toHaveCount(page.loans.length);
+		for (const [i, loan] of page.loans.entries()) {
 			const left = loan.left[at];
-			await expect(row).toContainText(loan.name);
-			await expect(row).toContainText(left ? shown(left.fig) : 'Paid off');
+			await expect(this.loans.nth(i)).toContainText(loan.name);
+			await expect(this.loans.nth(i)).toContainText(left ? shown(left.fig) : 'Paid off');
 		}
-		for (const [i, p] of (page.payouts?.items ?? []).entries()) {
-			const paid = at > 0 && p.atMonth !== undefined && p.atMonth <= at;
-			const row = expect(this.payouts.nth(i), `${p.name}, ${month.label}`);
-			await (paid ? row : row.not).toContainText('paid out');
-		}
-		if (at === 0) await expect(this.inPanel(TestIDs.homeToday)).toBeHidden();
 	}
 
-	/** The middle of a slice, on the ring itself: an arc's box is mostly the hole in it. */
-	async slice(at: number): Promise<{ x: number; y: number }> {
-		await this.slices.first().scrollIntoViewIfNeeded();
-		return this.slices.nth(at).evaluate((arc) => {
-			if (!(arc instanceof SVGCircleElement)) throw new Error('a slice is a circle');
-			const [long = 0, round = 1] = (arc.getAttribute('stroke-dasharray') ?? '').split(' ').map(Number);
-			const from = -Number(arc.getAttribute('stroke-dashoffset'));
-			const spot = arc.getPointAtLength(((from + long / 2) / round) * arc.getTotalLength());
-			const there = spot.matrixTransform(arc.getScreenCTM() ?? new DOMMatrix());
-			return { x: there.x, y: there.y };
-		});
-	}
-
-	/** Each link and button of the page whose finger's room, as the screen gives it, is under 44 px either way: from its
+	/** Each link and button of a part of the page whose finger's room, as the screen gives it, is under 44 px either way: from its
 	 * middle, how far each way a tap still reaches it, whatever is drawn round it or lies over it. */
-	async smallTargets(): Promise<string[]> {
-		return this.page.evaluate(async () => {
-			const main = document.getElementById('main');
-			const all = [...(main?.querySelectorAll<HTMLElement>('a[href], button, [role="slider"]') ?? [])];
+	async smallTargets(within: Locator): Promise<string[]> {
+		return within.evaluate(async (part) => {
+			const all = [...part.querySelectorAll<HTMLElement>('a[href], button, [role="slider"]')];
 			const small: string[] = [];
 			for (const e of all) {
 				if (!e.checkVisibility({ visibilityProperty: true }) || e.matches(':disabled, [aria-disabled="true"]'))
@@ -190,7 +218,7 @@ export class HomePage {
 				moving: document.getAnimations().filter((a) => a.playState === 'running' && moves(a)).length,
 				owed: document.querySelector(`[data-testid="${owed}"]`)?.textContent ?? ''
 			};
-		}, TestIDs.homeOwed);
+		}, TestIDs.homeOwedHalf);
 	}
 
 	/** Where on the screen a share of the way along the line is, at half its height. */
@@ -214,7 +242,7 @@ export class HomePage {
 	/** Every word of the page, drawn or spoken, that still gives an amount away. */
 	async amountsGivenAway(): Promise<string[]> {
 		const words = await this.page.evaluate(() => {
-			const main = document.getElementById('main');
+			const main = document.querySelector('.mp-shell');
 			if (!main) return ['no page'];
 			const said = ['aria-label', 'aria-valuetext', 'aria-description', 'title', 'alt'];
 			const spoken = [...main.querySelectorAll('*')].flatMap((e) => said.map((a) => e.getAttribute(a) ?? ''));

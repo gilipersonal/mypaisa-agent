@@ -1,0 +1,1617 @@
+/* Home as the home being paid for (MA-504, h1; docs/design/reviews/MA-504/h1/home.css). On a wide page one picture with
+   the house at its left, the cards beside it and the months along its foot; under 1000 px of stage the second column of
+   cards goes below, and under 760 both do. On a phone the picture is the page, its sky going on up behind the heading,
+   and the months are the first line of the sheet over it. The kinds' colours are isles.css's; a loan's cloth, `--w`, is
+   the house's own. */
+.hh-home {
+	--hh-field: var(--mp-hero);
+	--hh-sky: color-mix(in srgb, var(--mp-coral) 40%, var(--mp-hero-ink));
+	position: relative;
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	gap: 14px;
+	color: var(--mp-ink);
+}
+.t-dark .hh-home {
+	--hh-field: var(--mp-hero-2);
+	--hh-sky: var(--mp-hero);
+}
+/* the small bar and its mark take no room: each gives back this page's own gap */
+.hh-home > :is(.hm-dock, .hm-past) {
+	margin-bottom: -14px;
+}
+.hh-stage {
+	position: relative;
+	display: grid;
+	isolation: isolate;
+	overflow: clip;
+	border-radius: var(--mp-r-hero);
+	box-shadow: var(--mp-shadow);
+}
+.hh-sight {
+	position: relative;
+	min-width: 0;
+	min-height: 0;
+	grid-area: 1 / 1 / -1 / -1;
+	overflow: hidden;
+	background: var(--hh-sky);
+}
+.hh-world {
+	position: absolute !important;
+	inset: 0;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- the total ---------- */
+.hh-top {
+	position: relative;
+	z-index: 4;
+	min-width: 0;
+	pointer-events: none;
+}
+.hh-top button {
+	pointer-events: auto;
+}
+.hh-lab {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.hh-lab h2 {
+	font: 600 18px/24px var(--mp-font);
+}
+/* only a script puts the keyboard's place on it, and there is nothing there to press */
+.mp .hh-lab h2:focus-visible {
+	outline: none;
+}
+.hh-pill {
+	position: relative;
+	display: inline-flex;
+	min-height: 32px;
+	align-items: center;
+	gap: 3px;
+	padding: 0 10px 0 13px;
+	border-radius: 999px;
+	background: var(--mp-surface);
+	color: var(--mp-ink);
+	font: 600 15px/20px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.hh-pill::after {
+	position: absolute;
+	inset: -7px 0;
+	content: '';
+}
+.hh-pill.hh-all {
+	padding: 0 13px 0 9px;
+}
+.hh-home :is(.hh-pill, .hh-next, .hh-back, .hh-go) .lc {
+	width: 16px;
+	height: 16px;
+	flex: none;
+}
+.hh-sum {
+	width: max-content;
+	max-width: 100%;
+	margin-left: -2px;
+	font: 800 62px/62px var(--mp-font-round);
+	/* a figure in crores is longer than one in pounds: it steps down to fit */
+	font-size: min(62px, calc(var(--hh-wide, 600px) / (var(--n) * 0.55)));
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.035em;
+	white-space: nowrap;
+}
+.hh-split {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 16px;
+	font: 400 16px/22px var(--mp-font);
+}
+.hh-split b {
+	font: 800 17px/22px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---------- the boards beside the house ---------- */
+.hh-boards {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	transition: opacity 180ms linear;
+	pointer-events: none;
+}
+.hh-boards.away {
+	opacity: 0;
+	visibility: hidden;
+}
+.hh-board,
+.hh-plate {
+	position: absolute;
+	top: 0;
+	left: 0;
+	box-sizing: border-box;
+	width: 118px;
+	border-radius: 14px;
+	background: var(--mp-surface);
+	box-shadow:
+		0 0 0 1px color-mix(in srgb, var(--mp-ink) 12%, transparent),
+		0 6px 18px color-mix(in srgb, var(--mp-hero) 26%, transparent);
+	color: var(--mp-ink);
+	transition: opacity 180ms linear;
+	pointer-events: auto;
+}
+.t-dark :is(.hh-board, .hh-plate) {
+	box-shadow:
+		0 0 0 1px var(--mp-raised-line),
+		0 8px 20px color-mix(in srgb, var(--mp-bg) 60%, transparent);
+}
+.hh-rod {
+	position: absolute;
+	top: -1.5px;
+	left: 0;
+	width: 100px;
+	height: 3px;
+	background: var(--mp-ink);
+	transform-origin: 0 50%;
+	transition: opacity 180ms linear;
+}
+:is(.hh-board, .hh-plate, .hh-rod):is(.off, :not([style*='transform'])) {
+	opacity: 0;
+	visibility: hidden;
+}
+.hh-board > :is(a, button) {
+	display: flex;
+	box-sizing: border-box;
+	width: 100%;
+	flex-direction: column;
+	align-items: flex-start;
+	padding: 9px 10px 6px;
+	border-radius: 14px;
+	color: var(--mp-ink);
+	text-align: left;
+	cursor: pointer;
+}
+.hh-lb {
+	font: 600 15px/19px var(--mp-font);
+}
+.hh-lb b {
+	font-family: var(--mp-font-round);
+	font-weight: 800;
+}
+.hh-fg {
+	display: block;
+	font: 800 21px/27px var(--mp-font-round);
+	font-size: min(21px, calc(98px / (var(--n) * 0.56)));
+	letter-spacing: -0.02em;
+	white-space: nowrap;
+}
+.hh-till,
+.hh-ch > span:last-child {
+	color: var(--mp-ink-2);
+	font: 400 14px/18px var(--mp-font);
+}
+.hh-till {
+	padding-bottom: 3px;
+}
+.hh-ch {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 2px;
+	padding: 0 10px 8px;
+}
+.hh-ch .lit[data-size] {
+	--lit-fs: 15px;
+	--lit-h: 23px;
+	--lit-px: 6px;
+	--lit-r: 7px;
+}
+.tight .hh-board :is(.hh-ch, .hh-till) {
+	display: none;
+}
+.hh-plate {
+	display: flex;
+	min-height: 46px;
+	flex-direction: column;
+	align-items: flex-start;
+	padding: 6px 8px 6px 20px;
+	font: 600 14px/17px var(--mp-font);
+	text-align: left;
+	cursor: pointer;
+}
+.hh-plate::before {
+	position: absolute;
+	top: 8px;
+	bottom: 8px;
+	left: 7px;
+	width: 6px;
+	border-radius: 3px;
+	background: var(--w);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--mp-ink) 40%, transparent);
+	content: '';
+}
+.hh-plate span {
+	display: -webkit-box;
+	overflow: hidden;
+	max-width: 100%;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+.hh-plate b {
+	font: 800 16px/20px var(--mp-font-round);
+	letter-spacing: -0.02em;
+}
+.hh-paid {
+	position: absolute;
+	z-index: 2;
+	top: 0;
+	left: 0;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 9px 14px 9px 11px;
+	border-radius: 12px;
+	background: var(--mp-lit-up);
+	box-shadow: 0 5px 14px color-mix(in srgb, var(--mp-hero) 34%, transparent);
+	color: var(--mp-lit-up-on);
+	font: 700 16px/20px var(--mp-font);
+	transform-origin: 50% 100%;
+	white-space: nowrap;
+}
+.hh-paid[hidden] {
+	display: none;
+}
+.hh-paid .lc {
+	width: 18px;
+	height: 18px;
+}
+
+/* ---------- the months ---------- */
+.hh-time {
+	position: relative;
+	z-index: 4;
+	grid-area: -2 / 1 / -1 / -1;
+	padding: 6px 30px 10px;
+	background: var(--hh-field);
+}
+.hh-strip {
+	--field: var(--mp-hero);
+	color: var(--mp-hero-ink);
+}
+.t-dark .hh-strip {
+	--field: var(--mp-hero-2);
+}
+.hh-now {
+	display: flex;
+	min-height: 44px;
+	align-items: center;
+	gap: 12px;
+}
+.hh-when {
+	display: flex;
+	min-width: 0;
+	flex: 1;
+	align-items: baseline;
+	gap: 10px;
+	white-space: nowrap;
+}
+.hh-when b {
+	font: 800 24px/28px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.015em;
+}
+.hh-when span {
+	overflow: hidden;
+	color: var(--mp-hero-ink-2);
+	font: 400 15px/20px var(--mp-font);
+	text-overflow: ellipsis;
+}
+.hh-back,
+.hh-next {
+	min-height: 44px;
+	border-radius: 22px;
+	background: color-mix(in srgb, var(--mp-hero-ink) 16%, var(--field));
+	color: var(--mp-hero-ink);
+	cursor: pointer;
+	transition: transform 160ms var(--mp-ease);
+}
+.hh-home :is(.hh-back, .hh-next):active,
+.hh-sheet :is(.hh-back, .hh-next):active {
+	transform: scale(0.96);
+}
+.hh-back {
+	display: grid;
+	width: 44px;
+	flex: none;
+	place-items: center;
+}
+.hh-next {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 0 12px 0 16px;
+	font: 600 15px/18px var(--mp-font);
+	text-align: left;
+}
+.hh-tell {
+	display: inline-flex;
+	gap: 4px;
+}
+.hh-tell b {
+	font-weight: 800;
+	white-space: nowrap;
+}
+.hh-line {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 64px;
+}
+.hh-track {
+	position: relative;
+	height: 54px;
+	border-radius: 6px;
+	outline-offset: 1px;
+	cursor: pointer;
+	touch-action: pan-y;
+	-webkit-tap-highlight-color: transparent;
+}
+.hh-bands {
+	position: absolute;
+	inset: 0 0 8px;
+	overflow: hidden;
+	border-radius: 6px 6px 0 0;
+}
+.hh-bands svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.hh-bands path {
+	fill: var(--w);
+	stroke: var(--field);
+	stroke-width: 0.7;
+	vector-effect: non-scaling-stroke;
+}
+.hh-bands .flat {
+	fill: color-mix(in srgb, var(--mp-hero-ink) 40%, var(--field));
+}
+.hh-past {
+	position: absolute;
+	inset: 0;
+	background: color-mix(in srgb, var(--field) 74%, transparent);
+	transform-origin: 0 0;
+}
+.hh-nicks {
+	position: absolute;
+	inset: auto 0 0;
+	height: 8px;
+	border-top: 2px solid var(--mp-hero-ink-2);
+}
+.hh-nicks i {
+	position: absolute;
+	top: 0;
+	width: 3px;
+	height: 8px;
+	margin-left: -1.5px;
+	border-radius: 0 0 2px 2px;
+	background: var(--mp-hero-ink);
+}
+.hh-knob {
+	position: absolute;
+	inset: 0;
+	will-change: transform;
+}
+.hh-knob i {
+	position: absolute;
+	top: -3px;
+	bottom: 0;
+	left: -1.5px;
+	width: 3px;
+	border-radius: 2px;
+	background: var(--mp-hero-ink);
+}
+.hh-knob > span {
+	position: absolute;
+	top: 50%;
+	left: -16px;
+	display: grid;
+	width: 32px;
+	height: 32px;
+	margin-top: -18px;
+	place-items: center;
+	border-radius: 10px;
+	background: var(--mp-hero-ink);
+	box-shadow: 0 2px 8px color-mix(in srgb, var(--mp-hero) 60%, transparent);
+	color: var(--mp-hero);
+	transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hh-knob .lc {
+	width: 18px;
+	height: 18px;
+}
+.hh-track.drags .hh-knob > span {
+	transform: scale(1.14);
+}
+.hh-years {
+	position: relative;
+	padding-top: 3px;
+	font: 600 14px/18px var(--mp-font);
+}
+.hh-years i {
+	position: absolute;
+	color: var(--mp-hero-ink-2);
+	font-style: normal;
+	font-weight: 400;
+	transform: translateX(-50%);
+}
+.hh-flag {
+	width: 64px;
+	color: var(--mp-hero-ink);
+	font: 700 14px/18px var(--mp-font);
+	text-align: center;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.hh-flag svg {
+	display: block;
+	width: 64px;
+	height: 54px;
+}
+.hh-flag span {
+	display: block;
+	margin: 3px -4px 0;
+}
+.hh-flag .foot {
+	stroke: var(--mp-hero-ink-2);
+	stroke-width: 2;
+}
+.hh-flag .pole {
+	fill: none;
+	stroke: var(--mp-hero-ink);
+	stroke-linecap: round;
+	stroke-width: 3;
+}
+.hh-flag .cloth {
+	fill: var(--gold);
+	transform-origin: 19px 15px;
+	transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hh-flag.not .cloth {
+	fill: none;
+	stroke: var(--mp-hero-ink-2);
+	stroke-width: 2;
+}
+.hh-flag.on .cloth {
+	transform: scale(1.1);
+}
+.hh-flag:active .cloth {
+	transform: skewY(7deg) scale(0.96);
+}
+.hh-only {
+	color: var(--mp-hero-ink);
+	font: 700 18px/24px var(--mp-font);
+}
+.hh-time > .hh-only {
+	padding: 6px 0 4px;
+}
+
+/* ---------- the cards ---------- */
+.hh-cards {
+	position: relative;
+	z-index: 4;
+}
+.hh-co {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	gap: 12px;
+}
+.hh-card {
+	position: relative;
+	min-width: 0;
+	box-sizing: border-box;
+	padding: 11px 14px 12px;
+	border-radius: var(--mp-r-card);
+	background: var(--mp-surface);
+	color: var(--mp-ink);
+}
+.hh-stage .hh-card {
+	box-shadow:
+		0 0 0 1px color-mix(in srgb, var(--mp-ink) 8%, transparent),
+		0 8px 22px color-mix(in srgb, var(--mp-hero) 16%, transparent);
+}
+.t-dark .hh-stage .hh-card {
+	box-shadow:
+		0 0 0 1px var(--mp-line),
+		0 10px 24px color-mix(in srgb, var(--mp-bg) 50%, transparent);
+}
+.hh-h {
+	display: flex;
+	min-height: 22px;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 6px;
+}
+.hh-h .isl-link {
+	margin: -12px 0;
+	font-size: 15px;
+}
+.hh-card h3 {
+	font: 700 16px/20px var(--mp-font);
+}
+.hh-lead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 9px;
+}
+.hh-lead > b {
+	font: 800 27px/30px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.025em;
+}
+.hh-lead > span {
+	color: var(--mp-ink-2);
+	font: 400 14px/19px var(--mp-font);
+}
+
+/* what it is made of: the storeys as they stand */
+.hh-floors {
+	display: grid;
+	gap: 3px;
+}
+.hh-floor {
+	display: grid;
+	min-height: 37px;
+	box-sizing: border-box;
+	grid-template-columns: 30px minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: 0 7px;
+	padding: 0 10px 0 4px;
+	border-radius: 5px;
+	background: var(--f);
+	color: var(--on);
+	font: 600 15px/19px var(--mp-font);
+	transition: transform 200ms var(--mp-ease-sheet);
+}
+.hh-floor:first-child {
+	border-radius: 12px 12px 5px 5px;
+}
+.hh-floor:last-child {
+	border-radius: 5px 5px 12px 12px;
+}
+.hh-floor:only-child {
+	border-radius: 12px;
+}
+.hh-pic,
+.hh-tile {
+	display: grid;
+	place-items: center;
+	background: color-mix(in srgb, var(--k) 14%, var(--mp-hero-ink));
+}
+.hh-pic {
+	width: 30px;
+	height: 30px;
+	border-radius: 7px;
+}
+.hh-floor .hh-pc {
+	font-weight: 400;
+}
+.hh-floor b {
+	min-width: 70px;
+	font: 800 16px/20px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+.hh-floor.none {
+	background: var(--mp-surface-2);
+	color: var(--mp-ink-2);
+}
+.hh-floor:active {
+	transform: scale(0.98);
+}
+.isl-row > .hh-tile {
+	width: 44px;
+	height: 44px;
+	margin: 0;
+	border-radius: 11px;
+	box-shadow: inset 0 0 0 2px var(--f);
+}
+
+/* ready to spend: leaves of a calendar */
+.hh-leaves {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, auto));
+	justify-content: space-between;
+	gap: 4px;
+	margin-top: 8px;
+}
+.hh-pay {
+	display: grid;
+	min-height: 46px;
+	grid-template-columns: 36px minmax(0, auto);
+	grid-template-rows: auto auto;
+	align-content: center;
+	gap: 0 5px;
+	font: 400 14px/17px var(--mp-font);
+	text-align: left;
+	cursor: pointer;
+}
+.hh-leaf {
+	position: relative;
+	width: 36px;
+	height: 42px;
+	grid-row: 1 / span 2;
+	transition: transform 420ms cubic-bezier(0.34, 1.3, 0.64, 1);
+	transform-style: preserve-3d;
+}
+.hh-front,
+.hh-back-of {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	overflow: hidden;
+	border-radius: 8px;
+	backface-visibility: hidden;
+	transition: visibility 0s linear 110ms;
+}
+.hh-front {
+	background: var(--mp-surface);
+	box-shadow: inset 0 0 0 1.5px var(--mp-chart-5);
+}
+.hh-front i {
+	width: 100%;
+	background: var(--mp-chart-5);
+	color: var(--mp-surface);
+	font: 700 13px/16px var(--mp-font);
+	text-align: center;
+}
+.t-dark .hh-front i {
+	background: color-mix(in srgb, var(--mp-chart-5) 72%, var(--mp-ink));
+}
+.hh-front b {
+	font: 800 18px/25px var(--mp-font-round);
+}
+.hh-back-of {
+	justify-content: center;
+	background: var(--mp-lit-up);
+	color: var(--mp-lit-up-on);
+	transform: rotateX(180deg);
+	visibility: hidden;
+}
+.hh-back-of .lc {
+	width: 20px;
+	height: 20px;
+	stroke-width: 3;
+}
+.hh-pay.in .hh-leaf {
+	transform: rotateX(180deg);
+}
+.hh-pay.in .hh-front {
+	visibility: hidden;
+}
+.hh-pay.in .hh-back-of {
+	visibility: visible;
+}
+.hh-pay:active .hh-leaf {
+	transform: scale(0.94);
+}
+.hh-pay.in:active .hh-leaf {
+	transform: rotateX(180deg) scale(0.94);
+}
+.hh-pay > b {
+	align-self: end;
+	font: 800 15px/19px var(--mp-font-round);
+	letter-spacing: -0.03em;
+}
+.hh-who {
+	align-self: start;
+	overflow: hidden;
+	color: var(--mp-ink-2);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.hh-two {
+	display: flex;
+	gap: 14px;
+	margin-top: 9px;
+	padding-top: 8px;
+	border-top: 1px solid var(--mp-line);
+}
+.hh-two > div {
+	flex: 1;
+}
+.hh-two dt {
+	color: var(--mp-ink-2);
+	font: 400 14px/18px var(--mp-font);
+}
+.hh-two dd {
+	display: flex;
+	min-height: 24px;
+	align-items: center;
+	font: 800 16px/20px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+}
+/* a note of money on its way up to the figure */
+.hh-note {
+	position: fixed;
+	z-index: 80;
+	top: 0;
+	left: 0;
+	width: 34px;
+	height: 20px;
+	border-radius: 4px;
+	background: var(--mp-lit-up);
+	box-shadow:
+		inset 0 0 0 2px var(--mp-lit-up-on),
+		0 3px 8px color-mix(in srgb, var(--mp-hero) 40%, transparent);
+	pointer-events: none;
+}
+
+/* each month: cloths on a pole */
+.hh-card.hh-month {
+	--hh-field: var(--mp-hero);
+	display: flex;
+	flex-direction: column;
+	background: var(--hh-field);
+	color: var(--mp-hero-ink);
+}
+.t-dark .hh-card.hh-month {
+	--hh-field: var(--mp-hero-2);
+}
+.hh-month .hh-lead > span {
+	color: var(--mp-hero-ink-2);
+}
+.hh-month .isl-link {
+	color: var(--mp-hero-ink);
+}
+.hh-hang {
+	position: relative;
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	padding-top: 9px;
+	text-align: left;
+	cursor: pointer;
+}
+.hh-pole {
+	position: absolute;
+	top: 7px;
+	right: -2px;
+	left: -2px;
+	height: 4px;
+	border-radius: 2px;
+	background: var(--mp-hero-ink-2);
+}
+.hh-cloths {
+	display: flex;
+	min-height: 30px;
+	flex: 1 1 30px;
+	gap: 3px;
+	padding-top: 2px;
+}
+.hh-cloths > span {
+	min-width: 4px;
+	border-radius: 0 0 4px 4px;
+	box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--mp-hero-ink) 34%, var(--hh-field));
+}
+.hh-cloths i {
+	display: block;
+	height: 100%;
+	border-radius: 0 0 4px 4px;
+	background: var(--w);
+	transform-origin: 50% 0;
+	transition:
+		transform 420ms cubic-bezier(0.5, 0, 0.75, 0),
+		opacity 300ms linear 120ms;
+}
+.hh-cloths i.gone {
+	opacity: 0;
+	transform: translateY(34px) rotate(7deg);
+}
+.hh-go {
+	display: flex;
+	align-items: center;
+	gap: 3px;
+	padding-top: 7px;
+	font: 600 15px/20px var(--mp-font);
+}
+.hh-hang:active i:not(.gone) {
+	transform: skewX(7deg);
+	transition-duration: 140ms;
+}
+
+/* whose and where */
+.hh-whose {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0 18px;
+}
+.hh-whose > :only-child {
+	grid-column: 1 / -1;
+}
+.hh-whose h3 {
+	margin-bottom: 4px;
+}
+.hh-of {
+	display: grid;
+	width: 100%;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: baseline;
+	gap: 3px 6px;
+	padding: 2px 0 4px;
+	font: 400 14px/18px var(--mp-font);
+	text-align: left;
+}
+button.hh-of {
+	cursor: pointer;
+}
+.hh-of .hh-nm {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.hh-of b {
+	font: 800 15px/18px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+}
+.hh-of:has(> .hh-pc) {
+	grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.hh-of .hh-pc {
+	color: var(--mp-ink-2);
+}
+.hh-bar {
+	height: 6px;
+	overflow: hidden;
+	border-radius: 3px;
+	background: var(--mp-surface-2);
+	grid-column: 1 / -1;
+	transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hh-bar i {
+	display: block;
+	height: 100%;
+	border-radius: 0 3px 3px 0;
+	background: var(--mp-ink);
+	transform-origin: 0 0;
+}
+.hh-of.on {
+	font-weight: 700;
+}
+.hh-of.on .hh-bar {
+	transform: scaleY(1.7);
+}
+.hh-of.on .hh-bar i {
+	background: var(--mp-accent);
+}
+
+/* the largest: crates on a shelf */
+.hh-shelf {
+	display: grid;
+	align-items: end;
+	gap: 0 6px;
+}
+.hh-crate {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	color: var(--mp-ink);
+	font: 400 14px/17px var(--mp-font);
+}
+.hh-box {
+	display: flex;
+	box-sizing: content-box;
+	align-items: flex-end;
+	margin: 0 -5px 7px;
+	padding: 0 5px;
+	border-bottom: 4px solid var(--mp-ink);
+}
+.hh-box > i {
+	display: grid;
+	flex: none;
+	box-sizing: border-box;
+	place-items: center;
+	border: 4px solid var(--f);
+	border-bottom: 0;
+	border-radius: 9px 9px 0 0;
+	background: color-mix(in srgb, var(--k) 14%, var(--mp-hero-ink));
+	transform-origin: 50% 100%;
+	transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hh-crate .hh-nm {
+	display: -webkit-box;
+	min-height: 34px;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+.hh-crate b {
+	font: 800 16px/20px var(--mp-font-round);
+	letter-spacing: -0.02em;
+}
+.hh-crate:active .hh-box > i {
+	transform: scale(0.95);
+}
+.hh-foot {
+	padding: 0 4px;
+	color: var(--mp-ink-2);
+	font: 400 14px/19px var(--mp-font);
+	text-wrap: pretty;
+}
+
+/* ---------- by the stage's own width ---------- */
+[data-size='full'] > .hh-stage {
+	/* as tall as the window lets it be, and taller for a household with more to say */
+	min-height: clamp(764px, calc(100dvh - 120px), 860px);
+	grid-template-columns: minmax(0, 1fr) 284px 322px 8px;
+	grid-template-rows: auto minmax(min-content, 1fr) auto;
+	column-gap: 12px;
+}
+[data-size='full'] .hh-top {
+	--hh-wide: 600px;
+	display: grid;
+	grid-area: 1 / 2 / 2 / 4;
+	grid-template-columns: auto minmax(0, 1fr);
+	padding: 12px 0 8px;
+	column-gap: 22px;
+}
+[data-size='full'] .hh-lab {
+	grid-column: 1 / -1;
+}
+[data-size='full'] .hh-split {
+	flex-direction: column;
+	align-self: center;
+}
+[data-size='full'] .hh-cards {
+	display: grid;
+	min-height: 0;
+	grid-area: 2 / 2 / 3 / 4;
+	grid-template-columns: 284px 322px;
+	gap: 12px;
+	padding-bottom: 14px;
+}
+[data-size='full'] .hh-co {
+	justify-content: space-between;
+}
+[data-size='full'] :is(.hh-made, .hh-month) {
+	flex: 1 1 auto;
+}
+[data-size='full'] .hh-made {
+	display: flex;
+	flex-direction: column;
+}
+[data-size='full'] .hh-floors {
+	flex: 1;
+	grid-auto-rows: minmax(37px, 1fr);
+}
+/* nothing is owned, so what there is stands at the right edge */
+.bare[data-size='full'] .hh-a {
+	display: none;
+}
+.bare[data-size='full'] .hh-b {
+	grid-column: 2;
+}
+[data-size='mid'] > .hh-stage {
+	grid-template-columns: minmax(0, 1fr) 306px;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	column-gap: 12px;
+}
+[data-size='mid'] .hh-top {
+	--hh-wide: 440px;
+	grid-area: 1 / 1 / 2 / 2;
+	padding: 14px 0 0 22px;
+}
+[data-size='mid'] .hh-cards {
+	width: 306px;
+	box-sizing: border-box;
+	grid-area: 1 / 2 / 3 / 3;
+	margin-left: -6px;
+	padding: 16px 18px 16px 0;
+}
+[data-size='slim'] > .hh-stage {
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: auto clamp(310px, calc(100dvh - 390px), 420px) auto;
+}
+[data-size='slim'] .hh-top {
+	--hh-wide: 560px;
+	grid-area: 1 / 1 / 2 / 2;
+	padding: 16px 20px 0 22px;
+}
+.hh-below .hh-card {
+	box-shadow: var(--mp-shadow);
+}
+.hh-below .hh-co > .hh-card {
+	flex: 1 1 auto;
+}
+[data-size='mid'] .hh-below .hh-b {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+[data-size='mid'] .hh-foot {
+	padding-top: 12px;
+}
+[data-size='slim'] .hh-below {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	gap: 14px;
+}
+[data-size='slim'] .hh-foot {
+	grid-column: 1 / -1;
+}
+
+/* ---------- a phone: the picture is the page ---------- */
+@container page (max-width: 759px) {
+	.mp-pagepad.hh-page {
+		position: relative;
+		min-height: max(100%, 600px);
+		flex: 1 0 auto;
+		padding-bottom: 0;
+		overflow: hidden;
+	}
+	/* the picture runs under the head, so the head and the sky are one */
+	.hh-page > :not(.hh-home, .sr-only) {
+		position: relative;
+		z-index: 2;
+	}
+	.hh-page .mp-pagehead :is(h1, p) {
+		color: var(--mp-ink);
+	}
+}
+[data-size='low'].hh-home,
+[data-size='low'] > .hh-stage {
+	position: static;
+	display: block;
+}
+[data-size='low'] > .hh-stage {
+	overflow: visible;
+	border-radius: 0;
+	box-shadow: none;
+	isolation: auto;
+}
+[data-size='low'] .hh-sight {
+	position: absolute;
+	z-index: 0;
+	inset: 0;
+}
+[data-size='low'] .hh-top {
+	--hh-wide: calc(100cqi - 32px);
+	margin-top: 3px;
+}
+[data-size='low'] .hh-lab {
+	min-height: 30px;
+	justify-content: space-between;
+}
+[data-size='low'] .hh-lab h2 {
+	font: 600 17px/24px var(--mp-font);
+}
+[data-size='low'] .hh-pill::after {
+	inset: -6px 0;
+}
+[data-size='low'] .hh-sum {
+	font-size: min(52px, calc(var(--hh-wide) / (var(--n) * 0.56)));
+	line-height: 52px;
+}
+[data-size='low'] :is(.hh-board, .hh-plate) {
+	width: 98px;
+}
+[data-size='low'] .hh-board > :is(a, button) {
+	padding: 7px 7px 5px;
+}
+/* "Owed 136%" keeps to its line */
+[data-size='low'] .hh-lb {
+	letter-spacing: -0.025em;
+	white-space: nowrap;
+}
+[data-size='low'] .hh-lb.long {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+[data-size='low'] .hh-fg {
+	font-size: min(18px, calc(84px / (var(--n) * 0.56)));
+	line-height: 23px;
+}
+[data-size='low'] .hh-ch {
+	padding: 0 7px 7px;
+}
+[data-size='low'] .hh-ch .lit[data-size] {
+	--lit-fs: 14px;
+	--lit-h: 22px;
+	--lit-px: 4px;
+}
+[data-size='low'] .hh-plate {
+	padding: 5px 4px 5px 18px;
+}
+[data-size='low'] .hh-plate::before {
+	left: 6px;
+}
+[data-size='low'] .hh-paid {
+	gap: 4px;
+	padding: 6px 10px 6px 7px;
+	border-radius: 10px;
+	font-size: 14px;
+	line-height: 18px;
+}
+
+/* the sheet: the months on the navy, the rest of Home on the page's own paper */
+.sht.hh-sheet {
+	--sht-bg: var(--mp-bg);
+}
+.sht-stand .hh-sheet > .sht-in {
+	margin-top: 0;
+	padding-top: 15px;
+}
+.hh-sheet .hh-now {
+	min-height: 46px;
+	gap: 8px;
+	margin-bottom: 5px;
+}
+.hh-sheet .hh-when {
+	flex-direction: column;
+	gap: 0;
+}
+.hh-sheet .hh-when b {
+	font-size: 21px;
+	line-height: 24px;
+}
+.hh-sheet .hh-when span {
+	max-width: 100%;
+	font-size: 14px;
+	line-height: 17px;
+}
+.hh-sheet .hh-next {
+	max-width: 190px;
+	padding: 0 9px 0 13px;
+}
+.hh-sheet .hh-tell {
+	min-width: 0;
+	flex-direction: column;
+	gap: 0;
+}
+.hh-sheet .hh-tell span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.hh-sheet .hh-track {
+	height: 56px;
+}
+.hh-sheet .hh-only {
+	padding: 8px 0 10px;
+}
+.hh-body {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+.hh-body .hh-card {
+	padding: 16px 16px 18px;
+}
+.t-dark .hh-body .hh-card:not(.hh-made, .hh-month) {
+	box-shadow: inset 0 0 0 1px var(--mp-line);
+}
+.hh-body .hh-card.hh-made {
+	padding: 0;
+	background: none;
+}
+.hh-body .hh-h {
+	margin-bottom: 10px;
+}
+.hh-body .hh-card h3 {
+	font-size: 18px;
+	line-height: 23px;
+}
+.hh-body .hh-lead > b {
+	font-size: 32px;
+	line-height: 36px;
+}
+.hh-body .hh-floor {
+	min-height: 52px;
+	grid-template-columns: 38px minmax(0, 1fr) auto auto 16px;
+	padding-left: 7px;
+	font-size: 17px;
+}
+.hh-body .hh-floor .lc {
+	width: 16px;
+	height: 16px;
+}
+.hh-body .hh-pic {
+	width: 38px;
+	height: 38px;
+	border-radius: 9px;
+}
+.hh-body .hh-floor b {
+	min-width: 80px;
+	font-size: 18px;
+}
+.hh-body .hh-leaves {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	margin-top: 12px;
+}
+.hh-body .hh-pay {
+	min-height: 92px;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: auto auto auto;
+}
+.hh-body .hh-leaf {
+	width: 46px;
+	height: 50px;
+	grid-row: auto;
+	margin-bottom: 5px;
+}
+.hh-body .hh-front i {
+	font-size: 14px;
+	line-height: 18px;
+}
+.hh-body .hh-front b {
+	font-size: 21px;
+	line-height: 31px;
+}
+.hh-body .hh-pay > b {
+	font-size: 17px;
+	line-height: 21px;
+}
+.hh-body .hh-cloths {
+	flex: none;
+	height: 40px;
+}
+.hh-body .hh-go {
+	min-height: 30px;
+	font-size: 16px;
+}
+.hh-body .hh-two dd {
+	font-size: 18px;
+	line-height: 23px;
+}
+.hh-body .hh-of {
+	min-height: 44px;
+	align-content: center;
+	font-size: 16px;
+}
+.hh-body .hh-of b {
+	font-size: 16px;
+}
+.hh-body .hh-crate {
+	font-size: 15px;
+	line-height: 19px;
+}
+.hh-body .hh-crate .hh-nm {
+	min-height: 38px;
+}
+.hh-body .hh-crate b {
+	font-size: 17px;
+	line-height: 21px;
+}
+.hh-body .hh-foot {
+	padding: 2px 2px 0;
+}
+@media (max-width: 349px) {
+	[data-size='low'] :is(.hh-board, .hh-plate) {
+		width: 92px;
+	}
+	[data-size='low'] .hh-board > :is(a, button),
+	[data-size='low'] .hh-ch {
+		padding-inline: 5px;
+	}
+	.hh-sheet .hh-next {
+		max-width: 156px;
+		padding: 0 6px 0 11px;
+		font-size: 14px;
+	}
+	.hh-body .hh-card:not(.hh-made) {
+		padding-inline: 13px;
+	}
+	/* its part goes under its name, so that the amount has its room */
+	.hh-body .hh-floor {
+		grid-template-columns: 38px minmax(0, 1fr) auto 16px;
+		align-content: center;
+		gap: 0 6px;
+		font-size: 15px;
+	}
+	.hh-body .hh-floor :is(.hh-pic, b, .lc) {
+		grid-row: 1 / span 2;
+	}
+	.hh-body .hh-floor .hh-nm {
+		align-self: end;
+	}
+	.hh-body .hh-floor .hh-pc {
+		grid-area: 2 / 2;
+		align-self: start;
+		font-size: 14px;
+		line-height: 17px;
+	}
+	.hh-body .hh-floor b {
+		min-width: 0;
+		grid-column: 3;
+		font-size: 17px;
+	}
+	.hh-body .hh-floor .lc {
+		grid-column: 4;
+	}
+	.hh-whose {
+		gap: 0 12px;
+	}
+	.hh-body .hh-of {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1px;
+	}
+	.hh-body .hh-crate b {
+		letter-spacing: -0.045em;
+	}
+}
+
+/* ---------- what opens over the page ---------- */
+.hh-big {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+	font: 800 42px/48px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.02em;
+}
+.hh-big .lit[data-size] {
+	--lit-fs: 16px;
+	--lit-h: 25px;
+	letter-spacing: 0;
+}
+.hh-sub {
+	color: var(--mp-ink-2);
+	font: 400 16px/21px var(--mp-font);
+}
+.hh-loan {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+.hh-loan > .pic {
+	flex: none;
+}
+.hh-facts {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 14px 16px;
+	padding: 16px 0 14px;
+}
+.hh-facts dt,
+.hh-facts .hh-no,
+.hh-small {
+	color: var(--mp-ink-2);
+	font: 400 14px/19px var(--mp-font);
+}
+.hh-facts dd:not(.hh-no) {
+	font: 800 21px/27px var(--mp-font-round);
+}
+.hh-small {
+	padding: 10px 0;
+}
+.hh-small .isl-link {
+	display: inline-flex;
+}
+.hh-goes {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+	gap: 10px;
+}
+.isl-row + .hh-goes {
+	padding-top: 14px;
+}
+.hh-sums > div {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 0;
+	font: 600 16px/21px var(--mp-font);
+}
+.hh-sums > div + div {
+	border-top: 1px solid var(--mp-line);
+}
+.hh-sums small {
+	display: block;
+	color: var(--mp-ink-2);
+	font: 400 14px/18px var(--mp-font);
+}
+.hh-sums dd {
+	flex: none;
+	font: 800 18px/24px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+}
+.hh-year {
+	padding: 18px 0 4px;
+	font: 700 18px/22px var(--mp-font);
+}
+.hh-fold {
+	justify-self: end;
+	transition: rotate 200ms var(--mp-ease);
+}
+.hh-fold.on {
+	rotate: 180deg;
+}
+.hh-fold .lc {
+	width: 18px;
+	height: 18px;
+}
+.hh-more {
+	padding-bottom: 8px;
+	animation: hh-more 240ms var(--mp-ease-sheet) backwards;
+}
+
+/* out of a door: what was pressed grows into the page it opens */
+.hh-door {
+	position: fixed;
+	z-index: 99;
+	inset: 0;
+	background: var(--f);
+	transform-origin: 0 0;
+	will-change: transform;
+}
+
+/* ---------- the keyboard's place, and the mouse's ---------- */
+.hh-home :is(a, button, [role='slider']):focus-visible,
+.hh-body :is(a, button):focus-visible {
+	border-radius: 10px;
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+.hh-home .hh-month :is(a, button):focus-visible,
+.hh-home .hh-time :is(button, [role='slider']):focus-visible,
+.hh-body .hh-month :is(a, button):focus-visible,
+.hh-strip :is(button, [role='slider']):focus-visible {
+	outline: 3px solid var(--mp-hero-ink);
+	outline-offset: 1px;
+}
+:is(.hh-home, .hh-body) .hh-floor:focus-visible {
+	outline: 3px solid var(--mp-hero-ink);
+	outline-offset: -5px;
+}
+@media (hover: hover) {
+	.hh-floor:hover {
+		transform: translateX(-7px);
+	}
+	.hh-hang:hover i:not(.gone) {
+		transform: skewX(-7deg);
+		transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+	.hh-hang:hover .hh-go {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.hh-pay:not(.in):hover .hh-leaf {
+		transform: rotateX(28deg);
+	}
+	button.hh-of:hover .hh-bar {
+		transform: scaleY(1.7);
+	}
+	.hh-crate:hover .hh-box > i {
+		transform: translateY(-8px) rotate(-2deg);
+	}
+	.hh-flag:hover .cloth {
+		transform: skewY(-9deg) scale(1.06);
+	}
+	.hh-board > :is(a, button):hover .hh-fg,
+	.hh-plate:hover b {
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 3px;
+	}
+}
+
+/* ---------- it arrives in the order it is read ---------- */
+@media (prefers-reduced-motion: no-preference) {
+	.hh-stage .hh-card {
+		animation: hh-rise 340ms var(--mp-ease-sheet) 300ms backwards;
+	}
+	.hh-a .hh-card + .hh-card {
+		animation-delay: 345ms;
+	}
+	.hh-stage .hh-b .hh-card {
+		animation-delay: 390ms;
+	}
+	.hh-stage .hh-b .hh-card + .hh-card {
+		animation-delay: 435ms;
+	}
+	.hh-stage .hh-b .hh-card + .hh-card + .hh-card {
+		animation-delay: 480ms;
+	}
+	:is(.hh-rod, .hh-board, .hh-plate) {
+		animation: hh-in 240ms linear 640ms backwards;
+	}
+	:is(.hh-ours, [data-board='ours-rod']) {
+		animation-delay: 400ms;
+	}
+	:is(.hh-owed, [data-board='owed-rod']) {
+		animation-delay: 560ms;
+	}
+	html.mp-curtained :is(.hh-card, .hh-rod, .hh-board, .hh-plate) {
+		animation-play-state: paused;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.hh-home *,
+	.hh-body * {
+		transition: none;
+	}
+}
+@keyframes hh-rise {
+	from {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+}
+@keyframes hh-in {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes hh-more {
+	from {
+		opacity: 0;
+		transform: translateY(-8px);
+	}
+}
+
+/* ---------- while the figures are read ---------- */
+.hh-wait .mp-skel {
+	background: color-mix(in srgb, var(--mp-ink) 13%, transparent);
+}
+.hh-wait .hh-top i {
+	display: block;
+	width: 104px;
+	height: 16px;
+	margin: 4px 0 12px;
+}
+.hh-wait .hh-top i + i {
+	width: 268px;
+	height: 44px;
+	border-radius: 10px;
+	grid-column: 1;
+}
+.hh-wait .hh-co i {
+	min-height: 150px;
+	flex: 1;
+	border-radius: var(--mp-r-card);
+	background: color-mix(in srgb, var(--mp-surface) 72%, transparent);
+}
+.hh-w-line {
+	display: flex;
+	height: 119px;
+	align-items: center;
+}
+.hh-w-line i {
+	width: 100%;
+	height: 46px;
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--mp-hero-ink) 18%, transparent);
+}
+/* the sheet's first line, over the tab bar */
+.hh-w-low {
+	position: absolute;
+	z-index: 5;
+	inset: auto 0 0;
+	display: grid;
+	grid-template-columns: auto auto;
+	justify-content: space-between;
+	gap: 14px;
+	padding: 24px 24px calc(104px + env(safe-area-inset-bottom, 0px));
+	border-radius: 34px 34px 0 0;
+	background: var(--hh-field);
+}
+.hh-wait .hh-w-low i {
+	width: 110px;
+	height: 30px;
+	background: color-mix(in srgb, var(--mp-hero-ink) 18%, transparent);
+}
+.hh-w-low i:last-child {
+	width: auto;
+	height: 56px;
+	grid-column: 1 / -1;
+}

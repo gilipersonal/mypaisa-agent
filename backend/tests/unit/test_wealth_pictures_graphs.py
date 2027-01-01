@@ -375,7 +375,7 @@ def test_ma489_a_pension_of_five_values() -> None:
 def test_ma489_one_value_has_no_line_and_asks_for_the_providers_graph() -> None:
     p = picture(page(board("one"), "one"))
     assert p.draw is None
-    assert plain(p.rest) == "48200 GBP on Wed 23 Dec 2026 is the one value so far, so there is no line yet."
+    assert plain(p.rest) == "48200 GBP on Wed 23 Dec 2026 is the one value so far, so there is no growth to show yet."
     assert len(p.asks) == 1
 
 

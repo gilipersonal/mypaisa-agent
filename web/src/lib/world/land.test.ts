@@ -1,6 +1,8 @@
 import * as three from 'three';
 import { describe, expect, it } from 'vitest';
-import { PLOT } from './homes.ts';
+import { sizeOf } from '#lib/pictures/solid/things.ts';
+import { lookOf, whatOf } from '#lib/pictures/tone.ts';
+import type { Size } from '#lib/pictures/solid/things.ts';
 import { chain, isle, property, stone } from './land.ts';
 import { areaOf, round } from './shapes.ts';
 import { makeStuff } from './stuff.ts';
@@ -34,10 +36,21 @@ const valuesOf = (node: three.Object3D): number[] =>
 		['position', 'normal', 'color'].flatMap((name) => Array.from(geometry.getAttribute(name).array))
 	);
 
-/** Made-up homes: each a part of the one before, or all the same, as while amounts are hidden. */
+/** Made-up homes of every form, in both countries: each a part of the one before, or all the same, as while amounts are
+ * hidden. */
+const FORMS = ['house', 'flat', 'villa', 'plot', 'building'] as const;
+const formOf = (i: number) => round(FORMS, (i * 7 + (i >> 2)) % FORMS.length);
 const homes = (count: number, less = 0.85): WorldThing[] =>
-	Array.from({ length: count }, (_, i) => ({ id: `home-${String(i)}`, part: less ** i * 0.98 + 0.02 }));
+	Array.from({ length: count }, (_, i) => ({
+		id: `home-${String(i)}`,
+		part: less ** i * 0.98 + 0.02,
+		what: formOf(i),
+		where: i % 3 ? 'IN' : 'GB'
+	}));
 const even = (count: number): WorldThing[] => homes(count).map((home) => ({ ...home, part: 1 }));
+/** All of one form and in one country, which fit an island worst. */
+const alike = (things: WorldThing[], what: (typeof FORMS)[number], where: string): WorldThing[] =>
+	things.map((thing) => ({ ...thing, what, where }));
 const street = (things: WorldThing[], s = day): KindModel => property(s, { things, r: 5, tone: 'c1' });
 
 describe('an island', () => {
@@ -134,19 +147,20 @@ describe('Property', () => {
 		['two, one of them tiny', [...homes(1), { id: 'tiny', part: 0 }]],
 		['five', homes(5, 0.6)],
 		['five of one size', even(5)],
+		['five houses', alike(homes(5, 0.6), 'house', 'GB')],
 		['nine', homes(9)],
+		['nine homes being built', alike(homes(9), 'building', 'IN')],
 		['30', homes(30)],
 		['30 of one size', even(30)],
-		['ten, one still being built', homes(10).map((home, i) => ({ ...home, built: i !== 8 }))],
-		['200', homes(200, 0.98)],
 		['200 of one size', even(200)]
 	];
 
-	it.each(CASES)('MA-497: %s: every home stands whole on the island, within what a phone can draw', (_, things) => {
+	it.each(CASES)('MA-497: %s: every home stands on the island, within what a phone can draw', (_, things) => {
 		const model = street(things);
 		const land = isle(day, { tone: 'c1', r: 5, seed: 'home' });
 		expect(Object.keys(model.things)).toEqual(things.map(({ id }) => id));
-		expect(trianglesOf(model.node)).toBeLessThan(14_000);
+		/* Nine or fewer are drawn whole (MA-503), of which a flat is the most; a crowd is as light as it was. */
+		expect(trianglesOf(model.node)).toBeLessThan(things.length > 9 ? 14_000 : 26_000);
 		/* A home has a node of its own up to 40, so that it can be lit and pressed; past that the small share one. */
 		expect(meshesOf(model.node).length).toBeLessThanOrEqual(things.length > 9 && things.length <= 40 ? 42 : 12);
 		expect(valuesOf(model.node).every(Number.isFinite)).toBe(true);
@@ -154,52 +168,92 @@ describe('Property', () => {
 			expect(land.inside(at[0], at[2])).toBe(true);
 			expect(h).toBeGreaterThan(0);
 			expect(r).toBeGreaterThan(0);
-			/* Its walls and its door, not a crane's arm high over the edge. */
+			/* A corner of its plot may stand over the rim, as picked; the home's own ground never more than that. */
 			const feet = node ? cornersOf(node).filter(({ y }) => y < h * 0.05) : [];
-			expect(feet.filter(({ x, z }) => !land.inside(x, z))).toEqual([]);
+			const over = feet.filter(({ x, z }) => !land.inside(x, z));
+			expect(over.length, 'never half of it').toBeLessThanOrEqual(feet.length * 0.3);
 		}
 	});
 
-	it('MA-497: a home’s ground is true to its amount', () => {
-		const things: WorldThing[] = [
-			{ id: 'a', part: 1 },
-			{ id: 'b', part: 0.5 },
-			{ id: 'c', part: 0.5 },
-			{ id: 'd', part: 0.125 }
-		];
+	/** How large a home stands: what its front covers, from its height and its own shape. */
+	const sizes = (thing: WorldThing): Size =>
+		sizeOf(day, whatOf('property', thing), { country: lookOf(thing, false).country });
+	const fronts = (things: WorldThing[]): number[] => {
 		const { things: made } = street(things);
-		const scales = things.map(({ id }) => made[id]?.node?.scale.x ?? 0);
-		const [whole = 0] = scales;
-		expect(scales.map((k) => (k / whole) ** 2)).toEqual(things.map(({ part }) => expect.closeTo(part, 6) as number));
-		expect(whole ** 2 * PLOT[0] * PLOT[1], 'together about half of the land').toBeLessThan(Math.PI * 25 * 0.52);
-		/* Hidden amounts: every one the same, so nothing is given away. */
-		const same = Object.values(street(even(6)).things).map(({ node }) => node?.scale.x);
-		expect(new Set(same).size).toBe(1);
+		return things.map((thing) => {
+			const { h, face } = sizes(thing);
+			return face * ((made[thing.id]?.h ?? 0) / h) ** 2;
+		});
+	};
+
+	it.each([
+		['a few', homes(5)],
+		['a crowd', homes(12)],
+		['some that fit badly', alike(homes(9), 'building', 'IN')]
+	])('MA-503: the front of a home is true to its amount, whatever its form: %s', (_, things) => {
+		const areas = fronts(things);
+		const [whole = 0] = areas;
+		expect(areas.map((area) => area / whole)).toEqual(things.map(({ part }) => expect.closeTo(part, 6) as number));
 	});
 
-	it('MA-497: the largest is the family house, and one still being built stands in its scaffolding', () => {
+	it('MA-497: hidden amounts give nothing away', () => {
+		const areas = fronts(even(6));
+		for (const area of areas) expect(area / (areas[0] ?? 0)).toBeCloseTo(1, 6);
+		const hidden = (full: number): number[] =>
+			valuesOf(
+				property(day, {
+					things: even(3).map((home) => ({ ...home, gone: full, up: full })),
+					r: 5,
+					tone: 'c1',
+					hidden: true
+				}).node
+			);
+		expect(hidden(0.9)).toEqual(hidden(0.1));
+	});
+
+	it('MA-503: each is its record’s own form, and one not built yet stands in its scaffolding', () => {
 		const names = (things: WorldThing[]) => Object.values(street(things).things).map(({ node }) => node?.name);
-		expect(names(homes(5))).toEqual(['house', 'flats', 'tower', 'villa', 'flats']);
-		const unbuilt = homes(5).map((home, i) => ({ ...home, built: i !== 0 && i !== 4 }));
-		expect(names(unbuilt)).toEqual(['frame', 'flats', 'tower', 'villa', 'frame']);
-		expect(names(homes(12)).slice(5)).toEqual(Array.from({ length: 7 }, () => 'cottage'));
-		expect(names(homes(60)).filter((name) => name === undefined)).toHaveLength(56);
+		expect(names(homes(5))).toEqual(['house', 'villa', 'building', 'flat', 'building']);
+		const unbuilt = homes(5).map((home, i) => ({ ...home, built: i !== 0 && i !== 3 }));
+		expect(names(unbuilt)).toEqual(['building', 'villa', 'building', 'building', 'building']);
+		expect(names([{ id: 'old', part: 1 }]), 'a record that does not say').toEqual(['house']);
+		expect(names([{ id: 'odd', part: 1, what: 'share' }]), 'nor one that is no home').toEqual(['house']);
+	});
+
+	it('MA-497: past 40 the homes share one mesh, and each still has its place', () => {
+		const { node, things } = street(homes(60));
+		expect(Object.values(things).filter((thing) => thing.node === null)).toHaveLength(59);
+		expect(node.getObjectByName('bed')).toBeDefined();
+		expect(street(homes(40)).node.getObjectByName('bed')).toBeUndefined();
 	});
 
 	it('MA-497: no two homes stand on each other', () => {
-		for (const things of [homes(5, 0.6), even(5), homes(9), homes(30)]) {
-			const plots = Object.values(street(things).things).map(({ at, node }) => ({ at, s: node?.scale.x ?? 0 }));
+		const crowded = [alike(homes(9), 'building', 'GB'), alike(homes(5), 'house', 'GB')];
+		for (const things of [homes(2, 0.5), homes(5, 0.6), even(5), homes(9), homes(30), ...crowded]) {
+			const { things: made } = street(things);
+			const plots = things.flatMap((thing) => {
+				const own = made[thing.id];
+				if (!own) return [];
+				const { h, w, d } = sizes(thing);
+				const k = own.h / h;
+				return [{ at: own.at, w: w * k, d: d * k }];
+			});
 			plots.forEach((one, i) => {
 				for (const other of plots.slice(i + 1)) {
-					const [w, d] = [0, 1].map((side) => (round(PLOT, side) * (one.s + other.s)) / 2);
-					const over = Math.min(
-						(w ?? 0) - Math.abs(one.at[0] - other.at[0]),
-						(d ?? 0) - Math.abs(one.at[2] - other.at[2])
-					);
-					expect(over / (one.s + other.s), 'yards may touch, walls may not').toBeLessThan(0.35);
+					const across = (one.w + other.w) / 2 - Math.abs(one.at[0] - other.at[0]);
+					const deep = (one.d + other.d) / 2 - Math.abs(one.at[2] - other.at[2]);
+					const shared = across > 0 && deep > 0 ? across * deep : 0;
+					expect(shared / Math.min(one.w * one.d, other.w * other.d), 'yards may touch').toBeLessThan(0.15);
 				}
 			});
 		}
+	});
+
+	it('MA-503: the camera stands as far back whatever stands on it, and further while all are one size', () => {
+		const top = (things: WorldThing[]) => new three.Box3().setFromObject(street(things).node).max.y;
+		const mixed = [homes(2), homes(5), homes(12)].map(top);
+		for (const one of mixed) expect(one).toBeCloseTo(4.98, 2);
+		expect(top(even(12))).toBeCloseTo(6.51, 2);
 	});
 
 	it('MA-497: the same homes are the same picture, and night moves none of them', () => {

@@ -73,9 +73,9 @@ export interface Story {
 export const nameOf = (p: Payout): string => (p.digits ? `${p.place} ${p.digits}` : p.place);
 
 /** "1 yr deposit at 6.6%"; with no rate the row has said it already. */
-function aboutRate({ what, story }: Payout): string | undefined {
+function aboutRate({ term, story }: Payout): string | undefined {
 	if (!story?.rate) return undefined;
-	return what ? `${what} at ${story.rate}` : `At ${story.rate}`;
+	return term ? `${term} at ${story.rate}` : `At ${story.rate}`;
 }
 
 function termsOf({ gets, story }: Pick<Payout, 'gets' | 'story'>, words: { earned: string; pays: string }): Term[] {

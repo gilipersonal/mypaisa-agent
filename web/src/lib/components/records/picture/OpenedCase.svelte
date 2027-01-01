@@ -6,7 +6,6 @@
 	import { PrivacyMode, providePrivacy } from '#lib/components/shell/privacy.svelte.ts';
 	import { fromRecord } from '#lib/wealth/edit.ts';
 	import type { FileRow, RecordEdit, RecordSheet } from '#lib/wealth/records.ts';
-	import Ledger from '../Ledger.svelte';
 	import Opened from './Opened.svelte';
 	import { partsOf, type Over } from './page.ts';
 
@@ -29,21 +28,6 @@
 {/snippet}
 {#snippet after(fields: readonly string[])}<i data-keeps={fields.join(' ')}></i>{/snippet}
 {#snippet files(rows: readonly FileRow[])}{#each rows as r (r.name)}<p>{r.name}</p>{/each}{/snippet}
-{#snippet ledger()}
-	{#if parts.ledger}
-		<Ledger
-			section={parts.ledger.section}
-			uid="s"
-			index={parts.ledger.index}
-			{editing}
-			kept={undefined}
-			onEdit={() => undefined}
-			{editor}
-			{after}
-		/>
-	{/if}
-{/snippet}
-
 <Opened
 	{what}
 	{parts}
@@ -57,5 +41,4 @@
 	{editor}
 	{after}
 	{files}
-	{ledger}
 />

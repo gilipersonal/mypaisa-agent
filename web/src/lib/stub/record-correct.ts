@@ -9,7 +9,7 @@ import { clock } from './assets.ts';
 import { dayLabel } from './dates.ts';
 import type { StubAsset, StubDebt, StubHousehold } from './household.ts';
 import { depositValue, quarters } from './loans.ts';
-import { TEXT_FIELDS, type KeyTextField } from './key-details.ts';
+import { HOME_FORMS, TEXT_FIELDS, type KeyTextField } from './key-details.ts';
 import { HOLDINGS } from './record-parts.ts';
 
 /** What each field takes, and where its value is kept. */
@@ -21,7 +21,8 @@ const FIELDS: Record<string, RecordEdit['kind']> = {
 	opened: 'date',
 	units: 'shares',
 	// MA-452: the key details kept as words; a record with none of one fills it in place (the owner: "On the sheet").
-	...Object.fromEntries(TEXT_FIELDS.map((f) => [f, 'text' as const]))
+	...Object.fromEntries(TEXT_FIELDS.map((f) => [f, 'text' as const])),
+	form: 'text' // what a home is (MA-503): one of four words
 };
 
 const isText = (field: string): field is KeyTextField => (TEXT_FIELDS as readonly string[]).includes(field);
@@ -36,6 +37,7 @@ export function fieldValue(r: StubAsset | StubDebt, field: string): string | und
 	if (field === 'principal') return r.principal === undefined ? undefined : String(r.principal);
 	if (field === 'rate') return r.rate === undefined ? undefined : pct(r.rate);
 	if (field === 'opened') return a.opened;
+	if (field === 'form') return r.kind === 'property' ? (a.form ?? '') : undefined;
 	if (isText(field)) return (r as Partial<Record<KeyTextField, string>>)[field] ?? '';
 	if (field === 'units')
 		return a.units !== undefined ? String(a.units) : HOLDINGS[r.id] ? String(HOLDINGS[r.id]?.units) : undefined;
@@ -63,7 +65,7 @@ function withTerms(a: StubAsset, today: string): StubAsset {
 }
 
 function apply(r: StubAsset | StubDebt, field: string, value: string, today: string): StubAsset | StubDebt {
-	if (isText(field)) return { ...r, [field]: value };
+	if (isText(field) || field === 'form') return { ...r, [field]: value };
 	if (field === 'rate') {
 		const next = { ...r, rate: Number(value) / 100 };
 		return 'value' in next ? withTerms(next, today) : next;
@@ -95,7 +97,10 @@ export function correctRecord(h: StubHousehold, c: Omit<RecordCorrection, 'id'>,
 	const current = record ? fieldValue(record, c.field) : undefined;
 	if (!record || !kind || current === undefined) throw new Error('this figure cannot be corrected here.');
 	// An account number keeps its digits alone; the spaces are put in for reading (MA-452).
-	const value = c.field === 'account_number' ? parseAccountNumber(c.value) : parseRecordValue(kind, c.value);
+	const typed = c.field === 'account_number' ? parseAccountNumber(c.value) : parseRecordValue(kind, c.value);
+	const value = c.field === 'form' ? typed?.toLowerCase() : typed;
+	if (c.field === 'form' && value !== undefined && !HOME_FORMS.includes(value))
+		throw new Error('a home is one of four: a house, a flat, a villa or a plot. Nothing changed.');
 	if (value === undefined)
 		throw new Error(
 			c.field === 'account_number'

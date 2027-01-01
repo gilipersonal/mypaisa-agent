@@ -129,8 +129,10 @@ def code(response: Response) -> tuple[int, str]:
 
 def another(p: Pencil) -> str:
     """A value this pencil's figure may take, and not the one it has."""
-    if p.field == "account_number":
-        return "556677001234"
+    # A number of its own shape, and what a home is (MA-503), one of a few words.
+    shaped = {"account_number": "556677001234", "form": "flat" if p.current == "villa" else "villa"}
+    if p.field in shaped:
+        return shaped[p.field]
     match p.kind:
         case "amount":
             return "123456.78" if p.current != "123456.78" else "123456.79"

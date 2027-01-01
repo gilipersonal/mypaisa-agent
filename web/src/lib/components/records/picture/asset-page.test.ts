@@ -1,4 +1,4 @@
-// MA-489 (1a): an asset's page drawn as one picture, over the documents in `backend/tests/golden/`, which the backend
+// MA-489, MA-501: an asset's page, its island with everything round it, over the documents in `backend/tests/golden/`, which the backend
 // writes from made-up households. Whatever today's page let an admin correct is still there to correct, nothing a member
 // may not read is drawn or heard, and a record the api sends no picture of is drawn as it was.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -86,10 +86,9 @@ describe('MA-489 1a: every correction of the page before is still on the page, o
 		expect(html).toContain(TestIDs.picture);
 		const over = foot(sheet).map((t) => opened(sheet, t.over));
 		const everything = [html, ...over].join('');
-		const graph = picture.draw?.kind === 'graph';
-		// payments and balances keep the list that holds their pencils: from the strip beside a graph, else from a tile
+		// payments and balances keep the list that holds their pencils
 		const ledger = before.sections.find((s) => s.kind === 'ledger');
-		if (ledger && !graph) expect(over.join('')).toMatch(/-e-event\.\d+\.amount"|mp\.ledger\.tab/);
+		if (ledger) expect(html).toMatch(/-e-event\.\d+\.amount"|mp\.ledger\.tab/);
 		const missing = editsIn([before.valueEdit, before.sections.filter((s) => s !== ledger)])
 			.filter((e) => !e.inHistory && !everything.includes(`-e-${e.field}"`))
 			.map((e) => e.field);
@@ -182,16 +181,19 @@ describe('MA-489 1a: the figures round it, its sum and its What if', () => {
 	const html = card(page(whole));
 
 	it('a figure that lights a part is a button; its way to its own page stands beside it', () => {
-		expect(count(html, `data-testid="${TestIDs.pictureFact}"`)).toBe(5);
-		expect(count(html, `data-testid="${TestIDs.pictureSum}"`)).toBe(2);
+		expect(count(html, `data-testid="${TestIDs.pictureFact}"`)).toBe(2);
+		expect(words(html)).toMatch(/Put in £100.* At the end £120/);
 		expect(html).toContain('href="/debts/home_loan"');
 		expect(html).not.toContain('example.com');
 		expect(html).not.toMatch(/<button[^>]*>(?:(?!<\/button>).)*<(?:a|button)[ >]/s);
 	});
 
-	it('the What if is closed at first', () => {
-		expect(html).toMatch(/aria-expanded="false"[^>]*data-testid="mp\.picture\.try"/);
-		expect(html).not.toContain(TestIDs.pictureTryRange);
+	it('the What if stands on the page at the record’s own figure, and says it is only to look at', () => {
+		expect(html).toContain('aria-valuetext="7%"');
+		expect(count(html, `data-testid="${TestIDs.pictureTry}"`)).toBe(1);
+		expect(count(html, `data-testid="${TestIDs.pictureTryRange}"`)).toBe(1);
+		expect(words(html)).toContain('It is not a forecast, and nothing is saved.');
+		expect(html).not.toContain('Back to the record');
 	});
 
 	it('with amounts hidden the What if goes, and so do the shares count and what is owned; the rate stays', () => {
@@ -235,7 +237,7 @@ describe('MA-489 1a: what is inside an account, beside its graph', () => {
 		const said = words(card(page(dealing)));
 		expect(said).toContain('As read on Mon 30 Nov 2026. The parts come to £5,750, £250 less than the balance.');
 		expect(said).toContain('Example Ltd 1,250.5 units');
-		expect(said).toContain('Inside this account · 3 parts');
+		expect(said).toContain('Inside this account 3 parts');
 		// and where they do add up, it says that
 		expect(words(card(page(pictured('investments/sheet.gia.GBP.json'))))).toContain(
 			'3 parts, adding up to the balance'
@@ -245,18 +247,17 @@ describe('MA-489 1a: what is inside an account, beside its graph', () => {
 	it('a part known only by its units says those in place of its amount', () => {
 		const rows = inside.rows.map(({ fig: _, share: __, shareText: ___, ...r }) => r);
 		const sheet = { ...dealing, sections: dealing.sections.map((s) => (s === inside ? { ...inside, rows } : s)) };
-		expect(card(page(sheet))).toMatch(/<span class="n">\s*1,250\.5\s*units/);
+		expect(card(page(sheet))).toMatch(/Example Ltd\s*<\/span>\s*<span[^>]*>\s*1,250\.5\s*units/);
 	});
 
 	it('with amounts hidden, no part has a length, a share or a count of units', () => {
-		const parts = (html: string) =>
-			/data-key="now".*?<\/button>/s.exec(html.slice(html.indexOf('class="gx ')))?.[0] ?? '';
+		const parts = (html: string) => html.slice(html.indexOf('World Index Fund')).split('</section>')[0] ?? '';
 		const shown = parts(card(page(dealing)));
-		expect(count(shown, 'class="gt"')).toBe(3);
+		expect(count(shown, 'class="mp-track"')).toBe(3);
 		expect(shown).toMatch(/68%.*1,250\.5/s);
 		const quiet = parts(card(page(dealing, true)));
 		expect(quiet).toContain('World Index Fund');
 		expect(words(quiet)).toContain('units');
-		expect(quiet).not.toMatch(/class="gt"|class="gx-sw|\d%|1,250/);
+		expect(quiet).not.toMatch(/class="mp-track"|\d%|1,250/);
 	});
 });

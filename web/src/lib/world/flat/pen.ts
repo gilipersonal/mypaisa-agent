@@ -3,11 +3,11 @@
 
 /** What a shape is painted with; `isles-flat.css` says what colour each is, by day and by night.
  * i0 is a kind's deep colour, i1 its own, i2 to i4 paler; ia and ib lie between; w is a window, lit at night. l0 to l3 are
- * lines in i0 to i3. sd is a side in shade, sh a shadow on the ground, wa and wl water and its light. */
+ * lines in i0 to i3. sd is a side in shade, sh a shadow on the ground, wl the light on water. */
 export type Ink =
 	| 'i0' | 'i1' | 'i2' | 'i3' | 'i4' | 'ia' | 'ib' | 'w' | 'l0' | 'l1' | 'l2'
-	| 'l3' | 'sd' | 'sh' | 'wa' | 'wl'
-	| 'rose' | 'lost' | 'face' | 'edge' | 'cl' | 'cs' | 'h1' | 'h2' | 'disc' | 'halo' | 'ray' | 'pit' | 'star'
+	| 'l3' | 'sd' | 'sh' | 'wl'
+	| 'face' | 'edge' | 'cl' | 'cs' | 'h1' | 'h2' | 'disc' | 'halo' | 'ray' | 'pit' | 'star'
 	| 'land' | 'land2'; // prettier-ignore
 
 export type Tag = 'path' | 'rect' | 'ellipse' | 'circle' | 'g' | 'clipPath' | 'linearGradient' | 'stop';

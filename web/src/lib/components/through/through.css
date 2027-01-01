@@ -1,0 +1,682 @@
+/* The turning island (MA-501, MA-505): its canvas and its drawing, the sky it stands in and the ground before it, the ruler
+   of dates, the large figure and the labels. Every colour is a token, or tokens mixed: the sky's own (--thr-…) are read by
+   `sky.ts` and fall back to the theme's. The root wears the theme's class, so one class is the night. */
+
+/* ---- the picture ---- */
+.thr-scene {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	touch-action: pan-y;
+	cursor: grab;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
+}
+.thr-scene.is-held,
+.thr-scene.is-held * {
+	cursor: grabbing;
+}
+.thr-scene.one {
+	cursor: default;
+}
+.thr-canvas {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.thr-canvas.thr-come {
+	animation: thr-come 260ms linear both;
+}
+.wf.thr-flat {
+	background: none;
+	transition: opacity 260ms linear;
+}
+.wf.thr-flat svg {
+	display: block;
+	overflow: visible;
+}
+/* what can be pressed says so by itself; the rest of the drawing lets a finger through */
+.wf.thr-flat :is([data-part], [data-place]) {
+	pointer-events: auto;
+}
+/* 3D may still come in time: until then nothing is seen */
+.wf.thr-wait {
+	opacity: 0;
+}
+
+/* ---- the sky: three hours of the day over one another ---- */
+.thr-sky {
+	--white: var(--mp-hero-ink);
+	--blue: var(--thr-blue, var(--mp-chart-2));
+	--green: var(--thr-green, var(--mp-chart-3));
+	--amber: var(--thr-amber, var(--mp-chart-4));
+	--plum: var(--thr-plum, var(--mp-chart-5));
+	--gold: var(--thr-gold, var(--mp-pause));
+	--cream: color-mix(in oklab, var(--gold) 20%, var(--white));
+	--noon: linear-gradient(
+		180deg,
+		color-mix(in oklab, var(--blue) 40%, var(--white)) 0,
+		color-mix(in oklab, var(--blue) 26%, var(--white)) 30%,
+		color-mix(in oklab, var(--blue) 10%, var(--white)) 56%,
+		var(--cream) 76%
+	);
+	--dawn: linear-gradient(
+		180deg,
+		color-mix(in oklab, var(--plum) 20%, var(--white)) 0,
+		color-mix(in oklab, var(--mp-coral) 16%, color-mix(in oklab, var(--plum) 10%, var(--white))) 46%,
+		color-mix(in oklab, var(--mp-coral) 26%, var(--cream)) 76%
+	);
+	--dusk: linear-gradient(
+		180deg,
+		color-mix(in oklab, var(--mp-coral) 22%, color-mix(in oklab, var(--plum) 26%, var(--white))) 0,
+		color-mix(in oklab, var(--mp-coral) 34%, var(--cream)) 42%,
+		color-mix(in oklab, var(--gold) 58%, var(--cream)) 78%
+	);
+	--winter: color-mix(in oklab, var(--blue) 12%, var(--white));
+	--spring: color-mix(in oklab, var(--green) 34%, var(--cream));
+	--summer: color-mix(in oklab, var(--green) 38%, color-mix(in oklab, var(--gold) 46%, var(--white)));
+	--autumn: color-mix(in oklab, var(--mp-coral) 26%, color-mix(in oklab, var(--gold) 58%, var(--white)));
+	--sun: color-mix(in oklab, var(--gold) 34%, var(--white));
+	--sun-low: color-mix(in oklab, var(--mp-coral) 42%, var(--gold));
+	--cloud: var(--white);
+	--cloud-under: color-mix(in oklab, var(--blue) 16%, var(--white));
+	--glow: 0.9;
+	position: absolute;
+	inset: 0;
+	overflow: clip;
+	isolation: isolate;
+	background: color-mix(in oklab, var(--blue) 30%, var(--white));
+}
+.t-dark .thr-sky {
+	--noon: linear-gradient(
+		180deg,
+		var(--mp-bg) 0,
+		color-mix(in oklab, var(--blue) 26%, var(--mp-bg)) 48%,
+		color-mix(in oklab, var(--blue) 46%, var(--mp-hero)) 92%
+	);
+	--dawn: linear-gradient(
+		180deg,
+		color-mix(in oklab, var(--plum) 22%, var(--mp-bg)) 0,
+		color-mix(in oklab, var(--plum) 40%, var(--mp-bg)) 50%,
+		color-mix(in oklab, var(--mp-coral) 34%, color-mix(in oklab, var(--plum) 40%, var(--mp-bg))) 92%
+	);
+	--dusk: linear-gradient(
+		180deg,
+		color-mix(in oklab, var(--plum) 30%, var(--mp-bg)) 0,
+		color-mix(in oklab, var(--mp-coral) 26%, color-mix(in oklab, var(--plum) 36%, var(--mp-bg))) 50%,
+		color-mix(in oklab, var(--gold) 34%, color-mix(in oklab, var(--mp-coral) 34%, var(--mp-bg))) 94%
+	);
+	--winter: color-mix(in oklab, var(--blue) 30%, var(--mp-hero));
+	--spring: color-mix(in oklab, var(--green) 50%, var(--mp-bg));
+	--summer: color-mix(in oklab, var(--green) 42%, color-mix(in oklab, var(--amber) 34%, var(--mp-bg)));
+	--autumn: color-mix(in oklab, var(--amber) 50%, var(--mp-bg));
+	--sun: color-mix(in oklab, var(--gold) 16%, var(--white));
+	--sun-low: color-mix(in oklab, var(--mp-coral) 34%, var(--gold));
+	--cloud: color-mix(in oklab, var(--blue) 40%, var(--mp-hero-2));
+	--cloud-under: color-mix(in oklab, var(--blue) 26%, var(--mp-hero));
+	--glow: 0.45;
+	background: color-mix(in oklab, var(--plum) 34%, var(--mp-bg));
+}
+.thr-back {
+	position: absolute;
+	inset: 0;
+	overflow: clip;
+	pointer-events: none;
+}
+.thr-back > * {
+	position: absolute;
+}
+.thr-hour {
+	inset: 0;
+}
+.thr-hour.noon {
+	background: var(--noon);
+}
+.thr-hour.dawn {
+	background: var(--dawn);
+}
+.thr-hour.gold {
+	background: var(--dusk);
+}
+.thr-stars {
+	inset: 0;
+	fill: var(--white);
+	display: none;
+}
+.t-dark .thr-stars {
+	display: block;
+}
+.thr-sun {
+	left: 0;
+	top: 0;
+	width: 0;
+	height: 0;
+}
+.thr-sun i {
+	position: absolute;
+	border-radius: 50%;
+}
+.thr-sun :is(.day, .eve) {
+	left: -31px;
+	top: -31px;
+	width: 62px;
+	height: 62px;
+}
+.thr-sun .day {
+	background: var(--sun);
+	box-shadow: inset -9px -7px 0 color-mix(in oklab, var(--gold) 40%, var(--sun));
+}
+/* by night it is the moon */
+.t-dark .thr-sun .day {
+	box-shadow: inset 12px -5px 0 color-mix(in oklab, var(--blue) 30%, var(--sun));
+}
+.thr-sun .eve {
+	background: var(--sun-low);
+}
+.thr-sun .glow {
+	left: -170px;
+	top: -170px;
+	width: 340px;
+	height: 340px;
+	background: radial-gradient(
+		closest-side,
+		color-mix(in srgb, var(--sun) 70%, transparent) 20%,
+		color-mix(in srgb, var(--sun) 24%, transparent) 52%,
+		transparent
+	);
+	opacity: var(--glow);
+}
+.thr-cloud {
+	left: 0;
+	top: 0;
+}
+.thr-cloud .a {
+	fill: var(--cloud);
+}
+.thr-cloud .b {
+	fill: var(--cloud-under);
+}
+
+/* the far land, in the colours of the hour; a page's own horizon takes them by the same three names */
+.thr-land {
+	left: 0;
+	right: 0;
+	height: 176px;
+	--far: color-mix(in oklab, var(--blue) 34%, var(--white));
+	--far-shade: color-mix(in oklab, var(--blue) 46%, var(--white));
+	--shore: color-mix(in oklab, var(--green) 24%, color-mix(in oklab, var(--blue) 26%, var(--white)));
+}
+.thr-land.own {
+	inset: 0;
+	height: auto;
+}
+.thr-land.dawn {
+	--far: color-mix(in oklab, var(--mp-coral) 26%, color-mix(in oklab, var(--plum) 30%, var(--white)));
+	--far-shade: color-mix(in oklab, var(--mp-coral) 20%, color-mix(in oklab, var(--plum) 46%, var(--white)));
+	--shore: color-mix(in oklab, var(--plum) 24%, color-mix(in oklab, var(--mp-coral) 38%, var(--white)));
+}
+.thr-land.gold {
+	--far: color-mix(in oklab, var(--mp-coral) 52%, color-mix(in oklab, var(--plum) 26%, var(--white)));
+	--far-shade: color-mix(in oklab, var(--mp-coral) 50%, color-mix(in oklab, var(--plum) 52%, var(--white)));
+	--shore: color-mix(in oklab, var(--mp-coral) 38%, color-mix(in oklab, var(--gold) 66%, var(--white)));
+}
+.t-dark .thr-land {
+	--far: color-mix(in oklab, var(--blue) 46%, var(--mp-bg));
+	--far-shade: color-mix(in oklab, var(--blue) 28%, var(--mp-bg));
+	--shore: color-mix(in oklab, var(--blue) 20%, var(--mp-hero));
+}
+.t-dark .thr-land.dawn {
+	--far: color-mix(in oklab, var(--plum) 62%, var(--mp-bg));
+	--far-shade: color-mix(in oklab, var(--plum) 40%, var(--mp-bg));
+	--shore: color-mix(in oklab, var(--plum) 26%, var(--mp-hero));
+}
+.t-dark .thr-land.gold {
+	--far: color-mix(in oklab, var(--mp-coral) 40%, color-mix(in oklab, var(--plum) 40%, var(--mp-bg)));
+	--far-shade: color-mix(in oklab, var(--mp-coral) 24%, color-mix(in oklab, var(--plum) 34%, var(--mp-bg)));
+	--shore: color-mix(in oklab, var(--mp-coral) 22%, var(--mp-hero));
+}
+.thr-hills {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.thr-hills .h0 {
+	fill: var(--far);
+}
+.thr-hills .h1 {
+	fill: var(--far-shade);
+}
+.thr-hills .h2 {
+	fill: var(--shore);
+}
+
+/* the words' own ground beside the picture: one plain colour of the hour from top to foot, the sky running into it as haze */
+.thr-quiet {
+	right: 0;
+	top: 0;
+	bottom: 0;
+	width: 620px;
+	--haze: linear-gradient(90deg, transparent 0, rgb(0 0 0 / 0.5) 70px, rgb(0 0 0 / 0.86) 112px, rgb(0 0 0) 138px);
+	-webkit-mask-image: var(--haze);
+	mask-image: var(--haze);
+}
+.thr-quiet.noon {
+	background: color-mix(in oklab, var(--blue) 22%, var(--white));
+}
+.thr-quiet.dawn {
+	background: color-mix(in oklab, var(--mp-coral) 14%, color-mix(in oklab, var(--plum) 12%, var(--white)));
+}
+.thr-quiet.gold {
+	background: color-mix(in oklab, var(--mp-coral) 27%, color-mix(in oklab, var(--gold) 16%, var(--white)));
+}
+.t-dark .thr-quiet.noon {
+	background: color-mix(in oklab, var(--blue) 18%, var(--mp-bg));
+}
+.t-dark .thr-quiet.dawn {
+	background: color-mix(in oklab, var(--plum) 28%, var(--mp-bg));
+}
+.t-dark .thr-quiet.gold {
+	background: color-mix(in oklab, var(--mp-coral) 16%, color-mix(in oklab, var(--plum) 30%, var(--mp-bg)));
+}
+
+/* the near ground, in its season: it stands before the island, so the ruler always lies on quiet ground */
+.thr-globe {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 2;
+	pointer-events: none;
+}
+.thr-season {
+	position: absolute;
+	inset: 0;
+}
+.thr-season.comes {
+	animation: thr-come 360ms linear both;
+}
+.thr-season .soil {
+	position: absolute;
+	top: 0;
+	background: linear-gradient(180deg, var(--soil) 0, color-mix(in oklab, var(--soil) 88%, var(--mp-ink)) 260px);
+	box-shadow: inset 0 3px 0 color-mix(in oklab, var(--soil) 72%, var(--white));
+}
+.t-dark .thr-season .soil {
+	background: linear-gradient(180deg, var(--soil) 0, color-mix(in oklab, var(--soil) 62%, var(--mp-bg)) 150px);
+	box-shadow: inset 0 2px 0 color-mix(in oklab, var(--soil) 74%, var(--white));
+}
+.thr-season.winter {
+	--soil: var(--winter);
+	--leaf: color-mix(in oklab, var(--blue) 34%, color-mix(in oklab, var(--green) 50%, var(--white)));
+}
+.thr-season.spring {
+	--soil: var(--spring);
+	--leaf: color-mix(in oklab, var(--mp-coral) 42%, var(--white));
+}
+.thr-season.summer {
+	--soil: var(--summer);
+	--leaf: color-mix(in oklab, var(--green) 78%, var(--gold));
+}
+.thr-season.autumn {
+	--soil: var(--autumn);
+	--leaf: color-mix(in oklab, var(--mp-coral) 62%, var(--gold));
+}
+.thr-tree {
+	position: absolute;
+	overflow: visible;
+}
+.thr-tree .k {
+	fill: color-mix(in oklab, var(--amber) 60%, var(--mp-hero));
+}
+.thr-tree .l {
+	fill: var(--leaf);
+}
+.thr-tree .s {
+	fill: color-mix(in oklab, var(--leaf) 78%, var(--mp-hero));
+}
+.t-dark .thr-tree {
+	opacity: 0.86;
+}
+.t-dark .thr-tree .l {
+	fill: color-mix(in oklab, var(--leaf) 66%, var(--mp-bg));
+}
+.t-dark .thr-tree .s {
+	fill: color-mix(in oklab, var(--leaf) 44%, var(--mp-bg));
+}
+
+/* ---- the ruler of dates. `--c` and `--on` are the record's own colour and what is read on it ---- */
+.thr-rail {
+	position: absolute;
+	inset: 0;
+	cursor: pointer;
+	touch-action: pan-y;
+	-webkit-tap-highlight-color: transparent;
+}
+.thr-rail.thr-rail:focus-visible {
+	outline: none;
+}
+.thr-rail svg,
+.thr-share svg {
+	position: absolute;
+	left: 0;
+	top: 0;
+	overflow: visible;
+}
+.thr-rail path {
+	fill: none;
+	stroke: var(--mp-ink);
+	stroke-linecap: round;
+}
+.thr-rail .line {
+	stroke-width: 3;
+}
+.thr-rail .line.to {
+	stroke-dasharray: 1 7;
+}
+.thr-rail .tick {
+	stroke-width: 6;
+}
+.thr-rail .tick.to {
+	stroke-width: 7;
+}
+.thr-rail .tick.in {
+	stroke-width: 3;
+	stroke: var(--mp-surface);
+}
+.thr-rail.many .tick {
+	stroke-width: 4;
+}
+.thr-rail.many .tick.to {
+	stroke-width: 6;
+}
+.thr-rail.many .tick.in {
+	stroke-width: 2;
+}
+.thr-rail .pay {
+	stroke-width: 2;
+}
+.thr-rail .pay.out {
+	stroke-width: 3;
+}
+.thr-rail .now {
+	stroke-width: 2.5;
+}
+.thr-rail text {
+	font: 600 13px/18px var(--mp-font);
+	fill: var(--mp-ink);
+}
+.thr-rail text.sub {
+	font-weight: 400;
+}
+.thr-rail text.td {
+	font-weight: 700;
+}
+.thr-knob {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 32px;
+	height: 32px;
+	border-radius: 11px;
+	background: var(--c, var(--mp-accent));
+	color: var(--on, var(--mp-on-accent));
+	display: grid;
+	place-items: center;
+	box-shadow:
+		0 0 0 2.5px var(--mp-surface),
+		0 3px 10px color-mix(in srgb, var(--mp-hero) 40%, transparent);
+}
+.thr-knob svg {
+	position: static;
+	width: 20px;
+	height: 20px;
+	fill: none;
+}
+.thr-rail .thr-knob path {
+	stroke: currentColor;
+}
+.thr-rail:active .thr-knob {
+	box-shadow:
+		0 0 0 4px var(--mp-surface),
+		0 6px 16px color-mix(in srgb, var(--mp-hero) 40%, transparent);
+}
+.thr-rail:focus-visible .thr-knob {
+	box-shadow:
+		0 0 0 3px var(--mp-surface),
+		0 0 0 6.5px var(--mp-focus);
+}
+
+/* ---- one date: the share of what it is part of, on the same edge ---- */
+.thr-share {
+	position: absolute;
+	inset: 0;
+	color: var(--mp-ink);
+}
+.thr-share path {
+	fill: none;
+	stroke-linecap: round;
+}
+.thr-share .edge {
+	stroke: var(--mp-ink);
+	stroke-width: 21;
+}
+.thr-share .all {
+	stroke: var(--mp-surface);
+	stroke-width: 17;
+}
+.thr-share .own {
+	stroke: var(--c, var(--mp-accent));
+	stroke-width: 17;
+}
+.thr-share p {
+	position: absolute;
+	top: 52px;
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 8px;
+	align-items: baseline;
+	font: 400 15px/20px var(--mp-font);
+}
+.thr-share b {
+	font: 800 17px/22px var(--mp-font-round);
+	font-variant-numeric: tabular-nums;
+}
+.thr-share .rest {
+	text-align: right;
+	justify-content: flex-end;
+}
+
+/* ---- the large figure: `--fig` is its size, which the page works out from the room it has ---- */
+.thr-reel {
+	display: inline-flex;
+	white-space: nowrap;
+	font: 800 var(--fig, 96px) / 1.06 var(--mp-font-round);
+	letter-spacing: -0.035em;
+	font-variant-numeric: tabular-nums;
+}
+.thr-reel > i {
+	font-style: normal;
+	display: block;
+	height: 1.06em;
+	overflow: clip;
+	overflow-clip-margin: 0.02em;
+	animation: thr-come 240ms linear;
+}
+.thr-reel > .c {
+	overflow: visible;
+}
+.thr-reel span {
+	display: block;
+	transition: transform 460ms cubic-bezier(0.22, 0.9, 0.24, 1);
+}
+.thr-reel b {
+	display: block;
+	height: 1.06em;
+	font-weight: inherit;
+	line-height: 1.06;
+}
+.thr-reel.still :is(i, span) {
+	animation: none;
+	transition: none;
+}
+.thr-reel.mask {
+	font-size: calc(var(--fig, 96px) * 0.86);
+}
+.thr-reel.words {
+	display: inline;
+	font-size: calc(var(--fig, 96px) * 0.42);
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+	white-space: normal;
+}
+
+/* ---- the labels on the picture ---- */
+.thr-plates {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	pointer-events: none;
+}
+/* a label comes and goes by its size, never by fading, so its words are as dark half way as at rest */
+.thr-plate {
+	position: absolute;
+	left: 0;
+	top: 0;
+	border: 0;
+	padding: 0;
+	background: none;
+	color: var(--mp-ink);
+	font: 600 13px/17px var(--mp-font);
+	font-variant-numeric: tabular-nums;
+	text-align: left;
+	white-space: nowrap;
+}
+.thr-plate.gone,
+.thr-plates.off .thr-plate {
+	visibility: hidden;
+}
+button.thr-plate {
+	pointer-events: auto;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+.thr-plate .in {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	min-height: 44px;
+	box-sizing: border-box;
+	padding: 5px 13px;
+	border-radius: 13px;
+	background: var(--mp-surface);
+	box-shadow: 0 2px 8px color-mix(in srgb, var(--mp-hero) 22%, transparent);
+	transition: scale 140ms var(--mp-ease);
+}
+.thr-plate.gone .in,
+.thr-plates.off .in {
+	scale: 0.9;
+	transition: none;
+}
+.t-dark .thr-plate .in {
+	box-shadow:
+		inset 0 0 0 1px color-mix(in srgb, var(--mp-ink) 30%, transparent),
+		0 6px 16px -6px color-mix(in srgb, var(--mp-bg) 70%, transparent);
+}
+.thr-plate .s {
+	font-weight: 400;
+	color: var(--mp-ink-2);
+}
+/* its point, towards what it names */
+.thr-plate .to {
+	position: absolute;
+	width: 10px;
+	height: 10px;
+	rotate: 45deg;
+	border-radius: 2px;
+	background: var(--mp-surface);
+}
+.thr-plate.left .to {
+	right: -4px;
+	top: calc(var(--at) - 5px);
+}
+.thr-plate.right .to {
+	left: -4px;
+	top: calc(var(--at) - 5px);
+}
+.thr-plate.over .to {
+	bottom: -4px;
+	left: calc(var(--at) - 5px);
+}
+.thr-plate.under .to {
+	top: -4px;
+	left: calc(var(--at) - 5px);
+}
+button.thr-plate.thr-plate:focus-visible {
+	outline: none;
+}
+button.thr-plate:focus-visible .in {
+	outline: 3px solid var(--mp-focus);
+	outline-offset: 2px;
+}
+
+@media (hover: hover) {
+	button.thr-plate:hover .in {
+		box-shadow: 0 0 0 2px var(--mp-ink);
+	}
+}
+
+@media (max-width: 759px) {
+	.thr-land:not(.own) {
+		height: 112px;
+	}
+	.thr-sun :is(.day, .eve) {
+		left: -24px;
+		top: -24px;
+		width: 48px;
+		height: 48px;
+	}
+	.thr-rail text {
+		font-size: 14px;
+	}
+	.thr-share p {
+		font-size: 16px;
+		line-height: 21px;
+		top: 44px;
+		flex-direction: column;
+		gap: 0;
+	}
+	.thr-share .rest {
+		align-items: flex-end;
+	}
+	.thr-plate {
+		font-size: 14px;
+		line-height: 18px;
+	}
+}
+
+@keyframes thr-come {
+	from {
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.thr-canvas.thr-come,
+	.thr-reel > i {
+		animation: none;
+	}
+	/* its end still has to be heard: the season before it is then taken away */
+	.thr-season.comes {
+		animation-duration: 1ms;
+	}
+	.wf.thr-flat,
+	.thr-reel span,
+	.thr-plate .in {
+		transition: none;
+	}
+}

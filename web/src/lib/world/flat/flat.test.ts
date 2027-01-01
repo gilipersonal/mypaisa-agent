@@ -286,7 +286,8 @@ describe('the places the drawn world gives', () => {
 		page.host.clientWidth = 390;
 		w.fit();
 		page.run(16);
-		expect(Math.abs(spot(w, 'home0').x - 195)).toBeLessThan(40);
+		const { box } = spot(w, 'home0');
+		expect(Math.abs((box.l + box.r) / 2 - 195)).toBeLessThan(40);
 		w.fit();
 		expect(w.thing).toBe('home0');
 	});
@@ -370,6 +371,48 @@ describe('the figures in the drawn world', () => {
 		w.near(null);
 		page.run(16);
 		expect(spot(w, 'mortgage').size / full).toBeCloseTo(0.5, 2);
+	});
+
+	it('MA-503: each thing is drawn in its own colours, by day and by night, and the one stepped out with it', () => {
+		const w = open();
+		w.near({ kind: 'property', record: 'home1' });
+		const inks = (): string[] =>
+			page.host
+				.all('wf-thing')
+				.map((n) =>
+					JSON.stringify(n.childNodes, (key, v: unknown) =>
+						key === 'parent' ? undefined : v instanceof Map ? [...(v as Map<string, string>)] : v
+					)
+				);
+		const day = inks();
+		expect(day.every((said) => said.includes('var(--keep), var(--quiet)'))).toBe(true);
+		w.night(true);
+		const night = inks();
+		expect(night).toHaveLength(day.length);
+		night.forEach((said, i) => {
+			expect(said).not.toBe(day[i]);
+		});
+		const [ahead] = page.host.all('wf-on');
+		expect(ahead?.childNodes.length).toBeGreaterThan(0);
+		w.night(false);
+		expect(inks()).toEqual(day);
+	});
+
+	it('MA-503: a place is the highest point of a thing, its box still round its middle, and a press is on the box', () => {
+		const chair = { id: 'chair', part: 1, what: 'workplace_pension' as const };
+		const w = open({ isles: [{ id: 'pensions', tone: 'c2', label: 'Pensions', part: 1, things: [chair] }] });
+		w.near('pensions');
+		page.run(16);
+		const s = spot(w, 'chair');
+		const middle = (s.box.l + s.box.r) / 2;
+		expect(Math.abs(s.x - middle)).toBeGreaterThan(s.size * 0.3);
+		expect(s.low.x).toBeCloseTo(middle, 6);
+		const pick = vi.fn();
+		w.on('pick', pick);
+		const edge = { clientX: middle + (middle - s.x) * 1.4, clientY: (s.box.t + s.box.b) / 2 };
+		page.host.fire('pointerdown', edge);
+		page.host.fire('pointerup', edge);
+		expect(pick).toHaveBeenCalledWith({ kind: 'pensions', record: 'chair', stone: null });
 	});
 
 	it('MA-497: night and day change the sky and nothing of where things are', () => {

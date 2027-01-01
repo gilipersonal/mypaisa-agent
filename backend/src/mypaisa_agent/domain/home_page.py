@@ -11,6 +11,7 @@ from typing import Literal
 from mypaisa_agent.domain.asset_sheet import ChartTick
 from mypaisa_agent.domain.assets import Change
 from mypaisa_agent.domain.base import DomainModel
+from mypaisa_agent.domain.bits import AssetWhat, Bit, DebtWhat, Form
 from mypaisa_agent.domain.isles import Isles
 from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig, ViewOption
@@ -86,13 +87,19 @@ class LoanLeft(DomainModel):
 class HomeLoan(DomainModel):
     """A loan or a card with a balance. `left` runs from today to the month before it is paid off, `at_month`; one that
     stays as it is has no `at_month` and a `left` for every month. `cleared` is all of it paid off, from `at_month` on
-    (MA-492). `part` is its part of what is owed today, 0 to 1,
-    left out of a viewer's copy (MA-484)."""
+    (MA-492). `part` is its part of what is owed today, 0 to 1, and `part_pct` that in words, a hundred between them;
+    `pays` its part of what is paid this month, absent when it has no payment (MA-504). A viewer's copy has none of the
+    three (MA-484). `what`, `where` and `form` are its picture (MA-503): what it is, its country, and the home it
+    bought."""
 
     id: str
     name: str
     short: str
     href: str
+    what: DebtWhat
+    where: str
+    form: Form | None = None
+    whose: str
     payment: Fig | None = None
     stays: str | None = None
     ends: str
@@ -100,6 +107,8 @@ class HomeLoan(DomainModel):
     at_month: int | None = None
     left: tuple[LoanLeft, ...]
     part: Decimal | None = None
+    part_pct: str | None = None
+    pays: Decimal | None = None
     cleared: Change | None = None
 
 
@@ -119,8 +128,10 @@ class PayoutStory(DomainModel):
 class Payout(DomainModel):
     """What pays out and when. `note` says what `gets` is when it is no maturity value; `so_far` is it and every one
     above it; `at_month` is left out when it falls past the last month. `on` is the day itself, `days` how far it is
-    from the household's today and `wait` that in words. `place`, `what` and `digits` are the name in its parts, and
-    `share` is of the listed ones together, left out of a viewer's copy (MA-481)."""
+    from the household's today and `wait` that in words. `place`, `term` and `digits` are the name in its parts, and
+    `share` is of the listed ones together, left out of a viewer's copy (MA-481). `ready` is what is ready to spend once
+    the day's listed payouts are in, the same on every row of one day (MA-504). `what`, `where` and `form` are its
+    picture (MA-503)."""
 
     id: str
     name: str
@@ -131,11 +142,15 @@ class Payout(DomainModel):
     day: str
     at_month: int | None = None
     so_far: Fig
+    ready: Fig
     on: str
     days: int
     wait: str
     place: str
-    what: str | None = None
+    term: str | None = None
+    what: AssetWhat
+    where: str
+    form: Form | None = None
     digits: str | None = None
     share: Decimal | None = None
     story: PayoutStory | None = None
@@ -160,7 +175,8 @@ class Payouts(DomainModel):
 
 
 class Slice(DomainModel):
-    """A kind of what is owned; `id` is the pick a tap on it makes."""
+    """A kind of what is owned; `id` is the pick a tap on it makes. `of`, on a member's or a country's pick, is that
+    pick's part of the kind, 0 to 1 (MA-504): how much of the kind's own room in the house is theirs."""
 
     id: str
     label: str
@@ -168,6 +184,7 @@ class Slice(DomainModel):
     fig: Fig
     share: Decimal
     pct: str
+    of: Decimal | None = None
 
 
 class Bar(DomainModel):
@@ -181,12 +198,20 @@ class Bar(DomainModel):
 
 
 class OwnedRow(DomainModel):
+    """One of the largest. `side` is how wide it is drawn beside the largest of its card, whose own is 1: the square
+    root of its part of that one, so the sizes drawn are to each other as the amounts are (MA-504). `what`, `where` and
+    `form` are its picture (MA-503)."""
+
     id: str
     name: str
     tone: KindTone
     note: str
     fig: Fig
     href: str
+    what: AssetWhat
+    where: str
+    form: Form | None = None
+    side: Decimal | None = None
 
 
 class OwnCard(DomainModel):
@@ -222,10 +247,48 @@ class Pick(DomainModel):
     largest: LargestCard
 
 
+class HouseLoan(DomainModel):
+    id: str
+    tall: Decimal
+
+
+class House(DomainModel):
+    """What is owed, hung over the house of what is owned as a cloth (MA-504). `wide` is the cloth's width against the
+    house's, never under 0.24, so a small debt can still be seen; `tall` each loan's height on it today against the
+    house's, so the cloth covers as much of the house as is owed of what is owned, and never more than all of it. At a
+    month a loan stands at its `tall` times its `left` there. `even` is a viewer's copy: every loan is drawn alike, and
+    nothing here is drawn to an amount."""
+
+    wide: Decimal
+    loans: tuple[HouseLoan, ...]
+    even: bool = False
+
+
+class OutgoingStep(DomainModel):
+    """What is paid each month from `at_month` until the next step. `says` sets it against today's, absent today itself
+    and when it is today's again; `none` is when nobody pays anything any more, known where the figure is hidden."""
+
+    at_month: int
+    fig: Fig
+    says: tuple[Bit, ...] = ()
+    none: bool = False
+
+
+class Outgoing(DomainModel):
+    """What the loans take each month, today and after each change (MA-504): a loan paid off, or a payment that changes.
+    Today's, and `interest`, all that is still to pay at today's rates, are Debts' own. `interest` is absent when none
+    is known."""
+
+    steps: tuple[OutgoingStep, ...]
+    interest: Fig | None = None
+
+
 class HomeMonths(DomainModel):
     """`months[0]` is today and `picks[0]` is "all". `debt` is "falls" when a loan clears, "stays" when none does, and
     "none" when nothing is owed: `line`, `stays_text` and `none_text` go with each. `isles` is what is owned as
-    islands and what is owed as stones, absent when there is neither (MA-497)."""
+    islands and what is owed as stones, absent when there is neither (MA-497). `house` is what is owed against what is
+    owned, absent when nothing is owned, and `outgoing` what is paid each month, absent when nothing is owed
+    (MA-504)."""
 
     total: Total
     owed_label: str
@@ -238,6 +301,8 @@ class HomeMonths(DomainModel):
     loans: tuple[HomeLoan, ...]
     payouts: Payouts | None = None
     picks: tuple[Pick, ...]
+    house: House | None = None
+    outgoing: Outgoing | None = None
     isles: Isles | None = None
 
 

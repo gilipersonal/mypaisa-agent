@@ -1,5 +1,5 @@
-/* A debt's thing on its small island (MA-496, 1d): the box it stands in, and the paints of the flat drawing, made from the
-   tokens so that a change of theme needs nothing drawn again. The 3D one is a canvas in the same box. */
+/* A debt's thing on its small island (MA-496, 1d): the box it stands in, and the paints of the flat one's land, made from
+   the tokens. The 3D one is a canvas in the same box. */
 .debt-isle {
 	position: relative;
 	display: block;
@@ -38,7 +38,7 @@
 	opacity: 0.86;
 }
 
-/* ---------- the flat one's paints ---------- */
+/* ---------- the paints of the flat one's land; the thing on it brings its own ---------- */
 .di-c1 {
 	--own: var(--mp-chart-line);
 }
@@ -65,13 +65,8 @@
 	--di-lit: color-mix(in srgb, var(--k) 55%, var(--di-paper));
 	--di-pale: color-mix(in srgb, var(--k) 28%, var(--di-paper));
 	--di-white: color-mix(in srgb, var(--k) 7%, var(--di-paper));
-	--di-window: color-mix(in srgb, var(--k) 36%, var(--di-paper));
 	--di-paper: var(--mp-hero-ink);
-	--di-ink: var(--mp-hero);
-	--di-sky: color-mix(in srgb, var(--mp-chart-2) 42%, var(--mp-hero-ink));
 	--di-ring: var(--mp-hero);
-	--di-gold: color-mix(in srgb, var(--mp-chart-4) 40%, var(--mp-pause-bg));
-	--di-wood: color-mix(in srgb, var(--mp-chart-4) 46%, var(--mp-pause-bg));
 }
 .di-n1 {
 	--k: color-mix(in oklab, var(--own) 78%, var(--mp-hero));
@@ -96,12 +91,7 @@
 	--di-lit: color-mix(in srgb, var(--k) 80%, var(--mp-hero));
 	--di-pale: color-mix(in srgb, var(--k) 78%, var(--mp-hero-ink));
 	--di-white: color-mix(in srgb, var(--k) 34%, var(--mp-hero-ink));
-	--di-window: var(--mp-chart-4);
-	--di-ink: var(--mp-bg);
 	--di-ring: var(--mp-hero-ink-2);
-	--di-sky: color-mix(in srgb, var(--mp-chart-2) 88%, var(--mp-hero));
-	--di-gold: var(--mp-chart-4);
-	--di-wood: color-mix(in srgb, var(--mp-chart-4) 45%, var(--mp-hero));
 }
 .t-dark .debt-isle.di-owed:not(.t-light) {
 	--own: var(--mp-chart-2);
@@ -117,7 +107,6 @@
 	--di-lit: color-mix(in srgb, var(--k) 28%, var(--di-paper));
 	--di-pale: color-mix(in srgb, var(--k) 15%, var(--di-paper));
 	--di-white: var(--di-paper);
-	--di-window: color-mix(in srgb, var(--k) 62%, var(--di-paper));
 	--di-ring: var(--di-paper);
 }
 
@@ -135,30 +124,6 @@
 }
 .debt-isle .f-white {
 	fill: var(--di-white);
-}
-.debt-isle .f-window {
-	fill: var(--di-window);
-}
-.debt-isle .f-ink {
-	fill: var(--di-ink);
-}
-.debt-isle .f-sky {
-	fill: var(--di-sky);
-}
-.debt-isle .f-cloud {
-	fill: var(--mp-hero-ink);
-}
-.debt-isle .f-wood {
-	fill: var(--di-wood);
-}
-.debt-isle .f-wet {
-	fill: color-mix(in srgb, var(--di-wood) 65%, var(--mp-hero));
-}
-.debt-isle .f-coral {
-	fill: var(--mp-chart-line);
-}
-.debt-isle .f-gold {
-	fill: var(--di-gold);
 }
 .debt-isle :is(.l-deep, .l-base, .l-lit, .l-white, .l-ring) {
 	fill: none;

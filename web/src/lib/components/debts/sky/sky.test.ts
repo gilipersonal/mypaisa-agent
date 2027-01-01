@@ -11,7 +11,7 @@ const isle = (id: string, end: number | null): SkyIsle => ({
 	name: id,
 	say: '',
 	end: end === null ? null : NOW + end,
-	what: 'letter',
+	what: 'personal_loan',
 	tone: 'c3',
 	nth: 0
 });
@@ -452,6 +452,13 @@ describe('MA-496: calm, out of sight, and gone', () => {
 		page.run(1500);
 		expect(seen.drawn).toBeGreaterThan(drawn);
 		expect(seen.links).toBe(0);
+	});
+
+	it('MA-502: each island says which debt it is, so that the search can land on it', () => {
+		const { host } = open();
+		const said = host.all('debt-sky-one').map((n) => n.attributes.get('data-isle'));
+		expect(said).toContain('van');
+		expect(new Set(said).size).toBe(said.length);
 	});
 
 	it('MA-496: gone, it leaves nothing behind', () => {

@@ -423,6 +423,157 @@
 				}
 			],
 			"due": "Sun 6 Dec 2026"
+		},
+		"time": {
+			"shows": "owed",
+			"here": 1,
+			"today": 1.0,
+			"stops": [
+				{
+					"id": "value:0",
+					"mark": "bought",
+					"name": "Bought",
+					"label": "Fri 18 Jun 2021",
+					"short": "Jun 2021",
+					"day": "2021-06-18",
+					"done": true,
+					"fig": {
+						"amount": "330000",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "Bought for "
+						},
+						{
+							"fig": {
+								"amount": "330000",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": "."
+						},
+						{
+							"text": " What was owed on it then is not on record."
+						}
+					],
+					"at": 0.0,
+					"size": 0.6358,
+					"lights": [
+						"bought",
+						"value:0"
+					]
+				},
+				{
+					"id": "value:1",
+					"mark": "value",
+					"name": "Valued",
+					"label": "Thu 30 Apr 2026",
+					"short": "Apr 2026",
+					"day": "2026-04-30",
+					"done": true,
+					"fig": {
+						"amount": "415000",
+						"currency": "GBP"
+					},
+					"text": [
+						{
+							"text": "Valued at "
+						},
+						{
+							"fig": {
+								"amount": "415000",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". "
+						},
+						{
+							"fig": {
+								"amount": "223080",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " of it is owed on the mortgage, and "
+						},
+						{
+							"fig": {
+								"amount": "191920",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " is yours."
+						}
+					],
+					"quiet": [
+						{
+							"text": "Valued at "
+						},
+						{
+							"fig": {
+								"amount": "415000",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": ". "
+						},
+						{
+							"fig": {
+								"amount": "223080",
+								"currency": "GBP"
+							}
+						},
+						{
+							"text": " is owed on the mortgage."
+						}
+					],
+					"pairs": [
+						{
+							"key": "own",
+							"label": "Yours",
+							"fig": {
+								"amount": "191920",
+								"currency": "GBP"
+							},
+							"tone": "own",
+							"apart": true
+						},
+						{
+							"key": "owed",
+							"label": "Owed on it",
+							"fig": {
+								"amount": "223080",
+								"currency": "GBP"
+							},
+							"tone": "owed"
+						},
+						{
+							"key": "gain",
+							"label": "Rose since it was bought",
+							"fig": {
+								"amount": "85000",
+								"currency": "GBP"
+							},
+							"tone": "up"
+						}
+					],
+					"at": 0.8916,
+					"size": 0.7996,
+					"line": 0.5375,
+					"lights": [
+						"value",
+						"value:1",
+						"own",
+						"loan",
+						"gain"
+					]
+				}
+			]
 		}
 	}
 }

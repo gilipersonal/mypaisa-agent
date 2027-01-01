@@ -1,742 +1,520 @@
-/** Cash (MA-497): a green lagoon with a sailing boat for each account, all lying one way, to the wind. A boat's length is
- * true to its amount. Water leaves over the lip at the front left, past a line of floats. three.js comes in through
+/** Cash (MA-503): a small high street in green. An avenue runs up from the square to the largest account's own branch; the
+ * others stand along it, terrace behind terrace, each on its pavement and a little smaller the nearer they are, so that
+ * none of the large is ever hidden. Money held as cash stands among them as a wallet. What a front covers is true to its
+ * amount. It is laid out on ten units across its half (`FIELD`) and scaled to the island. three.js comes in through
  * `Stuff`. */
 import type * as THREE from 'three';
+import { benchOf, type Bench } from '#lib/pictures/bench.ts';
+import { paintsOf, type Paints } from '#lib/pictures/paints.ts';
+import { fitOf, heapsOf, pour, pouredOut, sizeOf } from '#lib/pictures/solid/things.ts';
+import type { Heaps, Size, ThingLook } from '#lib/pictures/solid/things.ts';
+import { lookOf, whatOf } from '#lib/pictures/tone.ts';
+import type { AssetWhat } from '#lib/wealth/what.ts';
 import { isle as makeIsle } from './land.ts';
-import {
-	FIELD,
-	LEAST,
-	TAU,
-	clearGround,
-	heap,
-	hull,
-	lengthOf,
-	looks,
-	mix,
-	nth,
-	reachOf,
-	rocks,
-	settle,
-	shrub,
-	stand,
-	tint
-} from './things.ts';
-import type { Pair, Placed } from './things.ts';
-import type { Builder, IsleTone, KindMaker, PaintStep, PartOptions, Stuff, ThingModel, Three, Vec3 } from './types.ts';
+import { clamp, clearGround, FIELD, LEAST, lengthOf, mix, nth, reachOf, TAU, tint } from './things.ts';
+import type { Pair } from './things.ts';
+import type { Builder, IsleTone, KindMaker, Stuff, ThingModel, Vec3, WorldThing } from './types.ts';
 
 const PI = Math.PI;
+const SIDES = [-1, 1] as const;
 
-/* ---------- a boat, one unit long, its bow at +x ---------- */
+/** What the largest front covers before the whole street is scaled. */
+const FRONT = 4.1;
+/** Past this many they are a crowd: the first of them keep a node of their own, the rest are poured into one bed. */
+const CROWD = 40;
+const OWN = 10;
 
-/** What a hull, a rail or a sail is painted: cream, the island's own tone, or a step of it. */
-type Cloth = 'cream' | PaintStep;
+/** How far the land goes at an angle that starts at the front and turns to the right. */
+type Reach = (angle: number) => number;
 
-interface Rig {
-	hull: Cloth;
-	rail: Cloth;
-	/** The corners of a sail: forward at the foot, aft at the foot, the head; a fourth makes it a gaff or a lug sail. */
-	main: readonly Pair[];
-	mainCloth: Cloth;
-	jib?: readonly Pair[];
-	jibCloth?: Cloth;
-	aft?: readonly Pair[];
-	/** A stripe across the main sail. */
-	stripe?: Cloth;
-	cabin?: boolean;
-	/** Where the mast stands and how high it is. */
-	mast: Pair;
-	yard?: boolean;
-	flag?: boolean;
+/* ---------- what stands there ---------- */
+
+interface Shop {
+	thing: WorldThing;
+	what: AssetWhat;
+	look: ThingLook;
+	made: Size;
+	/** The scale at which its front is true to its amount. */
+	scale: number;
 }
 
-const BOATS: readonly Rig[] = [
-	{
-		hull: 'base',
-		rail: 'cream',
-		main: [
-			[-0.02, 0.17],
-			[-0.42, 0.19],
-			[-0.02, 1.02]
-		],
-		mainCloth: 'cream',
-		jib: [
-			[0.03, 0.17],
-			[0.47, 0.13],
-			[0.03, 0.88]
-		],
-		jibCloth: 'cream',
-		cabin: true,
-		mast: [0, 1.05],
-		flag: true
-	},
-	{
-		hull: 'cream',
-		rail: 'base',
-		main: [
-			[-0.02, 0.17],
-			[-0.43, 0.19],
-			[-0.02, 0.98]
-		],
-		mainCloth: 'cream',
-		jib: [
-			[0.03, 0.17],
-			[0.47, 0.13],
-			[0.03, 0.8]
-		],
-		jibCloth: 'base',
-		mast: [0, 1.05]
-	},
-	{
-		hull: 'deep',
-		rail: 'cream',
-		main: [
-			[-0.02, 0.17],
-			[-0.46, 0.2],
-			[-0.3, 0.98],
-			[-0.02, 0.7]
-		],
-		mainCloth: 'wash',
-		jib: [
-			[0.03, 0.17],
-			[0.48, 0.13],
-			[0.03, 0.7]
-		],
-		jibCloth: 'cream',
-		cabin: true,
-		mast: [0, 0.86]
-	},
-	{
-		hull: 'base',
-		rail: 'pale',
-		main: [
-			[0.2, 0.17],
-			[-0.42, 0.19],
-			[0.2, 1.02]
-		],
-		mainCloth: 'cream',
-		stripe: 'base',
-		mast: [0.21, 1.05],
-		flag: true
-	},
-	{
-		hull: 'cream',
-		rail: 'deep',
-		main: [
-			[-0.05, 0.17],
-			[-0.44, 0.19],
-			[-0.05, 0.94]
-		],
-		mainCloth: 'base',
-		jib: [
-			[0, 0.17],
-			[0.47, 0.13],
-			[0, 0.8]
-		],
-		jibCloth: 'cream',
-		mast: [-0.04, 1.05]
-	},
-	{
-		hull: 'lit',
-		rail: 'cream',
-		main: [
-			[0.34, 0.2],
-			[-0.4, 0.24],
-			[-0.12, 1.02]
-		],
-		mainCloth: 'cream',
-		mast: [0.04, 0.74],
-		yard: true
-	},
-	{
-		hull: 'deep',
-		rail: 'pale',
-		main: [
-			[0.1, 0.17],
-			[-0.24, 0.19],
-			[0.1, 1]
-		],
-		mainCloth: 'cream',
-		jib: [
-			[0.15, 0.17],
-			[0.48, 0.13],
-			[0.15, 0.84]
-		],
-		jibCloth: 'pale',
-		aft: [
-			[-0.3, 0.2],
-			[-0.52, 0.22],
-			[-0.3, 0.68]
-		],
-		mast: [0.12, 1.05],
-		flag: true
-	},
-	{
-		hull: 'base',
-		rail: 'cream',
-		main: [
-			[0.16, 0.18],
-			[-0.36, 0.19],
-			[-0.24, 0.96],
-			[0.12, 0.82]
-		],
-		mainCloth: 'pale',
-		stripe: 'cream',
-		mast: [0.06, 0.92]
-	}
-];
+const FRONTS = ['temple', 'wing', 'corner'] as const;
 
-/** How finely one is built: 3 fills the picture, 0 is one of a crowd. */
-type Fine = 0 | 1 | 2 | 3;
-
-interface Cut {
-	belly: number;
-	rows: number;
-	columns: number;
-	/** Only the part of it between two heights. */
-	only?: Pair;
+/** Largest first, or by id while amounts are hidden, so that no place says which is the largest. Of the three fronts a
+ * branch can have, no two alike stand side by side. */
+function shopsOf(s: Stuff, things: readonly WorldThing[], hidden: boolean): Shop[] {
+	const sorted = [...things].sort((a, b) => (hidden ? (a.id < b.id ? -1 : 1) : lengthOf(b) - lengthOf(a)));
+	let last = -1;
+	return sorted.map((thing, i): Shop => {
+		const what = whatOf('cash', thing);
+		const look: ThingLook = lookOf(thing, hidden);
+		if (what === 'savings_account') {
+			const own = i ? Math.floor(s.dice(thing.id)() * FRONTS.length) : 0;
+			last = own === last ? (own + 1) % FRONTS.length : own;
+			look.form = nth(FRONTS, last);
+		}
+		const scale = fitOf(s, what, look, FRONT) * Math.max(LEAST, lengthOf(thing));
+		return { thing, what, look, made: sizeOf(s, what, look), scale };
+	});
 }
 
-/** A sail full of wind: two skins a hair apart, bellied to one side, its back edge curving out a little. */
-function sail(T: Three, corners: readonly Pair[], o: Cut): THREE.BufferGeometry {
-	const solid = heap(T);
-	const [fore, back, peak] = [nth(corners, 0), nth(corners, 1), nth(corners, 2)];
-	const throat = corners[3] ?? peak;
-	const aft = back[0] < fore[0];
-	const round = 0.05 * (aft ? -1 : 1) * (Math.abs(back[0] - fore[0]) > 0.3 ? 1 : 0.4);
-	const at = (u: number, v: number): Vec3 => {
-		const [x0, y0] = [mix(fore[0], throat[0], v), mix(fore[1], throat[1], v)];
-		const [x1, y1] = [mix(back[0], peak[0], v), mix(back[1], peak[1], v)];
-		const full = 4 * u * (1.05 - u) * (0.35 + 0.65 * Math.sin((0.15 + v * 0.7) * PI));
-		return [
-			mix(x0, x1, u) + Math.sin(v * PI) * round * u,
-			mix(y0, y1, u),
-			o.belly * full * Math.abs(x1 - x0 || 0.0001) * 2
-		];
+/** How finely each is built: all of it for the first few, the few-cornered one in a crowd. */
+function grain(i: number, count: number): { low: boolean; plain: boolean } {
+	if (count > CROWD) return { low: true, plain: i >= OWN };
+	const whole = count < 4 ? count : count < 8 ? 3 : count < 26 ? 1 : 0;
+	return { low: !whole, plain: i >= whole };
+}
+
+/** Lights that need no mesh of their own: a lit window's colour, nearly doubled, in the one skin all of a thing shares. */
+function leanHeaps(s: Stuff): Heaps {
+	const heaps = heapsOf(s);
+	if (!s.night) return heaps;
+	const { poured } = heaps;
+	const lean: Builder = {
+		...poured,
+		add(geometry, { glow, col = s.paint('glass'), ...look } = {}) {
+			poured.add(geometry, { ...look, col: glow ? col.clone().multiplyScalar(1.9) : col });
+			return lean;
+		}
 	};
-	const under = ([x, y, z]: Vec3): Vec3 => [x, y, z - 0.011];
-	const [low, high] = o.only ?? [0, 1];
-	for (let row = 0; row < o.rows; row++) {
-		for (let column = 0; column < o.columns; column++) {
-			const [v0, v1] = [mix(low, high, row / o.rows), mix(low, high, (row + 1) / o.rows)];
-			const [u0, u1] = [column / o.columns, (column + 1) / o.columns];
-			const [a, b, c, d] = [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)];
-			/* The skin on the full side, then the one on the hollow side, whichever way the sail runs. */
-			if (aft) solid.quad(b, a, d, c).quad(under(a), under(b), under(c), under(d));
-			else solid.quad(a, b, c, d).quad(under(b), under(a), under(d), under(c));
+	return { ...heaps, poured: lean };
+}
+
+/* ---------- a place for each ---------- */
+
+/** How a street is laid for so many. */
+interface Plan {
+	/** The scale the largest is tried at first. */
+	from: number;
+	/** How far the back row keeps from the land's far edge. */
+	pull: number;
+	/** The terraces are arcs about a point before the square: how far forward that is. */
+	centre: number;
+	/** How near the front the last row may come. */
+	last: number;
+	/** What is left open for the avenue between the two sides of a row, and how wide the avenue is itself. */
+	aisle: number;
+	lane: number;
+	/** How many stand in one row. */
+	most: number;
+	/** How much air is between two, and before a row against its depth. */
+	air: number;
+	walk: number;
+}
+const ALONE: Plan = { from: 3.5, pull: 2.2, centre: 7, last: 2.4, aisle: 0, lane: 2.2, most: 1, air: 1.7, walk: 0.55 };
+const FEW: Plan = { from: 3, pull: 0.5, centre: 4.6, last: 3.4, aisle: 3.4, lane: 2, most: 3, air: 1.7, walk: 0.55 };
+const SOME: Plan = { from: 2.3, pull: 0, centre: 6, last: 5.4, aisle: 1.9, lane: 1.6, most: 99, air: 1, walk: 0.42 };
+const MANY: Plan = { ...SOME, centre: 8, last: 8, aisle: 1.3, lane: 0.95 };
+const planFor = (count: number): Plan => (count < 2 ? ALONE : count < 8 ? FEW : count > CROWD ? MANY : SOME);
+
+interface Sized {
+	w: number;
+	d: number;
+	h: number;
+	scale: number;
+}
+/** The middle of its foot, and how far it is turned. */
+interface Stand extends Sized {
+	x: number;
+	z: number;
+	turn: number;
+}
+interface Row {
+	/** How far from the arcs' middle its fronts stand. */
+	far: number;
+	/** Its first, the largest of it, says how deep the row is. */
+	first: Sized;
+	stands: Stand[];
+}
+
+/** Stands a list along an arc, one to the right and one to the left in turn, away from the avenue; with no avenue the
+ * first is in the middle. Null where one of them would leave the land. */
+function along(
+	list: readonly Sized[],
+	far: number,
+	gap: number,
+	aisle: number,
+	plan: Plan,
+	edge: Reach
+): Stand[] | null {
+	let [right, left] = [aisle / 2, aisle / 2];
+	const stands: Stand[] = [];
+	for (const one of list) {
+		const half = one.w / 2;
+		let angle = 0;
+		if (!aisle && !stands.length) right = left = half;
+		else if (right <= left) {
+			angle = (right + gap + half) / (far + 0.2);
+			right += gap + one.w;
+		} else {
+			angle = -(left + gap + half) / (far + 0.2);
+			left += gap + one.w;
 		}
+		/* Barely towards the square: a branch that is gone near to is seen from outside the ring, and has to show its front
+		   there too. */
+		const turn = -clamp(angle * 0.28, -0.26, 0.26);
+		const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+		const [x, z] = [Math.sin(angle) * far, plan.centre - Math.cos(angle) * far];
+		for (const across of [-half, half])
+			for (const back of [0, -one.d]) {
+				const [cx, cz] = [x + cos * across + sin * back, z - sin * across + cos * back];
+				if (Math.hypot(cx, cz) + 0.45 > edge(Math.atan2(cx, cz))) return null;
+			}
+		stands.push({ ...one, x: x - (sin * one.d) / 2, z: z - (cos * one.d) / 2, turn });
 	}
-	return solid.done();
+	return Math.max(right, left) < far * 1.45 ? stands : null;
 }
 
-/** The colour of a cloth, and the paler one it turns into towards its top. */
-function clothOf(s: Stuff, tone: IsleTone, cloth: Cloth): { col: THREE.Color; top: THREE.Color } {
-	if (cloth === 'cream') return { col: s.paint('cream'), top: s.paint('cream') };
-	return { col: tint(s, tone, cloth), top: tint(s, tone, cloth === 'base' ? 'lit' : cloth) };
+/** As many of them as one row holds, before the row `behind` it; null where not even one does. `tight` is how much of the
+ * usual air there is. */
+function rowOf(rest: readonly Sized[], behind: Row | undefined, tight: number, plan: Plan, edge: Reach): Row | null {
+	const first = nth(rest, 0);
+	const gap = Math.max(0.16 * tight, 0.1 * first.w) * plan.air;
+	const walk = Math.max(0.5 * tight, first.d * plan.walk);
+	let far = (behind ? behind.far - walk : plan.centre + edge(PI) - 0.9 - plan.pull) - first.d;
+	const lay = (count: number): Stand[] | null =>
+		along(rest.slice(0, count), far, gap, behind ? plan.aisle : 0, plan, edge);
+	/* The back row comes forward until the largest three stand side by side on it. */
+	if (!behind) for (let i = 0; i < 14 && !lay(3); i++) far -= 0.3;
+	if (plan.centre - far > plan.last) return null;
+	let wide = 0;
+	const fit = rest.findIndex((one) => (wide += one.w) > far * 2.9);
+	for (let count = Math.min(fit < 0 ? rest.length : Math.max(1, fit), plan.most); count > 0; count--) {
+		const stands = lay(count);
+		if (stands) return { far, first, stands };
+	}
+	return null;
 }
 
-/** How far the main sail and its boom swing out, so that she has a shape from ahead as well as from the side. */
-const SWING = 0.24;
-
-function boat(s: Stuff, tone: IsleTone, rig: Rig, fine: Fine, moored: boolean): Builder {
-	const { T } = s;
-	const b = s.build();
-	const dark = s.paint(tone, 'dark');
-	const deep = s.paint(tone, 'deep');
-	const [mast, top] = rig.mast;
-	const paint = (cloth: Cloth): THREE.Color => clothOf(s, tone, cloth).col;
-
-	const shape = hull(T, fine > 0);
-	const planks = paint(rig.hull);
-	b.add(shape.planks, { col: planks.clone().lerp(dark, rig.hull === 'cream' ? 0.16 : 0.3), top: planks });
-	b.add(shape.rail, { col: paint(rig.rail) });
-	b.add(shape.deck, { col: s.paint('sand', 'lit') });
-	/* The well she is steered from. */
-	b.box(0.2, 0.012, 0.15, { at: [-0.31, 0.126, 0], col: dark });
-	if (rig.cabin && fine) cabin();
-	b.drum(0.012, 0.008, top - 0.1, { at: [mast, 0.1, 0], sides: 5, col: dark });
-	sails();
-	if (fine) spars();
-	if (rig.flag || fine > 1) flag();
-	if (moored) mooring();
-	if (s.night) {
-		/* Brighter than white, so that so small a lamp still reads as lit. */
-		const lamp = s.paint('glass').multiplyScalar(4);
-		b.add(new T.IcosahedronGeometry(0.021, 0), { at: [mast, top + 0.012, 0], col: lamp });
-	}
-	return b;
-
-	function cabin(): void {
-		b.box(0.24, 0.07, 0.17, { at: [0.09, 0.115, 0], col: s.paint('cream') });
-		b.box(0.28, 0.014, 0.2, { at: [0.09, 0.183, 0], col: deep });
-		if (fine < 2) return;
-		for (const x of [0.02, 0.15]) b.box(0.045, 0.028, 0.178, { at: [x, 0.138, 0], col: s.paint('glass'), glow: true });
-	}
-
-	/** Where the main sail and what is lashed to it stand: swung out round the foot of its fore edge. */
-	function swung(off = 0): { at: Vec3; turn: Vec3 } {
-		const x = nth(rig.main, 0)[0];
-		return {
-			at: [x - x * Math.cos(SWING) + off * Math.sin(SWING), 0, x * Math.sin(SWING) + off * Math.cos(SWING)],
-			turn: [0, SWING, 0]
-		};
-	}
-
-	function sails(): void {
-		const rows = [2, 3, 4, 7][fine] ?? 2;
-		const columns = [2, 2, 3, 4][fine] ?? 2;
-		b.add(sail(T, rig.main, { belly: 0.1, rows, columns }), { ...swung(), ...clothOf(s, tone, rig.mainCloth) });
-		if (rig.stripe && fine) {
-			const stripe = sail(T, rig.main, { belly: 0.1, rows: 1, columns, only: [0.4, 0.56] });
-			for (const off of [-0.0035, 0.0035]) b.add(stripe, { ...swung(off), col: paint(rig.stripe) });
+/** Places for all, largest first. The back terrace holds the largest, in its middle; every next one is nearer and lower
+ * and holds the smaller. All shrink together, on one scale, until all fit; after many tries the air between them gives
+ * way too, or a great crowd would never fit. */
+function street(shops: readonly Shop[], plan: Plan, edge: Reach): Row[] {
+	function rowsAt(by: number, tight: number): Row[] | null {
+		const sized = shops.map(({ made, scale }): Sized => {
+			const k = by * scale;
+			return { w: made.w * k, d: made.d * k, h: made.h * k, scale: k };
+		});
+		const rows: Row[] = [];
+		for (let done = 0; done < sized.length;) {
+			const row = rowOf(sized.slice(done), rows.at(-1), tight, plan, edge);
+			if (!row) return null;
+			rows.push(row);
+			done += row.stands.length;
 		}
-		if (rig.jib) {
-			const jib = sail(T, rig.jib, { belly: 0.085, rows, columns: fine === 3 ? 3 : 2 });
-			b.add(jib, clothOf(s, tone, rig.jibCloth ?? 'cream'));
-		}
-		if (rig.aft) {
-			b.add(sail(T, rig.aft, { belly: 0.1, rows: 2, columns: 2 }), { col: paint(rig.mainCloth) });
-			b.drum(0.009, 0.006, 0.6, { at: [-0.29, 0.1, 0], sides: 4, col: dark });
-		}
+		return rows;
 	}
-
-	/** The boom under the main sail, and the yard a lug sail hangs from. */
-	function spars(): void {
-		const spar = (from: Pair, to: Pair, past: number, thick: number, drop: number): void => {
-			const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
-			const pole = new T.BoxGeometry(Math.hypot(dx, dy) + past, thick, 0.016)
-				.rotateZ(Math.atan2(dy, dx))
-				.translate((from[0] + to[0]) / 2, (from[1] + to[1]) / 2 - drop, 0);
-			b.add(pole, { ...swung(), col: dark });
-		};
-		const [fore, back, peak] = [nth(rig.main, 0), nth(rig.main, 1), nth(rig.main, 2)];
-		spar(back, fore, 0.03, 0.013, 0.014);
-		if (rig.yard) spar(fore, peak, 0.1, 0.014, 0);
-	}
-
-	function flag(): void {
-		const tip: Vec3 = [mast - 0.15, top - 0.045, 0.003];
-		const cloth = heap(T)
-			.tri([mast, top - 0.01, 0.004], tip, [mast, top - 0.08, 0.004])
-			.tri(tip, [mast, top - 0.01, 0.002], [mast, top - 0.08, 0.002]);
-		b.drum(0.006, 0.004, 0.1, { at: [mast, top - 0.1, 0], sides: 4, col: dark });
-		b.add(cloth.done(), { col: tint(s, tone, rig.flag ? 'base' : 'lit') });
-	}
-
-	/** Her line to the buoy she lies to. */
-	function mooring(): void {
-		b.add(new T.IcosahedronGeometry(0.036, 0), { at: [0.72, 0.016, 0.02], col: s.paint('cream') });
-		const bow: Vec3 = [0.5, 0.176, -0.004];
-		const bow2: Vec3 = [0.5, 0.183, 0.004];
-		const buoy: Vec3 = [0.72, 0.03, 0.016];
-		const buoy2: Vec3 = [0.72, 0.036, 0.024];
-		b.add(heap(T).quad(bow, buoy, buoy2, bow2).quad(buoy, bow, bow2, buoy2).done(), { col: dark });
+	for (let [by, tight, tries] = [plan.from, 1, 0]; ; tries++) {
+		const rows = rowsAt(by, tight);
+		if (rows) return rows;
+		by *= 0.96;
+		if (tries > 60) tight *= 0.9;
 	}
 }
 
-/** One of the many small ones: a hull of nine faces and one sail, poured straight into the bed they share. */
-function lowBoat(s: Stuff, bed: Builder, tone: IsleTone, rig: Rig, lies: PartOptions): void {
-	const bow: Vec3 = [0.52, 0.17, 0];
-	const keel: Vec3 = [0.4, 0, 0];
-	const left: Vec3 = [-0.1, 0.13, 0.15];
-	const right: Vec3 = [-0.1, 0.13, -0.15];
-	const leftAft: Vec3 = [-0.5, 0.14, 0.105];
-	const rightAft: Vec3 = [-0.5, 0.14, -0.105];
-	const leftFoot: Vec3 = [-0.46, 0, 0.05];
-	const rightFoot: Vec3 = [-0.46, 0, -0.05];
-	const planks = heap(s.T)
-		.quad(leftFoot, keel, bow, left)
-		.tri(leftFoot, left, leftAft)
-		.quad(keel, rightFoot, right, bow)
-		.tri(rightFoot, rightAft, right)
-		.quad(rightFoot, leftFoot, leftAft, rightAft);
-	const deck = heap(s.T).tri(left, bow, right).quad(leftAft, left, right, rightAft);
-	const plain: Pair[] = [
-		[0.12, 0.16],
-		[-0.4, 0.18],
-		[0.02, 1]
-	];
-	const cloth = sail(s.T, rig.main.length > 3 ? rig.main : plain, { belly: 0.1, rows: 1, columns: 1 });
-	bed.add(planks.done(), { ...lies, col: clothOf(s, tone, rig.hull).col });
-	bed.add(deck.done(), { ...lies, col: s.paint('sand', 'lit') });
-	bed.add(cloth, { ...lies, col: clothOf(s, tone, rig.mainCloth).col });
+/* ---------- the ground ---------- */
+
+interface Terrace extends Row {
+	/** How high its pavement lies, and how far it comes before its fronts. */
+	y: number;
+	lip: number;
+}
+interface Town {
+	s: Stuff;
+	c: Paints;
+	b: Builder;
+	p: Bench;
+	tone: IsleTone;
+	die: () => number;
+	edge: Reach;
+	plan: Plan;
+	crowd: boolean;
+	terraces: readonly Terrace[];
+	stands: readonly Stand[];
 }
 
-/* ---------- the lagoon ---------- */
-
-/** Where the water leaves, and half how wide its way out is, as angles from the front. */
-const MOUTH = -0.5;
-const GAPE = 0.17;
-/** Which way every boat lies: all one way, to the wind, which is what makes it a harbour. */
-const WIND = -0.34;
-/** How high the water stands. */
-const WATER = 0.1;
-const JETTY = 1.62;
-const BOATHOUSE = 2.42;
-/** The channel buoy. */
-const BUOY: Pair = [1.5, 6.9];
-
-/** Everything about the lagoon that a boat must keep clear of, or that is asked for twice. */
-interface Lagoon {
-	reach: (angle: number) => number;
-	shore: (angle: number) => number;
-	/** The end of the jetty, and how long it is. */
-	jetty: { x: number; z: number; long: number };
-	house: { x: number; z: number };
-	/** The line of floats before the fall, from the middle. */
-	floats: number;
+/** Each terrace lies a step over the one before it, the front one over the square. */
+function terracesOf(rows: readonly Row[], crowd: boolean): Terrace[] {
+	let y = 0;
+	return [...rows]
+		.reverse()
+		.map((row): Terrace => {
+			const { scale } = row.first;
+			y += crowd ? 0.1 : clamp(scale * 0.2, 0.16, 0.4);
+			return { ...row, y, lip: crowd ? 0.22 : clamp(scale * 0.28, 0.3, 0.7) };
+		})
+		.reverse();
 }
 
-function lagoonOf(reach: (angle: number) => number, count: number): Lagoon {
-	const shore = (a: number): number => reach(a) * (0.835 + 0.02 * Math.sin(a * 3 + 1.2) + 0.012 * Math.sin(a * 7));
-	const long = count > 26 ? 2.6 : 3.7;
+const colours = ({ s, c, tone }: Town) => {
+	const stone = s.paint('sand', 'pale');
 	return {
-		reach,
-		shore,
-		jetty: { x: Math.sin(JETTY) * (shore(JETTY) + 0.35) - long, z: Math.cos(JETTY) * shore(JETTY), long },
-		house: { x: Math.sin(BOATHOUSE) * (shore(BOATHOUSE) + 0.1), z: Math.cos(BOATHOUSE) * (shore(BOATHOUSE) + 0.1) },
-		floats: shore(MOUTH) * 0.86
+		stone,
+		kerb: s.paint('cream'),
+		lawn: tint(s, tone, 'pale').lerp(tint(s, tone, 'wash'), 0.3),
+		under: stone.clone().lerp(c.deep, 0.25)
 	};
-}
+};
 
-const round = (angle: number, far: number, y: number): Vec3 => [Math.sin(angle) * far, y, Math.cos(angle) * far];
-
-/** Water as it is seen falling: from the lagoon's own colour to foam. */
-const foam = (s: Stuff, much: number): THREE.Color => s.paint('water').lerp(s.paint('cream', 'wash'), much);
-
-/** Still water in three depths, the shallows palest, their edges not quite even. */
-function water(s: Stuff, b: Builder, { shore }: Lagoon): void {
-	const sides = 48;
-	const depths = [
-		{ from: 1.02, to: 0.9, col: s.paint('water', 'pale') },
-		{ from: 0.9, to: 0.7, col: s.paint('water', 'lit') },
-		{ from: 0.7, to: 0, col: s.paint('water') }
-	];
-	depths.forEach(({ from, to, col }, depth) => {
-		const solid = heap(s.T);
-		const outer = (a: number): Vec3 =>
-			round(a, shore(a) * from * (depth ? 1 + 0.03 * Math.sin(a * 4 + depth * 2) : 1), WATER);
-		const inner = (a: number): Vec3 => round(a, shore(a) * to * (1 + 0.03 * Math.sin(a * 4 + depth * 2 + 2)), WATER);
-		for (let i = 0; i < sides; i++) {
-			const [a, a2] = [(i / sides) * TAU, ((i + 1) / sides) * TAU];
-			if (to) solid.quad(outer(a), outer(a2), inner(a2), inner(a));
-			else solid.tri(outer(a), outer(a2), [0, WATER, 0]);
+/** An arc of a terrace from left to right, as far as `part` of the land goes. */
+function arcOn({ edge, plan, crowd }: Town, far: number, part: number): Pair[] {
+	const step = crowd ? 0.15 : 0.1;
+	const half = (side: 1 | -1): Pair[] => {
+		const line: Pair[] = [];
+		for (let a = side > 0 ? 0 : step; a < 1.5; a += step) {
+			const [x, z] = [side * Math.sin(a) * far, plan.centre - Math.cos(a) * far];
+			if (Math.hypot(x, z) > edge(Math.atan2(x, z)) * part) break;
+			line.push([x, z]);
 		}
-		b.add(solid.done(), { col });
-	});
-}
-
-/** The ring of land: a strip of sand and a soft bank, higher at the back, open where the water leaves. */
-function banks(s: Stuff, b: Builder, tone: IsleTone, { shore, reach }: Lagoon): void {
-	const parts = 44;
-	const [from, to] = [MOUTH + GAPE, MOUTH + TAU - GAPE];
-	const die = s.dice('bank');
-	const [sand, bank, over] = [heap(s.T), heap(s.T), heap(s.T)];
-	const rows = Array.from({ length: parts + 1 }, (_, i) => {
-		const angle = mix(from, to, i / parts);
-		const bump = 0.8 + die() * 0.4;
-		/* It comes down to nothing on either side of the mouth. */
-		const end = Math.min(1, Math.min(i, parts - i) / 3);
-		const high = 0.13 + 0.2 * end * bump + 0.34 * end * Math.max(0, -Math.cos(angle));
-		const [near, far] = [shore(angle), reach(angle)];
-		return {
-			wet: round(angle, near * 0.955, 0.06),
-			dry: round(angle, near * 1.03, 0.16),
-			crest: round(angle, mix(near * 1.03, far, 0.3 + 0.1 * bump), high),
-			back: round(angle, mix(near, far, 0.78), high * 0.9),
-			rim: round(angle, far * 0.985, 0)
-		};
-	});
-	for (let i = 0; i < parts; i++) {
-		const [a, c] = [nth(rows, i), nth(rows, i + 1)];
-		sand.quad(a.wet, a.dry, c.dry, c.wet);
-		bank.quad(a.dry, a.crest, c.crest, c.dry).quad(a.crest, a.back, c.back, c.crest);
-		over.quad(a.back, a.rim, c.rim, c.back);
-	}
-	const grass = tint(s, tone, 'pale');
-	b.add(sand.done(), { col: s.paint('sand', 'pale') });
-	b.add(bank.done(), { col: grass, rough: 0.035 });
-	b.add(over.done(), { col: grass.clone().lerp(tint(s, tone, 'wash'), 0.45), rough: 0.03 });
-}
-
-/** The water going over: one sheet in seven folds that bends over the lip, opens a little as it falls, and is gone into
- * a small cloud of its own mist. */
-function fall(s: Stuff, b: Builder, { shore, reach }: Lagoon): void {
-	const [dx, dz] = [Math.sin(MOUTH), Math.cos(MOUTH)];
-	const [near, far] = [shore(MOUTH), reach(MOUTH)];
-	/* Each fold's length against the longest, and how much foam is in it. */
-	const folds: Pair[] = [
-		[0.5, 0.5],
-		[0.78, 0.24],
-		[0.92, 0.8],
-		[1, 0.24],
-		[0.9, 0.5],
-		[0.8, 0],
-		[0.44, 0.5]
-	];
-	const [parts, drop, lip, wide, thick] = [10, 5.6, 0.24, 2.7, 0.2];
-
-	/** A point of the sheet: `i` folds across, `t` of the way from the lagoon to the mist. */
-	const at = (i: number, t: number, long: number): Vec3 => {
-		const across = i / folds.length - 0.5;
-		const gone = Math.max(0, (t - lip) / (1 - lip)) * long;
-		const flat = t < lip;
-		const spread = flat ? mix(1.5, 1, t / lip) : 1 - 0.2 * Math.sin(gone * PI * 0.8) + 0.16 * gone * gone;
-		const out =
-			(flat ? mix(near * 0.95, far + 0.02, t / lip) : far + 0.02 + 1.05 * Math.pow(gone, 0.55)) +
-			0.3 * (1 - 4 * across * across) * Math.min(1, t * 3);
-		const y = WATER + 0.015 - (flat ? 0 : drop * Math.pow(gone, 1.7));
-		return [dx * out + dz * across * wide * spread, y, dz * out - dx * across * wide * spread];
+		return line;
 	};
-	const back = ([x, y, z]: Vec3, by: number): Vec3 => [x - dx * by, y, z - dz * by];
-	/** Towards its end each fold narrows to a tongue. */
-	const pinch = (t: number): number => (t > 0.8 ? Math.pow((t - 0.8) / 0.2, 1.6) * 0.42 : 0);
+	return [...half(-1).reverse(), ...half(1)];
+}
+/** All the land behind an arc: the arc, then round the back along the rim. */
+function landBehind(town: Town, far: number, part: number): Pair[] {
+	const arc = arcOn(town, far, part);
+	const angleOf = ([x, z]: Pair): number => (Math.atan2(x, z) + TAU) % TAU;
+	const [from, to] = [angleOf(nth(arc, arc.length - 1)), angleOf(nth(arc, 0))];
+	const rim = Array.from({ length: 13 }, (_, i): Pair => {
+		const angle = mix(from, to, (i + 1) / 14);
+		const out = town.edge(angle) * part;
+		return [Math.sin(angle) * out, Math.cos(angle) * out];
+	});
+	return [...arc, ...rim];
+}
 
-	folds.forEach(([tip, white], i) => {
-		const sheet = heap(s.T);
-		const long = 0.86 + 0.14 * tip;
-		const fold = i % 2 ? 0.09 : 0;
-		const left = (t: number): Vec3 => back(at(i + pinch(t), t, long), fold);
-		const right = (t: number): Vec3 => back(at(i + 1 - pinch(t), t, long), fold);
-		for (let part = 0; part < parts; part++) {
-			const [t0, t1] = [part / parts, (part + 1) / parts];
-			const [p, q, q2, p2] = [left(t0), right(t0), right(t1), left(t1)];
-			sheet.quad(p2, q2, q, p);
-			if (t1 <= lip) continue;
-			const [bp, bq, bq2, bp2] = [back(p, thick), back(q, thick), back(q2, thick), back(p2, thick)];
-			sheet.quad(bp, bq, bq2, bp2).quad(p2, p, bp, bp2).quad(q, q2, bq2, bq);
-		}
-		b.add(sheet.done(), { col: foam(s, 0.8), top: foam(s, white) });
+/** What only its top is ever seen of: no sides under it. */
+function sheet({ s: { T }, b }: Town, outline: readonly Pair[], y: number, col: THREE.Color): void {
+	const shape = new T.Shape(outline.map(([x, z]) => new T.Vector2(x, -z)));
+	b.add(new T.ShapeGeometry(shape).rotateX(-PI / 2), { at: [0, y, 0], col });
+}
+
+/** The terraces, each a pavement with a kerb, a lawn behind it and one long step before it. */
+function ground(town: Town): void {
+	const { b, crowd, terraces } = town;
+	const { stone, kerb, lawn, under } = colours(town);
+	const slab = (far: number, foot: number, h: number): void => {
+		b.slab(landBehind(town, far, 0.9), h, { at: [0, foot - 0.01, 0], col: under, top: kerb });
+	};
+	terraces.forEach(({ far, first, y, lip }, i) => {
+		const foot = terraces[i + 1]?.y ?? 0;
+		const front = far - lip;
+		if (!crowd) slab(front - 0.34, foot, (y - foot) / 2);
+		slab(front, foot, y - foot);
+		sheet(town, landBehind(town, front + 0.16, 0.885), y, lawn);
+		const back = arcOn(town, far + Math.min(0.5, first.d * 0.3), 0.885).reverse();
+		sheet(town, [...arcOn(town, front + 0.16, 0.885), ...back], y + 0.015, stone);
+	});
+}
+
+/** The open ground before the terraces: where it begins, its middle and half its width. */
+interface Square {
+	from: number;
+	z: number;
+	half: number;
+}
+function squareOf({ plan, edge, terraces }: Town): Square {
+	const { far, lip } = nth(terraces, terraces.length - 1);
+	const [from, to] = [plan.centre - far + lip + 0.3, edge(0) * 0.97];
+	return { from, z: mix(from, to, 0.5), half: Math.min(2.9, (to - from) * 0.44) };
+}
+
+/** A square of less than this is only the avenue. */
+const ROOM = 0.9;
+
+/** The square's rings of setts, where there is room for them, and the avenue from the island's edge up to the largest. */
+function avenue(town: Town, { from, z, half }: Square): void {
+	const { p, edge, plan, terraces } = town;
+	const { stone, kerb } = colours(town);
+	const lane = plan.lane / 2;
+	const way = (wide: number, part: number): Pair[] => [
+		[-wide, from - 0.4],
+		[wide, from - 0.4],
+		[wide, edge(0.1) * part],
+		[-wide, edge(-0.1) * part]
+	];
+	p.lay(way(lane + 0.14, 0.955), 0.05, { col: kerb });
+	p.lay(way(lane, 0.95), 0.075, { col: stone });
+	if (half > ROOM)
+		for (const [part, h, col] of [
+			[1, 0.06, kerb],
+			[0.93, 0.09, stone],
+			[0.62, 0.105, kerb],
+			[0.55, 0.12, stone]
+		] as const)
+			p.drum(half * part, half * part, h, { at: [0, 0, z], scale: [1.18, 1, 0.92], sides: 24, col });
+	/* A strip over each terrace, up to the mat of setts at the largest's door. */
+	const setts = kerb.clone().lerp(stone, 0.35);
+	terraces.slice(1).forEach(({ far, lip, y }, i) => {
+		const behind = nth(terraces, i);
+		const [near, end] = [plan.centre - far + lip, plan.centre - behind.far + behind.lip + 0.4];
+		p.box(lane * 2, 0.012, near - end, { at: [0, y + 0.008, (near + end) / 2], col: setts });
+	});
+}
+
+/* ---------- what grows and stands along it ---------- */
+
+function roundTree({ s, c, p, tone, die }: Town, [x, y, z]: Vec3, h: number): void {
+	const own = p.sub([x, y, z], die() * 6, h);
+	own.drum(0.06, 0.04, 0.5, { col: c.line, sides: 5 });
+	own.ball(0.33, {
+		at: [0, 0.68, 0],
+		scale: [1, 1.02, 1],
+		turn: [die(), 0, die()],
+		col: c.deep,
+		top: tint(s, tone, 'lit'),
+		rough: 0.05
+	});
+}
+function hedge({ s, c, b, tone, die }: Town, [x, y, z]: Vec3, w: number): void {
+	b.ball(w, {
+		at: [x, y + w * 0.4, z],
+		scale: [1.25, 0.8, 1],
+		turn: [0, die() * 6, 0],
+		col: c.deep,
+		top: tint(s, tone, 'lit'),
+		rough: 0.05
+	});
+}
+function streetLamp({ s, c, p }: Town, x: number, z: number, h: number): void {
+	const own = p.sub([x, 0.06, z], 0, h);
+	own.drum(0.07, 0.05, 0.1, { col: c.line, sides: 6 });
+	own.drum(0.026, 0.02, 0.86, { col: c.line, sides: 5 });
+	own.box(0.34, 0.025, 0.025, { at: [0, 0.78, 0], col: c.line });
+	for (const side of SIDES) {
+		own.drum(0.035, 0.06, 0.1, { at: [side * 0.16, 0.66, 0], col: s.night ? c.glass : c.gold, glow: true, sides: 5 });
+		own.drum(0.075, 0.01, 0.05, { at: [side * 0.16, 0.76, 0], col: c.deep, sides: 5 });
+	}
+}
+function seat({ c, p }: Town, x: number, z: number, turn: number): void {
+	const own = p.sub([x, 0.08, z], turn, 0.62);
+	own.box(1.3, 0.07, 0.34, { at: [0, 0.3, 0], col: c.tone });
+	own.box(1.3, 0.28, 0.06, { at: [0, 0.46, -0.17], turn: [-0.16, 0, 0], col: c.tone });
+	for (const side of SIDES) own.box(0.08, 0.3, 0.32, { at: [side * 0.5, 0, 0], col: c.line });
+}
+
+/** Whether a place is clear of all that stands there. */
+const clear = ({ stands }: Town, x: number, z: number, by: number): boolean =>
+	stands.every((one) => Math.hypot(x - one.x, z - one.z) > Math.max(one.w, one.d) / 2 + by);
+/** Whether a tree there would stand on the line from one of the larger to where it is looked at from when it is gone near
+ * to. */
+const inTheWay = ({ stands }: Town, x: number, z: number): boolean =>
+	stands.slice(0, 9).some((one) => {
+		const way = 0.9 * clamp(Math.atan2(one.x, one.z + 11.5), -0.95, 0.95);
+		const [dx, dz] = [x - one.x, z - one.z];
+		const before = dx * Math.sin(way) + dz * Math.cos(way);
+		const aside = Math.abs(dx * Math.cos(way) - dz * Math.sin(way));
+		return before > 0 && before < 7 && aside < one.w / 2 + 0.7;
 	});
 
-	const mist: Vec3[] = [
-		[-0.95, 0, 0.78],
-		[0.05, 0.16, 1.08],
-		[1, -0.02, 0.84],
-		[1.78, -0.16, 0.5],
-		[-1.68, -0.12, 0.46]
-	];
-	for (const [across, up, r] of mist) {
-		const out = far + 1.05 + up * 0.4;
-		b.ball(r, {
-			fine: r > 0.6 ? 2 : 1,
-			soft: true,
-			at: [dx * out + dz * across, WATER - drop * 0.97 + r * 0.26 + up, dz * out - dx * across],
-			scale: [1, 0.72, 0.86],
-			col: foam(s, 0.5),
-			top: foam(s, 0.8).lerp(s.paint('water', 'wash'), 0.5)
-		});
+/** Where trees like to stand behind the back row, where trees and hedges do along the rim, and where hedges do at the
+ * front, as angles: in a crowd only the first few of each. */
+const BEHIND = [2.62, 2.9, -2.84, -2.5, 3.14, 2.3, -2.2] as const;
+const BESIDE = [1.15, -1.2, 0.86, -0.9, 1.5, -1.52, 1.8, -1.85] as const;
+const BEFORE = [0.42, -0.45, 0.66, -0.68] as const;
+
+function planting(town: Town, square: Square): void {
+	const { die, edge, crowd, terraces, stands } = town;
+	const few = stands.length < 8;
+	const tall = nth(stands, 0).h;
+	const [back, front] = [nth(terraces, 0).y, nth(terraces, terraces.length - 1).y];
+	const at = (angle: number, part: number): Pair => {
+		const out = edge(angle) * part;
+		return [Math.sin(angle) * out, Math.cos(angle) * out];
+	};
+	for (const angle of BEHIND.slice(0, crowd ? 4 : 7)) {
+		const [x, z] = at(angle, 0.855);
+		if (!clear(town, x, z, few ? 0.35 : 0.1) || inTheWay(town, x, z)) continue;
+		roundTree(town, [x, back, z], (few ? 0.5 : 0.62) * tall * (0.75 + die() * 0.35));
+	}
+	BESIDE.slice(0, crowd ? 2 : 8).forEach((angle, i) => {
+		const [x, z] = at(angle, i % 2 ? 0.84 : 0.82);
+		if (!clear(town, x, z, 0.5)) return;
+		const y = z < square.from - 0.2 ? front : 0;
+		if (i % 4 < 2 && !inTheWay(town, x, z)) roundTree(town, [x, y, z], 2.1 + die() * 0.9);
+		else hedge(town, [x, y, z], 0.42 + die() * 0.16);
+	});
+	if (square.half > ROOM) furnish(town, square, clamp(tall * 0.36, 1.5, 2.5));
+	for (const angle of BEFORE.slice(0, crowd ? 2 : 4)) {
+		const [x, z] = at(angle, 0.9);
+		hedge(town, [x, 0, z], 0.26 + die() * 0.1);
+	}
+}
+/** Lamps down both sides of the avenue, a bench on each side of the square where it is wide enough, and hedges. */
+function furnish(town: Town, { z, half }: Square, lamp: number): void {
+	const [beside, wide] = [town.plan.lane / 2, half * 1.18];
+	for (const side of SIDES) {
+		for (const along of [-0.72, 0.78]) streetLamp(town, side * (beside + 0.4), z + half * along, lamp);
+		if (half > 1.3) seat(town, side * wide * 0.72, z, side * -0.9);
+		hedge(town, [side * (wide + 0.35), 0, z - 0.5], 0.4);
+		hedge(town, [side * (wide + 0.2), 0, z + 0.45], 0.3);
+		hedge(town, [side * (beside + 0.55), 0, town.edge(side * 0.2) * 0.9], 0.3);
 	}
 }
 
-/** The jetty from the right, with its lamp. */
-function jetty(s: Stuff, b: Builder, tone: IsleTone, { jetty: { x, z, long } }: Lagoon): void {
-	const white = s.paint('cream');
-	const dark = s.paint(tone, 'dark');
-	const planks = 9;
-	for (let i = 0; i < planks; i++)
-		b.box((long / planks) * 0.86, 0.09, 0.86, { at: [x + long - ((i + 0.5) * long) / planks, 0.42, z], col: white });
-	b.box(1, 0.09, 1.7, { at: [x - 0.35, 0.425, z], col: white });
-	const posts: Pair[] = [
-		[0.1, 0.36],
-		[1.5, 0.36],
-		[2.6, 0.36],
-		[-0.75, 0.75],
-		[0.05, 0.75]
-	];
-	for (const [along, across] of posts) {
-		if (along >= long) continue;
-		for (const side of [across, -across])
-			b.drum(0.075, 0.075, 0.62, { at: [x + along, 0, z + side], sides: 6, col: dark });
-	}
-	const lamp = (y: number): Vec3 => [x - 0.7, y, z - 0.62];
-	b.drum(0.045, 0.035, 1.5, { at: lamp(0.5), sides: 5, col: dark });
-	b.box(0.2, 0.24, 0.2, { at: lamp(2), col: s.paint('gold'), glow: true });
-	b.drum(0.21, 0.03, 0.15, { at: lamp(2.23), sides: 6, col: s.paint(tone, 'deep') });
+/* ---------- the island ---------- */
+
+/** The camera frames an island by its highest point, and must stand where it stood before the street was there. Nothing
+ * is drawn here: three.js measures whatever has corners, and draws only a mesh. */
+function headroom({ T }: Stuff, high: number): THREE.Object3D {
+	const geometry = new T.BufferGeometry();
+	geometry.setAttribute('position', new T.BufferAttribute(new Float32Array([0, high, 0]), 3));
+	return Object.assign(new T.Object3D(), { name: 'room', geometry });
 }
 
-/** The boathouse at the back right, its doors on the water. */
-function boathouse(s: Stuff, b: Builder, tone: IsleTone, { house }: Lagoon): void {
-	const k = 1.12;
-	const turn: Vec3 = [0, BOATHOUSE + PI, 0];
-	const [cos, sin] = [Math.cos(turn[1]), Math.sin(turn[1])];
-	const at = (a: number, y: number, d: number): Vec3 => [
-		house.x + (a * cos + d * sin) * k,
-		y * k,
-		house.z + (d * cos - a * sin) * k
-	];
-	const white = s.paint('cream');
-	const green = s.paint(tone);
-	const glass = s.paint('glass');
-	b.box(k * 1.9, k * 0.3, k * 2, { at: at(0, 0, 0), turn, col: s.paint(tone, 'deep') });
-	b.box(k * 1.9, k * 1.05, k * 2, { at: at(0, 0.25, 0), turn, col: s.paint('cream', 'lit'), top: white });
-	b.roof(k * 2.3, k * 0.95, k * 2.35, { at: at(0, 1.26, 0), turn, col: green, top: tint(s, tone, 'lit') });
-	b.box(k * 1.1, k * 0.95, k * 0.06, { at: at(0, 0.16, 1), turn, col: s.paint(tone, 'dark') });
-	b.box(k * 1.3, k * 0.1, k * 0.1, { at: at(0, 1.1, 1.02), turn, col: green });
-	for (const side of [-0.6, 0.6]) b.box(k * 0.09, k * 0.95, k * 0.1, { at: at(side, 0.16, 1.02), turn, col: green });
-	b.box(k * 0.26, k * 0.26, k * 0.06, { at: at(0, 1.45, 1), turn, col: glass, glow: true });
-	for (const side of [-0.945, 0.945])
-		for (const d of [-0.5, 0.45])
-			b.box(k * 0.06, k * 0.36, k * 0.34, { at: at(side, 0.68, d), turn, col: glass, glow: true });
-	b.box(k, k * 0.07, k * 1.1, { at: at(0, 0.1, 1.5), turn, col: white });
-}
-
-/** A line of floats before the fall, so that no boat drifts over, and a channel buoy. */
-function buoys(s: Stuff, b: Builder, tone: IsleTone, { floats }: Lagoon): void {
-	const white = s.paint('cream');
-	const green = s.paint(tone);
-	for (let i = -3; i <= 3; i++) {
-		const at: Vec3 = [
-			Math.sin(MOUTH) * floats + Math.cos(MOUTH) * i * 0.46,
-			WATER + 0.04,
-			Math.cos(MOUTH) * floats - Math.sin(MOUTH) * i * 0.46
-		];
-		b.add(new s.T.IcosahedronGeometry(0.14, 0), { at, col: i % 2 ? white : green });
-	}
-	const [x, z] = BUOY;
-	const drums = [
-		[0.36, 0.36, 0.17, -0.04, s.paint(tone, 'deep')],
-		[0.3, 0.22, 0.3, 0.13, green],
-		[0.22, 0.15, 0.26, 0.43, white],
-		[0.15, 0.09, 0.24, 0.69, green]
-	] as const;
-	for (const [foot, top, h, y, col] of drums) b.drum(foot, top, h, { at: [x, WATER + y, z], sides: 9, col });
-	b.ball(0.1, { at: [x, WATER + 1.02, z], col: s.paint('gold'), glow: true });
-}
-
-/** Trees at the back and rocks by the water: where round the lagoon, how large, and whether a tree is a tall one. */
-function planting(s: Stuff, b: Builder, tone: IsleTone, { shore, reach }: Lagoon): void {
-	const die = s.dice('lagoon');
-	const trees: [number, number, boolean][] = [
-		[2.95, 2.3, true],
-		[3.2, 1.7, false],
-		[-2.55, 2.1, false],
-		[-2.3, 1.5, false],
-		[-1.72, 1.8, true],
-		[1.12, 1.35, false],
-		[2.02, 1.6, false]
-	];
-	for (const [angle, h, tall] of trees) {
-		const [x, , z] = round(angle, mix(shore(angle), reach(angle), 0.55), 0);
-		shrub(s, b, die, { x, z, h, tone, tall, on: 0.26 + 0.3 * Math.max(0, -Math.cos(angle)) });
-	}
-	const stones: Pair[] = [
-		[-0.2, 0.34],
-		[-0.82, 0.42],
-		[0.62, 0.34],
-		[-1.4, 0.36]
-	];
-	for (const [angle, r] of stones) {
-		const [x, , z] = round(angle, shore(angle) * 1.03, 0);
-		rocks(s, b, die, { x, z, r, count: 3, tone, on: 0.14 });
-	}
-}
-
-/** Light lying on still water, and at night each lamp's own on the water below it. */
-function glints(s: Stuff, b: Builder, { jetty: { x, z }, house }: Lagoon): void {
-	const pale = s.paint('water', 'pale');
-	const lines: Vec3[] = [
-		[-3.4, 5.1, 1.5],
-		[3.6, 4.9, 1.1],
-		[-5.2, -0.4, 1],
-		[0.6, 3.4, 1.3],
-		[3.9, -3.9, 1.2],
-		[-2.4, -5.6, 1.6],
-		[-0.6, 6.3, 0.8]
-	];
-	for (const [lx, lz, long] of lines) {
-		b.box(long, 0.012, 0.055, { at: [lx, WATER, lz], col: pale });
-		b.box(long * 0.5, 0.012, 0.05, { at: [lx + long * 0.4, WATER, lz + 0.22], col: pale });
-	}
-	if (!s.night) return;
-	const lamps: Vec3[] = [
-		[x - 0.7, z + 0.35, 1],
-		[BUOY[0], BUOY[1] + 0.42, 0.7],
-		[house.x - Math.sin(BOATHOUSE) * 2.3, house.z - Math.cos(BOATHOUSE) * 2.3, 1.1]
-	];
-	for (const [lx, lz, k] of lamps) {
-		[0.5, 0.36, 0.42, 0.24, 0.16].forEach((long, i) => {
-			const at: Vec3 = [lx + (i % 2 ? 0.05 : -0.04), WATER + 0.004, lz + i * 0.17];
-			const col = s.paint('gold').lerp(s.paint('water'), 0.15 + i * 0.13);
-			b.box(long * k, 0.012, 0.05, { at, col, glow: true });
-		});
-	}
-}
-
-/** What no boat may lie on: the jetty, the boathouse's doors, the floats before the fall and the buoy. */
-function kept({ jetty: { x, z, long }, house, floats }: Lagoon): Vec3[] {
-	return [
-		[x - 0.1, z, 1.2],
-		[x + 1.6, z, 0.8],
-		[x + long - 0.4, z, 0.8],
-		[house.x - Math.sin(BOATHOUSE) * 1.4, house.z - Math.cos(BOATHOUSE) * 1.4, 1.2],
-		[Math.sin(MOUTH) * floats * 1.02, Math.cos(MOUTH) * floats * 1.02, 1.5],
-		[BUOY[0], BUOY[1], 0.55]
-	];
-}
-
-function fineOf(place: Placed, i: number, count: number): Fine {
-	if (count < 24 && place.size > 3) return 3;
-	if (count < 24 && place.size > 1.4) return 2;
-	return place.size > 0.75 && (count < 24 || i < 10) ? 1 : 0;
-}
-
-export const cash: KindMaker = (s, { things: records, r, tone, seed = 'cash' }) => {
-	const node = new s.T.Group();
+export const cash: KindMaker = (s, { things: records, r, tone, seed = 'cash', hidden = false }) => {
+	const { T } = s;
+	const node = new T.Group();
 	node.name = 'cash';
 	const land = makeIsle(s, { tone, r, seed, bare: true });
 	clearGround(s, land.node, tone);
-	node.add(land.node);
+	const count = records.length;
+	const level = count > 1 && records.every(({ part }) => part === 1);
+	node.add(land.node, headroom(s, ((level ? 2.2 : 2.99) * r) / 5));
+	const things: Record<string, ThingModel> = {};
+	if (!count) return { node, hooks: land.hooks, things };
 
 	const unit = r / FIELD;
-	const count = records.length;
-	const lagoon = lagoonOf(reachOf(land, r), count);
+	const shops = shopsOf(s, records, hidden);
+	const [plan, edge, crowd] = [planFor(count), reachOf(land, r), count > CROWD];
+	const terraces = terracesOf(street(shops, plan, edge), crowd);
+	const stands = terraces.flatMap(({ stands: row, y }) => row.map((one) => ({ ...one, y: y + 0.01 })));
+
 	const b = s.build();
-	water(s, b, lagoon);
-	banks(s, b, tone, lagoon);
-	fall(s, b, lagoon);
-	jetty(s, b, tone, lagoon);
-	boathouse(s, b, tone, lagoon);
-	buoys(s, b, tone, lagoon);
-	planting(s, b, tone, lagoon);
-	glints(s, b, lagoon);
-	const scene = b.done('lagoon');
+	const p = benchOf(s, b, b, new T.Matrix4());
+	const die = s.dice('high street');
+	const town: Town = { s, c: paintsOf(s, tone), b, p, tone, die, edge, plan, crowd, terraces, stands };
+	const square = squareOf(town);
+	ground(town);
+	avenue(town, square);
+	planting(town, square);
+	const scene = b.done('street');
 	scene.scale.setScalar(unit);
 	node.add(scene);
 
-	const put = settle(
-		records.map((record) => ({ size: Math.max(LEAST, lengthOf(record)), foot: 0.56, wide: 0.5, high: 1.05 })),
-		{
-			from: count < 2 ? 7.4 : count < 8 ? 6.6 : 5.6,
-			squash: 1.75,
-			turn: WIND,
-			edge: (angle) => lagoon.shore(angle) * 0.95,
-			blocks: kept(lagoon),
-			slots: count < 2 ? [[-0.05, -0.05]] : [],
-			room: count < 20 ? 0.07 : Math.min(0.42, 0.07 + (count - 17) * 0.009)
-		}
-	);
-	const worn = looks(s, records, BOATS.length);
-	/* Past forty the smallest are poured into one bed. */
-	const own = count > 40 ? 28 : count;
-	const things: Record<string, ThingModel> = {};
-	const bed = s.build();
-	records.forEach((record, i) => {
-		const p = nth(put, i);
-		const rig = nth(BOATS, nth(worn, i));
-		const scale = p.size * unit;
-		const at: Vec3 = [p.x * unit, WATER * unit, p.z * unit];
-		const turn = WIND + (s.dice(`${record.id}lies`)() - 0.5) * 0.16;
-		const model = { at, h: 1.05 * scale, r: 0.5 * scale };
-		if (i >= own) {
-			lowBoat(s, bed, tone, rig, { at, scale, turn: [0, turn, 0] });
-			things[record.id] = { ...model, node: null };
+	const bed = leanHeaps(s);
+	shops.forEach(({ thing, what, look, made }, i) => {
+		const { x, y, z, w, h, turn, scale: k } = nth(stands, i);
+		const scale = k * unit;
+		const at: Vec3 = [x * unit, y * unit, z * unit];
+		/* A picture's own middle is not always the middle of its foot. */
+		const [mx, mz] = [(-(made.x0 + made.x1) / 2) * scale, (-(made.z0 + made.z1) / 2) * scale];
+		const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+		const [dx, dz] = [cos * mx + sin * mz, cos * mz - sin * mx];
+		const built = { ...look, ...grain(i, count) };
+		const model = { at, h: h * unit, r: (w / 2) * unit };
+		if (crowd && i >= OWN) {
+			pour(s, bed, what, built, { at: [at[0] + dx, at[1], at[2] + dz], turn, scale });
+			things[thing.id] = { ...model, node: null };
 			return;
 		}
-		const one = boat(s, tone, rig, fineOf(p, i, count), p.size > 1.1).done(record.id);
-		const berth = stand(s, one, at, scale, turn);
-		node.add(berth);
-		things[record.id] = { ...model, node: berth };
+		const heaps = count > 6 ? leanHeaps(s) : heapsOf(s);
+		pour(s, heaps, what, built, { at: [dx, 0, dz], turn, scale });
+		const own = pouredOut(s, heaps, thing.id);
+		own.position.set(...at);
+		node.add(own);
+		things[thing.id] = { ...model, node: own };
 	});
-	if (count > own) node.add(bed.done('bed'));
+	if (crowd) node.add(pouredOut(s, bed, 'bed'));
 	return { node, hooks: land.hooks, things };
 };

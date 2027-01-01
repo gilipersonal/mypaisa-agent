@@ -5,7 +5,7 @@
  * drawing names; `owner:<n>`, `value:<n>`, `step:<n>`, `year:<n>`, `day:<n>`, `month:<n>` and `ask:<n>` count from 0 in
  * the order their own list gives them. Types only: no framework, no Intl. */
 import type { Change } from './change.ts';
-import type { Bit } from './curve.ts';
+import type { Bit, PaymentWay } from './curve.ts';
 import type { Fig } from './overview.ts';
 import type { RecordEdit, RowSource } from './records.ts';
 import type { GapAsk } from './trail.ts';
@@ -255,6 +255,68 @@ export interface Picture {
 	notes?: PicNote[];
 	event?: string;
 	draw?: Drawing;
+	/** MA-501: the record through time, which its island turns through; left out where nothing is on record. */
+	time?: Timeline;
+}
+
+/** The island through time (MA-501): the dated facts of a record, in order, and nothing between two of them. */
+export interface Timeline {
+	shows: 'owed' | 'gain' | 'coins' | 'term' | 'plain';
+	/** The stop it opens on, and today's place along the ruler. */
+	here: number;
+	today: number;
+	stops: TimeStop[];
+	flows?: { day: string; at: number; way: PaymentWay }[];
+	/** Its part of what is owned, in the ruler's place where there is one stop only. */
+	share?: SliceDraw;
+}
+export type TimeMark =
+	| 'bought'
+	| 'value'
+	| 'opened'
+	| 'interest'
+	| 'payout'
+	| 'premium'
+	| 'credit'
+	| 'year'
+	| 'payment'
+	| 'balance'
+	| 'price'
+	| 'handover'
+	| 'unlock'
+	| 'end';
+export interface TimeStop {
+	id: string;
+	mark: TimeMark;
+	name: string;
+	label: string;
+	short: string;
+	day?: string;
+	done?: boolean;
+	/** Left out when that day has no figure on record. */
+	fig?: Fig;
+	about?: boolean;
+	text: Bit[];
+	quiet?: Bit[];
+	pairs?: TimePair[];
+	/** Along the ruler, by days. */
+	at: number;
+	/** The figure against the largest of every stop and try, from zero. */
+	size?: number;
+	/** What is owed, or what was put in, against the figure. */
+	line?: number;
+	/** How much of the term is behind it. */
+	gone?: number;
+	/** The keys of the facts and sentences it lights. */
+	lights?: string[];
+}
+export interface TimePair {
+	key: string;
+	label: string;
+	fig?: Fig;
+	text?: string;
+	tone?: 'own' | 'owed' | 'in' | 'grew' | 'up' | 'down';
+	apart?: boolean;
 }
 
 export type Drawing =

@@ -289,6 +289,9 @@
 				"name": "Mortgage, Reading",
 				"short": "Mortgage",
 				"href": "/debts/mortgage_1",
+				"what": "mortgage",
+				"where": "GB",
+				"whose": "Akash and Mashu",
 				"payment": {"amount": "1456", "currency": "GBP", "post": " a month"},
 				"ends": "Ends Oct 2045",
 				"endLabel": "Oct 2045",
@@ -522,6 +525,8 @@
 					{"fig": {"amount": "205", "currency": "GBP"}, "share": 0.0009, "change": {"way": "down", "good": true, "fig": {"amount": "222875", "currency": "GBP"}, "pct": "99.9%", "size": "large", "words": "less owed than today", "note": [{"fig": {"amount": "222875", "currency": "GBP"}}, {"text": " less owed by Sep 2045 than today’s "}, {"fig": {"amount": "223080", "currency": "GBP"}}]}}
 				],
 				"part": 0.6986,
+				"partPct": "70%",
+				"pays": 0.6512,
 				"cleared": {
 					"way": "down",
 					"good": true,
@@ -537,6 +542,9 @@
 				"name": "Home loan, Pune flat",
 				"short": "Home loan",
 				"href": "/debts/home_loan",
+				"what": "home_loan",
+				"where": "IN",
+				"whose": "Akash",
 				"payment": {"amount": "358", "currency": "GBP", "post": " a month"},
 				"ends": "Ends Jul 2030",
 				"endLabel": "Jul 2030",
@@ -587,6 +595,8 @@
 					{"fig": {"amount": "651", "currency": "GBP"}, "share": 0.0483, "change": {"way": "down", "good": true, "fig": {"amount": "12823", "currency": "GBP"}, "pct": "95.2%", "size": "large", "words": "less owed than today", "note": [{"fig": {"amount": "12823", "currency": "GBP"}}, {"text": " less owed by Jun 2030 than today’s "}, {"fig": {"amount": "13474", "currency": "GBP"}}]}}
 				],
 				"part": 0.0422,
+				"partPct": "4%",
+				"pays": 0.1601,
 				"cleared": {
 					"way": "down",
 					"good": true,
@@ -602,6 +612,9 @@
 				"name": "Car loan",
 				"short": "Car loan",
 				"href": "/debts/car_loan",
+				"what": "car_loan",
+				"where": "GB",
+				"whose": "Akash",
 				"payment": {"amount": "347", "currency": "GBP", "post": " a month"},
 				"ends": "Ends Feb 2029",
 				"endLabel": "Feb 2029",
@@ -635,6 +648,8 @@
 					{"fig": {"amount": "565", "currency": "GBP"}, "share": 0.0654, "change": {"way": "down", "good": true, "fig": {"amount": "8079", "currency": "GBP"}, "pct": "93.5%", "size": "large", "words": "less owed than today", "note": [{"fig": {"amount": "8079", "currency": "GBP"}}, {"text": " less owed by Jan 2029 than today’s "}, {"fig": {"amount": "8644", "currency": "GBP"}}]}}
 				],
 				"part": 0.0271,
+				"partPct": "3%",
+				"pays": 0.1552,
 				"cleared": {
 					"way": "down",
 					"good": true,
@@ -650,6 +665,9 @@
 				"name": "Phone plan",
 				"short": "Phone plan",
 				"href": "/debts/phone",
+				"what": "bnpl",
+				"where": "GB",
+				"whose": "Mashu",
 				"payment": {"amount": "75", "currency": "GBP", "post": " a month"},
 				"ends": "Ends May 2027",
 				"endLabel": "May 2027",
@@ -710,6 +728,8 @@
 					}
 				],
 				"part": 0.0012,
+				"partPct": "under 1%",
+				"pays": 0.0335,
 				"cleared": {
 					"way": "down",
 					"good": true,
@@ -725,6 +745,9 @@
 				"name": "Family loan, Jaipur flat",
 				"short": "Family loan",
 				"href": "/debts/family_loan",
+				"what": "personal_loan",
+				"where": "IN",
+				"whose": "Akash",
 				"stays": "Stays as it is",
 				"ends": "No end date on record",
 				"left": [
@@ -956,7 +979,8 @@
 					{"fig": {"amount": "73730", "currency": "GBP"}, "share": 1.0},
 					{"fig": {"amount": "73730", "currency": "GBP"}, "share": 1.0}
 				],
-				"part": 0.2309
+				"part": 0.2309,
+				"partPct": "23%"
 			}
 		],
 		"payouts": {
@@ -970,10 +994,13 @@
 					"day": "12 Jan 2027",
 					"atMonth": 1,
 					"soFar": {"amount": "10460", "currency": "GBP"},
+					"ready": {"amount": "59700", "currency": "GBP"},
 					"on": "2027-01-12",
 					"days": 19,
 					"wait": "in 3 weeks",
 					"place": "Fixed-rate saver",
+					"what": "fixed_saver",
+					"where": "GB",
 					"share": 1.0,
 					"story": {"says": "What was put in is not on record."}
 				}
@@ -1007,17 +1034,50 @@
 				"largest": {
 					"title": "Largest",
 					"rows": [
-						{"id": "flat", "name": "Flat, Leeds", "tone": "c1", "note": "valued 5 Oct", "fig": {"amount": "176000", "currency": "GBP"}, "href": "/assets/flat"},
+						{
+							"id": "flat",
+							"name": "Flat, Leeds",
+							"tone": "c1",
+							"note": "valued 5 Oct",
+							"fig": {"amount": "176000", "currency": "GBP"},
+							"href": "/assets/flat",
+							"what": "flat",
+							"where": "GB",
+							"side": 1.0
+						},
 						{
 							"id": "easy_access",
 							"name": "Easy-access savings",
 							"tone": "c3",
 							"note": "Akash",
 							"fig": {"amount": "41000", "currency": "GBP"},
-							"href": "/assets/easy_access"
+							"href": "/assets/easy_access",
+							"what": "savings_account",
+							"where": "GB",
+							"side": 0.4827
 						},
-						{"id": "saver", "name": "Fixed-rate saver", "tone": "c5", "note": "Mashu", "fig": {"amount": "10000", "currency": "GBP"}, "href": "/assets/saver"},
-						{"id": "current", "name": "Joint current account", "tone": "c3", "note": "joint", "fig": {"amount": "8240", "currency": "GBP"}, "href": "/assets/current"}
+						{
+							"id": "saver",
+							"name": "Fixed-rate saver",
+							"tone": "c5",
+							"note": "Mashu",
+							"fig": {"amount": "10000", "currency": "GBP"},
+							"href": "/assets/saver",
+							"what": "fixed_saver",
+							"where": "GB",
+							"side": 0.2384
+						},
+						{
+							"id": "current",
+							"name": "Joint current account",
+							"tone": "c3",
+							"note": "joint",
+							"fig": {"amount": "8240", "currency": "GBP"},
+							"href": "/assets/current",
+							"what": "cash",
+							"where": "GB",
+							"side": 0.2164
+						}
 					]
 				}
 			},
@@ -1046,7 +1106,19 @@
 				},
 				"largest": {
 					"title": "Largest: property",
-					"rows": [{"id": "flat", "name": "Flat, Leeds", "tone": "c1", "note": "valued 5 Oct", "fig": {"amount": "176000", "currency": "GBP"}, "href": "/assets/flat"}]
+					"rows": [
+						{
+							"id": "flat",
+							"name": "Flat, Leeds",
+							"tone": "c1",
+							"note": "valued 5 Oct",
+							"fig": {"amount": "176000", "currency": "GBP"},
+							"href": "/assets/flat",
+							"what": "flat",
+							"where": "GB",
+							"side": 1.0
+						}
+					]
 				}
 			},
 			{
@@ -1074,7 +1146,19 @@
 				},
 				"largest": {
 					"title": "Largest: deposits",
-					"rows": [{"id": "saver", "name": "Fixed-rate saver", "tone": "c5", "note": "Mashu", "fig": {"amount": "10000", "currency": "GBP"}, "href": "/assets/saver"}]
+					"rows": [
+						{
+							"id": "saver",
+							"name": "Fixed-rate saver",
+							"tone": "c5",
+							"note": "Mashu",
+							"fig": {"amount": "10000", "currency": "GBP"},
+							"href": "/assets/saver",
+							"what": "fixed_saver",
+							"where": "GB",
+							"side": 1.0
+						}
+					]
 				}
 			},
 			{
@@ -1109,9 +1193,22 @@
 							"tone": "c3",
 							"note": "Akash",
 							"fig": {"amount": "41000", "currency": "GBP"},
-							"href": "/assets/easy_access"
+							"href": "/assets/easy_access",
+							"what": "savings_account",
+							"where": "GB",
+							"side": 1.0
 						},
-						{"id": "current", "name": "Joint current account", "tone": "c3", "note": "joint", "fig": {"amount": "8240", "currency": "GBP"}, "href": "/assets/current"}
+						{
+							"id": "current",
+							"name": "Joint current account",
+							"tone": "c3",
+							"note": "joint",
+							"fig": {"amount": "8240", "currency": "GBP"},
+							"href": "/assets/current",
+							"what": "cash",
+							"where": "GB",
+							"side": 0.4483
+						}
 					]
 				}
 			},
@@ -1124,9 +1221,9 @@
 					"link": "Assets",
 					"href": "/assets",
 					"kinds": [
-						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "88000", "currency": "GBP"}, "share": 0.6611, "pct": "66%"},
-						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "0", "currency": "GBP"}, "share": 0.0, "pct": "0%"},
-						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "45120", "currency": "GBP"}, "share": 0.3389, "pct": "34%"}
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "88000", "currency": "GBP"}, "share": 0.6611, "pct": "66%", "of": 0.5},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "0", "currency": "GBP"}, "share": 0.0, "pct": "0%", "of": 0.0},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "45120", "currency": "GBP"}, "share": 0.3389, "pct": "34%", "of": 0.9163}
 					]
 				},
 				"whose": {
@@ -1140,14 +1237,27 @@
 				"largest": {
 					"title": "Akash’s largest",
 					"rows": [
-						{"id": "flat", "name": "Flat, Leeds", "tone": "c1", "note": "Akash’s half", "fig": {"amount": "88000", "currency": "GBP"}, "href": "/assets/flat"},
+						{
+							"id": "flat",
+							"name": "Flat, Leeds",
+							"tone": "c1",
+							"note": "Akash’s half",
+							"fig": {"amount": "88000", "currency": "GBP"},
+							"href": "/assets/flat",
+							"what": "flat",
+							"where": "GB",
+							"side": 1.0
+						},
 						{
 							"id": "easy_access",
 							"name": "Easy-access savings",
 							"tone": "c3",
 							"note": "Akash",
 							"fig": {"amount": "41000", "currency": "GBP"},
-							"href": "/assets/easy_access"
+							"href": "/assets/easy_access",
+							"what": "savings_account",
+							"where": "GB",
+							"side": 0.6826
 						},
 						{
 							"id": "current",
@@ -1155,7 +1265,10 @@
 							"tone": "c3",
 							"note": "Akash’s half",
 							"fig": {"amount": "4120", "currency": "GBP"},
-							"href": "/assets/current"
+							"href": "/assets/current",
+							"what": "cash",
+							"where": "GB",
+							"side": 0.2164
 						}
 					]
 				}
@@ -1169,9 +1282,9 @@
 					"link": "Assets",
 					"href": "/assets",
 					"kinds": [
-						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "88000", "currency": "GBP"}, "share": 0.8617, "pct": "86%"},
-						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "10000", "currency": "GBP"}, "share": 0.0979, "pct": "10%"},
-						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "4120", "currency": "GBP"}, "share": 0.0403, "pct": "4%"}
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "88000", "currency": "GBP"}, "share": 0.8617, "pct": "86%", "of": 0.5},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "10000", "currency": "GBP"}, "share": 0.0979, "pct": "10%", "of": 1.0},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "4120", "currency": "GBP"}, "share": 0.0403, "pct": "4%", "of": 0.0837}
 					]
 				},
 				"whose": {
@@ -1185,15 +1298,38 @@
 				"largest": {
 					"title": "Mashu’s largest",
 					"rows": [
-						{"id": "flat", "name": "Flat, Leeds", "tone": "c1", "note": "Mashu’s half", "fig": {"amount": "88000", "currency": "GBP"}, "href": "/assets/flat"},
-						{"id": "saver", "name": "Fixed-rate saver", "tone": "c5", "note": "Mashu", "fig": {"amount": "10000", "currency": "GBP"}, "href": "/assets/saver"},
+						{
+							"id": "flat",
+							"name": "Flat, Leeds",
+							"tone": "c1",
+							"note": "Mashu’s half",
+							"fig": {"amount": "88000", "currency": "GBP"},
+							"href": "/assets/flat",
+							"what": "flat",
+							"where": "GB",
+							"side": 1.0
+						},
+						{
+							"id": "saver",
+							"name": "Fixed-rate saver",
+							"tone": "c5",
+							"note": "Mashu",
+							"fig": {"amount": "10000", "currency": "GBP"},
+							"href": "/assets/saver",
+							"what": "fixed_saver",
+							"where": "GB",
+							"side": 0.3371
+						},
 						{
 							"id": "current",
 							"name": "Joint current account",
 							"tone": "c3",
 							"note": "Mashu’s half",
 							"fig": {"amount": "4120", "currency": "GBP"},
-							"href": "/assets/current"
+							"href": "/assets/current",
+							"what": "cash",
+							"where": "GB",
+							"side": 0.2164
 						}
 					]
 				}
@@ -1207,9 +1343,9 @@
 					"link": "Assets",
 					"href": "/assets",
 					"kinds": [
-						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "176000", "currency": "GBP"}, "share": 0.7482, "pct": "75%"},
-						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "10000", "currency": "GBP"}, "share": 0.0425, "pct": "4%"},
-						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "49240", "currency": "GBP"}, "share": 0.2093, "pct": "21%"}
+						{"id": "kind:property", "label": "Property", "tone": "c1", "fig": {"amount": "176000", "currency": "GBP"}, "share": 0.7482, "pct": "75%", "of": 1.0},
+						{"id": "kind:deposits", "label": "Deposits", "tone": "c5", "fig": {"amount": "10000", "currency": "GBP"}, "share": 0.0425, "pct": "4%", "of": 1.0},
+						{"id": "kind:cash", "label": "Cash", "tone": "c3", "fig": {"amount": "49240", "currency": "GBP"}, "share": 0.2093, "pct": "21%", "of": 1.0}
 					]
 				},
 				"whose": {
@@ -1223,21 +1359,79 @@
 				"largest": {
 					"title": "Largest in the UK",
 					"rows": [
-						{"id": "flat", "name": "Flat, Leeds", "tone": "c1", "note": "valued 5 Oct", "fig": {"amount": "176000", "currency": "GBP"}, "href": "/assets/flat"},
+						{
+							"id": "flat",
+							"name": "Flat, Leeds",
+							"tone": "c1",
+							"note": "valued 5 Oct",
+							"fig": {"amount": "176000", "currency": "GBP"},
+							"href": "/assets/flat",
+							"what": "flat",
+							"where": "GB",
+							"side": 1.0
+						},
 						{
 							"id": "easy_access",
 							"name": "Easy-access savings",
 							"tone": "c3",
 							"note": "Akash",
 							"fig": {"amount": "41000", "currency": "GBP"},
-							"href": "/assets/easy_access"
+							"href": "/assets/easy_access",
+							"what": "savings_account",
+							"where": "GB",
+							"side": 0.4827
 						},
-						{"id": "saver", "name": "Fixed-rate saver", "tone": "c5", "note": "Mashu", "fig": {"amount": "10000", "currency": "GBP"}, "href": "/assets/saver"},
-						{"id": "current", "name": "Joint current account", "tone": "c3", "note": "joint", "fig": {"amount": "8240", "currency": "GBP"}, "href": "/assets/current"}
+						{
+							"id": "saver",
+							"name": "Fixed-rate saver",
+							"tone": "c5",
+							"note": "Mashu",
+							"fig": {"amount": "10000", "currency": "GBP"},
+							"href": "/assets/saver",
+							"what": "fixed_saver",
+							"where": "GB",
+							"side": 0.2384
+						},
+						{
+							"id": "current",
+							"name": "Joint current account",
+							"tone": "c3",
+							"note": "joint",
+							"fig": {"amount": "8240", "currency": "GBP"},
+							"href": "/assets/current",
+							"what": "cash",
+							"where": "GB",
+							"side": 0.2164
+						}
 					]
 				}
 			}
 		],
+		"house": {
+			"wide": 1.0,
+			"loans": [
+				{"id": "mortgage_1", "tall": 0.6986},
+				{"id": "home_loan", "tall": 0.0421},
+				{"id": "car_loan", "tall": 0.027},
+				{"id": "phone", "tall": 0.0011},
+				{"id": "family_loan", "tall": 0.2309}
+			]
+		},
+		"outgoing": {
+			"steps": [
+				{"atMonth": 0, "fig": {"amount": "2236", "currency": "GBP"}},
+				{"atMonth": 5, "fig": {"amount": "2161", "currency": "GBP"}, "says": [{"fig": {"amount": "75", "currency": "GBP"}}, {"text": " less than today"}]},
+				{"atMonth": 26, "fig": {"amount": "1814", "currency": "GBP"}, "says": [{"fig": {"amount": "422", "currency": "GBP"}}, {"text": " less than today"}]},
+				{"atMonth": 43, "fig": {"amount": "1456", "currency": "GBP"}, "says": [{"fig": {"amount": "780", "currency": "GBP"}}, {"text": " less than today"}]},
+				{
+					"atMonth": 226,
+					"fig": {"amount": "0", "currency": "GBP"},
+					"says": [{"fig": {"amount": "2236", "currency": "GBP"}}, {"text": " less than today"}],
+					"none": true
+				}
+			],
+			"interest": {"amount": "107542", "currency": "GBP"}
+		},
 		"isles": {
 			"kinds": [
 				{
@@ -1257,6 +1451,7 @@
 					],
 					"where": [{"id": "GB", "label": "United Kingdom", "fig": {"amount": "176000", "currency": "GBP"}, "share": 1.0, "count": 1}],
 					"soon": [{"id": "illiquid", "label": "Illiquid", "fig": {"amount": "176000", "currency": "GBP"}, "share": 1.0, "count": 1}],
+					"types": [{"what": "flat", "count": 1, "fig": {"amount": "176000", "currency": "GBP"}}],
 					"href": "/assets/kind/property",
 					"things": [
 						{
@@ -1269,7 +1464,8 @@
 							"part": 1.0,
 							"tags": {"nature": "immovable", "liquidity": "illiquid"},
 							"who": ["akash", "mashu"],
-							"where": "GB"
+							"where": "GB",
+							"what": "flat"
 						}
 					]
 				},
@@ -1287,6 +1483,7 @@
 					"who": [{"id": "mashu", "label": "Mashu", "fig": {"amount": "10000", "currency": "GBP"}, "share": 1.0, "count": 1}],
 					"where": [{"id": "GB", "label": "United Kingdom", "fig": {"amount": "10000", "currency": "GBP"}, "share": 1.0, "count": 1}],
 					"soon": [{"id": "fixed_term", "label": "Fixed term", "fig": {"amount": "10000", "currency": "GBP"}, "share": 1.0, "count": 1}],
+					"types": [{"what": "fixed_saver", "count": 1, "fig": {"amount": "10000", "currency": "GBP"}}],
 					"href": "/assets/kind/deposits",
 					"things": [
 						{
@@ -1300,7 +1497,8 @@
 							"pays": "2027-01-12",
 							"tags": {"nature": "movable", "liquidity": "fixed_term", "when": "12 Jan 2027", "says": "Pays on Tue 12 Jan 2027."},
 							"who": ["mashu"],
-							"where": "GB"
+							"where": "GB",
+							"what": "fixed_saver"
 						}
 					]
 				},
@@ -1321,6 +1519,10 @@
 					],
 					"where": [{"id": "GB", "label": "United Kingdom", "fig": {"amount": "49240", "currency": "GBP"}, "share": 1.0, "count": 2}],
 					"soon": [{"id": "liquid", "label": "Liquid", "fig": {"amount": "49240", "currency": "GBP"}, "share": 1.0, "count": 2}],
+					"types": [
+						{"what": "savings_account", "count": 1, "fig": {"amount": "41000", "currency": "GBP"}},
+						{"what": "cash", "count": 1, "fig": {"amount": "8240", "currency": "GBP"}}
+					],
 					"href": "/assets/kind/cash",
 					"things": [
 						{
@@ -1333,7 +1535,8 @@
 							"part": 1.0,
 							"tags": {"nature": "movable", "liquidity": "liquid"},
 							"who": ["akash"],
-							"where": "GB"
+							"where": "GB",
+							"what": "savings_account"
 						},
 						{
 							"id": "current",
@@ -1345,7 +1548,8 @@
 							"part": 0.201,
 							"tags": {"nature": "movable", "liquidity": "liquid"},
 							"who": ["akash", "mashu"],
-							"where": "GB"
+							"where": "GB",
+							"what": "cash"
 						}
 					]
 				}

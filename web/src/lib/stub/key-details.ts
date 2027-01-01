@@ -24,6 +24,8 @@ export const SHOWN_IN_FULL =
 	'The account number shows in full to everyone who can open this record; Hide amounts hides it.';
 const NOTHING_READ = 'No document was read for these details.';
 const BOUGHT_NOTE = 'the day it was bought';
+const FORM_NOTE =
+	'One word: house, flat, villa or plot. Save writes a correction with its audit row. Nothing else on the record changes.';
 const MONTH_NAMES = [
 	'January',
 	'February',
@@ -128,6 +130,28 @@ function textRow(r: Rec, admin: boolean, field: KeyTextField, label: string): Ke
 	return row(field, label, r[field], { edit: textEdit(r, admin, field, label) });
 }
 
+/** The words a property's `form` takes (MA-503), and those in a name that say one. */
+export const HOME_FORMS: readonly string[] = ['house', 'flat', 'villa', 'plot'];
+const SAID = new Map([...HOME_FORMS.map((f) => [f, f] as const), ['apartment', 'flat'] as const]);
+
+/** What a property is, as its picture is drawn (MA-503), and what says so when its record does not: its name, else its
+ * country (`backend/src/mypaisa_agent/wealth/what.py`). */
+function formRow(a: StubAsset, admin: boolean): KeyDetail {
+	const named = a.name
+		.toLowerCase()
+		.split(/[^a-z]+/)
+		.map((word) => SAID.get(word))
+		.find((form) => form !== undefined);
+	const form = a.form ?? named ?? (a.country === 'IN' ? 'flat' : 'house');
+	const note = a.form ? undefined : named ? 'from its name' : 'from its country';
+	return row('form', 'Kind of home', form.charAt(0).toUpperCase() + form.slice(1), {
+		...(note ? { note } : {}),
+		edit: admin
+			? { recordId: a.id, field: 'form', kind: 'text', label: 'Kind of home', current: a.form ?? '', note: FORM_NOTE }
+			: undefined
+	});
+}
+
 /** The record's key details, for a reader who corrects in place (`admin`) or not. */
 export function keyDetails(r: StubAsset | StubDebt, side: 'asset' | 'debt', admin: boolean): SheetSection {
 	const rec = r as Rec;
@@ -146,6 +170,7 @@ export function keyDetails(r: StubAsset | StubDebt, side: 'asset' | 'debt', admi
 		}),
 		textRow(rec, admin, 'held_with', 'Held with'),
 		textRow(rec, admin, 'scheme', 'Scheme or type'),
+		...(r.kind === 'property' ? [formRow(a, admin)] : []),
 		textRow(rec, admin, 'holders', 'In the names of'),
 		row('opened', 'Opened', openDay === undefined ? undefined : dayLabel(openDay, true), {
 			...(openField === 'bought_on' && openDay !== undefined ? { note: BOUGHT_NOTE } : {}),

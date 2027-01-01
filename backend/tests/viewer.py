@@ -203,6 +203,7 @@ def filled(field: FieldSpec, ccy: Currency, n: int) -> DraftValue:
         "compounding": "quarterly",
         "on_maturity": "ask",
         "account_number": "112233445566",
+        "form": "villa",  # one of a home's four words, which is all its record takes (MA-503)
     }
     made: dict[FieldType, DraftValue] = {
         FieldType.MONEY: money(amount, ccy),

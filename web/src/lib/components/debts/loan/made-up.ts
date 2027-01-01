@@ -85,16 +85,3 @@ export function carLoan(terms = true): DrawnSheet & { drawn: { draw: LoanDraw } 
 		}
 	};
 }
-
-/** A view of a picture 1000 px wide whose ground is at 400 and whose top is at 100. */
-export function viewOf(way: { first: number; last: number; t: readonly number[]; v: readonly number[] }) {
-	const x = (m: number) => ((m - way.first) / (way.last - way.first)) * 1000;
-	return {
-		width: 1000,
-		height: 460,
-		ground: 400,
-		x,
-		y: (m: number) => 400 - 300 * (way.v[way.t.indexOf(m)] ?? 0),
-		foot: () => null
-	};
-}

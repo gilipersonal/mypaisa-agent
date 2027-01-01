@@ -1,5 +1,6 @@
-"""An asset's page as a viewer is sent it: its picture (MA-489), its two tags (MA-491) and what rose or fell (MA-492),
-Home's included (docs/backend/asset-page-design.md §5).
+"""An asset's page as a viewer is sent it: its picture (MA-489), its two tags (MA-491), what rose or fell (MA-492),
+Home's included, and its days on a ruler (MA-501; docs/backend/asset-page-design.md §5). With them, the sorts of thing
+on an island and on Debts (MA-502), and a loan's own lengths with the amounts hidden (MA-505).
 
 Looking for amounts alone passes (lesson 71 of `.claude/rules/independent-review.md`): a height, a share, a count of
 units and a per cent each say an amount once it is set beside another. So every document is composed again with three
@@ -18,10 +19,11 @@ from typing import Final, TypeAliasType, cast, get_args
 import pytest
 
 from mypaisa_agent.domain.asset_sheet import AssetSheet
-from mypaisa_agent.domain.assets import Bit, Change, TagPart, Tags, TagTotal
+from mypaisa_agent.domain.assets import Bit, Change, TagPart, Tags, TagTotal, TriedTime
 from mypaisa_agent.domain.base import DomainModel
-from mypaisa_agent.domain.debt_drawn import DebtDrawn, DebtsDrawn
-from mypaisa_agent.domain.isles import Isles
+from mypaisa_agent.domain.bits import What
+from mypaisa_agent.domain.debt_drawn import DebtDrawn, DebtsDrawn, DebtType, LoanDraw, LoanPay, LoanRead
+from mypaisa_agent.domain.isles import Isles, IsleThing, IsleType
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.pictures import (
     Drawing,
@@ -45,12 +47,20 @@ from mypaisa_agent.domain.pictures import (
     SliceDraw,
     StepsDraw,
     TermDraw,
+    TimeFlow,
+    Timeline,
+    TimePair,
+    TimeStop,
 )
-from mypaisa_agent.services.masking import HIDDEN, UNDRAWN, mask_asset, mask_document
+from mypaisa_agent.services.masking import HIDDEN, UNDRAWN, mask_asset, mask_debt, mask_document, mask_isles
+from mypaisa_agent.wealth.debts_page import compose_debt_page
 from mypaisa_agent.wealth.pictures import homes
 from tests.golden.seeded import asking
+from tests.isles_docs import full_isles
 from tests.unit.test_assets_service import full_sheet
 from tests.unit.test_masking import MASK, said_anything, strings
+from tests.unit.test_wealth_assets import reader_for
+from tests.unit.test_wealth_returns import v5_assets
 from tests.viewer import GUEST, Doc, Json, World, get, leaves, moved, scaled, worlds
 
 HOUSEHOLDS = ("v5", "every kind", "fees", "accounts", "pensions", "home board")
@@ -143,6 +153,7 @@ def test_ma489_the_check_sees_a_members_copy_move() -> None:
         "$.picture.draw.owned",
         "$.picture.draw.owed",
         "$.picture.says.text.text",
+        "$.picture.time.stops.line",
         "$.page.months.netChange.pct",
         "$.page.months.netChange.note.text",
     }
@@ -268,6 +279,13 @@ COUNTED = {
     "$.picture.draw.owners.share",
     "$.picture.draw.paid",
     "$.picture.draw.since",
+    "$.picture.time.flows.at",
+    "$.picture.time.here",
+    "$.picture.time.share.count",
+    "$.picture.time.share.owners.share",
+    "$.picture.time.stops.at",
+    "$.picture.time.stops.gone",
+    "$.picture.time.today",
     "$.tags.count",
 }
 # And every per cent: a rate, a gain, whose it is, how much of a loan is drawn, and what a pension grew by a year.
@@ -303,7 +321,16 @@ def test_ma489_every_per_cent_left_is_a_rate_a_gain_or_an_owners_part() -> None:
     assert found == PER_CENT
 
 
-TOLD = {("FlatDraw", "drawn"), ("PicOwner", "share"), ("IsleThing", "gone")}  # the last is time, not an amount
+# How much of a loan is drawn, whose a record is, and time, which is no amount.
+TOLD = {
+    ("FlatDraw", "drawn"),
+    ("PicOwner", "share"),
+    ("IsleThing", "gone"),
+    ("TimeFlow", "at"),
+    ("TimeStop", "at"),
+    ("TimeStop", "gone"),
+    ("Timeline", "today"),
+}
 
 
 def held_in(kind: object) -> Iterator[type]:
@@ -321,7 +348,8 @@ def test_ma489_every_length_of_a_drawing_is_decided_on() -> None:
     """A number added to a shape, to an island (MA-497) or to what Debts is drawn from (MA-496) is either taken away in
     `UNDRAWN` or said here to give nothing away."""
     left = set[tuple[str, str]]()
-    met: list[type[DomainModel]] = [Picture, Tags, TagTotal, TagPart, Change, Isles, DebtsDrawn, DebtDrawn]
+    drawn: list[type[DomainModel]] = [Picture, Tags, TagTotal, TagPart, Change, Isles, DebtsDrawn, DebtDrawn]
+    met = [*drawn, TriedTime]  # a try of the What if, which a viewer is not sent, on the picture's own scale
     for shape in met:  # grows as it is read
         gone = UNDRAWN.get(shape, {})
         for name, info in shape.model_fields.items():
@@ -346,16 +374,23 @@ def test_ma489_the_days_the_keys_and_the_names_are_a_members_own(name: str) -> N
     def shape(picture: Doc) -> dict[str, Json]:
         draw = cast("Doc", picture.get("draw", {}))
         rows = {n: draw.get(n) for n in ("steps", "months", "leaves", "days", "values")}
+        time = cast("Doc", picture["time"])
+        named = ("id", "mark", "name", "label", "short", "day", "done", "about")
         days = {n: [d["day"] for d in cast("list[Doc]", v)] for n, v in rows.items() if isinstance(v, list)}
-        says = [s["key"] for s in listed(picture, "says") if "quiet" in s or not s.get("apart")]
+        said = [s["key"] for s in listed(picture, "says") if "quiet" in s or not s.get("apart")]
+        says = [k for k in said if k != "from"]  # what somebody typed of the figure, which no viewer is sent
+        stops = [(s, [k for k in cast("list[str]", s.get("lights", [])) if k in says]) for s in listed(time, "stops")]
         facts = [(f["id"], f["label"], f.get("lights")) for f in listed(picture, "facts") if not f.get("apart")]
         return {
             "today": picture["today"],
             "event": picture.get("event"),
-            "says": [k for k in says if k != "from"],  # what somebody typed of the figure, which no viewer is sent
+            "says": says,
             "facts": cast("Json", [f for f in facts if f[0] != "from"]),
             "sums": cast("Json", [(s["key"], s["label"], s.get("sign")) for s in listed(picture, "sums")]),
             "days": cast("Json", days),
+            "stops": cast("Json", [([s.get(n) for n in named], lit) for s, lit in stops]),
+            "flows": cast("Json", [(f["day"], f["way"]) for f in listed(time, "flows")]),
+            "shows": [time["shows"], time["here"]],
             "counts": [draw.get(n) for n in ("count", "gone", "paid", "next", "since", "noun", "of", "scheme")],
         }
 
@@ -384,10 +419,14 @@ def test_ma489_a_viewer_is_sent_no_sentence_or_figure_set_apart() -> None:
 
 
 def test_ma489_the_newest_event_never_lights_a_sentence_that_went() -> None:
+    """Nor does a stop on the ruler (MA-501)."""
     for name in HOUSEHOLDS:
         for record_id, picture in pictures(sent(name)).items():
+            keys = {s["key"] for s in listed(picture, "says")}
             if "event" in picture:
-                assert picture["event"] in {s["key"] for s in listed(picture, "says")}, record_id
+                assert picture["event"] in keys, record_id
+            stops = listed(cast("Doc", picture["time"]), "stops")
+            assert {k for s in stops for k in cast("list[str]", s.get("lights", []))} <= keys, record_id
 
 
 def dumb(picture: Doc) -> set[tuple[str, str]]:
@@ -585,6 +624,159 @@ def test_ma491_a_kinds_split_and_a_words_total_keep_their_counts_alone() -> None
     assert mask_document(total) == TagTotal(id="movable", count=5, total=gbp(0))
     tags = Tags(nature="movable", liquidity="fixed_term", when="14 Apr 2027", says="Pays on Wed 14 Apr 2027.")
     assert mask_document(tags) == tags
+
+
+# ---------- a record through its days (MA-501) ----------
+
+OWED = TimeStop(
+    id="value:1",
+    mark="value",
+    name="Valued",
+    label="Thu 30 Apr 2026",
+    short="Apr 2026",
+    day="2026-04-30",
+    done=True,
+    fig=gbp(400),
+    text=bits("Valued at ", gbp(400), ". ", gbp(200), " of it is owed, and ", gbp(200), " is yours."),
+    quiet=bits("Valued at ", gbp(400), ". ", gbp(200), " is owed."),
+    pairs=(
+        TimePair(key="own", label="Yours", fig=gbp(200), tone="own", apart=True),
+        TimePair(key="owed", label="Owed on it", fig=gbp(200), tone="owed"),
+        TimePair(key="cover", label="Life cover", text="not known yet"),
+    ),
+    at=HALF,
+    size=ONE,
+    line=HALF,
+    gone=HALF,
+    lights=("value",),
+)
+RULER = Timeline(shows="owed", here=0, today=ONE, stops=(OWED,), flows=(TimeFlow(day="2024-05-01", at=HALF, way="in"),))
+
+
+def test_ma501_a_stop_keeps_its_day_and_its_place_and_loses_its_size_and_what_is_left_over() -> None:
+    masked = seen(a_picture().model_copy(update={"time": RULER})).time
+    assert masked is not None
+    (stop,) = masked.stops
+    assert (stop.size, stop.line, stop.quiet) == (None, None, None)
+    assert stop.text == bits("Valued at ", gbp(0), ". ", gbp(0), " is owed.")
+    assert [(p.key, p.fig, p.text) for p in stop.pairs] == [("owed", gbp(0), None), ("cover", None, "not known yet")]
+    left = {"size", "line", "quiet", "text", "pairs", "fig"}
+    assert stop.fig == gbp(0)
+    assert stop.model_dump(exclude=left) == OWED.model_dump(exclude=left)
+    assert masked.model_copy(update={"stops": RULER.stops}) == RULER
+
+
+def test_ma501_a_stop_with_nothing_set_apart_is_read_as_it_was() -> None:
+    plain = OWED.model_copy(update={"text": bits("Bought for ", gbp(300), "."), "quiet": None, "pairs": ()})
+    assert mask_document(plain).text == bits("Bought for ", gbp(0), ".")
+
+
+def test_ma501_a_try_of_the_what_if_loses_its_size_and_its_line() -> None:
+    assert mask_document(TriedTime(size=HALF, line=HALF)) == TriedTime()
+
+
+def test_ma501_a_viewer_is_sent_no_size_and_no_pair_set_apart_of_any_record() -> None:
+    def stops(asker: str) -> list[Doc]:
+        every = [cast("Doc", p["time"]) for n in HOUSEHOLDS for p in pictures(sent(n, asker)).values()]
+        return [s for t in every for s in listed(t, "stops")]
+
+    members, viewers = stops("akash"), stops(GUEST)
+    for name in ("size", "line", "quiet"):
+        assert any(name in s for s in members)
+        assert not any(name in s for s in viewers)
+    assert any(p.get("apart") for s in members for p in listed(s, "pairs"))
+    assert not any(p.get("apart") or p["key"] == "own" for s in viewers for p in listed(s, "pairs"))
+    assert [s["id"] for s in members] == [s["id"] for s in viewers]
+
+
+@pytest.mark.parametrize("record_id", sorted(THE_LOANS))
+def test_ma501_no_stop_says_whether_a_home_is_worth_more_than_its_loan(record_id: str) -> None:
+    less = scaled(worlds()["v5"], money=Decimal("0.1"), only=[record_id])
+    whole = [pictures(d)[record_id]["time"] for d in (sent("v5", "akash"), read(less, "akash", record_id))]
+    assert ["more than it is worth" in str(t) for t in whole] == [False, True]
+    hidden = [pictures(d)[record_id]["time"] for d in (sent("v5"), read(less, GUEST, record_id))]
+    assert "than it is worth" not in str(hidden)
+    assert hidden[0] == hidden[1]
+
+
+# ---------- the sorts of thing there are (MA-502) and a loan's own lengths (MA-505) ----------
+
+
+def test_ma502_each_sort_of_thing_comes_in_the_words_order_and_not_the_largest_first() -> None:
+    sorts: tuple[tuple[What, int, int], ...] = (("cash", 1, 9), ("savings_account", 3, 5), ("fixed_deposit", 2, 1))
+    [isle], whole = full_isles().kinds, full_isles()
+    isle = isle.model_copy(update={"types": tuple(IsleType(what=w, count=n, fig=gbp(f)) for w, n, f in sorts)})
+    masked = mask_isles(whole.model_copy(update={"kinds": (isle,)})).kinds[0].types
+    assert [(t.what, t.count, t.fig.amount) for t in masked] == [
+        ("savings_account", 3, 0),
+        ("cash", 1, 0),
+        ("fixed_deposit", 2, 0),
+    ]
+
+
+def sorts_of(docs: Docs, path: str) -> dict[str, list[str]]:
+    isles = cast("Doc", (cast("Doc", docs[path]["page"]) if path == HOME else docs[path])["isles"])
+    return {cast("str", k["id"]): [cast("str", t["what"]) for t in listed(k, "types")] for k in listed(isles, "kinds")}
+
+
+@pytest.mark.parametrize("path", [HOME, PAGE])
+def test_ma502_which_sort_comes_first_does_not_say_which_is_worth_more(path: str) -> None:
+    """One deposit alone worth far more goes first in a member's copy, and moves nothing in a viewer's."""
+    more = scaled(worlds()["v5"], money=Decimal(50), only=["mis_1"])
+    before, after = (sorts_of(d, path)["deposits"] for d in (sent("v5", "akash"), read(more, "akash")))
+    assert sorted(before) == sorted(after)
+    assert before != after
+    seen_before, seen_after = (sorts_of(d, path) for d in (sent("v5"), read(more, GUEST)))
+    assert seen_before == seen_after
+    words = list(get_args(What))
+    assert all(sorts == sorted(sorts, key=words.index) for sorts in seen_before.values())
+
+
+def test_ma502_who_a_thing_is_with_stays_and_no_amount_typed_in_it_does() -> None:
+    def seen(held: str) -> IsleThing:
+        [isle], whole = full_isles().kinds, full_isles()
+        thing = isle.things[0].model_copy(update={"held": held, "handover": "2029-06", "form": "silver"})
+        one = isle.model_copy(update={"things": (thing,)})
+        return mask_isles(whole.model_copy(update={"kinds": (one,)})).kinds[0].things[0]
+
+    named = seen("Harbour & 2nd Street Bank")
+    assert (named.held, named.handover, named.form) == ("Harbour & 2nd Street Bank", "2029-06", "silver")
+    assert named.what == full_isles().kinds[0].things[0].what
+    assert seen("Harbour Bank, 4.5 lakh").held == f"Harbour Bank, {HIDDEN}"
+
+
+def test_ma502_the_sorts_of_a_debt_keep_their_order_for_a_viewer_who_reads_the_figures() -> None:
+    """Debts shows its figures whole; its hidden form, which the page's Hide amounts makes, is in the words' order."""
+    page = DebtsDrawn(
+        today="2026-12-02",
+        debts=(),
+        ends=(),
+        loans=0,
+        types=(DebtType(what="mortgage", count=1, fig=gbp(900)), DebtType(what="car_loan", count=2, fig=gbp(100))),
+    )
+    page = page.model_copy(update={"types": page.types[::-1]})
+    assert mask_debt(page, ()).types == page.types
+    hidden = mask_document(page).types
+    assert [(t.what, t.count, t.fig) for t in hidden] == [("mortgage", 1, gbp(0)), ("car_loan", 2, gbp(0))]
+
+
+def test_ma505_a_loans_lengths_go_and_its_days_stay() -> None:
+    pay = LoanPay(fig=gbp(90), off=gbp(60), interest=gbp(30), over=gbp(5), off_y=HALF, interest_y=HALF)
+    assert mask_document(pay) == LoanPay(fig=gbp(0), off=gbp(0), interest=gbp(0), over=gbp(0))
+    was = LoanRead(day="2026-10-31", left=gbp(400), left_y=HALF)
+    assert mask_document(was) == LoanRead(day="2026-10-31", left=gbp(0), left_y=Decimal(0))
+    assert UNDRAWN[LoanDraw]["course"] is None
+
+
+def test_ma505_the_day_a_balance_was_read_is_never_taken_for_an_account_number() -> None:
+    """Its digits are eight in a row, as a number's are; so is the day of each that was read."""
+    drawn = compose_debt_page(v5_assets(), reader_for("akash"), "hdfc", "GBP").drawn
+    assert drawn is not None
+    assert isinstance(drawn.draw, LoanDraw)
+    assert drawn.draw.read is not None
+    seen = mask_debt(drawn, (drawn.draw.read.replace("-", ""),)).draw
+    assert isinstance(seen, LoanDraw)
+    assert seen.read == drawn.draw.read
 
 
 # ---------- Home (MA-492) ----------

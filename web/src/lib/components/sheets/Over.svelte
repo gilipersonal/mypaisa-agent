@@ -23,6 +23,7 @@
 		sub,
 		tone,
 		side = false,
+		tall = false,
 		class: extra = '',
 		testid = TestIDs.sheetOver,
 		back,
@@ -37,6 +38,8 @@
 		tone?: string | undefined;
 		/** On a wide page, a panel at the right rather than a window. */
 		side?: boolean;
+		/** On a phone, as high as the screen from the first moment, and its foot over the keyboard: a search (MA-502). */
+		tall?: boolean;
 		class?: string;
 		testid?: string;
 		/** Gives the focus back to what opened it, where that is not what had it: Safari gives a pressed button none. */
@@ -197,11 +200,9 @@
 			const room = layer.clientHeight;
 			if (!room || leaving) return;
 			const before = sizes.tall;
-			sizes = overSize({
-				room,
-				gap: TOP_GAP + parseFloat(getComputedStyle(layer).paddingTop),
-				needs: first.offsetTop + first.offsetHeight + flow.offsetHeight + (deeds?.offsetHeight ?? 0)
-			});
+			const gap = TOP_GAP + parseFloat(getComputedStyle(layer).paddingTop);
+			const needs = first.offsetTop + first.offsetHeight + flow.offsetHeight + (deeds?.offsetHeight ?? 0);
+			sizes = tall ? { tall: Math.max(0, room - gap), stops: [0] } : overSize({ room, gap, needs });
 			box.style.top = `${String(room - sizes.tall)}px`;
 			box.style.height = `${String(sizes.tall)}px`;
 			heights = sizes.stops.length > 1 ? ['half', 'full'] : ['half'];
@@ -231,6 +232,15 @@
 		const letGo = listen(box, { head: [first, grip], body: content }, mover);
 		const seen = new ResizeObserver(size);
 		for (const part of [layer, first, flow]) seen.observe(part);
+		// how much of the page the keyboard covers, for what stands at its foot; under 80 px it is a browser's own bar
+		const keys = () => {
+			const view = window.visualViewport;
+			const under = view ? Math.round(window.innerHeight - view.height - view.offsetTop) : 0;
+			box.style.setProperty('--keys', `${String(under < 80 ? 0 : under)}px`);
+		};
+		const view = tall ? window.visualViewport : null;
+		view?.addEventListener('resize', keys);
+		view?.addEventListener('scroll', keys);
 		pick = go;
 
 		return {
@@ -254,6 +264,8 @@
 				mover.halt();
 				letGo();
 				seen.disconnect();
+				view?.removeEventListener('resize', keys);
+				view?.removeEventListener('scroll', keys);
 				grip.removeEventListener('click', tapped);
 				content.removeEventListener('focusin', focused);
 				content.removeEventListener('scroll', scrolled);
@@ -274,6 +286,8 @@
 			onOpenAutoFocus={(e: Event) => {
 				// the sheet itself, so its title is read and nothing in it is ringed before a key is pressed
 				e.preventDefault();
+				// a search took the keyboard as it opened, and keeps it
+				if (layer?.contains(document.activeElement)) return;
 				layer?.focus({ preventScroll: true });
 			}}
 			onCloseAutoFocus={(e: Event) => {
