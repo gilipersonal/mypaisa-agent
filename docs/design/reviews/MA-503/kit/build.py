@@ -4,7 +4,7 @@
     python3 kit/build.py assets     -> that page alone
 
 Nothing of MA-497's 3a or MA-496's 1d is edited. parts.json lists what is loaded: "before" stands before the page's own script (so that the world finds the new
-makers), "after" right after the shared one (3a.js, 1d.js: the picker, the row marks), "css" last. A part that is not there yet is left out.
+makers), "after" right after 3a.js, on Assets alone (the picker, the row marks: it reads window.U, which Debts has not), "css" last. A part that is not there yet is left out.
 The gallery is gallery.html|css|js, a page of its own in the same shell. A view reads its hash: #dark, #calm, #flat (no 3D), #b-<type> (the second picture of a type)."""
 
 import importlib.util
@@ -48,7 +48,9 @@ def page(name, device):
     story, picked = PICKED[name]
     text = kit_of(story).build(picked, name, device).read_text().replace('="../', f'="../../{story}/').replace(f'data-option="{picked}"', 'data-option="p"')
     shared = f'<script src="../../{story}/{picked}.js"></script>'
-    text = once(text, shared, tags(parts("before")) + shared + tags(parts("after")))
+    text = once(text, shared, tags(parts("before")) + shared + (tags(parts("after")) if name == "assets" else ""))
+    made = '<script src="../../MA-496/1d.js"></script>'  # what makes the links; the round's own pages open, not the last round's
+    text = text.replace(made, made + tags(["kit/links.js"]))
     write(f"p-{name}-{device}.html", once(text, "\n<body>", tags(parts("css")) + "\n<body>"))
 
 

@@ -1,0 +1,8 @@
+{
+ "name": "The new pictures",
+ "pages": {
+  "gallery": { "try": ["Scroll through: every kind has one card, with what stood for it before in the corner.", "Turn a thing with your finger, or press it to see it move.", "Where there are two pictures, press A or B. Press “Not this one” on any you dislike.", "At the foot, “Your choices” puts them in words. Press Copy and send them to me."] },
+  "assets": { "try": ["Turn from island to island with the arrows or a swipe: the page works as it does today.", "Look at Deposits: a safe, a passbook, a calendar and an umbrella, where there were only jars.", "Press one of them to come close, and look at the small pictures in the list."] },
+  "debts": { "try": ["Look at the islands in the sky: a home with the lender’s key at its gate, a shopping bag, a signed paper, a car.", "Press a loan in the row under the picture: its island comes to the front."] }
+ }
+}

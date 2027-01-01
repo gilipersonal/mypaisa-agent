@@ -1,0 +1,10 @@
+<!-- MA-503: what stands for what. The three.js models of before the change are kept aside here, before the page's own scripts put the new ones in their place: "Before" is drawn with them -->
+<script>window.K = { flat: function () { return true; } };</script>
+<script src="../../MA-497/3a/land.js"></script><script src="../../MA-497/3a/grown.js"></script><script src="../../MA-497/3a/kept.js"></script><script src="../../MA-496/1d/things.js"></script><script src="../../MA-496/1d/plastic.js"></script>
+<script>window.Before = { models: window.Models, isle: window.Isle, flat: null }; window.Models = window.Isle = window.K = undefined;
+/* the flat islands of before are 3a.js's own U.isle: the first one set is kept, before flat/small.js sets the new one */
+(function () { var u; Object.defineProperty(window, 'U', { configurable: true, get: function () { return u; }, set: function (v) { var now; u = v; Object.defineProperty(v, 'isle', { configurable: true, enumerable: true, get: function () { return now; }, set: function (f) { window.Before.flat = window.Before.flat || f; now = f; } }); } }); })();</script>
+<nav class="g-nav" data-host="nav" aria-label="The kinds"></nav>
+<div class="g-all" data-host="all"></div>
+<section class="g-foot w-navy" aria-labelledby="g-foot-t"><h2 id="g-foot-t">Your choices</h2><p class="g-words" data-host="words" tabindex="-1"></p><div class="g-acts" data-host="acts"></div></section>
+<p class="sr-only" role="status" data-host="status"></p>

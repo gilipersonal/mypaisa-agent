@@ -8,9 +8,9 @@ KIT = Path(__file__).resolve().parent
 DOCS = KIT.parents[1] / "MA-497/kit/docs"
 HOMES = {"home": ("house", "UK"), "pune": ("flat", "IN"), "property_1": ("flat", "IN"), "property_2": ("villa", "IN"), "property_under_construction_1": ("building", "IN")}
 DEBTS = {"mortgage": "mortgage", "home_loan_1": "home_loan", "home_loan_2": "home_loan_building", "hdfc": "home_loan", "car_loan_1": "car_loan", "car": "car_loan", "personal_loan_1": "personal_loan", "personal_loan_2": "personal_loan", "bnpl_1": "bnpl", "card": "credit_card"}
-STARTS = (("share_1", None), ("ppf", "ppf"), ("mis_", "mis"), ("endowment_", "life_policy"), ("lic", "life_policy"), ("ulip_", "ulip"), ("saver", "fixed_saver"), ("rent_deposit", "rent_deposit"), ("fixed_deposit", "fixed_deposit"), ("sbi_fd", "fixed_deposit"),
+STARTS = (("share_1", None), ("ppfas", "mutual_fund"), ("ppf", "ppf"), ("mis_", "mis"), ("endowment_", "life_policy"), ("lic", "life_policy"), ("ulip_", "ulip"), ("saver", "fixed_saver"), ("rent_deposit", "rent_deposit"), ("fixed_deposit", "fixed_deposit"), ("sbi_fd", "fixed_deposit"),
     ("pot", "cash"), ("savings_account", "savings_account"), ("nre", "savings_account"), ("cash_", "savings_account"), ("sipp", "sipp"), ("nps", "nps"), ("workplace", "workplace_pension"), ("pension", "workplace_pension"),
-    ("nasdaq", "etf"), ("robotics", "etf"), ("silver", "commodity"), ("balanced", "oeic"), ("mutual_fund", "mutual_fund"), ("ppfas", "mutual_fund"), ("share_", "share"), ("infosys", "share"))
+    ("nasdaq", "etf"), ("robotics", "etf"), ("silver", "commodity"), ("balanced", "oeic"), ("mutual_fund", "mutual_fund"), ("share_", "share"), ("infosys", "share"))
 
 
 def type_of(row):
