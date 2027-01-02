@@ -1227,9 +1227,9 @@ def mis_sections(s: Sheet) -> Built:
     maturity = MaturitySection(
         kind="maturity",
         title="At maturity",
-        aside=time_to(today, matures),
+        aside=time_to(s.today, matures),
         head=(
-            f"{money_words(principal, ccy)} {'came' if matures < today else 'comes'} back on "
+            f"{money_words(principal, ccy)} {'came' if matures < s.today else 'comes'} back on "
             f"{day_label(matures, with_year=True)}"
         ),
         text=(

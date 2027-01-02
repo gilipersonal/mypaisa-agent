@@ -2044,11 +2044,20 @@ proved before the maths arrives.
 - **A debt's account number is hidden from a viewer (MA-499, `ARCHITECTURE.md`
   §8.3, §13, bug):** a debt's documents carry the whole number for every member but
   a viewer, as an asset's do; its amounts stay shown to a viewer too.
-- **A viewer's Home lists the largest records in an order that says nothing (MA-507,
-  `ARCHITECTURE.md` §8.3, §13, bug):** every amount is hidden from a viewer, but the list
-  still comes largest first, so its order tells which is worth more.
+- **A viewer's Home and Assets list records in an order that says nothing (MA-507,
+  `ARCHITECTURE.md` §8.3, §13, bug):** every amount is hidden from a viewer, but the lists
+  still come largest first, so their order tells which is worth more.
 - **A loan's last payment says only what its record knows (MA-508, `ARCHITECTURE.md`
-  §8.3, bug):** it says autopay only for a loan on autopay, and names no digest.
+  §8.3, bug):** in pounds or in rupees, no autopay, digest or tapped check-in is claimed unless
+  the record holds it.
+- **A home still being built has its walls in the lists too (MA-510, `ARCHITECTURE.md`
+  §8.3, bug):** on the Debts list, its search and Home's loan sheet its loan is pictured with
+  a bare frame, because the api does not send those lists how much of the loan is drawn.
+- **On a phone, going back keeps the keyboard's place on the row that was opened (MA-511,
+  `ARCHITECTURE.md` §8.3, bug):** the row stands in the sheet, outside the main part that the
+  router remembers; on a laptop it is kept.
+- **The note by a loan's rate is true of a loan whose end date is on record (MA-512,
+  `ARCHITECTURE.md` §8.3, bug):** it says the end date follows from the rate, and there it stays.
 - **Debts says which home a loan's payment is for (MA-500, `ARCHITECTURE.md` §8.3,
   bug):** Coming up tells two home loans apart, the end of a fixed rate comes from the
   record, a past month's interest keeps the rate it had, and a figure with a pencil is
@@ -2101,11 +2110,16 @@ proved before the maths arrives.
   is owed and comes down as the months go by. It takes the place of the five islands on
   Home; Assets keeps them.
 - **Home is told by charts that move (MA-509, `ARCHITECTURE.md` §8.3, §8.4):** the Home
-  MA-504 built did not land with Arun (3 Jan 2027: "i dont get the vibe.. think about
-  adding interactive graphs/charts along with motion graphs.. Think about proper colours
-  and visibility"). Its round draws Home again round real charts that answer to a finger, a
-  mouse and the keyboard, in a few clear colours on a calm ground, within Apple's
-  guidelines. Every fact of Home stays, and nothing is built before he picks.
+  MA-504 built did not land with Arun (2 Jan 2027: "... i dont get the vibe.. think
+  about adding interactive graphs/charts along with motion graphs.. Think about proper
+  colours and visibility.. ...", then "Apply this logic across all , home, assets and
+  debts.."). Its round settled it: the house of MA-504 stays Home, refined, with five
+  interactive charts that move it ("Lets fall back to the pictorial home page which you
+  created in the morning", "Add some graphs and charts and make it interactive"), in a few
+  clear colours on a calm ground, within Apple's guidelines. Every fact of Home stays. The
+  live page was shown on 2 Jan 2027, and nothing is built before his yes to it. Assets,
+  Debts, the record pages, the pictures and the search keep their layout and their
+  pictures, and take the one new colour scheme with Home.
 - **A debt's own page moves more (MA-505, `ARCHITECTURE.md` §8.3, §8.4):** it builds on the
   paper mountain and the islands, drawn together with an asset's own page so that the two
   speak one language, and a debt with only its balance on record gets as good a page as a
@@ -2118,20 +2132,23 @@ proved before the maths arrives.
 - **The old drawings stop being sent (MA-409, `ARCHITECTURE.md` §8.4, §12.1):** an asset's
   document still carries MA-489's drawing and the old `chart` sections, scaled to the made-up
   household, and Home's document still carries its islands, though no page draws them. Each
-  goes once what still reads it has moved: the graph under How it grew, and a loan's Repaid
-  so far on Home.
+  goes once what still reads it has moved. From the old drawing: the graph under How it
+  grew, the title "What each year pays", and the rule that hides the old lead section. From
+  Home's islands: each kind's count and its change, and on a loan's sheet Repaid so far and
+  whether the loan bought a home.
 - **The Mac's household copied to dev (MA-490, `ARCHITECTURE.md` §17.1):** one
   command, by the owner's own hand, brings dev's records up to the Mac's, kept
   files and the change log included; it saves dev's table to a file first, leaves
   dev's sign-in as it is, and can be undone from that file. It would be a third
   way to write dev's data, beside the seed and the app, so it waits for Arun's
   answer on that before it starts.
-- **Long lists stay short (MA-465, `ARCHITECTURE.md` §8.3):** a list of more
-  than five rows shows its first three and "Show all", which opens MA-464's
-  pop-up, a sheet from the bottom on a phone, its rows arriving a dozen at a
-  time as the reader scrolls; on Home (since MA-504 every loan, the largest and every
-  payout), Assets, Debts and a record's sheet (Arun, 22 Dec 2026). Picked 1a, first three
-  rows; it takes the place of MA-381's page of one kind. Built in the browser.
+- **Long lists stay short (MA-465, `ARCHITECTURE.md` §8.3):** a list of more than five
+  rows shows its first three and "Show all", which opens MA-464's pop-up, a sheet from
+  the bottom on a phone, its rows arriving a dozen at a time as the reader scrolls; on
+  Assets, Debts and a record's sheet (Arun, 22 Dec 2026). Since MA-504 Home's loans,
+  largest and payouts each open whole in a sheet over the page, the payouts under their
+  years. Picked 1a, first three rows; it takes the place of MA-381's page of one kind.
+  Built in the browser.
 
 **Tests:** a property test that every write, from the chat or in place,
 produces exactly one event and one audit row, and the chain verifies; the

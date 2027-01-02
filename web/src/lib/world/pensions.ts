@@ -50,15 +50,18 @@ function restsOf(s: Stuff, records: readonly WorldThing[], hidden: boolean, own:
 		const what = whatOf('pensions', record);
 		const fine = fineOf(i, records.length, own);
 		const drawn = { plain: fine === 'plain', low: fine === 'low' };
+		const look = lookOf(record, hidden);
+		// an open gate covers less than a shut one
+		const made = { ...drawn, lock: look.lock };
 		const nthOfIts = seen.get(what) ?? 0;
 		seen.set(what, nthOfIts + 1);
 		return {
 			record,
 			what,
 			fine,
-			size: sizeOf(s, what, drawn),
-			scale: Math.max(LEAST, lengthOf(record)) * fitOf(s, what, drawn, 1),
-			look: { ...lookOf(record, hidden), ...drawn, look: nthOfIts % 3 }
+			size: sizeOf(s, what, made),
+			scale: Math.max(LEAST, lengthOf(record)) * fitOf(s, what, made, 1),
+			look: { ...look, ...drawn, look: nthOfIts % 3 }
 		};
 	});
 }

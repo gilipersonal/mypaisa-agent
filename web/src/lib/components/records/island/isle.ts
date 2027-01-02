@@ -20,6 +20,8 @@ export interface IslandOptions {
 	id: string;
 	time: Timeline;
 	tried?: Tried;
+	/** Whether amounts are hidden, asked each time the camera is set: what it holds says nothing of them then. */
+	hidden?: () => boolean;
 }
 export interface Island extends Subject {
 	/** Draws it at a figure that is not on record, or as it is again with null. Then call `Through.redraw`. */
@@ -36,7 +38,7 @@ const ROLES: readonly Role[] = ['whole', 'own', 'owed', 'in', 'grew', 'due', 'ga
 
 export function islandOf(o: IslandOptions): Island {
 	const tale = taleOf(o);
-	const plan = new Plan(tale);
+	const plan = new Plan(tale, o.hidden);
 	if (o.tried) plan.try(o.tried);
 	return {
 		dial: { last: tale.last, now: tale.now, step: tale.step, rest: 'stops' },

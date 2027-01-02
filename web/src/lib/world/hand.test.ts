@@ -232,6 +232,34 @@ describe('a finger on the picture', () => {
 		hand.rest(time);
 		expect(Math.abs(turn.v)).toBeLessThan(Math.abs(fast));
 	});
+	it('MA-497 R2-f203: a mouse let go outside the picture turns nothing when it comes back', () => {
+		take();
+		const mouse = { pointerType: 'mouse', clientY: 100 };
+		host.fire('pointerdown', { ...mouse, buttons: 1, clientX: 397 });
+		for (const clientX of [380, 100]) host.fire('pointermove', { ...mouse, buttons: 0, clientX });
+		host.fire('pointerup', { ...mouse, buttons: 0, clientX: 100 });
+		host.fire('click');
+		expect([turn.x, sent, host.classes.has('is-held'), press.mock.calls]).toEqual([0, [], false, []]);
+		// one that was turning it already puts it down where it had it: no throw, and no press
+		host.fire('pointerdown', { ...mouse, buttons: 1, clientX: 300 });
+		host.fire('pointermove', { ...mouse, buttons: 1, clientX: 300 - SLOP - 60 });
+		const at = turn.x;
+		host.fire('pointermove', { ...mouse, buttons: 0, clientX: 10 });
+		expect([turn.x, hand.holds, host.classes.has('is-held')]).toEqual([at, false, false]);
+		expect(sent).toEqual([[0, 640]]);
+		host.fire('pointermove', { ...mouse, buttons: 0, clientX: 390 });
+		expect([turn.x, sent.length]).toEqual([at, 1]);
+	});
+	it('MA-497 R2-f203: caught while it turned and let go outside, it goes to its step', () => {
+		turn.x = 0.4;
+		turn.v = 2;
+		turn.spring(1, 600, time);
+		take();
+		host.fire('pointerdown', { pointerType: 'mouse', buttons: 1 });
+		expect(turn.moving).toBe(false);
+		host.fire('pointermove', { pointerType: 'mouse', buttons: 0, clientX: 90 });
+		expect(sent).toHaveLength(1);
+	});
 	it('MA-497: with nothing to turn it hears nothing', () => {
 		take(0);
 		drag([300, 100], [100, 100]);

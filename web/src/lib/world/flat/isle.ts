@@ -95,12 +95,12 @@ export class DrawnIsle implements Solid {
 	private yaw = NaN;
 	private hour = NaN;
 
-	constructor(isle: WorldIsle, stones: readonly WorldStone[], hidden: boolean) {
+	constructor(isle: WorldIsle, stones: readonly WorldStone[], hidden: boolean, today?: string) {
 		const kind = isle.id;
 		this.isle = isle;
 		this.node.classList.add('wf-k', `wf-${isle.tone}`);
 		this.turner = sheet('wf-turn', this.node);
-		this.layout = layout(kind, isle.things, hidden);
+		this.layout = layout(kind, isle.things, hidden, today);
 		const { all, rows, steps, top, root, wide } = this.layout;
 		this.size = Math.sqrt((hidden ? 1 : Math.max(0, isle.part)) / face(kind));
 		[this.top, this.root, this.wide] = [top, root, wide];

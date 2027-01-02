@@ -266,8 +266,9 @@ class KeyDetail(DomainModel):
 
 
 class KeyDetailsSection(DomainModel):
-    """A record's key details, just above Files: always the same rows in the same order (eight on an asset, seven on a
-    debt, which has no Nominee), and the line under them (`foot`)."""
+    """A record's key details, just above Files, in one order, and the line under them (`foot`). An asset has eight
+    rows, and a property that stands one more, Kind of home; a pension lists its own. A debt has seven, with no
+    Nominee, and an admin one more, Rate, on a loan with its terms and no rate on record."""
 
     kind: Literal["details"]
     title: str

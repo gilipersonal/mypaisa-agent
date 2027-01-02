@@ -14,7 +14,7 @@ import type { RecordSheet } from '#lib/wealth/records.ts';
 import { Plan } from '../island/plan.ts';
 import { taleOf } from '../island/tale.ts';
 import { untold } from '../picture/page.ts';
-import { saidAt, saidNear, thingOf, timelineOf, type Said } from './press.ts';
+import { dateOf, saidAt, saidNear, thingOf, timelineOf, type Said } from './press.ts';
 
 type Wire = components['schemas']['RecordSheet'];
 const DIR = fileURLToPath(new URL('../../../../../../backend/tests/golden/', import.meta.url));
@@ -181,6 +181,26 @@ describe('MA-501: every golden record at every one of its dates', () => {
 						figs.some((f) => same(f, fig)),
 						`${fact.label}: ${plain(said?.text ?? [])}`
 					).toBe(true);
+			}
+		}
+	);
+
+	it.each(RECORDS)(
+		'MA-501 R2-f301: $name has each figure of its band at the date it turns to, or says it of today’s',
+		({ sheet, picture }) => {
+			const time = timelineOf(sheet, picture);
+			for (const fact of picture.facts ?? []) {
+				const to = dateOf(fact, time);
+				if (to === undefined) continue;
+				// at rest a turn to today's date changes nothing in front
+				expect(to, fact.label).not.toBe(time.here);
+				if (!fact.fig) continue;
+				const said = saidAt({ time, picture, i: to, value: sheet.value, hidden: false });
+				const figs = [said.fig, ...said.pairs.map((p) => p.fig), ...figsIn(said.text)];
+				expect(
+					figs.some((f) => same(f, fact.fig)),
+					`${fact.label}, at ${said.name}`
+				).toBe(true);
 			}
 		}
 	);

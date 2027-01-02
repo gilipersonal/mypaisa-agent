@@ -27,6 +27,8 @@ interface Stood {
 	place: number;
 	/** The date the island is arriving at: the words are its own from the first, and do not count up to it. */
 	coming?: number;
+	/** The date a turn is on its way to. */
+	to?: number;
 }
 
 export class Standing {
@@ -52,6 +54,18 @@ export class Standing {
 			if (!on().whatIf)
 				untrack(() => {
 					this.attempt(undefined);
+				});
+		});
+		// the picture is as large for every record while amounts are hidden, and as its figures are once they are seen again:
+		// it is looked at anew from where it stands
+		const hidden = $derived(on().hidden);
+		let was: boolean | undefined;
+		$effect(() => {
+			const before = was;
+			was = hidden;
+			if (before !== undefined && before !== hidden)
+				untrack(() => {
+					this.#show();
 				});
 		});
 		// nor does it stay near to a part that the date now in front says nothing of
@@ -125,11 +139,14 @@ export class Standing {
 	/** What came to stand there is read out once something was pressed or turned, and not at each step of a slider, which
 	 * says it itself. */
 	readonly aloud = $derived.by(() => this.#turned && this.#rested && this.#tried === undefined);
-	/** The way back from where it is. */
+	/** The way back from where it is; there as soon as the picture begins to turn from today's, for who pressed what turned
+	 * it goes on from it. */
 	readonly home = $derived.by(() => {
 		if (this.#near !== null) return { text: 'All of it', label: 'Back to all of it' };
 		if (this.#tried !== undefined) return { text: 'The record', label: 'Back to the record' };
-		return this.#latest ? undefined : { text: 'Latest', label: 'Back to the latest figure on record' };
+		const { here } = this.#on().time;
+		const to = (this.#through && this.#now.to) ?? here;
+		return this.#latest && to === here ? undefined : { text: 'Latest', label: 'Back to the latest figure on record' };
 	});
 	#saidOf(key: string, fact?: string): Said | undefined {
 		const { time, picture, hidden } = this.#on();
@@ -138,9 +155,8 @@ export class Standing {
 
 	/** What a press on a figure of the band does: turns to the date it is about, or goes near to its part. */
 	leads(fact: PicFact): 'date' | 'part' | undefined {
-		const { time } = this.#on();
 		if (!fact.lights?.length) return undefined;
-		return time.stops.length > 1 && dateOf(fact, time) !== undefined ? 'date' : 'part';
+		return dateOf(fact, this.#on().time) === undefined ? 'part' : 'date';
 	}
 	/** Whether a figure of the band is the one that was pressed. */
 	isPressed(fact: Pick<PicFact, 'id'>): boolean {
@@ -175,7 +191,7 @@ export class Standing {
 			const to = stopAt(time, made.to);
 			const arrives = coming === to;
 			if (!arrives && stopAt(time, place) !== stopAt(time, was)) this.#turned = true;
-			this.#stood = arrives ? { time, place, coming } : { time, place };
+			this.#stood = arrives ? { time, place, coming } : { time, place, to };
 			this.#rested = false;
 			if (to === time.here) return;
 			// what is tried, and a figure of the band, are of today's
@@ -199,8 +215,12 @@ export class Standing {
 		this.#stood = { time: this.#on().time, place };
 	}
 	#turn(to: number, ms: number): void {
-		if (this.#through) void this.#through.go(to, ms);
-		else this.#stand(to);
+		if (!this.#through) {
+			this.#stand(to);
+			return;
+		}
+		this.#stood = { ...this.#now, to };
+		void this.#through.go(to, ms);
 	}
 
 	/** To a date. */
@@ -242,7 +262,8 @@ export class Standing {
 	press(fact: PicFact): void {
 		const { time } = this.#on();
 		const key = fact.lights?.[0];
-		if (this.leads(fact) === 'date') this.go(dateOf(fact, time) ?? time.here, 480);
+		const date = dateOf(fact, time);
+		if (date !== undefined) this.go(date, 480);
 		else if (this.isPressed(fact)) this.leave();
 		else if (key !== undefined && this.look(key, fact.id) && !this.#latest) this.#turn(time.here, 480);
 	}

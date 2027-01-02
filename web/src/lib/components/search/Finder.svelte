@@ -20,7 +20,8 @@
 	import { keepLate, lateOf } from './late.ts';
 	import type { Option } from './lay.ts';
 	import Narrow from './Narrow.svelte';
-	import { keepsField } from './press.ts';
+	import { keepsField, onceThere } from './press.ts';
+	import { footOf, liftFor, LEAST, tallUnder } from './room.ts';
 	import { isArrow, stepTo, type Place } from './steps.ts';
 	import type { FindSource, FindType } from './types.ts';
 
@@ -75,10 +76,38 @@
 
 	/* ---------- opening and closing ---------- */
 
+	/** The panel fits what is there under the field, over the tab bar and a keyboard; where that is little, the page goes up
+	 * first. */
 	function measure() {
-		const under = home?.getBoundingClientRect().bottom ?? 0;
-		tall = Math.round(Math.max(420, window.innerHeight - 20 - under - 12));
+		const page = document.getElementById('main');
+		if (!home || !page) return;
+		const bar = document.querySelector('.mp-shell-tabs')?.getBoundingClientRect();
+		const foot = footOf({
+			height: window.innerHeight,
+			view: window.visualViewport,
+			tabs: bar?.height ? bar.top : undefined
+		});
+		const lift = liftFor(home.getBoundingClientRect(), page.getBoundingClientRect().top, foot);
+		if (lift > 0) page.scrollTop += lift;
+		tall = tallUnder(home.getBoundingClientRect().bottom, foot);
 	}
+	/** The room has changed: a keyboard came or went, or the window did. Where the keys stand stays in sight. */
+	async function roomChanged() {
+		if (!open || phone) return;
+		measure();
+		await tick();
+		if (finder.keyed) answers?.reveal();
+	}
+	$effect(() => {
+		const view = window.visualViewport;
+		const changed = () => void roomChanged();
+		view?.addEventListener('resize', changed);
+		view?.addEventListener('scroll', changed);
+		return () => {
+			view?.removeEventListener('resize', changed);
+			view?.removeEventListener('scroll', changed);
+		};
+	});
 	function show(all = false) {
 		if (open) return;
 		finder.away = false;
@@ -102,6 +131,8 @@
 		if (!open) return;
 		if (!phone) measure();
 		void tick().then(() => field?.focus());
+		// the page that is turned to takes its own size in the next frame
+		requestAnimationFrame(() => requestAnimationFrame(() => void roomChanged()));
 	});
 	/** `back`: the keyboard stays with the search. */
 	function hide(back = false) {
@@ -210,15 +241,15 @@
 		if (!finder.away) opener?.focus({ preventScroll: true });
 	}
 	// on the way back from the record it opened, the keyboard is where it was: the shell sees to a field on the page, but a
-	// phone's sheet stands outside that, and is there a frame after its page
-	afterNavigate(() => {
-		if (!finder.away) return;
-		const back = () => {
-			if (!finder.away || !home || home.getClientRects().length === 0) return;
-			finder.away = false;
-			if (phone && document.activeElement === document.body) opener?.focus({ preventScroll: true });
-		};
-		requestAnimationFrame(() => requestAnimationFrame(back));
+	// phone's sheet stands outside that, and is there some frames after its page
+	afterNavigate((nav) => {
+		if (!finder.cameBack(nav.to?.params?.id) || !phone) return;
+		onceThere(
+			() => opener,
+			(button) => {
+				if (document.activeElement === document.body) button.focus({ preventScroll: true });
+			}
+		);
 	});
 	function ask() {
 		const words = finder.text.trim();
@@ -238,7 +269,7 @@
 	};
 </script>
 
-<svelte:window onkeydown={called} onpointerdowncapture={outside} onresize={measure} />
+<svelte:window onkeydown={called} onpointerdowncapture={outside} onresize={() => void roomChanged()} />
 
 {#snippet theField()}
 	<Field
@@ -321,7 +352,13 @@
 	{:else}
 		{@render theField()}
 		{#if open}
-			<div class="fnd-panel fnd-place wide" style:--tall="{tall}px" in:come out:come={{ out: true }}>
+			<div
+				class="fnd-panel fnd-place wide"
+				class:bare={tall < LEAST}
+				style:--tall="{tall}px"
+				in:come
+				out:come={{ out: true }}
+			>
 				{@render narrow()}
 				{@render found()}
 			</div>

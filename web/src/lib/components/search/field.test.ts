@@ -59,4 +59,26 @@ describe('MA-502: the field', () => {
 		for (const what of [':is(.fnd-row, .fnd-mini, .fnd-cell)', '.fnd-way', '.fnd-t'])
 			expect(css.split(`:is(.wide, .keyed) ${what}.is-on { `)[1]?.split('}')[0], what).toContain('box-shadow');
 	});
+
+	it('MA-502 QA2-s1: a small picture is as large with one type as with all of them', () => {
+		const rules = [...css.matchAll(/([^{}]*\.fnd-cell\b[^{}]*> \.fnd-pic) \{([^{}]*)\}/g)];
+		const last = (of: RegExp, wide: boolean) =>
+			rules
+				.filter(([, name = '']) => wide || !name.includes('.wide'))
+				.flatMap(([, , body = '']) => of.exec(body)?.[1] ?? [])
+				.at(-1);
+		expect(rules.some(([, , body = '']) => /padding:[^;]*%/.test(body))).toBe(false);
+		for (const wide of [true, false]) {
+			const [width, pad] = [last(/(?:^|[^-])width: (\d+)px/, wide), last(/padding: (\d+)px/, wide)].map(Number);
+			expect((width ?? 0) - 2 * (pad ?? 0), wide ? 'wide' : 'phone').toBeGreaterThanOrEqual(42);
+		}
+	});
+
+	it('MA-502 QA2-s2: on a phone on its side what narrows and the field share a line, so that the answers keep their room', () => {
+		const low = inside('max-height: 430px) and (min-width: 560px');
+		expect(low).toMatch(/\.fnd-foot \{ flex-direction: row;/);
+		expect(low).toMatch(/\.sht\.fnd-sheet \{ top: 0 !important; height: 100% !important;/);
+		// a low panel holds its card to its own height
+		expect(css).toContain('min-height: min(420px, var(--pane));');
+	});
 });

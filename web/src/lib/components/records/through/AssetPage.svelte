@@ -59,7 +59,18 @@
 	import { BACK, focusOn, LOWERED, placesOf } from './focus.ts';
 	import { IDS } from './ids.ts';
 	import Pairs from './Pairs.svelte';
-	import { hourOf, marksOf, ofWhat, seasonsAt, shortOf, stepWords, thingOf, timelineOf, titleOf } from './press.ts';
+	import {
+		hourOf,
+		marksOf,
+		ofWhat,
+		seasonsAt,
+		shortOf,
+		stepWords,
+		thingOf,
+		timelineOf,
+		titleOf,
+		type Told
+	} from './press.ts';
 	import { ENDS, figuresOf, groundOf, isSmall, padOf, roomOf, type Way } from './room.ts';
 	import { Standing } from './standing.svelte.ts';
 	import Strip from './Strip.svelte';
@@ -78,6 +89,7 @@
 		onBack,
 		onOpenFile,
 		value,
+		valueTold,
 		editor,
 		after,
 		files
@@ -97,6 +109,8 @@
 		onBack: (field: string) => void;
 		onOpenFile: (documentId: string, row: KeyDetail, trigger: HTMLElement) => void;
 		value: Snippet;
+		/** What the last correction of the value came to. */
+		valueTold: Told | undefined;
 		/** The one editor. */
 		editor: Snippet<[RecordEdit]>;
 		/** What corrected fields keep: a correction waiting to be sent, or refused, or its saved line. */
@@ -133,6 +147,7 @@
 			what,
 			id: sheet.id,
 			time,
+			hidden: () => privacy.on,
 			...(sheet.form ? { form: sheet.form } : {}),
 			...(sheet.where ? { where: sheet.where } : {})
 		})
@@ -484,7 +499,8 @@
 							lit={stand.near === null ? null : [stand.near]}
 							bind:near={stand.near}
 							onready={(made: Through | null) => {
-								stand.ready(made, island);
+								// as the page closes its record may have gone already: nothing is worked out from it then
+								stand.ready(made, made ? island : undefined);
 							}}
 						>
 							<Plates
@@ -551,13 +567,14 @@
 				<div class="ap-words" use:moves={sheet.value.amount}>
 					<Words
 						{said}
-						edit={stand.resting ? sheet.valueEdit : undefined}
+						edit={stand.home ? undefined : sheet.valueEdit}
 						{uid}
 						title={sheet.title}
 						{editing}
 						rested={stand.rested}
 						back={stand.home}
 						{short}
+						told={phone ? valueTold : undefined}
 						onEdit={correct}
 						onBack={() => {
 							stand.back();

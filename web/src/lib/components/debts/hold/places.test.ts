@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { DebtDrawn } from '#lib/wealth/debt-drawn.ts';
-import { LOANS } from '../loan/golden.ts';
+import { wallsUp } from '#lib/pictures/homes-form.ts';
+import type { DebtDrawn, LoanDraw } from '#lib/wealth/debt-drawn.ts';
+import { placeAgain } from '../../through/again.ts';
+import { caseOf, LOANS } from '../loan/golden.ts';
+import { hardOf } from '../loan/hard.ts';
 import { modelOf } from './look.ts';
 import { buildFor, lineAt, ROOF, shareAt, wideAt } from './measure.ts';
-import { daySaid, heldOf, monthAt, monthNo, monthsOf, SAME_COURSES } from './places.ts';
+import { daySaid, heldOf, monthAt, monthNo, monthsOf, SAME_COURSES, type Held } from './places.ts';
 import { cardOf, DEBTS } from './testing.ts';
 
 describe('the places of a loan that is paid off', () => {
@@ -71,6 +74,23 @@ describe('the other ways', () => {
 		expect(held.left?.(0)).toBe(1);
 		expect(held.stops.some(({ id }) => id === 'start')).toBe(false);
 	});
+	it('MA-505 R2-f401: a home being built has its walls as far up as its loan is drawn, all of them once all of it is', () => {
+		const { draw, ...d } = DEBTS.building;
+		const { undrawn: _undrawn, ...whole } = draw;
+		const walls = (is: DebtDrawn) => wallsUp(modelOf(is).look(false));
+		const all: DebtDrawn = { ...d, draw: { ...whole, leftY: 1, top: draw.top } };
+		expect([heldOf(all).built, walls(all), walls(DEBTS.building)]).toEqual([1, 1, 0.3238]);
+		expect(walls({ ...d, draw: { ...draw, way: 'open', months: [] } }), 'with no payment on record').toBe(0.3238);
+		const reads = DEBTS.reads.draw.reads;
+		expect(walls({ ...d, draw: { ...draw, way: 'open', months: [], reads } }), 'known by its readings').toBe(0.3238);
+		// no limit on record: nobody knows how much of it is drawn
+		expect(heldOf({ ...d, draw: { ...whole, leftY: 1, topIs: 'today' } }).built).toBeNull();
+		expect(wallsUp(modelOf(all).look(true))).toBe(0);
+	});
+	it('MA-505 R2-f401: what is drawn of another loan is never said to be repaid', () => {
+		const letter = { ...DEBTS.building, what: 'personal_loan' } as const;
+		expect(modelOf(letter).look(false).full).toBeUndefined();
+	});
 	it('MA-505: a cleared loan stands at today, past its last payment, with its chain on the grass', () => {
 		const held = heldOf(DEBTS.clear);
 		expect(held.dial.now).toBe(held.dial.last);
@@ -108,10 +128,31 @@ describe('the other ways', () => {
 		expect([0, 0.5, 1].map((at) => held.left?.(at))).toEqual([1, 0.75, 0.5]);
 		expect(held.dial.rise).toBeNull();
 	});
+	it('MA-505 R2-f201: a loan whose payment is filled in opens at today, however its island had been turned', () => {
+		const is = heldOf(caseOf('interest_only').drawn);
+		const was = heldOf(caseOf('nothing_known').drawn);
+		for (const turns of [-1, 1, 3]) expect(placeAgain(was, turns, is)).toBe(is.dial.now);
+		const read = heldOf(hardOf('rate_readings').drawn);
+		for (const { at } of read.stops) expect(placeAgain(read, at, is)).toBe(is.dial.now);
+	});
+	it('MA-505 R2-f202: an earlier reading that arrives leaves the page on the day it stood on', () => {
+		const { drawn } = hardOf('rate_readings');
+		const draw = drawn.draw as LoanDraw;
+		const [first] = draw.reads ?? [];
+		if (!first) throw new Error('no readings');
+		const was = heldOf(drawn);
+		const is = heldOf({ ...drawn, draw: { ...draw, reads: [{ ...first, day: '2020-01-15' }, ...(draw.reads ?? [])] } });
+		const dayAt = ({ stops }: Held, at: number) => stops.find((stop) => stop.at === at)?.name;
+		expect(was.stops.map(({ name }) => name)).toEqual(['1 Jun 2026', '1 Oct 2026', '24 Dec 2026']);
+		for (const { at, name } of was.stops) expect(dayAt(is, placeAgain(was, at, is))).toBe(name);
+		// two of one day are two places
+		const twice = heldOf({ ...drawn, draw: { ...draw, reads: [first, ...(draw.reads ?? [])] } });
+		expect(new Set(twice.stops.map(({ id }) => id)).size).toBe(twice.stops.length);
+	});
 	it('MA-505: read twice and then cleared, it ends free', () => {
 		const over = { over: 'nothing', rate: true, payment: true, bill: 'none' } as const;
 		const held = heldOf({ ...DEBTS.reads, draw: { ...DEBTS.reads.draw, way: 'clear' } }, over);
-		expect(held.stops.map(({ id }) => id)).toEqual(['read-0', 'read-1', 'end']);
+		expect(held.stops.map(({ id }) => id)).toEqual(['read-2025-02-01', 'read-2026-08-01', 'end']);
 		expect(held.left?.(2)).toBe(0);
 		expect(held.dial.rise).toBe(2);
 		expect([held.same(0, 0), held.same(2, 1)]).toEqual([1, 0]);

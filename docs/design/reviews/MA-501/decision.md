@@ -41,3 +41,7 @@ Decided by the build where the design left it open, and told to Arun when it is 
 - The "Show all" lists on Assets and Debts stay beside the search.
 - "Looked at lately" is a list of record ids on the device, dropped at sign-out and when someone signs in.
 - A property says what it is (house, flat, villa or plot) in a new field of its record; until one is filled in, its name says it, then its country.
+
+**Settled by the second app test, 2 Jan 2027, and on no board.** On a phone a small "Saved", "Waiting" or "Not sent" stands by the large figure after a correction, for the sheet that says it in full may be low. In another currency the page keeps its figures until the new ones are in. With amounts hidden the picture stands in one place, whatever the figures are.
+
+**The search, settled by the same test.** Its panel stands over the tab bar and the keyboard, and where there is little room the page moves up so that the field is at its top; on a phone on its side its chips and its field share one line.

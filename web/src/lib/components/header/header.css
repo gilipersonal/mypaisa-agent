@@ -218,6 +218,21 @@
 		justify-content: center;
 	}
 }
+/* the narrowest page with the bar in its head, 600 to 639 px: the appearance is its icon alone, so "Ask about Home" is
+   whole there too (QA2-h5) */
+@container page (max-width: 639px) {
+	.vbar:not(.vrow) > .vpill.look > .chv {
+		display: none;
+	}
+	.vbar:not(.vrow) > .vpill.look {
+		width: 44px;
+		padding: 0;
+		justify-content: center;
+	}
+	.vbar:not(.vrow) > .vsep {
+		margin: 0;
+	}
+}
 /* not drawn: a pointer on a closed pill fills it, as the pointer's row in a menu is filled */
 @media (hover: hover) {
 	.vpill:hover:not([aria-pressed='true'], [aria-expanded='true']) {

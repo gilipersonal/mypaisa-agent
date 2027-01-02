@@ -2,7 +2,7 @@
 
 Assets draws what is owned as five islands, with its records standing on them (Home did too until MA-504, with what is owed as stones). It is option 3a of `docs/design/reviews/MA-497/build-plan.md`. The door draws; the api works out every figure, share and length. Every name and figure here is made up.
 
-**Since MA-504 the browser draws them on Assets alone.** Home has a picture of its own, the home being paid for; its document still carries `isles`, and a loan's sheet there reads `repaid` from its stone. Taking it off is MA-409's.
+**Since MA-504 the browser draws them on Assets alone.** Home has a picture of its own, the home being paid for; its document still carries `isles`, and Home still reads from it each kind's count and its change (`kinds[].count`, `kinds[].changes`), and on a loan's sheet Repaid so far and whether the loan bought a home (its stone's `repaid` and `on`). Home shows a viewer no count and no change of a kind, because a viewer's islands hold only the records shared with them while each storey is the whole household's. Those move first, then MA-409 takes it off.
 
 **Status: built beside today's page.** The door draws the islands when a document has `isles`, and today's page when it has none. The shapes are `domain/isles.py` and the web's
 `web/src/lib/wealth/isles.ts`, which win where this page differs.
@@ -63,7 +63,7 @@ worked out from the rest. In a member's own view there are no `members`.
 
 | Sent | Why |
 | --- | --- |
-| only the records a member shares with them, on Home too | Assets tells them of no other (MA-396), and an island lists every record it has. So on Home their islands are Assets', and their stones are the debts they read on Debts |
+| only the records a member shares with them, on Home too | Assets tells them of no other (MA-396), and an island lists every record it has. So on Home their islands are Assets', and their stones are the debts they read on Debts. Home shows a viewer no count and no change of a kind, because a viewer's islands hold only the records shared with them while each storey is the whole household's |
 | every amount 0, no `brief` | as in every document of theirs |
 | every `part` 1 | a length over the largest gives an amount away beside one they know; a debt they do know. A record worth nothing is the same size as the rest, or its size would say so |
 | every `share` of a list 0 | as a kind's `split` is today: there is no bar |
@@ -81,7 +81,7 @@ The stub has no islands, so the backend writes them, and the parity test sets th
 
 | File | Holds |
 | --- | --- |
-| `backend/tests/golden/home-page/*.json` | Home's whole pages, each with its `isles`. `viewer.json` has none: nobody there shares their detail |
+| `backend/tests/golden/home-page/*.json` | Home's whole pages, each with its `isles`. `viewer.json` has none: nobody there shares their detail. `viewer-one-shares.json` has those of the one member who does |
 | `backend/tests/golden/isles/assets.akash.<view>.<currency>.json` | `{"isles": ...}` alone, to lay over the page of the same name in `backend/tests/golden/assets/`, which the stub writes |
 | `backend/tests/golden/isles/viewer.home.json`, `viewer.assets.json` | the same for a viewer let in to every member's detail: `even`, and no amounts |
 
@@ -101,7 +101,7 @@ Arun picked these designs on 1 Jan 2027. On the islands every field is an additi
 | `kinds[].types[]` | an island | `{what, count, fig}` for each finer type on it, the largest first; they add up to the island |
 | `house` | Home's `page` | `{wide, loans: [{id, tall}]}`: the cloth's width against the house, never under 0.24, and each loan's height on it today. At a month ahead a loan stands at `tall` times its `left[].share`. Left out when nothing is owned |
 | `outgoing` | Home's `page` | what is paid each month, as steps from the month each begins, and all the interest left. Today's are the figures at the head of Debts. Where nothing is paid and money is still owed, a step's figure is 0 and its `none` is false: `none` is true only when nothing is owed either, and the page says in words that no monthly payment is on record for what is left |
-| `payouts.rest` | Home's `page` | every payout after `items`, in order, in the same shape; `more` is how many. `items` is the first five and every other one that pays on the fifth's day, so a day is never split |
+| `payouts.rest` | Home's `page` | every payout after `items`, in order, in the same shape, and `more` counts them all; a viewer's `rest` holds only the payouts whose record they could open (`reads_asset`). `items` is the first five and every other one that pays on the fifth's day, so a day is never split |
 | `of`, `ready`, `side`, `pays`, `partPct`, `whose` | Home's slices, payouts, largest and loans | a pick's part of a kind; what is ready to spend once a day's payouts are in; a width against the largest, by square root; a loan's part of today's payments and of what is owed, and whose it is |
 
-**What a viewer is sent of them.** `what`, `where`, `form`, `held` and `handover` are facts and stay. `types` comes in `What`'s own order, with every amount 0: largest first would say which is worth more. `house` is `{wide: 1, loans: [], even: true}`; `of`, `side`, `pays` and `partPct` are left out. `rest` is masked as `items` is: every row, no amount.
+**What a viewer is sent of them.** `what`, `where`, `form`, `held` and `handover` are facts and stay. `types` comes in `What`'s own order, with every amount 0: largest first would say which is worth more. `house` is `{wide: 1, loans: [], even: true}`; `of`, `side`, `pays` and `partPct` are left out. Of the later payouts, a viewer's `rest` holds only the payouts whose record they could open (`reads_asset`), each with no amount, and `more` counts them all.

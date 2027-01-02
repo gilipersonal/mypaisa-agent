@@ -2327,8 +2327,7 @@ figure its kind marks editable in place; every other member views (§4.10):
   `wealth/sources.py`, `web/src/lib/components/records/History.svelte`,
   `HistoryList.svelte`, `SourceMark.svelte`).
 - **Long lists** (built in the browser, MA-465; Arun picked 1a, first three rows,
-  22 Dec 2026, `docs/design/reviews/MA-465/decision.md`): on Home (since MA-504 every loan,
-  the largest and every payout, each in a sheet over the page), Assets, Debts and a record's
+  22 Dec 2026, `docs/design/reviews/MA-465/decision.md`): on Assets, Debts and a record's
   sheet, a list of five rows or fewer stays whole; a longer one shows its first three and
   "Show all 14 files", which opens every row in the same pop-up, a sheet from the bottom
   below 600 px. Rows arrive a dozen at a time as the reader scrolls and the foot counts
@@ -2336,7 +2335,10 @@ figure its kind marks editable in place; every other member views (§4.10):
   to each. A kind's list has its search, order and country inside, and `/assets/kind/<kind>`
   opens the page with that list over it. The api counts the rows and words the line for
   those left out, so the page still adds up to the kind's total (`wealth/folds.py`,
-  `web/src/lib/components/lists/`). Budget, Activity and Audit keep MA-381's.
+  `web/src/lib/components/lists/`). Since MA-504 Home's loans, largest and payouts each open
+  whole in a sheet over the page, the payouts under their years; only MA-477's page, drawn
+  where Home's picture cannot be fetched, keeps the rule for its loans. Budget, Activity
+  and Audit keep MA-381's.
 - **What a payment is, and which way a figure went** (built in the browser, MA-468;
   Arun, 22 Dec 2026: "The withdrawal and the investment and the fees should be
   shown in different color codes ... if it's a loss ... red. If there's an increase,
@@ -2418,8 +2420,8 @@ figure its kind marks editable in place; every other member views (§4.10):
   on the money trail's Rose and Fell, and on each record in its lists; since MA-501 an
   asset's own page shows a rise or a fall as a plain arrow with its figure, not the badge.
   On Home it stands on what is still to come, on what is owed and net worth at each month
-  against today, and on each loan. What has not happened yet says by when. A figure that did
-  not move has no badge, nor has a record that does not say what went in. One with nothing
+  against today, on each kind and on each loan. What has not happened yet says by when.
+  A figure that did not move has no badge, nor has a record that does not say what went in. One with nothing
   to be measured against (a pension's gain, or net worth while more is owed than owned) has
   a badge with no per cent and no size. With amounts hidden the per cent stands in for the
   amount, or the words alone where there is none (`wealth/changes.py`,
@@ -2510,7 +2512,8 @@ figure its kind marks editable in place; every other member views (§4.10):
   sheet, eight on an asset's (Account number, Held with, Scheme or type, In
   the names of, Opened, Matures or ends, Nominee, Read from) and seven on a
   debt's, Nominee left off ("Leave Nominee off debts"); a property's has one more, Kind of
-  home, just after Scheme or type (MA-503). A row the record has
+  home, just after Scheme or type (MA-503), and a loan with its terms and no rate on record has one
+  more for an admin, Rate, just before Read from (MA-505). A row the record has
   no value for reads **Not applicable**, never left out. Since MA-489 that is a debt's
   sheet: an asset's page shows the details on record in full rows, says once a detail
   that a figure round the picture already says, and counts the rest on one tile
@@ -2701,9 +2704,10 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   on a laptop. The api sends every length, share, count and short amount in one
   field, `isles` (`docs/backend/isles-design.md`), and a viewer's copy says no size. A home
   being built has walls as far as its loan is drawn (`drawn`). Home's document still carries
-  the field, and its loan sheet reads how much is repaid from it; taking it off is MA-409's;
-  the stones that hung under what a loan bought, and the sun that picked a month, went from
-  Home with its islands (MA-504). What stands on an island is MA-503's picture. three.js
+  the field, and Home still reads from it each kind's count and its change, and on a loan's
+  sheet Repaid so far and whether the loan bought a home; those move first, then MA-409 takes
+  it off. The stones that hung under what a loan bought, and the sun that picked a month,
+  went from Home with its islands (MA-504). What stands on an island is MA-503's picture. three.js
   draws it, fetched only once the figures stand; without 3D, or on a data saver, the same
   islands are drawn flat (`web/src/lib/world/`). A household with no islands, one that owns
   nothing or a viewer nobody shares with, keeps the page drawn before them. Under Reduce
@@ -2752,7 +2756,8 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   paid and money still owed is 0, and the page says in words that no monthly payment is on
   record for what is left (`wealth/home_page.py`; `web/src/lib/world/house/`,
   `components/home/house/`). It replaces the five islands on Home; Assets keeps them. Where
-  the picture cannot be fetched, MA-477's page is drawn.
+  the picture cannot be fetched, MA-477's page is drawn. A household with nothing on record
+  keeps the earlier empty Home, not the board's street and empty plot; MA-509's build redraws it.
 - **The island through time** (built in the browser, MA-501; Arun, 1 Jan 2027: "Build
   those four", `docs/design/reviews/MA-501/decision.md`, 1b): an asset's own page is its
   picture on an island, with its dates on the rim, and a ruler that turns it from date to
@@ -2765,8 +2770,9 @@ iPad or a phone (MA-73, MA-194), at desktop and phone width.
   ruler's place. What if moves the island and saves nothing. The api sends the dates in one
   field, `Picture.time` (`wealth/pictures/timeline.py`, `timeline_terms.py`, `ruler.py`;
   `docs/backend/asset-page-design.md` §9); a sheet without it shows today's figure alone.
-  The api still sends the old drawing, and How it grew still reads the graph's figures from
-  it; those move first, then MA-409 takes the drawing off. It replaces MA-489's drawings and
+  The api still sends the old drawing, and the page still reads from it the graph under How
+  it grew, the title "What each year pays" and the rule that hides the old lead section;
+  those move first, then MA-409 takes the drawing off. It replaces MA-489's drawings and
   layout in the browser (`components/records/through/`, `components/records/island/`).
 - **The island that is held** (built in the browser, MA-505; Arun, 1 Jan 2027: "Build
   those four", `docs/design/reviews/MA-505/decision.md`, d2): a debt's own page is its
@@ -3737,7 +3743,7 @@ some card titles and the lines that follow the month; and, on Assets, what the t
 `web/src/lib/wealth/tags.ts`, `web/src/lib/components/records/tags/keep.ts`) and the names of the tiles under an asset's picture
 (MA-489, `web/src/lib/components/records/picture/page.ts`); the words an asset's page says at a press (MA-501,
 `web/src/lib/components/records/through/press.ts`); a debt's own sentences (MA-496, MA-505, in `web/src/lib/components/debts/`:
-`level/words.ts`, `level/open.ts`, `level/clear.ts`, `loan/repays.ts`, `loan/walk.ts`, `card/story.ts`, `hold/faces.ts`,
+`level/words.ts`, `level/open.ts`, `level/clear.ts`, `level/reads.ts`, `loan/repays.ts`, `loan/walk.ts`, `card/story.ts`, `hold/faces.ts`,
 `hold/places.ts` and, on Debts, `page/say.ts`); the card titles of Home's house (MA-504, `web/src/lib/components/home/house/`);
 and the search's names for each type, the words that find it and what it answers (MA-502, in `web/src/lib/components/search/`:
 `words.ts`, `match.ts`, `assets.ts`, `debts.ts`). The iPhone app has to carry all of these itself. A

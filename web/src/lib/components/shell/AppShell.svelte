@@ -58,6 +58,7 @@
 	import { applyAppearance, systemDark } from './appearance.ts';
 	import { Taps, browserThemeEnv, changeTheme } from './theme-change.ts';
 	import { AppearanceSetting, provideAppearance } from './appearance.svelte.ts';
+	import HiddenNote from './HiddenNote.svelte';
 	import NavIcon from './NavIcon.svelte';
 	import RefreshBanner from './RefreshBanner.svelte';
 	import RouteLine from './RouteLine.svelte';
@@ -836,6 +837,7 @@
 			{/each}
 		</nav>
 	</div>
+	<HiddenNote />
 </div>
 
 <!-- MA-390 (1c): the route line along the top of the window, and the sign-out question -->

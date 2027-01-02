@@ -764,7 +764,7 @@
 /* a small picture stands on a plate of its kind's colour, so a pale thing is seen on paper and a dark one at night */
 :is(.fnd-cell, .fnd-row, .fnd-mini) > .fnd-pic {
 	box-sizing: border-box;
-	padding: 9%;
+	padding: 8px; /* never a share: that is of its column, which one type alone has the whole of */
 	border-radius: 30%;
 	background: color-mix(in oklab, var(--f) 18%, var(--f-paper));
 }
@@ -774,6 +774,10 @@
 }
 .t-dark :is(.fnd-cell, .fnd-row, .fnd-mini) > .fnd-pic {
 	background: color-mix(in oklab, var(--f) 30%, var(--f-paper));
+}
+
+.wide .fnd-cell > .fnd-pic {
+	padding: 9px;
 }
 
 /* and the ways to ask, with what was looked at lately */
@@ -1029,7 +1033,7 @@
 	position: sticky;
 	top: 4px;
 	display: grid;
-	min-height: 420px;
+	min-height: min(420px, var(--pane));
 	max-height: var(--pane);
 	margin: 4px 0;
 }
@@ -1180,6 +1184,115 @@
 }
 .wide > .is-tight .fnd-lead.three > .fnd-o > .fnd-do {
 	grid-area: 4 / 1;
+}
+
+/* where the panel is low, as on a phone on its side, the large answer is small, so that the list under it is in sight; over
+   a keyboard there is room for the answers alone, and for what was chosen */
+.fnd-panel:has(> .is-low) > .fnd-top {
+	padding: 8px 14px 6px;
+}
+.fnd-panel.bare > .fnd-top:not(:has(.on)) {
+	display: none;
+}
+.fnd-panel.bare > .is-low .fnd-lead:is(.over, .lone, .two) > .fnd-o > .fnd-pic {
+	width: 72px;
+	height: 72px;
+}
+.wide > .fnd-scroll.is-low {
+	padding: 4px 14px 14px;
+}
+.wide > .fnd-scroll.is-low.is-wall {
+	padding-top: 28px;
+}
+.wide > .is-low .fnd-lead:is(.over, .lone, .two) > .fnd-o {
+	grid-template-rows: 1fr auto auto 1fr;
+	grid-template-columns: 88px minmax(0, 1fr);
+	align-items: start;
+	column-gap: 12px;
+	min-height: 0;
+	padding: 6px 14px 6px 8px;
+}
+.wide > .is-low .fnd-lead:is(.over, .lone) > .fnd-o {
+	grid-template-columns: 88px minmax(0, 1fr) auto;
+}
+.wide > .is-low .fnd-lead:is(.over, .lone, .two) > .fnd-o > .fnd-pic {
+	grid-area: 1 / 1 / -1 / 2;
+	width: 88px;
+	height: 88px;
+}
+.wide > .is-low .fnd-lead:is(.over, .lone, .two) > .fnd-o > .fnd-tx {
+	grid-area: 2 / 2;
+}
+.wide > .is-low .fnd-lead:is(.over, .lone, .two) > .fnd-o > .fnd-fg {
+	grid-area: 3 / 2;
+	margin-top: 0;
+	font-size: 23px;
+	line-height: 27px;
+}
+.wide > .is-low .fnd-lead:is(.over, .lone) > .fnd-o > .fnd-do {
+	grid-area: 2 / 3 / 4 / 4;
+	align-self: center;
+	height: auto;
+	margin: 0;
+}
+.wide > .is-low .fnd-lead :is(.fnd-eb, .fnd-fs),
+.wide > .is-low .fnd-lead.two .fnd-do {
+	display: none;
+}
+.wide > .is-low .fnd-lead .fnd-nm {
+	font-size: 18px;
+	line-height: 22px;
+}
+.wide > .is-low .fnd-lead .fnd-l2 {
+	font-size: 14px;
+	line-height: 18px;
+}
+/* and a phone's sheet on its side has what narrows it and the field in one line */
+@media (max-height: 430px) and (min-width: 560px) {
+	/* (the sheet sets its own place as it is drawn: here it has the whole height, or a keyboard leaves no answer in sight) */
+	.sht.fnd-sheet {
+		top: 0 !important;
+		height: 100% !important;
+	}
+	.fnd-sheet > .sht-grip {
+		height: 28px;
+	}
+	.fnd-sheet > .sht-in {
+		padding-top: 12px;
+	}
+	.fnd-sheet > .sht-foot {
+		padding-top: 4px;
+		padding-bottom: max(calc(env(safe-area-inset-bottom, 0px) + 4px), calc(var(--keys, 0px) + 4px));
+	}
+	.fnd-foot {
+		flex-direction: row;
+		align-items: center;
+	}
+	.fnd-foot > :is(.fnd-top, .fnd-bar) {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+	.fnd-foot > .fnd-top {
+		margin: 0;
+	}
+	.fnd-foot .fnd-chips {
+		padding: 3px;
+	}
+	.sht .fnd-lead {
+		margin-top: 10px;
+	}
+	.sht .fnd-lead:is(.over, .lone) > .fnd-o {
+		grid-template-columns: 80px minmax(0, 1fr);
+		padding: 6px 16px 6px 8px;
+	}
+	.sht .fnd-lead:is(.over, .lone) > .fnd-o > .fnd-pic {
+		width: 80px;
+		height: 80px;
+		margin: 0;
+	}
+	.sht .fnd-lead:is(.over, .lone) :is(.fnd-eb, .fnd-fs) {
+		display: none;
+	}
 }
 
 /* ---------- what was found ---------- */

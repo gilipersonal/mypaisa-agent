@@ -9,11 +9,13 @@
 	import { goto, onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onDestroy, tick, untrack } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { CARD_FROM, type Height } from '#lib/components/sheets/drag.ts';
 	import Over from '#lib/components/sheets/Over.svelte';
 	import Stand from '#lib/components/sheets/Stand.svelte';
 	import { PageWidth } from '#lib/components/shell/page-width.svelte.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
+	import { measured } from '#lib/components/through/sizes.ts';
 	import Amount from '#lib/components/wealth/Amount.svelte';
 	import { currencyOf } from '#lib/components/header/options.ts';
 	import { maskedMoney } from '#lib/privacy/mask.ts';
@@ -67,6 +69,8 @@
 	const cloths = $derived(clothCss(data.loans, isNight()));
 	const ends = $derived(endsOf(page.loans));
 	const whole = $derived(page.picks[0]);
+	/** A viewer's copy holds only the records shared with them, and the storeys are everyone's: it has no count to give. */
+	const held = $derived(page.isles && !page.isles.even ? page.isles.kinds : []);
 	const months = $derived(choice.last > 0 && page.loans.length > 0);
 	const money = (fig: Fig) => (privacy.on ? 'hidden' : maskedMoney(fig.amount, fig.currency, false, { whole: true }));
 
@@ -210,6 +214,8 @@
 	/** The smallest phones, whose shelf has less room for the largest's front. */
 	const SMALL = 350;
 	const NARROW = 390;
+	/** Under this the stage is as low as it goes (home-house.css). */
+	const short = new MediaQuery('(max-height: 899px)', false);
 	const size = $derived(sizeFor(low, across || width.width - 64));
 
 	function measure() {
@@ -238,15 +244,7 @@
 			b: figure.bottom - box.top
 		};
 	}
-	$effect(() => {
-		const nodes = [stage, sight, top, sum, cards, time].filter((node) => node instanceof Element);
-		const seen = new ResizeObserver(measure);
-		for (const node of nodes) seen.observe(node);
-		untrack(measure);
-		return () => {
-			seen.disconnect();
-		};
-	});
+	$effect(() => measured([stage, sight, top, sum, cards, time], measure));
 	/** How far right the boards may reach, and how far down. */
 	const beside = $derived((low ? room?.w : room?.cards) ?? 0);
 	const floor = $derived((room?.h ?? 0) - (low ? cover + (room?.under ?? 0) : (room?.time ?? 0)) - 10);
@@ -269,7 +267,7 @@
 		<MadeOf
 			{whole}
 			part={picking}
-			held={page.isles?.kinds ?? []}
+			{held}
 			{low}
 			small={width.width < NARROW}
 			onstorey={(id: KindId) => {
@@ -289,6 +287,7 @@
 			part={choice.part}
 			{low}
 			small={width.width < SMALL}
+			snug={size !== 'full' || short.current}
 			{even}
 			onall={show('largest')}
 		/>{/if}

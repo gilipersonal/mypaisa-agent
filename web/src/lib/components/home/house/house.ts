@@ -129,13 +129,22 @@ export const saysOf = (day: PayDay): string[] => [
 	...(day.days < 0 ? ['was due'] : []),
 	...new Set(day.rows.flatMap((p) => p.note ?? []))
 ];
-/** The api's word for a payout whose sum on its day is not on record: what it is worth today stands in for it. */
-const WORTH_TODAY = 'worth today';
-/** What the figure after these days counts at today's value: "SBI PPF", or how many there are. */
+/** The api's words for a payout whose sum on its day is not on record, and what stands in for it: what it is worth today,
+ * or what a policy assures. One is "at" the first, several at the second. */
+const STAND_INS = [
+	['worth today', 'today’s value', 'today’s value'],
+	['sum assured', 'its sum assured', 'their sum assured']
+] as const;
+/** What the figure after these days counts that is not a sum on record: "SBI PPF at today’s value", or how many there are. */
 export function guessedIn(days: readonly PayDay[]): string | undefined {
-	const [one, ...more] = days.flatMap((day) => day.rows).filter((p) => p.note === WORTH_TODAY);
-	if (!one) return undefined;
-	return more.length > 0 ? `${String(more.length + 1)} payouts` : [one.place, one.term].filter(Boolean).join(' ');
+	const said = STAND_INS.flatMap(([note, its, their]) => {
+		const [one, ...more] = days.flatMap((day) => day.rows).filter((p) => p.note === note);
+		if (!one) return [];
+		return more.length > 0
+			? [`${String(more.length + 1)} payouts at ${their}`]
+			: [`${[one.place, one.term].filter(Boolean).join(' ')} at ${its}`];
+	});
+	return said.length > 0 ? said.join(' and ') : undefined;
 }
 /** How many payouts there are, the next ones and the rest. */
 export const payoutsIn = (page: HomeMonths): number =>

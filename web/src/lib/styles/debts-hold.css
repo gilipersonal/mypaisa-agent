@@ -360,7 +360,8 @@
 	right: 28px;
 	left: 28px;
 	display: grid;
-	grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+	/* `room.ts` says how wide, and sizes the figure by it */
+	grid-template-columns: var(--dh-over) minmax(0, 1fr);
 	gap: 6px 28px;
 	width: auto;
 }
@@ -465,6 +466,17 @@
 	min-height: 0;
 	overflow: hidden;
 	clip-path: inset(50%);
+}
+/* and its words near to a part end over the ruler and its arrows */
+.dh-stage.phone.short.is-near .dh-words {
+	gap: 3px;
+	padding: 3px 0 0;
+}
+.dh-stage.phone.short.is-near .dh-home {
+	top: 3px;
+}
+.dh-stage.phone.short.is-near .dh-line {
+	min-height: 0;
 }
 .dl-bd .dh-pairs {
 	gap: 10px 22px;

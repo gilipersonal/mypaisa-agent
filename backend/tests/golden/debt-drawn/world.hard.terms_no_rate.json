@@ -204,6 +204,21 @@
 						"note": "Save writes a correction with its audit row. Anything worked out from the date follows it."
 					}
 				},
+				{
+					"id": "rate",
+					"label": "Rate",
+					"value": "Not on record",
+					"blank": true,
+					"edit": {
+						"recordId": "terms_no_rate",
+						"field": "rate",
+						"kind": "rate",
+						"label": "Rate, a year",
+						"current": "0",
+						"unit": "%",
+						"note": "Save writes a correction with its audit row. The end date and the interest left follow from the rate; the payment stays as recorded."
+					}
+				},
 				{"id": "read_from", "label": "Read from", "value": "Not applicable", "blank": true}
 			],
 			"foot": "No document was read for these details."

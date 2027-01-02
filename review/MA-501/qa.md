@@ -57,4 +57,58 @@ s11), the household's own day on Assets (s10) and a monthly payment's sign (a7).
 
 ## Verdict
 
-Not clean on `48c70b35`. The fixes have not been through QA again: the merge question offers it.
+Not clean on `48c70b35`. The fixes went through the second pass below.
+
+# Pass 2, on `46f60df5`
+
+- **When and who asked:** 2 Jan 2027. Arun: "Yes please", to: run a second review and a fresh app test, and merge if it all
+  comes back clean.
+- **How:** as the first pass: four `crew:qa-web` lanes by hand, in Chromium and WebKit, 320 to 1920 wide. This time the
+  made-up server took saves, and a viewer's Assets were tried.
+- **Not started:** the Playwright suite, and `qa-web.yml` (Argos and axe).
+
+## Result
+
+Not clean: 3 faults that block, 7 others of weight (P2) and 12 small ones (P3). Every fault of the first pass that was
+tried again is gone.
+
+| What was tried | Result |
+| --- | --- |
+| Home (MA-504): one glance, hidden amounts, a viewer, a finger, a mouse, the keyboard, Reduce Motion, no 3D | pass |
+| Home: every size | in part (QA2-h1 to h5) |
+| An asset's page (MA-501): every kind, its room, nothing drawn at rest, pencils, files, a failed and a slow save | pass |
+| An asset's page: the currency changed on it, and hidden amounts | fail (QA2-a1, QA2-a2) |
+| Debts and a debt's page (MA-505): the story, correcting and saving, hidden amounts, a viewer | pass |
+| A debt's page: tablets and small laptops | fail (QA2-d1) |
+| The search (MA-502): what it finds, 1 record to 200, hidden amounts, a viewer | in part (QA2-s1 to s7) |
+| The pictures (MA-503): every kind by day and night, in 3D and flat | pass, but for QA2-s1 |
+
+## What blocked
+
+- **QA2-a1** changing the currency while an asset's page is open replaced the page with an error (R2-f801).
+- **QA2-a2** with amounts hidden, where the picture stood still told the hidden figures, and on a phone it covered the
+  sentence (R2-f802).
+- **QA2-d1** on tablets and small laptops a rupee loan's large figure ran over the figures beside it (R2-f803).
+
+## What was fixed
+
+All 22 but one. Each has a test that carries its id and failed with the fix undone, and was looked at again in a live copy of
+the app, in both engines at the sizes named; a few rules of style are held by measurement alone, as their tests say.
+
+- **Left, and filed:** QA2-s4, the order of the Assets lists with amounts hidden (MA-507, older than this work, which named
+  Home alone); the same lost keyboard's place from an ordinary row on a phone (MA-511, seen with QA2-s6).
+- **Seen on the way:** a debt with nothing left and an end date still to come could not be read for an hour, by QA2-d2's own
+  first fix. The api's tests caught it; they now save every figure of a third made-up household of debts, and read each
+  record's own page after each save. The note by a loan's rate promises a new end date where one is on record (MA-512).
+
+## Not covered
+
+- Safari on a real iPhone, the installed app, a real screen reader, and 25% brightness by eye.
+- Text at 200% by a phone's own setting.
+- Assets compared before and after MA-504.
+- Argos and axe.
+- The iOS app, whose screens wait for Arun's word.
+
+## Verdict
+
+Not clean on `46f60df5`. The fixes have not been through QA as a whole again: the merge question offers it.

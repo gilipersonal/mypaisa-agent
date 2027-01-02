@@ -39,7 +39,7 @@ from mypaisa_agent.wealth.returns import Growth, counted_flows, way_of
 from mypaisa_agent.wealth.rounding import WIDE, js_round
 from mypaisa_agent.wealth.rows import money_attr, name_of, number_attr, text_attr
 from mypaisa_agent.wealth.sources import Sources
-from mypaisa_agent.wealth.tags import HELD_KINDS, ran_until
+from mypaisa_agent.wealth.tags import is_put_in_at_once, ran_until
 from mypaisa_agent.wealth.totals import amount_of
 from mypaisa_agent.wealth.trail import (
     CASH,
@@ -192,12 +192,11 @@ def note_of(r: Read, m: Moved, way: TrailWay) -> tuple[Bit, ...]:
 
 def began(r: Read) -> str:
     """When it was opened, "on 14 Mar 2016", or that the total is as recorded. Only what opened a deposit went in on
-    that one day: a total put in, a policy's and a PPF's may have gone in over years, so they are "since" it."""
+    that one day (`is_put_in_at_once`); the rest is "since" it."""
     day = text_attr(r.holding, "opened")
     if not day:
         return "as recorded"
-    at_once = money_attr(r.holding, "invested") is None and r.kind not in HELD_KINDS
-    return f"{'on' if at_once else 'since'} {long_day(day)}"
+    return f"{'on' if is_put_in_at_once(r.holding) else 'since'} {long_day(day)}"
 
 
 # ---------- what a step is made of ----------

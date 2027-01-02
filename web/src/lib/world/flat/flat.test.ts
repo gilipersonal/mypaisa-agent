@@ -145,6 +145,22 @@ describe('the drawn world opens', () => {
 		expect(page.host.all('wf-thing').every((n) => n.childNodes.length > 0)).toBe(true);
 	});
 
+	it('MA-497 R2-f403: a deposit flies its flag by the day of the document, not by this device’s', () => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], now: new Date('2026-12-05T12:00:00Z') });
+		const kvp = { id: 'kvp', what: 'kvp' as const, part: 1, pays: '2026-12-20' };
+		const isles: WorldIsle[] = [{ id: 'deposits', tone: 'c5', label: 'Deposits', part: 1, things: [kvp] }];
+		const high = (today?: string) => {
+			const w = open({ isles, stones: [], ...(today === undefined ? {} : { today }) });
+			w.near('deposits');
+			const { box } = spot(w, 'kvp');
+			w.free();
+			return box.b - box.t;
+		};
+		expect(high('2026-12-02')).toBeGreaterThan(high('2026-10-02') * 1.05);
+		// a document with no day of its own goes by today in London
+		expect(high()).toBe(high('2026-12-02'));
+	});
+
 	it('MA-497: before it has a size it waits, and it draws once it is given one', () => {
 		page.host.clientWidth = 0;
 		const w = open();
@@ -550,6 +566,30 @@ describe('the hand on the drawn world', () => {
 		page.host.fire('pointermove', { clientX: 690, clientY: 300 });
 		page.host.fire('pointercancel', { clientX: 690, clientY: 300 });
 		expect(w.front).toBe('property');
+	});
+
+	it('MA-497 R2-f203: a mouse let go outside the picture turns nothing when it comes back', () => {
+		const w = open();
+		const picked = vi.fn();
+		w.on('pick', picked);
+		page.run(100);
+		const said = heard(w);
+		const mouse = { pointerType: 'mouse', clientY: 300 };
+		const { x } = spot(w, 'property');
+		page.host.fire('pointerdown', { ...mouse, buttons: 1, clientX: 997 });
+		for (const clientX of [900, 300]) page.host.fire('pointermove', { ...mouse, buttons: 0, clientX });
+		page.host.fire('pointerup', { ...mouse, buttons: 0, clientX: 300 });
+		page.host.fire('click', { ...mouse, clientX: 300 });
+		page.run(1000);
+		expect([spot(w, 'property').x, said, picked.mock.calls.length]).toEqual([x, [], 0]);
+		// one that was turning it already puts it down where it had it, and does not throw it
+		page.host.fire('pointerdown', { ...mouse, buttons: 1, clientX: 500 });
+		for (const clientX of [480, 460]) page.host.fire('pointermove', { ...mouse, buttons: 1, clientX });
+		expect(page.host.style.cursor).toBe('grabbing');
+		page.host.fire('pointermove', { ...mouse, buttons: 0, clientX: 20 });
+		expect(page.host.style.cursor).not.toBe('grabbing');
+		page.run(1000);
+		expect([w.front, spot(w, 'property').x]).toEqual(['property', x]);
 	});
 
 	it('MA-497: a mouse sees where a press would do something, and leans the picture unless it is calm', () => {

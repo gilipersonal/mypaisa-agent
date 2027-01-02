@@ -233,10 +233,11 @@ def months_of(d: Debt, loan: Loan, way: LoanWay, past: Sequence[Payment] | None,
     return tuple(out)
 
 
-def shown_of(way: LoanWay, base: Decimal, months: Sequence[Paid]) -> tuple[Shown, ...]:
+def shown_of(way: LoanWay, base: Decimal, months: Sequence[Paid], to_come: Decimal | None = None) -> tuple[Shown, ...]:
     """The months' figures, adding up: `off` is `base` less what is left, and nothing for a loan that stays level, and
     `interest` is what was paid less that. Interest never falls from one month to the next, nor passes what it comes to
-    in the end: where a rounding would have it, the payments take the unit."""
+    in the end: where a rounding would have it, the payments take the unit. `to_come` is the interest still to pay
+    today, which is rounded once, as the sheet's own figures have it: the whole is that and what was paid by now."""
     if not months:
         return ()
 
@@ -246,9 +247,13 @@ def shown_of(way: LoanWay, base: Decimal, months: Sequence[Paid]) -> tuple[Shown
     whole = max(WIDE.subtract(js_round(months[-1].paid), off_at(months[-1])), ZERO)
     out: list[Shown] = []
     so_far = ZERO
-    for m in months:
+    today = next((i for i, m in enumerate(months) if not m.made), None)
+    for i, m in enumerate(months):
         off = off_at(m)
-        so_far = min(max(WIDE.subtract(js_round(m.paid), off), so_far), whole)
+        if i == today and to_come is not None:
+            whole = WIDE.add(so_far, js_round(to_come))
+        least = whole if i + 1 == len(months) else so_far
+        so_far = min(max(WIDE.subtract(js_round(m.paid), off), least), whole)
         out.append(Shown(WIDE.add(off, so_far), so_far, off, js_round(m.left)))
     return tuple(out)
 
@@ -261,7 +266,9 @@ def read_loan(today: str, d: Debt, events: Sequence[Event]) -> Read:
     lump = end_of(today, d, loan, fig(d.balance, d.ccy)).lump if way == "repays" else ZERO
     months = months_of(d, loan, way, past, lump)
     base = js_round(top[0] if past is not None else d.balance)
-    return Read(d, loan, way, top, past, months, shown_of(way, base, months), reads)
+    splits = d.rate is not None and (way == "repays" or pays_interest_only(d, loan))
+    shown = shown_of(way, base, months, loan.interest_left if splits and way in {"repays", "level"} else None)
+    return Read(d, loan, way, top, past, months, shown, reads)
 
 
 def lump_of(r: Read, today: str) -> Decimal:

@@ -11,7 +11,7 @@
 	import { css } from '#lib/world/sky.ts';
 	import { GOLD } from '#lib/world/house/hues.ts';
 	import type { HouseData } from '#lib/world/house/types.ts';
-	import { endsOf, namesOf, nextEnd } from '../isles/sky.ts';
+	import { endsOf, namesOf, nextEnd, shortNames } from '../isles/sky.ts';
 	import type { HomeChoice } from '../month/choice.svelte.ts';
 	import { LINE_ID, monthSaid } from '../month/panel.ts';
 	import { SIDEWAYS_PX, Slide } from '../month/slide.ts';
@@ -54,13 +54,7 @@
 	const years = $derived(low ? [] : (page.line?.xs ?? []).filter((x) => x.at > 0.08 && x.at < 0.9));
 	const t = $derived(last > 0 ? at / last : 0);
 
-	/** More letters of names than this, and the pill says how many there are. */
-	const most = $derived(low ? 24 : 46);
-	const nextNames = $derived.by(() => {
-		if (!next) return '';
-		const names = namesOf(next.loans);
-		return next.loans.length > 1 && names.length > most ? `${String(next.loans.length)} loans` : names;
-	});
+	const nextNames = $derived(next ? shortNames(next.loans, low) : '');
 	const told = $derived.by(() => {
 		if (left === 0) return low ? 'All paid off' : 'Everything is paid off';
 		const loans = `${String(left)} ${left === 1 ? 'loan' : 'loans'}${choice.ahead ? ' left' : ''}`;
@@ -90,8 +84,8 @@
 	let onward: HTMLElement | undefined = $state();
 	let track: HTMLElement | undefined = $state();
 	function back() {
-		// the button goes with the month, so the keyboard's place goes to the one beside it
-		(onward ?? track)?.focus({ preventScroll: true });
+		// the button goes with the month, so the keyboard's place goes to the one beside it, which a short window hides
+		(onward?.offsetParent ? onward : track)?.focus({ preventScroll: true });
 		onjump(0);
 	}
 	function on(to: number) {

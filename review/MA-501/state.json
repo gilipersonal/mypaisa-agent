@@ -1,8 +1,8 @@
 {
  "story": "MA-501",
- "rounds": 1,
- "reviewed_sha": "48c70b356da50eb1af1544dff2c0c04056ba77a4",
- "status": "round 1's fixes are in; round 2 waits for Arun's yes",
+ "rounds": 2,
+ "reviewed_sha": "46f60df599a7dcec915df4c615e1b042475f60c0",
+ "status": "round 2's fixes are in; round 3 waits for Arun's yes",
  "history": [
   {
    "round": 1,
@@ -949,6 +949,453 @@
     }
    ],
    "next_round": "Round 2, on Arun's yes: the fixes of round 1 and their joins, git diff 48c70b35..HEAD; lanes a, b, c, d and f"
+  },
+  {
+   "round": 2,
+   "reviewed_sha": "46f60df599a7dcec915df4c615e1b042475f60c0",
+   "range": "48c70b35..46f60df5, the fixes of round 1 and what they touch",
+   "review_approval": "\"Yes please\" (Arun, 2 Jan 2027, to: update those pages, run a second review and a fresh app test, and merge that finished work if it all comes back clean?)",
+   "gate_results": [
+    {
+     "command": "CI, jira-key and CodeQL on 46f60df5",
+     "result": "PASS but for Plan sync, whose pages were still to publish"
+    },
+    {
+     "command": "python3 scripts/plan_sync.py check, after the pages were published",
+     "result": "PASS; pr-files refused 45 files MA-501 did not claim (R2-b1), fixed with this round"
+    },
+    {
+     "command": "a second app test by crew:qa-web, four lanes, both engines, on made-up data",
+     "result": "not clean: 3 blocking faults of 22, in review/MA-501/qa.md; fixed with this round"
+    }
+   ],
+   "deferred_gates": [
+    {
+     "gate": "QA on an iPhone",
+     "reason": "the iPhone app's own screens wait for Arun's word"
+    },
+    {
+     "gate": "axe and Argos (qa-web.yml)",
+     "reason": "run on GitHub only when Arun asks"
+    }
+   ],
+   "findings": [
+    {
+     "id": "R2-a1",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "a",
+     "anchor": "review/MA-501/checks.py:21",
+     "evidence": "Six of the 22 ledger checks still pass when the fix they are meant to hold is undone.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b1",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "b",
+     "anchor": "docs/trace.json:20501",
+     "evidence": "MA-501's row does not claim 45 product files this branch now changes, so plan-sync refuses the branch, and CI has not got far enough to show it.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b2",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:18453",
+     "evidence": "MA-409 tells its builder that only a loan's sheet still reads Home's islands, but round 1's own fix made each kind's count and change read them too.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b3",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:24861",
+     "evidence": "MA-509's row says Assets and Debts stay as they are, while its decision file quotes Arun asking for the same there and says both take the new colours.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b4",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:24861",
+     "evidence": "Arun's words on Home are dated 3 Jan 2027 in four records, a day after they were committed.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b5",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:21991",
+     "evidence": "MA-504 lists picked boards for a Home with nothing on record, the build does not follow them, and neither the row nor the decision file says so.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-b6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "b",
+     "anchor": "docs/trace.json:24826",
+     "evidence": "MA-508 covers only a pound loan, but the lines beside it make the same kind of unfounded claim for every rupee loan.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c1",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "PLAN.md:2118",
+     "evidence": "The records say only a loan's Repaid so far still reads Home's islands, but the round-1 fix made each kind's count and change read them too, so MA-409 done as written would take those off Home again.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c2",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/isles-design.md:107",
+     "evidence": "Two contract pages say a viewer is sent every later payout with no amount, but the api leaves out those the viewer could not open.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c3",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:2329",
+     "evidence": "The changed Long lists sentence puts Home's loans, largest and payouts under the long-list rule, and Home's sheets do not follow it.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c4",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/home-slice-design.md:177",
+     "evidence": "The paragraph the R1-c4 fix edited still says dev's first seed waits for Arun's word and that his real figures never go to dev.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c5",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "ARCHITECTURE.md:3740",
+     "evidence": "The closed list of files where the browser writes a debt's own sentences leaves out level/reads.ts, which this range added.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c6",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "docs/backend/debts-page-design.md:102",
+     "evidence": "The new No rate row says a debt's sheet always says that no rate is on record, and several sheets without a rate do not.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-c7",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "c",
+     "anchor": "PLAN.md:2104",
+     "evidence": "PLAN dates Arun's words on Home 3 Jan 2027, a day after the commit that recorded them.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-d1",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "web/src/lib/components/search/debts.ts:31",
+     "evidence": "Search on Debts still says 'Paid in full' of a card whose statement asked for nothing, so web/CLAUDE.md's 'known.ts is the one place that says whether its bill is paid' is not true.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-d2",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "d",
+     "anchor": "web/CLAUDE.md:76",
+     "evidence": "The new rule that a page laid out by its own size is measured with sizes.ts, and that a ResizeObserver's callback changes nothing that has a size, is not what the code does.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f101",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/timeline.py:304",
+     "evidence": "The fix to R1-f104 reaches deposits too: a deposit whose principal is on record now says that what was put in is not on record, and its own page contradicts it.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f102",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/slices.py:285",
+     "evidence": "R1-f103 is only partly gone: a deposit closed early no longer says it matured, but its page still gives what it pays at maturity and the day it matures, even years after that day.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f103",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/timeline.py:642",
+     "evidence": "A deposit closed early with one reading and any dated payment loses the sentence that it was closed before its day.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f104",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/debt_sheet.py:735",
+     "evidence": "A loan with terms but no rate no longer has a pencil for the rate, so an admin has nowhere on its page to record the missing rate.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f105",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/pictures/deposits.py:310",
+     "evidence": "A new deposit whose interest is paid at the end is shown growing each quarter until its first quarter is in, and then the same dates change to the sum put in.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f106",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/asset_sheet.py:1230",
+     "evidence": "A monthly income deposit closed on its own maturity day is sent for ever as coming back 'today'.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f201",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/through/again.ts:18",
+     "evidence": "R1-f202 is still there on a debt's page: a loan whose missing figure is filled in opens on another month instead of today, if its island had been turned.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f202",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/debts/hold/places.ts:270",
+     "evidence": "A loan known by dated balances numbers its dates, so an earlier balance that arrives moves the page from the date it stood on to the one before it.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f203",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/world/hand.ts:155",
+     "evidence": "R1-f206 is fixed on the detail pages only: on the pictures of Assets and Debts a mouse let go outside still turns them with no button held.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f301",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/press.ts:361",
+     "evidence": "R1-f310 is not gone in every form: on a deposit that adds interest, pressing \"Interest so far\" turns to the first quarter, which shows a different amount under nearly the same name.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f302",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/AssetPage.svelte:282",
+     "evidence": "On a phone, pressing a figure or an event that turns to another date puts the keyboard's place on the sheet's height control, not on the way back as focus.ts says.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f303",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/picture/graph-account.svelte:140",
+     "evidence": "Going near to the money put in lights nothing on the graph, though Graph.svelte says the part the page has gone near to \"lights here too\".",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f304",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/press.ts:49",
+     "evidence": "Today's list on a monthly-income deposit has a row that says only \"In payouts ₹3,01,125\", without saying it is the total for the whole term.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f401",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/debts/hold/places.ts:237",
+     "evidence": "The loan on a home still being built is pictured with no walls once its loan is fully drawn, and on the Debts list whatever is drawn, while the home itself shows its true walls.",
+     "status": "deferred, the lists' half only, as MA-510; the loan's own page is fixed"
+    },
+    {
+     "id": "R2-f402",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/world/pensions.ts:59",
+     "evidence": "In 3D a pension that can be reached now is drawn about 3 to 4% smaller than its amount, because it is measured with its gate shut.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f403",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/world/day.ts:4",
+     "evidence": "London's day is now worked out by two separate pieces of code, and the islands' flags do not use the day their own document sends.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f501",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "backend/src/mypaisa_agent/wealth/debts.py:962",
+     "evidence": "A credit card closed with a balance is still said to be 'Owed today' to a screen reader, and its statement is shown as 'Paid £0, not yet', while the page says 'Last on record' (what is left of R1-f503).",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f502",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/search/debts.ts:60",
+     "evidence": "The search on Debts says 'Paid in full' of any card with nothing owed, also one whose statement asked for nothing, where the card's own page says 'Nothing owed' and 'Nothing to pay'.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f601",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/house/HomeHouse.svelte:272",
+     "evidence": "A viewer's Home gives each storey the count and the change of only the records shared with that viewer, beside a storey that is the whole household's.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f602",
+     "severity": "P2",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/house/MadeOf.svelte:64",
+     "evidence": "A storey whose kind both gained and lost shows only the gain.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f603",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/home/house/ReadyCard.svelte:86",
+     "evidence": "Ready to spend still counts a policy's sum assured without a word, which is half of R1-f606.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f604",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "ARCHITECTURE.md:2704",
+     "evidence": "The records say only the loan's sheet still reads Home's islands, so MA-409 would take away the storeys' counts and changes as well.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f605",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "docs/backend/isles-design.md:107",
+     "evidence": "Two lines of the design documents say a viewer is sent every later payout, and the api leaves out those of members who do not share.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f701",
+     "severity": "P2",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/search/debts.ts:30",
+     "evidence": "The search on Debts still says 'Paid in full' of a card that never had a statement, or whose statement asked for nothing.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f702",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/search/letters.ts:108",
+     "evidence": "Everyday words that are not in words.ts are still taken for the beginning of a longer word, and with one answer nothing on the page says so.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f703",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/search/match.ts:323",
+     "evidence": "A five-letter slip of a member's name that ends in s now finds nothing, because its length is counted after the s is dropped.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f704",
+     "severity": "P3",
+     "blocking": false,
+     "lane": "f",
+     "anchor": "web/src/lib/components/search/match.ts:158",
+     "evidence": "While amounts are hidden, an amount written in a holder's name is still printed on the chip that narrows by who holds it.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f801",
+     "severity": "P0",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/through/AssetPage.svelte",
+     "evidence": "The app test, QA2-a1: changing the currency while an asset's page is open replaces the page with \"500 Internal Error\".",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f802",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/records/island/plan.ts",
+     "evidence": "The app test, QA2-a2: with amounts hidden, where the picture stands on an asset's page still depends on the hidden figures, and on a phone it covers the sentence.",
+     "status": "fixed"
+    },
+    {
+     "id": "R2-f803",
+     "severity": "P1",
+     "blocking": true,
+     "lane": "f",
+     "anchor": "web/src/lib/components/debts/loan/room.ts",
+     "evidence": "The app test, QA2-d1: on tablets and small laptops a rupee loan's large figure runs over the figures beside it.",
+     "status": "fixed"
+    }
+   ],
+   "next_round": "Round 3, on Arun's yes: the fixes of round 2 and their joins, git diff 46f60df5..HEAD; lanes a, b, c, d and f"
   }
  ]
 }

@@ -199,6 +199,38 @@ describe('MA-501: where an asset’s page stands', () => {
 		leave();
 	});
 
+	it('MA-501 R2-f302: the way back is there from the first moment of a turn away from today’s, and while it lasts', () => {
+		const { stand, island, leave } = stood();
+		const { made } = island();
+		const way = () => stand.home?.text;
+		stand.go(0);
+		expect([stand.i, way()]).toEqual([2, 'Latest']);
+		made.pass(1.8);
+		expect([stand.i, way()]).toEqual([2, 'Latest']);
+		made.arrive();
+		expect([stand.i, way()]).toEqual([0, 'Latest']);
+		// pressed, it stays until today's figure is back
+		stand.back();
+		expect(way()).toBe('Latest');
+		made.pass(1.2);
+		expect(way()).toBe('Latest');
+		made.pass(1.8);
+		expect([stand.i, way()]).toEqual([2, undefined]);
+		made.arrive();
+		// a turn that a finger takes hold of is under way no more, and one to today's goes nowhere
+		stand.go(0);
+		made.say('grab');
+		expect(way()).toBeUndefined();
+		stand.go(2);
+		expect(way()).toBeUndefined();
+		// nor is one whose island has gone, or whose record is read again
+		stand.go(0);
+		stand.ready(null);
+		flushSync();
+		expect([stand.i, way()]).toEqual([2, undefined]);
+		leave();
+	});
+
 	it('MA-501: a finger on the picture turns it, and a tap on a part goes near', () => {
 		const { stand, island, words, leave } = stood();
 		const { made } = island();
@@ -274,6 +306,16 @@ describe('MA-501: near to a part of an asset', () => {
 		leave();
 	});
 
+	it('MA-501 R2-f301: a figure that several dates add up to goes near its part, and the page stays on today’s', () => {
+		const sofar: PicFact = { id: 'sofar', label: 'So far', fig: gbp(9), lights: ['in', 'value:1', 'value:2'] };
+		const { stand, island, leave } = stood({ picture: { ...PICTURE, facts: [...FACTS, sofar] } });
+		const { made } = island();
+		expect(stand.leads(sofar)).toBe('part');
+		stand.press(sofar);
+		expect([made.asked, stand.i, stand.said.name, stand.said.fig]).toEqual([[], 2, 'So far', gbp(9)]);
+		leave();
+	});
+
 	it('MA-501: a press on a figure goes to its date or its part, or is no press at all', () => {
 		const { stand, leave } = stood();
 		expect(FACTS.map((f) => stand.leads(f))).toEqual(['part', 'part', 'date', undefined]);
@@ -323,6 +365,20 @@ describe('MA-501: a figure that is tried', () => {
 		stand.look('in');
 		read({ hidden: true });
 		expect([stand.near, stand.said.kind]).toEqual([null, 'date']);
+		leave();
+	});
+
+	it('MA-501 QA2-a2: the picture is looked at anew as amounts are hidden, and as they are seen again', () => {
+		const { read, island, leave } = stood();
+		const { made, tries } = island();
+		expect(made.drawn).toBe(0);
+		read({ hidden: true });
+		expect([made.drawn, tries.length]).toEqual([1, 1]);
+		// read again with other amounts, it stays as it stands
+		read({ value: gbp(31) });
+		expect(made.drawn).toBe(1);
+		read({ hidden: false });
+		expect(made.drawn).toBe(2);
 		leave();
 	});
 });

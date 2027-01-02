@@ -12,7 +12,7 @@
 	import { FindIDs } from './ids.ts';
 	import { countOf, kindOf, type Group, type Option } from './lay.ts';
 	import OptionView from './OptionView.svelte';
-	import { tooWide } from './room.ts';
+	import { ENOUGH, LOW, tooWide } from './room.ts';
 	import type { Place } from './steps.ts';
 	import type { FindSource } from './types.ts';
 
@@ -50,7 +50,8 @@
 	const at = $derived(new Map(layout.all.map((o, i) => [o.key, i])));
 	const idOf = (o: Option) => `${list}-${String(at.get(o.key) ?? 0)}`;
 	const listed = $derived(layout.groups.reduce((n, g) => n + g.options.length, 0));
-	const beside = $derived(!phone && roomy && layout.lead.length === 1 && listed > 5);
+	const low = $derived(!phone && tall < LOW);
+	const beside = $derived(!phone && roomy && tall >= ENOUGH && layout.lead.length === 1 && listed > 5);
 	const lead = $derived(
 		layout.lead.length > 2
 			? 'two three'
@@ -69,8 +70,9 @@
 		return took === undefined ? many : `${many} for “${took}”`;
 	});
 	const fewer = $derived(answer.mode === 'found' && answer.rows.length < source.records.length);
-	/** How many were found, over the list of them: beside one type alone it is said on that. */
-	const counted = $derived(listed > 0 && (answer.mode === 'found' || answer.took !== undefined));
+	/** How many were found, over the list of them: beside one type alone it is said on that. What a slip was taken for is
+	 * said over one answer too. */
+	const counted = $derived(answer.took !== undefined || (listed > 0 && answer.mode === 'found'));
 
 	let box = $state<HTMLElement>();
 	let scroll = $state<HTMLElement>();
@@ -97,8 +99,10 @@
 		const on = nodes().find((n) => n.dataset.key === finder.aimed);
 		if (!p || !on) return;
 		const [v, r] = [p.getBoundingClientRect(), on.getBoundingClientRect()];
-		if (r.top < v.top + 8) p.scrollTop += r.top - v.top - 8;
-		else if (r.bottom > v.bottom - 12) p.scrollTop += Math.min(r.bottom - v.bottom + 12, r.top - v.top - 8);
+		// over a keyboard there may be room for the row alone
+		const over = Math.max(0, Math.min(8, v.height - r.height));
+		if (r.top < v.top + over) p.scrollTop += r.top - v.top - over;
+		else if (r.bottom > v.bottom - 12) p.scrollTop += Math.min(r.bottom - v.bottom + 12, r.top - v.top - over);
 	}
 
 	/* ---------- a press, and the mouse ---------- */
@@ -247,14 +251,16 @@
 		for (const a of plays) a.cancel();
 	});
 
-	/** On a wide page the tiles take the room that is over, up to their best height. */
+	/** On a wide page the tiles take the room that is over, up to their best height; in a low panel what is under them is
+	 * seen to go on. */
 	function fit() {
 		if (phone || !box || !scroll || answer.mode !== 'wall') return;
-		box.style.setProperty('--tile', '184px');
+		const least = low ? 150 : 184;
+		box.style.setProperty('--tile', `${String(least)}px`);
 		const tile = box.querySelector<HTMLElement>('.fnd-tile');
 		const spare = tall - scroll.scrollHeight;
 		const best = (tile?.offsetWidth ?? 184) + 76;
-		box.style.setProperty('--tile', `${String(Math.round(Math.max(184, Math.min(260, best, 184 + spare))))}px`);
+		box.style.setProperty('--tile', `${String(Math.round(Math.max(least, Math.min(260, best, least + spare))))}px`);
 	}
 	$effect(() => {
 		// its own columns are on the page first
@@ -388,6 +394,7 @@
 	class:is-wall={answer.mode === 'wall'}
 	class:is-side={beside}
 	class:is-tight={!phone && !roomy}
+	class:is-low={low}
 	bind:this={scroll}
 >
 	<!-- as wide as they are and of no height: an answer that is higher or lower does not have it measured again -->
@@ -426,7 +433,7 @@
 			{#if counted}
 				<div class="fnd-found">
 					<span>{found}</span>
-					{#if onshow && fewer}
+					{#if onshow && fewer && listed > 0}
 						<button
 							type="button"
 							class="fnd-see"

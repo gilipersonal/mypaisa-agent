@@ -3,11 +3,14 @@
 import type { Look } from '#lib/pictures/types.ts';
 import type { TimeStop } from '#lib/wealth/picture.ts';
 import type { AssetWhat } from '#lib/wealth/what.ts';
+import { UP } from '../../through/size.ts';
 import { clamp, mix } from '../../through/sums.ts';
 import type { Anchor, Bounds, Pose, Vec3 } from '../../through/types.ts';
+import { GARDEN, LAWN } from './garden.ts';
 import { roleOf, type Role } from './keys.ts';
 import { measureOf, type Measure } from './measures.ts';
-import { Lengths, type Tale, type Tried } from './tale.ts';
+import { TUBS } from './places.ts';
+import { Lengths, type Family, type Tale, type Tried } from './tale.ts';
 
 /** The top of the plot, and how flat the island's rock is pressed. */
 export const FOOT = 0.1;
@@ -18,6 +21,9 @@ export const THIN = 0.004;
 const HEAP: Vec3 = [1.92, 0, 0.66];
 const HEAP_FOOT = FOOT + 0.24;
 const HEAP_HIGH = 4.3;
+/** With amounts hidden the heap is this high, and so much of it is what was put in: the same for every record. */
+const HEAP_HIDDEN = HEAP_HIGH * 0.9;
+const PUT_HIDDEN = 0.6;
 export const COIN = 0.66;
 /** A coin that says nothing but that it came. */
 const PLAIN_COIN = 0.16;
@@ -45,6 +51,17 @@ const SETTINGS = {
 	square: { at: [-0.3, FOOT + 0.05, -0.35], yaw: 0.26, w: 4.07, h: 4.22 },
 	court: { at: [0, FOOT + 0.06, -0.5], yaw: 0.24, w: 5.2, h: 4.55 }
 } satisfies Record<string, Setting>;
+
+/** How high a tree stands that is seen `z` in front of the thing: one behind it is seen higher up. */
+const seenAt = (high: number, z: number): number => FOOT + high - z * Math.tan(UP);
+const TUB_HIGH = 2.2;
+/** The highest of the trees round it: where the thing itself is low the camera holds them, so that none stands on the words. */
+const TREES: Partial<Record<Family, number>> = {
+	home: Math.max(...GARDEN.map(({ high, at }) => seenAt(high, at[1]))),
+	building: Math.max(...GARDEN.map(({ high, at }) => seenAt(high, at[1]))),
+	pension: Math.max(...LAWN.map(({ high, at }) => seenAt(high, at[1]))),
+	held: Math.max(...TUBS.map(([, z]) => seenAt(TUB_HIGH, z)))
+};
 
 /** One of the pictures the thing is made of: cut off at a height where another goes on from it. */
 export interface Copy {
@@ -81,9 +98,12 @@ export class Plan {
 	readonly heapFoot = HEAP_FOOT;
 	readonly heapHigh = HEAP_HIGH;
 	readonly #k: number;
+	readonly #hidden: () => boolean;
 
-	constructor(tale: Tale) {
+	/** `hidden`: whether amounts are. The camera asks it, which holds the picture as it will stand, not as it is on the way. */
+	constructor(tale: Tale, hidden: () => boolean = () => false) {
 		this.tale = tale;
+		this.#hidden = hidden;
 		this.lengths = new Lengths(tale);
 		const { family } = tale;
 		this.heap = heapOf(tale);
@@ -116,8 +136,10 @@ export class Plan {
 		const { most } = this.lengths;
 		return this.#k * Math.min(1, ROOM * Math.sqrt(most)) * Math.sqrt(Math.max(0.01, size) / most);
 	}
+	/** While amounts are hidden, as large as its plot allows: its own largest figure, which the scale is cut to, says something
+	 * of its amounts too. */
 	scale(pose: Pose): number {
-		return this.#scaleOf(this.lengths.size(pose));
+		return mix(this.#scaleOf(this.lengths.size(pose)), this.#k, pose.hidden);
 	}
 	/** How high it stands over its foot. */
 	high(pose: Pose): number {
@@ -212,6 +234,10 @@ export class Plan {
 			const thick = Math.min(PLAIN_COIN, PLAIN_HIGH / heap.comes.length);
 			return [HEAP_FOOT, ...heap.comes.map((_, i) => HEAP_FOOT + thick * (i + 1))];
 		}
+		if (pose.hidden > 0.5) {
+			const each = (1 - PUT_HIDDEN) / heap.comes.length;
+			return this.tale.stops.map((_, i) => HEAP_FOOT + HEAP_HIDDEN * (PUT_HIDDEN + each * i));
+		}
 		const unit = (HEAP_HIGH * Math.min(1, ROOM * lengths.most)) / lengths.most;
 		return this.tale.stops.map((_, i) => HEAP_FOOT + lengths.step(pose, i) * unit);
 	}
@@ -228,19 +254,23 @@ export class Plan {
 	/** The top of what lies there. */
 	heapTop(pose: Pose): number {
 		const levels = this.levels(pose);
-		if (this.heap?.true && pose.hidden > 0.5) return HEAP_FOOT + HEAP_HIGH * 0.9;
+		if (this.heap?.true && pose.hidden > 0.5) return HEAP_FOOT + HEAP_HIDDEN;
 		const there = this.heap?.comes.filter((_, i) => this.came(pose, i) > 0.9).length ?? 0;
 		return levels[there] ?? HEAP_FOOT;
 	}
 
 	/* ---------- where the page's words point, and what the camera holds ---------- */
 
+	/** With amounts hidden nothing of them is in it: neither the thing's own size nor the heap's. */
 	get bounds(): Bounds {
 		const { tallest, most } = this.lengths;
-		const thing = this.at[1] + this.#scaleOf(this.grows ? Math.max(tallest, most) : 1) * this.measure.h;
-		const unit = HEAP_HIGH * Math.min(1, ROOM * most);
-		const heap = this.heap?.true ? HEAP_FOOT + (unit * tallest) / most + 0.1 : 0;
-		return { top: Math.max(thing, heap) + (this.pole ? 0.2 : 0.05), depth: 2.95, r: 5.5, foot: 1 };
+		const hidden = this.#hidden();
+		const k = hidden ? this.#k : this.#scaleOf(this.grows ? Math.max(tallest, most) : 1);
+		const thing = this.at[1] + k * this.measure.h;
+		const coins = hidden ? HEAP_HIDDEN : (HEAP_HIGH * Math.min(1, ROOM * most) * tallest) / most;
+		const heap = this.heap?.true ? HEAP_FOOT + coins + 0.1 : 0;
+		const trees = TREES[this.tale.family] ?? 0;
+		return { top: Math.max(thing, heap, trees) + (this.pole ? 0.2 : 0.05), depth: 2.95, r: 5.5, foot: 1 };
 	}
 	/** On the right of the thing, at a part of its height. */
 	#edge(part: number, k: number): Vec3 {

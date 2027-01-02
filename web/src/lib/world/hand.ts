@@ -154,6 +154,12 @@ export function takeHand(host: HandHost, o: HandOptions): Hand {
 	function drag(e: PointerEvent): void {
 		if (held?.id !== e.pointerId) return;
 		const h = held;
+		if (e.pointerType === 'mouse' && e.buttons === 0) {
+			// it was let go outside the box, which says nothing here until the pointer is its own
+			if (h.on) putDown(h, 0);
+			else letGo(h);
+			return;
+		}
 		const { turn, many, step } = o.what();
 		const now = clock();
 		let dx = e.clientX - h.x;
@@ -201,16 +207,21 @@ export function takeHand(host: HandHost, o: HandOptions): Hand {
 		return true;
 	}
 
+	/** What was turned goes to the step it lands on, at the speed it is let go with. */
+	function putDown(h: Held, v: number): void {
+		const { turn, many } = o.what();
+		turn.v = v;
+		o.spring(turn, landing({ x: turn.x, v, from: h.from, many }), LAND_MS);
+		held = null;
+		host.classList.remove('is-held');
+	}
+
 	function up(e: PointerEvent): void {
 		if (held?.id !== e.pointerId) return;
 		const h = held;
-		host.classList.remove('is-held');
 		if (h.on) {
-			const { turn, many } = o.what();
 			// held still before it was let go: it is put down, not thrown
-			turn.v = clock() - h.at > 90 ? 0 : clamp(turn.v, -12, 12);
-			o.spring(turn, landing({ x: turn.x, v: turn.v, from: h.from, many }), LAND_MS);
-			held = null;
+			putDown(h, clock() - h.at > 90 ? 0 : clamp(o.what().turn.v, -12, 12));
 			dragged = true;
 			quiet = clock();
 			return;

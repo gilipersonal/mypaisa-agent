@@ -263,6 +263,12 @@ export function loanStory(o: LoanAsk): Story {
 		return plan ? [{ label: `${capital(plan.side)} the first plan`, fig: plan.fig }] : [];
 	}
 
+	/** What its payments leave for its last month, to be found beyond the payment: said today, and on the day. */
+	const lumpPair = (place: number): Pair[] =>
+		end.lump && !level && !goneBy(end) && (place === m.now || place === m.last)
+			? [{ label: place === m.now ? `Left to clear in ${ends}` : 'Cleared at once', fig: end.lump }]
+			: [];
+
 	const sumsAt = (place: number): Sum[] => {
 		const { paid, still } = said(place);
 		return [paid, place >= m.now ? still : undefined].filter((sum) => sum !== undefined);
@@ -305,7 +311,7 @@ export function loanStory(o: LoanAsk): Story {
 		at(place) {
 			const row = m.row(place);
 			const short = shortFor(place);
-			const facts = pairsFor(place, row);
+			const facts = [...pairsFor(place, row), ...lumpPair(place)];
 			return {
 				name: nameAt(place),
 				fig: place === m.now ? sheet.value : (row?.left ?? draw.top),

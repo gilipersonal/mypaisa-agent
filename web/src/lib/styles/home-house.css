@@ -150,6 +150,8 @@
 }
 .hh-rod {
 	position: absolute;
+	/* under the sign of a loan paid off, which is under the boards: no line goes through its words */
+	z-index: -2;
 	top: -1.5px;
 	left: 0;
 	width: 100px;
@@ -248,7 +250,8 @@
 }
 .hh-paid {
 	position: absolute;
-	z-index: 2;
+	/* it falls behind the boards, so their words are always whole */
+	z-index: -1;
 	top: 0;
 	left: 0;
 	display: flex;
@@ -261,7 +264,9 @@
 	color: var(--mp-lit-up-on);
 	font: 700 16px/20px var(--mp-font);
 	transform-origin: 50% 100%;
-	white-space: nowrap;
+	width: max-content;
+	box-sizing: border-box;
+	text-wrap: balance;
 }
 .hh-paid[hidden] {
 	display: none;
@@ -269,6 +274,7 @@
 .hh-paid .lc {
 	width: 18px;
 	height: 18px;
+	flex: none;
 }
 
 /* ---------- the months ---------- */
@@ -581,6 +587,7 @@
 }
 /* under its name how many records, and under its amount what they gained or lost; its picture stands beside both lines */
 .hh-floor:has(> .hh-no) {
+	min-height: 42px;
 	align-content: center;
 }
 .hh-floor:has(> .hh-no) > :is(.hh-pic, .lc) {
@@ -1272,6 +1279,27 @@ button.hh-of {
 		.hh-page .vsep {
 			display: none;
 		}
+		/* without their arrows, as on a small phone, the pills leave "Ask about Home" whole */
+		.hh-page .vbar:not(.vrow) > .vpill > .chv {
+			display: none;
+		}
+		.hh-page .vbar:not(.vrow) > .vpill:is(.who, .ccy) {
+			padding-right: 14px;
+		}
+		.hh-page .vbar:not(.vrow) > .vpill.look {
+			width: 44px;
+			padding: 0;
+			justify-content: center;
+		}
+	}
+	/* and where that is not enough, the currency is its coin */
+	@container page (max-width: 639px) {
+		.hh-page .vbar:not(.vrow) > .vpill.ccy > .vcoin + span {
+			display: none;
+		}
+		.hh-page .vbar:not(.vrow) > .vpill.ccy {
+			padding: 0 9px;
+		}
 	}
 	[data-size='low'] .hh-top {
 		--hh-wide: 270px;
@@ -1296,17 +1324,22 @@ button.hh-of {
 		height: 45px;
 	}
 }
-/* A phone on its side: the sheet may stand at half of it, which is not enough for the month over its line, so they stand
-   side by side. The month has one width, or the line would move under the finger that slides it. */
-@media (max-height: 445px) and (min-width: 600px) {
+/* A phone on its side, or any short window: the sheet may stand at half of it, which is not enough for the month over its
+   line, so they stand side by side. The month has one width, or the line would move under the finger that slides it. */
+@media (max-height: 445px) and (min-width: 560px), (max-height: 487px) and (max-width: 559px) {
 	.hh-sheet .hh-strip {
 		display: flex;
 		align-items: center;
-		gap: 26px;
+		gap: 18px;
+	}
+	.sht-stand .sht.hh-sheet > .sht-in {
+		padding-top: 11px;
 	}
 	.sht.hh-sheet .hh-now {
 		width: 312px;
+		min-height: 44px;
 		flex: none;
+		margin-bottom: 0;
 	}
 	.hh-sheet .hh-when {
 		flex: 1;
@@ -1317,6 +1350,53 @@ button.hh-of {
 	.hh-sheet .hh-line {
 		min-width: 0;
 		flex: 1;
+	}
+	.sht.hh-sheet .hh-track {
+		height: 46px;
+	}
+	.hh-sheet .hh-flag svg {
+		width: 53px;
+		height: 45px;
+	}
+	/* the grabber's place ends over the month, or the top of its button would be the grabber's */
+	.hh-sheet > .sht-grip {
+		height: 22px;
+	}
+}
+/* too narrow for all three: the line goes to every month the button does */
+@media (max-height: 487px) and (max-width: 559px) {
+	.sht.hh-sheet .hh-now {
+		width: 148px;
+	}
+	.sht.hh-sheet .hh-next {
+		display: none;
+	}
+}
+/* the smallest phone on its side has 65 px for them over the tab bar: the last month stands under a smaller flag, beside
+   the line, and "Today" is the month's own word */
+@media (max-height: 357px) {
+	.sht-stand .sht.hh-sheet > .sht-in {
+		padding-top: 13px;
+	}
+	.hh-sheet > .sht-grip {
+		height: 13px;
+	}
+	.sht.hh-sheet .hh-track {
+		height: 44px;
+	}
+	.hh-sheet .hh-years {
+		display: none;
+	}
+	.hh-sheet .hh-flag svg {
+		width: 31px;
+		height: 26px;
+		margin-left: 10px;
+	}
+	.hh-sheet .hh-line {
+		grid-template-columns: minmax(0, 1fr) 68px;
+	}
+	.hh-sheet .hh-flag span {
+		margin: 0 -4px 0 4px;
 	}
 }
 
@@ -1506,6 +1586,14 @@ button.hh-of {
 		max-width: 156px;
 		padding: 0 6px 0 11px;
 		font-size: 14px;
+	}
+	/* "Nov 2034" is whole between the way back and the next loan's button */
+	.hh-sheet .hh-now {
+		gap: 6px;
+	}
+	.hh-sheet .hh-when b {
+		font-size: 18px;
+		letter-spacing: -0.03em;
 	}
 	.hh-body .hh-card:not(.hh-made) {
 		padding-inline: 13px;

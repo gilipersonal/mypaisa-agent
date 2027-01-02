@@ -170,25 +170,27 @@ sentence and sends no size.
 | A deposit that compounds | `coins` | `opened`, `step:n` each quarter, `end` | none |
 | An MIS | `coins` | `opened`, `day:n` each payout, `end`; no payout is counted when neither a rate nor a payout is on record | `opened`, when what was put in is not on record |
 | Another deposit, a certificate, a policy, a PPF | `term` | `opened` when on record, `now`, `day:n` each premium or credit, `end` | every premium and credit; `end`, when what it pays is not on record |
-| One whose day has passed | `term` | `opened` when on record, `end` | none; while nobody has said that it matured, what it paid is not on record: its figure is the one still in the totals, with what it was to pay beside it. One closed or sold before its day is not this: it is a bare record, and its last stop says it was closed before the day it was to mature; its payouts and interest are counted to the day it was closed |
+| One whose day has passed | `term` | `opened` when on record, `end` | none; while nobody has said that it matured, what it paid is not on record: its figure is the one still in the totals, with what it was to pay beside it. One closed or sold before its day is not this: it is a bare record, and its last stop says it was closed before the day it was to mature, and the facts beside it say what it was to pay and when it was to mature, never that it will; its payouts and interest are counted to the day it was closed |
 | Shares, an ETF, an ETC | `gain`, or `plain` when what went in is not a part of the value | `day:n` each payment, or `opened` where only a total and an opening day are on record, `now` at the price's day | every payment but a single purchase, which was worth what was paid; `opened` |
 | A fund bought every month | `gain` | `month:n`, worked out at its yearly rate (`about`) but for the last | none |
 | An investment account | `gain`, or `plain` with no payment on record | `value:n` each balance, with its payments as `flows`; `now` when there is one | none |
 | A pension | `gain`, or `plain` where what was paid in is not on record | `value:n` each value, or `now`; `unlock`, the age it opens at, with no day; `begins` for one that pays an income, its figure a month and no size | `unlock` |
-| Cash, a savings account, any bare record | `plain`, or `gain` when what went in is on record | `now`, with `opened` before it where a total and an opening day are on record, or `value:n` for two values or more | `opened` |
+| Cash, a savings account, any bare record | `plain`, or `gain` when what went in is on record | `now`, with `opened` before it where a total and an opening day are on record, or `value:n` for two values or more | `opened`, but for a deposit's, whose principal went in that day |
 
 - **One scale.** `size` is the figure over the largest the record has on its ruler or in its What if, from nothing, so `WhatIfStop.time` (`size`, `line`) is the same record tried on the same scale. `heights` and `steps` stay, on the drawing's own.
 - **The line** (`line`) is how much of a stop's figure is owed, or was put in, 0 to 1 of that stop. None once some was taken out of a holding, or when what went in is not all on record.
 - **A deposit's quarters.** Each quarter's figure is what the deposit then comes to. Where its interest is paid on its last day, so the record is still worth what was put in, each quarter
   before the end carries what was put in as its figure and the interest by then as a pair, and its sentence says that the interest is paid at maturity, on top of it. Its `size` and `line`
-  still count the interest that is in, so the coins rise, and only the last stop's figure is what it comes to. A deposit whose value is neither keeps the worked-out sum.
+  still count the interest that is in, so the coins rise, and only the last stop's figure is what it comes to. Until the first quarter is in, nothing on record says which of the two it is, so each quarter before the last day carries what was put in as its figure,
+  and its sentence says the interest to come and, after the first, what it comes to by then, on top of it. A deposit whose value is neither keeps the worked-out sum.
 - **The ruler** (`at`) runs by days from the first stop or payment to the last, the household's day among them. A stop with no day stands at its end, and the days then keep to the first nine tenths.
 - **`here`** is the newest stop that has come, or today's own. **`share`** is the record's part of its kind, sent in the ruler's place when there is one stop and the totals still count the record.
 - **Pairs** are three at most, and what a home leaves over its loan is `apart`: with amounts hidden it goes and `quiet` is read.
-- **The words of a stop.** A record owned jointly says "owned", never "yours". A fee is called a fee, in a name and words of its own. An opening with no dated payment on record has no figure, and the trail says the total went in "since" that day, and "on" it only of what opened a deposit. A
+- **The words of a stop.** A record owned jointly says "owned", never "yours". A fee is called a fee, in a name and words of its own. An opening with no dated payment on record has no figure, unless it is a deposit's, whose principal went in that day, and the trail says the total went in "since" that day, and "on" it only of what opened a deposit. A
   deposit closed early is never said to have matured.
-- **The graph** of a pension (MA-471) and an investment account (MA-459) is not on the ruler. It stands under How it grew, and How it grew reads its figures from the old drawing, so those move
-  before MA-409 takes that drawing off.
+- **The graph** of a pension (MA-471) and an investment account (MA-459) is not on the ruler. It stands under How it grew, and How it grew reads its figures from the old drawing. The page also reads from it
+  the title "What each year pays" and the rule that hides the old lead section (`Columns.svelte`, `picture/page.ts`), and where a document has no `time` or no `what`, the record's part of its kind
+  and what the thing is (`through/press.ts`). Those move before MA-409 takes that drawing off.
 - **No sum is made twice.** The stops read what the drawings read (`climb_of`, `pays_of`, `premiums_of`, `moved_of`, `ground_of`), and a growth rate already solved is not solved again (`test_ma501_no_growth_is_solved_again_for_the_ruler`).
 
 A record's page opened in the view of a member whose list is empty says that the record is not theirs (a debt) or not on their list (an asset), under the list's own heading. It is never said in the household's view, while the next view is read, or of a debt already paid off: there the record itself is drawn. An address with no record says so in every view.

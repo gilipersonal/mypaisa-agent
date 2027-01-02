@@ -10,7 +10,7 @@ import { storyOf as clearOf } from '../level/clear.ts';
 import { storyOf as openOf } from '../level/open.ts';
 import { CLEARED, PLANNED, WALKED } from '../level/samples.ts';
 import { SAMPLES } from '../samples/samples.ts';
-import { EVERY } from './golden.ts';
+import { caseOf, EVERY } from './golden.ts';
 import { HARD } from './hard.ts';
 import { carLoan } from './made-up.ts';
 import type { DrawnSheet } from './picture.ts';
@@ -19,6 +19,7 @@ import {
 	altPair,
 	capital,
 	longestOf,
+	mainAt,
 	paymentsAct,
 	statPair,
 	type Act,
@@ -199,6 +200,42 @@ describe('MA-505: a loan that repays', () => {
 		expect(story.press('owed')).toBeNull();
 		expect(story.plates(last)).toMatchObject([{ id: 'own', go: { place: now } }]);
 		expect(story.plates(now).map((p) => p.id)).toEqual(['own', 'owed', 'ring', 'chain']);
+	});
+
+	it('MA-505 QA2-d5: the button that turns to an end leads back to today from there, and goes where that is today', () => {
+		for (const [name, sheet] of ALL) {
+			const story = told(sheet);
+			for (const place of placesOf(story)) {
+				const act = mainAt(story, place);
+				if (act?.does !== 'move' || typeof act.move !== 'object' || !('place' in act.move)) continue;
+				expect(act.move.place, `${name}: “${act.text}” at ${String(place)}`).not.toBe(place);
+			}
+		}
+		const car = told(carLoan(false));
+		expect(mainAt(car, car.now)).toBe(car.main);
+		expect(mainAt(car, car.last)).toMatchObject({ text: 'Back to today', move: { place: car.now } });
+		expect(mainAt({ ...car, now: car.last }, car.last)).toBeNull();
+	});
+
+	it('MA-505 QA2-d2: what its payments leave for its last month is said today and on the day, and never elsewhere', () => {
+		for (const id of ['date_sooner', 'payoff_sooner']) {
+			const sheet = caseOf(id);
+			const { lump, label } = sheet.drawn.end;
+			if (!lump || !label) throw new Error(`${id} leaves nothing`);
+			const story = told(sheet);
+			const said = (place: number) =>
+				story
+					.at(place)
+					.pairs?.filter((p) => p.fig?.amount === lump.amount)
+					.map((p) => p.label);
+			expect(said(story.now), id).toEqual([`Left to clear in ${label}`]);
+			expect(said(story.last), id).toEqual(['Cleared at once']);
+			expect(said(story.now + 1), id).toEqual([]);
+			const gone = structuredClone(sheet);
+			Object.assign(gone.drawn.end, { how: 'payoff', recorded: 'Jun 2026' });
+			expect(JSON.stringify(told(gone).at(story.now))).not.toContain('Left to clear');
+		}
+		expect(JSON.stringify(told(mortgage).at(told(mortgage).now))).not.toContain('Left to clear');
 	});
 
 	it('MA-505: an event’s row turns to its month, and the month rings its row', () => {

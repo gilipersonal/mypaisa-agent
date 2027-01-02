@@ -5,7 +5,7 @@ import { edgeOf } from '../../through/edge.ts';
 import { labelled } from '../../through/plates.ts';
 import { holdOf } from '../hold/subject.ts';
 import { DEBTS, poseAt } from '../hold/testing.ts';
-import { figOf, groundOf, padOf, payFigOf, rangeUnder, roomOf, SHORT_FIG } from './room.ts';
+import { figOf, groundOf, overOf, padOf, payFigOf, rangeUnder, roomOf, SHORT_FIG } from './room.ts';
 
 describe('MA-505: the island’s room', () => {
 	const phone = { phone: true, beside: false, view: 844, top: 130, cover: 110 };
@@ -144,5 +144,16 @@ describe('MA-505: the island’s room', () => {
 		expect(figOf(small)).toBe(47);
 		expect(figOf({ ...small, still: true }), 'no arrow beside it').toBe(57);
 		expect(figOf({ ...small, wide: 0 })).toBe(64);
+	});
+
+	it('MA-505 QA2-d1: on a tablet the longest figure ends before the facts beside it, however wide the page is', () => {
+		// a loan of a few thousand, of lakhs and of crores, each in its face's widths
+		for (const wide of [2.9, 4.6, 5.5, 6.6, 7.4])
+			for (let width = 600; width <= 1300; width++) {
+				const fig = figOf({ phone: false, beside: false, still: false, width, wide });
+				expect(fig * wide, `${String(width)} px`).toBeLessThanOrEqual(overOf(width));
+				expect(28 + overOf(width) + 28, 'and the facts have their own room').toBeLessThan(width - 28);
+				expect(fig, 'it is still the largest thing said').toBeGreaterThan(32);
+			}
 	});
 });

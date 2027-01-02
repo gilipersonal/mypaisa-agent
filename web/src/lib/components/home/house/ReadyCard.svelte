@@ -84,7 +84,7 @@
 			<span>
 				{#if day && !readyAfter(day)}and <Amount fig={day.rows[day.rows.length - 1]?.soFar ?? ready.fig} /> more by
 					{dayName(day)}{:else if day}after {dayName(day)}{:else if part}the whole household{:else}{ready.note}{/if}{#if guessed},
-					with {guessed} at today’s value{/if}
+					with {guessed}{/if}
 			</span>
 		</p>
 		{#if days.length > 0}

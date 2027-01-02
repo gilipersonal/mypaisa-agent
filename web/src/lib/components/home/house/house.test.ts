@@ -8,9 +8,21 @@ import type { components } from '#lib/api-types.d.ts';
 import { homeSeam } from '#lib/api/wealth-api.ts';
 import type { HomeLoan, HomeMonths, HomePick, OutgoingStep, OwnedRow, Payout, Payouts } from '#lib/wealth/home.ts';
 import type { HouseData } from '#lib/world/house/types.ts';
-import { endsOf } from '../isles/sky.ts';
+import { standSize } from '#lib/components/sheets/drag.ts';
+import { endsOf, shortNames } from '../isles/sky.ts';
 import { daysOf } from '../month/leaves.ts';
-import { oursBoard, padOf, rightBoards, sizeFor, tillOf, type Ground, type Right, type Room } from './boards.ts';
+import {
+	oursBoard,
+	owedAt,
+	padOf,
+	rightBoards,
+	signAt,
+	sizeFor,
+	tillOf,
+	type Ground,
+	type Right,
+	type Room
+} from './boards.ts';
 import {
 	bandsOf,
 	clears,
@@ -71,6 +83,15 @@ const words = (h: string) =>
 		.split(/<[^<>]*>/)
 		.join(' ')
 		.replace(/\s+/g, ' ');
+const CSS = readFileSync(new URL('../../../styles/home-house.css', import.meta.url), 'utf8');
+/** What a selector's first rule says, in the whole sheet or from a media query's line on. */
+function ruleOf(selector: string, from = ''): string {
+	const start = CSS.indexOf(from);
+	const at = CSS.indexOf(`\t${selector} {\n`, start);
+	const found = from ? at : CSS.indexOf(`\n${selector} {\n`);
+	expect(start < 0 || found < 0, `${from} ${selector}`).toBe(false);
+	return CSS.slice(found, CSS.indexOf('}', found));
+}
 const BROKEN = /undefined|NaN|\[object|Infinity/;
 const AMOUNT = /[£₹$€]\s?\d/;
 const unrated = (h: string) => h.replace(/£1 = [₹$€][\d.,]+/g, '');
@@ -503,6 +524,19 @@ describe('MA-504: the leaves of the days that pay out next', () => {
 		const two = ['a', 'b'].map((id) => paying(id, '2026-12-20', { note: 'worth today' }));
 		expect(words(draw(withPayouts({ items: two }), { month: 1 }))).toContain('with 2 payouts at today’s value');
 	});
+	it('MA-504 R2-f603: the figure names a sum assured it counts, and what is at today’s value beside it', () => {
+		const mashu = pageOf('v5.akash.mashu.GBP');
+		expect(words(draw(mashu, { month: 60 }))).toContain('after 28 Mar 2031 , with LIC Jeevan Anand at its sum assured');
+		expect(words(draw(mashu, { month: 1 }))).not.toContain('at its sum assured');
+		const noted = (...notes: string[]): string => {
+			const items = notes.map((note, i) => paying(`n${String(i)}`, '2026-12-20', { note }));
+			return words(draw(withPayouts({ items }), { month: 1 }));
+		};
+		expect(noted('sum assured', 'sum assured')).toContain('with 2 payouts at their sum assured');
+		expect(noted('sum assured', 'worth today')).toContain(
+			'with Lotus Bank n1 at today’s value and Lotus Bank n0 at its sum assured'
+		);
+	});
 	it('MA-504 R1-f608: a screen reader is told the figure once it has landed, never the digits on their way', () => {
 		const h = draw(v5);
 		const at = h.indexOf('data-stat="ready"');
@@ -599,7 +633,7 @@ describe('MA-504: the storeys and the crates say what Home said of them', () => 
 		for (const h of [draw(v5), wide(v5)]) {
 			expect(floors(h)).toHaveLength(5);
 			expect(floor(h, 'Property')).toMatch(/5 homes.*up £125,842/);
-			expect(floor(h, 'Investments')).toMatch(/30 funds and shares.*up £53,640/);
+			expect(floor(h, 'Investments')).toMatch(/30 funds and shares.*up 58\.2%/);
 			expect(floor(h, 'Deposits')).toMatch(/30 deposits.*up £2,280/);
 			expect(floor(h, 'Cash')).toContain('17 accounts and pots');
 			expect(floor(h, 'Cash')).not.toMatch(/\bup\b/);
@@ -617,6 +651,47 @@ describe('MA-504: the storeys and the crates say what Home said of them', () => 
 		expect(floor(h, 'Property')).not.toMatch(/homes|\bup\b/);
 		const { isles: _isles, ...old } = v5;
 		expect(floor(draw(old), 'Property')).not.toMatch(/homes|\bup\b/);
+	});
+	it('MA-504 R2-f602: a kind that both rose and fell says both, by per cent, and one that did one says that alone', () => {
+		for (const h of [draw(v5), wide(v5), draw(v5, { hidden: true }), wide(v5, {}, 320)]) {
+			expect(floor(h, 'Investments')).toMatch(/up 58\.2%.*down 5\.0%/);
+			expect(floor(h, 'Investments')).not.toMatch(/(up|down) £/);
+			expect(floor(h, 'Property')).not.toContain('down');
+		}
+		const fell: HomeMonths = {
+			...v5,
+			...(v5.isles && {
+				isles: {
+					...v5.isles,
+					kinds: v5.isles.kinds.map((k) => ({ ...k, changes: k.changes.filter(({ way }) => way === 'down') }))
+				}
+			})
+		};
+		expect(floor(draw(fell), 'Investments')).toContain('down £4,593');
+		// every change of every golden is on its storey, and where the longest words do not fit, how many are still said
+		for (const { name, page, masked } of pages) {
+			if (masked) continue;
+			const h = draw(page);
+			for (const { label, changes, things } of page.isles?.kinds ?? []) {
+				const said = floor(h, label);
+				expect(said.match(/\b(up|down) /g) ?? [], `${name} ${label}`).toHaveLength(changes.length);
+				if (changes.length > 1) expect(said).toContain(`${String(things.length)} records`);
+			}
+		}
+	});
+	it('MA-504 R2-f601: a viewer is told no count and no change, for those they are sent are of the records shared with them', () => {
+		const page = pageOf('viewer-one-shares');
+		// the document has them, of one member's records, beside storeys that are everyone's
+		expect(page.isles?.kinds.map(({ count }) => count)).toContain('9 funds and shares');
+		expect(page.isles?.kinds.flatMap(({ changes }) => changes).length).toBeGreaterThan(1);
+		for (const h of [draw(page, { hidden: true }), wide(page, { hidden: true }), draw(page)]) {
+			expect(floors(h)).toHaveLength(5);
+			expect(floor(h, 'Investments')).toContain('15%');
+			for (const { label, count } of page.isles?.kinds ?? []) {
+				expect(floor(h, label)).not.toContain(count);
+				expect(floor(h, label)).not.toMatch(/\b(up|down)\b|records/);
+			}
+		}
 	});
 	const crates = (h: string): string[] =>
 		h
@@ -688,14 +763,14 @@ describe('MA-504: where the boards stand', () => {
 	it('MA-504: what is ours stands to the left of the finished front, on its rod, and never off the picture', () => {
 		const placed = oursBoard(box(130, 100, 200, 400), size, ground, 18, 22);
 		expect(placed).toMatchObject({ x: 12, y: 190, rod: { from: 110, to: 133, y: 212 } });
-		expect(oursBoard(box(60, 100, 200, 400), size, ground, 18, 22).x).toBe(8);
-		expect(oursBoard(box(130, 380, 200, 400), size, ground, 18, 22).y).toBe(314);
+		expect(oursBoard(box(60, 100, 200, 400), size, ground, 18, 22)?.x).toBe(8);
+		expect(oursBoard(box(130, 380, 200, 400), size, ground, 18, 22)?.y).toBe(314);
 	});
 	it('MA-504 QA-h5: what is ours never lies on the total: it goes under it, or beside it over the ground', () => {
 		const total = box(16, 120, 280, 180);
 		expect(oursBoard(box(330, 100, 380, 300), size, ground, 8, 18, total)).toMatchObject({ x: 222, y: 182 });
 		const near = { ...ground, foot: 210 };
-		expect(oursBoard(box(330, 100, 380, 200), size, near, 8, 18, total).x).toBe(288);
+		expect(oursBoard(box(330, 100, 380, 200), size, near, 8, 18, total)?.x).toBe(288);
 		// clear of it already, it stays at its place
 		expect(oursBoard(box(400, 100, 450, 300), size, ground, 8, 18, total)).toMatchObject({ x: 292, y: 160 });
 		expect(oursBoard(box(130, 300, 200, 400), size, ground, 8, 18, total)).toMatchObject({ x: 22, y: 314 });
@@ -731,6 +806,62 @@ describe('MA-504: where the boards stand', () => {
 		const placed = rightBoards([right('owed', 100, 400, true)], { ...ground, room: 900 }, { reach: 60 });
 		expect(placed.get('owed')).toMatchObject({ x: 300, rod: { to: 303 } });
 	});
+	it('QA2-h3: a sheet pulled up to its full height leaves no board over the page’s title', () => {
+		const total = box(16, 180, 280, 232);
+		const pulled = (foot: number) => oursBoard(box(130, 250, 200, 400), size, { ...ground, foot }, 8, 18, total);
+		expect(pulled(26)).toBeUndefined();
+		expect(pulled(total.t + size.h - 5)).toBeUndefined();
+		// as far up as the total there is still room beside it
+		expect(pulled(total.t + size.h - 4)).toMatchObject({ x: 288, y: 180 });
+	});
+	it('QA2-h2: with too little owed for a cloth to be seen, what is owed stands at the foot of the house', () => {
+		const house = box(130, 100, 240, 400);
+		const cloth = box(200, 380, 240, 400);
+		expect(owedAt(house, { seen: true, box: cloth })).toBe(cloth);
+		const none = { seen: false, box: box(0, 0, 0, 0) };
+		for (const gone of [none, undefined]) {
+			const owed: Right = { ...right('owed', 0, 0, true), box: owedAt(house, gone) };
+			const at = rightBoards([owed], { ...ground, foot: 400 }).get('owed');
+			expect(at).toMatchObject({ x: 294, y: 360, rod: { from: 235 } });
+		}
+		const source = readFileSync(new URL('Boards.svelte', import.meta.url), 'utf8');
+		expect(source).toContain("box: owedAt(whole, at('owed'))");
+	});
+	it('QA2-h2: “Owed under 1%” goes on a second line of its board, and “Owed 27%” keeps to one', () => {
+		const owed = (page: HomeMonths) => /class="hh-lb[^"]*"(?=>Owed)/.exec(draw(page))?.[0];
+		expect(owed(v5)).not.toContain('long');
+		const months = v5.months.map((month) => ({ ...month, owedPct: 'under 1%' }));
+		expect(owed({ ...v5, months })).toContain('long');
+	});
+	it('QA2-h4: the sign of a loan paid off rests in the middle of the house, and on no board', () => {
+		const house = box(110, 330, 280, 600);
+		const sign = (w: number) => (most: number) => ({ w: Math.min(w, most), h: w > most ? 50 : 30 });
+		const owed = box(284, 466, 382, 570);
+		expect(signAt(house, 592, 390, { owed }, sign(160))).toEqual({ x: 115, y: 560 });
+		// one as wide as the tester's: it keeps to the left of what is owed, on two lines
+		expect(signAt(house, 592, 390, { owed }, sign(300))).toEqual({ x: 10, y: 540 });
+		// what is ours stands over it, or beside it
+		const ours = box(8, 402, 106, 506);
+		expect(signAt(house, 592, 390, { owed, ours }, sign(300))?.x).toBe(10);
+		expect(signAt(house, 530, 390, { owed, ours }, sign(300))).toEqual({ x: 114, y: 478 });
+		// with nothing owed any more it has the whole width, and between two near boards there is no room for it
+		expect(signAt(house, 592, 390, {}, sign(300))).toEqual({ x: 45, y: 560 });
+		const near = { ours: box(278, 117, 376, 172), owed: box(462, 111, 560, 166) };
+		expect(signAt(box(384, 90, 444, 178), 168, 568, near, sign(160))).toBeUndefined();
+	});
+	it('QA2-h4: it falls behind the boards, and on a phone names too long for it are how many they are', () => {
+		expect(ruleOf('.hh-paid')).toContain('z-index: -1;');
+		expect(ruleOf('.hh-rod')).toContain('z-index: -2;');
+		const loans = [
+			{ ...v5.loans[0], short: 'Car finance' },
+			{ ...v5.loans[1], short: 'HDFC loan' }
+		] as HomeLoan[];
+		expect([shortNames(loans, true), shortNames(loans, false)]).toEqual(['2 loans', 'Car finance and HDFC loan']);
+		expect(shortNames([{ ...loans[0], short: 'A very long name for one loan' } as HomeLoan], true)).toMatch(/^A very/);
+		const source = readFileSync(new URL('Boards.svelte', import.meta.url), 'utf8');
+		expect(source).toContain('signAt(');
+		expect(source).toContain('shortNames(sign.end.loans, low)} paid off');
+	});
 	it('MA-504: the arrow has said more or less, so the board says only till when', () => {
 		expect(tillOf('more by Oct 2045')).toBe('by Oct 2045');
 		expect(tillOf('less owed than today')).toBe('on today');
@@ -752,7 +883,59 @@ describe('MA-504: the phone’s sheet, when Home is gone back to', () => {
 });
 
 describe('MA-504: how the page is laid out', () => {
+	it('MA-504 R2-d2: what it is laid out by is measured by sizes.ts, never while the browser tells of a change', () => {
+		for (const file of ['HomeHouse.svelte', 'HouseWait.svelte']) {
+			const source = readFileSync(new URL(file, import.meta.url), 'utf8');
+			expect(source, file).toContain('measured([');
+			expect(source, file).not.toMatch(/new ResizeObserver|bind:(client|offset|content|borderBox)/);
+		}
+	});
 	const room: Room = { w: 390, h: 760, head: 146, top: 230, said: 374, cards: 390, time: 0, under: 0 };
+	describe('a phone on its side', () => {
+		const SHORT = '@media (max-height: 445px) and (min-width: 560px), (max-height: 487px) and (max-width: 559px)';
+		const SHORTEST = '@media (max-height: 357px)';
+		const px = (name: string, rule: string): number => Number(new RegExp(`\\b${name}: (\\d+)px`).exec(rule)?.[1]);
+		/** How far down the sheet the tab bar's top is, which is 77 px high, when the sheet is low. */
+		const seen = (room: number, head: number): number =>
+			standSize({ room, gap: 36, foot: 77, head, heights: ['low', 'half', 'full'], half: 0.5 }).low - 77;
+		it('QA2-h1: on the smallest phone on its side the line of months is over the tab bar, as large as a finger', () => {
+			const line = px('height', ruleOf('.sht.hh-sheet .hh-track', SHORTEST));
+			const foot = px('padding-top', ruleOf('.sht-stand .sht.hh-sheet > .sht-in', SHORTEST)) + line;
+			expect(line).toBeGreaterThanOrEqual(44);
+			expect(foot + 4).toBeLessThanOrEqual(seen(320, foot + 10));
+			expect(ruleOf('.hh-sheet .hh-years', SHORTEST)).toContain('display: none;');
+		});
+		it('QA2-h1: in any short window the month stands beside its line, whose dates are over the tab bar too', () => {
+			expect(ruleOf('.hh-sheet .hh-strip', SHORT)).toContain('display: flex;');
+			const foot =
+				px('padding-top', ruleOf('.sht-stand .sht.hh-sheet > .sht-in', SHORT)) +
+				px('height', ruleOf('.sht.hh-sheet .hh-track', SHORT)) +
+				21;
+			expect(foot).toBeLessThanOrEqual(seen(358, foot + 10));
+			// too narrow for all three, the next loan's button goes
+			const narrow = '@media (max-height: 487px) and (max-width: 559px) {';
+			expect(ruleOf('.sht.hh-sheet .hh-next', narrow)).toContain('display: none;');
+		});
+		it('QA2-h1: the grabber’s place ends over the month, so the next loan’s button is pressed wherever it is', () => {
+			for (const at of [SHORT, SHORTEST]) {
+				const grip = px('height', ruleOf('.hh-sheet > .sht-grip', at));
+				expect(grip).toBeLessThanOrEqual(at === SHORT ? 23 : 13);
+			}
+		});
+		it('QA2-h5: “Ask about Home” is whole there: the pills beside it give up their arrows first', () => {
+			const side = '@media (max-height: 500px) and (min-width: 560px)';
+			expect(ruleOf('.hh-page .vbar:not(.vrow) > .vpill > .chv', side)).toContain('display: none;');
+			expect(ruleOf('.hh-page .vbar:not(.vrow) > .vpill.ccy > .vcoin + span', side)).toContain('display: none;');
+		});
+	});
+	it('QA2-h8: a storey with two lines has the room for them, which the largest’s fronts give up, and no name does', () => {
+		expect(ruleOf('.hh-floor:has(> .hh-no)')).toContain('min-height: 42px;');
+		const front = (h: string) => /class="hh-box"[^>]* style="([^"]*)"/.exec(h)?.[1];
+		for (const at of [820, 900]) expect(front(wide(v5, {}, at)), String(at)).toBe('height: 80px; min-width: 96px;');
+		expect(front(wide(v5, {}, 1440))).toBe('height: 100px;');
+		expect(front(wide(v5, { hidden: true }, 820))).toBe('height: 80px;');
+		expect(front(draw(v5))).toBe('height: 92px;');
+	});
 	it('MA-504: a phone first, then by the stage’s own width', () => {
 		expect([sizeFor(true, 1400), sizeFor(false, 700), sizeFor(false, 760), sizeFor(false, 1000)]).toEqual([
 			'low',

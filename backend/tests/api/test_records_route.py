@@ -178,6 +178,10 @@ def test_ma459_every_pencil_in_every_golden_document_saves_or_is_held_back_and_s
                 wrong.append(f"{p.record_id} {p.field}: {r.status_code} {r.text}")
             else:
                 saved += 1
+                record = world.household.records[p.record_id]  # and its own page still reads (MA-505 QA2-d2)
+                side = world.household.kinds[record.kind, record.kind_version].side
+                if client.get(f"/v1/{side}s/{p.record_id}").status_code != 200:
+                    wrong.append(f"{p.record_id} {p.field}: saved, and its page cannot be read")
         assert wrong == []
         assert saved > 0
         for path in ("/v1/overview", "/v1/own-owe", "/v1/assets", "/v1/debts"):  # and every page still reads
@@ -228,7 +232,7 @@ def test_ma471_ac3_every_pencil_in_every_pension_golden_saves(world: World) -> N
     assert wrong == []
 
 
-@pytest.mark.parametrize("name", ["cases", "cards"])
+@pytest.mark.parametrize("name", ["cases", "cards", "hard"])
 def test_ma496_every_pencil_on_a_made_up_debt_saves(name: str) -> None:
     """The hard cases of a debt's page: interest only, below its interest, off its terms, cleared and closed."""
     held = WORLDS[name]()

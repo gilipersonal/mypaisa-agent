@@ -355,6 +355,34 @@ describe('turning it', () => {
 		tap({ x: house.at('owned').box.r + 45, y: owned.t + 30 });
 		expect(all).toEqual(['press pensions', 'press car', 'press property']);
 	});
+	it('QA2-h7: a mouse let go outside the picture turns nothing when it comes back, and presses nothing', () => {
+		open(solid);
+		const all = said();
+		const before = side();
+		const mouse = { pointerType: 'mouse', clientY: 300 };
+		page.host.fire('pointerdown', { ...mouse, buttons: 1, clientX: 200 });
+		for (const clientX of [230, 300, 340]) page.host.fire('pointermove', { ...mouse, buttons: 0, clientX });
+		page.run(200);
+		expect(side()).toBe(before);
+		for (const event of ['pointerup', 'click']) page.host.fire(event, { ...mouse, buttons: 0, clientX: 200 });
+		expect(all).toEqual([]);
+		// one that had turned it, and further than it goes, lets go of it: it comes back to the most it does and stays
+		drag(900);
+		page.run(500);
+		const most = side();
+		page.host.fire('pointerdown', { ...mouse, buttons: 1, clientX: 200 });
+		for (const clientX of [230, 900]) page.host.fire('pointermove', { ...mouse, buttons: 1, clientX });
+		page.run(32);
+		expect(side()).not.toBeCloseTo(most, 3);
+		page.host.fire('pointermove', { ...mouse, buttons: 0, clientX: 100 });
+		page.run(500);
+		expect(side()).toBeCloseTo(most, 3);
+		// and with the button still down it turns as it did
+		page.host.fire('pointerdown', { ...mouse, buttons: 1, clientX: 300 });
+		for (const clientX of [280, 200]) page.host.fire('pointermove', { ...mouse, buttons: 1, clientX });
+		page.run(32);
+		expect(side()).not.toBeCloseTo(most, 1);
+	});
 	it('MA-504: a drag up or down is the page’s, and the flat one does not turn', () => {
 		open(solid);
 		const before = side();

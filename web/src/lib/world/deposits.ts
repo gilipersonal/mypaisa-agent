@@ -10,7 +10,7 @@ import { londonDay, soon } from './day.ts';
 import { isle as makeIsle } from './land.ts';
 import { TAU, gem, heap, lengthOf, mix, most, nth } from './things.ts';
 import type { Pair } from './things.ts';
-import type { IsleModel, IsleTone, KindModel, Stuff, ThingModel, Vec3, WorldThing } from './types.ts';
+import type { IsleModel, IsleTone, KindMaker, Stuff, ThingModel, Vec3, WorldThing } from './types.ts';
 import type * as THREE from 'three';
 
 const PI = Math.PI;
@@ -619,12 +619,8 @@ function terraces(
 	}
 }
 
-/** A `KindMaker` that also takes the day the document is of, `now`; today in London when left out. It decides which step a thing
- * stands on and which fly a flag. */
-export const deposits = (
-	s: Stuff,
-	o: { things: WorldThing[]; r: number; tone: IsleTone; seed?: string; hidden?: boolean; now?: string }
-): KindModel => {
+/** The document's day decides which step a thing stands on and which fly a flag. */
+export const deposits: KindMaker = (s, o) => {
 	const { things: given, r, tone, seed = 'terrace0', hidden = false } = o;
 	const today = o.now?.slice(0, 10) ?? londonDay();
 	const node = new s.T.Group();

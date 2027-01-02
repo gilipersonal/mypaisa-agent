@@ -52,7 +52,7 @@ from mypaisa_agent.wealth.pictures.slices import CASH, ago, whole_of
 from mypaisa_agent.wealth.returns import counted_flows, way_of
 from mypaisa_agent.wealth.rounding import WIDE, ZERO, js_round
 from mypaisa_agent.wealth.rows import money_attr, text_attr
-from mypaisa_agent.wealth.tags import ended_early, ended_of
+from mypaisa_agent.wealth.tags import ended_early, ended_of, is_put_in_at_once
 from mypaisa_agent.wealth.totals import RUPEE, amount_of
 from mypaisa_agent.wealth.trail import Moved
 from mypaisa_agent.wealth.trail_sheet import price_of
@@ -302,13 +302,24 @@ def _payments(v: View) -> tuple[_Payment, ...]:
 
 
 def _opening(v: View, m: Moved | None, made: Made) -> tuple[Stop, ...]:
-    """The day it opened, for a record that gives what went into it as one total and no payment. That total may have
-    gone in over years, so the day has no figure; the total is beside the newest."""
+    """The day it opened, for a record that gives what went into it as one sum and no payment: with that sum where it
+    opened a deposit, which the trail then says went in "on" it (`began`), and no figure where it may have gone in over
+    years. The sum is beside the newest in both."""
     opened = text_attr(v.s.holding, "opened")
     if m is None or m.put_in <= 0 or not opened or opened > v.r.today:
         return ()
-    lights = lit(made.picture, "put")
-    return (Stop(id="opened", mark="opened", name="Opened", day=opened, text=said(ONLY_OPENED), lights=lights),)
+    stop = Stop(
+        id="opened",
+        mark="opened",
+        name="Opened",
+        day=opened,
+        text=said(ONLY_OPENED),
+        lights=lit(made.picture, "put"),
+    )
+    if not is_put_in_at_once(v.s.holding):
+        return (stop,)
+    put = whole(m.put_in, v.s.ccy)
+    return (stop._replace(name="Put in", fig=put, under=_line(m), text=said(put, " was put in.")),)
 
 
 def holding_tale(v: View, made: Made) -> Tale:
@@ -326,7 +337,7 @@ def holding_tale(v: View, made: Made) -> Tale:
         day=_priced_on(v),
         fig=whole(v.s.value, v.s.ccy),
         under=line,
-        text=value_said(v),
+        text=(*value_said(v), *_early_said(v)),
         pairs=_in_and_gain(v, m),
         lights=lit(made.picture, "value", "price", "put", "gain", "age", "share", "from"),
     )

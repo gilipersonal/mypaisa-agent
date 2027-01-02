@@ -40,6 +40,12 @@ export function namesOf(loans: readonly HomeLoan[]): string {
 		: names.join(' and ');
 }
 
+/** The same where there is less room, a phone's most of all: several whose names are too long are how many they are. */
+export function shortNames(loans: readonly HomeLoan[], low: boolean): string {
+	const names = namesOf(loans);
+	return loans.length > 1 && names.length > (low ? 24 : 46) ? `${String(loans.length)} loans` : names;
+}
+
 /** When nothing more goes: everything is paid off, or what is left stays as it is, or nothing is owed. */
 export function restOf(page: HomeMonths): string {
 	if (page.debt === 'none') return page.noneText ?? 'Nothing is owed';

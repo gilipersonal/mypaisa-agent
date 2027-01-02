@@ -41,7 +41,8 @@ def _interest(label: str, n: Fig) -> TimePair:
 
 def quarters_tale(v: View, made: Made) -> Tale:
     """The day it opened and each quarter: what the interest makes it, over what was put in, or for one whose interest
-    is paid on its last day what was put in, until that day."""
+    is paid on its last day what was put in, until that day. Before a quarter is in nothing says which it is, so its
+    figure is what was put in then too."""
     c = climb_of(v)
     if c is None:
         msg = "a deposit drawn in quarters has its terms on record"
@@ -75,7 +76,7 @@ def quarters_tale(v: View, made: Made) -> Tale:
             pairs=(_put(c.put), _interest("Interest in all", c.interest)),
         )
     ends = ends._replace(lights=lit(p, "land", *ends.lights))
-    if c.is_paid_at_end:
+    if c.is_paid_at_end or c.is_not_said_yet:
         quarters = [_not_yet_its_own(c, i, s) for i, s in enumerate(quarters)]
     tried = [] if made.what_if is None else [s.steps[-1].value.amount for s in made.what_if.stops if s.steps]
     return Tale(
@@ -106,19 +107,19 @@ def _quarter(c: Climb, i: int, made: Made) -> Stop:
 def _not_yet_its_own(c: Climb, i: int, s: Stop) -> Stop:
     """A quarter of a deposit whose interest is paid on its last day (QA-a1). Until then the record is worth what was
     put in, so that is the figure and the interest is said beside it; the coins rise by the interest all the same. The
-    sentence names the figure, and is short: a phone shows two lines of it."""
+    sentence names the figure, and is short: a phone shows two lines of it. Of one with no quarter in it does not say
+    when the interest is paid, for the record does not say it yet."""
     added, all_in = c.added[i], c.less(c.qs[i].value, c.terms.principal)
+    by_then = (", ", all_in, " in all by then") if i else ()
+    if c.is_not_said_yet:
+        text = said(added, " of interest is to come", *by_then, ", on top of ", c.put, ".")
+    else:
+        comes = " of interest was added" if s.done else " will be added"
+        text = said(added, comes, *by_then, ". It is paid at maturity, on top of ", c.put, ".")
     return s._replace(
         fig=c.put,
         drawn=c.money(c.qs[i].value).amount,
-        text=said(
-            added,
-            " of interest was added" if s.done else " will be added",
-            *((", ", all_in, " in all by then") if i else ()),
-            ". It is paid at maturity, on top of ",
-            c.put,
-            ".",
-        ),
+        text=text,
     )
 
 

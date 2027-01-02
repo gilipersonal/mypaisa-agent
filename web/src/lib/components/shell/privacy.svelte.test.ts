@@ -78,6 +78,20 @@ describe('privacy mode', () => {
 		expect(new PrivacyMode(store).on).toBe(true);
 	});
 
+	it('QA2-h6: a press on the eye that can show nothing is counted, and leaves the reader’s own choice as it was', () => {
+		const store = memory();
+		const mode = new PrivacyMode(store);
+		mode.toggle();
+		expect([mode.on, mode.refused]).toEqual([true, 0]);
+		const release = mode.hold();
+		mode.toggle();
+		mode.toggle();
+		expect([mode.on, mode.refused, store.getItem('mp.privacy')]).toEqual([true, 2, '1']);
+		release();
+		mode.toggle();
+		expect([mode.on, mode.refused]).toEqual([false, 2]);
+	});
+
 	it('is provided only inside the shell', () => {
 		expect(() => usePrivacy()).toThrow();
 		expect(() => {

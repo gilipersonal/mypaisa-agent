@@ -1,6 +1,6 @@
 // MA-502: what answers a question, on a made-up household known by heart.
 import { describe, expect, it } from 'vitest';
-import { answer, indexOf, narrowing, sorts, tally, type Asked } from './match.ts';
+import { answer, indexOf, labelOf, narrowing, sorts, tally, type Asked } from './match.ts';
 import { ISLES, manyOf, source } from './made-up.ts';
 import type { FindMark, FindSource, Sort } from './types.ts';
 import { ASKS, ASSET_TYPES, DEBT_TYPES, KINDS, MONTHS, ON_ASSETS, ON_DEBTS, SOON } from './words.ts';
@@ -175,7 +175,7 @@ describe('MA-502: a word spelt right is what it says', () => {
 			...types.flatMap((t) => [...t.words, ...(t.narrow ?? []), ...(t.weak ?? []), ...(t.nearby ?? []), t.one, t.many]),
 			...[...Object.values(ASSET_TYPES), ...Object.values(DEBT_TYPES)].flatMap((t) => [t.name, t.each]),
 			...SOON.flatMap((s) => [s.label, ...s.words.split(' ')]),
-			...ASKS.map((a) => a.label),
+			...ASKS.flatMap((a) => [a.label, ...a.words.split(' ')]),
 			...MONTHS,
 			...ON_DEBTS.words,
 			...ON_ASSETS.words
@@ -209,6 +209,23 @@ describe('MA-502: a word spelt right is what it says', () => {
 			})
 		);
 		expect(asked(on, 'whoze').took).toBeUndefined();
+	});
+
+	it('MA-502 R2-f702: four letters are never taken for the beginning of a longer word', () => {
+		for (const text of ['bill', 'bills', 'will', 'wales']) {
+			const a = say(text);
+			expect([a.mode, a.took, a.rows], text).toEqual(['none', undefined, []]);
+		}
+		// a slip in a whole word of four is forgiven still, and so is one in the beginning of a longer word from five on
+		expect(say('hlil').took).toBe('hill');
+		expect(say('bulli').rows.map((r) => r.record.id)).toEqual(['silver']);
+		expect(say('bukli').took).toBe('bullion');
+	});
+
+	it('MA-502 R2-f703: a slip in a name that ends in s is as long as it was typed', () => {
+		expect(say('akahs').took).toBe('akash');
+		expect(ids('akahs')).toEqual(ids('akash'));
+		for (const text of ['mami', 'aurn', 'debts', 'banks', 'cards']) expect(say(text).took, text).toBeUndefined();
 	});
 
 	it('MA-502 R1-f709: what a slip was taken for is shown as it is written', () => {
@@ -249,6 +266,20 @@ describe('MA-502: amounts hidden', () => {
 		}
 		for (const digit of '0123456789') expect(ids(digit, true)).not.toContain('pot');
 		expect(ids('gift dad', true)).toEqual(['pot']);
+	});
+
+	it('MA-502 R2-f704: nor is one in the name of who holds it on a chip, or on the choice pressed', () => {
+		const labels = (hidden: boolean) => {
+			const on = gift(hidden);
+			const cash = answer(on, ask('', [{ f: 'type', v: 'cash' }]), hidden);
+			const held = narrowing(on, cash, [{ f: 'type', v: 'cash' }]).find((w) => w.id === 'held');
+			return [...(held?.values.map((v) => v.label) ?? []), labelOf(on, 'held', 'Jar £731')];
+		};
+		expect(labels(false)).toEqual(['Harbour', 'Jar £731', 'Jar £731']);
+		expect(labels(true)).toEqual(['Harbour', 'Jar hidden', 'Jar hidden']);
+		// it narrows to the same record
+		const kept = answer(gift(true), ask('', [{ f: 'held', v: 'Jar £731' }]), true);
+		expect(kept.rows.map((r) => r.record.id)).toEqual(['pot']);
 	});
 
 	it('MA-502 R1-f704: nor does their order say which of two covered amounts is the smaller', () => {
@@ -322,5 +353,30 @@ describe('MA-502: narrowing', () => {
 	it('MA-502: one record of a type is the record, large, and not its type', () => {
 		const a = say('', [{ f: 'sub', v: 'ppf' }]);
 		expect([a.mode, a.whole]).toEqual(['found', undefined]);
+	});
+});
+
+describe('MA-502: a name asked for by its first letters', () => {
+	const [, , shares] = ISLES.kinds;
+	const [isa] = shares?.things ?? [];
+	const named = (id: string, name: string) => (isa ? [{ ...isa, id, name, note: 'Akash · ISA' }] : []);
+	const kinds = ISLES.kinds.map((k) =>
+		k === shares ? { ...k, things: [...k.things, ...named('oak', 'Larch & Thorn'), ...named('att', 'AT&T')] } : k
+	);
+	const at = indexOf(source({ isles: { ...ISLES, kinds } }));
+	const found = (text: string, from = at) => answer(from, ask(text), false);
+
+	it('MA-502 QA2-s7: l&t is what the letters stand for, and nothing else', () => {
+		for (const text of ['l&t', 'L & T', 'l and t', 'l&'])
+			expect(
+				found(text).rows.map((r) => r.record.id),
+				text
+			).toEqual(['oak']);
+		expect(found('at&t').rows.map((r) => r.record.id)).toEqual(['att']);
+		expect(found('larch & t').rows.map((r) => r.record.id)).toEqual(['oak']);
+	});
+
+	it('MA-502 QA2-s7: where no name has the letters nothing is found, and no letter is taken for a beginning', () => {
+		for (const text of ['l&t', 'h&f', 'l&']) expect(found(text, index).mode, text).toBe('none');
 	});
 });

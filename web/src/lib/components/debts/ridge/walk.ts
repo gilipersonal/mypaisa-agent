@@ -57,6 +57,13 @@ export function takeWalk(host: WalkHost, o: WalkOptions): { readonly holds: bool
 
 	function move(e: PointerEvent): void {
 		if (held?.id !== e.pointerId) return;
+		if (e.pointerType === 'mouse' && e.buttons === 0) {
+			// it was let go outside the box, which says nothing here until the pointer is its own
+			const { on } = held;
+			held = null;
+			if (on) o.drop();
+			return;
+		}
 		e.stopPropagation();
 		const p = o.spot(e);
 		if (!held.on) {

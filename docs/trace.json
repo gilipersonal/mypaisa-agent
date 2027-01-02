@@ -17132,7 +17132,7 @@
         "web/src/routes/assets/+layout.svelte",
         "web/src/routes/debts/+layout.svelte"
       ],
-      "notes": "Arun, 22 Dec 2026: \"showing it all on one screen like this doesn't make sense ... I think infinite scroll is a better option\". Picked 1a: First three rows, 22 Dec 2026 (docs/design/reviews/MA-465/decision.md): five rows or fewer stay whole, else the first three and Show all, which opens MA-464's pop-up. MA-381's page of one kind is retired as where Show all goes; its address opens the list over the page. Drawn: iPad: a long list and its pop-up. Built in the browser on 22 Dec 2026; the app waits for its phase. Related: MA-463, MA-464, MA-381. Since MA-477 the one long list on the web's Home is What is left on each loan. Since MA-504 Home's long lists are every loan, the largest and every payout, each in a sheet over the page."
+      "notes": "Arun, 22 Dec 2026: \"showing it all on one screen like this doesn't make sense ... I think infinite scroll is a better option\". Picked 1a: First three rows, 22 Dec 2026 (docs/design/reviews/MA-465/decision.md): five rows or fewer stay whole, else the first three and Show all, which opens MA-464's pop-up. MA-381's page of one kind is retired as where Show all goes; its address opens the list over the page. Drawn: iPad: a long list and its pop-up. Built in the browser on 22 Dec 2026; the app waits for its phase. Related: MA-463, MA-464, MA-381. Since MA-477 the one long list on the web's Home is What is left on each loan. Since MA-504 Home's loans, largest and payouts each open whole in a sheet over the page, the payouts under their years; only MA-477's page, drawn where Home's picture cannot be fetched, keeps this rule for its loans."
     },
     {
       "key": "MA-464",
@@ -18450,7 +18450,7 @@
       "design": "none",
       "boards": [],
       "code": [],
-      "notes": "Filed 11 Dec 2026 from MA-217 (contract S20): the stub's fixed axes are ported as they are; worth doing before Arun reviews his own figures on Assets. Since MA-489 the browser draws an asset's own picture on its own scale; what is left is the old chart sections the api still sends. Widened 2 Jan 2027 (MA-501's review): it holds both removals, the old drawing an asset's document still carries (MA-489's, which MA-501 no longer draws) and the islands Home's document still carries (MA-497's, which MA-504 no longer draws). What still reads each moves first: How it grew reads the graph's figures from the old drawing, and a loan's sheet on Home reads Repaid so far from its islands. Estimate unchanged."
+      "notes": "Filed 11 Dec 2026 from MA-217 (contract S20): the stub's fixed axes are ported as they are; worth doing before Arun reviews his own figures on Assets. Since MA-489 the browser draws an asset's own picture on its own scale; what is left is the old chart sections the api still sends. Widened 2 Jan 2027 (MA-501's review): it holds both removals, the old drawing an asset's document still carries (MA-489's, which MA-501 no longer draws) and the islands Home's document still carries (MA-497's, which MA-504 no longer draws). What still reads each moves first. From the old drawing: the graph under How it grew, the title \"What each year pays\", and the rule that hides the old lead section. From Home's islands: each kind's count and its change, and on a loan's sheet Repaid so far and whether the loan bought a home. Estimate unchanged."
     },
     {
       "key": "MA-410",
@@ -20915,6 +20915,7 @@
         "backend/src/mypaisa_agent/api/schemas/home_page.py",
         "backend/src/mypaisa_agent/api/schemas/isles.py",
         "backend/src/mypaisa_agent/api/schemas/pictures.py",
+        "backend/src/mypaisa_agent/domain/access.py",
         "backend/src/mypaisa_agent/domain/asset_sheet.py",
         "backend/src/mypaisa_agent/domain/assets.py",
         "backend/src/mypaisa_agent/domain/bits.py",
@@ -20926,32 +20927,47 @@
         "backend/src/mypaisa_agent/seed/kinds.json",
         "backend/src/mypaisa_agent/seed/upgrade.py",
         "backend/src/mypaisa_agent/seed/wiring.py",
+        "backend/src/mypaisa_agent/services/assets.py",
         "backend/src/mypaisa_agent/services/home_page.py",
         "backend/src/mypaisa_agent/services/masking.py",
         "backend/src/mypaisa_agent/wealth/asset_page.py",
+        "backend/src/mypaisa_agent/wealth/asset_sheet.py",
         "backend/src/mypaisa_agent/wealth/assets.py",
         "backend/src/mypaisa_agent/wealth/corrections.py",
         "backend/src/mypaisa_agent/wealth/debt_drawn.py",
         "backend/src/mypaisa_agent/wealth/debt_sheet.py",
         "backend/src/mypaisa_agent/wealth/debt_sheet_drawn.py",
         "backend/src/mypaisa_agent/wealth/debts.py",
+        "backend/src/mypaisa_agent/wealth/debts_page.py",
         "backend/src/mypaisa_agent/wealth/home_page.py",
         "backend/src/mypaisa_agent/wealth/isles.py",
         "backend/src/mypaisa_agent/wealth/key_details.py",
+        "backend/src/mypaisa_agent/wealth/own_owe.py",
         "backend/src/mypaisa_agent/wealth/pension_sheet.py",
         "backend/src/mypaisa_agent/wealth/pictures/**",
+        "backend/src/mypaisa_agent/wealth/tags.py",
+        "backend/src/mypaisa_agent/wealth/trail.py",
+        "backend/src/mypaisa_agent/wealth/trail_sheet.py",
         "backend/src/mypaisa_agent/wealth/valuation.py",
         "backend/src/mypaisa_agent/wealth/what.py",
         "backend/tests/api/test_home_page.py",
+        "backend/tests/api/test_ma496_viewer_debts.py",
         "backend/tests/api/test_records_route.py",
+        "backend/tests/debt_worlds.py",
         "backend/tests/golden/assets/**",
         "backend/tests/golden/debt-drawn/**",
+        "backend/tests/golden/debts/**",
         "backend/tests/golden/home-page/**",
+        "backend/tests/golden/home/**",
         "backend/tests/golden/investments/**",
         "backend/tests/golden/isles/**",
         "backend/tests/golden/pensions/**",
         "backend/tests/golden/pictures/**",
         "backend/tests/golden/test_assets_parity.py",
+        "backend/tests/golden/test_debt_drawn_golden.py",
+        "backend/tests/golden/test_home_page_golden.py",
+        "backend/tests/golden/test_isles_golden.py",
+        "backend/tests/golden/test_pictures_golden.py",
         "backend/tests/golden/trails/**",
         "backend/tests/integration/test_seed.py",
         "backend/tests/isles_docs.py",
@@ -20963,13 +20979,20 @@
         "backend/tests/unit/test_kind_upgrade.py",
         "backend/tests/unit/test_masking*.py",
         "backend/tests/unit/test_pictures_wire.py",
+        "backend/tests/unit/test_records_domain.py",
         "backend/tests/unit/test_seed_*.py",
+        "backend/tests/unit/test_wealth_asset_sheet.py",
+        "backend/tests/unit/test_wealth_assets.py",
         "backend/tests/unit/test_wealth_corrections.py",
         "backend/tests/unit/test_wealth_debt_drawn.py",
+        "backend/tests/unit/test_wealth_debt_sheet.py",
         "backend/tests/unit/test_wealth_debt_sheet_drawn.py",
+        "backend/tests/unit/test_wealth_debt_words.py",
         "backend/tests/unit/test_wealth_home_page.py",
         "backend/tests/unit/test_wealth_isles.py",
         "backend/tests/unit/test_wealth_key_details.py",
+        "backend/tests/unit/test_wealth_own_owe.py",
+        "backend/tests/unit/test_wealth_pencils.py",
         "backend/tests/unit/test_wealth_pension_sheet.py",
         "backend/tests/unit/test_wealth_pictures_*.py",
         "backend/tests/unit/test_wealth_what.py",
@@ -20978,20 +21001,38 @@
         "web/CLAUDE.md",
         "web/e2e/pages/home.ts",
         "web/e2e/specs/home/**",
+        "web/e2e/specs/search/**",
+        "web/osv-scanner.toml",
+        "web/pnpm-lock.yaml",
+        "web/pnpm-workspace.yaml",
         "web/src/app.css",
         "web/src/lib/api-types.d.ts",
+        "web/src/lib/api/queries.test.ts",
+        "web/src/lib/api/queries.ts",
         "web/src/lib/auth/session.test.ts",
         "web/src/lib/auth/session.ts",
+        "web/src/lib/components/auth/pages.test.ts",
         "web/src/lib/components/debts/**",
+        "web/src/lib/components/header/ask.test.ts",
+        "web/src/lib/components/header/header.css",
         "web/src/lib/components/home/HomePage.svelte",
         "web/src/lib/components/home/house/**",
         "web/src/lib/components/home/isles/**",
         "web/src/lib/components/home/month/**",
         "web/src/lib/components/isles/**",
+        "web/src/lib/components/lists/paging.ts",
         "web/src/lib/components/loading/count-up.test.ts",
         "web/src/lib/components/records/**",
         "web/src/lib/components/search/**",
         "web/src/lib/components/sheets/**",
+        "web/src/lib/components/shell/AppShell.svelte",
+        "web/src/lib/components/shell/HiddenNote.svelte",
+        "web/src/lib/components/shell/HiddenNoteCase.svelte",
+        "web/src/lib/components/shell/hidden-note.test.ts",
+        "web/src/lib/components/shell/page-width.svelte.test.ts",
+        "web/src/lib/components/shell/page-width.svelte.ts",
+        "web/src/lib/components/shell/privacy.svelte.test.ts",
+        "web/src/lib/components/shell/privacy.svelte.ts",
         "web/src/lib/components/through/**",
         "web/src/lib/pictures/**",
         "web/src/lib/stub/**",
@@ -21001,6 +21042,8 @@
         "web/src/lib/styles/pic*.css",
         "web/src/lib/styles/rec-pic.css",
         "web/src/lib/styles/search.css",
+        "web/src/lib/styles/tokens.css",
+        "web/src/lib/styles/tokens.test.ts",
         "web/src/lib/test-ids.ts",
         "web/src/lib/wealth/correct-outbox.test.ts",
         "web/src/lib/wealth/correct-outbox.ts",
@@ -21011,15 +21054,9 @@
         "web/src/lib/wealth/records.ts",
         "web/src/lib/wealth/trail.ts",
         "web/src/lib/wealth/what.ts",
-        "web/src/lib/world/**",
-        "web/osv-scanner.toml",
-        "web/pnpm-lock.yaml",
-        "web/pnpm-workspace.yaml",
-        "web/src/lib/components/shell/page-width.svelte.ts",
-        "web/src/lib/components/shell/page-width.svelte.test.ts",
-        "web/e2e/specs/search/**"
+        "web/src/lib/world/**"
       ],
-      "notes": "Arun, 29 Dec 2026: \"I want you to work on the asset details page. Make it illustrative with motion graphics and animations like you did for the debt details page.\" Its options round, docs/design/reviews/MA-501/, draws its boards. Every fact of MA-489's page stays. Estimate 5 days, as MA-496's own-page half and MA-489 together. Related: MA-489, MA-491, MA-496, MA-497, MA-471, MA-459. Arun, 1 Jan 2027, asked \"Shall I build the four designs I recommend?\": \"Build those four\". For an asset's own page that is 1b, The island through time. It retires MA-489's drawn picture page in the browser, its drawings and the layout round them; the facts, the tags, the sentences, the one editor and the What if stay. Decided on the way: the island leads and no graph comes first, but a graph Arun picked stays (MA-471, 1a; MA-459, 1a): for a pension and an investment account the graph stands under How it grew, below the island, with its ranges and its reading point; no other record's page has a graph; an investment account is a briefcase here too; a rise or a fall is a plain arrow with its figure, as the picked boards draw it. The round drew four records, a home, a deposit, an investment account and a savings account; the other eleven kinds were built from the picked design with no board of their own, told to Arun on 2 Jan 2027: a flat being built, a plot, a monthly income deposit (MIS), another deposit, a policy, a PPF, a matured certificate, shares, a monthly fund, a pension, and a record with one figure only. One engine (web/src/lib/components/through/) turns this page and a debt's (MA-505). The api sends the dates in Picture.time and still sends the old drawing. Taking that off is MA-409's; How it grew still reads the graph's figures from it, so those move first. One branch, MA-501's, builds all five stories, MA-501 to MA-505, so its code names the others' files too. Under phase 2 with the other Home, Assets and Debts pages built early. The iPhone follows its boards when Arun says."
+      "notes": "Arun, 29 Dec 2026: \"I want you to work on the asset details page. Make it illustrative with motion graphics and animations like you did for the debt details page.\" Its options round, docs/design/reviews/MA-501/, draws its boards. Every fact of MA-489's page stays. Estimate 5 days, as MA-496's own-page half and MA-489 together. Related: MA-489, MA-491, MA-496, MA-497, MA-471, MA-459. Arun, 1 Jan 2027, asked \"Shall I build the four designs I recommend?\": \"Build those four\". For an asset's own page that is 1b, The island through time. It retires MA-489's drawn picture page in the browser, its drawings and the layout round them; the facts, the tags, the sentences, the one editor and the What if stay. Decided on the way: the island leads and no graph comes first, but a graph Arun picked stays (MA-471, 1a; MA-459, 1a): for a pension and an investment account the graph stands under How it grew, below the island, with its ranges and its reading point; no other record's page has a graph; an investment account is a briefcase here too; a rise or a fall is a plain arrow with its figure, as the picked boards draw it. The round drew four records, a home, a deposit, an investment account and a savings account; the other eleven kinds were built from the picked design with no board of their own, told to Arun on 2 Jan 2027: a flat being built, a plot, a monthly income deposit (MIS), another deposit, a policy, a PPF, a matured certificate, shares, a monthly fund, a pension, and a record with one figure only. One engine (web/src/lib/components/through/) turns this page and a debt's (MA-505). The api sends the dates in Picture.time and still sends the old drawing. Taking that off is MA-409's; the page still reads from it the graph under How it grew, the title \"What each year pays\" and the rule that hides the old lead section, so those move first. One branch, MA-501's, builds all five stories, MA-501 to MA-505, so its code names the others' files too. Under phase 2 with the other Home, Assets and Debts pages built early. The iPhone follows its boards when Arun says."
     },
     {
       "key": "MA-502",
@@ -21799,7 +21836,7 @@
         "web/src/lib/wealth/what.ts",
         "web/src/lib/world/**"
       ],
-      "notes": "Arun, 29 Dec 2026: \"The pictures that we are showing on the islands or anywhere should be more relevant. Right now it shows tree blocks or something like that.\" And 30 Dec 2026: \"the different pictorial representations for properties, finances, deposits ... need to be more relevant\", while \"Assets, whatever it is, keep it the same\": the page, its islands, its turning and its sheets stay, and only the things on the islands change. Its options round, docs/design/reviews/MA-503/, draws its boards: a picture for each type of record, in 3D, flat and small. The server sends each record's type with the page. Estimate 4 days. Related: MA-496, MA-497, MA-501, MA-504, MA-505. Arun, 1 Jan 2027, asked \"Shall I build the four designs I recommend?\": \"Build those four\". For the pictures that is the first one of every pair. Decided on the way: an investment account is a briefcase everywhere, its own page included; a property says what it is from its own field (form, in kinds v5: house, flat, villa or plot), else its name, else its country, and the page says which; a stored property is moved to v5 by scripts/seed.sh upgrade, a dry run first, and the owner's own tables are his to run it on. Under phase 2 with the other Home, Assets and Debts pages built early. The iPhone follows its boards when Arun says."
+      "notes": "Arun, 29 Dec 2026: \"The pictures that we are showing on the islands or anywhere should be more relevant. Right now it shows tree blocks or something like that.\" And 30 Dec 2026: \"the different pictorial representations for properties, finances, deposits ... need to be more relevant\", while \"Assets, whatever it is, keep it the same\": the page, its islands, its turning and its sheets stay, and only the things on the islands change. Its options round, docs/design/reviews/MA-503/, draws its boards: a picture for each type of record, in 3D, flat and small. The server sends each record's type with the page. Estimate 4 days. Related: MA-496, MA-497, MA-501, MA-504, MA-505. Arun, 1 Jan 2027, asked \"Shall I build the four designs I recommend?\": \"Build those four\". For the pictures that is the first one of every pair. Decided on the way: an investment account is a briefcase everywhere, its own page included; a property says what it is from its own field (form, in kinds v5: house, flat, villa or plot), else its name, else its country, and the page says which; a stored property is moved to v5 by scripts/seed.sh upgrade, a dry run first, and the owner's own tables are his to run it on. Left, and filed as MA-510: on the Debts list, its search and Home's loan sheet, the loan on a home still being built is pictured with a bare frame, because the api does not send those lists how much of it is drawn. Under phase 2 with the other Home, Assets and Debts pages built early. The iPhone follows its boards when Arun says."
     },
     {
       "key": "MA-504",
@@ -22046,7 +22083,7 @@
         "web/src/lib/wealth/home.ts",
         "web/src/lib/world/house/**"
       ],
-      "notes": "Arun, 30 Dec 2026: \"the motion graphics and animation effects on the home page and asset page look more or less same, especially the pictures. I need the home page to have something little different. It will show the overall view of the app. Obviously, I want to see the owned and the total and the debts that I have\". It replaces the five islands MA-497 put on Home; Assets keeps them. Its options round, docs/design/reviews/MA-504/, draws its boards. Every fact of Home stays. Estimate 5 days. Related: MA-497, MA-503, MA-477, MA-484. Arun, 1 Jan 2027, asked \"Shall I build the four designs I recommend?\": \"Build those four\". For Home that is h1, The home being paid for. It retires the five islands on Home; Assets keeps them. Decided on the way: \"Repaid so far\" stays, on the loan's sheet; with a member picked, Ready and Each month stay the household's. Built with no board of its own, and told to Arun on 2 Jan 2027: the wait (the sky with the total, the cards and the months in place), the states where Home cannot be read and where the household is paused (they keep the cards Home already had), and a viewer's copy (the board with amounts hidden, every loan alike). Home's document still carries its islands, which the loan's sheet reads; taking them off is MA-409's. Under phase 2 with the other Home, Assets and Debts pages built early. The iPhone follows its boards when Arun says."
+      "notes": "Arun, 30 Dec 2026: \"the motion graphics and animation effects on the home page and asset page look more or less same, especially the pictures. I need the home page to have something little different. It will show the overall view of the app. Obviously, I want to see the owned and the total and the debts that I have\". It replaces the five islands MA-497 put on Home; Assets keeps them. Its options round, docs/design/reviews/MA-504/, draws its boards. Every fact of Home stays. Estimate 5 days. Related: MA-497, MA-503, MA-477, MA-484. Arun, 1 Jan 2027, asked \"Shall I build the four designs I recommend?\": \"Build those four\". For Home that is h1, The home being paid for. It retires the five islands on Home; Assets keeps them. Decided on the way: \"Repaid so far\" stays, on the loan's sheet; with a member picked, Ready and Each month stay the household's. Built with no board of its own, and told to Arun on 2 Jan 2027: the wait (the sky with the total, the cards and the months in place), the states where Home cannot be read and where the household is paused (they keep the cards Home already had), and a viewer's copy (the board with amounts hidden, every loan alike). A household with nothing on record keeps the earlier empty Home, not the board's street and empty plot (boards 31 to 33); MA-509's build redraws it. Home's document still carries its islands: Home still reads from them each kind's count and its change (never for a viewer, whose islands hold only what is shared with them), and on a loan's sheet Repaid so far and whether the loan bought a home; those move first, then MA-409 takes them off. Under phase 2 with the other Home, Assets and Debts pages built early. The iPhone follows its boards when Arun says."
     },
     {
       "key": "MA-505",
@@ -22468,10 +22505,17 @@
         "backend/src/mypaisa_agent/wealth/debt_sheet.py",
         "backend/src/mypaisa_agent/wealth/debt_sheet_drawn.py",
         "backend/src/mypaisa_agent/wealth/debts.py",
+        "backend/src/mypaisa_agent/wealth/debts_page.py",
+        "backend/tests/api/test_ma496_viewer_debts.py",
+        "backend/tests/debt_worlds.py",
         "backend/tests/golden/debt-drawn/**",
+        "backend/tests/golden/debts/**",
+        "backend/tests/golden/test_debt_drawn_golden.py",
         "backend/tests/unit/test_masking*.py",
         "backend/tests/unit/test_wealth_debt_drawn.py",
+        "backend/tests/unit/test_wealth_debt_sheet.py",
         "backend/tests/unit/test_wealth_debt_sheet_drawn.py",
+        "backend/tests/unit/test_wealth_debt_words.py",
         "ios/MyPaisaCore/Testing/TestIDs.swift",
         "web/CLAUDE.md",
         "web/src/lib/api-types.d.ts",
@@ -24806,7 +24850,7 @@
       "type": "Bug",
       "epic": "MA-187",
       "phase": 2,
-      "summary": "A viewer's Home lists the largest records in the order of their hidden amounts",
+      "summary": "A viewer's Home and Assets list records in the order of their hidden amounts",
       "status": "To Do",
       "labels": [
         "backend",
@@ -24819,7 +24863,7 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Filed 1 Jan 2027, seen while building MA-504; it was there before it. Every amount of Home's largest is 0 for a viewer, but the records keep the order of their real worth. Estimate 0: a small change to one list. Related: MA-504, MA-499, MA-396.",
+      "notes": "Filed 1 Jan 2027, seen while building MA-504; it was there before it. Every amount is 0 for a viewer, but the records keep the order of their real worth, on Home (its largest) and on Assets (each kind's list, and the things on its island; found by MA-501's second app test, 2 Jan 2027). A member who hides the amounts sees that order on Assets too. Estimate 0: a small change to one list. Related: MA-504, MA-499, MA-396.",
       "code": []
     },
     {
@@ -24827,7 +24871,7 @@
       "type": "Bug",
       "epic": "MA-187",
       "phase": 2,
-      "summary": "A pound loan's last payment always says it was paid by autopay, in this week's digest",
+      "summary": "A loan's last payment claims autopay, a digest or a tapped check-in that its record does not hold",
       "status": "To Do",
       "labels": [
         "backend",
@@ -24838,7 +24882,7 @@
       ],
       "ui": false,
       "design": "none",
-      "notes": "Filed 2 Jan 2027, seen while fixing MA-501's review; it was there before it, and no figure is wrong. Estimate 0: a few words in one file. Related: MA-500, MA-505.",
+      "notes": "Filed 2 Jan 2027, seen while fixing MA-501's review; it was there before it, and no figure is wrong. In pounds the line always says autopay, in a digest; in rupees it always says an owner tapped Paid on the check-in. In either, no autopay, digest or tapped check-in is claimed unless the record holds it. Estimate 0: a few words in one file. Related: MA-500, MA-505.",
       "code": []
     },
     {
@@ -24858,7 +24902,66 @@
       ],
       "ui": true,
       "design": "todo",
-      "notes": "Arun, 3 Jan 2027, on the Home built in MA-504: \"The home page can we try refining it more better, i dont get the vibe.. think about adding interactive graphs/charts along with motion graphs.. Think about proper colours and visibility.. and proper UX design.. Rest looks good\", and then \"Colour scheme should be similar to how Monzo does, and think about apple Human interface guidelines..\". Its options round, docs/design/reviews/MA-509/, draws its boards; until he picks, Home stays as MA-504 built it. Assets, Debts, the record pages, the pictures and the search stay as they are. Estimate 5 days. Related: MA-504, MA-477, MA-95.",
+      "notes": "Arun, 2 Jan 2027, on the Home built in MA-504: \"The home page can we try refining it more better, i dont get the vibe.. think about adding interactive graphs/charts along with motion graphs.. Think about proper colours and visibility.. and proper UX design.. think harder using all the best skills.. Rest looks good\", then \"Colour scheme should be similar to how Monzo does, and think about apple Human interface guidelines..\" and \"Apply this logic across all , home, assets and debts..\". Its options round, docs/design/reviews/MA-509/, settled it the same day: the house of MA-504 stays Home, refined, with five interactive charts that move it (made of, the years, money in, going out, whose). Arun: \"Lets fall back to the pictorial home page which you created in the morning\", \"And may be refine that a bit more and make it more human design centric following apple design guidelines\", \"Add some graphs and charts and make it interactive\", \"From visibility and accessibility perspective, it should be really eye catching\", \"Remember Monzo too..\". The live page was shown on 2 Jan 2027 and waits for his yes; until then nothing is built and Home stays as MA-504 built it. Assets, Debts, the record pages, the pictures and the search keep their layout and their pictures, and take the one new colour scheme with Home. Its build also redraws Home with nothing on record, which MA-504 left as the earlier page. Estimate 5 days. Related: MA-504, MA-477, MA-95.",
+      "code": []
+    },
+    {
+      "key": "MA-510",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "A loan on a home still being built is pictured with no walls in the lists, though its own page shows them",
+      "status": "To Do",
+      "labels": [
+        "backend",
+        "bug",
+        "frontend"
+      ],
+      "arch": [
+        "8.3"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Filed 2 Jan 2027, from MA-501's second review (R2-f401). On the Debts list, its search and Home's loan sheet the loan is pictured with a bare frame, because the api does not send those lists how much of it is drawn; its own page has the walls as high as the loan is drawn. The api sends that share with the debt, and the pictures take it, but for while amounts are hidden. Estimate 0: one field and the pictures that read it. Related: MA-501, MA-503, MA-505.",
+      "code": []
+    },
+    {
+      "key": "MA-511",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "On a phone, going back from a record opened in the list loses the keyboard's place",
+      "status": "To Do",
+      "labels": [
+        "bug",
+        "frontend"
+      ],
+      "arch": [
+        "8.3"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Filed 2 Jan 2027, from MA-501's second app test (QA2-s6); it was there before it. The router remembers the focused element only inside the main part, and a phone's standing sheet is drawn outside it. The same fault in the search is fixed in MA-501. Estimate 0: one file and its test. Related: MA-501, MA-502.",
+      "code": []
+    },
+    {
+      "key": "MA-512",
+      "type": "Bug",
+      "epic": "MA-187",
+      "phase": 2,
+      "summary": "The note by a loan's rate says its end date follows from the rate, also where the end date is on record",
+      "status": "To Do",
+      "labels": [
+        "backend",
+        "bug",
+        "frontend"
+      ],
+      "arch": [
+        "8.3"
+      ],
+      "ui": false,
+      "design": "none",
+      "notes": "Filed 2 Jan 2027, seen while fixing MA-501's second app test (QA2-d2); it was there before it, and no figure is wrong. The words are the stub's and the api's alike, held equal by the debts' golden files. Estimate 0: a sentence in three files. Related: MA-501, MA-505.",
       "code": []
     }
   ],

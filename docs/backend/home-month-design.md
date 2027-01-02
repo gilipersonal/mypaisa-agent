@@ -209,8 +209,9 @@ with no `Pick` is a plain row (§3, rule 9).
     on the line and the shares of one side (of what is owned, or of one loan today) stay, so the line is still drawn. What is
     owed against what is owned is left out (`owed_share`, `owed_pct`, `ours_pct`): Debts tells a viewer what is owed (Arun,
     20 Dec 2026), so the share of the two would tell them the total. Every share is sent to four places: one sent whole
-    gives both its figures back. `rest` is masked as `items` is, so a
-    viewer sees every payout's row with no amount. What a viewer is sent of the fields MA-503 and MA-504 added is in
+    gives both its figures back. Of the later payouts,
+    a viewer's `rest` holds only the payouts whose record they could open (`reads_asset`),
+    each with no amount, and `more` counts them all (rule 8). What a viewer is sent of the fields MA-503 and MA-504 added is in
     `isles-design.md` §6. The Overview and What we own and owe keep the same two rules since MA-479
     (`backend/tests/api/test_viewer_shares.py` holds all three documents to them). No sentence in the document holds an
     amount.
@@ -264,4 +265,5 @@ R1-a1).
 Golden files in `backend/tests/golden/home-page/`, written by the backend (`MP_WRITE_GOLDEN=1`) and drawn by the web's tests:
 `board.json` is the boards' made-up household (`docs/design/reviews/MA-477/kit/figures.py`); household-v5's are
 `v5.<asker>.<view>.<currency>.json`; and `viewer`, `member` (one with no tab for
-another), `nothing-owed`, `nothing-ends`, `owes-more`, `long-names` and `empty`.
+another), `viewer-one-shares` (a viewer with whom one member shares), `nothing-owed`, `nothing-ends`,
+`owes-more`, `long-names` and `empty`.

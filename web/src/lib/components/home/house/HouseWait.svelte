@@ -4,11 +4,18 @@
 	import '#lib/styles/home-house.css';
 	import { PageWidth } from '#lib/components/shell/page-width.svelte.ts';
 	import { CARD_FROM } from '#lib/components/sheets/drag.ts';
+	import { measured } from '#lib/components/through/sizes.ts';
 	import { sizeFor } from './boards.ts';
 
 	const width = new PageWidth();
 	$effect(() => width.follow(document.getElementById('main')));
+	let home: HTMLElement | undefined = $state();
 	let across = $state(0);
+	$effect(() =>
+		measured([home], () => {
+			across = home?.clientWidth ?? 0;
+		})
+	);
 	const size = $derived(sizeFor(width.width < CARD_FROM, across || width.width - 64));
 </script>
 
@@ -16,7 +23,7 @@
 	{#each { length: n } as _, i (i)}<i class="mp-skel skl"></i>{/each}
 {/snippet}
 
-<div class="hh-home hh-wait" data-size={size} aria-hidden="true" bind:clientWidth={across}>
+<div class="hh-home hh-wait" data-size={size} aria-hidden="true" bind:this={home}>
 	<div class="hh-stage">
 		<div class="hh-top">{@render bars(2)}</div>
 		<div class="hh-sight"></div>

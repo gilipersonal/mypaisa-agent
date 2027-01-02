@@ -11,6 +11,7 @@ import { thingOf } from '../isles/islands.ts';
 import { SIGN } from '../isles/mini.ts';
 import { inPage } from '../records/isles/find.ts';
 import type { IslesPage } from '../records/isles/front.svelte.ts';
+import { household, type Person } from './people.ts';
 import type { FindFacet, FindPic, FindRecord, FindSource, FindTag, FindType } from './types.ts';
 import { ASSET_TYPES, KINDS, ON_DEBTS, placeOf, SOON } from './words.ts';
 
@@ -20,12 +21,13 @@ const LINES = ['ISA', 'GIA'];
 
 interface Here {
 	isles: Isles;
+	people: readonly Person[];
 	currency: DisplayCurrency;
 	hidden: boolean;
 }
 
-const labelsOf = ({ isles }: Here, { who }: IsleThing): string[] =>
-	who.map((id) => isles.members.find((m) => m.id === id)?.label ?? id);
+const labelsOf = ({ people }: Here, { who }: IsleThing): string[] =>
+	who.map((id) => people.find((m) => m.id === id)?.label ?? id);
 
 /** Its name without who holds it, or whose it is where that is how two are told apart. */
 function nameOf({ name, held }: IsleThing, whose: readonly string[]): string {
@@ -159,7 +161,7 @@ function subsOf(isle: Isle): FindType[] {
 	});
 }
 
-const facets = ({ isles }: Here): FindFacet[] => [
+const facets = ({ people }: Here): FindFacet[] => [
 	{ id: 'type', narrow: true },
 	{ id: 'sub', narrow: true },
 	{ id: 'year', title: 'When it ends', narrow: true },
@@ -168,7 +170,7 @@ const facets = ({ isles }: Here): FindFacet[] => [
 		id: 'who',
 		title: 'Whose',
 		narrow: true,
-		values: isles.members.map(({ label }) => ({ id: label, label }))
+		values: people.map(({ label }) => ({ id: label, label }))
 	},
 	{ id: 'where', title: 'Where', narrow: true },
 	{ id: 'held', title: 'Who holds it', least: 2 }
@@ -183,7 +185,9 @@ export function assetsSource(
 	{ isles, currency }: Pick<IslesPage, 'isles' | 'currency'>,
 	o: { hidden: boolean; year: number }
 ): FindSource {
-	const here: Here = { isles, currency, hidden: o.hidden || isles.even === true };
+	// one person's view names nobody
+	const people = [...isles.members, ...household().filter((p) => !isles.members.some((m) => m.id === p.id))];
+	const here: Here = { isles, people, currency, hidden: o.hidden || isles.even === true };
 	return {
 		page: 'assets',
 		hidden: here.hidden,

@@ -1,6 +1,8 @@
 """A record's key details (MA-452, board Web v4 · Key details): the section just above Files on every asset's and every
-debt's sheet, its rows always present and always in one order, each "Not applicable" where the record has none. A
-pension's page lists its own instead, and only those it has (MA-471, `wealth/pension_sheet.py`).
+debt's sheet, the rows below always present and always in one order, each "Not applicable" where the record has none.
+A pension's page lists its own instead, and only those it has (MA-471, `wealth/pension_sheet.py`). A debt has one row
+more, for an admin alone, on a loan with its terms and no rate on record: Rate, just before Read from, with the pencil
+that adds it (`details_of`, `wealth/debt_sheet.py`).
 
 **The rows**, from the record's own fields (kinds' newest versions, `seed/kinds.json`):
 

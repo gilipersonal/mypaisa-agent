@@ -207,3 +207,14 @@ export const TIMES: Record<AssetWhat, () => Timeline> = {
 	sipp: () => pension(3, false),
 	nps: () => pension(5)
 };
+
+/** The same record with other amounts on it: its dates, its payments and what is said of it as they were, and each length
+ * that an amount is drawn by another one, the largest of them `by` of what it was. */
+export const otherAmounts = (time: Timeline, by: number): Timeline => ({
+	...time,
+	stops: time.stops.map((stop, i) => ({
+		...stop,
+		...(stop.size === undefined ? {} : { size: Math.max(0.001, stop.size * by * (1 - 0.11 * (i % 4))) }),
+		...(stop.line === undefined ? {} : { line: Math.min(1, stop.line * (0.35 + 0.2 * (i % 3))) })
+	}))
+});

@@ -9,6 +9,7 @@ import { looksOf } from '../debts/isle/look.ts';
 import { endWord, monthOf, monthSaid, sayMonth, shortName, yearOf } from '../debts/page/months.ts';
 import type { RangePage } from '../debts/page/walk.svelte.ts';
 import type { DebtLook } from '../debts/parts.ts';
+import { household } from './people.ts';
 import type { FindFacet, FindPic, FindRecord, FindSource, FindTag, FindType } from './types.ts';
 import { ASKS, DEBT_TYPES, ON_ASSETS, placeOf } from './words.ts';
 
@@ -19,16 +20,18 @@ const picOf = (look: DebtLook): FindPic => ({
 	debt: look
 });
 
-/** The members by their names: the page's own table of them, or the one a debt that is theirs alone is under. */
+/** The members by their names: the page's own table of them, the one a debt that is theirs alone is under, or the
+ * household's. */
 function namesOf({ summary, drawn }: RangePage): (id: string) => string {
 	const parts = summary.chart?.switches.find((s) => s.id === 'member')?.parts ?? [];
 	const alone = drawn.debts.flatMap((d) => (d.owners.length === 1 ? [{ id: d.owners[0], label: d.who }] : []));
-	return (id) => [...parts, ...alone].find((p) => p.id === id)?.label ?? id.slice(0, 1).toUpperCase() + id.slice(1);
+	const all = [...parts, ...alone, ...household()];
+	return (id) => all.find((p) => p.id === id)?.label ?? id.slice(0, 1).toUpperCase() + id.slice(1);
 }
 
-/** Nothing is owed on it: said only where an amount may be, for a hidden one is 0 too. */
+/** Nothing is owed on it, as on a card in credit: said only where an amount may be, for a hidden one is 0 too. */
 const isClear = ({ end, now }: DebtOnPage, hidden: boolean): boolean =>
-	end.how === 'clear' || (end.how === 'revolving' && !hidden && !/[1-9]/.test(now.amount));
+	end.how === 'clear' || (end.how === 'revolving' && !hidden && !(Number(now.amount) > 0));
 
 const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
 
@@ -54,14 +57,12 @@ function plannedOf({ end }: DebtOnPage): FindRecord['planned'] {
 
 function tagsOf(debt: DebtOnPage, hidden: boolean): FindTag[] {
 	const undated = debt.end.how === 'none' && debt.end.recorded === undefined;
-	const said: Record<string, FindTag | undefined> = {
-		pay: debt.pay && { id: 'pay', words: 'monthly payment', say: 'A payment each month' },
-		clear: isClear(debt, hidden)
-			? { id: 'clear', words: 'paid off full clear cleared', say: 'Paid in full' }
-			: undefined,
-		open: undated ? { id: 'open', words: 'open', say: 'No end date on record' } : undefined
+	const said: Record<string, Omit<FindTag, 'id' | 'words'> | undefined> = {
+		pay: debt.pay && { say: 'A payment each month' },
+		clear: isClear(debt, hidden) ? { say: 'Nothing owed', weak: 'owed' } : undefined,
+		open: undated ? { say: 'No end date on record' } : undefined
 	};
-	return ASKS.flatMap(({ id }) => said[id] ?? []);
+	return ASKS.flatMap(({ id, words }) => (said[id] ? [{ id, words, ...said[id] }] : []));
 }
 
 function stateOf(debt: DebtOnPage, tags: readonly FindTag[]): string {
@@ -70,7 +71,8 @@ function stateOf(debt: DebtOnPage, tags: readonly FindTag[]): string {
 }
 
 /** When it ends, as the card of the one in front has it (`FrontBody`). */
-function endFact({ end }: DebtOnPage, state: string): FindRecord['facts'][number] {
+function endFact({ end }: DebtOnPage, state: string, clear: boolean): FindRecord['facts'][number] {
+	if (clear) return { label: 'Today', text: state };
 	const label = end.how === 'payoff' && !goneBy(end) ? 'Planned payoff' : 'Ends';
 	if (end.month === undefined)
 		return { label, text: end.recorded ? `${end.recorded}, its end date on record` : state || 'Not on record' };
@@ -86,7 +88,7 @@ function recordOf(debt: DebtOnPage, look: DebtLook, names: (id: string) => strin
 	const state = stateOf(debt, tags);
 	const facts: FindRecord['facts'] = [
 		{ label: 'Whose', text: [debt.who, place.name].filter(Boolean).join(', ') },
-		endFact(debt, state),
+		endFact(debt, state, isClear(debt, hidden)),
 		...(debt.pay ? [{ label: 'Each month', fig: debt.pay.fig }] : [])
 	];
 	return {

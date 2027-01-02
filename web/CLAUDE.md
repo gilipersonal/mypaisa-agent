@@ -106,8 +106,10 @@ web/
 - **Search** (MA-502) is `components/search/`, one for Assets and Debts: `assets.ts` and `debts.ts` say what a page has,
   `words.ts` what people call it, `match.ts` what answers. Choosing a record opens its own page, on both pages.
   Choosing a type brings its island to the front on Assets with its records, and on Debts that kind's loans together,
-  listed. The field is there whenever there is a record. It shows only the api's figures and adds none up. "Looked at
-  lately" is record ids on the device, dropped at sign-out and when someone signs in. ⌘K's palette is another thing.
+  listed. The panel fits the room over the tab bar and the keyboard (`room.ts`), and members' names come from
+  `/v1/members` (`people.ts`), since one person's view names nobody. The field is there whenever there is a record. It
+  shows only the api's figures and adds none up. "Looked at lately" is record ids on the device, dropped at sign-out and
+  when someone signs in. ⌘K's palette is another thing.
 - **The page shell:** pages sit inside the shell in `components/shell/`; the design system's adaptive shell
   (`.mp-app`, `.mp-shell`, `.mp-cols`) arrives with the first real screens (MA-199, MA-183 to MA-185).
 

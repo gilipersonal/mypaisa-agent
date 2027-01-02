@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { heir, madeAgain, tellerOf } from './hand.ts';
+import { heir, isLost, madeAgain, openerOf, tellerOf } from './hand.ts';
 
 const node = (name: string, there = true, inert = false) => ({
 	name,
@@ -31,5 +31,25 @@ describe('the reader who sees nothing of it', () => {
 		expect(madeAgain(pressed(undefined, '.dh-rest .dh-acts'))).toBe('.dh-rest .dh-acts .dl-btn');
 		expect(madeAgain(pressed()), 'the picture, or the page').toBe('');
 		expect(madeAgain(undefined)).toBe('');
+	});
+	it('MA-505 QA2-d4: the focus on the page’s whole main part is nowhere, and what was tapped is where it was', () => {
+		interface Node {
+			name: string;
+			contains: (one: Node | null) => boolean;
+		}
+		const holds = (name: string, ...held: Node[]): Node => {
+			const one: Node = { name, contains: (other) => other === one || held.some((h) => h.contains(other)) };
+			return one;
+		};
+		const label = holds('label');
+		const stage = holds('stage', label);
+		const row = holds('row');
+		const main = holds('main', stage, row);
+		const body = holds('body', main);
+		expect([null, body, main].map((on) => isLost(on, stage))).toEqual([true, true, true]);
+		expect([label, row].map((on) => isLost(on, stage))).toEqual([false, false]);
+		expect(openerOf(label, main, stage), 'Safari gives a tapped button no focus').toBe(label);
+		expect(openerOf(undefined, label, stage), 'by the keyboard').toBe(label);
+		expect(openerOf(undefined, main, stage), 'the picture itself was pressed').toBeUndefined();
 	});
 });

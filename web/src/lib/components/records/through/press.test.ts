@@ -117,6 +117,22 @@ describe('MA-501: the dates a page has', () => {
 		expect(sum(['left'])).toBeUndefined();
 	});
 
+	it('MA-501 R2-f304: what a deposit pays in all is named as a total, beside what is paid out and what is to come', () => {
+		const { picture: own } = JSON.parse(
+			readFileSync(
+				fileURLToPath(new URL('../../../../../../backend/tests/golden/pictures/payouts.json', import.meta.url)),
+				'utf8'
+			)
+		) as { picture: Picture };
+		const time = timelineOf({ value: gbp('1') }, own);
+		expect(time.stops[time.here]?.pairs?.map((p) => p.label)).toEqual([
+			'Paid out by then',
+			'Still in it',
+			'To come',
+			'Payouts in all'
+		]);
+	});
+
 	it('MA-501 R1-f202 R1-f302: a record that is read again stays at today’s figure, or on the date it was at', () => {
 		const was = timeOf([stop('value:0', { day: '2026-04-30' })]);
 		const more = timeOf(
@@ -499,6 +515,18 @@ describe('MA-501: what a press belongs to', () => {
 		expect([isLit({ id: 'x' }, ['x']), isLit({ id: 'x' }, ['y'])]).toEqual([true, false]);
 		const time = timeOf([stop('a'), stop('b')]);
 		expect([dateOf(fact('x', { lights: ['b'] }), time), dateOf(fact('x'), time)]).toEqual([1, undefined]);
+	});
+
+	it('MA-501 R2-f301: a figure of several dates, or of the date it opens on, is said of its part and turns to none', () => {
+		const time = timeOf([stop('a'), stop('b'), stop('c'), stop('d')], 1);
+		const at = (...lights: string[]) => dateOf(fact('x', { lights }), time);
+		// interest so far, the same with one quarter in, and the premiums still to pay
+		expect([at('sofar', 'a', 'b'), at('sofar', 'b'), at('premiums', 'c', 'd')]).toEqual([
+			undefined,
+			undefined,
+			undefined
+		]);
+		expect([at('bought', 'a'), at('d')]).toEqual([0, 3]);
 	});
 
 	it('MA-501: an event knows its date where the picture has it', () => {

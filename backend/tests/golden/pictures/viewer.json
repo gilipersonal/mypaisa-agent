@@ -2678,16 +2678,7 @@
 						}
 					},
 					{
-						"text": " added makes it "
-					},
-					{
-						"fig": {
-							"amount": "0",
-							"currency": "INR"
-						}
-					},
-					{
-						"text": "."
+						"text": " added."
 					}
 				]
 			},
@@ -2704,7 +2695,7 @@
 						}
 					},
 					{
-						"text": " to come makes it "
+						"text": " to come, "
 					},
 					{
 						"fig": {
@@ -2713,7 +2704,7 @@
 						}
 					},
 					{
-						"text": "."
+						"text": " in all by then."
 					}
 				]
 			},
@@ -2730,7 +2721,7 @@
 						}
 					},
 					{
-						"text": " to come makes it "
+						"text": " to come, "
 					},
 					{
 						"fig": {
@@ -2739,7 +2730,7 @@
 						}
 					},
 					{
-						"text": "."
+						"text": " in all by then."
 					}
 				]
 			},

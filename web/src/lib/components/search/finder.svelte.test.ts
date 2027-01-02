@@ -44,6 +44,15 @@ describe('MA-502: the question', () => {
 		expect(f.follows('world')).toBe(true);
 	});
 
+	it('MA-502 QA2-s6: coming to the record it opened is not the way back from it, which is said once', () => {
+		const f = open();
+		expect(f.cameBack(undefined)).toBe(false);
+		f.leave();
+		expect([f.cameBack('world'), f.follows('world')]).toEqual([false, false]);
+		expect([f.cameBack(undefined), f.cameBack(undefined)]).toEqual([true, false]);
+		expect(f.follows('world')).toBe(true);
+	});
+
 	it('MA-502 R1-f711: how many is said with the one the keys are at, and with nothing found what to try', () => {
 		const f = open();
 		expect(f.said).toBe('');
@@ -53,6 +62,14 @@ describe('MA-502: the question', () => {
 		expect(f.said).toBe('Nothing found. The nearest type is Pensions.');
 		f.type('zzz');
 		expect(f.said).toMatch(/^Nothing found\. \w+/);
+	});
+
+	it('MA-502 R2-f702: the word a slip was taken for is said with how many', () => {
+		const f = open();
+		f.type('bulliom');
+		expect(f.said).toBe('1 found for “bullion”. Silver bees');
+		f.type('bullion');
+		expect(f.said).toBe('1 found. Silver bees');
 	});
 
 	it('MA-502 R1-f713: where the keys stand is shown once an arrow is pressed, and not for a finger or another word', () => {

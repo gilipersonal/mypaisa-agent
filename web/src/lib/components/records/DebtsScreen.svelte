@@ -150,7 +150,9 @@
 			</div>
 		</Msg>
 	{:else if record.data}
-		<Sheet sheet={record.data} back={{ href: '/debts', label: 'All debts' }} wide={width.wide} {look} />
+		{#key record.data.id}
+			<Sheet sheet={record.data} back={{ href: '/debts', label: 'All debts' }} wide={width.wide} {look} />
+		{/key}
 	{:else if record.isError}
 		<Msg
 			icon="refresh-cw"

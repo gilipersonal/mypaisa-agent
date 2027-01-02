@@ -6,7 +6,7 @@
 	"sub": "Closed Dec 2026",
 	"value": {"amount": "75", "currency": "GBP"},
 	"valueNote": "last on record",
-	"line": "Owed today. £75 is on the statement.",
+	"line": "Closed Dec 2026. £75 was the last figure on record. The Thu 26 Nov statement’s balance was £75.",
 	"chips": [{"tone": "neutral", "icon": "circle-check", "text": "Closed Dec 2026"}],
 	"admin": true,
 	"ask": "Ask about Banyan card",
@@ -20,7 +20,7 @@
 			"stats": [
 				{"id": "statement", "label": "Statement", "fig": {"amount": "75", "currency": "GBP"}, "note": "Thu 26 Nov"},
 				{"id": "minimum", "label": "Minimum", "fig": {"amount": "25", "currency": "GBP"}, "note": "due Mon 21 Dec"},
-				{"id": "paid", "label": "Paid", "fig": {"amount": "0", "currency": "GBP"}, "note": "not yet"}
+				{"id": "paid", "label": "Paid", "fig": {"amount": "0", "currency": "GBP"}, "note": "none on record"}
 			],
 			"note": "A card has no end date and no pencil: its balance, due date and minimum come from each statement, sent in the chat.",
 			"noteIcon": "info"

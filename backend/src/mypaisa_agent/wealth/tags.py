@@ -9,6 +9,7 @@ from typing import Final, Literal, NamedTuple
 from mypaisa_agent.domain.assets import LiquidityId, NatureId, Tags
 from mypaisa_agent.domain.home import Holding
 from mypaisa_agent.domain.kinds import EventType, Liquidity
+from mypaisa_agent.domain.money import Money
 from mypaisa_agent.domain.numbers import decimal_text
 from mypaisa_agent.domain.records import Event, RecordStatus
 from mypaisa_agent.wealth.valuation import PENSIONS
@@ -39,6 +40,12 @@ SIDE_OF: Final[Mapping[LiquidityId, CardTotal]] = {
     "locked_in": "locked",
     "illiquid": "locked",
 }
+
+
+def is_put_in_at_once(holding: Holding) -> bool:
+    """Whether what went in, with no payment of it on record, did so on the day it opened: a deposit's principal. A
+    total put in, a policy's and a PPF's may have gone in over years."""
+    return not isinstance(holding.state.attrs.get("invested"), Money) and holding.record.kind not in HELD_KINDS
 
 
 def ended_of(holding: Holding) -> str | None:

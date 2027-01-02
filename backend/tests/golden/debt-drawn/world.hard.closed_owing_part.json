@@ -6,7 +6,7 @@
 	"sub": "Closed Dec 2026",
 	"value": {"amount": "75", "currency": "GBP"},
 	"valueNote": "last on record",
-	"line": "Owed today. £75 is owed. The Thu 26 Nov statement’s balance was £100.",
+	"line": "Closed Dec 2026. £75 was the last figure on record. The Thu 26 Nov statement’s balance was £100.",
 	"chips": [{"tone": "neutral", "icon": "circle-check", "text": "Closed Dec 2026"}],
 	"admin": true,
 	"ask": "Ask about Reed card",
@@ -20,7 +20,7 @@
 			"stats": [
 				{"id": "statement", "label": "Statement", "fig": {"amount": "100", "currency": "GBP"}, "note": "Thu 26 Nov"},
 				{"id": "minimum", "label": "Minimum", "fig": {"amount": "25", "currency": "GBP"}, "note": "due Mon 21 Dec"},
-				{"id": "paid", "label": "Paid", "fig": {"amount": "25", "currency": "GBP"}, "note": "so far"}
+				{"id": "paid", "label": "Paid", "fig": {"amount": "25", "currency": "GBP"}, "note": "on record"}
 			],
 			"note": "A card has no end date and no pencil: its balance, due date and minimum come from each statement, sent in the chat.",
 			"noteIcon": "info"

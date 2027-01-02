@@ -15,3 +15,7 @@
 - **Waiting.** The sky stands with the total, the cards and the months in their places while Home's figures are read.
 - **Could not be read, and paused.** Both keep the cards Home already had.
 - **A viewer's copy.** It is the board with amounts hidden, every storey and every loan alike.
+
+**Built, but not to its board.** A household with nothing on record keeps the earlier empty Home, not the board's street and empty plot (boards 31 to 33). MA-509's build redraws it.
+
+**Settled by the second app test, 2 Jan 2027, and on no board.** In a short window (a phone on its side) the month, the next loan's button and the line of months share one row, and under 560 px wide that button is left out. On a phone the sign of loans paid off counts them ("2 loans paid off") where their names are long, and is not drawn where it has no room. A viewer who presses Show amounts reads "Amounts stay hidden for viewers."

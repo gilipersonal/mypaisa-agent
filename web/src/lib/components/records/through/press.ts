@@ -26,6 +26,9 @@ function namedDay(note: string): [name: string, label: string] {
 const sameFig = (a: Fig | undefined, b: Fig | undefined): boolean =>
 	a !== undefined && a.currency === b?.currency && Number(a.amount) === Number(b.amount);
 
+/** The end of a sum that reads on from its "=", named as it must be where it stands by itself. */
+const ALONE: Partial<Record<string, string>> = { 'in payouts': 'Payouts in all' };
+
 /** The picture's sums that the page does not say already: what is still to come, what is paid out in all. One is said where
  * a figure of the record or the date it opens on has that amount, and where another date has it as the same thing: what
  * is paid out by a later day may come to as much as what is still to come, and says nothing of it. */
@@ -46,7 +49,11 @@ function unsaid(picture: Picture, { stops, here }: Pick<Timeline, 'stops' | 'her
 	const taken = new Set(stops.flatMap((s) => (s.pairs ?? []).map((p) => p.key)));
 	return (picture.sums ?? [])
 		.filter((s) => !said.some((fig) => sameFig(fig, s.fig)) && !elsewhere(s))
-		.map(({ key, label, fig }) => ({ key: taken.has(key) ? `all:${key}` : key, label: capital(label), fig }));
+		.map(({ key, label, fig }) => ({
+			key: taken.has(key) ? `all:${key}` : key,
+			label: ALONE[label] ?? capital(label),
+			fig
+		}));
 }
 
 /** The record's dates; from an api that sends none, today's figure alone. Its latest says what nothing else does. */
@@ -181,6 +188,9 @@ export function seasonsAt(
 /* ---------- what stands beside the picture ---------- */
 
 /** The words beside the picture: a date's, a part's gone near to, or a figure's that is tried. */
+/** What a correction of the value came to: kept, waiting in this browser, or refused. */
+export type Told = 'saved' | 'waiting' | 'refused';
+
 export interface Said {
 	kind: 'date' | 'part' | 'try';
 	name: string;
@@ -357,10 +367,12 @@ export const litOf = (stop: TimeStop | undefined, near: string | null): readonly
 export const isLit = (fact: Pick<PicFact, 'lights' | 'id'>, lit: readonly string[]): boolean =>
 	(fact.lights ?? [fact.id]).some((key) => lit.includes(key));
 
-/** The stop a figure is about where it is one of the record's dates ("Price paid"), which the picture then goes to. */
-export function dateOf(fact: PicFact, time: Timeline): number | undefined {
-	const i = time.stops.findIndex((s) => fact.lights?.includes(s.id));
-	return i < 0 ? undefined : i;
+/** The stop a figure is about where it is one of the record's dates ("Price paid"), which the picture then goes to. One of
+ * several dates, as interest so far is, has its amount on none of them, and one of the date it opens on is in front at
+ * rest already: both are said of their part instead. */
+export function dateOf(fact: Pick<PicFact, 'lights'>, time: Timeline): number | undefined {
+	const [at, ...more] = time.stops.flatMap((s, i) => (fact.lights?.includes(s.id) ? [i] : []));
+	return more.length > 0 || at === time.here ? undefined : at;
 }
 
 /** The date an event happened on, where the picture has it. */

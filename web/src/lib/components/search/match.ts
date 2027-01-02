@@ -2,9 +2,9 @@
  * one type and its records, what was found, or nothing. Every word must begin a word of the record. Pure: it compares,
  * counts records and puts them in order; an amount is compared to order by size and is never added up. */
 import type { Fig } from '#lib/wealth/overview.ts';
-import { pieces as masked } from '../records/mask.ts';
+import { pieces as masked, spoken } from '../records/mask.ts';
 import {
-	askedWords, fits, queryOf, saidIn, slipped, STOP, takenFor, wordsIn, type Query, type Said, type Vocab
+	askedWords, fits, joined, queryOf, saidIn, slipped, STOP, takenFor, wordsIn, type Query, type Said, type Vocab
 } from './letters.ts'; // prettier-ignore
 import type { FacetId, FindFacet, FindMark, FindOther, FindRecord, FindSource, FindType, Sort } from './types.ts';
 import { KNOWN, MONTHS } from './words.ts';
@@ -82,12 +82,22 @@ function bagOf(record: FindRecord, kind: FindType | undefined, sub: FindType | u
 		// by its month in full, and by the words that are on the page
 		['when', end && `${end.year} ${month} ${end.say}`, end?.say],
 		['when', planned?.words, planned?.say],
-		...record.tags.map((t): [Field, string, string] => ['tag', `${t.words} ${t.say}`, t.say]),
+		...record.tags.flatMap(({ words, say, weak }): [Field, string, string][] =>
+			weak === undefined
+				? [['tag', `${words} ${say}`, say]]
+				: [
+						['tag', words, say],
+						['weak', weak, say]
+					]
+		),
 		['sub', sub && [sub.name, ...sub.words].join(' '), sub?.each],
 		['weak', sub?.weak?.join(' ')],
 		['sub', record.also]
 	];
-	return said.flatMap(([f, text = '', why = '']) => saidIn(open(text, hidden)).map((word) => ({ ...word, f, why })));
+	return said.flatMap(([f, text = '', why = '']) => {
+		const told = open(text, hidden);
+		return [...saidIn(told), ...joined(told).map(({ w }) => ({ w, said: w }))].map((word) => ({ ...word, f, why }));
+	});
 }
 
 /** A word may be in the plural on a record: where it was ever written as it is compared, that is how it is shown. */
@@ -111,7 +121,8 @@ export function indexOf(source: FindSource): Index {
 	}));
 	const bits = rows.flatMap((r) => r.bag);
 	const types = kinds.flatMap((k) => k.bag);
-	const meant = (of: readonly Bit[]) => [...new Set([...of.map((b) => b.w), ...types])].filter((w) => !STOP.has(w));
+	const meant = (of: readonly Bit[]) =>
+		[...new Set([...of.map((b) => b.w), ...types])].filter((w) => !STOP.has(w) && !w.includes('&'));
 	return {
 		source,
 		rows,
@@ -148,7 +159,11 @@ export function valuesOf(record: FindRecord, f: FacetId): readonly string[] {
 export const passes = (record: FindRecord, marks: readonly FindMark[]): boolean =>
 	marks.every((m) => valuesOf(record, m.f).includes(m.v));
 
-export function labelOf({ source }: Index, f: FacetId, v: string): string {
+/** Its name on a chip, with any amount in it covered while amounts are hidden, as the answers cover it. */
+export const labelOf = (index: Index, f: FacetId, v: string): string =>
+	spoken(nameOf(index, f, v), index.source.hidden);
+
+function nameOf({ source }: Index, f: FacetId, v: string): string {
 	if (f === 'year') return v === String(source.year) ? 'This year' : v;
 	if (f === 'type') return source.types.find((t) => t.id === v)?.name ?? v;
 	if (f === 'sub') {
@@ -319,9 +334,9 @@ function starts(name: string, text: string, first: Query | undefined): boolean {
 	return name.toLowerCase().startsWith(text) || (first?.like !== undefined && fits(first, wordsIn(name)[0] ?? ''));
 }
 
-/** A word asked for, and the words it may have been meant as: in four letters, fewer of them. */
-const ask = ({ vocab, sure }: Index, { w }: Said): Query =>
-	queryOf(w, w.length > 4 ? vocab : { ...vocab, meant: sure });
+/** A word asked for, and the words it may have been meant as: in four letters, as it was typed, fewer of them. */
+const ask = ({ vocab, sure }: Index, { w, said }: Said): Query =>
+	queryOf(w, said.length > 4 ? vocab : { ...vocab, meant: sure });
 
 export function answer(index: Index, asked: Asked, hidden: boolean): Answer {
 	const { text, marks, sort } = asked;

@@ -311,7 +311,7 @@ export function drawnWorld(o: WorldOptions): World {
 				node.classList.toggle('wf-out', keep != null && !keep(id, isle.isle.id));
 	}
 	function build(): void {
-		scene.build(isles, stones, hidden);
+		scene.build(isles, stones, hidden, o.today);
 		lightUp();
 		for (const s of stones) dials.set(`left:${s.id}`, dials.get(`left:${s.id}`, 1));
 		for (const kind of kinds) {

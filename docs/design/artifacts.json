@@ -57,8 +57,8 @@
         "scripts/boards_page/viewer.html"
       ],
       "note": "index.html is built by scripts/boards_page/build.py from the three board folders; see its docstring for the publish. Retired by MA-296 on 30 Oct 2026 and kept in sync again since MA-324.",
-      "sources_sha256": "1f3ef213aa2326bbc6eaec6322f074639fc97310031d3586c952ab93e0f383d1",
-      "version": "1798869086-d4d5",
+      "sources_sha256": "8ac0c699bb997306008eb2dbc67f031ef0dfb4b3a88456f821fad31512c5c953",
+      "version": "1798898580-cf5d",
       "published_at": "2027-01-02"
     },
     {
@@ -368,6 +368,12 @@
       "url": "https://claude.ai/artifact/PUzQeQxNox1FSaFL9C23hP",
       "status": "record",
       "note": "MA-501 to MA-505, 1 Jan 2027: a picture for every kind of asset and debt, three live Homes (h1 to h3), three live designs of an asset's and a debt's own page (1a with d1, 1b with d2, 1c with d3) and two of the search (2a, 2b); a dated record. Arun picked 1b with d2, 2b, h1 and the first picture of every pair on 1 Jan 2027. Its page is docs/design/reviews/MA-501/options.html, published as index.html beside the files docs/design/reviews/MA-501/kit/gather.cjs lists, and its decisions are the decision.md of each of the five. Version 1798807573-cc35."
+    },
+    {
+      "name": "MA-509 refined Home",
+      "url": "https://claude.ai/artifact/FuxdqVnmrnCd5MzvVCuQuz",
+      "status": "record",
+      "note": "MA-509, 2 Jan 2027: the house of MA-504 refined, with five charts that move it, live on four devices, and the new colours on Home, Assets, Debts, a pension, a deposit and the mortgage beside today's. Its page is docs/design/reviews/MA-509/options.html, published as index.html beside the files docs/design/reviews/MA-509/kit/gather.cjs lists. Version 1798894632-c853."
     }
   ]
 }

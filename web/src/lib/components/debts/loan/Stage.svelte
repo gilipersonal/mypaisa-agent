@@ -24,6 +24,7 @@
 	import Ruler from '../../through/Ruler.svelte';
 	import Scene from '../../through/Scene.svelte';
 	import Sky from '../../through/Sky.svelte';
+	import { measured } from '../../through/sizes.ts';
 	import { seasonOf, skyHour } from '../../through/sky.ts';
 	import type { Box, PartPlate, Through } from '../../through/types.ts';
 	import { spoken } from '../card/days.ts';
@@ -31,11 +32,11 @@
 	import { holdOf, type HoldPart } from '../hold/subject.ts';
 	import type { DebtDrawn } from '#lib/wealth/debt-drawn.ts';
 	import type { Known } from '../known.ts';
-	import { heir, madeAgain, tellerOf } from './hand.ts';
+	import { heir, isLost, madeAgain, openerOf, tellerOf } from './hand.ts';
 	import Range from './Range.svelte';
 	import { mostFrom } from './range.ts';
-	import { figOf, groundOf, padOf, payFigOf, rangeUnder, SHORT_FIG } from './room.ts';
-	import type { Act, Move, Pair, Story } from './story.ts';
+	import { figOf, groundOf, overOf, padOf, payFigOf, rangeUnder, SHORT_FIG, SHORT_NEAR } from './room.ts';
+	import { mainAt, type Act, type Move, type Pair, type Story } from './story.ts';
 
 	let {
 		story,
@@ -184,6 +185,8 @@
 	}
 	/** What led near to a part, and where the same one is found once it is made again. */
 	let opener: HTMLElement | undefined;
+	/** The button under the last press: Safari gives none the focus when it is tapped. */
+	let button: HTMLElement | undefined;
 	let again = '';
 	let away = $state<HTMLButtonElement>();
 	let stage = $state<HTMLElement>();
@@ -191,7 +194,7 @@
 	function approach(part: HoldPart): void {
 		if (story.near(part, at) === null) return;
 		if (near === null) {
-			opener = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
+			opener = openerOf(button, document.activeElement as HTMLElement | null, stage);
 			again = madeAgain(opener);
 		}
 		near = part;
@@ -225,7 +228,7 @@
 	/* ---------- where the focus is, once what had it has gone ---------- */
 
 	const named = (one: string): HTMLElement | null => stage?.querySelector<HTMLElement>(one) ?? null;
-	const lost = (): boolean => document.activeElement === null || document.activeElement === document.body;
+	const lost = (): boolean => isLost(document.activeElement, stage);
 	/** To one of these that is still there, else to the ruler, or to the labels of an island that is turned to no other place. */
 	function focused(...first: readonly (HTMLElement | null | undefined)[]): void {
 		heir([...first, named('[role="slider"]'), named('[data-plate]')])?.focus({ preventScroll: true });
@@ -315,7 +318,11 @@
 	);
 	const packed = $derived(beside && close && near === 'pay');
 	const fig = $derived(
-		packed ? payFigOf({ height, ground: ground.ground, large }) : ground.short ? Math.min(SHORT_FIG, large) : large
+		packed
+			? payFigOf({ height, ground: ground.ground, large })
+			: ground.short
+				? Math.min(close ? SHORT_NEAR : SHORT_FIG, large)
+				: large
 	);
 	/** As today's labels have it, so that it stays where it is while the months go by. */
 	const aside = $derived.by(() => {
@@ -356,18 +363,11 @@
 	$effect(() => {
 		if (!stage || !probe) return;
 		const [own, long] = [stage, probe];
-		const measure = (): void => {
+		return measured([own, long], () => {
 			width = own.clientWidth;
 			wide = long.offsetWidth / 100;
 			void tick().then(fitted);
-		};
-		const seen = new ResizeObserver(measure);
-		seen.observe(own);
-		seen.observe(long);
-		measure();
-		return () => {
-			seen.disconnect();
-		};
+		});
 	});
 	$effect(() => {
 		const shape = [fig, hidden, phone, beside];
@@ -429,8 +429,15 @@
 		await new Promise((done) => setTimeout(done, 380));
 		await goto(resolve(back.href));
 	}
+	const main = $derived(mainAt(story, at));
 	const off = $derived(beside ? words.left * 0.5 + 200 : 0);
 </script>
+
+<svelte:document
+	onclickcapture={(e: MouseEvent) => {
+		button = e.target instanceof Element ? (e.target.closest<HTMLElement>('button') ?? undefined) : undefined;
+	}}
+/>
 
 {#snippet pair(p: Pair)}
 	<div class="dh-pair" class:has={p.bed}>
@@ -491,14 +498,15 @@
 
 {#snippet acts()}
 	<div class="dh-acts">
-		{#if story.main}{@render one(story.main, true)}{/if}
+		{#if main}{@render one(main, true)}{/if}
 		{@render buttons()}
 	</div>
 {/snippet}
 
-<!-- in a phone's sheet, first: today's facts, and what may be done -->
+<!-- in a phone's sheet, first: today's facts, and what may be done; a small one's holds what may be done near to a part,
+     whose words would else lie over the ruler and its arrows -->
 {#snippet first()}
-	{#if close}{@render made()}{:else}{@render pairs()}{/if}
+	{#if close}{@render made()}{#if ground.short}{@render its()}{/if}{:else}{@render pairs()}{/if}
 	{@render acts()}
 	<div class="dl-chips">{@render chips()}</div>
 {/snippet}
@@ -515,6 +523,7 @@
 	style:height="{height}px"
 	style:--fig="{fig}px"
 	style:--dh-aside="{off}px"
+	style:--dh-over="{overOf(width)}px"
 	bind:this={stage}
 >
 	<Sky
@@ -657,7 +666,7 @@
 				{/if}
 			</div>
 			{#if line.length > 0}<p class="dh-line"><Bits bits={line} /></p>{/if}
-			{#if close && phone}{@render pairs()}{@render bar()}{@render its()}{/if}
+			{#if close && phone}{@render pairs()}{@render bar()}{#if !ground.short}{@render its()}{/if}{/if}
 		</div>
 		{#if !phone}
 			<div class="dh-rest">

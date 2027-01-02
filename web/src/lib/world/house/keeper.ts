@@ -344,7 +344,14 @@ export function keepHouse(o: HouseOptions): Keeper {
 			over(e);
 			return;
 		}
-		if (e.pointerId !== held.id || !painter?.real) return;
+		if (e.pointerId !== held.id) return;
+		if (e.pointerType === 'mouse' && e.buttons === 0) {
+			// it was let go outside the picture, which says nothing here until the pointer is its own
+			putDown();
+			over(e);
+			return;
+		}
+		if (!painter?.real) return;
 		const [dx, dy] = [e.clientX - held.x, e.clientY - held.y];
 		if (!held.turns) {
 			if (Math.abs(dx) < SLOP || Math.abs(dy) > Math.abs(dx)) return;
@@ -361,15 +368,19 @@ export function keepHouse(o: HouseOptions): Keeper {
 		const past = Math.abs(yaw) - TURN;
 		send('yaw', past > 0 ? Math.sign(yaw) * (TURN + GIVE * (1 - Math.exp(-past * 3))) : yaw, 0);
 	}
+	/** Turned further than it goes, it comes back to the most it does. */
+	function putDown(): void {
+		const turns = held?.turns;
+		held = null;
+		host.style.cursor = '';
+		const yaw = dials.get('yaw');
+		if (turns && Math.abs(yaw) > TURN) send('yaw', Math.sign(yaw) * TURN, 320);
+	}
 	function up(e: PointerEvent): void {
 		if (e.pointerId !== held?.id) return;
 		const { x, y, turns } = held;
-		held = null;
-		host.style.cursor = '';
-		if (turns) {
-			const yaw = dials.get('yaw');
-			if (Math.abs(yaw) > TURN) send('yaw', Math.sign(yaw) * TURN, 320);
-		} else tapped = e.type !== 'pointercancel' && Math.hypot(e.clientX - x, e.clientY - y) <= SLOP;
+		putDown();
+		if (!turns) tapped = e.type !== 'pointercancel' && Math.hypot(e.clientX - x, e.clientY - y) <= SLOP;
 	}
 	function click(e: MouseEvent): void {
 		if (tapped) press(e);

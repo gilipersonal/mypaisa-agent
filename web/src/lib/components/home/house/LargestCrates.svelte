@@ -15,6 +15,7 @@
 		part,
 		low,
 		small,
+		snug = false,
 		even,
 		onall
 	}: {
@@ -22,6 +23,8 @@
 		low: boolean;
 		/** The smallest phones: the largest's front is less wide, so that the other names have their words whole. */
 		small: boolean;
+		/** A page with less height to give: the fronts are smaller, and the storeys over them have the room. */
+		snug?: boolean;
 		/** Amounts are hidden, so every crate is as large as the next. */
 		even: boolean;
 		onall: () => void;
@@ -29,7 +32,9 @@
 	const uid = $props.id();
 	const rows = $derived(part.largest.rows);
 	const some = $derived(rows.slice(0, 3));
-	const full = $derived(!low ? 100 : small ? 92 : 112);
+	/** What the first name needs of the shelf, its front being smaller than that. */
+	const first = $derived(snug && !low && !even ? '96px' : undefined);
+	const full = $derived(low ? (small ? 92 : 112) : snug ? 80 : 100);
 	const fronts = $derived(
 		frontsOf(
 			some.map((row) => row.side),
@@ -70,7 +75,7 @@
 					data-testid={TestIDs.homeLargest}
 					use:doorway={{ tone: row.tone, from: '.hh-box > i' }}
 				>
-					<span class="hh-box" style:height="{full}px" aria-hidden="true">
+					<span class="hh-box" style:height="{full}px" style:min-width={i === 0 ? first : undefined} aria-hidden="true">
 						<i style:width="{side.toFixed(1)}px" style:height="{side.toFixed(1)}px">
 							{#if side > LEAST}
 								<Pic {...pictureOf(row, even)} size={Math.round(side * 0.78 - 4)} tone={row.tone} night={false} />

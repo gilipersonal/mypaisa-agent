@@ -124,8 +124,9 @@ export function padOf(o: {
 			};
 }
 
-/** A small phone's figure is no larger than this. */
+/** A small phone's figure is no larger than this, and than this near to a part, whose words stand over the ruler. */
 export const SHORT_FIG = 46;
+export const SHORT_NEAR = 34;
 
 /** What the words beside the island take near to a payment, over and under its figure: whose it is, its name and a sentence
  * of two lines, its two halves, what was paid by then and what is still to pay, and the button under them. */
@@ -136,9 +137,13 @@ const PAPER = 16;
 export const payFigOf = (o: { height: number; ground: number; large: number }): number =>
 	Math.min(o.large, Math.floor((o.height - o.ground - PAPER - PAY_WORDS) / 1.06));
 
+/** How wide the words over the island are on a page with no room beside it, the facts standing at their right: a little over
+ * half of what its own two sides and the gap between leave. */
+export const overOf = (width: number): number => Math.max(0, Math.floor(((width - 2 * 28 - 28) * 6) / 11));
+
 /** How large the figure is: as its place allows for the longest it will ever show, `wide` being that one's width at 1 px. */
 export function figOf(o: { phone: boolean; beside: boolean; still: boolean; width: number; wide: number }): number {
-	const room = o.beside ? 452 : o.width - 32 - (o.phone ? (o.still ? 0 : 52) : 60);
+	const room = o.beside ? 452 : o.phone ? o.width - 32 - (o.still ? 0 : 52) : overOf(o.width);
 	const most = o.phone ? 64 : o.beside ? 104 : 88;
 	return Math.floor(Math.min(most, room / Math.max(0.1, o.wide)));
 }

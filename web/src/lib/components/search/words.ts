@@ -179,11 +179,12 @@ export const SOON: readonly { id: string; label: string; words: string; of: read
 	{ id: 'lock', label: 'Locked', words: 'locked illiquid slow', of: ['locked_in', 'illiquid'] }
 ];
 
-/** What a debt asks of whoever owes it. */
-export const ASKS: readonly { id: string; label: string }[] = [
-	{ id: 'pay', label: 'A payment each month' },
-	{ id: 'clear', label: 'Paid in full' },
-	{ id: 'open', label: 'No end date' }
+/** What a debt asks of whoever owes it. Debts is not told what became of a card's statement, or whether it ever had one, so
+ * nothing is called paid: "paid in full" is only what a person may type for it. */
+export const ASKS: readonly { id: string; label: string; words: string }[] = [
+	{ id: 'pay', label: 'A payment each month', words: 'monthly payment' },
+	{ id: 'clear', label: 'Nothing owed', words: 'nothing paid off full clear cleared' },
+	{ id: 'open', label: 'No end date', words: 'open' }
 ];
 
 const PLACES: Readonly<Record<string, { name: string; words: string }>> = {
@@ -229,7 +230,7 @@ export const KNOWN: readonly string[] = [
 			[
 				...[KINDS, ASSET_TYPES, DEBT_TYPES].flatMap((all) => Object.values(all).flatMap(wordsOf)),
 				...SOON.flatMap((s) => [s.label, s.words]),
-				...ASKS.map((a) => a.label),
+				...ASKS.flatMap((a) => [a.label, a.words]),
 				...Object.values(PLACES).flatMap((p) => [p.name, p.words]),
 				...MONTHS,
 				...ON_DEBTS.words,

@@ -12,6 +12,9 @@ export class PrivacyMode {
 	/** How many documents on the page are masked by the api (MA-388 AC4): while any is, every amount is hidden. */
 	#holds = $state(0);
 
+	/** How many times amounts were asked for while a masked document holds them hidden. */
+	#refused = $state(0);
+
 	constructor(private readonly store: KeyValue | undefined) {
 		try {
 			this.#chosen = store?.getItem(STORE_KEY) === '1';
@@ -30,8 +33,15 @@ export class PrivacyMode {
 		return this.#holds > 0;
 	}
 
+	/** How many times a press asked for amounts this reader is never sent: what says so reads it (HiddenNote). */
+	get refused(): number {
+		return this.#refused;
+	}
+
+	/** The eye's press. Held on, it changes nothing, the reader's own choice neither, and says why. */
 	toggle(): void {
-		this.set(!this.on);
+		if (this.forced) this.#refused += 1;
+		else this.set(!this.on);
 	}
 
 	/** MA-35: "hide amounts" or /privacy in the chat sets it at once on this browser, with no audit row. */

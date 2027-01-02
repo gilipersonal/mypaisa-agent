@@ -121,6 +121,23 @@ describe('MA-496: the hand along the ridge', () => {
 		expect(said).toEqual(['hold 130', 'move 130', 'drop']);
 	});
 
+	it('MA-496 R2-f203: a mouse let go outside the picture moves nobody when it comes back', () => {
+		const { send, said, walk } = table();
+		const mouse = { pointerType: 'mouse', buttons: 1 };
+		send('pointerdown', 100, 50, mouse);
+		expect(send('pointermove', 160, 50, { ...mouse, buttons: 0 }).stopped, 'it is the islands’ again').toBe(0);
+		send('pointerup', 160, 50, mouse);
+		send('click', 160, 50);
+		expect(said).toEqual([]);
+		// one that held the walker already lets go of them where they were
+		send('pointerdown', 100, 50, mouse);
+		send('pointermove', 130, 50, mouse);
+		send('pointermove', 300, 50, { ...mouse, buttons: 0 });
+		send('pointermove', 320, 50, { ...mouse, buttons: 0 });
+		expect(said).toEqual(['hold 130', 'move 130', 'drop']);
+		expect(walk.holds).toBe(false);
+	});
+
 	it('MA-496: the sky is not its own: what it does not take goes on untouched', () => {
 		const { send, said } = table((p) => p.y > 200);
 		expect(send('pointerdown', 100, 50).stopped).toBe(0);

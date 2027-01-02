@@ -11,7 +11,14 @@ from decimal import Decimal
 
 import pytest
 
-from mypaisa_agent.domain.asset_sheet import ChartSection, EventsSection, SingleSection, StatsSection
+from mypaisa_agent.domain.asset_sheet import (
+    ChartSection,
+    EventsSection,
+    KeyDetail,
+    KeyDetailsSection,
+    SingleSection,
+    StatsSection,
+)
 from mypaisa_agent.domain.assets import DatedRow, Stat
 from mypaisa_agent.domain.base import DomainModel
 from mypaisa_agent.domain.debt_drawn import DebtOnPage
@@ -21,7 +28,21 @@ from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.wealth.debts_page import compose_debt_page, compose_debts_page
 from mypaisa_agent.wealth.xirr_steps import APOSTROPHE
 from tests.accounts import Accounts
-from tests.debt_worlds import Owed, card, cards, cases, closed, on_terms, overpaid, owing, owing_world, payoffs
+from tests.debt_worlds import (
+    HARD,
+    Owed,
+    card,
+    cards,
+    cases,
+    closed,
+    on_terms,
+    overpaid,
+    owing,
+    owing_world,
+    payoffs,
+    repaid,
+)
+from tests.unit.test_wealth_assets import reader_for
 from tests.unit.test_wealth_debt_drawn import debt, of, page_of, read_on, shown
 
 NAME = "x"
@@ -65,6 +86,10 @@ def stats(sheet: DebtSheet) -> dict[str, Stat]:
 
 def events(sheet: DebtSheet) -> dict[str, DatedRow]:
     return {r.id: r for x in sheet.sections if isinstance(x, EventsSection) for r in x.rows}
+
+
+def details(sheet: DebtSheet) -> dict[str, KeyDetail]:
+    return {r.id: r for x in sheet.sections if isinstance(x, KeyDetailsSection) for r in x.rows}
 
 
 def chips(sheet: DebtSheet) -> list[str]:
@@ -324,11 +349,13 @@ NO_RATE = {
 @pytest.mark.parametrize("name", NO_RATE)
 def test_ma505_a_loan_with_its_terms_and_no_rate_on_record_says_no_rate_and_no_interest(name: str) -> None:
     """ "0%" is a rate somebody recorded. With none on record nothing says one, nothing says what its interest comes to,
-    and an admin is not told to tap a rate that is not there: as the sheet of a loan with no history has it."""
+    and an admin is not told to tap a rate that is not there: as the sheet of a loan with no history has it. Only the
+    pencil that adds one speaks of it (R2-f104)."""
     reader, a = read_on(of(x=NO_RATE[name]))
     for currency in ("GBP", "INR"):
         sheet = compose_debt_page(a, reader, NAME, currency)
-        words = [w.replace("so no interest is counted", "") for w in words_in(sheet)]
+        pencil = set(words_in(details(sheet)["rate"]))
+        words = [w.replace("so no interest is counted", "") for w in words_in(sheet) if w not in pencil]
         assert [w for w in words if A_ZERO_RATE.search(w) or OF_A_RATE.search(w)] == []
         assert not stats(sheet).keys() & {"rate", "interest"}
         assert {s.aside for s in sheet.sections if isinstance(s, StatsSection) and s.title == "The loan"} == {
@@ -349,6 +376,27 @@ def test_ma505_a_loan_with_no_rate_on_record_reads_as_a_sentence_without_it() ->
     _, rupees = both(NO_RATE["in rupees"])
     assert list(stats(rupees)) == ["payment", "ends", "repaid"]
     assert not {"bars", "whatifs"} & {x.kind for x in rupees.sections}, "both are about its interest"
+
+
+@pytest.mark.parametrize("name", NO_RATE)
+def test_r2_f104_an_admin_adds_the_missing_rate_of_a_loan_on_its_own_page(name: str) -> None:
+    """R2-f104: a loan with its terms and no rate says so among its details, with the pencil that adds it, and nowhere
+    shows a rate. One with a rate is corrected where the rate stands, and only there."""
+    it = NO_RATE[name]
+    _, sheet = both(it)
+    row = details(sheet)["rate"]
+    assert (row.label, row.value, row.blank) == ("Rate", "Not on record", True)
+    assert row.edit is not None
+    assert (row.edit.field, row.edit.kind, row.edit.current) == ("rate", "rate", "0")
+    assert list(details(sheet))[-1] == "read_from"
+    _, rated = both(replace(it, attrs={**it.attrs, "rate": Decimal(0)}))
+    assert "rate" not in details(rated)
+    assert stats(rated)["rate"].edit is not None
+
+
+def test_r2_f104_a_member_who_corrects_nothing_is_offered_no_rate_to_add() -> None:
+    _, a = read_on(of(x=NO_RATE["in pounds"]))
+    assert "rate" not in details(compose_debt_page(a, reader_for("mashu", a), NAME, "GBP"))
 
 
 @pytest.mark.parametrize("name", ["in pounds", "in rupees"])
@@ -406,6 +454,71 @@ def test_ma496_a_card_in_credit_says_so_and_never_that_less_than_nothing_is_owed
     assert card_of(lone).lead == "Nothing owed today."
 
 
+# ---------- a debt that was closed ----------
+
+CLOSED_CARDS = {
+    "with its statement": (
+        HARD["closed_owing"],
+        "\u00a375 was the last figure on record. The Thu 26 Nov statement\u2019s balance was \u00a375.",
+        ("0", "none on record"),
+    ),
+    "part paid": (
+        HARD["closed_owing_part"],
+        "\u00a375 was the last figure on record. The Thu 26 Nov statement\u2019s balance was \u00a3100.",
+        ("25", "on record"),
+    ),
+    "with no statement": (
+        HARD["closed_bare"],
+        "\u00a340 was the last figure on record. No statement is on record.",
+        None,
+    ),
+    "paid and spent on since": (
+        closed(card("Card", 85, statement=("2026-12-01", 300, 25, "2026-12-26"), events=(repaid("2026-12-15", 300),))),
+        (
+            "\u00a385 was the last figure on record. "
+            "The Tue 1 Dec statement\u2019s \u00a3300 was paid in full on Tue 15 Dec."
+        ),
+        ("300", "in full, Tue 15 Dec"),
+    ),
+    "after a statement for nothing": (
+        closed(card("Card", 85, statement=("2026-12-10", 0, 0, "2027-01-04"))),
+        "\u00a385 was the last figure on record. The Thu 10 Dec statement\u2019s balance was \u00a30.",
+        ("0", "nothing to pay"),
+    ),
+    "clear": (
+        HARD["closed_clear"],
+        "The Thu 26 Nov statement\u2019s \u00a375 was paid in full, so nothing is owed and no interest is charged.",
+        ("75", "in full"),
+    ),
+    "with nothing": (closed(card("Card", 0)), "No statement is on record.", None),
+    "in credit": (
+        closed(card("Card", -35, statement=("2026-12-02", 120, 25, "2026-12-27"))),
+        "\u00a335 is in credit, and the Wed 2 Dec statement\u2019s \u00a3120 was paid in full.",
+        ("120", "in full"),
+    ),
+}
+
+
+@pytest.mark.parametrize("name", CLOSED_CARDS)
+def test_r2_f501_a_closed_card_is_read_out_as_its_own_page_shows_it(name: str) -> None:
+    """R2-f501: a card closed with a balance was read out as "Owed today" under a page that says "last on record", and
+    what is paid of its statement was "not yet"."""
+    it, line, paid = CLOSED_CARDS[name]
+    _, sheet = both(it)
+    assert sheet.line == f"Closed Dec 2026. {line}"
+    shown_paid = stats(sheet).get("paid")
+    assert (shown_paid and shown_paid.fig and (str(shown_paid.fig.amount), shown_paid.note)) == paid
+
+
+def test_r2_f501_no_closed_debt_is_said_to_be_owed_today_or_not_paid_yet() -> None:
+    over = [i for i in HARD if i.startswith("closed_")]
+    assert len(over) > 8
+    for record_id in over:
+        _, sheet = both(HARD[record_id])
+        words = [sheet.line or "", *(w for s in stats(sheet).values() for w in words_in(s))]
+        assert not [w for w in words if re.search(r"\btoday\b|not yet|so far", w, re.IGNORECASE)], record_id
+
+
 # ---------- every made-up household ----------
 
 
@@ -460,3 +573,34 @@ def test_ma496_no_month_frees_a_household_with_a_loan_that_has_no_end() -> None:
 def test_ma496_a_payment_that_does_not_clear_a_loan_is_not_said_to_be_missing() -> None:
     assert stats(seen(cases(), "below_interest")[1])["ends"].note == "its payment does not clear it"
     assert stats(seen(cases(), "nothing_known")[1])["ends"].note == "no payment or payoff on record"
+
+
+def test_ma505_qa2_d2_a_loan_its_end_date_clears_of_a_sum_is_not_ahead_of_its_plan() -> None:
+    """A rate corrected upward: its payments leave a sum its end date asks for at once. It ends sooner than its plan by
+    money still to be found, which no chip and no event calls being ahead. The sum is sent with its end."""
+    terms = {"principal": 20000, "rate": 9, "pays": 250, "first": "2022-01-05", "made": 60}
+    early = overpaid("2024-03-01", 1000)
+    for more in ({"ends": "2029-06-05"}, {"ends": "2029-06-05", "planned_payoff": "2028-06"}):
+        _, sheet = both(on_terms("Loan · Fern", **terms, events=(early,), **more))  # type: ignore[arg-type]
+        assert sheet.drawn is not None
+        assert sheet.drawn.end.lump is not None
+        assert sheet.drawn.end.lump.amount > 1000
+        words = " ".join(words_in(sheet))
+        assert "ahead of plan" not in words
+        assert "shortened the term" not in words
+        assert events(sheet)["overpaid"].note == "all of it came off the loan"
+    _, sheet = both(on_terms("Loan · Fern", **terms, events=(early,)))  # type: ignore[arg-type]
+    assert any("ahead of plan" in c.text for c in sheet.chips), "one its payments clear sooner is ahead of it"
+    assert events(sheet)["overpaid"].note.startswith("shortened the term by ")
+
+
+@pytest.mark.parametrize("left", [0, "0.40"])
+def test_ma505_qa2_d2_a_loan_with_nothing_left_and_an_end_date_still_to_come_has_its_page(left: int | str) -> None:
+    """Nothing is left to pay, so no last payment says what is left to find: the page is read and says no such thing."""
+    _, sheet = both(
+        on_terms(
+            "Loan · Fern", principal=3000, rate=9, pays=500, first="2026-04-05", made=7, left=left, ends="2029-06-05"
+        )
+    )
+    assert sheet.drawn is not None
+    assert sheet.drawn.end.lump is None

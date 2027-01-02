@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { QueryClient } from '@tanstack/svelte-query';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
@@ -163,5 +164,15 @@ describe('MA-80 AC4: a starting question never holds an amount, so Hide amounts 
 		for (const p of ['home', 'budget', 'assets'] as const) {
 			expect(asks(page(p, { hidden: true }))).toEqual(asks(page(p)));
 		}
+	});
+
+	it('QA2-h5: on a page of 600 to 639 px the appearance is its icon alone, so “Ask about Home” is whole', () => {
+		const css = readFileSync(new URL('./header.css', import.meta.url), 'utf8');
+		const from = css.indexOf('@container page (max-width: 639px)');
+		expect(from).toBeGreaterThan(css.indexOf('@container page (max-width: 759px)'));
+		const rules = css.slice(from, css.indexOf('\n}', from));
+		expect(rules).toMatch(/\.vpill\.look > \.chv \{\s*display: none;/);
+		expect(rules).toMatch(/\.vpill\.look \{\s*width: 44px;\s*padding: 0;/);
+		expect(rules).toMatch(/\.vsep \{\s*margin: 0;/);
 	});
 });

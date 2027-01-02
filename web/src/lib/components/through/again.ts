@@ -5,9 +5,12 @@ import type { Subject } from './types.ts';
 
 type Dialled = Pick<Subject, 'dial' | 'stops'>;
 
+const counted = ({ dial }: Dialled): boolean => dial.rest === 'places' && !dial.whole;
+
 /** Where a subject opens that takes another's place. One that stood at today's figure opens at today's, whose place is
- * another once an earlier date has come; at any other stop it opens at that stop, and where that has gone, at today's. A
- * dial that rests on any place keeps as far from today as it was: its places are counted from its first day. */
+ * another once an earlier date has come; at any other stop it opens at that stop, and where that has gone, at today's. Where
+ * both count their places from a first day, it keeps as far from today as it was; a turn of what is turned whole, or a day
+ * it was read on, is no such place. */
 export function placeAgain(was: Dialled, place: number, is: Dialled): number {
 	if (is.dial.whole) return was.dial.whole ? place : is.dial.now;
 	const at = was.dial.rest === 'stops' ? Math.round(place) : place;
@@ -15,7 +18,7 @@ export function placeAgain(was: Dialled, place: number, is: Dialled): number {
 	const stop = was.stops.find((s) => s.at === at);
 	const again = stop && is.stops.find((s) => s.id === stop.id);
 	if (again) return again.at;
-	return is.dial.rest === 'stops' ? is.dial.now : clamp(at - was.dial.now + is.dial.now, 0, is.dial.last);
+	return counted(was) && counted(is) ? clamp(at - was.dial.now + is.dial.now, 0, is.dial.last) : is.dial.now;
 }
 
 export class Openings {

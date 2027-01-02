@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { render } from 'svelte/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { components } from '#lib/api-types.d.ts';
+import { sheetSeam } from '#lib/api/wealth-api.ts';
 import type { GraphCol } from '#lib/wealth/picture.ts';
 import Cases from './graph-cases.svelte';
 import { bareFig, endsOf, inOneRow, keysOf, longFigs, readOf, signOf, toneOf } from './graph-columns.ts';
@@ -225,6 +227,14 @@ describe('MA-501 R1-b1: an account’s graph, as it was picked', () => {
 		expect(draw(account(), { near: 'in' })).not.toContain('aria-pressed="true" data-key');
 	});
 
+	it('MA-501 R2-f303: the money put in lights here by the name its label has on the page', () => {
+		const html = draw(account(), { near: 'put' });
+		expect(html).toMatch(/class="gc in[^"]* on"/);
+		expect(html).toMatch(/<path class="in[^"]* is-lit"/);
+		const plain = draw(account());
+		expect(plain).not.toMatch(/class="gc in[^"]* on"|<path class="in[^"]* is-lit"/);
+	});
+
 	it('strikes a range that cannot be drawn and says why', () => {
 		const html = draw(account());
 		expect(html).toContain('1M: one balance in the last month');
@@ -259,6 +269,15 @@ describe('MA-501 R1-b1: a pension’s graph, as it was picked', () => {
 		expect(html).toMatch(/role="slider"[^>]*tabindex="0"[^>]*aria-label="Read a value"/);
 		expect(html).toContain('3M: no value on record near then');
 		expect(draw(pension(), { near: 'values' })).toMatch(/class="gk-dot tiny[^"]* is-lit"/);
+	});
+
+	it('MA-501 R2-f303: what was there and what was paid in light their columns, by the names of their labels', () => {
+		const file = new URL('../../../../../../backend/tests/golden/pensions/grew.json', import.meta.url);
+		const wire = JSON.parse(readFileSync(fileURLToPath(file), 'utf8')) as components['schemas']['RecordSheet'];
+		const sheet = sheetSeam(wire) as HeldSheet;
+		const lit = (near?: string) =>
+			[...draw(sheet, near ? { near } : {}).matchAll(/class="gc (\w+)[^"]* on"/g)].map(([, key]) => key);
+		expect([lit('paid'), lit('base'), lit('later'), lit()]).toEqual([['in'], ['then'], [], []]);
 	});
 
 	it('is nothing where the record has no section to draw it from', () => {

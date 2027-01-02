@@ -21,6 +21,8 @@ export interface FindTag {
 	id: string;
 	words: string;
 	say: string;
+	/** Words of `say` that alone ask for the opposite: "owed", of "Nothing owed". They find it beside a better one. */
+	weak?: string | undefined;
 }
 
 export interface FindRecord {

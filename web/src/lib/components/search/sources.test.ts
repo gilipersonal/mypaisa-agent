@@ -1,6 +1,8 @@
 // MA-502: what Assets and Debts hand the search, from a made-up household and from what the backend writes.
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { memberKeys } from '#lib/api/queries.ts';
+import { appSession } from '#lib/auth/session.ts';
 import type { DebtsDrawn } from '#lib/wealth/debt-drawn.ts';
 import { dated, endless, only, WHOLE } from '../debts/page/cases.ts';
 import { hidePage } from '../debts/hide.ts';
@@ -9,7 +11,7 @@ import { assetsSource, thisYear } from './assets.ts';
 import { debtsSource } from './debts.ts';
 import { ISLES, source } from './made-up.ts';
 import { answer, indexOf, tally } from './match.ts';
-import type { FindSource } from './types.ts';
+import type { FindMark, FindSource } from './types.ts';
 import { placeOf } from './words.ts';
 
 const of = (id: string, from = source()) => from.records.find((r) => r.id === id);
@@ -191,7 +193,7 @@ describe('MA-502: Debts', () => {
 		expect(other?.facts[1]?.text).toMatch(/, its record says May 2029$/);
 	});
 
-	it('MA-502: a card that owes nothing is paid in full; one whose balance is hidden, or owed, is only a card', () => {
+	it('MA-502: a card with nothing owed says so; one whose balance is hidden, or owed, is only a card', () => {
 		const card = (amount: string) =>
 			only(
 				() => true,
@@ -199,10 +201,60 @@ describe('MA-502: Debts', () => {
 			);
 		const state = (amount: string, hidden = false) =>
 			debtsSource(card(amount), { hidden }).records.find((r) => r.type === 'credit_card')?.state;
-		expect(state('0')).toBe('Paid in full');
+		expect(state('0')).toBe('Nothing owed');
+		// one in credit owes nothing either
+		expect(state('-35')).toBe('Nothing owed');
 		expect(state('0.00', true)).toBe('A card has no end date');
 		expect(state('120')).toBe('A card has no end date');
 	});
+
+	it.each([
+		// a card never billed and one cleared on a day; then cards billed for nothing and for something, and loans paid off
+		{ name: 'world.cards.json', clear: ['cleared_on_a_day', 'credit', 'no_statement'] },
+		{ name: 'world.hard.json', clear: ['for_nothing', 'no_day', 'nothing_alone', 'paid_readings', 'today_clear'] },
+		{ name: 'world.cases.json', clear: ['nothing_left'] }
+	])(
+		'MA-502 R2-f701: what owes nothing is never called paid, for the page cannot know it: $name',
+		({ name, clear }) => {
+			const url = new URL(`../../../../../backend/tests/golden/debt-drawn/${name}`, import.meta.url);
+			const { drawn } = JSON.parse(readFileSync(url, 'utf8')) as { drawn: DebtsDrawn };
+			const from = debtsSource({ ...WHOLE, drawn }, { hidden: false });
+			const all = indexOf(from);
+			const ask = (text: string, marks: FindMark[] = []) =>
+				answer(all, { text, marks, sort: 'big' }, false).rows.map((r) => [r.record.id, r.why]);
+			const said = clear.map((id) => [id, 'Nothing owed']);
+
+			for (const id of clear) {
+				const record = of(id, from);
+				expect([record?.state, record?.facts[1]], id).toEqual([
+				'Nothing owed', { label: 'Today', text: 'Nothing owed' }
+			]); // prettier-ignore
+			}
+			for (const { state, facts, tags } of from.records)
+				expect([state, ...facts.map((f) => f.text), ...tags.map((t) => t.say)].join()).not.toMatch(/\bpaid\b(?! off)/i);
+
+			// the choice on the wall has its own words, and holds these alone
+			const tag = from.facets.find((f) => f.id === 'tag') ?? expect.fail();
+			const chip = tally(all, tag, from.records).find((v) => v.id === 'clear');
+			expect([chip?.label, chip?.count]).toEqual(['Nothing owed', clear.length]);
+			expect(
+				ask('', [{ f: 'tag', v: 'clear' }])
+					.map(([id]) => id)
+					.toSorted()
+			).toEqual(clear);
+
+			// what a person would type finds them still, and each says what is known of it
+			for (const text of ['nothing owed', 'paid in full', 'paid off', 'cleared', 'clear'])
+				expect(
+					ask(text)
+						.filter(([id]) => clear.includes(id ?? ''))
+						.toSorted(),
+					text
+				).toEqual(said);
+			// and "owed" alone does not ask for what is not
+			for (const text of ['owed', 'owe']) expect(ask(text), text).toEqual([]);
+		}
+	);
 
 	it('MA-502: one with no end date on record says so, and nothing of a payment it does not have', () => {
 		const open = debtsSource(
@@ -278,4 +330,40 @@ describe('MA-502: the year it is', () => {
 		// in London it is the new year already, whatever this device's clock calls it
 		expect(thisYear(ISLES, new Date('2026-12-31T23:59:00Z'))).toBe(2026);
 	});
+});
+
+describe('MA-502: who a record is of, in one person’s view', () => {
+	const PEOPLE = { akash: 'Akash', mashu: 'Mashu', mani: 'Mani' } as const;
+	beforeEach(() => {
+		const members = Object.entries(PEOPLE).map(([id, name]) => ({ id, name, role: 'member' }));
+		appSession().queries.setQueryData(memberKeys.all, { me: 'akash', members });
+	});
+	afterEach(() => {
+		appSession().queries.clear();
+	});
+
+	for (const [me, name] of Object.entries(PEOPLE)) {
+		it(`MA-502 QA2-s3: ${name}’s own view of Assets names them as the household does`, () => {
+			const kinds = ISLES.kinds.map((k) => ({ ...k, things: k.things.filter((t) => t.who.includes(me)) }));
+			const from = source({ isles: { ...ISLES, kinds, members: [] } });
+			expect(from.records.length).toBeGreaterThan(0);
+			for (const r of from.records) expect(Object.values(PEOPLE), r.id).toEqual(expect.arrayContaining([...r.who]));
+			expect(from.records.filter((r) => r.whose !== 'Joint').every((r) => r.whose === name)).toBe(true);
+			expect(from.facets.find((f) => f.id === 'who')?.values?.map((v) => v.label)).toEqual(['Akash', 'Mashu', 'Mani']);
+		});
+
+		it(`MA-502 QA2-s3: ${name}’s own view of Debts names them as the household does`, () => {
+			appSession().queries.setQueryData(memberKeys.all, {
+				me: 'akash',
+				members: Object.entries(PEOPLE).map(([id, name]) => ({ id, name: `${name} Rao`, role: 'member' }))
+			});
+			const owed = only(
+				() => true,
+				(d) => ({ ...d, owners: ['akash', 'mashu', 'mani'], who: 'Joint' })
+			);
+			const { chart: _chart, ...summary } = owed.summary;
+			const from = debtsSource({ ...owed, summary }, { hidden: false });
+			expect(from.records.every((r) => r.who.includes(`${PEOPLE[me as keyof typeof PEOPLE]} Rao`))).toBe(true);
+		});
+	}
 });

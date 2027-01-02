@@ -460,6 +460,13 @@ number, so a reference to it holds wherever it now sits.
     payment, only readings, a statement for nothing. The server's own hard cases are golden files that the web's tests read
     (MA-505 round 1: a loan closed with a balance was called paid off; a missing rate was 0%).
 
+80. **An open page is tried with every control of its own header pressed:** the currency, the member, hidden amounts, the
+    theme. Each can leave the page with no data for a moment (MA-501 round 2: changing the currency on an asset's page
+    replaced it with an error; the lists had been tried, the page had not).
+
+81. **A fix made in a helper is held where the page uses it too:** the check is proved by undoing the page's half as well as
+    the helper's (MA-501 round 2: six of 22 ledger checks still passed with the page's half undone).
+
 ## The lessons from the design-board era
 
 Lessons 1 (its board half), 9 to 11, 13, 19, 21 (its board half), 24 to 31

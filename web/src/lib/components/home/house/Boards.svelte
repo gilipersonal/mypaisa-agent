@@ -13,12 +13,12 @@
 	import type { HomeLoan } from '#lib/wealth/home.ts';
 	import type { Fig } from '#lib/wealth/overview.ts';
 	import type { Box, Spot } from '#lib/world/types.ts';
-	import { namesOf, type End } from '../isles/sky.ts';
+	import { shortNames, type End } from '../isles/sky.ts';
 	import { leftAt } from '../month/cards.ts';
 	import type { HomeChoice } from '../month/choice.svelte.ts';
 	import { lengthOf, oursSaid } from '../month/panel.ts';
 	import { rolled } from '../month/rolled.svelte.ts';
-	import { oursBoard, rightBoards, tillOf, type Ground, type Placed, type Right } from './boards.ts';
+	import { oursBoard, owedAt, rightBoards, signAt, tillOf, type Ground, type Placed, type Right } from './boards.ts';
 	import { doorway } from './door.ts';
 	import { clears, largestLeft, owing } from './house.ts';
 	import Short from './Short.svelte';
@@ -75,8 +75,9 @@
 	const plates = $derived(away ? [] : largestLeft(page, choice.at, low ? 1 : 2, even));
 	const ours = $derived(oursSaid(page));
 	const Ours = $derived(ours.charAt(0).toUpperCase() + ours.slice(1));
-	/** A name longer than this has its part on a second line, where the board is narrow. */
-	const SHORT = 5;
+	/** "Owed 136%" is as much as a narrow board has on one line: with more than that the rest goes on a second. */
+	const SHORT = 9;
+	const long = (name: string, part = ''): boolean => `${name} ${part}`.length > SHORT;
 	const bare = ({ words: _words, ...change }: Change): Change => change;
 	const said = (fig: Fig) => (privacy.on ? 'hidden' : maskedMoney(fig.amount, fig.currency, false, { whole: true }));
 	const leftOf = (loan: HomeLoan): Fig | undefined => leftAt(loan, choice.at)?.fig;
@@ -93,19 +94,25 @@
 	const part = (id: string) => host?.querySelector<HTMLElement>(`[data-board="${CSS.escape(id)}"]`) ?? undefined;
 	const sizeOf = (node: HTMLElement) => ({ w: node.offsetWidth, h: node.offsetHeight });
 
+	/** Where each one that shows stands. */
+	const stands: Record<string, Box | undefined> = {};
 	function put(id: string, placed: Placed | undefined): void {
 		const [board, rod] = [part(id), part(`${id}-rod`)];
+		stands[id] = undefined;
 		for (const node of [board, rod]) node?.classList.toggle('off', placed === undefined);
 		if (!placed || !board || !rod) return;
 		const { from, to, y } = placed.rod;
+		const { w, h } = sizeOf(board);
+		stands[id] = { l: placed.x, t: placed.y, r: placed.x + w, b: placed.y + h };
 		board.style.transform = `translate(${placed.x.toFixed(1)}px, ${placed.y.toFixed(1)}px)`;
 		rod.style.transform = `translate(${from.toFixed(1)}px, ${y.toFixed(1)}px) scaleX(${(Math.max(0, to - from) / 100).toFixed(4)})`;
 	}
 
 	/** What stands at the right, each at its part of the cloth. */
-	function rightOnes(high: number): Right[] {
-		const [owed, cloth] = [part('owed'), at('owed')];
-		const ones: Right[] = owed && cloth?.seen ? [{ id: 'owed', ...sizeOf(owed), box: cloth.box, leads: true }] : [];
+	function rightOnes(whole: Box): Right[] {
+		const owed = part('owed');
+		const high = whole.b - whole.t;
+		const ones: Right[] = owed ? [{ id: 'owed', ...sizeOf(owed), box: owedAt(whole, at('owed')), leads: true }] : [];
 		for (const { id } of low && high < PLATED ? [] : plates) {
 			const [node, spot] = [part(id), at(id)];
 			if (node && spot?.seen) ones.push({ id, ...sizeOf(node), box: spot.box, leads: false });
@@ -128,7 +135,7 @@
 			const own = finished?.seen ? finished.box : whole;
 			put('ours', oursBoard(own, sizeOf(node), ground, low ? 8 : 18, tight ? 18 : 22, over));
 		}
-		const placed = rightBoards(rightOnes(high), ground, {
+		const placed = rightBoards(rightOnes(whole), ground, {
 			under: over,
 			push: low ? Infinity : PUSH,
 			reach: Math.max(40, high * 0.2)
@@ -152,9 +159,17 @@
 			node.hidden = true;
 			return undefined;
 		}
-		const { l, r, t, b } = front.box;
-		const x = Math.max(10, Math.min((l + r - node.offsetWidth) / 2, room - node.offsetWidth - 10));
-		const y = Math.min(b - 8, floor) - node.offsetHeight - 2;
+		const { t, b } = front.box;
+		const sides = { ours: stands.ours, owed: part('owed') && stands.owed };
+		const rest = signAt(front.box, Math.min(b - 8, floor), room, sides, (most) => {
+			node.style.maxWidth = `${String(Math.floor(most))}px`;
+			return sizeOf(node);
+		});
+		if (!rest) {
+			node.hidden = true;
+			return undefined;
+		}
+		const { x, y } = rest;
 		const cloth = at('owed');
 		const up = Math.min(y - 40, cloth?.seen ? cloth.box.t : t);
 		const to = (down: number, turn: number) =>
@@ -200,7 +215,7 @@
 				data-testid={TestIDs.homeOursHalf}
 				use:doorway={{ tone: 'c1' }}
 			>
-				<span class="hh-lb" class:long={Ours.length > SHORT}>{Ours} <b>{month.oursPct ?? ''}</b></span>
+				<span class="hh-lb" class:long={long(Ours, month.oursPct)}>{Ours} <b>{month.oursPct ?? ''}</b></span>
 				<b class="hh-fg" style:--n={size(month.net)}>
 					<Short fig={{ ...month.net, amount: figures.figures[0] ?? month.net.amount }} />
 				</b>
@@ -218,7 +233,9 @@
 				data-testid={TestIDs.homeOwedHalf}
 				onclick={onowed}
 			>
-				<span class="hh-lb">{page.owedLabel} <b>{month.owedPct ?? ''}</b></span>
+				<span class="hh-lb" class:long={long(page.owedLabel, month.owedPct)}>
+					{page.owedLabel} <b>{month.owedPct ?? ''}</b>
+				</span>
 				<b class="hh-fg" style:--n={size(month.owed)}>
 					<Short fig={{ ...month.owed, amount: figures.figures[1] ?? month.owed.amount }} />
 				</b>
@@ -249,7 +266,7 @@
 	{#if sign}
 		{#key sign.key}
 			<div class="hh-paid" aria-hidden="true" {@attach fall}>
-				<Check class="lc" aria-hidden="true" />{namesOf(sign.end.loans)} paid off
+				<Check class="lc" aria-hidden="true" />{shortNames(sign.end.loans, low)} paid off
 			</div>
 		{/key}
 	{/if}

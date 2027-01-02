@@ -71,6 +71,13 @@ describe.each([
 		expect(html).not.toMatch(/\d+ found/);
 	});
 
+	it('MA-502 R2-f702: one answer that a slip was taken for says for which word, and offers no “them”', () => {
+		const html = drawn({ words: 'bulliom', phone });
+		expect(options(html)).toBe(1);
+		expect(html).toContain('1 found for “bullion”');
+		expect(counted(html, TestIDs.findShow)).toBe(0);
+	});
+
 	it('MA-502: one answer alone goes across the panel: no rule of the records’ pages has a width for it', () => {
 		const shape = /class="fnd-lead (\w+)/.exec(drawn({ words: 'world', phone }))?.[1] ?? expect.fail();
 		expect(css('search.css')).toContain(`.fnd-lead.${shape}`);

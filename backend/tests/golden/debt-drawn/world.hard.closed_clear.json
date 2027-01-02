@@ -6,7 +6,7 @@
 	"sub": "Closed Dec 2026",
 	"value": {"amount": "0", "currency": "GBP"},
 	"valueNote": "owed today",
-	"line": "Clear today. The Thu 26 Nov statement’s £75 was paid in full, so nothing is owed and no interest is charged.",
+	"line": "Closed Dec 2026. The Thu 26 Nov statement’s £75 was paid in full, so nothing is owed and no interest is charged.",
 	"chips": [{"tone": "neutral", "icon": "circle-check", "text": "Closed Dec 2026"}, {"tone": "add", "icon": "circle-check", "text": "Paid in full"}],
 	"admin": true,
 	"ask": "Ask about Fern card",

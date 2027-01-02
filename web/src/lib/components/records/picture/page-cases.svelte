@@ -62,6 +62,7 @@
 		{onBack}
 		onOpenFile={nothing}
 		{value}
+		valueTold={undefined}
 		{editor}
 		after={value}
 		files={value}

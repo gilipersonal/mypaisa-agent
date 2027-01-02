@@ -76,6 +76,11 @@ describe('what the world is given', () => {
 		expect(thingOf(thing('site', { ...site, drawn: 0 }))).toHaveProperty('drawn', 0);
 		expect(thingOf(thing('site', site))).not.toHaveProperty('drawn');
 	});
+	it('MA-503 R2-f403: the day the document was made for is the day its flags go by, and none is made up', () => {
+		expect(worldOf({ ...ISLES, today: '2026-12-02' })).toHaveProperty('today', '2026-12-02');
+		const { today: _today, ...older } = { ...ISLES, today: '2026-12-02' };
+		expect(worldOf(older as Isles)).not.toHaveProperty('today');
+	});
 	it('MA-497: a household that owes nothing has no stones', () => {
 		const { stones: _stones, ...rest } = ISLES;
 		expect(worldOf(rest as Isles).stones).toEqual([]);

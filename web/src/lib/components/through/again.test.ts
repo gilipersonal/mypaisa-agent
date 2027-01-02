@@ -33,6 +33,17 @@ describe('a subject that takes another’s place', () => {
 		expect([placeAgain(was, 120, is), placeAgain(was, 100, is), placeAgain(was, 300, is)]).toEqual([132, 112, 312]);
 		expect(placeAgain(is, 2, was)).toBe(0);
 	});
+	it('MA-505 R2-f201: turns and readings are no months, so a loan that has them now opens at its today', () => {
+		const is = fiveStops({ dial: { ...MONTHS, now: 47, last: 60 }, stops: [] });
+		const turned = fiveStops({ dial: { last: 0, now: 0, step: 1, rest: 'stops', whole: true }, stops: stops('today') });
+		for (const place of [-1, 1, 3]) expect(placeAgain(turned, place, is), `turned ${String(place)}`).toBe(47);
+		const spun = fiveStops({ dial: { ...turned.dial, rest: 'places' }, stops: [] });
+		expect(placeAgain(spun, 1, is)).toBe(47);
+		const read = dated(2, 'read-2026-06-01', 'read-2026-10-01', 'read-2026-12-24');
+		for (const place of [0, 1, 2]) expect(placeAgain(read, place, is), `reading ${String(place)}`).toBe(47);
+		// and the other way: the payment that made its months was taken off the record
+		expect(placeAgain(is, 50, read)).toBe(2);
+	});
 	it('MA-505 R1-f202: what is turned whole stays as it was turned', () => {
 		const card = fiveStops({ dial: { last: 0, now: 0, step: 1, rest: 'places', whole: true } });
 		expect(placeAgain(card, 3, card)).toBe(3);

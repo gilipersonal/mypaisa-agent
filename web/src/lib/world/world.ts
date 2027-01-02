@@ -869,7 +869,7 @@ export function makeWorld(T: Three, o: WorldOptions, opening: Opening): RealWorl
 		// those built beforehand stand once, and only in the light and at the sizes they were built for
 		const built = ready?.night === night && ready.hidden === hidden ? ready : undefined;
 		ready = undefined;
-		stage = makeStage(T, { isles, stones, hidden, night, disc: o.sun === undefined }, built);
+		stage = makeStage(T, { isles, stones, hidden, night, today: o.today, disc: o.sun === undefined }, built);
 		lead = front;
 		if (level === 2) {
 			const i = orderOf(front).indexOf(thing ?? '');

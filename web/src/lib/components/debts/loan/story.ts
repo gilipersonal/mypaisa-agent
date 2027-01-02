@@ -132,6 +132,13 @@ export interface Story {
 	month: (place: number) => number;
 }
 
+/** The first button, which at the place it turns to leads back to today; none where that is today. */
+export function mainAt({ main, now }: Pick<Story, 'main' | 'now'>, at: number): Act | null {
+	if (main?.does !== 'move' || typeof main.move !== 'object' || !('place' in main.move) || main.move.place !== at)
+		return main;
+	return at === now ? null : { does: 'move', text: 'Back to today', move: { place: now } };
+}
+
 export const words = (text: string): Bit => ({ text });
 export const some = (fig: Fig | undefined): fig is Fig => fig !== undefined && /[1-9]/.test(fig.amount);
 

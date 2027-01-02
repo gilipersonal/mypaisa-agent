@@ -21,6 +21,9 @@
 		masked: boolean;
 	} = $props();
 
+	/** What the page's labels call the parts that the columns here have another name for. */
+	const NAMES: Partial<Record<string, string>> = { put: 'in', paid: 'in', base: 'then' };
+	const part = $derived(near === null ? null : (NAMES[near] ?? near));
 	const curve = $derived(sections.find((s) => s.kind === 'curve'));
 	const grew = $derived(sections.find((s) => s.kind === 'grew'));
 	const inside = $derived(sections.find((s) => s.kind === 'inside')?.rows ?? []);
@@ -28,8 +31,8 @@
 
 <div class="gk-fit" data-draw={draw.kind}>
 	{#if draw.of === 'account' && curve}
-		<Account {draw} {picture} section={curve} {inside} {near} {masked} />
+		<Account {draw} {picture} section={curve} {inside} near={part} {masked} />
 	{:else if draw.of === 'pension' && grew}
-		<Pension {draw} {picture} section={grew} {near} {masked} />
+		<Pension {draw} {picture} section={grew} near={part} {masked} />
 	{/if}
 </div>

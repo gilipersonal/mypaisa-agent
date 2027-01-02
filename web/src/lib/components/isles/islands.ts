@@ -31,9 +31,10 @@ export const thingOf = (t: IsleThing): WorldThing => ({
 	...(t.locked === undefined ? {} : { locked: t.locked })
 });
 
-/** The islands and stones as the world wants them: lengths and days, never a name's amount. */
-export function worldOf(isles: Isles): { isles: WorldIsle[]; stones: WorldStone[] } {
+/** The islands and stones as the world wants them: lengths and days, never a name's amount, and the day they are of. */
+export function worldOf(isles: Isles): { isles: WorldIsle[]; stones: WorldStone[]; today?: string } {
 	return {
+		...(isles.today === undefined ? {} : { today: isles.today }),
 		isles: isles.kinds.map((k) => ({
 			id: k.id,
 			tone: k.tone,

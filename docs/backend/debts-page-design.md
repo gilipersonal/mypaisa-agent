@@ -99,7 +99,7 @@ figures add up, and the years add up to the totals. Amounts here are the debt's 
 | Opening terms that do not lead to today's balance (over 1 out), or a rate change on record | Borrowed, left and repaid; past years are not split |
 | No payment, with a planned payoff | `level`: "No payment on record. What is left is cleared in Jan 2030, the planned payoff." |
 | No payment and no payoff | `open`: no month, no years, never £0: "No payment and no end on record." An end date alone is said beside it |
-| No rate | No interest on its years. Its own sheet shows no rate, no interest left or paid, no by-year bars and no what-ifs, and says that no rate is on record; a rate recorded as 0 is shown as 0%. The page says "Five loans have no rate on record, so they add nothing to the interest left." |
+| No rate | No interest on its years. Its own sheet shows no rate, no interest left or paid, no by-year bars and no what-ifs, and, where its payments pay it off, says that no rate is on record; a rate recorded as 0 is shown as 0%. On a loan with its terms an admin gets the missing rate among the key details, "Not on record", with its pencil. The page says "Five loans have no rate on record, so they add nothing to the interest left." |
 | Interest only | `level`: each year's interest, nothing off, and all of it cleared at the payoff |
 | Payment below the interest, no payoff | `open`: "Its payment does not cover the interest, and no payoff is planned." |
 | Planned payoff, or an end date, before the payments would finish | The schedule stops there; the rest is `lump`, in no year's `paid` or `off` |
@@ -199,12 +199,19 @@ viewer, and looks for the whole number anywhere in the documents of a debt and o
 
 - **A paid-off or closed loan** says so with the month its record gives, and sends nothing to come: no next payment, interest left, plan or
   payoff. One closed with a balance still on its record is never said to be paid off: its page says the last figure on record.
+- **A closed card** is never said to be owed today or still to pay. Its spoken line opens with its closing, and a balance left on it is "the last figure on
+  record". What was paid of its statement is "none on record", or "on record" where part of it was, never "not yet" or "so far".
 - **A planned payoff whose month has gone** with money still owed is said to have passed. The run-off still takes the loan as cleared next
   month, since a total needs an end, and every place says that it is only taken, Home included.
 - **An end date alone** is said as the record's own; how the loan is paid off is said not to be on record. With any loan that has no
   end, "Debt-free" names no month.
 - **A card's statement still to pay** comes before the next one in Coming up, with what is left of it. "Paid in full" needs a statement
-  that asked for something, and carries a day only from a dated payment, on Home and in Own and owe too.
+  that asked for something, and carries a day only from a dated payment, on Home and in Own and owe too. The
+  search says "Nothing owed" instead, because the list's document does not say what became of a statement.
+- **An end date that leaves a sum to clear** (a rate that rose, its end date kept): the page says what is left for that month and that it is
+  cleared at once, and never that the loan is ahead of its plan or that an overpayment shortened it.
+- **The interest still to pay** is rounded once, from the exact sum, in the strip and in the drawing alike; the whole is that and what
+  was paid by now.
 - **A short name** takes the place in a loan's brackets, never how it is paid: "Banyan (pre-EMI)" is "Banyan".
 - **One pound apart:** the list shares out its rounding so that it adds up to the total, so a loan can read £1 more or less there than on its
   own page, which rounds that loan alone.

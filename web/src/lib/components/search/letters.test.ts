@@ -1,6 +1,6 @@
 // MA-502: what is typed, as words that are only ever compared.
 import { describe, expect, it } from 'vitest';
-import { askedWords, cut, pieces, plain, queryOf, slipped, takenFor } from './letters.ts';
+import { askedWords, cut, joined, pieces, plain, queryOf, slipped, takenFor } from './letters.ts';
 
 const asked = (text: string) => askedWords(text, 2026).map((x) => x.w);
 
@@ -73,5 +73,37 @@ describe('MA-502: the letters that answer', () => {
 		]);
 		expect(pieces('Pension', [{ w: 'pention', like: ['pension'] }])).toEqual([{ text: 'Pension', hit: true }]);
 		expect(pieces('Flat', [])).toEqual([{ text: 'Flat', hit: false }]);
+	});
+});
+
+describe('MA-502: letters and signs', () => {
+	it('MA-502 QA2-s7: letters that only a sign parts are one name, however they are spaced', () => {
+		for (const typed of ['l&t', 'L & T', 'l and t', 'l+t', ' l &t ']) expect(asked(typed), typed).toEqual(['l&t']);
+		expect(asked('l&')).toEqual(['l&']);
+		expect(asked('s.b.i.')).toEqual(['sbi']);
+		expect(asked('m&s shares')).toEqual(['m&s', 'share']);
+	});
+
+	it('MA-502 QA2-s7: a letter split from a longer word at a sign begins no word, and one typed alone still does', () => {
+		expect(asked('t-bill')).toEqual(['bill']);
+		expect(asked('at&t')).toEqual(['at&t']);
+		expect(asked('mani’s')).toEqual(['mani']);
+		expect(asked('larsen & t')).toEqual(['larsen', 't']);
+		expect(asked('l')).toEqual(['l']);
+		expect(asked('pre-emi')).toEqual(['pre', 'emi']);
+	});
+
+	it('MA-502 QA2-s7: a name of joined words is known by their first letters, and marked whole', () => {
+		const names = (text: string) => joined(text).map((x) => x.w);
+		expect(names('Larsen & Toubro')).toEqual(['l&t']);
+		expect(names('Stocks and shares')).toEqual(['s&s']);
+		expect(names('AT&T Inc')).toEqual(['a&t', 'at&t']);
+		expect(names('Home, Elm Street')).toEqual([]);
+		const marked = (text: string, w: string) =>
+			pieces(text, [{ w }])
+				.filter((p) => p.hit)
+				.map((p) => p.text);
+		expect(marked('Larsen & Toubro Ltd', 'l&t')).toEqual(['Larsen & Toubro']);
+		expect(marked('Larsen & Toubro Ltd', 'l')).toEqual(['L', 'L']);
 	});
 });

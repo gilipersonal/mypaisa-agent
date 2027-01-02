@@ -175,10 +175,10 @@ reader has no tab for is answered for the household.
   moves its properties to the newest, changing no figure; it is a dry run unless `--write`, and dev's records and
   the owner's are his alone to move. `--dry-run` plans
   household-v5 and prints its counts, connecting to nothing; `seed.sh` never passes it. Data is written into dev only
-  through the seed (`scripts/seed.sh dev`; its first run waits for Arun's word, MA-401) or the app
-  (`.claude/rules/aws-changes.md`); not yet (11 Dec 2026: "Not yet, laptop only"), and `seed.sh dev` asks him first.
-  The deployed images carry no seed once MA-402 lands. Your real figures never go to dev
-  or the repo: they reach prod only through the app's Excel importer (MA-111).
+  through the seed (`scripts/seed.sh dev`, first run on 16 Dec 2026, MA-401) or the app
+  (`.claude/rules/aws-changes.md`). Dev has held the owner's own household since MA-431, loaded by his own hand, so
+  `seed.sh dev` asks him first. The deployed images carry no seed once MA-402 lands. Your real figures never go to
+  the repo: they reach dev only by your own hand (MA-431), and prod only through the app's Excel importer (MA-111).
 - **Keys (single table).** As built by MA-270, MA-27 and MA-110, the key table in `ARCHITECTURE.md` §4.1: `pk =
   PORTFOLIO#<id>`, with `sk = RECORD#<id>`, `VIEW#RECORD#<id>`, `EVENT#<record>#<seq>`, `KIND#<kind>#<version>`,
   `MEMBER#<id>`, `HOUSEHOLD` (MA-110), `FX#<day>` (MA-388), the event's index items (`TXN#`, `OWNTXN#`, `RECTXN#`, `TYPETXN#`, `RECVAL#`, `BYACTOR#`),

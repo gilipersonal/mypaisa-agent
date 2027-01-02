@@ -134,6 +134,8 @@ export interface StageOptions {
 	stones: readonly WorldStone[];
 	hidden: boolean;
 	night: boolean;
+	/** The day the document is of; today in London when left out. */
+	today?: string | undefined;
 	/** The world draws the sun's disc itself. */
 	disc: boolean;
 }
@@ -178,14 +180,13 @@ export interface Built {
  * phone, which would stand still if it had to do them all in one go. */
 export function* buildIsles(
 	T: Three,
-	{ isles, night, hidden }: Pick<StageOptions, 'isles' | 'night' | 'hidden'>
+	{ isles, night, hidden, today }: Pick<StageOptions, 'isles' | 'night' | 'hidden' | 'today'>
 ): Generator<undefined, Built> {
 	const stuff = makeStuff(T, night);
 	const models: KindModel[] = [];
 	for (const kind of isles) {
-		models.push(
-			MAKERS[kind.id](stuff, { things: thingsOf(kind, hidden), r: LAND, tone: kind.tone, seed: kind.id, hidden })
-		);
+		const things = thingsOf(kind, hidden);
+		models.push(MAKERS[kind.id](stuff, { things, r: LAND, tone: kind.tone, seed: kind.id, hidden, now: today }));
 		yield;
 	}
 	return { night, hidden, stuff, models };

@@ -30,6 +30,7 @@
 	import type { FindType } from '#lib/components/search/types.ts';
 	import { PageWidth } from '#lib/components/shell/page-width.svelte.ts';
 	import { usePrivacy } from '#lib/components/shell/privacy.svelte.ts';
+	import { measured } from '#lib/components/through/sizes.ts';
 	import { maskedMoney } from '#lib/privacy/mask.ts';
 	import '#lib/styles/isles.css';
 	import '#lib/styles/isles-assets.css';
@@ -310,11 +311,10 @@
 	$effect(() => {
 		const [page, ...parts] = [main(), stage, top, card];
 		if (!page) return;
-		const seen = new ResizeObserver(measure);
-		for (const part of [page, ...parts]) if (part) seen.observe(part);
+		const stop = measured([page, ...parts], measure);
 		page.addEventListener('scrollend', measure);
 		return () => {
-			seen.disconnect();
+			stop();
 			page.removeEventListener('scrollend', measure);
 		};
 	});

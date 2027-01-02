@@ -94,10 +94,11 @@ function meansOf(over: Partial<Means> = {}): Means {
 					made.built = opening.built;
 					return made as unknown as World;
 				};
-				function* build(_: unknown, { night, hidden }: { night: boolean; hidden: boolean }) {
+				function* build(_: unknown, o: { night: boolean; hidden: boolean; today?: string }) {
+					const { night, hidden, today } = o;
 					for (let i = 0; i < pauses; i++) yield;
 					if (brokenBuild) throw new Error('no such shape');
-					return { night, hidden };
+					return { night, hidden, today };
 				}
 				answer = {
 					yes: async () => {
@@ -199,6 +200,15 @@ describe('where there is 3D', () => {
 		expect(w.real).toBe(false);
 		pass(0);
 		expect([w.real, now().built]).toEqual([true, { night: false, hidden: false }]);
+	});
+	it('MA-497 R2-f403: both worlds are told the day of the document', async () => {
+		await open({ today: '2026-12-02' });
+		expect(now().o.today).toBe('2026-12-02');
+		idle?.();
+		await answer.yes();
+		pass(0);
+		expect(now().o.today).toBe('2026-12-02');
+		expect(now().built).toMatchObject({ today: '2026-12-02' });
 	});
 	it('MA-497: a page left while they are being built builds no more of them', async () => {
 		pauses = 2;

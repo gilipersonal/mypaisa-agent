@@ -310,6 +310,11 @@ class Climb(NamedTuple):
         return not self.is_in_value and js_round(self.v.s.value) == js_round(self.terms.principal)
 
     @property
+    def is_not_said_yet(self) -> bool:
+        """Whether nothing says yet which of the two it is: no quarter is in, and it is worth what was put in."""
+        return not self.done and self.is_in_value
+
+    @property
     def flights(self) -> tuple[tuple[Quarter, ...], ...]:
         """The quarters a year at a time; none for a term of one year or less, whose steps say it all."""
         if len(self.qs) <= A_FLIGHT:
@@ -422,18 +427,20 @@ def _so_far_said(c: Climb) -> tuple[Bit, ...]:
 
 
 def _quarter_says(c: Climb) -> tuple[PicSay, ...]:
+    """What each quarter adds and makes it. Where its interest waits for its last day, or nothing says yet that it does
+    not, a quarter before that day makes it no more: the interest by then is said."""
+    waits = c.is_paid_at_end or c.is_not_said_yet
+
+    def text(i: int, q: Quarter, added: Fig) -> tuple[Bit, ...]:
+        day, went = f"{plain_day(q.day)}: ", " added" if i < c.done else " to come"
+        if not waits or q.day == c.terms.matures:
+            return said(day, added, f"{went} makes it ", c.money(q.value), ".")
+        if not i:
+            return said(day, added, f"{went}.")
+        return said(day, added, f"{went}, ", c.less(q.value, c.terms.principal), " in all by then.")
+
     return tuple(
-        PicSay(
-            key=f"step:{i}",
-            text=said(
-                f"{plain_day(q.day)}: ",
-                added,
-                f"{' added' if i < c.done else ' to come'} makes it ",
-                c.money(q.value),
-                ".",
-            ),
-        )
-        for i, (q, added) in enumerate(zip(c.qs, c.added, strict=True))
+        PicSay(key=f"step:{i}", text=text(i, q, added)) for i, (q, added) in enumerate(zip(c.qs, c.added, strict=True))
     )
 
 

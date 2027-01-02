@@ -14,6 +14,7 @@ from mypaisa_agent.domain.debt_drawn import CardDraw, DebtDrawn, LoanDraw, LoanM
 from mypaisa_agent.domain.debt_sheet import DebtSection, DebtSheet
 from mypaisa_agent.domain.home import HOUSEHOLD_VIEW
 from mypaisa_agent.domain.kinds import EventType
+from mypaisa_agent.domain.money import Currency
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.wealth.debt_sheet import ONE_BALANCE, compose_debt
 from mypaisa_agent.wealth.debt_sheet_drawn import Paid as PaidMonth
@@ -186,6 +187,41 @@ def test_ma496_the_drawing_and_the_sheets_own_figures_agree(sheet: DebtSheet) ->
     if draw.way in {"repays", "level"}:
         assert stats.get("ends") is None or stats["ends"].text == drawn.end.label
     assert abs(draw.left_y * draw.top.amount - (0 if draw.way == "clear" else sheet.value.amount)) <= ONE_UNIT
+
+
+def same_interest(sheet: DebtSheet) -> None:
+    """What the figures under the island say of a loan's interest, to come and paid, is what the island says of it."""
+    draw = loan(sheet)
+    stats = {s.id: s for x in sheet.sections if isinstance(x, StatsSection) for s in x.stats}
+    if not draw.months or draw.months[-1].interest is None:
+        return
+    done = draw.so_far
+    now = None if done is None else next(m for m in draw.months if m.n == done.payments)
+    if (left := stats.get("interest")) is not None:
+        assert left.fig == (draw.months[-1].interest if now is None else now.interest_left)
+    if (paid := stats.get("paid")) is not None and done is not None:
+        assert paid.fig == done.interest
+
+
+@each_loan
+def test_ma505_qa2_d6_one_figure_for_the_interest_of_a_loan(sheet: DebtSheet) -> None:
+    same_interest(sheet)
+
+
+@pytest.mark.parametrize("ccy", ["GBP", "INR"])
+def test_ma505_qa2_d6_and_so_whatever_its_pence_round_to(ccy: Currency) -> None:
+    for i in range(24):
+        pays = Decimal("351.13") + i * Decimal("7.37")
+        sheet = sheet_of(
+            on_terms(
+                "Car loan", "car_loan", principal=14500, rate="8.3", pays=pays, first="2024-06-05", made=31, ccy=ccy
+            )
+        )
+        assert loan(sheet).so_far is not None
+        same_interest(sheet)
+        test_ma496_each_months_figures_add_up(sheet)
+        test_ma496_what_is_paid_and_its_interest_never_go_back(sheet)
+        test_ma496_the_years_add_up_to_so_far_to_what_is_left_and_to_the_whole(sheet)
 
 
 def test_ma496_a_loans_payments_and_the_history_come_to_the_same() -> None:

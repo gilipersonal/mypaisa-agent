@@ -59,7 +59,8 @@ export interface Held {
 	/** Where the sun is: see `Subject.hour`. */
 	hour: (place: number) => number;
 	card: CardDraw | null;
-	/** How much of a home still being built is drawn, and so how high its walls stand; null for every other. */
+	/** How much of the loan on a home still being built is drawn, and so how high its walls stand: 1 once all of it is. Null
+	 * where no limit is on record, and for every other debt. */
 	built: number | null;
 }
 
@@ -202,6 +203,10 @@ function stopsOf(draw: LoanDraw, m: Months): { stops: Stop[]; signs: { at: numbe
 	return { stops: stops.toSorted((a, b) => a.at - b.at), signs };
 }
 
+/** The share of its limit that is drawn: the home's own page has its walls as high (`Picture.floors`). */
+const builtOf = ({ what }: DebtDrawn, { topIs, leftY }: LoanDraw): number | null =>
+	debtOf(what) === 'home_loan_building' && topIs === 'sanctioned' ? clamp(leftY, 0, 1) : null;
+
 const heldOrFree = (_place: number, free: number): number => (free > 0.5 ? 0 : 1);
 /** The least a rock is drawn of, so that what little is owed is still seen. */
 const LEAST = 0.12;
@@ -234,7 +239,7 @@ function paidOff(d: DebtDrawn, draw: LoanDraw, m: Months): Held {
 			return place <= m.now ? -0.2 + 0.32 * (m.now ? place / m.now : 1) : 0.12 + (0.72 * (place - m.now)) / ahead;
 		},
 		card: null,
-		built: part < 1 ? part : null
+		built: builtOf(d, draw)
 	};
 }
 
@@ -267,7 +272,10 @@ function readings(d: DebtDrawn, draw: LoanDraw, known: Known): Held | null {
 		dial: { last: end, now: end, step: TAU / 9, rest: 'stops', rise: freed ? end : null },
 		stops: reads.map(({ day }, i) => {
 			const said = day ? daySaid(day) : 'Nothing owed';
-			return { id: day ? `read-${String(i)}` : 'end', at: i, name: said, short: said, done: true };
+			// by its day, since an earlier reading may come before it; a second one of a day is told apart
+			const nth = reads.slice(0, i).filter((one) => one.day === day).length;
+			const id = `read-${day ?? ''}${nth ? `-${String(nth)}` : ''}`;
+			return { id: day ? id : 'end', at: i, name: said, short: said, done: true };
 		}),
 		left: (place) => mix(at(Math.floor(place)), at(Math.floor(place) + 1), clamp(place, 0, end) % 1),
 		courses: coursesOf(draw.course),
@@ -320,7 +328,7 @@ function alone(d: DebtDrawn, draw: LoanDraw, known: Known): Held {
 		age: () => (freed ? 1 : 0.6),
 		hour: () => (freed ? 0.26 : 0.1),
 		card: null,
-		built: null
+		built: builtOf(d, draw)
 	};
 }
 

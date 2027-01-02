@@ -88,6 +88,7 @@
 	import SourceMark from './SourceMark.svelte';
 	import WentIn from './WentIn.svelte';
 	import AssetPage from './through/AssetPage.svelte';
+	import type { Told } from './through/press.ts';
 	import Words from './Words.svelte';
 	import XirrChip from './XirrChip.svelte';
 	import { FileViewerState, isPhoto, type ViewerFile, type ViewerParts } from './viewer.svelte.ts';
@@ -196,6 +197,16 @@
 		void focusBack(edit.field);
 	}
 
+	/** What a correction of the value came to, said in a word by the value itself: on a phone its row is in the sheet at the
+	 * foot of the screen, out of sight. */
+	const valueTold = $derived.by<Told | undefined>(() => {
+		const field = sheet.valueEdit?.field;
+		if (field === undefined || field === editing) return undefined;
+		if (corrections.waiting(keyOf(field))) return 'waiting';
+		const settled = corrections.result(keyOf(field));
+		if (settled && 'refused' in settled) return 'refused';
+		return (settled?.line ?? (!sheet.saved && kept?.field === field)) ? 'saved' : undefined;
+	});
 	const editIn = (stats: readonly Stat[]) => stats.find((s) => s.edit && s.edit.field === editing)?.edit;
 	/** "Sent at 10:09, when you were back online", for a correction that waited; "Saved" otherwise. */
 	const headOf = (fields: readonly string[]) =>
@@ -766,6 +777,7 @@
 			onBack={focusOn}
 			onOpenFile={openFrom}
 			{value}
+			{valueTold}
 			editor={inPlace}
 			after={rowsKeep}
 			files={fileRows}

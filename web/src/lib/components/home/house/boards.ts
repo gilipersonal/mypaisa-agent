@@ -27,9 +27,18 @@ const GAP = 8;
 const OVER = 6;
 
 /** Three tenths down the finished front, and never on `under`, the page's total over a phone's picture: it goes under
- * that, or beside it where the ground is too near. */
-export function oursBoard(box: Box, size: Size, ground: Ground, gap: number, down: number, under?: Box): Placed {
+ * that, or beside it where the ground is too near. Where a phone's sheet comes up so far that it would stand over the
+ * total, on the page's title, there is none. */
+export function oursBoard(
+	box: Box,
+	size: Size,
+	ground: Ground,
+	gap: number,
+	down: number,
+	under?: Box
+): Placed | undefined {
 	const low = ground.foot - size.h + 4;
+	if (under && low < under.t) return undefined;
 	let y = Math.min(box.t + (box.b - box.t) * 0.3, low);
 	let x = Math.max(ground.edge, box.l - size.w - gap);
 	if (under && x < under.r + GAP && y < under.b + 2 && y + size.h > under.t) {
@@ -45,6 +54,10 @@ export interface Right extends Size {
 	box: Box;
 	leads: boolean;
 }
+
+/** Where what is owed hangs: its cloth, or the foot of the house when so little is left that there is no cloth to see. */
+export const owedAt = (house: Box, cloth: { seen: boolean; box: Box } | undefined): Box =>
+	cloth?.seen ? cloth.box : { ...house, t: house.b };
 
 interface Standing {
 	board: Right;
@@ -99,6 +112,29 @@ export function rightBoards(
 			return [board.id, { x, y, rod }];
 		})
 	);
+}
+
+/** The least the sign of a loan paid off is read at, in px across. */
+const SIGN = 96;
+/** Where that sign comes to rest: on the ground, in the middle of the house where it can be, and never on a board. What is
+ * owed may come down as far as the ground with its cloth, so the sign keeps to the left of it always. `measure` says how
+ * large the sign is when it may be `most` wide. With too little room between the boards there is no sign. */
+export function signAt(
+	house: Box,
+	foot: number,
+	room: number,
+	{ ours, owed }: { ours?: Box | undefined; owed?: Box | undefined },
+	measure: (most: number) => Size
+): { x: number; y: number } | undefined {
+	const to = Math.min(room - GAP - 2, (owed?.l ?? Infinity) - GAP);
+	const rest = (from: number) => {
+		const { w, h } = measure(Math.max(SIGN, to - from));
+		return { from, w, y: foot - h - 2, h };
+	};
+	let at = rest(GAP + 2);
+	if (ours && ours.b > at.y - GAP && ours.t < at.y + at.h) at = rest(ours.r + GAP);
+	if (to - at.from < SIGN) return undefined;
+	return { x: held(at.from, (house.l + house.r - at.w) / 2, to - at.w), y: at.y };
 }
 
 /** "more by Oct 2045" is "by Oct 2045" and "less owed than today" is "on today": the arrow has said the rest. */

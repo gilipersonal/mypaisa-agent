@@ -2,12 +2,14 @@ import * as THREE from 'three';
 import { describe, expect, test, vi } from 'vitest';
 import type { Shape } from '#lib/world/flat/pen.ts';
 import { makeStuff } from '#lib/world/stuff.ts';
+import type { Box } from '#lib/world/types.ts';
 import type { AssetWhat } from '#lib/wealth/what.ts';
-import { seen, type Look } from '../../through/camera.ts';
+import { restLook, seen, WHOLE, type Look } from '../../through/camera.ts';
 import type { Pose, Put, SolidBody } from '../../through/types.ts';
+import { groundOf, padOf, type Way } from '../through/room.ts';
 import { dropped, faded } from './flat/thing.ts';
 import { islandOf, type Island } from './isle.ts';
-import { balances, deposit, payouts, single, TIMES } from './testing.ts';
+import { balances, deposit, otherAmounts, payouts, single, TIMES } from './testing.ts';
 
 const WHATS = Object.keys(TIMES) as AssetWhat[];
 const at = (pos: number, more: Partial<Pose> = {}): Pose => ({
@@ -85,6 +87,86 @@ describe.each(WHATS)('MA-501: the island of a %s', (what) => {
 		for (const come of [0, 0.5, 1]) body.move(at(0, { come }));
 		expect(body.fixed).toBeUndefined();
 		expect(still.flat(false).draw(at(0, { come: 0.3 }), put).length).toBeGreaterThan(40);
+	});
+});
+
+/** An asset's page on a laptop, a small one, a tablet, a phone and a small phone, as it was measured on each: how large its
+ * picture is, and the box of the words over it or beside it. */
+const ROOMS: readonly (readonly [way: Way, w: number, h: number, words: Box])[] = [
+	['beside', 1116, 580, { l: 630, t: 20, r: 1082, b: 468 }],
+	['beside', 868, 580, { l: 469, t: 20, r: 834, b: 473 }],
+	['beside', 772, 580, { l: 414, t: 20, r: 738, b: 463 }],
+	['phone', 390, 509, { l: 16, t: 10, r: 374, b: 158 }],
+	['phone', 320, 340, { l: 16, t: 10, r: 304, b: 87 }]
+];
+
+describe.each(WHATS)('MA-501 QA2-a2: the island of a %s, with amounts hidden', (what) => {
+	const time = TIMES[what]();
+	const places = [...time.stops.keys()];
+	const asHidden = (of = time): Island => isle(what, { time: of, hidden: () => true });
+	const pose = (pos: number): Pose => at(pos, { hidden: 1 });
+	/** Where everything of it is seen in each of the rooms, in px: the box round it. */
+	const boxes = (subject: Island, points: readonly THREE.Vector3[]) =>
+		ROOMS.map(([way, width, h, words]) => {
+			const ground = groundOf(way, time.stops.length === 1, true);
+			const pad = { ...WHOLE, ...padOf({ way, width, ground, words }) };
+			const look = restLook(subject.bounds, { w: width, h }, pad);
+			const on = points.map(({ x, y, z }) => seen([x, y, z], look));
+			const round = (n: number): number => Math.round(n * 100) / 100;
+			return {
+				l: round(Math.min(...on.map((p) => p.x))),
+				t: round(Math.min(...on.map((p) => p.y))),
+				r: round(Math.max(...on.map((p) => p.x))),
+				b: round(Math.max(...on.map((p) => p.y)))
+			};
+		});
+	/** Every corner of what stands there in 3D. */
+	const corners = (subject: Island, pos: number): THREE.Vector3[] => {
+		const body = subject.solid(makeStuff(THREE, false));
+		body.move(pose(pos));
+		const out = meshesOf(body).flatMap((mesh) => {
+			mesh.updateWorldMatrix(true, false);
+			const all = mesh.geometry.getAttribute('position');
+			return Array.from({ length: all.count }, (_, i) =>
+				new THREE.Vector3().fromBufferAttribute(all, i).applyMatrix4(mesh.matrixWorld)
+			);
+		});
+		body.free?.();
+		return out;
+	};
+
+	test('MA-501 QA2-a2: stands in one place and is of one size whatever its amounts are, in 3D and flat', () => {
+		const was = asHidden();
+		const keys = ['value', 'owed', 'own', 'in', 'put', 'grew', 'gain', 'interest', 'paid', 'due', 'end', 'unlock'];
+		for (const by of [0.004, 0.3, 0.97]) {
+			const is = asHidden(otherAmounts(time, by));
+			expect(is.bounds).toEqual(was.bounds);
+			for (const pos of places) {
+				for (const key of [...keys, ...time.stops.map(({ id }) => id)])
+					expect(is.anchor(key, pose(pos)), `${key} at ${String(pos)}`).toEqual(was.anchor(key, pose(pos)));
+			}
+			for (const pos of [0, time.here, time.stops.length - 1]) {
+				expect(boxes(is, corners(is, pos)), `3D at ${String(pos)}`).toEqual(boxes(was, corners(was, pos)));
+				const drawn = (subject: Island) =>
+					JSON.stringify(subject.flat(false).draw(pose(pos), put)).replace(/isle-cut\d+/g, 'cut');
+				expect(drawn(is) === drawn(was), `flat at ${String(pos)}`).toBe(true);
+			}
+		}
+	});
+	test('MA-501 QA2-a2: stands whole, and clear of the words over it', () => {
+		const subject = asHidden(otherAmounts(time, 0.004));
+		const all = boxes(subject, corners(subject, time.here));
+		ROOMS.forEach(([way, w, h, words], i) => {
+			const box = all[i];
+			if (!box) throw new Error('not every room was looked at');
+			const clear = way === 'phone' ? { t: words.b, r: w } : { t: 0, r: words.l };
+			const ground = groundOf(way, time.stops.length === 1, true);
+			expect(box.t, `the top in ${String(w)}`).toBeGreaterThan(clear.t);
+			expect(box.r, `the right in ${String(w)}`).toBeLessThan(clear.r);
+			expect(box.l, `the left in ${String(w)}`).toBeGreaterThan(0);
+			// the tip of the rock may reach into the hills, never to the dates
+			expect(box.b, `the foot in ${String(w)}`).toBeLessThan(h - ground + 14);
+		});
 	});
 });
 

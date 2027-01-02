@@ -66,6 +66,12 @@ export function hold(host: HTMLElement, grip: Grip): () => void {
 		held = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0, on: false, own: inside(e, OWN), log };
 	};
 	const move = (e: PointerEvent): void => {
+		if (held?.id === e.pointerId && e.pointerType === 'mouse' && e.buttons === 0) {
+			// it was let go outside the box, which says nothing here until the pointer is its own: it is put down where it was
+			const { on, x, log } = held;
+			held = null;
+			if (on) grip.drop(((log.at(-1)?.x ?? x) - x) * place(e).k, 0);
+		}
 		if (held?.id !== e.pointerId) {
 			if (held || e.pointerType !== 'mouse') return;
 			const at = place(e);

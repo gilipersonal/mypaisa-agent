@@ -59,18 +59,25 @@ export class Finder {
 		return this.answer.mode === 'none' ? 'Nothing found' : `${String(this.answer.rows.length)} found`;
 	});
 
-	/** What is announced once the typing rests: how many and the one the keys are at, or with nothing found what to try. */
+	/** What is announced once the typing rests: how many, the word a slip was taken for, and the one the keys are at, or with nothing found what to try. */
 	readonly said: string = $derived.by(() => {
 		const { count, answer, option } = this;
 		if (answer.nothing) return `${count}. ${answer.nothing.say}`;
+		const taken = answer.took === undefined ? count : `${count} for “${answer.took}”`;
 		const name = option && ('record' in option ? option.record.name : 'type' in option ? option.type.name : '');
-		return count && name ? `${count}. ${spoken(name, this.#hidden())}` : count;
+		return count && name ? `${taken}. ${spoken(name, this.#hidden())}` : taken;
 	});
 
 	/** It opens a record's own page, and the page behind that is left as it is: what was in front, and the words. */
 	leave(): void {
 		this.away = true;
 		this.open = false;
+	}
+	/** Its own page has been come to, and not a record's (`id`): said once, on the way back from the one it opened. */
+	cameBack(id: string | undefined): boolean {
+		const back = this.away && id === undefined;
+		if (back) this.away = false;
+		return back;
 	}
 	/** Whether the picture goes to the record whose page is opened, to be found at it on the way back: to one that was
 	 * pressed there, and not to one the search opened. */

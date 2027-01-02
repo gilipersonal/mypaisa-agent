@@ -6,7 +6,7 @@
 	"sub": "Closed Dec 2026",
 	"value": {"amount": "40", "currency": "GBP"},
 	"valueNote": "last on record",
-	"line": "Owed today. £40 is owed, and no statement is on record.",
+	"line": "Closed Dec 2026. £40 was the last figure on record. No statement is on record.",
 	"chips": [{"tone": "neutral", "icon": "circle-check", "text": "Closed Dec 2026"}],
 	"admin": true,
 	"ask": "Ask about Oak card",

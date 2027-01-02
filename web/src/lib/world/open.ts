@@ -153,7 +153,7 @@ export function openWorld(o: WorldOptions, means: Means = BROWSER): World {
 
 	/** One island at a time, the page free to move and be pressed between two; then all of it. */
 	function build(it: Real): void {
-		const steps = it.build(it.three, { isles: o.isles, night: told.night, hidden: told.hidden });
+		const steps = it.build(it.three, { isles: o.isles, night: told.night, hidden: told.hidden, today: o.today });
 		const next = (): void => {
 			if (freed) return;
 			try {

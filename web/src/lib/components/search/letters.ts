@@ -45,10 +45,50 @@ export interface Said {
 export const saidIn = (text: string): Said[] =>
 	cut(text).map(({ w, at, n }) => ({ w, said: text.slice(at, at + n).toLowerCase() }));
 
+const lone = (w: string): boolean => /^\p{L}$/u.test(w);
+
+/** A name of words joined by an "and": "Larsen & Toubro" is "l&t" by its first letters, and "AT&T" is "a&t" and "at&t". Each
+ * stands over the whole of it. */
+export function joined(text: string): Word[] {
+	return [...text.matchAll(/[\p{L}\p{N}]+(?:(?:\s*[&+]\s*|\s+and\s+)[\p{L}\p{N}]+)+/giu)].flatMap((m) => {
+		const parts = wordsIn(m[0].replace(/\sand\s/gi, '&'));
+		const names = [parts.map((w) => w.charAt(0)).join('&'), ...(parts.some(lone) ? [parts.join('&')] : [])];
+		return [...new Set(names)].map((w) => ({ w, at: m.index, n: m[0].length }));
+	});
+}
+
+/** What was typed, as words. A letter that only a sign parted from the next ("l&t", "at&t", "s.b.i.") is the beginning of no
+ * word: beside a longer part it says nothing, and letters alone are one name by its first letters. */
+function typedWords(text: string): Said[] {
+	const close = text.replace(/(?<![\p{L}\p{N}])(\p{L})\s*(?:[&+]|\band\b)\s*(?=\p{L}(?![\p{L}\p{N}]))/giu, '$1&');
+	const runs: Word[][] = [];
+	let end = 0;
+	for (const word of cut(close)) {
+		const run = runs.at(-1);
+		if (run && !/\s/.test(close.slice(end, word.at))) run.push(word);
+		else runs.push([word]);
+		end = word.at + word.n;
+	}
+	const said = ({ w, at, n }: Word): Said => ({ w, said: close.slice(at, at + n).toLowerCase() });
+	return runs.flatMap((run) => {
+		const [first] = run;
+		// "l&" is on its way to "l&t"
+		if (first && lone(first.w) && /^\s*[&+]\s*$/.test(close.slice(first.at + first.n)))
+			return [{ w: `${first.w}&`, said: `${first.w}&` }];
+		if (!first || run.length === 1 || !run.some(({ w }) => lone(w))) return run.map(said);
+		const long = run.filter(({ w }) => !lone(w) && !STOP.has(w));
+		if (long.length > 0) return long.map(said);
+		const last = run.at(-1) ?? first;
+		const whole = close.slice(first.at, last.at + last.n).toLowerCase();
+		const w = run.map((x) => x.w).join(/[&+]/.test(whole) ? '&' : '');
+		return [{ w, said: whole }];
+	});
+}
+
 /** What was asked, without the words that say nothing; those alone are taken as they are. "This year" is its number. */
 export function askedWords(text: string, year: number): Said[] {
 	const all: Said[] = [];
-	const said = saidIn(text);
+	const said = typedWords(text);
 	for (let i = 0; i < said.length; i++) {
 		const word = said[i];
 		if (!word) continue;
@@ -102,14 +142,19 @@ export interface Vocab {
 const sameStart = (typed: string, word: string): boolean =>
 	typed.length > 4 || typed.startsWith(word.charAt(0)) || word.startsWith(typed.charAt(1) + typed.charAt(0));
 
+/** So short a word is a slip of a whole word only: "bill" is as near to the beginning of "bullion" as a slip of it is. */
+const slip = (typed: string, word: string): boolean => (typed.length > 4 ? slipped : near)(typed, word);
+
 export function queryOf(w: string, { here, meant, known }: Vocab): Query {
 	const begins = (v: string) => v.startsWith(w);
-	if (w.length < 4 || /^\d/.test(w) || here.some(begins) || known.some(begins)) return { w };
-	const like = meant.filter((v) => v.length > 2 && sameStart(w, v) && slipped(w, v));
+	if (w.length < 4 || /^\d|&/.test(w) || here.some(begins) || known.some(begins)) return { w };
+	const like = meant.filter((v) => v.length > 2 && sameStart(w, v) && slip(w, v));
 	return like.length > 0 ? { w, like } : { w };
 }
 
-export const fits = (q: Query, word: string): boolean => (q.like ? q.like.includes(word) : word.startsWith(q.w));
+/** A name by its first letters answers only to letters typed as such: "l" alone begins Larsen, and is not all of "l&t". */
+export const fits = (q: Query, word: string): boolean =>
+	q.like ? q.like.includes(word) : word.startsWith(q.w) && word.includes('&') === q.w.includes('&');
 
 /** The word it was taken for: the nearest in length. */
 export const takenFor = ({ w, like }: Query): string =>
@@ -119,10 +164,11 @@ export const takenFor = ({ w, like }: Query): string =>
 export function pieces(text: string, asked: readonly Query[]): { text: string; hit: boolean }[] {
 	const out: { text: string; hit: boolean }[] = [];
 	let from = 0;
-	for (const word of cut(text)) {
+	// a name found by its first letters is marked whole
+	for (const word of [...joined(text), ...cut(text)].sort((a, b) => a.at - b.at)) {
 		const q = asked.find((x) => fits(x, word.w));
-		if (!q) continue;
-		const to = word.at + (q.like ? word.n : Math.min(word.n, q.w.length));
+		if (!q || word.at < from) continue;
+		const to = word.at + (q.like || word.w.includes('&') ? word.n : Math.min(word.n, q.w.length));
 		if (word.at > from) out.push({ text: text.slice(from, word.at), hit: false });
 		out.push({ text: text.slice(word.at, to), hit: true });
 		from = to;

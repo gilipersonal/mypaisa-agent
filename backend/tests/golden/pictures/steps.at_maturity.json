@@ -116,16 +116,7 @@
 						}
 					},
 					{
-						"text": " added makes it "
-					},
-					{
-						"fig": {
-							"amount": "335569",
-							"currency": "INR"
-						}
-					},
-					{
-						"text": "."
+						"text": " added."
 					}
 				]
 			},
@@ -142,16 +133,16 @@
 						}
 					},
 					{
-						"text": " to come makes it "
+						"text": " to come, "
 					},
 					{
 						"fig": {
-							"amount": "341231",
+							"amount": "11231",
 							"currency": "INR"
 						}
 					},
 					{
-						"text": "."
+						"text": " in all by then."
 					}
 				]
 			},
@@ -168,16 +159,16 @@
 						}
 					},
 					{
-						"text": " to come makes it "
+						"text": " to come, "
 					},
 					{
 						"fig": {
-							"amount": "346990",
+							"amount": "16990",
 							"currency": "INR"
 						}
 					},
 					{
-						"text": "."
+						"text": " in all by then."
 					}
 				]
 			},

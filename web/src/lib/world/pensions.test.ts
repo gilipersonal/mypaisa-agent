@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { PensionWhat } from '#lib/wealth/what.ts';
 import { pensions } from './pensions.ts';
 import { makeStuff } from './stuff.ts';
-import { unevenness } from './testing.ts';
+import { frontOf, unevenness } from './testing.ts';
 import type { KindModel, WorldThing } from './types.ts';
 
 const three: WorldThing[] = [
@@ -50,9 +50,26 @@ describe('MA-503: the gardens of the pensions', () => {
 		}
 	});
 
+	it.each([7, 14])('MA-503 R2-f402: and as large with its gate open as with it shut: %i of each', (count) => {
+		for (const what of ['workplace_pension', 'sipp', 'nps'] as const) {
+			// one amount for all; which side a gate is on, and its cloth, still tell a few hundredths
+			const things = some(count).map((thing, i) => ({ ...thing, part: 1, what, locked: i % 2 === 0 }));
+			const made = make(things).things;
+			const mean = (shut: boolean) => {
+				const fronts = things.filter(({ locked }) => locked === shut).map(({ id }) => frontOf(made[id]?.node));
+				return fronts.reduce((a, b) => a + b, 0) / fronts.length;
+			};
+			expect(Math.abs(mean(true) / mean(false) - 1), what).toBeLessThan(0.015);
+		}
+	});
+
 	it('opens the gate of one that can be reached, and of no other', () => {
-		const open = (locked: boolean) => boxOf(make([{ id: 'one', part: 1, locked }]).things.one?.node).max.z;
-		expect(open(false)).toBeGreaterThan(open(true));
+		// it swings out to the front: for its height the garden is deeper, as large as its front is either way
+		const deep = (locked: boolean) => {
+			const { max, min } = boxOf(make([{ id: 'one', part: 1, locked }]).things.one?.node);
+			return (max.z - min.z) / max.y;
+		};
+		expect(deep(false)).toBeGreaterThan(deep(true) * 1.02);
 	});
 
 	it('lets no garden stand on another', () => {

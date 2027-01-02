@@ -26,6 +26,7 @@
 	import '#lib/styles/debts-page.css';
 	import '#lib/styles/debts-tint.css';
 	import { TestIDs } from '#lib/test-ids.ts';
+	import { measured } from '../../through/sizes.ts';
 	import { hidePage } from '../hide.ts';
 	import Isle from '../isle/Isle.svelte';
 	import type { MonthNo, RidgeView, SkyIsle } from '../parts.ts';
@@ -140,14 +141,7 @@
 			at: Math.round(stage.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop)
 		};
 	}
-	$effect(() => {
-		const parts = [main(), stage, top, side];
-		const seen = new ResizeObserver(measure);
-		for (const part of parts) if (part) seen.observe(part);
-		return () => {
-			seen.disconnect();
-		};
-	});
+	$effect(() => measured([main(), stage, top, side], measure));
 	whenever(() => [phone, id], measure);
 
 	/** Where the way back stands on a wide page: under what is owed, which takes two lines where the page is narrower. */

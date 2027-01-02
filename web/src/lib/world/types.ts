@@ -120,6 +120,8 @@ export interface WorldOptions {
 	/** Reduce Motion: every move is there at once. */
 	calm: boolean;
 	hidden: boolean;
+	/** The day the document is of, "2026-12-02", by which a deposit flies its flag; today in London when left out. */
+	today?: string;
 	/** False: no sun or moon in the sky. A function: where the page's own stands at `t`, in px of the host. */
 	sun?: false | ((t: number) => { x: number; y: number });
 	/** False: no arrival. */
@@ -238,6 +240,7 @@ export interface KindModel {
 /** A kind's island with its records on it, its top covering `Math.PI * r * r`. */
 export type KindMaker = (
 	s: Stuff,
-	/** `hidden`: amounts are hidden, so its picture may say no gain and its order no size (MA-503). */
-	o: { things: WorldThing[]; r: number; tone: IsleTone; seed?: string; hidden?: boolean }
+	/** `hidden`: amounts are hidden, so its picture may say no gain and its order no size (MA-503). `now`: the day the
+	 * document is of; today in London when left out. */
+	o: { things: WorldThing[]; r: number; tone: IsleTone; seed?: string; hidden?: boolean; now?: string | undefined }
 ) => KindModel;

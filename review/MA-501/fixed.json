@@ -143,7 +143,7 @@
   "id": "r1-f603",
   "round": 1,
   "finding": "What each kind gained or lost, and how many records it has, are gone from Home.",
-  "fix": "Each storey's row has its count under the name and its change under the amount, small, drawn with the page's own Lit. Neither is shown with a member or country picked, because both figures are the whole household's. A viewer sees no counts or changes, because the api sends a viewer no `isles`. In Safari's engine the wider digits wrapped a count and pushed the months off a 1440x900 screen; that is corrected too.",
+  "fix": "Each storey's row has its count under the name and its change under the amount, small, drawn with the page's own Lit. Neither is shown with a member or country picked, because both figures are the whole household's. A viewer sees no counts or changes, because the islands they are sent hold only the records shared with them, while each storey is the whole household's (R2-f601). In Safari's engine the wider digits wrapped a count and pushed the months off a 1440x900 screen; that is corrected too.",
   "check": {
    "type": "cmd",
    "run": "python3 review/MA-501/checks.py r1-f603"
@@ -217,6 +217,76 @@
   "check": {
    "type": "cmd",
    "run": "python3 review/MA-501/checks.py r1-f704"
+  }
+ },
+ {
+  "id": "r2-b1",
+  "round": 2,
+  "finding": "MA-501's row does not claim 45 product files this branch now changes, so plan-sync refuses the branch, and CI has not got far enough to show it.",
+  "fix": "MA-501's row claims every product file the branch changes, and MA-505's row those of a debt's page. The check holds seven of them by name; the branch's own check (pr-files) holds the rest until the merge.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r2-b1"
+  }
+ },
+ {
+  "id": "r2-f201",
+  "round": 2,
+  "finding": "R1-f202 is still there on a debt's page: a loan whose missing figure is filled in opens on another month instead of today, if its island had been turned.",
+  "fix": "Turns and readings are no months, so a loan that had those and now has its months on record opens at its today, and keeps its distance from today only from months to months. Held in the rule, in the scene that uses it and in the places of a debt.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r2-f201"
+  }
+ },
+ {
+  "id": "r2-f601",
+  "round": 2,
+  "finding": "A viewer's Home gives each storey the count and the change of only the records shared with that viewer, beside a storey that is the whole household's.",
+  "fix": "A viewer's Home gives no storey a count or a change. The cost: a viewer with whom every member shares loses them too, for the document does not say that they all do. The api's own answer for a viewer with one member sharing is a golden file the test reads.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r2-f601"
+  }
+ },
+ {
+  "id": "r2-f701",
+  "round": 2,
+  "finding": "The search on Debts still says 'Paid in full' of a card that never had a statement, or whose statement asked for nothing.",
+  "fix": "The search calls nothing paid: Debts is not told what became of a card's statement. What owes nothing says 'Nothing owed', as its state, as the reason it was found and on the choice that gathers them. Same fault as R2-d1 and R2-f502.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r2-f701"
+  }
+ },
+ {
+  "id": "r2-f801",
+  "round": 2,
+  "finding": "Found by the second app test (QA2-a1): changing the currency while an asset's page is open replaces the page with \"500 Internal Error\".",
+  "fix": "An open asset or debt keeps its own last figures while it is read in another currency, never another record's, and as the page closes nothing is worked out from a record that has gone. The same goes from one asset's address straight to another's. A read that fails says so, with Try again.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r2-f801"
+  }
+ },
+ {
+  "id": "r2-f802",
+  "round": 2,
+  "finding": "Found by the second app test (QA2-a2): with amounts hidden, where the picture stands on an asset's page still depends on the hidden figures, and on a phone it covers the sentence.",
+  "fix": "With amounts hidden the camera's box, the size of the thing, the levels of its heap and the points of its labels are the same whatever the figures are, and the picture is looked at anew as amounts are hidden or shown. Held for every kind, in 3D and flat, by changing the amounts; and that it stands whole and clear of the words in five rooms.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r2-f802"
+  }
+ },
+ {
+  "id": "r2-f803",
+  "round": 2,
+  "finding": "Found by the second app test (QA2-d1): on tablets and small laptops a rupee loan's large figure runs over the figures beside it.",
+  "fix": "Where the words stand over the island the figure is sized by its own column, which is given that width, so it ends before the facts. Measured at 320 to 1920 in both engines, in rupees and at ten times as much: never nearer than 25 px. The column's width in debts-hold.css is held by measurement alone.",
+  "check": {
+   "type": "cmd",
+   "run": "python3 review/MA-501/checks.py r2-f803"
   }
  }
 ]

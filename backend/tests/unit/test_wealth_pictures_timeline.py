@@ -16,7 +16,7 @@ from mypaisa_agent.domain.money import Currency, Money
 from mypaisa_agent.domain.overview import Fig
 from mypaisa_agent.domain.pictures import PayoutsDraw, Picture, StepsDraw, TermDraw, Timeline, TimeStop
 from mypaisa_agent.domain.records import Owner, RecordStatus
-from mypaisa_agent.wealth import returns
+from mypaisa_agent.wealth import returns, tags
 from mypaisa_agent.wealth.asset_page import compose_asset_page
 from mypaisa_agent.wealth.curve import DOWN, UP
 from mypaisa_agent.wealth.debts_page import compose_debt_page
@@ -510,6 +510,47 @@ def test_ma501_qa_a1_a_value_that_is_neither_is_not_said_to_stay_at_what_was_put
     assert amount(stop(t, "step:6")) == Decimal(481428)
 
 
+@pytest.mark.parametrize("today", ["2026-04-01", "2026-06-09"])
+def test_ma501_r2_f105_before_a_quarter_is_in_nothing_says_the_deposit_will_be_worth_the_sum(today: str) -> None:
+    """With none in, the record does not say yet whether its interest goes into its value or waits for its last day, so
+    each quarter says the interest to come, and its figure is what was put in."""
+    sheet = page(on_day(valued_at(read()[1], "sbi_fd", money(500000)), today), "sbi_fd")
+    t = ruler(sheet)
+    assert t.stops[t.here].id == "opened"
+    assert [amount(s) for s in t.stops] == [*[Decimal(500000)] * 12, Decimal(617538)]
+    assert told(t, "step:0") == "8875 INR of interest is to come, on top of 500000 INR."
+    assert told(t, "step:1") == "9033 INR of interest is to come, 17908 INR in all by then, on top of 500000 INR."
+    assert pairs(stop(t, "step:1")) == [("Put in", "500000 INR", "in"), ("Interest by then", "17908 INR", "grew")]
+    assert told(t, "end").endswith(" will be added, to make 617538 INR.")
+    sizes = [s.size for s in t.stops if s.size is not None]
+    assert sizes == sorted(set(sizes))
+    assert sheet.picture is not None
+    says = {x.key: plain(x.text) for x in sheet.picture.says}
+    assert says["step:0"] == "10 Jun 2026: 8875 INR to come."
+    assert says["step:1"] == "10 Sep 2026: 9033 INR to come, 17908 INR in all by then."
+    assert says["step:11"].endswith(" to come makes it 617538 INR.")
+
+
+def test_ma501_r2_f105_once_a_quarter_is_in_the_record_says_which_it_is() -> None:
+    day = on_day(read()[1], "2026-07-01")
+    waits = time_of(valued_at(day, "sbi_fd", money(500000)), "sbi_fd")
+    assert told(waits, "step:1").endswith(" It is paid at maturity, on top of 500000 INR.")
+    grows = time_of(valued_at(day, "sbi_fd", money(508875)), "sbi_fd")
+    assert told(grows, "step:1") == "9033 INR will be added, to make 517908 INR."
+
+
+def test_ma501_r2_f105_a_deposit_whose_interest_waits_is_not_said_to_be_made_more_by_a_quarter() -> None:
+    sheet = page(read()[1], "fixed_deposit_3")
+    assert sheet.picture is not None
+    says = {x.key: plain(x.text) for x in sheet.picture.says}
+    assert says["step:6"] == "10 Sep 2026: 8976 INR added, 59428 INR in all by then."
+    assert says["step:7"] == "10 Dec 2026: 9148 INR to come makes it 490576 INR."
+    quarterly = open_ended("2026-03-10", "2027-01-25", compounding="quarterly")
+    early = page(changed(read()[1], "fixed_deposit_3", attrs=quarterly), "fixed_deposit_3")  # its quarters end before
+    assert early.picture is not None
+    assert not [x.key for x in early.picture.says if x.key.startswith("step:") and "makes it" in plain(x.text)]
+
+
 @pytest.mark.parametrize(("today", "here"), [("2026-03-10", "opened"), ("2026-06-10", "step:0"), ("2029-03-10", "end")])
 def test_ma501_a_deposit_from_its_first_day_to_its_last(today: str, here: str) -> None:
     t = time_of(on_day(read()[1], today), "sbi_fd")
@@ -737,6 +778,140 @@ def test_ma501_r1_f103_no_interest_is_added_to_a_deposit_after_the_day_it_was_cl
     (events,) = [x for x in sheet.sections if isinstance(x, EventsSection)]
     assert [r.id for r in events.rows] == ["2026-09-10", "2026-06-10", "opened"]
     assert events.foot is None
+
+
+def once_read(a: AssetFigures, record_id: str) -> AssetFigures:
+    """The record with one reading, on the day it went on record, as one has that nobody sent a past for."""
+    (held,) = [h for h in (*a.figures.holdings, *a.others) if h.record.record_id == record_id]
+    assert held.state.value is not None
+    return with_history(
+        a, record_id, (event(record_id, 1, EventType.OPENING, date.fromisoformat(CLOSED_ON), value=held.state.value),)
+    )
+
+
+DEPOSITS = ["fixed_deposit_4", "fixed_deposit_2", "sbi_fd", "mis_1"]
+
+
+@pytest.mark.parametrize(
+    ("record_id", "how"),
+    [
+        *((i, how) for i in DEPOSITS for how in ("closed", "sold")),
+        *((i, "no last day") for i in DEPOSITS if i != "mis_1"),  # with none, what it paid out is not known
+    ],
+)
+def test_ma501_r2_f101_what_opened_a_deposit_is_said_on_the_day_it_went_in(record_id: str, how: str) -> None:
+    """Its principal went in that day, as its trail says, so the day has its figure."""
+    a = once_read(read()[1], record_id)
+    a = changed(a, record_id, attrs={"maturity_date": None}) if how == "no last day" else closing(a, record_id, how)
+    sheet = page(a, record_id)
+    opened, now = ruler(sheet).stops
+    (_, put, _) = pairs(now)[0]
+    assert (opened.id, opened.mark, opened.name, now.id) == ("opened", "opened", "Put in", "now")
+    assert plain(opened.text) == f"{put} was put in."
+    assert f"{amount(opened)} {opened.fig.currency if opened.fig else None}" == put
+    assert opened.size is not None
+
+
+def test_ma501_r2_f101_the_ruler_and_the_trail_say_the_same_of_the_day_it_opened() -> None:
+    """The trail's "on" and the figure on the day stand together, and its "since" with a day that has none."""
+    seen = Counter[bool]()
+    some: dict[str, object] = {"opened": "2016-03-14", "maturity_date": None}
+    records: tuple[tuple[str, dict[str, object]], ...] = (
+        *((i, {"maturity_date": None}) for i in DEPOSITS if i != "mis_1"),
+        ("lic", {**some, "principal": money(54000)}),
+        ("ppf", {**some, "principal": money(54000)}),
+        ("endowment_1", {**some, "principal": money(54000)}),
+        (SHARE, {"opened": "2016-03-14"}),
+    )
+    for record_id, attrs in records:
+        sheet = page(changed(once_read(read()[1], record_id), record_id, attrs=attrs), record_id)
+        opened = stop(ruler(sheet), "opened")
+        assert sheet.trail is not None
+        assert sheet.trail.steps is not None
+        at_once = plain(sheet.trail.steps[0].note).startswith("on ")
+        assert (opened.fig is not None) == at_once, record_id
+        assert (plain(opened.text) == NOT_PUT_IN_THEN) != at_once, record_id
+        seen[at_once] += 1
+    assert seen == {True: 3, False: 4}
+
+
+def test_l1_one_rule_says_when_what_opened_a_deposit_went_in(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The trail and the ruler read it from `tags.py`: a kind it says takes money for years is so in both."""
+    a = changed(once_read(read()[1], "sbi_fd"), "sbi_fd", attrs={"maturity_date": None})
+
+    def said_of() -> tuple[str, bool]:
+        sheet = page(a, "sbi_fd")
+        assert sheet.trail is not None
+        assert sheet.trail.steps is not None
+        return plain(sheet.trail.steps[0].note).split()[0], stop(ruler(sheet), "opened").fig is not None
+
+    assert said_of() == ("on", True)
+    monkeypatch.setattr(tags, "HELD_KINDS", tags.HELD_KINDS | {"fixed_deposit"})
+    assert said_of() == ("since", False)
+
+
+@pytest.mark.parametrize("day", [CLOSED_ON, "2040-01-01"])
+@pytest.mark.parametrize("status", ["closed", "sold"])
+@pytest.mark.parametrize("record_id", ["fixed_deposit_4", "sbi_fd", "mis_1", "lic", "ppf", "endowment_1"])
+def test_ma501_r2_f102_one_closed_before_its_day_is_not_said_to_mature_or_to_pay(
+    record_id: str, status: str, day: str
+) -> None:
+    """Nothing beside the picture is of a day it never came to, as though it will or did."""
+    sheet = page(on_day(closing(read()[1], record_id, status), day), record_id)
+    assert sheet.picture is not None
+    facts = {f.id: (f.label, f.text, plain(f.sub)) for f in sheet.picture.facts}
+    assert not {"At maturity", "Interest by then", "Matures", "Next payout"} & {label for label, _, _ in facts.values()}
+    (held,) = [h for h in (*read()[1].figures.holdings, *read()[1].others) if h.record.record_id == record_id]
+    last = str(held.state.attrs["maturity_date"])
+    for label, text, sub in facts.values():
+        assert "next" not in sub, label
+        assert "paid at maturity" not in sub, label
+        assert last[:4] not in f"{text} {sub}" or label == "It was to mature", label
+    if "matures" in facts:
+        assert facts["matures"][2] == f"it was {status} first"
+
+
+def test_ma501_r2_f102_what_a_closed_deposit_was_to_do_is_said_as_that() -> None:
+    sheet = page(closing(read()[1], "sbi_fd"), "sbi_fd")
+    assert sheet.picture is not None
+    facts = {f.id: f for f in sheet.picture.facts}
+    assert "interest" not in facts
+    at, matures, term = facts["at"], facts["matures"], facts["term"]
+    assert (at.label, at.fig and at.fig.amount, plain(at.sub)) == ("It was to pay", Decimal(617538), "at maturity")
+    assert (matures.label, matures.text) == ("It was to mature", "Sat 10 Mar 2029")
+    assert (term.label, term.text, term.sub) == ("Term", "3 years", ())
+
+
+def test_ma501_r2_f102_a_closed_policy_has_no_premium_or_cover_to_come() -> None:
+    sheet = page(closing(read()[1], "lic"), "lic")
+    assert sheet.picture is not None
+    facts = {f.id: f for f in sheet.picture.facts}
+    assert (facts["premium"].label, facts["premium"].sub) == ("Premium", ())
+    assert plain(facts["assured"].sub) == "the life cover it had"
+
+
+@pytest.mark.parametrize("status", ["closed", "sold"])
+def test_ma501_r2_f103_a_deposit_with_a_withdrawal_still_says_it_was_closed_before_its_day(status: str) -> None:
+    a = once_read(read()[1], "fixed_deposit_4")
+    took = event("fixed_deposit_4", 2, EventType.WITHDRAWAL, date(2026, 12, 2), amount=money(1000))
+    a = closing(with_history(a, "fixed_deposit_4", (*a.history["fixed_deposit_4"], took)), "fixed_deposit_4", status)
+    for day in (CLOSED_ON, "2040-01-01"):
+        t = time_of(on_day(a, day), "fixed_deposit_4")
+        assert [s.name for s in t.stops] == ["Taken out", "Valued"]
+        assert told(t, "now").endswith(f" It was {status} before the day it was to mature.")
+
+
+def test_ma501_r2_f106_an_mis_closed_on_its_own_day_came_back_on_it() -> None:
+    def maturity(closed: str, today: str) -> tuple[str | None, str]:
+        sheet = page(on_day(closing(read()[1], "mis_1", day=closed), today), "mis_1")
+        (found,) = [x for x in sheet.sections if isinstance(x, MaturitySection)]
+        return found.aside, found.head
+
+    assert maturity("2030-04-02", "2030-04-02")[0] == "today"
+    for closed in ("2030-04-02", "2030-04-03"):
+        aside, head = maturity(closed, "2031-04-02")
+        assert aside == "matured", closed
+        assert " came back on Tue 2 Apr 2030" in head, closed
 
 
 def test_ma501_nothing_is_asked_about_one_that_was_closed() -> None:
